@@ -111,7 +111,7 @@
      "class": "B",
      "reason": "hand_written_beside",
      "single_input": true,
-     "why": "applications flagged: constant_arguments (1); 1 of 1 calling values have a result not derived from it"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_local_check": {
      "class": "C",
@@ -143,7 +143,7 @@
     },
     "api_status": {
      "calls": {
-      "analysis_default": 2088
+      "analysis_default": 2090
      },
      "class": "A1",
      "reason": "default",

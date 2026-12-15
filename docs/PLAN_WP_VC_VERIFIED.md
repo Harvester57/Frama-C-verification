@@ -110,3 +110,18 @@ container and writes [rocq_report.json](../wp-vc-verified/rocq/rocq_report.json)
     exercises the WP calculus itself and not only expression arithmetic.
 - **Integration.** Root `README.md`, `pyproject.toml` and docs catalogs are
   left for the integration on `main`.
+
+## 6. Post-Freeze Follow-Up
+
+> **Deferred under the Alignment Freeze** ([`../AGENTS.md`](../AGENTS.md)
+> Section 7, [`./ALIGNMENT_PLAN.md`](./ALIGNMENT_PLAN.md)).
+
+- **`WpTacticals.tac_overflow` Lower branch:** Currently
+  [`WpTacticals.v`](../wp-vc-verified/rocq/WpTacticals.v) leaves the `Lower`
+  (`v < min`) subgoal unrewritten rather than replacing `to_T(v)` with a
+  wrapped expression. Following Loic Correnson's review comment on upstream
+  [`pub/frama-c#2835`](https://git.frama-c.com/pub/frama-c/-/work_items/2835)
+  (related to `#229`), extend `tac_overflow` and `tac_overflow_sound` to model
+  and prove the symmetric single-modulo rewrite `max - ((max - v) mod length)`
+  (where `max - v > 0` makes truncated and Euclidean modulo coincide), then
+  replay `wp-vc-verified` via `tools/ledger/replay_stage.py`.

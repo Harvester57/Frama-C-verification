@@ -27,11 +27,11 @@
    "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 0,
-    "B": 0,
-    "C": 0,
+    "A2": 20,
+    "B": 1,
+    "C": 7,
     "D": 0,
-    "unmeasured": 35
+    "unmeasured": 7
    },
    "counted_under_another_name": 0,
    "has_differential_report": true,
@@ -39,194 +39,258 @@
    "modules": [
     {
      "directory": "plugins/verified_eva_domains/cores",
-     "files_are_those_measured": false,
-     "functions": 365,
+     "files_are_those_measured": true,
+     "functions": 241,
      "functions_called": 21,
      "instrumented": true,
      "library": "frama_c_verified_eva_cores",
      "module": "gauges_core_rocq",
-     "values": 20
+     "values": 15
     }
    ],
    "operations": {
     "api_config_make": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1380
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_dest_bases": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 623
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_dest_top": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_dest_var": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 757
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_assign_cexp_after_assume_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1380
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_assume_list": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 668
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_enter_loop_checked": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 23
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_eval_opt_var": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 2885
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_ext_empty": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_gauges_ext_top": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_gauges_gv_make_checked": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 3323
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_gauges_inc_checked_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 134
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_is_included_checked_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 227
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_join_checked_hc_fast": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1831
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_kill_bases_checked_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 412
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_kill_pset_checked_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_gauges_leave_loop_checked_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 31
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_narrow_checked": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_gauges_start_call_checked_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 175
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_top_preserve_loops": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_gauges_widen_checked_hc_fast": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 32
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gb_equal": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 68
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gv_base": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1609
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gv_eqb": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1303
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gv_itv": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1609
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mc_cardinal": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_mk_gauges_hc_hooks": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 844,
+      "analysis_verified_domain": 215
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ps_empty": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_ps_of_list_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_state_loops": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_state_values": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_typ_int": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1740
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_typ_other": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_typ_ptr": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "base_null": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     }
    },
    "single_input": 0,
-   "stale": true,
+   "stale": false,
    "upstream_models_called": []
   },
   "roots": 35,

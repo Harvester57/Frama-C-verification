@@ -25,9 +25,7 @@
   ],
   "liveness": {
    "called_not_exported": [
-    "aorai_neg_lit",
-    "eval_rel",
-    "z_mem"
+    "eval_rel"
    ],
    "classes": {
     "A1": 1,
@@ -45,7 +43,7 @@
      "directory": "src/verified_v5_cores",
      "files_are_those_measured": true,
      "functions": 383,
-     "functions_called": 44,
+     "functions_called": 12,
      "instrumented": true,
      "library": "frama_c_verified_v5_cores",
      "module": "specialized_plugins_core_rocq",
@@ -59,17 +57,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_acsl_resolve_includes": {
-     "calls": {
-      "analysis_default": 1
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1,
-      "result_discarded": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_acsl_resolve_markup": {
      "class": "C",
@@ -77,30 +67,14 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_acsl_resolve_var": {
-     "calls": {
-      "analysis_default": 222,
-      "analysis_test_module": 6
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_acsl_unroll_for": {
-     "calls": {
-      "analysis_default": 1
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1,
-      "result_discarded": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_compose_range": {
      "class": "C",
@@ -113,17 +87,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_default_trans": {
-     "calls": {
-      "analysis_default": 13,
-      "analysis_test_module": 23
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_eval_rel_init": {
      "class": "C",
@@ -131,17 +97,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_exit_loops": {
-     "calls": {
-      "analysis_default": 34,
-      "analysis_test_module": 136
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_included_range": {
      "calls": {
@@ -157,17 +115,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_loop_inv_label": {
-     "calls": {
-      "analysis_default": 21,
-      "analysis_test_module": 55
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_merge_range": {
      "class": "C",
@@ -185,41 +135,19 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_positive_call_ret": {
-     "calls": {
-      "analysis_default": 8
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 3
-     },
-     "reason": "every_application_not_live",
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_post_guard": {
-     "calls": {
-      "analysis_default": 54,
-      "analysis_test_module": 131
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_simplify_clauses": {
-     "calls": {
-      "analysis_default": 386,
-      "analysis_test_module": 987
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_simplify_cond": {
      "class": "C",
@@ -227,17 +155,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_swap_rel": {
-     "calls": {
-      "analysis_default": 23,
-      "analysis_test_module": 108
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_aorai_sync_step": {
      "calls": {
@@ -269,16 +189,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_cg_nb_calls": {
-     "calls": {
-      "analysis_test_module": 4
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_cg_prune_uncalled": {
      "class": "C",
@@ -286,41 +199,19 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_cg_service_roots": {
-     "calls": {
-      "analysis_default": 2
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1,
-      "result_discarded": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_cg_subgraph": {
-     "calls": {
-      "analysis_default": 2
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_cp_fold_expr": {
-     "calls": {
-      "analysis_default": 8
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_cp_fold_verified": {
      "class": "C",
@@ -336,16 +227,9 @@
      "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_cp_guard_fold": {
-     "calls": {
-      "analysis_default": 11
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_cp_parse_float": {
      "class": "C",
@@ -353,17 +237,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_inout_add_out": {
-     "calls": {
-      "analysis_default": 110,
-      "analysis_test_module": 4
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_inout_add_read": {
      "class": "C",
@@ -371,16 +247,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_inout_asm": {
-     "calls": {
-      "analysis_default": 6
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_inout_asm_raw_inputs": {
      "class": "C",
@@ -388,29 +257,14 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_inout_compound_init": {
-     "calls": {
-      "analysis_default": 588,
-      "analysis_verified_domain": 52
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_inout_derefs": {
-     "calls": {
-      "analysis_default": 4
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_inout_eval": {
      "class": "C",
@@ -418,30 +272,14 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_inout_nonterm_subcall": {
-     "calls": {
-      "analysis_default": 20154,
-      "analysis_test_module": 586,
-      "analysis_verified_domain": 338
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_inst_calloc_count": {
-     "calls": {
-      "analysis_default": 8
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_inst_can_specialize": {
      "calls": {
@@ -462,7 +300,7 @@
     },
     "api_inst_memmove_post": {
      "calls": {
-      "analysis_default": 861,
+      "analysis_default": 862,
       "analysis_test_module": 2,
       "analysis_verified_domain": 215
      },
@@ -498,16 +336,9 @@
      "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_loop_bound_compute": {
-     "calls": {
-      "analysis_default": 163
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_loop_no_wrap_check": {
      "class": "C",
@@ -515,39 +346,19 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_loop_not_cond": {
-     "calls": {
-      "analysis_default": 285
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 2
-     },
-     "reason": "every_application_not_live",
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_loop_store_transfer": {
-     "calls": {
-      "analysis_default": 72
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_nonterm_analyze": {
-     "calls": {
-      "analysis_default": 17
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_nonterm_call_status": {
      "calls": {
@@ -577,44 +388,30 @@
     "api_sec_handle_top": {
      "class": "C",
      "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+     "why": "no analysis calls it across its module's interface"
     },
     "api_sec_slice_bwd": {
      "class": "C",
      "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+     "why": "no analysis calls it across its module's interface"
     },
     "api_sec_slice_fwd": {
      "class": "C",
      "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+     "why": "no analysis calls it across its module's interface"
     },
     "api_vol_match_lpath": {
-     "calls": {
-      "analysis_default": 58
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_vol_rewrite_instr": {
-     "calls": {
-      "analysis_default": 1
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 27,
+   "single_input": 2,
    "stale": false,
    "upstream_models_called": []
   },

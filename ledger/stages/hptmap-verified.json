@@ -58,14 +58,16 @@
    "hptmap-verified/rocq/extracted/hptmap_core_rocq.mli"
   ],
   "liveness": {
-   "called_not_exported": [],
+   "called_not_exported": [
+    "match_prefix"
+   ],
    "classes": {
-    "A1": 0,
+    "A1": 31,
     "A2": 0,
-    "B": 0,
+    "B": 1,
     "C": 0,
     "D": 0,
-    "unmeasured": 32
+    "unmeasured": 0
    },
    "counted_under_another_name": 0,
    "has_differential_report": true,
@@ -73,179 +75,326 @@
    "modules": [
     {
      "directory": "src/lib/utils/verified_hptmap_kernel",
-     "files_are_those_measured": false,
-     "functions": 113,
-     "functions_called": 34,
+     "files_are_those_measured": true,
+     "functions": 47,
+     "functions_called": 33,
      "instrumented": true,
      "library": "frama_c_verified_hptmap_kernel",
      "module": "hptmap_core_rocq",
-     "values": 2
+     "values": 0
     }
    ],
    "operations": {
     "decide_fast_inclusion": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 966
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "decide_fast_intersection": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 36366,
+      "analysis_test_module": 62555,
+      "analysis_verified_domain": 776
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "encode_key": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 13695563,
+      "analysis_test_module": 32946155,
+      "analysis_verified_domain": 224410
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_add_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 3926657,
+      "analysis_test_module": 10588976,
+      "analysis_verified_domain": 70816
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_binary_predicate": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 314698,
+      "analysis_test_module": 2415011,
+      "analysis_verified_domain": 10655
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_cardinal": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 68
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_comp_prefixes": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 7395,
+      "analysis_test_module": 65731,
+      "analysis_verified_domain": 72
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_compare": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 79017,
+      "analysis_test_module": 144672,
+      "analysis_verified_domain": 235
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_diff_with_shape_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 193
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_filter_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 660195,
+      "analysis_test_module": 1362701,
+      "analysis_verified_domain": 8216
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_filter_map_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 1308501,
+      "analysis_test_module": 13643994,
+      "analysis_verified_domain": 16552
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_find": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 4193684,
+      "analysis_test_module": 19437054,
+      "analysis_verified_domain": 42721
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_fold": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 8719402,
+      "analysis_test_module": 9410128,
+      "analysis_verified_domain": 1619815
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_generic_join_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 5457
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_inter_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 59762,
+      "analysis_test_module": 58100,
+      "analysis_verified_domain": 2500
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_inter_with_shape_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 30746,
+      "analysis_test_module": 9105,
+      "analysis_verified_domain": 1213
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_is_empty": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 1948388,
+      "analysis_test_module": 9293581,
+      "analysis_verified_domain": 23207
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_is_singleton": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 19685229,
+      "analysis_test_module": 59173985,
+      "analysis_verified_domain": 326669
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_join_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 897918,
+      "analysis_test_module": 921723,
+      "analysis_verified_domain": 20193
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_map": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 1106,
+      "analysis_test_module": 15922,
+      "analysis_verified_domain": 110
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_map_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 25800,
+      "analysis_test_module": 2133,
+      "analysis_verified_domain": 1227
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_mapi": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 1106,
+      "analysis_test_module": 15922,
+      "analysis_verified_domain": 110
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_mem": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 1180078,
+      "analysis_test_module": 730555,
+      "analysis_verified_domain": 20187
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_merge_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 68360,
+      "analysis_test_module": 52614,
+      "analysis_verified_domain": 2363
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_min_binding": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 14307,
+      "analysis_test_module": 42495,
+      "analysis_verified_domain": 206
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_of_list_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 29664,
+      "analysis_test_module": 3936,
+      "analysis_verified_domain": 1720
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_partition_with_shape_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 63
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_prefix_match": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 16
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "pt_remove_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 1355961,
+      "analysis_test_module": 2599885,
+      "analysis_verified_domain": 13961
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_replace_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 15568
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_replace_key_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 1106,
+      "analysis_test_module": 15922,
+      "analysis_verified_domain": 110
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_singleton_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 9025126,
+      "analysis_test_module": 20762225,
+      "analysis_verified_domain": 143388
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
-   "single_input": 0,
-   "stale": true,
+   "single_input": 1,
+   "stale": false,
    "upstream_models_called": []
   },
   "roots": 32,

@@ -761,11 +761,11 @@
    "name": "framac-dropin-src:local"
   },
   "record": "ledger/ablation.json",
-  "source_commit": "d3b2d077af0be5265b8397bbf7357acf73118a63c91411df77474c039b9787a5",
+  "source_commit": "4215c74c58a01ba902e132fc1829e653b84f41699bbf04f42881a420a5dd16ad",
   "stack_ends_at": "non_eva_patch",
   "step": 3,
-  "target_commit": "bf6e75201940c87357d841f92c846c7c5e1a68bb",
-  "upstream_base": "9cc2d1137356293066ac4a708266b283c1e7453f"
+  "target_commit": "88bc8c268cf67f17519ca435a74bef9c63ce5958",
+  "upstream_base": "861727a35658592cf297e731a8f58af522c839fd"
  },
  "tier2": {
   "record": "ledger/ablation_tier2.json"

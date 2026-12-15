@@ -38,17 +38,16 @@
     "holds_all",
     "inline_req_annot_fixed",
     "intersect_assigns",
-    "pVar",
     "rebind",
     "rebind_ulab",
     "unroll_annot_fixed",
     "verified_order"
    ],
    "classes": {
-    "A1": 0,
+    "A1": 1,
     "A2": 0,
-    "B": 5,
-    "C": 27,
+    "B": 3,
+    "C": 28,
     "D": 0,
     "unmeasured": 0
    },
@@ -85,13 +84,12 @@
     },
     "api_collapse": {
      "calls": {
-      "analysis_default": 629,
-      "analysis_test_module": 6,
-      "analysis_verified_domain": 96
+      "analysis_default": 53,
+      "analysis_test_module": 3
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_conv": {
      "class": "C",
@@ -155,14 +153,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_lower": {
-     "calls": {
-      "analysis_default": 224,
-      "analysis_test_module": 1,
-      "analysis_verified_domain": 32
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
     },
     "api_lower_asgop": {
      "class": "C",

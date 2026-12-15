@@ -59,8 +59,8 @@
    "classes": {
     "A1": 1,
     "A2": 0,
-    "B": 17,
-    "C": 93,
+    "B": 16,
+    "C": 94,
     "D": 0,
     "unmeasured": 0
    },
@@ -72,7 +72,7 @@
      "directory": "src/verified_non_eva_cores",
      "files_are_those_measured": true,
      "functions": 412,
-     "functions_called": 24,
+     "functions_called": 23,
      "instrumented": true,
      "library": "frama_c_verified_non_eva_cores",
      "module": "wp_qed_core_rocq",
@@ -329,21 +329,18 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_memloader_2d_get": {
-     "calls": {
-      "analysis_default": 236
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_memvar_cref_init": {
      "calls": {
-      "analysis_default": 4704,
+      "analysis_default": 4624,
       "analysis_test_module": 35
      },
      "class": "B",
      "reason": "hand_written_beside",
-     "why": "applications flagged: constant_arguments (3); 1 of 2 calling values have a result not derived from it"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_memvar_loc_eq_nullable": {
      "class": "C",
@@ -352,11 +349,12 @@
     },
     "api_memvar_loc_lt": {
      "calls": {
-      "analysis_default": 3
+      "analysis_default": 1
      },
      "class": "B",
      "reason": "hand_written_beside",
-     "why": "applications flagged: constant_arguments (1); 1 of 1 calling values have a result not derived from it"
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_memvar_range_check_2d": {
      "calls": {
@@ -695,7 +693,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 2,
+   "single_input": 3,
    "stale": false,
    "upstream_models_called": []
   },

@@ -41,8 +41,8 @@
    "classes": {
     "A1": 0,
     "A2": 0,
-    "B": 8,
-    "C": 44,
+    "B": 7,
+    "C": 45,
     "D": 0,
     "unmeasured": 0
    },
@@ -54,7 +54,7 @@
      "directory": "src/verified_non_eva_cores",
      "files_are_those_measured": true,
      "functions": 239,
-     "functions_called": 17,
+     "functions_called": 16,
      "instrumented": true,
      "library": "frama_c_verified_non_eva_cores",
      "module": "wp_vc_core_rocq",
@@ -261,16 +261,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_tac_lemma": {
-     "calls": {
-      "analysis_default": 1
-     },
      "class": "C",
-     "flagged": {
-      "constant_arguments": 1
-     },
-     "reason": "every_application_not_live",
-     "single_input": true,
-     "why": "every application passes constants or made-up data, or drops the result"
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_tac_modmask": {
      "class": "C",
@@ -278,13 +271,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_tac_nf_xor": {
-     "calls": {
-      "analysis_default": 1
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "applications flagged: partly_constant_record (1); 1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by other processes"
     },
     "api_tac_overflow": {
      "class": "C",
@@ -359,7 +348,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 5,
+   "single_input": 3,
    "stale": false,
    "upstream_models_called": []
   },

@@ -37,12 +37,12 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 0,
-    "A2": 0,
-    "B": 0,
-    "C": 0,
+    "A1": 2,
+    "A2": 20,
+    "B": 15,
+    "C": 10,
     "D": 0,
-    "unmeasured": 55
+    "unmeasured": 8
    },
    "counted_under_another_name": 0,
    "has_differential_report": true,
@@ -50,304 +50,635 @@
    "modules": [
     {
      "directory": "plugins/verified_eva_domains/cores",
-     "files_are_those_measured": false,
-     "functions": 495,
+     "files_are_those_measured": true,
+     "functions": 399,
      "functions_called": 29,
      "instrumented": true,
      "library": "frama_c_verified_eva_cores",
      "module": "bitwise_offsm_rocq",
-     "values": 34
+     "values": 33
     },
     {
      "directory": "src/verified_eva_v10_cores",
-     "files_are_those_measured": false,
-     "functions": 495,
+     "files_are_those_measured": true,
+     "functions": 399,
      "functions_called": 14,
      "instrumented": true,
      "library": "frama_c_verified_eva_v10_cores",
      "module": "bitwise_offsm_rocq",
-     "values": 34
+     "values": 33
     }
    ],
    "operations": {
     "api_bw_bottom": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_bw_empty": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_bw_store": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_bw_top": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "api_ov_forward_binop": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 53
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_forward_unop": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 7
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_inject": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 224
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "B"
+     },
+     "reason": "hand_written_beside",
+     "why": "2 of 3 calling values have a result not derived from it"
     },
     "api_ov_is_included": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 2
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_join_fast": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 253
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_narrow_fast": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 41022
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_read_bit": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 224
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "B"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_ov_top": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "bw_cexp_extract_lval_fold": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 2816
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cexp_forward_cast": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 153
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cexp_inject_int": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 10
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cexp_is_empty_or_top": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 2816
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cexp_overwrite_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 11
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cexp_reduced_binop_finish": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 80
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "bw_cexp_reduced_binop_prep": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 80
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "bw_cexp_reduced_cast_finish": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 153
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "bw_cexp_reduced_unop_plan": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 7
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "bw_cexp_rewrap_integer": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 769
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "bw_cexp_store_loc_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1602
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cmp_offsm": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 250
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cmp_offsm_or_top": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 4968
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
     },
     "bw_enter_scope_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 898
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_filter_shape_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 405
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_hash_offsm": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1277
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_hash_offsm_or_top": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "bw_is_included_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 26
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_join_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1615
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_kill_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 138
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_leave_scope_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 301
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_widen_hc": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 23
+     },
+     "class": "A2",
+     "copies": {
+      "frama_c_verified_eva_cores": "A2",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "flt32_of_bits": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 14
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "flt32_to_bits": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "flt64_of_bits": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 14
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "flt64_to_bits": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "mk_norm_slice": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 54
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "B"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 2 calling values have a result not derived from it"
     },
     "mk_v_int": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 124
+     },
+     "class": "A1",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "A1"
+     },
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "om_create_isotropic": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "om_size": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 4
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "B"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "ov_map2": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 4
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "B"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "ov_sign_bit": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "ov_signed_default": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "ps_add": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_verified_domain": 1583
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
     },
     "ps_empty": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "pt_add": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "pt_empty": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "pt_find": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "pt_to_list": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "class": "C",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "C"
+     },
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "slice_restrict": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 19
+     },
+     "class": "A1",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "A1"
+     },
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "top": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     },
     "vou_is_isotropic": {
-     "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "calls": {
+      "analysis_default": 28
+     },
+     "class": "B",
+     "copies": {
+      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_v10_cores": "B"
+     },
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "vou_top": {
      "class": "unmeasured",
-     "reason": "not_measured",
-     "why": "the stage's extracted files are not those measured, or were not built"
+     "copies": {
+      "frama_c_verified_eva_cores": "unmeasured",
+      "frama_c_verified_eva_v10_cores": "unmeasured"
+     },
+     "reason": "constant",
+     "why": "a constant: nothing calls it"
     }
    },
    "single_input": 0,
-   "stale": true,
+   "stale": false,
    "upstream_models_called": []
   },
   "roots": 55,

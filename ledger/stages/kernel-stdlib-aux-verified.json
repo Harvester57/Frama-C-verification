@@ -60,8 +60,8 @@
    "classes": {
     "A1": 5,
     "A2": 0,
-    "B": 21,
-    "C": 88,
+    "B": 20,
+    "C": 89,
     "D": 0,
     "unmeasured": 2
    },
@@ -73,7 +73,7 @@
      "directory": "src/verified_v6_cores",
      "files_are_those_measured": true,
      "functions": 592,
-     "functions_called": 27,
+     "functions_called": 26,
      "instrumented": true,
      "library": "frama_c_verified_v6_cores",
      "module": "kernel_stdlib_aux_core_rocq",
@@ -90,14 +90,9 @@
      "why": "1 of 2 calling values have a result not derived from it"
     },
     "api_ana_expand_destructors": {
-     "calls": {
-      "analysis_default": 1,
-      "analysis_test_module": 1
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_ana_filecheck_expr": {
      "class": "C",
@@ -111,7 +106,7 @@
     },
     "api_ana_find_offset": {
      "calls": {
-      "analysis_default": 1094,
+      "analysis_default": 1090,
       "analysis_test_module": 4,
       "analysis_verified_domain": 6
      },
@@ -249,7 +244,7 @@
     },
     "api_fold_pand_chain": {
      "calls": {
-      "analysis_default": 1599,
+      "analysis_default": 1604,
       "analysis_test_module": 2540,
       "analysis_verified_domain": 791
      },
@@ -410,7 +405,7 @@
     },
     "api_needs_lexpr_inner_parens": {
      "calls": {
-      "analysis_default": 345,
+      "analysis_default": 363,
       "analysis_test_module": 24
      },
      "class": "B",
@@ -569,8 +564,8 @@
     },
     "api_print_acsl_label": {
      "calls": {
-      "analysis_default": 21109,
-      "analysis_test_module": 6188,
+      "analysis_default": 21119,
+      "analysis_test_module": 6180,
       "analysis_verified_domain": 1517
      },
      "class": "A1",
@@ -603,8 +598,8 @@
     },
     "api_print_lterm": {
      "calls": {
-      "analysis_default": 35109,
-      "analysis_test_module": 21656,
+      "analysis_default": 35180,
+      "analysis_test_module": 21639,
       "analysis_verified_domain": 4124
      },
      "class": "B",
@@ -627,7 +622,7 @@
     },
     "api_var_buffer_get": {
      "calls": {
-      "analysis_default": 8244,
+      "analysis_default": 8268,
       "analysis_test_module": 921,
       "analysis_verified_domain": 368
      },
@@ -674,7 +669,7 @@
     },
     "api_var_parse_precision_literal": {
      "calls": {
-      "analysis_default": 14
+      "analysis_default": 16
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -700,7 +695,7 @@
     },
     "api_var_printf_s_precond_plan": {
      "calls": {
-      "analysis_default": 1633,
+      "analysis_default": 1640,
       "analysis_test_module": 60,
       "analysis_verified_domain": 34
      },
@@ -733,7 +728,7 @@
     },
     "api_var_static_string": {
      "calls": {
-      "analysis_default": 1551,
+      "analysis_default": 1554,
       "analysis_test_module": 38,
       "analysis_verified_domain": 34
      },
@@ -771,7 +766,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 4,
+   "single_input": 3,
    "stale": false,
    "upstream_models_called": []
   },

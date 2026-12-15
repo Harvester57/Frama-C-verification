@@ -22,30 +22,30 @@ Both tools write their record from runs in offline containers.
 ## Tier 1: the layers one at a time
 
 <!-- BEGIN GENERATED: oracle-run (python tools/ledger/render_docs.py) -->
-Taken on `2026-12-14` in `framac-dropin-src:local` (`sha256:4df42b12398b`, Frama-C `438c6df4c2`). The fork's `verified-main` (`bf6e752019`) was rebuilt on its upstream base `9cc2d11373` one layer at a time, with the layer files of this repository at `d3b2d077af`, and `72` upstream test suites ran at every step. Left out: `plugins/wp/tests/wp_manual` (its only test, manual.i, is DONTRUN outside config_qualif, so the default config defines no ptests_config alias there and dune exits 1 when it is named).
+Taken on `2026-12-15` in `framac-dropin-src:local` (`sha256:4df42b12398b`, Frama-C `438c6df4c2`). The fork's `verified-main` (`88bc8c268c`) was rebuilt on its upstream base `861727a356` one layer at a time, with the layer files of this repository at `4215c74c58`, and `72` upstream test suites ran at every step. Left out: `plugins/wp/tests/wp_manual` (its only test, manual.i, is DONTRUN outside config_qualif, so the default config defines no ptests_config alias there and dune exits 1 when it is named).
 
-Step 0, the upstream base, is checked against its own oracles: `6,624` result logs, `0` differing, and `269` generated outputs, `0` differing (`18` files of the oracle directories are not written by the run).
+Step 0, the upstream base, is checked against its own oracles: `6,632` result logs, `0` differing, and `269` generated outputs, `0` differing (`18` files of the oracle directories are not written by the run).
 
 | Step | Layer | Status | Plug-ins installed | Build (s) | ptests (s) | Oracles ptests reports | Failed commands |
 | ---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| 0 | `upstream-9cc2d11373` | ran | `35` | `2.1` | `97.9` | `0` | `0` |
-| 1 | `kernel_patch` | ran | `35` | `39.7` | `93.6` | `3` | `0` |
-| 2 | `engine_patch` | ran | `35` | `25.2` | `93.8` | `8` | `0` |
-| 3 | `non_eva_patch` | ran | `35` | `41.6` | `97.5` | `43` | `0` |
-| 4 | `v4_patch` | ran | `35` | `46.0` | `98.8` | `73` | `1` |
-| 5 | `v5_patch` | ran | `35` | `42.9` | `99.0` | `172` | `1` |
-| 6 | `hptmap_kernel_patch` | ran | `35` | `42.8` | `344.5` | `172` | `1` |
-| 7 | `v6_patch` | ran | `35` | `41.6` | `328.9` | `290` | `1` |
-| 8 | `eva_ext_patch` | ran | `35` | `26.0` | `324.9` | `316` | `1` |
-| 9 | `eva_core_v7_patch` | ran | `35` | `26.1` | `330.0` | `323` | `1` |
-| 10 | `wp_full_v8_patch` | ran | `35` | `11.9` | `33.5` | `338` | `1` |
-| 11 | `cil_acsl_full_v8_patch` | ran | `35` | `10.5` | `322.8` | `346` | `2` |
-| 12 | `wp_gap_v9_patch` | ran | `35` | `12.8` | `326.5` | `357` | `2` |
-| 13 | `eva_gap_v9_patch` | ran | `35` | `42.3` | `325.9` | `359` | `2` |
-| 14 | `eva_tail_v10_patch` | ran | `35` | `25.7` | `322.0` | `359` | `2` |
-| 15 | `glue_v10_patch` | ran | `35` | `10.5` | `328.3` | `359` | `2` |
-| 16 | `kernel_v11_patch` | ran | `35` | `9.8` | `313.3` | `359` | `2` |
-| 17 | `eva_domains` | ran | `36` | `9.8` | `14.5` | `359` | `2` |
+| 0 | `upstream-861727a356` | ran | `35` | `33.8` | `105.5` | `0` | `0` |
+| 1 | `kernel_patch` | ran | `35` | `42.7` | `99.5` | `3` | `0` |
+| 2 | `engine_patch` | ran | `35` | `26.7` | `106.1` | `8` | `0` |
+| 3 | `non_eva_patch` | ran | `35` | `43.4` | `107.6` | `43` | `0` |
+| 4 | `v4_patch` | ran | `35` | `46.5` | `101.5` | `72` | `0` |
+| 5 | `v5_patch` | ran | `35` | `44.1` | `102.3` | `171` | `0` |
+| 6 | `hptmap_kernel_patch` | ran | `35` | `43.5` | `395.2` | `171` | `0` |
+| 7 | `v6_patch` | ran | `35` | `46.4` | `381.9` | `288` | `0` |
+| 8 | `eva_ext_patch` | ran | `35` | `29.2` | `380.6` | `314` | `0` |
+| 9 | `eva_core_v7_patch` | ran | `35` | `27.9` | `397.1` | `322` | `0` |
+| 10 | `wp_full_v8_patch` | ran | `35` | `13.0` | `37.9` | `337` | `0` |
+| 11 | `cil_acsl_full_v8_patch` | ran | `35` | `11.3` | `402.6` | `345` | `1` |
+| 12 | `wp_gap_v9_patch` | ran | `35` | `14.2` | `395.6` | `356` | `1` |
+| 13 | `eva_gap_v9_patch` | ran | `35` | `44.1` | `448.9` | `358` | `1` |
+| 14 | `eva_tail_v10_patch` | ran | `35` | `28.5` | `374.5` | `358` | `1` |
+| 15 | `glue_v10_patch` | ran | `35` | `10.5` | `353.4` | `358` | `1` |
+| 16 | `kernel_v11_patch` | ran | `35` | `9.7` | `327.8` | `358` | `1` |
+| 17 | `eva_domains` | ran | `36` | `9.4` | `14.2` | `358` | `1` |
 
 The times are those of this one run. The steps share one dune build directory, so a test whose inputs a step leaves unchanged is not run again: a time does not measure a layer.
 <!-- END GENERATED: oracle-run -->
@@ -60,12 +60,12 @@ Each row counts the entries of the layer's classification file (linked), which l
 | 1 | [`kernel_patch`](../dropin-integration/kernel_patch/ptests_classification.json) | `3` | `3` | `0` | `0` | `0` | `0` |
 | 2 | [`engine_patch`](../dropin-integration/engine_patch/ptests_classification.json) (no former list) | `5` | `0` | `5` | `0` |  | `0` |
 | 3 | [`non_eva_patch`](../dropin-integration/non_eva_patch/ptests_classification.json) | `34` | `6` | `23` | `5` | `0` | `0` |
-| 4 | [`v4_patch`](../dropin-integration/v4_patch/ptests_classification.json) | `32` | `27` | `3` | `2` | `2` | `0` |
+| 4 | [`v4_patch`](../dropin-integration/v4_patch/ptests_classification.json) | `31` | `27` | `2` | `2` | `2` | `0` |
 | 5 | [`v5_patch`](../dropin-integration/v5_patch/ptests_classification.json) | `88` | `37` | `3` | `45` | `2` | `0` |
 | 6 | [`hptmap_kernel_patch`](../dropin-integration/hptmap_kernel_patch/ptests_classification.json) | `0` | `0` | `0` | `0` | `0` | `0` |
-| 7 | [`v6_patch`](../dropin-integration/v6_patch/ptests_classification.json) | `120` | `76` | `16` | `28` | `18` | `6` |
+| 7 | [`v6_patch`](../dropin-integration/v6_patch/ptests_classification.json) | `119` | `76` | `16` | `27` | `18` | `6` |
 | 8 | [`eva_ext_patch`](../dropin-integration/eva_ext_patch/ptests_classification.json) | `30` | `25` | `3` | `2` | `34` | `1` |
-| 9 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/ptests_classification.json) | `8` | `6` | `2` | `0` | `72` | `1` |
+| 9 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/ptests_classification.json) | `9` | `7` | `2` | `0` | `71` | `1` |
 | 10 | [`wp_full_v8_patch`](../dropin-integration/wp_full_v8_patch/ptests_classification.json) | `15` | `15` | `0` | `0` | `3` | `0` |
 | 11 | [`cil_acsl_full_v8_patch`](../dropin-integration/cil_acsl_full_v8_patch/ptests_classification.json) | `9` | `2` | `1` | `6` | `50` | `0` |
 | 12 | [`wp_gap_v9_patch`](../dropin-integration/wp_gap_v9_patch/ptests_classification.json) | `11` | `11` | `0` | `0` | `15` | `0` |
@@ -76,7 +76,7 @@ Each row counts the entries of the layer's classification file (linked), which l
 | 17 | `eva_domains` (no former list) | `0` | `0` | `0` | `0` |  | `0` |
 |  | [`unified_patch`](../dropin-integration/unified_patch/ptests_classification.json) |  |  |  |  | `17` |  |
 
-With every layer applied, `272` cases have result logs that differ from the upstream base; `242` of them are named by a former list and `30` by none. `87` generated outputs differ: `26` belong to a case that a former list names, `54` to a case that none names, and `7` to no case. `1` cram test differs, named by `0` former list.
+With every layer applied, `272` cases have result logs that differ from the upstream base; `242` of them are named by a former list and `30` by none. `87` generated outputs differ: `26` belong to a case that a former list names, `54` to a case that none names, and `7` to no case. `0` cram test differs, named by `0` former list.
 <!-- END GENERATED: oracle-layers -->
 
 ## Tier 2: issues reverted one at a time
@@ -228,7 +228,6 @@ Of these outputs, `3` go back to the upstream output when one issue's hunks are 
 
 | Test | Changed at |
 | :--- | :--- |
-| `tests/misc/machdep.t` | `v6_patch` |
 
 #### Credited cases that a Tier 2 revert did not bring back
 
@@ -288,7 +287,6 @@ Another layer's former list names each of these cases; the step that changes it 
 | `non_eva_patch` | `tests/spec/bts0283.0` | log | `v4_patch`, `v6_patch`, `cil_acsl_full_v8_patch`, `eva_gap_v9_patch`, `glue_v10_patch` |
 | `v4_patch` | `plugins/eva/tests/value/alias.5` | log | `eva_ext_patch`, `eva_core_v7_patch`, `cil_acsl_full_v8_patch`, `eva_gap_v9_patch`, `eva_tail_v10_patch` |
 | `v4_patch` | `plugins/wp/tests/wp_tip/split.0` | log | `non_eva_patch`, `wp_full_v8_patch`, `wp_gap_v9_patch`, `glue_v10_patch` |
-| `v4_patch` | `tests/pretty_printing/annotations.0` | log | `v6_patch`, `cil_acsl_full_v8_patch`, `eva_gap_v9_patch` |
 | `v5_patch` | `plugins/e-acsl/tests/format/printf.0` | `plugins/e-acsl/tests/format/gen_printf.0.c` | `v6_patch` |
 | `v5_patch` | `plugins/e-acsl/tests/libc/str.0` | `plugins/e-acsl/tests/libc/gen_str.0.c` | `v6_patch` |
 | `v5_patch` | `tests/spec/statement_behavior.0` | log | `v6_patch`, `cil_acsl_full_v8_patch`, `eva_gap_v9_patch`, `glue_v10_patch` |
@@ -320,9 +318,11 @@ Another layer's former list names each of these cases; the step that changes it 
 
 | Layer | Case | Issues |
 | :--- | :--- | :--- |
-| `eva_core_v7_patch` | `plugins/eva/tests/float/backward_cast_infinity.0` | #140 |
+| `v6_patch` | `tests/pretty_printing/annotations.0` | #222 |
+| `cil_acsl_full_v8_patch` | `tests/pretty_printing/annotations.0` | #222 |
+| `eva_gap_v9_patch` | `tests/pretty_printing/annotations.0` | #222 |
 
-Of the other former entries with no change at their own step, `285` name a case that changes at a step whose list also names it (a list that repeats earlier layers' entries), and `161` name a case that changes only at steps whose lists do not name it; each such case is in the first table.
+Of the other former entries with no change at their own step, `285` name a case that changes at a step whose list also names it (a list that repeats earlier layers' entries), and `158` name a case that changes only at steps whose lists do not name it; each such case is in the first table.
 <!-- END GENERATED: oracle-mismatch -->
 
 ## Recorded for follow-up
@@ -333,8 +333,6 @@ The runs above found the following. Phase 3 does not fix them.
 | Recorded at the last step | Since |
 | :--- | :--- |
 | command of `plugins/e-acsl/tests/bts/bts2386.0` fails | `cil_acsl_full_v8_patch` |
-| command of `tests/pretty_printing/annotations.0` fails | `v4_patch` |
-| `tests/misc/machdep.t` differs | `v6_patch` |
 | the build writes `plugins/wp/share/why3/frama_c_wp/membytes_be.mlw` | `non_eva_patch` |
 | the build writes `plugins/wp/share/why3/frama_c_wp/membytes_le.mlw` | `non_eva_patch` |
 <!-- END GENERATED: oracle-follow-up -->

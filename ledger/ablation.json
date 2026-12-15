@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "taken_on": "2026-12-14",
+ "taken_on": "2026-12-15",
  "rules": "A case is a result log pair (<stem>.res.log, <stem>.err.log) of a result directory; its key is\n<suite>/<stem>, or <suite>/<config>/<stem> for result_<config>. Fixed before the run:\n- Step 0 (the upstream base) is checked against that commit's oracles in both directions: every log\n  against its oracle (<stem>.res.oracle, or a file named as the log as wp_tip keeps them; an absent\n  oracle reads as empty, as ptests reads it), and every oracle of a result directory the run produced\n  against a log.\n- The case set must be the same at every step that ran; any key added or lost is listed.\n- delta(k): the keys whose logs differ between step k and the last step before it that ran (named when\n  it is not k-1). cumulative(k): the keys whose logs differ between step k and step 0.\n- A classification file (dropin-integration/<layer>/ptests_classification.json at the source commit)\n  is read as written: kernel_v11's `classified_diffs[].log`, the WP files' `soundness_fixes` and\n  `precision_diffs`, the others' top-level keys. first(k) is the set of keys of layer k's file that no\n  earlier layer's file holds. For each patch layer, delta(k) is compared with first(k), and the file as a\n  whole with cumulative(k); each difference is listed with where the key was changed or credited\n  instead. Nothing is edited to fit. The issue numbers an entry names (#N in its text, the rule\n  ablation_tier2 credits by) are kept: file_issues per layer, credited_issues per key of `final`.\n- A generated output is a file of an oracle directory of the base tree other than the logs' oracles\n  (gen_*.c, *.dot, *.csv, ...; not the `dune` files ptests writes there); the result file of the same\n  name is kept, or listed as absent when the run did not write it. Its key is <suite>/<file>, or\n  <suite>/<config>/<file>. Step 0's are checked against the base's oracles; between steps they are\n  compared as the logs are (generated_delta, generated_cumulative). Its case is its name without gen_, up\n  to the configuration number, when that is a case of the run; it is credited through that case only.\n  An output whose name gives no case of the run is listed under no_case and is neither credited nor\n  uncredited.\n- ptests' own report is read from each step's log: a `File \"<path>\"` line names an oracle that differs\n  (a log's, keyed as its case; a generated output's; or a cram test, <dir>/<name>.t or\n  <dir>/<name>.t/run.t, whose expected output is in the test file), and a `return code` line names a\n  case whose command failed. A cram test is keyed by its .t path; its output at a step is the text ptests\n  prints for it (none when it passes), compared between steps as the logs are (cram_delta,\n  cram_cumulative). At each step the keys ptests reports are set against cumulative, generated_cumulative\n  and cram_cumulative together; each difference is listed (reported_not_computed, computed_not_reported).\n- files_written_by_the_build lists, per step, the source files that `git status --porcelain` shows with\n  a work-tree mark after that step's build and tests: files the build changed or created. The overlay\n  and the layer files are staged before the build and are not listed. They are restored before the\n  next step is applied.\n- The archives are unpacked with their members' times set to the time of unpacking (tar --touch).\n  git archive gives every member the second the archive was written, so two steps can carry the same\n  time, and dune, which keeps a directory's listing while the directory's time is unchanged, did not\n  see a directory a step added. installed_plugins counts the plug-ins dune installed at a step;\n  plugins_lost and plugins_added are against step 0.\n- build_seconds and ptests_seconds are the wall times of this one run. The steps share one dune build\n  directory, so a test whose inputs a step leaves unchanged is not run again; they do not measure a\n  layer.",
  "image": {
   "name": "framac-dropin-src:local",
@@ -8,9 +8,9 @@
   "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a"
  },
  "target": "verified-main",
- "target_commit": "bf6e75201940c87357d841f92c846c7c5e1a68bb",
- "upstream_base": "9cc2d1137356293066ac4a708266b283c1e7453f",
- "source_commit": "d3b2d077af0be5265b8397bbf7357acf73118a63c91411df77474c039b9787a5",
+ "target_commit": "88bc8c268cf67f17519ca435a74bef9c63ce5958",
+ "upstream_base": "861727a35658592cf297e731a8f58af522c839fd",
+ "source_commit": "4215c74c58a01ba902e132fc1829e653b84f41699bbf04f42881a420a5dd16ad",
  "suites": [
   "plugins/eva/tests/value",
   "plugins/eva/tests/float",
@@ -91,17 +91,19 @@
  "excluded_paths": [
   "verified/",
   ".github/",
-  "README.md"
+  "README.md",
+  "plugins/wp/share/why3/frama_c_wp/membytes_be.mlw",
+  "plugins/wp/share/why3/frama_c_wp/membytes_le.mlw"
  ],
  "steps": [
   {
    "step": 0,
-   "name": "upstream-9cc2d11373",
+   "name": "upstream-861727a356",
    "status": "ran",
-   "tree": "e3dee16cc55a245228d74e9d40b046ed9e14c2ee",
-   "build_seconds": 2.1,
+   "tree": "617bd9d4221cbb8094683a67fd0982de557cb94d",
+   "build_seconds": 33.8,
    "ptests_exit": 0,
-   "ptests_seconds": 97.9,
+   "ptests_seconds": 105.5,
    "result_dirs": 71,
    "installed_plugins": 35
   },
@@ -115,10 +117,10 @@
    "added": 16,
    "modified": 13,
    "status": "ran",
-   "tree": "22a465a188a402f0aebbcb972f34879b39ced64e",
-   "build_seconds": 39.7,
+   "tree": "4c34f45ddf287f193af2937ff901ccf9c9ac03dd",
+   "build_seconds": 42.7,
    "ptests_exit": 1,
-   "ptests_seconds": 93.6,
+   "ptests_seconds": 99.5,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
@@ -138,10 +140,10 @@
    "added": 6,
    "modified": 6,
    "status": "ran",
-   "tree": "3d42bae19ff9e19fbf594b60baa48d3fbc8e0a7f",
-   "build_seconds": 25.2,
+   "tree": "8f7006c03beac4a77a03b09263a34312f3183a2d",
+   "build_seconds": 26.7,
    "ptests_exit": 1,
-   "ptests_seconds": 93.8,
+   "ptests_seconds": 106.1,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
@@ -161,10 +163,10 @@
    "added": 16,
    "modified": 23,
    "status": "ran",
-   "tree": "6b791383b286294ae059e171c011303f03ffe852",
-   "build_seconds": 41.6,
+   "tree": "03aec72e57ec25987e88761b6c2c43dff797ab21",
+   "build_seconds": 43.4,
    "ptests_exit": 1,
-   "ptests_seconds": 97.5,
+   "ptests_seconds": 107.6,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
@@ -184,18 +186,16 @@
    "added": 10,
    "modified": 57,
    "status": "ran",
-   "tree": "ae33476c618f08385e85c0ee8a89552c53c46b02",
-   "build_seconds": 46.0,
+   "tree": "c372baddc9f02428b2dc03a29437454f4dfa4305",
+   "build_seconds": 46.5,
    "ptests_exit": 1,
-   "ptests_seconds": 98.8,
+   "ptests_seconds": 101.5,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 73,
-   "return_codes": [
-    "tests/pretty_printing/annotations.0"
-   ],
+   "ptests_reported": 72,
+   "return_codes": [],
    "reported_not_computed": [],
    "computed_not_reported": []
   },
@@ -209,18 +209,16 @@
    "added": 8,
    "modified": 80,
    "status": "ran",
-   "tree": "4bb3a6fc980bbe90e9a0a9d9d25339d67f2d5d12",
-   "build_seconds": 42.9,
+   "tree": "49e68fdb244a3f10d8f6fb40665f3f485c345698",
+   "build_seconds": 44.1,
    "ptests_exit": 1,
-   "ptests_seconds": 99.0,
+   "ptests_seconds": 102.3,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 172,
-   "return_codes": [
-    "tests/pretty_printing/annotations.0"
-   ],
+   "ptests_reported": 171,
+   "return_codes": [],
    "reported_not_computed": [],
    "computed_not_reported": []
   },
@@ -234,18 +232,16 @@
    "added": 4,
    "modified": 3,
    "status": "ran",
-   "tree": "d0aa7eb7d2b907572f6ee8fb22d2a5211b79fa2e",
-   "build_seconds": 42.8,
+   "tree": "6da99396d9c24ab8f492aa5b3f097d995a04af0d",
+   "build_seconds": 43.5,
    "ptests_exit": 1,
-   "ptests_seconds": 344.5,
+   "ptests_seconds": 395.2,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 172,
-   "return_codes": [
-    "tests/pretty_printing/annotations.0"
-   ],
+   "ptests_reported": 171,
+   "return_codes": [],
    "reported_not_computed": [],
    "computed_not_reported": []
   },
@@ -259,18 +255,16 @@
    "added": 4,
    "modified": 48,
    "status": "ran",
-   "tree": "aa4b39252da4ff053c728da9d34154cfef5fcad3",
-   "build_seconds": 41.6,
+   "tree": "4a838d5c29beccbf9e28bd1a394d99ae847e5fcc",
+   "build_seconds": 46.4,
    "ptests_exit": 1,
-   "ptests_seconds": 328.9,
+   "ptests_seconds": 381.9,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 290,
-   "return_codes": [
-    "tests/pretty_printing/annotations.0"
-   ],
+   "ptests_reported": 288,
+   "return_codes": [],
    "reported_not_computed": [],
    "computed_not_reported": []
   },
@@ -284,18 +278,16 @@
    "added": 31,
    "modified": 34,
    "status": "ran",
-   "tree": "db43f5dc46b5a1898c615db4a2da76e2e2d3b1ca",
-   "build_seconds": 26.0,
+   "tree": "36c4dddb47d5818bc2dabb9aed13ef11428efef7",
+   "build_seconds": 29.2,
    "ptests_exit": 1,
-   "ptests_seconds": 324.9,
+   "ptests_seconds": 380.6,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 316,
-   "return_codes": [
-    "tests/pretty_printing/annotations.0"
-   ],
+   "ptests_reported": 314,
+   "return_codes": [],
    "reported_not_computed": [],
    "computed_not_reported": []
   },
@@ -309,18 +301,16 @@
    "added": 29,
    "modified": 27,
    "status": "ran",
-   "tree": "66f2fce0eae57011a64065494c5db66026a5981c",
-   "build_seconds": 26.1,
+   "tree": "ff8115617267a7a6cbb537cc1e7984c1ab55c7a6",
+   "build_seconds": 27.9,
    "ptests_exit": 1,
-   "ptests_seconds": 330.0,
+   "ptests_seconds": 397.1,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 323,
-   "return_codes": [
-    "tests/pretty_printing/annotations.0"
-   ],
+   "ptests_reported": 322,
+   "return_codes": [],
    "reported_not_computed": [],
    "computed_not_reported": []
   },
@@ -330,20 +320,18 @@
    "manifest_layers": [],
    "core_files": 0,
    "added": 0,
-   "modified": 38,
+   "modified": 37,
    "status": "ran",
-   "tree": "10af1a30093290b0a76aa296eb34f64530db20c5",
-   "build_seconds": 11.9,
+   "tree": "3961141311e072e50f1f6c185d5df0b46919df36",
+   "build_seconds": 13.0,
    "ptests_exit": 1,
-   "ptests_seconds": 33.5,
+   "ptests_seconds": 37.9,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 338,
-   "return_codes": [
-    "tests/pretty_printing/annotations.0"
-   ],
+   "ptests_reported": 337,
+   "return_codes": [],
    "reported_not_computed": [],
    "computed_not_reported": []
   },
@@ -355,18 +343,17 @@
    "added": 0,
    "modified": 7,
    "status": "ran",
-   "tree": "d725e9e5f3f6752472d1cfe03569bb50d5f72da5",
-   "build_seconds": 10.5,
+   "tree": "05ae41c9fd395d48ed692daf5b793dc75ff7dd7a",
+   "build_seconds": 11.3,
    "ptests_exit": 1,
-   "ptests_seconds": 322.8,
+   "ptests_seconds": 402.6,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 346,
+   "ptests_reported": 345,
    "return_codes": [
-    "plugins/e-acsl/tests/bts/bts2386.0",
-    "tests/pretty_printing/annotations.0"
+    "plugins/e-acsl/tests/bts/bts2386.0"
    ],
    "reported_not_computed": [],
    "computed_not_reported": [
@@ -383,18 +370,17 @@
    "added": 4,
    "modified": 12,
    "status": "ran",
-   "tree": "bbbc68407b008fa1e5fbffde1cdbd1fc601be797",
-   "build_seconds": 12.8,
+   "tree": "90f4be0faa1b91e5abd511b9030d9098ab219db4",
+   "build_seconds": 14.2,
    "ptests_exit": 1,
-   "ptests_seconds": 326.5,
+   "ptests_seconds": 395.6,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 357,
+   "ptests_reported": 356,
    "return_codes": [
-    "plugins/e-acsl/tests/bts/bts2386.0",
-    "tests/pretty_printing/annotations.0"
+    "plugins/e-acsl/tests/bts/bts2386.0"
    ],
    "reported_not_computed": [],
    "computed_not_reported": [
@@ -411,18 +397,17 @@
    "added": 4,
    "modified": 29,
    "status": "ran",
-   "tree": "bd1901dfb971eed5598d656bdd4eace6f651f9ed",
-   "build_seconds": 42.3,
+   "tree": "93aa4346b40d71c0ebafc695906c5eff5fa98cb1",
+   "build_seconds": 44.1,
    "ptests_exit": 1,
-   "ptests_seconds": 325.9,
+   "ptests_seconds": 448.9,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 359,
+   "ptests_reported": 358,
    "return_codes": [
-    "plugins/e-acsl/tests/bts/bts2386.0",
-    "tests/pretty_printing/annotations.0"
+    "plugins/e-acsl/tests/bts/bts2386.0"
    ],
    "reported_not_computed": [],
    "computed_not_reported": [
@@ -439,18 +424,17 @@
    "added": 6,
    "modified": 8,
    "status": "ran",
-   "tree": "324c8b2ff4ba2575dfc1f620fb123a63c9d766a4",
-   "build_seconds": 25.7,
+   "tree": "c3bb49bf009f434e6d4e771f1e023e73d4395a34",
+   "build_seconds": 28.5,
    "ptests_exit": 1,
-   "ptests_seconds": 322.0,
+   "ptests_seconds": 374.5,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 359,
+   "ptests_reported": 358,
    "return_codes": [
-    "plugins/e-acsl/tests/bts/bts2386.0",
-    "tests/pretty_printing/annotations.0"
+    "plugins/e-acsl/tests/bts/bts2386.0"
    ],
    "reported_not_computed": [],
    "computed_not_reported": [
@@ -465,18 +449,17 @@
    "added": 0,
    "modified": 15,
    "status": "ran",
-   "tree": "e58eaddf97784c375335b14b1e80fcf6406a3a90",
+   "tree": "6854f8b40bf140bb703f8011e990cda4abd6e937",
    "build_seconds": 10.5,
    "ptests_exit": 1,
-   "ptests_seconds": 328.3,
+   "ptests_seconds": 353.4,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 359,
+   "ptests_reported": 358,
    "return_codes": [
-    "plugins/e-acsl/tests/bts/bts2386.0",
-    "tests/pretty_printing/annotations.0"
+    "plugins/e-acsl/tests/bts/bts2386.0"
    ],
    "reported_not_computed": [],
    "computed_not_reported": [
@@ -491,18 +474,17 @@
    "added": 0,
    "modified": 10,
    "status": "ran",
-   "tree": "069fc3874252e948840a60e4cc6043eb4d16611b",
-   "build_seconds": 9.8,
+   "tree": "4fb2757e64fdda8be47b276df1951f0213307046",
+   "build_seconds": 9.7,
    "ptests_exit": 1,
-   "ptests_seconds": 313.3,
+   "ptests_seconds": 327.8,
    "result_dirs": 71,
    "installed_plugins": 35,
    "plugins_lost": [],
    "plugins_added": [],
-   "ptests_reported": 359,
+   "ptests_reported": 358,
    "return_codes": [
-    "plugins/e-acsl/tests/bts/bts2386.0",
-    "tests/pretty_printing/annotations.0"
+    "plugins/e-acsl/tests/bts/bts2386.0"
    ],
    "reported_not_computed": [],
    "computed_not_reported": [
@@ -519,20 +501,19 @@
    "added": 29,
    "modified": 0,
    "status": "ran",
-   "tree": "fd1a63b90c480a50a5e43f2a0b2e910ecc332ed2",
-   "build_seconds": 9.8,
+   "tree": "7ac5dea155981735e617e533500ff1419066081c",
+   "build_seconds": 9.4,
    "ptests_exit": 1,
-   "ptests_seconds": 14.5,
+   "ptests_seconds": 14.2,
    "result_dirs": 71,
    "installed_plugins": 36,
    "plugins_lost": [],
    "plugins_added": [
     "verified_eva_domains"
    ],
-   "ptests_reported": 359,
+   "ptests_reported": 358,
    "return_codes": [
-    "plugins/e-acsl/tests/bts/bts2386.0",
-    "tests/pretty_printing/annotations.0"
+    "plugins/e-acsl/tests/bts/bts2386.0"
    ],
    "reported_not_computed": [],
    "computed_not_reported": [
@@ -541,7 +522,7 @@
   }
  ],
  "files_written_by_the_build": {
-  "upstream-9cc2d11373": [],
+  "upstream-861727a356": [],
   "kernel_patch": [],
   "engine_patch": [],
   "non_eva_patch": [
@@ -606,7 +587,7 @@
   ]
  },
  "step0_control": {
-  "logs": 6624,
+  "logs": 6632,
   "differ": [],
   "oracles_without_log": [
    "tests/misc/oracle/help-messages.33.res.oracle",
@@ -646,7 +627,7 @@
    "file_keys": 3,
    "first_in_this_file": 3,
    "not_cases_of_this_run": [],
-   "delta_against": "upstream-9cc2d11373",
+   "delta_against": "upstream-861727a356",
    "delta": [
     "plugins/eva/tests/value/offsetmap.0",
     "plugins/eva/tests/value/offsetmap.1",
@@ -1009,13 +990,12 @@
     "plugins/slicing/tests/slicing/bts344.0",
     "plugins/sparecode/tests/sparecode/bts334.2",
     "plugins/wp/tests/wp_tip/split.0",
-    "tests/pretty_printing/annotations.0",
     "tests/spec/assigns_array.0",
     "tests/spec/precedence.0",
     "tests/syntax/ghost_else_bad.2",
     "tests/syntax/line_number.0"
    ],
-   "cumulative": 70,
+   "cumulative": 69,
    "generated_delta": [
     "plugins/e-acsl/tests/arith/gen_comparison.0.c",
     "plugins/e-acsl/tests/arith/gen_comparison.1.c"
@@ -1043,14 +1023,6 @@
       "wp_gap_v9_patch",
       "glue_v10_patch"
      ]
-    },
-    {
-     "key": "tests/pretty_printing/annotations.0",
-     "credited_in": [
-      "v6_patch",
-      "cil_acsl_full_v8_patch",
-      "eva_gap_v9_patch"
-     ]
     }
    ],
    "first_here_not_in_delta": [
@@ -1069,7 +1041,7 @@
    ],
    "file_equals_cumulative": false,
    "file_only": [],
-   "cumulative_only": 41
+   "cumulative_only": 40
   },
   {
    "step": 5,
@@ -1123,7 +1095,7 @@
     "plugins/nonterm/tests/nonterm/n8.1",
     "tests/spec/statement_behavior.0"
    ],
-   "cumulative": 102,
+   "cumulative": 101,
    "generated_delta": [
     "plugins/e-acsl/tests/acsl-rte/gen_rte.0.c",
     "plugins/e-acsl/tests/arith/gen_arith.0.c",
@@ -1250,7 +1222,7 @@
    "file_only": [
     "plugins/e-acsl/tests/bts/bts1390.0"
    ],
-   "cumulative_only": 64
+   "cumulative_only": 63
   },
   {
    "step": 6,
@@ -1261,7 +1233,7 @@
    "not_cases_of_this_run": [],
    "delta_against": "v5_patch",
    "delta": [],
-   "cumulative": 102,
+   "cumulative": 101,
    "generated_delta": [],
    "generated_cumulative": 70,
    "cram_delta": [],
@@ -1271,7 +1243,7 @@
    "first_here_not_in_delta": [],
    "file_equals_cumulative": false,
    "file_only": [],
-   "cumulative_only": 102
+   "cumulative_only": 101
   },
   {
    "step": 7,
@@ -1391,7 +1363,7 @@
     "tests/variadic/known/swprintf.0",
     "tests/variadic/known/wchar.0"
    ],
-   "cumulative": 205,
+   "cumulative": 204,
    "generated_delta": [
     "plugins/e-acsl/tests/acsl-rte/gen_rte.0.c",
     "plugins/e-acsl/tests/arith/gen_arith.0.c",
@@ -1428,10 +1400,8 @@
     "plugins/report/tests/report/csv.csv"
    ],
    "generated_cumulative": 84,
-   "cram_delta": [
-    "tests/misc/machdep.t"
-   ],
-   "cram_cumulative": 1,
+   "cram_delta": [],
+   "cram_cumulative": 0,
    "delta_equals_first": false,
    "delta_not_first_here": [
     {
@@ -1663,9 +1633,7 @@
     },
     {
      "key": "tests/pretty_printing/annotations.0",
-     "changed_at": [
-      "v4_patch"
-     ]
+     "changed_at": []
     },
     {
      "key": "tests/spec/statement_behavior.0",
@@ -1675,7 +1643,9 @@
     }
    ],
    "file_equals_cumulative": false,
-   "file_only": [],
+   "file_only": [
+    "tests/pretty_printing/annotations.0"
+   ],
    "cumulative_only": 111
   },
   {
@@ -1718,13 +1688,13 @@
     "tests/libc/string_c.0",
     "tests/spec/behavior_assert.0"
    ],
-   "cumulative": 231,
+   "cumulative": 230,
    "generated_delta": [
     "plugins/eva/tests/mthread/philo_cfg.0.dot"
    ],
    "generated_cumulative": 84,
    "cram_delta": [],
-   "cram_cumulative": 1,
+   "cram_cumulative": 0,
    "delta_equals_first": false,
    "delta_not_first_here": [
     {
@@ -1850,7 +1820,7 @@
    ],
    "file_equals_cumulative": false,
    "file_only": [],
-   "cumulative_only": 172
+   "cumulative_only": 171
   },
   {
    "step": 9,
@@ -1858,11 +1828,10 @@
    "classification_file": true,
    "file_keys": 78,
    "first_in_this_file": 9,
-   "not_cases_of_this_run": [
-    "plugins/eva/tests/float/backward_cast_infinity.0"
-   ],
+   "not_cases_of_this_run": [],
    "delta_against": "eva_ext_patch",
    "delta": [
+    "plugins/eva/tests/float/backward_cast_infinity.0",
     "plugins/eva/tests/float/special_floats.0",
     "plugins/eva/tests/numerors/numerors.0",
     "plugins/eva/tests/value/equality.0",
@@ -1878,7 +1847,7 @@
    ],
    "generated_cumulative": 85,
    "cram_delta": [],
-   "cram_cumulative": 1,
+   "cram_cumulative": 0,
    "delta_equals_first": false,
    "delta_not_first_here": [
     {
@@ -1906,10 +1875,6 @@
    ],
    "first_here_not_in_delta": [
     {
-     "key": "plugins/eva/tests/float/backward_cast_infinity.0",
-     "changed_at": []
-    },
-    {
      "key": "plugins/eva/tests/value/gauges.0",
      "changed_at": [
       "v6_patch"
@@ -1929,10 +1894,8 @@
     }
    ],
    "file_equals_cumulative": false,
-   "file_only": [
-    "plugins/eva/tests/float/backward_cast_infinity.0"
-   ],
-   "cumulative_only": 160
+   "file_only": [],
+   "cumulative_only": 159
   },
   {
    "step": 10,
@@ -1963,7 +1926,7 @@
    "generated_delta": [],
    "generated_cumulative": 85,
    "cram_delta": [],
-   "cram_cumulative": 1,
+   "cram_cumulative": 0,
    "delta_equals_first": true,
    "delta_not_first_here": [],
    "first_here_not_in_delta": [],
@@ -1996,7 +1959,7 @@
    ],
    "generated_cumulative": 86,
    "cram_delta": [],
-   "cram_cumulative": 1,
+   "cram_cumulative": 0,
    "delta_equals_first": false,
    "delta_not_first_here": [
     {
@@ -2051,8 +2014,10 @@
     }
    ],
    "file_equals_cumulative": false,
-   "file_only": [],
-   "cumulative_only": 208
+   "file_only": [
+    "tests/pretty_printing/annotations.0"
+   ],
+   "cumulative_only": 209
   },
   {
    "step": 12,
@@ -2079,7 +2044,7 @@
    "generated_delta": [],
    "generated_cumulative": 86,
    "cram_delta": [],
-   "cram_cumulative": 1,
+   "cram_cumulative": 0,
    "delta_equals_first": true,
    "delta_not_first_here": [],
    "first_here_not_in_delta": [],
@@ -2111,7 +2076,7 @@
    ],
    "generated_cumulative": 86,
    "cram_delta": [],
-   "cram_cumulative": 1,
+   "cram_cumulative": 0,
    "delta_equals_first": false,
    "delta_not_first_here": [
     {
@@ -2137,8 +2102,10 @@
    ],
    "first_here_not_in_delta": [],
    "file_equals_cumulative": false,
-   "file_only": [],
-   "cumulative_only": 174
+   "file_only": [
+    "tests/pretty_printing/annotations.0"
+   ],
+   "cumulative_only": 175
   },
   {
    "step": 14,
@@ -2153,7 +2120,7 @@
    "generated_delta": [],
    "generated_cumulative": 86,
    "cram_delta": [],
-   "cram_cumulative": 1,
+   "cram_cumulative": 0,
    "delta_equals_first": true,
    "delta_not_first_here": [],
    "first_here_not_in_delta": [],
@@ -2178,7 +2145,7 @@
    ],
    "generated_cumulative": 86,
    "cram_delta": [],
-   "cram_cumulative": 1,
+   "cram_cumulative": 0,
    "delta_equals_first": false,
    "delta_not_first_here": [
     {
@@ -2228,7 +2195,7 @@
    ],
    "generated_cumulative": 87,
    "cram_delta": [],
-   "cram_cumulative": 1,
+   "cram_cumulative": 0,
    "delta_equals_first": false,
    "delta_not_first_here": [
     {
@@ -2287,7 +2254,7 @@
    "generated_delta": [],
    "generated_cumulative": 87,
    "cram_delta": [],
-   "cram_cumulative": 1
+   "cram_cumulative": 0
   }
  ],
  "unified_patch_keys": [
@@ -5586,6 +5553,19 @@
      ]
     }
    },
+   "plugins/eva/tests/float/backward_cast_infinity.0": {
+    "changed_at": [
+     "eva_core_v7_patch"
+    ],
+    "credited_in": [
+     "eva_core_v7_patch"
+    ],
+    "credited_issues": {
+     "eva_core_v7_patch": [
+      140
+     ]
+    }
+   },
    "plugins/eva/tests/float/const.0": {
     "changed_at": [
      "non_eva_patch"
@@ -8710,27 +8690,6 @@
      "eva_gap_v9_patch": []
     }
    },
-   "tests/pretty_printing/annotations.0": {
-    "changed_at": [
-     "v4_patch"
-    ],
-    "credited_in": [
-     "v6_patch",
-     "cil_acsl_full_v8_patch",
-     "eva_gap_v9_patch"
-    ],
-    "credited_issues": {
-     "v6_patch": [
-      222
-     ],
-     "cil_acsl_full_v8_patch": [
-      222
-     ],
-     "eva_gap_v9_patch": [
-      222
-     ]
-    }
-   },
    "tests/pretty_printing/binary_logic_op.0": {
     "changed_at": [
      "v6_patch"
@@ -10575,19 +10534,9 @@
    }
   },
   "cram": {
-   "keys": 1,
-   "credited_in_no_file": [
-    "tests/misc/machdep.t"
-   ],
-   "by_key": {
-    "tests/misc/machdep.t": {
-     "changed_at": [
-      "v6_patch"
-     ],
-     "credited_in": [],
-     "credited_issues": {}
-    }
-   }
+   "keys": 0,
+   "credited_in_no_file": [],
+   "by_key": {}
   }
  }
 }
