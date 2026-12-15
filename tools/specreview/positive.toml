@@ -30,3 +30,7 @@ values_from = "offsetmap-verified/diff/diff_probe.ml: the sample offsetmaps, val
 [stages.cvalue-verified]
 pool = ["IvalPool", "FvalPool", "OffsetmapPool", "CvaluePool"]
 values_from = "cvalue-verified/diff/diff_probe.ml: the intervals, cvals, base sets, environment, relations, integer kinds, operators and types of its suites; the pools of ival-verified, fval-verified and offsetmap-verified for the types those stages own. CvaluePool.v names each value that the harness lacks and the statement or callback it is taken from"
+
+[stages.model-verified]
+pool = ["IvalPool", "FvalPool", "OffsetmapPool", "CvaluePool", "ModelPool"]
+values_from = "model-verified/diff/diff_probe.ml: the environments, states, locations, zones and maps of its suites; model-verified/diff/c99_model_oracle.c: the 1-byte blocks, their stores and storebytes (CompCert memories and states); the pools of ival-verified, fval-verified, offsetmap-verified and cvalue-verified for the types those stages own. ModelPool.v names each value that the harness lacks and the statement it is taken from"
