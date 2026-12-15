@@ -41,6 +41,8 @@ Definition maps : list (ptree Z) :=
   {| pool := [fun _ a b => Z.max a b; fun _ a b => a + b; fun _ a b => a - b] |}.
 #[export] Instance pool_decide_both : Pool (Z -> Z -> Z -> option Z) :=
   {| pool := [fun _ a b => Some (Z.min a b); fun _ a b => if Z.eqb a b then None else Some (a - b)] |}.
+#[export] Instance pool_decide_opt : Pool (Z -> option Z -> option Z -> option Z) :=
+  {| pool := [fun _ o1 o2 => match o1 with Some a => Some a | None => o2 end] |}.
 #[export] Instance pool_decide_bool : Pool (Z -> Z -> Z -> bool) := {| pool := [fun _ a b => Z.leb a b] |}.
 #[export] Instance pool_map2 : Pool (Z -> Z -> Z) := {| pool := [fun _ v => v; Z.add] |}.
 #[export] Instance pool_map2_option : Pool (Z -> Z -> option Z) :=

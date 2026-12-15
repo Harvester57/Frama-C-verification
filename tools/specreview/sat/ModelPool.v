@@ -81,7 +81,13 @@ Definition mdl_aenv : model_env :=
   fun b => if Z.eqb b 1 then mk_base_info BKAllocated (VKnown 0 7) false
            else NegativeWitnesses.wenv b.
 
-Definition mdl_envs : list model_env := [NegativeWitnesses.wenv; mdl_aenv].
+(** [NegativeWitnesses.wenv] with base 1 given 8 bytes (bits 0..63), for the 16/32/64-bit
+    CompCert load/store bridge statements. *)
+Definition mdl_wenv8 : model_env :=
+  fun b => if Z.eqb b 1 then mk_base_info BKGlobal (VKnown 0 63) false
+           else NegativeWitnesses.wenv b.
+
+Definition mdl_envs : list model_env := [NegativeWitnesses.wenv; mdl_wenv8; mdl_aenv].
 #[export] Instance mdl_pool_env : Pool model_env := {| pool := mdl_envs |}.
 #[export] Instance mdl_pool_env_fun : Pool (Z -> base_info) := {| pool := mdl_envs |}.
 
@@ -112,11 +118,15 @@ Definition mdl_words : list BitVal.cword := [mdl_bits1; cword_zero; (fun _ : Z =
 (** ** Locations, addresses, zones *)
 
 Definition mdl_loc8 : location := mk_loc (ABMap [(1, ival_in_singleton 0)]) (SValue 8).
+Definition mdl_loc16 : location := mk_loc (ABMap [(1, ival_in_singleton 0)]) (SValue 16).
+Definition mdl_loc32 : location := mk_loc (ABMap [(1, ival_in_singleton 0)]) (SValue 32).
+Definition mdl_loc64 : location := mk_loc (ABMap [(1, ival_in_singleton 0)]) (SValue 64).
 Definition mdl_loc_top : location := mk_loc (ABMap [(1, ival_in_singleton 0)]) STop.
 
-(** loc1 1 0 8 (diff_probe.ml:1154), the same with size STop (:1145), w_loc (NegativeWitnesses.v:273). *)
+(** loc1 1 0 8 (diff_probe.ml:1154), the same with size STop (:1145), 16/32/64-bit sizes for the
+    CompCert multi-byte bridge statements, and w_loc (NegativeWitnesses.v:273). *)
 #[export] Instance mdl_pool_loc : Pool location :=
-  {| pool := [mdl_loc8; mdl_loc_top; NegativeWitnesses.w_loc] |}.
+  {| pool := [mdl_loc8; mdl_loc_top; mdl_loc16; mdl_loc32; mdl_loc64; NegativeWitnesses.w_loc] |}.
 
 (** rand_addr (diff_probe.ml:1139-1141 with ival_single 0; 1136; 1138). *)
 #[export] Instance mdl_pool_addr : Pool addr_bits :=
@@ -193,8 +203,9 @@ Definition mdl_locx8 : LocationsExt.location_ext :=
 #[export] Instance mdl_pool_chunk : Pool memory_chunk :=
   {| pool := [Mint8unsigned; Mbool; Mint8signed] |}.
 
-(** The byte 1 the store writes, then 0. *)
+(** The byte 1 the store writes, then 0; and 64-bit 0 first for the 8-byte store/load bridge. *)
 #[export] Instance mdl_pool_int : Pool Int.int := {| pool := [Int.repr 1; Int.repr 0] |}.
+#[export] Instance mdl_pool_int64 : Pool Int64.int := {| pool := [Int64.repr 0; Int64.repr 1] |}.
 
 (** One undefined byte (a fresh object, c99_model_oracle.c:41), the byte 1, a pointer fragment
     (Memdata.memval; the oracle stores no pointer), nothing. *)
@@ -234,9 +245,19 @@ Definition mdl_cc_mfrag : Mem.mem :=
 
 Definition mdl_cc_mfree0 : Mem.mem := Mem.unchecked_free Mem.empty 1%positive 1 1.
 
+(** Block 1 of 8 bytes, fresh and after storing a 64-bit 0 at offset 0, for the 16/32/64-bit
+    CompCert bridge statements. *)
+Definition mdl_cc_m8 : Mem.mem := fst (Mem.alloc Mem.empty 0 8).
+Definition mdl_cc_m8s : Mem.mem :=
+  match Mem.store Mint64 mdl_cc_m8 1%positive 0 (Vlong (Int64.repr 0)) with
+  | Some m => m
+  | None => mdl_cc_m8
+  end.
+
 (** One list for [Mem.mem] and [Mem.mem'], the inputs first. *)
 Definition mdl_mems : list Mem.mem :=
-  [Mem.empty; mdl_cc_m1; mdl_cc_m2s; mdl_cc_m1u; mdl_cc_m2b; mdl_cc_mfrag; mdl_cc_mfree0].
+  [Mem.empty; mdl_cc_m1; mdl_cc_m2s; mdl_cc_m1u; mdl_cc_m2b; mdl_cc_mfrag; mdl_cc_mfree0;
+   mdl_cc_m8; mdl_cc_m8s].
 #[export] Instance mdl_pool_cc_mem : Pool Mem.mem := {| pool := mdl_mems |}.
 #[export] Instance mdl_pool_cc_mem_prime : Pool Mem.mem' := {| pool := mdl_mems |}.
 
@@ -251,11 +272,13 @@ Definition mdl_live1 : base_id -> bool := cs_live (ModelCompCertBridge.cs_alloc 
 Definition mdl_cs_m1 : cstate := mdl_cs_of mdl_live1 mdl_cc_m1.
 Definition mdl_cs_m2 : cstate := mdl_cs_of mdl_live1 mdl_cc_m2s.
 Definition mdl_cs_mfrag : cstate := mdl_cs_of mdl_live1 mdl_cc_mfrag.
+Definition mdl_cs_m8 : cstate := mdl_cs_of mdl_live1 mdl_cc_m8.
+Definition mdl_cs_m8s : cstate := mdl_cs_of mdl_live1 mdl_cc_m8s.
 
 (** w_cs and p_cs first (the states the other statements read), then those of the memories. *)
 #[export] Instance mdl_pool_cstate : Pool cstate :=
   {| pool := [NegativeWitnesses.w_cs; NegativeWitnesses.p_cs; mdl_cs_m0; mdl_cs_m1; mdl_cs_m2;
-              mdl_cs_mfrag] |}.
+              mdl_cs_mfrag; mdl_cs_m8; mdl_cs_m8s] |}.
 
 (** [Mem.store], [Mem.storebytes], [Mem.load], [Mem.loadbytes], [Mem.free] and the permission
     tests do not reduce under [vm_compute]: a premise that holds one, a memory written by one, a
@@ -276,16 +299,32 @@ Ltac mdl_computable_term t :=
   | context [Mem.loadbytes] => fail
   | context [Mem.free] => fail
   | context [Mem.range_perm] => fail
+  | context [Mem.mem_contents] => fail
+  | context [Mem.getN] => fail
+  | context [gamma_model] => fail
+  | context [gamma_base] => fail
+  | context [gamma_loc] => fail
+  | context [wf_model] => fail
+  | context [wf_loc] => fail
+  | context [wf_vou] => fail
+  | context [cs_live] => fail
   | context [ModelCompCertBridge.match_cstate_le] => fail
   | context [ModelCompCertBridge.match_cstate] => fail
   | context [ModelCompCertBridge.match_env] => fail
+  | context [mdl_cc_m1] => fail
   | context [mdl_cc_m2s] => fail
   | context [mdl_cc_m2b] => fail
   | context [mdl_cc_m1u] => fail
   | context [mdl_cc_mfrag] => fail
   | context [mdl_cc_mfree0] => fail
+  | context [mdl_cc_m8] => fail
+  | context [mdl_cc_m8s] => fail
+  | context [mdl_cs_m0] => fail
+  | context [mdl_cs_m1] => fail
   | context [mdl_cs_m2] => fail
   | context [mdl_cs_mfrag] => fail
+  | context [mdl_cs_m8] => fail
+  | context [mdl_cs_m8s] => fail
   | _ => idtac
   end.
 
@@ -317,6 +356,32 @@ Proof.
   - exact (NegativeWitnesses.wenv_wf b Hb).
 Qed.
 #[export] Hint Resolve mdl_aenv_wf : specreview_sat.
+
+Lemma mdl_wenv8_wf : wf_env mdl_wenv8.
+Proof.
+  intros b Hb. unfold mdl_wenv8.
+  destruct (Z.eqb_spec b 1) as [E1 | N1].
+  - subst b. unfold wf_base_info. cbn.
+    repeat split; try (unfold base_null, CvalTypes.base_null; lia); try discriminate;
+      intros H; discriminate H.
+  - exact (NegativeWitnesses.wenv_wf b Hb).
+Qed.
+#[export] Hint Resolve mdl_wenv8_wf : specreview_sat.
+
+Lemma mdl_gamma_model_nil_p :
+  gamma_model NegativeWitnesses.wenv true (MMap []) NegativeWitnesses.p_cs.
+Proof.
+  intros b Hb. simpl am_find. exact (NegativeWitnesses.p_empty_gamma b Hb).
+Qed.
+#[export] Hint Resolve mdl_gamma_model_nil_p : specreview_sat.
+
+Lemma mdl_wf_model_top : forall env, wf_model env MTop.
+Proof. intros env. exact Logic.I. Qed.
+#[export] Hint Resolve mdl_wf_model_top : specreview_sat.
+
+Lemma mdl_wf_model_bot : forall env, wf_model env MBottom.
+Proof. intros env. exact Logic.I. Qed.
+#[export] Hint Resolve mdl_wf_model_bot : specreview_sat.
 
 Lemma mdl_wf_model_nil : forall env, wf_model env (MMap []).
 Proof. intros env. exact (LmapModel.m_empty_wf env). Qed.
@@ -370,6 +435,46 @@ Lemma mdl_loc8_gamma : gamma_loc mdl_loc8 1 0.
 Proof. exact (NegativeWitnesses.ov_gamma 8). Qed.
 #[export] Hint Resolve mdl_loc8_gamma : specreview_sat.
 
+Lemma mdl_loc8_gamma_mul : gamma_loc mdl_loc8 1 (8 * 0).
+Proof. exact mdl_loc8_gamma. Qed.
+#[export] Hint Resolve mdl_loc8_gamma_mul : specreview_sat.
+
+Lemma mdl_loc16_wf : wf_loc mdl_loc16.
+Proof. exact (NegativeWitnesses.ov_wf 16 ltac:(lia)). Qed.
+#[export] Hint Resolve mdl_loc16_wf : specreview_sat.
+
+Lemma mdl_loc16_gamma : gamma_loc mdl_loc16 1 0.
+Proof. exact (NegativeWitnesses.ov_gamma 16). Qed.
+#[export] Hint Resolve mdl_loc16_gamma : specreview_sat.
+
+Lemma mdl_loc16_gamma_mul : gamma_loc mdl_loc16 1 (8 * 0).
+Proof. exact mdl_loc16_gamma. Qed.
+#[export] Hint Resolve mdl_loc16_gamma_mul : specreview_sat.
+
+Lemma mdl_loc32_wf : wf_loc mdl_loc32.
+Proof. exact (NegativeWitnesses.ov_wf 32 ltac:(lia)). Qed.
+#[export] Hint Resolve mdl_loc32_wf : specreview_sat.
+
+Lemma mdl_loc32_gamma : gamma_loc mdl_loc32 1 0.
+Proof. exact (NegativeWitnesses.ov_gamma 32). Qed.
+#[export] Hint Resolve mdl_loc32_gamma : specreview_sat.
+
+Lemma mdl_loc32_gamma_mul : gamma_loc mdl_loc32 1 (8 * 0).
+Proof. exact mdl_loc32_gamma. Qed.
+#[export] Hint Resolve mdl_loc32_gamma_mul : specreview_sat.
+
+Lemma mdl_loc64_wf : wf_loc mdl_loc64.
+Proof. exact (NegativeWitnesses.ov_wf 64 ltac:(lia)). Qed.
+#[export] Hint Resolve mdl_loc64_wf : specreview_sat.
+
+Lemma mdl_loc64_gamma : gamma_loc mdl_loc64 1 0.
+Proof. exact (NegativeWitnesses.ov_gamma 64). Qed.
+#[export] Hint Resolve mdl_loc64_gamma : specreview_sat.
+
+Lemma mdl_loc64_gamma_mul : gamma_loc mdl_loc64 1 (8 * 0).
+Proof. exact mdl_loc64_gamma. Qed.
+#[export] Hint Resolve mdl_loc64_gamma_mul : specreview_sat.
+
 Lemma mdl_loc_top_wf : wf_loc mdl_loc_top.
 Proof. split; [exact (proj1 (NegativeWitnesses.ov_wf 8 ltac:(lia))) | exact Logic.I]. Qed.
 #[export] Hint Resolve mdl_loc_top_wf : specreview_sat.
@@ -377,6 +482,30 @@ Proof. split; [exact (proj1 (NegativeWitnesses.ov_wf 8 ltac:(lia))) | exact Logi
 Lemma mdl_loc_top_gamma : gamma_loc mdl_loc_top 1 0.
 Proof. exact (NegativeWitnesses.ov_gamma 8). Qed.
 #[export] Hint Resolve mdl_loc_top_gamma : specreview_sat.
+
+Lemma mdl_loc_top_gamma_mul : gamma_loc mdl_loc_top 1 (8 * 0).
+Proof. exact mdl_loc_top_gamma. Qed.
+#[export] Hint Resolve mdl_loc_top_gamma_mul : specreview_sat.
+
+Lemma mdl_w_loc_gamma_1 : gamma_loc NegativeWitnesses.w_loc 1 0.
+Proof. unfold gamma_loc, gamma_addr, NegativeWitnesses.w_loc. simpl. eexists. split; [reflexivity |]. split; [cbn; lia | split; [cbn; lia | reflexivity]]. Qed.
+#[export] Hint Resolve mdl_w_loc_gamma_1 : specreview_sat.
+
+Lemma mdl_w_loc_gamma_1_mul : gamma_loc NegativeWitnesses.w_loc 1 (8 * 0).
+Proof. exact mdl_w_loc_gamma_1. Qed.
+#[export] Hint Resolve mdl_w_loc_gamma_1_mul : specreview_sat.
+
+Lemma mdl_w_loc_gamma_2 : gamma_loc NegativeWitnesses.w_loc 2 0.
+Proof. unfold gamma_loc, gamma_addr, NegativeWitnesses.w_loc. simpl. eexists. split; [reflexivity |]. split; [cbn; lia | split; [cbn; lia | reflexivity]]. Qed.
+#[export] Hint Resolve mdl_w_loc_gamma_2 : specreview_sat.
+
+Lemma mdl_w_loc_gamma_2_mul : gamma_loc NegativeWitnesses.w_loc 2 (8 * 0).
+Proof. exact mdl_w_loc_gamma_2. Qed.
+#[export] Hint Resolve mdl_w_loc_gamma_2_mul : specreview_sat.
+
+Lemma mdl_gamma_vou_val_top_int : forall z, gamma_vou_val vou_top (CV_int z).
+Proof. intros z. exact Logic.I. Qed.
+#[export] Hint Resolve mdl_gamma_vou_val_top_int : specreview_sat.
 
 Lemma mdl_om8_1_wf : wf_offsetmap mdl_om8_1.
 Proof. exact (om_create_wf 8 (vou_singleton 1) 8 (vou_singleton_wf 1)). Qed.
@@ -450,7 +579,15 @@ Lemma mdl_cs_agree_except_refl : forall cs b, LmapModel.cs_agree_except cs cs b.
 Proof. intros cs b b' _. split; [reflexivity | intros p; reflexivity]. Qed.
 #[export] Hint Resolve mdl_cs_agree_except_refl : specreview_sat.
 
-(** Base 1 is live in the states of the CompCert memories (by conversion: no memory is read). *)
+(** Base 1 is live in the concrete states (by conversion: no memory is read). *)
+Lemma mdl_live_wcs : forall b, cs_live NegativeWitnesses.w_cs b = true.
+Proof. intros b. reflexivity. Qed.
+#[export] Hint Resolve mdl_live_wcs : specreview_sat.
+
+Lemma mdl_live_pcs : forall b, cs_live NegativeWitnesses.p_cs b = true.
+Proof. intros b. reflexivity. Qed.
+#[export] Hint Resolve mdl_live_pcs : specreview_sat.
+
 Lemma mdl_live_m1 : cs_live mdl_cs_m1 1 = true.
 Proof. reflexivity. Qed.
 #[export] Hint Resolve mdl_live_m1 : specreview_sat.
@@ -522,8 +659,6 @@ Ltac mdl_destruct_in_range :=
 #[export] Hint Extern 2 (gamma_itvs _ _) => mdl_crunch : specreview_sat.
 #[export] Hint Extern 2 (wf_addr _) => mdl_crunch : specreview_sat.
 #[export] Hint Extern 2 (gamma_addr _ _ _) => mdl_crunch : specreview_sat.
-#[export] Hint Extern 2 (wf_loc _) => mdl_crunch : specreview_sat.
-#[export] Hint Extern 2 (gamma_loc _ _ _) => mdl_crunch : specreview_sat.
 #[export] Hint Extern 2 (LocationsExt.wf_addr_ext _) => mdl_crunch : specreview_sat.
 #[export] Hint Extern 2 (LocationsExt.gamma_addr_ext _ _ _) => mdl_crunch : specreview_sat.
 #[export] Hint Extern 2 (LocationsExt.wf_loc_ext _) => mdl_crunch : specreview_sat.
@@ -540,13 +675,30 @@ Ltac mdl_destruct_in_range :=
 #[export] Hint Extern 2 (wf_bs _) => mdl_crunch : specreview_sat.
 #[export] Hint Extern 2 (bs_mem _ _) => mdl_crunch : specreview_sat.
 #[export] Hint Extern 2 (LmapBitwise.wf_bo _ _) => mdl_crunch : specreview_sat.
-#[export] Hint Extern 2 (wf_model _ _) => mdl_crunch : specreview_sat.
-#[export] Hint Extern 2 (wf_vou _) => mdl_crunch : specreview_sat.
 #[export] Hint Extern 2 (wf_offsetmap _) => mdl_crunch : specreview_sat.
 #[export] Hint Extern 2 (Z.le _ _) => (mdl_destruct_in_range; lia) : specreview_sat.
 #[export] Hint Extern 2 (Z.lt _ _) => (mdl_destruct_in_range; lia) : specreview_sat.
 #[export] Hint Extern 3 (@ex _ _) => mdl_crunch : specreview_sat.
 #[export] Hint Extern 3 False => mdl_refute : specreview_sat.
+
+Lemma mdl_sat_z_intersects :
+  exists b p,
+    gamma_zone (ModelTypes.ZMap [(1, IItvList [(0, 7)])]) b p /\
+    gamma_zone (ModelTypes.ZMap [(1, IItvList [(0, 7)])]) b p.
+Proof.
+  exists 1, 0. repeat split; mdl_crunch.
+Qed.
+#[export] Hint Resolve mdl_sat_z_intersects : specreview_sat.
+
+Lemma mdl_sat_z_valid_intersects :
+  exists b p,
+    MemoryZone.valid_bit NegativeWitnesses.wenv b p /\
+    gamma_zone (ModelTypes.ZMap [(1, IItvList [(0, 7)])]) b p /\
+    gamma_zone (ModelTypes.ZMap [(1, IItvList [(0, 7)])]) b p.
+Proof.
+  exists 1, 0. repeat split; mdl_crunch.
+Qed.
+#[export] Hint Resolve mdl_sat_z_valid_intersects : specreview_sat.
 
 (** A hypothesis that cannot hold: [In _ []], [False], a disequality whose sides compute to the
     same value (such as [am_find b [] <> None]), a bit in the range of a base that has no size
@@ -901,3 +1053,153 @@ Qed.
 Lemma mdl_free_empty_h : Mem.free Mem.empty (Z.to_pos 1) 1 1 = Some mdl_cc_mfree0.
 Proof. exact mdl_free_empty. Qed.
 #[export] Hint Resolve mdl_free_empty_h : specreview_sat.
+
+(** ** 8-byte block for 16/32/64-bit loads and stores *)
+
+Lemma mdl_live_m8 : cs_live mdl_cs_m8 1 = true.
+Proof. reflexivity. Qed.
+#[export] Hint Resolve mdl_live_m8 : specreview_sat.
+
+Lemma mdl_live_m8s : cs_live mdl_cs_m8s 1 = true.
+Proof. reflexivity. Qed.
+#[export] Hint Resolve mdl_live_m8s : specreview_sat.
+
+Lemma mdl_alloc8_eq : Mem.alloc Mem.empty 0 8 = (mdl_cc_m8, 1%positive).
+Proof.
+  unfold mdl_cc_m8.
+  destruct (Mem.alloc Mem.empty 0 8) as [m b] eqn:E. simpl. f_equal.
+  rewrite (Mem.alloc_result _ _ _ _ _ E). apply Mem.nextblock_empty.
+Qed.
+
+Lemma mdl_valid_m8 : Mem.valid_block mdl_cc_m8 1%positive.
+Proof. eapply Mem.valid_new_block. exact mdl_alloc8_eq. Qed.
+
+Lemma mdl_match_m8 : ModelCompCertBridge.match_cstate_le true mdl_cc_m8 mdl_cs_m8.
+Proof.
+  unfold mdl_cs_m8. apply mdl_match_cs_of.
+  intros b _ H. rewrite (mdl_live1_one b H). exact mdl_valid_m8.
+Qed.
+#[export] Hint Resolve mdl_match_m8 : specreview_sat.
+
+Lemma mdl_match_m8_cc : ModelCompCertBridge.match_cstate mdl_cc_m8 mdl_cs_m8.
+Proof. exact mdl_match_m8. Qed.
+#[export] Hint Resolve mdl_match_m8_cc : specreview_sat.
+
+Lemma mdl_match_env_m8 : ModelCompCertBridge.match_env mdl_wenv8 mdl_cc_m8 mdl_cs_m8.
+Proof.
+  apply (mdl_match_env_live _ _ (ModelCompCertBridge.cs_alloc true mdl_cs_m0 (Z.pos 1%positive))).
+  - apply (ModelCompCertBridge.compcert_alloc_match_env
+             true mdl_wenv8 mdl_cs_m0 Mem.empty mdl_cc_m8 1%positive 8).
+    + lia.
+    + exact mdl_wenv8_wf.
+    + apply mdl_match_env_m0.
+    + vm_compute. reflexivity.
+    + reflexivity.
+    + exact mdl_alloc8_eq.
+  - intros b. reflexivity.
+Qed.
+#[export] Hint Resolve mdl_match_env_m8 : specreview_sat.
+
+Lemma mdl_va_m8 : forall chunk p, size_chunk chunk <= 8 ->
+  Mem.valid_access mdl_cc_m8 chunk 1%positive 0 p.
+Proof.
+  intros chunk p Hsz. split.
+  - intros q Hq. eapply Mem.perm_implies;
+      [ apply (Mem.perm_alloc_2 _ _ _ _ _ mdl_alloc8_eq); lia | constructor ].
+  - exists 0. reflexivity.
+Qed.
+
+Lemma mdl_store_i64_eq :
+  Mem.store Mint64 mdl_cc_m8 1%positive 0 (Vlong (Int64.repr 0)) = Some mdl_cc_m8s.
+Proof.
+  unfold mdl_cc_m8s.
+  destruct (Mem.valid_access_store mdl_cc_m8 Mint64 1%positive 0 (Vlong (Int64.repr 0))
+              (mdl_va_m8 Mint64 Writable ltac:(simpl; lia))) as [m' E].
+  rewrite E. reflexivity.
+Qed.
+
+Lemma mdl_store_i64_h :
+  Mem.store Mint64 mdl_cc_m8 (Z.to_pos 1) 0 (Vlong (Int64.repr 0)) = Some mdl_cc_m8s.
+Proof. exact mdl_store_i64_eq. Qed.
+#[export] Hint Resolve mdl_store_i64_h : specreview_sat.
+
+Lemma mdl_valid_m8s : Mem.valid_block mdl_cc_m8s 1%positive.
+Proof. eapply Mem.store_valid_block_1; [exact mdl_store_i64_eq | exact mdl_valid_m8]. Qed.
+
+Lemma mdl_match_m8s : ModelCompCertBridge.match_cstate_le true mdl_cc_m8s mdl_cs_m8s.
+Proof.
+  unfold mdl_cs_m8s. apply mdl_match_cs_of.
+  intros b _ H. rewrite (mdl_live1_one b H). exact mdl_valid_m8s.
+Qed.
+#[export] Hint Resolve mdl_match_m8s : specreview_sat.
+
+Lemma mdl_match_m8s_cc : ModelCompCertBridge.match_cstate mdl_cc_m8s mdl_cs_m8s.
+Proof. exact mdl_match_m8s. Qed.
+#[export] Hint Resolve mdl_match_m8s_cc : specreview_sat.
+
+Lemma mdl_match_env_m8s : ModelCompCertBridge.match_env mdl_wenv8 mdl_cc_m8s mdl_cs_m8s.
+Proof.
+  apply (ModelCompCertBridge.match_env_same_perm mdl_wenv8 mdl_cc_m8 mdl_cc_m8s
+           mdl_cs_m8 mdl_cs_m8s mdl_match_env_m8).
+  - intros blk q k p. split.
+    + intros H. eapply Mem.perm_store_2; [exact mdl_store_i64_eq | exact H].
+    + intros H. eapply Mem.perm_store_1; [exact mdl_store_i64_eq | exact H].
+  - intros b. reflexivity.
+Qed.
+#[export] Hint Resolve mdl_match_env_m8s : specreview_sat.
+
+Lemma mdl_m8s_contents :
+  PMap.get 1%positive (Mem.mem_contents mdl_cc_m8s) =
+  Mem.setN (encode_val Mint64 (Vlong (Int64.repr 0))) 0
+    (PMap.get 1%positive (Mem.mem_contents mdl_cc_m8)).
+Proof. rewrite (Mem.store_mem_contents _ _ _ _ _ _ mdl_store_i64_eq). apply PMap.gss. Qed.
+
+Lemma mdl_va_m8s : forall chunk p, size_chunk chunk <= 8 ->
+  Mem.valid_access mdl_cc_m8s chunk 1%positive 0 p.
+Proof.
+  intros chunk p Hsz.
+  eapply Mem.store_valid_access_1; [exact mdl_store_i64_eq | apply mdl_va_m8; exact Hsz].
+Qed.
+
+Lemma mdl_load_u16 : Mem.load Mint16unsigned mdl_cc_m8s (Z.to_pos 1) 0 = Some (Vint (Int.repr 0)).
+Proof.
+  apply mdl_load_gen; [apply mdl_va_m8s; simpl; lia |].
+  change (Z.to_pos 1) with 1%positive. rewrite mdl_m8s_contents. vm_compute. reflexivity.
+Qed.
+#[export] Hint Resolve mdl_load_u16 : specreview_sat.
+
+Lemma mdl_load_s16 : Mem.load Mint16signed mdl_cc_m8s (Z.to_pos 1) 0 = Some (Vint (Int.repr 0)).
+Proof.
+  apply mdl_load_gen; [apply mdl_va_m8s; simpl; lia |].
+  change (Z.to_pos 1) with 1%positive. rewrite mdl_m8s_contents. vm_compute. reflexivity.
+Qed.
+#[export] Hint Resolve mdl_load_s16 : specreview_sat.
+
+Lemma mdl_load_i32 : Mem.load Mint32 mdl_cc_m8s (Z.to_pos 1) 0 = Some (Vint (Int.repr 0)).
+Proof.
+  apply mdl_load_gen; [apply mdl_va_m8s; simpl; lia |].
+  change (Z.to_pos 1) with 1%positive. rewrite mdl_m8s_contents. vm_compute. reflexivity.
+Qed.
+#[export] Hint Resolve mdl_load_i32 : specreview_sat.
+
+Lemma mdl_load_i64 : Mem.load Mint64 mdl_cc_m8s (Z.to_pos 1) 0 = Some (Vlong (Int64.repr 0)).
+Proof.
+  apply mdl_load_gen; [apply mdl_va_m8s; simpl; lia |].
+  change (Z.to_pos 1) with 1%positive. rewrite mdl_m8s_contents. vm_compute. reflexivity.
+Qed.
+#[export] Hint Resolve mdl_load_i64 : specreview_sat.
+
+Lemma mdl_m8s_no_fragments :
+  no_fragments (Mem.getN 8%nat 0 (PMap.get (Z.to_pos 1) (Mem.mem_contents mdl_cc_m8s))).
+Proof.
+  change (Z.to_pos 1) with 1%positive. rewrite mdl_m8s_contents.
+  vm_compute. repeat constructor.
+Qed.
+#[export] Hint Resolve mdl_m8s_no_fragments : specreview_sat.
+
+(** Keep the CompCert memory and concrete-state definitions opaque to all tactics (including
+    [reflexivity], [discriminate], [congruence], and [eauto]) once their lemmas above are proved,
+    so unification and conversion never unfold [Mem.store]/[Mem.storebytes]/[Mem.alloc]. *)
+Global Opaque
+  mdl_cc_m1 mdl_cc_m2s mdl_cc_m2b mdl_cc_m1u mdl_cc_mfrag mdl_cc_mfree0 mdl_cc_m8 mdl_cc_m8s
+  mdl_cs_m0 mdl_cs_m1 mdl_cs_m2 mdl_cs_mfrag mdl_cs_m8 mdl_cs_m8s.
