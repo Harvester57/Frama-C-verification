@@ -418,13 +418,21 @@ Extract Inlined Constant Init.Nat.add => "(+)".
 Extract Inlined Constant BinPos.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant BinPos.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 
+(* The operations Frama-C calls: offsetmap.ml (dropin-integration/kernel_v11_patch) calls
+   the Int_Intervals, Tr_offset and slice/node operations below per node of its own
+   hash-consed tree, and cvalue.ml calls the flag-only V_Or_Uninitialized API. The
+   differential harness links offsetmap_diff_rocq.ml, extracted by ExtractDiff.v under
+   the same directives, which adds the 62 operations no Frama-C file calls: the 25
+   whole-map Offsetmap operations (om_find, om_update, om_join, ...), the 23
+   value-carrying V_Or_Uninitialized operations (cvalue.ml calls the flag-only API),
+   the Int_Intervals and Tr_offset operations whose _ext form Frama-C calls or whose
+   work it does natively (itv_bottom, itv_top, itv_is_bottom, itv_mem,
+   itv_from_ival_size, itv_from_ival_size_under, is_weak_validity, trim_by_validity,
+   ival_in_to_ext, trim_by_validity_ext), and four slice/node steps (om_subspan_params,
+   om_extract_and_stitch_step, om_find_slice_fold, om_merge_node_generic). *)
 Extraction "offsetmap_core_rocq.ml"
-  (* Int_Intervals: 15 operations *)
-  IntIntervals.itv_bottom
-  IntIntervals.itv_top
+  (* Int_Intervals: 9 operations *)
   IntIntervals.itv_is_top
-  IntIntervals.itv_is_bottom
-  IntIntervals.itv_mem
   IntIntervals.itv_inject_bounds
   IntIntervals.itv_inject_list
   IntIntervals.itv_is_included
@@ -433,62 +441,8 @@ Extraction "offsetmap_core_rocq.ml"
   IntIntervals.itv_narrow
   IntIntervals.itv_diff
   IntIntervals.itv_project_singleton
-  IntIntervals.itv_from_ival_size
-  IntIntervals.itv_from_ival_size_under
-  (* Tr_offset: 3 operations *)
-  TrOffset.is_weak_validity
+  (* Tr_offset: 1 operation *)
   TrOffset.size_from_validity
-  TrOffset.trim_by_validity
-  (* V_Or_Uninitialized: 23 operations *)
-  VOrUninit.vou_bottom
-  VOrUninit.vou_uninitialized
-  VOrUninit.vou_zero
-  VOrUninit.vou_top
-  VOrUninit.vou_singleton
-  VOrUninit.vou_of_ival
-  VOrUninit.vou_is_bottom
-  VOrUninit.vou_is_isotropic
-  VOrUninit.vou_topify
-  VOrUninit.vou_anisotropic_cast
-  VOrUninit.vou_extract_bits
-  VOrUninit.vou_shift_bits
-  VOrUninit.vou_merge_distinct_bits
-  VOrUninit.vou_merge_neutral_element
-  VOrUninit.vou_is_included
-  VOrUninit.vou_join
-  VOrUninit.vou_narrow
-  VOrUninit.vou_narrow_reinterpret
-  VOrUninit.vou_widen
-  VOrUninit.vou_cardinal_zero_or_one
-  VOrUninit.vou_reduce_by_initializedness
-  VOrUninit.vou_reduce_by_danglingness
-  VOrUninit.vou_remove_indeterminateness
-  (* Offsetmap: 25 operations *)
-  OffsetmapSpec.om_empty
-  OffsetmapSpec.om_create
-  OffsetmapSpec.om_create_isotropic
-  OffsetmapSpec.om_size
-  OffsetmapSpec.om_bounds
-  OffsetmapSpec.om_is_single_interval
-  OffsetmapSpec.om_single_interval_value
-  OffsetmapSpec.om_is_same_value
-  OffsetmapSpec.om_cardinal_zero_or_one
-  OffsetmapLattice.om_is_included
-  OffsetmapLattice.om_join
-  OffsetmapLattice.om_narrow
-  OffsetmapLattice.om_narrow_reinterpret
-  OffsetmapLattice.om_widen
-  OffsetmapLattice.om_map_on_values
-  OffsetmapRead.om_find
-  OffsetmapRead.om_find_single
-  OffsetmapRead.om_find_imprecise
-  OffsetmapRead.om_find_imprecise_everywhere
-  OffsetmapWrite.om_add
-  OffsetmapWrite.om_update
-  OffsetmapWrite.om_update_under
-  OffsetmapWrite.om_update_imprecise_everywhere
-  OffsetmapSlice.om_copy_slice
-  OffsetmapSlice.om_paste_slice
   (* V_Or_Uninitialized flag-only API: 23 operations *)
   VOrUninitFlags.vou_flags_make
   VOrUninitFlags.vou_flags_bottom
@@ -513,29 +467,23 @@ Extraction "offsetmap_core_rocq.ml"
   VOrUninitFlags.vou_flags_merge_distinct_bits
   VOrUninitFlags.vou_flags_anisotropic_cast
   VOrUninitFlags.vou_flags_unspecify_escaping_locals
-  (* Int_Intervals & Tr_offset extended API: 8 operations *)
-  IntIntervalsExt.ival_in_to_ext
+  (* Int_Intervals & Tr_offset extended API: 6 operations *)
   IntIntervalsExt.itv_inject_itv
   IntIntervalsExt.itv_link
   IntIntervalsExt.itv_meet
   IntIntervalsExt.itv_from_ival_size_ext
   IntIntervalsExt.itv_from_ival_size_under_ext
-  IntIntervalsExt.trim_by_validity_ext
   IntIntervalsExt.om_trim_by_validity_ext
-  (* Parametric Option B Offsetmap.Make slice/node algebra: 20 operations *)
+  (* Parametric Option B Offsetmap.Make slice/node algebra: 16 operations *)
   OffsetmapParam.om_extract_bits_bounds
   OffsetmapParam.om_merge_bits_offset
   OffsetmapParam.om_realign
   OffsetmapParam.om_is_above
   OffsetmapParam.om_normalize_rem_modu
   OffsetmapParam.om_copy_node_params
-  OffsetmapParam.om_subspan_params
   OffsetmapParam.om_are_mergeable_nodes
   OffsetmapParam.om_is_included_node_step
-  OffsetmapParam.om_extract_and_stitch_step
   OffsetmapParam.om_extract_and_stitch
-  OffsetmapParam.om_find_slice_fold
-  OffsetmapParamOps.om_merge_node_generic
   OffsetmapParamOps.om_merge_node_decision
   OffsetmapParamOps.om_widen_node_step
   OffsetmapParamOps.om_weak_update_node_step

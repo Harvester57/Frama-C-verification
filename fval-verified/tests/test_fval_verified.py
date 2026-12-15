@@ -331,9 +331,7 @@ def test_extracted_ocaml_has_no_obj_magic_or_assert_false(module: str) -> None:
     if module == "fval_core_rocq":
         expected = tuple(op for op in expected if op not in DIFF_ONLY_FVAL_OPS)
     for op in expected:
-        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_code), (
-            f"extracted {module}.mli missing exported op: {op}"
-        )
+        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_code), f"extracted {module}.mli missing exported op: {op}"
 
 
 @pytest.mark.unit

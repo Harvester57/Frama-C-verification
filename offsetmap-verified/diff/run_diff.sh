@@ -6,7 +6,9 @@ ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 ROCQ_ZARITH_SHIM_ML="${ROOT_DIR}/rocq/zarith_shim.ml"
 ROCQ_EXTRACTED_DIR="${ROOT_DIR}/rocq/extracted"
-ROCQ_ML="${ROCQ_EXTRACTED_DIR}/offsetmap_core_rocq.ml"
+# The harness links offsetmap_diff_rocq (rocq/ExtractDiff.v): the operations Frama-C links
+# (offsetmap_core_rocq, rocq/Extract.v) and those no Frama-C file calls, under the same directives.
+ROCQ_ML="${ROCQ_EXTRACTED_DIR}/offsetmap_diff_rocq.ml"
 ROCQ_API_ML="${ROCQ_EXTRACTED_DIR}/offsetmap_core_rocq_api.ml"
 DIFF_PROBE_ML="${SCRIPT_DIR}/diff_probe.ml"
 C99_ORACLE_C="${SCRIPT_DIR}/c99_mem_oracle.c"
@@ -48,9 +50,9 @@ echo "[diff] C99 memory oracle: gcc (-O2/-O0) and clang (-O2/-O0) agree bit-for-
 export C99_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt"
 
 cp "${ROCQ_ZARITH_SHIM_ML}" "${BUILD_DIR}/zarith_shim.ml"
-cp "${ROCQ_ML}" "${BUILD_DIR}/offsetmap_core_rocq.ml"
-if [[ -f "${ROCQ_EXTRACTED_DIR}/offsetmap_core_rocq.mli" ]]; then
-  cp "${ROCQ_EXTRACTED_DIR}/offsetmap_core_rocq.mli" "${BUILD_DIR}/offsetmap_core_rocq.mli"
+cp "${ROCQ_ML}" "${BUILD_DIR}/offsetmap_diff_rocq.ml"
+if [[ -f "${ROCQ_EXTRACTED_DIR}/offsetmap_diff_rocq.mli" ]]; then
+  cp "${ROCQ_EXTRACTED_DIR}/offsetmap_diff_rocq.mli" "${BUILD_DIR}/offsetmap_diff_rocq.mli"
 fi
 if [[ -f "${ROCQ_API_ML}" ]]; then
   cp "${ROCQ_API_ML}" "${BUILD_DIR}/offsetmap_core_rocq_api.ml"
@@ -59,7 +61,7 @@ if [[ -f "${ROCQ_API_ML}" ]]; then
   fi
   printf 'include Offsetmap_core_rocq_api\n' > "${BUILD_DIR}/offsetmap_entry.ml"
 else
-  printf 'include Offsetmap_core_rocq\n' > "${BUILD_DIR}/offsetmap_entry.ml"
+  printf 'include Offsetmap_diff_rocq\n' > "${BUILD_DIR}/offsetmap_entry.ml"
 fi
 cp "${DIFF_PROBE_ML}" "${BUILD_DIR}/diff_probe.ml"
 
@@ -72,11 +74,11 @@ ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/zarith_shi
 CMX_LIST+=("${BUILD_DIR}/zarith_shim.cmx")
 
 # 2. Rocq extracted Offsetmap_core
-if [[ -f "${BUILD_DIR}/offsetmap_core_rocq.mli" ]]; then
-  ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/offsetmap_core_rocq.mli"
+if [[ -f "${BUILD_DIR}/offsetmap_diff_rocq.mli" ]]; then
+  ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/offsetmap_diff_rocq.mli"
 fi
-ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/offsetmap_core_rocq.ml"
-CMX_LIST+=("${BUILD_DIR}/offsetmap_core_rocq.cmx")
+ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/offsetmap_diff_rocq.ml"
+CMX_LIST+=("${BUILD_DIR}/offsetmap_diff_rocq.cmx")
 
 if [[ -f "${BUILD_DIR}/offsetmap_core_rocq_api.ml" ]]; then
   if [[ -f "${BUILD_DIR}/offsetmap_core_rocq_api.mli" ]]; then

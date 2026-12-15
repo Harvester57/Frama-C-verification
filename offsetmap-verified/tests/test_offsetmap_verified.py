@@ -286,9 +286,12 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/OffsetmapCompCertBridge.v",
         "rocq/NegativeWitnesses.v",
         "rocq/Extract.v",
+        "rocq/ExtractDiff.v",
         "rocq/zarith_shim.ml",
         "rocq/extracted/offsetmap_core_rocq.ml",
         "rocq/extracted/offsetmap_core_rocq.mli",
+        "rocq/extracted/offsetmap_diff_rocq.ml",
+        "rocq/extracted/offsetmap_diff_rocq.mli",
         "rocq/verify.sh",
         "diff/c99_mem_oracle.c",
         "diff/diff_probe.ml",
@@ -366,31 +369,124 @@ def test_rocq_sources_have_no_admitted_or_axioms() -> None:
     assert "Print Assumptions" in extract_src, "Extract.v must audit theorems with Print Assumptions"
 
 
+# The 62 operations no Frama-C file calls: extracted by rocq/ExtractDiff.v for the differential
+# harness only. offsetmap.ml keeps its own hash-consed tree and calls the core per node; cvalue.ml
+# calls the flag-only V_Or_Uninitialized API.
+DIFF_ONLY_OFFSETMAP_OPS: tuple[str, ...] = (
+    "itv_bottom",
+    "itv_top",
+    "itv_is_bottom",
+    "itv_mem",
+    "itv_from_ival_size",
+    "itv_from_ival_size_under",
+    "is_weak_validity",
+    "trim_by_validity",
+    "vou_bottom",
+    "vou_uninitialized",
+    "vou_zero",
+    "vou_top",
+    "vou_singleton",
+    "vou_of_ival",
+    "vou_is_bottom",
+    "vou_is_isotropic",
+    "vou_topify",
+    "vou_anisotropic_cast",
+    "vou_extract_bits",
+    "vou_shift_bits",
+    "vou_merge_distinct_bits",
+    "vou_merge_neutral_element",
+    "vou_is_included",
+    "vou_join",
+    "vou_narrow",
+    "vou_narrow_reinterpret",
+    "vou_widen",
+    "vou_cardinal_zero_or_one",
+    "vou_reduce_by_initializedness",
+    "vou_reduce_by_danglingness",
+    "vou_remove_indeterminateness",
+    "om_empty",
+    "om_create",
+    "om_create_isotropic",
+    "om_size",
+    "om_bounds",
+    "om_is_single_interval",
+    "om_single_interval_value",
+    "om_is_same_value",
+    "om_cardinal_zero_or_one",
+    "om_is_included",
+    "om_join",
+    "om_narrow",
+    "om_narrow_reinterpret",
+    "om_widen",
+    "om_map_on_values",
+    "om_find",
+    "om_find_single",
+    "om_find_imprecise",
+    "om_find_imprecise_everywhere",
+    "om_add",
+    "om_update",
+    "om_update_under",
+    "om_update_imprecise_everywhere",
+    "om_copy_slice",
+    "om_paste_slice",
+    "ival_in_to_ext",
+    "trim_by_validity_ext",
+    "om_subspan_params",
+    "om_extract_and_stitch_step",
+    "om_find_slice_fold",
+    "om_merge_node_generic",
+)
+
+
+def _extraction_roots(v_file: Path) -> list[str]:
+    text = _strip_rocq_comments(v_file.read_text(encoding="utf-8"))
+    match = re.search(r'Extraction\s+"[^"]+"(.*)$', text, re.S)
+    assert match, f"no Extraction command in {v_file.name}"
+    body = match.group(1).strip()
+    assert body.endswith("."), f"unterminated Extraction command in {v_file.name}"
+    return [root.rsplit(".", 1)[-1] for root in body[:-1].split()]
+
+
 @pytest.mark.unit
-def test_extracted_ocaml_has_no_obj_magic_or_assert_false() -> None:
-    extracted_ml = PROTO_ROOT / "rocq" / "extracted" / "offsetmap_core_rocq.ml"
-    extracted_mli = PROTO_ROOT / "rocq" / "extracted" / "offsetmap_core_rocq.mli"
-    assert extracted_ml.is_file(), "rocq/extracted/offsetmap_core_rocq.ml missing"
-    assert extracted_mli.is_file(), "rocq/extracted/offsetmap_core_rocq.mli missing"
+@pytest.mark.parametrize("module", ["offsetmap_core_rocq", "offsetmap_diff_rocq"])
+def test_extracted_ocaml_has_no_obj_magic_or_assert_false(module: str) -> None:
+    extracted_ml = PROTO_ROOT / "rocq" / "extracted" / f"{module}.ml"
+    extracted_mli = PROTO_ROOT / "rocq" / "extracted" / f"{module}.mli"
+    assert extracted_ml.is_file(), f"rocq/extracted/{module}.ml missing"
+    assert extracted_mli.is_file(), f"rocq/extracted/{module}.mli missing"
 
     ml_code = _strip_ocaml_comments(extracted_ml.read_text(encoding="utf-8"))
     mli_code = _strip_ocaml_comments(extracted_mli.read_text(encoding="utf-8"))
 
-    assert "Obj.magic" not in ml_code, "extracted offsetmap_core_rocq.ml must not contain Obj.magic"
-    assert "Obj.magic" not in mli_code, "extracted offsetmap_core_rocq.mli must not contain Obj.magic"
-    assert "assert false" not in ml_code, "extracted offsetmap_core_rocq.ml must not contain assert false"
-    assert "==" not in ml_code, "extracted offsetmap_core_rocq.ml must not use physical equality (==)"
-    assert ":=" not in ml_code, "extracted offsetmap_core_rocq.ml must not use mutable assignment (:=)"
-    assert not re.search(r"\bref\b", ml_code), "extracted offsetmap_core_rocq.ml must not use mutable refs"
+    assert "Obj.magic" not in ml_code, f"extracted {module}.ml must not contain Obj.magic"
+    assert "Obj.magic" not in mli_code, f"extracted {module}.mli must not contain Obj.magic"
+    assert "assert false" not in ml_code, f"extracted {module}.ml must not contain assert false"
+    assert "==" not in ml_code, f"extracted {module}.ml must not use physical equality (==)"
+    assert ":=" not in ml_code, f"extracted {module}.ml must not use mutable assignment (:=)"
+    assert not re.search(r"\bref\b", ml_code), f"extracted {module}.ml must not use mutable refs"
 
 
 @pytest.mark.unit
-def test_extracted_mli_exports_all_117_ops() -> None:
-    mli_code = (PROTO_ROOT / "rocq" / "extracted" / "offsetmap_core_rocq.mli").read_text(encoding="utf-8")
+@pytest.mark.parametrize("module", ["offsetmap_core_rocq", "offsetmap_diff_rocq"])
+def test_extracted_mli_exports_its_operations(module: str) -> None:
+    mli_code = (PROTO_ROOT / "rocq" / "extracted" / f"{module}.mli").read_text(encoding="utf-8")
     all_ops = REQUIRED_OFFSETMAP_OPS + WAVE1_OFFSETMAP_OPS
     assert len(all_ops) == 117
+    if module == "offsetmap_core_rocq":
+        all_ops = tuple(op for op in all_ops if op not in DIFF_ONLY_OFFSETMAP_OPS)
+        assert len(all_ops) == 55
     missing = [op for op in all_ops if not re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_code)]
-    assert not missing, f"extracted offsetmap_core_rocq.mli missing ops: {missing}"
+    assert not missing, f"extracted {module}.mli missing ops: {missing}"
+
+
+@pytest.mark.unit
+def test_extract_names_the_frama_c_facing_operations_and_extract_diff_the_rest() -> None:
+    assert len(set(DIFF_ONLY_OFFSETMAP_OPS)) == 62
+    core = _extraction_roots(PROTO_ROOT / "rocq" / "Extract.v")
+    diff = _extraction_roots(PROTO_ROOT / "rocq" / "ExtractDiff.v")
+    every = REQUIRED_OFFSETMAP_OPS + WAVE1_OFFSETMAP_OPS
+    assert sorted(diff) == sorted(every)
+    assert sorted(core) == sorted(op for op in every if op not in DIFF_ONLY_OFFSETMAP_OPS)
 
 
 @pytest.mark.unit
