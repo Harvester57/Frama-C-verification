@@ -8,14 +8,14 @@ From EqualityVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the equality files.        *)
-(** EqTypes (8), EqPartition (91), EqDomain (76), EqCexp (11), EqApi (61), EqCompCertBridge (42), NegativeWitnesses (17) = 306 theorems.
+(** EqTypes (9), EqPartition (91), EqDomain (78), EqCexp (11), EqApi (75), EqCompCertBridge (42), NegativeWitnesses (17) = 323 theorems.
     Classes: every theorem outside EqCompCertBridge.v must print
     "Closed under the global context"; EqCompCertBridge.v theorems may
     only use the 4 standard Stdlib.Reals axioms and CompCert Events
     parameters (Events.external_functions_sem, Events.inline_assembly_sem). *)
 (** ========================================================================= *)
 
-(* EqTypes (8 theorems) *)
+(* EqTypes (9 theorems) *)
 Print Assumptions EqTypes.sym_expr_cmp_refl.
 Print Assumptions EqTypes.sym_expr_cmp_eq.
 Print Assumptions EqTypes.sym_expr_eqb_eq.
@@ -23,6 +23,7 @@ Print Assumptions EqTypes.sym_expr_eq_dec.
 Print Assumptions EqTypes.sym_expr_cmp_antisym.
 Print Assumptions EqTypes.sym_expr_cmp_trans.
 Print Assumptions EqTypes.cval_c99_eq_bit_eq_safe.
+Print Assumptions EqTypes.dep_empty_sound.
 Print Assumptions EqTypes.eval_sym_expr_frame.
 
 (* EqPartition (91 theorems) *)
@@ -118,7 +119,7 @@ Print Assumptions EqPartition.eqs_kill_zone_indexed_eq.
 Print Assumptions EqPartition.eqs_kill_zone_indexed_hc_sound.
 Print Assumptions EqPartition.eqs_kill_zone_indexed_sound.
 
-(* EqDomain (76 theorems) *)
+(* EqDomain (78 theorems) *)
 Print Assumptions EqDomain.dep_join_hc_wf.
 Print Assumptions EqDomain.dep_join_wf.
 Print Assumptions EqDomain.dep_join_hc_sound_l.
@@ -137,6 +138,8 @@ Print Assumptions EqDomain.eqd_empty_wf.
 Print Assumptions EqDomain.eqd_empty_sound.
 Print Assumptions EqDomain.eqd_top_wf.
 Print Assumptions EqDomain.eqd_top_sound.
+Print Assumptions EqDomain.gamma_eq_domain_empty_total.
+Print Assumptions EqDomain.gamma_eq_domain_top_total.
 Print Assumptions EqDomain.eqd_is_included_hc_sound.
 Print Assumptions EqDomain.eqd_is_included_sound.
 Print Assumptions EqDomain.eqd_is_included_hc_mod_sound.
@@ -196,7 +199,7 @@ Print Assumptions EqDomain.eqd_finalize_recursive_call_sound.
 Print Assumptions EqDomain.eqd_relate_wf.
 Print Assumptions EqDomain.eqd_relate_sound.
 
-(* EqApi (61 theorems) *)
+(* EqApi (75 theorems) *)
 Print Assumptions EqApi.api_eq_pair_sound.
 Print Assumptions EqApi.api_eq_add_sound.
 Print Assumptions EqApi.api_eq_remove_sound.
@@ -222,6 +225,8 @@ Print Assumptions EqApi.api_eqs_kill_zone_indexed_hc_sound.
 Print Assumptions EqApi.api_eqs_choose_sound.
 Print Assumptions EqApi.api_eqd_empty_sound.
 Print Assumptions EqApi.api_eqd_top_sound.
+Print Assumptions EqApi.api_eqd_empty_sound_total.
+Print Assumptions EqApi.api_eqd_top_sound_total.
 Print Assumptions EqApi.api_eqd_prune_empty_deps_sound.
 Print Assumptions EqApi.api_eqd_add_dep_hc_sound.
 Print Assumptions EqApi.api_eqd_is_included_sound.
@@ -258,6 +263,18 @@ Print Assumptions EqApi.api_eqd_relate_sound.
 Print Assumptions EqApi.api_eq_encode_cexp_sound.
 Print Assumptions EqApi.api_eq_encode_float_signed_zero_distinct.
 Print Assumptions EqApi.api_eq_encode_cexp_deps_complete.
+Print Assumptions EqApi.api_eqd_join_fast_hc_sound_l.
+Print Assumptions EqApi.api_eqd_join_fast_hc_sound_r.
+Print Assumptions EqApi.api_eqd_widen_fast_hc_sound_l.
+Print Assumptions EqApi.api_eqd_widen_fast_hc_sound_r.
+Print Assumptions EqApi.api_eqd_narrow_fast_hc_sound.
+Print Assumptions EqApi.api_eqd_kill_prune_hc_sound.
+Print Assumptions EqApi.api_eqd_enter_scope_fast_hc_sound.
+Print Assumptions EqApi.api_eqd_leave_scope_fast_hc_sound.
+Print Assumptions EqApi.api_eqd_assume_eq_hc_opt_none.
+Print Assumptions EqApi.api_eqd_assume_eq_hc_opt_some.
+Print Assumptions EqApi.api_eqd_assume_eq_hc_opt_none_sound.
+Print Assumptions EqApi.api_eqd_assume_eq_hc_opt_some_sound.
 
 (* EqCexp (11 theorems) *)
 Print Assumptions EqCexp.eq_sentinel_wf.
@@ -481,136 +498,51 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_sh
 Extract Inlined Constant Init.Nat.ltb => "(<)".
 Extract Inlined Constant Init.Nat.max => "Stdlib.max".
 
-(* EQUALITY_CORE: 131 operations. *)
+(* EQUALITY_CORE: the 36 values of the extracted module that a Frama-C file names
+   (dropin-integration/eva_plugins/verified_equality/verified_equality.ml): 29 EqApi
+   operations, EqTypes.unop_tag and EqTypes.binop_tag (operator tags that the
+   adapter hashes), and IntIntervals.insert_itv, IntIntervals.itv_of_list,
+   MemoryZone.z_bottom, MemoryZone.z_top and MemoryZone.z_join (with which the
+   adapter builds zones). The differential harness links equality_diff_rocq.ml, extracted by
+   ExtractDiff.v under the same directives, which names every root of this file and
+   adds the 109 EqApi operations no Frama-C file names (145 roots): the type and
+   expression builders, the dependency-map, class, partition and reverse-index
+   operations, the state accessors, the domain operations the adapter does not call,
+   and the _upstream variants. *)
 Extraction "equality_core_rocq.ml"
-  EqApi.api_ty_int
-  EqApi.api_ty_float
-  EqApi.api_ty_ptr
-  EqApi.api_econst_int
-  EqApi.api_econst_float
-  EqApi.api_elvar
-  EqApi.api_elmem
-  EqApi.api_eaddrof
-  EqApi.api_eunop
-  EqApi.api_ebinop
-  EqApi.api_ecast
-  EqApi.api_is_lval
-  EqApi.api_expr_ty
-  EqApi.api_expr_height
-  EqApi.api_expr_is_volatile
-  EqApi.api_scalar_ty_cmp
-  EqApi.api_scalar_ty_eqb
+  EqTypes.unop_tag
+  EqTypes.binop_tag
+  IntIntervals.insert_itv
+  IntIntervals.itv_of_list
+  MemoryZone.z_bottom
+  MemoryZone.z_top
+  MemoryZone.z_join
   EqApi.api_sym_expr_cmp
   EqApi.api_sym_expr_eqb
-  EqApi.api_sym_expr_hash
   EqApi.api_zone_eqb
-  EqApi.api_ieee_neg_zero
-  EqApi.api_ieee_is_nan
-  EqApi.api_ieee_is_zero
-  EqApi.api_cval_c99_eq
-  EqApi.api_eq_hc_default
   EqApi.api_mk_eq_hc_hooks
-  EqApi.api_dep_empty
-  EqApi.api_dep_bindings
-  EqApi.api_dep_find
-  EqApi.api_dep_add
-  EqApi.api_dep_add_hc
-  EqApi.api_dep_remove
-  EqApi.api_dep_remove_hc
-  EqApi.api_dep_join
-  EqApi.api_dep_join_hc
-  EqApi.api_expr_deps
-  EqApi.api_eq_pair
-  EqApi.api_eq_mem
-  EqApi.api_eq_add
-  EqApi.api_eq_remove
-  EqApi.api_eq_union
-  EqApi.api_eq_inter
-  EqApi.api_eq_intersects
-  EqApi.api_eq_subset
-  EqApi.api_eq_equal
-  EqApi.api_eq_filter
-  EqApi.api_eq_choose
-  EqApi.api_eq_cardinal
-  EqApi.api_eqs_empty
   EqApi.api_eqs_is_empty
   EqApi.api_eqs_find
-  EqApi.api_eqs_contains
-  EqApi.api_eqs_mem
   EqApi.api_eqs_classes
-  EqApi.api_eqs_unite
-  EqApi.api_eqs_unite_hc
-  EqApi.api_eqs_union
-  EqApi.api_eqs_union_hc
-  EqApi.api_eqs_inter
-  EqApi.api_eqs_inter_hc
-  EqApi.api_eqs_subset
-  EqApi.api_eqs_subset_fast
-  EqApi.api_eqs_equal
-  EqApi.api_eqs_equal_fast
-  EqApi.api_eqs_remove_expr
-  EqApi.api_eqs_remove_expr_hc
-  EqApi.api_eqs_filter_exprs
-  EqApi.api_eqs_filter_exprs_hc
-  EqApi.api_eqs_kill_zone
-  EqApi.api_eqs_kill_zone_hc
-  EqApi.api_rev_empty
-  EqApi.api_rev_build
-  EqApi.api_rev_build_hc
-  EqApi.api_eqs_kill_zone_indexed
-  EqApi.api_eqs_kill_zone_indexed_hc
-  EqApi.api_eqs_cardinal
-  EqApi.api_eqs_choose
-  EqApi.api_state_make
-  EqApi.api_state_eqs
-  EqApi.api_state_deps
-  EqApi.api_state_modified
-  EqApi.api_state_rev
   EqApi.api_eqd_empty
   EqApi.api_eqd_top
   EqApi.api_eqd_prune_empty_deps
-  EqApi.api_eqd_add_dep
-  EqApi.api_eqd_add_dep_hc
-  EqApi.api_eqd_is_included
   EqApi.api_eqd_is_included_hc
-  EqApi.api_eqd_join
-  EqApi.api_eqd_join_hc
-  EqApi.api_eqd_widen
-  EqApi.api_eqd_widen_hc
-  EqApi.api_eqd_narrow
-  EqApi.api_eqd_narrow_hc
-  EqApi.api_eqd_concat
-  EqApi.api_eqd_concat_hc
-  EqApi.api_eqd_kill_zone
-  EqApi.api_eqd_kill_zone_hc
-  EqApi.api_eqd_assign
   EqApi.api_eqd_assign_hc
-  EqApi.api_eqd_assume_eq
-  EqApi.api_eqd_assume_eq_hc
   EqApi.api_eqd_find_equivalents
-  EqApi.api_eqd_substitute
-  EqApi.api_eqd_enter_scope
-  EqApi.api_eqd_enter_scope_hc
-  EqApi.api_eqd_leave_scope
-  EqApi.api_eqd_leave_scope_hc
-  EqApi.api_eqd_start_call
   EqApi.api_eqd_start_call_hc
-  EqApi.api_eqd_finalize_call
   EqApi.api_eqd_finalize_call_hc
-  EqApi.api_eqd_start_recursive_call
   EqApi.api_eqd_start_recursive_call_hc
-  EqApi.api_eqd_finalize_recursive_call
   EqApi.api_eqd_finalize_recursive_call_hc
   EqApi.api_eqd_relate
-  EqApi.api_eq_sentinel
   EqApi.api_eq_zone_of_vars
   EqApi.api_eq_encode_cexp
   EqApi.api_eq_encode_clval
-  EqApi.api_eq_register_deps
   EqApi.api_eq_register_deps_hc
-  EqApi.api_eqd_kill_zone_upstream
-  EqApi.api_eqd_leave_scope_upstream
-  EqApi.api_eqd_finalize_call_upstream
-  EqApi.api_eqd_finalize_recursive_call_upstream
-  EqApi.api_eqs_union_upstream
-  EqApi.api_eqs_choose_upstream.
+  EqApi.api_eqd_join_fast_hc
+  EqApi.api_eqd_widen_fast_hc
+  EqApi.api_eqd_narrow_fast_hc
+  EqApi.api_eqd_kill_prune_hc
+  EqApi.api_eqd_enter_scope_fast_hc
+  EqApi.api_eqd_leave_scope_fast_hc
+  EqApi.api_eqd_assume_eq_hc_opt.

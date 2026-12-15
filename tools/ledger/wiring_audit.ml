@@ -207,6 +207,13 @@ let clip s = if String.length s > 200 then String.sub s 0 200 ^ " ..." else s
 let returns_bool e =
   match Types.get_desc e.exp_type with Types.Tconstr (p, _, _) -> Path.same p Predef.path_bool | _ -> false
 
+let rec returns_unit e =
+  match e.exp_desc with
+  | Texp_function (_, Tfunction_body b) -> returns_unit b
+  | Texp_function (_, Tfunction_cases { cases = c :: _; _ }) -> returns_unit c.c_rhs
+  | _ -> (
+      match Types.get_desc e.exp_type with Types.Tconstr (p, [], _) -> Path.same p Predef.path_unit | _ -> false)
+
 (* ------------------------------------------------------------------------ report *)
 
 (* `applications`: the applications of extracted functions a site is about, as (callee, line, column).
@@ -312,9 +319,41 @@ and is_derived derived e =
   | Texp_construct (_, _, args) -> List.exists (is_derived derived) args
   | Texp_tuple items -> List.exists (fun (_, x) -> is_derived derived x) items
   | Texp_field (r, _, _) -> is_derived derived r
+  | Texp_record { fields; extended_expression; _ } ->
+      (match extended_expression with Some x -> is_derived derived x | None -> false)
+      || Array.exists (fun (_, def) -> match def with Overridden (_, x) -> is_derived derived x | Kept _ -> false) fields
   | Texp_let _ | Texp_match _ | Texp_ifthenelse _ | Texp_sequence _ | Texp_try _ | Texp_struct_item _ ->
       List.mem Core (leaves derived e)
   | _ -> false
+
+(* For a `unit`-returning wrapper that delivers its result by raising an exception (e.g., `Hptmap.comp_prefixes`
+   raising `Found_prefix`), inspect uncaught `raise`/`raise_notrace` payloads across the body and local helpers. *)
+let rec raised_leaves derived e : leaf list =
+  match e.exp_desc with
+  | Texp_function (_, Tfunction_body b) -> raised_leaves derived b
+  | Texp_function (_, Tfunction_cases { cases; _ }) -> List.concat_map (fun c -> raised_leaves derived c.c_rhs) cases
+  | Texp_let (_, bindings, body) ->
+      let derived' = bind derived bindings in
+      List.concat_map (fun vb -> raised_leaves derived' vb.vb_expr) bindings @ raised_leaves derived' body
+  | Texp_sequence (a, b) -> raised_leaves derived a @ raised_leaves derived b
+  | Texp_ifthenelse (c, a, Some b) -> raised_leaves derived c @ raised_leaves derived a @ raised_leaves derived b
+  | Texp_ifthenelse (c, a, None) -> raised_leaves derived c @ raised_leaves derived a
+  | Texp_match (scrutinee, cases, effects, _) ->
+      let inner c = if is_derived derived scrutinee then pat_bound_idents c.c_lhs @ derived else derived in
+      raised_leaves derived scrutinee
+      @ List.concat_map (fun c -> raised_leaves (inner c) c.c_rhs) cases
+      @ List.concat_map (fun c -> raised_leaves derived c.c_rhs) effects
+  | Texp_try (_, handlers, effects) ->
+      (* Exceptions raised in the `try` body may be caught locally, so only inspect uncaught handler/effect raises. *)
+      List.concat_map (fun c -> raised_leaves derived c.c_rhs) handlers
+      @ List.concat_map (fun c -> raised_leaves derived c.c_rhs) effects
+  | Texp_struct_item (_, body) -> raised_leaves derived body
+  | Texp_apply (f, args) -> (
+      match head_path f with
+      | Some p when List.mem (last_two p) [ "Stdlib.raise"; "Stdlib.raise_notrace" ] ->
+          [ (if List.exists (is_derived derived) (arguments args) then Core else Native) ]
+      | _ -> List.concat_map (raised_leaves derived) (arguments args))
+  | _ -> []
 
 let count_core_calls e =
   let n = ref 0 in
@@ -460,7 +499,14 @@ let value_binding sub vb =
     | _ -> ());
     let n = count_core_calls vb.vb_expr in
     if n > 0 then (
-      let found = leaves [] vb.vb_expr in
+      let direct = leaves [] vb.vb_expr in
+      let found =
+        if returns_unit vb.vb_expr then
+          match raised_leaves [] vb.vb_expr with
+          | raised when List.mem Core raised -> raised
+          | _ -> direct
+        else direct
+      in
       let count kind = List.length (List.filter (( = ) kind) found) in
       adapters :=
         {

@@ -31,7 +31,12 @@ GAUGES_V_FILES: tuple[str, ...] = (
     "GaugesCompCertBridge.v",
     "NegativeWitnesses.v",
     "Extract.v",
+    "ExtractDiff.v",
 )
+
+# The two extraction files: Extract.v (axiom audit, and the module Frama-C links) and ExtractDiff.v (the
+# module the differential harness links). Neither states a theorem.
+EXTRACTION_V_FILES: tuple[str, ...] = ("Extract.v", "ExtractDiff.v")
 
 # Files whose theorems must all print "Closed under the global context".
 CLOSED_ONLY_FILES: tuple[str, ...] = (
@@ -206,10 +211,64 @@ REQUIRED_GAUGES_OPS: tuple[str, ...] = (
     "api_gauges_kill_pset_checked_hc",
     "api_gauges_start_call_checked_hc",
     "api_gauges_assign_cexp_hc",
+    # 5 decisions the verified-gauges adapter took natively: join/widen shortcut, assume list,
+    # assume-then-assign, optional-variable lookup
+    "api_gauges_join_checked_hc_fast",
+    "api_gauges_widen_checked_hc_fast",
+    "api_gauges_assume_list",
+    "api_gauges_assign_cexp_after_assume_hc",
+    "api_gauges_eval_opt_var",
 )
 
+# The values of the extracted module that a Frama-C file names
+# (dropin-integration/eva_plugins/verified_gauges/verified_gauges.ml): the roots of rocq/Extract.v, extracted
+# to gauges_core_rocq.ml. base_null0 is GaugesTypes.base_null, renamed by extraction because CvalTypes.base_null
+# is extracted too. rocq/ExtractDiff.v extracts gauges_diff_rocq.ml under the same directives: its 131 roots are
+# GaugesTypes.base_null and the 130 operations of REQUIRED_GAUGES_OPS that the differential harness runs, so
+# every root of Extract.v is one of them.
+FRAMA_C_FACING_VALUES: tuple[str, ...] = (
+    "base_null0",
+    "api_gb_equal",
+    "api_gv_base",
+    "api_gv_itv",
+    "api_state_values",
+    "api_state_loops",
+    "api_config_make",
+    "api_typ_int",
+    "api_typ_ptr",
+    "api_typ_other",
+    "api_dest_var",
+    "api_dest_bases",
+    "api_dest_top",
+    "api_gauges_ext_top",
+    "api_gauges_ext_empty",
+    "api_gauges_narrow_checked",
+    "api_gauges_enter_loop_checked",
+    "api_gauges_top_preserve_loops",
+    "api_gauges_gv_make_checked",
+    "api_mk_gauges_hc_hooks",
+    "api_gv_eqb",
+    "api_mc_cardinal",
+    "api_ps_empty",
+    "api_ps_of_list_hc",
+    "api_gauges_is_included_checked_hc",
+    "api_gauges_inc_checked_hc",
+    "api_gauges_leave_loop_checked_hc",
+    "api_gauges_kill_bases_checked_hc",
+    "api_gauges_kill_pset_checked_hc",
+    "api_gauges_start_call_checked_hc",
+    "api_gauges_join_checked_hc_fast",
+    "api_gauges_widen_checked_hc_fast",
+    "api_gauges_assume_list",
+    "api_gauges_assign_cexp_after_assume_hc",
+    "api_gauges_eval_opt_var",
+)
+
+EXTRACTED_MODULES: tuple[str, ...] = ("gauges_core_rocq", "gauges_diff_rocq")
+EXTRACTED_FILES: tuple[str, ...] = tuple(f"{m}.{ext}" for m in EXTRACTED_MODULES for ext in ("ml", "mli"))
+
 # Faithful transcriptions of the upstream code, exported for differential testing only. They are part of
-# the 125 exported operations but they are not verified operations: api_join_upstream and api_widen_upstream
+# the 130 exported operations but they are not verified operations: api_join_upstream and api_widen_upstream
 # are proved unsound (GaugesApi.api_join_upstream_unsound, GaugesApi.api_widen_upstream_unsound).
 UPSTREAM_VARIANT_OPS: tuple[str, ...] = (
     "api_fits_in_type_upstream",
@@ -508,9 +567,19 @@ def _load_diff_report() -> dict[str, Any]:
     return data
 
 
-def _mli_api_values() -> list[str]:
-    mli = (ROCQ_DIR / "extracted" / "gauges_core_rocq.mli").read_text(encoding="utf-8")
+def _mli_api_values(module: str = "gauges_diff_rocq") -> list[str]:
+    mli = (ROCQ_DIR / "extracted" / f"{module}.mli").read_text(encoding="utf-8")
     return re.findall(r"^val (api_[A-Za-z0-9_]+)\s*:", mli, re.M)
+
+
+def _extraction_roots(name: str) -> list[str]:
+    """The roots of the Extraction command that ends a .v file (qualified names included)."""
+    text = _rocq_source(name)
+    commands = re.findall(r'^Extraction\s+"[^"]+"', text, re.M)
+    assert len(commands) == 1, f"{name}: exactly one Extraction command expected"
+    body = text[text.index(commands[0]) + len(commands[0]) :].strip()
+    assert body.endswith("."), f"{name}: the Extraction command must end the file"
+    return body[:-1].split()
 
 
 def _witness_lines() -> dict[str, tuple[str, str, str | None]]:
@@ -633,7 +702,14 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     ):
         assert rdata[flag] is True, f"rocq_report.json: {flag} is not true"
     assert rdata["unexpected_axioms"] == []
-    assert rdata["exported_operations_count"] == len(REQUIRED_GAUGES_OPS)
+    # The roots of ExtractDiff.v: the 130 GaugesApi operations and GaugesTypes.base_null.
+    assert rdata["exported_operations_count"] == len(REQUIRED_GAUGES_OPS) + 1 == 131
+    assert rdata["diff_harness_operations"] == len(REQUIRED_GAUGES_OPS) + 1 == 131
+    assert rdata["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 35
+    assert rdata["extraction_directives_identical"] is True
+    assert isinstance(rdata["extraction_directive_count"], int) and rdata["extraction_directive_count"] > 0
+    blocks = rdata["core_blocks_in_diff_module"]
+    assert sorted(blocks) == ["ml", "mli"] and all(isinstance(v, int) and v > 0 for v in blocks.values())
     assert sorted(rdata["allowed_stdlib_reals_axioms"]) == sorted(ALLOWED_REALS_AXIOMS)
     assert sorted(rdata["upstream_compcert_parameters"]) == sorted(UPSTREAM_COMPCERT_PARAMETERS)
     assert isinstance(rdata["gauges_build_warning_count"], int) and rdata["gauges_build_warning_count"] >= 0
@@ -757,7 +833,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     assert composition["sibling_theories"] == list(SIBLING_THEORIES)
     assert composition["external_libraries"] == ["Stdlib", "Flocq", "compcert"]
     assert sorted(rdata["extracted_files"]) == sorted(
-        ["extracted/gauges_core_rocq.ml", "extracted/gauges_core_rocq.mli", *SHARED_SHIM_FILES]
+        [*(f"extracted/{name}" for name in EXTRACTED_FILES), *SHARED_SHIM_FILES]
     )
 
 
@@ -948,8 +1024,7 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/dune-project",
         *(f"rocq/{name}" for name in GAUGES_V_FILES),
         *(f"rocq/{name}" for name in SHARED_SHIM_FILES),
-        "rocq/extracted/gauges_core_rocq.ml",
-        "rocq/extracted/gauges_core_rocq.mli",
+        *(f"rocq/extracted/{name}" for name in EXTRACTED_FILES),
         "rocq/verify.sh",
         "rocq/rocq_report.json",
         "diff/c99_gauges_oracle.c",
@@ -967,7 +1042,7 @@ def test_prototype_layout_and_required_files() -> None:
     on_disk = sorted(p.name for p in ROCQ_DIR.glob("*.v"))
     assert on_disk == sorted(GAUGES_V_FILES), f"Unexpected .v file set: {on_disk}"
     extracted = sorted(p.name for p in (ROCQ_DIR / "extracted").iterdir())
-    assert extracted == ["gauges_core_rocq.ml", "gauges_core_rocq.mli"], f"Unexpected files in extracted/: {extracted}"
+    assert extracted == sorted(EXTRACTED_FILES), f"Unexpected files in extracted/: {extracted}"
 
     dune_src = (ROCQ_DIR / "dune").read_text(encoding="utf-8")
     assert "(name GaugesVerified)" in dune_src
@@ -1005,7 +1080,7 @@ def test_no_manual_compcert_mirrors() -> None:
         )
         assert not redefined, f"{name} redefines CompCert notions: {redefined}"
         # CompCert enters through the bridge only: the domain itself is stated on plain integers.
-        if name not in ("GaugesCompCertBridge.v", "Extract.v"):
+        if name not in ("GaugesCompCertBridge.v", *EXTRACTION_V_FILES):
             assert "compcert" not in src, f"{name} must not depend on CompCert"
 
 
@@ -1121,7 +1196,9 @@ def test_every_theorem_is_under_print_assumptions() -> None:
     assert set(directives) == theorems, (
         f"missing: {sorted(theorems - set(directives))}; extra: {sorted(set(directives) - theorems)}"
     )
-    assert not _theorem_names("Extract.v"), "Extract.v must not state theorems"
+    for name in EXTRACTION_V_FILES:
+        assert not _theorem_names(name) and not _lemma_names(name), f"{name} must not state theorems"
+    assert "Print Assumptions" not in _rocq_source("ExtractDiff.v"), "the axiom audit belongs to Extract.v"
     assert REALS_ONLY_THEOREMS <= theorems
     assert COMPCERT_PARAM_THEOREMS <= theorems
     assert not (REALS_ONLY_THEOREMS & COMPCERT_PARAM_THEOREMS)
@@ -1145,19 +1222,20 @@ def test_every_theorem_is_under_print_assumptions() -> None:
     header = "\n".join(raw.splitlines()[8:12])
     total = 0
     for name in GAUGES_V_FILES:
-        if name == "Extract.v":
+        if name in EXTRACTION_V_FILES:
             continue
         count = len(_theorem_names(name))
         total += count
         assert f"{name[:-2]} ({count})" in header, f"Extract.v header: stale theorem count for {name}"
     assert f"= {total} theorems" in header
-    assert total == len(theorems) == 379
+    assert total == len(theorems) == 384
 
 
 @pytest.mark.unit
-def test_extracted_ocaml_hygiene() -> None:
-    extracted_ml = ROCQ_DIR / "extracted" / "gauges_core_rocq.ml"
-    extracted_mli = ROCQ_DIR / "extracted" / "gauges_core_rocq.mli"
+@pytest.mark.parametrize("module", EXTRACTED_MODULES)
+def test_extracted_ocaml_hygiene(module: str) -> None:
+    extracted_ml = ROCQ_DIR / "extracted" / f"{module}.ml"
+    extracted_mli = ROCQ_DIR / "extracted" / f"{module}.mli"
     for path in (extracted_ml, extracted_mli):
         code = _strip_ocaml_comments(path.read_text(encoding="utf-8"))
         assert "Obj.magic" not in code, f"{path.name} must not contain Obj.magic"
@@ -1171,10 +1249,17 @@ def test_extracted_ocaml_hygiene() -> None:
     ml_code = _strip_ocaml_comments(extracted_ml.read_text(encoding="utf-8"))
     unsafe = sorted(set(re.findall(r"\b(Obj|Unix|Sys|Marshal|Printf|Format|Hashtbl|Array|Bytes|Q)\.", ml_code)))
     assert not unsafe, f"Extracted code references runtime modules outside the pure core: {unsafe}"
-    assert set(re.findall(r"\bZarith_shim\.([A-Za-z0-9_]+)", ml_code)) == EXTRACTED_ZARITH_NAMES
+    zarith_names = set(re.findall(r"\bZarith_shim\.([A-Za-z0-9_]+)", ml_code))
+    stdlib_names = set(re.findall(r"\bStdlib\.[A-Za-z_.]+", ml_code))
     # Stdlib.succ realizes the successor of nat. The modules Pos, Coq_Pos and Z used by the code are the
-    # ones the extraction itself defines in this file (Extraction Blacklist Z), not Zarith's.
-    assert set(re.findall(r"\bStdlib\.[A-Za-z_.]+", ml_code)) == {"Stdlib.succ"}
+    # ones the extraction itself defines in this file (Extraction Blacklist Z), not Zarith's. The module
+    # Frama-C links holds a subset of the definitions of the harness module (verify.sh gate 4).
+    if module == "gauges_diff_rocq":
+        assert zarith_names == EXTRACTED_ZARITH_NAMES
+        assert stdlib_names == {"Stdlib.succ"}
+    else:
+        assert zarith_names <= EXTRACTED_ZARITH_NAMES
+        assert stdlib_names <= {"Stdlib.succ"}
     used_modules = set(re.findall(r"\b([A-Z][A-Za-z0-9_]*)\.[a-z_]", ml_code)) - {"Stdlib", "Zarith_shim"}
     defined_modules = set(re.findall(r"^module ([A-Z][A-Za-z0-9_]*) =", ml_code, re.M))
     assert used_modules <= defined_modules, f"modules used but not defined here: {used_modules - defined_modules}"
@@ -1182,18 +1267,25 @@ def test_extracted_ocaml_hygiene() -> None:
     for stub in INEXACT_EXTRACTION_STUBS:
         assert stub not in ml_code, f"inexact extraction stub {stub} reached the extracted code"
     # The only occurrences of "(fun _ -> 0)" are the two exact arms of Z.to_nat.
-    assert ml_code.count("(fun _ -> 0)") == 2 and "(fun p -> Pos.to_nat p)\n      (fun _ -> 0)" in ml_code
+    if module == "gauges_diff_rocq":
+        assert ml_code.count("(fun _ -> 0)") == 2 and "(fun p -> Pos.to_nat p)\n      (fun _ -> 0)" in ml_code
+    else:
+        assert ml_code.count("(fun _ -> 0)") in (0, 2)
+        assert "(fun _ -> 0)" not in ml_code or "(fun p -> Pos.to_nat p)\n      (fun _ -> 0)" in ml_code
 
     rdata = _load_rocq_report()
-    assert rdata["extracted_sha256"] == {
-        "extracted/gauges_core_rocq.ml": _sha256(extracted_ml),
-        "extracted/gauges_core_rocq.mli": _sha256(extracted_mli),
-    }, "the committed extraction is not the one verify.sh audited"
+    assert sorted(rdata["extracted_sha256"]) == sorted(f"extracted/{name}" for name in EXTRACTED_FILES)
+    assert rdata["extracted_sha256"][f"extracted/{module}.ml"] == _sha256(extracted_ml), (
+        "the committed extraction is not the one verify.sh audited"
+    )
+    assert rdata["extracted_sha256"][f"extracted/{module}.mli"] == _sha256(extracted_mli), (
+        "the committed extraction is not the one verify.sh audited"
+    )
 
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_GAUGES_OPS) == 125
+    assert len(REQUIRED_GAUGES_OPS) == 130
     assert len(set(REQUIRED_GAUGES_OPS)) == len(REQUIRED_GAUGES_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_GAUGES_OPS)
     assert sorted(op for op in REQUIRED_GAUGES_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -1202,12 +1294,13 @@ def test_api_surface_is_counted_consistently() -> None:
     assert len(set(mli_values)) == len(mli_values)
     assert sorted(mli_values) == sorted(REQUIRED_GAUGES_OPS)
 
-    extract_src = _rocq_source("Extract.v")
-    extraction = re.search(r'Extraction "gauges_core_rocq\.ml"(.*?)\.\s*\Z', extract_src, re.S)
-    assert extraction, "Extract.v has no Extraction command for gauges_core_rocq.ml"
+    extract_src = _rocq_source("ExtractDiff.v")
+    extraction = re.search(r'Extraction "gauges_diff_rocq\.ml"(.*?)\.\s*\Z', extract_src, re.S)
+    assert extraction, "ExtractDiff.v has no Extraction command for gauges_diff_rocq.ml"
     listed = re.findall(r"\bGaugesApi\.(api_[A-Za-z0-9_]+)", extraction.group(1))
     assert listed == list(REQUIRED_GAUGES_OPS), "Extraction command and REQUIRED_GAUGES_OPS differ"
-    assert len(extraction.group(1).split()) == len(listed), "the Extraction command lists non-API values"
+    others = [x for x in extraction.group(1).split() if not x.startswith("GaugesApi.")]
+    assert others == ["GaugesTypes.base_null"], f"the Extraction command lists other non-API values: {others}"
 
     api_src = _rocq_source("GaugesApi.v")
     defined = re.findall(r"^\s*Definition\s+(api_[A-Za-z0-9_]+)", api_src, re.M)
@@ -1219,11 +1312,42 @@ def test_api_surface_is_counted_consistently() -> None:
         assert f"{op}_sound" not in api_theorems, f"{op} must not carry a soundness theorem"
 
     probe_src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
-    assert "module GC = Gauges_core_rocq" in probe_src
+    assert "module GC = Gauges_diff_rocq" in probe_src
     for op in ("api_join", "api_join_upstream", "api_widen", "api_widen_upstream", "api_inc", "api_leave_loop"):
         assert f"GC.{op}" in probe_src, f"diff_probe.ml does not call GC.{op}"
 
-    assert _load_rocq_report()["exported_operations_count"] == len(mli_values)
+    # The exported operations are the roots of ExtractDiff.v: these api_* values and GaugesTypes.base_null.
+    assert _load_rocq_report()["exported_operations_count"] == len(mli_values) + 1
+
+
+@pytest.mark.unit
+def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> None:
+    core = _extraction_roots("Extract.v")
+    diff = _extraction_roots("ExtractDiff.v")
+    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 35
+    assert diff == ["GaugesTypes.base_null", *(f"GaugesApi.{op}" for op in REQUIRED_GAUGES_OPS)]
+    assert len(diff) == len(set(diff)) == 131
+    # base_null0 is GaugesTypes.base_null; every other Frama-C-facing value is a GaugesApi operation that the
+    # harness module extracts too.
+    assert [name for name in FRAMA_C_FACING_VALUES if not name.startswith("api_")] == ["base_null0"]
+    assert sorted(core) == sorted(
+        ["GaugesTypes.base_null", *(f"GaugesApi.{op}" for op in FRAMA_C_FACING_VALUES if op.startswith("api_"))]
+    )
+    # Every root of Extract.v is a root of ExtractDiff.v (verify.sh gate 4 checks it on the build too).
+    assert set(core) <= set(diff)
+
+    core_ml = (ROCQ_DIR / "extracted" / "gauges_core_rocq.ml").read_text(encoding="utf-8")
+    core_mli = (ROCQ_DIR / "extracted" / "gauges_core_rocq.mli").read_text(encoding="utf-8")
+    declared = set(re.findall(r"^val ([a-z_][A-Za-z0-9_']*)\s*:", core_mli, re.M))
+    assert not set(FRAMA_C_FACING_VALUES) - declared, sorted(set(FRAMA_C_FACING_VALUES) - declared)
+    assert "type base_id0 = base_id" in core_ml and "let base_null0 =\n  base_null\n" in core_ml
+
+    # Both files state the same extraction directives (verify.sh gate 4 checks it on the build too).
+    def directives(name: str) -> list[str]:
+        sentences = [" ".join(x.split()) for x in re.split(r"\.\s*\n", _rocq_source(name))]
+        return [x for x in sentences if x.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+    assert directives("Extract.v") and directives("Extract.v") == directives("ExtractDiff.v")
 
 
 @pytest.mark.unit
@@ -1241,8 +1365,8 @@ def test_rocq_report_green() -> None:
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
     # The figures of the brief of this domain, pinned.
-    assert rdata["theorem_count"] == 379
-    assert rdata["closed_under_global_context_count"] == 352
+    assert rdata["theorem_count"] == 384
+    assert rdata["closed_under_global_context_count"] == 357
     assert rdata["stdlib_reals_only_count"] == 10
     assert rdata["stdlib_reals_and_compcert_count"] == 17
     assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 42
@@ -1442,8 +1566,10 @@ def test_docs_figures_match_reports() -> None:
         "CompCert-parameter theorems": rdata["stdlib_reals_and_compcert_count"],
         "Rocq LoC": rdata["rocq_loc_total"],
         "bridge theorems": rdata["compcert_bridge"]["bridge_theorem_count"],
-        "extracted .ml LoC": rdata["ocaml_loc"]["extracted/gauges_core_rocq.ml"],
-        "extracted .mli LoC": rdata["ocaml_loc"]["extracted/gauges_core_rocq.mli"],
+        "extracted core .ml LoC": rdata["ocaml_loc"]["extracted/gauges_core_rocq.ml"],
+        "extracted core .mli LoC": rdata["ocaml_loc"]["extracted/gauges_core_rocq.mli"],
+        "extracted diff .ml LoC": rdata["ocaml_loc"]["extracted/gauges_diff_rocq.ml"],
+        "extracted diff .mli LoC": rdata["ocaml_loc"]["extracted/gauges_diff_rocq.mli"],
         "oracle programs": part_b["programs"],
         "oracle records": part_b["records"],
         "oracle program points": part_b["program_points"],

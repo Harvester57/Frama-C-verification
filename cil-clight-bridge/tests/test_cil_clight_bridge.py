@@ -3,7 +3,10 @@
 Validates:
 - rocq_report.json (0 Admitted, 0 unexpected axioms, 0 unsafe OCaml constructs,
   fresh extraction reproducibility, zarith_shim parity with fval-verified,
-  202/202 audited theorems, 23 negative witnesses, 36 exported ops)
+  257/257 audited theorems, 23 negative witnesses, 38 exported ops, F3 CIAlloc
+  concrete semantics and positive witness)
+- certc_corpus_rate.json (offline end-to-end fc-certc certification rate across
+  upstream ptests and realworld-benchmark)
 - certc_report.json (5/5 flagship showcase + 3/3 real-world open-source C modules
   + 2/2 Multi-TU projects + 12/12 3-architecture cross-compilation matrix with
   ELF header verification and QEMU/cross-GCC bit-exact parity + adversarial
@@ -84,12 +87,15 @@ def test_rocq_report_integrity() -> None:
     reals_n = int(report["stdlib_reals_only_count"])
     compcert_n = int(report["stdlib_reals_and_compcert_count"])
 
-    assert theorems >= 255
+    assert theorems >= 257
     assert total == theorems + lemmas
     assert checked == theorems
     assert closed_n + reals_n + compcert_n == theorems
     assert int(report["negative_witness_count"]) >= 23
     assert int(report["exported_operations_count"]) == 38
+    assert "CertifiedEvaAllocSound.v" in report["theorems_by_file"]
+    assert "CertifiedEvaAllocWitness.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaAllocWitness.v"]) >= 2
     assert "MultiTuIdExtern.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["MultiTuIdExtern.v"]) >= 6
     assert "MultiTuLink.v" in report["theorems_by_file"]
@@ -700,6 +706,102 @@ def test_fc_certc_glue_error_classification(tmp_path: pathlib.Path) -> None:
     parsed_cl = fc_mod.parse_validator_verdict(missing, parse_res, mode="multi_tu")
     assert parsed_cl["error_kind"] == "ParseClightError"
     assert "parse_clight: undeclared temporary '$99'" in parsed_cl["parser_error"]
+
+
+def test_f3_cialloc_fix_and_positive_witness() -> None:
+    checker_v = (ROCQ_DIR / "CertifiedEvaChecker.v").read_text(encoding="utf-8")
+    alloc_sound_v = (ROCQ_DIR / "CertifiedEvaAllocSound.v").read_text(encoding="utf-8")
+    witness_v = (ROCQ_DIR / "CertifiedEvaAllocWitness.v").read_text(encoding="utf-8")
+    extract_v = (ROCQ_DIR / "Extract.v").read_text(encoding="utf-8")
+    rocq = _load_json(ROCQ_DIR / "rocq_report.json")
+    tcb = TCB_AUDIT_PATH.read_text(encoding="utf-8")
+
+    # Concrete CStep_alloc transition in cfg_step + base_id freshness guard
+    assert "| CStep_alloc :" in checker_v
+    assert "Mem.alloc m 0 byte_size" in checker_v
+    assert "ae_base_fresh" in checker_v
+    assert "Definition mb_alloc_update" in alloc_sound_v
+    assert "Definition mem_ptrs_valid" in alloc_sound_v
+
+    # Concrete non-vacuous positive witness through CIAlloc
+    assert "Theorem positive_witness_cialloc_checker_accepts" in witness_v
+    assert "Theorem positive_witness_cialloc_body_reachable_and_safe" in witness_v
+    assert "Print Assumptions CertifiedEvaAllocWitness.positive_witness_cialloc_checker_accepts." in extract_v
+    assert "Print Assumptions CertifiedEvaAllocWitness.positive_witness_cialloc_body_reachable_and_safe." in extract_v
+    assert (
+        "CertifiedEvaAllocWitness.positive_witness_cialloc_checker_accepts"
+        in rocq["closed_under_global_context_theorems"]
+    )
+    assert (
+        "CertifiedEvaAllocWitness.positive_witness_cialloc_body_reachable_and_safe"
+        in rocq["stdlib_reals_and_compcert_theorems"]
+    )
+
+    # Intraprocedural CICall boundary explicitly documented
+    assert "CStep_alloc" in tcb
+    assert "CStep_call" in tcb
+    assert "CertifiedEvaAllocWitness.v" in tcb
+
+
+def test_certc_corpus_rate_report() -> None:
+    script_path = BRIDGE_ROOT / "scripts" / "measure_corpus_rate.py"
+    assert script_path.is_file(), f"Missing measurement script: {script_path}"
+
+    report = _load_json(REPORTS_DIR / "certc_corpus_rate.json")
+    assert report["schema_version"] == "1.0"
+    assert report["arch"] == "x86_64"
+    assert report["target"] == "x86_64-linux"
+    assert str(report["image"]) == "framac-certc:local"
+    assert str(report["image_digest"]).startswith("sha256:")
+    assert len(str(report["image_digest"]).split(":", 1)[1]) == 64
+    assert str(report["realworld_corpus_image_digest"]).startswith("sha256:")
+    assert len(str(report["realworld_corpus_image_digest"]).split(":", 1)[1]) == 64
+
+    ptests = report["ptests"]
+    rw = report["realworld_benchmark"]
+    assert isinstance(ptests, dict) and isinstance(rw, dict)
+
+    def _check_bucket(obj: dict[str, Any]) -> None:
+        total = int(obj["total_files"])
+        cert = int(obj["certified"])
+        rej = int(obj["rejected"])
+        errs = int(obj["errors"])
+        touts = int(obj["timeouts"])
+        eva = int(obj["certified_eva_certified"])
+        assert total > 0
+        assert cert + rej + errs + touts == total
+        assert 0 <= eva <= cert
+        expected_pct = round(100.0 * cert / total, 1)
+        assert float(obj["certification_rate_pct"]) == expected_pct
+        reasons = obj["rejection_reasons"]
+        assert isinstance(reasons, dict)
+        assert sum(int(v) for v in reasons.values()) == rej + errs + touts
+
+    _check_bucket(report)
+    _check_bucket(ptests)
+    _check_bucket(rw)
+
+    # Top-level totals must equal ptests + realworld_benchmark
+    for key in ("total_files", "certified", "rejected", "errors", "timeouts", "certified_eva_certified"):
+        assert int(report[key]) == int(ptests[key]) + int(rw[key]), f"Top-level mismatch on {key}"
+
+    assert len(ptests["certified_files"]) == int(ptests["certified"])
+    assert len(ptests["certified_eva_files"]) == int(ptests["certified_eva_certified"])
+    assert sum(int(v["total_files"]) for v in ptests["by_subdirectory"].values()) == int(ptests["total_files"])
+
+    assert len(rw["certified_files"]) == int(rw["certified"])
+    assert len(rw["targets"]) == int(rw["total_files"])
+    assert int(rw["total_files"]) == 19
+
+    # README parity with certc_corpus_rate.json
+    readme = README_PATH.read_text(encoding="utf-8")
+    assert "certc_corpus_rate.json" in readme
+    assert "measure_corpus_rate.py" in readme
+    assert f"| {ptests['total_files']} | {ptests['certified']} | {ptests['rejected']} |" in readme
+    assert f"| {ptests['certification_rate_pct']}% |" in readme
+    assert f"| {rw['total_files']} | {rw['certified']} | {rw['rejected']} |" in readme
+    assert f"| {rw['certification_rate_pct']}% |" in readme
+    assert f"| **{report['total_files']}** | **{report['certified']}** | **{report['rejected']}** |" in readme
 
 
 def test_repo_hygiene_lf_no_emoji_no_caches() -> None:

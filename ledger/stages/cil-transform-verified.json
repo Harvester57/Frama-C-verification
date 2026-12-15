@@ -7,7 +7,7 @@
   "extracted_modules": [
    "Cil_transform_core_rocq"
   ],
-  "files_naming_a_module": 4,
+  "files_naming_a_module": 3,
   "layers": [
    "cil_acsl_full_v8_patch",
    "glue_v10_patch",
@@ -16,8 +16,6 @@
  },
  "hook_tables": {
   "functions_named": [
-   "Cil_transform_core_rocq.api_collapse",
-   "Cil_transform_core_rocq.api_lower",
    "Cil_transform_core_rocq.copy_name_fixed",
    "Cil_transform_core_rocq.holds_all",
    "Cil_transform_core_rocq.inline_req_annot_fixed",
@@ -28,7 +26,7 @@
    "Cil_transform_core_rocq.sf_fixed",
    "Cil_transform_core_rocq.unroll_annot_fixed"
   ],
-  "rows": 9
+  "rows": 8
  },
  "number": 41,
  "operations": {

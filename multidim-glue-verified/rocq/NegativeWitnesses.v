@@ -354,8 +354,11 @@ Proof. intros x ex e e' d k. apply be_linearity_sound. Qed.
 (** 8. oracle_addrof_crash (directly on [bexp] and [api_glue_co_eval_exp])    *)
 (** ========================================================================= *)
 
+(** The oracle answers an interval for every expression, and under a sound
+    variable oracle that interval contains the expression's value. *)
 Definition oracle_total_spec (orc : oracle -> bexp -> option IvalSpec.itv) : Prop :=
-  forall o ex, orc o ex <> None.
+  forall o e ex, oracle_sound o e ->
+    exists i, orc o ex = Some i /\ IvalSpec.gamma i (be_eval e ex).
 
 (** Upstream [Cell_oracle.default_oracle] (cell_oracle.ml:42-45): aborts
     ([None]) on [AddrOf], [StartOf], [AddrDiff], and unsupported nodes. *)
@@ -374,11 +377,17 @@ Fixpoint co_eval_exp_upstream (o : oracle) (ex : bexp) : option IvalSpec.itv :=
   end.
 
 Theorem refute_oracle_addrof_crash : ~ oracle_total_spec co_eval_exp_upstream.
-Proof. intros H. apply (H o_top w_addrdiff). reflexivity. Qed.
+Proof.
+  intros H. destruct (H o_top (fun _ => 0) w_addrdiff (o_top_sound _)) as [i [Hi _]].
+  cbv in Hi. discriminate Hi.
+Qed.
 
 Theorem fixed_oracle_addrof_crash_satisfies_spec :
   oracle_total_spec (fun o ex => Some (api_glue_co_eval_exp o ex)).
-Proof. intros o ex. discriminate. Qed.
+Proof.
+  intros o e ex Ho. exists (api_glue_co_eval_exp o ex). split; [reflexivity |].
+  exact (co_eval_exp_sound o e ex Ho).
+Qed.
 
 (** ========================================================================= *)
 (** 9. narrow_drops_referers (design / latent defect in cell_memory.ml:395)   *)

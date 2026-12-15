@@ -16,7 +16,6 @@
  "hook_tables": {
   "functions_named": [
    "Kernel_stdlib_aux_core_rocq.api_ana_exn_dispatch",
-   "Kernel_stdlib_aux_core_rocq.api_ana_expand_destructors",
    "Kernel_stdlib_aux_core_rocq.api_ana_find_offset",
    "Kernel_stdlib_aux_core_rocq.api_ana_logic_deps_pred",
    "Kernel_stdlib_aux_core_rocq.api_ana_loop_annot_target",
@@ -47,7 +46,7 @@
    "Kernel_stdlib_aux_core_rocq.service_graph_compute_verified",
    "Kernel_stdlib_aux_core_rocq.vPAR_ID"
   ],
-  "rows": 20
+  "rows": 19
  },
  "number": 48,
  "operations": {

@@ -1515,12 +1515,20 @@ Fixpoint expr_deps (dm : dep_map) (e : sym_expr) : zone :=
   end.
 
 (** Soundness of a dependency map on a concrete state: every lvalue read
-    location [(b, ofs)] is covered by [expr_deps dm lv]. *)
+    location [(b, ofs)] with a non-negative base is covered by
+    [expr_deps dm lv]. Well-formed zones only describe bases [>= 0]
+    ([gamma_zone_nonneg]), so cells of negative bases are outside every
+    well-formed zone and the guard [0 <= b] restricts the statement to the
+    cells a zone can describe. Without it no map is sound in any state:
+    [ELVar (-1) ty vol] is unbound for some [ty], and [z_top] does not
+    cover base [-1]. *)
 Definition dep_map_sound (dm : dep_map) (st : cstate) : Prop :=
   (forall vid ty vol,
+     0 <= vid ->
      gamma_zone (expr_deps dm (ELVar vid ty vol)) vid 0) /\
   (forall ptr ty vol b ofs,
      eval_sym_expr st ptr = Some (CVPtr b ofs) ->
+     0 <= b ->
      gamma_zone (expr_deps dm (ELMem ptr ty vol)) b ofs).
 
 (** Concrete states agree outside zone [z]. *)
@@ -1568,16 +1576,36 @@ Proof.
   - exact (proj1 IHe).
 Qed.
 
-(** Frame separation theorem: if [st1] and [st2] agree outside [zw], and
-    [expr_deps dm e] is disjoint from [zw], then [eval_sym_expr st1 e = eval_sym_expr st2 e]. *)
+(** The empty dependency map is sound in every concrete state: every
+    lvalue maps to [z_top], which covers every cell of a non-negative base.
+    So [dep_map_sound] is satisfiable. *)
+Theorem dep_empty_sound : forall st, dep_map_sound dep_empty st.
+Proof.
+  intro st. split.
+  - intros vid ty vol Hv. exact Hv.
+  - intros ptr ty vol b ofs _ Hb.
+    assert (Hf : dep_find (ELMem ptr ty vol) dep_empty = None) by reflexivity.
+    change (gamma_zone
+              (z_join (match dep_find (ELMem ptr ty vol) dep_empty with
+                       | Some z => z | None => z_top end)
+                      (expr_deps dep_empty ptr)) b ofs).
+    rewrite Hf.
+    apply z_join_sound;
+      [exact z_top_wf | exact (expr_deps_wf dep_empty ptr dep_empty_wf) | left; exact Hb].
+Qed.
+
+(** Frame separation theorem: if [st1] and [st2] agree outside the
+    well-formed zone [zw], and [expr_deps dm e] is disjoint from [zw], then
+    [eval_sym_expr st1 e = eval_sym_expr st2 e]. *)
 Theorem eval_sym_expr_frame : forall dm st1 st2 zw e,
   wf_dep_map dm ->
+  wf_zone zw ->
   dep_map_sound dm st1 ->
   cstate_agree_outside zw st1 st2 ->
   zones_disjoint (expr_deps dm e) zw ->
   eval_sym_expr st1 e = eval_sym_expr st2 e.
 Proof.
-  intros dm st1 st2 zw e Hw [Hsvar Hsmem] Hagree.
+  intros dm st1 st2 zw e Hw Hwzw [Hsvar Hsmem] Hagree.
   cut ((zones_disjoint (expr_deps dm e) zw -> eval_sym_expr st1 e = eval_sym_expr st2 e) /\
        match e with
        | ELMem p _ _ =>
@@ -1587,7 +1615,8 @@ Proof.
   { intros [H _]. exact H. }
   induction e; simpl; split; try exact I; intro Hdisj; try reflexivity.
   - apply Hagree. intro Hzw.
-    apply (Hdisj vid 0); [apply Hsvar | exact Hzw].
+    apply (Hdisj vid 0); [| exact Hzw].
+    exact (Hsvar vid ty vol (gamma_zone_nonneg zw vid 0 Hwzw Hzw)).
   - destruct IHe as [IHp _].
     assert (Hdisj_p : zones_disjoint (expr_deps dm e) zw).
     { destruct (dep_find (ELMem e ty vol) dm) eqn:Ef.
@@ -1600,7 +1629,7 @@ Proof.
     destruct v as [? ? ? | ? ? | b_ptr o_ptr]; try reflexivity.
     apply Hagree. intro Hzw.
     apply (Hdisj b_ptr o_ptr); [| exact Hzw].
-    exact (Hsmem e ty vol b_ptr o_ptr Ev).
+    exact (Hsmem e ty vol b_ptr o_ptr Ev (gamma_zone_nonneg zw b_ptr o_ptr Hwzw Hzw)).
   - exact (proj1 IHe Hdisj).
   - destruct e; try reflexivity.
     rewrite <- (proj2 IHe Hdisj). reflexivity.

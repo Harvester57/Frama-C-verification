@@ -1,6 +1,6 @@
 # Adapter Notes: `verified-gauges` (`Gauges_core`)
 
-This file audits the thin, unverified OCaml adapter [`./verified_gauges.ml`](./verified_gauges.ml) (`421` lines) connecting Frama-C Eva to the Rocq-verified core [`../../../gauges-verified/rocq/extracted/gauges_core_rocq.ml`](../../../gauges-verified/rocq/extracted/gauges_core_rocq.ml) (see [`../../../gauges-verified/README.md`](../../../gauges-verified/README.md) and [`../../../gauges-verified/TCB_AUDIT.md`](../../../gauges-verified/TCB_AUDIT.md)) and the shared marshaling bridge [`../common/dropin_bridge.ml`](../common/dropin_bridge.ml).
+This file audits the thin, unverified OCaml adapter [`./verified_gauges.ml`](./verified_gauges.ml) (`424` lines) connecting Frama-C Eva to the Rocq-verified core [`../../../gauges-verified/rocq/extracted/gauges_core_rocq.ml`](../../../gauges-verified/rocq/extracted/gauges_core_rocq.ml) (see [`../../../gauges-verified/README.md`](../../../gauges-verified/README.md) and [`../../../gauges-verified/TCB_AUDIT.md`](../../../gauges-verified/TCB_AUDIT.md)) and the shared marshaling bridge [`../common/dropin_bridge.ml`](../common/dropin_bridge.ml).
 
 ## (a) Boundary Table (Core vs. Adapter Glue)
 
@@ -27,3 +27,12 @@ Replayed against Frama-C 35.0~~dev (`5/5` cases pass, `0` control regressions, `
 - **Variable-validity (`Base.Variable _`) bases:** rejected by `api_gauges_gv_make_checked`, matching native `sanitize_v`.
 - **Non-natural duplicate loop entry:** `api_gauges_enter_loop_checked` falls back to `GSTop` to preserve `NoDup (map fst gs_loops)`.
 - **Call mode:** only the shipped `IntraproceduralNonReferenced` mode is implemented (non-global, non-address-taken scalars).
+
+## (d) Results not computed by the core
+
+The wiring audit (`tools/ledger/wiring_audit.ml`) follows every result of a value of the adapter back to a call of the extracted core, through named converters. The values below have at least one result that it does not follow to the core; each is listed with what that result is.
+
+- `pset_of_hptset`, `gval_of_v`: input converters from Frama-C's base sets and values (memoised; a value that is not a single base gives `None`).
+- `pp_state`: printer.
+- `is_included` answers true without calling the core when the two states are equal (`a == b`): inclusion is reflexive.
+- The equality callbacks the adapter passes to the core (`( == )` in the hash-consing hooks and in the `*_fast` operations) are assumed to imply structural equality at run time; the theorems of the `*_fast` operations take `forall a b, eq a b = true -> a = b` as a premise.

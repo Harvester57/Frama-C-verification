@@ -10,9 +10,9 @@
 > - The abstract value is one interval with a congruence; it has no finite-set form and no floating-point form. (`itv` in [`IvalSpec.v`](./rocq/IvalSpec.v))
 > - Concretization ranges over mathematical integers; a machine integer width is an explicit argument of the cast operation and not part of the abstract value. (`cast` in [`IvalArith.v`](./rocq/IvalArith.v))
 >
-> **Operations:** `45` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `2` class A1, `2` class B, `40` class C; `1` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
+> **Operations:** `34` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). The extracted files of this stage changed after the verified fork was measured: no class is computed until the measurement is taken again (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
-> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-14` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-15`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->
@@ -20,7 +20,7 @@
 Isolated dual-track formal verification prototype implementing and proving the full Frama-C integer congruence-interval abstract domain (`Int_interval` + core `Ival` backward, bitwise, shift, and bit-extraction transfer functions — **32 exported operations** across Milestone 1 and Milestone 2) with zero modifications to Frama-C itself.
 
 - **Track A (Cameleer + GOSPEL + Why3):** [`./docker/Dockerfile.cameleer`](./docker/Dockerfile.cameleer), [`./cameleer/z_spec.mli`](./cameleer/z_spec.mli), [`./cameleer/ival_core.ml`](./cameleer/ival_core.ml), [`./cameleer/verify.sh`](./cameleer/verify.sh), [`./cameleer/cameleer_report.json`](./cameleer/cameleer_report.json)
-- **Track B (Rocq 9.2 + Upstream CompCert 3.18 Bridge + Zarith Extraction):** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq), [`./rocq/IvalSpec.v`](./rocq/IvalSpec.v), [`./rocq/IvalLattice.v`](./rocq/IvalLattice.v), [`./rocq/IvalArith.v`](./rocq/IvalArith.v), [`./rocq/IvalBackward.v`](./rocq/IvalBackward.v), [`./rocq/IvalBitwise.v`](./rocq/IvalBitwise.v), [`./rocq/IvalExtended.v`](./rocq/IvalExtended.v), [`./rocq/IvalReduce.v`](./rocq/IvalReduce.v), [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v), [`./rocq/IvalCompCertBridge.v`](./rocq/IvalCompCertBridge.v), [`./rocq/Extract.v`](./rocq/Extract.v), [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/extracted/ival_core_rocq.ml`](./rocq/extracted/ival_core_rocq.ml), [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
+- **Track B (Rocq 9.2 + Upstream CompCert 3.18 Bridge + Zarith Extraction):** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq), [`./rocq/IvalSpec.v`](./rocq/IvalSpec.v), [`./rocq/IvalLattice.v`](./rocq/IvalLattice.v), [`./rocq/IvalArith.v`](./rocq/IvalArith.v), [`./rocq/IvalBackward.v`](./rocq/IvalBackward.v), [`./rocq/IvalBitwise.v`](./rocq/IvalBitwise.v), [`./rocq/IvalExtended.v`](./rocq/IvalExtended.v), [`./rocq/IvalReduce.v`](./rocq/IvalReduce.v), [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v), [`./rocq/IvalCompCertBridge.v`](./rocq/IvalCompCertBridge.v), [`./rocq/Extract.v`](./rocq/Extract.v), [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v), [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/extracted/ival_core_rocq.ml`](./rocq/extracted/ival_core_rocq.ml), [`./rocq/extracted/ival_diff_rocq.ml`](./rocq/extracted/ival_diff_rocq.ml), [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential Harness & Real C99 Oracle:** [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/c99_oracle.c`](./diff/c99_oracle.c), [`./diff/run_diff.sh`](./diff/run_diff.sh), [`./diff/diff_report.json`](./diff/diff_report.json)
 - **Host & Docker Test Suite:** [`./tests/test_ival_verified.py`](./tests/test_ival_verified.py)
 - **Detailed Head-to-Head Comparison & TCB Audit:** [`./COMPARISON.md`](./COMPARISON.md)
@@ -37,7 +37,28 @@ Both tracks export the exact same pure OCaml + Zarith `IVAL_CORE` signature (zer
 - **Milestone 1 — Forward Arithmetic & Casts (12):** `neg`, `abs`, `add_singleton_int`, `add`, `sub`, `scale`, `mul`, `div` (C99 truncating toward zero), `ediv` (Euclidean, non-negative remainder for all nonzero divisors), `c_rem` (C99 remainder), `complement_under` (under-approximation), `cast` (signed/unsigned two's-complement truncation for `size >= 1`)
 - **Milestone 1 — Comparisons & Backward Operators (3):** `forward_comp`, `backward_comp_left`, `backward_mult_int_left`
 - **Milestone 2 — Bitwise, Shift & Bit-Extraction Operators (8):** `bitwise_signed_not` (`-x - 1`), `bitwise_unsigned_not` (`cast size false (-x - 1)`), `bitwise_and`, `bitwise_or`, `bitwise_xor`, `shift_left` (filters negative shifts, OOM-safe cap), `shift_right` (arithmetic shift right `floor(x / 2^y)`), `extract_bits` (`(x >> start) mod 2^(stop - start + 1)`)
-- **Wave 1 Track B Extensions (13 additional exports, 45 total in `ival_core_rocq.ml{,i}`):** `wf_bool`, `make_or_bottom`, `cardinal`, `cardinal_zero_or_one`, `intersects`, `link` (gap-checked under-approx union), `add_under`, `scale_div`, `scale_div_under`, `scale_rem`, `subdivide`, `reduce_sign`, `reduce_bit`
+- **Wave 1 Track B Extensions (13 additional exports, 45 total; with `diff_if_one`, 46 in the harness module `ival_diff_rocq.ml{,i}`):** `wf_bool`, `make_or_bottom`, `cardinal`, `cardinal_zero_or_one`, `intersects`, `link` (gap-checked under-approx union), `add_under`, `scale_div`, `scale_div_under`, `scale_rem`, `subdivide`, `reduce_sign`, `reduce_bit`
+
+---
+
+## What Frama-C Links and What the Harness Links
+
+Two extraction commands share one set of directives:
+
+- [`./rocq/Extract.v`](./rocq/Extract.v) extracts `ival_core_rocq.ml{,i}`, the module the fork links: the 34 operations that `int_interval.ml` and `ival.ml` call (`dropin-integration/kernel_v11_patch`), including `diff_if_one`, which `Int_interval.diff_if_one` calls. It holds the axiom audit (`Print Assumptions`).
+- [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) extracts `ival_diff_rocq.ml{,i}`, the module the differential harness links: those 34 and the 12 operations no Frama-C file calls (`make`, `sub`, `forward_comp`, `backward_comp_left`, the five bitwise operations, `shift_left`, `shift_right`, `extract_bits`). It states no theorem.
+
+[`./rocq/verify.sh`](./rocq/verify.sh) checks that both files state the same extraction directives, that every definition of `ival_core_rocq.{ml,mli}` appears verbatim in `ival_diff_rocq.{ml,mli}` (so the harness runs the code Frama-C links), and the signatures of both modules.
+
+**Conversions.** `int_interval.ml` keeps Frama-C's record `{min; max; rem; modu}` (its `Datatype`, hashing and `-save`/`-load` representation) and converts to and from the core's `itv` by copying the four fields. [`./diff/diff_probe.ml`](./diff/diff_probe.ml) checks both round trips on grid, random and computed values (`conversion_round_trips` in [`./diff/diff_report.json`](./diff/diff_report.json)); the core side is checked with `wf_bool`, whose relation to the well-formedness predicate is `wf_bool_iff` in [`./rocq/IvalExtended.v`](./rocq/IvalExtended.v). No Rocq statement relates Frama-C's record to `itv`: Frama-C's types are outside the model, and the round trips are the evidence for the conversion.
+
+**Native paths that remain (named limitations).**
+
+- `Int_val` operations do not reach these operations: the verified tail of `int_val.ml` sends every `Int_val` operation to `Cvalue_core_rocq` (`cvalue-verified`). The `Int_interval` functions that call `Ival_core_rocq` (`add`, `mul`, `join`, `cast`, ...) remain the interface of `int_interval.ml`, called by the reproducer probes of `dropin-integration/kernel_patch` and `dropin-integration/kernel_v11_patch`; the native `Int_val` bodies that the tail shadowed are deleted.
+- `Ival.backward_mult_int_left` calls the core, but its Eva caller (`_backward_mult` in `cvalue_backward.ml`) is unused upstream, so no analysis reaches it.
+- `Int_interval.make` and `check` stop with `Kernel.fatal` on an ill-formed interval, as upstream does; that branch computes no value.
+- Some results are built by Frama-C code beside the core's: `Int_interval.widen` returns its second argument when both arguments are equal, before calling the core; `Ival.backward_mult_int_left` answers `` `Value None `` (no reduction) when `right` has no bound, without calling the core; and the core's `Bottom` and `Value` are rewrapped as Frama-C's `` `Bottom `` and `` `Value ``.
+- Small sets keep Frama-C's `Int_set.t` representation: `int_val.ml` reads them with the native accessors of `int_set.ml` (`min`, `max`, `cardinal`, `fold`, the constants), and the operations on them go through `Cvalue_core_rocq`.
 
 ---
 

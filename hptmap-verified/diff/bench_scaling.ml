@@ -11,7 +11,7 @@
    hash-consing recovery of O(changed) sharing when pointer identity is lost. *)
 
 module BigZ = Z
-module Core = Hptmap_core_rocq
+module Core = Hptmap_diff_rocq
 open Frama_c_kernel
 
 module Int_val : Hc_hptmap.VAL with type t = int = struct

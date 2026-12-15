@@ -187,14 +187,26 @@ Proof. vm_compute. reflexivity. Qed.
 (** Entry 2: [memexec_merge_crash] (symbolic_locs.ml:59-63, 425-432)          *)
 (** ========================================================================= *)
 
+(** The reuse answers a state on every well-formed input, and that state is
+    sound for every output memory that agrees with the previous output on the
+    bases [B] and with the current input elsewhere. *)
 Definition reuse_total_spec
     (reuse : list base_id -> sl_state -> sl_state -> option sl_state) : Prop :=
   forall sc B cur prev,
-    wf_state sc cur -> wf_bindings sc prev -> reuse B cur prev <> None.
+    wf_state sc cur -> wf_bindings sc prev ->
+    exists s, reuse B cur prev = Some s /\
+      (forall st_in st_out0 st_out,
+         gamma_state cur st_in -> gamma_state prev st_out0 ->
+         base_frame B st_in st_out -> bases_agree B st_out0 st_out ->
+         gamma_state s st_out).
 
 Theorem fixed_memexec_merge_crash_satisfies_spec :
   reuse_total_spec (fun B cur prev => Some (sl_reuse B cur prev)).
-Proof. intros sc B cur prev _ _. discriminate. Qed.
+Proof.
+  intros sc B cur prev Hcur Hprev. exists (sl_reuse B cur prev). split; [reflexivity |].
+  intros st_in st_out0 st_out Hg Hp Hf Ha.
+  exact (sl_reuse_sound sc B cur prev st_in st_out0 st_out Hcur Hprev Hg Hp Hf Ha).
+Qed.
 
 (** Same previous output; in the current input [t] is bound to [&y]. *)
 Definition nw2_cur : sl_state := sl_add_key nw_t (nw_ptr 2) (nw_zvar 3) sl_top.
@@ -206,8 +218,8 @@ Qed.
 
 Theorem refute_memexec_merge_crash : ~ reuse_total_spec sl_reuse_upstream.
 Proof.
-  intro H. apply (H 8 [1] nw2_cur nw1_prev nw2_cur_wf nw1_prev_wf).
-  vm_compute. reflexivity.
+  intro H. destruct (H 8 [1] nw2_cur nw1_prev nw2_cur_wf nw1_prev_wf) as [s [Hs _]].
+  vm_compute in Hs. discriminate.
 Qed.
 
 Theorem companion_memexec_merge_crash_fixed_keeps_current :

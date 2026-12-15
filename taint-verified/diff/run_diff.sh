@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Differential probe: live Frama-C 34.0~beta taint domain (-eva-domains taint)
-# and extracted, verified Taint_core_rocq against real C99 paired-input
+# and extracted, verified Taint_diff_rocq against real C99 paired-input
 # non-interference executions (Parts A-E):
 #   A. 4-way C99 paired-input non-interference oracle (gcc/clang, -O2/-O0,
 #      -std=c99 -Wall -Wextra -Werror) + ASan/UBSan clean, byte-identical;
@@ -10,7 +10,7 @@
 #      analyzed under default, -eva-slevel 8, and -eva-no-memexec-all;
 #   D. live replay of all 7 confirmed Frama-C 34.0~beta Taint_domain soundness
 #      defects (#33, #34, #43..#47) + direct OCaml Eva__Taint_domain checks;
-#   E. extracted verified Taint_core_rocq (all 86 api_* ops): lattice/algebraic
+#   E. extracted verified Taint_diff_rocq (all 86 api_* ops): lattice/algebraic
 #      laws, randomized two-execution concrete non-interference checks, and
 #      contrast vs faithful _upstream bug models on all 7 defects.
 #
@@ -26,6 +26,9 @@ DIFF_PROBE_ML="${SCRIPT_DIR}/diff_probe.ml"
 C99_ORACLE_C="${SCRIPT_DIR}/c99_taint_oracle.c"
 ROCQ_EXTRACTED_DIR="${TAINT_EXTRACTED_DIR:-${ROOT_DIR}/rocq/extracted}"
 ZARITH_SHIM_ML="${ROOT_DIR}/rocq/zarith_shim.ml"
+# The harness links taint_diff_rocq (rocq/ExtractDiff.v): the values Frama-C links
+# (taint_core_rocq, rocq/Extract.v) and the operations no Frama-C file names, under the same
+# directives.
 
 OUT_FILE="${DIFF_OUT:-${SCRIPT_DIR}/diff_report.json}"
 mkdir -p "$(dirname "${OUT_FILE}")"
@@ -39,7 +42,7 @@ JOBS="${DIFF_JOBS:-$(nproc)}"
 if [[ "${JOBS}" -gt 16 ]]; then JOBS=16; fi
 
 for required in "${DIFF_PROBE_ML}" "${C99_ORACLE_C}" "${ZARITH_SHIM_ML}" \
-  "${ROCQ_EXTRACTED_DIR}/taint_core_rocq.ml" "${ROCQ_EXTRACTED_DIR}/taint_core_rocq.mli"; do
+  "${ROCQ_EXTRACTED_DIR}/taint_diff_rocq.ml" "${ROCQ_EXTRACTED_DIR}/taint_diff_rocq.mli"; do
   if [[ ! -f "${required}" ]]; then
     echo "ERROR: required file missing: ${required}" >&2
     exit 2
@@ -84,27 +87,27 @@ cmp "${BUILD_DIR}/c99_gcc_O2.txt" "${BUILD_DIR}/c99_san.txt" \
 echo "[diff] C99 oracle: 4-way + ASan/UBSan agree byte-for-byte on $(wc -l < "${BUILD_DIR}/c99_gcc_O2.txt") lines."
 export C99_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt"
 
-grep -oE '^val api_[A-Za-z0-9_]+' "${ROCQ_EXTRACTED_DIR}/taint_core_rocq.mli" | sed 's/^val //' \
+grep -oE '^val api_[A-Za-z0-9_]+' "${ROCQ_EXTRACTED_DIR}/taint_diff_rocq.mli" | sed 's/^val //' \
   | grep -v '^api_exported_ops$' > "${BUILD_DIR}/api_ops.txt"
 export DIFF_API_OPS_FILE="${BUILD_DIR}/api_ops.txt"
 echo "[diff] Extraction exports $(wc -l < "${BUILD_DIR}/api_ops.txt") api_* operations."
 
 cp "${DIFF_PROBE_ML}" "${BUILD_DIR}/diff_probe.ml"
 cp "${C99_ORACLE_C}" "${BUILD_DIR}/c99_taint_oracle.c"
-cp "${ZARITH_SHIM_ML}" "${ROCQ_EXTRACTED_DIR}/taint_core_rocq.ml" "${ROCQ_EXTRACTED_DIR}/taint_core_rocq.mli" "${BUILD_DIR}/"
+cp "${ZARITH_SHIM_ML}" "${ROCQ_EXTRACTED_DIR}/taint_diff_rocq.ml" "${ROCQ_EXTRACTED_DIR}/taint_diff_rocq.mli" "${BUILD_DIR}/"
 
 cd "${BUILD_DIR}"
 export DIFF_ORACLE_C="c99_taint_oracle.c"
 
-echo "[diff] Compiling extracted Taint_core_rocq and diff_probe.ml against OCaml $(ocamlopt -version)..."
+echo "[diff] Compiling extracted Taint_diff_rocq and diff_probe.ml against OCaml $(ocamlopt -version)..."
 PKGS="frama-c.kernel,frama-c-eva.core,zarith,unix"
 ocamlfind ocamlopt -package zarith -c zarith_shim.ml \
   || harness_failure "zarith_shim.ml does not compile"
-ocamlfind ocamlopt -package zarith -w -a -c taint_core_rocq.mli taint_core_rocq.ml \
-  || harness_failure "extracted taint_core_rocq does not compile"
+ocamlfind ocamlopt -package zarith -w -a -c taint_diff_rocq.mli taint_diff_rocq.ml \
+  || harness_failure "extracted taint_diff_rocq does not compile"
 ocamlfind ocamlopt -package "${PKGS}" -w +a-4-9-26-27-32..42-44-45-69-70 -c diff_probe.ml \
   || harness_failure "diff_probe.ml does not compile"
-ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx taint_core_rocq.cmx diff_probe.cmx -o diff_probe.cmxs \
+ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx taint_diff_rocq.cmx diff_probe.cmx -o diff_probe.cmxs \
   || harness_failure "diff_probe.cmxs does not link"
 
 printf 'int taint_diff_dummy(void) { return 0; }\n' > dummy.c
@@ -148,7 +151,7 @@ fc_one() {
 export -f fc_one
 xargs -P "${JOBS}" -L 1 bash -c 'fc_one "$@"' _ < runs.txt
 
-echo "[diff] Checking Parts B/C/D and running Part E extracted Taint_core_rocq differential suite..."
+echo "[diff] Checking Parts B/C/D and running Part E extracted Taint_diff_rocq differential suite..."
 rm -f "${OUT_FILE}"
 rc=0
 DIFF_STAGE=check frama-c -no-unicode -kernel-verbose 0 -load-module ./diff_probe.cmxs dummy.c \

@@ -13,8 +13,8 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 138.583,
-  "symbolic_locs_build_warning_count": 1,
+  "build_time_seconds": 107.1,
+  "symbolic_locs_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_compcert_parameters_core": true,
@@ -30,13 +30,15 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/symbolic_locs_core_rocq.ml": "8c5431a0066bdbde4330b5804ca1116d40fb0dc13e24f8c0662732d145b5db73",
-    "extracted/symbolic_locs_core_rocq.mli": "7819b72cfc2e9b99aa3845fbe59660c1cd17bc8d37739373d88f95e1a8cbc89d"
+    "extracted/symbolic_locs_core_rocq.ml": "b89e24a47b61686b0ff7fbed2d07382a1ebd13d9c3d8d1e5874f2e1d6ebc20ce",
+    "extracted/symbolic_locs_core_rocq.mli": "a3a33c23cb5019dd1e283a902dcedafa512ffc085e5815be4761c21fefb2e279",
+    "extracted/symbolic_locs_diff_rocq.ml": "be8bd74d7ea5c191f5ffffa7d46dba3c4d66076adbea07e3ce0aaeef256c5c75",
+    "extracted/symbolic_locs_diff_rocq.mli": "2f268d5d6c9021d2e3534c6144dc4c76c8a57a0cd56bc8cb33507105dcfb1391"
   },
-  "exported_operations_count": 121,
-  "assumptions_checked": 222,
-  "closed_under_global_context_count": 97,
-  "stdlib_reals_only_count": 110,
+  "exported_operations_count": 131,
+  "assumptions_checked": 227,
+  "closed_under_global_context_count": 95,
+  "stdlib_reals_only_count": 117,
   "stdlib_reals_and_compcert_count": 15,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -81,7 +83,7 @@
     },
     "SymLocApi.v": {
       "closed": 2,
-      "reals": 20,
+      "reals": 25,
       "reals_compcert": 0
     },
     "SymLocCompCertBridge.v": {
@@ -90,8 +92,8 @@
       "reals_compcert": 15
     },
     "NegativeWitnesses.v": {
-      "closed": 12,
-      "reals": 12,
+      "closed": 10,
+      "reals": 14,
       "reals_compcert": 0
     }
   },
@@ -183,8 +185,6 @@
     "SymLocCompCertBridge.val_in_aval_join_r",
     "NegativeWitnesses.companion_memexec_stale_reuse_keeps_key",
     "NegativeWitnesses.companion_memexec_stale_reuse_fixed_drops_key",
-    "NegativeWitnesses.fixed_memexec_merge_crash_satisfies_spec",
-    "NegativeWitnesses.refute_memexec_merge_crash",
     "NegativeWitnesses.companion_memexec_merge_crash_fixed_keeps_current",
     "NegativeWitnesses.companion_free_dangling_fixed_drops_key",
     "NegativeWitnesses.companion_recursive_finalize_stale_fixed_drops_key",
@@ -283,6 +283,11 @@
     "SymLocApi.api_is_included_hc_sound",
     "SymLocApi.api_assign_lval_hc_value_sound",
     "SymLocApi.api_logic_assign_dispatch_free_hc_sound",
+    "SymLocApi.api_join_hc_fast_sound_l",
+    "SymLocApi.api_join_hc_fast_sound_r",
+    "SymLocApi.api_widen_hc_fast_sound_l",
+    "SymLocApi.api_widen_hc_fast_sound_r",
+    "SymLocApi.api_extract_opt_sound",
     "SymLocCompCertBridge.eval_expr_det",
     "SymLocCompCertBridge.eval_lvalue_det",
     "SymLocCompCertBridge.mem_load_store_disjoint",
@@ -295,6 +300,8 @@
     "SymLocCompCertBridge.eval_expr_set_temp_iff",
     "NegativeWitnesses.fixed_memexec_stale_reuse_satisfies_spec",
     "NegativeWitnesses.refute_memexec_stale_reuse",
+    "NegativeWitnesses.fixed_memexec_merge_crash_satisfies_spec",
+    "NegativeWitnesses.refute_memexec_merge_crash",
     "NegativeWitnesses.fixed_free_dangling_satisfies_spec",
     "NegativeWitnesses.refute_free_dangling",
     "NegativeWitnesses.fixed_recursive_finalize_stale_satisfies_spec",
@@ -323,18 +330,19 @@
     "SymLocCompCertBridge.bridge_example3_loop_invariant",
     "SymLocCompCertBridge.bridge_example3_lookup_after_loop"
   ],
-  "theorem_count": 222,
+  "theorem_count": 227,
   "lemma_count": 202,
-  "total_proved_statements": 424,
+  "total_proved_statements": 429,
   "theorems_by_file": {
     "SymLocTypes.v": 20,
     "SymLocState.v": 55,
     "SymLocDomain.v": 43,
     "SymLocsCexp.v": 25,
-    "SymLocApi.v": 22,
+    "SymLocApi.v": 27,
     "SymLocCompCertBridge.v": 33,
     "NegativeWitnesses.v": 24,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "SymLocTypes.v": 109,
@@ -344,25 +352,29 @@
     "SymLocApi.v": 0,
     "SymLocCompCertBridge.v": 30,
     "NegativeWitnesses.v": 20,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 8153,
+  "rocq_loc_total": 8527,
   "rocq_loc_by_file": {
     "SymLocTypes.v": 2352,
     "SymLocState.v": 1178,
     "SymLocDomain.v": 1037,
     "SymLocsCexp.v": 906,
-    "SymLocApi.v": 403,
+    "SymLocApi.v": 485,
     "SymLocCompCertBridge.v": 1202,
-    "NegativeWitnesses.v": 497,
-    "Extract.v": 578
+    "NegativeWitnesses.v": 509,
+    "Extract.v": 505,
+    "ExtractDiff.v": 353
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/symbolic_locs_core_rocq.ml": 5105,
-    "extracted/symbolic_locs_core_rocq.mli": 1313
+    "extracted/symbolic_locs_core_rocq.ml": 3575,
+    "extracted/symbolic_locs_core_rocq.mli": 907,
+    "extracted/symbolic_locs_diff_rocq.ml": 5138,
+    "extracted/symbolic_locs_diff_rocq.mli": 1327
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -591,9 +603,19 @@
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
   "smoke_test_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 144,
+  "core_blocks_in_diff_module": {
+    "ml": 621,
+    "mli": 334
+  },
+  "frama_c_facing_operations": 34,
+  "diff_harness_operations": 131,
   "extracted_files": [
     "extracted/symbolic_locs_core_rocq.ml",
     "extracted/symbolic_locs_core_rocq.mli",
+    "extracted/symbolic_locs_diff_rocq.ml",
+    "extracted/symbolic_locs_diff_rocq.mli",
     "zarith_shim.ml",
     "float_shim.ml",
     "float_shim_stubs.c"

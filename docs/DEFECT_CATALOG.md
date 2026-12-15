@@ -18,16 +18,10 @@ The runs behind this section used stock Frama-C `35.0~~dev (Bromine)` in an offl
 | Tier | What is on record | Rows |
 | :--- | :--- | ---: |
 | `cli` | The ledger ran the row's reproducer and its control as the stage commits them. Each ran to an answer and met every committed check, at least one of them being an output the reproducer must show. This is the only tier counted as confirmed | `117` |
-| `probe` | The stage's differential script was replayed and passed, the report in the tree is the one that run wrote, the script gave no source file to `frama-c`, and it computes the mark of the row in a file that was read. The ledger read no output of the run | `10` |
-| none | Everything else, by state in the table of each stage below | `364` |
+| `probe` | The stage's differential script was replayed and passed, the report in the tree is the one that run wrote, the script gave no source file to `frama-c`, and it computes the mark of the row in a file that was read. The ledger read no output of the run | `0` |
+| none | Everything else, by state in the table of each stage below | `374` |
 
 `114` rows have an impact (soundness, crash, precision) and a reachability, computed from the runs of [`../ledger/package_runs.json`](../ledger/package_runs.json) for their issue by the rules of the alignment plan. For every other row the class shown is the label its stage gave it.
-
-The mark of a `probe` row is a comparison made by its stage's own script, which the ledger did not check against an oracle of its own. What the script computes, as read in the file named:
-
-- `Fval_core` ([`../fval-verified/diff/diff_probe.ml`](../fval-verified/diff/diff_probe.ml)): `check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound, and that is what the rows `bug_fval_backward_add` and `bug_fval_backward_sub` record. The mark is that the kernel's result fails and that the extracted core's result passes, and the script passes only when the mark holds for every row.
-- `Ival_core` ([`../ival-verified/diff/diff_probe.ml`](../ival-verified/diff/diff_probe.ml)): `check_bug` calls the kernel's `Int_interval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound. The mark is that the kernel's result fails and that the results of both extracted cores pass, and the script passes only when the mark holds for every row.
-- `Offsetmap_core` ([`../offsetmap-verified/diff/diff_probe.ml`](../offsetmap-verified/diff/diff_probe.ml)): Each row has a comparison of its own on what the kernel's `Cvalue.V_Offsetmap` or `V_Or_Uninitialized` function returns. `bug_paste_slice_bottom` records an exception raised by the kernel function; `bug_v_or_uninit_widen` and `bug_update_itv_isotropic` judge the kernel's result with the inclusion test of the stage's own extracted core. The script passes only when the mark holds for every row.
 
 ### Records of a run
 
@@ -41,9 +35,9 @@ Two kinds of record are per row, and they are counted apart. A call of the stage
 | Both | `141` |
 | Neither of the two | `203` |
 
-The ledger ran `424` command lines of `13` stages: `351` have an output check committed by their stage, `1` have exit checks only and `72` have no committed check. The recorder saw `4,525` calls of `frama-c` in the replays of `48` stages; `697` name a source file that exactly one row names and `3,828` do not. `3` stages made calls and none on a source file; the file in which the script computes the marks was read for `3` of them. `5` calls have no end on record: the limit of time of their caller killed the recorder, and the program with it (`0` of them could have run on behind their caller).
+The ledger ran `424` command lines of `13` stages: `351` have an output check committed by their stage, `1` have exit checks only and `72` have no committed check. The recorder saw `4,525` calls of `frama-c` in the replays of `48` stages; `697` name a source file that exactly one row names and `3,828` do not. `3` stages made calls and none on a source file; the file in which the script computes the marks was read for `0` of them. `5` calls have no end on record: the limit of time of their caller killed the recorder, and the program with it (`0` of them could have run on behind their caller).
 
-A third record is per stage: `483` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
+A third record is per stage: `487` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
 
 ### Issues
 
@@ -60,9 +54,9 @@ A third record is per stage: `483` rows belong to a stage whose script passed a 
 
 | # | Core | Rows | With an issue | `cli` | `probe` | No tier | Run by the ledger | Call of the stage script |
 | :-: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | `Ival_core` | 3 | 1 | 0 | 3 | 0 | 0 | 0 |
-| 2 | `Fval_core` | 4 | 2 | 0 | 3 | 1 | 0 | 0 |
-| 3 | `Offsetmap_core` | 4 | 1 | 0 | 4 | 0 | 0 | 0 |
+| 1 | `Ival_core` | 3 | 1 | 0 | 0 | 3 | 0 | 0 |
+| 2 | `Fval_core` | 4 | 2 | 0 | 0 | 4 | 0 | 0 |
+| 3 | `Offsetmap_core` | 4 | 1 | 0 | 0 | 4 | 0 | 0 |
 | 4 | `Cvalue_core` | 8 | 2 | 0 | 0 | 8 | 0 | 0 |
 | 5 | `Octagons_core` | 3 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 6 | `Model_core` | 18 | 7 | 0 | 0 | 18 | 0 | 0 |
@@ -118,9 +112,9 @@ A third record is per stage: `483` rows belong to a stage whose script passed a 
 
 | Row | Issue | Label given by the stage | Tier | State |
 | :--- | :--- | :--- | :--- | :--- |
-| `bug_backward_mult_int_left` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
-| `bug_c_rem` | [#2](https://github.com/Harvester57/Frama-C-verification/issues/2) | none | `probe` | stage script replayed; the mark of the row is computed by that run |
-| `bug_complement_under` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `bug_backward_mult_int_left` | none | none | none | names no reproducer |
+| `bug_c_rem` | [#2](https://github.com/Harvester57/Frama-C-verification/issues/2) | none | none | names no reproducer |
+| `bug_complement_under` | none | none | none | names no reproducer |
 
 </details>
 
@@ -129,9 +123,9 @@ A third record is per stage: `483` rows belong to a stage whose script passed a 
 
 | Row | Issue | Label given by the stage | Tier | State |
 | :--- | :--- | :--- | :--- | :--- |
-| `bug_fval_backward_add` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
-| `bug_fval_backward_cast` | [#4](https://github.com/Harvester57/Frama-C-verification/issues/4) | none | `probe` | stage script replayed; the mark of the row is computed by that run |
-| `bug_fval_backward_sub` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `bug_fval_backward_add` | none | none | none | names no reproducer |
+| `bug_fval_backward_cast` | [#4](https://github.com/Harvester57/Frama-C-verification/issues/4) | none | none | names no reproducer |
+| `bug_fval_backward_sub` | none | none | none | names no reproducer |
 | `package-440-i2f-f` | [#440](https://github.com/Harvester57/Frama-C-verification/issues/440) | none | none | can be run as written; not run |
 
 </details>
@@ -141,10 +135,10 @@ A third record is per stage: `483` rows belong to a stage whose script passed a 
 
 | Row | Issue | Label given by the stage | Tier | State |
 | :--- | :--- | :--- | :--- | :--- |
-| `bug_paste_slice_bottom` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
-| `bug_update_itv_isotropic` | [#7](https://github.com/Harvester57/Frama-C-verification/issues/7) | none | `probe` | stage script replayed; the mark of the row is computed by that run |
-| `bug_update_under_overlap` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
-| `bug_v_or_uninit_widen` | none | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `bug_paste_slice_bottom` | none | none | none | names no reproducer |
+| `bug_update_itv_isotropic` | [#7](https://github.com/Harvester57/Frama-C-verification/issues/7) | none | none | names no reproducer |
+| `bug_update_under_overlap` | none | none | none | names no reproducer |
+| `bug_v_or_uninit_widen` | none | none | none | names no reproducer |
 
 </details>
 

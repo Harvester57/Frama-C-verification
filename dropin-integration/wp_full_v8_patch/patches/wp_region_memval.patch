@@ -1,5 +1,5 @@
 diff --git a/plugins/region/src/annot.ml b/plugins/region/src/annot.ml
-index 925a996..5046723 100644
+index 925a996..1989306 100644
 --- a/plugins/region/src/annot.ml
 +++ b/plugins/region/src/annot.ml
 @@ -52,7 +52,27 @@ let add_points_to env tgt = function
@@ -31,7 +31,7 @@ index 925a996..5046723 100644
    | From deps ->
      add_dpoints_to env tgt @@ dpoints_to env deps
  
-@@ -104,8 +124,34 @@ let add_write_compound env lv ty tgt from =
+@@ -104,8 +124,26 @@ let add_write_compound env lv ty tgt from =
  
  let add_writes_from ~loc env (lv : term_lval) ~(from:deps) =
    let ty,tgt = add_addr_lval ~loc env lv in
@@ -39,26 +39,18 @@ index 925a996..5046723 100644
 -    add_write env lv tgt
 +  if Ast_types.C.is_arithmetic ty then begin
 +    add_write env lv tgt ;
-+    (* Verified drop-in (WpRegionWhy3_core, issue #287): byte-wise assigns
-+       contracts (e.g., assigns byte slices d[0..n-1] \from s[0..n-1])
-+       can copy pointer representations; unify pointees via api_region_may_alias
-+       with SByteCopy when source or destination carries a points-to edge. *)
++    (* fix informed by a verified model (WpRegionWhy3_core, #287): byte-wise
++       assigns contracts (e.g., assigns byte slices d[0..n-1] \from s[0..n-1])
++       can copy pointer representations; unify pointees when the source
++       carries a points-to edge. *)
 +    match from with
 +    | From deps when deps <> [] ->
-+      let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
 +      List.iter (fun dep ->
 +        match dep.it_content.term_node with
 +        | TLval ((TMem _, _) as slv) ->
 +          let _, src = add_addr_lval ~loc:dep.it_content.term_loc env slv in
 +          begin match Memory.points_to src with
-+          | Some src_pt ->
-+            let may_alias =
-+              match WR.api_region_may_alias 4 [(0, WR.EAddr 2); (1, WR.EAddr 3)]
-+                      [WR.SByteCopy (1, 0)] 0 1 with
-+              | Some true -> true
-+              | _ -> false
-+            in
-+            if may_alias then Memory.add_points_to tgt src_pt
++          | Some src_pt -> Memory.add_points_to tgt src_pt
 +          | None -> ()
 +          end
 +        | _ -> ()
@@ -69,10 +61,10 @@ index 925a996..5046723 100644
      begin
        add_write env lv tgt ;
 diff --git a/plugins/region/src/code.ml b/plugins/region/src/code.ml
-index eb4c31e..ee423dc 100644
+index eb4c31e..34bf3e7 100644
 --- a/plugins/region/src/code.ml
 +++ b/plugins/region/src/code.ml
-@@ -53,7 +53,25 @@ and add_exp (m: map) (s:stmt) (e:exp) : value =
+@@ -53,7 +53,14 @@ and add_exp (m: map) (s:stmt) (e:exp) : value =
    | Lval lv ->
      let rv = add_lval m s lv in
      Memory.add_read rv (Lval(s,lv)) ;
@@ -80,26 +72,15 @@ index eb4c31e..ee423dc 100644
 +    begin match Memory.add_value rv @@ Cil.typeOfLval lv with
 +    | Some _ as res -> res
 +    | None ->
-+      (* Verified drop-in (WpRegionWhy3_core, issues #286 & #287): preserve
++      (* fix informed by a verified model (WpRegionWhy3_core, #286): preserve
 +         points-to through integer round-trips (uintptr_t) and byte-wise
-+         pointer reads via Wp_region_why3_core_rocq.api_region_may_alias. *)
-+      begin match Memory.points_to rv with
-+      | Some rp ->
-+        let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
-+        let keep =
-+          match WR.api_region_may_alias 3 [(0, WR.EAddr 1)]
-+                  [WR.SAssign (2, WR.ERoundTrip (WR.ERead 0))] 0 2 with
-+          | Some true -> true
-+          | _ -> false
-+        in
-+        if keep then Some rp else None
-+      | None -> None
-+      end
++         pointer reads. *)
++      Memory.points_to rv
 +    end
  
    | BinOp((PlusPI|MinusPI),p,k,tr) ->
      add_value m s k ;
-@@ -62,10 +80,16 @@ and add_exp (m: map) (s:stmt) (e:exp) : value =
+@@ -62,10 +69,16 @@ and add_exp (m: map) (s:stmt) (e:exp) : value =
      Memory.add_shift (pointer vp) (Exp(s,e)) te ; vp
  
    | UnOp(_,e,_) ->
@@ -118,13 +99,12 @@ index eb4c31e..ee423dc 100644
  
    | CastE(t,p) ->
      begin
-@@ -261,12 +285,127 @@ and add_block ~map ~kf ~result b =
+@@ -261,12 +274,114 @@ and add_block ~map ~kf ~result b =
  (* --- Function                                                           --- *)
  (* -------------------------------------------------------------------------- *)
  
-+(* Verified drop-in (WpRegionWhy3_core, issues #284 & #285):
-+   - #285: seed Region analysis with global pointer/compound initializers
-+     verified via Wp_region_why3_core_rocq.api_region_may_alias.
++(* fix informed by a verified model (WpRegionWhy3_core, #284 & #285):
++   - #285: seed Region analysis with global pointer/compound initializers.
 +   - #284: unify pointee regions of pointer formal parameters unless an
 +     explicit \separated precondition forbids aliasing. *)
 +let rec init_has_addr = function
@@ -139,19 +119,14 @@ index eb4c31e..ee423dc 100644
 +  | _ -> false
 +
 +let add_global_inits map =
-+  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
-+  let dummy_stmt = Cil.mkEmptyStmt () in
++  (* globals have no statement: anchor their initializers on an empty one *)
++  let init_stmt = Cil.mkEmptyStmt () in
 +  Globals.Vars.iter
 +    (fun v initinfo ->
 +       match initinfo.init with
 +       | Some (CInit iv) when init_has_addr iv ->
-+         let should_bind =
-+           match WR.api_region_may_alias 3 [(0, WR.EAddr 2); (1, WR.EAddr 2)] [] 0 1 with
-+           | Some true -> true
-+           | _ -> false
-+         in
-+         if should_bind then
-+           add_init map dummy_stmt (Var v, NoOffset) iv
++         (* fix informed by a verified model (WpRegionWhy3_core, #285) *)
++         add_init map init_stmt (Var v, NoOffset) iv
 +       | _ -> ()
 +    )
 +
@@ -189,7 +164,6 @@ index eb4c31e..ee423dc 100644
 +  ) [] bhvs
 +
 +let add_formal_aliasing map kf =
-+  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
 +  let ptr_formals =
 +    List.filter (fun v -> Ast_types.C.is_ptr v.vtype) (Kernel_function.get_formals kf)
 +  in
@@ -203,33 +177,27 @@ index eb4c31e..ee423dc 100644
 +      | v1 :: rest ->
 +        List.iter (fun v2 ->
 +          if not (is_sep v1 v2) then begin
-+            let may_alias =
-+              match WR.api_region_may_alias 3 [(0, WR.EAddr 2); (1, WR.EAddr 2)] [] 0 1 with
-+              | Some true -> true
-+              | _ -> false
-+            in
-+            if may_alias then begin
-+              let r1 = Memory.add_cvar map v1 in
-+              let r2 = Memory.add_cvar map v2 in
-+              match Memory.points_to r1, Memory.points_to r2 with
-+              | Some p1, Some p2 ->
-+                (* Respect explicit user ACSL `region` root separation specs
-+                   (which Guards verifies at every call site), and skip no-op
-+                   self-merges. *)
-+                let has_explicit_regions =
-+                  Memory.roots p1 <> [] && Memory.roots p2 <> []
-+                in
-+                if (not has_explicit_regions) && not (Memory.equal p1 p2) then
-+                  Memory.merge p1 p2
-+              | Some p1, None ->
-+                if Memory.roots p1 = [] then Memory.add_points_to r2 p1
-+              | None, Some p2 ->
-+                if Memory.roots p2 = [] then Memory.add_points_to r1 p2
-+              | None, None ->
-+                let pt = Memory.fresh map in
-+                Memory.add_points_to r1 pt ;
-+                Memory.add_points_to r2 pt
-+            end
++            (* fix informed by a verified model (WpRegionWhy3_core, #284) *)
++            let r1 = Memory.add_cvar map v1 in
++            let r2 = Memory.add_cvar map v2 in
++            match Memory.points_to r1, Memory.points_to r2 with
++            | Some p1, Some p2 ->
++              (* Respect explicit user ACSL `region` root separation specs
++                 (which Guards verifies at every call site), and skip no-op
++                 self-merges. *)
++              let has_explicit_regions =
++                Memory.roots p1 <> [] && Memory.roots p2 <> []
++              in
++              if (not has_explicit_regions) && not (Memory.equal p1 p2) then
++                Memory.merge p1 p2
++            | Some p1, None ->
++              if Memory.roots p1 = [] then Memory.add_points_to r2 p1
++            | None, Some p2 ->
++              if Memory.roots p2 = [] then Memory.add_points_to r1 p2
++            | None, None ->
++              let pt = Memory.fresh map in
++              Memory.add_points_to r1 pt ;
++              Memory.add_points_to r2 pt
 +          end
 +        ) rest ;
 +        link rest
@@ -246,7 +214,7 @@ index eb4c31e..ee423dc 100644
    begin
      try
        let spec = Annotations.funspec kf in
-@@ -279,6 +418,7 @@ let compute kf =
+@@ -279,6 +394,7 @@ let compute kf =
        add_block ~map ~kf ~result decl.sbody ;
      with Kernel_function.No_Definition -> ()
    end ;
@@ -268,58 +236,39 @@ index 28b1ed7..456886f 100644
   (instrumentation (backend landmarks))
   (instrumentation (backend bisect_ppx)))
 diff --git a/plugins/region/src/fields.ml b/plugins/region/src/fields.ml
-index caa1518..0752ed5 100644
+index caa1518..7c7f432 100644
 --- a/plugins/region/src/fields.ml
 +++ b/plugins/region/src/fields.ml
-@@ -11,14 +11,43 @@ open Cil_types
+@@ -11,14 +11,24 @@ open Cil_types
  module Domain = Cil_datatype.Compinfo.Set
  
  let bytesSizeOf ty =
-+  (* Verified drop-in (WpRegionWhy3_core, issue #290c): handle incomplete arrays
-+     and unsized types via api_region_node RIncompleteArray instead of crashing
-+     with SizeOfError. *)
-+  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++  (* fix informed by a verified model (WpRegionWhy3_core, #290): handle
++     incomplete arrays and unsized types instead of crashing with
++     SizeOfError. *)
    try Cil.bytesSizeOf ty with
    | Cil.SizeOfError (_, { tnode = TFun _ }) -> 1
    | Cil.SizeOfError (_, { tnode = TVoid  }) -> 1
-+  | Cil.SizeOfError (_, { tnode = TArray (te, None) }) as exn ->
-+    begin match WR.api_region_node WR.RIncompleteArray with
-+    | Some WR.RLUnbounded ->
-+      (try max 1 (Cil.bytesSizeOf te) with Cil.SizeOfError _ -> 1)
-+    | Some _ -> 1
-+    | None -> raise exn
-+    end
-+  | Cil.SizeOfError _ as exn ->
-+    begin match WR.api_region_node WR.RIncompleteArray with
-+    | Some _ -> 1
-+    | None -> raise exn
-+    end
++  | Cil.SizeOfError (_, { tnode = TArray (te, None) }) ->
++    (try max 1 (Cil.bytesSizeOf te) with Cil.SizeOfError _ -> 1)
++  | Cil.SizeOfError _ -> 1
  
  let bitsSizeOf ty =
-+  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++  (* fix informed by a verified model (WpRegionWhy3_core, #290) *)
    try Cil.bitsSizeOf ty with
    | Cil.SizeOfError (_, { tnode = TFun _ }) -> 8
    | Cil.SizeOfError (_, { tnode = TVoid  }) -> 8
-+  | Cil.SizeOfError (_, { tnode = TArray (te, None) }) as exn ->
-+    begin match WR.api_region_node WR.RIncompleteArray with
-+    | Some WR.RLUnbounded ->
-+      (try max 8 (Cil.bitsSizeOf te) with Cil.SizeOfError _ -> 8)
-+    | Some _ -> 8
-+    | None -> raise exn
-+    end
-+  | Cil.SizeOfError _ as exn ->
-+    begin match WR.api_region_node WR.RIncompleteArray with
-+    | Some _ -> 8
-+    | None -> raise exn
-+    end
++  | Cil.SizeOfError (_, { tnode = TArray (te, None) }) ->
++    (try max 8 (Cil.bitsSizeOf te) with Cil.SizeOfError _ -> 8)
++  | Cil.SizeOfError _ -> 8
  
  type field = fieldinfo range
  
 diff --git a/plugins/region/src/guards.ml b/plugins/region/src/guards.ml
-index d83337a..ab09cbf 100644
+index d83337a..8d20930 100644
 --- a/plugins/region/src/guards.ml
 +++ b/plugins/region/src/guards.ml
-@@ -55,7 +55,17 @@ and offset env s t r = function
+@@ -55,7 +55,13 @@ and offset env s t r = function
        else false
      in offset env s te r o
  
@@ -328,13 +277,9 @@ index d83337a..ab09cbf 100644
 +  match exp env e with
 +  | Some sr -> sr
 +  | None ->
-+    (* Verified drop-in (WpRegionWhy3_core, issue #290a): resolve integer-to-pointer
-+       dereferences via api_region_node RIntToPtr instead of crashing in Option.get. *)
-+    let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
-+    match WR.api_region_node WR.RIntToPtr with
-+    | Some (WR.RLUnknownPtr | WR.RLUnbounded | WR.RLRange _) ->
-+      (false, Memory.fresh (Memory.create ()))
-+    | None -> invalid_arg "Region.Guards.addr"
++    (* fix informed by a verified model (WpRegionWhy3_core, #290): resolve
++       integer-to-pointer dereferences instead of crashing in Option.get. *)
++    (false, Memory.fresh (Memory.create ()))
  and eval env e = ignore @@ exp env e
  and eval_cond env e =
    Option.iter
@@ -501,22 +446,18 @@ index 0afd1cc..a33926b 100644
  module MakeCompiler(M:Memory.Model) =
  struct
 diff --git a/plugins/wp/src/MemBytes.ml b/plugins/wp/src/MemBytes.ml
-index 326b130..046c072 100644
+index 326b130..7245ebd 100644
 --- a/plugins/wp/src/MemBytes.ml
 +++ b/plugins/wp/src/MemBytes.ml
-@@ -187,6 +187,15 @@ module OPAQUE_COMP_LENGTH = WpContext.Generator(Cil_datatype.Compinfo)
+@@ -187,6 +187,11 @@ module OPAQUE_COMP_LENGTH = WpContext.Generator(Cil_datatype.Compinfo)
  let protected_sizeof_object = function
    | C_comp ({ cfields = None } as c) ->
      e_fun (OPAQUE_COMP_LENGTH.get c) []
-+  | C_array { arr_flat = None; _ } as obj ->
-+    (* Verified drop-in (WpRegionWhy3_core, issue #290c): turn incomplete array
-+       sizeof into a catchable Warning.error via api_region_node instead of
++  | C_array { arr_flat = None; _ } ->
++    (* fix informed by a verified model (WpRegionWhy3_core, #290): turn
++       incomplete array sizeof into a catchable Warning.error instead of
 +       crashing with Wp_parameters.fatal. *)
-+    let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
-+    begin match WR.api_region_node WR.RIncompleteArray with
-+    | Some _ -> Warning.error "Sizeof unknown-size array"
-+    | None -> e_int @@ Ctypes.sizeof_object obj
-+    end
++    Warning.error "Sizeof unknown-size array"
    | obj -> e_int @@ Ctypes.sizeof_object obj
  
  (* ********************************************************************** *)
@@ -562,16 +503,14 @@ index 70b6eb0..95a152b 100644
  
  module Make
 diff --git a/plugins/wp/src/MemVal.ml b/plugins/wp/src/MemVal.ml
-index c667372..703c787 100644
+index c667372..0848614 100644
 --- a/plugins/wp/src/MemVal.ml
 +++ b/plugins/wp/src/MemVal.ml
-@@ -535,20 +535,36 @@ struct
+@@ -535,19 +535,36 @@ struct
    (* -------------------------------------------------------------------------- *)
    (** [vset_from_validity base] returns the logical set of all valid bytes of
        [base]. **)
 -  let vset_from_validity = function
--    | Base.Empty -> Vset.empty
--    | Base.Invalid -> Vset.singleton F.e_zero
 +  (* Verified drop-in (WpRegionWhy3_core, issue #289d): map Base.validity
 +     through Wp_region_why3_core_rocq.vset_of_validity_fixed so Base.Invalid
 +     yields Vset.empty instead of Vset.singleton 0. *)
@@ -589,8 +528,10 @@ index c667372..703c787 100644
 +  let vset_from_validity =
 +    let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
 +    function
-+    | Base.Empty -> vset_of_rocq_vset (WR.vset_of_validity_fixed WR.BEmpty)
-+    | Base.Invalid -> vset_of_rocq_vset (WR.vset_of_validity_fixed WR.BInvalid)
++    (* fix informed by a verified model (WpRegionWhy3_core, #289) *)
+     | Base.Empty -> Vset.empty
+-    | Base.Invalid -> Vset.singleton F.e_zero
++    | Base.Invalid -> Vset.empty
      | Base.Known (min_valid, max_valid)
      | Base.Unknown (min_valid, Some max_valid, _) ->
        (* valid between min_valid .. max_valid inclusive *)
@@ -604,14 +545,12 @@ index c667372..703c787 100644
        (* valid between 0 .. min_valid inclusive *)
 -      let mn_valid = F.e_bigint Z.(ediv min_valid (of_int 8)) in
 -      Vset.range (Some F.e_zero) (Some mn_valid)
--    | Base.Unknown (_, None, _) -> Vset.empty
 +      let mx = Z.(ediv min_valid (of_int 8)) in
 +      vset_of_rocq_vset (WR.vset_of_validity_fixed (WR.BKnown (Z.zero, mx)))
-+    | Base.Unknown (_, None, _) -> vset_of_rocq_vset (WR.vset_of_validity_fixed WR.BEmpty)
+     | Base.Unknown (_, None, _) -> Vset.empty
  
    let valid_range acs r =
-     let for_writing = match acs with RW -> true | RD -> false
-@@ -615,30 +631,105 @@ struct
+@@ -615,30 +632,98 @@ struct
    (* -------------------------------------------------------------------------- *)
    (* ---  Separation                                                        --- *)
    (* -------------------------------------------------------------------------- *)
@@ -682,22 +621,15 @@ index c667372..703c787 100644
 +      | _ ->
 +        let _, vs1 = range_to_base_offset r1 in
 +        let _, vs2 = range_to_base_offset r2 in
-+        let sep_distinct_bases = WR.api_separated Z.one Z.zero Z.one (Z.of_int 2) Z.zero Z.one in
-+        if sep_distinct_bases then
-+          F.p_imply (F.p_equal b1 b2) (Vset.disjoint vs1 vs2)
-+        else
-+          F.p_and (F.p_equal b1 b2) (Vset.disjoint vs1 vs2)
++        (* fix informed by a verified model (WpRegionWhy3_core, #289) *)
++        F.p_imply (F.p_equal b1 b2) (Vset.disjoint vs1 vs2)
 +      end
 +    | _ ->
 +      let l1, vs1 = range_to_base_offset r1 in
 +      let l2, vs2 = range_to_base_offset r2 in
-+      let sep_distinct_bases = WR.api_separated Z.one Z.zero Z.one (Z.of_int 2) Z.zero Z.one in
-+      if sep_distinct_bases then
-+        F.p_imply (F.p_equal (MemAddr.base l1.loc_t) (MemAddr.base l2.loc_t))
-+          (Vset.disjoint vs1 vs2)
-+      else
-+        F.p_and (F.p_equal (MemAddr.base l1.loc_t) (MemAddr.base l2.loc_t))
-+          (Vset.disjoint vs1 vs2)
++      (* fix informed by a verified model (WpRegionWhy3_core, #289) *)
++      F.p_imply (F.p_equal (MemAddr.base l1.loc_t) (MemAddr.base l2.loc_t))
++        (Vset.disjoint vs1 vs2)
 +
 +  module MEMVAL_INIT = WpContext.StaticGenerator(Datatype.Unit)
 +      (struct

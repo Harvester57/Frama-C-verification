@@ -18,7 +18,7 @@ From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep ClightEmbedding
   CertifiedEvaArithAux CertifiedEvaFloat CertifiedEvaDomain
   CertifiedEvaBinopSound CertifiedEvaShiftSound
-  CertifiedEvaExprSound CertifiedEvaMemSound
+  CertifiedEvaExprSound CertifiedEvaMemSound CertifiedEvaAllocSound
   CertifiedEvaChecker CertifiedEvaFlowChecker
   CertifiedEvaRelState CertifiedEvaRelTransfer
   CertifiedEvaListPool CertifiedEvaListTransfer.
@@ -868,7 +868,9 @@ Definition check_cfg_node_rel (callees : list rel_callee_summary)
           else VErr (ControlFlowMismatch 518)
       | CIAlloc var_id base_id byte_size align next =>
           if Z.gtb var_id 0 && Z.ltb 0 byte_size && Z.ltb 0 align &&
-             Z.leb byte_size u64_max then
+             Z.leb byte_size u64_max &&
+             (negb (Z.gtb base_id 0) ||
+              (ae_base_fresh ae var_id base_id && flow_slots_base_fresh fs base_id)) then
             let av :=
               if Z.gtb base_id 0 then AVPtr base_id 0 0 byte_size
               else AVPtrBound 0 0 byte_size align in
@@ -1315,3 +1317,77 @@ Fixpoint check_cfg_module_rel_aux (verified : list rel_callee_summary)
 
 Definition check_cfg_module_rel (entries : list cfg_rel_module_entry) : validation_result unit :=
   check_cfg_module_rel_aux nil entries.
+
+Lemma strip_ptr_casts_var_pure_temp : forall ptr pid,
+  strip_ptr_casts_var ptr = Some pid ->
+  expr_is_pure_temp ptr = true.
+Proof.
+  induction ptr; intros pid Hs; simpl in *; try discriminate.
+  - destruct ty as [| | | |et vol| | | |]; try discriminate; destruct vol; try discriminate.
+    destruct (Z.gtb tid 0) eqn:Hp; [reflexivity | discriminate].
+  - destruct ty as [| | | |et vol| | | |]; try discriminate; destruct vol; try discriminate.
+    destruct (clight_typeof ptr) as [| | | |et1 vol1| | | |]; try discriminate; destruct vol1; try discriminate.
+    eapply IHptr; exact Hs.
+Qed.
+
+Lemma expr_int_bounds_pure_temp : forall ae e r,
+  expr_int_bounds ae e = Some r ->
+  expr_is_pure_temp e = true.
+Proof.
+  intros ae e r Hb; unfold expr_int_bounds in Hb.
+  destruct (abs_expr_ub_free ae e) eqn:Hub; [|discriminate].
+  eapply abs_expr_ub_free_pure_temp; exact Hub.
+Qed.
+
+Lemma rel_ptr_expr_info_pure_temp : forall ae rels cstrs e info,
+  rel_ptr_expr_info ae rels cstrs e = Some info ->
+  expr_is_pure_temp e = true.
+Proof.
+  intros ae rels cstrs e; induction e; intros info Hi; simpl in *; try discriminate.
+  - destruct ty as [| | | |et vol| | | |]; try discriminate; destruct vol; try discriminate.
+    destruct (Z.gtb tid 0) eqn:Hp; [reflexivity | discriminate].
+  - destruct op; try discriminate.
+    destruct ty as [| | | |et vol| | | |]; try discriminate; destruct vol; try discriminate.
+    destruct (btype_eqb (clight_typeof e1) (BTpointer et false)); try discriminate.
+    destruct (Z.ltb 0 (btype_elem_size et)); try discriminate.
+    destruct (expr_int_bounds ae e2) as [[[ir lo] hi]|] eqn:Eb2; [|discriminate].
+    destruct (Z.leb 0 lo); try discriminate.
+    pose proof (expr_int_bounds_pure_temp _ _ _ Eb2) as Hp2.
+    apply andb_true_iff; split; [|exact Hp2].
+    destruct (rel_ptr_expr_info ae rels cstrs e1) as [[rp ap]|] eqn:Er1.
+    + eapply IHe1; reflexivity.
+    + destruct (Z.eqb (btype_elem_size et) 1); try discriminate.
+      destruct (strip_ptr_casts_var e1) as [pid|] eqn:Esp; [|discriminate].
+      eapply strip_ptr_casts_var_pure_temp; exact Esp.
+  - destruct ty as [| | | |et vol| | | |]; try discriminate; destruct vol; try discriminate.
+    destruct (clight_typeof e) as [| | | |et1 vol1| | | |]; try discriminate; destruct vol1; try discriminate.
+    eapply IHe; exact Hi.
+Qed.
+
+Lemma rel_expr_ub_ok_pure_temp : forall ae rb e,
+  rel_expr_ub_ok ae rb e = true ->
+  expr_is_pure_temp e = true.
+Proof.
+  intros ae rb e Hub.
+  unfold rel_expr_ub_ok, rel_expr_ub_free in Hub.
+  apply orb_true_iff in Hub; destruct Hub as [Habs | Hrel].
+  - eapply abs_expr_ub_free_pure_temp; exact Habs.
+  - destruct e; try discriminate; destruct op; try discriminate.
+    destruct ty as [|sz sg vol| | |et vol| | | |]; try discriminate.
+    + destruct sz, sg, vol; try discriminate.
+      destruct e1; try discriminate.
+      destruct ty as [|sz1 sg1 vol1| | | | | | |]; try discriminate; destruct sz1, sg1, vol1; try discriminate.
+      destruct e2; try discriminate.
+      destruct ty as [|sz2 sg2 vol2| | | | | | |]; try discriminate; destruct sz2, sg2, vol2; try discriminate.
+      apply andb_true_iff in Hrel; destruct Hrel as [Htid _].
+      simpl; rewrite Htid; reflexivity.
+    + destruct vol; try discriminate.
+      destruct (rel_ptr_expr_info ae (rb_rels rb) (rb_cstrs rb) (KEBinop BAdd e1 e2 (BTpointer et false))) as [info|] eqn:Einfo.
+      * eapply rel_ptr_expr_info_pure_temp; exact Einfo.
+      * repeat rewrite andb_true_iff in Hrel; destruct Hrel as [[_ _] Hm].
+        destruct (strip_ptr_casts_var e1) as [pid|] eqn:Esp; [|discriminate].
+        destruct (expr_int_bounds ae e2) as [[[ir lo] hi]|] eqn:Eb2; [|discriminate].
+        simpl; apply andb_true_iff; split;
+          [eapply strip_ptr_casts_var_pure_temp; exact Esp | eapply expr_int_bounds_pure_temp; exact Eb2].
+Qed.
+

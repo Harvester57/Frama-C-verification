@@ -6,7 +6,9 @@
       Eva__Sign_value forward/backward transfer functions, lattice, casts and
       rewrapping (all 8 sign values, all operators); and Eva__Hcexprs
       hash-consing of the two binary64 zeros.
-   E. the extracted Inout_sign_core_rocq replayed on real C executions: the
+   E. the extracted Inout_sign_diff_rocq (rocq/ExtractDiff.v: every value of
+      Inout_sign_core_rocq and the operations no Frama-C file names, under
+      the same directives) replayed on real C executions: the
       C99 oracle lines (integer operators, casts, wrapping, binary64
       products) and the concrete read/write traces of the generated inout
       snippets, with the fixed and the upstream [finalize_call].
@@ -17,7 +19,7 @@ open Frama_c_kernel
 module SV = Eva__Sign_value
 module SG = Sign_val
 module EA = Eva__Eva_ast
-module EC = Inout_sign_core_rocq
+module EC = Inout_sign_diff_rocq
 
 let z = Z.of_int
 

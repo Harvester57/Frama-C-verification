@@ -54,10 +54,9 @@
    "Eva_gap_core_rocq.api_pthread_join_ret",
    "Eva_gap_core_rocq.api_pthread_mutex_trylock",
    "Eva_gap_core_rocq.api_rational_of_string",
-   "Eva_gap_core_rocq.api_recursion_check_spec",
-   "Eva_gap_core_rocq.api_sm_remove"
+   "Eva_gap_core_rocq.api_recursion_check_spec"
   ],
-  "rows": 34
+  "rows": 33
  },
  "number": 50,
  "operations": {

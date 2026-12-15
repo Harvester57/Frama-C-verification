@@ -8,6 +8,11 @@ Runs offline inside framac-dropin-src:local:
     hptmap_kernel_report.py check-composition <repo root> <out.json>
     hptmap_kernel_report.py eva-bench <label> <repo root> <out.json>
     hptmap_kernel_report.py report <repo root> <run dir> <report.json>
+    hptmap_kernel_report.py standalone <repo root> <run dir> <report.json>
+
+`standalone` reads a run directory whose native and standalone patched phases
+finished and states every gate of those two phases, as `report` does; it says
+that the composed phase was not run and makes no claim about it.
 """
 
 from __future__ import annotations
@@ -333,34 +338,7 @@ def _geomean(vals: list[float]) -> float:
     return math.exp(sum(math.log(v) for v in vals) / len(vals)) if vals else 1.0
 
 
-def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
-    here = root / "dropin-integration" / "hptmap_kernel_patch"
-    comp = json.loads((run_dir / "composition_check.json").read_text(encoding="utf-8"))
-    van_suite = json.loads((run_dir / "native" / "suite.json").read_text(encoding="utf-8"))
-    pat_suite = json.loads((run_dir / "patched" / "suite.json").read_text(encoding="utf-8"))
-    v5_suite = json.loads((run_dir / "v5_composed" / "suite.json").read_text(encoding="utf-8"))
-    van_eva = json.loads((run_dir / "native" / "eva_bench.json").read_text(encoding="utf-8"))
-    pat_eva = json.loads((run_dir / "patched" / "eva_bench.json").read_text(encoding="utf-8"))
-    van_pt_meta = json.loads((run_dir / "native" / "native-ptests.json").read_text(encoding="utf-8"))
-    pat_pt_meta = json.loads((run_dir / "patched" / "patched-ptests.json").read_text(encoding="utf-8"))
-    pt_diff = _compare_ptests(
-        run_dir / "native" / "native-results.tgz",
-        run_dir / "patched" / "patched-results.tgz",
-        here / "ptests_classification.json",
-    )
-
-    van_def = {d["id"]: d for d in van_suite["defects"]}
-    pat_def = {d["id"]: d for d in pat_suite["defects"]}
-    v5_def = {d["id"]: d for d in v5_suite["defects"]}
-    defects_fixed = sum(1 for k in EXPECTED_DEFECT_IDS if (not van_def[k]["passed"]) and pat_def[k]["passed"])
-    v5_defects_fixed = sum(1 for k in EXPECTED_DEFECT_IDS if v5_def[k]["passed"])
-
-    pat_ctrl_ok = all(c["passed"] for c in pat_suite["controls"])
-    v5_ctrl_ok = all(c["passed"] for c in v5_suite["controls"])
-    pat_stress_ok = all(s["passed"] for s in pat_suite["stresses"])
-    v5_stress_ok = all(s["passed"] for s in v5_suite["stresses"])
-
-    # Compare microbenchmark rows
+def _micro_compare(van_suite: dict[str, Any], pat_suite: dict[str, Any]) -> list[dict[str, Any]]:
     micro_rows: list[dict[str, Any]] = []
     for vr, pr in zip(van_suite["microbench"], pat_suite["microbench"], strict=True):
         ops: dict[str, Any] = {}
@@ -375,8 +353,10 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
                 "patched_words": pr[op]["words_per_op"],
             }
         micro_rows.append({"n": vr["n"], "mutated": vr["mutated"], "ops": ops})
+    return micro_rows
 
-    # Compare Eva workloads
+
+def _eva_compare(van_eva: dict[str, Any], pat_eva: dict[str, Any]) -> dict[str, Any]:
     eva_rows: list[dict[str, Any]] = []
     upstream_ratios: list[float] = []
     upstream_min_ratios: list[float] = []
@@ -415,12 +395,51 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
                 "patched_alarm_lines": pw["alarm_lines"],
             }
         )
+    return {
+        "upstream_geomean_wall_ratio": round(_geomean(upstream_ratios), 3),
+        "upstream_geomean_wall_min_ratio": round(_geomean(upstream_min_ratios), 3),
+        "upstream_geomean_cpu_ratio": round(_geomean(upstream_cpu_ratios), 3),
+        "all_geomean_wall_ratio": round(_geomean(all_ratios), 3),
+        "all_geomean_cpu_ratio": round(_geomean(all_cpu_ratios), 3),
+        "alarm_mismatches": alarm_mismatches,
+        "workloads": eva_rows,
+    }
 
-    upstream_geomean = round(_geomean(upstream_ratios), 3)
-    upstream_min_geomean = round(_geomean(upstream_min_ratios), 3)
-    upstream_cpu_geomean = round(_geomean(upstream_cpu_ratios), 3)
-    all_geomean = round(_geomean(all_ratios), 3)
-    all_cpu_geomean = round(_geomean(all_cpu_ratios), 3)
+
+def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
+    here = root / "dropin-integration" / "hptmap_kernel_patch"
+    comp = json.loads((run_dir / "composition_check.json").read_text(encoding="utf-8"))
+    van_suite = json.loads((run_dir / "native" / "suite.json").read_text(encoding="utf-8"))
+    pat_suite = json.loads((run_dir / "patched" / "suite.json").read_text(encoding="utf-8"))
+    v5_suite = json.loads((run_dir / "v5_composed" / "suite.json").read_text(encoding="utf-8"))
+    van_eva = json.loads((run_dir / "native" / "eva_bench.json").read_text(encoding="utf-8"))
+    pat_eva = json.loads((run_dir / "patched" / "eva_bench.json").read_text(encoding="utf-8"))
+    van_pt_meta = json.loads((run_dir / "native" / "native-ptests.json").read_text(encoding="utf-8"))
+    pat_pt_meta = json.loads((run_dir / "patched" / "patched-ptests.json").read_text(encoding="utf-8"))
+    pt_diff = _compare_ptests(
+        run_dir / "native" / "native-results.tgz",
+        run_dir / "patched" / "patched-results.tgz",
+        here / "ptests_classification.json",
+    )
+
+    van_def = {d["id"]: d for d in van_suite["defects"]}
+    pat_def = {d["id"]: d for d in pat_suite["defects"]}
+    v5_def = {d["id"]: d for d in v5_suite["defects"]}
+    defects_fixed = sum(1 for k in EXPECTED_DEFECT_IDS if (not van_def[k]["passed"]) and pat_def[k]["passed"])
+    v5_defects_fixed = sum(1 for k in EXPECTED_DEFECT_IDS if v5_def[k]["passed"])
+
+    pat_ctrl_ok = all(c["passed"] for c in pat_suite["controls"])
+    v5_ctrl_ok = all(c["passed"] for c in v5_suite["controls"])
+    pat_stress_ok = all(s["passed"] for s in pat_suite["stresses"])
+    v5_stress_ok = all(s["passed"] for s in v5_suite["stresses"])
+
+    micro_rows = _micro_compare(van_suite, pat_suite)
+    eva = _eva_compare(van_eva, pat_eva)
+    upstream_geomean = eva["upstream_geomean_wall_ratio"]
+    upstream_min_geomean = eva["upstream_geomean_wall_min_ratio"]
+    upstream_cpu_geomean = eva["upstream_geomean_cpu_ratio"]
+    all_geomean = eva["all_geomean_wall_ratio"]
+    alarm_mismatches = eva["alarm_mismatches"]
 
     standalone_build_s = float((run_dir / "build_standalone_seconds.txt").read_text(encoding="utf-8").strip())
     v5_build_s = float((run_dir / "build_v5_seconds.txt").read_text(encoding="utf-8").strip())
@@ -484,15 +503,7 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
             **pt_diff,
         },
         "microbenchmark": micro_rows,
-        "eva_workloads": {
-            "upstream_geomean_wall_ratio": upstream_geomean,
-            "upstream_geomean_wall_min_ratio": upstream_min_geomean,
-            "upstream_geomean_cpu_ratio": upstream_cpu_geomean,
-            "all_geomean_wall_ratio": all_geomean,
-            "all_geomean_cpu_ratio": all_cpu_geomean,
-            "alarm_mismatches": alarm_mismatches,
-            "workloads": eva_rows,
-        },
+        "eva_workloads": eva,
     }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -507,6 +518,93 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
     return 0 if all_passed else 1
 
 
+def cmd_standalone(root: Path, run_dir: Path, out_path: Path) -> int:
+    here = root / "dropin-integration" / "hptmap_kernel_patch"
+    comp = json.loads((run_dir / "composition_check.json").read_text(encoding="utf-8"))
+    van_suite = json.loads((run_dir / "native" / "suite.json").read_text(encoding="utf-8"))
+    pat_suite = json.loads((run_dir / "patched" / "suite.json").read_text(encoding="utf-8"))
+    van_eva = json.loads((run_dir / "native" / "eva_bench.json").read_text(encoding="utf-8"))
+    pat_eva = json.loads((run_dir / "patched" / "eva_bench.json").read_text(encoding="utf-8"))
+    van_pt_meta = json.loads((run_dir / "native" / "native-ptests.json").read_text(encoding="utf-8"))
+    pat_pt_meta = json.loads((run_dir / "patched" / "patched-ptests.json").read_text(encoding="utf-8"))
+    pt_diff = _compare_ptests(
+        run_dir / "native" / "native-results.tgz",
+        run_dir / "patched" / "patched-results.tgz",
+        here / "ptests_classification.json",
+    )
+    van_def = {d["id"]: d for d in van_suite["defects"]}
+    pat_def = {d["id"]: d for d in pat_suite["defects"]}
+    defects_fixed = sum(1 for k in EXPECTED_DEFECT_IDS if (not van_def[k]["passed"]) and pat_def[k]["passed"])
+    pat_ctrl_ok = all(c["passed"] for c in pat_suite["controls"])
+    pat_stress_ok = all(s["passed"] for s in pat_suite["stresses"])
+    eva = _eva_compare(van_eva, pat_eva)
+    composed_log = run_dir / "apply_v5_v5.log"
+    passed = (
+        comp["passed"]
+        and defects_fixed == len(EXPECTED_DEFECT_IDS)
+        and pat_ctrl_ok
+        and pat_stress_ok
+        and pt_diff["unexpected_count"] == 0
+        and pt_diff["total_tests"] > 0
+        and not eva["alarm_mismatches"]
+        and eva["upstream_geomean_cpu_ratio"] <= 1.10
+        and eva["upstream_geomean_wall_min_ratio"] <= 1.10
+    )
+    report: dict[str, Any] = {
+        "layer": "hptmap_kernel_patch",
+        "phases": "native and standalone patched",
+        "status": "passed" if passed else "failed",
+        "composed_phase": {
+            "status": "not run by this report",
+            "apply_v5_log": composed_log.read_text(encoding="utf-8").splitlines() if composed_log.is_file() else None,
+        },
+        "framac_version": (run_dir / "native" / "version.txt").read_text(encoding="utf-8").strip(),
+        "framac_commit": (run_dir / "native" / "commit.txt").read_text(encoding="utf-8").strip(),
+        "build": {
+            "standalone_seconds": float((run_dir / "build_standalone_seconds.txt").read_text(encoding="utf-8").strip()),
+            "fclib_inline_tests_standalone": "passed",
+        },
+        "composition": comp,
+        "defects": {
+            "expected": len(EXPECTED_DEFECT_IDS),
+            "reproduced_vanilla": sum(1 for k in EXPECTED_DEFECT_IDS if not van_def[k]["passed"]),
+            "fixed_standalone": defects_fixed,
+            "details_vanilla": van_suite["defects"],
+            "details_patched": pat_suite["defects"],
+        },
+        "controls": {
+            "passed_vanilla": sum(1 for c in van_suite["controls"] if c["passed"]),
+            "passed_patched": sum(1 for c in pat_suite["controls"] if c["passed"]),
+            "total": len(EXPECTED_CONTROL_IDS),
+            "details_patched": pat_suite["controls"],
+        },
+        "stresses": {
+            "passed_patched": sum(1 for s in pat_suite["stresses"] if s["passed"]),
+            "total": len(EXPECTED_STRESS_IDS),
+            "details_vanilla": van_suite["stresses"],
+            "details_patched": pat_suite["stresses"],
+        },
+        "ptests": {
+            "native_seconds": van_pt_meta["seconds"],
+            "patched_seconds": pat_pt_meta["seconds"],
+            "native_exit": van_pt_meta["exit"],
+            "patched_exit": pat_pt_meta["exit"],
+            **pt_diff,
+        },
+        "microbenchmark": _micro_compare(van_suite, pat_suite),
+        "eva_workloads": eva,
+    }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(
+        f"[hptmap_kernel_report] standalone status={report['status']} defects={defects_fixed}/4 "
+        f"stresses={report['stresses']['passed_patched']}/{len(EXPECTED_STRESS_IDS)} "
+        f"ptests={pt_diff['identical']}/{pt_diff['total_tests']} (unexpected={pt_diff['unexpected_count']}) "
+        f"eva_up_cpu={eva['upstream_geomean_cpu_ratio']:.3f}x eva_up_min={eva['upstream_geomean_wall_min_ratio']:.3f}x"
+    )
+    return 0 if passed else 1
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print(__doc__, file=sys.stderr)
@@ -518,6 +616,8 @@ def main(argv: list[str]) -> int:
         return cmd_eva_bench(argv[2], Path(argv[3]), Path(argv[4]))
     if cmd == "report":
         return cmd_report(Path(argv[2]), Path(argv[3]), Path(argv[4]))
+    if cmd == "standalone":
+        return cmd_standalone(Path(argv[2]), Path(argv[3]), Path(argv[4]))
     print(f"unknown subcommand: {cmd}", file=sys.stderr)
     return 2
 

@@ -1,7 +1,9 @@
 {
  "audit_document": "offsetmap-verified/TCB_AUDIT.md",
  "core": "Offsetmap_core",
- "differences_from_self_report": [],
+ "differences_from_self_report": [
+  "extraction roots 55 vs self-reported exported_operations_count 117"
+ ],
  "dir": "offsetmap-verified",
  "dropin": {
   "extracted_modules": [
@@ -25,20 +27,20 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 31,
+    "A1": 0,
     "A2": 0,
-    "B": 13,
-    "C": 62,
+    "B": 0,
+    "C": 0,
     "D": 0,
-    "unmeasured": 11
+    "unmeasured": 55
    },
-   "counted_under_another_name": 2,
+   "counted_under_another_name": 0,
    "has_differential_report": true,
    "in_the_fork": true,
    "modules": [
     {
      "directory": "src/verified_cores",
-     "files_are_those_measured": true,
+     "files_are_those_measured": false,
      "functions": 194,
      "functions_called": 46,
      "instrumented": true,
@@ -48,826 +50,293 @@
     }
    ],
    "operations": {
-    "is_weak_validity": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "itv_bottom": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
     "itv_diff": {
-     "calls": {
-      "analysis_default": 23034,
-      "analysis_test_module": 14534,
-      "analysis_verified_domain": 1095
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "itv_from_ival_size": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_from_ival_size_ext": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
-    },
-    "itv_from_ival_size_under": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_from_ival_size_under_ext": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_inject_bounds": {
-     "calls": {
-      "analysis_default": 2931215,
-      "analysis_test_module": 68280,
-      "analysis_verified_domain": 13053
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_inject_itv": {
-     "calls": {
-      "analysis_default": 1183,
-      "analysis_test_module": 102,
-      "analysis_verified_domain": 46
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_inject_list": {
-     "calls": {
-      "analysis_default": 1589270,
-      "analysis_test_module": 5418760,
-      "analysis_verified_domain": 31421
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_intersects": {
-     "calls": {
-      "analysis_default": 998,
-      "analysis_test_module": 2133
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "itv_is_bottom": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_is_included": {
-     "calls": {
-      "analysis_default": 560,
-      "analysis_test_module": 13
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_is_top": {
-     "calls": {
-      "analysis_default": 523632,
-      "analysis_test_module": 10670,
-      "analysis_verified_domain": 15653
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_join": {
-     "calls": {
-      "analysis_default": 57913,
-      "analysis_test_module": 17536,
-      "analysis_verified_domain": 4775
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_link": {
-     "calls": {
-      "analysis_default": 66981,
-      "analysis_test_module": 17629,
-      "analysis_verified_domain": 4901
-     },
-     "class": "B",
-     "counted_under": [
-      "itv_join"
-     ],
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_meet": {
-     "calls": {
-      "analysis_default": 1301457,
-      "analysis_test_module": 9946,
-      "analysis_verified_domain": 5365
-     },
-     "class": "B",
-     "counted_under": [
-      "itv_narrow"
-     ],
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
-    },
-    "itv_mem": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_narrow": {
-     "calls": {
-      "analysis_default": 1301339,
-      "analysis_test_module": 9942,
-      "analysis_verified_domain": 5365
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "itv_project_singleton": {
-     "calls": {
-      "analysis_default": 33366,
-      "analysis_test_module": 4299
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "itv_top": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "ival_in_to_ext": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_add": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_are_mergeable_nodes": {
-     "calls": {
-      "analysis_default": 395686757,
-      "analysis_test_module": 2940168,
-      "analysis_verified_domain": 4074857
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "om_bounds": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_cardinal_zero_or_one": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_copy_node_params": {
-     "calls": {
-      "analysis_default": 2253,
-      "analysis_test_module": 132,
-      "analysis_verified_domain": 12
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "om_copy_slice": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_copy_slice_plan": {
-     "calls": {
-      "analysis_default": 33574,
-      "analysis_test_module": 292891,
-      "analysis_verified_domain": 304
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "om_create": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_create_isotropic": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_empty": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_extract_and_stitch": {
-     "calls": {
-      "analysis_default": 36644,
-      "analysis_test_module": 244320,
-      "analysis_verified_domain": 10
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "om_extract_and_stitch_step": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_extract_bits_bounds": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_find": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_find_imprecise": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_find_imprecise_everywhere": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_find_single": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_find_slice_fold": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_is_above": {
-     "calls": {
-      "analysis_default": 245086078,
-      "analysis_test_module": 2232880,
-      "analysis_verified_domain": 2412842
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "om_is_included": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_is_included_node_step": {
-     "calls": {
-      "analysis_default": 28313,
-      "analysis_test_module": 21581,
-      "analysis_verified_domain": 388
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "om_is_same_value": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_is_single_interval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_map_on_values": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_merge_bits_offset": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_merge_node_decision": {
-     "calls": {
-      "analysis_default": 227449,
-      "analysis_test_module": 6755,
-      "analysis_verified_domain": 3567
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "om_merge_node_generic": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_narrow_reinterpret": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_normalize_rem_modu": {
-     "calls": {
-      "analysis_default": 284489370,
-      "analysis_test_module": 9872921,
-      "analysis_verified_domain": 2782101
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "om_paste_slice": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_paste_slice_plan": {
-     "calls": {
-      "analysis_default": 19398,
-      "analysis_test_module": 39792,
-      "analysis_verified_domain": 104
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_realign": {
-     "calls": {
-      "analysis_default": 473505,
-      "analysis_test_module": 463223,
-      "analysis_verified_domain": 1925
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "om_single_interval_value": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_size": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_subspan_params": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_tr_offset_approximates": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_trim_by_validity_ext": {
-     "calls": {
-      "analysis_default": 379419,
-      "analysis_test_module": 1047017,
-      "analysis_verified_domain": 6730
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "om_update": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_update_imprecise_everywhere": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "om_update_under": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_update_under_approx": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_weak_update_node_step": {
-     "calls": {
-      "analysis_default": 38993,
-      "analysis_test_module": 241769,
-      "analysis_verified_domain": 2048
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "om_widen": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "om_widen_node_step": {
-     "calls": {
-      "analysis_default": 1942,
-      "analysis_test_module": 738,
-      "analysis_verified_domain": 40
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "size_from_validity": {
-     "calls": {
-      "analysis_default": 645702,
-      "analysis_test_module": 18179,
-      "analysis_verified_domain": 6308
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "trim_by_validity": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "trim_by_validity_ext": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_anisotropic_cast": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_bottom": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "vou_cardinal_zero_or_one": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_extract_bits": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_anisotropic_cast": {
-     "calls": {
-      "analysis_default": 636332,
-      "analysis_test_module": 1261768,
-      "analysis_verified_domain": 11476
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_bottom": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_cardinal_zero_or_one": {
-     "calls": {
-      "analysis_default": 2589347,
-      "analysis_test_module": 7630515,
-      "analysis_verified_domain": 32671
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_extract_bits": {
-     "calls": {
-      "analysis_default": 23704,
-      "analysis_test_module": 199047,
-      "analysis_verified_domain": 8
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_is_bottom": {
-     "calls": {
-      "analysis_default": 432484,
-      "analysis_test_module": 1094414,
-      "analysis_verified_domain": 9283
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_is_included": {
-     "calls": {
-      "analysis_default": 203869,
-      "analysis_test_module": 1506932,
-      "analysis_verified_domain": 3878
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_is_indeterminate": {
-     "calls": {
-      "analysis_default": 412955,
-      "analysis_test_module": 2769183,
-      "analysis_verified_domain": 3922
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_is_initialized": {
-     "calls": {
-      "analysis_default": 67110,
-      "analysis_test_module": 754,
-      "analysis_verified_domain": 2677
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_is_noesc": {
-     "calls": {
-      "analysis_default": 63322,
-      "analysis_test_module": 754,
-      "analysis_verified_domain": 2677
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_join": {
-     "calls": {
-      "analysis_default": 582632,
-      "analysis_test_module": 370044,
-      "analysis_verified_domain": 6470
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_link": {
-     "calls": {
-      "analysis_default": 123115,
-      "analysis_test_module": 2113176,
-      "analysis_verified_domain": 1554
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_make": {
-     "calls": {
-      "analysis_default": 473074,
-      "analysis_test_module": 1634818,
-      "analysis_verified_domain": 8508
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "applications flagged: constant_arguments (1)"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_meet": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_merge_distinct_bits": {
-     "calls": {
-      "analysis_default": 39703,
-      "analysis_test_module": 244325,
-      "analysis_verified_domain": 10
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_narrow": {
-     "calls": {
-      "analysis_default": 152
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_reduce_by_danglingness": {
-     "calls": {
-      "analysis_default": 8
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_reduce_by_initializedness": {
-     "calls": {
-      "analysis_default": 2112,
-      "analysis_test_module": 86274,
-      "analysis_verified_domain": 12
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_remove_indeterminateness": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_shift_bits": {
-     "calls": {
-      "analysis_default": 39703,
-      "analysis_test_module": 244325,
-      "analysis_verified_domain": 10
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_top": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_uninitialized": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_unspecify_escaping_locals": {
-     "calls": {
-      "analysis_default": 31805,
-      "analysis_test_module": 404863,
-      "analysis_verified_domain": 138
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "vou_flags_widen": {
-     "calls": {
-      "analysis_default": 1962,
-      "analysis_test_module": 738,
-      "analysis_verified_domain": 40
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
-    },
-    "vou_is_bottom": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_is_included": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_is_isotropic": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_merge_distinct_bits": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_merge_neutral_element": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "vou_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_narrow_reinterpret": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_of_ival": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_reduce_by_danglingness": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_reduce_by_initializedness": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_remove_indeterminateness": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_shift_bits": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_singleton": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_top": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "vou_topify": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_uninitialized": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "vou_widen": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "vou_zero": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     }
    },
    "single_input": 0,
-   "stale": false,
+   "stale": true,
    "upstream_models_called": []
   },
-  "roots": 117,
+  "roots": 55,
   "roots_not_in_interface": [],
   "source": [
    "offsetmap-verified/rocq/Extract.v"
   ],
   "stage_operations": [
-   "itv_bottom",
-   "itv_top",
    "itv_is_top",
-   "itv_is_bottom",
-   "itv_mem",
    "itv_inject_bounds",
    "itv_inject_list",
    "itv_is_included",
@@ -876,59 +345,7 @@
    "itv_narrow",
    "itv_diff",
    "itv_project_singleton",
-   "itv_from_ival_size",
-   "itv_from_ival_size_under",
-   "is_weak_validity",
    "size_from_validity",
-   "trim_by_validity",
-   "vou_bottom",
-   "vou_uninitialized",
-   "vou_zero",
-   "vou_top",
-   "vou_singleton",
-   "vou_of_ival",
-   "vou_is_bottom",
-   "vou_is_isotropic",
-   "vou_topify",
-   "vou_anisotropic_cast",
-   "vou_extract_bits",
-   "vou_shift_bits",
-   "vou_merge_distinct_bits",
-   "vou_merge_neutral_element",
-   "vou_is_included",
-   "vou_join",
-   "vou_narrow",
-   "vou_narrow_reinterpret",
-   "vou_widen",
-   "vou_cardinal_zero_or_one",
-   "vou_reduce_by_initializedness",
-   "vou_reduce_by_danglingness",
-   "vou_remove_indeterminateness",
-   "om_empty",
-   "om_create",
-   "om_create_isotropic",
-   "om_size",
-   "om_bounds",
-   "om_is_single_interval",
-   "om_single_interval_value",
-   "om_is_same_value",
-   "om_cardinal_zero_or_one",
-   "om_is_included",
-   "om_join",
-   "om_narrow",
-   "om_narrow_reinterpret",
-   "om_widen",
-   "om_map_on_values",
-   "om_find",
-   "om_find_single",
-   "om_find_imprecise",
-   "om_find_imprecise_everywhere",
-   "om_add",
-   "om_update",
-   "om_update_under",
-   "om_update_imprecise_everywhere",
-   "om_copy_slice",
-   "om_paste_slice",
    "vou_flags_make",
    "vou_flags_bottom",
    "vou_flags_uninitialized",
@@ -952,13 +369,11 @@
    "vou_flags_merge_distinct_bits",
    "vou_flags_anisotropic_cast",
    "vou_flags_unspecify_escaping_locals",
-   "ival_in_to_ext",
    "itv_inject_itv",
    "itv_link",
    "itv_meet",
    "itv_from_ival_size_ext",
    "itv_from_ival_size_under_ext",
-   "trim_by_validity_ext",
    "om_trim_by_validity_ext",
    "om_extract_bits_bounds",
    "om_merge_bits_offset",
@@ -966,13 +381,9 @@
    "om_is_above",
    "om_normalize_rem_modu",
    "om_copy_node_params",
-   "om_subspan_params",
    "om_are_mergeable_nodes",
    "om_is_included_node_step",
-   "om_extract_and_stitch_step",
    "om_extract_and_stitch",
-   "om_find_slice_fold",
-   "om_merge_node_generic",
    "om_merge_node_decision",
    "om_widen_node_step",
    "om_weak_update_node_step",
@@ -1016,7 +427,7 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "proof": {
    "images": {
@@ -1024,7 +435,7 @@
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-15"
   }
  },
  "scope": {
@@ -1115,8 +526,8 @@
   "ended_by": {
    "Qed": 592
   },
-  "files": 18,
-  "lines": 17201,
+  "files": 19,
+  "lines": 17395,
   "no_quantifier_or_binder": 19,
   "section_assumptions": {
    "Context": 0,

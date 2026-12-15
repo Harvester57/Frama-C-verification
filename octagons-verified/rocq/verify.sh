@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
+# Offline verification of OctagonsVerified.  Six gates; any failure exits non-zero.
+# The source tree is only written in rocq_report.json (gate 6); extracted/ is
+# compared, never rewritten.  Extract.v extracts what Frama-C links
+# (octagons_core_rocq: the values a Frama-C file names); ExtractDiff.v extracts
+# what the differential harness links (octagons_diff_rocq: those and the
+# operations no Frama-C file names), under the same directives.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,6 +39,7 @@ ROCQ_FILES=(
   OctCompCertBridge.v
   NegativeWitnesses.v
   Extract.v
+  ExtractDiff.v
 )
 
 echo "[1/6] Checking for forbidden proof holes (Admitted, Axiom, Parameter, Conjecture, Variable)..."
@@ -81,18 +88,22 @@ BUILD_DIR="$(mktemp -d)"
 BUILD_LOG="$(mktemp)"
 TMP_COMPILE="$(mktemp -d)"
 ASSUMP_JSON="$(mktemp)"
+PARITY_JSON="$(mktemp)"
+SIG_OUT="$(mktemp)"
 cleanup() {
-  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$ASSUMP_JSON"
+  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$ASSUMP_JSON" "$PARITY_JSON" "$SIG_OUT"
 }
 trap cleanup EXIT
 
 cp -f dune-project "$WORK_DIR/"
 mkdir -p "$WORK_DIR/hptmap" "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/octagons"
 
+# The sibling theories without their extraction files (Extract.v, and ExtractDiff.v where a
+# sibling has one): only their theories are read.
 cp -f "$HPTMAP_DIR/dune" "$WORK_DIR/hptmap/"
 for f in "$HPTMAP_DIR"/*.v; do
   base="$(basename "$f")"
-  if [[ "$base" != "Extract.v" ]]; then
+  if [[ "$base" != "Extract.v" && "$base" != "ExtractDiff.v" ]]; then
     cp -f "$f" "$WORK_DIR/hptmap/"
   fi
 done
@@ -100,7 +111,7 @@ done
 cp -f "$IVAL_DIR/dune" "$WORK_DIR/ival/"
 for f in "$IVAL_DIR"/*.v; do
   base="$(basename "$f")"
-  if [[ "$base" != "Extract.v" ]]; then
+  if [[ "$base" != "Extract.v" && "$base" != "ExtractDiff.v" ]]; then
     cp -f "$f" "$WORK_DIR/ival/"
   fi
 done
@@ -108,7 +119,7 @@ done
 cp -f "$FVAL_DIR/dune" "$WORK_DIR/fval/"
 for f in "$FVAL_DIR"/*.v; do
   base="$(basename "$f")"
-  if [[ "$base" != "Extract.v" ]]; then
+  if [[ "$base" != "Extract.v" && "$base" != "ExtractDiff.v" ]]; then
     cp -f "$f" "$WORK_DIR/fval/"
   fi
 done
@@ -118,7 +129,7 @@ cp -f dune "${ROCQ_FILES[@]}" "$WORK_DIR/octagons/"
 START_NS="$(date +%s%N)"
 (
   cd "$WORK_DIR"
-  dune build --build-dir "$BUILD_DIR" octagons/Extract.vo
+  dune build --build-dir "$BUILD_DIR" octagons/Extract.vo octagons/ExtractDiff.vo
 ) >"$BUILD_LOG" 2>&1 || {
   cat "$BUILD_LOG"
   exit 1
@@ -225,23 +236,38 @@ print(
 )
 PY
 
-echo "[4/6] Copying extracted OCaml files and checking zero Obj.magic / assert false / == / mutable refs..."
+echo "[4/6] Checking the fresh extractions: zero Obj.magic / assert false / == / mutable refs, identical to extracted/, Extract.v/ExtractDiff.v parity..."
+# Extract.v extracts what Frama-C links (octagons_core_rocq); ExtractDiff.v extracts what the
+# differential harness links (octagons_diff_rocq): the same values and the operations no
+# Frama-C file names.
 EXTRACTED_ML="$(find "$BUILD_DIR/default" -name 'octagons_core_rocq.ml' | head -n 1)"
-EXTRACTED_MLI="$(find "$BUILD_DIR/default" -name 'octagons_core_rocq.mli' | head -n 1)"
-if [[ -z "$EXTRACTED_ML" || -z "$EXTRACTED_MLI" ]]; then
-  echo "ERROR: Could not locate extracted octagons_core_rocq.{ml,mli} under $BUILD_DIR/default" >&2
-  find "$BUILD_DIR/default" -maxdepth 3 >&2
-  exit 1
-fi
-python3 - "$EXTRACTED_ML" "$EXTRACTED_MLI" <<'PY'
+EXTRACTED_DIFF_ML="$(find "$BUILD_DIR/default" -name 'octagons_diff_rocq.ml' | head -n 1)"
+for fresh in "$EXTRACTED_ML" "$EXTRACTED_DIFF_ML"; do
+  if [[ -z "$fresh" || ! -f "${fresh%.ml}.mli" ]]; then
+    echo "ERROR: extraction did not produce octagons_core_rocq.{ml,mli} and octagons_diff_rocq.{ml,mli} under $BUILD_DIR/default" >&2
+    find "$BUILD_DIR/default" -maxdepth 3 >&2
+    exit 1
+  fi
+done
+python3 - "$EXTRACTED_ML" "${EXTRACTED_ML%.ml}.mli" "$EXTRACTED_DIFF_ML" "${EXTRACTED_DIFF_ML%.ml}.mli" <<'PY'
 import pathlib, re, sys
 
-for src_s, dst_s in [
-    (sys.argv[1], "extracted/octagons_core_rocq.ml"),
-    (sys.argv[2], "extracted/octagons_core_rocq.mli"),
-]:
-    text = pathlib.Path(src_s).read_text(encoding="utf-8").replace(chr(13) + chr(10), chr(10))
-    pathlib.Path(dst_s).write_text(text, encoding="utf-8", newline=chr(10))
+EXPECTED = ("octagons_core_rocq.ml", "octagons_core_rocq.mli", "octagons_diff_rocq.ml", "octagons_diff_rocq.mli")
+for src_s, name in zip(sys.argv[1:5], EXPECTED):
+    dst_s = f"extracted/{name}"
+    if pathlib.Path(src_s).name != name:
+        sys.exit(f"ERROR: fresh extraction {src_s} is not {name}")
+    fresh = pathlib.Path(src_s).read_bytes()
+    dst = pathlib.Path(dst_s)
+    if not dst.is_file():
+        sys.exit(f"ERROR: committed file {dst_s} is missing")
+    committed = dst.read_bytes()
+    if bytes([13]) in fresh or bytes([13]) in committed:
+        sys.exit(f"ERROR: CR byte in {dst_s} (fresh or committed)")
+    if fresh != committed:
+        sys.exit(f"ERROR: the fresh extraction differs from the committed {dst_s} "
+                 f"({len(fresh)} bytes against {len(committed)})")
+    text = fresh.decode("utf-8")
     if "Obj.magic" in text:
         sys.exit(f"ERROR: Found Obj.magic in {dst_s}")
     if dst_s.endswith(".ml"):
@@ -251,20 +277,195 @@ for src_s, dst_s in [
             sys.exit(f"ERROR: Found physical equality (==) in {dst_s}")
         if re.search(r"\bref\b|:=|\bmutable\b", text):
             sys.exit(f"ERROR: Found mutable state in {dst_s}")
-print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/octagons_core_rocq.{ml,mli} (LF).")
+extras = sorted(p.name for p in pathlib.Path("extracted").iterdir() if p.name not in EXPECTED)
+if extras:
+    sys.exit(f"ERROR: unexpected files in extracted/: {extras}")
+print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs; fresh extractions "
+      "byte-identical to extracted/octagons_{core,diff}_rocq.{ml,mli} (LF).")
 PY
+python3 - "$PARITY_JSON" <<'PARITY'
+import json, pathlib, re, sys
 
-echo "[5/6] Compiling C99 float shim + Zarith/Float shims + extracted OCaml + 137-op OCTAGONS_CORE signature & smoke tests..."
+def strip_coq_comments(text):
+    out, i, n, depth = [], 0, len(text), 0
+    while i < n:
+        if text.startswith("(*", i):
+            depth += 1
+            i += 2
+        elif text.startswith("*)", i) and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0 or text[i] == "\n":
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+def directives(name):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    sentences = [" ".join(s.split()) for s in re.split(r"\.\s*\n", text)]
+    return [s for s in sentences if s.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+for name in ("Extract.v", "ExtractDiff.v"):
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    if re.search(r"^\s*(Theorem|Lemma|Corollary|Proposition|Fact|Remark|Example)\s", text, re.M):
+        sys.exit(f"ERROR: {name} must not state theorems or lemmas")
+if re.search(r"^\s*Print\s+Assumptions\b", strip_coq_comments(pathlib.Path("ExtractDiff.v").read_text(encoding="utf-8")), re.M):
+    sys.exit("ERROR: the axiom audit (Print Assumptions) belongs to Extract.v")
+core_directives = directives("Extract.v")
+if not core_directives or core_directives != directives("ExtractDiff.v"):
+    sys.exit("ERROR: Extract.v and ExtractDiff.v state different extraction directives")
+
+def split_blocks(text):
+    lines = []
+    for line in text.split("\n"):
+        # A module header and its closing line are blocks of their own: two extractions of
+        # the same module (Pos, Coq_Pos, N, Coq_N, Z) keep the items each needs.
+        if re.match(r"^\s*(module \w+ [=:]|struct|sig|end)\s*$", line):
+            lines += ["", line, ""]
+        else:
+            lines.append(line)
+    return [b.strip("\n") for b in "\n".join(lines).split("\n\n") if b.strip()]
+
+# Every block of the core module appears verbatim in the diff module: the code Frama-C links is
+# the code the differential harness runs.
+shared = {}
+for ext in ("ml", "mli"):
+    core = split_blocks(pathlib.Path(f"extracted/octagons_core_rocq.{ext}").read_text(encoding="utf-8"))
+    diff = set(split_blocks(pathlib.Path(f"extracted/octagons_diff_rocq.{ext}").read_text(encoding="utf-8")))
+    missing = [b.splitlines()[0] for b in core if b not in diff]
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} blocks of octagons_core_rocq.{ext} are not in octagons_diff_rocq.{ext}: {missing[:3]}")
+    shared[ext] = len(core)
+
+def roots(name):
+    # The roots are everything after the file name of the last command (qualified names such as
+    # OctApi.api_ov_top included), up to its final period.
+    text = strip_coq_comments(pathlib.Path(name).read_text(encoding="utf-8"))
+    found = re.findall(r'^Extraction\s+"[^"]+"', text, re.M)
+    if len(found) != 1:
+        sys.exit(f"ERROR: {name} must hold exactly one Extraction command")
+    body = text[text.index(found[0]) + len(found[0]):].strip()
+    if not body.endswith("."):
+        sys.exit(f"ERROR: the Extraction command of {name} must end the file")
+    names = body[:-1].split()
+    if len(set(names)) != len(names):
+        sys.exit(f"ERROR: duplicate root in {name}")
+    bad = [r for r in names if not re.fullmatch(r"[A-Z][A-Za-z0-9_]*\.[a-z_][A-Za-z0-9_']*", r)]
+    if bad:
+        sys.exit(f"ERROR: {name} names roots that are not Module.value: {bad}")
+    return names
+
+core_roots, diff_roots = roots("Extract.v"), roots("ExtractDiff.v")
+# The harness module names every root of the module Frama-C links.
+not_in_diff = [r for r in core_roots if r not in diff_roots]
+if not_in_diff:
+    sys.exit(f"ERROR: roots of Extract.v that are not roots of ExtractDiff.v: {not_in_diff}")
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "directives": len(core_directives),
+    "core_blocks_in_diff_module": shared,
+    "core_roots": core_roots,
+    "diff_roots": diff_roots,
+    "core_operations": len(core_roots),
+    "diff_operations": len(diff_roots),
+    "diff_api_operations": sum(1 for r in diff_roots if r.startswith("OctApi.api_")),
+}), encoding="utf-8")
+print(f"  OK: {len(core_directives)} identical directives in Extract.v and ExtractDiff.v; "
+      f"{shared['ml']} .ml and {shared['mli']} .mli blocks of octagons_core_rocq found verbatim in octagons_diff_rocq; "
+      f"{len(core_roots)} roots in Extract.v, all among the {len(diff_roots)} of ExtractDiff.v.")
+PARITY
+
+echo "[5/6] Compiling C99 float shim + Zarith/Float shims + both extractions + OCTAGONS_CORE / OCTAGONS_DIFF signatures & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f float_shim.ml "$TMP_COMPILE/float_shim.ml"
 cp -f float_shim_stubs.c "$TMP_COMPILE/float_shim_stubs.c"
 cp -f extracted/octagons_core_rocq.ml "$TMP_COMPILE/octagons_core_rocq.ml"
 cp -f extracted/octagons_core_rocq.mli "$TMP_COMPILE/octagons_core_rocq.mli"
+cp -f extracted/octagons_diff_rocq.ml "$TMP_COMPILE/octagons_diff_rocq.ml"
+cp -f extracted/octagons_diff_rocq.mli "$TMP_COMPILE/octagons_diff_rocq.mli"
 
-python3 - "$TMP_COMPILE/sig_check.ml" <<'PY'
-import pathlib, sys
+python3 - "$TMP_COMPILE/sig_check.ml" "$TMP_COMPILE/octagons_diff_rocq.mli" OctApi.v \
+  "$TMP_COMPILE/octagons_core_rocq.mli" "$PARITY_JSON" <<'PY'
+import json, pathlib, re, sys
 
-code = """module type OCTAGONS_CORE = sig
+# What Frama-C links: the 40 values of Octagons_core_rocq that a Frama-C file names
+# (dropin-integration/eva_plugins/verified_octagon/verified_octagon.ml), with the types of the
+# extracted interface.
+OCTAGONS_CORE_SIG = """module type OCTAGONS_CORE = sig
+  open Octagons_core_rocq
+  val make_or_bottom :
+    Zarith_shim.z option -> Zarith_shim.z option -> Zarith_shim.z -> Zarith_shim.z -> itv or_bottom
+  val oct_ctyp_kind : oct_ctyp -> var_kind
+  val oct_cexp_typ : oct_cexp -> oct_ctyp
+  val api_ov_top : var_kind -> oct_val
+  val api_ov_is_top : oct_val -> bool
+  val api_ov_singleton_int : Zarith_shim.z -> oct_val
+  val api_ov_narrow : oct_val -> oct_val -> oct_val oct_result
+  val api_ov_add : oct_val -> oct_val -> oct_val
+  val api_ov_sub : oct_val -> oct_val -> oct_val
+  val api_oct_related_diamonds : var_id -> oct_state -> (var_id * diamond) list
+  val api_ov_scale_int : Zarith_shim.z -> oct_val -> oct_val
+  val api_omz_bottom : oct_mzone
+  val api_oct_ext_top : oct_ext_state
+  val api_oct_ext_empty : oct_ext_state
+  val api_oct_make_octagons : oct_cexp -> oct_val -> oct_constraint list
+  val api_oct_eval_cexp : oct_state -> oct_cexp -> oct_val oct_result option
+  val api_mk_oct_hc_hooks :
+    (oct_row -> oct_row) -> (oct_row -> oct_row -> bool) -> (diamond -> diamond -> bool) ->
+    (oct_map -> oct_map) -> (oct_map -> oct_map -> bool) ->
+    (itv_map -> itv_map) -> (itv_map -> itv_map -> bool) -> (oct_val -> oct_val -> bool) ->
+    (pset -> pset) -> (pset -> pset -> bool) ->
+    (pset ptree -> pset ptree) -> (pset ptree -> pset ptree -> bool) ->
+    (omz_map -> omz_map) -> (omz_map -> omz_map -> bool) -> (bit_ranges -> bit_ranges -> bool) ->
+    (vdep_map -> vdep_map) -> (vdep_map -> vdep_map -> bool) -> (oct_vdep -> oct_vdep -> bool) ->
+    oct_hc_hooks
+  val api_ov_eqb : oct_val -> oct_val -> bool
+  val api_diamond_eqb : diamond -> diamond -> bool
+  val api_bit_ranges_eqb : bit_ranges -> bit_ranges -> bool
+  val api_oct_entries : oct_state -> oct_entry list
+  val api_ps_of_list_hc : (pset -> pset) -> Zarith_shim.z list -> pset
+  val api_ps_elements : pset -> Zarith_shim.z list
+  val api_omz_of_list_hc : oct_hc_hooks -> (zone_id * bit_ranges) list -> oct_mzone
+  val api_oct_ext_is_included_hc : oct_hc_hooks -> oct_ext_state -> oct_ext_state -> bool
+  val api_oct_ext_set_interval_hc : oct_hc_hooks -> bool -> oct_vdep -> oct_val -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_add_rel_hc :
+    oct_hc_hooks -> bool -> bool -> oct_vdep option -> oct_vdep option -> var_id -> var_id -> operation ->
+    oct_val -> oct_ext_state -> oct_ext_state oct_result
+  val api_oct_ext_kill_mzone_hc : oct_hc_hooks -> oct_mzone -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_kill_varinfos_hc : oct_hc_hooks -> zone_id list -> oct_mzone -> oct_ext_state -> oct_ext_state
+  val api_oct_assign_cexp_hc :
+    oct_hc_hooks -> bool -> bool -> var_id -> oct_mzone -> oct_mzone -> oct_val option -> oct_cexp ->
+    oct_cexp -> oct_vdep list -> oct_ext_state -> oct_ext_state oct_result
+  val api_oct_finalize_recursive_hc :
+    oct_hc_hooks -> bool -> (oct_mzone * oct_mzone) list -> oct_ext_state -> oct_ext_state -> oct_ext_state
+  val api_vdeps_list_find : var_id -> oct_vdep list -> oct_vdep option
+  val api_ov_top_int : oct_val
+  val api_ov_zero_int : oct_val
+  val api_oct_ext_join_fast_hc :
+    oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> bool -> oct_ext_state -> oct_ext_state ->
+    oct_ext_state
+  val api_oct_ext_widen_fast_hc :
+    oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> bool -> Zarith_shim.z list -> oct_ext_state ->
+    oct_ext_state -> oct_ext_state
+  val api_oct_ext_narrow_fast_hc :
+    oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> oct_ext_state -> oct_ext_state ->
+    oct_ext_state oct_result
+  val api_oct_ext_relate_bases_cfg_hc : oct_hc_hooks -> bool -> pset -> oct_ext_state -> pset option
+  val api_oct_ext_filter_bases_cfg_hc : oct_hc_hooks -> bool -> pset -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_reuse_cfg_hc :
+    oct_hc_hooks -> bool -> bool -> oct_ext_state -> oct_ext_state -> oct_ext_state * bool
+end
+
+(* What Frama-C links: the 40 values of Extract.v. *)
+module Core_check : OCTAGONS_CORE = Octagons_core_rocq
+
+"""
+
+# What the differential harness links (Octagons_diff_rocq, ExtractDiff.v): every root of
+# ExtractDiff.v, typed. The smoke tests below run on it. The first four groups are the 57
+# operations the differential probe (diff/diff_probe.ml) runs; the other groups hold the
+# extended-state, *_hc and helper operations.
+PROBE_GROUPS = """module type OCTAGONS_DIFF = sig
   type 'v ptree =
     | Empty
     | Leaf of Z.t * 'v
@@ -393,7 +594,9 @@ code = """module type OCTAGONS_CORE = sig
   val api_oct_assign_self_shift : var_id -> bool -> oct_val -> oct_state -> oct_state
   val api_oct_assign_unknown : var_id -> oct_state -> oct_state
   val api_oct_assign_int_checked : bool -> Z.t -> bool -> var_id -> var_id -> bool -> Z.t -> oct_state -> oct_state oct_result
+"""
 
+EXTENDED_GROUPS = """
   (* 25 Verified C-expression rewriting, #9/#10/#32 guards & extended state ops *)
   type oct_ext_state = {
     oes_core : oct_state;
@@ -515,9 +718,30 @@ code = """module type OCTAGONS_CORE = sig
   val api_oct_ext_filter_bases_hc : oct_hc_hooks -> pset -> oct_ext_state -> oct_ext_state
   val api_oct_ext_reuse_hc : oct_hc_hooks -> bool -> oct_ext_state -> oct_ext_state -> oct_ext_state * bool
   val api_vdeps_list_find : var_id -> oct_vdep list -> oct_vdep option
-end
 
-module Check : OCTAGONS_CORE = Octagons_core_rocq
+  (* 8 core constants, state-equality shortcuts for join/widen/narrow, and the
+     -eva-octagon-through-calls setting of relate/filter/reuse *)
+  val api_ov_top_int : oct_val
+  val api_ov_zero_int : oct_val
+  val api_oct_ext_join_fast_hc : oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> bool -> oct_ext_state -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_widen_fast_hc : oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> bool -> Z.t list -> oct_ext_state -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_narrow_fast_hc : oct_hc_hooks -> (oct_ext_state -> oct_ext_state -> bool) -> oct_ext_state -> oct_ext_state -> oct_ext_state oct_result
+  val api_oct_ext_relate_bases_cfg_hc : oct_hc_hooks -> bool -> pset -> oct_ext_state -> pset option
+  val api_oct_ext_filter_bases_cfg_hc : oct_hc_hooks -> bool -> pset -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_reuse_cfg_hc : oct_hc_hooks -> bool -> bool -> oct_ext_state -> oct_ext_state -> oct_ext_state * bool
+
+  (* 3 values Frama-C names that are not OctApi operations: IvalSpec.make_or_bottom,
+     OctCexp.oct_ctyp_kind, OctCexp.oct_cexp_typ *)
+  type 'a or_bottom = Bottom | Value of 'a
+  val make_or_bottom : Z.t option -> Z.t option -> Z.t -> Z.t -> itv or_bottom
+  val oct_ctyp_kind : oct_ctyp -> var_kind
+  val oct_cexp_typ : oct_cexp -> oct_ctyp
+end
+"""
+
+SMOKE = r"""
+(* What the differential harness links: every root of ExtractDiff.v. *)
+module Check : OCTAGONS_DIFF = Octagons_diff_rocq
 
 let zi = Z.of_int
 let unwrap = function Check.OVal x -> x | Check.OBot -> assert false
@@ -600,10 +824,61 @@ let () =
   let fin32 = Check.api_oct_finalize_recursive_hc hc_phys true [(z1, z2)] pre32 post32 in
   assert (Check.api_ov_is_top (Check.api_oct_eval_sub x z Check.VKInt fin32.Check.oes_core));
 
-  print_endline "OCaml OCTAGONS_CORE 137-op signature + smoke check passed."
+  (* 8. The module Frama-C links: its constants are the operations of the harness module. *)
+  assert (Core_check.api_ov_is_top Core_check.api_ov_top_int);
+  assert (Check.api_ov_is_top Check.api_ov_top_int);
+  ignore Core_check.api_oct_ext_empty;
+
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("FRAMA_C_FACING_OPS=" ^ string_of_int __CORE_VALS__);
+  print_endline ("PROBE_OPS=" ^ string_of_int __PROBE_VALS__);
+  print_endline "OCaml OCTAGONS_CORE and OCTAGONS_DIFF signatures + smoke checks passed."
 """
 
+VAL_RE = re.compile(r"^  val\s+([a-z_][A-Za-z0-9_']*)\s*:", re.M)
+diff_sig = PROBE_GROUPS + EXTENDED_GROUPS
+diff_names = VAL_RE.findall(diff_sig)
+probe_api = [n for n in VAL_RE.findall(PROBE_GROUPS) if n.startswith("api_")]
+sig_api = [n for n in diff_names if n.startswith("api_")]
+mli = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
+mli_api = re.findall(r"^val\s+(api_\w+)\s*:", mli, re.M)
+api_v = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
+def_names = re.findall(r"^Definition\s+(api_[A-Za-z0-9_']+)", api_v, re.M)
+parity = json.loads(pathlib.Path(sys.argv[5]).read_text(encoding="utf-8"))
+if len(set(diff_names)) != len(diff_names):
+    sys.exit("ERROR: duplicate value in OCTAGONS_DIFF")
+if len(set(mli_api)) != len(mli_api):
+    sys.exit("ERROR: duplicate api_* value in the extracted interface of octagons_diff_rocq")
+if set(sig_api) != set(mli_api):
+    sys.exit(
+        "ERROR: OCTAGONS_DIFF drifted from the extracted interface of octagons_diff_rocq: "
+        f"missing {sorted(set(mli_api) - set(sig_api))}, extra {sorted(set(sig_api) - set(mli_api))}"
+    )
+if set(def_names) != set(sig_api) or len(def_names) != len(sig_api):
+    sys.exit(f"ERROR: the api_* definitions of OctApi.v differ from OCTAGONS_DIFF: {sorted(set(def_names) ^ set(sig_api))}")
+# OCTAGONS_DIFF names exactly the roots of ExtractDiff.v, OCTAGONS_CORE exactly those of Extract.v
+# (extraction keeps their short names), and each interface declares each of its values.
+for label, names, roots in (("OCTAGONS_DIFF", diff_names, parity["diff_roots"]),
+                            ("OCTAGONS_CORE", VAL_RE.findall(OCTAGONS_CORE_SIG), parity["core_roots"])):
+    expected = [r.split(".")[-1] for r in roots]
+    if sorted(names) != sorted(expected) or len(set(names)) != len(names):
+        sys.exit(f"ERROR: {label} and the roots of its extraction file differ: {sorted(set(names) ^ set(expected))}")
+core_names = VAL_RE.findall(OCTAGONS_CORE_SIG)
+for label, path, names in (("octagons_diff_rocq", sys.argv[2], diff_names), ("octagons_core_rocq", sys.argv[4], core_names)):
+    declared = set(re.findall(r"^val\s+([a-z_][A-Za-z0-9_']*)\s*:", pathlib.Path(path).read_text(encoding="utf-8"), re.M))
+    absent = sorted(set(names) - declared)
+    if absent:
+        sys.exit(f"ERROR: the extracted {label}.mli does not declare {absent}")
+if len(probe_api) != 57:
+    sys.exit(f"ERROR: the probe groups of OCTAGONS_DIFF declare {len(probe_api)} operations, not the 57 of diff_probe.ml")
+
+# The exported api_* count is that of the extracted interface of the diff module
+# (= OctApi.v = OCTAGONS_DIFF, checked above).
+code = (OCTAGONS_CORE_SIG + diff_sig + SMOKE.replace("__API_VALS__", str(len(mli_api)))
+        .replace("__CORE_VALS__", str(len(core_names))).replace("__PROBE_VALS__", str(len(probe_api))))
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
+print(f"  OCTAGONS_DIFF declares the {len(diff_names)} roots of ExtractDiff.v ({len(sig_api)} api_* values "
+      f"= OctApi.v = octagons_diff_rocq.mli); OCTAGONS_CORE declares the {len(core_names)} roots of Extract.v.")
 PY
 
 (
@@ -612,18 +887,41 @@ PY
   gcc -std=c99 -O2 -fPIC -frounding-math -Wall -Wextra -Werror \
     -I "$OCAML_INC" -c float_shim_stubs.c -o float_shim_stubs.o
   ocamlfind ocamlopt -package zarith -linkpkg \
-    zarith_shim.ml float_shim.ml octagons_core_rocq.mli octagons_core_rocq.ml sig_check.ml \
+    zarith_shim.ml float_shim.ml octagons_core_rocq.mli octagons_core_rocq.ml \
+    octagons_diff_rocq.mli octagons_diff_rocq.ml sig_check.ml \
     float_shim_stubs.o -cclib -lm -o sig_check
   ./sig_check
-)
+) | tee "$SIG_OUT"
 
 echo "[6/6] Writing rocq_report.json..."
-python3 - "$BUILD_SECONDS" "$ASSUMP_JSON" "${ROCQ_FILES[@]}" <<'PY'
+python3 - "$BUILD_SECONDS" "$ASSUMP_JSON" "$SIG_OUT" "$PARITY_JSON" "${ROCQ_FILES[@]}" <<'PY'
 import json, pathlib, re, subprocess, sys
 
 build_seconds = float(sys.argv[1])
 assump = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
-rocq_files = sys.argv[3:]
+sig_out = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
+parity = json.loads(pathlib.Path(sys.argv[4]).read_text(encoding="utf-8"))
+rocq_files = sys.argv[5:]
+
+def printed(key):
+    m = re.search(rf"^{key}=(\d+)$", sig_out, re.M)
+    if not m or "smoke checks passed" not in sig_out:
+        sys.exit(f"ERROR: sig_check did not report {key} and a passed smoke test")
+    return int(m.group(1))
+
+# The api_* values of octagons_diff_rocq.mli are the OctApi roots of ExtractDiff.v. The exported
+# operations are all the roots of ExtractDiff.v (those and the three other values Frama-C names),
+# which name every root of Extract.v (gate 4): tools/ledger counts the distinct roots of every
+# Extraction command.
+api_vals = printed("API_EXPORTED_OPS")
+if api_vals != parity["diff_api_operations"]:
+    sys.exit(f"ERROR: {api_vals} api_* values in octagons_diff_rocq.mli, "
+             f"{parity['diff_api_operations']} OctApi roots in ExtractDiff.v")
+if printed("FRAMA_C_FACING_OPS") != parity["core_operations"]:
+    sys.exit("ERROR: sig_check did not check the roots of Extract.v against OCTAGONS_CORE")
+# The operations of the differential probe, and the other api_* values (extended-state, *_hc and
+# helper operations).
+probe_ops = printed("PROBE_OPS")
 
 loc_by_file = {}
 theorems_by_file = {}
@@ -641,6 +939,8 @@ for fname in [
     "float_shim_stubs.c",
     "extracted/octagons_core_rocq.ml",
     "extracted/octagons_core_rocq.mli",
+    "extracted/octagons_diff_rocq.ml",
+    "extracted/octagons_diff_rocq.mli",
 ]:
     ocaml_loc[fname] = len(pathlib.Path(fname).read_text(encoding="utf-8").splitlines())
 
@@ -663,9 +963,9 @@ report = {
     "zero_assert_false": True,
     "zero_physical_equality": True,
     "zero_mutable_refs": True,
-    "exported_operations_count": 137,
-    "core_diff_operations_count": 57,
-    "adapter_core_operations_count": 80,
+    "exported_operations_count": parity["diff_operations"],
+    "core_diff_operations_count": probe_ops,
+    "adapter_core_operations_count": api_vals - probe_ops,
     "assumptions_checked": assump["assumptions_checked"],
     "closed_under_global_context_count": assump["closed_under_global_context_count"],
     "stdlib_reals_only_count": assump["stdlib_reals_only_count"],
@@ -700,9 +1000,16 @@ report = {
     },
     "ocaml_compile_ok": True,
     "signature_check_ok": True,
+    "extraction_directives_identical": True,
+    "extraction_directive_count": parity["directives"],
+    "core_blocks_in_diff_module": parity["core_blocks_in_diff_module"],
+    "frama_c_facing_operations": parity["core_operations"],
+    "diff_harness_operations": parity["diff_operations"],
     "extracted_files": [
         "extracted/octagons_core_rocq.ml",
         "extracted/octagons_core_rocq.mli",
+        "extracted/octagons_diff_rocq.ml",
+        "extracted/octagons_diff_rocq.mli",
         "zarith_shim.ml",
         "float_shim.ml",
         "float_shim_stubs.c",

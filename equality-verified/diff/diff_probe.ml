@@ -11,7 +11,8 @@
         per snippet), analyzed under {formals, all, none} + cvalue control;
      D. direct OCaml calls to the installed Eva__Equality.Set and
         Eva__Equality.Equality (algebraic laws + choose/cache probes).
-   (Part E for extracted Equality_core_rocq hooks in at Phase 3.)
+   (Part E for extracted Equality_core_rocq hooks in at Phase 3; it links
+   rocq/extracted/equality_diff_rocq.ml, extracted by rocq/ExtractDiff.v.)
 
    Two stages selected by DIFF_STAGE:
      gen    writes oracle_harness.c, snippets.c, repro_*.c, runs.txt,
@@ -30,7 +31,7 @@ open Eva__Hcexprs
 module Eva_ast = Eva__Eva_ast
 module Eq = Eva__Equality.Equality
 module EqSet = Eva__Equality.Set
-module EC = Equality_core_rocq
+module EC = Equality_diff_rocq
 
 let p = Printf.sprintf
 
@@ -907,7 +908,7 @@ let run_part_d () =
   (!law_checks, !law_fails, !union_bug_hits, union_partition_bug, choose_empty && choose_mem_not_found, cache_poisoned)
 
 (* ------------------------------------------------------------------------ *)
-(* Part E: Extracted verified Equality_core_rocq vs upstream bug models     *)
+(* Part E: Extracted verified Equality_diff_rocq vs upstream bug models     *)
 (* ------------------------------------------------------------------------ *)
 
 let run_part_e () =

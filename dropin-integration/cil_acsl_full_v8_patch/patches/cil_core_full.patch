@@ -1,5 +1,5 @@
 diff --git a/src/kernel/internals/typing/cabs2cil.ml b/src/kernel/internals/typing/cabs2cil.ml
-index d3cca30..72e9a4a 100644
+index d3cca30..94290e9 100644
 --- a/src/kernel/internals/typing/cabs2cil.ml
 +++ b/src/kernel/internals/typing/cabs2cil.ml
 @@ -2806,6 +2806,29 @@ let must_ignore_init vi init =
@@ -239,7 +239,7 @@ index d3cca30..72e9a4a 100644
          | ce1 -> CENot ce1
        end
  
-@@ -8242,6 +8403,48 @@ and doInit local_env asconst preinit so acc initl =
+@@ -8242,6 +8403,40 @@ and doInit local_env asconst preinit so acc initl =
             no need to change the chunk.*)
          acc, preinit', []
        | _ ->
@@ -274,21 +274,13 @@ index d3cca30..72e9a4a 100644
 +                   | _ -> preinit)
 +                | None -> preinit))
 +          | SinglePre _ ->
-+            let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
-+            let ot = CC.OArr (1, CC.OScalar) in
-+            let prior = CC.VAgg [CC.VScalar Z.one] in
-+            (match CC.elab true false ot prior (CC.IBrace []) with
-+             | Some res ->
-+               (match CC.get_at ot res [0] with
-+                | Some (CC.VScalar v) when Z.equal v Z.zero ->
-+                  setOneInit preinit so'.curOff NoInitPre
-+                | _ -> preinit)
-+             | None -> preinit)
++            (* fix informed by a verified model (Cil_core, #205) *)
++            setOneInit preinit so'.curOff NoInitPre
 +        in
          doInit local_env asconst preinit so' acc initl
      in
      if initl' <> [] then
-@@ -8298,6 +8501,60 @@ and doInit local_env asconst preinit so acc initl =
+@@ -8298,6 +8493,52 @@ and doInit local_env asconst preinit so acc initl =
          let preinit' = setOneInit preinit so'.curOff (empty_preinit()) in
          acc, preinit', []
        | _ ->
@@ -335,16 +327,8 @@ index d3cca30..72e9a4a 100644
 +                  else preinit
 +                | None -> preinit))
 +          | SinglePre _ ->
-+            let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
-+            let ot = CC.OStruct [CC.OScalar] in
-+            let prior = CC.VAgg [CC.VScalar Z.one] in
-+            (match CC.elab true false ot prior (CC.IBrace []) with
-+             | Some res ->
-+               (match CC.get_at ot res [0] with
-+                | Some (CC.VScalar v) when Z.equal v Z.zero ->
-+                  setOneInit preinit so'.curOff NoInitPre
-+                | _ -> preinit)
-+             | None -> preinit)
++            (* fix informed by a verified model (Cil_core, #205) *)
++            setOneInit preinit so'.curOff NoInitPre
 +        in
          doInit local_env asconst preinit so' acc initl
      in

@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 79.929,
+  "build_time_seconds": 66.499,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -43,7 +43,8 @@
     "OffsetmapParamInst.v": 3,
     "NegativeWitnesses.v": 9,
     "OffsetmapCompCertBridge.v": 31,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "BitVal.v": 40,
@@ -63,9 +64,10 @@
     "OffsetmapParamInst.v": 11,
     "NegativeWitnesses.v": 0,
     "OffsetmapCompCertBridge.v": 41,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 17201,
+  "rocq_loc_total": 17395,
   "rocq_loc_by_file": {
     "BitVal.v": 529,
     "IntIntervals.v": 995,
@@ -84,12 +86,15 @@
     "OffsetmapParamInst.v": 522,
     "NegativeWitnesses.v": 475,
     "OffsetmapCompCertBridge.v": 1527,
-    "Extract.v": 545
+    "Extract.v": 493,
+    "ExtractDiff.v": 246
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/offsetmap_core_rocq.ml": 3611,
-    "extracted/offsetmap_core_rocq.mli": 703
+    "extracted/offsetmap_core_rocq.ml": 1461,
+    "extracted/offsetmap_core_rocq.mli": 346,
+    "extracted/offsetmap_diff_rocq.ml": 3611,
+    "extracted/offsetmap_diff_rocq.mli": 703
   },
   "negative_witnesses": {
     "refute_buggy_paste_slice_bottom": "refuted",
@@ -121,9 +126,23 @@
   },
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 79,
+  "core_blocks_in_diff_module": {
+    "ml": 203,
+    "mli": 112
+  },
+  "core_blocks_alpha_renamed": {
+    "ml": 3,
+    "mli": 0
+  },
+  "frama_c_facing_operations": 55,
+  "diff_harness_operations": 117,
   "extracted_files": [
     "extracted/offsetmap_core_rocq.ml",
     "extracted/offsetmap_core_rocq.mli",
+    "extracted/offsetmap_diff_rocq.ml",
+    "extracted/offsetmap_diff_rocq.mli",
     "zarith_shim.ml"
   ]
 }

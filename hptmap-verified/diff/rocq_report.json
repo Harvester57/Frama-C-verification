@@ -6,7 +6,7 @@
   "gates_passed": 5,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_seconds": 29.651,
+  "build_seconds": 21.717,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -21,14 +21,24 @@
     "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
   },
   "extracted_sha256": {
-    "extracted/hptmap_core_rocq.ml": "b88feeda43c103504e762c847c62dd76a6a6603d8236866a66d7af66ef09445b",
-    "extracted/hptmap_core_rocq.mli": "61956a1b761efd05a9eef18bd556a061c034a2d947ec8fabff06b3f91163ad6f"
+    "extracted/hptmap_core_rocq.ml": "ccca3b7d246fddb4fe86f2cc841838406c9b345a29147477681fc7dfc85c6c7b",
+    "extracted/hptmap_core_rocq.mli": "43b967287c5a84c57640559ca870ad9ea32b7926bdaa4eda740b7d3d526df41a",
+    "extracted/hptmap_diff_rocq.ml": "b88feeda43c103504e762c847c62dd76a6a6603d8236866a66d7af66ef09445b",
+    "extracted/hptmap_diff_rocq.mli": "61956a1b761efd05a9eef18bd556a061c034a2d947ec8fabff06b3f91163ad6f"
   },
   "extracted_loc": {
-    "extracted/hptmap_core_rocq.ml": 1203,
-    "extracted/hptmap_core_rocq.mli": 382
+    "extracted/hptmap_core_rocq.ml": 722,
+    "extracted/hptmap_core_rocq.mli": 200,
+    "extracted/hptmap_diff_rocq.ml": 1203,
+    "extracted/hptmap_diff_rocq.mli": 382
   },
-  "rocq_file_count": 10,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 112,
+  "core_blocks_in_diff_module": {
+    "ml": 111,
+    "mli": 59
+  },
+  "rocq_file_count": 11,
   "rocq_loc_by_file": {
     "HptKeyBits.v": 390,
     "HptTree.v": 1076,
@@ -39,9 +49,10 @@
     "HptSet.v": 391,
     "NegativeWitnesses.v": 265,
     "HptmapApi.v": 113,
-    "Extract.v": 381
+    "Extract.v": 322,
+    "ExtractDiff.v": 254
   },
-  "rocq_total_loc": 6189,
+  "rocq_total_loc": 6384,
   "theorem_count": 130,
   "lemma_count": 61,
   "total_proved_statements": 191,
@@ -58,7 +69,8 @@
     "HptSet.v": 31,
     "NegativeWitnesses.v": 12,
     "HptmapApi.v": 0,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "HptKeyBits.v": 24,
@@ -70,7 +82,8 @@
     "HptSet.v": 2,
     "NegativeWitnesses.v": 0,
     "HptmapApi.v": 0,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "ocaml_compile_ok": true,
   "smoke_test_ok": true

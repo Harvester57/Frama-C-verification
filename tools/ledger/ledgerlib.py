@@ -180,10 +180,12 @@ _VAL = re.compile(r"(?m)^\s*val\s+([a-z_][\w']*)\s*:")
 
 
 def extraction_roots(root: Path, stage_dir: str) -> dict[str, Any]:
-    """The identifiers a stage asks Rocq to extract: the one uniform, machine-readable definition of
-    an exported operation. Names containing `upstream` or `buggy` are models of upstream behaviour."""
+    """The identifiers a stage asks Rocq to extract in `rocq/Extract.v`: the one uniform,
+    machine-readable definition of a Frama-C-facing exported operation (differential-only
+    extractions in `rocq/ExtractDiff.v` are excluded). Names containing `upstream` or `buggy`
+    are models of upstream behaviour."""
     commands: list[dict[str, Any]] = []
-    for rel in tracked_files(root, f"{stage_dir}/rocq/*.v"):
+    for rel in tracked_files(root, f"{stage_dir}/rocq/Extract.v"):
         text = read_text(root / rel)
         if 'Extraction "' not in text:
             continue
@@ -504,6 +506,21 @@ COMPANION_REPORTS: dict[str, dict[str, list[str]]] = {
             "realworld_certified_eva_summary.total_functions_validated",
             "multitu_certified_eva_summary.certified_eva_functions",
             "multitu_certified_eva_summary.total_functions_validated",
+        ],
+        "cil-clight-bridge/reports/certc_corpus_rate.json": [
+            "total_files",
+            "certified",
+            "certification_rate_pct",
+            "certified_eva_certified",
+            "ptests.total_files",
+            "ptests.certified",
+            "ptests.certification_rate_pct",
+            "ptests.certified_eva_certified",
+            "realworld_benchmark.total_files",
+            "realworld_benchmark.total_translation_units",
+            "realworld_benchmark.certified",
+            "realworld_benchmark.certification_rate_pct",
+            "realworld_benchmark.timeouts",
         ],
     },
     "wp-why3-proofcheck": {

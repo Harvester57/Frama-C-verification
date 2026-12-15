@@ -27,11 +27,11 @@
    "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 14,
-    "B": 12,
-    "C": 78,
+    "A2": 0,
+    "B": 0,
+    "C": 0,
     "D": 0,
-    "unmeasured": 4
+    "unmeasured": 33
    },
    "counted_under_another_name": 0,
    "has_differential_report": true,
@@ -39,7 +39,7 @@
    "modules": [
     {
      "directory": "plugins/verified_eva_domains/cores",
-     "files_are_those_measured": true,
+     "files_are_those_measured": false,
      "functions": 503,
      "functions_called": 26,
      "instrumented": true,
@@ -49,744 +49,215 @@
     }
    ],
    "operations": {
-    "api_glue_add_index_checked": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_ao_in_bounds": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_be_eval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_be_linearity": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_be_vars": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
     "api_glue_bound_of_exp_guarded": {
-     "calls": {
-      "analysis_verified_domain": 2
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_glue_cexp_aoffset_of_raw": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_glue_cexp_assign_hc_after_steps": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_glue_cexp_assign_hc": {
-     "calls": {
-      "analysis_verified_domain": 1416
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_glue_cexp_assume_step_hc": {
-     "calls": {
-      "analysis_verified_domain": 1176
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_glue_cexp_bits_pts": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cexp_bound_bounds": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_glue_cexp_assume_step_hc_fold": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cexp_cloc_of_bases": {
-     "calls": {
-      "analysis_verified_domain": 132
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_glue_cexp_cloc_of_mem_raw": {
-     "calls": {
-      "analysis_verified_domain": 75
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+    "api_glue_cexp_cloc_of_mem_raw_opt": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cexp_cloc_of_var_raw": {
-     "calls": {
-      "analysis_verified_domain": 6204
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cexp_extract_lval": {
-     "calls": {
-      "analysis_verified_domain": 3128
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cexp_finalize_call_hc": {
-     "calls": {
-      "analysis_verified_domain": 188
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cexp_init_var_hc": {
-     "calls": {
-      "analysis_verified_domain": 689
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cexp_init_var_type_hc": {
-     "calls": {
-      "analysis_verified_domain": 139
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cexp_logic_assign_hc": {
-     "calls": {
-      "analysis_verified_domain": 132
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cexp_start_call_hc": {
-     "calls": {
-      "analysis_verified_domain": 181
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_glue_cloc_append_offset_checked": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cloc_bases": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cloc_empty": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_glue_cloc_is_singleton": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cloc_of_lval_mem": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cloc_of_lval_var": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cloc_of_var": {
-     "calls": {
-      "analysis_verified_domain": 274
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_glue_cloc_references": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cloc_singleton": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cloc_to_singleton": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cloc_to_singleton_var": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_add_references": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_add_references_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cm_cardinal": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_erase": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_erase_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_extract": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cm_filter_ps_hc": {
-     "calls": {
-      "analysis_verified_domain": 418
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_glue_cm_find_mem": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_find_refs": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cm_get": {
-     "calls": {
-      "analysis_verified_domain": 274
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cm_is_empty": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_is_included": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cm_is_included_hc": {
-     "calls": {
-      "analysis_verified_domain": 17
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_glue_cm_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_glue_cm_join_fast_hc": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_glue_cm_join_hc": {
-     "calls": {
-      "analysis_verified_domain": 1521
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
-    },
-    "api_glue_cm_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_narrow_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_overwrite": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_overwrite_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_glue_cm_narrow_fast_hc": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cm_overwrite_ps_hc": {
-     "calls": {
-      "analysis_verified_domain": 12
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_glue_cm_reinforce": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_reinforce_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_remove": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_remove_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_replace": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_replace_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_segmentation_hint": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_segmentation_hint_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_set": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_set_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_set_tracking": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_set_tracking_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_cm_top": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_glue_cm_update_references": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_update_references_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_update_var_references": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_update_var_references_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_widen": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_widen_hc": {
-     "calls": {
-      "analysis_verified_domain": 17
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_glue_cm_write_base": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_cm_write_base_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_glue_cm_widen_fast_hc": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_co_eval_exp": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
-    "api_glue_dom_array_partition": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_array_partition_hc": {
-     "calls": {
-      "analysis_verified_domain": 4
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_glue_dom_assign": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_assign_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_assume": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_assume_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_enter_scope": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "api_glue_dom_acsl_extension_hc": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_dom_enter_scope_hc": {
-     "calls": {
-      "analysis_verified_domain": 922
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_glue_dom_eva_domain_scope": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_eva_domain_scope_hc": {
-     "calls": {
-      "analysis_verified_domain": 2
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "api_glue_dom_finalize_call": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_finalize_call_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_leave_scope": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_dom_leave_scope_hc": {
-     "calls": {
-      "analysis_verified_domain": 301
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_glue_dom_memexec_reuse": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_memexec_reuse_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_start_call": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_dom_start_call_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_guard_no_wrap": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_incr_of_exp_guarded": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_ityp_eval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_glue_mem_vars": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_mk_cm_hc": {
-     "calls": {
-      "analysis_default": 843,
-      "analysis_verified_domain": 215
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_ps_add_hc": {
-     "calls": {
-      "analysis_verified_domain": 1599
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_glue_ps_empty": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_mk_cfg": {
-     "calls": {
-      "analysis_verified_domain": 6510
-     },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
-    },
-    "api_mv_is_initialized": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mv_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mv_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mv_of_bit": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mv_of_int": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mv_of_itv": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_mv_to_bit": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mv_to_integer": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_mv_top": {
      "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
+    },
+    "top": {
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     }
    },
    "single_input": 0,
-   "stale": false,
+   "stale": true,
    "upstream_models_called": []
   },
-  "roots": 108,
+  "roots": 33,
   "roots_not_in_interface": [],
   "source": [
    "multidim-glue-verified/rocq/Extract.v"
   ],
   "stage_operations": [
+   "top",
    "api_mk_cfg",
-   "api_mv_top",
-   "api_mv_of_int",
-   "api_mv_of_itv",
-   "api_mv_of_bit",
    "api_mv_to_bit",
-   "api_mv_to_integer",
-   "api_mv_is_initialized",
-   "api_mv_join",
-   "api_mv_narrow",
-   "api_glue_ityp_eval",
-   "api_glue_be_eval",
-   "api_glue_be_vars",
-   "api_glue_be_linearity",
    "api_glue_co_eval_exp",
-   "api_glue_guard_no_wrap",
    "api_glue_bound_of_exp_guarded",
-   "api_glue_incr_of_exp_guarded",
-   "api_glue_ao_in_bounds",
-   "api_glue_add_index_checked",
-   "api_glue_cloc_empty",
-   "api_glue_cloc_singleton",
    "api_glue_cloc_of_var",
-   "api_glue_cloc_bases",
-   "api_glue_cloc_to_singleton",
-   "api_glue_cloc_is_singleton",
-   "api_glue_cloc_to_singleton_var",
-   "api_glue_cloc_references",
-   "api_glue_cloc_append_offset_checked",
-   "api_glue_cloc_of_lval_var",
-   "api_glue_cloc_of_lval_mem",
    "api_glue_mk_cm_hc",
    "api_glue_ps_empty",
    "api_glue_ps_add_hc",
-   "api_glue_mem_vars",
    "api_glue_cm_top",
    "api_glue_cm_is_empty",
    "api_glue_cm_cardinal",
-   "api_glue_cm_find_mem",
-   "api_glue_cm_find_refs",
-   "api_glue_cm_add_references",
-   "api_glue_cm_add_references_hc",
-   "api_glue_cm_write_base",
-   "api_glue_cm_write_base_hc",
-   "api_glue_cm_update_var_references",
-   "api_glue_cm_update_var_references_hc",
-   "api_glue_cm_update_references",
-   "api_glue_cm_update_references_hc",
    "api_glue_cm_get",
-   "api_glue_cm_extract",
-   "api_glue_cm_set",
-   "api_glue_cm_set_hc",
-   "api_glue_cm_replace",
-   "api_glue_cm_replace_hc",
-   "api_glue_cm_erase",
-   "api_glue_cm_erase_hc",
-   "api_glue_cm_reinforce",
-   "api_glue_cm_reinforce_hc",
-   "api_glue_cm_segmentation_hint",
-   "api_glue_cm_segmentation_hint_hc",
-   "api_glue_cm_remove",
-   "api_glue_cm_remove_hc",
-   "api_glue_cm_set_tracking",
-   "api_glue_cm_set_tracking_hc",
    "api_glue_cm_filter_ps_hc",
-   "api_glue_cm_is_included",
    "api_glue_cm_is_included_hc",
-   "api_glue_cm_join",
-   "api_glue_cm_join_hc",
-   "api_glue_cm_widen",
-   "api_glue_cm_widen_hc",
-   "api_glue_cm_narrow",
-   "api_glue_cm_narrow_hc",
-   "api_glue_cm_overwrite",
-   "api_glue_cm_overwrite_hc",
    "api_glue_cm_overwrite_ps_hc",
-   "api_glue_dom_assign",
-   "api_glue_dom_assign_hc",
-   "api_glue_dom_assume",
-   "api_glue_dom_assume_hc",
-   "api_glue_dom_start_call",
-   "api_glue_dom_start_call_hc",
-   "api_glue_dom_finalize_call",
-   "api_glue_dom_finalize_call_hc",
-   "api_glue_dom_enter_scope",
    "api_glue_dom_enter_scope_hc",
-   "api_glue_dom_leave_scope",
    "api_glue_dom_leave_scope_hc",
-   "api_glue_dom_array_partition",
-   "api_glue_dom_array_partition_hc",
-   "api_glue_dom_eva_domain_scope",
-   "api_glue_dom_eva_domain_scope_hc",
-   "api_glue_dom_memexec_reuse",
-   "api_glue_dom_memexec_reuse_hc",
-   "api_glue_cexp_bound_bounds",
-   "api_glue_cexp_aoffset_of_raw",
-   "api_glue_cexp_bits_pts",
    "api_glue_cexp_cloc_of_var_raw",
-   "api_glue_cexp_cloc_of_mem_raw",
    "api_glue_cexp_cloc_of_bases",
    "api_glue_cexp_extract_lval",
-   "api_glue_cexp_assume_step_hc",
-   "api_glue_cexp_assign_hc",
    "api_glue_cexp_start_call_hc",
    "api_glue_cexp_finalize_call_hc",
    "api_glue_cexp_logic_assign_hc",
    "api_glue_cexp_init_var_hc",
-   "api_glue_cexp_init_var_type_hc"
+   "api_glue_cexp_init_var_type_hc",
+   "api_glue_cm_join_fast_hc",
+   "api_glue_cm_widen_fast_hc",
+   "api_glue_cm_narrow_fast_hc",
+   "api_glue_cexp_cloc_of_mem_raw_opt",
+   "api_glue_cexp_assume_step_hc_fold",
+   "api_glue_cexp_assign_hc_after_steps",
+   "api_glue_dom_acsl_extension_hc"
   ],
   "target": [
    "multidim_glue_rocq.ml"
@@ -796,17 +267,17 @@
  },
  "relayed_audit": {
   "allowed_axioms": null,
-  "audited": 175,
+  "audited": 194,
   "audited_is_class_sum": true,
   "classes_sum_to_audited": true,
-  "closed": 171,
+  "closed": 190,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "axiom_audit",
   "path": "multidim-glue-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 1,
   "stdlib_reals_only": 3,
-  "theorems_reported": 175,
+  "theorems_reported": 194,
   "unexpected": 0
  },
  "replay": {
@@ -818,7 +289,7 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-15"
   },
   "proof": {
    "images": {
@@ -826,7 +297,7 @@
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-15"
   }
  },
  "scope": {
@@ -907,19 +378,19 @@
   },
   "by_kind": {
    "Lemma": 108,
-   "Theorem": 175
+   "Theorem": 194
   },
   "ended_by": {
-   "Qed": 283
+   "Qed": 302
   },
-  "files": 9,
-  "lines": 6643,
+  "files": 10,
+  "lines": 7171,
   "no_quantifier_or_binder": 25,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 283
+  "total": 302
  }
 }

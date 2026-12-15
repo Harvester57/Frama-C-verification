@@ -2437,11 +2437,77 @@ let sum_prec f =
     op_table;
   acc
 
+(* ---------- Conversion round trips ----------
+   float_interval.ml (Fc_verified) converts between Frama-C's FRange.t and the core's
+   fval by copying constructors: FRange.Itv (b, e, n) <-> FItv (b, e, n) and
+   FRange.NaN <-> FNaN. FRange is not exported, so the round trip is checked through
+   Fval.inject / Fval.min_and_max, which build and read the same constructors: a core
+   value survives core -> Frama-C -> core unchanged (bitwise on its bounds, so -0.0
+   and 0.0 stay distinct), and a Frama-C value, including the results of Frama-C's
+   own join, neg and add, survives Frama-C -> core -> Frama-C (Fval.equal) as a
+   well-formed core value. *)
+
+type round_trips = { mutable rt_cases : int; mutable rt_failures : int; mutable rt_samples : string list }
+
+let run_conversion_round_trips () =
+  let st = { rt_cases = 0; rt_failures = 0; rt_samples = [] } in
+  let fail detail =
+    st.rt_failures <- st.rt_failures + 1;
+    if List.length st.rt_samples < 20 then st.rt_samples <- detail :: st.rt_samples
+  in
+  let core_to_fc_to_core prec v =
+    st.rt_cases <- st.rt_cases + 1;
+    match FC.of_fc_fval (FC.to_fc_fval prec v) with
+    | back when fval_equal back v -> ()
+    | back -> fail (Printf.sprintf "core->fc->core %s -> %s" (pp_fval v) (pp_fval back))
+    | exception e -> fail (Printf.sprintf "core->fc->core %s raised %s" (pp_fval v) (Printexc.to_string e))
+  in
+  let fc_to_core_to_fc prec (x : FC.Fval.t) =
+    st.rt_cases <- st.rt_cases + 1;
+    match FC.of_fc_fval x with
+    | exception e -> fail ("fc->core raised " ^ Printexc.to_string e)
+    | v ->
+      if not (check_wf prec v) then fail ("fc->core not well formed: " ^ pp_fval v)
+      else (
+        match FC.to_fc_fval prec v with
+        | y when FC.Fval.equal x y -> ()
+        | _ -> fail ("fc->core->fc changed " ^ pp_fval v)
+        | exception e -> fail (Printf.sprintf "fc->core->fc %s raised %s" (pp_fval v) (Printexc.to_string e)))
+  in
+  List.iter
+    (fun prec ->
+      let inputs =
+        List.filter (check_wf prec) (fval_grid prec @ List.init random_cases (fun _ -> random_fval prec))
+      in
+      List.iter (core_to_fc_to_core prec) inputs;
+      let fc = List.map (FC.to_fc_fval prec) inputs in
+      List.iter (fc_to_core_to_fc prec) fc;
+      let rec pairs = function
+        | a :: (b :: _ as rest) ->
+          let p = FC.to_fc_prec prec in
+          List.iter
+            (fun mk ->
+              match mk () with
+              | x -> fc_to_core_to_fc prec x
+              | exception e -> fail ("Frama-C operation raised " ^ Printexc.to_string e))
+            [
+              (fun () -> FC.Fval.join a b);
+              (fun () -> FC.Fval.neg a);
+              (fun () -> FC.Fval.add p a b);
+            ];
+          pairs rest
+        | _ -> ()
+      in
+      pairs fc)
+    [ Single; Double ];
+  st
+
 let () =
   let t0 = Unix.gettimeofday () in
   let bugs = run_known_bugs () in
   run_all_ops ();
   let c99 = run_c99_oracle () in
+  let rt = run_conversion_round_trips () in
   let elapsed = Unix.gettimeofday () -. t0 in
   let tot_v = sum_track (fun os -> os.v_stats) in
   let tot_fc = sum_track (fun os -> os.fc_stats) in
@@ -2458,6 +2524,7 @@ let () =
   in
   let passed =
     verified_ok && all_bugs_repro && List.length ordered_ops = 45 && c99.enabled && c99.records > 0
+    && rt.rt_failures = 0 && rt.rt_cases > 0
   in
   let report =
     J.obj
@@ -2474,6 +2541,13 @@ let () =
         ("fval_core_vs_framac", json_of_pair_prec ~left_key:"fval_core" ~right_key:"framac" prec_vfc);
         ("known_bugs", J.list (List.map json_of_bug bugs));
         ("c99_oracle", json_of_c99_oracle c99);
+        ( "conversion_round_trips",
+          J.obj
+            [
+              ("cases", J.int rt.rt_cases);
+              ("failures", J.int rt.rt_failures);
+              ("samples", J.list (List.map J.str (List.rev rt.rt_samples)));
+            ] );
         ("per_op", J.list ordered_ops);
         ("failure_samples", J.list (List.map json_of_failure (List.rev !failure_samples)));
       ]
@@ -2486,9 +2560,9 @@ let () =
     close_out ch
   | _ -> print_endline report);
   Printf.printf
-    "DIFF SUMMARY: ops=%d cases=%d c99_records=%d c99_checks=%d elapsed=%.3fs | FvalCore(wf=%d,sound=%d,crash=%d,c99=%d) | FramaC(wf=%d,sound=%d,crash=%d) | KnownBugs3/3=%b | PASSED=%b\n%!"
+    "DIFF SUMMARY: ops=%d cases=%d c99_records=%d c99_checks=%d elapsed=%.3fs | FvalCore(wf=%d,sound=%d,crash=%d,c99=%d) | FramaC(wf=%d,sound=%d,crash=%d) | KnownBugs3/3=%b | RoundTrips(cases=%d,fail=%d) | PASSED=%b\n%!"
     (List.length ordered_ops) tot_v.total c99.records c99.checks elapsed
     tot_v.wf_failures tot_v.soundness_failures tot_v.crashes c99.fval_core_failures
     tot_fc.wf_failures tot_fc.soundness_failures tot_fc.crashes
-    all_bugs_repro passed;
+    all_bugs_repro rt.rt_cases rt.rt_failures passed;
   if not passed then exit 1

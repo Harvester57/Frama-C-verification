@@ -46,10 +46,7 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 | `#163` | `plugins/wp/src/Cfloat.ml` (`round`; new helper `f32_bits_of_float`) | `Wp_qed_core_rocq.api_f32_round_of_real` (real `is_finite` provenance and IEEE-754 float kind) |
 | `#166` | `plugins/wp/share/why3/frama_c_wp/cfloat.mlw` (`round_float`, `round_double`, `to_f32_minus_infinity`, `to_f32_plus_infinity`, `to_f64_minus_infinity`, `to_f64_plus_infinity`) | Clamps directed-mode (`RTZ`/`RTN`/`RTP`) overflows to `+/-max_real` matching `Wp_qed_core_rocq.cfloat_of_Z_mode`, and completes `#164` by guarding `to_f32_*_infinity`/`to_f64_*_infinity` on `F32.round RNE x` / `F64.round RNE x` so Z3 cannot derive `False` in the `(max_real, max_real + 0.5 ulp)` gap |
 | `#167` | `plugins/wp/src/CodeSemantics.ml` (`float_cond_nonzero`) | `Wp_qed_core_rocq.api_f32_to_bool` (real IEEE-754 32-bit pattern for constant floats and `Cfloat.fneq` with `float_of_real 0.0` for symbolic floats) |
-| `#168` | `src/lib/qed/term.ml` + `plugins/wp/src/MemLoader.ml` (`ARRAY_GEN`) | `Wp_qed_core_rocq.api_memloader_2d_get` (real 2D matrix dimensions `(d1, d2)` and index order `(k1, k2)`) |
-| `#169` | `plugins/wp/src/MemLoader.ml` (`ARRAY_GEN` `set_builtin_get`) | `Wp_qed_core_rocq.api_memloader_2d_get` (enforces in-bounds guards before reducing `Array_*_access`) |
 | `#170` | `plugins/wp/src/MemTyped.ml` (`Chunk.rank`, new `Chunk.to_rocq_chunk` replacing `Chunk.int_rank`, `all_value_chunks`) | `Wp_qed_core_rocq.api_chunk_rank` (collision-free ranks for `CM_S128`/`CM_U128` vs. `CM_F32`/`CM_F64`) |
-| `#171` | `plugins/wp/src/MemAddr.ml` (`range_set`) | `Wp_qed_core_rocq.api_memaddr_range` (preserves pointer base offset `offset(a)` on symbolic range sets) |
 | `#172` | `plugins/wp/src/MemVar.ml` (`in_range` / `valid_range`) | `Wp_qed_core_rocq.api_memvar_range_check_2d` (checks both outer and inner bounds on 2D `MemVar` arrays) |
 | `#173` | `plugins/wp/src/MemVar.ml` (`loc_compare`) | `Wp_qed_core_rocq.api_memvar_loc_lt` (returns `CmpUnknown` rather than `CmpTrue`/`CmpFalse` across distinct bases) |
 | `#174` | `plugins/wp/src/MemVar.ml` (`is_always_init_mem`, `load_init`) | `Wp_qed_core_rocq.api_memvar_cref_init` (prevents `CREF` pointees from being hardcoded always initialized) |
@@ -80,20 +77,13 @@ Every patched site marshals live Frama-C terms, signs, layouts, sequents, region
 | Issue | Upstream File & Function | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- |
 | `#283` | `plugins/region/src/memory.ml` (`included`), `plugins/wp/src/Factory.ml` (`RegionStatic`) | `Wp_region_why3_core_rocq.prune_fixed` (corrects upward parent-walk depth pruning so `&s.a` is included in `s`, and places structs with pointed-to sub-regions in `MemRegion`) |
-| `#284` | `plugins/region/src/code.ml` (`add_formal_aliasing`) | `Wp_region_why3_core_rocq.api_region_may_alias` (unifies unseparated formal pointers lacking explicit `\separated` or user `region` clauses) |
-| `#285` | `plugins/region/src/code.ml` (`add_global_inits`) | `Wp_region_why3_core_rocq.api_region_may_alias` (links pointer-typed global initializers `int *g = &x` to their targets) |
-| `#286` | `plugins/region/src/code.ml` (`add_exp` on integer/pointer casts) | `Wp_region_why3_core_rocq.api_region_may_alias` with `WR.ERoundTrip` (tracks `uintptr_t` pointer roundtrips) |
-| `#287` | `plugins/region/src/code.ml`, `annot.ml` (`add_writes_from`), `MemRegion.ml{,i}`, `RegionAnalysis.ml` | `Wp_region_why3_core_rocq.api_region_may_alias` with `WR.SByteCopy` (propagates pointees across byte-wise copies and contracts; `#420` `MemRegion.frame` guards `global` with `R.is_entry_ptr`) |
 | `#288` | `plugins/region/src/annot.ml` (`add_points_to` on `From []`) | `Wp_region_why3_core_rocq.api_contract_may_alias` (links `assigns gp \from \nothing` to address-taken globals) |
 | `#289` | `plugins/wp/src/MemVal.ml` (`vset_from_validity`, `separated`, `initialized`) | `Wp_region_why3_core_rocq.vset_of_validity_fixed`, `api_separated`, `api_included`, `api_memval_init` (fixes `Base.Invalid -> VEmpty`, inclusive range bound, `separated` implication/disjunction, and non-constant `initialized`) |
-| `#290` | `plugins/region/src/{guards,memory,ranges,fields}.ml`, `plugins/wp/src/MemBytes.ml` | `Wp_region_why3_core_rocq.api_region_node` with `RIntToPtr`, `RField`, `RIncompleteArray` (replaces fatal crashes with sound over-approximation or `Warning.error`) |
+| `#290` | `plugins/region/src/{memory,ranges}.ml` | `Wp_region_why3_core_rocq.api_region_node` with `RField` (replaces fatal crashes with sound over-approximation or `Warning.error`) |
 | `#291` | `plugins/wp/src/MemZeroAlias.ml` (`object_of_rpath`) | `Wp_region_why3_core_rocq.api_obj_path` (handles pointer-dereference array indexing `p[0]` without crashing) |
 | `#292` | `plugins/alias/src/abstract_state.ml` (`call`, `fsucc_opt`, `lhost`) | `Wp_region_why3_core_rocq.api_bind_targets`, `api_alias_fsucc`, `api_alias_lhost_mem` (prevents crashes on mixed-arity indirect calls, array-to-struct casts, and constant addresses) |
-| `#293` | `plugins/alias/src/abstract_state.ml` (`assignment`; new helpers `ptr_field_offsets`, `add_field_path`) | `Wp_region_why3_core_rocq.api_may_alias` with `WR.SCopy` (propagates field pointer aliasing across struct copy and initialization) |
-| `#294` | `plugins/alias/src/abstract_state.ml` (`lval` offset resolution) | `Wp_region_why3_core_rocq.api_alias_lval_vertex` with `WR.TUnion` (maps overlapping union fields to a shared byte-offset vertex) |
 | `#295` | `plugins/alias/src/abstract_state.ml` (`call`) | `Wp_region_why3_core_rocq.api_alias_inst_summary` (preserves global vertex identity across callee summary instantiation) |
 | `#296` | `plugins/alias/src/abstract_state.ml` (`is_included`) | `Wp_region_why3_core_rocq.api_alias_incl` (checks full-depth inclusion during loop fixpoint iteration) |
-| `#297` | `plugins/alias/src/abstract_state.ml` (`lval` cast/offset resolution) | `Wp_region_why3_core_rocq.api_alias_lval_vertex` with `WR.TStruct` (unifies struct base address with first-member offset-0 cast) |
 <!-- END GENERATED: hooks-3 -->
 
 ## 4. Newly Discovered Upstream Defects Tracked During Live Wiring

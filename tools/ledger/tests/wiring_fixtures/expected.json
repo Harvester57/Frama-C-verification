@@ -62,7 +62,9 @@
       "partly_constant_record"
     ],
     "passed_on": [],
-    "through_a_nested_alias": []
+    "through_a_nested_alias": [],
+    "exn_signaling_unit": [],
+    "exn_signaling_fallback": []
   },
   "results": {
     "thin": {
@@ -92,6 +94,14 @@
     "through_a_nested_alias": {
       "core": 1,
       "native": 0
+    },
+    "exn_signaling_unit": {
+      "core": 1,
+      "native": 0
+    },
+    "exn_signaling_fallback": {
+      "core": 1,
+      "native": 1
     }
   },
   "references": {

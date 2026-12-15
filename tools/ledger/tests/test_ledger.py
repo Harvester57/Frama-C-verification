@@ -76,6 +76,9 @@ def test_extraction_roots_and_census_on_a_small_stage(tmp_path: Path) -> None:
                 'Extract Inlined Constant mul => "(*)".\n'
                 'Extraction "demo_core_rocq.ml"\n  Api.api_add\n  Api.api_add_upstream\n  Api.helper_buggy_model\n  plain.\n'
             ),
+            "demo-verified/rocq/ExtractDiff.v": (
+                'Extraction "demo_diff_rocq.ml"\n  Api.api_add\n  Api.diff_only_helper.\n'
+            ),
             "demo-verified/rocq/extracted/demo_core_rocq.mli": "val api_add : int -> int\nval api_add_upstream : int\nval plain : int\n",
             "demo-verified/rocq/Api.v": "Theorem t : 1 = 1.\nProof. reflexivity. Qed.\nLemma l : forall x : nat, x = x.\nProof. reflexivity. Qed.\nAxiom bad : False.\n",
         },

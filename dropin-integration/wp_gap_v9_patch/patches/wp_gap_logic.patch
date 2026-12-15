@@ -126,7 +126,7 @@ index 571045eac2..286e1222a6 100644
  
  end
 diff --git a/plugins/wp/src/LogicSemantics.ml b/plugins/wp/src/LogicSemantics.ml
-index 93ff14e161..ec9e26763b 100644
+index 93ff14e161..fb99af7834 100644
 --- a/plugins/wp/src/LogicSemantics.ml
 +++ b/plugins/wp/src/LogicSemantics.ml
 @@ -222,8 +222,17 @@ struct
@@ -149,7 +149,7 @@ index 93ff14e161..ec9e26763b 100644
          | VAR x ->
            logic_offset env x.vtype (Vloc (M.cvar x)) loffset
        end
-@@ -882,14 +891,64 @@ struct
+@@ -882,14 +891,63 @@ struct
      | Pvalid_read(label,t) -> valid env RD label t
      | Pobject_pointer(label,t) -> valid env OBJ label t
  
@@ -204,9 +204,8 @@ index 93ff14e161..ec9e26763b 100644
 +        in
 +        if W.api_ptr_comparable alloc ba oa bb ob then F.p_true else F.p_false
 +      | Some false, _, Some false, _, Some false ->
-+        let alloc = [(Z.one, Z.one); (Z.of_int 2, Z.one)] in
-+        if W.api_ptr_comparable alloc Z.one Z.zero (Z.of_int 2) Z.zero
-+        then F.p_true else F.p_false
++        (* fix informed by a verified model (WpGap_core, #424) *)
++        F.p_false
 +      | _ ->
 +        p_conj [
 +          p_or null_a valid_a ;

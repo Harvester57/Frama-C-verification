@@ -14,6 +14,10 @@ ROCQ_DIR = PROTO_ROOT / "rocq"
 DIFF_DIR = PROTO_ROOT / "diff"
 EXTRACTED_ML = ROCQ_DIR / "extracted" / "hptmap_core_rocq.ml"
 EXTRACTED_MLI = ROCQ_DIR / "extracted" / "hptmap_core_rocq.mli"
+DIFF_ML = ROCQ_DIR / "extracted" / "hptmap_diff_rocq.ml"
+DIFF_MLI = ROCQ_DIR / "extracted" / "hptmap_diff_rocq.mli"
+# Extraction files: they state no theorem or lemma.
+EXTRACTION_V = ("Extract.v", "ExtractDiff.v")
 
 V_FILES = [
     "HptKeyBits.v",
@@ -26,6 +30,7 @@ V_FILES = [
     "NegativeWitnesses.v",
     "HptmapApi.v",
     "Extract.v",
+    "ExtractDiff.v",
 ]
 
 REQUIRED_FILES = [
@@ -38,6 +43,8 @@ REQUIRED_FILES = [
     "rocq/zarith_shim.ml",
     "rocq/extracted/hptmap_core_rocq.ml",
     "rocq/extracted/hptmap_core_rocq.mli",
+    "rocq/extracted/hptmap_diff_rocq.ml",
+    "rocq/extracted/hptmap_diff_rocq.mli",
     "diff/hc_hptmap.ml",
     "diff/hc_hptmap.mli",
     "diff/diff_harness.ml",
@@ -228,23 +235,44 @@ def test_shim_and_dockerfile_parity() -> None:
 
 
 def test_extracted_and_adapter_ocaml_hygiene() -> None:
-    for path in (EXTRACTED_ML, EXTRACTED_MLI):
+    for path in (EXTRACTED_ML, EXTRACTED_MLI, DIFF_ML, DIFF_MLI):
         raw = path.read_bytes()
         assert b"\r" not in raw, f"CR in {path.name}"
         assert all(b < 128 for b in raw), f"non-ASCII in {path.name}"
         text = raw.decode("utf-8")
         for bad in ("Obj.magic", "Rdefinitions", "Classical"):
             assert bad not in text, f"{bad} found in {path.name}"
-    ml = EXTRACTED_ML.read_text(encoding="utf-8")
-    assert "assert false" not in ml
-    assert "==" not in ml
-    assert not re.search(r"\bref\b|:=|\bmutable\b", ml)
+    for path in (EXTRACTED_ML, DIFF_ML):
+        ml = path.read_text(encoding="utf-8")
+        assert "assert false" not in ml
+        assert "==" not in ml
+        assert not re.search(r"\bref\b|:=|\bmutable\b", ml)
 
     for path in (DIFF_DIR / "hc_hptmap.ml", DIFF_DIR / "hc_hptmap.mli"):
         raw = path.read_bytes()
         assert b"\r" not in raw, f"CR in {path.name}"
         assert all(b < 128 for b in raw), f"non-ASCII in {path.name}"
         assert "Obj.magic" not in raw.decode("utf-8"), f"Obj.magic in {path.name}"
+
+
+def _blocks(path: Path) -> list[str]:
+    return [b.strip("\n") for b in path.read_text(encoding="utf-8").split("\n\n") if b.strip()]
+
+
+def test_shipped_extraction_is_part_of_the_harness_extraction() -> None:
+    # Frama-C links hptmap_core_rocq (Extract.v); the differential harness links
+    # hptmap_diff_rocq (ExtractDiff.v), which must hold every shipped definition verbatim.
+    for core, diff in ((EXTRACTED_ML, DIFF_ML), (EXTRACTED_MLI, DIFF_MLI)):
+        held = set(_blocks(diff))
+        missing = [b.splitlines()[0] for b in _blocks(core) if b not in held]
+        assert not missing, f"{core.name} blocks missing from {diff.name}: {missing[:3]}"
+    for name in ("hptmap_core_rocq", "hptmap_diff_rocq"):
+        for src in (DIFF_DIR / "diff_harness.ml", DIFF_DIR / "hc_hptmap.ml", DIFF_DIR / "bench_scaling.ml"):
+            text = src.read_text(encoding="utf-8")
+            if name == "hptmap_core_rocq":
+                assert "Hptmap_core_rocq" not in text, f"{src.name} links the shipped module, not the diff module"
+            else:
+                assert "Hptmap_diff_rocq" in text, f"{src.name} does not use Hptmap_diff_rocq"
 
 
 def test_cited_theorems_exist() -> None:
@@ -277,8 +305,8 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     assert rep["rocq_version"].startswith("The Rocq Prover, version 9.2")
     assert rep["ocaml_version"] == "5.5.2"
 
-    total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
-    total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
+    total_thms = sum(len(_theorems(v)) for v in V_FILES if v not in EXTRACTION_V)
+    total_lems = sum(len(_lemmas(v)) for v in V_FILES if v not in EXTRACTION_V)
     assert total_thms == rep["theorem_count"] == rep["assumptions_checked"]
     assert rep["closed_under_global_context_count"] == total_thms
     assert total_lems == rep["lemma_count"]
@@ -286,6 +314,9 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     assert rep["unexpected_axioms"] == []
     assert rep["extracted_sha256"]["extracted/hptmap_core_rocq.ml"] == _sha256(EXTRACTED_ML)
     assert rep["extracted_sha256"]["extracted/hptmap_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
+    assert rep["extracted_sha256"]["extracted/hptmap_diff_rocq.ml"] == _sha256(DIFF_ML)
+    assert rep["extracted_sha256"]["extracted/hptmap_diff_rocq.mli"] == _sha256(DIFF_MLI)
+    assert rep["extraction_directives_identical"] is True
     assert rep["shim_sha256"]["zarith_shim.ml"] == _sha256(ROCQ_DIR / "zarith_shim.ml")
 
 

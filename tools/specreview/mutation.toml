@@ -101,7 +101,7 @@ om_update_under_approx = "a test, with a bool for result: it says whether an upd
 om_update_under = "NegativeWitnesses.fixed_update_under_satisfies_spec proves update_under_spec of it: on an overlap the result admits no memory the argument does not, and on an exact write at one offset it admits the written memory. Outside those two cases no statement says which result is the careful one"
 
 [[stages.offsetmap-verified.must_be_killed]]
-definition = "itv_mem"
+definition = "itv_is_included"
 operator = "const"
 replacement = "true"
 
@@ -294,7 +294,7 @@ sample = { per_definition = 3 }
 "bool" = ["true", "false"]
 
 [[stages.symbolic-locs-verified.must_be_killed]]
-definition = "sl_is_included"
+definition = "api_is_included_hc"
 operator = "const"
 replacement = "true"
 

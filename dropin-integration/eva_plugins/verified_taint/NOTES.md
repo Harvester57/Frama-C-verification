@@ -1,6 +1,6 @@
 # verified-taint: adapter notes
 
-Adapter: [`./verified_taint.ml`](./verified_taint.ml) (shrunk `1,014 -> 507` LoC, `-50.0%`), registered as `verified-taint` (priority 6, same as native `taint`), over the Stage D `HptmapVerified`-backed `Taint_core` + `TaintCexp` ([`../../../taint-verified/rocq/extracted/taint_core_rocq.mli`](../../../taint-verified/rocq/extracted/taint_core_rocq.mli), `277` audited theorems including `42` in `TaintZone.v` and `31` in `TaintCexp.v`, API in [`../../../taint-verified/rocq/TaintApi.v`](../../../taint-verified/rocq/TaintApi.v)). Reproducers: [`../../reproducers/taint/cases.json`](../../reproducers/taint/cases.json).
+Adapter: [`./verified_taint.ml`](./verified_taint.ml) (shrunk `1,014 -> 517` LoC, `-49.0%`), registered as `verified-taint` (priority 6, same as native `taint`), over the Stage D `HptmapVerified`-backed `Taint_core` + `TaintCexp` ([`../../../taint-verified/rocq/extracted/taint_core_rocq.mli`](../../../taint-verified/rocq/extracted/taint_core_rocq.mli), `296` audited theorems including `42` in `TaintZone.v` and `31` in `TaintCexp.v`, API in [`../../../taint-verified/rocq/TaintApi.v`](../../../taint-verified/rocq/TaintApi.v)). Reproducers: [`../../reproducers/taint/cases.json`](../../reproducers/taint/cases.json).
 
 Stage D `Hptmap_core` migration (`tzone`, `stmt_set := pset`, `MTMap (ptree single_taint_state)`) wires weak hash-consing via [`../common/dropin_bridge.ml`](../common/dropin_bridge.ml) (`Make_ptree_hc`, `Make_weak_val`) into `taint_hc_hooks` with O(1) `(==)` subtree sharing (`api_mt_join_hc` + `api_mt_is_included_hc`, 2,000 iters: `N=64` `6.37ms -> 0.96ms` `6.6x`, `N=256` `30.18ms -> 0.96ms` `31.4x`, `N=512` `63.27ms -> 0.97ms` `65.4x`). Secure-flow interference, logic-assign dependency folding, auto-taint target lattice, and Kleene 3-valued ACSL `\tainted*` evaluation/reduction are delegated to `TaintCexp.v`. Compatible with [`../../engine_patch/verified-taint-overlay.patch`](../../engine_patch/verified-taint-overlay.patch) via `C.api_mt_all_assumes`.
 
@@ -44,7 +44,7 @@ The domain state is the core's `multi_taint_state`. Every lattice operation call
 | `-eva-secure-flow` auto-enabling | registration, line 764 | Not auto-enabled. Native `taint` auto-enables on `-eva-secure-flow`, so a secure-flow run with `verified-taint` also runs native `taint`, and its hook also answers predicates. Secure-flow is kept out of the defect cases. |
 | Trace-partitioning fix for #48 (`ts_slevel_postdom_fixed`) | not in the API | Not used: the operation is not exported by `TaintApi.v`, and the engine does not offer a hook at the postdominator of a partitioned branch. |
 
-No `Obj.magic`, no `assert false`; `==` only in the `DROPIN_FAST_PATH=1` short-cuts `join a a` and `is_included a a` (lines 619-620).
+No `Obj.magic`, no `assert false`; `==` is used in the hash-consing tables, in the equality callbacks passed to the core, and in the `is_included` short-circuit (see (e)).
 
 ## (b) Per-issue defect locus and observed results
 
@@ -102,3 +102,14 @@ On every control case native and verified agree, except one: `46-logic-assign-in
    - **#33, address-taken recursion** (`33_rec_addr_taken.c`): native proves `!\tainted(out2)` although `out2 == secret2`.
    - **#33, argument binding in recursive calls** (`33_rec_args.c`): native proves `!\tainted(out2)` and `!\tainted(out3)` for swapped arguments.
    - **#47 for `scanf("%s")`** (`47_auto_taint_scanf.c`): native proves `!\tainted(auto:s3)` for `s3 = s[3]` after `scanf("%d %7s", &x, s)`.
+
+## (e) Results not computed by the core
+
+The wiring audit (`tools/ledger/wiring_audit.ml`) follows every result of a value of the adapter back to a call of the extracted core, through named converters. The values below have at least one result that it does not follow to the core; each is listed with what that result is.
+
+- `itvs_of`, `zone_of_mz`, `mz_of_tzone`: converters between Frama-C's intervals and zones and the core's.
+- `pretty_state`, `show_expr`: printers.
+- `interpret_taint_extension`, `interpret_taint_logic`: ACSL `taint` extensions and `\tainted*` predicates; a term that cannot be evaluated is ignored with a warning, and the hook returns Frama-C's abstraction unchanged when the cvalue or the taint domain is absent.
+- The `let () =` block added by the engine overlay patch (`../../engine_patch/verified-taint-overlay.patch`) registers `api_mt_all_assumes` as the assume probe of the patched trace partitioning.
+- `is_included` answers true without calling the core when the two states are equal (`a == b`): inclusion is reflexive.
+- The equality callbacks the adapter passes to the core (`( == )` in the hash-consing hooks) are assumed to imply structural equality at run time.

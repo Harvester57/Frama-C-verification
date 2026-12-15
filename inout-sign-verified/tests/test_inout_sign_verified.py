@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -20,8 +21,11 @@ REPO_ROOT = PROTO_ROOT.parent
 ROCQ_DIR = PROTO_ROOT / "rocq"
 DIFF_DIR = PROTO_ROOT / "diff"
 PLAN_DOC = REPO_ROOT / "docs" / "PLAN_INOUT_SIGN_VERIFIED.md"
-EXTRACTED_ML = ROCQ_DIR / "extracted" / "inout_sign_core_rocq.ml"
-EXTRACTED_MLI = ROCQ_DIR / "extracted" / "inout_sign_core_rocq.mli"
+
+# Extract.v extracts inout_sign_core_rocq (the module Frama-C links); ExtractDiff.v extracts
+# inout_sign_diff_rocq (the module the differential harness links), under the same directives.
+EXTRACTED_MODULES: tuple[str, ...] = ("inout_sign_core_rocq", "inout_sign_diff_rocq")
+EXTRACTED_FILES: tuple[str, ...] = tuple(f"{m}.{ext}" for m in EXTRACTED_MODULES for ext in ("ml", "mli"))
 
 V_FILES: tuple[str, ...] = (
     "SignValue.v",
@@ -33,6 +37,75 @@ V_FILES: tuple[str, ...] = (
     "InoutSignCompCertBridge.v",
     "NegativeWitnesses.v",
     "Extract.v",
+    "ExtractDiff.v",
+)
+# The two extraction files: Extract.v (axiom audit, and the module Frama-C links) and ExtractDiff.v (the
+# module the differential harness links). Neither states a theorem.
+EXTRACTION_V_FILES: tuple[str, ...] = ("Extract.v", "ExtractDiff.v")
+
+# The roots of rocq/Extract.v that are not InoutSignApi operations: the SignValue functions and constants
+# that dropin-integration/eva_plugins/verified_sign/verified_sign.ml calls, and the OffsetmapVerified
+# IntIntervals functions that plugins/eva/src/domains/inout_domain.ml calls (as patched by
+# dropin-integration/eva_tail_v10_patch/patches/inout_domain_v10.patch). rocq/ExtractDiff.v names them too,
+# so that every root of Extract.v is one there.
+CORE_VALUE_ROOTS: tuple[str, ...] = (
+    "SignValue.s_top",
+    "SignValue.s_zerov",
+    "SignValue.sign_eqb",
+    "SignValue.s_is_included",
+    "SignValue.s_join",
+    "SignValue.s_narrow",
+    "SignValue.inject_int",
+    "SignValue.forward_binop",
+    "SignValue.rewrap_integer",
+    "SignValue.forward_cast",
+    "SignValue.assume_non_zero",
+    "SignValue.backward_binop",
+    "IntIntervals.insert_itv",
+    "IntIntervals.itv_of_list",
+)
+
+# The InoutSignApi operations that a Frama-C file names: 22 called by verified_sign.ml, and the 6 inout
+# operations api_io, api_io_view, api_catenate, api_io_assume, api_io_finalize_call and api_io_entry_state
+# called by inout_domain.ml.
+FRAMA_C_FACING_API: tuple[str, ...] = (
+    "api_sm_top",
+    "api_ps_empty",
+    "api_ps_add",
+    "api_sm_bindings",
+    "api_sm_remove_hc",
+    "api_sm_remove_variables_hc",
+    "api_sm_join_hc",
+    "api_sm_widen_hc",
+    "api_sm_is_included_hc",
+    "api_sm_narrow_hc",
+    "api_sm_filter_shape_hc",
+    "api_sm_overwrite_shape_hc",
+    "api_sm_reuse_shape_hc",
+    "api_io",
+    "api_io_view",
+    "api_catenate",
+    "api_io_assume",
+    "api_io_finalize_call",
+    "api_io_entry_state",
+    "api_sc_sign_code",
+    "api_sc_sign_cmp",
+    "api_sc_constant",
+    "api_sc_forward_unop",
+    "api_sc_find_hc",
+    "api_sc_bind_entries_hc",
+    "api_sc_assign_hc",
+    "api_sc_start_call_hc",
+    "api_sc_finalize_call_hc",
+)
+
+# The values of the extracted module that a Frama-C file names, as extracted OCaml names (no root is
+# renamed by extraction): the roots of rocq/Extract.v, extracted to inout_sign_core_rocq.ml.
+# rocq/ExtractDiff.v extracts inout_sign_diff_rocq.ml under the same directives: its 127 roots are the 14
+# functions of CORE_VALUE_ROOTS and the 113 InoutSignApi operations that the differential harness runs.
+FRAMA_C_FACING_VALUES: tuple[str, ...] = (
+    *(root.split(".")[-1] for root in CORE_VALUE_ROOTS),
+    *FRAMA_C_FACING_API,
 )
 BRIDGE_FILE = "InoutSignCompCertBridge.v"
 SIBLING_THEORIES: tuple[str, ...] = (
@@ -58,8 +131,7 @@ REQUIRED_FILES: tuple[str, ...] = (
     "rocq/verify.sh",
     "rocq/rocq_report.json",
     "rocq/zarith_shim.ml",
-    "rocq/extracted/inout_sign_core_rocq.ml",
-    "rocq/extracted/inout_sign_core_rocq.mli",
+    *(f"rocq/extracted/{name}" for name in EXTRACTED_FILES),
     "diff/run_diff.sh",
     "diff/diff_driver.py",
     "diff/diff_probe.ml",
@@ -97,6 +169,34 @@ def _rocq_source(name: str) -> str:
 
 def _theorems(name: str) -> list[str]:
     return re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)", _rocq_source(name), re.M)
+
+
+def _lemmas(name: str) -> list[str]:
+    return re.findall(r"^\s*Lemma\s+([A-Za-z0-9_']+)", _rocq_source(name), re.M)
+
+
+def _extraction_roots(name: str) -> list[str]:
+    """The roots of the Extraction command that ends a .v file (qualified names included)."""
+    text = _rocq_source(name)
+    commands = re.findall(r'^Extraction\s+"[^"]+"', text, re.M)
+    assert len(commands) == 1, f"{name}: exactly one Extraction command expected"
+    body = text[text.index(commands[0]) + len(commands[0]) :].strip()
+    assert body.endswith("."), f"{name}: the Extraction command must end the file"
+    return body[:-1].split()
+
+
+def _mli_values(module: str) -> list[str]:
+    mli = (ROCQ_DIR / "extracted" / f"{module}.mli").read_text(encoding="utf-8")
+    return re.findall(r"^val ([a-z_][A-Za-z0-9_']*)\s*:", mli, re.M)
+
+
+def _directives(name: str) -> list[str]:
+    sentences = [" ".join(x.split()) for x in re.split(r"\.\s*\n", _rocq_source(name))]
+    return [x for x in sentences if x.startswith(("Extract ", "Extraction Language", "Extraction Blacklist"))]
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _load_json(path: Path) -> dict[str, Any]:
@@ -141,7 +241,7 @@ def test_layout_and_required_files() -> None:
     on_disk = sorted(p.name for p in ROCQ_DIR.glob("*.v"))
     assert on_disk == sorted(V_FILES)
     extracted = sorted(p.name for p in (ROCQ_DIR / "extracted").iterdir())
-    assert extracted == ["inout_sign_core_rocq.ml", "inout_sign_core_rocq.mli"]
+    assert extracted == sorted(EXTRACTED_FILES), f"Unexpected files in extracted/: {extracted}"
 
 
 def test_no_solver_cache_or_build_outputs() -> None:
@@ -217,30 +317,82 @@ def test_no_admitted_or_axioms() -> None:
 def test_every_theorem_is_under_print_assumptions() -> None:
     extract = _rocq_source("Extract.v")
     directives = re.findall(r"^Print Assumptions\s+([A-Za-z0-9_.']+)\.\s*$", extract, re.M)
-    theorems = [f"{n[:-2]}.{t}" for n in V_FILES if n != "Extract.v" for t in _theorems(n)]
+    theorems = [f"{n[:-2]}.{t}" for n in V_FILES if n not in EXTRACTION_V_FILES for t in _theorems(n)]
     assert sorted(directives) == sorted(theorems)
     assert len(set(directives)) == len(directives)
+    for name in EXTRACTION_V_FILES:
+        assert not _theorems(name) and not _lemmas(name), f"{name} must not state theorems"
+    assert "Print Assumptions" not in _rocq_source("ExtractDiff.v"), "the axiom audit belongs to Extract.v"
 
 
-def test_extracted_ocaml_hygiene() -> None:
-    ml = EXTRACTED_ML.read_text(encoding="utf-8")
-    mli = EXTRACTED_MLI.read_text(encoding="utf-8")
+@pytest.mark.parametrize("module", EXTRACTED_MODULES)
+def test_extracted_ocaml_hygiene(module: str) -> None:
+    extracted_ml = ROCQ_DIR / "extracted" / f"{module}.ml"
+    extracted_mli = ROCQ_DIR / "extracted" / f"{module}.mli"
+    ml = extracted_ml.read_text(encoding="utf-8")
+    mli = extracted_mli.read_text(encoding="utf-8")
     assert "Obj.magic" not in ml + mli
     assert "assert false" not in ml
     assert "==" not in ml
     assert not re.search(r"\bref\b|:=|\bmutable\b", ml)
+    for path in (extracted_ml, extracted_mli):
+        raw = path.read_bytes()
+        assert b"\r" not in raw and all(c < 128 for c in raw), path.name
+    report = _rocq_report()
+    assert sorted(report["extracted_sha256"]) == sorted(f"extracted/{name}" for name in EXTRACTED_FILES)
+    for path in (extracted_ml, extracted_mli):
+        assert report["extracted_sha256"][f"extracted/{path.name}"] == _sha256(path), (
+            f"the committed {path.name} is not the extraction verify.sh audited"
+        )
 
 
 def test_api_surface_is_consistent() -> None:
     defs = re.findall(
         r"^Definition\s+(api_[A-Za-z0-9_']+)", (ROCQ_DIR / "InoutSignApi.v").read_text(encoding="utf-8"), re.M
     )
-    mli = re.findall(r"^val\s+(api_\w+)\s*:", EXTRACTED_MLI.read_text(encoding="utf-8"), re.M)
+    mli = [name for name in _mli_values("inout_sign_diff_rocq") if name.startswith("api_")]
     extract = re.findall(
-        r"^\s+InoutSignApi\.(api_\w+)\.?\s*$", (ROCQ_DIR / "Extract.v").read_text(encoding="utf-8"), re.M
+        r"^\s+InoutSignApi\.(api_\w+)\.?\s*$", (ROCQ_DIR / "ExtractDiff.v").read_text(encoding="utf-8"), re.M
     )
+    assert len(defs) == len(set(defs)) == 113
     assert sorted(defs) == sorted(mli) == sorted(extract)
-    assert _rocq_report()["exported_operations_count"] == len(defs)
+    others = [root for root in _extraction_roots("ExtractDiff.v") if not root.startswith("InoutSignApi.")]
+    assert others == list(CORE_VALUE_ROOTS), f"the Extraction command lists other non-API values: {others}"
+
+    probe = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
+    assert "module EC = Inout_sign_diff_rocq" in probe
+    assert "Inout_sign_core_rocq" not in _strip_rocq_comments(probe)
+    runner = (DIFF_DIR / "run_diff.sh").read_text(encoding="utf-8")
+    runner_code = "\n".join(line for line in runner.splitlines() if not line.lstrip().startswith("#"))
+    assert "extracted/inout_sign_diff_rocq.ml" in runner_code
+    assert "inout_sign_diff_rocq.cmx" in runner_code and "inout_sign_core_rocq" not in runner_code
+
+    # The exported operations are the roots of ExtractDiff.v: the api_* values and the 14 functions of
+    # CORE_VALUE_ROOTS.
+    assert _rocq_report()["exported_operations_count"] == len(defs) + len(CORE_VALUE_ROOTS) == 127
+
+
+def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> None:
+    core = _extraction_roots("Extract.v")
+    diff = _extraction_roots("ExtractDiff.v")
+    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 42
+    # Extract.v names exactly the Frama-C-facing values: the 14 functions of CORE_VALUE_ROOTS and 28
+    # InoutSignApi operations, none renamed by extraction.
+    assert core == [*CORE_VALUE_ROOTS, *(f"InoutSignApi.{op}" for op in FRAMA_C_FACING_API)]
+    assert len(diff) == len(set(diff)) == 127
+    assert diff[: len(CORE_VALUE_ROOTS)] == list(CORE_VALUE_ROOTS)
+    assert all(root.startswith("InoutSignApi.api_") for root in diff[len(CORE_VALUE_ROOTS) :])
+    # Every root of Extract.v is a root of ExtractDiff.v (verify.sh gate 4 checks it on the build too).
+    assert set(core) <= set(diff)
+
+    for module in EXTRACTED_MODULES:
+        declared = set(_mli_values(module))
+        assert not set(FRAMA_C_FACING_VALUES) - declared, (module, sorted(set(FRAMA_C_FACING_VALUES) - declared))
+    core_api = [name for name in _mli_values("inout_sign_core_rocq") if name.startswith("api_")]
+    assert sorted(core_api) == sorted(FRAMA_C_FACING_API)
+
+    # Both files state the same extraction directives (verify.sh gate 4 checks it on the build too).
+    assert _directives("Extract.v") and _directives("Extract.v") == _directives("ExtractDiff.v")
 
 
 # ---------------------------------------------------------------------------
@@ -262,6 +414,19 @@ def test_rocq_report_green() -> None:
     assert r["composition"]["sibling_theories"] == list(SIBLING_THEORIES)
     for t in r["stdlib_reals_and_compcert_theorems"]:
         assert t.startswith("InoutSignCompCertBridge.")
+    # The roots of ExtractDiff.v (the 113 InoutSignApi operations and the 14 functions of CORE_VALUE_ROOTS)
+    # and of Extract.v (the values a Frama-C file names).
+    assert r["exported_operations_count"] == r["diff_harness_operations"] == 127
+    assert r["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 42
+    assert r["extraction_directives_identical"] is True
+    assert isinstance(r["extraction_directive_count"], int) and r["extraction_directive_count"] > 0
+    blocks = r["core_blocks_in_diff_module"]
+    assert sorted(blocks) == ["ml", "mli"] and all(isinstance(v, int) and v > 0 for v in blocks.values())
+    assert sorted(r["extracted_files"]) == sorted(
+        [*(f"extracted/{name}" for name in EXTRACTED_FILES), "zarith_shim.ml"]
+    )
+    for rel, loc in r["ocaml_loc"].items():
+        assert loc == len((ROCQ_DIR / rel).read_text(encoding="utf-8").splitlines()), f"OCaml LoC drift in {rel}"
 
 
 def test_diff_report_green() -> None:
@@ -303,6 +468,9 @@ def test_docs_figures_match_reports() -> None:
     assert f"`{r['assumptions_checked']}` / `{r['assumptions_checked']}`" in readme
     assert f"`{_fmt(r['rocq_loc_total'])}`" in readme
     assert f"`{r['exported_operations_count']}`" in readme
+    assert f"`{r['frama_c_facing_operations']}`" in readme
+    for rel in (f"extracted/{name}" for name in EXTRACTED_FILES):
+        assert f"`{_fmt(r['ocaml_loc'][rel])}`" in readme, rel
     assert f"`{r['closed_under_global_context_count']}` closed" in readme
     assert f"`{_fmt(d['oracle_lines'])}`" in readme
     for stem, number in LIVE_DEFECTS.items():

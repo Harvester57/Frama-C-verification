@@ -8,8 +8,11 @@ ROCQ_ZARITH_SHIM_ML="${ROOT_DIR}/rocq/zarith_shim.ml"
 ROCQ_FLOAT_SHIM_ML="${ROOT_DIR}/rocq/float_shim.ml"
 ROCQ_FLOAT_SHIM_C="${ROOT_DIR}/rocq/float_shim_stubs.c"
 ROCQ_EXTRACTED_DIR="${ROOT_DIR}/rocq/extracted"
-ROCQ_ML="${ROCQ_EXTRACTED_DIR}/octagons_core_rocq.ml"
-ROCQ_API_ML="${ROCQ_EXTRACTED_DIR}/octagons_core_rocq_api.ml"
+# The harness links octagons_diff_rocq (rocq/ExtractDiff.v): the values Frama-C links
+# (octagons_core_rocq, rocq/Extract.v) and the operations no Frama-C file names, under the same
+# directives.
+ROCQ_ML="${ROCQ_EXTRACTED_DIR}/octagons_diff_rocq.ml"
+ROCQ_MLI="${ROCQ_EXTRACTED_DIR}/octagons_diff_rocq.mli"
 DIFF_PROBE_ML="${SCRIPT_DIR}/diff_probe.ml"
 C99_ORACLE_C="${SCRIPT_DIR}/c99_octagons_oracle.c"
 
@@ -23,6 +26,7 @@ for required in \
   "${ROCQ_FLOAT_SHIM_ML}" \
   "${ROCQ_FLOAT_SHIM_C}" \
   "${ROCQ_ML}" \
+  "${ROCQ_MLI}" \
   "${DIFF_PROBE_ML}" \
   "${C99_ORACLE_C}"; do
   if [[ ! -f "${required}" ]]; then
@@ -54,19 +58,9 @@ export C99_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt"
 cp "${ROCQ_ZARITH_SHIM_ML}" "${BUILD_DIR}/zarith_shim.ml"
 cp "${ROCQ_FLOAT_SHIM_ML}" "${BUILD_DIR}/float_shim.ml"
 cp "${ROCQ_FLOAT_SHIM_C}" "${BUILD_DIR}/float_shim_stubs.c"
-cp "${ROCQ_ML}" "${BUILD_DIR}/octagons_core_rocq.ml"
-if [[ -f "${ROCQ_EXTRACTED_DIR}/octagons_core_rocq.mli" ]]; then
-  cp "${ROCQ_EXTRACTED_DIR}/octagons_core_rocq.mli" "${BUILD_DIR}/octagons_core_rocq.mli"
-fi
-if [[ -f "${ROCQ_API_ML}" ]]; then
-  cp "${ROCQ_API_ML}" "${BUILD_DIR}/octagons_core_rocq_api.ml"
-  if [[ -f "${ROCQ_EXTRACTED_DIR}/octagons_core_rocq_api.mli" ]]; then
-    cp "${ROCQ_EXTRACTED_DIR}/octagons_core_rocq_api.mli" "${BUILD_DIR}/octagons_core_rocq_api.mli"
-  fi
-  printf 'include Octagons_core_rocq_api\n' > "${BUILD_DIR}/octagons_entry.ml"
-else
-  printf 'include Octagons_core_rocq\n' > "${BUILD_DIR}/octagons_entry.ml"
-fi
+cp "${ROCQ_ML}" "${BUILD_DIR}/octagons_diff_rocq.ml"
+cp "${ROCQ_MLI}" "${BUILD_DIR}/octagons_diff_rocq.mli"
+printf 'include Octagons_diff_rocq\n' > "${BUILD_DIR}/octagons_entry.ml"
 cp "${DIFF_PROBE_ML}" "${BUILD_DIR}/diff_probe.ml"
 
 echo "[diff] Compiling float_shim_stubs.c, Rocq extracted Octagons_core, and diff_probe.ml against OCaml $(ocamlopt -version)..."
@@ -85,20 +79,10 @@ CMX_LIST+=("${BUILD_DIR}/zarith_shim.cmx")
 ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/float_shim.ml"
 CMX_LIST+=("${BUILD_DIR}/float_shim.cmx")
 
-# 3. Rocq + Flocq extracted Octagons_core
-if [[ -f "${BUILD_DIR}/octagons_core_rocq.mli" ]]; then
-  ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/octagons_core_rocq.mli"
-fi
-ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/octagons_core_rocq.ml"
-CMX_LIST+=("${BUILD_DIR}/octagons_core_rocq.cmx")
-
-if [[ -f "${BUILD_DIR}/octagons_core_rocq_api.ml" ]]; then
-  if [[ -f "${BUILD_DIR}/octagons_core_rocq_api.mli" ]]; then
-    ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/octagons_core_rocq_api.mli"
-  fi
-  ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/octagons_core_rocq_api.ml"
-  CMX_LIST+=("${BUILD_DIR}/octagons_core_rocq_api.cmx")
-fi
+# 3. Rocq + Flocq extracted Octagons_core, harness module (rocq/ExtractDiff.v)
+ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/octagons_diff_rocq.mli"
+ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/octagons_diff_rocq.ml"
+CMX_LIST+=("${BUILD_DIR}/octagons_diff_rocq.cmx")
 
 ocamlfind ocamlopt -package zarith -I "${BUILD_DIR}" -c "${BUILD_DIR}/octagons_entry.ml"
 CMX_LIST+=("${BUILD_DIR}/octagons_entry.cmx")

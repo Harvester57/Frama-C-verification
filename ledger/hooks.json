@@ -137,14 +137,14 @@
    "document": "dropin-integration/engine_patch/TCB_AUDIT.md",
    "id": "hooks-1",
    "layer": "engine_patch",
-   "section": "Issue Rows of `./verified-engine.patch` (`#48`)",
    "rows": [
     [
      "`#48`",
      "`plugins/eva/src/partitioning/trace_partitioning.ml` (`join`, new `taint_assumes`, `merge_at_closed_taint_scope`), `plugins/eva/src/partitioning/partition.ml` (new `Flow.join_all`), `plugins/eva/src/partitioning/partition.mli` (`Flow.join_all`), `plugins/eva/src/domains/taint_domain.ml` (`register_assume_probe` call), added `plugins/eva/src/utils/engine_taint_hooks.ml` (`must_merge`)",
      "`Taint_core_rocq.api_partitions_must_merge`"
     ]
-   ]
+   ],
+   "section": "Issue Rows of `./verified-engine.patch` (`#48`)"
   },
   {
    "align": [
@@ -219,9 +219,9 @@
     ],
     [
      "`#149`",
-     "`utils/results.ml` (`Response.consolidated`, `is_bottom`, `is_empty`, `by_callstack`, `callee`)",
-     "`consolidated_is_top`, `is_bottom_eval`, `is_empty_cvalue`, `by_callstack_cvalue_empty`, `callee_compatible`",
-     "`Eva_infra_core_rocq.consolidate_state`, `results_is_bottom`, `results_is_empty`, `results_by_callstack`, `callee_compatible`"
+     "`utils/results.ml` (`is_bottom`, `is_empty`, `callee`)",
+     "`is_bottom_eval`, `is_empty_cvalue`, `callee_compatible`",
+     "`Eva_infra_core_rocq.results_is_bottom`, `results_is_empty`, `callee_compatible`"
     ],
     [
      "`#150`",
@@ -290,12 +290,6 @@
      "`parameters.ml` (`EqualityCallFunction.help`)",
      "`equality_call_help_option`",
      "`Eva_glue_core_rocq.api_help_opt_fixed` (returns canonical `-eva-equality-through-calls` option name)"
-    ],
-    [
-     "`bug_alarmset_combine_noncanonical`",
-     "`alarmset.ml` (`merge`)",
-     "`combine_canonical_keep`",
-     "`Engine_core_rocq.api_as_combine`, `api_as_is_empty` (real combined alarm status and closed-set flag; guarantees `Alarmset.combine` returns canonical `Alarmset.none` whenever all entries collapse to `True`)"
     ]
    ],
    "section": "3.2 `EvaGlue_core` (`4` Issues: `#198`, `#216`--`#218`) & `Engine_core` (`bug_alarmset_combine_noncanonical`) via `Eva_v7_glue_engine`"
@@ -324,28 +318,10 @@
      "`Eval_transfer_core_rocq.bf_abs` (real bitfield width, signedness, and unwrapped pre-cast RHS interval bounds from valuation)"
     ],
     [
-     "`#112`",
-     "`utils/backward_formals.ml` (`written_formals`), `engine/transfer_stmt.ml` (`filter_safe_arguments`)",
-     "`can_reduce_formal`",
-     "`Eval_transfer_core_rocq.reduce_one_arg` (real formal `vid` and `written_formals` IDs including `Asm` output operands)"
-    ],
-    [
      "`#113`",
      "`engine/evaluation.ml` (`truncate_float_bound`)",
      "`non_finite_float_bound`",
      "`Eval_transfer_core_rocq.inject_range`, `mem` (guards non-finite `Z.to_float` overflow on 128-bit integer bounds with finite float extrema)"
-    ],
-    [
-     "`#42`",
-     "`engine/subdivided_evaluation.ml` (`make_info_list`)",
-     "`filter_subdividable_lvals`",
-     "`Subdivided_eval_rocq.api_select_nonlinear_vars` (real lvalue volatility, singleton-location flags, and `Ival` bounds)"
-    ],
-    [
-     "`#32`",
-     "`domains/octagons.ml` (`finalize_call`)",
-     "`revert_recursive_modified_zone`",
-     "`Memexec_core_rocq.api_rec_finalize_oct_fixed` (real recursion depth, `(copy, orig)` substitution, withdrawal list, and modified `Memory_zone.t`)"
     ],
     [
      "`#34`",
@@ -1058,12 +1034,6 @@
      "`Eva_gap_core_rocq.api_inout_assign` (live `exact_outputs`, volatile flag, and base ID excluding volatile writes from `under_outputs`), `Eva_gap_core_rocq.api_inout_overwrite` (live `over_outputs`/`over_inputs`/`under_outputs`/`operational_inputs` base IDs preserving inputs across `overwrite`)"
     ],
     [
-     "`EG-8`",
-     "`#437`",
-     "`plugins/eva/src/domains/simple_memory.ml` (`Make_Memory.remove`)",
-     "`Eva_gap_core_rocq.api_sm_remove` (live `SMRTop` / `SMRBases` target and sorted memory map returning `SMROk sm_top` instead of raising `Abstract_interp.Error_Top`)"
-    ],
-    [
      "`EG-9`",
      "`#438`",
      "`plugins/eva/src/domains/domain_mode.ml` (`Mode.pretty`)",
@@ -1376,12 +1346,6 @@
      "`Wp_vc_core_rocq.api_tac_split` (encodes live `FXor (x, y)` and decodes all 3 returned subgoals `Or`/`Necessity`/`Sufficiency` into `Tactical.split`, preserving v4 `#300`)"
     ],
     [
-     "`#233` (`WpTac` `s_cnf_xor`)",
-     "`wp_tac_glue_v10`",
-     "`plugins/wp/src/WpTac.ml`",
-     "`Wp_vc_core_rocq.api_tac_nf_xor` (encodes live `FXor (p, q)` and decodes both returned CNF clauses directly in `s_cnf_xor`)"
-    ],
-    [
      "`#199` (signed overflow constant folding)",
      "`cil_acsl_glue_v10`",
      "`src/kernel/services/ast_queries/cil.ml`",
@@ -1403,19 +1367,13 @@
      "`#236` (float-literal-to-`Lreal` cast stripping)",
      "`cil_acsl_glue_v10`",
      "`src/kernel/services/ast_queries/logic_utils.ml`",
-     "`Acsl_typing_core_rocq.api_numeric_coerce`, `q_of_mant_exp`, `dec_value`, `inject_Z` (live `lreal` from `r.r_literal` and IEEE-754 bounds via `api_numeric_coerce ToReal (CTCastF (rfk, lr))`)"
+     "`Acsl_typing_core_rocq.api_numeric_coerce`, `q_of_mant_exp`, `dec_value` (live `lreal` from `r.r_literal` and IEEE-754 bounds via `api_numeric_coerce ToReal (CTCastF (rfk, lr))`)"
     ],
     [
      "`#239` (`is_same_behavior` `b_allocation`)",
      "`cil_acsl_glue_v10`",
      "`src/kernel/services/ast_queries/logic_utils.ml`",
      "`Acsl_typing_core_rocq.api_is_same_behavior` (interns live `b_name`/`b_assumes`/`b_requires`/`b_post_cond`/`b_assigns`/`b_allocation` into `AT.behavior`)"
-    ],
-    [
-     "`#243` (conditional `ASet` target-type forwarding)",
-     "`cil_acsl_glue_v10`",
-     "`src/kernel/internals/typing/cabs2cil.ml`",
-     "`Cil_transform_core_rocq.api_lower`, `api_collapse` (encodes live `(lvt, tresult, t2, t3)` into `CT.ikind` including `KBits`, lowers `RCond`, checks `api_collapse`)"
     ],
     [
      "`#180` (`__attribute__((private))`/`((public))` on formal)",
@@ -1478,8 +1436,8 @@
    "layer": "hptmap_kernel_patch",
    "rows": [
     [
-     "`empty`, `is_empty`, `singleton`, `is_singleton`",
-     "`pt_empty`, `pt_is_empty`, `pt_singleton_hc`, `pt_is_singleton`",
+     "`is_empty`, `singleton`, `is_singleton`",
+     "`pt_is_empty`, `pt_singleton_hc`, `pt_is_singleton`",
      "Canonical empty/singleton invariants"
     ],
     [
@@ -1523,9 +1481,9 @@
      "Canonical structure-preserving transforms"
     ],
     [
-     "`fold`, `fold_rev`, `cardinal`, `min_binding`, `max_binding`",
-     "`pt_fold`, `pt_fold_rev`, `pt_cardinal`, `pt_min_binding`, `pt_max_binding`",
-     "Deterministic ascending/descending traversal and bounds"
+     "`fold`, `cardinal`, `min_binding`",
+     "`pt_fold`, `pt_cardinal`, `pt_min_binding`",
+     "Deterministic ascending traversal and minimum bound"
     ],
     [
      "`binary_predicate`, `decide_fast_inclusion`, `decide_fast_intersection`",
@@ -1618,7 +1576,6 @@
    "document": "dropin-integration/v4_patch/TCB_AUDIT.md",
    "id": "hooks-2",
    "layer": "v4_patch",
-   "section": "2.1 Issue Rows of `From_pdg_slicing_core_rocq` (`#312`, `#314`)",
    "rows": [
     [
      "`#312`",
@@ -1630,7 +1587,8 @@
      "`plugins/from/src/from_compute.ml` (`bind_locals`, `lval_to_precise_loc_with_deps`, new helpers `base_is_volatile`, `zone_has_volatile`, `zone_remove_volatile`, `rocq_eff_exact`), `plugins/pdg/src/build.ml` (`get_lval_infos`, new helper `rocq_pdg_eff_exact`); Sparecode is not changed",
      "`From_pdg_slicing_core_rocq.api_from_bind`, `From_pdg_slicing_core_rocq.pdg_state_write_one`"
     ]
-   ]
+   ],
+   "section": "2.1 Issue Rows of `From_pdg_slicing_core_rocq` (`#312`, `#314`)"
   },
   {
    "align": [
@@ -1710,29 +1668,14 @@
    "document": "dropin-integration/v5_patch/TCB_AUDIT.md",
    "id": "hooks-2",
    "layer": "v5_patch",
-   "section": "2.1 Issue Rows of `./patches/eacsl_ocaml.patch` (`#182`, `#260`--`#262`)",
    "rows": [
     [
      "`#182`",
      "`plugins/e-acsl/src/code_generator/translate_terms.ml` (`constant_to_exp_old`, new helper `verified_kfloat`), `plugins/e-acsl/src/interlang/interlang_trans.ml` (`compile_context_insensitive`)",
      "`Eacsl_core_rocq.api_emit_literal`, `Eacsl_core_rocq.api_c_feq`"
-    ],
-    [
-     "`#260`",
-     "`plugins/e-acsl/src/code_generator/logic_functions.ml` (`Gen_functions` and its `Params_and_ret_ty` key, `function_to_exp`, `app_to_exp`)",
-     "`Eacsl_ext_core_rocq.select_body_ty`, `Eacsl_ext_core_rocq.logic_fn_body_ty_verified`, `Eacsl_ext_core_rocq.c_arith_ty_eqb`"
-    ],
-    [
-     "`#261`",
-     "`plugins/e-acsl/src/analyses/inductive.ml` (`solve` in `mk_var_subst`)",
-     "`Eacsl_ext_core_rocq.mode_invert_complete_verified`"
-    ],
-    [
-     "`#262`",
-     "`plugins/e-acsl/src/analyses/inductive.ml` (`flush_conds` in `extract_ctor`, its new `eqs_first` order)",
-     "`Eacsl_ext_core_rocq.eval_ctor_verified`"
     ]
-   ]
+   ],
+   "section": "2.1 Issue Rows of `./patches/eacsl_ocaml.patch` (`#182`, `#260`--`#262`)"
   },
   {
    "align": [
@@ -1772,7 +1715,7 @@
      "`src/kernel/services/analysis/*`",
      "6",
      "`+458/-111`",
-     "8 `Kernel_stdlib_aux_core_rocq` entrypoints (`#390`--`#395`)"
+     "7 `Kernel_stdlib_aux_core_rocq` entrypoints (`#391`--`#395`; `#390` is a fix informed by a verified model)"
     ],
     [
      "[`./patches/printing.patch`](./patches/printing.patch)",
@@ -1881,13 +1824,6 @@
    "id": "hooks-3",
    "layer": "v6_patch",
    "rows": [
-    [
-     "`#390`",
-     "`KSA_ANA_01`",
-     "`destructors.ml` (`update_switch` case target remapping)",
-     "`api_ana_expand_destructors`",
-     "`refute_buggy_ksa_ana_01_destructor_switch` / `fixed_ksa_ana_01_destructor_switch_satisfies_spec`"
-    ],
     [
      "`#391`",
      "`KSA_ANA_02`",
@@ -2223,24 +2159,9 @@
      "`Wp_qed_core_rocq.api_f32_to_bool` (real IEEE-754 32-bit pattern for constant floats and `Cfloat.fneq` with `float_of_real 0.0` for symbolic floats)"
     ],
     [
-     "`#168`",
-     "`src/lib/qed/term.ml` + `plugins/wp/src/MemLoader.ml` (`ARRAY_GEN`)",
-     "`Wp_qed_core_rocq.api_memloader_2d_get` (real 2D matrix dimensions `(d1, d2)` and index order `(k1, k2)`)"
-    ],
-    [
-     "`#169`",
-     "`plugins/wp/src/MemLoader.ml` (`ARRAY_GEN` `set_builtin_get`)",
-     "`Wp_qed_core_rocq.api_memloader_2d_get` (enforces in-bounds guards before reducing `Array_*_access`)"
-    ],
-    [
      "`#170`",
      "`plugins/wp/src/MemTyped.ml` (`Chunk.rank`, new `Chunk.to_rocq_chunk` replacing `Chunk.int_rank`, `all_value_chunks`)",
      "`Wp_qed_core_rocq.api_chunk_rank` (collision-free ranks for `CM_S128`/`CM_U128` vs. `CM_F32`/`CM_F64`)"
-    ],
-    [
-     "`#171`",
-     "`plugins/wp/src/MemAddr.ml` (`range_set`)",
-     "`Wp_qed_core_rocq.api_memaddr_range` (preserves pointer base offset `offset(a)` on symbolic range sets)"
     ],
     [
      "`#172`",
@@ -2359,26 +2280,6 @@
      "`Wp_region_why3_core_rocq.prune_fixed` (corrects upward parent-walk depth pruning so `&s.a` is included in `s`, and places structs with pointed-to sub-regions in `MemRegion`)"
     ],
     [
-     "`#284`",
-     "`plugins/region/src/code.ml` (`add_formal_aliasing`)",
-     "`Wp_region_why3_core_rocq.api_region_may_alias` (unifies unseparated formal pointers lacking explicit `\\separated` or user `region` clauses)"
-    ],
-    [
-     "`#285`",
-     "`plugins/region/src/code.ml` (`add_global_inits`)",
-     "`Wp_region_why3_core_rocq.api_region_may_alias` (links pointer-typed global initializers `int *g = &x` to their targets)"
-    ],
-    [
-     "`#286`",
-     "`plugins/region/src/code.ml` (`add_exp` on integer/pointer casts)",
-     "`Wp_region_why3_core_rocq.api_region_may_alias` with `WR.ERoundTrip` (tracks `uintptr_t` pointer roundtrips)"
-    ],
-    [
-     "`#287`",
-     "`plugins/region/src/code.ml`, `annot.ml` (`add_writes_from`), `MemRegion.ml{,i}`, `RegionAnalysis.ml`",
-     "`Wp_region_why3_core_rocq.api_region_may_alias` with `WR.SByteCopy` (propagates pointees across byte-wise copies and contracts; `#420` `MemRegion.frame` guards `global` with `R.is_entry_ptr`)"
-    ],
-    [
      "`#288`",
      "`plugins/region/src/annot.ml` (`add_points_to` on `From []`)",
      "`Wp_region_why3_core_rocq.api_contract_may_alias` (links `assigns gp \\from \\nothing` to address-taken globals)"
@@ -2390,8 +2291,8 @@
     ],
     [
      "`#290`",
-     "`plugins/region/src/{guards,memory,ranges,fields}.ml`, `plugins/wp/src/MemBytes.ml`",
-     "`Wp_region_why3_core_rocq.api_region_node` with `RIntToPtr`, `RField`, `RIncompleteArray` (replaces fatal crashes with sound over-approximation or `Warning.error`)"
+     "`plugins/region/src/{memory,ranges}.ml`",
+     "`Wp_region_why3_core_rocq.api_region_node` with `RField` (replaces fatal crashes with sound over-approximation or `Warning.error`)"
     ],
     [
      "`#291`",
@@ -2404,16 +2305,6 @@
      "`Wp_region_why3_core_rocq.api_bind_targets`, `api_alias_fsucc`, `api_alias_lhost_mem` (prevents crashes on mixed-arity indirect calls, array-to-struct casts, and constant addresses)"
     ],
     [
-     "`#293`",
-     "`plugins/alias/src/abstract_state.ml` (`assignment`; new helpers `ptr_field_offsets`, `add_field_path`)",
-     "`Wp_region_why3_core_rocq.api_may_alias` with `WR.SCopy` (propagates field pointer aliasing across struct copy and initialization)"
-    ],
-    [
-     "`#294`",
-     "`plugins/alias/src/abstract_state.ml` (`lval` offset resolution)",
-     "`Wp_region_why3_core_rocq.api_alias_lval_vertex` with `WR.TUnion` (maps overlapping union fields to a shared byte-offset vertex)"
-    ],
-    [
      "`#295`",
      "`plugins/alias/src/abstract_state.ml` (`call`)",
      "`Wp_region_why3_core_rocq.api_alias_inst_summary` (preserves global vertex identity across callee summary instantiation)"
@@ -2422,11 +2313,6 @@
      "`#296`",
      "`plugins/alias/src/abstract_state.ml` (`is_included`)",
      "`Wp_region_why3_core_rocq.api_alias_incl` (checks full-depth inclusion during loop fixpoint iteration)"
-    ],
-    [
-     "`#297`",
-     "`plugins/alias/src/abstract_state.ml` (`lval` cast/offset resolution)",
-     "`Wp_region_why3_core_rocq.api_alias_lval_vertex` with `WR.TStruct` (unifies struct base address with first-member offset-0 cast)"
     ]
    ],
    "section": "3.3 `WpRegionWhy3_core` (`15` Issues: `#283`--`#297`, plus `#420`) via `wp_region_memval.patch` and `alias_full.patch`"

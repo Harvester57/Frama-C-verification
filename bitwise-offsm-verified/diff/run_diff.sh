@@ -4,7 +4,7 @@
 #   B. Live frama-c -eva -eva-domains bitwise vs control on x86_64 (LE) and ppc_32 (BE)
 #   C. >= 150 seeded C99 bit-manipulation snippets across gcc/clang, ASan/UBSan, LE & BE Eva
 #   D. Direct OCaml sweeps against Eva__Offsm_value / Eva__Offsm_domain + live defects #35-#41, #17
-#   E. Extracted Bitwise_offsm_rocq (all 63 api_* ops + randomized concrete LE/BE + all 9 witnesses)
+#   E. Extracted Bitwise_offsm_diff_rocq (all 65 api_* ops + randomized concrete LE/BE + all 9 witnesses)
 # Runs offline inside framac-analysis:latest. Writes DIFF_OUT (default diff/diff_report.json).
 set -euo pipefail
 
@@ -15,6 +15,9 @@ DIFF_PROBE_ML="${SCRIPT_DIR}/diff_probe.ml"
 C99_ORACLE_C="${SCRIPT_DIR}/c99_bitwise_offsm_oracle.c"
 ROCQ_EXTRACTED_DIR="${BITWISE_EXTRACTED_DIR:-${ROOT_DIR}/rocq/extracted}"
 ZARITH_SHIM_ML="${ROOT_DIR}/rocq/zarith_shim.ml"
+# The harness links bitwise_offsm_diff_rocq (rocq/ExtractDiff.v): the values Frama-C links
+# (bitwise_offsm_rocq, rocq/Extract.v) and the operations no Frama-C file names, under the same
+# directives.
 
 OUT_FILE="${DIFF_OUT:-${SCRIPT_DIR}/diff_report.json}"
 mkdir -p "$(dirname "${OUT_FILE}")"
@@ -28,7 +31,7 @@ JOBS="${DIFF_JOBS:-$(nproc)}"
 if [[ "${JOBS}" -gt 16 ]]; then JOBS=16; fi
 
 for required in "${DIFF_PROBE_ML}" "${C99_ORACLE_C}" "${ZARITH_SHIM_ML}" \
-  "${ROCQ_EXTRACTED_DIR}/bitwise_offsm_rocq.ml" "${ROCQ_EXTRACTED_DIR}/bitwise_offsm_rocq.mli"; do
+  "${ROCQ_EXTRACTED_DIR}/bitwise_offsm_diff_rocq.ml" "${ROCQ_EXTRACTED_DIR}/bitwise_offsm_diff_rocq.mli"; do
   if [[ ! -f "${required}" ]]; then
     echo "ERROR: required file missing: ${required}" >&2
     exit 2
@@ -63,22 +66,22 @@ done
 echo "[diff] Part A oracle: 4-way + ASan/UBSan agree byte-for-byte on $(wc -l < "${BUILD_DIR}/c99_gcc_O2.txt") lines."
 export C99_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt"
 
-grep -oE '^val api_[A-Za-z0-9_]+' "${ROCQ_EXTRACTED_DIR}/bitwise_offsm_rocq.mli" | sed 's/^val //' \
+grep -oE '^val api_[A-Za-z0-9_]+' "${ROCQ_EXTRACTED_DIR}/bitwise_offsm_diff_rocq.mli" | sed 's/^val //' \
   | grep -v '^api_exported_ops$' > "${BUILD_DIR}/api_ops.txt"
 export DIFF_API_OPS_FILE="${BUILD_DIR}/api_ops.txt"
 echo "[diff] Extraction exports $(wc -l < "${BUILD_DIR}/api_ops.txt") api_* operations."
 
-cp "${DIFF_PROBE_ML}" "${ROCQ_EXTRACTED_DIR}/bitwise_offsm_rocq.ml" "${ROCQ_EXTRACTED_DIR}/bitwise_offsm_rocq.mli" "${ZARITH_SHIM_ML}" "${BUILD_DIR}/"
+cp "${DIFF_PROBE_ML}" "${ROCQ_EXTRACTED_DIR}/bitwise_offsm_diff_rocq.ml" "${ROCQ_EXTRACTED_DIR}/bitwise_offsm_diff_rocq.mli" "${ZARITH_SHIM_ML}" "${BUILD_DIR}/"
 cd "${BUILD_DIR}"
 
-echo "[diff] Compiling Bitwise_offsm_rocq + diff_probe.cmxs against Frama-C ($(frama-c -version))..."
+echo "[diff] Compiling Bitwise_offsm_diff_rocq + diff_probe.cmxs against Frama-C ($(frama-c -version))..."
 PKGS="frama-c.kernel,frama-c-eva.core,zarith,unix"
 ocamlfind ocamlopt -package zarith -c zarith_shim.ml || harness_failure "zarith_shim compile failed"
-ocamlfind ocamlopt -package zarith -w -a -c bitwise_offsm_rocq.mli bitwise_offsm_rocq.ml \
-  || harness_failure "bitwise_offsm_rocq compile failed"
+ocamlfind ocamlopt -package zarith -w -a -c bitwise_offsm_diff_rocq.mli bitwise_offsm_diff_rocq.ml \
+  || harness_failure "bitwise_offsm_diff_rocq compile failed"
 ocamlfind ocamlopt -package "${PKGS}" -w +a-4-9-26-27-32..42-44-45-69-70 -c diff_probe.ml \
   || harness_failure "diff_probe compile failed"
-ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx bitwise_offsm_rocq.cmx diff_probe.cmx -o diff_probe.cmxs \
+ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx bitwise_offsm_diff_rocq.cmx diff_probe.cmx -o diff_probe.cmxs \
   || harness_failure "diff_probe.cmxs link failed"
 
 printf 'int bitwise_diff_dummy(void) { return 0; }\n' > dummy.c

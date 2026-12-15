@@ -11,8 +11,10 @@
 #      -eva-domains inout (concrete read/write traces against the dump);
 #   D. direct OCaml calls to the installed Sign_val, Eva__Sign_value and
 #      Eva__Hcexprs, compared with the extracted model (diff_probe.ml);
-#   E. the extracted Inout_sign_core_rocq replayed on the oracle lines and on
-#      the concrete traces of the inout snippets (diff_probe.ml).
+#   E. the extracted Inout_sign_diff_rocq (rocq/ExtractDiff.v: every value of
+#      Inout_sign_core_rocq and the operations no Frama-C file names, under the
+#      same directives) replayed on the oracle lines and on the concrete
+#      traces of the inout snippets (diff_probe.ml).
 #
 # Runs inside the analysis image (frama-c, ocamlfind, gcc, clang, python3).
 # All work happens in a scratch directory; the only file written outside it
@@ -72,8 +74,11 @@ export C99_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt"
 # ---------------------------------------------------------------------------
 # Generation of reproducers and snippets, concrete runs
 # ---------------------------------------------------------------------------
+# The probe links inout_sign_diff_rocq (rocq/ExtractDiff.v): the values Frama-C links
+# (inout_sign_core_rocq, rocq/Extract.v) and the operations no Frama-C file names, under the
+# same directives.
 cp "${SCRIPT_DIR}/diff_driver.py" "${SCRIPT_DIR}/diff_probe.ml" "${ROCQ_DIR}/zarith_shim.ml" \
-  "${ROCQ_DIR}/extracted/inout_sign_core_rocq.ml" "${ROCQ_DIR}/extracted/inout_sign_core_rocq.mli" "${BUILD_DIR}/"
+  "${ROCQ_DIR}/extracted/inout_sign_diff_rocq.ml" "${ROCQ_DIR}/extracted/inout_sign_diff_rocq.mli" "${BUILD_DIR}/"
 cd "${BUILD_DIR}"
 python3 diff_driver.py gen "${BUILD_DIR}" || harness_failure "generation failed"
 
@@ -121,14 +126,14 @@ xargs -P "${JOBS}" -L 1 bash -c 'fc_one "$@"' _ < runs.txt
 # ---------------------------------------------------------------------------
 # Parts D and E: OCaml probe against the installed Frama-C and the extraction
 # ---------------------------------------------------------------------------
-echo "[diff] Compiling the extracted Inout_sign_core_rocq and diff_probe.ml against OCaml $(ocamlfind ocamlopt -version)..."
+echo "[diff] Compiling the extracted Inout_sign_diff_rocq and diff_probe.ml against OCaml $(ocamlfind ocamlopt -version)..."
 PKGS="frama-c.kernel,frama-c-eva.core,zarith"
 ocamlfind ocamlopt -package zarith -c zarith_shim.ml || harness_failure "zarith_shim.ml does not compile"
-ocamlfind ocamlopt -package zarith -w -a -c inout_sign_core_rocq.mli inout_sign_core_rocq.ml \
-  || harness_failure "extracted core does not compile"
+ocamlfind ocamlopt -package zarith -w -a -c inout_sign_diff_rocq.mli inout_sign_diff_rocq.ml \
+  || harness_failure "extracted module does not compile"
 ocamlfind ocamlopt -package "${PKGS}" -w +a-4-9-26-27-32..42-44-45-69-70 -c diff_probe.ml \
   || harness_failure "diff_probe.ml does not compile"
-ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx inout_sign_core_rocq.cmx diff_probe.cmx \
+ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx inout_sign_diff_rocq.cmx diff_probe.cmx \
   -o diff_probe.cmxs || harness_failure "diff_probe.cmxs does not link"
 echo 'int main(void) { return 0; }' > dummy.c
 DIFF_STAGE=probe frama-c -no-unicode -kernel-verbose 0 -load-module ./diff_probe.cmxs dummy.c \

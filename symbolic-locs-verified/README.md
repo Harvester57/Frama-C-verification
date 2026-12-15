@@ -12,9 +12,9 @@
 > - Types attached to keys are an integer with width and signedness, a float or a pointer; aggregate types are not constructors. (`scalar_ty` in [`SymLocTypes.v`](./rocq/SymLocTypes.v))
 > - The update, assume and assign transfers take entries of key, abstract value and dependency zone supplied by the caller. (`api_update` in [`SymLocApi.v`](./rocq/SymLocApi.v))
 >
-> **Operations:** `115` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `6` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `7` class A2, `15` class B, `88` class C; `5` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `4` functions of the extracted module that the `Extraction` command does not name.
+> **Operations:** `34` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). The extracted files of this stage changed after the verified fork was measured: no class is computed until the measurement is taken again (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
-> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-14` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-15`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->
@@ -33,11 +33,13 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./rocq/SymLocState.v`](./rocq/SymLocState.v) | The four maps of a state (values, zones, dependencies, syntactic dependencies) with their invariant `wf_state`; `sl_add_key`, `sl_remove_key`, `sl_kill`, `sl_remove_bases`, `sl_prune`; lattice (`sl_join`, `sl_widen`, `sl_narrow`, `sl_is_included`) |
 | [`./rocq/SymLocDomain.v`](./rocq/SymLocDomain.v) | Transfer functions: `sl_update`, `sl_assume`, `sl_extract`, `sl_assign`, `sl_logic_assign`, scopes and `free`, recursive `sl_start_call` / `sl_finalize_call`, Mem_exec `sl_filter` / `sl_rebuild` / `sl_reuse`, plus the `_upstream` models of the live defects |
 | [`./rocq/SymLocsCexp.v`](./rocq/SymLocsCexp.v) | Stage D hash-consed `_hc` transfer suite, tagged CIL/Eva expression/lval lowering (`lower_cexp_tagged`, `lower_clval_tagged`), sound bit-to-byte floor coarsening (`zone_of_bit_entries`), and canonical state comparison/hashing (`25` theorems) powering the shrunk `verified_symbolic_locs.ml` adapter (`744 -> 392` LoC) |
-| [`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) | Non-dependent `SYMBOLIC_LOCS_CORE` API (`121` exported `api_*` values) and `22` API-level theorems |
+| [`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) | Non-dependent `SYMBOLIC_LOCS_CORE` API (`126` exported `api_*` values) and `27` API-level theorems |
 | [`./rocq/SymLocCompCertBridge.v`](./rocq/SymLocCompCertBridge.v) | Direct bridge to upstream CompCert `3.18` (`Integers`, `Floats`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `8` catalogued negative witnesses (`24` theorems: `5` confirmed live bugs, `2` soundness preconditions, `1` candidate) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`222`/`222`), OCaml extraction directives |
-| [`./rocq/extracted/symbolic_locs_core_rocq.ml`](./rocq/extracted/symbolic_locs_core_rocq.ml), [`./rocq/extracted/symbolic_locs_core_rocq.mli`](./rocq/extracted/symbolic_locs_core_rocq.mli) | Committed extraction (`5,105` and `1,313` lines) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`227`/`227`), OCaml extraction directives, extraction of the `34` values Frama-C names (`symbolic_locs_core_rocq`) |
+| [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) | The same directives, extraction of the `131` roots the differential harness runs (`symbolic_locs_diff_rocq`) |
+| [`./rocq/extracted/symbolic_locs_core_rocq.ml`](./rocq/extracted/symbolic_locs_core_rocq.ml), [`./rocq/extracted/symbolic_locs_core_rocq.mli`](./rocq/extracted/symbolic_locs_core_rocq.mli) | Committed extraction of `Extract.v`, the module Frama-C links (`3,575` and `907` lines) |
+| [`./rocq/extracted/symbolic_locs_diff_rocq.ml`](./rocq/extracted/symbolic_locs_diff_rocq.ml), [`./rocq/extracted/symbolic_locs_diff_rocq.mli`](./rocq/extracted/symbolic_locs_diff_rocq.mli) | Committed extraction of `ExtractDiff.v`, the module the differential harness links (`5,138` and `1,327` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/float_shim.ml`](./rocq/float_shim.ml), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) | Zarith and float shims, byte-identical to [`../fval-verified/rocq/`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_symbolic_locs_oracle.c`](./diff/c99_symbolic_locs_oracle.c) | C99 oracle: `26,268` output lines, including `300` memory scenarios executed in real C |
@@ -46,22 +48,24 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base audit |
 | [`../docs/PLAN_SYMBOLIC_LOCS_VERIFIED.md`](../docs/PLAN_SYMBOLIC_LOCS_VERIFIED.md) | Architecture and verification plan (completed) |
 
-There are `8` `.v` files: `7` proof files and `Extract.v`.
+There are `9` `.v` files: `7` proof files, `Extract.v` and `ExtractDiff.v`.
 
 ---
 
-## Scope: 121 Exported Operations
+## Scope: 126 Exported Operations
 
-[`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) exports `121` `api_*` values, all listed in [`./rocq/Extract.v`](./rocq/Extract.v) and present in [`./rocq/extracted/symbolic_locs_core_rocq.mli`](./rocq/extracted/symbolic_locs_core_rocq.mli):
+[`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) exports `126` `api_*` values. [`./rocq/Extract.v`](./rocq/Extract.v) extracts the `34` values that Frama-C names (`dropin-integration/eva_plugins/verified_symbolic_locs/verified_symbolic_locs.ml`: `29` of these operations and the five `SymLocTypes` functions `sym_expr_hash`, `aval_eqb`, `zone_eqb`, `klist_eqb` and `bkt_eqb` that its hash-consing tables call) to `symbolic_locs_core_rocq`; [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) extracts all `126` and the five functions (`131` roots), which the differential harness runs, to `symbolic_locs_diff_rocq` under the same directives. Every definition of `symbolic_locs_core_rocq` appears verbatim in `symbolic_locs_diff_rocq` (gate 4 of `verify.sh`).
 
 | Group | Content |
 | :--- | :--- |
-| Expressions | `api_ty_{int,float,ptr}`, `api_{econst_int,econst_float,elvar,elmem,eaddrof,eunop,ebinop,ecast}`, `api_{is_lval,expr_ty,expr_is_volatile,sym_expr_cmp,sym_expr_eqb,key_vars}` |
+| Expressions | `api_ty_{int,float,ptr}`, `api_{econst_int,econst_float,elvar,elmem,eaddrof,eunop,ebinop,ecast}`, `api_{is_lval,expr_ty,expr_is_volatile,sym_expr_cmp,sym_expr_eqb,sym_expr_hash,key_vars}` |
 | Concrete semantics | `api_conc_{int,ptr,float,view,eq}`, `api_wrap_int`, `api_eval_{unop,binop,cast}`, `api_mem_{make,write,kill,cell}`, `api_raw_eval`, `api_eval_addr` |
 | Abstract values and zones | `api_aval_{int,ints,ptr,join,is_included,bases}`, `api_zone_{bottom,base,range,join,intersects,bases}` |
 | State and lattice | `api_{top,empty,find,find_zone,keys,cardinal,deps_of,syn_of,add_key,remove_key,kill,remove_bases,prune,join,widen,narrow,is_included}` |
 | Transfer functions | `api_{entry,interesting_exp,update,assume,extract,store_value,store_indeterminate,assign,logic_assign,enter_scope,leave_scope,free,overwrite,start_call,finalize_call,filter,rebuild,reuse}` |
 | Upstream models (differential only) | `api_leave_scope_upstream`, `api_free_upstream`, `api_start_call_upstream`, `api_finalize_call_upstream`, `api_reuse_upstream`, `api_widen_upstream` |
+| Hash-consed operations, lowering and comparison (`SymLocsCexp`) | `api_hc_default`, `api_{add_key,remove_key,kill,remove_bases,prune,join,widen,is_included,update,assume,store_value,store_indeterminate,assign,assign_lval,logic_assign,logic_assign_dispatch,enter_scope,leave_scope,free,overwrite,start_call,finalize_call,filter,rebuild,reuse}_hc`, `api_lower_{cexp,clval}{,_tagged}`, `api_zone_of_bit_entries`, `api_state_{cmp,eqb,hash}`, `api_values_sorted` |
+| Adapter decisions | `api_{join,widen}_fast_hc`, `api_expr_fkind`, `api_extract_opt`, `api_zone_top` |
 
 The `6` `_upstream` values transcribe the upstream code paths, exported so Part E of [`./diff/diff_probe.ml`](./diff/diff_probe.ml) can compare them side by side against the verified operations. They carry no soundness theorem and are formally refuted or characterized in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v).
 
@@ -83,7 +87,7 @@ The `6` `_upstream` values transcribe the upstream code paths, exported so Part 
 **Claimed.**
 
 - Well-formedness preservation (`*_wf`) and concretization soundness (`*_sound`) for every verified state and lattice operation (`sl_add_key_sound`, `sl_kill_sound`, `sl_remove_bases_sound`, `sl_prune_sound`, `sl_join_sound_l` / `r`, `sl_widen_sound_l` / `r`, `sl_narrow_sound`, `sl_is_included_sound`).
-- Soundness of every transfer function against the concrete memory: `sl_update_sound`, `sl_assume_sound`, `sl_extract_sound`, `sl_assign_value_sound` and `sl_assign_invalidate_sound` (against `cm_write`), `sl_logic_assign_sound`, `sl_enter_scope_sound`, `sl_leave_scope_sound` and `sl_free_sound` (against `cm_kill`), `sl_overwrite_sound`, `sl_start_recursive_call_sound` and `sl_finalize_recursive_call_sound` (against `cm_rename`), `sl_filter_sound`, `sl_rebuild_sound`, `sl_reuse_sound`, and the `18` API-level theorems.
+- Soundness of every transfer function against the concrete memory: `sl_update_sound`, `sl_assume_sound`, `sl_extract_sound`, `sl_assign_value_sound` and `sl_assign_invalidate_sound` (against `cm_write`), `sl_logic_assign_sound`, `sl_enter_scope_sound`, `sl_leave_scope_sound` and `sl_free_sound` (against `cm_kill`), `sl_overwrite_sound`, `sl_start_recursive_call_sound` and `sl_finalize_recursive_call_sound` (against `cm_rename`), `sl_filter_sound`, `sl_rebuild_sound`, `sl_reuse_sound`, and the `27` API-level theorems.
 - On the CompCert `3.18` side ([`./rocq/SymLocCompCertBridge.v`](./rocq/SymLocCompCertBridge.v)): a lookup in the abstract state is sound for `Clight.eval_expr` (`bridge_lookup_sound`, `bridge_lookup_evaluates`); `Sset` and `Sassign` are sound, the latter through a `Mem.store` frame (`bridge_sassign_frame`, `bridge_stmt_sassign`); big-step `ClightBigstep.exec_stmt` soundness across `Sskip`, `Sbreak`, `Scontinue`, `Sset`, `Sassign`, `Ssequence`, `Sifthenelse` and `Sloop`; three worked Clight examples (`bridge_example1_constant_propagation`, `bridge_example2_memory_sassign`, `bridge_example3_lookup_after_loop`).
 
 **Not claimed.**
@@ -100,18 +104,18 @@ The `6` `_upstream` values transcribe the upstream code paths, exported so Part 
 | Item | Value |
 | :--- | :--- |
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
-| Proved statements | `424`: `222` Theorems + `202` Lemmas, `0` `Admitted`, `0` custom axioms |
-| `Print Assumptions` | `222` theorems audited: `97` closed under the global context, `110` with the 4 standard `Stdlib.Reals` axioms only, `15` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem` (all `15` in the bridge); `unexpected_axioms: []` |
-| Rocq size | `8,153` lines in `8` `.v` files |
+| Proved statements | `429`: `227` Theorems + `202` Lemmas, `0` `Admitted`, `0` custom axioms |
+| `Print Assumptions` | `227` theorems audited: `95` closed under the global context, `117` with the 4 standard `Stdlib.Reals` axioms only, `15` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem` (all `15` in the bridge); `unexpected_axioms: []` |
+| Rocq size | `8,527` lines in `9` `.v` files |
 | CompCert bridge | `33` theorems + `30` lemmas (`8` closed, `10` Reals-only, `15` with the two `Events` parameters) |
 | Negative witnesses | `8` entries, `24` theorems: `5` `bug` (confirmed live), `2` `precond`, `1` `cand` |
-| Extraction | `121` `api_*` values; `5,105`-line `.ml`, `1,313`-line `.mli`; no `Obj.magic`, `assert false`, physical equality or mutable reference; byte-identical to committed files |
+| Extraction | `symbolic_locs_core_rocq` (what Frama-C links): the `34` roots of `Extract.v`, `3,575`-line `.ml`, `907`-line `.mli`; `symbolic_locs_diff_rocq` (what the differential harness links): the `131` roots of `ExtractDiff.v` (the `126` `api_*` values and the five `SymLocTypes` functions), `5,138`-line `.ml`, `1,327`-line `.mli`; the same `144` directives, every block of the first module verbatim in the second; no `Obj.magic`, `assert false`, physical equality or mutable reference; byte-identical to committed files |
 | Stage D `Hptmap_core` micro-benchmark (`join` + `is_included`, 2,000 iters) | `N=64`: `743.8ms -> 74.3ms` (`10.0x`), `N=256`: `11,085.6ms -> 273.8ms` (`40.5x`), `N=512`: `44,920.0ms -> 542.8ms` (`82.8x`) |
 | C99 oracle (Part A) | `26,268` lines, 4-way byte-identical (`gcc`/`clang`, `-O2`/`-O0`) and ASan/UBSan clean |
 | Live reproducers (Part B) | `5` programs, each reproduced with `-eva-domains symbolic-locations` and sound with the cvalue-only control; the two Mem_exec defects are sound with `-eva-no-memexec` |
 | Seeded C99 snippets (Part C) | `60` snippets, four compilers and ASan/UBSan per snippet, `180` Frama-C runs (domain, domain without Mem_exec, cvalue control): `0` unsound, `0` timeouts |
 | Direct OCaml `Eva__Symbolic_locs.D` (Part D) | `10` lattice laws on `top` and `empty`, the only states the installed interface can build |
-| Extracted `Symbolic_locs_core_rocq` (Part E) | `4,800` width conversions, `14,348` binary and `1,500` unary operations, `214` float bit patterns, `300` memory scenarios (`5,400` steps, `1,872` reads equal to C, `3,990` key checks), `0` failures; a no-kill mutant is caught; all `5` defects reproduced by the `_upstream` models and absent from the verified functions |
+| Extracted `Symbolic_locs_diff_rocq` (Part E) | `4,800` width conversions, `14,348` binary and `1,500` unary operations, `214` float bit patterns, `300` memory scenarios (`5,400` steps, `1,872` reads equal to C, `3,990` key checks), `0` failures; a no-kill mutant is caught; all `5` defects reproduced by the `_upstream` models and absent from the verified functions |
 
 ---
 

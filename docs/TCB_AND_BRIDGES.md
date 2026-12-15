@@ -9,24 +9,24 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 
 | # | Core | Audit document | Relayed: theorems | Relayed: audited | Relayed: closed | Relayed: `Stdlib.Reals` axioms only | Relayed: `Stdlib.Reals` + CompCert `Events` | Relayed: unexpected axioms | Report vs sources | Shim lines |
 | :-: | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
-| 1 | **`Ival_core`** | [`../ival-verified/COMPARISON.md`](../ival-verified/COMPARISON.md) | 174 | 174 | 174 | n/r | n/r | 0 | same | 121 (own `zarith_shim.ml`) |
+| 1 | **`Ival_core`** | [`../ival-verified/COMPARISON.md`](../ival-verified/COMPARISON.md) | 174 | 176 | 176 | n/r | n/r | 0 | same | 121 (own `zarith_shim.ml`) |
 | 2 | **`Fval_core`** | [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md) | 242 | 203 | 113 | 90 | n/r | 0 | same | 607 |
 | 3 | **`Offsetmap_core`** | [`../offsetmap-verified/TCB_AUDIT.md`](../offsetmap-verified/TCB_AUDIT.md) | 269 | 269 | 262 | 7 | n/r | 0 | same | 121 (own `zarith_shim.ml`) |
 | 4 | **`Cvalue_core`** | [`../cvalue-verified/TCB_AUDIT.md`](../cvalue-verified/TCB_AUDIT.md) | 587 | 587 | 497 | 90 | n/r | 0 | same | 607 |
-| 5 | **`Octagons_core`** | [`../octagons-verified/TCB_AUDIT.md`](../octagons-verified/TCB_AUDIT.md) | 299 | 299 | 98 | 201 | n/r | 0 | same | 607 |
+| 5 | **`Octagons_core`** | [`../octagons-verified/TCB_AUDIT.md`](../octagons-verified/TCB_AUDIT.md) | 307 | 307 | 103 | 204 | n/r | 0 | same | 607 |
 | 6 | **`Model_core`** | [`../model-verified/TCB_AUDIT.md`](../model-verified/TCB_AUDIT.md) | 405 | 405 | 398 | 7 | n/r | 0 | same | 121 |
 | 7 | **`Engine_core`** | [`../engine-verified/TCB_AUDIT.md`](../engine-verified/TCB_AUDIT.md) | 175 | 175 | 111 | 50 | 14 | 0 | same | 607 |
-| 8 | **`Gauges_core`** | [`../gauges-verified/TCB_AUDIT.md`](../gauges-verified/TCB_AUDIT.md) | 379 | 379 | 352 | 10 | 17 | 0 | same | 121 |
+| 8 | **`Gauges_core`** | [`../gauges-verified/TCB_AUDIT.md`](../gauges-verified/TCB_AUDIT.md) | 384 | 384 | 357 | 10 | 17 | 0 | same | 121 |
 | 9 | **`RichEngine_core`** | [`../rich-engine-verified/TCB_AUDIT.md`](../rich-engine-verified/TCB_AUDIT.md) | 104 | 104 | 34 | 58 | 12 | 0 | same | 607 |
-| 10 | **`Equality_core`** | [`../equality-verified/TCB_AUDIT.md`](../equality-verified/TCB_AUDIT.md) | 306 | 306 | 274 | 20 | 12 | 0 | same | 121 |
+| 10 | **`Equality_core`** | [`../equality-verified/TCB_AUDIT.md`](../equality-verified/TCB_AUDIT.md) | 323 | 323 | 291 | 20 | 12 | 0 | same | 121 |
 | 11 | **`Multidim_core`** | [`../multidim-verified/TCB_AUDIT.md`](../multidim-verified/TCB_AUDIT.md) | 124 | 124 | 95 | 24 | 5 | 0 | same | 121 |
 | 12 | **`MemExec_core`** | [`../memexec-verified/TCB_AUDIT.md`](../memexec-verified/TCB_AUDIT.md) | 76 | 76 | 62 | 10 | 4 | 0 | same | 121 |
-| 13 | **`MultidimGlue_core`** | [`../multidim-glue-verified/TCB_AUDIT.md`](../multidim-glue-verified/TCB_AUDIT.md) | 175 | 175 | 171 | 3 | 1 | 0 | same | 121 |
-| 14 | **`BitwiseOffsm_core`** | [`../bitwise-offsm-verified/TCB_AUDIT.md`](../bitwise-offsm-verified/TCB_AUDIT.md) | 167 | 167 | 153 | 13 | 1 | 0 | same | 121 |
+| 13 | **`MultidimGlue_core`** | [`../multidim-glue-verified/TCB_AUDIT.md`](../multidim-glue-verified/TCB_AUDIT.md) | 194 | 194 | 190 | 3 | 1 | 0 | same | 121 |
+| 14 | **`BitwiseOffsm_core`** | [`../bitwise-offsm-verified/TCB_AUDIT.md`](../bitwise-offsm-verified/TCB_AUDIT.md) | 170 | 170 | 156 | 13 | 1 | 0 | same | 121 |
 | 15 | **`SubdividedEval_core`** | [`../subdivided-eval-verified/TCB_AUDIT.md`](../subdivided-eval-verified/TCB_AUDIT.md) | 78 | 78 | 33 | 45 | 0 | n/r | same | 607 |
-| 16 | **`Taint_core`** | [`../taint-verified/TCB_AUDIT.md`](../taint-verified/TCB_AUDIT.md) | 287 | 287 | 269 | 18 | n/r | 0 | same | 121 |
+| 16 | **`Taint_core`** | [`../taint-verified/TCB_AUDIT.md`](../taint-verified/TCB_AUDIT.md) | 296 | 296 | 278 | 18 | n/r | 0 | same | 121 |
 | 17 | **`BuiltinsMem_core`** | [`../builtins-mem-verified/TCB_AUDIT.md`](../builtins-mem-verified/TCB_AUDIT.md) | 148 | 148 | 148 | 0 | n/r | 0 | same | 121 |
-| 18 | **`SymbolicLocs_core`** | [`../symbolic-locs-verified/TCB_AUDIT.md`](../symbolic-locs-verified/TCB_AUDIT.md) | 222 | 222 | 97 | 110 | 15 | 0 | same | 607 |
+| 18 | **`SymbolicLocs_core`** | [`../symbolic-locs-verified/TCB_AUDIT.md`](../symbolic-locs-verified/TCB_AUDIT.md) | 227 | 227 | 95 | 117 | 15 | 0 | same | 607 |
 | 19 | **`LogicEval_core`** | [`../logic-eval-verified/TCB_AUDIT.md`](../logic-eval-verified/TCB_AUDIT.md) | 151 | 151 | 143 | 4 | 4 | 0 | same | 121 |
 | 20 | **`InitScoping_core`** | [`../init-scoping-verified/TCB_AUDIT.md`](../init-scoping-verified/TCB_AUDIT.md) | 109 | 109 | 103 | 5 | 1 | 0 | same | 607 |
 | 21 | **`Partitioning_core`** | [`../partitioning-verified/TCB_AUDIT.md`](../partitioning-verified/TCB_AUDIT.md) | 162 | 162 | 137 | 11 | 14 | 0 | same | 607 |
@@ -59,11 +59,11 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 48 | **`KernelStdlibAux_core`** | [`../kernel-stdlib-aux-verified/TCB_AUDIT.md`](../kernel-stdlib-aux-verified/TCB_AUDIT.md) | 413 | 413 | 387 | 24 | 2 | 0 | same | 121 |
 | 49 | **`WpGap_core`** | [`../wp-gap-verified/TCB_AUDIT.md`](../wp-gap-verified/TCB_AUDIT.md) | 172 | 172 | 159 | 13 | 0 | 0 | differs in 1 file | 121 |
 | 50 | **`EvaGap_core`** | [`../eva-gap-verified/TCB_AUDIT.md`](../eva-gap-verified/TCB_AUDIT.md) | 295 | 295 | 291 | 4 | 0 | 0 | same | 121 |
-| | **Sum** | | `8,876` | `8,980` | `7,527` | `1,260` | `193` | `0` | `3` reports differ | |
+| | **Sum** | | `8,942` | `9,048` | `7,585` | `1,270` | `193` | `0` | `3` reports differ | |
 
 How to read the relayed columns:
 
-- *Audited* is the number of statements the stage passed to `Print Assumptions`. It is below the stage's theorem count in `1` of the stages and above it in `1`, so an audit does not cover exactly the statements introduced by `Theorem`.
+- *Audited* is the number of statements the stage passed to `Print Assumptions`. It is below the stage's theorem count in `1` of the stages and above it in `2`, so an audit does not cover exactly the statements introduced by `Theorem`.
 - *Closed*, *`Stdlib.Reals` axioms only* and *`Stdlib.Reals` + CompCert `Events`* partition the audited statements; they fail to add up to *Audited* in `0` stages.
 - A report that differs from the sources was written for an earlier state of the `.v` files, or counts theorems by another rule than the ledger's scanner. Either way its relayed figures do not describe the committed files exactly.
 
@@ -93,30 +93,37 @@ Shim files (computed). A stage links the files of this name found in its `rocq/`
 <!-- BEGIN GENERATED: self-reports (python tools/ledger/render_docs.py) -->
 ### Counts stated by the stage reports
 
-The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `45` of the `50` reports state an operation count, and those sum to `3,613` against `4,022` extraction roots. The `21` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
+The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `45` of the `50` reports state an operation count, and those sum to `3,733` against `3,224` extraction roots. The `28` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
 
 | # | Core | Extraction roots (computed) | Report: `exported_operations_count` | `Theorem` statements (computed) | Report: `theorem_count` |
 | :-: | :--- | ---: | ---: | ---: | ---: |
-| 1 | **`Ival_core`** | 45 | not stated | 174 | 174 |
-| 2 | **`Fval_core`** | 54 | not stated | 242 | 242 |
+| 1 | **`Ival_core`** | 34 | not stated | 174 | 174 |
+| 2 | **`Fval_core`** | 55 | not stated | 242 | 242 |
+| 3 | **`Offsetmap_core`** | 55 | 117 | 269 | 269 |
+| 5 | **`Octagons_core`** | 40 | 148 | 307 | 307 |
 | 6 | **`Model_core`** | 167 | 166 | 405 | 405 |
 | 7 | **`Engine_core`** | 68 | 64 | 175 | 175 |
+| 8 | **`Gauges_core`** | 35 | 131 | 384 | 384 |
 | 9 | **`RichEngine_core`** | 18 | 12 | 104 | 104 |
+| 10 | **`Equality_core`** | 36 | 145 | 323 | 323 |
 | 12 | **`MemExec_core`** | 35 | 34 | 76 | 76 |
-| 13 | **`MultidimGlue_core`** | 108 | not stated | 175 | not stated |
-| 14 | **`BitwiseOffsm_core`** | 105 | 63 | 167 | 167 |
+| 13 | **`MultidimGlue_core`** | 33 | not stated | 194 | not stated |
+| 14 | **`BitwiseOffsm_core`** | 55 | 124 | 170 | 170 |
 | 15 | **`SubdividedEval_core`** | 35 | 34 | 78 | 78 |
+| 16 | **`Taint_core`** | 42 | 145 | 296 | 296 |
 | 17 | **`BuiltinsMem_core`** | 49 | 48 | 148 | 148 |
+| 18 | **`SymbolicLocs_core`** | 34 | 131 | 227 | 227 |
 | 20 | **`InitScoping_core`** | 44 | 43 | 109 | 109 |
 | 21 | **`Partitioning_core`** | 64 | 60 | 162 | 162 |
 | 24 | **`DomainProduct_core`** | 48 | 47 | 96 | 96 |
 | 25 | **`BuiltinsFloat_core`** | 36 | 35 | 84 | 84 |
 | 26 | **`EvalTransfer_core`** | 29 | 28 | 40 | 40 |
+| 27 | **`InoutSign_core`** | 42 | 127 | 228 | 228 |
 | 28 | **`ApronGlue_core`** | 43 | not stated | 78 | not stated |
 | 30 | **`Numerors_core`** | 51 | 50 | 89 | 89 |
 | 36 | **`EvaGlue_core`** | 54 | 54 | 93 | 95 |
 | 46 | **`SpecializedPlugins_core`** | 116 | 116 | 193 | 212 |
-| 47 | **`Hptmap_core`** | 94 | not stated | 130 | 130 |
+| 47 | **`Hptmap_core`** | 32 | not stated | 130 | 130 |
 | 49 | **`WpGap_core`** | 48 | 48 | 171 | 172 |
 <!-- END GENERATED: self-reports -->
 
@@ -128,7 +135,7 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
 | Proof script (`rocq/verify.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-12`, `2026-12-14`, `2026-12-15` | `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`); `rte-rocq:local` (`2a259cfeb063`) | - |
-| Differential script (`diff/run_diff.sh`) | `50` | `49` | `1` | `0` | `0` | `2026-12-12`, `2026-12-13`, `2026-12-14`, `2026-12-15` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
+| Differential script (`diff/run_diff.sh`) | `50` | `49` | `1` | `0` | `0` | `2026-12-13`, `2026-12-14`, `2026-12-15` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 
@@ -146,7 +153,7 @@ The audit document of a drop-in layer lists, row by row, which upstream function
 
 | Tables | Rows | Rows naming an extracted function | Functions named | Declared by one extracted interface | Declared by several, attributed to none | Not declared | Stages with an attributed function |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `32` | `314` | `249` | `379` | `351` | `0` | `28` | `34` |
+| `32` | `293` | `228` | `348` | `322` | `0` | `26` | `31` |
 
 Names that no extracted interface of this repository declares (a table that no longer matches the code, a name of hand-written code, or a module extracted elsewhere):
 
@@ -158,10 +165,8 @@ Names that no extracted interface of this repository declares (a table that no l
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `5` | `Eva_infra_core_rocq.range_upper_bound` | not declared |
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `8` | `Eva_infra_core_rocq.eval_lval_aggregate` | not declared |
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `9` | `Eva_infra_core_rocq.get_results_filter` | not declared |
-| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Eva_infra_core_rocq.consolidate_state` | not declared |
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Eva_infra_core_rocq.results_is_bottom` | not declared |
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Eva_infra_core_rocq.results_is_empty` | not declared |
-| [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Eva_infra_core_rocq.results_by_callstack` | not declared |
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Eva_infra_core_rocq.callee_compatible` | not declared |
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `11` | `Eva_infra_core_rocq.is_red` | not declared |
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-1` | `12` | `Eva_infra_core_rocq.apply_builtin_clobbered` | not declared |
@@ -174,11 +179,11 @@ Names that no extracted interface of this repository declares (a table that no l
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-5` | `3` | `Apron_glue_core_rocq.api_truncate_fixed` | not declared |
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-5` | `4` | `Apron_glue_core_rocq.api_reduce_itv_fixed` | not declared |
 | [`eva_core_v7_patch`](../dropin-integration/eva_core_v7_patch/TCB_AUDIT.md) | `hooks-5` | `5` | `Apron_glue_core_rocq.api_env_union_fixed` | not declared |
-| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `15` | `pop_one_state` | not declared |
-| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `18` | `Fps_rocq.api_cfg_preds` | module not extracted here |
-| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `19` | `Kernel_stdlib_aux_core_rocq.scanf` | not declared |
-| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `20` | `must_merge` | not declared |
-| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `20` | `true` | not declared |
+| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `13` | `pop_one_state` | not declared |
+| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `16` | `Fps_rocq.api_cfg_preds` | module not extracted here |
+| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `17` | `Kernel_stdlib_aux_core_rocq.scanf` | not declared |
+| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `18` | `must_merge` | not declared |
+| [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `18` | `true` | not declared |
 | [`hptmap_kernel_patch`](../dropin-integration/hptmap_kernel_patch/TCB_AUDIT.md) | `hooks-1` | `6` | `Hptmap_core_rocq.pt_prefix` | not declared |
 <!-- END GENERATED: hook-tables -->
 
@@ -203,47 +208,47 @@ The class of a stage operation is computed from both records by [`../tools/ledge
 
 | Class | Stage operations | Rule |
 | :-: | ---: | :--- |
-| A1 | `162` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
-| A2 | `57` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
-| B | `520` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
-| C | `2,544` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
+| A1 | `95` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
+| A2 | `0` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
+| B | `329` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
+| C | `1,684` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
 | D | `0` | The same, in a stage that has no differential report. |
-| - | `194` | Not classified: constants, which a call counter cannot see. |
+| - | `614` | Not classified: constants, which a call counter cannot see; operations of a stage whose extracted files are not those measured. |
 
-Of the class C operations, `2,418` are not called by any analysis across their module's interface, `45` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
+Of the class C operations, `1,559` are not called by any analysis across their module's interface, `44` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
 
-Class C says that the stage has a differential report, not that the report tests the operation. Of the `50` stages with class C operations, the differential script of `1` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Engine_core`.
+Class C says that the stage has a differential report, not that the report tests the operation. Of the `38` stages with class C operations, the differential script of `1` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Engine_core`.
 
 What the classes do not say:
 
 - They describe what the fork's assessment and the upstream test suites exercise, not every program.
 - Only calls that cross the interface of an extracted module are counted. An operation that runs only as a helper of another function of its module reads as not called, and so does one whose work another module's copy of the same definition does at run time.
 - A1 and A2 say that no branch of a calling function bypasses the extracted code. A hand-written function applied to an extracted result still derives from it: they do not say that no hand-written logic surrounds the call.
-- The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `97` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
+- The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `91` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
 - Models of upstream behaviour (extraction roots whose name contains `upstream` or `buggy`) are not classified; `0` of them are called by an analysis.
 
-`53` operations were counted under another name of the same function: extraction defines `api_f` as `f`, and the fork calls `f`. Analyses also call `155` functions of the extracted modules that no `Extraction` command names; they are listed per stage in `ledger/stages/*.json` (`operations.liveness.called_not_exported`) and have no class.
+`41` operations were counted under another name of the same function: extraction defines `api_f` as `f`, and the fork calls `f`. Analyses also call `123` functions of the extracted modules that no `Extraction` command names; they are listed per stage in `ledger/stages/*.json` (`operations.liveness.called_not_exported`) and have no class.
 
 | # | Core | Stage operations | A1 | A2 | B | C | D | Not classified | Same arguments in every call | Called, not exported |
 | :-: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | `Ival_core` | 45 | 2 | 0 | 2 | 40 | 0 | 1 | 0 | 0 |
-| 2 | `Fval_core` | 54 | 20 | 0 | 19 | 14 | 0 | 1 | 0 | 1 |
-| 3 | `Offsetmap_core` | 117 | 31 | 0 | 13 | 62 | 0 | 11 | 0 | 0 |
+| 1 | `Ival_core` (files changed since the measurement) | 34 | 0 | 0 | 0 | 0 | 0 | 34 | 0 | 0 |
+| 2 | `Fval_core` (files changed since the measurement) | 55 | 0 | 0 | 0 | 0 | 0 | 55 | 0 | 0 |
+| 3 | `Offsetmap_core` (files changed since the measurement) | 55 | 0 | 0 | 0 | 0 | 0 | 55 | 0 | 0 |
 | 4 | `Cvalue_core` | 165 | 12 | 0 | 54 | 90 | 0 | 9 | 1 | 10 |
-| 5 | `Octagons_core` | 137 | 0 | 6 | 19 | 105 | 0 | 7 | 1 | 3 |
+| 5 | `Octagons_core` (files changed since the measurement) | 40 | 0 | 0 | 0 | 0 | 0 | 40 | 0 | 0 |
 | 6 | `Model_core` | 167 | 28 | 0 | 20 | 105 | 0 | 14 | 0 | 1 |
 | 7 | `Engine_core` | 68 | 0 | 0 | 3 | 58 | 0 | 7 | 1 | 0 |
-| 8 | `Gauges_core` | 119 | 0 | 11 | 10 | 89 | 0 | 9 | 0 | 0 |
+| 8 | `Gauges_core` (files changed since the measurement) | 35 | 0 | 0 | 0 | 0 | 0 | 35 | 0 | 0 |
 | 9 | `RichEngine_core` (not in the fork) | 18 | 0 | 0 | 0 | 18 | 0 | 0 | 0 | 0 |
-| 10 | `Equality_core` | 125 | 0 | 4 | 19 | 95 | 0 | 7 | 0 | 5 |
+| 10 | `Equality_core` (files changed since the measurement) | 36 | 0 | 0 | 0 | 0 | 0 | 36 | 0 | 0 |
 | 11 | `Multidim_core` (not in the fork) | 63 | 0 | 0 | 0 | 63 | 0 | 0 | 0 | 0 |
 | 12 | `MemExec_core` | 32 | 2 | 0 | 2 | 23 | 0 | 5 | 1 | 1 |
-| 13 | `MultidimGlue_core` | 108 | 0 | 14 | 12 | 78 | 0 | 4 | 0 | 0 |
-| 14 | `BitwiseOffsm_core` | 97 | 0 | 5 | 23 | 62 | 0 | 7 | 1 | 9 |
+| 13 | `MultidimGlue_core` (files changed since the measurement) | 33 | 0 | 0 | 0 | 0 | 0 | 33 | 0 | 0 |
+| 14 | `BitwiseOffsm_core` (files changed since the measurement) | 55 | 0 | 0 | 0 | 0 | 0 | 55 | 0 | 0 |
 | 15 | `SubdividedEval_core` | 35 | 1 | 0 | 1 | 31 | 0 | 2 | 0 | 0 |
-| 16 | `Taint_core` | 135 | 1 | 5 | 18 | 99 | 0 | 12 | 0 | 1 |
+| 16 | `Taint_core` (files changed since the measurement) | 42 | 0 | 0 | 0 | 0 | 0 | 42 | 0 | 0 |
 | 17 | `BuiltinsMem_core` | 49 | 6 | 0 | 1 | 41 | 0 | 1 | 1 | 0 |
-| 18 | `SymbolicLocs_core` | 115 | 0 | 7 | 15 | 88 | 0 | 5 | 0 | 4 |
+| 18 | `SymbolicLocs_core` (files changed since the measurement) | 34 | 0 | 0 | 0 | 0 | 0 | 34 | 0 | 0 |
 | 19 | `LogicEval_core` | 50 | 1 | 0 | 12 | 33 | 0 | 4 | 3 | 0 |
 | 20 | `InitScoping_core` | 44 | 3 | 0 | 10 | 25 | 0 | 6 | 8 | 3 |
 | 21 | `Partitioning_core` | 64 | 1 | 0 | 0 | 57 | 0 | 6 | 0 | 0 |
@@ -252,7 +257,7 @@ What the classes do not say:
 | 24 | `DomainProduct_core` | 44 | 2 | 0 | 1 | 40 | 0 | 1 | 0 | 0 |
 | 25 | `BuiltinsFloat_core` | 33 | 0 | 0 | 13 | 19 | 0 | 1 | 0 | 0 |
 | 26 | `EvalTransfer_core` | 29 | 0 | 0 | 0 | 27 | 0 | 2 | 0 | 5 |
-| 27 | `InoutSign_core` | 106 | 5 | 5 | 17 | 72 | 0 | 7 | 4 | 6 |
+| 27 | `InoutSign_core` (files changed since the measurement) | 42 | 0 | 0 | 0 | 0 | 0 | 42 | 0 | 0 |
 | 28 | `ApronGlue_core` | 43 | 0 | 0 | 0 | 41 | 0 | 2 | 0 | 0 |
 | 29 | `LogicEvalExt_core` | 52 | 2 | 0 | 5 | 45 | 0 | 0 | 0 | 0 |
 | 30 | `Numerors_core` | 45 | 3 | 0 | 10 | 30 | 0 | 2 | 3 | 0 |
@@ -272,7 +277,7 @@ What the classes do not say:
 | 44 | `EacslExt_core` | 43 | 0 | 0 | 2 | 41 | 0 | 0 | 10 | 13 |
 | 45 | `Parser_core` | 56 | 6 | 0 | 26 | 23 | 0 | 1 | 4 | 3 |
 | 46 | `SpecializedPlugins_core` | 64 | 1 | 0 | 10 | 53 | 0 | 0 | 27 | 3 |
-| 47 | `Hptmap_core` | 90 | 8 | 0 | 24 | 56 | 0 | 2 | 0 | 3 |
+| 47 | `Hptmap_core` (files changed since the measurement) | 32 | 0 | 0 | 0 | 0 | 0 | 32 | 0 | 0 |
 | 48 | `KernelStdlibAux_core` | 116 | 5 | 0 | 21 | 88 | 0 | 2 | 4 | 1 |
 | 49 | `WpGap_core` | 33 | 0 | 0 | 4 | 28 | 0 | 1 | 0 | 9 |
 | 50 | `EvaGap_core` | 135 | 5 | 0 | 32 | 98 | 0 | 0 | 8 | 0 |
@@ -281,7 +286,7 @@ What the classes do not say:
 <!-- BEGIN GENERATED: extraction-realizations (python tools/ledger/render_docs.py) -->
 ### Extraction realizations
 
-An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command replaces a Rocq definition by OCaml text. Rocq does not check that text, so a theorem about the Rocq definition says nothing about extracted code that runs a realization computing something else. [`../tools/ledger/extraction.py`](../tools/ledger/extraction.py) reads the `5,635` directives of the `51` extraction files (the stages and `cil-clight-bridge`) and gives each of the `199` distinct realizations one verdict:
+An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command replaces a Rocq definition by OCaml text. Rocq does not check that text, so a theorem about the Rocq definition says nothing about extracted code that runs a realization computing something else. [`../tools/ledger/extraction.py`](../tools/ledger/extraction.py) reads the `6,937` directives of the `63` extraction files (the stages and `cil-clight-bridge`) and gives each of the `199` distinct realizations one verdict:
 
 | Verdict | Realizations | Meaning |
 | :--- | ---: | :--- |
@@ -293,7 +298,7 @@ An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command
 
 The probe run is recorded in [`../ledger/extraction_probe.json`](../ledger/extraction_probe.json): image `rte-rocq:local`, `The Rocq Prover, version 9.2`, OCaml `5.5.2`, `279` cases. The ledger does not rerun it. The gate fails when a probed directive has no record for the integer shim of its file, so a changed realization or shim needs a new run ([`../tools/ledger/realization_probe.py`](../tools/ledger/realization_probe.py), offline in the proof image).
 
-Directives that are not counted above. The extraction files require `3` extraction libraries of the Rocq distribution: `ExtrOcamlBasic` (required by `51`), `ExtrOcamlNativeString` (required by `1`), `ExtrOcamlString` (required by `1`). Each brings directives of its own (for `bool`, `list`, `prod`, `option`, characters and strings), which the gate does not parse. They are accepted by name, as part of the Rocq distribution, after one reading of the files shipped in the proof image; the reasons are in [`../ledger/extraction_allowlist.toml`](../ledger/extraction_allowlist.toml). A library that is not on that list fails the gate: several libraries of the distribution map `nat` or `Z` to machine integers, which overflow.
+Directives that are not counted above. The extraction files require `3` extraction libraries of the Rocq distribution: `ExtrOcamlBasic` (required by `63`), `ExtrOcamlNativeString` (required by `1`), `ExtrOcamlString` (required by `2`). Each brings directives of its own (for `bool`, `list`, `prod`, `option`, characters and strings), which the gate does not parse. They are accepted by name, as part of the Rocq distribution, after one reading of the files shipped in the proof image; the reasons are in [`../ledger/extraction_allowlist.toml`](../ledger/extraction_allowlist.toml). A library that is not on that list fails the gate: several libraries of the distribution map `nat` or `Z` to machine integers, which overflow.
 
 The `4` realizations that are not accepted (`differs` or `placeholder`). *Declared in* counts extraction files. *Use* reads the committed extracted OCaml of those files: *applied* means the text is applied to an argument and realizes nothing else in that file; *text shared* means the text occurs, but an accepted realization of the same file has the same text, so the OCaml alone does not show which Rocq definition an occurrence stands for; *absent* means the text is never applied or passed as a value.
 

@@ -56,25 +56,28 @@ echo "[diff] C99 oracle: gcc (-O2/-O0) and clang (-O2/-O0) agree byte for byte o
 export C99_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt"
 
 # ---------------------------------------------------------------------------
-# Probe build: extracted core + shims + diff_probe.ml as a Frama-C module
+# Probe build: extracted module + shims + diff_probe.ml as a Frama-C module.
+# The harness links symbolic_locs_diff_rocq (rocq/ExtractDiff.v): the values
+# Frama-C links (symbolic_locs_core_rocq, rocq/Extract.v) and the operations
+# no Frama-C file names, under the same directives.
 # ---------------------------------------------------------------------------
 cp "${SCRIPT_DIR}/diff_probe.ml" "${ROCQ_DIR}/zarith_shim.ml" "${ROCQ_DIR}/float_shim.ml" \
-  "${ROCQ_DIR}/float_shim_stubs.c" "${ROCQ_DIR}/extracted/symbolic_locs_core_rocq.ml" \
-  "${ROCQ_DIR}/extracted/symbolic_locs_core_rocq.mli" "${BUILD_DIR}/"
+  "${ROCQ_DIR}/float_shim_stubs.c" "${ROCQ_DIR}/extracted/symbolic_locs_diff_rocq.ml" \
+  "${ROCQ_DIR}/extracted/symbolic_locs_diff_rocq.mli" "${BUILD_DIR}/"
 cd "${BUILD_DIR}"
 
-echo "[diff] Compiling extracted Symbolic_locs_core_rocq and diff_probe.ml against OCaml $(ocamlfind ocamlopt -version) and the installed Frama-C libraries..."
+echo "[diff] Compiling extracted Symbolic_locs_diff_rocq and diff_probe.ml against OCaml $(ocamlfind ocamlopt -version) and the installed Frama-C libraries..."
 PKGS="frama-c.kernel,frama-c-eva.core,zarith,unix"
 OCAML_INC="$(ocamlfind ocamlc -where)"
 gcc -O2 -fPIC -std=c99 -Wall -Wextra -I "${OCAML_INC}" -c float_shim_stubs.c -o float_shim_stubs.o \
   || harness_failure "float_shim_stubs.c does not compile"
 ocamlfind ocamlopt -package zarith -c zarith_shim.ml || harness_failure "zarith_shim.ml does not compile"
 ocamlfind ocamlopt -package zarith -c float_shim.ml || harness_failure "float_shim.ml does not compile"
-ocamlfind ocamlopt -package zarith -w -a -c symbolic_locs_core_rocq.mli symbolic_locs_core_rocq.ml \
-  || harness_failure "extracted core does not compile"
+ocamlfind ocamlopt -package zarith -w -a -c symbolic_locs_diff_rocq.mli symbolic_locs_diff_rocq.ml \
+  || harness_failure "extracted module does not compile"
 ocamlfind ocamlopt -package "${PKGS}" -w +a-4-9-26-27-32..42-44-45-69-70 -c diff_probe.ml \
   || harness_failure "diff_probe.ml does not compile"
-ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx float_shim.cmx symbolic_locs_core_rocq.cmx \
+ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx float_shim.cmx symbolic_locs_diff_rocq.cmx \
   diff_probe.cmx float_shim_stubs.o -cclib -lm -o diff_probe.cmxs \
   || harness_failure "diff_probe.cmxs does not link"
 

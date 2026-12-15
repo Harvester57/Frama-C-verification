@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Differential probe: live Frama-C 34.0~beta equality domain and extracted
-# verified Equality_core_rocq against real C executions (Parts A-E):
+# verified Equality_diff_rocq against real C executions (Parts A-E):
 #   A. the C99 equality oracle built four ways (gcc + clang, -O2 and -O0);
 #   B. frama-c -eva -eva-domains equality on the 84 oracle programs under
 #      -eva-equality-through-calls {formals, all, none} + cvalue control;
 #   C. seeded generated C99 snippets (four compilers + ASan/UBSan per snippet),
 #      analyzed under {formals, all, none} + cvalue control;
 #   D. direct OCaml calls to Eva__Equality.Set and Eva__Equality.Equality;
-#   E. extracted verified Equality_core_rocq vs upstream bug models and
+#   E. extracted verified Equality_diff_rocq vs upstream bug models and
 #      randomized concrete C99 soundness checks.
 # Runs inside framac-analysis:latest, offline. Writes DIFF_OUT (default
 # diff/diff_report.json). Exit code: 0 when the report is "passed", 1 when it
@@ -33,8 +33,11 @@ export DIFF_SINGLE_TIMEOUT="${DIFF_SINGLE_TIMEOUT:-60}"
 JOBS="${DIFF_JOBS:-$(nproc)}"
 if [[ "${JOBS}" -gt 16 ]]; then JOBS=16; fi
 
+# The harness links equality_diff_rocq (rocq/ExtractDiff.v): the values Frama-C links
+# (equality_core_rocq, rocq/Extract.v) and the operations no Frama-C file names, under the same
+# directives.
 for required in "${DIFF_PROBE_ML}" "${C99_ORACLE_C}" "${ZARITH_SHIM_ML}" \
-  "${ROCQ_EXTRACTED_DIR}/equality_core_rocq.ml" "${ROCQ_EXTRACTED_DIR}/equality_core_rocq.mli"; do
+  "${ROCQ_EXTRACTED_DIR}/equality_diff_rocq.ml" "${ROCQ_EXTRACTED_DIR}/equality_diff_rocq.mli"; do
   if [[ ! -f "${required}" ]]; then
     echo "ERROR: required file missing: ${required}" >&2
     exit 2
@@ -71,20 +74,20 @@ export C99_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt"
 
 cp "${DIFF_PROBE_ML}" "${BUILD_DIR}/diff_probe.ml"
 cp "${C99_ORACLE_C}" "${BUILD_DIR}/c99_equality_oracle.c"
-cp "${ZARITH_SHIM_ML}" "${ROCQ_EXTRACTED_DIR}/equality_core_rocq.ml" "${ROCQ_EXTRACTED_DIR}/equality_core_rocq.mli" "${BUILD_DIR}/"
+cp "${ZARITH_SHIM_ML}" "${ROCQ_EXTRACTED_DIR}/equality_diff_rocq.ml" "${ROCQ_EXTRACTED_DIR}/equality_diff_rocq.mli" "${BUILD_DIR}/"
 
 cd "${BUILD_DIR}"
 export DIFF_ORACLE_C="c99_equality_oracle.c"
 
-echo "[diff] Compiling extracted Equality_core_rocq and diff_probe.ml against OCaml $(ocamlopt -version) and installed Frama-C libraries..."
+echo "[diff] Compiling extracted Equality_diff_rocq and diff_probe.ml against OCaml $(ocamlopt -version) and installed Frama-C libraries..."
 PKGS="frama-c.kernel,frama-c-eva.core,zarith,unix"
 ocamlfind ocamlopt -package zarith -c zarith_shim.ml \
   || harness_failure "zarith_shim.ml does not compile"
-ocamlfind ocamlopt -package zarith -w -a -c equality_core_rocq.mli equality_core_rocq.ml \
-  || harness_failure "extracted equality_core_rocq does not compile"
+ocamlfind ocamlopt -package zarith -w -a -c equality_diff_rocq.mli equality_diff_rocq.ml \
+  || harness_failure "extracted equality_diff_rocq does not compile"
 ocamlfind ocamlopt -package "${PKGS}" -w +a-4-9-26-27-32..42-44-45-69-70 -c diff_probe.ml \
   || harness_failure "diff_probe.ml does not compile"
-ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx equality_core_rocq.cmx diff_probe.cmx -o diff_probe.cmxs \
+ocamlfind ocamlopt -package "${PKGS}" -shared zarith_shim.cmx equality_diff_rocq.cmx diff_probe.cmx -o diff_probe.cmxs \
   || harness_failure "diff_probe.cmxs does not link"
 
 printf 'int equality_diff_dummy(void) { return 0; }\n' > dummy.c

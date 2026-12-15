@@ -12,9 +12,9 @@
 > - In the hash-consed expression type, binary operators other than plus, minus and multiplication share one tagged constructor, and constant kinds and cast types are integer tags. (`binop` in [`HcexprsSpec.v`](./rocq/HcexprsSpec.v))
 > - In the sign transfer functions, non-integer scalar types are one catch-all constructor. (`scalar_typ` in [`SignValue.v`](./rocq/SignValue.v))
 >
-> **Operations:** `106` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `7` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `5` class A1, `5` class A2, `17` class B, `72` class C; `7` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `4` of the operations that analyses call received the same arguments in every counted call. Analyses also call `6` functions of the extracted module that the `Extraction` command does not name.
+> **Operations:** `42` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). The extracted files of this stage changed after the verified fork was measured: no class is computed until the measurement is taken again (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
-> **Last offline replay:** The proof script passed on `2026-12-12`. The differential script passed on `2026-12-14` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-15`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->
@@ -44,8 +44,10 @@ The figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 | [`./rocq/InoutSignApi.v`](./rocq/InoutSignApi.v) | `INOUT_SIGN_CORE` API (`113` `api_*` values) and `8` API-level theorems |
 | [`./rocq/InoutSignCompCertBridge.v`](./rocq/InoutSignCompCertBridge.v) | Bridge to CompCert `3.18` (`Integers`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `7` catalogued witnesses (`4` live bugs, `1` precondition, `1` latent design defect, `1` rejected candidate) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`228`/`228`), OCaml extraction directives |
-| [`./rocq/extracted/inout_sign_core_rocq.ml`](./rocq/extracted/inout_sign_core_rocq.ml), [`./rocq/extracted/inout_sign_core_rocq.mli`](./rocq/extracted/inout_sign_core_rocq.mli) | Committed extraction (`3,473` and `1,099` lines) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`228`/`228`), OCaml extraction directives, extraction of the `42` values Frama-C names (`inout_sign_core_rocq`) |
+| [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) | The same directives, extraction of the `127` roots the differential harness runs (`inout_sign_diff_rocq`) |
+| [`./rocq/extracted/inout_sign_core_rocq.ml`](./rocq/extracted/inout_sign_core_rocq.ml), [`./rocq/extracted/inout_sign_core_rocq.mli`](./rocq/extracted/inout_sign_core_rocq.mli) | Committed extraction of `Extract.v`, the module Frama-C links (`1,958` and `666` lines) |
+| [`./rocq/extracted/inout_sign_diff_rocq.ml`](./rocq/extracted/inout_sign_diff_rocq.ml), [`./rocq/extracted/inout_sign_diff_rocq.mli`](./rocq/extracted/inout_sign_diff_rocq.mli) | Committed extraction of `ExtractDiff.v`, the module the differential harness links (`3,473` and `1,099` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_inout_sign_oracle.c`](./diff/c99_inout_sign_oracle.c) | C99 oracle (`2,777` lines) |
@@ -54,7 +56,9 @@ The figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 | [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base audit |
 | [`../docs/PLAN_INOUT_SIGN_VERIFIED.md`](../docs/PLAN_INOUT_SIGN_VERIFIED.md) | Architecture and verification plan (completed) |
 
-There are `9` `.v` files: `8` proof files and `Extract.v`.
+There are `10` `.v` files: `8` proof files, `Extract.v` and `ExtractDiff.v`.
+
+[`./rocq/InoutSignApi.v`](./rocq/InoutSignApi.v) exports `113` `api_*` values. [`./rocq/Extract.v`](./rocq/Extract.v) extracts the `42` values that Frama-C names to `inout_sign_core_rocq`: `28` of these operations, the `12` `SignValue` functions and constants that the verified-sign adapter (`dropin-integration/eva_plugins/verified_sign/verified_sign.ml`) calls directly (`s_top`, `s_zerov`, `sign_eqb`, `s_is_included`, `s_join`, `s_narrow`, `inject_int`, `forward_binop`, `rewrap_integer`, `forward_cast`, `assume_non_zero`, `backward_binop`), and the `OffsetmapVerified` functions `IntIntervals.insert_itv` and `IntIntervals.itv_of_list` that `plugins/eva/src/domains/inout_domain.ml` calls (as patched by `dropin-integration/eva_tail_v10_patch/patches/inout_domain_v10.patch`). [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) extracts all `113` operations and the same `14` functions (`127` roots), which the differential harness runs, to `inout_sign_diff_rocq` under the same directives. Every definition of `inout_sign_core_rocq` appears verbatim in `inout_sign_diff_rocq` (gate 4 of `verify.sh`).
 
 ---
 
@@ -83,10 +87,10 @@ There are `9` `.v` files: `8` proof files and `Extract.v`.
 | :--- | :--- |
 | Theorems / lemmas | `228` / `112` |
 | `Print Assumptions` audited | `228` / `228` (`197` closed, `25` Reals-only, `6` Reals + CompCert `Events`) |
-| Rocq lines | `5,422` |
-| Exported API values | `113` |
+| Rocq lines | `5,658` |
+| Exported values | `127` roots of `ExtractDiff.v` (the `113` `api_*` values and the `14` functions above), of which `42` are the roots of `Extract.v` |
 | `Admitted` / custom axioms | `0` / `0` |
-| Extracted OCaml | `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable references; byte-identical to a fresh extraction |
+| Extracted OCaml | `inout_sign_core_rocq` (what Frama-C links): the `42` roots of `Extract.v`, `1,958`-line `.ml`, `666`-line `.mli`; `inout_sign_diff_rocq` (what the differential harness links): the `127` roots of `ExtractDiff.v`, `3,473`-line `.ml`, `1,099`-line `.mli`; the same `111` directives, every block of the first module verbatim in the second; `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable references; byte-identical to a fresh extraction |
 | Negative witnesses | `7` (`4` confirmed live) |
 
 ---
@@ -110,7 +114,7 @@ Model-only entries of [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v)
 - **Part B.** `4` live reproducers, each with a control: all reproduce, every control is sound.
 - **Part C.** `40` sign snippets (`240` assertions true on the concrete run, every concretely taken branch reached: `0` invalid, `0` dead) and `40` inout snippets compared with their concrete read/write traces: `30` sound, the `10` others all explained by the call-argument defect (`0` unexplained).
 - **Part D.** The installed `Sign_val` operators and the `Eva__Sign_value` forward, backward, lattice, cast and rewrap functions agree with the extracted model on every sign value and every operator; `Eva__Hcexprs.HCE` identifies the two binary64 zeros.
-- **Part E.** The extracted model replays every oracle line (`2,678` binary, `39` unary, `39` cast, `13` unsigned wrap): all sound; the upstream equality conflates `8`/`8` zero products with distinct results, the fixed one `0`; the fixed inout model is sound on `40`/`40` snippet traces, the upstream one on `30`/`40`.
+- **Part E.** The extracted model (`Inout_sign_diff_rocq`, which holds every definition of `Inout_sign_core_rocq`, the module Frama-C links) replays every oracle line (`2,678` binary, `39` unary, `39` cast, `13` unsigned wrap): all sound; the upstream equality conflates `8`/`8` zero products with distinct results, the fixed one `0`; the fixed inout model is sound on `40`/`40` snippet traces, the upstream one on `30`/`40`.
 
 ---
 

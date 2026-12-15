@@ -19,8 +19,8 @@ From compcert.x86_64 Require Import Archi.
 From compcert.cfrontend Require Import Ctypes Cop Clight ClightBigstep.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep ClightEmbedding
-  CertifiedEvaDomain CertifiedEvaMemSound CertifiedEvaChecker
-  CertifiedEvaRelChecker CertifiedEvaRelCheckerSound
+  CertifiedEvaDomain CertifiedEvaMemSound CertifiedEvaAllocSound CertifiedEvaChecker
+  CertifiedEvaRelChecker CertifiedEvaRelCheckerSound CertifiedEvaAllocWitness
   CertifiedEvaLower CertifiedEvaLowerExprSound.
 Import ListNotations.
 Open Scope Z_scope.
@@ -203,7 +203,8 @@ Proof. intros S ge e le m1 m2 bound ke; induction ke; intros val0 Hp Heq Hle Hev
 Definition expr_is_pure (e : clight_expr) : Prop := exists bound, cfg_expr_pure bound e.
 Definition cfg_instr_pure (ins : cfg_instr) : Prop :=
   match ins with
-  | CISkip _ | CIBranchLt _ _ _ _ | CIBoundsCheck _ _ _ | CIAlloc _ _ _ _ _ | CIReturnVoid => True
+  | CISkip _ | CIBranchLt _ _ _ _ | CIBoundsCheck _ _ _ | CIReturnVoid => True
+  | CIAlloc _ _ _ _ _ => False
   | CISet _ rhs _ | CIBranchBool rhs _ _ | CISwitch rhs _ _ | CILoad _ rhs _ _ | CIReturn rhs => expr_is_pure rhs
   | CIBranchCmp _ lhs rhs _ _ | CIStore lhs rhs _ _ => expr_is_pure lhs /\ expr_is_pure rhs
   | CIExternPure args _ | CICall _ _ args _ => Forall expr_is_pure args
@@ -254,7 +255,8 @@ Proof. intros S fe ge e f p1 le1 m1 m1' p2 le2 m2 Hfp Heq0 Hle0 Hmem0 Hreach.
       assert (Hns : ~ S b) by (apply (Hvp b ofs eq_refl)).
       destruct (mem_equiv_addr_store_outside S _ mm' _ b _ v_wr m2 Heqm Hns ltac:(eassumption)) as [mn' [Hst' Heqn]].
       pose proof (mem_store_no_scalar_ptr S _ _ b _ v_wr m2 Hmemm (or_intror Hvr) ltac:(eassumption)) as Hmemn.
-      exists mn'; split4; try assumption; eapply CReach_step; [exact Hr' | eapply CStep_store; [eassumption | exact Hevp | exact Hevr | exact Hst']]. Qed.
+      exists mn'; split4; try assumption; eapply CReach_step; [exact Hr' | eapply CStep_store; [eassumption | exact Hevp | exact Hevr | exact Hst']].
+    + exfalso; match goal with Hin : In (mk_cfg_node _ (CIAlloc _ _ _ _ _)) _ |- _ => exact (Hnd_p _ _ Hin) end. Qed.
 
 (* ========================================================================= *)
 (* 2. Purity of lowered expressions, loads, branches, and statements         *)
@@ -1346,10 +1348,12 @@ Proof. intros fe ge e cfg entry_env kf f init_st plans callees inv mb bs le_cl0 
   assert (Hnt : 2 * max_id + 2 <= ls_next_tmp (mk_lower_state 2 (fresh_tmp_base (lc_global_vars cfg) kf) [mk_cfg_node 1 CIReturnVoid])) by (unfold fresh_tmp_base, max_id; simpl; lia).
   destruct (lower_stmt_exec_sound_defined fe ge e _ cfg mem_vars max_id 0 1 None None (kf_body kf) _ st' le_cl0 le_cfg0 m0 m0 tr le_cl' m_cl' out
               Hfp Hmd Hce Hed Hpe Hvc (max_id_func_body_le _ _) Hnt Hrel0 (mem_equiv_addr_refl S m0) Hle0 Hmem0 Elo (fun nd H => H) Hexec) as [pc_end [le_cfg' [m_cfg' [Hr [Ho [Hrel' [Heq' _]]]]]]].
+  assert (Hna : cfg_has_no_alloc (mk_cfg_func 0 entry_env (ls_nodes st'))).
+  { intros nd Hin; pose proof (proj1 (Forall_forall cfg_node_pure _) Hfp nd Hin) as Hp; unfold cfg_node_pure, cfg_instr_pure in Hp; destruct (cn_instr nd); exact Hp || exact I. }
   split.
-  - destruct (proj1 (check_cfg_fixpoint_rel_sound fe ge e _ init_st plans callees inv mb bs le_cfg0 m0 pc_end le_cfg' m_cfg' Hinj Hchk Hg0 Hm0 Hr)) as [st_end [Elu [Hg' Hmb']]].
+  - destruct (proj1 (check_cfg_fixpoint_rel_no_alloc_sound fe ge e _ init_st plans callees inv mb bs le_cfg0 m0 pc_end le_cfg' m_cfg' Hinj Hna Hchk Hg0 Hm0 Hr)) as [st_end [Elu [Hg' Hmb']]].
     exists pc_end, le_cfg', m_cfg', st_end; split5; [exact Hr | exact Ho | exact Hrel' | exact Heq' | split3; [exact Elu | exact Hg' | exact Hmb']].
-  - intros pc le_cfg m_cfg Hrc; destruct (check_cfg_fixpoint_rel_sound fe ge e _ init_st plans callees inv mb bs le_cfg0 m0 pc le_cfg m_cfg Hinj Hchk Hg0 Hm0 Hrc) as [_ [_ [Hld [Hst Hsw]]]]; split3; [| exact Hst | exact Hsw].
+  - intros pc le_cfg m_cfg Hrc; destruct (check_cfg_fixpoint_rel_no_alloc_sound fe ge e _ init_st plans callees inv mb bs le_cfg0 m0 pc le_cfg m_cfg Hinj Hna Hchk Hg0 Hm0 Hrc) as [_ [Hld [Hst Hsw]]]; split3; [| exact Hst | exact Hsw].
     intros dst ptr elem_ty next vptr Hin Hev; destruct (Hld dst ptr elem_ty next vptr Hin Hev) as [b [ofs [vl [Hv [Hva Hml]]]]].
     exists b, ofs, vl; split4; [exact Hv | exact Hva | exact Hml | intros m_cl Heqm Hns; split; [exact (proj2 (mem_equiv_addr_valid_access S m_cl m_cfg _ b _ Readable Heqm Hns) Hva) | rewrite (mem_equiv_addr_load S m_cl m_cfg _ b _ Heqm Hns); exact Hml]].
 Qed.

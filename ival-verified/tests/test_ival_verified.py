@@ -63,6 +63,26 @@ WAVE1_ROCQ_OPS: tuple[str, ...] = (
     "reduce_bit",
 )
 
+# The operations no Frama-C file calls (Int_val routes them to Cvalue_core): extracted by
+# rocq/ExtractDiff.v for the differential harness only, not by rocq/Extract.v.
+DIFF_ONLY_OPS: tuple[str, ...] = (
+    "make",
+    "sub",
+    "forward_comp",
+    "backward_comp_left",
+    "bitwise_signed_not",
+    "bitwise_unsigned_not",
+    "bitwise_and",
+    "bitwise_or",
+    "bitwise_xor",
+    "shift_left",
+    "shift_right",
+    "extract_bits",
+)
+
+# Called by Frama-C (int_interval.ml) and reached otherwise only through backward_comp_left.
+FRAMA_C_FACING_EXTRA_OPS: tuple[str, ...] = ("diff_if_one",)
+
 KNOWN_BUG_IDS: tuple[str, ...] = (
     "bug_complement_under",
     "bug_c_rem",
@@ -180,7 +200,9 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/NegativeWitnesses.v",
         "rocq/IvalCompCertBridge.v",
         "rocq/Extract.v",
+        "rocq/ExtractDiff.v",
         "rocq/extracted/ival_core_rocq.ml",
+        "rocq/extracted/ival_diff_rocq.ml",
         "diff/diff_probe.ml",
         "diff/c99_oracle.c",
         "diff/run_diff.sh",
@@ -261,24 +283,49 @@ def test_rocq_sources_have_no_admitted_or_axioms() -> None:
     assert "Print Assumptions" in extract_src, "Extract.v must audit theorems with Print Assumptions"
 
 
+def _extraction_roots(v_file: Path) -> list[str]:
+    text = _strip_rocq_comments(v_file.read_text(encoding="utf-8"))
+    match = re.search(r'Extraction\s+"[^"]+"\s+([^.]+)\.', text)
+    assert match, f"no Extraction command in {v_file.name}"
+    return match.group(1).split()
+
+
 @pytest.mark.unit
-def test_rocq_extracted_hygiene_and_wave1_exports() -> None:
-    ml_path = PROTO_ROOT / "rocq" / "extracted" / "ival_core_rocq.ml"
-    mli_path = PROTO_ROOT / "rocq" / "extracted" / "ival_core_rocq.mli"
+@pytest.mark.parametrize("module", ["ival_core_rocq", "ival_diff_rocq"])
+def test_rocq_extracted_hygiene_and_wave1_exports(module: str) -> None:
+    ml_path = PROTO_ROOT / "rocq" / "extracted" / f"{module}.ml"
+    mli_path = PROTO_ROOT / "rocq" / "extracted" / f"{module}.mli"
     assert ml_path.is_file() and mli_path.is_file()
 
     ml_code = _strip_ocaml_comments(ml_path.read_text(encoding="utf-8"))
-    assert "Obj.magic" not in ml_code, "extracted ival_core_rocq.ml must not contain Obj.magic"
-    assert "assert false" not in ml_code, "extracted ival_core_rocq.ml must not contain assert false"
-    assert "==" not in ml_code, "extracted ival_core_rocq.ml must not use physical equality (==)"
-    assert ":=" not in ml_code, "extracted ival_core_rocq.ml must not use mutable assignment (:=)"
-    assert not re.search(r"\bref\b", ml_code), "extracted ival_core_rocq.ml must not use mutable refs"
+    assert "Obj.magic" not in ml_code, f"extracted {module}.ml must not contain Obj.magic"
+    assert "assert false" not in ml_code, f"extracted {module}.ml must not contain assert false"
+    assert "==" not in ml_code, f"extracted {module}.ml must not use physical equality (==)"
+    assert ":=" not in ml_code, f"extracted {module}.ml must not use mutable assignment (:=)"
+    assert not re.search(r"\bref\b", ml_code), f"extracted {module}.ml must not use mutable refs"
 
     mli_text = mli_path.read_text(encoding="utf-8")
-    for op in REQUIRED_OPS + WAVE1_ROCQ_OPS:
+    if module == "ival_diff_rocq":
+        expected = REQUIRED_OPS + WAVE1_ROCQ_OPS + FRAMA_C_FACING_EXTRA_OPS
+    else:
+        expected = tuple(op for op in REQUIRED_OPS + WAVE1_ROCQ_OPS if op not in DIFF_ONLY_OPS)
+        expected += FRAMA_C_FACING_EXTRA_OPS
+    for op in expected:
         assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_text), (
-            f"extracted ival_core_rocq.mli missing exported operation: {op}"
+            f"extracted {module}.mli missing exported operation: {op}"
         )
+
+
+@pytest.mark.unit
+def test_extract_names_the_frama_c_facing_operations_and_extract_diff_the_rest() -> None:
+    core = _extraction_roots(PROTO_ROOT / "rocq" / "Extract.v")
+    diff = _extraction_roots(PROTO_ROOT / "rocq" / "ExtractDiff.v")
+    facing = [op for op in REQUIRED_OPS + WAVE1_ROCQ_OPS if op not in DIFF_ONLY_OPS]
+    assert sorted(core) == sorted(facing + list(FRAMA_C_FACING_EXTRA_OPS))
+    assert sorted(diff) == sorted(REQUIRED_OPS + WAVE1_ROCQ_OPS + FRAMA_C_FACING_EXTRA_OPS)
+    core_mli = (PROTO_ROOT / "rocq" / "extracted" / "ival_core_rocq.mli").read_text(encoding="utf-8")
+    for op in DIFF_ONLY_OPS:
+        assert not re.search(rf"\bval\s+{re.escape(op)}\s*:", core_mli), f"{op} is not Frama-C-facing"
 
 
 @pytest.mark.unit

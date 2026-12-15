@@ -122,7 +122,6 @@ def test_v6_subpatch_disjointness_boundaries_and_core_routing() -> None:
         ),
         "analysis": (
             "Kernel_stdlib_aux_core_rocq",
-            "api_ana_expand_destructors",
             "api_ana_may_overlap_lval",
             "api_ana_find_offset",
             "service_graph_compute_verified",

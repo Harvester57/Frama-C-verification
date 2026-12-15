@@ -72,3 +72,23 @@ module Outer = struct
 end
 
 let through_a_nested_alias x = Outer.Inner.R.api_f2i x
+
+(* Exception-signaling `unit` wrappers (as `Hptmap.comp_prefixes` raising `Found_prefix`). *)
+type exn_wrap = { res : int option; tag : int }
+
+exception Found_wrap of exn_wrap
+
+let exn_signaling_unit flag x =
+  let rec go n =
+    if n <= 0 then ()
+    else if flag then (
+      let w = { res = Rte_core_rocq.api_f2i x; tag = n } in
+      raise (Found_wrap w))
+    else go (n - 1)
+  in
+  go x
+
+let exn_signaling_fallback flag x =
+  if x < 0 then ()
+  else if flag then raise (Found_wrap { res = Rte_core_rocq.api_f2i x; tag = x })
+  else raise (Found_wrap { res = Some x; tag = x })

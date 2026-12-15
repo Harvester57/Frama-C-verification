@@ -1,6 +1,6 @@
 (* Differential probe for the gauges domain of Frama-C 34.0~beta
    (plugins/eva/src/domains/gauges/gauges_domain.ml) and for the verified
-   Gauges_core extraction (rocq/extracted/gauges_core_rocq.ml).
+   Gauges_core extraction (rocq/extracted/gauges_diff_rocq.ml, rocq/ExtractDiff.v).
 
    Ground truth is always a real C execution:
      A. the C99 gauges oracle built four ways (gcc/clang, -O2/-O0) by
@@ -1513,7 +1513,7 @@ let repros =
    Two domains are registered: "gauges-core" calls the verified operations,
    "gauges-core-upstream" the faithful-upstream variants of join, widen,
    translate and assign. *)
-module GC = Gauges_core_rocq
+module GC = Gauges_diff_rocq
 module EA = Eva__Eva_ast_types
 module EV = Eva__Eval
 module SD = Eva__Simpler_domains

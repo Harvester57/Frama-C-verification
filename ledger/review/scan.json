@@ -358,8 +358,8 @@
      "name": "cs_static_live"
     }
    ],
-   "audited_statements_found": 167,
-   "audited_statements_named": 173,
+   "audited_statements_found": 170,
+   "audited_statements_named": 176,
    "closed_statements": 12,
    "core": "BitwiseOffsm_core",
    "default_true_branches": {
@@ -379,7 +379,7 @@
    "hits": [],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 246,
+   "statements": 249,
    "tautological_clauses": []
   },
   "builtins-float-verified": {
@@ -2219,7 +2219,7 @@
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 32,
+     "audited_statements_assuming": 35,
      "defined_by": "Definition",
      "file": "rocq/EqTypes.v",
      "first": [
@@ -2227,20 +2227,20 @@
       "EqApi.api_eqd_assign_sound",
       "EqApi.api_eqd_concat_hc_sound"
      ],
-     "line": 1527,
+     "line": 1535,
      "name": "cstate_agree_outside"
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 5,
+     "audited_statements_assuming": 6,
      "defined_by": "Definition",
      "file": "rocq/EqDomain.v",
      "first": [
+      "EqApi.api_eqd_assume_eq_hc_opt_some_sound",
       "EqApi.api_eqd_assume_eq_hc_sound",
-      "EqApi.api_eqd_assume_eq_sound",
-      "EqDomain.eqd_assume_eq_hc_sound"
+      "EqApi.api_eqd_assume_eq_sound"
      ],
-     "line": 2306,
+     "line": 2313,
      "name": "cval_has_ty"
     },
     {
@@ -2253,7 +2253,7 @@
       "EqApi.api_eqd_start_call_sound",
       "EqDomain.eqd_start_call_hc_sound"
      ],
-     "line": 2636,
+     "line": 2643,
      "name": "exec_bind_formals"
     },
     {
@@ -2305,8 +2305,8 @@
      "name": "oeq_guard_precond"
     }
    ],
-   "audited_statements_found": 306,
-   "audited_statements_named": 311,
+   "audited_statements_found": 323,
+   "audited_statements_named": 328,
    "closed_statements": 28,
    "core": "Equality_core",
    "default_true_branches": {
@@ -2338,7 +2338,7 @@
      "branches": 1,
      "cleared_as": "not_concluded",
      "file": "rocq/EqDomain.v",
-     "line": 2306,
+     "line": 2313,
      "name": "cval_has_ty",
      "pattern": "CVPtr _ _, TyPtr",
      "pattern_class": "constructor"
@@ -2356,7 +2356,7 @@
      "branches": 2,
      "cleared_as": "base",
      "file": "rocq/EqTypes.v",
-     "line": 1624,
+     "line": 1653,
      "name": "strictly_sorted_exprs",
      "pattern": "[]",
      "pattern_class": "base"
@@ -2380,7 +2380,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 542,
+   "statements": 559,
    "tautological_clauses": []
   },
   "eva-gap-verified": {
@@ -3492,33 +3492,33 @@
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 6,
+     "audited_statements_assuming": 7,
      "defined_by": "Fixpoint",
      "file": "rocq/GaugesCexp.v",
      "first": [
+      "GaugesApi.api_gauges_assign_cexp_after_assume_hc_sound",
       "GaugesApi.api_gauges_assign_cexp_hc_sound",
-      "GaugesApi.api_gauges_assign_cexp_sound",
-      "GaugesApi.api_gauges_translate_cexp_sound"
+      "GaugesApi.api_gauges_assign_cexp_sound"
      ],
      "line": 284,
      "name": "gauge_cexp_wf"
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 5,
+     "audited_statements_assuming": 6,
      "defined_by": "Definition",
      "file": "rocq/GaugesTransfer.v",
      "first": [
       "GaugesApi.api_assign_sound",
-      "GaugesApi.api_gauges_assign_cexp_hc_sound",
-      "GaugesApi.api_gauges_assign_cexp_sound"
+      "GaugesApi.api_gauges_assign_cexp_after_assume_hc_sound",
+      "GaugesApi.api_gauges_assign_cexp_hc_sound"
      ],
      "line": 896,
      "name": "gdest_post"
     }
    ],
-   "audited_statements_found": 379,
-   "audited_statements_named": 384,
+   "audited_statements_found": 384,
+   "audited_statements_named": 389,
    "closed_statements": 59,
    "core": "Gauges_core",
    "default_true_branches": {
@@ -3809,7 +3809,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 692,
+   "statements": 697,
    "tautological_clauses": []
   },
   "hptmap-verified": {
@@ -4404,8 +4404,8 @@
   },
   "ival-verified": {
    "assumed_never_concluded": [],
-   "audited_statements_found": 174,
-   "audited_statements_named": 175,
+   "audited_statements_found": 176,
+   "audited_statements_named": 177,
    "closed_statements": 26,
    "core": "Ival_core",
    "default_true_branches": {
@@ -5815,8 +5815,8 @@
      "name": "base_layout_disjoint"
     }
    ],
-   "audited_statements_found": 175,
-   "audited_statements_named": 177,
+   "audited_statements_found": 194,
+   "audited_statements_named": 196,
    "closed_statements": 25,
    "core": "MultidimGlue_core",
    "default_true_branches": {
@@ -5870,7 +5870,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 283,
+   "statements": 302,
    "tautological_clauses": [
     {
      "audited": false,
@@ -6165,9 +6165,9 @@
      "name": "oct_ctyp_no_wrap"
     }
    ],
-   "audited_statements_found": 299,
-   "audited_statements_named": 302,
-   "closed_statements": 18,
+   "audited_statements_found": 307,
+   "audited_statements_named": 310,
+   "closed_statements": 20,
    "core": "Octagons_core",
    "default_true_branches": {},
    "default_true_branches_cleared_by_rule": [],
@@ -6249,7 +6249,7 @@
      "statements": 3
     }
    ],
-   "statements": 510,
+   "statements": 518,
    "tautological_clauses": []
   },
   "offsetmap-verified": {
@@ -7832,8 +7832,8 @@
      "name": "zones_disjoint"
     }
    ],
-   "audited_statements_found": 222,
-   "audited_statements_named": 227,
+   "audited_statements_found": 227,
+   "audited_statements_named": 232,
    "closed_statements": 45,
    "core": "SymbolicLocs_core",
    "default_true_branches": {
@@ -7912,7 +7912,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 424,
+   "statements": 429,
    "tautological_clauses": []
   },
   "taint-verified": {
@@ -8005,8 +8005,8 @@
      "name": "wf_taint_pred"
     }
    ],
-   "audited_statements_found": 287,
-   "audited_statements_named": 290,
+   "audited_statements_found": 296,
+   "audited_statements_named": 299,
    "closed_statements": 31,
    "core": "Taint_core",
    "default_true_branches": {
@@ -8063,7 +8063,7 @@
    "hits": [],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 416,
+   "statements": 425,
    "tautological_clauses": []
   },
   "traces-verified": {
@@ -9083,7 +9083,7 @@
  },
  "totals": {
   "assumed_never_concluded": 205,
-  "closed_statements": 1737,
+  "closed_statements": 1739,
   "decided": {
    "default_true_branch": 103,
    "premise_about_the_conclusion": 12,
@@ -9127,7 +9127,7 @@
   "sections_with_assumptions": 36,
   "stages": 50,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16044,
+  "statements": 16110,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
    "default_true_branch": 0,

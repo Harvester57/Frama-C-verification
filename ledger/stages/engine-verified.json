@@ -9,17 +9,12 @@
   "extracted_modules": [
    "Engine_core_rocq"
   ],
-  "files_naming_a_module": 1,
-  "layers": [
-   "eva_core_v7_patch"
-  ]
+  "files_naming_a_module": 0,
+  "layers": []
  },
  "hook_tables": {
-  "functions_named": [
-   "Engine_core_rocq.api_as_combine",
-   "Engine_core_rocq.api_as_is_empty"
-  ],
-  "rows": 1
+  "functions_named": [],
+  "rows": 0
  },
  "number": 7,
  "operations": {

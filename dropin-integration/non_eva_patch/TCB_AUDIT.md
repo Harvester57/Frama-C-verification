@@ -18,7 +18,7 @@ All 7 extracted modules are copied verbatim (read-only) from their sibling `*-ve
 
 ### Direct Rocq-Extracted Delegates
 - `plugins/rte/src/rte.ml` (`#196`, `#197`): constant left-shift overflow check delegated to `Rte_core_rocq.api_shl_exceeds`.
-- `src/kernel/services/ast_queries/logic_const.ml` (`#237`): `pxor` constant-folding cases delegated to `Acsl_typing_core_rocq.api_pxor`.
+- `src/kernel/services/ast_queries/logic_const.ml` (`#237`): `pxor` constant-folding cases, a fix informed by a verified model (`Acsl_typing_core_rocq.api_pxor`, whose dummy-glue calls were removed).
 - `src/kernel/services/ast_queries/logic_utils.ml` (`#238`, `#240`): `constFoldTermToInt` (`Div`/`Mod`) delegated to `Acsl_typing_core_rocq.api_fold`; `IBool` cast stripping guarded by `Acsl_typing_core_rocq.fits_in_int`.
 - `src/kernel/services/ast_queries/logic_typing.ml` (`#298`): `partial_unif` occurs check delegated to `Acsl_typing_core_rocq.occurs`.
 - `src/kernel/services/ast_queries/cil.ml` (`#201`, `#211`): 64-bit integer-to-binary32 cast delegated to `Cil_core_rocq.api_long_to_single_bits`; `_Bool` constant cast normalization delegated to `Cil_core_rocq.api_conv_ik`.
@@ -27,7 +27,7 @@ All 7 extracted modules are copied verbatim (read-only) from their sibling `*-ve
 - `src/kernel/internals/typing/cfg.ml` (`#245`): `-simplify-cfg` switch statement ordering delegated to `Cil_transform_core_rocq.verified_order`, dispatching `Default` strictly after all `Case` checks.
 - `plugins/wp/src/Cfloat.ml` (`#162`): negative-zero folding guard checked via `Wp_qed_core_rocq.api_f32_is_neg_zero` and `Q.zero` rejection.
 - `plugins/wp/src/cfgWP.ml` (`#221`): 64-bit unsigned switch case range check delegated to `Wp_vc_core_rocq.to_int64`.
-- `plugins/wp/src/TacLemma.ml` + `TacLemma.mli` + `ProverScript.ml` (`#235`): circular self-lemma application check delegated to `Wp_vc_core_rocq.api_tac_lemma`.
+- `plugins/wp/src/TacLemma.ml` + `TacLemma.mli` + `ProverScript.ml` (`#235`): circular self-lemma application check, a fix informed by a verified model (`Wp_vc_core_rocq.api_tac_lemma`, whose dummy-glue call was removed).
 
 ### Verified-Specification Structural Fixes (Unboxed Upstream AST / Why3 Theory)
 Where the upstream defect is a structural AST/type/Why3-theory bug whose OCaml/Why3 representation does not pass through a standalone scalar value, the patch implements the exact specification proved in the corresponding Rocq core:
