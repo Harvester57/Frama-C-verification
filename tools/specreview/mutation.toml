@@ -262,3 +262,211 @@ ii_div8_under = "LocationsSpec.ii_div8_under_sound"
 definition = "api_bs_included"
 operator = "const"
 replacement = "true"
+
+# Sample of Phase 5, step 2: one stage per stratum (S2 domains; WP; kernel, CIL and ACSL; E-ACSL and RTE; other Eva stages and plugins), the first by SHA-256 of its name.
+# No grid. The concrete memory of the statements (cmem, raw_eval, cell) and the API's builders of one
+# (api_mem_make, api_mem_kill, api_mem_write) are words: the statements state each result with them.
+# A missing key stands for top; the stage writes no state that stands for no concrete value, so no bottom.
+[stages.symbolic-locs-verified]
+protected = [
+  # concretisation
+  "gamma_state", "key_valid", "entry_sound", "nd", "footprint", "addr_footprint", "loc_sound",
+  # well-formedness
+  "wf_state", "wf_kmap", "wf_bmap", "ksorted", "entry_wf", "wf_bindings", "wf_sl_hc_hooks", "sl_sorted",
+  # words the statements are written with
+  "raw_eval", "eval_addr", "cell", "cm_write", "cm_kill", "cm_rename", "rename_conc", "rename_expr",
+  "wrap_int", "float_of_bits", "agree_on", "agree_outside", "zones_disjoint", "live_same", "base_frame",
+  "bases_agree", "involutive", "kfind", "bfind", "key_vars", "aval_base_list", "is_cvmap", "is_zmap",
+  "expr_is_volatile", "api_mem_make", "api_mem_cell", "api_mem_kill", "api_mem_write", "api_raw_eval",
+  "api_eval_addr", "mem_lookup",
+]
+concretisation = ["gamma_state", "key_valid", "entry_sound"]
+sample = { per_definition = 3 }
+
+[stages.symbolic-locs-verified.top]
+"sl_state" = ["mk_sl_state kempty kempty bempty bempty"]
+"option aval" = ["None"]
+"option zone" = ["None"]
+
+[stages.symbolic-locs-verified.const]
+"bool" = ["true", "false"]
+
+[[stages.symbolic-locs-verified.must_be_killed]]
+definition = "sl_is_included"
+operator = "const"
+replacement = "true"
+
+# Sample of Phase 5, step 2: one stage per stratum (S2 domains; WP; kernel, CIL and ACSL; E-ACSL and RTE; other Eva stages and plugins), the first by SHA-256 of its name.
+# No grid. A tactic answers None (nothing proved, always sound) or the sequents left to prove; a written
+# set (list aloc) is sound when it is larger. Results of type pred and option sequent are left without a
+# whole value: their careful value is not the same in every definition. fenv_ok, fenv_static_ok and post_env
+# are not named: they are written with fvc, swrites and norm_label, the operations under test, and would
+# protect them.
+[stages.wp-vc-verified]
+protected = [
+  # concretisation
+  "psat", "fsat", "valid", "all_valid", "sat_at", "post_of", "step_sem", "rel_sem", "sep_sem", "asg_sem",
+  "in_alocs", "in_aloc1", "agree_out", "frame_ok",
+  # well-formedness
+  "wf", "wf_fd", "pok", "tok", "lab_ok", "qf", "seq_qf", "pqf", "tclosed", "nolabels", "flat_term",
+  "labels_bound", "here_preserving", "lemma_valid", "tactical_sound",
+  # words the statements are written with
+  "teval", "eval", "leval", "binop_sem", "wrap", "b2z", "upd", "bind", "mem0", "log0", "lab_mem", "set_mem",
+  "set_lab", "set_log", "set_res", "with_labs", "ctx_of", "lset", "nolab", "select", "select_case",
+  "select_default", "result_of", "renv", "restore", "entry_ctx",
+]
+concretisation = ["psat", "fsat", "valid", "all_valid", "sat_at", "step_sem", "asg_sem"]
+sample = { per_definition = 3 }
+
+[stages.wp-vc-verified.top]
+"option (list sequent)" = ["None"]
+"tactic" = ["fun _ => None"]
+"option bool" = ["None"]
+
+[stages.wp-vc-verified.bottom]
+"option (list sequent)" = ["Some nil"]
+"tactic" = ["fun _ => Some nil"]
+"list aloc" = ["nil"]
+
+[stages.wp-vc-verified.const]
+"bool" = ["true", "false"]
+
+[stages.wp-vc-verified.direction_undeclared]
+rewrite_under = "a rewriting step, not an approximation: it rewrites u into v under the hypothesis c. WpTacticals.rewrite_under_sound, a lemma, says all_valid (rewrite_under s c u v) -> valid s, the direction of every tactic of the stage, and no statement says that its result under-approximates anything"
+
+[[stages.wp-vc-verified.must_be_killed]]
+definition = "seq_holds"
+operator = "const"
+replacement = "true"
+
+# Sample of Phase 5, step 2: one stage per stratum (S2 domains; WP; kernel, CIL and ACSL; E-ACSL and RTE; other Eva stages and plugins), the first by SHA-256 of its name.
+# No grid.
+[stages.logic-eval-ext-verified]
+protected = [
+  # concretisation
+  "status_sound", "fset", "rgamma", "ngamma", "pairs", "lo_ok", "hi_ok", "gamma_mem", "gamma_env", "in_opt",
+  "gamma_state", "gamma_ptr", "ptr_set", "gamma_byte", "gamma_bytes", "reads", "read_offset",
+  # well-formedness
+  "wf_amem", "wf_opt",
+  # words the statements are written with
+  "c_is_finite", "c_is_infinite", "c_is_nan", "c_is_plus_infinity", "c_is_minus_infinity", "c_rel",
+  "c_freeable", "c_allocable", "c_fresh", "c_init", "c_dangling", "c_all_init", "c_all_dangling",
+  "frees_post", "writes_only", "under_spec", "extremum_spec", "emitter_spec", "use_spec_spec", "from_spec",
+  "from_consistent", "ceval", "qmin", "qmax", "qabs", "q_div", "cmax", "flt_to_Q", "post_cenv", "consolidate",
+]
+concretisation = [
+  "status_sound", "rgamma", "ngamma", "gamma_mem", "gamma_env", "gamma_state", "gamma_ptr", "gamma_byte",
+  "gamma_bytes",
+]
+sample = { per_definition = 3 }
+
+[stages.logic-eval-ext-verified.top]
+"status" = ["SUnknown"]
+"ritv" = ["RItv None None"]
+"nval" = ["NTop"]
+"option nval" = ["Some NTop"]
+"consolidated" = ["CUnknown"]
+"option emission" = ["None"]
+"option itv" = ["None"]
+"option IvalSpec.itv" = ["None"]
+"IvalSpec.itv" = ["IvalSpec.top"]
+"amem" = ["fun _ => IvalSpec.top"]
+"fval prec emax" = ["FvalSpec.top prec emax"]
+"or_bottom (fval prec emax)" = ["Value (FvalSpec.top prec emax)"]
+"or_bottom dfval" = ["Value (FvalSpec.top dprec demax)"]
+"option abyte" = ["Some (mk_abyte true true true)"]
+
+[stages.logic-eval-ext-verified.bottom]
+"ritv" = ["RBot"]
+"nval" = ["NBot"]
+"option nval" = ["Some NBot"]
+"or_bottom (fval prec emax)" = ["Bottom"]
+"or_bottom dfval" = ["Bottom"]
+"option abyte" = ["None"]
+"option (list abyte)" = ["None"]
+"rval" = ["mk_rval false nil"]
+"list Z" = ["nil"]
+
+[stages.logic-eval-ext-verified.const]
+"bool" = ["true", "false"]
+
+[stages.logic-eval-ext-verified.under]
+under_fixed = "EvalOpUnder.under_fixed_satisfies_spec"
+
+[[stages.logic-eval-ext-verified.must_be_killed]]
+definition = "r_neg"
+operator = "arg"
+replacement = "a"
+
+# Sample of Phase 5, step 2: one stage per stratum (S2 domains; WP; kernel, CIL and ACSL; E-ACSL and RTE; other Eva stages and plugins), the first by SHA-256 of its name.
+# No grid. The semantics of terms, predicates and generated C (eval_term, eval_cexp, machine_eval) are words;
+# the translation is what is mutated. eval_cexp evaluates the runtime calls of the generated code through
+# mem_query, so rac_valid, rac_valid_read and rac_initialized are protected with it. cty has no top: Gmpz
+# is the careful type of an integer term (type_of_term_no_overflow) and a wrong one for a real operation
+# (real_binop_type answers RealQ there, and real_binop_translation_total accepts Gmpz as well).
+[stages.eacsl-verified]
+protected = [
+  # concretisation
+  "in_itv", "state_typed", "env_typed",
+  # words the statements are written with
+  "eval_term", "eval_binop", "eval_rel", "bind_opt", "q_count", "forall_iter", "exists_iter", "wrap",
+  "in_cint", "cint_min", "cint_max", "sem_valid", "sem_valid_read", "sem_initialized", "sem_separated",
+  "find_block", "in_block", "range_in_block", "all_init_from", "c_div_overflow", "machine_eval",
+  "f64_of_bits", "bits_of_f64", "eval_cexp", "lift_t", "lift_p", "operand_ok", "c_int", "c_long", "disjoint",
+  "clock_fresh", "state_of", "tenv_of",
+]
+concretisation = ["in_itv", "state_typed", "env_typed"]
+sample = { per_definition = 3 }
+
+[stages.eacsl-verified.top]
+"option itv" = ["None"]
+
+[stages.eacsl-verified.bottom]
+"itv" = ["mk_itv 1 0"]
+
+[stages.eacsl-verified.const]
+"bool" = ["true", "false"]
+
+[[stages.eacsl-verified.must_be_killed]]
+definition = "is_finite_q"
+operator = "const"
+replacement = "true"
+
+# Sample of Phase 5, step 2: one stage per stratum (S2 domains; WP; kernel, CIL and ACSL; E-ACSL and RTE; other Eva stages and plugins), the first by SHA-256 of its name.
+# No grid. The whole values are spelt with constructors (bit_top, tm_top and mv_top are themselves mutated).
+# An update answers None only when no memory is left (tm_set_sound and the others say Some m' exists).
+# mem and bit have no value that stands for no concrete value (BUninit stands for uninitialised bits).
+[stages.multidim-verified]
+protected = [
+  # concretisation
+  "gamma", "gamma_bit", "gamma_mval", "gamma_off", "leaves_sat", "strc_sat", "dj_sat", "sgm_sat",
+  "oracle_sound", "cmp_holds",
+  # words the statements are written with
+  "eval_bound", "segs_last", "env_incr", "off_single", "off_inh", "bit_zero",
+]
+concretisation = ["gamma", "gamma_bit", "gamma_mval", "gamma_off", "strc_sat", "dj_sat", "sgm_sat"]
+sample = { per_definition = 3 }
+
+[stages.multidim-verified.top]
+"mem" = ["MRaw (BAny BasesTop MaybeUninit)"]
+"option mem" = ["Some (MRaw (BAny BasesTop MaybeUninit))"]
+"mval" = ["mk_mval (SAny BasesTop) MaybeUninit"]
+"bit" = ["BAny BasesTop MaybeUninit"]
+"sval" = ["SAny BasesTop"]
+"init" = ["MaybeUninit"]
+"bases" = ["BasesTop"]
+"bcmp" = ["CUncomparable"]
+"option aoffset" = ["None"]
+
+[stages.multidim-verified.bottom]
+"option mem" = ["None"]
+"mval" = ["mk_mval SBot SurelyInit"]
+"sval" = ["SBot"]
+
+[stages.multidim-verified.const]
+"bool" = ["true", "false"]
+
+[[stages.multidim-verified.must_be_killed]]
+definition = "tm_is_top"
+operator = "const"
+replacement = "true"
