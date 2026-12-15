@@ -1,5 +1,5 @@
 diff --git a/plugins/alias/src/abstract_state.ml b/plugins/alias/src/abstract_state.ml
-index 164ca19..f1672b8 100644
+index 164ca19..f4ce46c 100644
 --- a/plugins/alias/src/abstract_state.ml
 +++ b/plugins/alias/src/abstract_state.ml
 @@ -43,14 +43,23 @@ module G = struct
@@ -225,9 +225,9 @@ index 164ca19..f1672b8 100644
    let new_g = G.add_edge g v1 v2 in
    asserting_invariants {s with graph = new_g; vmap = new_vmap}
  
-+(* Verified drop-in (WpRegionWhy3_core, issue #293): collect pointer-typed
-+   field offsets inside structs/unions so aggregate assignments s2 = s1
-+   unify all pointer fields, validated via Wp_region_why3_core_rocq.api_may_alias. *)
++(* fix informed by a verified model (WpRegionWhy3_core, #293): collect
++   pointer-typed field offsets inside structs/unions so aggregate assignments
++   s2 = s1 unify all pointer fields. *)
 +let rec ptr_field_offsets depth ty =
 +  if depth <= 0 then []
 +  else match Ast_types.C.unroll_node ty with
@@ -260,39 +260,31 @@ index 164ca19..f1672b8 100644
      | true, Some y ->
        let v2, s = find_or_create_lval_or_ref_vertex y s in
        if List.mem v2 (G.psucc s.graph v1) || List.mem v1 (G.psucc s.graph v2)
-@@ -633,6 +795,31 @@ let assignment s lv exp : state =
+@@ -633,6 +795,23 @@ let assignment s lv exp : state =
              Printer.pp_lval lv Printer.pp_exp e;
          in s
        else asserting_invariants @@ join s v1 v2
 +    | false, Some (LvalOrRef.Lval rhs_lv) when Ast_types.C.is_struct_or_union ty_e ->
-+      let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
 +      let paths = ptr_field_offsets 8 ty_e in
 +      if paths = [] then s
 +      else
-+        let should_copy =
-+          match WR.api_may_alias 3 [WR.SAssign (0, WR.EAddr 2); WR.SCopy ([1], [0])] 0 1 with
-+          | Some true -> true
-+          | _ -> false
++        let s_res =
++          List.fold_left (fun acc path ->
++            let dst_f = Lval.simplify (add_field_path lv_simp path) in
++            let src_f = Lval.simplify (add_field_path rhs_lv path) in
++            let vd, acc = find_or_create_lval_vertex dst_f acc in
++            let vs, acc = find_or_create_lval_vertex src_f acc in
++            if List.mem vs (G.psucc acc.graph vd) || List.mem vd (G.psucc acc.graph vs)
++            then acc
++            else join acc vd vs
++          ) s paths
 +        in
-+        if not should_copy then s
-+        else
-+          let s_res =
-+            List.fold_left (fun acc path ->
-+              let dst_f = Lval.simplify (add_field_path lv_simp path) in
-+              let src_f = Lval.simplify (add_field_path rhs_lv path) in
-+              let vd, acc = find_or_create_lval_vertex dst_f acc in
-+              let vs, acc = find_or_create_lval_vertex src_f acc in
-+              if List.mem vs (G.psucc acc.graph vd) || List.mem vd (G.psucc acc.graph vs)
-+              then acc
-+              else join acc vd vs
-+            ) s paths
-+          in
-+          asserting_invariants s_res
++        asserting_invariants s_res
 +    | _ -> s
  
  (* assignment x = allocate(y) *)
  let assignment_x_allocate_y s lv : state =
-@@ -645,24 +832,55 @@ let assignment_x_allocate_y s lv : state =
+@@ -645,24 +824,55 @@ let assignment_x_allocate_y s lv : state =
    | Some _ -> s
  
  let is_included s s' =
@@ -361,7 +353,7 @@ index 164ca19..f1672b8 100644
    with Not_included -> false
  
  let empty : state = {graph = G.empty; varmap = VarMap.empty; vmap = VMap.empty}
-@@ -817,8 +1035,25 @@ end
+@@ -817,8 +1027,25 @@ end
  *)
  let call s (res : lval option) (args : exp list) (summary : Summary.t) : state =
    assert_invariants s;
@@ -388,7 +380,7 @@ index 164ca19..f1672b8 100644
    let summary_state = refresh @@ Option.get summary.state in
  
    (* pair up formals and their corresponding arguments,
-@@ -849,7 +1084,7 @@ let call s (res : lval option) (args : exp list) (summary : Summary.t) : state =
+@@ -849,7 +1076,7 @@ let call s (res : lval option) (args : exp list) (summary : Summary.t) : state =
            Printer.pp_exp arg;
          None
      in
@@ -397,7 +389,7 @@ index 164ca19..f1672b8 100644
    in
  
    (* for each pair (lv1,lv2) find (or create) the corresponding vertices *)
-@@ -867,28 +1102,59 @@ let call s (res : lval option) (args : exp list) (summary : Summary.t) : state =
+@@ -867,28 +1094,59 @@ let call s (res : lval option) (args : exp list) (summary : Summary.t) : state =
      !s, args
    in
  
@@ -467,7 +459,7 @@ index 164ca19..f1672b8 100644
      List.fold_left transfer_succs g vertex_pairs
    in
  
-@@ -896,7 +1162,8 @@ let call s (res : lval option) (args : exp list) (summary : Summary.t) : state =
+@@ -896,7 +1154,8 @@ let call s (res : lval option) (args : exp list) (summary : Summary.t) : state =
    let vertices_added_to_g, g =
      let g = ref g in
      let remove_if_leaf v _ =
@@ -477,7 +469,7 @@ index 164ca19..f1672b8 100644
        then let () = g := G.remove_vertex !g v in None
        else Some VarSet.empty
      in
-@@ -914,6 +1181,7 @@ let call s (res : lval option) (args : exp list) (summary : Summary.t) : state =
+@@ -914,6 +1173,7 @@ let call s (res : lval option) (args : exp list) (summary : Summary.t) : state =
  
    asserting_invariants
      (List.fold_left join_succs s @@ List.map fst vertex_pairs)

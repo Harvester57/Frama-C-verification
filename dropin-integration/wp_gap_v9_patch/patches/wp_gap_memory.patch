@@ -12,7 +12,7 @@ index a33926b724..6fd3089136 100644
    | RefUsage.ByAddr -> MemoryContext.ByAddr
    | RefUsage.ByValue ->
 diff --git a/plugins/wp/src/MemVar.ml b/plugins/wp/src/MemVar.ml
-index 0e56b227f9..02567ab7de 100644
+index f3ccf2ccc4..4671500df6 100644
 --- a/plugins/wp/src/MemVar.ml
 +++ b/plugins/wp/src/MemVar.ml
 @@ -379,10 +379,23 @@ struct

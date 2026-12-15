@@ -305,7 +305,7 @@ index 2c761f9..3ab2af3 100644
  let pp_p_kind fmt = function
    | Precondition    -> Format.pp_print_string fmt "precondition"
 diff --git a/plugins/eva/src/legacy/eval_terms.ml b/plugins/eva/src/legacy/eval_terms.ml
-index 48f006b..3b96a5b 100644
+index 48f006b..f0bcfdd 100644
 --- a/plugins/eva/src/legacy/eval_terms.ml
 +++ b/plugins/eva/src/legacy/eval_terms.ml
 @@ -557,7 +557,9 @@ let is_noop_cast ~src_typ ~dst_typ =
@@ -349,7 +349,7 @@ index 48f006b..3b96a5b 100644
      then ()
      else raise exn
  
-@@ -820,9 +826,29 @@ let cast ~src_typ ~dst_typ v =
+@@ -820,9 +826,30 @@ let cast ~src_typ ~dst_typ v =
  (* V.cast_int_to_int is unsound when the destination type is _Bool.
     Use this function instead. *)
  let cast_to_bool r =
@@ -371,18 +371,19 @@ index 48f006b..3b96a5b 100644
 +    | None ->
 +      let contains_zero = V.contains_zero r.eover
 +      and contains_non_zero = V.contains_non_zero r.eover in
++      (* fix informed by a verified model (EvaGap_core, #87) *)
 +      let acc =
-+        if contains_zero then V.inject_int (EG.api_glue_fix_87_norm_bool Z.zero)
++        if contains_zero then V.inject_int Z.zero
 +        else V.bottom
 +      in
 +      if contains_non_zero
-+      then V.join acc (V.inject_int (EG.api_glue_fix_87_norm_bool Z.one))
++      then V.join acc (V.inject_int Z.one)
 +      else acc
 +  in
    { eover; eunder = under_from_over eover; empty = r.empty;
      ldeps = r.ldeps; etype = Cil_const.boolType }
  
-@@ -1318,8 +1344,8 @@ let rec eval_term ~alarm_mode env t =
+@@ -1318,8 +1345,8 @@ let rec eval_term ~alarm_mode env t =
        eunder = under_from_over eover;
        empty = r.empty; }
  
@@ -393,7 +394,7 @@ index 48f006b..3b96a5b 100644
      let add_block_length b acc =
        let bl =
          (* Convert the validity frontiers into a range of bytes. The
-@@ -1349,8 +1375,15 @@ let rec eval_term ~alarm_mode env t =
+@@ -1349,8 +1376,15 @@ let rec eval_term ~alarm_mode env t =
        with Abstract_interp.Error_Top -> Ival.top
      in
      let eover = V.inject_ival bl in
@@ -411,7 +412,7 @@ index 48f006b..3b96a5b 100644
        ldeps = r.ldeps;
        eover;
        eunder = under_from_over eover;
-@@ -1385,8 +1418,14 @@ let rec eval_term ~alarm_mode env t =
+@@ -1385,8 +1419,14 @@ let rec eval_term ~alarm_mode env t =
      let ldeps =
        Option.fold ~none:r.ldeps ~some:(join_logic_deps r.ldeps) pred_deps
      in
@@ -428,7 +429,7 @@ index 48f006b..3b96a5b 100644
  
    | Tlet (li, t') ->
      let env = eval_let_binding ~alarm_mode env li in
-@@ -1923,13 +1962,18 @@ and eval_term_as_exact_locs ~alarm_mode env t =
+@@ -1923,13 +1963,18 @@ and eval_term_as_exact_locs ~alarm_mode env t =
      then raise Not_an_exact_loc;
      Location (typ, loc)
  
@@ -452,7 +453,7 @@ index 48f006b..3b96a5b 100644
        | Location (_, locs) as r ->
          (* Real is not a supertype of non-finite floats because of NaN and
             infinities, we do not want to go in the case below. Instead,
-@@ -2447,9 +2491,15 @@ and reduce_by_predicate ~alarm_mode env positive p =
+@@ -2447,9 +2492,15 @@ and reduce_by_predicate ~alarm_mode env positive p =
      | true, Pforall (varl, p) | false, Pexists (varl, p) ->
        begin
          try

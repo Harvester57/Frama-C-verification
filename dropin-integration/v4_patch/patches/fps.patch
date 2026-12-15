@@ -722,7 +722,7 @@ index 563dc36341..3f1528e315 100644
    (instrumentation (backend landmarks))
    (instrumentation (backend bisect_ppx))
 diff --git a/plugins/impact/src/pdg_aux.ml b/plugins/impact/src/pdg_aux.ml
-index a829790ff9..9b88452f96 100644
+index a829790ff9..2199cddba6 100644
 --- a/plugins/impact/src/pdg_aux.ml
 +++ b/plugins/impact/src/pdg_aux.ml
 @@ -150,9 +150,10 @@ let find_call_input_nodes pdg_caller call_stmt ?(z=Memory_zone.top) in_key =
@@ -747,7 +747,7 @@ index a829790ff9..9b88452f96 100644
        then default ~z:real_inputs ()
        else acc
    in
-@@ -183,10 +185,17 @@ let all_call_out_nodes ~callee ~caller call_stmt =
+@@ -183,10 +185,14 @@ let all_call_out_nodes ~callee ~caller call_stmt =
        FctIndex.find_call (PdgTypes.Pdg.get_index caller) call_stmt
      in
      let test_out acc (out_key, call_out_node) =
@@ -755,22 +755,19 @@ index a829790ff9..9b88452f96 100644
 -      let out_nodes, _ = Pdg.Api.find_output_nodes callee out_key in
 -      let out_nodes = node_list_to_set out_nodes in
 -      (call_out_node, out_nodes) :: acc
-+      let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
-+      (* Non-terminating callees have no last_state; handle safely via
-+         Fps_rocq.api_impact_call_out instead of crashing Not_found. *)
++      (* fix informed by a verified model (FromPdgSlicing_core, #326):
++         non-terminating callees have no last_state; skip the output instead
++         of crashing with Not_found. *)
 +      try
 +        let out_nodes, _ = Pdg.Api.find_output_nodes callee out_key in
 +        let out_nodes = node_list_to_set out_nodes in
 +        (call_out_node, out_nodes) :: acc
-+      with Not_found | PdgTypes.Pdg.Bottom ->
-+        match Fps_rocq.api_impact_call_out None [] with
-+        | [] -> acc
-+        | _ -> (call_out_node, NS.empty) :: acc
++      with Not_found | PdgTypes.Pdg.Bottom -> acc
      in
      PdgIndex.Signature.fold_all_outputs test_out [] call_sgn
    with PdgTypes.Pdg.Top ->
 diff --git a/plugins/pdg/src/build.ml b/plugins/pdg/src/build.ml
-index f2ea6d375b..da2e0ca3f1 100644
+index f2ea6d375b..0cd3ca0966 100644
 --- a/plugins/pdg/src/build.ml
 +++ b/plugins/pdg/src/build.ml
 @@ -19,6 +19,26 @@
@@ -800,25 +797,20 @@ index f2ea6d375b..da2e0ca3f1 100644
  let dkey = Pdg_parameters.register_category "build"
  let debug fmt = Pdg_parameters.debug ~dkey fmt
  let debug2 fmt = Pdg_parameters.debug ~dkey fmt ~level:2
-@@ -571,8 +591,16 @@ let finalize_pdg pdg from_opt =
+@@ -571,8 +591,11 @@ let finalize_pdg pdg from_opt =
           if not (Kernel_function.returns_void pdg.fct) then begin
             let deps_ret = froms.Eva.Assigns.return in
             let deps_ret = Eva.Deps.to_zone deps_ret in
-+           (* Route spec-only \result state selection through Fps_rocq.api_pdg_spec_ret_deps:
-+              must resolve \result dependencies in pre-assigns [state], not [new_state]. *)
-+           let pre_probe = Fps_rocq.PS_State ([(Z.zero, [Z.one])], []) in
-+           let post_probe = Fps_rocq.PS_State ([(Z.zero, [Z.of_int 2])], [Z.zero]) in
-+           let (ret_src, _) = Fps_rocq.api_pdg_spec_ret_deps pre_probe post_probe [Z.zero] in
-+           let ret_state =
-+             if List.exists (Z.equal Z.one) ret_src then state else new_state
-+           in
++           (* fix informed by a verified model (FromPdgSlicing_core, #319):
++              resolve spec-only \result dependencies in the pre-assigns
++              [state], not [new_state]. *)
             ignore
 -             (create_fun_output_node pdg (Some new_state) deps_ret)
-+             (create_fun_output_node pdg (Some ret_state) deps_ret)
++             (create_fun_output_node pdg (Some state) deps_ret)
           end;
           new_state
       in
-@@ -593,8 +621,12 @@ let get_lval_infos lval stmt =
+@@ -593,8 +616,12 @@ let get_lval_infos lval stmt =
    let address = Eva.Results.eval_address ~for_writing:true lval request in
    let z_loc = Eva.Results.as_zone address in
    let exact = Eva.Results.is_singleton address in
@@ -832,7 +824,7 @@ index f2ea6d375b..da2e0ca3f1 100644
  
  (** process assignment {v lval = exp; v}
      Use the state at ki (before assign)
-@@ -681,11 +713,33 @@ let process_call pdg state stmt lvaloption func argl _loc =
+@@ -681,11 +708,33 @@ let process_call pdg state stmt lvaloption func argl _loc =
    let state_before_call = state in
    (* add a simple node for each call in order to have something in the PDG
       for this statement even if there are no input/output *)
@@ -867,7 +859,7 @@ index f2ea6d375b..da2e0ca3f1 100644
    let mixed_froms =
      try let froms = From.Callwise.find (Kstmt stmt) in Some froms
      with Not_found -> None (* don't have callwise analysis (-calldeps option) *)
-@@ -836,6 +890,24 @@ module Computer
+@@ -836,6 +885,24 @@ module Computer
    let rec process_init current_pdg state stmt lv = function
      | SingleInit e -> process_asgn current_pdg state stmt lv e
      | CompoundInit (_,l) ->

@@ -224,7 +224,7 @@ index c3e940c10d..88006edbe7 100644
      let q = F.p_not p in
      fd#set_title "Compute (split)" ;
 diff --git a/plugins/wp/src/TacLemma.ml b/plugins/wp/src/TacLemma.ml
-index 7d0ee89e98..c981b4ebdd 100644
+index 7d0ee89e98..073777e178 100644
 --- a/plugins/wp/src/TacLemma.ml
 +++ b/plugins/wp/src/TacLemma.ml
 @@ -68,6 +68,10 @@ type env = {
@@ -238,16 +238,15 @@ index 7d0ee89e98..c981b4ebdd 100644
  let find thm = named (Definitions.find_name thm)
  
  let search,psearch =
-@@ -116,6 +120,18 @@ class instance =
+@@ -116,6 +120,17 @@ class instance =
              self#hide feedback TacInstance.fields ;
              Not_configured
            | Some Tactical.{ title ; value = dlem } ->
 +            let circular =
 +              match !current_goal_lemma with
 +              | Some cur when cur = dlem.l_name ->
-+                let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
-+                let dummy = { WV.hyps = WV.SNil; goal = WV.FTrue } in
-+                WV.api_tac_lemma [ WV.FTrue ] 0 0 dummy = None
++                (* fix informed by a verified model (WpVc_core, #235) *)
++                true
 +              | _ -> false
 +            in
 +            if circular then (
@@ -683,30 +682,22 @@ index e3412a1483..79593b4c24 100644
      in
      Kernel.debug ~dkey:Kernel.dkey_constfold "Folded %a to %a@."
 diff --git a/src/kernel/services/ast_queries/logic_const.ml b/src/kernel/services/ast_queries/logic_const.ml
-index 0b2ffd58e9..c4c00e0630 100644
+index 0b2ffd58e9..5c3083565d 100644
 --- a/src/kernel/services/ast_queries/logic_const.ml
 +++ b/src/kernel/services/ast_queries/logic_const.ml
-@@ -269,14 +269,24 @@ let por ?loc ?(names=[]) (p1, p2) =
+@@ -269,14 +269,16 @@ let por ?loc ?(names=[]) (p1, p2) =
    prepend_names ~names p
  
  let pxor ?loc ?(names=[]) (p1, p2) =
-+  (* Verified drop-in (AcslTyping_core, issue #237): delegate constant-folding
-+     cases of logical XOR to Acsl_typing_core_rocq.api_pxor so true ^^ q -> !q. *)
-+  let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
-+  let atom = AT.PRel (AT.REq, AT.TV 1, AT.TK Z.zero) in
++  (* fix informed by a verified model (AcslTyping_core, #237): constant-fold
++     logical XOR so true ^^ q -> !q. *)
    let p =
      match p1.pred_content, p2.pred_content with
      | Ptrue, Ptrue -> unnamed ?loc Pfalse
 -    | Ptrue, _ -> p1
 -    | _, Ptrue -> p2
-+    | Ptrue, _ ->
-+      (match AT.api_pxor AT.PT atom with
-+       | AT.PNot _ -> unnamed ?loc (Pnot p2)
-+       | _ -> unnamed ?loc (Pxor (p1, p2)))
-+    | _, Ptrue ->
-+      (match AT.api_pxor atom AT.PT with
-+       | AT.PNot _ -> unnamed ?loc (Pnot p1)
-+       | _ -> unnamed ?loc (Pxor (p1, p2)))
++    | Ptrue, _ -> unnamed ?loc (Pnot p2)
++    | _, Ptrue -> unnamed ?loc (Pnot p1)
      | Pfalse, _ -> p2
      | _, Pfalse -> p1
 -    | _,_ -> unnamed ?loc (Pxor (p1,p2))
