@@ -1,5 +1,26 @@
 {
  "classifications": {
+  "plugins/eva/tests/float/backward_cast_infinity.0": {
+   "attribution": "this layer",
+   "category": "soundness",
+   "credited_in": [
+    "eva_core_v7_patch"
+   ],
+   "differs_at_last_step": true,
+   "impacts": {
+    "#140": [
+     "soundness"
+    ]
+   },
+   "issues": [
+    140
+   ],
+   "outputs": [
+    "log"
+   ],
+   "reason": "Tier 1: changes at eva_core_v7_patch; credited by this layer's former list (#140).",
+   "tier2": {}
+  },
   "plugins/eva/tests/float/special_floats.0": {
    "attribution": "this layer",
    "category": "soundness",
@@ -335,13 +356,6 @@
    ],
    "issues": [
     402
-   ]
-  },
-  "plugins/eva/tests/float/backward_cast_infinity.0": {
-   "case_of_the_run": false,
-   "changed_at": [],
-   "issues": [
-    140
    ]
   },
   "plugins/eva/tests/float/const.0": {
@@ -778,11 +792,11 @@
    "name": "framac-dropin-src:local"
   },
   "record": "ledger/ablation.json",
-  "source_commit": "d3b2d077af0be5265b8397bbf7357acf73118a63c91411df77474c039b9787a5",
+  "source_commit": "4215c74c58a01ba902e132fc1829e653b84f41699bbf04f42881a420a5dd16ad",
   "stack_ends_at": "eva_core_v7_patch",
   "step": 9,
-  "target_commit": "bf6e75201940c87357d841f92c846c7c5e1a68bb",
-  "upstream_base": "9cc2d1137356293066ac4a708266b283c1e7453f"
+  "target_commit": "88bc8c268cf67f17519ca435a74bef9c63ce5958",
+  "upstream_base": "861727a35658592cf297e731a8f58af522c839fd"
  },
  "tier2": {
   "record": "ledger/ablation_tier2.json"

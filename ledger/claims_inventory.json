@@ -79,7 +79,7 @@
    "formula": "cram tests whose output differs at the last step",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 1
+   "value": 0
   },
   "attribution.final.cram_credited": {
    "formula": "cram tests a former list names",
@@ -140,7 +140,7 @@
    "kind": "computed",
    "source": "ledger/ablation.json, ledger/ablation_tier2.json",
    "value": {
-    "identifiers": "cil_acsl_full_v8_patch non_eva_patch plugins/e-acsl/tests/bts/bts2386.0 plugins/wp/share/why3/frama_c_wp/membytes_be.mlw plugins/wp/share/why3/frama_c_wp/membytes_le.mlw tests/misc/machdep.t tests/pretty_printing/annotations.0 v4_patch v6_patch"
+    "identifiers": "cil_acsl_full_v8_patch non_eva_patch plugins/e-acsl/tests/bts/bts2386.0 plugins/wp/share/why3/frama_c_wp/membytes_be.mlw plugins/wp/share/why3/frama_c_wp/membytes_le.mlw"
    }
   },
   "attribution.identifiers.oracle-layers": {
@@ -156,7 +156,7 @@
    "kind": "computed",
    "source": "ledger/ablation.json, ledger/ablation_tier2.json",
    "value": {
-    "identifiers": "cil_acsl_full_v8_patch engine_patch eva_core_v7_patch eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch non_eva_patch plugins/aorai/tests/ya/test_factorial.0 plugins/e-acsl/tests/acsl-rte/gen_rte.0.c plugins/e-acsl/tests/acsl-rte/rte.0 plugins/e-acsl/tests/arith/gen_neg_rte_int.0.c plugins/e-acsl/tests/arith/gen_rationals.0.c plugins/e-acsl/tests/arith/neg_rte_int.0 plugins/e-acsl/tests/arith/rationals.0 plugins/e-acsl/tests/bts/gen_issue-eacsl-172.0.c plugins/e-acsl/tests/bts/issue-eacsl-172.0 plugins/e-acsl/tests/constructs/functions.0 plugins/e-acsl/tests/constructs/gen_functions.0.c plugins/e-acsl/tests/constructs/gen_let.0.c plugins/e-acsl/tests/constructs/let.0 plugins/e-acsl/tests/format/gen_printf.0.c plugins/e-acsl/tests/format/printf.0 plugins/e-acsl/tests/libc/gen_str.0.c plugins/e-acsl/tests/libc/str.0 plugins/eva/tests/builtins/memchr.0 plugins/eva/tests/builtins/memset.0 plugins/eva/tests/builtins/strchr.0 plugins/eva/tests/builtins/strlen.0 plugins/eva/tests/builtins/strnlen2.0 plugins/eva/tests/builtins/wcslen.0 plugins/eva/tests/float/backward_cast_infinity.0 plugins/eva/tests/float/const.0 plugins/eva/tests/float/conv.0 plugins/eva/tests/float/div.0 plugins/eva/tests/numerors/numerors.0 plugins/eva/tests/secure_flow/loop3.0 plugins/eva/tests/secure_flow/loop4.0 plugins/eva/tests/secure_flow/loop5.0 plugins/eva/tests/secure_flow/malloc3.0 plugins/eva/tests/value/alias.5 plugins/eva/tests/value/cast.0 plugins/eva/tests/value/deep_conditionals.0 plugins/eva/tests/value/equality.0 plugins/eva/tests/value/gauges.0 plugins/eva/tests/value/local.0 plugins/eva/tests/value/multi_taint.0 plugins/eva/tests/value/overflow_cast_float_int.0 plugins/eva/tests/value/ptr_relation.1 plugins/eva/tests/value/ptr_relation.2 plugins/eva/tests/value/small_conditionals.0 plugins/eva/tests/value/summary.3 plugins/eva/tests/value/taint.0 plugins/impact/tests/impact/loop2.0 plugins/pdg/tests/pdg/top_pdg_input.0 plugins/rte/tests/basic/float_to_int.0 plugins/rte/tests/basic/precond.0 plugins/rte/tests/manual/float.0 plugins/wp/tests/wp_tip/split.0 tests/libc/float_gcc_builtins.3 tests/libc/float_gcc_builtins.4 tests/libc/string_c.0 tests/misc/booleans.0 tests/misc/help-messages.8 tests/pretty_printing/annotations.0 tests/spec/abrupt.0 tests/spec/behavior_assert.0 tests/spec/bts0283.0 tests/spec/statement_behavior.0 v4_patch v5_patch v6_patch wp_full_v8_patch wp_gap_v9_patch"
+    "identifiers": "cil_acsl_full_v8_patch engine_patch eva_core_v7_patch eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch non_eva_patch plugins/aorai/tests/ya/test_factorial.0 plugins/e-acsl/tests/acsl-rte/gen_rte.0.c plugins/e-acsl/tests/acsl-rte/rte.0 plugins/e-acsl/tests/arith/gen_neg_rte_int.0.c plugins/e-acsl/tests/arith/gen_rationals.0.c plugins/e-acsl/tests/arith/neg_rte_int.0 plugins/e-acsl/tests/arith/rationals.0 plugins/e-acsl/tests/bts/gen_issue-eacsl-172.0.c plugins/e-acsl/tests/bts/issue-eacsl-172.0 plugins/e-acsl/tests/constructs/functions.0 plugins/e-acsl/tests/constructs/gen_functions.0.c plugins/e-acsl/tests/constructs/gen_let.0.c plugins/e-acsl/tests/constructs/let.0 plugins/e-acsl/tests/format/gen_printf.0.c plugins/e-acsl/tests/format/printf.0 plugins/e-acsl/tests/libc/gen_str.0.c plugins/e-acsl/tests/libc/str.0 plugins/eva/tests/builtins/memchr.0 plugins/eva/tests/builtins/memset.0 plugins/eva/tests/builtins/strchr.0 plugins/eva/tests/builtins/strlen.0 plugins/eva/tests/builtins/strnlen2.0 plugins/eva/tests/builtins/wcslen.0 plugins/eva/tests/float/const.0 plugins/eva/tests/float/conv.0 plugins/eva/tests/float/div.0 plugins/eva/tests/numerors/numerors.0 plugins/eva/tests/secure_flow/loop3.0 plugins/eva/tests/secure_flow/loop4.0 plugins/eva/tests/secure_flow/loop5.0 plugins/eva/tests/secure_flow/malloc3.0 plugins/eva/tests/value/alias.5 plugins/eva/tests/value/cast.0 plugins/eva/tests/value/deep_conditionals.0 plugins/eva/tests/value/equality.0 plugins/eva/tests/value/gauges.0 plugins/eva/tests/value/local.0 plugins/eva/tests/value/multi_taint.0 plugins/eva/tests/value/overflow_cast_float_int.0 plugins/eva/tests/value/ptr_relation.1 plugins/eva/tests/value/ptr_relation.2 plugins/eva/tests/value/small_conditionals.0 plugins/eva/tests/value/summary.3 plugins/eva/tests/value/taint.0 plugins/impact/tests/impact/loop2.0 plugins/pdg/tests/pdg/top_pdg_input.0 plugins/rte/tests/basic/float_to_int.0 plugins/rte/tests/basic/precond.0 plugins/rte/tests/manual/float.0 plugins/wp/tests/wp_tip/split.0 tests/libc/float_gcc_builtins.3 tests/libc/float_gcc_builtins.4 tests/libc/string_c.0 tests/misc/booleans.0 tests/misc/help-messages.8 tests/pretty_printing/annotations.0 tests/spec/abrupt.0 tests/spec/behavior_assert.0 tests/spec/bts0283.0 tests/spec/statement_behavior.0 v4_patch v5_patch v6_patch wp_full_v8_patch wp_gap_v9_patch"
    }
   },
   "attribution.identifiers.oracle-run": {
@@ -164,7 +164,7 @@
    "kind": "computed",
    "source": "ledger/ablation.json, ledger/ablation_tier2.json",
    "value": {
-    "identifiers": "438c6df4c2 9cc2d11373 bf6e752019 cil_acsl_full_v8_patch d3b2d077af engine_patch eva_core_v7_patch eva_domains eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch hptmap_kernel_patch kernel_patch kernel_v11_patch non_eva_patch upstream-9cc2d11373 v4_patch v5_patch v6_patch verified-main wp_full_v8_patch wp_gap_v9_patch"
+    "identifiers": "4215c74c58 438c6df4c2 861727a356 88bc8c268c cil_acsl_full_v8_patch engine_patch eva_core_v7_patch eva_domains eva_ext_patch eva_gap_v9_patch eva_tail_v10_patch glue_v10_patch hptmap_kernel_patch kernel_patch kernel_v11_patch non_eva_patch upstream-861727a356 v4_patch v5_patch v6_patch verified-main wp_full_v8_patch wp_gap_v9_patch"
    }
   },
   "attribution.identifiers.oracle-tier2": {
@@ -180,7 +180,7 @@
    "kind": "computed",
    "source": "ledger/ablation.json, ledger/ablation_tier2.json",
    "value": {
-    "identifiers": "#127 #182 #260 #262 #48 cil_acsl_full_v8_patch eva_core_v7_patch eva_ext_patch eva_gap_v9_patch kernel_v11_patch plugins/acsl-importer/tests/basic/unroll_loops.12 plugins/acsl-importer/tests/basic/unroll_loops.7 plugins/acsl-importer/tests/basic/unroll_loops.8 plugins/acsl-importer/tests/basic/unroll_loops.9 plugins/constant_propagation/tests/constant_propagation/const_globals.0 plugins/e-acsl/tests/acsl-rte/rte.0 plugins/e-acsl/tests/arith/arith.0 plugins/e-acsl/tests/arith/arith.1 plugins/e-acsl/tests/arith/bitwise.0 plugins/e-acsl/tests/arith/cast.0 plugins/e-acsl/tests/arith/comparison.0 plugins/e-acsl/tests/arith/comparison.1 plugins/e-acsl/tests/arith/extended_quantifiers.0 plugins/e-acsl/tests/arith/extended_quantifiers.1 plugins/e-acsl/tests/arith/gen_arith.0.c plugins/e-acsl/tests/arith/gen_arith.1.c plugins/e-acsl/tests/arith/gen_bitwise.0.c plugins/e-acsl/tests/arith/gen_cast.0.c plugins/e-acsl/tests/arith/gen_comparison.0.c plugins/e-acsl/tests/arith/gen_comparison.1.c plugins/e-acsl/tests/arith/gen_extended_quantifiers.0.c plugins/e-acsl/tests/arith/gen_extended_quantifiers.1.c plugins/e-acsl/tests/arith/gen_let.1.c plugins/e-acsl/tests/arith/gen_longlong.0.c plugins/e-acsl/tests/arith/let.0 plugins/e-acsl/tests/arith/let.1 plugins/e-acsl/tests/arith/longlong.0 plugins/e-acsl/tests/arith/rationals.0 plugins/e-acsl/tests/bts/bts2192.0 plugins/e-acsl/tests/bts/bts2252.0 plugins/e-acsl/tests/bts/bts2386.0 plugins/e-acsl/tests/bts/gen_bts2252.0.c plugins/e-acsl/tests/bts/gen_bts2386.0.c plugins/e-acsl/tests/bts/gen_issue-eacsl-177.0.c plugins/e-acsl/tests/bts/issue-eacsl-172.0 plugins/e-acsl/tests/bts/issue-eacsl-177.0 plugins/e-acsl/tests/bts/issue-eacsl-40.0 plugins/e-acsl/tests/bts/issue69.0 plugins/e-acsl/tests/builtin/gen_strcat.0.c plugins/e-acsl/tests/builtin/gen_strcmp.0.c plugins/e-acsl/tests/builtin/gen_strcpy.0.c plugins/e-acsl/tests/builtin/gen_strlen.0.c plugins/e-acsl/tests/builtin/strcat.0 plugins/e-acsl/tests/builtin/strcmp.0 plugins/e-acsl/tests/builtin/strcpy.0 plugins/e-acsl/tests/builtin/strlen.0 plugins/e-acsl/tests/concurrency/gen_parallel_threads.0.c plugins/e-acsl/tests/concurrency/gen_sequential_threads.0.c plugins/e-acsl/tests/concurrency/gen_threads_debug.0.c plugins/e-acsl/tests/concurrency/gen_threads_safe_locations.0.c plugins/e-acsl/tests/concurrency/parallel_threads.0 plugins/e-acsl/tests/concurrency/sequential_threads.0 plugins/e-acsl/tests/concurrency/threads_debug.0 plugins/e-acsl/tests/concurrency/threads_safe_locations.0 plugins/e-acsl/tests/constructs/at.0 plugins/e-acsl/tests/constructs/functions.0 plugins/e-acsl/tests/constructs/functions.1 plugins/e-acsl/tests/constructs/gen_at.0.c plugins/e-acsl/tests/constructs/gen_functions.1.c plugins/e-acsl/tests/constructs/gen_printed_data.0.c plugins/e-acsl/tests/constructs/gen_quantif.0.c plugins/e-acsl/tests/constructs/let.0 plugins/e-acsl/tests/constructs/printed_data.0 plugins/e-acsl/tests/constructs/quantif.0 plugins/e-acsl/tests/inductive/contrived.0 plugins/e-acsl/tests/inductive/count.0 plugins/e-acsl/tests/inductive/fibo.0 plugins/e-acsl/tests/inductive/gcd.0 plugins/e-acsl/tests/inductive/gen_add.0.c plugins/e-acsl/tests/inductive/gen_contrived.0.c plugins/e-acsl/tests/inductive/gen_even.0.c plugins/e-acsl/tests/inductive/gen_fibo.0.c plugins/e-acsl/tests/inductive/gen_iFM_esys.0.c plugins/e-acsl/tests/inductive/gen_sign.0.c plugins/e-acsl/tests/inductive/sign.0 plugins/e-acsl/tests/inductive/sum.0 plugins/e-acsl/tests/libc/gen_mem.0.c plugins/e-acsl/tests/libc/mem.0 plugins/e-acsl/tests/memory/call.0 plugins/e-acsl/tests/memory/freeable.0 plugins/e-acsl/tests/memory/gen_call.0.c plugins/e-acsl/tests/memory/gen_freeable.0.c plugins/e-acsl/tests/memory/gen_hidden_malloc.0.c plugins/e-acsl/tests/memory/gen_initialized.0.c plugins/e-acsl/tests/memory/gen_local_var.0.c plugins/e-acsl/tests/memory/gen_mainargs.0.c plugins/e-acsl/tests/memory/gen_memalign.0.c plugins/e-acsl/tests/memory/gen_memsize.0.c plugins/e-acsl/tests/memory/gen_ptr_init.0.c plugins/e-acsl/tests/memory/gen_valid.0.c plugins/e-acsl/tests/memory/gen_valid_alias.0.c plugins/e-acsl/tests/memory/gen_vector.0.c plugins/e-acsl/tests/memory/hidden_malloc.0 plugins/e-acsl/tests/memory/initialized.0 plugins/e-acsl/tests/memory/local_var.0 plugins/e-acsl/tests/memory/mainargs.0 plugins/e-acsl/tests/memory/memalign.0 plugins/e-acsl/tests/memory/memsize.0 plugins/e-acsl/tests/memory/ptr_init.0 plugins/e-acsl/tests/memory/valid.0 plugins/e-acsl/tests/memory/valid_alias.0 plugins/e-acsl/tests/memory/vector.0 plugins/e-acsl/tests/temporal/gen_t_dpointer.0.c plugins/e-acsl/tests/temporal/gen_t_fun_lib.0.c plugins/e-acsl/tests/temporal/gen_t_fun_ptr.0.c plugins/e-acsl/tests/temporal/gen_t_getenv.0.c plugins/e-acsl/tests/temporal/gen_t_global_init.0.c plugins/e-acsl/tests/temporal/gen_t_local_init.0.c plugins/e-acsl/tests/temporal/gen_t_malloc-asan.0.c plugins/e-acsl/tests/temporal/gen_t_malloc.0.c plugins/e-acsl/tests/temporal/gen_t_memcpy.0.c plugins/e-acsl/tests/temporal/gen_t_struct.0.c plugins/e-acsl/tests/temporal/t_dpointer.0 plugins/e-acsl/tests/temporal/t_fun_lib.0 plugins/e-acsl/tests/temporal/t_fun_ptr.0 plugins/e-acsl/tests/temporal/t_getenv.0 plugins/e-acsl/tests/temporal/t_global_init.0 plugins/e-acsl/tests/temporal/t_local_init.0 plugins/e-acsl/tests/temporal/t_malloc-asan.0 plugins/e-acsl/tests/temporal/t_malloc.0 plugins/e-acsl/tests/temporal/t_memcpy.0 plugins/e-acsl/tests/temporal/t_struct.0 plugins/eva/tests/mthread/ccfg_cfg.0.dot plugins/eva/tests/mthread/one_var_multiple_threads_cfg.0.dot plugins/eva/tests/mthread/philo_cfg.0.dot plugins/eva/tests/mthread/simple_cfg.1.dot plugins/eva/tests/mthread/utf8_names_cfg.0.dot plugins/eva/tests/secure_flow/malloc3.0 plugins/eva/tests/value/red_alarms.csv plugins/eva/tests/value/taint.0 plugins/report/tests/report/csv.csv plugins/slicing/tests/slicing/unravel-variance.0 plugins/slicing/tests/slicing/unravel-variance.1 plugins/slicing/tests/slicing/unravel-variance.2 plugins/slicing/tests/slicing/unravel-variance.3 plugins/slicing/tests/slicing/unravel-variance.4 tests/libc/stdio_c.0 tests/misc/machdep.t v4_patch v5_patch v6_patch"
+    "identifiers": "#127 #182 #260 #262 #48 cil_acsl_full_v8_patch eva_core_v7_patch eva_ext_patch eva_gap_v9_patch kernel_v11_patch plugins/acsl-importer/tests/basic/unroll_loops.12 plugins/acsl-importer/tests/basic/unroll_loops.7 plugins/acsl-importer/tests/basic/unroll_loops.8 plugins/acsl-importer/tests/basic/unroll_loops.9 plugins/constant_propagation/tests/constant_propagation/const_globals.0 plugins/e-acsl/tests/acsl-rte/rte.0 plugins/e-acsl/tests/arith/arith.0 plugins/e-acsl/tests/arith/arith.1 plugins/e-acsl/tests/arith/bitwise.0 plugins/e-acsl/tests/arith/cast.0 plugins/e-acsl/tests/arith/comparison.0 plugins/e-acsl/tests/arith/comparison.1 plugins/e-acsl/tests/arith/extended_quantifiers.0 plugins/e-acsl/tests/arith/extended_quantifiers.1 plugins/e-acsl/tests/arith/gen_arith.0.c plugins/e-acsl/tests/arith/gen_arith.1.c plugins/e-acsl/tests/arith/gen_bitwise.0.c plugins/e-acsl/tests/arith/gen_cast.0.c plugins/e-acsl/tests/arith/gen_comparison.0.c plugins/e-acsl/tests/arith/gen_comparison.1.c plugins/e-acsl/tests/arith/gen_extended_quantifiers.0.c plugins/e-acsl/tests/arith/gen_extended_quantifiers.1.c plugins/e-acsl/tests/arith/gen_let.1.c plugins/e-acsl/tests/arith/gen_longlong.0.c plugins/e-acsl/tests/arith/let.0 plugins/e-acsl/tests/arith/let.1 plugins/e-acsl/tests/arith/longlong.0 plugins/e-acsl/tests/arith/rationals.0 plugins/e-acsl/tests/bts/bts2192.0 plugins/e-acsl/tests/bts/bts2252.0 plugins/e-acsl/tests/bts/bts2386.0 plugins/e-acsl/tests/bts/gen_bts2252.0.c plugins/e-acsl/tests/bts/gen_bts2386.0.c plugins/e-acsl/tests/bts/gen_issue-eacsl-177.0.c plugins/e-acsl/tests/bts/issue-eacsl-172.0 plugins/e-acsl/tests/bts/issue-eacsl-177.0 plugins/e-acsl/tests/bts/issue-eacsl-40.0 plugins/e-acsl/tests/bts/issue69.0 plugins/e-acsl/tests/builtin/gen_strcat.0.c plugins/e-acsl/tests/builtin/gen_strcmp.0.c plugins/e-acsl/tests/builtin/gen_strcpy.0.c plugins/e-acsl/tests/builtin/gen_strlen.0.c plugins/e-acsl/tests/builtin/strcat.0 plugins/e-acsl/tests/builtin/strcmp.0 plugins/e-acsl/tests/builtin/strcpy.0 plugins/e-acsl/tests/builtin/strlen.0 plugins/e-acsl/tests/concurrency/gen_parallel_threads.0.c plugins/e-acsl/tests/concurrency/gen_sequential_threads.0.c plugins/e-acsl/tests/concurrency/gen_threads_debug.0.c plugins/e-acsl/tests/concurrency/gen_threads_safe_locations.0.c plugins/e-acsl/tests/concurrency/parallel_threads.0 plugins/e-acsl/tests/concurrency/sequential_threads.0 plugins/e-acsl/tests/concurrency/threads_debug.0 plugins/e-acsl/tests/concurrency/threads_safe_locations.0 plugins/e-acsl/tests/constructs/at.0 plugins/e-acsl/tests/constructs/functions.0 plugins/e-acsl/tests/constructs/functions.1 plugins/e-acsl/tests/constructs/gen_at.0.c plugins/e-acsl/tests/constructs/gen_functions.1.c plugins/e-acsl/tests/constructs/gen_printed_data.0.c plugins/e-acsl/tests/constructs/gen_quantif.0.c plugins/e-acsl/tests/constructs/let.0 plugins/e-acsl/tests/constructs/printed_data.0 plugins/e-acsl/tests/constructs/quantif.0 plugins/e-acsl/tests/inductive/contrived.0 plugins/e-acsl/tests/inductive/count.0 plugins/e-acsl/tests/inductive/fibo.0 plugins/e-acsl/tests/inductive/gcd.0 plugins/e-acsl/tests/inductive/gen_add.0.c plugins/e-acsl/tests/inductive/gen_contrived.0.c plugins/e-acsl/tests/inductive/gen_even.0.c plugins/e-acsl/tests/inductive/gen_fibo.0.c plugins/e-acsl/tests/inductive/gen_iFM_esys.0.c plugins/e-acsl/tests/inductive/gen_sign.0.c plugins/e-acsl/tests/inductive/sign.0 plugins/e-acsl/tests/inductive/sum.0 plugins/e-acsl/tests/libc/gen_mem.0.c plugins/e-acsl/tests/libc/mem.0 plugins/e-acsl/tests/memory/call.0 plugins/e-acsl/tests/memory/freeable.0 plugins/e-acsl/tests/memory/gen_call.0.c plugins/e-acsl/tests/memory/gen_freeable.0.c plugins/e-acsl/tests/memory/gen_hidden_malloc.0.c plugins/e-acsl/tests/memory/gen_initialized.0.c plugins/e-acsl/tests/memory/gen_local_var.0.c plugins/e-acsl/tests/memory/gen_mainargs.0.c plugins/e-acsl/tests/memory/gen_memalign.0.c plugins/e-acsl/tests/memory/gen_memsize.0.c plugins/e-acsl/tests/memory/gen_ptr_init.0.c plugins/e-acsl/tests/memory/gen_valid.0.c plugins/e-acsl/tests/memory/gen_valid_alias.0.c plugins/e-acsl/tests/memory/gen_vector.0.c plugins/e-acsl/tests/memory/hidden_malloc.0 plugins/e-acsl/tests/memory/initialized.0 plugins/e-acsl/tests/memory/local_var.0 plugins/e-acsl/tests/memory/mainargs.0 plugins/e-acsl/tests/memory/memalign.0 plugins/e-acsl/tests/memory/memsize.0 plugins/e-acsl/tests/memory/ptr_init.0 plugins/e-acsl/tests/memory/valid.0 plugins/e-acsl/tests/memory/valid_alias.0 plugins/e-acsl/tests/memory/vector.0 plugins/e-acsl/tests/temporal/gen_t_dpointer.0.c plugins/e-acsl/tests/temporal/gen_t_fun_lib.0.c plugins/e-acsl/tests/temporal/gen_t_fun_ptr.0.c plugins/e-acsl/tests/temporal/gen_t_getenv.0.c plugins/e-acsl/tests/temporal/gen_t_global_init.0.c plugins/e-acsl/tests/temporal/gen_t_local_init.0.c plugins/e-acsl/tests/temporal/gen_t_malloc-asan.0.c plugins/e-acsl/tests/temporal/gen_t_malloc.0.c plugins/e-acsl/tests/temporal/gen_t_memcpy.0.c plugins/e-acsl/tests/temporal/gen_t_struct.0.c plugins/e-acsl/tests/temporal/t_dpointer.0 plugins/e-acsl/tests/temporal/t_fun_lib.0 plugins/e-acsl/tests/temporal/t_fun_ptr.0 plugins/e-acsl/tests/temporal/t_getenv.0 plugins/e-acsl/tests/temporal/t_global_init.0 plugins/e-acsl/tests/temporal/t_local_init.0 plugins/e-acsl/tests/temporal/t_malloc-asan.0 plugins/e-acsl/tests/temporal/t_malloc.0 plugins/e-acsl/tests/temporal/t_memcpy.0 plugins/e-acsl/tests/temporal/t_struct.0 plugins/eva/tests/mthread/ccfg_cfg.0.dot plugins/eva/tests/mthread/one_var_multiple_threads_cfg.0.dot plugins/eva/tests/mthread/philo_cfg.0.dot plugins/eva/tests/mthread/simple_cfg.1.dot plugins/eva/tests/mthread/utf8_names_cfg.0.dot plugins/eva/tests/secure_flow/malloc3.0 plugins/eva/tests/value/red_alarms.csv plugins/eva/tests/value/taint.0 plugins/report/tests/report/csv.csv plugins/slicing/tests/slicing/unravel-variance.0 plugins/slicing/tests/slicing/unravel-variance.1 plugins/slicing/tests/slicing/unravel-variance.2 plugins/slicing/tests/slicing/unravel-variance.3 plugins/slicing/tests/slicing/unravel-variance.4 tests/libc/stdio_c.0 v4_patch v5_patch v6_patch"
    }
   },
   "attribution.mismatch.carried": {
@@ -193,7 +193,7 @@
    "formula": "former entries with no change at their step whose case changes only at steps whose lists do not name it",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 161
+   "value": 158
   },
   "attribution.tier1.layer.cil_acsl_full_v8_patch.another_layer": {
    "formula": "named only by other layers' former lists",
@@ -271,13 +271,13 @@
    "formula": "cases or cram tests with an output that changes at the step",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 8
+   "value": 9
   },
   "attribution.tier1.layer.eva_core_v7_patch.former_without_change": {
    "formula": "keys of the former list with no output that changes at the step",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 72
+   "value": 71
   },
   "attribution.tier1.layer.eva_core_v7_patch.no_case": {
    "formula": "generated outputs changed at the step whose name gives no case",
@@ -295,7 +295,7 @@
    "formula": "of those, named by this layer's former list",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 6
+   "value": 7
   },
   "attribution.tier1.layer.eva_domains.another_layer": {
    "formula": "named only by other layers' former lists",
@@ -625,13 +625,13 @@
    "formula": "named only by other layers' former lists",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 3
+   "value": 2
   },
   "attribution.tier1.layer.v4_patch.changed": {
    "formula": "cases or cram tests with an output that changes at the step",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 32
+   "value": 31
   },
   "attribution.tier1.layer.v4_patch.former_without_change": {
    "formula": "keys of the former list with no output that changes at the step",
@@ -703,7 +703,7 @@
    "formula": "cases or cram tests with an output that changes at the step",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 120
+   "value": 119
   },
   "attribution.tier1.layer.v6_patch.former_without_change": {
    "formula": "keys of the former list with no output that changes at the step",
@@ -721,7 +721,7 @@
    "formula": "named by no former list",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 28
+   "value": 27
   },
   "attribution.tier1.layer.v6_patch.this_layer": {
    "formula": "of those, named by this layer's former list",
@@ -805,7 +805,7 @@
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 2.1
+   "value": 33.8
   },
   "attribution.tier1.step0.generated": {
    "formula": "generated outputs of step 0 compared",
@@ -835,7 +835,7 @@
    "formula": "result logs of step 0",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 6624
+   "value": 6632
   },
   "attribution.tier1.step0.logs_differ": {
    "formula": "step 0 logs that differ from their oracles",
@@ -853,7 +853,7 @@
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 97.9
+   "value": 105.5
   },
   "attribution.tier1.step0.return_codes": {
    "formula": "cases whose command ptests reports as failed",
@@ -865,7 +865,7 @@
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 39.7
+   "value": 42.7
   },
   "attribution.tier1.step1.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -883,7 +883,7 @@
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 93.6
+   "value": 99.5
   },
   "attribution.tier1.step1.return_codes": {
    "formula": "cases whose command ptests reports as failed",
@@ -895,7 +895,7 @@
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 11.9
+   "value": 13.0
   },
   "attribution.tier1.step10.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -907,25 +907,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 338
+   "value": 337
   },
   "attribution.tier1.step10.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 33.5
+   "value": 37.9
   },
   "attribution.tier1.step10.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 1
+   "value": 0
   },
   "attribution.tier1.step11.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 10.5
+   "value": 11.3
   },
   "attribution.tier1.step11.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -937,25 +937,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 346
+   "value": 345
   },
   "attribution.tier1.step11.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 322.8
+   "value": 402.6
   },
   "attribution.tier1.step11.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 2
+   "value": 1
   },
   "attribution.tier1.step12.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 12.8
+   "value": 14.2
   },
   "attribution.tier1.step12.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -967,25 +967,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 357
+   "value": 356
   },
   "attribution.tier1.step12.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 326.5
+   "value": 395.6
   },
   "attribution.tier1.step12.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 2
+   "value": 1
   },
   "attribution.tier1.step13.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 42.3
+   "value": 44.1
   },
   "attribution.tier1.step13.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -997,25 +997,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 359
+   "value": 358
   },
   "attribution.tier1.step13.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 325.9
+   "value": 448.9
   },
   "attribution.tier1.step13.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 2
+   "value": 1
   },
   "attribution.tier1.step14.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 25.7
+   "value": 28.5
   },
   "attribution.tier1.step14.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1027,19 +1027,19 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 359
+   "value": 358
   },
   "attribution.tier1.step14.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 322.0
+   "value": 374.5
   },
   "attribution.tier1.step14.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 2
+   "value": 1
   },
   "attribution.tier1.step15.build_seconds": {
    "formula": "wall time of the build in this run",
@@ -1057,25 +1057,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 359
+   "value": 358
   },
   "attribution.tier1.step15.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 328.3
+   "value": 353.4
   },
   "attribution.tier1.step15.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 2
+   "value": 1
   },
   "attribution.tier1.step16.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 9.8
+   "value": 9.7
   },
   "attribution.tier1.step16.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1087,25 +1087,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 359
+   "value": 358
   },
   "attribution.tier1.step16.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 313.3
+   "value": 327.8
   },
   "attribution.tier1.step16.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 2
+   "value": 1
   },
   "attribution.tier1.step17.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 9.8
+   "value": 9.4
   },
   "attribution.tier1.step17.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1117,25 +1117,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 359
+   "value": 358
   },
   "attribution.tier1.step17.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 14.5
+   "value": 14.2
   },
   "attribution.tier1.step17.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 2
+   "value": 1
   },
   "attribution.tier1.step2.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 25.2
+   "value": 26.7
   },
   "attribution.tier1.step2.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1153,7 +1153,7 @@
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 93.8
+   "value": 106.1
   },
   "attribution.tier1.step2.return_codes": {
    "formula": "cases whose command ptests reports as failed",
@@ -1165,7 +1165,7 @@
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 41.6
+   "value": 43.4
   },
   "attribution.tier1.step3.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1183,7 +1183,7 @@
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 97.5
+   "value": 107.6
   },
   "attribution.tier1.step3.return_codes": {
    "formula": "cases whose command ptests reports as failed",
@@ -1195,7 +1195,7 @@
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 46.0
+   "value": 46.5
   },
   "attribution.tier1.step4.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1207,25 +1207,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 73
+   "value": 72
   },
   "attribution.tier1.step4.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 98.8
+   "value": 101.5
   },
   "attribution.tier1.step4.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 1
+   "value": 0
   },
   "attribution.tier1.step5.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 42.9
+   "value": 44.1
   },
   "attribution.tier1.step5.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1237,25 +1237,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 172
+   "value": 171
   },
   "attribution.tier1.step5.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 99.0
+   "value": 102.3
   },
   "attribution.tier1.step5.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 1
+   "value": 0
   },
   "attribution.tier1.step6.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 42.8
+   "value": 43.5
   },
   "attribution.tier1.step6.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1267,25 +1267,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 172
+   "value": 171
   },
   "attribution.tier1.step6.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 344.5
+   "value": 395.2
   },
   "attribution.tier1.step6.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 1
+   "value": 0
   },
   "attribution.tier1.step7.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 41.6
+   "value": 46.4
   },
   "attribution.tier1.step7.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1297,25 +1297,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 290
+   "value": 288
   },
   "attribution.tier1.step7.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 328.9
+   "value": 381.9
   },
   "attribution.tier1.step7.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 1
+   "value": 0
   },
   "attribution.tier1.step8.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 26.0
+   "value": 29.2
   },
   "attribution.tier1.step8.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1327,25 +1327,25 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 316
+   "value": 314
   },
   "attribution.tier1.step8.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 324.9
+   "value": 380.6
   },
   "attribution.tier1.step8.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 1
+   "value": 0
   },
   "attribution.tier1.step9.build_seconds": {
    "formula": "wall time of the build in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 26.1
+   "value": 27.9
   },
   "attribution.tier1.step9.installed_plugins": {
    "formula": "plug-ins dune installed at the step",
@@ -1357,19 +1357,19 @@
    "formula": "oracles ptests reports as differing",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 323
+   "value": 322
   },
   "attribution.tier1.step9.ptests_seconds": {
    "formula": "wall time of ptests in this run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 330.0
+   "value": 397.1
   },
   "attribution.tier1.step9.return_codes": {
    "formula": "cases whose command ptests reports as failed",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": 1
+   "value": 0
   },
   "attribution.tier1.suites": {
    "formula": "upstream test suites run at every step",
@@ -1381,7 +1381,7 @@
    "formula": "date of the Tier 1 run",
    "kind": "computed",
    "source": "ledger/ablation.json",
-   "value": "2026-12-14"
+   "value": "2026-12-15"
   },
   "attribution.tier2.100.credited": {
    "formula": "cases credited to the issue that differ at the last step",

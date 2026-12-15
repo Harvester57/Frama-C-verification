@@ -75,18 +75,27 @@ generated() {
 # generator): kept under /tmp/out/promoted/<k>/, listed in promoted<k>.txt, then set back to the state
 # that was checked, so that the next step's tree is checked alone. Dune promotes them again when it builds.
 restore_promoted() {
-  local k=$1 p
-  git status --porcelain --untracked-files=all > "$OUT/promoted$k.txt"
+  local k=$1 line xy p
+  git status --porcelain --no-renames --untracked-files=all > "$OUT/promoted$k.txt"
   [ -s "$OUT/promoted$k.txt" ] || { rm -f "$OUT/promoted$k.txt"; return 0; }
-  while IFS= read -r p; do
-    p=${p:3}
+  while IFS= read -r line; do
+    xy=${line:0:2}
+    case "${xy:1:1}" in
+      " "|!) continue ;;
+    esac
+    p=${line:3}
     mkdir -p "$OUT/promoted/$k/$(dirname "$p")"
     cp -p "$p" "$OUT/promoted/$k/$p" 2> /dev/null || true
   done < "$OUT/promoted$k.txt"
   git checkout -q -- . && git clean -q -f -- . > /dev/null
 }
 
-tar xmf "$W/overlay.tar" -C "$SRC"
+if [ -s "$W/overlay_delete.txt" ]; then
+  while IFS= read -r p; do [ -n "$p" ] && rm -f "$SRC/$p"; done < "$W/overlay_delete.txt"
+fi
+if [ -s "$W/overlay.tar" ]; then
+  tar xmf "$W/overlay.tar" -C "$SRC"
+fi
 run_step 0 "$(field "s['base_name']")" "$(field "s['base_tree']")" || { echo stopped-at-0 > "$OUT/status.txt"; exit 0; }
 n=$(field "len(s['steps'])")
 for k in $(seq 1 "$n"); do

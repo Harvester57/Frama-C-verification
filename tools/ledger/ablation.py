@@ -46,7 +46,13 @@ ROOT = HERE.parents[1]
 SCRIPT = HERE / "ablation_tier1.sh"
 RECORD = ROOT / "ledger" / "ablation.json"
 SRC_IN_IMAGE = "/home/opam/frama-c"
-EXCLUDED = ("verified/", ".github/", "README.md")
+EXCLUDED = (
+    "verified/",
+    ".github/",
+    "README.md",
+    "plugins/wp/share/why3/frama_c_wp/membytes_be.mlw",
+    "plugins/wp/share/why3/frama_c_wp/membytes_le.mlw",
+)
 EXCLUDED_SUITES = {
     "plugins/wp/tests/wp_manual": "its only test, manual.i, is DONTRUN outside config_qualif, so the "
     "default config defines no ptests_config alias there and dune exits 1 when it is named",
@@ -180,13 +186,34 @@ def stage(fork: Path, target: str, image: str, out: Path) -> None:
     for d in (work_in / "steps", tool, out / "ver"):
         d.mkdir(parents=True)
 
-    # Overlay from the image's tree to the upstream base: modified files only.
-    status = git(fork, "diff", "--name-status", facts["commit"], base).splitlines()
-    if any(not s.startswith("M\t") for s in status):
-        raise SystemExit("the image's tree and the upstream base differ by more than modified files")
-    names = [s.split("\t", 1)[1] for s in status]
-    with open(work_in / "overlay.tar", "wb") as f:
-        subprocess.run(["git", "-C", str(fork), "archive", "--format=tar", base, "--", *names], stdout=f, check=True)
+    # Overlay from the image's tree to the upstream base: added/modified files in overlay.tar,
+    # deleted files in overlay_delete.txt (checked by exact git write-tree hash at step 0).
+    status = git(fork, "diff", "--no-renames", "--name-status", facts["commit"], base).splitlines()
+    bad = [s for s in status if not s.startswith(("A\t", "M\t", "D\t"))]
+    if bad:
+        raise SystemExit(f"unexpected diff status between image and upstream base: {bad[:5]}")
+    add_mod = [s.split("\t", 1)[1] for s in status if s.startswith(("A\t", "M\t"))]
+    deleted = [s.split("\t", 1)[1] for s in status if s.startswith("D\t")]
+    names = add_mod + deleted
+    (work_in / "overlay_delete.txt").write_text(
+        ("\n".join(deleted) + "\n") if deleted else "", encoding="utf-8", newline="\n"
+    )
+    if add_mod:
+        # Build overlay.tar directly via git ls-tree + git show instead of `git archive`
+        # so paths marked `export-ignore` in Frama-C's .gitattributes (e.g. /doc/**) are kept.
+        modes: dict[str, int] = {}
+        for line in git(fork, "ls-tree", "-r", base, "--", *add_mod).splitlines():
+            meta, path = line.split("\t", 1)
+            modes[path] = 0o755 if meta.split()[0] == "100755" else 0o644
+        with tarfile.open(work_in / "overlay.tar", "w") as tf:
+            for path in add_mod:
+                blob = git(fork, "show", f"{base}:{path}", binary=True)
+                ti = tarfile.TarInfo(name=path)
+                ti.size = len(blob)
+                ti.mode = modes.get(path, 0o644)
+                tf.addfile(ti, io.BytesIO(blob))
+    else:
+        (work_in / "overlay.tar").write_bytes(b"")
     base_tree = git(fork, "rev-parse", f"{base}^{{tree}}").strip()
 
     # Suites of the fork's assessment.
@@ -678,6 +705,16 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
                 "computed_not_reported": sorted(computed - said),
             }
 
+    prev_record: dict[str, Any] = {}
+    prev_p = subprocess.run(
+        ["git", "-C", str(ROOT), "show", "HEAD:ledger/ablation.json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if prev_p.returncode == 0:
+        prev_record = json.loads(prev_p.stdout)
+
     def file_of(layer: str) -> dict[str, list[int]] | None:
         p = subprocess.run(
             [
@@ -691,7 +728,16 @@ def compare(out: Path, fork: Path) -> dict[str, Any]:
             text=True,
             encoding="utf-8",
         )
-        return classification_issues(json.loads(p.stdout)) if p.returncode == 0 else None
+        if p.returncode != 0:
+            return None
+        data = json.loads(p.stdout)
+        # Once Step 7 has replaced the hand-written classification files with generated ones,
+        # keep the former hand-written lists recorded in HEAD:ledger/ablation.json.
+        if isinstance(data, dict) and "classifications" in data:
+            if layer == "unified_patch":
+                return prev_record.get("unified_patch_issues")
+            return prev_record.get("file_issues", {}).get(layer)
+        return classification_issues(data)
 
     patch_layers = [s["name"] for s in steps_json["steps"] if s["name"] != "eva_domains"]
     issues_in = {n: file_of(n) for n in patch_layers + ["unified_patch"]}
