@@ -1815,11 +1815,11 @@
    "kind": "relayed",
    "source": "cvalue-verified/rocq/rocq_report.json",
    "value": {
-    "audited": "587",
-    "closed": "497",
+    "audited": "667",
+    "closed": "576",
     "reals_and_compcert": "n/r",
-    "reals_only": "90",
-    "theorems": "587",
+    "reals_only": "91",
+    "theorems": "667",
     "unexpected": "0"
    }
   },
@@ -1958,11 +1958,11 @@
    "kind": "relayed",
    "source": "fval-verified/rocq/rocq_report.json",
    "value": {
-    "audited": "203",
-    "closed": "113",
+    "audited": "226",
+    "closed": "135",
     "reals_and_compcert": "n/r",
-    "reals_only": "90",
-    "theorems": "242",
+    "reals_only": "91",
+    "theorems": "265",
     "unexpected": "0"
    }
   },
@@ -1984,11 +1984,11 @@
    "kind": "relayed",
    "source": "hptmap-verified/diff/rocq_report.json",
    "value": {
-    "audited": "130",
-    "closed": "130",
+    "audited": "133",
+    "closed": "133",
     "reals_and_compcert": "n/r",
     "reals_only": "n/r",
-    "theorems": "130",
+    "theorems": "133",
     "unexpected": "0"
    }
   },
@@ -2023,11 +2023,11 @@
    "kind": "relayed",
    "source": "ival-verified/rocq/rocq_report.json",
    "value": {
-    "audited": "176",
-    "closed": "176",
+    "audited": "178",
+    "closed": "178",
     "reals_and_compcert": "n/r",
     "reals_only": "n/r",
-    "theorems": "174",
+    "theorems": "176",
     "unexpected": "0"
    }
   },
@@ -2101,11 +2101,11 @@
    "kind": "relayed",
    "source": "model-verified/rocq/rocq_report.json",
    "value": {
-    "audited": "405",
-    "closed": "398",
+    "audited": "470",
+    "closed": "463",
     "reals_and_compcert": "n/r",
     "reals_only": "7",
-    "theorems": "405",
+    "theorems": "470",
     "unexpected": "0"
    }
   },
@@ -2179,11 +2179,11 @@
    "kind": "relayed",
    "source": "offsetmap-verified/rocq/rocq_report.json",
    "value": {
-    "audited": "269",
-    "closed": "262",
+    "audited": "278",
+    "closed": "271",
     "reals_and_compcert": "n/r",
     "reals_only": "7",
-    "theorems": "269",
+    "theorems": "278",
     "unexpected": "0"
    }
   },
@@ -2331,13 +2331,13 @@
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 9048
+   "value": 9230
   },
   "audit.total.closed": {
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 7585
+   "value": 7765
   },
   "audit.total.stdlib_reals_and_compcert": {
    "formula": "sum of the relayed column",
@@ -2349,13 +2349,13 @@
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 1270
+   "value": 1272
   },
   "audit.total.theorems_reported": {
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 8942
+   "value": 9124
   },
   "audit.total.unexpected": {
    "formula": "sum of the relayed column",
@@ -3705,11 +3705,11 @@
    "value": {
     "catalog_rows": 10,
     "dropin_layers": 3,
-    "lemmas": 305,
+    "lemmas": 310,
     "number": 4,
-    "other_kinds": 0,
-    "roots": 165,
-    "theorems": 587,
+    "other_kinds": 7,
+    "roots": 91,
+    "theorems": 667,
     "upstream_models": 0
    }
   },
@@ -3874,7 +3874,7 @@
     "number": 2,
     "other_kinds": 0,
     "roots": 55,
-    "theorems": 242,
+    "theorems": 265,
     "upstream_models": 0
    }
   },
@@ -3904,7 +3904,7 @@
     "number": 47,
     "other_kinds": 0,
     "roots": 32,
-    "theorems": 130,
+    "theorems": 133,
     "upstream_models": 0
    }
   },
@@ -3949,7 +3949,7 @@
     "number": 1,
     "other_kinds": 1,
     "roots": 34,
-    "theorems": 174,
+    "theorems": 176,
     "upstream_models": 0
    }
   },
@@ -4034,12 +4034,12 @@
    "source": "ledger/stages/model-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 11,
-    "dropin_layers": 2,
+    "dropin_layers": 3,
     "lemmas": 403,
     "number": 6,
     "other_kinds": 0,
-    "roots": 167,
-    "theorems": 405,
+    "roots": 57,
+    "theorems": 470,
     "upstream_models": 0
    }
   },
@@ -4129,7 +4129,7 @@
     "number": 3,
     "other_kinds": 0,
     "roots": 55,
-    "theorems": 269,
+    "theorems": 278,
     "upstream_models": 0
    }
   },
@@ -5743,7 +5743,7 @@
    "formula": "`Extract Constant`, `Extract Inlined Constant` and `Extract Inductive` commands outside comments",
    "kind": "computed",
    "source": "**/*.v",
-   "value": 6937
+   "value": 7163
   },
   "extraction.distinct": {
    "formula": "distinct pairs of a Rocq definition and an OCaml text; an inductive type gives one pair per constructor and one for its match function",
@@ -5755,7 +5755,7 @@
    "formula": "tracked Rocq files holding an extraction directive",
    "kind": "computed",
    "source": "**/*.v",
-   "value": 63
+   "value": 65
   },
   "extraction.finding_definitions": {
    "formula": "distinct Rocq definitions among the recorded uses",
@@ -5785,7 +5785,7 @@
    "formula": "extraction files that require this library",
    "kind": "computed",
    "source": "ledger/extraction_realizations.json",
-   "value": 63
+   "value": 65
   },
   "extraction.library.ExtrOcamlNativeString": {
    "formula": "extraction files that require this library",
@@ -6475,13 +6475,13 @@
    "formula": "functions of the extracted modules called in an analysis that are no exported operation of their stage",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 123
+   "value": 112
   },
   "liveness.class.A1": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 95
+   "value": 55
   },
   "liveness.class.A2": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -6493,13 +6493,13 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 329
+   "value": 255
   },
   "liveness.class.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 1684
+   "value": 1489
   },
   "liveness.class.D": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -6511,13 +6511,13 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 614
+   "value": 739
   },
   "liveness.counted_under_another_name": {
    "formula": "operations that extraction defines as another top-level function of their module, counted under that name",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 41
+   "value": 31
   },
   "liveness.coverage.cap": {
    "formula": "`distinct_inputs_cap_per_process` field",
@@ -6673,13 +6673,13 @@
    "formula": "class C operations that no analysis calls across their interface",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 1559
+   "value": 1364
   },
   "liveness.single_input": {
    "formula": "operations of classes A1, A2 and B whose counted calls in analyses all had the same argument hash",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 91
+   "value": 90
   },
   "liveness.stage.acsl-typing-verified": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -6798,15 +6798,15 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 12,
+    "A1": 0,
     "A2": 0,
-    "B": 54,
-    "C": 90,
+    "B": 0,
+    "C": 0,
     "D": 0,
-    "called_not_exported": 10,
-    "operations": 165,
-    "single_input": 1,
-    "unmeasured": 9
+    "called_not_exported": 0,
+    "operations": 91,
+    "single_input": 0,
+    "unmeasured": 91
    }
   },
   "liveness.stage.domain-product-verified": {
@@ -7150,15 +7150,15 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 28,
+    "A1": 0,
     "A2": 0,
-    "B": 20,
-    "C": 105,
+    "B": 0,
+    "C": 0,
     "D": 0,
-    "called_not_exported": 1,
-    "operations": 167,
+    "called_not_exported": 0,
+    "operations": 57,
     "single_input": 0,
-    "unmeasured": 14
+    "unmeasured": 57
    }
   },
   "liveness.stage.mthread-verified": {
@@ -7491,7 +7491,7 @@
    "formula": "stages with at least one class C operation",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 38
+   "value": 36
   },
   "liveness.stages_with_class_c_not_replayed": {
    "formula": "of those, stages whose differential script has no passed replay on its current inputs",
@@ -7563,13 +7563,13 @@
    "formula": "identifiers named in each stage's Extraction command",
    "kind": "computed",
    "source": "*/rocq/Extract.v",
-   "value": 3224
+   "value": 3040
   },
   "operations.stage_operation_roots": {
    "formula": "roots minus upstream-model roots",
    "kind": "computed",
    "source": "*/rocq/Extract.v",
-   "value": 2722
+   "value": 2538
   },
   "operations.upstream_model_roots": {
    "formula": "roots whose name contains `upstream` or `buggy`",
@@ -8290,53 +8290,17 @@
    "source": "cil-verified/rocq/Extract.v",
    "value": 11
   },
-  "scope.cvalue-verified.liveness.A1": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 12
-  },
-  "scope.cvalue-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 54
-  },
-  "scope.cvalue-verified.liveness.C": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 90
-  },
-  "scope.cvalue-verified.liveness.called_not_exported": {
-   "formula": "functions of the stage's extracted modules called in an analysis that are no exported operation",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 10
-  },
-  "scope.cvalue-verified.liveness.single_input": {
-   "formula": "operations of classes A1, A2 and B whose counted calls in analyses all had the same argument hash",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 1
-  },
-  "scope.cvalue-verified.liveness.unmeasured": {
-   "formula": "stage operations that are constants or that the measurement cannot see",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 9
-  },
   "scope.cvalue-verified.operations": {
    "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
    "kind": "computed",
    "source": "cvalue-verified/rocq/Extract.v",
-   "value": 165
+   "value": 91
   },
   "scope.cvalue-verified.replay.differential.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-14"
+   "value": "2026-12-15"
   },
   "scope.cvalue-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -8348,7 +8312,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-15"
   },
   "scope.cvalue-verified.rocq/CvalTypes.v.base_set": {
    "formula": "constructors of the declaration `base_set`",
@@ -9954,47 +9918,17 @@
    "source": "memexec-verified/rocq/Extract.v",
    "value": 3
   },
-  "scope.model-verified.liveness.A1": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 28
-  },
-  "scope.model-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 20
-  },
-  "scope.model-verified.liveness.C": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 105
-  },
-  "scope.model-verified.liveness.called_not_exported": {
-   "formula": "functions of the stage's extracted modules called in an analysis that are no exported operation",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 1
-  },
-  "scope.model-verified.liveness.unmeasured": {
-   "formula": "stage operations that are constants or that the measurement cannot see",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 14
-  },
   "scope.model-verified.operations": {
    "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
    "kind": "computed",
    "source": "model-verified/rocq/Extract.v",
-   "value": 167
+   "value": 57
   },
   "scope.model-verified.replay.differential.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-14"
+   "value": "2026-12-15"
   },
   "scope.model-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -10006,7 +9940,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-15"
   },
   "scope.model-verified.rocq/ModelTypes.v.lmap_bitwise": {
    "formula": "constructors of the declaration `lmap_bitwise`",
@@ -11598,6 +11532,15 @@
     "theorems": 148
    }
   },
+  "self_report.computed.cvalue-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
+   "kind": "computed",
+   "source": "cvalue-verified/rocq/Extract.v and cvalue-verified/**/*.v",
+   "value": {
+    "roots": 91,
+    "theorems": 667
+   }
+  },
   "self_report.computed.domain-product-verified": {
    "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
@@ -11649,7 +11592,7 @@
    "source": "fval-verified/rocq/Extract.v and fval-verified/**/*.v",
    "value": {
     "roots": 55,
-    "theorems": 242
+    "theorems": 265
    }
   },
   "self_report.computed.gauges-verified": {
@@ -11667,7 +11610,7 @@
    "source": "hptmap-verified/rocq/Extract.v and hptmap-verified/**/*.v",
    "value": {
     "roots": 32,
-    "theorems": 130
+    "theorems": 133
    }
   },
   "self_report.computed.init-scoping-verified": {
@@ -11694,7 +11637,7 @@
    "source": "ival-verified/rocq/Extract.v and ival-verified/**/*.v",
    "value": {
     "roots": 34,
-    "theorems": 174
+    "theorems": 176
    }
   },
   "self_report.computed.memexec-verified": {
@@ -11711,8 +11654,8 @@
    "kind": "computed",
    "source": "model-verified/rocq/Extract.v and model-verified/**/*.v",
    "value": {
-    "roots": 167,
-    "theorems": 405
+    "roots": 57,
+    "theorems": 470
    }
   },
   "self_report.computed.multidim-glue-verified": {
@@ -11748,7 +11691,7 @@
    "source": "offsetmap-verified/rocq/Extract.v and offsetmap-verified/**/*.v",
    "value": {
     "roots": 55,
-    "theorems": 269
+    "theorems": 278
    }
   },
   "self_report.computed.partitioning-verified": {
@@ -11856,6 +11799,15 @@
     "theorems": 148
    }
   },
+  "self_report.relayed.cvalue-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "cvalue-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 165,
+    "theorems": 667
+   }
+  },
   "self_report.relayed.domain-product-verified": {
    "formula": "fields `exported_operations_count` and `theorem_count`",
    "kind": "relayed",
@@ -11907,7 +11859,7 @@
    "source": "fval-verified/rocq/rocq_report.json",
    "value": {
     "operations": "not stated",
-    "theorems": 242
+    "theorems": 265
    }
   },
   "self_report.relayed.gauges-verified": {
@@ -11925,7 +11877,7 @@
    "source": "hptmap-verified/diff/rocq_report.json",
    "value": {
     "operations": "not stated",
-    "theorems": 130
+    "theorems": 133
    }
   },
   "self_report.relayed.init-scoping-verified": {
@@ -11952,7 +11904,7 @@
    "source": "ival-verified/rocq/rocq_report.json",
    "value": {
     "operations": "not stated",
-    "theorems": 174
+    "theorems": 176
    }
   },
   "self_report.relayed.memexec-verified": {
@@ -11970,7 +11922,7 @@
    "source": "model-verified/rocq/rocq_report.json",
    "value": {
     "operations": 166,
-    "theorems": 405
+    "theorems": 470
    }
   },
   "self_report.relayed.multidim-glue-verified": {
@@ -12006,7 +11958,7 @@
    "source": "offsetmap-verified/rocq/rocq_report.json",
    "value": {
     "operations": 117,
-    "theorems": 269
+    "theorems": 278
    }
   },
   "self_report.relayed.partitioning-verified": {
@@ -12076,7 +12028,7 @@
    "formula": "stages whose report states an operation or Theorem count other than the computed one, or states no operation count",
    "kind": "computed",
    "source": "ledger/stages/*.json",
-   "value": 28
+   "value": 29
   },
   "self_report.stages_stating_operations": {
    "formula": "reports with an `exported_operations_count` field",
@@ -12219,9 +12171,9 @@
    "kind": "computed",
    "source": "ledger/stages/cvalue-verified.json",
    "value": {
-    "classes": "12 / 0 / 54 / 90",
-    "ops": "165",
-    "statements": "587 + 305"
+    "classes": "-",
+    "ops": "91",
+    "statements": "667 + 310 + 7"
    }
   },
   "stage.domain-product-verified": {
@@ -12331,7 +12283,7 @@
    "value": {
     "classes": "-",
     "ops": "55",
-    "statements": "242 + 249"
+    "statements": "265 + 249"
    }
   },
   "stage.gauges-verified": {
@@ -12351,7 +12303,7 @@
    "value": {
     "classes": "-",
     "ops": "32",
-    "statements": "130 + 61"
+    "statements": "133 + 61"
    }
   },
   "stage.init-scoping-verified": {
@@ -12381,7 +12333,7 @@
    "value": {
     "classes": "-",
     "ops": "34",
-    "statements": "174 + 193 + 1"
+    "statements": "176 + 193 + 1"
    }
   },
   "stage.kernel-spec-verified": {
@@ -12439,9 +12391,9 @@
    "kind": "computed",
    "source": "ledger/stages/model-verified.json",
    "value": {
-    "classes": "28 / 0 / 20 / 105",
-    "ops": "167",
-    "statements": "405 + 403"
+    "classes": "-",
+    "ops": "57",
+    "statements": "470 + 403"
    }
   },
   "stage.mthread-verified": {
@@ -12501,7 +12453,7 @@
    "value": {
     "classes": "-",
     "ops": "55",
-    "statements": "269 + 323"
+    "statements": "278 + 323"
    }
   },
   "stage.parser-verified": {
@@ -12678,19 +12630,19 @@
    "formula": "statements introduced by `Lemma`",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 7142
+   "value": 7147
   },
   "statements.lines": {
    "formula": "lines of the tracked .v files under the stage directories",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 396415
+   "value": 399268
   },
   "statements.no_quantifier_or_binder": {
    "formula": "statements with no `forall` and nothing bound before the colon (text heuristic)",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 1739
+   "value": 1754
   },
   "statements.no_quantifier_or_binder_percent": {
    "formula": "no_quantifier_or_binder / total",
@@ -12702,19 +12654,19 @@
    "formula": "total minus Theorems and Lemmas",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 48
+   "value": 55
   },
   "statements.theorems": {
    "formula": "statements introduced by `Theorem`",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 8920
+   "value": 9102
   },
   "statements.total": {
    "formula": "Theorem, Lemma, Corollary, Fact, Remark, Proposition and Example statements with a terminated proof",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 16110
+   "value": 16304
   },
   "statements.variable_commands": {
    "formula": "`Variable`/`Variables` commands outside comments",
@@ -12736,7 +12688,7 @@
    "recorded": "counted"
   },
   "*-verified/**/*.md": {
-   "figures": 9080,
+   "figures": 9081,
    "files": 114,
    "flagged_wording": {
     "100%": 64,

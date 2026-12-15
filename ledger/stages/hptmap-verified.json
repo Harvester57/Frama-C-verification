@@ -295,17 +295,17 @@
  },
  "relayed_audit": {
   "allowed_axioms": null,
-  "audited": 130,
+  "audited": 133,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 130,
+  "closed": 133,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "hptmap-verified/diff/rocq_report.json",
   "stdlib_reals_and_compcert": null,
   "stdlib_reals_only": null,
-  "theorems_reported": 130,
+  "theorems_reported": 133,
   "unexpected": 0
  },
  "replay": {
@@ -372,10 +372,10 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 130,
+  "closed_under_global_context_count": 133,
   "lemma_count": 61,
   "path": "hptmap-verified/diff/rocq_report.json",
-  "theorem_count": 130
+  "theorem_count": 133
  },
  "shims": [
   {
@@ -393,19 +393,19 @@
   },
   "by_kind": {
    "Lemma": 61,
-   "Theorem": 130
+   "Theorem": 133
   },
   "ended_by": {
-   "Qed": 191
+   "Qed": 194
   },
   "files": 11,
-  "lines": 6384,
+  "lines": 6481,
   "no_quantifier_or_binder": 12,
   "section_assumptions": {
    "Context": 2,
    "Hypothesis": 0,
    "Variable": 10
   },
-  "total": 191
+  "total": 194
  }
 }

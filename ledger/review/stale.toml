@@ -232,3 +232,36 @@ Phase 4 S2 split inout-sign-verified/rocq/Extract.v from ExtractDiff.v, shorteni
 until = """
 inout-sign-verified/SPEC_DIGEST.md is refreshed in Wave 2.
 """
+
+[[stale]]
+report = "ledger/review/positive/cvalue-verified.json"
+logged = 2026-12-15
+why = """
+Phase 4 S1 fixed the 6 x86_64 CompCert pointer statements, closed live spec gaps, and split
+cvalue-verified/rocq/Extract.v (91 Frama-C-facing roots) from ExtractDiff.v (187 roots).
+"""
+until = """
+The Phase 5 positive-witness run of cvalue-verified is made again in Phase 5 closure.
+"""
+
+[[stale]]
+report = "ledger/review/positive/model-verified.json"
+logged = 2026-12-15
+why = """
+Phase 4 S1 closed live spec gaps and split model-verified/rocq/Extract.v (57 Frama-C-facing roots)
+from ExtractDiff.v (168 roots).
+"""
+until = """
+The Phase 5 positive-witness run of model-verified is made again in Phase 5 closure.
+"""
+
+[[stale]]
+report = "model-verified/SPEC_DIGEST.md"
+logged = 2026-12-15
+why = """
+Phase 4 S1 split model-verified/rocq/Extract.v from ExtractDiff.v, shortening Extract.v past cited
+lines (C14, C102, C107).
+"""
+until = """
+model-verified/SPEC_DIGEST.md is refreshed in Phase 5 closure.
+"""

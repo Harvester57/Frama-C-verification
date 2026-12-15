@@ -2721,13 +2721,13 @@
   }
  },
  "extraction_realizations": {
-  "directives": 6937,
+  "directives": 7163,
   "distinct": 199,
-  "extraction_files": 63,
+  "extraction_files": 65,
   "findings": 0,
   "gate_problems": 0,
   "libraries": {
-   "ExtrOcamlBasic": 63,
+   "ExtrOcamlBasic": 65,
    "ExtrOcamlNativeString": 1,
    "ExtrOcamlString": 2
   },
@@ -3045,16 +3045,16 @@
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "liveness": {
-  "called_not_exported": 123,
+  "called_not_exported": 112,
   "classes": {
-   "A1": 95,
+   "A1": 55,
    "A2": 0,
-   "B": 329,
-   "C": 1684,
+   "B": 255,
+   "C": 1489,
    "D": 0,
-   "unmeasured": 614
+   "unmeasured": 739
   },
-  "counted_under_another_name": 41,
+  "counted_under_another_name": 31,
   "coverage": {
    "compared_with_the_uninstrumented_build": {
     "baseline": "the same tree, built and assessed in the same container before the wrappers were generated",
@@ -3217,31 +3217,33 @@
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 95
+    "default": 55
    },
    "B": {
-    "hand_written_beside": 329
+    "hand_written_beside": 255
    },
    "C": {
     "absent": 81,
     "every_application_not_live": 44,
-    "not_called": 1559
+    "not_called": 1364
    },
    "unmeasured": {
-    "constant": 121,
-    "not_measured": 493
+    "constant": 98,
+    "not_measured": 641
    }
   },
-  "single_input": 91,
+  "single_input": 90,
   "stages_in_the_fork": 48,
   "stages_stale": [
    "bitwise-offsm-verified",
+   "cvalue-verified",
    "equality-verified",
    "fval-verified",
    "gauges-verified",
    "hptmap-verified",
    "inout-sign-verified",
    "ival-verified",
+   "model-verified",
    "multidim-glue-verified",
    "octagons-verified",
    "offsetmap-verified",
@@ -3318,14 +3320,14 @@
  },
  "operations": {
   "liveness_class": {
-   "A1": 95,
+   "A1": 55,
    "A2": 0,
-   "B": 329,
-   "C": 1684,
+   "B": 255,
+   "C": 1489,
    "D": 0,
-   "unmeasured": 614
+   "unmeasured": 739
   },
-  "roots": 3224,
+  "roots": 3040,
   "roots_not_in_interface": 0,
   "rule": "identifiers named in each stage's `Extraction \"...\"` command (rocq/Extract.v)",
   "self_reported_exported_operations": {
@@ -3343,8 +3345,8 @@
    "FunctionalExtensionality.functional_extensionality_dep": 45,
    "ProofIrrelevance.proof_irrelevance": 2
   },
-  "audited": 9048,
-  "closed": 7585,
+  "audited": 9230,
+  "closed": 7765,
   "kind": "relayed from each stage's rocq_report.json; the ledger does not run Rocq",
   "stages_auditing_fewer_theorems_than_reported": [
    "fval-verified"
@@ -3366,8 +3368,8 @@
    "wp-gap-verified"
   ],
   "stdlib_reals_and_compcert": 193,
-  "stdlib_reals_only": 1270,
-  "theorems_reported": 8942,
+  "stdlib_reals_only": 1272,
+  "theorems_reported": 9124,
   "unexpected": 0
  },
  "replay": {
@@ -3471,6 +3473,7 @@
   "bitwise-offsm-verified",
   "builtins-float-verified",
   "builtins-mem-verified",
+  "cvalue-verified",
   "domain-product-verified",
   "engine-verified",
   "equality-verified",
@@ -3505,20 +3508,20 @@
   },
   "by_kind": {
    "Corollary": 35,
-   "Example": 12,
-   "Lemma": 7142,
+   "Example": 19,
+   "Lemma": 7147,
    "Remark": 1,
-   "Theorem": 8920
+   "Theorem": 9102
   },
-  "files": 518,
-  "lines": 396415,
-  "no_quantifier_or_binder": 1739,
+  "files": 520,
+  "lines": 399268,
+  "no_quantifier_or_binder": 1754,
   "scope": "tracked .v files under the stage directories",
   "section_assumptions": {
    "Context": 7,
    "Hypothesis": 21,
    "Variable": 69
   },
-  "total": 16110
+  "total": 16304
  }
 }
