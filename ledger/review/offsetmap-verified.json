@@ -1,0 +1,1259 @@
+{
+  "schema_version": 1,
+  "stage": "offsetmap-verified",
+  "group": "S1",
+  "digest_sha256": "1634294c6c830c06fd944d20a09e52a438c8b6311d32a6a5c3df2c0119052f6a",
+  "reviewer_note": "Read the stage's Rocq sources, Extract.v, zarith_shim.ml, README and diff report, and the upstream OCaml at the named commit through git show; the first writer's reasoning was not available, and every hand evaluation was redone from the definitions.",
+  "claims": [
+    {
+      "id": "C1",
+      "verdict": "upheld",
+      "note": "Counted the identifiers after the Extraction command in Extract.v: 117, grouped by comments as 15/3/23/25/23/8/20, all extracted to the single file offsetmap_core_rocq.ml.",
+      "evidence": []
+    },
+    {
+      "id": "C2",
+      "verdict": "upheld",
+      "note": "om_find trims then reads per tr_offset shape like find; om_update trims then writes per shape like update; trim_by_validity follows reduce_offset_by_validity. The upstream functions are at the cited lines.",
+      "evidence": []
+    },
+    {
+      "id": "C3",
+      "verdict": "upheld",
+      "note": "v_or_uninit is a record of v_flags {v_init; v_esc} and v_scalar (VOrUninit.v:9-23); upstream has the four constructors at cvalue.ml:672-676 with flag masks at 685-686, so each flag pair names one constructor.",
+      "evidence": []
+    },
+    {
+      "id": "C4",
+      "verdict": "upheld",
+      "note": "v_scalar has VBot, VZero, VInt, VTop only; upstream extract_bits keeps a value not based on null unchanged when all pointer-size bits are read (cvalue.ml:597-600).",
+      "evidence": []
+    },
+    {
+      "id": "C5",
+      "verdict": "upheld",
+      "note": "mk_v_int (VOrUninit.v:153-158): Some 0/Some 0 gives VZero; None/None with modu 1 gives VTop; other cases keep VInt.",
+      "evidence": []
+    },
+    {
+      "id": "C6",
+      "verdict": "upheld",
+      "note": "slice record at OffsetmapSpec.v:9-15 with sl_rem relative to sl_lo (abs_rem at 21-22); upstream nodes carry relative offsets and a tag computed from a counter and V.cardinal_zero_or_one (offsetmap.ml:281-297).",
+      "evidence": []
+    },
+    {
+      "id": "C7",
+      "verdict": "upheld",
+      "note": "ival_in has IBot and IRange only (BitVal.v:46-48); ival_in_ext adds IExtSet with list-membership gamma (IntIntervalsExt.v:17-34); om_copy_slice_plan and ival_ext_size_ok take ival_in_ext; om_update takes ival_in.",
+      "evidence": []
+    },
+    {
+      "id": "C8",
+      "verdict": "upheld",
+      "note": "Constructors as listed at TrOffset.v:8-19; upstream Overlap carries an Origin.t option (tr_offset.ml:9-13).",
+      "evidence": []
+    },
+    {
+      "id": "C9",
+      "verdict": "upheld",
+      "note": "IntIntervals.v:8-11 has the three constructors; upstream diff matches Bottom/Top/Intervals (co, i, min, max) at offsetmap.ml:2595-2601, and from_ival_size_aux builds its result with Int_Intervals_Map.update_aux (2706-2716).",
+      "evidence": []
+    },
+    {
+      "id": "C10",
+      "verdict": "upheld",
+      "note": "cbit at BitVal.v:15-18; mem and cword are both Z -> cbit at 41-42, with no block index.",
+      "evidence": []
+    },
+    {
+      "id": "C11",
+      "verdict": "upheld",
+      "note": "bit_pos at BitVal.v:229-230 as stated.",
+      "evidence": []
+    },
+    {
+      "id": "C12",
+      "verdict": "upheld",
+      "note": "v_ops has 11 fields (OffsetmapParam.v:18-28); v_sem has 5 Prop-valued fields (73-79); v_sem_laws starts at 91; vou_v_ops at OffsetmapParamInst.v:17-29.",
+      "evidence": []
+    },
+    {
+      "id": "C13",
+      "verdict": "upheld",
+      "note": "No tag, counter or cache exists in the Rocq model; TrOverlap lo hi has no origin; om_update takes plevel as an argument, while upstream reads !plevel (offsetmap.ml:1798, 1821).",
+      "evidence": []
+    },
+    {
+      "id": "C14",
+      "verdict": "upheld",
+      "note": "v_int_widen (VOrUninit.v:2285-2296) takes no threshold; upstream V_Or_Uninitialized.widen ?size ?hint at cvalue.ml:714-715.",
+      "evidence": []
+    },
+    {
+      "id": "C15",
+      "verdict": "upheld",
+      "note": "cbit_of_memval at OffsetmapCompCertBridge.v:50-55: Undef -> CB_uninit, Byte -> testbit of the byte, any Fragment -> CB_esc.",
+      "evidence": []
+    },
+    {
+      "id": "C16",
+      "verdict": "upheld",
+      "note": "gamma_bit at VOrUninit.v:93-104 has exactly these cases.",
+      "evidence": []
+    },
+    {
+      "id": "C17",
+      "verdict": "upheld",
+      "note": "gamma_v at VOrUninit.v:106-119: per-bit gamma_bit for VBot/VZero/VTop; for VInt one n in the IRange with each bit equal to testbit n (bit_pos le w k) or an uninit/esc bit allowed by the flags.",
+      "evidence": []
+    },
+    {
+      "id": "C18",
+      "verdict": "upheld",
+      "note": "Redone: with n = 256 the bits 0..7 are all false, so the all-CB_bit-false word of width 8 is in gamma_v le 8 (VInt (Some 256) (Some 256) 0 1) for either le; nothing bounds n by 2^w.",
+      "evidence": []
+    },
+    {
+      "id": "C19",
+      "verdict": "upheld",
+      "note": "gamma_bit's CB_bit case is True for VInt and VTop (lines 101-102); vou_top = (false, true, VTop) (line 165) admits CB_uninit and CB_esc too, so every word is in gamma_v le w vou_top.",
+      "evidence": []
+    },
+    {
+      "id": "C20",
+      "verdict": "imprecise",
+      "note": "The first two disjuncts each carry a side condition the claim drops: a word with an uninit bit also needs v_esc true if it has an esc bit, and a word with an esc bit also needs v_init false if it has an uninit bit (VOrUninit.v:125-128). The third disjunct and the use for conflate_bottom = true reads hold.",
+      "evidence": [
+        "offsetmap-verified/rocq/VOrUninit.v:124-129"
+      ]
+    },
+    {
+      "id": "C21",
+      "verdict": "upheld",
+      "note": "gamma_vou_val over cval at VOrUninit.v:133-149; vou_narrow_sound_val (2029-2032) is stated with it.",
+      "evidence": []
+    },
+    {
+      "id": "C22",
+      "verdict": "upheld",
+      "note": "vou_bottom at line 162, vou_is_bottom at 177-181, vou_is_bottom_empty with premise 0 < w at 341-342.",
+      "evidence": []
+    },
+    {
+      "id": "C23",
+      "verdict": "upheld",
+      "note": "For VBot the gamma is a forall over [0, w); at w = 0 it is vacuous, so every cw is admitted.",
+      "evidence": []
+    },
+    {
+      "id": "C24",
+      "verdict": "upheld",
+      "note": "vou_uninitialized = (false, false, VBot) (line 163): CB_uninit admitted, CB_esc and CB_bit not, so at w > 0 exactly the all-CB_uninit words on [0, w).",
+      "evidence": []
+    },
+    {
+      "id": "C25",
+      "verdict": "upheld",
+      "note": "Rocq constants at VOrUninit.v:162-165 and upstream bottom/top/uninitialized at cvalue.ml:745-751 map to the same flag pairs.",
+      "evidence": []
+    },
+    {
+      "id": "C26",
+      "verdict": "upheld",
+      "note": "gamma_slice (OffsetmapSpec.v:73-82) has exactly these three window conditions, and the witness word is chosen inside the forall over w0, so per window.",
+      "evidence": []
+    },
+    {
+      "id": "C27",
+      "verdict": "upheld",
+      "note": "gamma_offsetmap is Forall gamma_slice (84-85), constraining only positions inside slices; om_empty_sound at line 691 holds for every M.",
+      "evidence": []
+    },
+    {
+      "id": "C28",
+      "verdict": "upheld",
+      "note": "gamma_ival_in at BitVal.v:73-78, gamma_itvs at IntIntervals.v:38-43, tr_offset_covers at TrOffset.v:77-83 as described.",
+      "evidence": []
+    },
+    {
+      "id": "C29",
+      "verdict": "upheld",
+      "note": "gamma_flags_bit and gamma_flags_word at VOrUninitFlags.v:21-29 as described.",
+      "evidence": []
+    },
+    {
+      "id": "C30",
+      "verdict": "upheld",
+      "note": "vou_v_sem (OffsetmapParamInst.v:38-44) and vou_v_sem_canon (282-288); the only v_sem_laws proof for the instance is vou_v_sem_canon_laws (290), audited at Extract.v:314; a search found no laws statement for vou_v_sem.",
+      "evidence": []
+    },
+    {
+      "id": "C31",
+      "verdict": "upheld",
+      "note": "mem_of_contents, gamma_om_contents and gamma_om_mem at OffsetmapCompCertBridge.v:59-72.",
+      "evidence": []
+    },
+    {
+      "id": "C32",
+      "verdict": "upheld",
+      "note": "wf_ival_in at BitVal.v:62-71 as listed.",
+      "evidence": []
+    },
+    {
+      "id": "C33",
+      "verdict": "upheld",
+      "note": "wf_vou is wf_v_scalar of the value part (VOrUninit.v:84-91); flags are not mentioned.",
+      "evidence": []
+    },
+    {
+      "id": "C34",
+      "verdict": "upheld",
+      "note": "wf_slice at OffsetmapSpec.v:38-43 has the five clauses.",
+      "evidence": []
+    },
+    {
+      "id": "C35",
+      "verdict": "upheld",
+      "note": "wf_slices_from (55-66) and wf_offsetmap = wf_slices_from 0 (68-69) as described.",
+      "evidence": []
+    },
+    {
+      "id": "C36",
+      "verdict": "upheld",
+      "note": "slices_can_coalesce at OffsetmapSpec.v:49-53 has the four conjuncts.",
+      "evidence": []
+    },
+    {
+      "id": "C37",
+      "verdict": "upheld",
+      "note": "wf_itv_list_above requires prev_hi + 1 < lo (IntIntervals.v:13-17) and wf_itvs requires a non-empty list (25-30).",
+      "evidence": []
+    },
+    {
+      "id": "C38",
+      "verdict": "upheld",
+      "note": "wf_validity at TrOffset.v:21-28 as listed.",
+      "evidence": []
+    },
+    {
+      "id": "C39",
+      "verdict": "upheld",
+      "note": "wf_tr_offset at TrOffset.v:61-75; each non-invalid case also requires 0 < size, and TrInterval also lo <= hi and (hi - lo) mod modu = 0; trim_by_validity_wf at 186-188 needs only wf_ival_in.",
+      "evidence": []
+    },
+    {
+      "id": "C40",
+      "verdict": "upheld",
+      "note": "wf_v_scalar_canon and wf_vou_canon at OffsetmapParamInst.v:97-105.",
+      "evidence": []
+    },
+    {
+      "id": "C41",
+      "verdict": "upheld",
+      "note": "Read each cited statement: om_empty_wf, om_create_wf, om_create_isotropic_wf, om_add_wf, om_update_wf (with size), om_copy_slice_wf (with the stated size), om_paste_slice_wf (with size).",
+      "evidence": []
+    },
+    {
+      "id": "C42",
+      "verdict": "upheld",
+      "note": "om_join_wf (1281-1283) and om_widen_wf (1456-1458) take om_size m1 = om_size m2; om_narrow_wf (1912-1915) has no size premise and concludes for Value m'.",
+      "evidence": []
+    },
+    {
+      "id": "C43",
+      "verdict": "upheld",
+      "note": "om_find_wf (797-798), om_find_single_wf (333-334), om_find_imprecise_everywhere_wf (56-57) conclude wf_vou from wf_offsetmap.",
+      "evidence": []
+    },
+    {
+      "id": "C44",
+      "verdict": "upheld",
+      "note": "Each cited statement has no wf premise (OffsetmapSpec.v:816-835, OffsetmapWrite.v:1210-1212, VOrUninit.v:375-376, 392-393, 2094-2097).",
+      "evidence": []
+    },
+    {
+      "id": "C45",
+      "verdict": "upheld",
+      "note": "itv_bottom_wf and itv_top_wf only.",
+      "evidence": []
+    },
+    {
+      "id": "C46",
+      "verdict": "upheld",
+      "note": "itv_is_top_iff, itv_is_bottom_iff and itv_mem_iff are iff statements against gamma_itvs at the cited lines.",
+      "evidence": []
+    },
+    {
+      "id": "C47",
+      "verdict": "upheld",
+      "note": "itv_inject_bounds_iff and itv_inject_list_iff are iff statements at the cited lines, plus *_wf.",
+      "evidence": []
+    },
+    {
+      "id": "C48",
+      "verdict": "upheld",
+      "note": "The four *_iff statements at the cited lines take wf_itvs of both arguments.",
+      "evidence": []
+    },
+    {
+      "id": "C49",
+      "verdict": "upheld",
+      "note": "itv_diff_sound (765-768) is one-directional; itv_diff_finite_iff (776-779) is stated only for two IItvList operands.",
+      "evidence": []
+    },
+    {
+      "id": "C50",
+      "verdict": "upheld",
+      "note": "itv_project_singleton_spec (794-797) concludes only from Some (lo, hi).",
+      "evidence": []
+    },
+    {
+      "id": "C51",
+      "verdict": "upheld",
+      "note": "itv_from_ival_size_sound (935-939) and itv_from_ival_size_under_sound (963-966) have the stated directions.",
+      "evidence": []
+    },
+    {
+      "id": "C52",
+      "verdict": "upheld",
+      "note": "No theorem is named after is_weak_validity; it occurs only inside premises and conclusions of other statements (om_update_weak_unchanged, om_update_under_sound_exact, om_update_under_approx_false_exact) and is not characterised. size_from_validity_nonneg/bounds relate to validity_bounds.",
+      "evidence": []
+    },
+    {
+      "id": "C53",
+      "verdict": "upheld",
+      "note": "Read the three equations and the three statements at the cited TrOffset.v lines; directions as described.",
+      "evidence": []
+    },
+    {
+      "id": "C54",
+      "verdict": "imprecise",
+      "note": "Not well-formedness only for all of them: vou_uninitialized appears in the audited bridge statements compcert_empty_contents_sound and compcert_alloc_block_sound (om_create_isotropic of vou_uninitialized concretises all-Undef contents). vou_merge_neutral_element has no theorem named after it, but the audited vou_v_sem_canon_laws constrains it through the field vsl_neutral_masked. vou_zero and vou_singleton occur as inputs in the audited straddling refutation. The definition vou_merge_neutral_element := vou_zero holds (line 166).",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapCompCertBridge.v:579-581",
+        "offsetmap-verified/rocq/OffsetmapCompCertBridge.v:591-594",
+        "offsetmap-verified/rocq/OffsetmapParam.v:143-145",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:28",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:317-319",
+        "offsetmap-verified/rocq/Extract.v:193-194",
+        "offsetmap-verified/rocq/Extract.v:314"
+      ]
+    },
+    {
+      "id": "C55",
+      "verdict": "refuted",
+      "note": "The vou_is_bottom part holds (341-342, 352-353). For vou_is_isotropic, 'none' is contradicted: vou_topify_isotropic (vou_is_isotropic (vou_topify v) = true) is audited, and the audited vou_v_sem_canon_laws contains the field vsl_isotropic with vop_is_isotropic := vou_is_isotropic and vs_gamma := gamma_v, which states that a true answer makes gamma_v at every width equivalent to the per-bit gamma_bit condition (nothing is said of a false answer); it is proved by gamma_v_isotropic_iff.",
+      "evidence": [
+        "offsetmap-verified/rocq/VOrUninit.v:370-371",
+        "offsetmap-verified/rocq/Extract.v:63",
+        "offsetmap-verified/rocq/OffsetmapParam.v:104-106",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:19",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:282-288",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:301",
+        "offsetmap-verified/rocq/Extract.v:314"
+      ]
+    },
+    {
+      "id": "C56",
+      "verdict": "upheld",
+      "note": "vou_topify_sound and vou_anisotropic_cast_sound have no premise; the latter is stated at the width equal to its size argument.",
+      "evidence": []
+    },
+    {
+      "id": "C57",
+      "verdict": "upheld",
+      "note": "vou_extract_bits_sound (470-474) has wf_vou and 0 <= start <= stop < size.",
+      "evidence": []
+    },
+    {
+      "id": "C58",
+      "verdict": "imprecise",
+      "note": "Not only vou_shift_bits_wf: vou_flags_proj_shift_bits is audited, and vou_v_sem_canon_laws (fields vsl_stitch_iso_sound and vsl_stitch_step_sound with vop_shift_bits := vou_shift_bits) is an audited word-level statement on vou_shift_bits composed with vou_merge_distinct_bits, proved through gamma_v_masked_place. The second sentence holds only read as restricted to statements located in VOrUninit.v.",
+      "evidence": [
+        "offsetmap-verified/rocq/VOrUninitFlags.v:385",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:26",
+        "offsetmap-verified/rocq/OffsetmapParam.v:156-166",
+        "offsetmap-verified/rocq/VOrUninit.v:693-703",
+        "offsetmap-verified/rocq/Extract.v:254",
+        "offsetmap-verified/rocq/Extract.v:314"
+      ]
+    },
+    {
+      "id": "C59",
+      "verdict": "upheld",
+      "note": "Both statements as described. The false variant requires vou_is_bottom v -> a mask bit; the true variant requires vou_val v = VBot -> a mask bit, which also covers VBot values with other flags. See F18: for a vou_bottom operand the premises of both cannot hold.",
+      "evidence": []
+    },
+    {
+      "id": "C60",
+      "verdict": "upheld",
+      "note": "The three soundness statements and vou_is_included_refl at the cited lines; no completeness statement exists.",
+      "evidence": []
+    },
+    {
+      "id": "C61",
+      "verdict": "imprecise",
+      "note": "vou_join_incl_l/r are inclusion statements (vou_is_included v1 (vou_join v1 v2) = true) with wf premises only; they have no width and no 0 < w. vou_join_sound_l/r and the conflated variants do carry 0 < w.",
+      "evidence": [
+        "offsetmap-verified/rocq/VOrUninit.v:1883-1885",
+        "offsetmap-verified/rocq/VOrUninit.v:1899-1901",
+        "offsetmap-verified/rocq/VOrUninit.v:1915-1917"
+      ]
+    },
+    {
+      "id": "C62",
+      "verdict": "upheld",
+      "note": "vou_narrow_sound_val is value-level; vou_narrow_sound_isotropic needs both operands isotropic and has no wf premise; no word-level statement covers VInt. See F2: the word-level meet property fails for a VInt operand.",
+      "evidence": []
+    },
+    {
+      "id": "C63",
+      "verdict": "upheld",
+      "note": "vou_narrow_reinterpret_sound at 2151-2155 has 0 < w and both gammas as premises.",
+      "evidence": []
+    },
+    {
+      "id": "C64",
+      "verdict": "imprecise",
+      "note": "vou_join_incl_widen is an inclusion statement with wf premises only, not a width statement with 0 < w; vou_widen_sound_l/r carry 0 < w. The absence of an inclusion premise holds.",
+      "evidence": [
+        "offsetmap-verified/rocq/VOrUninit.v:2390-2392",
+        "offsetmap-verified/rocq/VOrUninit.v:2435-2437"
+      ]
+    },
+    {
+      "id": "C65",
+      "verdict": "upheld",
+      "note": "vou_cardinal_zero_or_one_spec at 2469-2475 with wf_vou and 0 < w.",
+      "evidence": []
+    },
+    {
+      "id": "C66",
+      "verdict": "upheld",
+      "note": "Five sound statements as listed (2521-2523, 2537-2540, 2555-2557, 2571-2574, 2589-2591); none has a wf premise.",
+      "evidence": []
+    },
+    {
+      "id": "C67",
+      "verdict": "upheld",
+      "note": "om_empty_wf/sound, om_create_wf/size/sound (per-window premise) and om_create_single_word_sound at the cited lines.",
+      "evidence": []
+    },
+    {
+      "id": "C68",
+      "verdict": "upheld",
+      "note": "om_create_isotropic_sound (776-779) has wf_vou, 0 < size and the per-bit premise.",
+      "evidence": []
+    },
+    {
+      "id": "C69",
+      "verdict": "upheld",
+      "note": "om_bounds_spec (797-801) under wf_offsetmap; om_size appears in it and in om_create_size.",
+      "evidence": []
+    },
+    {
+      "id": "C70",
+      "verdict": "upheld",
+      "note": "The three statements are list-shape equations with no gamma (816-835).",
+      "evidence": []
+    },
+    {
+      "id": "C71",
+      "verdict": "upheld",
+      "note": "om_cardinal_zero_or_one_spec at 842-847 as described.",
+      "evidence": []
+    },
+    {
+      "id": "C72",
+      "verdict": "upheld",
+      "note": "om_is_included_sound (423-427) has no size premise; om_is_included_refl (445-446).",
+      "evidence": []
+    },
+    {
+      "id": "C73",
+      "verdict": "upheld",
+      "note": "om_join_wf/size/sound_l/r, om_widen_wf/size/sound_l/r and om_join_incl_widen all take om_size m1 = om_size m2.",
+      "evidence": []
+    },
+    {
+      "id": "C74",
+      "verdict": "upheld",
+      "note": "om_narrow_sound_isotropic (1936-1941) requires all slices of both maps isotropic, and also om_size m1 = om_size m2.",
+      "evidence": []
+    },
+    {
+      "id": "C75",
+      "verdict": "upheld",
+      "note": "om_narrow_reinterpret_sound (2443-2446) with om_size m1 = om_size m2; wf and size are audited at Extract.v:133-134.",
+      "evidence": []
+    },
+    {
+      "id": "C76",
+      "verdict": "upheld",
+      "note": "om_map_on_values_sound (2520-2525) premises as described.",
+      "evidence": []
+    },
+    {
+      "id": "C77",
+      "verdict": "upheld",
+      "note": "om_find_sound (879-886) premises as listed.",
+      "evidence": []
+    },
+    {
+      "id": "C78",
+      "verdict": "upheld",
+      "note": "om_find_single_sound (705-710) premises as listed.",
+      "evidence": []
+    },
+    {
+      "id": "C79",
+      "verdict": "upheld",
+      "note": "om_find_imprecise_everywhere_sound (92-96) and om_find_imprecise_sound (173-178) with 0 < w, 0 <= a, a + w <= om_size m and, for the latter, every bit in iv.",
+      "evidence": []
+    },
+    {
+      "id": "C80",
+      "verdict": "upheld",
+      "note": "The four om_add write statements at the cited lines have the described shapes.",
+      "evidence": []
+    },
+    {
+      "id": "C81",
+      "verdict": "upheld",
+      "note": "Content holds. The cited OffsetmapApi.v:162-172 is api_om_update_sound, proved by exact om_update_sound; om_update_sound itself is at OffsetmapWrite.v:1106-1115 (audited at Extract.v:160).",
+      "evidence": []
+    },
+    {
+      "id": "C82",
+      "verdict": "upheld",
+      "note": "Content holds. The cited NegativeWitnesses.v:186-195 is the fourth conjunct of update_under_spec, with the same text as om_update_under_sound_exact (OffsetmapWrite.v:1218-1227). The third conjunct of update_under_spec, audited through fixed_update_under_satisfies_spec, states gamma m' within gamma m on TrOverlap; that is not an under-approximation of the write.",
+      "evidence": []
+    },
+    {
+      "id": "C83",
+      "verdict": "imprecise",
+      "note": "The statement also requires 0 <= o, o + w <= om_size m and gamma_v le w v cw; the claim names valid_access as its premise.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapWrite.v:1252-1261"
+      ]
+    },
+    {
+      "id": "C84",
+      "verdict": "upheld",
+      "note": "om_copy_slice_sound (155-161) as described.",
+      "evidence": []
+    },
+    {
+      "id": "C85",
+      "verdict": "upheld",
+      "note": "Equations, wf and om_paste_slice_sound (553-562, with om_size src = size) as described; api_om_copy_paste_sound at OffsetmapApi.v:174-185.",
+      "evidence": []
+    },
+    {
+      "id": "C86",
+      "verdict": "imprecise",
+      "note": "Not all 23 have a statement through gamma_flags_bit: extract_bits, shift_bits, anisotropic_cast, is_bottom and cardinal_zero_or_one have only projection equations relating them to VOrUninit operations; make and is_indeterminate only the accessor equation; bottom, uninitialized and top no statement (as C87 says). The listed *_sound theorems and the link/meet equations hold.",
+      "evidence": [
+        "offsetmap-verified/rocq/VOrUninitFlags.v:130-133",
+        "offsetmap-verified/rocq/VOrUninitFlags.v:285-312",
+        "offsetmap-verified/rocq/VOrUninitFlags.v:52-54",
+        "offsetmap-verified/rocq/Extract.v:244-256"
+      ]
+    },
+    {
+      "id": "C87",
+      "verdict": "imprecise",
+      "note": "vou_flags_is_initialized and vou_flags_is_noesc also appear in the audited compcert_vou_flags_undef_fragment_sound, so they are not covered only by vou_flags_make_accessors. The other items hold: identity bodies (103-110), projection equations, is_included refl/trans/antisym/iff and a projection with premise vou_is_bottom v1 = false (308-312), and no statement names the three constants.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapCompCertBridge.v:1381-1392",
+        "offsetmap-verified/rocq/Extract.v:219"
+      ]
+    },
+    {
+      "id": "C88",
+      "verdict": "upheld",
+      "note": "Statements at the cited IntIntervalsExt.v lines as described.",
+      "evidence": []
+    },
+    {
+      "id": "C89",
+      "verdict": "upheld",
+      "note": "trim_by_validity_ext compat/wf/sound/bounds/non-overlap and the two om_trim_by_validity_ext statements at the cited lines.",
+      "evidence": []
+    },
+    {
+      "id": "C90",
+      "verdict": "imprecise",
+      "note": "om_extract_bits_bounds and om_merge_bits_offset also occur in the v_sem_laws fields vsl_stitch_iso_* and vsl_stitch_step_*, so the audited vou_v_sem_canon_laws states facts about them for the vou instance; they are not covered only through om_extract_and_stitch_sound. The om_normalize_rem_modu part holds (a search finds it only at its definition and in Extract.v).",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapParam.v:150-189",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:354-364",
+        "offsetmap-verified/rocq/Extract.v:314"
+      ]
+    },
+    {
+      "id": "C91",
+      "verdict": "upheld",
+      "note": "Five om_realign statements, three om_is_above statements, the two *_spec and om_are_mergeable_nodes_sound are audited (Extract.v:280-290).",
+      "evidence": []
+    },
+    {
+      "id": "C92",
+      "verdict": "upheld",
+      "note": "Each cited statement takes v_sem_laws ops sem; soundness is stated with gamma_param_span.",
+      "evidence": []
+    },
+    {
+      "id": "C93",
+      "verdict": "imprecise",
+      "note": "om_merge_node_join_sound fixes merge_v to vop_join and has no merge_v hypotheses; all four statements also assume (forall le w v cw, vs_gamma_out sem false le w v cw -> vs_gamma sem le w v cw). The generic-narrow premise is as described.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapParamOps.v:256-262",
+        "offsetmap-verified/rocq/OffsetmapParamOps.v:149-151"
+      ]
+    },
+    {
+      "id": "C94",
+      "verdict": "upheld",
+      "note": "Statements at the cited OffsetmapParamOps.v lines as described.",
+      "evidence": []
+    },
+    {
+      "id": "C95",
+      "verdict": "upheld",
+      "note": "om_tr_offset_approximates appears only in om_update_under_approx_exact_iff; _overlap and _false_exact as described (the latter also concludes is_weak_validity val = false).",
+      "evidence": []
+    },
+    {
+      "id": "C96",
+      "verdict": "upheld",
+      "note": "Plan statements at the cited lines are about plan constructors and offsets.",
+      "evidence": []
+    },
+    {
+      "id": "C97",
+      "verdict": "upheld",
+      "note": "An indentation-tolerant line-start search for Section, Variable(s), Hypothesis/Hypotheses, Context, Parameter(s), Axiom(s), Conjecture and Admitted in rocq/*.v found none; the Extract.v header (11-15) states the 0-axiom requirement with the 7 Mem.load exception.",
+      "evidence": []
+    },
+    {
+      "id": "C98",
+      "verdict": "upheld",
+      "note": "31 bridge Print Assumptions lines (Extract.v:193-223); compcert_mem_store_int_sound restricts the chunk (636-638); c99_load_int32_sound is one of the 7 c99_load_* statements the header allows to use the Reals axioms.",
+      "evidence": []
+    },
+    {
+      "id": "C99",
+      "verdict": "upheld",
+      "note": "vou_join returns the other operand on vou_is_bottom and otherwise (init && init, esc || esc); vou_narrow (init || init, esc && esc); upstream join uses land and narrow lor on flags with init = 2, noesc = 1.",
+      "evidence": []
+    },
+    {
+      "id": "C100",
+      "verdict": "upheld",
+      "note": "Redone case by case: initializedness true gives (true, esc, val), as meet with C_init_esc top (flags lor 2, value unchanged); false gives vou_bottom or vou_uninitialized, i.e. (init, false, VBot), as meet with C_uninit_noesc bottom; danglingness true gives (true, esc, VBot) as narrow with C_init_esc bottom; false gives (init, false, val) as narrow with C_uninit_noesc top. Upstream meet and narrow both use lor (cvalue.ml:726-729, 735-738).",
+      "evidence": []
+    },
+    {
+      "id": "C101",
+      "verdict": "upheld",
+      "note": "Case split of VOrUninit.v:2457-2467 matches cvalue.ml:794-798.",
+      "evidence": []
+    },
+    {
+      "id": "C102",
+      "verdict": "upheld",
+      "note": "Both bodies (VOrUninitFlags.v:92-98) give (true, esc) for true and (init, false) for false; upstream meet/narrow with flag 2 or flag 1 via lor give the same flags in both reductions.",
+      "evidence": []
+    },
+    {
+      "id": "C103",
+      "verdict": "upheld",
+      "note": "buggy_vou_widen takes vou_flags v2 (NegativeWitnesses.v:261-264); vou_widen joins flags; vou_widen_spec (269-276) has no inclusion premise; the lattice comment says widen over-approximates join.",
+      "evidence": []
+    },
+    {
+      "id": "C104",
+      "verdict": "upheld",
+      "note": "Witness inputs at NegativeWitnesses.v:287-288. Upstream offsetmap.ml:1259-1263 replaces v2 by V.join v1 v2 when v1 is not included; its flags (land) contain v1's flags, so on that path the t2-only flags of V_Or_Uninitialized.widen do not drop v1's flags. The witness names no other caller.",
+      "evidence": []
+    },
+    {
+      "id": "C105",
+      "verdict": "upheld",
+      "note": "Upstream paste_slice returns Value dst for size 0 first and evaluates min_max_r_mod after is_singleton_int (2018-2023); om_paste_slice checks VInvalid then IBot then size; buggy_paste_slice delegates IRange to om_paste_slice for size <> 0, so the two differ only at size 0 and on IBot.",
+      "evidence": []
+    },
+    {
+      "id": "C106",
+      "verdict": "upheld",
+      "note": "update_aux_tr_offsets_approximates is false on Overlap (1795) and the Overlap branch writes a topified value (1809-1817); om_update_under returns Value m on TrOverlap (OffsetmapWrite.v:980); om_tr_offset_approximates returns true on TrOverlap (OffsetmapParamOps.v:780).",
+      "evidence": []
+    },
+    {
+      "id": "C107",
+      "verdict": "imprecise",
+      "note": "buggy_update_under also returns Value m on a singleton TrSet when exact is false under a non-weak validity, where upstream update_under calls update_aux_tr_offsets ~exact:false and writes weakly. The other items hold, and the refutation uses only the TrOverlap conjunct.",
+      "evidence": [
+        "offsetmap-verified/rocq/NegativeWitnesses.v:158-161",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1846-1851",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1886-1887"
+      ]
+    },
+    {
+      "id": "C108",
+      "verdict": "upheld",
+      "note": "OffsetmapParamInst.v:412-413 says the model is upstream after the +1 change; om_subspan_params computes write_max - new_offset + 1 (OffsetmapParam.v:465) while upstream line 1666 computes write_max -~ new_offset. The model also adds 0 <? size guards that the upstream text does not have.",
+      "evidence": []
+    },
+    {
+      "id": "C109",
+      "verdict": "imprecise",
+      "note": "A fifth witness, refute_buggy_straddling_weak_isotropic_shortcut, refutes buggy_straddling_weak_update_step against a property stated inline in the theorem (gamma_param_span of the written memory), not one of the four named specs. The rest holds: each witness targets a buggy_* Rocq definition and none runs OCaml.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:441-449",
+        "offsetmap-verified/rocq/Extract.v:315"
+      ]
+    },
+    {
+      "id": "C110",
+      "verdict": "upheld",
+      "note": "Redone: m2's second slice has abs_rem (4+4) mod 8 = 0 and only window w0 = 0, where n = 1 gives bits 4..7 false; sweep2_ob restricts s1 to [0..3] and [4..7]; slice_narrow's third branch computes vou_narrow vou_zero (true, false, VInt (Some 1) (Some 2) 0 1) = (true, false, VBot) = vou_bottom, so om_narrow returns Bottom. Upstream f_aux_merge_generic on [4..7]: rem 0 vs 4, modu 1 vs 8, v2 not fitting (8 <> 4), so both are reinterpreted; bits 4..7 of {1,2} give {0}; narrow {0} {0} = {0}, a Value. See F1.",
+      "evidence": []
+    },
+    {
+      "id": "C111",
+      "verdict": "upheld",
+      "note": "om_narrow_sound_isotropic is the only audited soundness statement for om_narrow; upstream Cvalue narrow turns a bottom node into Bottom (cvalue.ml:940-951) after Make_Narrow.narrow has applied f_aux_merge_generic (offsetmap.ml:1235-1236). See F1 and F2.",
+      "evidence": []
+    },
+    {
+      "id": "C112",
+      "verdict": "upheld",
+      "note": "Input: m1 = [mk_slice 0 7 0 8 (vou_singleton 1)], m2 = [mk_slice 0 7 0 4 (vou_singleton 2)]. om_join gives one slice [0..7] holding VTop; upstream join (f_aux_merge_join, then f_aux_merge_generic) reinterprets v2 as two 4-bit copies of 2 and returns period 8 with {1; 34} on a little-endian machine. om_merge_node_generic reinterprets like upstream. See F9.",
+      "evidence": []
+    },
+    {
+      "id": "C113",
+      "verdict": "upheld",
+      "note": "No cast in slice_join or slice_narrow. vou_anisotropic_cast is the identity for size > 0, so omitting it changes nothing in Rocq terms; the behaviour difference comes from upstream's cast itself (C120, F8).",
+      "evidence": []
+    },
+    {
+      "id": "C114",
+      "verdict": "upheld",
+      "note": "No cast in om_update or om_update_under; same remark as C113: the visible difference is upstream turning full-range values into top_int (F8).",
+      "evidence": []
+    },
+    {
+      "id": "C115",
+      "verdict": "upheld",
+      "note": "Read both. See F6 for an input with exact = true and period = size where upstream writes strongly and om_update weakly; with exact = false the remaining differences are the 1000 cap and the fallback beyond the cap.",
+      "evidence": []
+    },
+    {
+      "id": "C116",
+      "verdict": "upheld",
+      "note": "Read both: trim_by_validity gives TrInvalid for size <= 0 and for VEmpty; upstream gives Set [] for Empty and for size 0 under Known/Unknown/Variable, and update folds over the empty list. See F5.",
+      "evidence": []
+    },
+    {
+      "id": "C117",
+      "verdict": "upheld",
+      "note": "trim_by_validity returns TrSet only as [lo] (TrOffset.v:104); upstream project_small_set gives Set l for any small set (tr_offset.ml:35-36). Since om_update, om_update_under and om_paste_slice match on trim_by_validity's own result, their non-singleton TrSet branches are not reachable.",
+      "evidence": []
+    },
+    {
+      "id": "C118",
+      "verdict": "upheld",
+      "note": "om_update_under has no weak-validity test and uses eff_exact; upstream returns Value t when Base.is_weak_validity holds; om_update_under_approx tests is_weak_validity. See F3 for an input.",
+      "evidence": []
+    },
+    {
+      "id": "C119",
+      "verdict": "upheld",
+      "note": "Read both definitions. See F7 for an input with conflate_bottom = false.",
+      "evidence": []
+    },
+    {
+      "id": "C120",
+      "verdict": "upheld",
+      "note": "Int_val.all_values (int_val.ml:610-620) is true for a modulus-1 interval of length at least 2^size, for example [0..255] at size 8, and cvalue all_values is true at size 0; vou_anisotropic_cast 8 leaves VInt (Some 0) (Some 255) 0 1 unchanged. See F8.",
+      "evidence": []
+    },
+    {
+      "id": "C121",
+      "verdict": "upheld",
+      "note": "vou_shift_bits (590-599) keeps VTop; upstream shift_bits applies restrict_topint_to_size then scales (cvalue.ml:615-622). See F8.",
+      "evidence": []
+    },
+    {
+      "id": "C122",
+      "verdict": "upheld",
+      "note": "Input: [mk_slice 0 3 0 8 (vou_singleton 5); mk_slice 4 11 4 8 (vou_singleton 5)] is a well-formed canonical map (second sl_rem is 4), while upstream are_mergeable_nodes accepts the pair through cardinal_zero_or_one. om_are_mergeable_nodes keeps that disjunct (OffsetmapParam.v:492). See F10.",
+      "evidence": []
+    },
+    {
+      "id": "C123",
+      "verdict": "upheld",
+      "note": "om_is_same_value is forallb over slices; upstream is_same_value is false unless the tree is one node.",
+      "evidence": []
+    },
+    {
+      "id": "C124",
+      "verdict": "upheld",
+      "note": "om_create_isotropic topifies a non-isotropic value (131-133); upstream create_isotropic asserts V.is_isotropic v (offsetmap.ml:2099).",
+      "evidence": []
+    },
+    {
+      "id": "C125",
+      "verdict": "upheld",
+      "note": "om_find caps at 256 steps then reads om_find_imprecise over the hull (OffsetmapRead.v:771-776); returns vou_bottom on TrInvalid; om_find_single uses fuel 256. Upstream read iterates read_series_itv with no cap and returns `Bottom on Invalid. See F12.",
+      "evidence": []
+    },
+    {
+      "id": "C126",
+      "verdict": "upheld",
+      "note": "Signatures as described at the cited lines.",
+      "evidence": []
+    },
+    {
+      "id": "C127",
+      "verdict": "upheld",
+      "note": "om_paste_slice has no single-node path; the TrInterval loop joins om_paste_exact_at whatever exact, capped at 256, then pastes om_find_imprecise_everywhere src; upstream uses update for one aligned node (2030-2033) and paste_slice_not_contiguous computes exact per offset (1982). See F12.",
+      "evidence": []
+    },
+    {
+      "id": "C128",
+      "verdict": "upheld",
+      "note": "Read both definitions. Whether the outputs differ depends on om_add's weak path over non-isotropic slices, which I did not evaluate, so no finding is recorded.",
+      "evidence": []
+    },
+    {
+      "id": "C129",
+      "verdict": "upheld",
+      "note": "itv_diff matches `_, IItvTop` before `IItvTop, IItvList _`, so Top minus Top is IItvBot, the exact difference; upstream diff Top Top is Top (offsetmap.ml:2598). See F11.",
+      "evidence": []
+    },
+    {
+      "id": "C130",
+      "verdict": "imprecise",
+      "note": "count = (hi - lo) / modu is compared with 64, and enum_strided with fuel Z.to_nat count emits count + 1 intervals (its O case emits one), so up to 65 offsets are enumerated. The rest holds, and itv_from_ival_size_under also returns IItvBot where the over-approximation returns IItvTop (unbounded range).",
+      "evidence": [
+        "offsetmap-verified/rocq/IntIntervals.v:809-813",
+        "offsetmap-verified/rocq/IntIntervals.v:861-891"
+      ]
+    },
+    {
+      "id": "C131",
+      "verdict": "upheld",
+      "note": "Every read and write statement at offset o (om_find*, om_update*, om_add write statements, om_paste_slice_sound, om_update_imprecise_everywhere_sound) has 0 <= o and o + size <= om_size m; valid_access uses only validity_bounds.",
+      "evidence": []
+    },
+    {
+      "id": "C132",
+      "verdict": "imprecise",
+      "note": "om_is_included_sound and om_is_included_refl have no size premise (C72), nor do om_narrow_wf and om_narrow_size (C42). For maps of different sizes sweep2_ob always returns Bottom, and om_is_included_sound does describe a true answer whatever the sizes.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapLattice.v:423-427",
+        "offsetmap-verified/rocq/OffsetmapLattice.v:1912-1915",
+        "offsetmap-verified/rocq/OffsetmapLattice.v:35-64"
+      ]
+    },
+    {
+      "id": "C133",
+      "verdict": "upheld",
+      "note": "At w = 0 gamma_v holds of every word for VBot/VZero/VTop, and for VInt whenever the interval has an element, so 0 < w premises exclude only uninformative cases.",
+      "evidence": []
+    },
+    {
+      "id": "C134",
+      "verdict": "upheld",
+      "note": "The audited om_update_under statements are om_update_under_wf (wf and size), the TrOverlap equation and the exact singleton over-approximation; update_under_spec, proved for om_update_under by the audited fixed_update_under_satisfies_spec, restates these and adds a gamma inclusion of the result in the old map on TrOverlap, which follows from the equation. None states that the result under-approximates the write; see F4.",
+      "evidence": []
+    },
+    {
+      "id": "C135",
+      "verdict": "upheld",
+      "note": "om_update_weak_unchanged requires exact = false or weak validity although the TrInterval, TrOverlap and multi-offset branches always add with exact false; om_paste_slice_sound concludes only the written memory.",
+      "evidence": []
+    },
+    {
+      "id": "C136",
+      "verdict": "upheld",
+      "note": "OffsetmapParam, OffsetmapParamOps and OffsetmapParamInst import none of the list-layer files (ParamInst adds VOrUninit and VOrUninitFlags). OffsetmapCompCertBridge imports both layers but relates each to CompCert memory, not to each other.",
+      "evidence": []
+    },
+    {
+      "id": "C137",
+      "verdict": "refuted",
+      "note": "The first sentence holds (OffsetmapParamInst.v:25-26). The conclusion does not: vsl_stitch_step_sound is stated for every le and obtains the little-endian bounds with om_extract_bits_bounds le, which mirrors the indices when le = false; vou_v_sem_canon_laws proves it for the instance through vou_extract_bits_endian_eq, and compcert_param_find_slice_fold_sound uses it at cc_le. Big-endian extraction through v_ops is therefore covered.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapParam.v:46-48",
+        "offsetmap-verified/rocq/OffsetmapParam.v:176-189",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:197-200",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:359-364",
+        "offsetmap-verified/rocq/OffsetmapCompCertBridge.v:1407-1416"
+      ]
+    },
+    {
+      "id": "C138",
+      "verdict": "upheld",
+      "note": "The body of om_update (OffsetmapWrite.v:949-968) never uses le; le enters only through gamma_v le in the soundness statement.",
+      "evidence": []
+    },
+    {
+      "id": "C139",
+      "verdict": "upheld",
+      "note": "Extract Inductive directives at Extract.v:323-343 as described.",
+      "evidence": []
+    },
+    {
+      "id": "C140",
+      "verdict": "imprecise",
+      "note": "The directives listed are at Extract.v:345-419. The last sentence does not hold: the digest gives its sources as offsetmap-verified/, and that directory has the shim at offsetmap-verified/rocq/zarith_shim.ml (z_fdiv at line 50, z_fmod at 53, tracked since commit 83d53dd), which README.md:50 lists.",
+      "evidence": [
+        "offsetmap-verified/rocq/zarith_shim.ml:50-55",
+        "offsetmap-verified/README.md:50"
+      ]
+    },
+    {
+      "id": "C141",
+      "verdict": "upheld",
+      "note": "Init.Nat.add realised as (+) (Extract.v:417); fuels come from Z.to_nat of counts capped at 256 or 1000, or the literal 256%nat.",
+      "evidence": []
+    },
+    {
+      "id": "C142",
+      "verdict": "upheld",
+      "note": "Counted: 31 bridge lines after a '26 theorems' comment, 31 flag lines after a '25 theorems' comment; the header's 19 + 7 = 26.",
+      "evidence": []
+    },
+    {
+      "id": "C143",
+      "verdict": "imprecise",
+      "note": "The four absences hold. The last sentence does not: om_find also appears in 13 audited bridge statements (for example compcert_loadbytes_endian_sound and the c99_load_* statements) and om_join in compcert_undef_preserved_join_sound; these are over-approximation or flag statements, so the absences stand.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapCompCertBridge.v:825-838",
+        "offsetmap-verified/rocq/OffsetmapCompCertBridge.v:1078-1087",
+        "offsetmap-verified/rocq/OffsetmapCompCertBridge.v:1342-1354",
+        "offsetmap-verified/rocq/Extract.v:204-218"
+      ]
+    },
+    {
+      "id": "C144",
+      "verdict": "upheld",
+      "note": "Both premises hold (C18, C15); a pointer fragment and any other fragment both become CB_esc, and n and n + 2^w give the same w-bit word.",
+      "evidence": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "fidelity",
+      "summary": "om_narrow returns Bottom where upstream narrow returns a Value. Input (le = true): m1 = [mk_slice 0 7 0 1 vou_zero], m2 = [mk_slice 0 3 0 1 vou_zero; mk_slice 4 7 4 8 (true, false, VInt (Some 1) (Some 2) 0 1)]. On [4..7] slice_narrow narrows vou_zero with the VInt directly and gets vou_bottom; upstream f_aux_merge_generic first reinterprets bits 4..7 of {1,2} as {0} and narrows {0} with {0}. The all-CB_bit-false memory is in the gamma of both inputs, so the Rocq Bottom also excludes a memory both inputs admit. The README lists four recorded differences and not this one; diff_report.json gives om_narrow only aggregate counts.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapLattice.v:1585-1608",
+        "offsetmap-verified/rocq/VOrUninit.v:1975-1990",
+        "offsetmap-verified/rocq/OffsetmapSpec.v:73-82",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1144-1155",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1235-1236",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:940-951",
+        "offsetmap-verified/README.md:87-106"
+      ],
+      "claims": [
+        "C110",
+        "C111",
+        "C74"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "spec_gap",
+      "summary": "No statement constrains om_narrow on maps with a non-isotropic slice, nor vou_narrow at the word level when an operand is VInt. The word-level meet property does not hold there: vou_narrow vou_zero (vou_singleton 256) is vou_bottom, although gamma_v le 8 admits the all-zero word for both operands (VInt gamma compares only bits 0..7 of n).",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapLattice.v:1936-1941",
+        "offsetmap-verified/rocq/VOrUninit.v:2094-2097",
+        "offsetmap-verified/rocq/VOrUninit.v:1980-1981",
+        "offsetmap-verified/rocq/VOrUninit.v:110-118"
+      ],
+      "claims": [
+        "C62",
+        "C74",
+        "C111",
+        "C18"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "fidelity",
+      "summary": "Under a weak validity om_update_under writes, while upstream update_under returns the map unchanged. Input: validity VVariable true 0 7, offsets IRange (Some 0) (Some 0) 0 1, size 8, exact true, v = vou_singleton 1: trim_by_validity gives TrSet [0], eff_exact is false, and the result is om_add false 0 7 0 8 v m, whose gamma admits a written 1; upstream tests Base.is_weak_validity first and returns `Value t. The README does not list this difference.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapWrite.v:974-982",
+        "offsetmap-verified/rocq/TrOffset.v:30-34",
+        "offsetmap-verified/rocq/TrOffset.v:85-108",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1878-1884",
+        "offsetmap-verified/README.md:87-106"
+      ],
+      "claims": [
+        "C118"
+      ]
+    },
+    {
+      "id": "F4",
+      "kind": "spec_gap",
+      "summary": "No statement says that om_update_under under-approximates a write, and none of any shape covers a multi-offset TrSet, a TrInterval, exact = false or a weak validity. The audited statements are om_update_under_wf (wf and size), the TrOverlap equation, the exact singleton over-approximation, and update_under_spec, proved for om_update_under by fixed_update_under_satisfies_spec, whose four conjuncts restate these three and add a gamma inclusion of the result in the old map on TrOverlap.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapWrite.v:1193-1227",
+        "offsetmap-verified/rocq/NegativeWitnesses.v:170-195",
+        "offsetmap-verified/rocq/Extract.v:162-164",
+        "offsetmap-verified/rocq/Extract.v:186"
+      ],
+      "claims": [
+        "C82",
+        "C134"
+      ]
+    },
+    {
+      "id": "F5",
+      "kind": "fidelity",
+      "summary": "om_update and om_update_under return Bottom for VEmpty and for size 0, where upstream update returns the map unchanged. Input: validity VEmpty, offsets IRange (Some 0) (Some 0) 0 1, size 8: validity_bounds is None, trim_by_validity gives TrInvalid and om_update gives Bottom; upstream reduce_offset_by_validity gives Set [] for Empty and update folds over the empty list. The same holds for VKnown 0 7 with size 0.",
+      "evidence": [
+        "offsetmap-verified/rocq/TrOffset.v:45-52",
+        "offsetmap-verified/rocq/TrOffset.v:85-89",
+        "offsetmap-verified/rocq/OffsetmapWrite.v:953-954",
+        "upstream:src/kernel/services/abstract_interp/tr_offset.ml:28-30",
+        "upstream:src/kernel/services/abstract_interp/tr_offset.ml:45-47",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1846-1851"
+      ],
+      "claims": [
+        "C116"
+      ]
+    },
+    {
+      "id": "F6",
+      "kind": "fidelity",
+      "summary": "On TrInterval om_update writes weakly whatever exact is. Input: validity VKnown 0 15, offsets IRange (Some 0) (Some 8) 0 8, size 8, exact true: Rocq gets TrInterval 0 8 8 and, for every plevel, adds weakly (the step loop or the fallback over the hull), so the old contents stay in the gamma. Upstream passes exact = true (the validity is not weak) and writes strongly whichever shape trim_by_validity gives: Set [0; 8] writes each offset with update_itv ~exact, and Interval (0, 8, 8), with period = size, goes to update_itvs ~exact. Rocq also caps the steps at 1000, and om_update_under returns the map unchanged beyond its cap even when period = size, where upstream update_under writes (update_aux_tr_offsets_approximates is false when period = size).",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapWrite.v:952-965",
+        "offsetmap-verified/rocq/OffsetmapWrite.v:983-989",
+        "offsetmap-verified/rocq/TrOffset.v:96-106",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1793-1800",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1819-1824",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1846-1851",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1860-1864"
+      ],
+      "claims": [
+        "C115",
+        "C135"
+      ]
+    },
+    {
+      "id": "F7",
+      "kind": "fidelity",
+      "summary": "vou_merge_distinct_bits with a bottom operand and conflate_bottom = false. Input: v1 = vou_bottom, v2 = (true, false, VInt (Some 1) (Some 2) 0 1): Rocq returns vou_bottom; upstream returns flags land and value topify (join bottom [1..2]), which is not bottom. With v1 = vou_uninitialized, Rocq keeps v2's value part while upstream topifies the join. F18 records that no statement constrains the vou_bottom case.",
+      "evidence": [
+        "offsetmap-verified/rocq/VOrUninit.v:791-798",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:624-631",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:851-854"
+      ],
+      "claims": [
+        "C119"
+      ]
+    },
+    {
+      "id": "F8",
+      "kind": "fidelity",
+      "summary": "Value casts and shifts differ. vou_anisotropic_cast 8 leaves VInt (Some 0) (Some 255) 0 1 unchanged, while upstream anisotropic_cast ~size:8 returns top_int (Int_val.all_values holds for a modulus-1 interval of length 256); upstream also returns top_int for any value at size 0. Since om_update applies no cast, writing [0..255] at size 8 gives a VInt slice of period 8 in Rocq and a top_int node upstream. vou_shift_bits keeps VTop, while upstream shift_bits restricts top_int to [0..2^size-1] and scales it by 2^offset.",
+      "evidence": [
+        "offsetmap-verified/rocq/VOrUninit.v:195-198",
+        "offsetmap-verified/rocq/VOrUninit.v:590-599",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:615-622",
+        "upstream:src/kernel/services/abstract_interp/cvalue.ml:636-646",
+        "upstream:src/kernel/services/abstract_interp/int_val.ml:610-620",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1861"
+      ],
+      "claims": [
+        "C113",
+        "C114",
+        "C120",
+        "C121"
+      ]
+    },
+    {
+      "id": "F9",
+      "kind": "fidelity",
+      "summary": "slice_join topifies two non-isotropic values of different periods, where upstream join reinterprets them. Input: m1 = [mk_slice 0 7 0 8 (vou_singleton 1)], m2 = [mk_slice 0 7 0 4 (vou_singleton 2)]: om_join gives [0..7] holding VTop; upstream gives one period-8 node holding {1; 34} on a little-endian machine. The parametric om_merge_node_generic reinterprets as upstream does, so the two exported layers join differently.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapLattice.v:1113-1114",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1144-1165",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1193-1200",
+        "offsetmap-verified/rocq/OffsetmapParamOps.v:30-38"
+      ],
+      "claims": [
+        "C112"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "fidelity",
+      "summary": "Canonical forms and single-node predicates differ. [mk_slice 0 3 0 8 (vou_singleton 5); mk_slice 4 11 4 8 (vou_singleton 5)] is a canonical Rocq map of two slices, while upstream merges the two nodes through the cardinal_zero_or_one disjunct of are_mergeable_nodes. om_is_same_value can be true on several slices, where upstream is_same_value is false; om_create_isotropic topifies a non-isotropic value where upstream create_isotropic fails its assertion.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapSpec.v:49-53",
+        "offsetmap-verified/rocq/OffsetmapSpec.v:131-133",
+        "offsetmap-verified/rocq/OffsetmapSpec.v:147-148",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:567-572",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1901-1905",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:2095-2101"
+      ],
+      "claims": [
+        "C122",
+        "C123",
+        "C124"
+      ]
+    },
+    {
+      "id": "F11",
+      "kind": "fidelity",
+      "summary": "itv_diff IItvTop IItvTop is IItvBot (the exact difference), while upstream diff Top Top is Top.",
+      "evidence": [
+        "offsetmap-verified/rocq/IntIntervals.v:749-756",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:2598"
+      ],
+      "claims": [
+        "C129"
+      ]
+    },
+    {
+      "id": "F12",
+      "kind": "fidelity",
+      "summary": "Step caps change results. om_find on a TrInterval of more than 256 steps reads om_find_imprecise over the hull, where upstream find reads every offset with no cap. Input: validity VKnown 0 4103, offsets IRange (Some 0) (Some 4096) 0 16 (257 offsets), size 8, m = [mk_slice 0 7 0 1 vou_zero; mk_slice 8 15 0 8 (vou_singleton 1); mk_slice 16 4103 0 1 vou_zero]: om_find joins the topified values of all three slices and returns a VTop value; upstream reads only bits [16k..16k+7], all zero, and returns {0}. om_paste_slice beyond 256 steps likewise pastes om_find_imprecise_everywhere src over the hull, where upstream chooses by plevel; no input was evaluated for the paste case.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapRead.v:16-37",
+        "offsetmap-verified/rocq/OffsetmapRead.v:771-776",
+        "offsetmap-verified/rocq/VOrUninit.v:189-193",
+        "offsetmap-verified/rocq/OffsetmapSlice.v:222-228",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1448-1476",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1481-1496",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1520-1533",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1964-2015"
+      ],
+      "claims": [
+        "C125",
+        "C127"
+      ]
+    },
+    {
+      "id": "F13",
+      "kind": "fidelity",
+      "summary": "buggy_update_under, called a faithful model of upstream update_under, returns Value m on a singleton TrSet when exact is false under a non-weak validity, and on a TrInterval within plevel or of period equal to size, where upstream writes weakly or through update_itvs. The refutation uses only the TrOverlap branch, so it is not affected.",
+      "evidence": [
+        "offsetmap-verified/rocq/NegativeWitnesses.v:148-163",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1793-1800",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1819-1824",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1846-1851",
+        "upstream:src/kernel/services/abstract_interp/offsetmap.ml:1886-1887"
+      ],
+      "claims": [
+        "C107"
+      ]
+    },
+    {
+      "id": "F14",
+      "kind": "digest_error",
+      "summary": "Section 4 of the digest misses audited statements that reach operations through vou_v_sem_canon_laws or the CompCert bridge: vou_is_isotropic (vsl_isotropic), vou_shift_bits, om_extract_bits_bounds and om_merge_bits_offset (vsl_stitch_*), vou_merge_neutral_element (vsl_neutral_masked), vou_uninitialized (bridge allocation statements), vou_flags_is_initialized and vou_flags_is_noesc (bridge flag statement), om_find and om_join (bridge load and join statements).",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapParam.v:104-106",
+        "offsetmap-verified/rocq/OffsetmapParam.v:143-189",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:17-29",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:290",
+        "offsetmap-verified/rocq/OffsetmapCompCertBridge.v:579-594",
+        "offsetmap-verified/rocq/OffsetmapCompCertBridge.v:1381-1392",
+        "offsetmap-verified/rocq/Extract.v:193-221",
+        "offsetmap-verified/rocq/Extract.v:314"
+      ],
+      "claims": [
+        "C54",
+        "C55",
+        "C58",
+        "C86",
+        "C87",
+        "C90",
+        "C143"
+      ]
+    },
+    {
+      "id": "F15",
+      "kind": "digest_error",
+      "summary": "C137 says statements instantiated with vou_v_ops say nothing about big-endian extraction; vsl_stitch_step_sound is stated for every le through om_extract_bits_bounds and is proved for the instance.",
+      "evidence": [
+        "offsetmap-verified/rocq/OffsetmapParam.v:46-48",
+        "offsetmap-verified/rocq/OffsetmapParam.v:176-189",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:197-200",
+        "offsetmap-verified/rocq/OffsetmapParamInst.v:359-364"
+      ],
+      "claims": [
+        "C137"
+      ]
+    },
+    {
+      "id": "F16",
+      "kind": "digest_error",
+      "summary": "C140 says the sources do not contain Zarith_shim; the stage has offsetmap-verified/rocq/zarith_shim.ml, listed in its README.",
+      "evidence": [
+        "offsetmap-verified/rocq/zarith_shim.ml:50-55",
+        "offsetmap-verified/README.md:50"
+      ],
+      "claims": [
+        "C140"
+      ]
+    },
+    {
+      "id": "F17",
+      "kind": "digest_error",
+      "summary": "C130 says itv_from_ival_size enumerates at most 64 offsets; with count compared to 64 and enum_strided emitting count + 1 intervals, up to 65 are enumerated.",
+      "evidence": [
+        "offsetmap-verified/rocq/IntIntervals.v:809-813",
+        "offsetmap-verified/rocq/IntIntervals.v:869-871"
+      ],
+      "claims": [
+        "C130"
+      ]
+    },
+    {
+      "id": "F18",
+      "kind": "spec_gap",
+      "summary": "No statement constrains vou_merge_distinct_bits when an operand is vou_bottom. Both soundness statements require a mask bit for such an operand (false variant: vou_is_bottom v1 = true -> some P1 k = true; true variant: vou_val v1 = VBot -> some P1 k = true), and gamma_v_masked then needs gamma_bit vou_bottom of that bit, which no cbit satisfies (gamma_v_masked_conflated, used by the true variant, adds only disjuncts needing v_init false or v_esc true, which vou_bottom does not have); so their premises cannot all hold for a vou_bottom operand and the vou_bottom branch of the definition is unconstrained.",
+      "evidence": [
+        "offsetmap-verified/rocq/VOrUninit.v:963-972",
+        "offsetmap-verified/rocq/VOrUninit.v:1242-1251",
+        "offsetmap-verified/rocq/VOrUninit.v:623-627",
+        "offsetmap-verified/rocq/VOrUninit.v:642-648",
+        "offsetmap-verified/rocq/VOrUninit.v:93-104",
+        "offsetmap-verified/rocq/VOrUninit.v:162",
+        "offsetmap-verified/rocq/VOrUninit.v:791-798"
+      ],
+      "claims": [
+        "C59",
+        "C119"
+      ]
+    }
+  ],
+  "totals": {
+    "claims": 144,
+    "by_verdict": {
+      "upheld": 126,
+      "refuted": 2,
+      "imprecise": 16,
+      "unverifiable": 0
+    },
+    "findings": 18,
+    "findings_by_kind": {
+      "spec_gap": 3,
+      "vacuity": 0,
+      "fidelity": 11,
+      "limitation": 0,
+      "digest_error": 4
+    }
+  }
+}
