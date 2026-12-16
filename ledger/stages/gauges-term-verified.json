@@ -1,0 +1,282 @@
+{
+ "audit_document": "gauges-term-verified/TCB_AUDIT.md",
+ "core": "GaugesTerm_core",
+ "differences_from_self_report": [
+  "extraction roots 14 vs self-reported exported_operations_count 28"
+ ],
+ "dir": "gauges-term-verified",
+ "dropin": {
+  "extracted_modules": [
+   "Gauges_term_core_rocq"
+  ],
+  "files_naming_a_module": 1,
+  "layers": [
+   "eva_plugins"
+  ]
+ },
+ "hook_tables": {
+  "functions_named": [],
+  "rows": 0
+ },
+ "number": 51,
+ "operations": {
+  "interface": [
+   "gauges-term-verified/rocq/extracted/gauges_term_core_rocq.mli"
+  ],
+  "liveness": {
+   "called_not_exported": [],
+   "classes": {
+    "A1": 0,
+    "A2": 0,
+    "B": 0,
+    "C": 14,
+    "D": 0,
+    "unmeasured": 0
+   },
+   "counted_under_another_name": 0,
+   "has_differential_report": true,
+   "in_the_fork": false,
+   "modules": [],
+   "operations": {
+    "api_term_cg_is_acyclic": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_cg_recursive_nodes": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_classify_loop": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_emit_loop_variant": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_eval_function": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_extract_iter_bound": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_extract_loop_bound": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_join_verdict": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_merge_bound": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_verdict_bound": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_verdict_is_terminates": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_wto_heads": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_wto_is_well_formed": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    },
+    "api_term_wto_max_steps": {
+     "class": "C",
+     "reason": "absent",
+     "why": "the fork holds no module of this stage"
+    }
+   },
+   "single_input": 0,
+   "stale": false,
+   "upstream_models_called": []
+  },
+  "roots": 14,
+  "roots_not_in_interface": [],
+  "source": [
+   "gauges-term-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_term_extract_iter_bound",
+   "api_term_extract_loop_bound",
+   "api_term_merge_bound",
+   "api_term_classify_loop",
+   "api_term_join_verdict",
+   "api_term_verdict_is_terminates",
+   "api_term_verdict_bound",
+   "api_term_wto_heads",
+   "api_term_wto_is_well_formed",
+   "api_term_cg_is_acyclic",
+   "api_term_cg_recursive_nodes",
+   "api_term_eval_function",
+   "api_term_emit_loop_variant",
+   "api_term_wto_max_steps"
+  ],
+  "target": [
+   "gauges_term_core_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "relayed_audit": {
+  "allowed_axioms": [
+   "ClassicalDedekindReals.sig_forall_dec",
+   "ClassicalDedekindReals.sig_not_dec",
+   "Classical_Prop.classic",
+   "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "audited": 203,
+  "audited_is_class_sum": false,
+  "classes_sum_to_audited": true,
+  "closed": 192,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
+  "layout": "counts",
+  "path": "gauges-term-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert": 10,
+  "stdlib_reals_only": 1,
+  "theorems_reported": 110,
+  "unexpected": 0
+ },
+ "replay": {
+  "differential": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "images": {
+    "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+   },
+   "inputs_unchanged_since": true,
+   "report_written_by_the_replay": true,
+   "status": "passed",
+   "taken_on": "2026-12-16"
+  },
+  "proof": {
+   "images": {
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+   },
+   "inputs_unchanged_since": true,
+   "status": "passed",
+   "taken_on": "2026-12-16"
+  }
+ },
+ "scope": {
+  "bounds": [
+   {
+    "at": "extract_loop_bound",
+    "file": "rocq/TermTypes.v",
+    "line": 408,
+    "text": "Loop iteration bounds are consumed from the gauges stage iter_info and gstate_ext types; this stage does not add new backward guard-reduction transfer functions."
+   },
+   {
+    "at": "classify_loop_verdict",
+    "file": "rocq/TermTypes.v",
+    "line": 586,
+    "text": "Call-graph vertices and WTO loop heads are mathematical integers; resolving indirect calls and detecting non-terminating loop exits are caller-supplied booleans checked before accepting any finite bound."
+   },
+   {
+    "at": "wto_counter_step",
+    "file": "rocq/TermWTO.v",
+    "line": 160,
+    "text": "Well-foundedness of nested WTO loops and interprocedural calls is proved over explicit bounded counter vectors and verified topological ranks, linked to upstream CompCert Clight small-step silent traces under caller-supplied step-measure hypotheses."
+   },
+   {
+    "at": "variant_expr",
+    "file": "rocq/TermWTO.v",
+    "line": 800,
+    "text": "Emitted ACSL loop variants have the single form bound minus counter (VE_SubBoundCounter); concrete C expression synthesis is performed by the OCaml adapter."
+   }
+  ],
+  "model": "A termination verdict lattice over loop iteration bounds imported from the gauges stage, a Bourdoncle weak topological ordering tree over integer loop identifiers, an integer-keyed call graph with iterative leaf-peeling acyclicity ranks, a mixed-radix lexicographic counter measure, and an ACSL loop-variant expression builder.",
+  "types": [
+   {
+    "count": 3,
+    "file": "rocq/TermTypes.v",
+    "kind": "inductive",
+    "line": 92,
+    "name": "term_verdict"
+   },
+   {
+    "count": 2,
+    "file": "rocq/TermTypes.v",
+    "kind": "inductive",
+    "line": 260,
+    "name": "wto_elem"
+   },
+   {
+    "file": "rocq/TermTypes.v",
+    "kind": "definition",
+    "line": 663,
+    "name": "cg_graph"
+   },
+   {
+    "count": 1,
+    "file": "rocq/TermWTO.v",
+    "kind": "inductive",
+    "line": 800,
+    "name": "variant_expr"
+   }
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 192,
+  "exported_operations_count": 28,
+  "lemma_count": 93,
+  "path": "gauges-term-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 10,
+  "stdlib_reals_only_count": 1,
+  "theorem_count": 110
+ },
+ "shims": [
+  {
+   "lines": 121,
+   "path": "gauges-term-verified/rocq/zarith_shim.ml",
+   "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  }
+ ],
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 93,
+   "Theorem": 110
+  },
+  "ended_by": {
+   "Qed": 203
+  },
+  "files": 7,
+  "lines": 3947,
+  "no_quantifier_or_binder": 22,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 203
+ }
+}

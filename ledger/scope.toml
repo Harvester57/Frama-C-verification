@@ -1550,3 +1550,35 @@ model = "A bundle of per-area models built on abstract values imported from anot
   text = "The weak topological ordering is a tree over integer vertex identifiers."
   file = "rocq/EvaGapPartitionWto.v"
   at = "wto_elem"
+
+[[stage]]
+dir = "gauges-term-verified"
+model = "A termination verdict lattice over loop iteration bounds imported from the gauges stage, a Bourdoncle weak topological ordering tree over integer loop identifiers, an integer-keyed call graph with iterative leaf-peeling acyclicity ranks, a mixed-radix lexicographic counter measure, and an ACSL loop-variant expression builder."
+  [[stage.type]]
+  name = "term_verdict"
+  file = "rocq/TermTypes.v"
+  [[stage.type]]
+  name = "wto_elem"
+  file = "rocq/TermTypes.v"
+  [[stage.type]]
+  name = "cg_graph"
+  file = "rocq/TermTypes.v"
+  [[stage.type]]
+  name = "variant_expr"
+  file = "rocq/TermWTO.v"
+  [[stage.bound]]
+  text = "Loop iteration bounds are consumed from the gauges stage iter_info and gstate_ext types; this stage does not add new backward guard-reduction transfer functions."
+  file = "rocq/TermTypes.v"
+  at = "extract_loop_bound"
+  [[stage.bound]]
+  text = "Call-graph vertices and WTO loop heads are mathematical integers; resolving indirect calls and detecting non-terminating loop exits are caller-supplied booleans checked before accepting any finite bound."
+  file = "rocq/TermTypes.v"
+  at = "classify_loop_verdict"
+  [[stage.bound]]
+  text = "Well-foundedness of nested WTO loops and interprocedural calls is proved over explicit bounded counter vectors and verified topological ranks, linked to upstream CompCert Clight small-step silent traces under caller-supplied step-measure hypotheses."
+  file = "rocq/TermWTO.v"
+  at = "wto_counter_step"
+  [[stage.bound]]
+  text = "Emitted ACSL loop variants have the single form bound minus counter (VE_SubBoundCounter); concrete C expression synthesis is performed by the OCaml adapter."
+  file = "rocq/TermWTO.v"
+  at = "variant_expr"

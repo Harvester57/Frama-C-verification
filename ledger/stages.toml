@@ -400,3 +400,11 @@ dir = "eva-gap-verified"
 pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
 scope = "Remaining Eva/kernel/`Mthread`/WTO gaps & 24 pure glue replacements"
 links = "[README](./eva-gap-verified/README.md) · [TCB](./eva-gap-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 51
+core = "GaugesTerm_core"
+dir = "gauges-term-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "Loop-counter termination over `Gauges_core`, WTO lexicographic measure, callgraph acyclicity, ACSL `loop variant`"
+links = "[README](./gauges-term-verified/README.md) · [TCB](./gauges-term-verified/TCB_AUDIT.md)"

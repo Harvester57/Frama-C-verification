@@ -1,9 +1,22 @@
 # `GaugesTerm_core`: Formally Verified Loop-Counter Termination Analysis over `Gauges_core`
 
 <!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
-> **Scope of the Rocq model.** `GaugesTerm_core` consumes loop iteration bounds from `Gauges_core` (`iter_info` and `gstate_ext`), classifies per-loop and per-function termination verdicts over a Bourdoncle weak topological ordering (WTO) partition and call graph, computes a mixed-radix lexicographic WTO step rank, and emits verified ACSL `loop variant` expressions (`M - k`).
+> **Scope of the Rocq model.** A termination verdict lattice over loop iteration bounds imported from the gauges stage, a Bourdoncle weak topological ordering tree over integer loop identifiers, an integer-keyed call graph with iterative leaf-peeling acyclicity ranks, a mixed-radix lexicographic counter measure, and an ACSL loop-variant expression builder.
 >
-> This scope box will be refreshed automatically by `python tools/ledger/render_docs.py` once the stage is registered in `ledger/scope.toml` on `main`.
+> **Central types:** `term_verdict` (inductive type, `3` constructors, [`TermTypes.v`](./rocq/TermTypes.v)); `wto_elem` (inductive type, `2` constructors, [`TermTypes.v`](./rocq/TermTypes.v)); `cg_graph` (definition, [`TermTypes.v`](./rocq/TermTypes.v)); `variant_expr` (inductive type, `1` constructor, [`TermWTO.v`](./rocq/TermWTO.v)).
+>
+> **Limits of the model:**
+>
+> - Loop iteration bounds are consumed from the gauges stage iter_info and gstate_ext types; this stage does not add new backward guard-reduction transfer functions. (`extract_loop_bound` in [`TermTypes.v`](./rocq/TermTypes.v))
+> - Call-graph vertices and WTO loop heads are mathematical integers; resolving indirect calls and detecting non-terminating loop exits are caller-supplied booleans checked before accepting any finite bound. (`classify_loop_verdict` in [`TermTypes.v`](./rocq/TermTypes.v))
+> - Well-foundedness of nested WTO loops and interprocedural calls is proved over explicit bounded counter vectors and verified topological ranks, linked to upstream CompCert Clight small-step silent traces under caller-supplied step-measure hypotheses. (`wto_counter_step` in [`TermWTO.v`](./rocq/TermWTO.v))
+> - Emitted ACSL loop variants have the single form bound minus counter (VE_SubBoundCounter); concrete C expression synthesis is performed by the OCaml adapter. (`variant_expr` in [`TermWTO.v`](./rocq/TermWTO.v))
+>
+> **Operations:** `14` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). The verified fork holds no module of this stage: its `14` operations are class C (the stage has a differential report; method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
+>
+> **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-16` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+>
+> The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->
 
 `GaugesTerm_core` is a Rocq `9.2.1` verified termination-certification core built directly on [`../gauges-verified/README.md`](../gauges-verified/README.md) (`Gauges_core`) and upstream `coq-compcert.3.18` (`Smallstep` / `Clight` / `ClightBigstep`), following the unified Track B stack of [`../AGENTS.md`](../AGENTS.md). It proves that finite non-negative upper bounds on every WTO loop counter together with an acyclic reachable call graph refute infinite silent execution in CompCert `Clight` (`Smallstep.forever_silent`, `Smallstep.forever_silent_N`, `Smallstep.forever`, `Smallstep.forever_N`) and certify sound ACSL `loop variant` expressions (`M - k`).

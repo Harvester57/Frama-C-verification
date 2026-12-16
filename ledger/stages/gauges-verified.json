@@ -9,7 +9,7 @@
   "extracted_modules": [
    "Gauges_core_rocq"
   ],
-  "files_naming_a_module": 1,
+  "files_naming_a_module": 2,
   "layers": [
    "eva_plugins"
   ]

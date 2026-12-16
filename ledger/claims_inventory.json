@@ -1706,25 +1706,25 @@
    "formula": "reports listing this axiom",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 45
+   "value": 46
   },
   "audit.allowed_axiom.ClassicalDedekindReals.sig_not_dec": {
    "formula": "reports listing this axiom",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 45
+   "value": 46
   },
   "audit.allowed_axiom.Classical_Prop.classic": {
    "formula": "reports listing this axiom",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 45
+   "value": 46
   },
   "audit.allowed_axiom.FunctionalExtensionality.functional_extensionality_dep": {
    "formula": "reports listing this axiom",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 45
+   "value": 46
   },
   "audit.allowed_axiom.ProofIrrelevance.proof_irrelevance": {
    "formula": "reports listing this axiom",
@@ -1963,6 +1963,19 @@
     "reals_and_compcert": "n/r",
     "reals_only": "91",
     "theorems": "265",
+    "unexpected": "0"
+   }
+  },
+  "audit.gauges-term-verified": {
+   "formula": "copied from the report written by the stage's verify.sh; not recomputed by the ledger",
+   "kind": "relayed",
+   "source": "gauges-term-verified/rocq/rocq_report.json",
+   "value": {
+    "audited": "203",
+    "closed": "192",
+    "reals_and_compcert": "10",
+    "reals_only": "1",
+    "theorems": "110",
     "unexpected": "0"
    }
   },
@@ -2223,7 +2236,7 @@
    "formula": "reports with an `allowed_stdlib_reals_axioms` list",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 45
+   "value": 46
   },
   "audit.reports_listing_no_allowed_axioms": {
    "formula": "reports without that list",
@@ -2280,7 +2293,7 @@
    "formula": "stages whose relayed `audited` is above their relayed theorem count",
    "kind": "computed",
    "source": "ledger/stages/*.json",
-   "value": 2
+   "value": 3
   },
   "audit.stages_whose_classes_do_not_sum": {
    "formula": "stages where closed + Reals only + Reals and CompCert is not the audited count",
@@ -2331,31 +2344,31 @@
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 9230
+   "value": 9433
   },
   "audit.total.closed": {
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 7765
+   "value": 7957
   },
   "audit.total.stdlib_reals_and_compcert": {
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 193
+   "value": 203
   },
   "audit.total.stdlib_reals_only": {
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 1272
+   "value": 1273
   },
   "audit.total.theorems_reported": {
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 9124
+   "value": 9234
   },
   "audit.total.unexpected": {
    "formula": "sum of the relayed column",
@@ -2610,6 +2623,15 @@
    "value": {
     "files_differing": 0,
     "shim_lines": "607"
+   }
+  },
+  "audit_check.gauges-term-verified": {
+   "formula": "files whose Theorem or Lemma count in the report is not the scanner's; lines of the tracked shim files",
+   "kind": "computed",
+   "source": "gauges-term-verified/**/*.v, gauges-term-verified/rocq/rocq_report.json and gauges-term-verified/rocq/*shim*",
+   "value": {
+    "files_differing": 0,
+    "shim_lines": "121"
    }
   },
   "audit_check.gauges-verified": {
@@ -3875,6 +3897,21 @@
     "other_kinds": 0,
     "roots": 55,
     "theorems": 265,
+    "upstream_models": 0
+   }
+  },
+  "dashboard.stage.gauges-term-verified": {
+   "formula": "operations, statements.by_kind, catalog.rows_by_core, dropin.layers",
+   "kind": "computed",
+   "source": "ledger/stages/gauges-term-verified.json and ledger/summary.json",
+   "value": {
+    "catalog_rows": 0,
+    "dropin_layers": 1,
+    "lemmas": 93,
+    "number": 51,
+    "other_kinds": 0,
+    "roots": 14,
+    "theorems": 110,
     "upstream_models": 0
    }
   },
@@ -5743,7 +5780,7 @@
    "formula": "`Extract Constant`, `Extract Inlined Constant` and `Extract Inductive` commands outside comments",
    "kind": "computed",
    "source": "**/*.v",
-   "value": 7581
+   "value": 7805
   },
   "extraction.distinct": {
    "formula": "distinct pairs of a Rocq definition and an OCaml text; an inductive type gives one pair per constructor and one for its match function",
@@ -5755,7 +5792,7 @@
    "formula": "tracked Rocq files holding an extraction directive",
    "kind": "computed",
    "source": "**/*.v",
-   "value": 68
+   "value": 70
   },
   "extraction.finding_definitions": {
    "formula": "distinct Rocq definitions among the recorded uses",
@@ -5785,7 +5822,7 @@
    "formula": "extraction files that require this library",
    "kind": "computed",
    "source": "ledger/extraction_realizations.json",
-   "value": 68
+   "value": 70
   },
   "extraction.library.ExtrOcamlNativeString": {
    "formula": "extraction files that require this library",
@@ -6475,7 +6512,7 @@
    "formula": "stages with an extracted module named in an added patch line or in a tracked .ml/.mli file, tests excluded",
    "kind": "computed",
    "source": "dropin-integration/",
-   "value": 47
+   "value": 48
   },
   "liveness.called_not_exported": {
    "formula": "functions of the extracted modules called in an analysis that are no exported operation of their stage",
@@ -6505,7 +6542,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 1410
+   "value": 1424
   },
   "liveness.class.D": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -6667,7 +6704,7 @@
    "formula": "operations of the stages of which the fork holds no module",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 81
+   "value": 95
   },
   "liveness.reason.C.every_application_not_live": {
    "formula": "class C operations whose every application is flagged as not carrying the data of the program",
@@ -6989,6 +7026,22 @@
     "operations": 55,
     "single_input": 0,
     "unmeasured": 3
+   }
+  },
+  "liveness.stage.gauges-term-verified": {
+   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": {
+    "A1": 0,
+    "A2": 0,
+    "B": 0,
+    "C": 14,
+    "D": 0,
+    "called_not_exported": 0,
+    "operations": 14,
+    "single_input": 0,
+    "unmeasured": 0
    }
   },
   "liveness.stage.gauges-verified": {
@@ -7491,13 +7544,13 @@
    "formula": "stages of which the manifest of the fork lists no module",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 2
+   "value": 3
   },
   "liveness.stages_with_class_c": {
    "formula": "stages with at least one class C operation",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 47
+   "value": 48
   },
   "liveness.stages_with_class_c_not_replayed": {
    "formula": "of those, stages whose differential script has no passed replay on its current inputs",
@@ -7569,13 +7622,13 @@
    "formula": "identifiers named in each stage's Extraction command",
    "kind": "computed",
    "source": "*/rocq/Extract.v",
-   "value": 2801
+   "value": 2815
   },
   "operations.stage_operation_roots": {
    "formula": "roots minus upstream-model roots",
    "kind": "computed",
    "source": "*/rocq/Extract.v",
-   "value": 2336
+   "value": 2350
   },
   "operations.upstream_model_roots": {
    "formula": "roots whose name contains `upstream` or `buggy`",
@@ -7593,7 +7646,7 @@
    "formula": "stages registered under this pillar",
    "kind": "computed",
    "source": "ledger/stages.toml",
-   "value": 10
+   "value": 11
   },
   "pillar.Eva Value, Memory, Initialization, and Builtins": {
    "formula": "stages registered under this pillar",
@@ -7695,13 +7748,13 @@
    "formula": "entries with status `passed` whose inputs are unchanged since the replay",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": 50
+   "value": 51
   },
   "replay.differential.scripts": {
    "formula": "stages that have a script of this kind",
    "kind": "computed",
    "source": "stage directories",
-   "value": 50
+   "value": 51
   },
   "replay.proof.changed": {
    "formula": "entries whose recorded input digest differs from the digest of the tree",
@@ -7722,6 +7775,12 @@
    "value": "2026-12-16"
   },
   "replay.proof.image.frama-c-verification-track-b:local.0": {
+   "formula": "image id (first characters)",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "11c492a07cdb"
+  },
+  "replay.proof.image.frama-c-verification-track-b:local.1": {
    "formula": "image id (first characters)",
    "kind": "relayed",
    "source": "ledger/replay.json",
@@ -7761,13 +7820,13 @@
    "formula": "entries with status `passed` whose inputs are unchanged since the replay",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": 50
+   "value": 51
   },
   "replay.proof.scripts": {
    "formula": "stages that have a script of this kind",
    "kind": "computed",
    "source": "stage directories",
-   "value": 50
+   "value": 51
   },
   "scope.acsl-typing-verified.liveness.A1": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -9300,6 +9359,62 @@
    "value": 2
   },
   "scope.fval-verified.sentences": {
+   "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
+   "kind": "recorded",
+   "source": "ledger/scope.toml",
+   "value": {
+    "statements": 5
+   }
+  },
+  "scope.gauges-term-verified.liveness.C": {
+   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": 14
+  },
+  "scope.gauges-term-verified.operations": {
+   "formula": "identifiers named in the `Extraction` command, minus those whose name contains `upstream` or `buggy`",
+   "kind": "computed",
+   "source": "gauges-term-verified/rocq/Extract.v",
+   "value": 14
+  },
+  "scope.gauges-term-verified.replay.differential.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-16"
+  },
+  "scope.gauges-term-verified.replay.differential.frama_c": {
+   "formula": "what `frama-c -version` printed in the image",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "35.0~~dev (Bromine)"
+  },
+  "scope.gauges-term-verified.replay.proof.day": {
+   "formula": "field `taken_on` of the stage's entry",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-16"
+  },
+  "scope.gauges-term-verified.rocq/TermTypes.v.term_verdict": {
+   "formula": "constructors of the declaration `term_verdict`",
+   "kind": "computed",
+   "source": "gauges-term-verified/rocq/TermTypes.v",
+   "value": 3
+  },
+  "scope.gauges-term-verified.rocq/TermTypes.v.wto_elem": {
+   "formula": "constructors of the declaration `wto_elem`",
+   "kind": "computed",
+   "source": "gauges-term-verified/rocq/TermTypes.v",
+   "value": 2
+  },
+  "scope.gauges-term-verified.rocq/TermWTO.v.variant_expr": {
+   "formula": "constructors of the declaration `variant_expr`",
+   "kind": "computed",
+   "source": "gauges-term-verified/rocq/TermWTO.v",
+   "value": 1
+  },
+  "scope.gauges-term-verified.sentences": {
    "formula": "the description and the statements of what the model leaves out, written by hand; the ledger checks that each declaration they name exists",
    "kind": "recorded",
    "source": "ledger/scope.toml",
@@ -11928,6 +12043,15 @@
     "theorems": 265
    }
   },
+  "self_report.computed.gauges-term-verified": {
+   "formula": "extraction roots and statements introduced by `Theorem`",
+   "kind": "computed",
+   "source": "gauges-term-verified/rocq/Extract.v and gauges-term-verified/**/*.v",
+   "value": {
+    "roots": 14,
+    "theorems": 110
+   }
+  },
   "self_report.computed.gauges-verified": {
    "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
@@ -12103,7 +12227,7 @@
    "formula": "sum of `exported_operations_count` over the reports that state it",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 3733
+   "value": 3761
   },
   "self_report.relayed.apron-glue-verified": {
    "formula": "fields `exported_operations_count` and `theorem_count`",
@@ -12202,6 +12326,15 @@
    "value": {
     "operations": "not stated",
     "theorems": 265
+   }
+  },
+  "self_report.relayed.gauges-term-verified": {
+   "formula": "fields `exported_operations_count` and `theorem_count`",
+   "kind": "relayed",
+   "source": "gauges-term-verified/rocq/rocq_report.json",
+   "value": {
+    "operations": 28,
+    "theorems": 110
    }
   },
   "self_report.relayed.gauges-verified": {
@@ -12379,13 +12512,13 @@
    "formula": "stages whose report states an operation or Theorem count other than the computed one, or states no operation count",
    "kind": "computed",
    "source": "ledger/stages/*.json",
-   "value": 30
+   "value": 31
   },
   "self_report.stages_stating_operations": {
    "formula": "reports with an `exported_operations_count` field",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 45
+   "value": 46
   },
   "shim.float_shim.ml.caee97fa1ed2.lines": {
    "formula": "lines of the file",
@@ -12433,7 +12566,7 @@
    "formula": "stages holding a file of this name with this SHA-256 digest (line endings normalised)",
    "kind": "computed",
    "source": "*/rocq/*shim*",
-   "value": 48
+   "value": 49
   },
   "shim.zarith_shim.ml.c6ddc1f09aa2.lines": {
    "formula": "lines of the file",
@@ -12635,6 +12768,16 @@
     "classes": "20 / 0 / 20 / 12",
     "ops": "55",
     "statements": "265 + 249"
+   }
+  },
+  "stage.gauges-term-verified": {
+   "formula": "operations.roots, operations.upstream_model_roots, statements.by_kind",
+   "kind": "computed",
+   "source": "ledger/stages/gauges-term-verified.json",
+   "value": {
+    "classes": "0 / 0 / 0 / 14",
+    "ops": "14",
+    "statements": "110 + 93"
    }
   },
   "stage.gauges-verified": {
@@ -12951,7 +13094,7 @@
    "formula": "number of [[stage]] entries",
    "kind": "computed",
    "source": "ledger/stages.toml",
-   "value": 50
+   "value": 51
   },
   "statements.admitted": {
    "formula": "occurrences of `Admitted.` outside comments",
@@ -12981,19 +13124,19 @@
    "formula": "statements introduced by `Lemma`",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 7147
+   "value": 7240
   },
   "statements.lines": {
    "formula": "lines of the tracked .v files under the stage directories",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 399976
+   "value": 403923
   },
   "statements.no_quantifier_or_binder": {
    "formula": "statements with no `forall` and nothing bound before the colon (text heuristic)",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 1754
+   "value": 1776
   },
   "statements.no_quantifier_or_binder_percent": {
    "formula": "no_quantifier_or_binder / total",
@@ -13011,13 +13154,13 @@
    "formula": "statements introduced by `Theorem`",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 9102
+   "value": 9212
   },
   "statements.total": {
    "formula": "Theorem, Lemma, Corollary, Fact, Remark, Proposition and Example statements with a terminated proof",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 16304
+   "value": 16507
   },
   "statements.variable_commands": {
    "formula": "`Variable`/`Variables` commands outside comments",
@@ -13039,8 +13182,8 @@
    "recorded": "counted"
   },
   "*-verified/**/*.md": {
-   "figures": 9162,
-   "files": 114,
+   "figures": 9226,
+   "files": 116,
    "flagged_wording": {
     "100%": 64,
     "confirmed": 139,
@@ -13114,8 +13257,8 @@
    "recorded": "none"
   },
   "dropin-integration/**/*.md": {
-   "figures": 3651,
-   "files": 52,
+   "figures": 3712,
+   "files": 54,
    "flagged_wording": {
     "100%": 22,
     "confirmed": 3,

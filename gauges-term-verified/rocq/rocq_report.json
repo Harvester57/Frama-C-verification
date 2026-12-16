@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 62.373,
+  "build_time_seconds": 40.13,
   "gauges_term_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -380,12 +380,12 @@
     "refute_buggy_nondivisible_neq_step": "refuted"
   },
   "diff_report": {
-    "present": false,
-    "path": "../diff/diff_report.json"
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "PASS",
+    "confirmed_live_ids": []
   },
-  "notes": [
-    "differential report not found: ../diff/diff_report.json"
-  ],
+  "notes": [],
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_smallstep_and_clight_bigstep",
     "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Maps,Integers}, compcert.common.{AST,Values,Memory,Events,Globalenvs,Smallstep}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",

@@ -1354,3 +1354,5 @@ let main () =
   end
 
 let () = Boot.Main.extend main
+
+let registered = true

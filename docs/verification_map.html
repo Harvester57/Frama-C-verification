@@ -576,15 +576,15 @@
 {
  "context": "Frama-C `35.0~~dev`, Rocq `9.2`",
  "summary": {
-  "stages": 50,
-  "roots": 2801,
-  "stage_operations": 2336,
+  "stages": 51,
+  "roots": 2815,
+  "stage_operations": 2350,
   "upstream_models": 465,
-  "statements": 16304,
-  "theorems": 9102,
-  "lemmas": 7147,
+  "statements": 16507,
+  "theorems": 9212,
+  "lemmas": 7240,
   "other_kinds": 55,
-  "no_quantifier_or_binder": 1754,
+  "no_quantifier_or_binder": 1776,
   "admitted": 0,
   "axiom_like": 0,
   "hypothesis_commands": 21,
@@ -596,7 +596,7 @@
    "A1": 279,
    "A2": 157,
    "B": 350,
-   "C": 1410,
+   "C": 1424,
    "D": 0,
    "unmeasured": 140
   },
@@ -609,7 +609,7 @@
   },
   "patch_layers": 16,
   "patch_files": 71,
-  "stages_named_by_dropin_sources": 47
+  "stages_named_by_dropin_sources": 48
  },
  "pillars": [
   {
@@ -1144,6 +1144,31 @@
      "report_matches_sources": true,
      "readme": "../apron-glue-verified/README.md",
      "audit": "../apron-glue-verified/TCB_AUDIT.md"
+    },
+    {
+     "number": 51,
+     "core": "GaugesTerm_core",
+     "scope": "Loop-counter termination over `Gauges_core`, WTO lexicographic measure, callgraph acyclicity, ACSL `loop variant`",
+     "roots": 14,
+     "upstream_models": 0,
+     "theorems": 110,
+     "lemmas": 93,
+     "other_kinds": 0,
+     "catalog_rows": 0,
+     "classes": {
+      "A1": 0,
+      "A2": 0,
+      "B": 0,
+      "C": 14,
+      "D": 0,
+      "unmeasured": 0
+     },
+     "in_the_fork": false,
+     "named_by_dropin": true,
+     "dropin_layers": 1,
+     "report_matches_sources": true,
+     "readme": "../gauges-term-verified/README.md",
+     "audit": "../gauges-term-verified/TCB_AUDIT.md"
     }
    ]
   },

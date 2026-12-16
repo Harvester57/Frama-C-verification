@@ -104,6 +104,7 @@ A third record is per stage: `489` rows belong to a stage whose script passed a 
 | 48 | `KernelStdlibAux_core` | 38 | 38 | 31 | 0 | 7 | 38 | 35 |
 | 49 | `WpGap_core` | 9 | 9 | 8 | 0 | 1 | 9 | 9 |
 | 50 | `EvaGap_core` | 10 | 10 | 7 | 0 | 3 | 7 | 0 |
+| 51 | `GaugesTerm_core` | not read: No live Frama-C upstream defects; negative witnesses W1-W6 refute termination soundness traps on buggy models (stock Loop_analysis defects are already tracked under specialized-plugins-verified). | | | | | | |
 
 ### Rows
 

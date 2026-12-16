@@ -2621,7 +2621,9 @@
   "stages_read_with_no_row": [
    "rich-engine-verified"
   ],
-  "stages_skipped": {},
+  "stages_skipped": {
+   "gauges-term-verified": "No live Frama-C upstream defects; negative witnesses W1-W6 refute termination soundness traps on buggy models (stock Loop_analysis defects are already tracked under specialized-plugins-verified)."
+  },
   "stages_with_rows": 49,
   "totals": {
    "claimed_labels": {
@@ -2718,13 +2720,13 @@
   }
  },
  "extraction_realizations": {
-  "directives": 7581,
+  "directives": 7805,
   "distinct": 199,
-  "extraction_files": 68,
+  "extraction_files": 70,
   "findings": 0,
   "gate_problems": 0,
   "libraries": {
-   "ExtrOcamlBasic": 68,
+   "ExtrOcamlBasic": 70,
    "ExtrOcamlNativeString": 1,
    "ExtrOcamlString": 2
   },
@@ -3037,11 +3039,11 @@
   }
  },
  "integration": {
-  "dropin_source_files": 112,
+  "dropin_source_files": 113,
   "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",
   "patch_files": 71,
   "patch_layers": 16,
-  "stages_named_by_dropin_sources": 47,
+  "stages_named_by_dropin_sources": 48,
   "stages_not_named_by_dropin_sources": [
    "Multidim_core",
    "RichEngine_core",
@@ -3055,7 +3057,7 @@
    "A1": 279,
    "A2": 157,
    "B": 350,
-   "C": 1410,
+   "C": 1424,
    "D": 0,
    "unmeasured": 140
   },
@@ -3231,7 +3233,7 @@
     "hand_written_beside": 350
    },
    "C": {
-    "absent": 81,
+    "absent": 95,
     "not_called": 1329
    },
    "unmeasured": {
@@ -3314,30 +3316,30 @@
    "A1": 279,
    "A2": 157,
    "B": 350,
-   "C": 1410,
+   "C": 1424,
    "D": 0,
    "unmeasured": 140
   },
-  "roots": 2801,
+  "roots": 2815,
   "roots_not_in_interface": 0,
   "rule": "identifiers named in each stage's `Extraction \"...\"` command (rocq/Extract.v)",
   "self_reported_exported_operations": {
-   "stages_reporting": 45,
-   "sum": 3733
+   "stages_reporting": 46,
+   "sum": 3761
   },
   "stages_without_extraction_command": [],
   "upstream_model_roots": 465
  },
  "relayed_audit": {
   "allowed_axioms": {
-   "ClassicalDedekindReals.sig_forall_dec": 45,
-   "ClassicalDedekindReals.sig_not_dec": 45,
-   "Classical_Prop.classic": 45,
-   "FunctionalExtensionality.functional_extensionality_dep": 45,
+   "ClassicalDedekindReals.sig_forall_dec": 46,
+   "ClassicalDedekindReals.sig_not_dec": 46,
+   "Classical_Prop.classic": 46,
+   "FunctionalExtensionality.functional_extensionality_dep": 46,
    "ProofIrrelevance.proof_irrelevance": 2
   },
-  "audited": 9230,
-  "closed": 7765,
+  "audited": 9433,
+  "closed": 7957,
   "kind": "relayed from each stage's rocq_report.json; the ledger does not run Rocq",
   "stages_auditing_fewer_theorems_than_reported": [
    "fval-verified"
@@ -3358,9 +3360,9 @@
    "specialized-plugins-verified",
    "wp-gap-verified"
   ],
-  "stdlib_reals_and_compcert": 193,
-  "stdlib_reals_only": 1272,
-  "theorems_reported": 9124,
+  "stdlib_reals_and_compcert": 203,
+  "stdlib_reals_only": 1273,
+  "theorems_reported": 9234,
   "unexpected": 0
  },
  "replay": {
@@ -3389,8 +3391,8 @@
     "inputs_changed_since_the_replay": [],
     "not_passed": [],
     "not_replayed": [],
-    "passed": 50,
-    "stages_with_a_script": 50,
+    "passed": 51,
+    "stages_with_a_script": 51,
     "stages_without_a_script": []
    },
    "proof": {
@@ -3401,6 +3403,7 @@
     "frama_c": [],
     "images": {
      "frama-c-verification-track-b:local": [
+      "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45",
       "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
      ],
      "framac-dropin-src:local": [
@@ -3416,8 +3419,8 @@
     "inputs_changed_since_the_replay": [],
     "not_passed": [],
     "not_replayed": [],
-    "passed": 50,
-    "stages_with_a_script": 50,
+    "passed": 51,
+    "stages_with_a_script": 51,
     "stages_without_a_script": []
    }
   },
@@ -3428,7 +3431,7 @@
    "lines": 121,
    "name": "zarith_shim.ml",
    "sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
-   "stages": 48
+   "stages": 49
   },
   {
    "lines": 361,
@@ -3455,7 +3458,7 @@
    "stages": 1
   }
  ],
- "stages": 50,
+ "stages": 51,
  "stages_differing_from_self_report": [
   "apron-glue-verified",
   "bitwise-offsm-verified",
@@ -3468,6 +3471,7 @@
   "eva-glue-verified",
   "eval-transfer-verified",
   "fval-verified",
+  "gauges-term-verified",
   "gauges-verified",
   "hptmap-verified",
   "init-scoping-verified",
@@ -3498,19 +3502,19 @@
   "by_kind": {
    "Corollary": 35,
    "Example": 19,
-   "Lemma": 7147,
+   "Lemma": 7240,
    "Remark": 1,
-   "Theorem": 9102
+   "Theorem": 9212
   },
-  "files": 523,
-  "lines": 399976,
-  "no_quantifier_or_binder": 1754,
+  "files": 530,
+  "lines": 403923,
+  "no_quantifier_or_binder": 1776,
   "scope": "tracked .v files under the stage directories",
   "section_assumptions": {
    "Context": 7,
    "Hypothesis": 21,
    "Variable": 69
   },
-  "total": 16304
+  "total": 16507
  }
 }

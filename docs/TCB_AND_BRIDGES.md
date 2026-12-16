@@ -59,20 +59,21 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 48 | **`KernelStdlibAux_core`** | [`../kernel-stdlib-aux-verified/TCB_AUDIT.md`](../kernel-stdlib-aux-verified/TCB_AUDIT.md) | 413 | 413 | 387 | 24 | 2 | 0 | same | 121 |
 | 49 | **`WpGap_core`** | [`../wp-gap-verified/TCB_AUDIT.md`](../wp-gap-verified/TCB_AUDIT.md) | 172 | 172 | 159 | 13 | 0 | 0 | differs in 1 file | 121 |
 | 50 | **`EvaGap_core`** | [`../eva-gap-verified/TCB_AUDIT.md`](../eva-gap-verified/TCB_AUDIT.md) | 295 | 295 | 291 | 4 | 0 | 0 | same | 121 |
-| | **Sum** | | `9,124` | `9,230` | `7,765` | `1,272` | `193` | `0` | `3` reports differ | |
+| 51 | **`GaugesTerm_core`** | [`../gauges-term-verified/TCB_AUDIT.md`](../gauges-term-verified/TCB_AUDIT.md) | 110 | 203 | 192 | 1 | 10 | 0 | same | 121 |
+| | **Sum** | | `9,234` | `9,433` | `7,957` | `1,273` | `203` | `0` | `3` reports differ | |
 
 How to read the relayed columns:
 
-- *Audited* is the number of statements the stage passed to `Print Assumptions`. It is below the stage's theorem count in `1` of the stages and above it in `2`, so an audit does not cover exactly the statements introduced by `Theorem`.
+- *Audited* is the number of statements the stage passed to `Print Assumptions`. It is below the stage's theorem count in `1` of the stages and above it in `3`, so an audit does not cover exactly the statements introduced by `Theorem`.
 - *Closed*, *`Stdlib.Reals` axioms only* and *`Stdlib.Reals` + CompCert `Events`* partition the audited statements; they fail to add up to *Audited* in `0` stages.
 - A report that differs from the sources was written for an earlier state of the `.v` files, or counts theorems by another rule than the ledger's scanner. Either way its relayed figures do not describe the committed files exactly.
 
-Axioms the audits accept (relayed). `45` reports list them and `5` list none:
+Axioms the audits accept (relayed). `46` reports list them and `5` list none:
 
-- `ClassicalDedekindReals.sig_forall_dec`: `45` reports
-- `ClassicalDedekindReals.sig_not_dec`: `45` reports
-- `Classical_Prop.classic`: `45` reports
-- `FunctionalExtensionality.functional_extensionality_dep`: `45` reports
+- `ClassicalDedekindReals.sig_forall_dec`: `46` reports
+- `ClassicalDedekindReals.sig_not_dec`: `46` reports
+- `Classical_Prop.classic`: `46` reports
+- `FunctionalExtensionality.functional_extensionality_dep`: `46` reports
 - `ProofIrrelevance.proof_irrelevance`: `2` reports: `FromPdgSlicing_core`, `SpecializedPlugins_core`
 
 Axioms outside the Rocq audits (computed):
@@ -83,7 +84,7 @@ Shim files (computed). A stage links the files of this name found in its `rocq/`
 
 | Shim file | Lines | SHA-256, first hex digits | Stages |
 | :--- | ---: | :--- | ---: |
-| `zarith_shim.ml` | `121` | `63301c0e6b33` | `48` |
+| `zarith_shim.ml` | `121` | `63301c0e6b33` | `49` |
 | `float_shim.ml` | `361` | `caee97fa1ed2` | `19` |
 | `float_shim_stubs.c` | `125` | `ca37392c4810` | `19` |
 | `zarith_shim.ml` | `121` | `21aca3f67e9e` | `1` |
@@ -93,7 +94,7 @@ Shim files (computed). A stage links the files of this name found in its `rocq/`
 <!-- BEGIN GENERATED: self-reports (python tools/ledger/render_docs.py) -->
 ### Counts stated by the stage reports
 
-The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `45` of the `50` reports state an operation count, and those sum to `3,733` against `2,801` extraction roots. The `30` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
+The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `46` of the `51` reports state an operation count, and those sum to `3,761` against `2,815` extraction roots. The `31` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
 
 | # | Core | Extraction roots (computed) | Report: `exported_operations_count` | `Theorem` statements (computed) | Report: `theorem_count` |
 | :-: | :--- | ---: | ---: | ---: | ---: |
@@ -127,6 +128,7 @@ The operation and statement counts printed in this repository are computed from 
 | 46 | **`SpecializedPlugins_core`** | 116 | 116 | 193 | 212 |
 | 47 | **`Hptmap_core`** | 32 | not stated | 133 | 133 |
 | 49 | **`WpGap_core`** | 48 | 48 | 171 | 172 |
+| 51 | **`GaugesTerm_core`** | 14 | 28 | 110 | 110 |
 <!-- END GENERATED: self-reports -->
 
 <!-- BEGIN GENERATED: replay (python tools/ledger/render_docs.py) -->
@@ -136,8 +138,8 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
-| Proof script (`rocq/verify.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-15`, `2026-12-16` | `frama-c-verification-track-b:local` (`2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `ghcr.io/harvester57/frama-c-verification-track-b:latest` (`11c492a07cdb`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
-| Differential script (`diff/run_diff.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-13`, `2026-12-14`, `2026-12-15`, `2026-12-16` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
+| Proof script (`rocq/verify.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-15`, `2026-12-16` | `frama-c-verification-track-b:local` (`11c492a07cdb`, `2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `ghcr.io/harvester57/frama-c-verification-track-b:latest` (`11c492a07cdb`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
+| Differential script (`diff/run_diff.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-13`, `2026-12-14`, `2026-12-15`, `2026-12-16` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 
@@ -210,13 +212,13 @@ The class of a stage operation is computed from both records by [`../tools/ledge
 | A1 | `279` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
 | A2 | `157` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
 | B | `350` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
-| C | `1,410` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
+| C | `1,424` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
 | D | `0` | The same, in a stage that has no differential report. |
 | - | `140` | Not classified: constants, which a call counter cannot see. |
 
-Of the class C operations, `1,329` are not called by any analysis across their module's interface, `0` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
+Of the class C operations, `1,329` are not called by any analysis across their module's interface, `0` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `95` belong to the `3` stages of which the fork holds no module.
 
-Class C says that the stage has a differential report, not that the report tests the operation. Of the `47` stages with class C operations, the differential script of `0` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)).
+Class C says that the stage has a differential report, not that the report tests the operation. Of the `48` stages with class C operations, the differential script of `0` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)).
 
 What the classes do not say:
 
@@ -280,12 +282,13 @@ What the classes do not say:
 | 48 | `KernelStdlibAux_core` | 116 | 5 | 0 | 20 | 89 | 0 | 2 | 3 | 1 |
 | 49 | `WpGap_core` | 33 | 0 | 0 | 4 | 28 | 0 | 1 | 0 | 9 |
 | 50 | `EvaGap_core` | 135 | 5 | 0 | 31 | 99 | 0 | 0 | 8 | 0 |
+| 51 | `GaugesTerm_core` (not in the fork) | 14 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 |
 <!-- END GENERATED: liveness -->
 
 <!-- BEGIN GENERATED: extraction-realizations (python tools/ledger/render_docs.py) -->
 ### Extraction realizations
 
-An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command replaces a Rocq definition by OCaml text. Rocq does not check that text, so a theorem about the Rocq definition says nothing about extracted code that runs a realization computing something else. [`../tools/ledger/extraction.py`](../tools/ledger/extraction.py) reads the `7,581` directives of the `68` extraction files (the stages and `cil-clight-bridge`) and gives each of the `199` distinct realizations one verdict:
+An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command replaces a Rocq definition by OCaml text. Rocq does not check that text, so a theorem about the Rocq definition says nothing about extracted code that runs a realization computing something else. [`../tools/ledger/extraction.py`](../tools/ledger/extraction.py) reads the `7,805` directives of the `70` extraction files (the stages and `cil-clight-bridge`) and gives each of the `199` distinct realizations one verdict:
 
 | Verdict | Realizations | Meaning |
 | :--- | ---: | :--- |
@@ -297,7 +300,7 @@ An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command
 
 The probe run is recorded in [`../ledger/extraction_probe.json`](../ledger/extraction_probe.json): image `frama-c-verification-track-b:local`, `The Rocq Prover, version 9.2.1`, OCaml `5.5.2`, `279` cases. The ledger does not rerun it. The gate fails when a probed directive has no record for the integer shim of its file, so a changed realization or shim needs a new run ([`../tools/ledger/realization_probe.py`](../tools/ledger/realization_probe.py), offline in the proof image).
 
-Directives that are not counted above. The extraction files require `3` extraction libraries of the Rocq distribution: `ExtrOcamlBasic` (required by `68`), `ExtrOcamlNativeString` (required by `1`), `ExtrOcamlString` (required by `2`). Each brings directives of its own (for `bool`, `list`, `prod`, `option`, characters and strings), which the gate does not parse. They are accepted by name, as part of the Rocq distribution, after one reading of the files shipped in the proof image; the reasons are in [`../ledger/extraction_allowlist.toml`](../ledger/extraction_allowlist.toml). A library that is not on that list fails the gate: several libraries of the distribution map `nat` or `Z` to machine integers, which overflow.
+Directives that are not counted above. The extraction files require `3` extraction libraries of the Rocq distribution: `ExtrOcamlBasic` (required by `70`), `ExtrOcamlNativeString` (required by `1`), `ExtrOcamlString` (required by `2`). Each brings directives of its own (for `bool`, `list`, `prod`, `option`, characters and strings), which the gate does not parse. They are accepted by name, as part of the Rocq distribution, after one reading of the files shipped in the proof image; the reasons are in [`../ledger/extraction_allowlist.toml`](../ledger/extraction_allowlist.toml). A library that is not on that list fails the gate: several libraries of the distribution map `nat` or `Z` to machine integers, which overflow.
 
 The `4` realizations that are not accepted (`differs` or `placeholder`). *Declared in* counts extraction files. *Use* reads the committed extracted OCaml of those files: *applied* means the text is applied to an argument and realizes nothing else in that file; *text shared* means the text occurs, but an accepted realization of the same file has the same text, so the OCaml alone does not show which Rocq definition an occurrence stands for; *absent* means the text is never applied or passed as a value.
 

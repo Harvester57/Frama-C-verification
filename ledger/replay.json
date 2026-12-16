@@ -210,6 +210,17 @@
    "status": "passed",
    "taken_on": "2026-12-15"
   },
+  "gauges-term-verified": {
+   "frama_c": "35.0~~dev (Bromine)",
+   "images": {
+    "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+   },
+   "inputs": "06c2b05d5cdceb3d06884e95df4b2a3e16569927d09f8a0b865008cd99b4d2ae",
+   "report": "ba571b61cb877464d8f83cb1e0029a9df10a0dd2b8b1a11c322e68e90fefc842",
+   "script": "gauges-term-verified/diff/run_diff.sh",
+   "status": "passed",
+   "taken_on": "2026-12-16"
+  },
   "gauges-verified": {
    "frama_c": "35.0~~dev (Bromine)",
    "images": {
@@ -723,6 +734,15 @@
    },
    "inputs": "3558711361a467c1b966d96f683319923a983fd3bbe17d1aabf7458cf0832410",
    "script": "fval-verified/rocq/verify.sh",
+   "status": "passed",
+   "taken_on": "2026-12-16"
+  },
+  "gauges-term-verified": {
+   "images": {
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+   },
+   "inputs": "7fb5e45a09011c97f1c1bfb648e452fb1e7240bf728f1edcd9a5933944b34848",
+   "script": "gauges-term-verified/rocq/verify.sh",
    "status": "passed",
    "taken_on": "2026-12-16"
   },

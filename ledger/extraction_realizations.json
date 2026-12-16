@@ -1,10 +1,10 @@
 {
- "directives": 7581,
- "extraction_files": 68,
+ "directives": 7805,
+ "extraction_files": 70,
  "findings": [],
  "libraries": [
   {
-   "files": 68,
+   "files": 70,
    "name": "ExtrOcamlBasic",
    "why": "Maps `bool`, `option`, `unit`, `list`, `prod`, `sumbool` and `sumor` to the OCaml types of the same shape, `andb` and `orb` to `(&&)` and `(||)`, and `eq_rew_r_dep` to the identity on its last argument."
   },
@@ -394,7 +394,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 11,
+   "declared_in": 12,
    "detail": "Euclidean quotient and remainder of the stage's own specification (`IvalSpec`), realized by the integer shim. The probe covers standard-library functions only, so this pair is not run against its Rocq definition.",
    "names": [
     "IvalSpec.ediv_eucl"
@@ -405,7 +405,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 11,
+   "declared_in": 12,
    "detail": "Euclidean quotient and remainder of the stage's own specification (`IvalSpec`), realized by the integer shim. The probe covers standard-library functions only, so this pair is not run against its Rocq definition.",
    "names": [
     "IvalSpec.erem_eucl"
@@ -526,7 +526,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
    "names": [
     "N"
@@ -562,7 +562,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
    "names": [
     "N"
@@ -574,7 +574,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 196 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.compare"
@@ -585,7 +585,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 14 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.double"
@@ -596,7 +596,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 22,
+   "declared_in": 23,
    "detail": "no difference on 196 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.land"
@@ -607,7 +607,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 196 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.ldiff"
@@ -618,7 +618,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 196 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.leb"
@@ -629,7 +629,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 196 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.lor"
@@ -640,7 +640,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 196 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.lxor"
@@ -651,7 +651,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 196 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.sub"
@@ -662,7 +662,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 14 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.succ_double"
@@ -673,7 +673,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 14 grid points",
    "names": [
     "Corelib.BinNums.NatDef.N.succ_pos"
@@ -684,7 +684,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 64 grid points",
    "names": [
     "Init.Nat.add"
@@ -875,7 +875,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 14 grid points",
    "names": [
     "Corelib.BinNums.PosDef.Pos.Ndouble"
@@ -886,7 +886,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 14 grid points",
    "names": [
     "Corelib.BinNums.PosDef.Pos.Nsucc_double"
@@ -897,7 +897,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 169 grid points",
    "names": [
     "BinPos.Pos.add",
@@ -909,7 +909,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 169 grid points",
    "names": [
     "BinPos.Pos.add_carry",
@@ -921,7 +921,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 169 grid points",
    "names": [
     "BinPos.Pos.compare",
@@ -933,7 +933,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 45,
+   "declared_in": 46,
    "detail": "no difference on 13 grid points",
    "names": [
     "Corelib.BinNums.PosDef.Pos.div2"
@@ -955,7 +955,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 13 grid points",
    "names": [
     "Corelib.BinNums.PosDef.Pos.div2_up"
@@ -966,7 +966,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 169 grid points",
    "names": [
     "BinPos.Pos.eqb",
@@ -978,7 +978,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 169 grid points",
    "names": [
     "BinPos.Pos.gcd"
@@ -1000,7 +1000,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 169 grid points",
    "names": [
     "Corelib.BinNums.PosDef.Pos.land"
@@ -1011,7 +1011,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 169 grid points",
    "names": [
     "Corelib.BinNums.PosDef.Pos.ldiff"
@@ -1022,7 +1022,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 44,
+   "declared_in": 45,
    "detail": "no difference on 169 grid points",
    "names": [
     "BinPos.Pos.leb",
@@ -1034,7 +1034,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 169 grid points",
    "names": [
     "Corelib.BinNums.PosDef.Pos.lor"
@@ -1045,7 +1045,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 23,
+   "declared_in": 24,
    "detail": "no difference on 169 grid points",
    "names": [
     "BinPos.Pos.ltb"
@@ -1056,7 +1056,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 169 grid points",
    "names": [
     "Corelib.BinNums.PosDef.Pos.lxor"
@@ -1067,7 +1067,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 169 grid points",
    "names": [
     "BinPos.Pos.mul",
@@ -1091,7 +1091,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 13 grid points",
    "names": [
     "Corelib.BinNums.PosDef.Pos.pred_N"
@@ -1102,7 +1102,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 13 grid points",
    "names": [
     "BinPos.Pos.pred_double",
@@ -1114,7 +1114,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 13 grid points",
    "names": [
     "BinPos.Pos.size"
@@ -1125,7 +1125,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "no difference on 169 grid points",
    "names": [
     "BinPos.Pos.sub",
@@ -1137,7 +1137,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 13 grid points",
    "names": [
     "BinPos.Pos.succ",
@@ -1149,7 +1149,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
    "names": [
     "Z"
@@ -1173,7 +1173,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
    "names": [
     "Z"
@@ -1197,7 +1197,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
    "names": [
     "Z"
@@ -1209,7 +1209,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 21 grid points",
    "names": [
     "Z.abs"
@@ -1220,7 +1220,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 25,
+   "declared_in": 26,
    "detail": "no difference on 21 grid points",
    "names": [
     "Z.abs_N"
@@ -1231,7 +1231,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.add",
@@ -1243,7 +1243,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.compare",
@@ -1255,7 +1255,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.div"
@@ -1266,7 +1266,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 21 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.div2",
@@ -1278,7 +1278,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.div_eucl",
@@ -1290,7 +1290,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 21 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.double",
@@ -1302,7 +1302,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.eqb",
@@ -1314,7 +1314,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 37,
+   "declared_in": 38,
    "detail": "no difference on 21 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.even",
@@ -1338,7 +1338,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.gcd"
@@ -1349,7 +1349,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.geb"
@@ -1360,7 +1360,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.gtb"
@@ -1371,7 +1371,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.land"
@@ -1382,7 +1382,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.lcm"
@@ -1393,7 +1393,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.leb",
@@ -1405,7 +1405,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 21 grid points",
    "names": [
     "Z.lnot"
@@ -1416,7 +1416,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 21 grid points",
    "names": [
     "Z.log2"
@@ -1427,7 +1427,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.lor"
@@ -1438,7 +1438,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.ltb",
@@ -1450,7 +1450,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.lxor"
@@ -1461,7 +1461,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.max",
@@ -1473,7 +1473,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.min",
@@ -1485,7 +1485,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.modulo"
@@ -1496,7 +1496,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.mul",
@@ -1508,7 +1508,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 31,
+   "declared_in": 32,
    "detail": "no difference on 21 grid points",
    "names": [
     "Z.odd"
@@ -1519,7 +1519,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 14 grid points",
    "names": [
     "Z.of_N"
@@ -1552,7 +1552,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 24,
+   "declared_in": 25,
    "detail": "no difference on 15 grid points",
    "names": [
     "Z.ones"
@@ -1563,7 +1563,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 21 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.opp",
@@ -1575,7 +1575,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 169 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.pos_sub",
@@ -1587,7 +1587,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 315 grid points",
    "names": [
     "Z.pow"
@@ -1598,7 +1598,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 189 grid points",
    "names": [
     "Z.pow_pos"
@@ -1609,7 +1609,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 21 grid points",
    "names": [
     "Z.pred"
@@ -1620,7 +1620,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 21 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.pred_double",
@@ -1632,7 +1632,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.quot"
@@ -1643,7 +1643,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.quotrem"
@@ -1654,7 +1654,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Z.rem"
@@ -1665,7 +1665,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 315 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.shiftl",
@@ -1677,7 +1677,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 315 grid points",
    "names": [
     "Z.shiftr"
@@ -1688,7 +1688,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 441 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.sub",
@@ -1700,7 +1700,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 21 grid points",
    "names": [
     "Z.succ"
@@ -1711,7 +1711,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "no difference on 21 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.succ_double",
@@ -1723,7 +1723,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 25,
+   "declared_in": 26,
    "detail": "no difference on 315 grid points",
    "names": [
     "Z.testbit"
@@ -1745,7 +1745,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 25,
+   "declared_in": 26,
    "detail": "no difference on 21 grid points",
    "names": [
     "Z.to_N"
@@ -1767,7 +1767,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 39,
+   "declared_in": 40,
    "detail": "no difference on 21 grid points",
    "names": [
     "Corelib.BinNums.IntDef.Z.to_pos",
@@ -1947,7 +1947,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it.",
    "names": [
     "comparison"
@@ -1959,7 +1959,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it.",
    "names": [
     "comparison"
@@ -1971,7 +1971,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it.",
    "names": [
     "comparison"
@@ -1983,7 +1983,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 49,
+   "declared_in": 50,
    "detail": "`comparison` is represented by the sign of an OCaml `int`, as `Z.compare` of Zarith returns it.",
    "names": [
     "comparison"
@@ -2151,7 +2151,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "`nat` is represented by the native OCaml `int`. A natural number beyond the native range is not representable.",
    "names": [
     "nat"
@@ -2163,7 +2163,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "`nat` is represented by the native OCaml `int`. A natural number beyond the native range is not representable.",
    "names": [
     "nat"
@@ -2187,7 +2187,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 47,
+   "declared_in": 48,
    "detail": "`nat` is represented by the native OCaml `int`. A natural number beyond the native range is not representable.",
    "names": [
     "nat"
@@ -2235,7 +2235,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
    "names": [
     "positive"
@@ -2259,7 +2259,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
    "names": [
     "positive"
@@ -2271,7 +2271,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 51,
+   "declared_in": 52,
    "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
    "names": [
     "positive"
@@ -2295,7 +2295,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 50,
+   "declared_in": 51,
    "detail": "`positive`, `N` and `Z` are represented by Zarith integers. Constructors and the match function come from the integer shim.",
    "names": [
     "positive"

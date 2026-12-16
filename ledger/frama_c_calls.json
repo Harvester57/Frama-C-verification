@@ -28667,6 +28667,94 @@
    "script_status": "passed",
    "taken_on": "2026-12-15"
   },
+  "gauges-term-verified": {
+   "calls": [
+    {
+     "argv": [
+      "frama-c",
+      "-version"
+     ],
+     "cwd": "gauges-term-verified/diff",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 20,
+     "output_sha256": "66b45c43c805c5bfdfcff55ecff09e7818db2edacea421e8c01d41c54b0e3400",
+     "seconds": 0.03,
+     "signal": null,
+     "streams": "stdout, then stderr"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "gauges",
+      "-nonterm",
+      "/tmp/gauges_term_diff.2kLD3p/live_term_ok.c"
+     ],
+     "cwd": "gauges-term-verified/diff",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1260,
+     "output_sha256": "41a53c8eaa17c671d62241a585ddecbd20e793fe3cf637d206f9d9dcaf55959c",
+     "seconds": 0.19,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "gauges",
+      "-nonterm",
+      "/tmp/gauges_term_diff.2kLD3p/live_nonterm_w4.c"
+     ],
+     "cwd": "gauges-term-verified/diff",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1500,
+     "output_sha256": "44b801b807d4089c9919ade8cf8b263d69c744fa5bd07a80e8cac1eb17359082",
+     "seconds": 0.2,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    },
+    {
+     "argv": [
+      "frama-c",
+      "-no-unicode",
+      "-eva",
+      "-eva-domains",
+      "gauges",
+      "-nonterm",
+      "/tmp/gauges_term_diff.2kLD3p/live_nonterm_uwrap.c"
+     ],
+     "cwd": "gauges-term-verified/diff",
+     "dies_with_the_recorder": true,
+     "ended": true,
+     "exit_code": 0,
+     "output_bytes": 1244,
+     "output_sha256": "058ca21506f70a6af2e41f67959d26c39ff2decdfc65975075121f395a18c860",
+     "seconds": 0.2,
+     "signal": null,
+     "streams": "stdout and stderr together"
+    }
+   ],
+   "image": {
+    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "name": "framac-dropin-src:local"
+   },
+   "inputs": "06c2b05d5cdceb3d06884e95df4b2a3e16569927d09f8a0b865008cd99b4d2ae",
+   "recorder": "6ba0ce750a66a42b2969b517cf51d3208ed9d540edbda280a16cf9badda1f7c2",
+   "recorder_in_front_of": "/home/opam/.opam/5.5/bin/frama-c",
+   "script_status": "passed",
+   "taken_on": "2026-12-16"
+  },
   "gauges-verified": {
    "calls": [
     {

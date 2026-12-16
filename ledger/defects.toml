@@ -124,3 +124,6 @@ issue = 7
 reading = """
 #7 names `V_Offsetmap.update_itv_with_rem` at offsetmap.ml:1666 and 1683, skipping topification on
 weak isotropic writes. The row's description names the same function and the same two lines."""
+
+[stages.gauges-term-verified]
+skip = "No live Frama-C upstream defects; negative witnesses W1-W6 refute termination soundness traps on buggy models (stock Loop_analysis defects are already tracked under specialized-plugins-verified)."
