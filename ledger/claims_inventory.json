@@ -16,19 +16,23 @@
   "github_issues": {
    "by_label": {
     "bug": 444,
-    "evidence:cli": 171,
-    "evidence:proof": 211,
-    "impact:api-invariant": 1,
-    "impact:crash": 3,
-    "impact:soundness": 92,
-    "impact:soundness_outside_iso_c": 5,
+    "evidence:cli": 330,
+    "evidence:probe": 4,
+    "evidence:proof": 72,
+    "impact:api-invariant": 5,
+    "impact:crash": 6,
+    "impact:hang": 2,
+    "impact:rejects-valid-code": 3,
+    "impact:soundness": 152,
+    "impact:soundness_outside_iso_c": 7,
     "impact:spec-disagreement": 7,
-    "reach:default": 99,
-    "reach:non-default": 72,
-    "soundness": 92,
-    "unconfirmed": 336,
-    "upstream-drafted": 358,
-    "upstream-filed": 86
+    "reach:api-only": 4,
+    "reach:default": 152,
+    "reach:non-default": 178,
+    "soundness": 152,
+    "unconfirmed": 266,
+    "upstream-drafted": 337,
+    "upstream-filed": 107
    },
    "by_state": {
     "closed": 4,
@@ -57,7 +61,7 @@
   "upstream_packages": {
    "commit": "a8e354c39a77a882436370cf6f9ea27b527f3800",
    "documents": 201,
-   "figures": 10454,
+   "figures": 10487,
    "flagged_wording": {
     "100%": 10,
     "confirmed": 17,
@@ -69,7 +73,7 @@
    "folder": "docs/upstream/frama-c",
    "note": "report texts prepared for upstream Frama-C; severity and evidence are stated by hand until the Phase 3 triage",
    "repository": "the sibling `frama-c` checkout",
-   "sha256_of_all": "c05212bfa18e97061152385877ea43c336cc2e99099e045615d87f7c733f6af9",
+   "sha256_of_all": "dfae0af7121b21e8a40c9a9b8a45aebc5a784141061dad8c9b68a2430a6d8697",
    "status": "unsupported",
    "uncommitted_changes": true
   }
@@ -5966,19 +5970,19 @@
    "formula": "issues labelled `soundness`",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 92
+   "value": 152
   },
   "github.label.upstream-drafted": {
    "formula": "issues labelled `upstream-drafted`",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 358
+   "value": 337
   },
   "github.label.upstream-filed": {
    "formula": "issues labelled `upstream-filed`",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 86
+   "value": 107
   },
   "github.open": {
    "formula": "issues whose state is open",
@@ -5990,7 +5994,7 @@
    "formula": "snapshot_date field",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "hooks.declared": {
    "formula": "names that exactly one tracked `rocq/extracted/*.mli` declares as a top-level `val`, or that the row or its header qualifies with the module that declares them",

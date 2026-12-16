@@ -303,11 +303,13 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
-     "upstream-drafted"
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
+     "soundness",
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -618,11 +620,12 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
-     "upstream-drafted"
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -948,11 +951,13 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
-     "upstream-drafted"
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
+     "soundness",
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -1031,9 +1036,9 @@
      "bug",
      "evidence:proof",
      "unconfirmed",
-     "upstream-drafted"
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -1335,7 +1340,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -1621,7 +1627,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -1971,11 +1978,13 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
-     "upstream-drafted"
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
+     "soundness",
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -2408,11 +2417,13 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
-     "upstream-drafted"
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
+     "soundness",
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -2755,11 +2766,13 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
-     "upstream-drafted"
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
+     "soundness",
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,

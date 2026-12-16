@@ -244,6 +244,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:default",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -1395,6 +1397,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:default",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -1641,6 +1645,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:default",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -2641,6 +2647,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:default",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -2887,6 +2895,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:default",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -3157,6 +3167,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:default",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -7642,6 +7654,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-filed"
     ],

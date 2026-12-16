@@ -2258,9 +2258,9 @@
      "impact:soundness",
      "reach:default",
      "soundness",
-     "upstream-drafted"
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -4275,8 +4275,10 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
+     "soundness",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -4845,9 +4847,9 @@
      "impact:soundness",
      "reach:default",
      "soundness",
-     "upstream-drafted"
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -5143,9 +5145,9 @@
      "impact:soundness",
      "reach:non-default",
      "soundness",
-     "upstream-drafted"
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -5437,9 +5439,9 @@
      "impact:soundness",
      "reach:default",
      "soundness",
-     "upstream-drafted"
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -5723,9 +5725,9 @@
      "impact:soundness",
      "reach:default",
      "soundness",
-     "upstream-drafted"
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -6014,10 +6016,13 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "unconfirmed",
-     "upstream-drafted"
+     "evidence:cli",
+     "impact:soundness",
+     "reach:default",
+     "soundness",
+     "upstream-filed"
     ],
-    "tracking_label": "upstream-drafted"
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -10420,7 +10425,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:hang",
+     "reach:default",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"

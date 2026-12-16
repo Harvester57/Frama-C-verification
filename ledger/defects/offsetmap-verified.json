@@ -233,6 +233,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -309,6 +312,9 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-filed"
     ],

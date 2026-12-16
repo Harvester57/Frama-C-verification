@@ -2983,8 +2983,9 @@
     "github_labels": [
      "bug",
      "evidence:cli",
+     "impact:soundness",
      "reach:non-default",
-     "unconfirmed",
+     "soundness",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"

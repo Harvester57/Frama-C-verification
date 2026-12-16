@@ -243,6 +243,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -545,7 +547,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:soundness_outside_iso_c",
+     "reach:non-default",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -968,6 +972,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -1288,6 +1294,8 @@
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -1598,7 +1606,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:soundness_outside_iso_c",
+     "reach:non-default",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -1932,7 +1942,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:hang",
+     "reach:non-default",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"

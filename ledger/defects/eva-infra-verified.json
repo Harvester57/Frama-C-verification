@@ -1012,7 +1012,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -1647,7 +1648,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:cli",
+     "reach:default",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -1979,7 +1981,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:cli",
+     "reach:default",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -2966,7 +2969,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-filed"
     ],

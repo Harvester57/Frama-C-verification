@@ -1087,8 +1087,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:rejects-valid-code",
+     "reach:non-default",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -3913,8 +3914,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:rejects-valid-code",
+     "reach:non-default",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
@@ -4219,8 +4221,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:rejects-valid-code",
+     "reach:non-default",
      "upstream-filed"
     ],
     "tracking_label": "upstream-filed"
