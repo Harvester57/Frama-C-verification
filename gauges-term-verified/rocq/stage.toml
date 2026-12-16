@@ -1,0 +1,442 @@
+# Declarative Rocq 9.2 verification config for gauges-term-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "gauges-term-verified"
+rocq_files = [
+  "TermTypes.v",
+  "TermWTO.v",
+  "TermApi.v",
+  "TermCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+  "ExtractDiff.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+forbidden_shims = ["float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+shim_ref_required = true
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "gauges_term"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./gauges_term/"
+
+[[build.deps]]
+dir = "../../hptmap-verified/rocq"
+subdir = "hptmap"
+env_var = "HPTMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../gauges-verified/rocq"
+subdir = "gauges"
+env_var = "GAUGES_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = true
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["TermCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+TermTypes = "closed"
+TermWTO = "closed"
+TermApi = "closed"
+NegativeWitnesses = "closed"
+TermCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "gauges_term_core_rocq"
+diff_module = "gauges_term_diff_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = true
+check_diff_parity = true
+alpha_rename_diff = false
+split_module_headers = true
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/gauges_term_core_rocq.ml",
+  "extracted/gauges_term_core_rocq.mli",
+  "extracted/gauges_term_diff_rocq.ml",
+  "extracted/gauges_term_diff_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "gauges_term_core_rocq.mli",
+    "gauges_term_core_rocq.ml",
+    "gauges_term_diff_rocq.mli",
+    "gauges_term_diff_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+exported_ops_from_parity = "diff_operations"
+smoke_ok_substring = "smoke checks passed"
+mli_module = "gauges_term_diff_rocq"
+sig_check_ml = '''
+module type GAUGES_TERM_CORE = sig
+  open Gauges_term_core_rocq
+  val api_term_extract_iter_bound : iter_info -> Zarith_shim.z option
+  val api_term_extract_loop_bound : loop_id -> gstate_ext -> Zarith_shim.z option
+  val api_term_merge_bound : Zarith_shim.z option -> Zarith_shim.z option -> Zarith_shim.z option
+  val api_term_classify_loop :
+    bool -> bool -> bool -> bool -> Zarith_shim.z option -> unknown_reason -> term_verdict
+  val api_term_join_verdict : term_verdict -> term_verdict -> term_verdict
+  val api_term_verdict_is_terminates : term_verdict -> bool
+  val api_term_verdict_bound : term_verdict -> Zarith_shim.z option
+  val api_term_wto_heads : wto_partition -> loop_id list
+  val api_term_wto_is_well_formed : wto_partition -> bool
+  val api_term_cg_is_acyclic : cg_graph -> bool
+  val api_term_cg_recursive_nodes : cg_graph -> fn_id list
+  val api_term_eval_function : bool -> term_verdict list -> term_verdict list -> term_verdict
+  val api_term_emit_loop_variant : loop_id -> term_verdict -> variant_expr option
+  val api_term_wto_max_steps : Zarith_shim.z list -> Zarith_shim.z
+end
+
+(* What Frama-C links: the 14 Frama-C-facing operations of Extract.v. *)
+module Core_check : GAUGES_TERM_CORE = Gauges_term_core_rocq
+
+(* Gauges_term_diff_rocq defines its own modules Z, Pos: alias Zarith first. *)
+module BigZ = Z
+
+open Gauges_term_diff_rocq
+
+let z = BigZ.of_int
+let z64 s = BigZ.of_string s
+
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* 1. Iteration & loop bound extraction (including 64-bit > 2^32 bounds) *)
+  let ii_prec = PreciseIteration (z 10) in
+  let ii_mult = MultipleIterations ({ gb_lo = Some (z 0); gb_hi = Some (z 100) }, Empty) in
+  let ii_big = MultipleIterations ({ gb_lo = Some (z 0); gb_hi = Some (z64 "5000000000") }, Empty) in
+  let ii_unb = MultipleIterations ({ gb_lo = Some (z 0); gb_hi = None }, Empty) in
+  check "extract_iter precise" (api_term_extract_iter_bound ii_prec = Some (z 10));
+  check "extract_iter mult 100" (api_term_extract_iter_bound ii_mult = Some (z 100));
+  check "extract_iter 64-bit 5e9" (api_term_extract_iter_bound ii_big = Some (z64 "5000000000"));
+  check "extract_iter unbounded" (api_term_extract_iter_bound ii_unb = None);
+
+  let gs = GSVal { gs_mv = Empty; gs_loops = [ (z 7, ii_mult); (z 9, ii_big) ] } in
+  check "extract_loop_bound hit 7" (api_term_extract_loop_bound (z 7) gs = Some (z 100));
+  check "extract_loop_bound hit 9" (api_term_extract_loop_bound (z 9) gs = Some (z64 "5000000000"));
+  check "extract_loop_bound miss" (api_term_extract_loop_bound (z 99) gs = None);
+  check "extract_loop_bound top" (api_term_extract_loop_bound (z 7) GSTop = None);
+
+  (* 2. Observed bound merge *)
+  check "merge_bound max" (api_term_merge_bound (Some (z 10)) (Some (z 25)) = Some (z 25));
+  check "merge_bound none left" (api_term_merge_bound None (Some (z 25)) = None);
+  check "merge_bound none right" (api_term_merge_bound (Some (z 10)) None = None);
+
+  (* 3. Loop classification, verdict lattice, and Phase 0 W4 trap *)
+  let v_term = api_term_classify_loop false true false false (Some (z 100)) UR_NonAffine in
+  check "classify terminates" (v_term = TV_Terminates (z 100));
+  check "verdict_is_terminates" (api_term_verdict_is_terminates v_term);
+  check "verdict_bound" (api_term_verdict_bound v_term = Some (z 100));
+  let v_nonterm = api_term_classify_loop false true true true (Some (z 715827881)) UR_OverflowTainted in
+  check "W4 nonterm precedes finite bound" (v_nonterm = TV_NonTerm);
+  check "W4 buggy bound_first fails"
+    (buggy_classify_bound_first false true true true (Some (z 715827881)) UR_OverflowTainted
+     = TV_Terminates (z 715827881));
+  let v_ovf = api_term_classify_loop false true false true (Some (z 715827881)) UR_NonAffine in
+  check "W4 overflow taint -> Unknown" (v_ovf = TV_Unknown UR_OverflowTainted);
+  let v_rec = api_term_classify_loop true true false false (Some (z 10)) UR_NonAffine in
+  check "recursive loop -> Unknown UR_Recursive" (v_rec = TV_Unknown UR_Recursive);
+  check "join terminates" (api_term_join_verdict (TV_Terminates (z 4)) (TV_Terminates (z 9)) = TV_Terminates (z 9));
+  check "join term+nonterm -> unknown"
+    (not (api_term_verdict_is_terminates (api_term_join_verdict v_term TV_NonTerm)));
+  check "tv_leb" (tv_leb (TV_Terminates (z 4)) (TV_Terminates (z 9)) && term_verdict_eqb v_term (TV_Terminates (z 100)));
+
+  (* 4. W1 wrapping u32 counter contrast *)
+  check "W1 buggy u32 claims bounded" (buggy_extract_iter_bound_u32 ii_unb = Some (z64 "4294967295"));
+  check "W1 verified unbounded returns None" (api_term_extract_iter_bound ii_unb = None);
+
+  (* 5. W2 WTO heads, well-formedness, and backward goto *)
+  let wto_bg = [ WtoComp (z 42, [ WtoNode (z 43) ]) ] in
+  check "W2 wto_heads catches 42" (api_term_wto_heads wto_bg = [ z 42 ]);
+  check "W2 wto well-formed" (api_term_wto_is_well_formed wto_bg);
+  let wto_dup = [ WtoComp (z 42, [ WtoNode (z 42) ]) ] in
+  check "wto duplicate sid rejected" (not (api_term_wto_is_well_formed wto_dup));
+  check "W2 buggy cil_only misses backgoto"
+    (buggy_eval_fn_cil_only wto_bg [] (fun _ -> TV_NonTerm) = TV_Terminates (z 0));
+  check "W2 fixed wto catches backgoto"
+    (fixed_eval_fn_wto wto_bg [] (fun _ -> TV_NonTerm) = TV_NonTerm);
+
+  (* 6. W3 callgraph acyclicity & mutual recursion *)
+  let cg_dag = [ (z 1, [ z 2; z 3 ]); (z 2, [ z 3 ]); (z 3, []) ] in
+  let cg_mut = [ (z 1, [ z 2 ]); (z 2, [ z 1 ]) ] in
+  check "cg dag acyclic" (api_term_cg_is_acyclic cg_dag);
+  check "cg dag no rec nodes" (api_term_cg_recursive_nodes cg_dag = []);
+  check "cg dag ranks verified"
+    (match cg_compute_ranks cg_dag with Some rs -> cg_verify_ranks cg_dag rs | None -> false);
+  check "W3 buggy self_loops misses mutual rec" (buggy_cg_no_self_loops cg_mut);
+  check "W3 verified detects mutual cycle" (not (api_term_cg_is_acyclic cg_mut));
+  check "W3 verified flags both mutual nodes"
+    (cg_is_recursive_node cg_mut (z 1) && cg_is_recursive_node cg_mut (z 2));
+
+  (* 7. Function evaluation & loop variant emission *)
+  check "eval_function sums bounds"
+    (api_term_eval_function false [ TV_Terminates (z 10); TV_Terminates (z 20) ] [ TV_Terminates (z 5) ]
+     = TV_Terminates (z 35));
+  check "eval_function recursive -> unknown"
+    (api_term_eval_function true [ TV_Terminates (z 10) ] [] = TV_Unknown UR_Recursive);
+  (match api_term_emit_loop_variant (z 7) (TV_Terminates (z 100)) with
+   | Some ve ->
+     check "variant at 0 = 100" (BigZ.equal (eval_variant ve (z 0)) (z 100));
+     check "variant at 100 = 0" (BigZ.equal (eval_variant ve (z 100)) (z 0));
+     check "variant strictly decreases" (BigZ.lt (eval_variant ve (z 1)) (eval_variant ve (z 0)))
+   | None -> check "emit_loop_variant Some" false);
+  check "emit_loop_variant None on Unknown"
+    (api_term_emit_loop_variant (z 7) (TV_Unknown UR_NonAffine) = None);
+
+  (* 8. Mixed-radix WTO step rank & max_steps (W5) *)
+  let bnds = [ z 3; z 4 ] in
+  check "wto_max_steps [3;4] = 20" (BigZ.equal (api_term_wto_max_steps bnds) (z 20));
+  let r00 = api_term_wto_step_rank bnds [ z 0; z 0 ] in
+  let r01 = api_term_wto_step_rank bnds [ z 0; z 1 ] in
+  let r10 = api_term_wto_step_rank bnds [ z 1; z 0 ] in
+  check "wto_step_rank decreases inner" (BigZ.lt r01 r00);
+  check "wto_step_rank decreases outer" (BigZ.lt r10 r01);
+  check "wto_step_rank < max_steps" (BigZ.lt r00 (api_term_wto_max_steps bnds));
+
+  (* 9. W6 nondivisible != step contrast *)
+  check "W6 buggy floor gives 5 on 0..11 step 2"
+    (buggy_neq_bound_floor (z 0) (z 2) (z 11) = Some (z 5));
+  check "W6 fixed rejects nondivisible"
+    (fixed_neq_bound_divisible (z 0) (z 2) (z 11) = None);
+  check "W6 fixed accepts divisible 0..10 step 2"
+    (fixed_neq_bound_divisible (z 0) (z 2) (z 10) = Some (z 5));
+
+  ignore Core_check.api_term_extract_iter_bound;
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("FRAMA_C_FACING_OPS=" ^ string_of_int 14);
+  print_endline "OCaml GAUGES_TERM_CORE and GAUGES_TERM_DIFF interfaces + smoke checks passed."
+'''
+
+[witnesses]
+mode = "static_map"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+fail_on_unbacked_bugs = false
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "GAUGES_TERM_DIFF_REPORT"
+
+[witnesses.classes]
+design = "termination soundness trap proved on the model and refuted against shared spec"
+
+[witnesses.static_witnesses]
+refute_buggy_wrapping_u32_counter = "refuted"
+refute_buggy_ignore_backgoto = "refuted"
+refute_buggy_missing_mutual_rec_scc = "refuted"
+refute_buggy_bound_before_nonterm = "refuted"
+refute_buggy_inner_resets_outer = "refuted"
+refute_buggy_nondivisible_neq_step = "refuted"
+
+[witnesses.static_details.refute_buggy_wrapping_u32_counter]
+id = "W1_wrapping_u32_counter"
+classification = "design"
+fixed_theorem = "fixed_unbounded_z_counter_satisfies_spec"
+companion_theorem = "companion_w1_while_true_instance"
+
+[witnesses.static_details.refute_buggy_ignore_backgoto]
+id = "W2_ignore_backgoto"
+classification = "design"
+fixed_theorem = "fixed_wto_backgoto_satisfies_spec"
+companion_theorem = "companion_w2_backgoto_instance"
+
+[witnesses.static_details.refute_buggy_missing_mutual_rec_scc]
+id = "W3_missing_mutual_rec_scc"
+classification = "design"
+fixed_theorem = "fixed_scc_acyclicity_satisfies_spec"
+companion_theorem = "companion_w3_mutual_rec_instance"
+
+[witnesses.static_details.refute_buggy_bound_before_nonterm]
+id = "W4_bound_before_nonterm"
+classification = "design"
+fixed_theorem = "fixed_nonterm_first_satisfies_spec"
+companion_theorem = "companion_w4_phase0_nonterm_and_break"
+
+[witnesses.static_details.refute_buggy_inner_resets_outer]
+id = "W5_inner_resets_outer"
+classification = "design"
+fixed_theorem = "fixed_wto_nested_counter_satisfies_spec"
+companion_theorem = "companion_w5_outer_reset_rejected"
+
+[witnesses.static_details.refute_buggy_nondivisible_neq_step]
+id = "W6_nondivisible_neq_step"
+classification = "design"
+fixed_theorem = "fixed_divisibility_neq_satisfies_spec"
+companion_theorem = "companion_w6_nondivisible_never_hits"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "gauges_term_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_float_primitives",
+  "zarith_shim_identical_to_fval",
+  "zarith_shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_details",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
+  "extracted_files",
+]
+warning_count_key = "gauges_term_build_warning_count"
+extracted_files = [
+  "extracted/gauges_term_core_rocq.ml",
+  "extracted/gauges_term_core_rocq.mli",
+  "extracted/gauges_term_diff_rocq.ml",
+  "extracted/gauges_term_diff_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "TermCompCertBridge.v"
+module = "TermCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "theorems_naming_exec_stmt_in_statement",
+  "theorems_naming_forever_silent_in_statement_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_smallstep_and_clight_bigstep"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Coqlib,Maps,Integers}, compcert.common.{AST,Values,Memory,Events,Globalenvs,Smallstep}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"
+
+[report.bridges.statement_scans]
+theorems_naming_exec_stmt_in_statement = { pattern = "\\bexec_stmt\\b", kind = "list" }
+theorems_naming_forever_silent_in_statement_count = { pattern = "\\bforever_silent\\b", kind = "count" }
