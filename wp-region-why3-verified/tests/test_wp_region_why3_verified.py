@@ -226,10 +226,14 @@ def test_diff_and_tests_text_hygiene() -> None:
         assert b"\r" not in raw, f"CR line ending in {f}"
         assert all(b < 128 for b in raw), f"non-ASCII byte in {f}"
         assert not raw or raw.endswith(b"\n"), f"missing trailing LF in {f}"
+    import tomllib
+
     verify_sh = (ROCQ_DIR / "verify.sh").read_text(encoding="utf-8")
-    assert "|admit)" in verify_sh, "verify.sh Gate 1 must reject admit"
-    assert "(?:Theorem|Corollary)" in verify_sh, "verify.sh must audit Corollary alongside Theorem"
-    assert "if unbacked and diff_path.is_file():" in verify_sh, "verify.sh Gate 6 must fail on unconfirmed bugs"
+    assert "tools/verify/run_verify.py" in verify_sh
+    cfg = tomllib.loads((ROCQ_DIR / "stage.toml").read_text(encoding="utf-8"))
+    assert "admit" in cfg["hygiene"]["forbidden_keywords"], "stage.toml Gate 1 must reject admit"
+    assert cfg["assumptions"]["include_corollary"] is True, "stage.toml must audit Corollary alongside Theorem"
+    assert cfg["witnesses"]["fail_on_unbacked_bugs"] is True, "stage.toml Gate 6 must fail on unconfirmed bugs"
     for text_file in [*PROTO_ROOT.rglob("*.sh"), *PROTO_ROOT.rglob("*.ml"), *PROTO_ROOT.rglob("*.mli")]:
         assert b"\r" not in text_file.read_bytes(), f"CR line ending in {text_file}"
 

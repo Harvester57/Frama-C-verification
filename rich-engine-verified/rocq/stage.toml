@@ -1,0 +1,414 @@
+# Declarative Rocq 9.2 verification config for rich-engine-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "rich-engine-verified"
+rocq_files = [
+  "RichMemTypes.v",
+  "RichOffsetmap.v",
+  "RichModel.v",
+  "OctProduct.v",
+  "RichEval.v",
+  "RichTransfer.v",
+  "RichEngineApi.v",
+  "RichClightBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "rich"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./rich/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../octagons-verified/rocq"
+subdir = "octagons"
+env_var = "OCTAGONS_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../hptmap-verified/rocq"
+subdir = "hptmap"
+env_var = "HPTMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../engine-verified/rocq"
+subdir = "engine"
+env_var = "ENGINE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["RichTransfer", "RichEngineApi", "RichClightBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+NegativeWitnesses = "reals"
+RichMemTypes = "reals"
+RichOffsetmap = "reals"
+RichModel = "reals"
+OctProduct = "reals"
+RichEval = "reals"
+RichTransfer = "reals_compcert"
+RichEngineApi = "reals_compcert"
+RichClightBridge = "reals_compcert"
+
+[extraction]
+core_module = "rich_engine_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/rich_engine_core_rocq.ml",
+  "extracted/rich_engine_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "rich_engine_core_rocq.mli",
+    "rich_engine_core_rocq.ml",
+    "sig_check.ml",
+    "float_shim_stubs.o",
+    "-cclib",
+    "-lm",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+sig_check_ml = '''
+
+(* Rich_engine_core_rocq defines its own modules Z, Int, Int64, Float, ...:
+   alias Zarith before opening it. *)
+module BigZ = Z
+
+open Rich_engine_core_rocq
+
+let z = BigZ.of_int
+let ci n = REint (z n, RTi32)
+let t id = REtemp (z id, RTi32)
+let bin op a b = REbinop (op, a, b, RTi32)
+let rec seq = function [] -> RSskip | [ s ] -> s | s :: r -> RSseq (s, seq r)
+let rq = { rq_hints = []; rq_iter = z 40; rq_delay = z 12; rq_depth = z 5 }
+let fn id ret params vars temps body =
+  { rf_id = z id; rf_ret = ret; rf_params = List.map (fun (i, ty) -> (z i, ty)) params;
+    rf_vars = List.map (fun (i, ty) -> (z i, ty)) vars;
+    rf_temps = List.map (fun (i, ty) -> (z i, ty)) temps; rf_body = body }
+let prog comps funs = { rp_comps = comps; rp_funs = funs; rp_main = z 50 }
+
+let is_range (r : rich_res) lo hi =
+  let o = rich_ret_obs true r in
+  o.ob_kind = VKInt && o.ob_lo = Some (z lo) && o.ob_hi = Some (z hi) && o.ob_init
+  && not (rich_no_return r)
+let quiet (r : rich_res) = rich_alarm_kinds r = [] && not (rich_alarms_all_but r)
+let check name b = if not b then (Printf.printf "SMOKE FAILURE: %s\n" name; exit 1)
+
+let () =
+  let n = BigZ.to_int rich_exported_ops in
+  check "rich_exported_ops" (n = 13 - 1);
+
+  (* 1. return 7. *)
+  let r = rich_main rq (prog [] [ fn 50 RTi32 [] [] [] (RSreturn (Some (ci 7))) ]) in
+  check "const" (is_range r 7 7 && quiet r);
+
+  (* 2. Loop: i = 0; while (i < 10) i = i + 1; return i. *)
+  let r =
+    rich_main rq
+      (prog []
+         [ fn 50 RTi32 [] [] [ (1, RTi32) ]
+             (seq
+                [ RSset (z 1, ci 0);
+                  RSwhile (bin MBlt (t 1) (ci 10), RSset (z 1, bin MBadd (t 1) (ci 1)));
+                  RSreturn (Some (t 1)) ]) ]) in
+  check "loop" (is_range r 10 10 && quiet r);
+
+  (* 3. Struct with an int, a double and a pointer field; a write through
+        the stored pointer is a strong update of the int field. *)
+  let st = RTstruct (z 100) in
+  let s = REvar (z 10, st) in
+  let sa = REfield (s, z 1, RTi32) in
+  let sp = REfield (s, z 3, RTptr RTi32) in
+  let comps =
+    [ { cd_id = z 100; cd_union = false;
+        cd_members = [ (z 1, RTi32); (z 2, RTf64); (z 3, RTptr RTi32) ] } ] in
+  let r =
+    rich_main rq
+      (prog comps
+         [ fn 50 RTi32 [] [ (10, st) ] []
+             (seq
+                [ RSassign (sa, ci 3);
+                  RSassign (sp, REaddrof (sa, RTptr RTi32));
+                  RSassign (REderef (sp, RTi32), ci 5);
+                  RSreturn (Some sa) ]) ]) in
+  check "struct pointer field" (is_range r 5 5 && quiet r);
+
+  (* 4. Direct call: add(2, 3). *)
+  let add =
+    fn 51 RTi32 [ (1, RTi32); (2, RTi32) ] [] [] (RSreturn (Some (bin MBadd (t 1) (t 2)))) in
+  let r =
+    rich_main rq
+      (prog []
+         [ fn 50 RTi32 [] [] [ (3, RTi32) ]
+             (seq [ RScall (Some (z 3), z 51, [ ci 2; ci 3 ]); RSreturn (Some (t 3)) ]);
+           add ]) in
+  check "call" (is_range r 5 5 && quiet r);
+
+  (* 5. Switch with fall-through, argument in [0, 1]: 10 or 30, never 20/40. *)
+  let sw =
+    fn 50 RTi32 [ (1, RTi32) ] [] [ (2, RTi32) ]
+      (seq
+         [ RSswitch
+             ( t 1,
+               RCcons
+                 ( Some (z 0), seq [ RSset (z 2, ci 10); RSbreak ],
+                   RCcons
+                     ( Some (z 1), RSset (z 2, ci 20),
+                       RCcons
+                         ( Some (z 2), seq [ RSset (z 2, ci 30); RSbreak ],
+                           RCcons (None, RSset (z 2, ci 40), RCnil) ) ) ) );
+           RSreturn (Some (t 2)) ]) in
+  let r = rich_analyze rq (prog [] [ sw ]) (z 50) [ (z 0, z 1) ] in
+  check "switch" (is_range r 10 30 && quiet r);
+
+  (* 6. Pointer subtraction inside one array: (a + 7) - (a + 2) = 5. *)
+  let arr = RTarray (RTi32, z 10) in
+  let a = REvar (z 10, arr) in
+  let pi = RTptr RTi32 in
+  let r =
+    rich_main rq
+      (prog []
+         [ fn 50 RTi32 [] [ (10, arr) ] [ (1, pi); (2, pi) ]
+             (seq
+                [ RSset (z 1, REbinop (MBadd, a, ci 7, pi));
+                  RSset (z 2, REbinop (MBadd, a, ci 2, pi));
+                  RSreturn
+                    (Some
+                       (REcast
+                          (REbinop (MBsub, REtemp (z 1, pi), REtemp (z 2, pi), RTi64), RTi32)))
+                ]) ]) in
+  check "pointer subtraction" (is_range r 5 5 && quiet r);
+
+  (* 7. Recursion beyond the call-depth bound: sound fallback (top). *)
+  let loopf =
+    fn 50 RTi32 [ (1, RTi32) ] [] [ (2, RTi32) ]
+      (seq [ RScall (Some (z 2), z 50, [ t 1 ]); RSreturn (Some (t 2)) ]) in
+  let r = rich_analyze rq (prog [] [ loopf ]) (z 50) [ (z 0, z 5) ] in
+  check "recursion fallback" ((rich_ret_obs true r).ob_kind = VKTop && rich_alarms_all_but r);
+
+  (* 8. Unknown entry point: fallback. *)
+  let r = rich_analyze rq (prog [] [ loopf ]) (z 77) [] in
+  check "unknown function" (rich_mem_top r && rich_alarms_all_but r);
+
+  Printf.printf "API_EXPORTED_OPS=%d\n" n;
+  print_endline "OCaml RICH_ENGINE_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "engine_style"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "engine_style"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "RICH_ENGINE_DIFF_REPORT"
+design_trap_theorems = [
+  "trap_psub_distinct_blocks",
+  "trap_ptr_eq_dangling",
+  "trap_ptr_lt_distinct_blocks",
+  "trap_switch_fallthrough",
+  "trap_undef_temp",
+  "trap_freed_frame_load",
+  "trap_signed_wrap",
+]
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "rich_engine_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "design_trap_theorems",
+  "negative_witness_details",
+  "precondition_witnesses",
+  "diff_report",
+  "clight_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "rich_engine_build_warning_count"
+extracted_files = [
+  "extracted/rich_engine_core_rocq.ml",
+  "extracted/rich_engine_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "clight_bridge"
+file = "RichClightBridge.v"
+module = "RichClightBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "exec_stmt_theorems",
+  "eval_funcall_theorems",
+  "eval_expr_theorem_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert 3.18 (compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes; compcert.common.Memory, Values, Events, Globalenvs; compcert.lib.Integers, Floats)"
+exec_stmt_theorems = ["RichClightBridge.rich_exec_stmt_sound"]
+eval_funcall_theorems = [
+  "RichClightBridge.rich_eval_funcall_sound",
+  "RichClightBridge.rich_analyze_sound",
+  "RichClightBridge.rich_main_sound",
+  "RichClightBridge.rich_main_obs_sound",
+]
+eval_expr_theorem_count = 12

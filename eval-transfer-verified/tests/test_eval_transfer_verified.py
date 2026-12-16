@@ -365,15 +365,19 @@ def test_api_surface_is_counted_consistently() -> None:
 
 @pytest.mark.unit
 def test_verify_script_has_six_gates() -> None:
+    import tomllib
+
     script = _read(ROCQ_DIR / "verify.sh")
-    for i, name in enumerate(GATE_NAMES, 1):
-        assert f"CURRENT_GATE={i}" in script
-        assert name in script
-    assert "VERIFY PASSED: 6/6 gates." in script
-    for f in V_FILES:
-        assert f"  {f}\n" in script, f
+    assert "tools/verify/run_verify.py" in script
+    runner = _read(REPO_ROOT / "tools" / "verify" / "run_verify.py")
+    for i in range(1, 7):
+        assert f"[{i}/6]" in runner
+    assert "VERIFY PASSED:" in runner
+    cfg = tomllib.loads(_read(ROCQ_DIR / "stage.toml"))
+    assert tuple(cfg["stage"]["rocq_files"]) == V_FILES
+    dep_dirs = " ".join(d["dir"] for d in cfg["build"]["deps"])
     for domain in SIBLING_DOMAINS:
-        assert domain in script, domain
+        assert domain in dep_dirs, domain
 
 
 # ----------------------------------------------------------------------------

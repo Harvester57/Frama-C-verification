@@ -1,0 +1,533 @@
+# Declarative Rocq 9.2 verification config for fval-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "fval-verified"
+rocq_files = [
+  "FvalFloat.v",
+  "FvalSpec.v",
+  "FvalLattice.v",
+  "FvalArith.v",
+  "FvalBackward.v",
+  "FvalCast.v",
+  "FvalExt.v",
+  "FvalBits.v",
+  "NegativeWitnesses.v",
+  "FvalApi.v",
+  "FvalCompCertBridge.v",
+  "Extract.v",
+  "ExtractDiff.v",
+]
+write_failure_report = false
+
+[hygiene]
+check_exact_v_files = false
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture"]
+section_keywords = ["Variable"]
+allow_section_scoped = false
+check_cr = false
+check_tab = false
+check_ascii = false
+max_lines = 0
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = ""
+check_scripts = []
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = false
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["FvalCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[extraction]
+core_module = "fval_core_rocq"
+diff_module = "fval_diff_rocq"
+compare_committed = false
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = true
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/fval_core_rocq.ml",
+  "extracted/fval_core_rocq.mli",
+  "extracted/fval_diff_rocq.ml",
+  "extracted/fval_diff_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "fval_core_rocq.mli",
+    "fval_core_rocq.ml",
+    "fval_diff_rocq.mli",
+    "fval_diff_rocq.ml",
+    "sig_check.ml",
+    "float_shim_stubs.o",
+    "-cclib",
+    "-lm",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = false
+sig_check_ml = '''
+module type FVAL_CORE = sig
+  type fprec = Single | Double
+  type fval = FNaN | FItv of float * float * bool
+  type 'a or_bottom = Bottom | Value of 'a
+  type relation = Lt | Le | Gt | Ge | Eq | Ne
+  type truth = True | False | Unknown
+
+  (* 22 lattice & predicate ops *)
+  val nan : fval
+  val pos_infinity : fprec -> fval
+  val neg_infinity : fprec -> fval
+  val singleton : fprec -> float -> fval
+  val inject : fprec -> bool -> float -> float -> fval or_bottom
+  val top : fprec -> fval
+  val top_finite : fprec -> fval
+  val is_included : fval -> fval -> bool
+  val join : fval -> fval -> fval
+  val narrow : fval -> fval -> fval or_bottom
+  val is_finite : fval -> truth
+  val is_infinite : fval -> truth
+  val is_not_nan : fval -> truth
+  val is_negative : fval -> truth
+  val contains_a_zero : fval -> bool
+  val contains_pos_zero : fval -> bool
+  val contains_neg_zero : fval -> bool
+  val contains_non_zero : fval -> bool
+  val contains_pos_infinity : fval -> bool
+  val contains_neg_infinity : fval -> bool
+  val contains_nan : fval -> bool
+
+  (* 11 forward arithmetic & unary ops *)
+  val neg : fval -> fval
+  val abs : fprec -> fval -> fval
+  val add : fprec -> fval -> fval -> fval
+  val sub : fprec -> fval -> fval -> fval
+  val mul : fprec -> fval -> fval -> fval
+  val div : fprec -> fval -> fval -> fval
+  val sqrt : fprec -> fval -> fval
+  val floor : fprec -> fval -> fval
+  val ceil : fprec -> fval -> fval
+  val trunc : fprec -> fval -> fval
+  val round : fprec -> fval -> fval
+
+  (* 8 comparison & backward ops *)
+  val forward_comp : relation -> fval -> fval -> truth
+  val backward_comp_left_true : relation -> fprec -> fval -> fval -> fval or_bottom
+  val backward_comp_left_false : relation -> fprec -> fval -> fval -> fval or_bottom
+  val backward_is_finite : fprec -> bool -> fval -> fval or_bottom
+  val backward_is_infinite : fprec -> bool -> fval -> fval or_bottom
+  val backward_is_nan : bool -> fval -> fval or_bottom
+  val backward_add : fprec -> fval -> fval -> fval -> (fval * fval) or_bottom
+  val backward_sub : fprec -> fval -> fval -> fval -> (fval * fval) or_bottom
+
+  (* 4 cast ops *)
+  val backward_cast : fprec -> fprec -> fval -> fval or_bottom
+  val cast_int_to_float : fprec -> Z.t option -> Z.t option -> fval
+
+  (* 9 Wave 1 Track 2 closure ops -> 54 total *)
+  val is_singleton : fval -> bool
+  val has_greater_min_bound : fval -> fval -> int
+  val has_smaller_max_bound : fval -> fval -> int
+  val next_float_frama : fprec -> float -> float
+  val prev_float_frama : fprec -> float -> float
+  val widen_hints : fprec -> float list -> fval -> fval -> fval
+  val subdivide : fprec -> fval -> (fval * fval) option
+  val bits_of_float32_list : fval -> (Z.t * Z.t) list
+  val bits_of_float64_list : fval -> (Z.t * Z.t) list
+
+  (* the casts and binary64 parameters Fc_verified.forward_cast applies *)
+  val forward_cast_d2s : fval -> fval
+  val forward_cast_id : Z.t -> Z.t -> fval -> fval
+  val default_prec : Z.t
+  val default_emax : Z.t
+end
+
+module type FVAL_DIFF = sig
+  type fprec = Single | Double
+  type fval = FNaN | FItv of float * float * bool
+  type 'a or_bottom = Bottom | Value of 'a
+  type relation = Lt | Le | Gt | Ge | Eq | Ne
+  type truth = True | False | Unknown
+
+  (* 22 lattice & predicate ops *)
+  val nan : fval
+  val pos_infinity : fprec -> fval
+  val neg_infinity : fprec -> fval
+  val singleton : fprec -> float -> fval
+  val inject : fprec -> bool -> float -> float -> fval or_bottom
+  val top : fprec -> fval
+  val top_finite : fprec -> fval
+  val is_included : fval -> fval -> bool
+  val join : fval -> fval -> fval
+  val narrow : fval -> fval -> fval or_bottom
+  val widen : fprec -> float list -> fval -> fval -> fval
+  val is_finite : fval -> truth
+  val is_infinite : fval -> truth
+  val is_not_nan : fval -> truth
+  val is_negative : fval -> truth
+  val contains_a_zero : fval -> bool
+  val contains_pos_zero : fval -> bool
+  val contains_neg_zero : fval -> bool
+  val contains_non_zero : fval -> bool
+  val contains_pos_infinity : fval -> bool
+  val contains_neg_infinity : fval -> bool
+  val contains_nan : fval -> bool
+
+  (* 11 forward arithmetic & unary ops *)
+  val neg : fval -> fval
+  val abs : fprec -> fval -> fval
+  val add : fprec -> fval -> fval -> fval
+  val sub : fprec -> fval -> fval -> fval
+  val mul : fprec -> fval -> fval -> fval
+  val div : fprec -> fval -> fval -> fval
+  val sqrt : fprec -> fval -> fval
+  val floor : fprec -> fval -> fval
+  val ceil : fprec -> fval -> fval
+  val trunc : fprec -> fval -> fval
+  val round : fprec -> fval -> fval
+
+  (* 8 comparison & backward ops *)
+  val forward_comp : relation -> fval -> fval -> truth
+  val backward_comp_left_true : relation -> fprec -> fval -> fval -> fval or_bottom
+  val backward_comp_left_false : relation -> fprec -> fval -> fval -> fval or_bottom
+  val backward_is_finite : fprec -> bool -> fval -> fval or_bottom
+  val backward_is_infinite : fprec -> bool -> fval -> fval or_bottom
+  val backward_is_nan : bool -> fval -> fval or_bottom
+  val backward_add : fprec -> fval -> fval -> fval -> (fval * fval) or_bottom
+  val backward_sub : fprec -> fval -> fval -> fval -> (fval * fval) or_bottom
+
+  (* 4 cast ops *)
+  val forward_cast : fprec -> fprec -> fval -> fval
+  val backward_cast : fprec -> fprec -> fval -> fval or_bottom
+  val cast_int_to_float : fprec -> Z.t option -> Z.t option -> fval
+  val cast_float_to_int : fprec -> bool -> Z.t -> fval -> (Z.t * Z.t) or_bottom
+
+  (* 9 Wave 1 Track 2 closure ops -> 54 total *)
+  val is_singleton : fval -> bool
+  val has_greater_min_bound : fval -> fval -> int
+  val has_smaller_max_bound : fval -> fval -> int
+  val next_float_frama : fprec -> float -> float
+  val prev_float_frama : fprec -> float -> float
+  val widen_hints : fprec -> float list -> fval -> fval -> fval
+  val subdivide : fprec -> fval -> (fval * fval) option
+  val bits_of_float32_list : fval -> (Z.t * Z.t) list
+  val bits_of_float64_list : fval -> (Z.t * Z.t) list
+
+  (* the casts and binary64 parameters Fc_verified.forward_cast applies *)
+  val forward_cast_d2s : fval -> fval
+  val forward_cast_id : Z.t -> Z.t -> fval -> fval
+  val default_prec : Z.t
+  val default_emax : Z.t
+end
+
+(* What Frama-C links: the 55 operations of Extract.v. *)
+module Core_check : FVAL_CORE = Fval_core_rocq
+
+(* What the differential harness links: those and widen, forward_cast, cast_float_to_int. *)
+module Check : FVAL_DIFF = Fval_diff_rocq
+
+let neg_zero = Int64.float_of_bits Int64.min_int
+let is_neg_zero x = Int64.equal (Int64.bits_of_float x) Int64.min_int
+let is_pos_zero x = Int64.equal (Int64.bits_of_float x) 0L
+
+let () =
+  (* 1. Bug 1: backward_cast Double -> Single must preserve -inf and +inf *)
+  let all_single = Check.FItv (neg_infinity, infinity, false) in
+  (match Check.backward_cast Check.Double Check.Single all_single with
+   | Check.Value (Check.FItv (lo, hi, false)) ->
+     assert (lo = neg_infinity);
+     assert (hi = infinity)
+   | _ -> assert false);
+
+  (* 2. Bug 2: backward_add Double l={-inf} r=[1..2] res=[-DBL_MAX..1] must not crash or emit NaN *)
+  let dbl_max = Int64.float_of_bits 0x7fefffffffffffffL in
+  let l_b2 = Check.singleton Check.Double neg_infinity in
+  let r_b2 = Check.FItv (1.0, 2.0, false) in
+  let res_b2 = Check.FItv (-.dbl_max, 1.0, false) in
+  (match Check.backward_add Check.Double l_b2 r_b2 res_b2 with
+   | Check.Bottom -> ()
+   | Check.Value (Check.FItv (a, b, _), Check.FItv (c, d, _)) ->
+     assert (not (Float.is_nan a || Float.is_nan b || Float.is_nan c || Float.is_nan d))
+   | _ -> assert false);
+
+  (* 3. Bug 3: backward_sub Double l=[1..2] r={+inf} res=[-DBL_MAX..1] must not crash or emit NaN *)
+  let l_b3 = Check.FItv (1.0, 2.0, false) in
+  let r_b3 = Check.singleton Check.Double infinity in
+  (match Check.backward_sub Check.Double l_b3 r_b3 res_b2 with
+   | Check.Bottom -> ()
+   | Check.Value (Check.FItv (a, b, _), Check.FItv (c, d, _)) ->
+     assert (not (Float.is_nan a || Float.is_nan b || Float.is_nan c || Float.is_nan d))
+   | _ -> assert false);
+
+  (* 4. Signed-zero preservation: sqrt(-0.0)=-0.0, abs(-0.0)=+0.0, round-to-integral(-0.x)=-0.0 *)
+  (match Check.sqrt Check.Double (Check.singleton Check.Double neg_zero) with
+   | Check.FItv (lo, hi, false) -> assert (is_neg_zero lo && is_neg_zero hi)
+   | _ -> assert false);
+  (match Check.abs Check.Double (Check.singleton Check.Double neg_zero) with
+   | Check.FItv (lo, hi, false) -> assert (is_pos_zero lo && is_pos_zero hi)
+   | _ -> assert false);
+  (match Check.ceil Check.Double (Check.singleton Check.Double (-0.5)) with
+   | Check.FItv (lo, hi, false) -> assert (is_neg_zero lo && is_neg_zero hi)
+   | _ -> assert false);
+  (match Check.trunc Check.Double (Check.singleton Check.Double (-0.5)) with
+   | Check.FItv (lo, hi, false) -> assert (is_neg_zero lo && is_neg_zero hi)
+   | _ -> assert false);
+  (match Check.round Check.Double (Check.singleton Check.Double (-0.25)) with
+   | Check.FItv (lo, hi, false) -> assert (is_neg_zero lo && is_neg_zero hi)
+   | _ -> assert false);
+  (match Check.floor Check.Double (Check.singleton Check.Double neg_zero) with
+   | Check.FItv (lo, hi, false) -> assert (is_neg_zero lo && is_neg_zero hi)
+   | _ -> assert false);
+
+  (* 5. IEEE-754 comparisons & NaN *)
+  assert (Check.forward_comp Check.Eq
+            (Check.singleton Check.Double neg_zero)
+            (Check.singleton Check.Double 0.0) = Check.True);
+  assert (Check.forward_comp Check.Ne Check.nan Check.nan = Check.True);
+
+  (* 6. Quadrant mul/div edge cases *)
+  (match Check.mul Check.Double (Check.singleton Check.Double 0.0) (Check.pos_infinity Check.Double) with
+   | Check.FNaN -> ()
+   | _ -> assert false);
+  (match Check.div Check.Double (Check.singleton Check.Double 1.0) (Check.singleton Check.Double neg_zero) with
+   | Check.FItv (lo, hi, false) -> assert (lo = neg_infinity && hi = neg_infinity)
+   | _ -> assert false);
+
+  (* 7. Integer <-> float casts *)
+  (match Check.cast_int_to_float Check.Single (Some (Z.of_int (-3))) (Some (Z.of_int 5)) with
+   | Check.FItv (lo, hi, false) -> assert (lo = -3.0 && hi = 5.0)
+   | _ -> assert false);
+  (match Check.cast_float_to_int Check.Double true (Z.of_int 8) (Check.FItv (-200.5, 50.9, false)) with
+   | Check.Value (lo, hi) ->
+     assert (Z.equal lo (Z.of_int (-128)));
+     assert (Z.equal hi (Z.of_int 50))
+   | Check.Bottom -> assert false);
+  (match Check.cast_float_to_int Check.Double true (Z.of_int 8) Check.nan with
+   | Check.Bottom -> ()
+   | Check.Value _ -> assert false);
+
+  (* 8. Bug 4: cast_int_to_float Single avoids binary64->binary32 double rounding *)
+  let z_dr = Z.of_string "9007200865353727" in
+  (match Check.cast_int_to_float Check.Single (Some z_dr) (Some z_dr) with
+   | Check.FItv (lo, hi, false) ->
+     assert (Int32.bits_of_float lo = 0x5a000001l);
+     assert (Int32.bits_of_float hi = 0x5a000001l)
+   | _ -> assert false);
+
+  (* 9. Predicates: is_singleton, has_greater_min_bound, has_smaller_max_bound *)
+  assert (Check.is_singleton Check.nan = true);
+  assert (Check.is_singleton (Check.singleton Check.Double neg_zero) = true);
+  assert (Check.is_singleton (Check.FItv (neg_zero, 0.0, false)) = false);
+  assert (Check.is_singleton (Check.FItv (1.0, 1.0, true)) = false);
+  assert (Check.has_greater_min_bound Check.nan (Check.FItv (1.0, 2.0, false)) = 1);
+  assert (Check.has_greater_min_bound (Check.FItv (0.0, 1.0, false)) (Check.FItv (neg_zero, 1.0, false)) = 1);
+  assert (Check.has_smaller_max_bound (Check.FItv (0.0, 1.0, false)) (Check.FItv (0.0, 2.0, false)) = 1);
+  assert (Check.has_smaller_max_bound Check.nan (Check.FItv (0.0, 1.0, false)) = 1);
+
+  (* 10. Frama-C-exact next_float_frama / prev_float_frama *)
+  assert (Check.next_float_frama Check.Double neg_infinity = neg_infinity);
+  assert (Check.next_float_frama Check.Double infinity = infinity);
+  assert (Check.prev_float_frama Check.Double neg_infinity = neg_infinity);
+  assert (Check.prev_float_frama Check.Double infinity = infinity);
+  assert (Check.next_float_frama Check.Single neg_infinity = neg_infinity);
+  assert (Check.prev_float_frama Check.Single infinity = infinity);
+  assert (Check.next_float_frama Check.Double neg_zero = Int64.float_of_bits 1L);
+  assert (Check.next_float_frama Check.Double 0.0 = Int64.float_of_bits 1L);
+  assert (Check.prev_float_frama Check.Double 0.0 = Int64.float_of_bits 0x8000000000000001L);
+  assert (Check.next_float_frama Check.Single neg_zero = Int32.float_of_bits 1l);
+  assert (Check.prev_float_frama Check.Single 0.0 = Int32.float_of_bits 0x80000001l);
+
+  (* 11. widen_hints Single with non-Single binary64 hints *)
+  let hint_non_single = 1.0 +. 1e-12 in
+  (match Check.widen_hints Check.Single [hint_non_single]
+           (Check.FItv (0.0, 0.5, false)) (Check.FItv (0.0, 1.0, false)) with
+   | Check.FItv (lo, hi, false) ->
+     assert (lo = 0.0);
+     assert (hi = Int32.float_of_bits (Int32.succ (Int32.bits_of_float 1.0)));
+     assert (Int32.float_of_bits (Int32.bits_of_float hi) = hi)
+   | _ -> assert false);
+
+  (* 12. subdivide: NaN, infinities, adjacent, sign-crossing, overflow-safe large bounds *)
+  assert (Check.subdivide Check.Double Check.nan = None);
+  assert (Check.subdivide Check.Double (Check.singleton Check.Double 1.0) = None);
+  (match Check.subdivide Check.Double (Check.FItv (0.0, 1.0, true)) with
+   | Some (Check.FItv (0.0, 1.0, false), Check.FNaN) -> ()
+   | _ -> assert false);
+  (match Check.subdivide Check.Double (Check.FItv (neg_infinity, infinity, false)) with
+   | Some (Check.FItv (a, b, false), Check.FItv (c, d, false)) ->
+     assert (a = neg_infinity && b = neg_infinity && c = -.dbl_max && d = infinity)
+   | _ -> assert false);
+  (match Check.subdivide Check.Double (Check.FItv (-1.0, 1.0, false)) with
+   | Some (Check.FItv (a, b, false), Check.FItv (c, d, false)) ->
+     assert (a = -1.0 && is_neg_zero b && is_pos_zero c && d = 1.0)
+   | _ -> assert false);
+  (match Check.subdivide Check.Double (Check.FItv (0.7 *. dbl_max, 0.9 *. dbl_max, false)) with
+   | Some (Check.FItv (a, b, false), Check.FItv (c, d, false)) ->
+     assert (a = 0.7 *. dbl_max && b < d && c > a && d = 0.9 *. dbl_max)
+   | _ -> assert false);
+
+  (* 13. bits_of_float32_list & bits_of_float64_list *)
+  let b32_nan = Check.bits_of_float32_list Check.nan in
+  assert (List.length b32_nan = 2);
+  (match b32_nan with
+   | [(a, b); (c, d)] ->
+     assert (Z.equal a (Z.of_int (-8388607)) && Z.equal b Z.minus_one);
+     assert (Z.equal c (Z.of_int32 0x7f800001l) && Z.equal d (Z.of_int32 Int32.max_int))
+   | _ -> assert false);
+  let b32_top = Check.bits_of_float32_list (Check.top Check.Single) in
+  assert (List.length b32_top = 4);
+  (match b32_top with
+   | [(p0, p1); (n0, n1); (nn0, nn1); (pn0, pn1)] ->
+     assert (Z.equal p0 Z.zero && Z.equal p1 (Z.of_int32 0x7f800000l));
+     assert (Z.equal n0 (Z.of_int32 Int32.min_int) && Z.equal n1 (Z.of_int (-8388608)));
+     assert (Z.equal nn0 (Z.of_int (-8388607)) && Z.equal nn1 Z.minus_one);
+     assert (Z.equal pn0 (Z.of_int32 0x7f800001l) && Z.equal pn1 (Z.of_int32 Int32.max_int))
+   | _ -> assert false);
+  let b64_top = Check.bits_of_float64_list (Check.top Check.Double) in
+  assert (List.length b64_top = 4);
+  (match b64_top with
+   | [(p0, p1); (n0, n1); (nn0, nn1); (pn0, pn1)] ->
+     assert (Z.equal p0 Z.zero && Z.equal p1 (Z.of_int64 0x7ff0000000000000L));
+     assert (Z.equal n0 (Z.of_int64 Int64.min_int) && Z.equal n1 (Z.of_int64 0xfff0000000000000L));
+     assert (Z.equal nn0 (Z.succ (Z.of_int64 0xfff0000000000000L)) && Z.equal nn1 Z.minus_one);
+     assert (Z.equal pn0 (Z.succ (Z.of_int64 0x7ff0000000000000L)) && Z.equal pn1 (Z.of_int64 Int64.max_int))
+   | _ -> assert false);
+
+  ignore Core_check.nan;
+  print_endline "OCaml FVAL_CORE 55-op and FVAL_DIFF 58-op signatures + smoke check passed."
+'''
+
+[witnesses]
+mode = "static_map"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "none"
+diff_report_path = "../diff/diff_report.json"
+
+[witnesses.static_witnesses]
+refute_buggy_backward_cast_d2s = "refuted"
+refute_buggy_backward_cast_d2s_pos_inf = "refuted"
+refute_buggy_backward_add = "refuted"
+refute_buggy_backward_sub = "refuted"
+refute_buggy_double_round_int_to_single = "refuted"
+
+[report]
+schema = "early_flat"
+key_order = [
+  "track",
+  "tool",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_obj_magic",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "allowed_stdlib_reals_axioms",
+  "unexpected_axioms",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "compcert_bridge",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
+  "extracted_files",
+]
+extracted_files = [
+  "extracted/fval_core_rocq.ml",
+  "extracted/fval_core_rocq.mli",
+  "extracted/fval_diff_rocq.ml",
+  "extracted/fval_diff_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = false
+composition_include_siblings = false
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "FvalCompCertBridge.v"
+module = "FvalCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "formats_covered",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_floats"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.Floats & compcert.lib.IEEE754_extra: Float binary64 & Float32 binary32 over Flocq 4.2.2 IEEE754.Binary)"
+formats_covered = ["Float32 (binary32)", "Float (binary64)"]

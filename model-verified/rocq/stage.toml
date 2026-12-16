@@ -1,0 +1,570 @@
+# Declarative Rocq 9.2 verification config for model-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "model-verified"
+rocq_files = [
+  "ModelTypes.v",
+  "MemoryZone.v",
+  "LocationsSpec.v",
+  "LocationsExt.v",
+  "LmapBitwise.v",
+  "LmapModel.v",
+  "LmapParam.v",
+  "LmapBitwiseExt.v",
+  "ModelApi.v",
+  "ModelCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+  "ExtractDiff.v",
+]
+write_failure_report = false
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "model"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["ModelCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[extraction]
+core_module = "model_core_rocq"
+diff_module = "model_diff_rocq"
+compare_committed = false
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = true
+alpha_rename_diff = true
+split_module_headers = true
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/model_core_rocq.ml",
+  "extracted/model_core_rocq.mli",
+  "extracted/model_diff_rocq.ml",
+  "extracted/model_diff_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "model_core_rocq.mli",
+    "model_core_rocq.ml",
+    "model_diff_rocq.mli",
+    "model_diff_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+sig_check_ml = '''
+module M = Model_diff_rocq
+
+module CoreCheck = struct
+  let _ = Model_core_rocq.api_offset_for_validity
+  let _ = Model_core_rocq.default_offsetmap
+  let _ = Model_core_rocq.api_lm_finalize_binding
+  let _ = Model_core_rocq.api_loc_overlaps_ext
+  let _ = Model_core_rocq.api_bo_add_binding_ival
+end
+
+module type MODEL_CORE = sig
+  (* Memory_zone / Locations.Zone *)
+    val api_bs_union : M.base_set0 -> M.base_set0 -> M.base_set0
+    val api_bs_inter : M.base_set0 -> M.base_set0 -> M.base_set0
+    val api_bs_included : M.base_set0 -> M.base_set0 -> bool
+    val api_bs_intersects : M.base_set0 -> M.base_set0 -> bool
+    val api_z_bottom : M.zone
+    val api_z_top : M.zone
+    val api_z_is_bottom : M.zone -> bool
+    val api_z_is_top : M.zone -> bool
+    val api_z_inject : M.base_id0 -> M.int_intervals -> M.zone
+    val api_z_add : M.base_id0 -> M.int_intervals -> M.zone -> M.zone
+    val api_z_find : M.base_id0 -> M.zone -> M.int_intervals
+    val api_z_mem_base : M.base_id0 -> M.zone -> bool
+    val api_z_get_bases : M.zone -> M.base_set0
+    val api_z_of_bases : M.model_env -> M.base_id0 list -> M.zone
+    val api_z_is_included : M.zone -> M.zone -> bool
+    val api_z_join : M.zone -> M.zone -> M.zone
+    val api_z_narrow : M.zone -> M.zone -> M.zone
+    val api_z_diff : M.zone -> M.zone -> M.zone
+    val api_z_intersects : M.zone -> M.zone -> bool
+    val api_valid_itvs : M.model_env -> M.base_id0 -> M.int_intervals
+    val api_z_valid_intersects : M.model_env -> M.zone -> M.zone -> bool
+    val api_z_filter_base : (M.base_id0 -> bool) -> M.zone -> M.zone
+    val api_z_link : M.zone -> M.zone -> M.zone
+  (* Addresses.Bits / Locations *)
+    val api_ab_bottom : M.addr_bits
+    val api_ab_top : M.addr_bits
+    val api_ab_inject : M.base_id0 -> M.ival_in -> M.addr_bits
+    val api_ab_add : M.base_id0 -> M.ival_in -> M.addr_bits -> M.addr_bits
+    val api_ab_filter_base : (M.base_id0 -> bool) -> M.addr_bits -> M.addr_bits
+    val api_ab_cardinal_zero_or_one : M.model_env -> M.addr_bits -> bool
+    val api_ab_map_ival : (M.ival_in -> M.ival_in) -> M.addr_bits -> M.addr_bits
+    val api_ab_of_bytes : M.addr_bytes -> M.addr_bits
+    val api_ab_to_bytes : M.addr_bits -> M.addr_bytes
+    val api_ab_to_bytes_under : M.addr_bits -> M.addr_bytes
+    val api_ab_intersects : M.addr_bits -> M.addr_bits -> bool
+    val api_offset_for_validity : bool -> M.access_kind -> Zarith_shim.z -> M.base_validity -> M.ival_in
+    val api_valid_offset : M.model_env -> bool -> M.access_kind -> Zarith_shim.z -> M.base_id0 -> M.ival_in
+    val api_offset_is_in_validity : M.access_kind -> Zarith_shim.z -> M.base_validity -> M.ival_in -> bool
+    val api_is_valid_offset : M.model_env -> M.access_kind -> Zarith_shim.z -> M.base_id0 -> M.ival_in -> bool
+    val api_loc_bottom : M.location
+    val api_loc_top : M.location
+    val api_loc_make : M.addr_bits -> M.size_or_top -> M.location
+    val api_loc_addr_bytes : M.location -> M.addr_bytes
+    val api_loc_is_valid : M.model_env -> M.access_kind -> M.location -> bool
+    val api_loc_valid_part : M.model_env -> M.access_kind -> bool -> M.location -> M.location
+    val api_loc_cardinal_zero_or_one : M.model_env -> M.location -> bool
+    val api_loc_valid_cardinal_zero_or_one : M.model_env -> bool -> M.location -> bool
+    val api_loc_filter_base : (M.base_id0 -> bool) -> M.location -> M.location
+    val api_loc_overlaps : bool -> M.location -> M.location -> bool
+    val api_loc_enumerate_bits : M.location -> M.zone
+    val api_loc_enumerate_bits_under : M.model_env -> M.location -> M.zone
+    val api_loc_enumerate_valid_bits : M.model_env -> M.access_kind -> M.location -> M.zone
+    val api_loc_enumerate_valid_bits_under : M.model_env -> M.access_kind -> M.location -> M.zone
+  (* Lmap_bitwise *)
+    val api_bo_create : Zarith_shim.z -> 'a1 -> 'a1 M.bit_offsetmap
+    val api_bo_get : Zarith_shim.z -> 'a1 M.bit_offsetmap -> 'a1 option
+    val api_bo_map : ('a1 -> 'a1) -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap
+    val api_bo_add : 'a1 M.lat_ops -> bool -> Zarith_shim.z -> Zarith_shim.z -> 'a1 -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap
+    val api_bo_find_itv : 'a1 M.lat_ops -> Zarith_shim.z -> Zarith_shim.z -> 'a1 M.bit_offsetmap -> 'a1 option
+    val api_bo_join_all : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 option
+    val api_bo_find_iset : 'a1 M.lat_ops -> M.int_intervals -> 'a1 M.bit_offsetmap -> 'a1 option
+    val api_bo_add_iset : 'a1 M.lat_ops -> bool -> M.int_intervals -> 'a1 -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap
+    val api_bo_join : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap
+    val api_bo_is_included : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap -> bool
+    val api_bo_is_default : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> bool
+    val api_bo_canon : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap option
+    val api_lmb_bottom : 'a1 M.lmap_bitwise
+    val api_lmb_top : 'a1 M.lmap_bitwise
+    val api_lmb_empty : 'a1 M.lmap_bitwise
+    val api_lmb_is_bottom : 'a1 M.lmap_bitwise -> bool
+    val api_lmb_is_empty : 'a1 M.lmap_bitwise -> bool
+    val api_lmb_default_bo : 'a1 M.lat_ops -> M.model_env -> M.base_id0 -> 'a1 M.bit_offsetmap option
+    val api_lmb_find_bo : 'a1 M.lat_ops -> M.model_env -> M.base_id0 -> (M.base_id0 * 'a1 M.bit_offsetmap) list -> 'a1 M.bit_offsetmap option
+    val api_lmb_get : 'a1 M.lat_ops -> M.model_env -> (M.base_id0 * 'a1 M.bit_offsetmap) list -> M.base_id0 -> Zarith_shim.z -> 'a1 option
+    val api_zone_memb : M.zone -> M.base_id0 -> Zarith_shim.z -> bool
+    val api_lmb_add_binding : 'a1 M.lat_ops -> M.model_env -> bool -> 'a1 M.lmap_bitwise -> M.zone -> 'a1 -> 'a1 M.lmap_bitwise
+    val api_lmb_find : 'a1 M.lat_ops -> M.model_env -> 'a1 M.lmap_bitwise -> M.zone -> 'a1 option
+    val api_lmb_join : 'a1 M.lat_ops -> M.model_env -> 'a1 M.lmap_bitwise -> 'a1 M.lmap_bitwise -> 'a1 M.lmap_bitwise
+    val api_lmb_is_included : 'a1 M.lat_ops -> M.model_env -> 'a1 M.lmap_bitwise -> 'a1 M.lmap_bitwise -> bool
+    val api_lmb_add_base : M.base_id0 -> 'a1 M.bit_offsetmap -> 'a1 M.lmap_bitwise -> 'a1 M.lmap_bitwise
+    val api_lmb_remove_base : M.base_id0 -> 'a1 M.lmap_bitwise -> 'a1 M.lmap_bitwise
+    val api_lmb_filter_base : (M.base_id0 -> bool) -> 'a1 M.lmap_bitwise -> 'a1 M.lmap_bitwise
+    val api_lmb_map : ('a1 -> 'a1) -> 'a1 M.lmap_bitwise -> 'a1 M.lmap_bitwise
+    val api_loc_memb : M.location -> M.base_id0 -> Zarith_shim.z -> bool
+    val api_loc_zone : M.location -> M.zone
+    val api_loc_is_single : M.location -> bool
+    val api_lmb_loc_exact : M.model_env -> M.location -> bool
+    val api_lmb_add_binding_loc : 'a1 M.lat_ops -> M.model_env -> bool -> 'a1 M.lmap_bitwise -> M.location -> 'a1 -> 'a1 M.lmap_bitwise
+    val api_bool_lat_ops : bool -> bool M.lat_ops
+  (* Lmap / Cvalue.Model *)
+    val api_model_plevel : Zarith_shim.z
+    val api_vou_make_initialized : M.v_or_uninit -> M.v_or_uninit
+    val api_m_bottom : M.model
+    val api_m_top : M.model
+    val api_m_empty : M.model
+    val api_m_is_reachable : M.model -> bool
+    val api_m_is_top : M.model -> bool
+    val api_m_is_empty : M.model -> bool
+    val api_m_find_base : M.base_id0 -> M.model -> M.base_lookup
+    val api_m_find_base_or_default : M.model_env -> M.base_id0 -> M.model -> M.base_lookup
+    val api_m_join : M.model_env -> M.model -> M.model -> M.model
+    val api_m_widen : M.model_env -> M.model -> M.model -> M.model
+    val api_m_is_included : M.model_env -> M.model -> M.model -> bool
+    val api_m_narrow : M.model_env -> bool -> M.model -> M.model -> M.model
+    val api_m_merge : M.model -> M.model -> M.model
+    val api_m_add_base : M.base_id0 -> M.offsetmap -> M.model -> M.model
+    val api_m_add_base_value : M.base_id0 -> Zarith_shim.z -> M.v_or_uninit -> Zarith_shim.z -> M.model -> M.model
+    val api_m_remove_base : M.base_id0 -> M.model -> M.model
+    val api_m_filter_base : (M.base_id0 -> bool) -> M.model -> M.model
+    val api_m_remove_variables : M.base_id0 list -> M.model -> M.model
+    val api_m_replace_base : M.model_env -> M.base_id0 -> M.base_id0 -> M.model -> M.model
+    val api_m_find_indeterminate : M.model_env -> bool -> bool -> M.model -> M.location -> M.v_or_uninit
+    val api_m_find : M.model_env -> bool -> bool -> M.model -> M.location -> M.v_or_uninit
+    val api_m_add_indeterminate_binding : M.model_env -> bool -> bool -> M.model -> M.location -> M.v_or_uninit -> M.model
+    val api_m_add_binding : M.model_env -> bool -> bool -> M.model -> M.location -> M.v_or_uninit -> M.model
+    val api_m_reduce_indeterminate_binding : M.model_env -> bool -> M.model -> M.location -> M.v_or_uninit -> M.model
+    val api_m_reduce_previous_binding : M.model_env -> bool -> M.model -> M.location -> M.v_or_uninit -> M.model
+    val api_m_copy_offsetmap : M.model_env -> bool -> M.model -> M.addr_bits -> Zarith_shim.z -> M.offsetmap M.or_bottom
+    val api_m_paste_offsetmap : M.model_env -> bool -> bool -> M.model -> M.offsetmap -> M.addr_bits -> Zarith_shim.z -> M.model
+  (* Wave 2 LocationsExt *)
+    val api_addr_to_ext : M.addr_bits -> M.addr_bits_ext
+    val api_loc_to_ext : M.location -> M.location_ext
+    val api_loc_is_valid_ext : M.model_env -> M.access_kind -> M.location_ext -> bool
+    val api_loc_valid_part_ext : M.model_env -> M.access_kind -> bool -> M.location_ext -> M.location_ext
+    val api_loc_cardinal_zero_or_one_ext : M.model_env -> M.location_ext -> bool
+    val api_loc_valid_cardinal_zero_or_one_ext : M.model_env -> bool -> M.location_ext -> bool
+    val api_loc_filter_base_ext : (M.base_id0 -> bool) -> M.location_ext -> M.location_ext
+    val api_loc_overlaps_ext : bool -> M.location_ext -> M.location_ext -> bool
+    val api_loc_enumerate_bits_ext : Zarith_shim.z -> M.location_ext -> M.zone
+    val api_loc_enumerate_bits_under_ext : Zarith_shim.z -> M.model_env -> M.location_ext -> M.zone
+    val api_loc_enumerate_valid_bits_ext : Zarith_shim.z -> M.model_env -> M.access_kind -> M.location_ext -> M.zone
+    val api_loc_enumerate_valid_bits_under_ext : Zarith_shim.z -> M.model_env -> M.access_kind -> M.location_ext -> M.zone
+  (* Wave 2 Parametric Lmap.Make_LOffset *)
+    val api_lm_is_top : 'a1 M.lmap_state -> bool
+    val api_lm_is_bottom : 'a1 M.lmap_state -> bool
+    val api_lm_is_reachable : 'a1 M.lmap_state -> bool
+    val api_lm_is_empty_map : ('a1 -> bool) -> 'a1 M.lmap_state -> bool
+    val api_lm_join_top_bot : ('a1 -> 'a1 -> bool) -> ('a1 -> 'a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_is_included_top_bot : ('a1 -> 'a1 -> bool) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> bool
+    val api_lm_narrow_top_bot : ('a1 -> 'a1 -> bool) -> ('a1 -> 'a1 -> 'a1 option) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_widen_top_bot : ('a1 -> 'a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_merge_top_bot : ('a1 -> 'a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_find_base_or_default : ('a1 -> 'a2 option) -> 'a2 M.or_bottom -> 'a1 M.lmap_state -> 'a2 M.lm_lookup
+    val api_lm_decide_join_base : 'a1 M.default_contents -> ('a2 -> 'a2 -> 'a2) -> ('a2 -> 'a1 -> bool) -> ('a2 -> 'a2 -> bool) -> 'a2 -> 'a2 option -> 'a2 option -> 'a2 option
+    val api_lm_decide_is_included_base : 'a1 M.default_contents -> ('a2 -> 'a2 -> bool) -> 'a2 -> 'a2 option -> 'a2 option -> bool
+    val api_lm_decide_narrow_base : 'a1 M.default_contents -> ('a2 -> 'a2 -> 'a2 option) -> ('a2 -> 'a2 -> bool) -> 'a2 -> 'a2 option -> 'a2 option -> 'a2 M.lm_narrow_decision
+    val api_lm_decide_widen_base : 'a1 M.default_contents -> ('a2 -> 'a2 -> 'a2) -> ('a2 -> 'a1 -> bool) -> ('a2 -> 'a2 -> bool) -> 'a2 -> 'a2 option -> 'a2 option -> 'a2 option
+    val api_lm_add_base_step : 'a1 M.default_contents -> ('a2 -> 'a1 -> bool) -> ('a2 -> 'a2 -> bool) -> 'a2 -> 'a2 -> 'a2 M.lm_update_action
+    val api_lm_remove_base_step : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_filter_base_step : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_find_step : ('a1 -> 'a1 -> 'a1) -> ('a2 -> 'a1 M.or_bottom) -> 'a2 M.or_bottom -> 'a1 M.or_bottom -> 'a1 M.or_bottom
+    val api_lm_copy_offsetmap_step : ('a1 -> 'a1 -> 'a1) -> ('a1 -> 'a1 M.or_bottom) -> 'a1 M.or_bottom -> 'a1 M.or_bottom -> 'a1 M.or_bottom
+    val api_lm_add_binding_step : bool -> bool -> ('a1 -> 'a1 -> bool) -> (bool -> 'a1 -> 'a1 M.or_bottom) -> 'a1 M.or_bottom -> bool -> bool * 'a1 M.lm_update_action
+    val api_lm_paste_offsetmap_step : bool -> bool -> Zarith_shim.z -> ('a1 -> 'a1 -> bool) -> (bool -> 'a1 -> 'a1 M.or_bottom) -> 'a1 M.or_bottom -> bool -> bool * 'a1 M.lm_update_action
+    val api_lm_finalize_binding : bool -> 'a1 -> 'a1 M.lmap_state
+  (* Wave 2 Lmap_bitwise & Offsetmap.Make_bitwise *)
+    val api_bo_add_binding_ival : 'a1 M.lat_ops -> Zarith_shim.z -> bool -> M.base_validity -> M.ival_in_ext -> M.size_or_top -> 'a1 -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap M.or_bottom
+    val api_bo_is_single_interval : 'a1 M.bit_offsetmap -> bool
+    val api_bo_single_interval_value : 'a1 M.bit_offsetmap -> 'a1 option
+    val api_bo_is_same_value : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 -> bool
+    val api_lmb_join_base_step : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap option -> 'a1 M.bit_offsetmap option -> 'a1 M.bit_offsetmap option
+    val api_lmb_is_included_base_step : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap option -> 'a1 M.bit_offsetmap option -> bool
+    val api_lmb_add_binding_base_step : 'a1 M.lat_ops -> bool -> M.int_intervals -> 'a1 -> 'a1 M.bit_offsetmap option -> 'a1 M.bit_offsetmap option
+    val api_lmb_find_base_step : 'a1 M.lat_ops -> M.int_intervals -> 'a1 M.bit_offsetmap option -> 'a1 option -> 'a1 option
+    val api_lmb_top_bot_is_bottom : 'a1 M.lmap_state -> bool
+    val api_lmb_top_bot_is_empty : ('a1 -> bool) -> 'a1 M.lmap_state -> bool
+    val api_lmb_top_bot_join : ('a1 -> 'a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lmb_top_bot_is_included : ('a1 -> 'a1 -> bool) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> bool
+    val api_lmb_top_bot_add_base : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lmb_top_bot_remove_base : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lmb_top_bot_filter_base : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lmb_top_bot_map : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+  (* Operation count (single source of truth) *)
+    val api_exported_ops : Zarith_shim.z
+end
+
+module Check : MODEL_CORE = M
+
+let zi = Z.of_int
+let null_info = { M.bi_kind = M.BKNull; bi_validity = M.VInvalid; bi_read_only = false }
+let invalid_info = { M.bi_kind = M.BKGlobal; bi_validity = M.VInvalid; bi_read_only = false }
+let global_info hi = { M.bi_kind = M.BKGlobal; bi_validity = M.VKnown (zi 0, zi hi); bi_read_only = false }
+
+(* NegativeWitnesses.zenv: base 0 is NULL, every other base a 32-bit global. *)
+let zenv b = if Z.equal b Z.zero then null_info else global_info 31
+
+(* NegativeWitnesses.wenv: bases 1 and 2 are 8-bit globals, others invalid. *)
+let wenv b =
+  if Z.equal b Z.zero then null_info
+  else if Z.equal b (zi 1) || Z.equal b (zi 2) then global_info 7
+  else invalid_info
+
+(* NegativeWitnesses.eenv: base 3 has validity Empty, others as wenv. *)
+let eenv b =
+  if Z.equal b (zi 3) then { M.bi_kind = M.BKGlobal; bi_validity = M.VEmpty; bi_read_only = false }
+  else wenv b
+
+let single z = M.IRange (Some (zi z), Some (zi z), zi 0, zi 1)
+let vou lo hi =
+  { M.vou_flags = { M.v_init = true; v_esc = false };
+    vou_val = M.VInt (Some (zi lo), Some (zi hi), zi 0, zi 1) }
+let slice8 lo hi =
+  { M.sl_lo = zi 0; sl_hi = zi 7; sl_rem = zi 0; sl_modu = zi 8; sl_val = vou lo hi }
+let loc8 keys = { M.loc_addr = M.ABMap keys; loc_size = M.SValue (zi 8) }
+
+let () =
+  (* 1. bug_zone_of_bases_extra_bit: the zone of a 32-bit base is [0..31]. *)
+  let z = Check.api_z_of_bases zenv [zi 1] in
+  assert (z = M.ZMap [(zi 1, M.IItvList [(zi 0, zi 31)])]);
+  assert (Check.api_zone_memb z (zi 1) (zi 31));
+  assert (not (Check.api_zone_memb z (zi 1) (zi 32)));
+
+  (* 2. bug_lmap_add_binding_exact_multibase: an exact write through two
+     bases is weak on both, so base 2 keeps its old value {1}. *)
+  let st = M.MMap [(zi 1, [slice8 1 1]); (zi 2, [slice8 1 1])] in
+  let r2 = Check.api_m_add_binding wenv true true st (loc8 [(zi 1, single 0); (zi 2, single 0)]) (vou 5 5) in
+  assert (r2 = M.MMap [(zi 1, [slice8 1 5]); (zi 2, [slice8 1 5])]);
+  (* ... while a single-base exact write is still a strong update. *)
+  let r1 = Check.api_m_add_binding wenv true true st (loc8 [(zi 1, single 0)]) (vou 5 5) in
+  assert (r1 = M.MMap [(zi 1, [slice8 5 5]); (zi 2, [slice8 1 1])]);
+
+  (* 3. bug_locations_overlaps_partial_prefix: {b:{0}} size 8 vs size 16. *)
+  let l8 = loc8 [(zi 1, single 0)] in
+  let l16 = { l8 with M.loc_size = M.SValue (zi 16) } in
+  assert (Check.api_loc_overlaps true l8 l16);
+  assert (Check.api_loc_overlaps true l16 l8);
+  assert (not (Check.api_loc_overlaps true l8 l8));
+  assert (Check.api_loc_overlaps false l8 l8);
+
+  (* 4. bug_lmap_bitwise_{find,add_binding}_bottom_top_zone. *)
+  let bops = Check.api_bool_lat_ops true in
+  let top_zone = M.ZTop (M.BSTop, zi 0) in
+  assert (Check.api_lmb_find bops wenv Check.api_lmb_bottom top_zone = None);
+  assert (Check.api_lmb_add_binding bops wenv true Check.api_lmb_bottom top_zone true = M.LMBBottom);
+  assert (Check.api_lmb_add_binding bops wenv false Check.api_lmb_bottom top_zone true = M.LMBBottom);
+
+  (* 5. bug_lmap_paste_offsetmap_invalid_not_bottom: paste at offset 16 of
+     an 8-bit base is unreachable, like add_binding on the same target. *)
+  let dst = M.ABMap [(zi 1, single 16)] in
+  assert (Check.api_m_paste_offsetmap wenv true true Check.api_m_empty [slice8 3 3] dst (zi 8) = M.MBottom);
+  assert (Check.api_m_add_binding wenv true true Check.api_m_empty
+            { M.loc_addr = dst; loc_size = M.SValue (zi 8) } (vou 3 3) = M.MBottom);
+
+  (* 6. bug_lmap_merge_into_top: merge ~into:Top (empty map) stays Top. *)
+  assert (Check.api_m_merge M.MTop Check.api_m_empty = M.MTop);
+
+  (* 7. bug_lmap_paste_size0_garbled_dst: a 0-bit paste through
+     Top(Set {1; 2}) leaves the state unchanged. *)
+  assert (Check.api_m_paste_offsetmap wenv true true st [] (M.ABTop (M.BSFin [zi 1; zi 2], zi 0)) (zi 0) = st);
+
+  (* 8. bug_lmap_bitwise_is_included_fast_path: with default true, the
+     empty map is not included in {1 -> all bits false}. *)
+  let bops_top = Check.api_bool_lat_ops false in
+  assert (not (Check.api_lmb_is_included bops_top wenv Check.api_lmb_empty
+                 (M.LMBMap [(zi 1, Check.api_bo_create (zi 8) false)])));
+
+  (* 9. bug_lmap_bitwise_add_binding_loc_exact_imprecise: an exact write of
+     false through {1:{0}; 2:{0}} keeps bit 0 of both bases possibly true. *)
+  let lb = M.LMBMap [(zi 1, Check.api_bo_create (zi 8) true); (zi 2, Check.api_bo_create (zi 8) true)] in
+  (match Check.api_lmb_add_binding_loc bops wenv true lb (loc8 [(zi 1, single 0); (zi 2, single 0)]) false with
+   | M.LMBMap mm ->
+       assert (Check.api_lmb_get bops wenv mm (zi 1) (zi 0) = Some true);
+       assert (Check.api_lmb_get bops wenv mm (zi 2) (zi 0) = Some true)
+   | _ -> assert (1 = 0));
+
+  (* 10. bug_base_offset_for_validity_bitfield_false: no crash, empty set. *)
+  assert (Check.api_offset_for_validity false M.AKRead (zi 1) (M.VKnown (zi 1, zi 6)) = M.IBot);
+
+  (* 11. bug_lmap_write_empty_base: an 8-bit write into an Empty base is
+     unreachable. *)
+  assert (Check.api_m_add_binding eenv true true Check.api_m_empty (loc8 [(zi 3, single 0)]) (vou 3 3)
+          = M.MBottom);
+
+  (* 12. Wave 2 smoke checks: LocationsExt IExtSet non-periodic precision,
+     LmapParam lmap.ml:491 OOB paste fix, LmapBitwiseExt Trap #15 canonicality
+     and Make_bitwise ops. *)
+  let loc_np = { M.loc_ext_addr = M.ABExtMap [(zi 1, M.IExtSet [zi 0; zi 32; zi 96])];
+                 loc_ext_size = M.SValue (zi 8) } in
+  let z_np = Check.api_loc_enumerate_bits_ext (zi 200) loc_np in
+  assert (z_np = M.ZMap [(zi 1, M.IItvList [(zi 0, zi 7); (zi 32, zi 39); (zi 96, zi 103)])]);
+  assert (not (Check.api_zone_memb z_np (zi 1) (zi 64)));
+  let (had_nb, act) =
+    Check.api_lm_paste_offsetmap_step true true (zi 8) (fun _ _ -> false)
+      (fun _ _ -> M.Bottom) (M.Value [slice8 1 1]) false
+  in
+  assert (not had_nb && act = M.LMKeep);
+  assert (Check.api_lm_finalize_binding had_nb [] = M.LMBottom);
+  assert (Check.api_lmb_join_base_step bops_top (Check.api_bo_create (zi 8) true)
+            (Some (Check.api_bo_create (zi 8) false)) None = None);
+  let bo8 = Check.api_bo_create (zi 8) false in
+  assert (Check.api_bo_is_single_interval bo8);
+  assert (Check.api_bo_single_interval_value bo8 = Some false);
+  assert (Check.api_bo_is_same_value bops bo8 false);
+  (match Check.api_bo_add_binding_ival bops (zi 200) true (M.VKnown (zi 0, zi 7))
+           (M.IExtSet [zi 0]) (M.SValue (zi 8)) true bo8 with
+   | M.Value bo8' -> assert (Check.api_bo_is_same_value bops bo8' true)
+   | M.Bottom -> assert (1 = 0));
+
+  (* Operation count: every api_* value of the signature but api_exported_ops. *)
+  let n = Z.to_int Check.api_exported_ops in
+  assert (n = 167 - 1);
+  Printf.printf "API_EXPORTED_OPS=%d\n" n;
+  print_endline "OCaml MODEL_CORE signature + witness smoke checks passed."
+'''
+
+[witnesses]
+mode = "bug_diff"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "none"
+diff_report_path = "../diff/diff_report.json"
+
+[witnesses.static_witnesses]
+bug_memory_zone_of_bases_extra_bit = "refuted"
+bug_lmap_add_binding_exact_multibase = "refuted"
+bug_locations_overlaps_partial_prefix = "refuted"
+bug_lmap_bitwise_bottom_top_zone = "refuted"
+bug_lmap_paste_all_invalid_unchanged = "refuted"
+bug_lmap_merge_into_top = "refuted"
+bug_lmap_paste_size0_garbled_dst = "refuted"
+bug_lmap_bitwise_is_included_fast_path = "refuted"
+bug_lmap_bitwise_add_binding_loc_exact_imprecise = "refuted"
+bug_base_offset_for_validity_bitfield_false = "refuted"
+bug_lmap_write_empty_base = "refuted"
+bug_lmap_paste_offsetmap_oob_non_bottom = "refuted"
+
+[witnesses.static_details]
+bug_memory_zone_of_bases_extra_bit = { diff_report_id = "bug_memory_zone_of_bases_extra_bit", refutations = ["refute_buggy_memory_zone_of_bases_extra_bit"], fixed_theorems = ["fixed_memory_zone_of_bases_extra_bit_satisfies_spec"] }
+bug_lmap_add_binding_exact_multibase = { diff_report_id = "bug_lmap_add_binding_exact_multibase", refutations = ["refute_buggy_lmap_add_binding_exact_multibase"], fixed_theorems = ["fixed_lmap_add_binding_exact_multibase_satisfies_spec"] }
+bug_locations_overlaps_partial_prefix = { diff_report_id = "bug_locations_overlaps_partial_prefix", refutations = ["refute_buggy_locations_overlaps_partial_prefix"], fixed_theorems = ["fixed_locations_overlaps_partial_prefix_satisfies_spec"] }
+bug_lmap_bitwise_bottom_top_zone = { diff_report_id = "bug_lmap_bitwise_bottom_top_zone", refutations = [
+  "refute_buggy_lmap_bitwise_bottom_top_zone_find",
+  "refute_buggy_lmap_bitwise_bottom_top_zone_add",
+], fixed_theorems = [
+  "fixed_lmap_bitwise_bottom_top_zone_find_satisfies_spec",
+  "fixed_lmap_bitwise_bottom_top_zone_add_satisfies_spec",
+] }
+bug_lmap_paste_all_invalid_unchanged = { diff_report_id = "bug_lmap_paste_all_invalid_unchanged", refutations = ["refute_buggy_lmap_paste_all_invalid_unchanged"], fixed_theorems = ["fixed_lmap_paste_all_invalid_unchanged_satisfies_spec"] }
+bug_lmap_merge_into_top = { diff_report_id = "bug_lmap_merge_into_top", refutations = ["refute_buggy_lmap_merge_into_top"], fixed_theorems = ["fixed_lmap_merge_into_top_satisfies_spec"] }
+bug_lmap_paste_size0_garbled_dst = { diff_report_id = "bug_lmap_paste_size0_garbled_dst", refutations = ["refute_buggy_lmap_paste_size0_garbled_dst"], fixed_theorems = ["fixed_lmap_paste_size0_garbled_dst_satisfies_spec"] }
+bug_lmap_bitwise_is_included_fast_path = { diff_report_id = "bug_lmap_bitwise_is_included_fast_path", refutations = ["refute_buggy_lmap_bitwise_is_included_fast_path"], fixed_theorems = ["fixed_lmap_bitwise_is_included_fast_path_satisfies_spec"] }
+bug_lmap_bitwise_add_binding_loc_exact_imprecise = { diff_report_id = "bug_lmap_bitwise_add_binding_loc_exact_imprecise", refutations = ["refute_buggy_lmap_bitwise_add_binding_loc_exact_imprecise"], fixed_theorems = ["fixed_lmap_bitwise_add_binding_loc_exact_imprecise_satisfies_spec"] }
+bug_base_offset_for_validity_bitfield_false = { diff_report_id = "bug_base_offset_for_validity_bitfield_false", refutations = ["refute_buggy_base_offset_for_validity_bitfield_false"], fixed_theorems = ["fixed_base_offset_for_validity_bitfield_false_satisfies_spec"] }
+bug_lmap_write_empty_base = { diff_report_id = "bug_lmap_write_empty_base", refutations = ["refute_buggy_lmap_write_empty_base"], fixed_theorems = ["fixed_lmap_write_empty_base_satisfies_spec"] }
+bug_lmap_paste_offsetmap_oob_non_bottom = { diff_report_id = "bug_lmap_paste_all_invalid_unchanged", refutations = ["refute_buggy_lmap_paste_offsetmap_oob_non_bottom"], fixed_theorems = ["fixed_lmap_paste_offsetmap_oob_non_bottom_satisfies_spec"] }
+
+[report]
+schema = "early_flat"
+key_order = [
+  "track",
+  "tool",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "allowed_stdlib_reals_axioms",
+  "unexpected_axioms",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "negative_witness_details",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "core_blocks_alpha_renamed",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
+  "extracted_files",
+]
+extracted_files = [
+  "extracted/model_core_rocq.ml",
+  "extracted/model_core_rocq.mli",
+  "extracted/model_diff_rocq.ml",
+  "extracted/model_diff_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "ModelCompCertBridge.v"
+module = "ModelCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "operations_covered",
+  "endiannesses_covered",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_memory_multiblock"
+upstream_reference = "coq-compcert 3.18 (compcert.common.Memory Mem.mem, compcert.common.Memdata, compcert.common.Values, compcert.lib.Integers)"
+operations_covered = [
+  "Mem.alloc",
+  "Mem.free",
+  "Mem.load",
+  "Mem.loadbytes",
+  "Mem.perm",
+  "Mem.range_perm",
+  "Mem.store",
+  "Mem.storebytes",
+  "Mem.valid_access",
+]
+endiannesses_covered = ["big_endian", "little_endian"]

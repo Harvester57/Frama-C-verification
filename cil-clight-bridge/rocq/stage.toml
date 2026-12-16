@@ -1,0 +1,517 @@
+# Declarative Rocq 9.2 verification config for cil-clight-bridge.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "cil-clight-bridge"
+rocq_files = [
+  "CilBridgeTypes.v",
+  "MachdepLockstep.v",
+  "ClightEmbedding.v",
+  "CilClightShortCircuit.v",
+  "CilClightPostInc.v",
+  "CilClightNormalize.v",
+  "CilClightValidator.v",
+  "ValidatorSoundness.v",
+  "MultiTuIdExtern.v",
+  "MultiTuLink.v",
+  "CertifiedEvaArithAux.v",
+  "CertifiedEvaFloat.v",
+  "CertifiedEvaDomain.v",
+  "CertifiedEvaFloatCast.v",
+  "CertifiedEvaBinopSound.v",
+  "CertifiedEvaShiftSound.v",
+  "CertifiedEvaExprSound.v",
+  "CertifiedEvaMemSound.v",
+  "CertifiedEvaAllocSound.v",
+  "CertifiedEvaChecker.v",
+  "CertifiedEvaFlowChecker.v",
+  "CertifiedEvaRelState.v",
+  "CertifiedEvaRelTransfer.v",
+  "CertifiedEvaRelTransferSound.v",
+  "CertifiedEvaListPool.v",
+  "CertifiedEvaListTransfer.v",
+  "CertifiedEvaListSound.v",
+  "CertifiedEvaListLoadSound.v",
+  "CertifiedEvaListStoreSound.v",
+  "CertifiedEvaListStoreMain.v",
+  "CertifiedEvaRelChecker.v",
+  "CertifiedEvaRelCheckerSound.v",
+  "CertifiedEvaAllocWitness.v",
+  "CertifiedEvaLower.v",
+  "CertifiedEvaLowerExprSound.v",
+  "CertifiedEvaLowerWitnesses.v",
+  "CertifiedEvaLowerStmtSound.v",
+  "NegativeWitnesses.v",
+  "CilClightBridgeApi.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 0
+timeout_seconds = 900
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = [
+  "CilClightShortCircuit",
+  "CilClightPostInc",
+  "CilClightNormalize",
+  "ValidatorSoundness",
+  "MultiTuLink",
+  "CertifiedEvaChecker",
+  "CertifiedEvaFlowChecker",
+  "CertifiedEvaRelCheckerSound",
+  "CertifiedEvaAllocWitness",
+  "CertifiedEvaLowerExprSound",
+  "CertifiedEvaLowerStmtSound",
+]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+CilBridgeTypes = "closed"
+MachdepLockstep = "reals"
+ClightEmbedding = "reals"
+CilClightShortCircuit = "reals_compcert"
+CilClightPostInc = "reals_compcert"
+CilClightNormalize = "reals_compcert"
+CilClightValidator = "closed"
+ValidatorSoundness = "reals_compcert"
+MultiTuIdExtern = "closed"
+MultiTuLink = "reals_compcert"
+CertifiedEvaArithAux = "closed"
+CertifiedEvaFloat = "reals"
+CertifiedEvaDomain = "reals"
+CertifiedEvaFloatCast = "reals"
+CertifiedEvaBinopSound = "reals"
+CertifiedEvaShiftSound = "reals"
+CertifiedEvaExprSound = "reals"
+CertifiedEvaMemSound = "reals"
+CertifiedEvaAllocSound = "reals"
+CertifiedEvaChecker = "reals_compcert"
+CertifiedEvaFlowChecker = "reals_compcert"
+CertifiedEvaRelState = "reals"
+CertifiedEvaRelTransfer = "reals"
+CertifiedEvaRelTransferSound = "reals"
+CertifiedEvaListPool = "reals"
+CertifiedEvaListTransfer = "closed"
+CertifiedEvaListSound = "reals"
+CertifiedEvaListLoadSound = "reals"
+CertifiedEvaListStoreSound = "reals"
+CertifiedEvaListStoreMain = "reals"
+CertifiedEvaRelChecker = "closed"
+CertifiedEvaRelCheckerSound = "reals_compcert"
+CertifiedEvaAllocWitness = "reals_compcert"
+CertifiedEvaLower = "closed"
+CertifiedEvaLowerExprSound = "reals_compcert"
+CertifiedEvaLowerWitnesses = "closed"
+CertifiedEvaLowerStmtSound = "reals_compcert"
+NegativeWitnesses = "closed"
+CilClightBridgeApi = "closed"
+
+[extraction]
+core_module = "cil_clight_bridge_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/cil_clight_bridge_core_rocq.ml",
+  "extracted/cil_clight_bridge_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "cil_clight_bridge_core_rocq.mli",
+    "cil_clight_bridge_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_x86_64_cil_machdep",
+  "api_x86_64_compcert_cfg",
+  "api_aarch64_cil_machdep",
+  "api_aarch64_compcert_cfg",
+  "api_riscv64_cil_machdep",
+  "api_riscv64_compcert_cfg",
+  "api_error_code",
+  "api_error_detail",
+  "api_check_machdep",
+  "api_check_composite_env",
+  "api_cil_sizeof",
+  "api_cil_alignof",
+  "api_validate_type",
+  "api_validate_lval",
+  "api_validate_expr",
+  "api_validate_stmt",
+  "api_validate_global",
+  "api_validate_function",
+  "api_validate_program",
+  "api_validate_multi_tu",
+  "api_check_id_bijection",
+  "api_check_tu_id_agreement",
+  "api_check_tu_ids_covered",
+  "api_validate_extern_spec_table",
+  "api_validate_multi_tu_checked",
+  "api_norm_cil_body",
+  "api_norm_clight_body",
+  "api_abs_eval_expr",
+  "api_abs_expr_ub_free",
+  "api_check_cfg_fixpoint",
+  "api_check_cfg_fixpoint_ext",
+  "api_check_cfg_module",
+  "api_check_cfg_fixpoint_flow",
+  "api_check_cfg_module_flow",
+  "api_check_cfg_fixpoint_rel",
+  "api_check_cfg_module_rel",
+  "api_collect_addr_taken_stmt",
+  "api_lower_clight_function",
+]
+api_v_file = "CilClightBridgeApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Cil_clight_bridge_core_rocq
+
+let z = BigZ.of_int
+let zeq = BigZ.equal
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  let t_i32s = BTint (BI32, BSigned, false) in
+  let t_i32u = BTint (BI32, BUnsigned, false) in
+  let t_i32v = BTint (BI32, BSigned, true) in
+  let t_f64 = BTfloat (BF64, false) in
+  (* 1. Machdep lockstep *)
+  check "x86_64 machdep ok"
+    (api_check_machdep api_x86_64_cil_machdep api_x86_64_compcert_cfg = VOk ());
+  check "aarch64 machdep ok"
+    (api_check_machdep api_aarch64_cil_machdep api_aarch64_compcert_cfg = VOk ());
+  check "riscv64 machdep ok"
+    (api_check_machdep api_riscv64_cil_machdep api_riscv64_compcert_cfg = VOk ());
+  check "x86_64 on aarch64 rejected"
+    (match api_check_machdep api_x86_64_cil_machdep api_aarch64_compcert_cfg with
+     | VErr (MachdepMismatch _) -> true | _ -> false);
+  check "x86_64 on riscv64 rejected"
+    (match api_check_machdep api_x86_64_cil_machdep api_riscv64_compcert_cfg with
+     | VErr (MachdepMismatch _) -> true | _ -> false);
+  let bad_md = Mk_cil_machdep
+    (z 8, false, false, z 2, z 4, z 8, z 8, z 4, z 8,
+     z 2, z 4, z 8, z 8, z 4, z 8, z 8) in
+  check "unsigned char machdep rejected"
+    (match api_check_machdep bad_md api_x86_64_compcert_cfg with
+     | VErr (MachdepMismatch _) -> true | _ -> false);
+  check "sizeof i32" (zeq (api_cil_sizeof api_x86_64_cil_machdep [] t_i32s) (z 4));
+  check "alignof f64" (zeq (api_cil_alignof api_x86_64_cil_machdep [] t_f64) (z 8));
+  (* 2. Composite layout check *)
+  let f1 = Mk_field_desc (z 1, BTint (BI8, BUnsigned, false), z 0, false) in
+  let f2 = Mk_field_desc (z 2, t_i32s, z 4, false) in
+  let comp_ok = Mk_comp_desc (z 10, true, false, z 8, z 4, [f1; f2]) in
+  let comp_packed = Mk_comp_desc (z 10, true, true, z 5, z 1,
+    [f1; Mk_field_desc (z 2, t_i32s, z 1, false)]) in
+  check "composite ok" (api_check_composite_env [comp_ok] [comp_ok] = VOk ());
+  check "composite packed rejected"
+    (match api_check_composite_env [comp_packed] [comp_ok] with
+     | VErr (BitfieldUnsupported _) -> true | _ -> false);
+  (* 3. Type / expr / lval / SimplExpr stmt validation *)
+  check "type ok" (api_validate_type t_i32s t_i32s = VOk ());
+  check "type volatile rejected"
+    (match api_validate_type t_i32v t_i32s with
+     | VErr (VolatileMismatch _) -> true | _ -> false);
+  check "type signedness rejected"
+    (match api_validate_type t_i32s t_i32u with
+     | VErr (TypeOrSignednessMismatch _) -> true | _ -> false);
+  let ce = CEBinop (BAdd, CEVar (z 1, t_i32s), CEConstInt (z 1, t_i32s), t_i32s) in
+  let ke = KEBinop (BAdd, KEVar (z 1, t_i32s), KEConstInt (z 1, t_i32s), t_i32s) in
+  check "expr ok" (api_validate_expr [] ce ke = VOk ());
+  check "lval ok" (api_validate_lval [] (CLVar (z 1, t_i32s)) (KEVar (z 1, t_i32s)) = VOk ());
+  let cs_assign = CSAssign (CLVar (z 2, t_i32s), ce) in
+  let ks_hoisted = KSSeq (KSSet (z 99, ke), KSAssign (KEVar (z 2, t_i32s), KETemp (z 99, t_i32s))) in
+  check "SimplExpr hoisted assign ok"
+    (match api_validate_stmt [] cs_assign ks_hoisted with VOk _ -> true | VErr _ -> false);
+  check "asm rejected"
+    (match api_validate_stmt [] (CSAsm (z 1)) (KSAsm (z 1)) with
+     | VErr (UnsupportedAsmOrGnuExt _) -> true | _ -> false);
+  check "side effect rejected"
+    (match api_validate_expr [] (CESideEffectHazard (z 7, t_i32s)) ke with
+     | VErr (EvalOrderSideEffectHazard d) -> zeq d (z 7) | _ -> false);
+  check "float neg zero rejected"
+    (match api_validate_expr []
+       (CEConstFloat64 (BigZ.of_string "9223372036854775808", t_f64))
+       (KEConstFloat64 (z 0, t_f64)) with
+     | VErr (FloatLiteralMismatch _) -> true | _ -> false);
+  (* 4. Full program validation *)
+  let g = Mk_global_var_desc (z 100, t_i32s, true, false, [IDInt32 (z 42)]) in
+  check "global ok" (api_validate_global g g = VOk ());
+  let cfn = Mk_cil_function (z 1, t_i32s, [(z 2, t_i32s)], [], CSReturn (Some (CEVar (z 2, t_i32s)))) in
+  let kfn = Mk_clight_function (z 1, t_i32s, [(z 2, t_i32s)], [], [], KSReturn (Some (KEVar (z 2, t_i32s)))) in
+  check "function ok" (api_validate_function cfn kfn = VOk ());
+  let cprog = Mk_cil_program (api_x86_64_cil_machdep, [comp_ok], [g], [cfn], z 1) in
+  let kprog = Mk_clight_program (api_x86_64_compcert_cfg, [comp_ok], [g], [kfn], z 1) in
+  check "program ok" (api_validate_program cprog kprog = VOk ());
+  (* 4b. Multi-TU link validation *)
+  let sig_main = Mk_sym_sig (z 1, true, BTfunction ([t_i32s], t_i32s), false, false) in
+  let sig_helper = Mk_sym_sig (z 10, true, BTfunction ([t_i32s], t_i32s), false, false) in
+  let sig_helper_bad = Mk_sym_sig (z 10, true, BTfunction ([t_i32u], t_i32s), false, false) in
+  let sig_putchar = Mk_sym_sig (z 50, true, BTfunction ([t_i32s], t_i32s), false, false) in
+  let cfn_h = Mk_cil_function (z 10, t_i32s, [(z 2, t_i32s)], [], CSReturn (Some (CEVar (z 2, t_i32s)))) in
+  let kfn_h = Mk_clight_function (z 10, t_i32s, [(z 2, t_i32s)], [], [], KSReturn (Some (KEVar (z 2, t_i32s)))) in
+  let cp_h = Mk_cil_program (api_x86_64_cil_machdep, [comp_ok], [], [cfn_h], z 1) in
+  let kp_h = Mk_clight_program (api_x86_64_compcert_cfg, [comp_ok], [], [kfn_h], z 1) in
+  let tu1 = Mk_tu_unit (z 1, cp_h, kp_h, [sig_helper], []) in
+  let tu2_ok = Mk_tu_unit (z 2, cprog, kprog, [sig_main], [sig_helper; sig_putchar]) in
+  let tu2_bad_sig = Mk_tu_unit (z 2, cprog, kprog, [sig_main], [sig_helper_bad]) in
+  check "multi-tu ok with whitelist"
+    (api_validate_multi_tu [sig_putchar] [tu1; tu2_ok] = VOk ());
+  check "multi-tu rejects unresolved extern"
+    (match api_validate_multi_tu [] [tu1; tu2_ok] with
+     | VErr (UnresolvedExtern _) -> true | _ -> false);
+  check "multi-tu rejects cross-tu signature mismatch"
+    (match api_validate_multi_tu [] [tu1; tu2_bad_sig] with
+     | VErr (CrossTuInterfaceMismatch _) -> true | _ -> false);
+  check "multi-tu rejects duplicate strong symbol"
+    (match api_validate_multi_tu [] [tu1; tu1] with
+     | VErr (DuplicateStrongSymbol _) -> true | _ -> false);
+  (* 4c. Verified ID bijection & typed extern-spec table *)
+  let zname s = List.init (String.length s) (fun i -> z (Char.code s.[i])) in
+  let gsyms = [
+    Mk_id_binding (zname "main", z 1);
+    Mk_id_binding (zname "helper", z 10);
+    Mk_id_binding (zname "putchar", z 50);
+    Mk_id_binding (zname "g", z 100);
+  ] in
+  let gcomps = [ Mk_id_binding (zname "S", z 10) ] in
+  let especs = [ Mk_extern_spec (zname "putchar", sig_putchar, ExtIoPure, true) ] in
+  check "multi-tu checked ok"
+    (api_validate_multi_tu_checked gsyms gcomps [gsyms; gsyms] [gcomps; gcomps] especs [tu1; tu2_ok] = VOk ());
+  let forged_syms = [
+    Mk_id_binding (zname "main", z 1);
+    Mk_id_binding (zname "evil", z 1);
+  ] in
+  check "id bijection rejects collision"
+    (match api_check_id_bijection (fun d -> CrossTuInterfaceMismatch d) forged_syms with
+     | VErr (CrossTuInterfaceMismatch _) -> true | _ -> false);
+  let unaudited = [ Mk_extern_spec (zname "putchar", sig_putchar, ExtIoPure, false) ] in
+  check "extern spec table rejects unaudited"
+    (match api_validate_extern_spec_table gsyms unaudited with
+     | VErr (UnresolvedExtern _) -> true | _ -> false);
+  (* 5. CertifiedEvaChecker post-fixpoint check (incl. mixed shift & CISwitch) *)
+  let env0 = [(z 1, AVInt (z 0, z 10)); (z 2, AVUInt (z 0, z 255))] in
+  let mix_shl = KEBinop (BShl, KETemp (z 2, t_i32u), KEConstInt (z 8, t_i32s), t_i32u) in
+  check "mixed u32<<i32 ub-free" (api_abs_expr_ub_free env0 mix_shl);
+  let sw_cfg = Mk_cfg_func (z 0, [(z 1, AVInt (z 0, z 2))], [
+    Mk_cfg_node (z 0, CISwitch (KETemp (z 1, t_i32s), [(z 0, z 1); (z 1, z 2)], z 2));
+    Mk_cfg_node (z 1, CIReturn (KEConstInt (z 10, t_i32s)));
+    Mk_cfg_node (z 2, CIReturn (KEConstInt (z 20, t_i32s)));
+  ]) in
+  let sw_inv = [
+    (z 0, [(z 1, AVInt (z 0, z 2))]);
+    (z 1, [(z 1, AVInt (z 0, z 0))]);
+    (z 2, [(z 1, AVInt (z 0, z 2))]);
+  ] in
+  check "cfg switch accepted" (api_check_cfg_fixpoint sw_cfg sw_inv = VOk ());
+  let f64_cmp = KEBinop (BLt, KETemp (z 3, t_f64), KETemp (z 4, t_f64), t_i32s) in
+  let env_f64 = [(z 3, AVFloat64); (z 4, AVFloat64)] in
+  check "float64 cmp ub-free" (api_abs_expr_ub_free env_f64 f64_cmp);
+  let mod_e = KEBinop (BMod, KETemp (z 1, t_i32s), KEConstInt (z 16, t_i32s), t_i32s) in
+  check "nonneg BMod precise" (api_abs_eval_expr env0 mod_e = AVInt (z 0, z 10));
+  let flow_inv = [
+    (z 0, ([(z 1, AVInt (z 0, z 2))], []));
+    (z 1, ([(z 1, AVInt (z 0, z 0))], []));
+    (z 2, ([(z 1, AVInt (z 0, z 2))], []));
+  ] in
+  check "cfg flow fixpoint accepted" (api_check_cfg_fixpoint_flow sw_cfg [] [] flow_inv = VOk ());
+  let add1 = KEBinop (BAdd, KETemp (z 1, t_i32s), KEConstInt (z 1, t_i32s), t_i32s) in
+  check "abs_eval_expr" (api_abs_eval_expr env0 add1 = AVInt (z 1, z 11));
+  check "abs_expr_ub_free" (api_abs_expr_ub_free env0 add1);
+  let cfg = Mk_cfg_func (z 0, env0, [
+    Mk_cfg_node (z 0, CIBranchLt (z 1, z 10, z 1, z 2));
+    Mk_cfg_node (z 1, CISet (z 1, add1, z 0));
+    Mk_cfg_node (z 2, CIReturn (KETemp (z 1, t_i32s)));
+  ]) in
+  let inv = [
+    (z 0, [(z 1, AVInt (z 0, z 10))]);
+    (z 1, [(z 1, AVInt (z 0, z 9))]);
+    (z 2, [(z 1, AVInt (z 10, z 10))]);
+  ] in
+  check "cfg fixpoint accepted" (api_check_cfg_fixpoint cfg inv = VOk ());
+  let bad_inv = [
+    (z 0, [(z 1, AVInt (z 0, z 10))]);
+    (z 1, [(z 1, AVInt (z 0, z 8))]);
+    (z 2, [(z 1, AVInt (z 10, z 10))]);
+  ] in
+  check "cfg bad fixpoint rejected"
+    (match api_check_cfg_fixpoint cfg bad_inv with VErr _ -> true | VOk _ -> false);
+  check "error code" (zeq (api_error_code (MachdepMismatch (z 3))) (z 1));
+  check "error detail" (zeq (api_error_detail (MachdepMismatch (z 3))) (z 3));
+  (* 6. Verified Clight -> CFG lowering *)
+  let lcfg = Mk_lower_config (api_x86_64_cil_machdep, [comp_ok], [], [], []) in
+  let lfn = Mk_clight_function (z 1, t_i32s, [(z 2, t_i32s)], [(z 3, t_i32s)], [],
+    KSSeq (KSAssign (KEVar (z 3, t_i32s), KEVar (z 2, t_i32s)),
+           KSReturn (Some (KEVar (z 3, t_i32s))))) in
+  check "lower_clight_function ok"
+    (match api_lower_clight_function lcfg [] lfn with
+     | VOk f -> zeq (cg_entry f) (z 0) && List.length (cg_nodes f) >= 3
+     | VErr _ -> false);
+  let bad_fn = Mk_clight_function (z 2, BTvoid, [], [], [], KSBreak) in
+  check "lower_clight_function rejects break outside loop"
+    (match api_lower_clight_function lcfg [] bad_fn with
+     | VErr (ControlFlowMismatch d) -> zeq d (z 601)
+     | _ -> false);
+  let at_stmt = KSSet (z 10, KEAddrof (KEVar (z 5, t_i32s), BTpointer (t_i32s, false))) in
+  check "collect_addr_taken_stmt finds vid"
+    (List.exists (fun v -> zeq v (z 5)) (api_collect_addr_taken_stmt at_stmt));
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline "OCaml CIL_CLIGHT_BRIDGE_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "cil_clight"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "none"
+diff_report_path = "../diff/diff_report.json"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "module",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_count",
+  "negative_witnesses",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "build_warning_count"
+extracted_files = [
+  "extracted/cil_clight_bridge_core_rocq.ml",
+  "extracted/cil_clight_bridge_core_rocq.mli",
+  "zarith_shim.ml",
+]
+module_name = "CilClightBridge_core"
+include_composition = true
+composition_include_siblings = false
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "CilBridgeTypes.v"
+module = "CilBridgeTypes"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "soundness_theorem_count",
+  "soundness_lemma_count",
+  "multitu_theorem_count",
+  "multitu_lemma_count",
+  "certified_eva_theorem_count",
+  "certified_eva_lemma_count",
+  "machdep_theorem_count",
+  "machdep_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bridge"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats,Maps,Coqlib}, compcert.common.{Values,Memory,Events,Errors,AST,Linking}, compcert.x86_64.Archi, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"
+
+[report.bridges.file_counts]
+soundness = { file = "ValidatorSoundness.v" }
+multitu = { file = "MultiTuLink.v" }
+certified_eva = { file = "CertifiedEvaChecker.v" }
+machdep = { file = "MachdepLockstep.v" }

@@ -1,0 +1,521 @@
+# Declarative Rocq 9.2 verification config for equality-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "equality-verified"
+rocq_files = [
+  "EqTypes.v",
+  "EqPartition.v",
+  "EqDomain.v",
+  "EqCexp.v",
+  "EqApi.v",
+  "EqCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+  "ExtractDiff.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+shim_ref_required = true
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "equality"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./equality/"
+
+[[build.deps]]
+dir = "../../hptmap-verified/rocq"
+subdir = "hptmap"
+env_var = "HPTMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["EqCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+EqTypes = "closed"
+EqPartition = "closed"
+EqDomain = "closed"
+EqCexp = "closed"
+EqApi = "closed"
+NegativeWitnesses = "closed"
+EqCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "equality_core_rocq"
+diff_module = "equality_diff_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = true
+check_diff_parity = true
+alpha_rename_diff = false
+split_module_headers = true
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/equality_core_rocq.ml",
+  "extracted/equality_core_rocq.mli",
+  "extracted/equality_diff_rocq.ml",
+  "extracted/equality_diff_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "equality_core_rocq.mli",
+    "equality_core_rocq.ml",
+    "equality_diff_rocq.mli",
+    "equality_diff_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+exported_ops_from_parity = "diff_operations"
+smoke_ok_substring = "smoke checks passed"
+mli_module = "equality_diff_rocq"
+sig_check_ml = '''
+module type EQUALITY_CORE = sig
+  open Equality_core_rocq
+  val unop_tag : unop -> Zarith_shim.z
+  val binop_tag : binop -> Zarith_shim.z
+  val insert_itv :
+    Zarith_shim.z -> Zarith_shim.z -> (Zarith_shim.z * Zarith_shim.z) list ->
+    (Zarith_shim.z * Zarith_shim.z) list
+  val itv_of_list : (Zarith_shim.z * Zarith_shim.z) list -> int_intervals
+  val z_bottom : zone
+  val z_top : zone
+  val z_join : zone -> zone -> zone
+  val api_sym_expr_cmp : sym_expr -> sym_expr -> int
+  val api_sym_expr_eqb : sym_expr -> sym_expr -> bool
+  val api_zone_eqb : zone -> zone -> bool
+  val api_mk_eq_hc_hooks :
+    (eq_set -> eq_set) -> (eq_set -> eq_set -> bool) -> (eq_bucket -> eq_bucket -> bool) ->
+    (dep_map -> dep_map) -> (dep_map -> dep_map -> bool) -> (dep_bucket -> dep_bucket -> bool) ->
+    (rev_map -> rev_map) -> (rev_map -> rev_map -> bool) -> (sym_expr list -> sym_expr list -> bool) ->
+    (zone -> zone) -> (zone -> zone -> bool) -> eq_hc_hooks
+  val api_eqs_is_empty : eq_set -> bool
+  val api_eqs_find : sym_expr -> eq_set -> eq_class option
+  val api_eqs_classes : eq_set -> eq_class list
+  val api_eqd_empty : eq_domain_state
+  val api_eqd_top : eq_domain_state
+  val api_eqd_prune_empty_deps : eq_domain_state -> eq_domain_state
+  val api_eqd_is_included_hc : eq_hc_hooks -> eq_domain_state -> eq_domain_state -> bool
+  val api_eqd_assign_hc :
+    eq_hc_hooks -> sym_expr -> sym_expr -> zone -> eq_domain_state -> eq_domain_state
+  val api_eqd_find_equivalents : sym_expr -> eq_domain_state -> sym_expr list
+  val api_eqd_start_call_hc :
+    eq_hc_hooks -> call_init_mode -> ((sym_expr * sym_expr) * zone) list -> eq_domain_state ->
+    eq_domain_state
+  val api_eqd_finalize_call_hc :
+    eq_hc_hooks -> call_init_mode -> eq_domain_state -> eq_domain_state -> eq_domain_state
+  val api_eqd_start_recursive_call_hc :
+    eq_hc_hooks -> call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+    eq_domain_state -> eq_domain_state
+  val api_eqd_finalize_recursive_call_hc :
+    eq_hc_hooks -> call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+    eq_domain_state -> eq_domain_state -> eq_domain_state
+  val api_eqd_relate : eq_domain_state -> base_set0
+  val api_eq_zone_of_vars : (base_id0 * zone) list -> zone
+  val api_eq_encode_cexp : eq_cexp -> (sym_expr * (sym_expr * zone) list) option
+  val api_eq_encode_clval : eq_clval -> (sym_expr * (sym_expr * zone) list) option
+  val api_eq_register_deps_hc :
+    eq_hc_hooks -> (sym_expr * zone) list -> eq_domain_state -> eq_domain_state
+  val api_eqd_join_fast_hc :
+    eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) -> eq_domain_state ->
+    eq_domain_state -> eq_domain_state
+  val api_eqd_widen_fast_hc :
+    eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) -> eq_domain_state ->
+    eq_domain_state -> eq_domain_state
+  val api_eqd_narrow_fast_hc :
+    eq_hc_hooks -> (eq_domain_state -> eq_domain_state -> bool) -> eq_domain_state ->
+    eq_domain_state -> eq_domain_state
+  val api_eqd_kill_prune_hc : eq_hc_hooks -> kill_type -> zone -> eq_domain_state -> eq_domain_state
+  val api_eqd_enter_scope_fast_hc : eq_hc_hooks -> zone -> eq_domain_state -> eq_domain_state
+  val api_eqd_leave_scope_fast_hc : eq_hc_hooks -> zone -> eq_domain_state -> eq_domain_state
+  val api_eqd_assume_eq_hc_opt :
+    eq_hc_hooks -> (((sym_expr * sym_expr) * bool) * (sym_expr * zone) list) option ->
+    eq_domain_state -> eq_domain_state
+end
+
+(* What Frama-C links: the 36 values of Extract.v. *)
+module Core_check : EQUALITY_CORE = Equality_core_rocq
+
+(* Equality_diff_rocq defines its own modules Z, Pos, ...: alias Zarith before
+   opening it. *)
+module BigZ = Z
+
+open Equality_diff_rocq
+
+let z = BigZ.of_int
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  let i32 = api_ty_int (z 32) true in
+  let f64 = api_ty_float true in
+  let ptr_ty = api_ty_ptr in
+  let e0 = api_elvar (z 0) i32 false in
+  let e1 = api_elvar (z 1) i32 false in
+  let e2 = api_elvar (z 2) i32 false in
+  let z_bot = ZMap [] in
+  let z1 = ZMap [ (z 1, IItvTop) ] in
+  let z2 = ZMap [ (z 2, IItvTop) ] in
+  let z1_32 = ZMap [ (z 1, IItvList [ (z 0, z 31) ]) ] in
+  let z2_32 = ZMap [ (z 2, IItvList [ (z 0, z 31) ]) ] in
+
+  (* 1. Partition & lattice operations *)
+  let p1 = api_eqs_unite e0 e1 api_eqs_empty in
+  let p2 = api_eqs_unite e1 e2 p1 in
+  check "transitive unite" (api_eqs_contains e0 p2 && api_eqs_contains e2 p2);
+  check "eqs_inter join" (api_eqs_equal (api_eqs_inter p1 p2) p1);
+  check "eqs_subset" (api_eqs_subset p1 p2);
+  (* dependency maps: search trees, bindings in increasing key order *)
+  let many = List.fold_left (fun dm i -> api_dep_add (api_elvar (z i) i32 false) z1 dm)
+               api_dep_empty (List.init 300 (fun i -> 299 - i)) in
+  check "300 dep bindings, sorted"
+    (List.map fst (api_dep_bindings many) = List.init 300 (fun i -> api_elvar (z i) i32 false));
+  check "dep_find after overwrite"
+    (api_dep_find e2 (api_dep_add e2 z2 many) = Some z2 && api_dep_find e1 many = Some z1);
+  check "dep_join on common keys"
+    (List.length (api_dep_bindings (api_dep_join many (api_dep_add e1 z2 api_dep_empty))) = 1);
+
+  (* 2. Bug 1: stale EAddrOf (ELMem ptr) on KModified *)
+  let ptr_var = api_elvar (z 1) ptr_ty false in
+  let p_var = api_elvar (z 2) ptr_ty false in
+  let addr_e = api_eaddrof (api_elmem ptr_var i32 false) in
+  let dm1 = api_dep_add ptr_var z1 (api_dep_add p_var z2 api_dep_empty) in
+  let s1 = api_state_make (api_eqs_unite p_var addr_e api_eqs_empty) dm1 z_bot in
+  let s1_fixed = api_eqd_kill_zone KModified z1 s1 in
+  let s1_up = api_eqd_kill_zone_upstream KModified z1 s1 in
+  check "bug1 fixed kills EAddrOf" (not (api_eqs_contains addr_e (api_state_eqs s1_fixed)));
+  check "bug1 upstream keeps stale EAddrOf" (api_eqs_contains addr_e (api_state_eqs s1_up));
+
+  (* 3. Bug 2: recursive unscope z_diff in leave_scope + finalize_call *)
+  let dm2 = api_dep_add e1 z1_32 (api_dep_add e2 z2_32 api_dep_empty) in
+  let pre2 = api_state_make (api_eqs_unite e1 e2 api_eqs_empty) dm2 z_bot in
+  let post_raw = api_state_make api_eqs_empty api_dep_empty z1_32 in
+  let fin_fixed = api_eqd_finalize_call CallISFormals pre2 (api_eqd_leave_scope z1_32 post_raw) in
+  let fin_up = api_eqd_finalize_call_upstream CallISFormals pre2 (api_eqd_leave_scope_upstream z1_32 post_raw) in
+  check "bug2 fixed kills x==y" (not (api_eqs_contains e1 (api_state_eqs fin_fixed)));
+  check "bug2 upstream keeps stale x==y" (api_eqs_contains e1 (api_state_eqs fin_up));
+
+  (* 4. Bug 3: eqs_union_upstream partition corruption *)
+  let ua = api_eqs_unite e1 e2 api_eqs_empty in
+  let ub = api_eqs_unite e0 e1 api_eqs_empty in
+  check "bug3 fixed merges to 1 class" (api_eqs_cardinal (api_eqs_union ua ub) = 1);
+  check "bug3 upstream leaves 2 overlapping classes" (api_eqs_cardinal (api_eqs_union_upstream ua ub) = 2);
+
+  (* 5. Bug 4: eqs_choose_upstream returns empty class on dep-only entry *)
+  let ap1 = api_ebinop BAdd e1 (api_econst_int (z 1) (z 32) true) i32 in
+  let s4 = api_state_make (api_eqs_unite e2 ap1 api_eqs_empty) (api_dep_add e1 z1 api_dep_empty) z_bot in
+  check "bug4 fixed returns nontrivial class"
+    (match api_eqs_choose s4 with Some c -> api_eq_cardinal c >= 2 | None -> false);
+  check "bug4 upstream returns empty class"
+    (api_eqs_choose_upstream s4 = Some []);
+
+  (* 6. Precond 5: IEEE-754 +0.0 == -0.0 guarded by eqd_assume_eq *)
+  let f1 = api_elvar (z 10) f64 false in
+  let f2 = api_elvar (z 11) f64 false in
+  check "precond5 c99 +0.0 == -0.0"
+    (api_cval_c99_eq (CVFloat (z 0, true)) (CVFloat (api_ieee_neg_zero true, true)) = Some true);
+  check "precond5 blocked when nsz=false"
+    (api_eqs_is_empty (api_state_eqs (api_eqd_assume_eq f1 f2 false api_eqd_empty)));
+  check "precond5 allowed when nsz=true"
+    (api_eqs_contains f1 (api_state_eqs (api_eqd_assume_eq f1 f2 true api_eqd_empty)));
+
+  (* 7. Precond 6: volatile guard *)
+  let v1 = api_elvar (z 1) i32 true in
+  let c5 = api_econst_int (z 5) (z 32) true in
+  let sv = api_eqd_assign v1 c5 z1 api_eqd_empty in
+  check "precond6 volatile assign not united" (api_eqs_is_empty (api_state_eqs sv));
+  check "precond6 volatile assume not united"
+    (api_eqs_is_empty (api_state_eqs (api_eqd_assume_eq v1 c5 true api_eqd_empty)));
+
+  (* 8. Substitute picks smaller height *)
+  let sub_s = api_state_make (api_eqs_unite e2 ap1 api_eqs_empty) api_dep_empty z_bot in
+  check "substitute reduces height" (api_eqd_substitute ap1 sub_s = e2);
+  check "find_equivalents" (api_eqd_find_equivalents e2 sub_s = [ ap1 ]);
+
+  (* 9. GH #181: recursive finalize_call with base substitution *)
+  let z3_32 = ZMap [ (z 3, IItvList [ (z 0, z 31) ]) ] in
+  let post_rec = api_state_make api_eqs_empty api_dep_empty z3_32 in
+  let fin_rec_fixed =
+    api_eqd_finalize_recursive_call CallISFormals [ (z 3, z 1) ] [ z 2 ] pre2 post_rec
+  in
+  let fin_rec_up =
+    api_eqd_finalize_recursive_call_upstream CallISFormals [ (z 3, z 1) ] [ z 2 ] pre2 post_rec
+  in
+  check "gh181 fixed kills a==b" (not (api_eqs_contains e1 (api_state_eqs fin_rec_fixed)));
+  check "gh181 upstream keeps stale a==b" (api_eqs_contains e1 (api_state_eqs fin_rec_up));
+  check "eqd_relate empty" (api_eqd_relate api_eqd_empty = BSFin []);
+  check "eqd_relate nonempty" (api_eqd_relate pre2 = BSTop);
+
+  (* 10. HptmapVerified *_hc hooks, reverse-index kill, and signed-zero key distinction *)
+  let hc =
+    api_mk_eq_hc_hooks
+      (fun x -> x) ( == ) ( == )
+      (fun x -> x) ( == ) ( == )
+      (fun x -> x) ( == ) ( == )
+      (fun z -> z) ( == )
+  in
+  let sh0 = api_eqd_add_dep_hc hc e1 z1_32 (api_eqd_add_dep_hc hc e2 z2_32 api_eqd_empty) in
+  let sh1 = api_eqd_assign_hc hc e1 e2 z1_32 sh0 in
+  check "hc assign unites e1 == e2" (api_eqs_contains e1 (api_state_eqs sh1));
+  check "hc is_included reflexive" (api_eqd_is_included_hc hc sh1 sh1);
+  let sh_join = api_eqd_join_hc hc sh1 sh1 in
+  check "hc join idempotent" (api_eqs_equal (api_state_eqs sh_join) (api_state_eqs sh1));
+  let sh_killed = api_eqd_kill_zone_hc hc KModified z1_32 sh1 in
+  check "hc indexed kill drops e1" (not (api_eqs_contains e1 (api_state_eqs sh_killed)));
+  check "eqs_classes empty after kill" (api_eqs_classes (api_state_eqs sh_killed) = []);
+  let fpos0 = api_econst_float (z 0) true in
+  let fneg0 = api_econst_float (api_ieee_neg_zero true) true in
+  check "issue #117 signed zeros distinct eqb" (not (api_sym_expr_eqb fpos0 fneg0));
+  check "issue #117 signed zeros distinct hash"
+    (not (BigZ.equal (api_sym_expr_hash fpos0) (api_sym_expr_hash fneg0)));
+  let dm_f = api_dep_add fpos0 z1 (api_dep_add fneg0 z2 api_dep_empty) in
+  check "issue #117 signed zeros distinct in dep_map"
+    (api_dep_find fpos0 dm_f = Some z1 && api_dep_find fneg0 dm_f = Some z2);
+
+  (* 11. Verified EqCexp #117 signed zero + #21 AddrOf index dependency extraction *)
+  (match api_eq_encode_cexp (ECConstF64 (z 0)),
+         api_eq_encode_cexp (ECConstF64 (api_ieee_neg_zero true)) with
+   | Some (kp, _), Some (kn, _) -> check "eq_cexp #117 +0.0 vs -0.0 distinct" (not (api_sym_expr_eqb kp kn))
+   | _ -> check "eq_cexp #117 encode failed" false);
+  let idx_lv = ECLVar (z 1, ECOffNo, i32, false, z1_32) in
+  let arr_addr = ECAddrOf (ECLVar (z 2, ECOffIndex (ECLval idx_lv, z 32, ECOffNo), i32, false, z2_32)) in
+  (match api_eq_encode_cexp arr_addr with
+   | Some (ka, ds) ->
+     let s_deps = api_eq_register_deps_hc hc ds (api_eq_register_deps ds api_eqd_empty) in
+     let s_eq = api_state_make (api_eqs_unite e0 ka api_eqs_empty) (api_state_deps s_deps) z_bot in
+     let s_killed = api_eqd_kill_zone_hc hc KModified z1_32 s_eq in
+     check "eq_cexp #21 AddrOf index killed" (not (api_eqs_contains ka (api_state_eqs s_killed)))
+   | None -> check "eq_cexp #21 encode failed" false);
+
+  (* 12. Verified indexed partition kill, incremental dep growth, and concat dep preservation *)
+  let z0_32 = ZMap [ (z 0, IItvList [ (z 0, z 31) ]) ] in
+  let dm_idx = api_dep_add e0 z0_32 (api_dep_add e1 z1_32 (api_dep_add e2 z2_32 api_dep_empty)) in
+  let eqs_3 = api_eqs_unite e1 e2 (api_eqs_unite e0 e1 api_eqs_empty) in
+  let rev_3 = api_rev_build_hc hc eqs_3 dm_idx in
+  let eqs_3_idx, rev_3' = api_eqs_kill_zone_indexed_hc hc dm_idx z0_32 eqs_3 rev_3 in
+  let eqs_3_ref = api_eqs_kill_zone_hc hc dm_idx z0_32 eqs_3 in
+  check "indexed kill matches linear kill (3->2)" (api_eqs_equal eqs_3_idx eqs_3_ref);
+  check "indexed kill keeps e1==e2" (api_eqs_contains e1 eqs_3_idx && api_eqs_contains e2 eqs_3_idx);
+  let eqs_3_nil, _ = api_eqs_kill_zone_indexed_hc hc dm_idx z_bot eqs_3_idx rev_3' in
+  check "indexed kill z_bottom is no-op" (api_eqs_equal eqs_3_nil eqs_3_idx);
+  let eqs_3_fin, _ = api_eqs_kill_zone_indexed dm_idx (ZTop (BSFin [ z 1 ], z 0)) eqs_3_idx rev_3' in
+  check "indexed kill ZTop BSFin collapses class" (api_eqs_is_empty eqs_3_fin);
+  let eqs_3_top, _ = api_eqs_kill_zone_indexed dm_idx (ZTop (BSTop, z 0)) eqs_3 rev_3 in
+  check "indexed kill ZTop BSTop kills var equalities" (api_eqs_is_empty eqs_3_top);
+  (* Incremental dep growth: e1 footprint grows from {1} to {1, 2}; killing {2} must kill e0==e1 *)
+  let sg0 = api_eqd_add_dep_hc hc e0 z0_32 (api_eqd_add_dep_hc hc e1 z1_32 api_eqd_empty) in
+  let sg1 = api_eqd_assume_eq_hc hc e0 e1 true sg0 in
+  let z12_32 = ZMap [ (z 1, IItvList [ (z 0, z 31) ]); (z 2, IItvList [ (z 0, z 31) ]) ] in
+  let sg2 = api_eqd_add_dep_hc hc e1 z12_32 sg1 in
+  let sg3 = api_eqd_kill_zone_hc hc KModified z2_32 sg2 in
+  check "incremental dep growth triggers indexed kill on new base"
+    (not (api_eqs_contains e1 (api_state_eqs sg3)));
+  (* Concat with empty pre preserves post deps & rev without spilling to eri_top *)
+  let sp0 = api_eqd_add_dep_hc hc e0 z0_32 (api_eqd_add_dep_hc hc e1 z1_32 api_eqd_empty) in
+  let sp1 = api_eqd_assign_hc hc e0 e1 z0_32 sp0 in
+  let sc = api_eqd_concat_hc hc api_eqd_empty sp1 in
+  check "concat empty pre preserves post deps" (api_dep_find e0 (api_state_deps sc) = Some z0_32);
+  let sc_k = api_eqd_kill_zone_hc hc KModified z2_32 sc in
+  check "concat post equalities survive unrelated kill" (api_eqs_contains e0 (api_state_eqs sc_k));
+
+  ignore Core_check.api_eqd_empty;
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("FRAMA_C_FACING_OPS=" ^ string_of_int 36);
+  print_endline "OCaml EQUALITY_CORE and EQUALITY_DIFF interfaces + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = true
+fail_on_unbacked_bugs = false
+diff_report_mode = "part_d"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "EQUALITY_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "equality_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_float_primitives",
+  "zarith_shim_identical_to_fval",
+  "zarith_shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
+  "extracted_files",
+]
+warning_count_key = "equality_build_warning_count"
+extracted_files = [
+  "extracted/equality_core_rocq.ml",
+  "extracted/equality_core_rocq.mli",
+  "extracted/equality_diff_rocq.ml",
+  "extracted/equality_diff_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "EqCompCertBridge.v"
+module = "EqCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "theorems_naming_exec_stmt_in_statement",
+  "theorems_naming_eval_expr_in_statement_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})"
+theorems_naming_exec_stmt_in_statement = [
+  "EqCompCertBridge.bridge_sassign_sound",
+  "EqCompCertBridge.bridge_stmt_sassign",
+  "EqCompCertBridge.bridge_example1_transitive_eq",
+  "EqCompCertBridge.bridge_example2_memory_sassign",
+]
+theorems_naming_eval_expr_in_statement_count = 11

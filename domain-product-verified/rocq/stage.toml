@@ -1,0 +1,351 @@
+# Declarative Rocq 9.2 verification config for domain-product-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "domain-product-verified"
+rocq_files = [
+  "ProductTypes.v",
+  "ValueProduct.v",
+  "DomainProduct.v",
+  "DomainInstances.v",
+  "DomainModeLift.v",
+  "DomainProductApi.v",
+  "DomainProductCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "domainproduct"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./domainproduct/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["DomainProductCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+ProductTypes = "closed"
+ValueProduct = "closed"
+DomainProduct = "closed"
+DomainInstances = "closed"
+DomainModeLift = "closed"
+DomainProductApi = "closed"
+NegativeWitnesses = "closed"
+DomainProductCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "domain_product_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = true
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "domain_product_core_rocq.mli",
+    "domain_product_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_status_inter",
+  "api_merge_ival",
+  "api_eval_pred",
+  "api_vp_narrow_cs",
+  "api_vp_join_cs",
+  "api_narrow_truth_cs",
+  "api_reduce_cs",
+  "api_ival_const",
+  "api_ival_range",
+  "api_ival_join",
+  "api_ival_narrow",
+  "api_ival_mem",
+  "api_sign_of_z",
+  "api_ce_join",
+  "api_ce_narrow",
+  "api_ce_incl",
+  "api_ce_extract",
+  "api_ce_assign",
+  "api_ce_havoc",
+  "api_ce_relate",
+  "api_ce_reuse",
+  "api_eq_copy",
+  "api_ct_assign",
+  "api_ct_join",
+  "api_taint_mem",
+  "api_taint_havoc_fixed",
+  "api_taint_havoc_upstream",
+  "api_store_get_prod_ce",
+  "api_store_get_cv",
+  "api_store_set_cv",
+  "api_mode_join",
+  "api_mode_narrow",
+  "api_mode_of_chars",
+  "api_mode_to_chars",
+  "api_fmode_parse",
+  "api_fmode_print_upstream",
+  "api_fmode_print_fixed",
+  "api_rt_assign_fixed",
+  "api_rt_assign_upstream",
+  "api_rt_finalize",
+  "api_rc_start_call",
+  "api_rc_extract",
+  "api_re_start_call",
+  "api_re_extract",
+  "api_mode_lookup",
+  "api_cfg_upstream",
+  "api_cfg_fixed",
+  "api_exported_ops",
+]
+api_v_file = "DomainProductApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Domain_product_core_rocq
+
+let z = BigZ.of_int
+let check name b = if not b then (Printf.printf "SMOKE FAILURE: %s\n" name; exit 1)
+let perm r w = { p_read = r; p_write = w }
+
+let () =
+  let n = BigZ.to_int api_exported_ops in
+  check "api_exported_ops" (n = 48 - 1);
+
+  (* 1. Alarmset.Status.inter *)
+  check "inter_inconsistent" (api_status_inter STrue SFalse = None);
+  check "inter_unknown" (api_status_inter SUnknown STrue = Some STrue);
+  check "eval_pred_inconsistent_true" (api_eval_pred STrue SFalse = STrue);
+
+  (* 2. Domain_product.merge: narrow of both values, inter of alarms *)
+  (match api_merge_ival (Some (api_ival_range (Some (z 0)) (Some (z 10))), SUnknown)
+                        (Some (api_ival_range (Some (z 5)) (Some (z 20))), STrue) with
+   | (Some (v, (l, r)), STrue) ->
+       check "merge_value" (api_ival_mem (z 7) v && not (api_ival_mem (z 3) v)
+                            && not (api_ival_mem (z 12) v));
+       check "merge_reduced" (l = Reduced && r = Reduced)
+   | _ -> check "merge_shape" false);
+
+  (* 3. cvalue x equality product extraction *)
+  let s = ([ (z 1, api_ival_const (z 4)) ], []) in
+  (match api_ce_extract s (z 1) with
+   | (Some (v, (_, r)), st) ->
+       check "ce_extract_value" (api_ival_mem (z 4) v && st = STrue && r = Created)
+   | _ -> check "ce_extract_shape" false);
+  (match api_ce_assign (z 2) [ z 1 ] (api_ival_const (z 4)) s with
+   | Some (cv, _) -> check "ce_assign" (List.length cv = 2)
+   | None -> check "ce_assign_shape" false);
+
+  (* 4. Restrict + taint: upstream logic_assign None drops taint (#104) *)
+  let mnone = mode_none in
+  let st = { t_all = false; t_set = [ z 1 ] } in
+  (match api_rt_assign_upstream (z 2) [ z 1 ] (api_ival_const (z 8)) (Some (st, mnone)) with
+   | Some (Some (r, _)) -> check "rt_upstream_bug" (not (api_taint_mem r (z 2)))
+   | _ -> check "rt_upstream_shape" false);
+  (match api_rt_assign_fixed (z 2) [ z 1 ] (api_ival_const (z 8)) (Some (st, mnone)) with
+   | Some (Some (r, _)) -> check "rt_fixed" (api_taint_mem r (z 2))
+   | _ -> check "rt_fixed_shape" false);
+
+  (* 5. Restrict + cvalue f+r: formals never bound (#105) *)
+  let mr = { m_current = perm true false; m_calls = perm false false } in
+  (match api_rc_start_call [ (z 5, mr) ] (z 5) [ ((z 10, []), api_ival_const (z 4)) ] [ z 10 ]
+           (Some ([], mode_all)) with
+   | Some r ->
+       (match api_rc_extract r (z 10) with
+        | (None, _) -> ()
+        | _ -> check "rc_bottom" false)
+   | None -> check "rc_shape" false);
+  let cvreg = { r_name = z 1; r_enabled = true; r_modes = Some [ (z 5, mr) ]; r_absent_top = false } in
+  check "cfg_fixed_rejects_cvalue" (api_cfg_fixed (z 0) [ cvreg ] = None);
+  check "cfg_upstream_wraps_cvalue" (List.length (api_cfg_upstream (z 0) [ cvreg ]) = 1);
+
+  (* 6. Domain_mode strings *)
+  check "mode_roundtrip" (api_mode_of_chars (api_mode_to_chars mr) = Some mr);
+  check "fmode_upstream_none_is_all" (api_fmode_parse (api_fmode_print_upstream mnone) = Some mode_all);
+  check "fmode_fixed_none" (api_fmode_parse (api_fmode_print_fixed mnone) = Some mnone);
+  check "mode_join_and" (api_mode_join mode_all mnone = mnone);
+  check "mode_narrow_or" (api_mode_narrow mode_all mnone = mode_all);
+
+  (* 7. Value_product: narrow_any_truth and the cvalue x sign reducer *)
+  let pos = { s_neg = false; s_zero = false; s_pos = true } in
+  check "truth_unreachable" (api_narrow_truth_cs (api_ival_const (z 1), TTrue) (pos, TFalse) = TUnreachable);
+  let (t', _) = api_reduce_cs (api_ival_range (Some (z (-5))) (Some (z 5)), api_sign_of_z (z 3)) in
+  check "reduce_cs" (api_ival_mem (z 3) t' && not (api_ival_mem (z (-1)) t'));
+
+  (* 8. Domain_store combination *)
+  check "store_prod_top" (api_store_get_prod_ce (TBVal []) TBTop = TBVal ([], []));
+  check "store_prod_bot" (api_store_get_prod_ce TBTop TBBot = TBBot);
+  check "store_set_get" (api_store_get_cv true (api_store_set_cv [] (z 3) []) (z 3) = TBVal []);
+
+  Printf.printf "API_EXPORTED_OPS=%d\n" n;
+  print_endline "OCaml DOMAIN_PRODUCT_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "simple_tags"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "domain_product"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "DOMAIN_PRODUCT_DIFF_REPORT"
+
+[report]
+schema = "loc_by_file"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "domain_product_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_float_primitives",
+  "zarith_shim_sha256",
+  "extraction_identical_to_committed",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_sha256",
+  "extracted_files",
+  "exported_operations_count",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "loc_by_file",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "unexpected_axioms",
+  "negative_witness_count",
+  "negative_witness_classes",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "compcert_bridge",
+  "composition",
+]
+warning_count_key = "domain_product_build_warning_count"
+extracted_files = [
+  "extracted/domain_product_core_rocq.ml",
+  "extracted/domain_product_core_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "DomainProductCompCertBridge.v"
+module = "DomainProductCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert.3.18 (ClightBigstep.eval_funcall, Clight.eval_expr, Memory.Mem.store/load)"

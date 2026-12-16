@@ -1,0 +1,495 @@
+# Declarative Rocq 9.2 verification config for bitwise-offsm-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "bitwise-offsm-verified"
+rocq_files = [
+  "BitwiseTypes.v",
+  "OffsmValue.v",
+  "OffsmDomain.v",
+  "BitwiseCexp.v",
+  "BitwiseOffsmApi.v",
+  "BitwiseCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+  "ExtractDiff.v",
+]
+write_failure_report = false
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "bitwise"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[[build.deps]]
+dir = "../../hptmap-verified/rocq"
+subdir = "hptmap"
+env_var = "HPTMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = true
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["BitwiseCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[extraction]
+core_module = "bitwise_offsm_rocq"
+diff_module = "bitwise_offsm_diff_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = true
+alpha_rename_diff = false
+split_module_headers = true
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/bitwise_offsm_rocq.ml",
+  "extracted/bitwise_offsm_rocq.mli",
+  "extracted/bitwise_offsm_diff_rocq.ml",
+  "extracted/bitwise_offsm_diff_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "bitwise_offsm_rocq.mli",
+    "bitwise_offsm_rocq.ml",
+    "bitwise_offsm_diff_rocq.mli",
+    "bitwise_offsm_diff_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+exported_ops_from_parity = "diff_operations"
+smoke_ok_substring = "smoke checks passed"
+sig_check_ml = '''
+module B = Bitwise_offsm_diff_rocq
+
+module type BITWISE_OFFSM_DIFF = sig
+  (* Offsm_value: 33 operations *)
+    val api_ov_default : Zarith_shim.z -> B.offsetmap
+    val api_ov_inject : Zarith_shim.z -> B.v_or_uninit -> B.offsetmap
+    val api_ov_basic_copy : Zarith_shim.z -> Zarith_shim.z -> B.offsetmap -> B.offsetmap B.or_bottom
+    val api_ov_basic_paste : Zarith_shim.z -> Zarith_shim.z -> B.offsetmap -> B.offsetmap -> B.offsetmap B.or_bottom
+    val api_ov_basic_find : bool -> Zarith_shim.z -> Zarith_shim.z -> B.offsetmap -> B.v_or_uninit
+    val api_ov_basic_add : bool -> Zarith_shim.z -> Zarith_shim.z -> B.v_or_uninit -> B.offsetmap -> B.offsetmap B.or_bottom
+    val api_ov_read_bit : bool -> B.offsetmap -> Zarith_shim.z -> B.bit_info
+    val api_ov_explode : bool -> B.offsetmap -> B.offsetmap
+    val api_ov_bitwise_or : bool -> B.offsetmap -> B.offsetmap -> B.offsetmap option
+    val api_ov_bitwise_and : bool -> B.offsetmap -> B.offsetmap -> B.offsetmap option
+    val api_ov_bitwise_xor : bool -> B.offsetmap -> B.offsetmap -> B.offsetmap option
+    val api_ov_bnot : B.offsetmap -> B.offsetmap
+    val api_ov_shift : bool -> Zarith_shim.z -> bool -> B.offsetmap -> B.shift_dir -> Zarith_shim.z -> B.offsetmap
+    val api_ov_cast : bool -> Zarith_shim.z -> Zarith_shim.z -> bool -> B.offsetmap -> B.offsm_or_top
+    val api_ov_top : B.offsm_or_top
+    val api_ov_is_included : B.offsm_or_top -> B.offsm_or_top -> bool
+    val api_ov_join : B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top
+    val api_ov_widen : B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top
+    val api_ov_narrow : bool -> B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top B.or_bottom
+    val api_ov_forward_unop : B.bw_unop -> B.offsm_or_top -> B.offsm_or_top
+    val api_ov_forward_binop : bool -> B.bw_binop -> B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top
+    val api_ov_forward_cast : bool -> B.scalar_type -> B.scalar_type -> B.offsm_or_top -> B.offsm_or_top
+    val api_ov_backward_unop : B.bw_unop -> B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top option
+    val api_ov_backward_binop : B.bw_binop -> B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top option * B.offsm_or_top option
+    val api_ov_backward_cast : B.scalar_type -> B.scalar_type -> B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top option
+    val api_ov_to_offsm : B.scalar_type -> B.cval -> B.offsm_or_top -> B.offsm_or_top
+    val api_ov_strengthen_v : bool -> B.scalar_type -> B.cval -> B.offsm_or_top -> B.cval
+    val api_ov_reduced_unop : bool -> B.scalar_type -> B.bw_unop -> B.prod_val -> B.prod_val
+    val api_ov_reduced_binop : bool -> B.scalar_type -> B.bw_binop -> B.prod_val -> B.prod_val -> B.cval -> B.prod_val
+    val api_ov_reduced_cast : bool -> B.scalar_type -> B.scalar_type -> B.prod_val -> B.cval -> B.prod_val
+    val api_ov_float32_bits_to_offsm : Zarith_shim.z -> B.offsm_or_top
+    val api_ov_float64_bits_to_offsm : Zarith_shim.z -> B.offsm_or_top
+    val api_ov_bool_cast_fixed : bool -> Zarith_shim.z -> Zarith_shim.z -> bool -> B.offsetmap -> B.offsm_or_top
+  (* Offsm_domain: 22 operations *)
+    val api_bw_bottom : B.bw_state
+    val api_bw_top : B.bw_state
+    val api_bw_empty : B.bw_state
+    val api_bw_join : B.model_env -> B.bw_state -> B.bw_state -> B.bw_state
+    val api_bw_widen : B.model_env -> B.bw_state -> B.bw_state -> B.bw_state
+    val api_bw_is_included : B.model_env -> B.bw_state -> B.bw_state -> bool
+    val api_bw_narrow : B.model_env -> bool -> B.bw_state -> B.bw_state -> B.bw_state
+    val api_bw_kill_bases : B.model_env -> B.addr_bits -> B.bw_state -> B.bw_state
+    val api_bw_paste_offsetmap : B.model_env -> bool -> bool -> B.bw_state -> B.offsetmap -> B.addr_bits -> Zarith_shim.z -> B.bw_state
+    val api_bw_kill : B.model_env -> bool -> B.location -> B.bw_state -> B.bw_state
+    val api_bw_store : B.model_env -> bool -> bool -> B.location -> B.offsm_or_top -> B.bw_state -> B.bw_state
+    val api_bw_assign : B.model_env -> bool -> bool -> B.location -> B.offsm_or_top -> B.bw_state -> B.bw_state
+    val api_bw_find_loc : B.model_env -> bool -> B.bw_state -> B.location -> B.offsm_or_top
+    val api_bw_extract_lval : B.model_env -> bool -> B.bw_state -> B.location -> B.offsm_or_top
+    val api_bw_extract_expr : B.model_env -> bool -> B.bw_state -> B.bw_expr -> B.offsm_or_top
+    val api_bw_assume : B.model_env -> bool -> B.location -> B.offsm_or_top -> B.bw_state -> B.bw_state
+    val api_bw_filter_base : (B.base_id0 -> bool) -> B.bw_state -> B.bw_state
+    val api_bw_remove_variables : B.base_id0 list -> B.bw_state -> B.bw_state
+    val api_bw_enter_scope : B.base_id0 list -> B.bw_state -> B.bw_state
+    val api_bw_leave_scope : B.base_id0 list -> B.bw_state -> B.bw_state
+    val api_bw_start_call : ((B.base_id0 * B.location) * B.offsm_or_top) list -> B.model_env -> bool -> B.bw_state -> B.bw_state
+    val api_bw_finalize_call : B.base_id0 list -> B.bw_state -> B.bw_state
+  (* Upstream bug models: 8 operations *)
+    val api_ov_merge_split_rem_upstream : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
+    val api_ov_read_bit_upstream : bool -> B.offsetmap -> Zarith_shim.z -> B.bit_info
+    val api_ov_signed_default_upstream : bool -> Zarith_shim.z -> Zarith_shim.z -> B.offsetmap -> B.offsetmap
+    val api_ov_bnot_float_upstream : bool -> B.offsetmap -> B.offsetmap option
+    val api_ov_merge_mismatch_upstream : bool -> B.bw_binop -> B.offsetmap -> B.offsetmap -> B.offsetmap option
+    val api_ov_reduced_shift_upstream : bool -> B.scalar_type -> B.bw_binop -> B.prod_val -> B.prod_val -> B.cval -> B.prod_val
+    val api_bw_store_top_size_upstream : B.model_env -> bool -> bool -> B.location -> B.offsm_or_top -> B.bw_state -> B.bw_state option
+    val api_bw_store_size0_garbled_upstream : B.model_env -> bool -> bool -> B.location -> B.offsm_or_top -> B.bw_state -> B.bw_state
+  (* Frama-C-facing compositions: 2 operations *)
+    val api_ov_join_fast : (B.offsm_or_top -> B.offsm_or_top -> bool) -> B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top
+    val api_ov_narrow_fast : (B.offsm_or_top -> B.offsm_or_top -> bool) -> bool -> B.offsm_or_top -> B.offsm_or_top -> B.offsm_or_top B.or_bottom
+  (* Single source of truth for exported count *)
+    val api_exported_ops : Zarith_shim.z
+end
+module type BITWISE_OFFSM_CORE = sig
+  open Bitwise_offsm_rocq
+  val pt_find : Zarith_shim.z -> 'a1 ptree -> 'a1 option
+  val pt_empty : 'a1 ptree
+  val pt_add : Zarith_shim.z -> 'a1 -> 'a1 ptree -> 'a1 ptree
+  val pt_to_list : 'a1 ptree -> (Zarith_shim.z * 'a1) list
+  val ps_empty : pset
+  val ps_add : Zarith_shim.z -> pset -> pset
+  val mk_v_int : Zarith_shim.z option -> Zarith_shim.z option -> Zarith_shim.z -> Zarith_shim.z -> v_scalar
+  val vou_top : v_or_uninit
+  val vou_is_isotropic : v_or_uninit -> bool
+  val mk_norm_slice : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> v_or_uninit -> slice
+  val slice_restrict : slice -> Zarith_shim.z -> Zarith_shim.z -> slice
+  val om_size : offsetmap -> Zarith_shim.z
+  val om_create_isotropic : Zarith_shim.z -> v_or_uninit -> offsetmap
+  val top : itv
+  val flt32_to_bits : flt -> Zarith_shim.z
+  val flt32_of_bits : Zarith_shim.z -> flt
+  val flt64_to_bits : flt -> Zarith_shim.z
+  val flt64_of_bits : Zarith_shim.z -> flt
+  val ov_map2 : (slice -> slice -> slice) -> offsetmap -> offsetmap -> offsetmap option
+  val ov_sign_bit : bool -> Zarith_shim.z -> offsetmap -> v_or_uninit
+  val ov_signed_default : bool -> Zarith_shim.z -> Zarith_shim.z -> offsetmap -> offsetmap
+  val bw_join_hc :
+    (offsetmap ptree -> offsetmap ptree) -> (offsetmap ptree -> offsetmap ptree -> bool) ->
+    (offsetmap -> offsetmap -> bool) -> model_env -> bw_state -> bw_state -> bw_state
+  val bw_widen_hc :
+    (offsetmap ptree -> offsetmap ptree) -> (offsetmap ptree -> offsetmap ptree -> bool) ->
+    (offsetmap -> offsetmap -> bool) -> model_env -> bw_state -> bw_state -> bw_state
+  val bw_is_included_hc :
+    (offsetmap ptree -> offsetmap ptree -> bool) -> (offsetmap -> offsetmap -> bool) -> model_env ->
+    bw_state -> bw_state -> bool
+  val bw_kill_hc : (offsetmap ptree -> offsetmap ptree) -> model_env -> bool -> location -> bw_state -> bw_state
+  val bw_filter_shape_hc : (offsetmap ptree -> offsetmap ptree) -> pset -> bw_state -> bw_state
+  val bw_enter_scope_hc : (offsetmap ptree -> offsetmap ptree) -> base_id0 list -> bw_state -> bw_state
+  val bw_leave_scope_hc : (offsetmap ptree -> offsetmap ptree) -> base_id0 list -> bw_state -> bw_state
+  val bw_cexp_inject_int : Zarith_shim.z -> Zarith_shim.z -> offsm_or_top
+  val bw_cexp_forward_cast :
+    bool -> scalar_type option -> scalar_type option -> bool -> offsm_or_top -> offsm_or_top
+  val bw_cexp_reduced_unop_plan :
+    bool -> scalar_type -> bw_unop -> cval -> bool -> Zarith_shim.z option -> Zarith_shim.z option ->
+    offsm_or_top -> bw_unop_plan
+  val bw_cexp_reduced_binop_prep :
+    scalar_type -> bw_binop -> cval -> cval -> Zarith_shim.z option -> Zarith_shim.z option ->
+    Zarith_shim.z option -> Zarith_shim.z option -> offsm_or_top -> offsm_or_top -> offsm_or_top * offsm_or_top
+  val bw_cexp_reduced_binop_finish :
+    bool -> scalar_type -> bw_binop -> cval -> cval -> cval -> offsm_or_top -> offsm_or_top -> bw_binop_finish
+  val bw_cexp_rewrap_integer : bool -> Zarith_shim.z -> bool -> cval -> offsm_or_top -> cval option
+  val bw_cexp_reduced_cast_finish :
+    bool -> scalar_type option -> scalar_type option -> bool -> cval -> cval -> offsm_or_top -> offsm_or_top ->
+    bw_cast_finish
+  val bw_cexp_store_loc_hc :
+    (offsetmap ptree -> offsetmap ptree) -> model_env -> bool -> bool -> location -> offsm_or_top -> bw_state ->
+    bw_state
+  val bw_cexp_is_empty_or_top : bw_state -> bool
+  val bw_cexp_extract_lval_fold :
+    model_env -> bool -> bool -> bool -> bool -> bw_state -> location list -> offsm_or_top option
+  val bw_cexp_overwrite_hc :
+    (offsetmap ptree -> offsetmap ptree) -> (offsetmap ptree -> offsetmap ptree -> bool) -> pset -> bw_state ->
+    bw_state -> bw_state
+  val bw_cmp_offsm : offsetmap -> offsetmap -> int
+  val bw_cmp_offsm_or_top : offsm_or_top -> offsm_or_top -> int
+  val bw_hash_offsm : offsetmap -> Zarith_shim.z
+  val bw_hash_offsm_or_top : offsm_or_top -> Zarith_shim.z
+  val api_ov_inject : Zarith_shim.z -> v_or_uninit -> offsetmap
+  val api_ov_read_bit : bool -> offsetmap -> Zarith_shim.z -> bit_info
+  val api_ov_top : offsm_or_top
+  val api_ov_is_included : offsm_or_top -> offsm_or_top -> bool
+  val api_ov_forward_unop : bw_unop -> offsm_or_top -> offsm_or_top
+  val api_ov_forward_binop : bool -> bw_binop -> offsm_or_top -> offsm_or_top -> offsm_or_top
+  val api_bw_bottom : bw_state
+  val api_bw_top : bw_state
+  val api_bw_empty : bw_state
+  val api_bw_store : model_env -> bool -> bool -> location -> offsm_or_top -> bw_state -> bw_state
+  val api_ov_join_fast : (offsm_or_top -> offsm_or_top -> bool) -> offsm_or_top -> offsm_or_top -> offsm_or_top
+  val api_ov_narrow_fast :
+    (offsm_or_top -> offsm_or_top -> bool) -> bool -> offsm_or_top -> offsm_or_top -> offsm_or_top or_bottom
+end
+
+(* What the differential harness links: the api_* values of ExtractDiff.v. *)
+module Check : BITWISE_OFFSM_DIFF = B
+
+(* What Frama-C links: the 55 values of Extract.v. *)
+module Core_check : BITWISE_OFFSM_CORE = Bitwise_offsm_rocq
+
+let zi = Z.of_int
+let null_info = { B.bi_kind = B.BKNull; bi_validity = B.VInvalid; bi_read_only = false }
+let global_info hi = { B.bi_kind = B.BKGlobal; bi_validity = B.VKnown (zi 0, zi hi); bi_read_only = false }
+let env b = if Z.equal b Z.zero then null_info else global_info 31
+let single z = B.IRange (Some (zi z), Some (zi z), zi 0, zi 1)
+let vou_const z =
+  { B.vou_flags = { B.v_init = true; v_esc = false };
+    vou_val = B.VInt (Some (zi z), Some (zi z), zi 0, zi 1) }
+let vou_uninit =
+  { B.vou_flags = { B.v_init = false; v_esc = false };
+    vou_val = B.VBot }
+
+let () =
+  (* 1. merge_list negative remainder normalized into [0, m) *)
+  let r_bug = Check.api_ov_merge_split_rem_upstream (zi 4) (zi 7) (zi 1) (zi 8) in
+  assert (Z.equal r_bug (zi (-3)));
+  (* 2. read_bit on uninitialized slice yields BitZeroOne, not BitZero *)
+  let o_uninit = Check.api_ov_inject (zi 8) vou_uninit in
+  assert (Check.api_ov_read_bit_upstream true o_uninit (zi 0) = B.BitZero);
+  assert (Check.api_ov_read_bit true o_uninit (zi 0) = B.BitZeroOne);
+  (* 3. signed cast over uninitialized 8->32 produces sound Top upper bits, not VBot *)
+  (match Check.api_ov_signed_default_upstream true (zi 24) (zi 8) o_uninit with
+   | s :: _ -> assert (s.B.sl_val.B.vou_val = B.VBot)
+   | [] -> assert false);
+  (match Check.api_ov_cast true (zi 8) (zi 32) true o_uninit with
+   | B.O o -> assert ((Check.api_ov_basic_find true (zi 8) (zi 24) o).B.vou_val <> B.VBot)
+   | B.Top -> ());
+  (* 4. BNot on float32 bits returns Some offsetmap instead of crashing (None) *)
+  let f1 = match Check.api_ov_float32_bits_to_offsm (zi 0x3f800000) with B.O o -> o | B.Top -> assert false in
+  assert (Check.api_ov_bnot_float_upstream true f1 = None);
+  let _ = Check.api_ov_bnot f1 in
+  (* 5. bitwise merge on mismatched sizes returns None cleanly instead of invalid map *)
+  let o8 = Check.api_ov_inject (zi 8) (vou_const 1) in
+  let o16 = Check.api_ov_inject (zi 16) (vou_const 1) in
+  assert (Check.api_ov_bitwise_or true o8 o16 = None);
+  (* 6. domain store with STop falls back safely to sound weak/top write instead of None crash *)
+  let st_init = Check.api_bw_store env true true
+    { B.loc_addr = B.ABMap [(zi 1, single 0)]; loc_size = B.SValue (zi 32) }
+    (B.O (Check.api_ov_inject (zi 32) (vou_const 7))) Check.api_bw_empty in
+  let loc_stop = { B.loc_addr = B.ABMap [(zi 1, single 0)]; loc_size = B.STop } in
+  assert (Check.api_bw_store_top_size_upstream env true true loc_stop B.Top st_init = None);
+  assert (Check.api_bw_store env true true loc_stop B.Top st_init <> B.BWBottom);
+  (* 7. shift strengthens cval while upstream leaves it unreduced *)
+  let p_val = { B.pv_cval = B.CVMap [(B.base_null, B.ISet [zi 3])]; pv_offsm = B.O (Check.api_ov_inject (zi 32) (vou_const 3)) } in
+  let p_sh = { B.pv_cval = B.CVMap [(B.base_null, B.ISet [zi 4])]; pv_offsm = B.O (Check.api_ov_inject (zi 32) (vou_const 4)) } in
+  let top_cval = B.CVTop (B.BSTop, Z.zero) in
+  let st32 = B.STInt (zi 32, false) in
+  assert ((Check.api_ov_reduced_shift_upstream true st32 B.BwShiftlt p_val p_sh top_cval).pv_cval = top_cval);
+  assert ((Check.api_ov_reduced_binop true st32 B.BwShiftlt p_val p_sh top_cval).pv_cval <> top_cval);
+  (* 8. store with size 0 on garbled dst leaves state unchanged instead of Top *)
+  let loc_s0_garb = { B.loc_addr = B.ABTop (B.BSFin [zi 1], Z.zero); loc_size = B.SValue Z.zero } in
+  assert (Check.api_bw_store_size0_garbled_upstream env true true loc_s0_garb B.Top st_init = B.BWBottom);
+  assert (Check.api_bw_store env true true loc_s0_garb B.Top st_init = st_init);
+  (* 8b. parametric hash-consed Patricia-tree ops (bw_join_hc / bw_is_included_hc / bw_overwrite_hc) *)
+  let st_j = B.bw_join_hc (fun t -> t) ( == ) ( == ) env st_init st_init in
+  assert (B.bw_is_included_hc ( == ) ( == ) env st_init st_j);
+  assert (B.bw_is_included_hc ( == ) ( == ) env st_j st_init);
+  let ks = B.ps_add (zi 1) B.ps_empty in
+  let st_f = B.bw_filter_shape_hc (fun t -> t) ks st_init in
+  let st_ov = B.bw_overwrite_hc (fun t -> t) ( == ) ks st_init st_f in
+  assert (B.bw_is_included_hc ( == ) ( == ) env st_ov st_init);
+  (* 9. 8-bit cast preserves bit 1 of 2 while 1-bit truncation drops it (C _Bool guard) *)
+  let o_two = Check.api_ov_inject (zi 32) (vou_const 2) in
+  (match Check.api_ov_bool_cast_fixed true (zi 32) (zi 8) false o_two with
+   | B.O o_res ->
+       assert (Check.api_ov_read_bit true o_res Z.zero = B.BitZero);
+       assert (Check.api_ov_read_bit true o_res (zi 1) = B.BitOne)
+   | B.Top -> assert false);
+  (match Check.api_ov_bool_cast_fixed true (zi 32) (zi 1) false o_two with
+   | B.O o_1 -> assert (Check.api_ov_read_bit true o_1 Z.zero = B.BitZero)
+   | B.Top -> assert false);
+
+  (* 10. equal-value shortcuts: a test that holds answers the first value, otherwise join and narrow *)
+  let oa = B.O o8 and ob = B.O o16 in
+  assert (Check.api_ov_join_fast (fun _ _ -> true) oa ob = oa);
+  assert (Check.api_ov_join_fast (fun _ _ -> false) oa ob = Check.api_ov_join oa ob);
+  assert (Check.api_ov_narrow_fast (fun _ _ -> true) true oa ob = B.Value oa);
+  assert (Check.api_ov_narrow_fast (fun _ _ -> false) true oa ob = Check.api_ov_narrow true oa ob);
+
+  ignore Core_check.api_bw_empty;
+  let n = Z.to_int Check.api_exported_ops in
+  assert (n = 66 - 1);
+  Printf.printf "API_EXPORTED_OPS=%d\n" n;
+  Printf.printf "FRAMA_C_FACING_OPS=%d\n" 55;
+  print_endline "OCaml BITWISE_OFFSM_CORE and BITWISE_OFFSM_DIFF signatures + witness smoke checks passed."
+'''
+
+[witnesses]
+mode = "bug_diff"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "none"
+diff_report_path = "../diff/diff_report.json"
+
+[witnesses.static_witnesses]
+bug_offsm_merge_list_negative_rem = "refuted"
+bug_offsm_read_bit_uninit_to_zero = "refuted"
+bug_offsm_cast_signed_uninit_botvalue = "refuted"
+bug_offsm_bnot_float_crash = "refuted"
+bug_offsm_merge_list_size_mismatch_crash = "refuted"
+bug_offsm_domain_store_top_size_crash = "refuted"
+bug_offsm_shift_cast_no_strengthen = "refuted"
+bug_offsm_domain_store_size0_garbled_dst = "refuted"
+bug_offsm_bool_cast_truncation = "refuted"
+
+[witnesses.static_details]
+bug_offsm_merge_list_negative_rem = { diff_report_id = "offsm_merge_list_negative_rem", refutations = ["refute_buggy_merge_list_negative_rem"], fixed_theorems = ["fixed_merge_list_rem_satisfies_spec"] }
+bug_offsm_read_bit_uninit_to_zero = { diff_report_id = "offsm_read_bit_uninit_to_zero", refutations = ["refute_buggy_read_bit_uninit_to_zero"], fixed_theorems = ["fixed_read_bit_satisfies_spec"] }
+bug_offsm_cast_signed_uninit_botvalue = { diff_report_id = "offsm_cast_signed_uninit_botvalue", refutations = ["refute_buggy_cast_signed_uninit_botvalue"], fixed_theorems = ["fixed_cast_signed_uninit_satisfies_spec"] }
+bug_offsm_bnot_float_crash = { diff_report_id = "offsm_bnot_float_crash", refutations = ["refute_buggy_bnot_float_crash"], fixed_theorems = ["fixed_bnot_float_satisfies_spec"] }
+bug_offsm_merge_list_size_mismatch_crash = { diff_report_id = "offsm_merge_list_size_mismatch_crash", refutations = ["refute_buggy_merge_list_size_mismatch_crash"], fixed_theorems = ["fixed_merge_list_size_mismatch_satisfies_spec"] }
+bug_offsm_domain_store_top_size_crash = { diff_report_id = "offsm_domain_store_top_size_crash", refutations = ["refute_buggy_domain_store_top_size_crash"], fixed_theorems = ["fixed_domain_store_top_size_satisfies_spec"] }
+bug_offsm_shift_cast_no_strengthen = { diff_report_id = "offsm_shift_cast_no_strengthen", refutations = ["refute_buggy_shift_cast_no_strengthen"], fixed_theorems = ["fixed_shift_strengthen_satisfies_spec"] }
+bug_offsm_domain_store_size0_garbled_dst = { diff_report_id = "offsm_domain_store_size0_garbled_dst", refutations = ["refute_buggy_domain_store_size0_garbled_dst"], fixed_theorems = ["fixed_domain_store_size0_garbled_satisfies_spec"] }
+bug_offsm_bool_cast_truncation = { diff_report_id = "bug_offsm_bool_cast_truncation", refutations = ["refute_buggy_bool_cast_truncation"], fixed_theorems = ["fixed_bool_cast_satisfies_spec"] }
+
+[report]
+schema = "early_flat"
+key_order = [
+  "track",
+  "tool",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "api_exported_ops",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "allowed_reals_theorems",
+  "allowed_reals_compcert_theorems",
+  "class_counts_by_file",
+  "unexpected_axioms",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "negative_witness_details",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
+  "extracted_files",
+]
+extracted_files = [
+  "extracted/bitwise_offsm_rocq.ml",
+  "extracted/bitwise_offsm_rocq.mli",
+  "extracted/bitwise_offsm_diff_rocq.ml",
+  "extracted/bitwise_offsm_diff_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+api_exported_ops = 65
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "BitwiseCompCertBridge.v"
+module = "BitwiseCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "operations_covered",
+  "endiannesses_covered",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_bitwise_mem_clight"
+upstream_reference = "coq-compcert 3.18 (Integers, Floats, Values, Memdata, Memory, Ctypes, Cop, ClightBigstep)"
+operations_covered = ["Mem.empty", "Mem.store"]
+endiannesses_covered = ["big_endian", "little_endian"]

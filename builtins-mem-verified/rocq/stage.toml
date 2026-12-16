@@ -1,0 +1,430 @@
+# Declarative Rocq 9.2 verification config for builtins-mem-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "builtins-mem-verified"
+rocq_files = [
+  "BuiltinsMemTypes.v",
+  "BuiltinsMemory.v",
+  "BuiltinsString.v",
+  "BuiltinsMalloc.v",
+  "BuiltinsCompCertBridge.v",
+  "BuiltinsMemApi.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = false
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "builtins_mem"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["BuiltinsCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[extraction]
+core_module = "builtins_mem_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/builtins_mem_core_rocq.ml",
+  "extracted/builtins_mem_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "builtins_mem_core_rocq.mli",
+    "builtins_mem_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+expected_api_ops = [
+  "api_reduce_to_valid_loc",
+  "api_char_location",
+  "api_compute_memcpy",
+  "api_builtin_memcpy",
+  "api_builtin_memmove",
+  "api_memset_byte_val",
+  "api_compute_memset",
+  "api_builtin_memset",
+  "api_builtin_is_base_aligned",
+  "api_builtin_offset",
+  "api_builtin_interval_split",
+  "api_builtin_ungarble",
+  "api_read_exact_char",
+  "api_check_limit",
+  "api_return_length",
+  "api_return_pointer",
+  "api_return_top",
+  "api_reduce_by_validity",
+  "api_do_search",
+  "api_builtin_strlen",
+  "api_builtin_strnlen",
+  "api_builtin_memchr",
+  "api_builtin_memchr_off",
+  "api_builtin_rawmemchr",
+  "api_builtin_strchr",
+  "api_builtin_wcslen",
+  "api_builtin_wcschr",
+  "api_builtin_wmemchr",
+  "api_builtin_wmemchr_off",
+  "api_heap_model_env",
+  "api_extract_size",
+  "api_zero_to_max_bytes",
+  "api_alloc_size_ok",
+  "api_make_escaping_model",
+  "api_freeable",
+  "api_resolve_bases_to_free",
+  "api_free_bases",
+  "api_builtin_malloc",
+  "api_builtin_vla_alloc",
+  "api_builtin_alloca",
+  "api_builtin_calloc",
+  "api_builtin_free",
+  "api_builtin_vla_free",
+  "api_builtin_free_automatic_bases",
+  "api_builtin_realloc",
+  "api_builtin_reallocarray",
+  "api_check_if_base_is_leaked",
+  "api_builtin_check_leak",
+  "api_exported_ops",
+]
+sig_check_ml = '''
+module M = Builtins_mem_core_rocq
+
+module type BUILTINS_MEM_CORE = sig
+  (* Memory builtins *)
+  val api_reduce_to_valid_loc : M.model_env -> M.addr_bits -> M.ival_in -> M.access_kind -> M.addr_bits
+  val api_char_location : M.addr_bits -> Zarith_shim.z -> Zarith_shim.z -> M.location
+  val api_compute_memcpy : M.model_env -> bool -> Zarith_shim.z -> M.addr_bits -> M.addr_bits -> M.ival_in -> M.model -> (M.model * M.zone) * M.zone
+  val api_builtin_memcpy : M.model_env -> bool -> Zarith_shim.z -> M.model -> M.addr_bytes -> M.addr_bytes -> M.addr_bytes -> M.mem_builtin_res
+  val api_builtin_memmove : M.model_env -> bool -> Zarith_shim.z -> M.model -> M.addr_bytes -> M.addr_bytes -> M.addr_bytes -> M.mem_builtin_res
+  val api_memset_byte_val : M.addr_bytes -> M.v_or_uninit
+  val api_compute_memset : M.model_env -> bool -> Zarith_shim.z -> M.addr_bits -> M.v_or_uninit -> M.ival_in -> M.model -> (M.model * M.zone) * M.zone
+  val api_builtin_memset : M.model_env -> bool -> Zarith_shim.z -> M.model -> M.addr_bytes -> M.addr_bytes -> M.addr_bytes -> M.mem_builtin_res
+  val api_builtin_is_base_aligned : (M.base_id0 -> Zarith_shim.z) -> M.addr_bytes -> M.addr_bytes -> M.addr_bytes
+  val api_builtin_offset : M.addr_bytes -> M.addr_bytes
+  val api_builtin_interval_split : M.addr_bytes -> M.addr_bytes -> Zarith_shim.z -> M.addr_bytes list option
+  val api_builtin_ungarble : M.addr_bytes -> M.addr_bytes
+  (* String builtins *)
+  val api_read_exact_char : M.ival_in -> M.ival_in -> M.ival_in * M.ival_in
+  val api_check_limit : M.str_search_kind -> M.ival_in -> M.ival_in -> M.str_search_res -> M.str_search_res
+  val api_return_length : M.str_search_kind -> bool -> (M.base_id0 * M.str_search_res) list -> M.addr_bytes
+  val api_return_pointer : bool -> (M.base_id0 * M.str_search_res) list -> M.addr_bytes
+  val api_return_top : bool -> M.addr_bytes -> M.addr_bytes
+  val api_reduce_by_validity : M.model_env -> Zarith_shim.z -> M.addr_bytes -> M.addr_bits * bool
+  val api_do_search : M.model_env -> bool -> M.ival_in -> bool -> Zarith_shim.z -> bool -> bool -> M.model -> M.addr_bytes -> M.addr_bytes option -> M.addr_bytes option -> M.str_builtin_res
+  val api_builtin_strlen : M.model_env -> bool -> bool -> M.model -> M.addr_bytes -> M.str_builtin_res
+  val api_builtin_strnlen : M.model_env -> bool -> bool -> M.model -> M.addr_bytes -> M.addr_bytes -> M.str_builtin_res
+  val api_builtin_memchr : M.model_env -> bool -> bool -> M.model -> M.addr_bytes -> M.addr_bytes -> M.addr_bytes -> M.str_builtin_res
+  val api_builtin_memchr_off : M.model_env -> bool -> bool -> M.model -> M.addr_bytes -> M.addr_bytes -> M.addr_bytes -> M.str_builtin_res
+  val api_builtin_rawmemchr : M.model_env -> bool -> bool -> M.model -> M.addr_bytes -> M.addr_bytes -> M.str_builtin_res
+  val api_builtin_strchr : M.model_env -> bool -> bool -> M.model -> M.addr_bytes -> M.addr_bytes -> M.str_builtin_res
+  val api_builtin_wcslen : M.model_env -> bool -> Zarith_shim.z -> bool -> M.model -> M.addr_bytes -> M.str_builtin_res
+  val api_builtin_wcschr : M.model_env -> bool -> Zarith_shim.z -> bool -> M.model -> M.addr_bytes -> M.addr_bytes -> M.str_builtin_res
+  val api_builtin_wmemchr : M.model_env -> bool -> Zarith_shim.z -> bool -> M.model -> M.addr_bytes -> M.addr_bytes -> M.addr_bytes -> M.str_builtin_res
+  val api_builtin_wmemchr_off : M.model_env -> bool -> Zarith_shim.z -> bool -> M.model -> M.addr_bytes -> M.addr_bytes -> M.addr_bytes -> M.str_builtin_res
+  (* Dynamic allocation builtins *)
+  val api_heap_model_env : M.heap_env -> M.model_env
+  val api_extract_size : Zarith_shim.z -> M.addr_bytes -> Zarith_shim.z * Zarith_shim.z
+  val api_zero_to_max_bytes : Zarith_shim.z -> M.ival_in
+  val api_alloc_size_ok : Zarith_shim.z -> M.addr_bytes -> M.freeable_truth
+  val api_make_escaping_model : M.model -> M.model
+  val api_freeable : M.heap_env -> M.addr_bytes -> M.freeable_truth
+  val api_resolve_bases_to_free : M.heap_env -> M.addr_bytes -> M.resolved_free
+  val api_free_bases : bool -> M.base_id0 list -> M.alloc_state -> M.alloc_state
+  val api_builtin_malloc : M.alloc_mode -> Zarith_shim.z -> M.addr_bytes -> M.alloc_state -> M.alloc_builtin_res
+  val api_builtin_vla_alloc : M.alloc_mode -> Zarith_shim.z -> M.addr_bytes -> M.alloc_state -> M.alloc_builtin_res
+  val api_builtin_alloca : M.alloc_mode -> Zarith_shim.z -> M.addr_bytes -> M.alloc_state -> M.alloc_builtin_res
+  val api_builtin_calloc : M.alloc_mode -> Zarith_shim.z -> M.addr_bytes -> M.addr_bytes -> M.alloc_state -> M.alloc_builtin_res
+  val api_builtin_free : M.addr_bytes -> M.alloc_state -> M.alloc_builtin_res
+  val api_builtin_vla_free : M.addr_bytes -> M.alloc_state -> M.alloc_builtin_res
+  val api_builtin_free_automatic_bases : Zarith_shim.z -> M.alloc_state -> M.alloc_state
+  val api_builtin_realloc : bool -> M.alloc_mode -> Zarith_shim.z -> M.addr_bytes -> M.addr_bytes -> M.alloc_state -> M.alloc_builtin_res
+  val api_builtin_reallocarray : bool -> M.alloc_mode -> Zarith_shim.z -> M.addr_bytes -> M.addr_bytes -> M.addr_bytes -> M.alloc_state -> M.alloc_builtin_res
+  val api_check_if_base_is_leaked : M.base_id0 -> M.model -> bool
+  val api_builtin_check_leak : M.alloc_state -> M.base_id0 list * M.alloc_state
+  (* Operation count (single source of truth) *)
+  val api_exported_ops : Zarith_shim.z
+end
+
+module Check : BUILTINS_MEM_CORE = M
+
+let zi = Z.of_int
+let single z = M.IRange (Some z, Some z, Z.zero, Z.one)
+let range lo hi = M.IRange (Some lo, Some hi, Z.zero, Z.one)
+let ab_int iv = M.ABMap [(Z.zero, iv)]
+let ab_ptr b o = M.ABMap [(b, single o)]
+
+let null_info = { M.bi_kind = M.BKNull; bi_validity = M.VInvalid; bi_read_only = false }
+let inv_alloc = { M.bi_kind = M.BKAllocated; bi_validity = M.VInvalid; bi_read_only = false }
+let env_2b b =
+  if Z.equal b Z.zero then null_info
+  else if Z.equal b Z.one then { M.bi_kind = M.BKGlobal; bi_validity = M.VKnown (Z.zero, zi 15); bi_read_only = false }
+  else inv_alloc
+let heap_base b = if Z.equal b Z.zero then null_info else inv_alloc
+
+let () =
+  (* 1. BMEM-01 (#49): memset(b[2], 0, [2..4]) must remain reachable. *)
+  let uninit = { M.vou_flags = { M.v_init = false; v_esc = false }; vou_val = M.VBot } in
+  let st2 = M.MMap [(Z.one, [{ M.sl_lo = Z.zero; sl_hi = zi 15; sl_rem = Z.zero; sl_modu = Z.one; sl_val = uninit }])] in
+  let r1 = Check.api_builtin_memset env_2b true (zi 1024) st2 (ab_ptr Z.one Z.zero) (ab_int (single Z.zero)) (ab_int (range (zi 2) (zi 4))) in
+  assert (r1.M.mbr_state <> M.MBottom);
+  assert (r1.M.mbr_ret <> None);
+
+  (* 2. BMEM-02 (#50): is_base_aligned with alignment=0 or [0..4] must not crash. *)
+  let r2a = Check.api_builtin_is_base_aligned (fun _ -> zi 4) (ab_ptr Z.one Z.zero) (ab_int (single Z.zero)) in
+  let r2b = Check.api_builtin_is_base_aligned (fun _ -> zi 4) (ab_ptr Z.one Z.zero) (ab_int (range Z.zero (zi 4))) in
+  assert (r2a = ab_int (range Z.zero Z.one));
+  assert (r2b = ab_int (range Z.zero Z.one));
+
+  (* 3. BMEM-03 (#51): read_exact_char on periodic {64, 96} from [64..88] keeps 96 and length 24. *)
+  let off3, len3 = Check.api_read_exact_char (M.IRange (Some (zi 64), Some (zi 96), Z.zero, zi 32))
+                                             (M.IRange (Some (zi 64), Some (zi 88), Z.zero, zi 8)) in
+  (match off3 with
+   | M.IRange (Some lo, Some hi, _, _) -> assert (Z.leq lo (zi 96) && Z.leq (zi 96) hi)
+   | _ -> assert (1 = 0));
+  (match len3 with
+   | M.IRange (Some lo, Some hi, _, _) -> assert (Z.leq lo (zi 24) && Z.leq (zi 24) hi)
+   | _ -> assert (1 = 0));
+
+  (* 4. BMEM-04 (#52): return_pointer preserves absolute address 256 alongside NULL 0. *)
+  let sr4 = { M.sr_null = true; sr_offset = single (zi 2048); sr_length = single Z.zero; sr_alarm = false } in
+  let p4 = Check.api_return_pointer false [(Z.zero, sr4)] in
+  (match p4 with
+   | M.ABMap [(b, M.IRange (Some lo, Some hi, _, _))] ->
+       assert (Z.equal b Z.zero && Z.leq lo Z.zero && Z.leq (zi 256) hi)
+   | _ -> assert (1 = 0));
+
+  (* 5. BMEM-05 (#53): return_top on ABTop BSTop is total (no Error_Top crash). *)
+  let t5 = Check.api_return_top false (M.ABTop (M.BSTop, Z.zero)) in
+  assert (t5 = M.ABTop (M.BSTop, Z.zero));
+
+  (* 6. BMEM-06 (#54): vla_free on weak VLA base keeps the base in the model. *)
+  let wvla = { M.am_region = M.AR_VLA; am_weak = true; am_min_alloc = zi (-1); am_max_alloc = zi 255; am_stack_id = Z.zero } in
+  let he6 = { M.he_base = heap_base; he_dyn = [(Z.one, wvla)]; he_next_base = zi 2;
+              he_weakest_malloc = None; he_weakest_vla = Some Z.one; he_weakest_alloca = None;
+              he_max_byte_size = zi 65535; he_mlevel = Z.zero; he_alloc_returns_null = false; he_alignof = fun _ -> Z.one } in
+  let st6 = { M.as_heap = he6; as_model = M.MMap [(Z.one, [{ M.sl_lo = Z.zero; sl_hi = zi 255; sl_rem = Z.zero; sl_modu = Z.one; sl_val = uninit }])] } in
+  let r6 = Check.api_builtin_vla_free (ab_ptr Z.one Z.zero) st6 in
+  (match r6.M.abr_outcomes with
+   | [o] -> (match o.M.ao_state.M.as_model with M.MMap ((b, _) :: _) -> assert (Z.equal b Z.one) | _ -> assert (1 = 0))
+   | _ -> assert (1 = 0));
+
+  (* 7. BMEM-07 (#55): realloc in AM_Imprecise mode preserves old byte 42 in new base. *)
+  let s1b = { M.am_region = M.AR_Malloc; am_weak = false; am_min_alloc = zi 7; am_max_alloc = zi 7; am_stack_id = Z.zero } in
+  let he7 = { M.he_base = heap_base; he_dyn = [(Z.one, s1b)]; he_next_base = zi 2;
+              he_weakest_malloc = None; he_weakest_vla = None; he_weakest_alloca = None;
+              he_max_byte_size = zi 16; he_mlevel = Z.zero; he_alloc_returns_null = false; he_alignof = fun _ -> Z.one } in
+  let v42 = { M.vou_flags = { M.v_init = true; v_esc = false }; vou_val = M.VInt (Some (zi 42), Some (zi 42), Z.zero, Z.one) } in
+  let om42 = [{ M.sl_lo = Z.zero; sl_hi = zi 7; sl_rem = Z.zero; sl_modu = zi 8; sl_val = v42 }] in
+  let st7 = { M.as_heap = he7; as_model = M.MMap [(Z.one, om42)] } in
+  let r7 = Check.api_builtin_realloc true M.AM_Imprecise Z.zero (ab_ptr Z.one Z.zero) (ab_int (single (zi 2))) st7 in
+  (match r7.M.abr_outcomes with
+   | [o] ->
+       (match o.M.ao_state.M.as_model with
+        | M.MMap [(b, s :: _)] -> assert (Z.equal b (zi 2) && s.M.sl_val.M.vou_val <> M.VBot)
+        | _ -> assert (1 = 0))
+   | _ -> assert (1 = 0));
+
+  (* 8. BMEM-08 (#56): calloc/reallocarray reject SIZE_MAX + 1 = 2^64. *)
+  let size_max_64 = Z.pred (Z.shift_left Z.one 64) in
+  let half_p1 = Z.shift_left Z.one 63 in
+  let he8 = { M.he_base = heap_base; he_dyn = []; he_next_base = Z.one;
+              he_weakest_malloc = None; he_weakest_vla = None; he_weakest_alloca = None;
+              he_max_byte_size = size_max_64; he_mlevel = Z.zero; he_alloc_returns_null = false; he_alignof = fun _ -> Z.one } in
+  let st8 = { M.as_heap = he8; as_model = M.MMap [] } in
+  assert (Check.api_alloc_size_ok size_max_64 (ab_int (single (Z.succ size_max_64))) = M.FT_False);
+  let r8c = Check.api_builtin_calloc M.AM_Fresh Z.zero (ab_int (single half_p1)) (ab_int (single (zi 2))) st8 in
+  assert r8c.M.abr_alarm;
+  (match r8c.M.abr_outcomes with
+   | [{ M.ao_ret = Some r; ao_state = s }] ->
+       assert (r = ab_int (single Z.zero) && s.M.as_model = M.MMap [] && s.M.as_heap.M.he_dyn = [])
+   | _ -> assert (1 = 0));
+  let r8r = Check.api_builtin_reallocarray true M.AM_Fresh Z.zero (ab_int (single Z.zero)) (ab_int (single half_p1)) (ab_int (single (zi 2))) st8 in
+  assert r8r.M.abr_alarm;
+  (match r8r.M.abr_outcomes with
+   | [{ M.ao_ret = Some r; ao_state = s }] ->
+       assert (r = ab_int (single Z.zero) && s.M.as_model = M.MMap [] && s.M.as_heap.M.he_dyn = [])
+   | _ -> assert (1 = 0));
+
+  let n = Z.to_int Check.api_exported_ops in
+  assert (n = 49 - 1);
+  Printf.printf "API_EXPORTED_OPS=%d\n" n;
+  print_endline "OCaml BUILTINS_MEM_CORE signature + all 8 witness smoke checks passed."
+'''
+
+[witnesses]
+mode = "bug_issue"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "none"
+diff_report_path = "../diff/diff_report.json"
+
+[witnesses.static_witnesses]
+bug_memset_imprecise_extra_oob_bottom = "refuted"
+bug_is_base_aligned_div_by_zero = "refuted"
+bug_string_read_exact_char_truncate = "refuted"
+bug_string_return_pointer_null_overwrite = "refuted"
+bug_string_return_top_crash = "refuted"
+bug_vla_free_strong_on_weak_base = "refuted"
+bug_realloc_imprecise_loses_data = "refuted"
+bug_calloc_reallocarray_off_by_one_max_bytes = "refuted"
+
+[witnesses.static_details]
+bug_memset_imprecise_extra_oob_bottom = { github_issue = 49, refutations = ["refute_buggy_memset_imprecise_extra_oob_bottom"], fixed_theorems = ["fixed_memset_imprecise_extra_oob_bottom_satisfies_spec"] }
+bug_is_base_aligned_div_by_zero = { github_issue = 50, refutations = ["refute_buggy_is_base_aligned_div_by_zero"], fixed_theorems = ["fixed_is_base_aligned_div_by_zero_satisfies_spec"] }
+bug_string_read_exact_char_truncate = { github_issue = 51, refutations = ["refute_buggy_string_read_exact_char_truncate"], fixed_theorems = ["fixed_string_read_exact_char_truncate_satisfies_spec"] }
+bug_string_return_pointer_null_overwrite = { github_issue = 52, refutations = ["refute_buggy_string_return_pointer_null_overwrite"], fixed_theorems = ["fixed_string_return_pointer_null_overwrite_satisfies_spec"] }
+bug_string_return_top_crash = { github_issue = 53, refutations = ["refute_buggy_string_return_top_crash"], fixed_theorems = ["fixed_string_return_top_crash_satisfies_spec"] }
+bug_vla_free_strong_on_weak_base = { github_issue = 54, refutations = ["refute_buggy_vla_free_strong_on_weak_base"], fixed_theorems = ["fixed_vla_free_strong_on_weak_base_satisfies_spec"] }
+bug_realloc_imprecise_loses_data = { github_issue = 55, refutations = ["refute_buggy_realloc_imprecise_loses_data"], fixed_theorems = ["fixed_realloc_imprecise_loses_data_satisfies_spec"] }
+bug_calloc_reallocarray_off_by_one_max_bytes = { github_issue = 56, refutations = ["refute_buggy_calloc_reallocarray_off_by_one_max_bytes"], fixed_theorems = ["fixed_calloc_reallocarray_off_by_one_max_bytes_satisfies_spec"] }
+
+[report]
+schema = "early_flat"
+key_order = [
+  "track",
+  "tool",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zarith_shim_identical_to_fval",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "allowed_stdlib_reals_axioms",
+  "unexpected_axioms",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "negative_witness_details",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "extracted_files",
+]
+extracted_files = [
+  "extracted/builtins_mem_core_rocq.ml",
+  "extracted/builtins_mem_core_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "BuiltinsCompCertBridge.v"
+module = "BuiltinsCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "operations_covered",
+  "endiannesses_covered",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_memory_multiblock"
+upstream_reference = "coq-compcert 3.18 (compcert.common.Memory Mem.mem, compcert.common.Memdata, compcert.common.Values, compcert.lib.Integers)"
+operations_covered = ["Mem.alloc", "Mem.free", "Mem.loadbytes", "Mem.perm", "Mem.storebytes", "Mem.valid_access"]
+endiannesses_covered = ["big_endian", "little_endian"]

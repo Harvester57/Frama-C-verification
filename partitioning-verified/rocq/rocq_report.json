@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 143.364,
+  "build_time_seconds": 147.176,
   "partitioning_build_warning_count": 13,
   "admitted_count": 0,
   "zero_custom_axioms": true,

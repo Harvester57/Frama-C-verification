@@ -1,0 +1,454 @@
+# Declarative Rocq 9.2 verification config for inout-sign-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "inout-sign-verified"
+rocq_files = [
+  "SignValue.v",
+  "SimpleMemory.v",
+  "SignCexp.v",
+  "InoutDomain.v",
+  "HcexprsSpec.v",
+  "InoutSignApi.v",
+  "InoutSignCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+  "ExtractDiff.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "inoutsign"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./inoutsign/"
+
+[[build.deps]]
+dir = "../../hptmap-verified/rocq"
+subdir = "hptmap"
+env_var = "HPTMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["InoutSignCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+SignValue = "reals"
+SimpleMemory = "reals"
+SignCexp = "closed"
+InoutDomain = "reals"
+HcexprsSpec = "reals"
+InoutSignApi = "reals"
+NegativeWitnesses = "reals"
+InoutSignCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "inout_sign_core_rocq"
+diff_module = "inout_sign_diff_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = true
+alpha_rename_diff = false
+split_module_headers = true
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/inout_sign_core_rocq.ml",
+  "extracted/inout_sign_core_rocq.mli",
+  "extracted/inout_sign_diff_rocq.ml",
+  "extracted/inout_sign_diff_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "inout_sign_core_rocq.mli",
+    "inout_sign_core_rocq.ml",
+    "inout_sign_diff_rocq.mli",
+    "inout_sign_diff_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+exported_ops_from_parity = "diff_operations"
+smoke_ok_substring = "smoke checks passed"
+mli_module = "inout_sign_diff_rocq"
+sig_check_ml = '''
+module type INOUT_SIGN_CORE = sig
+  open Inout_sign_core_rocq
+  val s_top : sign
+  val s_zerov : sign
+  val sign_eqb : sign -> sign -> bool
+  val s_is_included : sign -> sign -> bool
+  val s_join : sign -> sign -> sign
+  val s_narrow : sign -> sign -> sign option
+  val inject_int : Zarith_shim.z -> sign
+  val forward_binop : binop -> sign -> sign -> sign option
+  val rewrap_integer : irange -> sign -> sign
+  val forward_cast : scalar_typ -> scalar_typ -> sign -> sign
+  val assume_non_zero : sign -> sign_truth
+  val backward_binop : binop -> sign -> sign -> sign -> (sign option * sign option) option
+  val insert_itv :
+    Zarith_shim.z -> Zarith_shim.z -> (Zarith_shim.z * Zarith_shim.z) list -> (Zarith_shim.z * Zarith_shim.z) list
+  val itv_of_list : (Zarith_shim.z * Zarith_shim.z) list -> int_intervals
+  val api_sm_top : sign state
+  val api_ps_empty : pset
+  val api_ps_add : Zarith_shim.z -> pset -> pset
+  val api_sm_bindings : sign state -> (Zarith_shim.z * sign) list
+  val api_sm_remove_hc : (sign state -> sign state) -> sloc -> sign state -> sign state
+  val api_sm_remove_variables_hc : (sign state -> sign state) -> Zarith_shim.z list -> sign state -> sign state
+  val api_sm_join_hc :
+    (sign state -> sign state) -> (sign state -> sign state -> bool) -> (sign -> sign -> bool) -> sign state ->
+    sign state -> sign state
+  val api_sm_widen_hc :
+    (sign state -> sign state) -> (sign state -> sign state -> bool) -> (sign -> sign -> bool) -> sign state ->
+    sign state -> sign state
+  val api_sm_is_included_hc :
+    (sign state -> sign state -> bool) -> (sign -> sign -> bool) -> sign state -> sign state -> bool
+  val api_sm_narrow_hc :
+    (sign state -> sign state) -> (sign state -> sign state -> bool) -> (sign -> sign -> bool) -> sign state ->
+    sign state -> sign state option
+  val api_sm_filter_shape_hc : (sign state -> sign state) -> pset -> sign state -> sign state
+  val api_sm_overwrite_shape_hc :
+    (sign state -> sign state) -> (sign state -> sign state -> bool) -> pset -> sign state -> sign state ->
+    sign state
+  val api_sm_reuse_shape_hc :
+    (sign state -> sign state) -> (sign state -> sign state -> bool) -> pset -> sign state -> sign state ->
+    sign state
+  val api_io : zone -> zone -> zone -> zone -> inout
+  val api_io_view : inout -> zone * (zone * (zone * zone))
+  val api_catenate : inout -> inout -> inout
+  val api_io_assume : zone -> inout -> inout
+  val api_io_finalize_call : zone -> (Zarith_shim.z * Zarith_shim.z) list -> inout -> inout -> inout
+  val api_io_entry_state : inout list -> inout
+  val api_sc_sign_code : sign -> int
+  val api_sc_sign_cmp : sign -> sign -> int
+  val api_sc_constant : Zarith_shim.z option -> sign
+  val api_sc_forward_unop : irange option -> unop -> sign -> sign
+  val api_sc_find_hc : env -> sloc -> Zarith_shim.z -> sign state -> sign
+  val api_sc_bind_entries_hc : (sign state -> sign state) -> sc_loc_entry list -> sign state -> sign state
+  val api_sc_assign_hc :
+    (sign state -> sign state) -> sc_loc_entry list -> env -> sloc -> Zarith_shim.z -> sign option ->
+    sign state -> sign state
+  val api_sc_start_call_hc :
+    (sign state -> sign state) -> (Zarith_shim.z list * (Zarith_shim.z * Zarith_shim.z) list) option ->
+    sc_loc_entry list -> sign state -> sign state * bool
+  val api_sc_finalize_call_hc :
+    (sign state -> sign state) -> (sign state -> sign state -> bool) ->
+    (pset * (Zarith_shim.z * Zarith_shim.z) list) option -> sign state -> sign state -> sign state * bool
+end
+
+(* What Frama-C links: the 42 values of Extract.v. *)
+module Core_check : INOUT_SIGN_CORE = Inout_sign_core_rocq
+
+(* Inout_sign_diff_rocq defines its own modules Z, Pos, ...: alias Zarith before
+   opening it. *)
+module BigZ = Z
+
+open Inout_sign_diff_rocq
+
+let z = BigZ.of_int
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* 1. Sign lattice and transfer functions *)
+  let pos = api_sign true false false and neg = api_sign false false true in
+  let zero = api_sign false true false in
+  check "inject_int" (api_sign_eqb (api_inject_int (z (-3))) neg);
+  check "plus pos pos is pos" (api_sign_eqb (api_plus pos pos) pos);
+  check "mul neg neg is pos" (api_sign_eqb (api_mul neg neg) pos);
+  check "and neg neg is neg" (api_sign_eqb (api_bitwise_and neg neg) neg);
+  check "div by zero is bottom" (api_forward_binop (z 3) pos zero = None);
+  check "narrow disjoint is bottom" (api_sign_narrow pos neg = None);
+  check "rewrap unsigned" (api_sign_eqb (api_rewrap_integer (z 32) false neg) (api_sign true true false));
+  check "wrap -1 to unsigned 8" (BigZ.equal (api_wrap (z 8) false (z (-1))) (z 255));
+  (* exhaustive soundness of the forward operators on small integers *)
+  let signs = List.concat_map (fun p -> List.concat_map (fun zr -> List.map (fun n -> api_sign p zr n) [false; true]) [false; true]) [false; true] in
+  let ints = List.map z [-3; -2; -1; 0; 1; 2; 3] in
+  List.iter (fun code ->
+    List.iter (fun a -> List.iter (fun b -> List.iter (fun x -> List.iter (fun y ->
+      if api_sign_mem a x && api_sign_mem b y then
+        match api_math_binop (z code) x y with
+        | None -> ()
+        | Some r ->
+          (match api_forward_binop (z code) a b with
+           | Some s -> check ("forward_binop sound " ^ string_of_int code) (api_sign_mem s r)
+           | None -> check "forward_binop bottom" false)) ints) ints) signs) signs)
+    [0; 1; 2; 3; 4; 7; 11; 13; 14; 15; 16; 17];
+  (* 2. Simple_memory *)
+  let e = [ (z 1, api_var_info (z 32) (z 7) true false); (z 2, api_var_info (z 32) (z 7) true false) ] in
+  let l1 = api_loc_map [ (z 1, Some [ z 0 ]) ] (Some (z 32)) in
+  let s1 = api_sm_add e l1 (z 7) neg api_sm_top in
+  check "strong update" (api_sm_binding (z 1) s1 = Some neg);
+  check "find" (api_sign_eqb (api_sm_find e l1 (z 7) s1) neg);
+  let weak = api_loc_map [ (z 1, Some [ z 0 ]); (z 2, Some [ z 0 ]) ] (Some (z 32)) in
+  let s2 = api_sm_add e weak (z 7) pos s1 in
+  check "weak update joins" (api_sm_binding (z 1) s2 = Some (api_sign true false true));
+  check "type mismatch removes" (api_sm_binding (z 1) (api_sm_add e l1 (z 8) pos s1) = None);
+  check "remove_top: upstream raises" (api_sm_remove_upstream (api_loc_top None) s1 = None);
+  check "remove_top: fixed returns top" (api_sm_binding (z 1) (api_sm_remove (api_loc_top None) s1) = None);
+  check "collision: upstream aborts"
+    (api_sm_finalize_recursive_call [ z 5 ] [] (api_sm_of_list [ (z 5, pos) ])
+       (api_sm_of_list [ (z 5, neg) ]) = None);
+  check "bindings in increasing base order, first binding wins"
+    (api_sm_bindings (api_sm_of_list [ (z 9, pos); (z 2, neg); (z 9, neg); (z 5, zero) ])
+     = [ (z 2, neg); (z 5, zero); (z 9, pos) ]);
+  let many = List.fold_left (fun s i -> api_sm_add [ (z i, api_var_info (z 32) (z 7) true false) ]
+                                         (api_loc_map [ (z i, Some [ z 0 ]) ] (Some (z 32))) (z 7)
+                                         (if i mod 2 = 0 then pos else neg) s) api_sm_top
+               (List.init 300 (fun i -> 299 - i)) in
+  check "300 bindings, sorted" (List.map fst (api_sm_bindings many) = List.init 300 z);
+  check "join keeps agreeing bindings"
+    (List.length (api_sm_bindings (api_sm_join many many)) = 300);
+  let other = api_sm_add e l1 (z 7) neg (api_sm_of_list [ (z 4, neg) ]) in
+  check "join on common bases only"
+    (api_sm_bindings (api_sm_join many other)
+     = [ (z 1, neg); (z 4, api_sign true false true) ]);
+  check "is_included reflexive" (api_sm_is_included many many);
+  check "reuse keeps unwritten" (api_sm_binding (z 1) (api_sm_reuse [ z 2 ] s1 api_sm_top) = Some neg);
+  (* 2b. HptmapVerified _hc fast_eq and shape combinators *)
+  let id_intern x = x in
+  let peq a b = a == b in
+  check "join_hc physical short-circuit"
+    (api_sm_join_hc id_intern peq peq many many == many);
+  check "widen_hc physical short-circuit"
+    (api_sm_widen_hc id_intern peq peq many many == many);
+  check "is_included_hc physical short-circuit"
+    (api_sm_is_included_hc peq peq many many);
+  check "narrow_hc physical short-circuit"
+    (match api_sm_narrow_hc id_intern peq peq many many with Some r -> r == many | None -> false);
+  let shape = api_ps_add (z 1) (api_ps_add (z 4) api_ps_empty) in
+  check "filter_shape_hc"
+    (api_sm_bindings (api_sm_filter_shape_hc id_intern shape many) = [ (z 1, neg); (z 4, pos) ]);
+  check "overwrite_shape_hc"
+    (api_sm_binding (z 1) (api_sm_overwrite_shape_hc id_intern peq shape many (api_sm_of_list_hc id_intern [ (z 1, zero) ]))
+     = Some zero);
+  check "overwrite_shape_hc drops unwritten in shape"
+    (api_sm_binding (z 4) (api_sm_overwrite_shape_hc id_intern peq shape many (api_sm_of_list_hc id_intern [ (z 1, zero) ]))
+     = None);
+  check "overwrite_shape_hc preserves outside shape"
+    (api_sm_binding (z 2) (api_sm_overwrite_shape_hc id_intern peq shape many (api_sm_of_list_hc id_intern [ (z 1, zero) ]))
+     = Some pos);
+  (* 3. Inout *)
+  let za = api_zone_var (z 1) in
+  let up = api_io_finalize_call_upstream api_io_empty api_io_empty in
+  let fx = api_io_finalize_call za [] api_io_empty api_io_empty in
+  let inputs c = match api_io_view c with (_, (i, _)) -> i in
+  let sure c = match api_io_view c with (_, (_, (u, _))) -> u in
+  check "call_args: upstream drops the argument read" (not (api_zone_mem_base (z 1) (inputs up)));
+  check "call_args: fixed records the argument read" (api_zone_mem_base (z 1) (inputs fx));
+  let post = api_io api_zone_bottom api_zone_bottom (api_zone_var (z 7)) api_zone_bottom in
+  check "recursive_copies: upstream keeps the copy"
+    (api_zone_mem_base (z 7) (sure (api_io_finalize_call_upstream api_io_empty post)));
+  check "recursive_copies: fixed renames the copy"
+    (not (api_zone_mem_base (z 7) (sure (api_io_finalize_call api_zone_bottom [ (z 7, z 3) ] api_io_empty post))));
+  let init = api_io_assign api_zone_bottom (api_zone_var (z 3)) true api_io_empty in
+  check "entry_initializers: upstream" (api_zone_mem_base (z 3) (sure (api_io_entry_state_upstream [ init ])));
+  check "entry_initializers: fixed" (not (api_zone_mem_base (z 3) (sure (api_io_entry_state [ init ]))));
+  (* 4. Hcexprs *)
+  let a = api_evar (z 1) in
+  let negz = api_emul a (api_ecreal (BigZ.shift_left BigZ.one 63) (z 64) None) in
+  let posz = api_emul a (api_ecreal BigZ.zero (z 64) None) in
+  check "signed_zero: upstream equality" (api_exp_eqb_upstream negz posz);
+  check "signed_zero: fixed equality" (not (api_exp_eqb negz posz));
+  check "signed_zero: upstream representative" (snd (api_hashcons_upstream [ negz ] posz) = negz);
+  check "signed_zero: fixed representative" (snd (api_hashcons [ negz ] posz) = posz);
+  ignore Core_check.api_sm_top;
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("FRAMA_C_FACING_OPS=" ^ string_of_int 42);
+  print_endline "OCaml INOUT_SIGN_CORE and INOUT_SIGN_DIFF interfaces + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = true
+fail_on_unbacked_bugs = false
+diff_report_mode = "part_d"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "INOUT_SIGN_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "inout_sign_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
+  "extracted_files",
+]
+warning_count_key = "inout_sign_build_warning_count"
+extracted_files = [
+  "extracted/inout_sign_core_rocq.ml",
+  "extracted/inout_sign_core_rocq.mli",
+  "extracted/inout_sign_diff_rocq.ml",
+  "extracted/inout_sign_diff_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "InoutSignCompCertBridge.v"
+module = "InoutSignCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "theorems_naming_exec_stmt_in_statement",
+  "theorems_naming_eval_expr_in_statement_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,Events}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})"
+theorems_naming_exec_stmt_in_statement = [
+  "InoutSignCompCertBridge.bridge_sign_exec_assign_const",
+  "InoutSignCompCertBridge.bridge_inout_assign_frame",
+  "InoutSignCompCertBridge.bridge_inout_assign_outputs",
+  "InoutSignCompCertBridge.bridge_inout_assign_sure_output",
+  "InoutSignCompCertBridge.bridge_exec_stmt_frame",
+  "InoutSignCompCertBridge.bridge_exec_stmt_outputs",
+]
+
+[report.bridges.statement_scans]
+theorems_naming_eval_expr_in_statement_count = { pattern = "\\beval_expr\\b", kind = "count" }

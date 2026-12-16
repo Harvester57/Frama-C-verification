@@ -109,10 +109,10 @@ timeout "$limit" bash ./verify.sh > /tmp/out/verify.log 2>&1
 rc=$?
 refreshed=0
 if [ "$rc" -ne 0 ] && [ "$mode" = refresh ] && [ -d extracted ]; then
-  # Build once more and keep the build directory: `rm` is shadowed for this pass only, and
-  # every `mktemp -d` of the script lands under /tmp/keep.
+  # Build once more and keep the build directory: `rm` is shadowed for this pass only,
+  # VERIFY_KEEP_BUILD_DIR=1 preserves tools/verify's temp dir, and every mktemp lands under /tmp/keep.
   mkdir -p /tmp/keep
-  ( rm() { :; }; export -f rm; TMPDIR=/tmp/keep timeout "$limit" bash ./verify.sh > /tmp/out/capture.log 2>&1 )
+  ( rm() { :; }; export -f rm; VERIFY_KEEP_BUILD_DIR=1 TMPDIR=/tmp/keep timeout "$limit" bash ./verify.sh > /tmp/out/capture.log 2>&1 )
   for committed in extracted/*; do
     fresh="$(find /tmp/keep -path '*/default/*' -name "$(basename "$committed")" -newer /tmp/out/verify.log | head -n 1)"
     if [ -n "$fresh" ] && ! cmp -s "$fresh" "$committed"; then
@@ -165,6 +165,11 @@ def needed_directories(root: Path, stage: str, theories: dict[str, str]) -> list
         if script.is_file():
             found.update(
                 name for name in _SIBLING.findall(ledgerlib.read_text(script)) if (root / name / "rocq").is_dir()
+            )
+        stage_toml = root / current / "rocq" / "stage.toml"
+        if stage_toml.is_file():
+            found.update(
+                name for name in _SIBLING.findall(ledgerlib.read_text(stage_toml)) if (root / name / "rocq").is_dir()
             )
         for name in sorted(found):
             if name != stage and name not in seen:
@@ -384,6 +389,8 @@ def replay(
     container = ""
     try:
         shutil.copytree(root / stage, staging / "src" / stage, ignore=_ignore)
+        if not diff and (root / "tools" / "verify").is_dir():
+            shutil.copytree(root / "tools" / "verify", staging / "src" / "tools" / "verify", ignore=_ignore)
         for sibling in whole:
             shutil.copytree(root / sibling, staging / "src" / sibling, ignore=_ignore)
         for sibling in siblings:

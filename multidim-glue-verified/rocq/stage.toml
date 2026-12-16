@@ -1,0 +1,440 @@
+# Declarative Rocq 9.2 verification config for multidim-glue-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "multidim-glue-verified"
+rocq_files = [
+  "BoundExp.v",
+  "CellLocation.v",
+  "CellMemory.v",
+  "MultidimDomain.v",
+  "MultidimGlueCexp.v",
+  "MultidimGlueApi.v",
+  "MultidimGlueCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+  "ExtractDiff.v",
+]
+write_failure_report = true
+rocq_version_cmd = ["coqc", "--version"]
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+forbidden_shims = ["float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+shim_ref_required = true
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "multidim_glue"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../multidim-verified/rocq"
+subdir = "multidim"
+env_var = "MULTIDIM_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../hptmap-verified/rocq"
+subdir = "hptmap"
+env_var = "HPTMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["MultidimGlueCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[extraction]
+core_module = "multidim_glue_rocq"
+diff_module = "multidim_glue_diff_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = true
+check_diff_parity = true
+alpha_rename_diff = false
+split_module_headers = true
+include_all_extraction = true
+
+[ocaml]
+compile_commands = [
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "zarith_shim.ml"],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "multidim_glue_rocq.mli"],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "multidim_glue_rocq.ml"],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "multidim_glue_diff_rocq.mli"],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "multidim_glue_diff_rocq.ml"],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.cmx",
+    "multidim_glue_rocq.cmx",
+    "multidim_glue_diff_rocq.cmx",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.cmx",
+    "multidim_glue_diff_rocq.cmx",
+    "smoke.ml",
+    "-o",
+    "smoke",
+  ],
+]
+run_binaries = ["./sig_check", "./smoke"]
+parse_exported_ops = false
+smoke_ok_substring = "Smoke test passed"
+sig_check_ml = '''
+module type MULTIDIM_GLUE_CORE = sig
+  open Multidim_glue_rocq
+  val top : itv
+  val api_mk_cfg : bool -> int -> (comp_id -> field_id list) -> cfg
+  val api_mv_to_bit : mval -> bit
+  val api_glue_co_eval_exp : oracle -> bexp -> itv
+  val api_glue_bound_of_exp_guarded : oracle -> bexp -> mbound option
+  val api_glue_cloc_of_var : base_id0 -> mtyp -> cloc
+  val api_glue_mk_cm_hc :
+    (cm_entry ptree -> cm_entry ptree) -> (cm_entry ptree -> cm_entry ptree -> bool) ->
+    (pset -> pset) -> (pset -> pset -> bool) -> (mem -> mem) -> (mem -> mem -> bool) ->
+    (cm_entry -> cm_entry) -> (cm_entry -> cm_entry -> bool) -> cm_hc
+  val api_glue_ps_empty : pset
+  val api_glue_ps_add_hc : (pset -> pset) -> Zarith_shim.z -> pset -> pset
+  val api_glue_cm_top : cm_state
+  val api_glue_cm_is_empty : cm_state -> bool
+  val api_glue_cm_cardinal : cm_state -> int
+  val api_glue_cm_get : oracle -> cm_state -> cloc -> mval option
+  val api_glue_cm_filter_ps_hc : cm_hc -> pset -> cm_state -> cm_state
+  val api_glue_cm_is_included_hc : cm_hc -> cm_state -> cm_state -> bool
+  val api_glue_cm_overwrite_ps_hc : cm_hc -> cfg -> pset -> cm_state -> cm_state -> cm_state
+  val api_glue_dom_enter_scope_hc :
+    cm_hc -> cfg -> (base_id0 -> bool) -> oracle -> (base_id0 * mtyp) list -> cm_state -> cm_state
+  val api_glue_dom_leave_scope_hc : cm_hc -> cfg -> oracle -> base_id0 list -> cm_state -> cm_state
+  val api_glue_cexp_cloc_of_var_raw : oracle -> base_id0 -> md_raw_offset -> cloc
+  val api_glue_cexp_cloc_of_bases : base_id0 list -> cloc option
+  val api_glue_cexp_extract_lval : bool -> bool -> oracle -> cm_state -> cloc option -> md_extract_res
+  val api_glue_cexp_start_call_hc :
+    cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> oracle -> bool ->
+    dom_arg list -> cm_state -> cm_state
+  val api_glue_cexp_finalize_call_hc : bool -> cm_state -> cm_state
+  val api_glue_cexp_logic_assign_hc :
+    cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> oracle -> cloc option ->
+    bool -> cm_state -> cm_state
+  val api_glue_cexp_init_var_hc :
+    cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> oracle -> cloc option ->
+    bool -> cm_state -> cm_state
+  val api_glue_cexp_init_var_type_hc :
+    cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> oracle -> base_id0 ->
+    mtyp -> cm_state -> cm_state
+  val api_glue_cm_join_fast_hc :
+    cm_hc -> (cm_state -> cm_state -> bool) -> cfg -> bioracle -> cm_state -> cm_state -> cm_state
+  val api_glue_cm_widen_fast_hc :
+    cm_hc -> (cm_state -> cm_state -> bool) -> cfg -> bioracle -> (base_id0 -> Zarith_shim.z list) ->
+    cm_state -> cm_state -> cm_state
+  val api_glue_cm_narrow_fast_hc :
+    cm_hc -> (cm_state -> cm_state -> bool) -> cm_state -> cm_state -> cm_state
+  val api_glue_cexp_cloc_of_mem_raw_opt :
+    comp_env -> (base_id0 -> mtyp option) -> oracle -> mtyp -> mbound option -> md_raw_offset ->
+    (base_id0 * itv option) list option -> cloc option
+  val api_glue_cexp_assume_step_hc_fold :
+    cm_hc -> cfg -> (base_id0 -> bool) ->
+    (cm_state -> (((oracle * cloc option) * mval) * bool) option) list -> cm_state -> cm_state option
+  val api_glue_cexp_assign_hc_after_steps :
+    cm_hc -> cfg -> (base_id0 -> bool) -> (base_id0 -> mtyp option) -> bool ->
+    (cm_state -> (((oracle * cloc option) * mval) * bool) option) list ->
+    (cm_state -> ((oracle * cloc option) * bexp option) * dom_assigned_val) -> cm_state ->
+    cm_state option
+  val api_glue_dom_acsl_extension_hc : cm_hc -> cfg -> md_acsl_ext -> cm_state -> cm_state
+end
+
+(* What Frama-C links: the 33 values of Extract.v. *)
+module Core_check : MULTIDIM_GLUE_CORE = Multidim_glue_rocq
+
+(* What the differential harness links: every value of MULTIDIM_GLUE_DIFF and top. *)
+let () =
+  ignore Multidim_glue_diff_rocq.top;
+  ignore Multidim_glue_diff_rocq.api_mk_cfg;
+  ignore Multidim_glue_diff_rocq.api_mv_top;
+  ignore Multidim_glue_diff_rocq.api_mv_of_int;
+  ignore Multidim_glue_diff_rocq.api_mv_of_itv;
+  ignore Multidim_glue_diff_rocq.api_mv_of_bit;
+  ignore Multidim_glue_diff_rocq.api_mv_to_bit;
+  ignore Multidim_glue_diff_rocq.api_mv_to_integer;
+  ignore Multidim_glue_diff_rocq.api_mv_is_initialized;
+  ignore Multidim_glue_diff_rocq.api_mv_join;
+  ignore Multidim_glue_diff_rocq.api_mv_narrow;
+  ignore Multidim_glue_diff_rocq.api_glue_ityp_eval;
+  ignore Multidim_glue_diff_rocq.api_glue_be_eval;
+  ignore Multidim_glue_diff_rocq.api_glue_be_vars;
+  ignore Multidim_glue_diff_rocq.api_glue_be_linearity;
+  ignore Multidim_glue_diff_rocq.api_glue_co_eval_exp;
+  ignore Multidim_glue_diff_rocq.api_glue_guard_no_wrap;
+  ignore Multidim_glue_diff_rocq.api_glue_bound_of_exp_guarded;
+  ignore Multidim_glue_diff_rocq.api_glue_incr_of_exp_guarded;
+  ignore Multidim_glue_diff_rocq.api_glue_ao_in_bounds;
+  ignore Multidim_glue_diff_rocq.api_glue_add_index_checked;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_empty;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_singleton;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_of_var;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_bases;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_to_singleton;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_is_singleton;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_to_singleton_var;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_references;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_append_offset_checked;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_of_lval_var;
+  ignore Multidim_glue_diff_rocq.api_glue_cloc_of_lval_mem;
+  ignore Multidim_glue_diff_rocq.api_glue_mk_cm_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_ps_empty;
+  ignore Multidim_glue_diff_rocq.api_glue_ps_add_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_mem_vars;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_top;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_is_empty;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_cardinal;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_find_mem;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_find_refs;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_add_references;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_add_references_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_write_base;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_write_base_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_update_var_references;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_update_var_references_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_update_references;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_update_references_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_get;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_extract;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_set;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_set_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_replace;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_replace_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_erase;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_erase_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_reinforce;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_reinforce_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_segmentation_hint;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_segmentation_hint_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_remove;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_remove_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_set_tracking;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_set_tracking_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_filter_ps_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_is_included;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_is_included_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_join;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_join_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_widen;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_widen_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_narrow;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_narrow_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_overwrite;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_overwrite_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_overwrite_ps_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_assign;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_assign_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_assume;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_assume_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_start_call;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_start_call_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_finalize_call;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_finalize_call_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_enter_scope;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_enter_scope_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_leave_scope;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_leave_scope_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_array_partition;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_array_partition_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_eva_domain_scope;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_eva_domain_scope_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_memexec_reuse;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_memexec_reuse_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_bound_bounds;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_aoffset_of_raw;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_bits_pts;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_cloc_of_var_raw;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_cloc_of_mem_raw;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_cloc_of_bases;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_extract_lval;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_assume_step_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_assign_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_start_call_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_finalize_call_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_logic_assign_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_init_var_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_init_var_type_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_join_fast_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_widen_fast_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cm_narrow_fast_hc;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_cloc_of_mem_raw_opt;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_assume_step_hc_fold;
+  ignore Multidim_glue_diff_rocq.api_glue_cexp_assign_hc_after_steps;
+  ignore Multidim_glue_diff_rocq.api_glue_dom_acsl_extension_hc;
+  ignore Core_check.api_glue_cm_top;
+  print_endline "DIFF_HARNESS_OPS=116";
+  print_endline "FRAMA_C_FACING_OPS=33";
+  print_endline "  OCaml MULTIDIM_GLUE_CORE signature and MULTIDIM_GLUE_DIFF values checked."
+'''
+smoke_ml = '''
+let z = Z.of_int
+let z_of_string = Z.of_string
+let z_equal = Z.equal
+(* The smoke test runs on the harness module, which holds every definition of the module
+   Frama-C links (gate 4) and the operations below that no Frama-C file names. *)
+open Multidim_glue_diff_rocq
+
+let o_top _ = { min = None; max0 = None; rem = z 0; modu = z 1 }
+let cfg = api_mk_cfg false 8 (fun _ -> [])
+
+let () =
+  (* 1. Total oracle on AddrDiff *)
+  let ad = BEAddrDiff (z 10, [BEVar (z 0)], [BEConst (z 0)]) in
+  let _iv = api_glue_co_eval_exp o_top ad in
+  (* 2. Linearity on AddrDiff detects dependency on var 0 *)
+  (match api_glue_be_linearity (z 0) ad with
+   | Some k when z_equal k (z 1) -> ()
+   | _ -> failwith "linearity_addrof smoke failed");
+  (* 3. Unsigned wraparound guard blocks wrapping bound & incr *)
+  let wrap_e = BEAdd (IUnsigned (z 32), BEVar (z 0), BEConst (z_of_string "4294967295")) in
+  (match api_glue_bound_of_exp_guarded o_top wrap_e with
+   | None -> ()
+   | Some _ -> failwith "bound_unsigned_wrap smoke failed");
+  let decr_e = BESub (IUnsigned (z 32), BEVar (z 0), BEConst (z 1)) in
+  (match api_glue_incr_of_exp_guarded o_top (z 0) decr_e with
+   | None -> ()
+   | Some _ -> failwith "incr_unsigned_wrap smoke failed");
+  (* 4. Checked inner-array indexing rejects out-of-range p[5] on int[4][4] *)
+  let tint = TInt (z 32, true) in
+  let mat = TArr (TArr (tint, Some (z 4)), Some (z 4)) in
+  let m00 = AIndex (BConst (z 0), BConst (z 0), TArr (tint, Some (z 4)),
+              AIndex (BConst (z 0), BConst (z 0), tint, ANoOffset tint)) in
+  (match api_glue_add_index_checked o_top mat m00 (BConst (z 5)) with
+   | None -> ()
+   | Some _ -> failwith "add_index_checked smoke failed");
+  (match api_glue_add_index_checked o_top mat m00 (BConst (z 3)) with
+   | Some _ -> ()
+   | None -> failwith "add_index_checked valid smoke failed");
+  (* 5. Copy preserves referers, scope preserves referers, narrow preserves referers *)
+  let arr_t = TArr (tint, Some (z 10)) in
+  let arr_m = MArray (tint, (BConst (z 0), z 0),
+    [(MRaw BUninit, (BVar (z 0, z 0), z 0));
+     (MScalar (api_mv_of_int (z 7), tint), (BVar (z 0, z 1), z 0));
+     (MRaw BUninit, (BConst (z 10), z 0))], BUninit) in
+  let st = api_glue_cm_write_base api_glue_cm_top (z 1) arr_m in
+  let st_cp = api_glue_cm_replace cfg (fun _ -> false) o_top st
+    (api_glue_cloc_of_var (z 2) arr_t) (api_glue_cloc_of_var (z 1) arr_t) in
+  let refs_cp = api_glue_cm_find_refs st_cp (z 0) in
+  if not (List.exists (z_equal (z 2)) refs_cp) then failwith "copy_loses_referers smoke failed";
+  let st_sc = api_glue_cm_set_tracking st [z 1] in
+  let refs_sc = api_glue_cm_find_refs st_sc (z 0) in
+  if not (List.exists (z_equal (z 1)) refs_sc) then failwith "scope_drops_referers smoke failed";
+  let st_ov = api_glue_cm_overwrite cfg [z 0] st api_glue_cm_top in
+  if api_glue_mem_vars (api_glue_cm_find_mem st_ov (z 1)) <> [] then
+    failwith "memexec_stale_bounds smoke failed";
+  print_endline "  Smoke test passed: all 8 glue/guard fixes verified at runtime."
+'''
+
+[witnesses]
+mode = "apron_file"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "known_bugs_strict"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "MULTIDIM_GLUE_DIFF_REPORT"
+
+[report]
+schema = "nested"
+key_order = [
+  "track",
+  "tool",
+  "rocq_version",
+  "ocaml_version",
+  "status",
+  "gates_passed",
+  "gates_total",
+  "build_seconds",
+  "admitted_count",
+  "zarith_shim_sha256",
+  "theorems_total",
+  "lemmas_total",
+  "proved_statements_total",
+  "lines_total",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "lines_by_file",
+  "axiom_audit",
+  "extraction",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
+  "negative_witnesses",
+  "notes",
+]
+include_composition = false
+composition_include_siblings = false

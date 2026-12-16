@@ -1,0 +1,401 @@
+# Declarative Rocq 9.2 verification config for from-pdg-slicing-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "from-pdg-slicing-verified"
+rocq_files = [
+  "FpsBase.v",
+  "FpsFrom.v",
+  "FpsFromProof.v",
+  "FpsPdg.v",
+  "FpsSlicing.v",
+  "FpsImpactScope.v",
+  "NegativeWitnesses.v",
+  "FromPdgSlicingApi.v",
+  "FromPdgSlicingCompCertBridge.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort", "admit"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 4
+timeout_seconds = 1800
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = true
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+  "ProofIrrelevance.proof_irrelevance",
+]
+upstream_compcert_parameters = [
+  "Clight.extcall_sem",
+  "Events.builtin_enabled",
+  "Events.external_functions_sem",
+  "Events.inline_assembly_sem",
+  "Mem.mem_inj",
+]
+core_exempt_modules = ["FromPdgSlicingCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+FpsBase = "closed"
+FpsFrom = "closed"
+FpsFromProof = "closed"
+FpsPdg = "closed"
+FpsSlicing = "closed"
+FpsImpactScope = "closed"
+NegativeWitnesses = "closed"
+FromPdgSlicingApi = "closed"
+FromPdgSlicingCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "from_pdg_slicing_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/from_pdg_slicing_core_rocq.ml",
+  "extracted/from_pdg_slicing_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "from_pdg_slicing_core_rocq.mli",
+    "from_pdg_slicing_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_eval_expr",
+  "api_exec_stmt",
+  "api_from_stmt",
+  "api_from_dep_zone",
+  "api_from_array_init",
+  "api_from_prototype",
+  "api_from_compose",
+  "api_from_substitute",
+  "api_from_bind",
+  "api_from_recursive",
+  "api_callwise_indirect_merge",
+  "api_callwise_return",
+  "api_cfg_preds",
+  "api_pdom_compute",
+  "api_ctrl_dpd",
+  "api_pdg_state_merge",
+  "api_pdg_write_range",
+  "api_pdg_backward_slice",
+  "api_pdg_forward_impact",
+  "api_pdg_call_ctrl_edges",
+  "api_pdg_spec_ret_deps",
+  "api_pdg_nodes_at_stmt",
+  "api_pdg_sig_merge",
+  "api_mark_make",
+  "api_mark_is_data",
+  "api_mark_is_addr",
+  "api_mark_merge",
+  "api_mark_minus",
+  "api_slice_stmt",
+  "api_needed_vars",
+  "api_prune_call_params",
+  "api_prune_globals",
+  "api_sparecode_annot_visible",
+  "api_slicing_propagate_inimpl",
+  "api_slice_rd_zone",
+  "api_postcond_visible",
+  "api_impact_filter",
+  "api_impact_add_todo",
+  "api_impact_downward_inimpl",
+  "api_impact_call_out",
+  "api_impact_outputs",
+  "api_datascope_transfer",
+  "api_datascope_rm_asserts",
+  "api_zones_compound_init",
+  "api_zones_process_call",
+  "api_zones_combine",
+  "api_defs_ascend",
+  "api_from_array_init_upstream",
+  "api_from_prototype_upstream",
+  "api_from_recursive_upstream",
+  "api_from_bind_upstream",
+  "api_callwise_indirect_merge_upstream",
+  "api_callwise_return_upstream",
+  "api_cfg_preds_upstream",
+  "api_pdg_init_upstream",
+  "api_pdg_call_ctrl_edges_upstream",
+  "api_pdg_spec_ret_deps_upstream",
+  "api_pdg_nodes_at_stmt_upstream",
+  "api_pdg_sig_merge_upstream",
+  "api_prune_call_params_upstream",
+  "api_sparecode_annot_visible_upstream",
+  "api_slicing_propagate_inimpl_upstream",
+  "api_slice_rd_zone_upstream",
+  "api_postcond_visible_upstream",
+  "api_mark_is_data_upstream",
+  "api_mark_is_addr_upstream",
+  "api_impact_filter_upstream",
+  "api_impact_downward_inimpl_upstream",
+  "api_impact_add_todo_upstream",
+  "api_impact_call_out_upstream",
+  "api_datascope_rm_asserts_upstream",
+  "api_datascope_bw_transfer_upstream",
+  "api_zones_compound_init_upstream",
+  "api_zones_process_call_upstream",
+  "api_zones_combine_upstream",
+]
+api_v_file = "FromPdgSlicingApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open From_pdg_slicing_core_rocq
+
+let z = BigZ.of_int
+let no_vol _ = false
+let z_mem_l x zs = List.exists (fun y -> BigZ.equal x y) zs
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* FPS-01: array CompoundInit *)
+  let inits = [ (0, EVar (z 1)); (1, EConst (z 0)) ] in
+  (match api_from_array_init no_vol [] (z 10) 2 inits (FM_Map []) with
+   | FM_Map m -> check "FPS-01 fixed" (z_mem_l (z 1) (api_from_dep_zone no_vol m (z 10)))
+   | _ -> check "FPS-01 fixed map" false);
+  (match api_from_array_init_upstream no_vol [] (z 10) 2 inits (FM_Map []) with
+   | FM_Map m -> check "FPS-01 upstream" (not (z_mem_l (z 1) (api_from_dep_zone no_vol m (z 10))))
+   | _ -> check "FPS-01 upstream map" false);
+  (* FPS-02: prototype assigns overlap *)
+  let cs = [ { ac_over = [ z 1 ]; ac_under = [ z 1 ]; ac_from = [ z 4 ] };
+             { ac_over = [ z 1; z 2 ]; ac_under = []; ac_from = [ z 3 ] } ] in
+  (match api_from_prototype no_vol cs with
+   | FM_Map m -> check "FPS-02 fixed" (z_mem_l (z 3) (api_from_dep_zone no_vol m (z 1)))
+   | _ -> check "FPS-02 fixed map" false);
+  (match api_from_prototype_upstream cs with
+   | FM_Map m -> check "FPS-02 upstream" (not (z_mem_l (z 3) (api_from_dep_zone no_vol m (z 1))))
+   | _ -> check "FPS-02 upstream map" false);
+  (* FPS-03: recursion *)
+  let bs = { fs_mem = FM_Top; fs_ret = { d_data = [ z 2 ]; d_indirect = [] } } in
+  check "FPS-03 fixed" ((api_from_recursive true bs).fs_mem = FM_Top);
+  check "FPS-03 upstream" ((api_from_recursive_upstream true bs).fs_mem <> FM_Top);
+  (* FPS-04: volatile strong update *)
+  let is_v l = BigZ.equal l (z 1) in
+  (match api_from_bind is_v true (FM_Map []) [ z 1 ] { d_data = []; d_indirect = [] } with
+   | FM_Map m -> check "FPS-04 fixed" (z_mem_l (z 1) (api_from_dep_zone is_v m (z 1)))
+   | _ -> check "FPS-04 fixed map" false);
+  (* FPS-05: callwise *)
+  let callees = [ ([ (z 101, { d_data = [ z 1 ]; d_indirect = [] }) ], { d_data = [ z 101 ]; d_indirect = [] });
+                  ([ (z 102, { d_data = [ z 2 ]; d_indirect = [] }) ], { d_data = [ z 102 ]; d_indirect = [] }) ] in
+  let cw_fix = api_callwise_indirect_merge callees in
+  let cw_up = api_callwise_indirect_merge_upstream callees in
+  check "FPS-05 fixed" (not (z_mem_l (z 101) cw_fix.d_data));
+  check "FPS-05 upstream" (z_mem_l (z 101) cw_up.d_data);
+  check "FPS-05 nonterm fixed" ((api_callwise_return false (FM_Map []) { d_data = []; d_indirect = [] }).fs_mem = FM_Bottom);
+  check "FPS-05 nonterm upstream" ((api_callwise_return_upstream true false (FM_Map []) { d_data = []; d_indirect = [] }).fs_mem <> FM_Bottom);
+  (* FPS-06: PDG postdom preds *)
+  let g = { cfg_nodes = [ z 1; z 2; z 3; z 4 ]; cfg_exit = z 4;
+            cfg_edges = [ (z 1, z 2); (z 1, z 3); (z 2, z 2); (z 2, z 4); (z 3, z 4) ] } in
+  check "FPS-06 fixed" (z_mem_l (z 1) (api_cfg_preds g (z 2)));
+  check "FPS-06 upstream" (not (z_mem_l (z 1) (api_cfg_preds_upstream (fun u -> BigZ.equal u (z 2)) (fun u -> if BigZ.equal u (z 2) then [ z 2 ] else []) g (z 2))));
+  (* FPS-07..11: PDG init, call_ctrl, spec_ret, block_after, sig_merge *)
+  (match api_pdg_write_range no_vol (z 5) (z 10) 2 (PS_State ([], [])) with
+   | PS_State (m, _) -> check "FPS-07 fixed" (List.exists (fun (k, ns) -> BigZ.equal k (z 11) && z_mem_l (z 5) ns) m)
+   | _ -> check "FPS-07 fixed st" false);
+  check "FPS-08 fixed" (List.length (api_pdg_call_ctrl_edges (z 10) [ z 7 ] [ z 4 ]) = 2);
+  check "FPS-08 upstream" (api_pdg_call_ctrl_edges_upstream (z 10) [ z 7 ] [ z 4 ] = []);
+  let pre_st = PS_State ([], []) in
+  let post_st = PS_State ([ (z 1, [ z 4 ]) ], [ z 1 ]) in
+  check "FPS-09 fixed" (z_mem_l (z 1) (snd (api_pdg_spec_ret_deps pre_st post_st [ z 1 ])));
+  check "FPS-09 upstream" (not (z_mem_l (z 1) (snd (api_pdg_spec_ret_deps_upstream pre_st post_st [ z 1 ]))));
+  let st_pre = PS_State ([ (z 1, [ z 2 ]) ], [ z 1 ]) in
+  let st_ex = PS_State ([ (z 1, [ z 5 ]) ], [ z 1 ]) in
+  check "FPS-10 fixed" (z_mem_l (z 5) (api_pdg_nodes_at_stmt false st_pre [ st_ex ] (z 1)));
+  check "FPS-10 upstream" (not (z_mem_l (z 5) (api_pdg_nodes_at_stmt_upstream false st_pre [ st_ex ] (z 1))));
+  let sg1 = { ps_in_params = []; ps_outputs = []; ps_implicit_inputs = [ ([ z 1 ], true) ] } in
+  let sg2 = { ps_in_params = []; ps_outputs = []; ps_implicit_inputs = [] } in
+  check "FPS-11 fixed" (List.length (api_pdg_sig_merge sg1 sg2).ps_implicit_inputs = 1);
+  check "FPS-11 upstream" (api_pdg_sig_merge_upstream sg1 sg2 = None);
+  (* FPS-12..15: Slicing & Sparecode *)
+  let fl_fp = { fsf_addr_taken = true; fsf_is_extern = false; fsf_is_main = false; fsf_use_spec = false } in
+  check "FPS-12 fixed" (List.length (api_prune_call_params fl_fp [ true; false ] [ z 10; z 20 ]) = 2);
+  check "FPS-12 upstream" (List.length (api_prune_call_params_upstream fl_fp [ true; false ] [ z 10; z 20 ]) = 1);
+  check "FPS-13 fixed" (not (api_sparecode_annot_visible false true false));
+  check "FPS-13 upstream" (api_sparecode_annot_visible_upstream false true false);
+  check "FPS-14 fixed" (z_mem_l (z 1) (api_slicing_propagate_inimpl [] [ z 1 ]));
+  check "FPS-14 upstream" (not (z_mem_l (z 1) (api_slicing_propagate_inimpl_upstream [] [ z 1 ])));
+  let m_d = api_mark_make false true false in
+  check "FPS-15 fixed" (api_mark_is_data m_d && not (api_mark_is_addr m_d));
+  check "FPS-15 upstream" (not (api_mark_is_data_upstream m_d) && api_mark_is_addr_upstream m_d);
+  check "FPS-15 rd fixed" (z_mem_l (z 1) (api_slice_rd_zone (RW_Return (Some [ z 1 ]))));
+  check "FPS-15 rd upstream" (not (z_mem_l (z 1) (api_slice_rd_zone_upstream (RW_Return (Some [ z 1 ])))));
+  check "FPS-15 postcond fixed" (not (api_postcond_visible None (fun _ -> false)));
+  check "FPS-15 postcond upstream" (api_postcond_visible_upstream None (fun _ -> false));
+  (* FPS-16..20: Impact & Scope *)
+  check "FPS-16 fixed" (api_impact_filter (INK_InCtrl (z 2)) [ z 1 ]);
+  check "FPS-16 upstream" (not (api_impact_filter_upstream (INK_InCtrl (z 2)) [ z 1 ]));
+  check "FPS-17 fixed" (z_mem_l (z 1) (api_impact_downward_inimpl [ z 1 ] [ z 1 ]));
+  check "FPS-17 upstream" (not (z_mem_l (z 1) (api_impact_downward_inimpl_upstream false [ z 1 ] [ z 1 ])));
+  let tm_f = api_impact_add_todo (api_impact_add_todo [] (z 20) false [ z 1 ]) (z 20) false [ z 2 ] in
+  let tm_u = api_impact_add_todo_upstream (api_impact_add_todo_upstream [] (z 20) false [ z 1 ]) (z 20) false [ z 2 ] in
+  check "FPS-18 fixed" (List.exists (fun (k, e) -> BigZ.equal k (z 20) && z_mem_l (z 1) e.te_zone && z_mem_l (z 2) e.te_zone) tm_f);
+  check "FPS-18 upstream" (List.exists (fun (k, e) -> BigZ.equal k (z 20) && not (z_mem_l (z 1) e.te_zone)) tm_u);
+  check "FPS-18 call_out upstream" (api_impact_call_out_upstream None [ z 1 ] = None);
+  check "FPS-19 fixed" (not (api_datascope_rm_asserts no_vol (SAsm ([ z 1 ], z (-2))) None (z 1) (z 1) None (z 1) (z 1)));
+  check "FPS-19 upstream" (api_datascope_rm_asserts_upstream no_vol (SAsm ([ z 1 ], z (-2))) None (z 1) (z 1) None (z 1) (z 1));
+  check "FPS-20 fixed" (z_mem_l (z 1) (api_zones_compound_init (z 10) [ (0, EVar (z 1)); (1, EConst (z 0)) ] [ z 10 ]));
+  check "FPS-20 upstream" (not (z_mem_l (z 1) (api_zones_compound_init_upstream (z 10) [ z 10 ] [ (0, EVar (z 1)); (1, EConst (z 0)) ] [ z 10 ])));
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml FROM_PDG_SLICING_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+fail_on_unbacked_bugs = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "FPS_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "from_pdg_slicing_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "from_pdg_slicing_build_warning_count"
+extracted_files = [
+  "extracted/from_pdg_slicing_core_rocq.ml",
+  "extracted/from_pdg_slicing_core_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "FromPdgSlicingCompCertBridge.v"
+module = "FromPdgSlicingCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_from_pdg_slicing"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Maps}, compcert.common.{AST,Values,Events,Memory}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"

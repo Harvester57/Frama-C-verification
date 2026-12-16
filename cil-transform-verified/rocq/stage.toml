@@ -1,0 +1,408 @@
+# Declarative Rocq 9.2 verification config for cil-transform-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "cil-transform-verified"
+rocq_files = [
+  "CtTypes.v",
+  "CtLang.v",
+  "CtLower.v",
+  "CtUnroll.v",
+  "CtUnrollAnnot.v",
+  "CtSwitch.v",
+  "CtInline.v",
+  "CtSpecialFloat.v",
+  "CtOneret.v",
+  "CtMerge.v",
+  "CtScoped.v",
+  "CtClone.v",
+  "CtApi.v",
+  "NegativeWitnesses.v",
+  "CilTransformCompCertBridge.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 4
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["CilTransformCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+CtTypes = "closed"
+CtLang = "closed"
+CtLower = "closed"
+CtUnroll = "closed"
+CtUnrollAnnot = "closed"
+CtSwitch = "closed"
+CtInline = "closed"
+CtSpecialFloat = "closed"
+CtOneret = "closed"
+CtMerge = "closed"
+CtScoped = "closed"
+CtClone = "closed"
+CtApi = "closed"
+NegativeWitnesses = "closed"
+CilTransformCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "cil_transform_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/cil_transform_core_rocq.ml",
+  "extracted/cil_transform_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "float_shim.ml"],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "cil_transform_core_rocq.mli",
+    "cil_transform_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_tmp",
+  "api_conv",
+  "api_uac",
+  "api_binop_eval",
+  "api_run",
+  "api_asg_src",
+  "api_lower",
+  "api_lower_upstream",
+  "api_collapse",
+  "api_collapse_upstream",
+  "api_asgop_src",
+  "api_lower_asgop",
+  "api_postinc_src",
+  "api_lower_postinc",
+  "api_unroll",
+  "api_entry",
+  "api_entry_upstream",
+  "api_inv_obligations",
+  "api_inv_obligations_upstream",
+  "api_copy_name",
+  "api_copy_name_upstream",
+  "api_retarget",
+  "api_retarget_upstream",
+  "api_labelled",
+  "api_dispatch",
+  "api_dispatch_upstream",
+  "api_eval_pred",
+  "api_inline_pred",
+  "api_inline_pred_upstream",
+  "api_inline_requires",
+  "api_inline_requires_upstream",
+  "api_sf",
+  "api_sf_upstream",
+  "api_sf_pre",
+  "api_sf_allowed",
+  "api_sf_no_special",
+  "api_oneret",
+  "api_resolve_sep",
+  "api_merge",
+  "api_rename_ref",
+  "api_lookup",
+  "api_keep_closure",
+]
+api_v_file = "CtApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Cil_transform_core_rocq
+let z = BigZ.of_int
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+let zl l = List.map z l
+let obs_eq r l = match r with Some ((_, v), _) -> List.length v = List.length l && List.for_all2 BigZ.equal v (zl l) | None -> false
+let () =
+  (* 1. cond_assign_tresult (#243) *)
+  let tl = [ (z 1, KLong) ] in
+  let r = RCond (PConst (z 1, KInt), RPure (PConst (z (-1), KInt)), RPure (PConst (z 0, KUInt))) in
+  (match api_asg_src tl [] (z 1) r [] [ z 1 ] with
+   | Some (v, _) -> check "cond src" (List.for_all2 BigZ.equal v [ BigZ.of_string "4294967295" ])
+   | None -> check "cond src defined" false);
+  check "cond verified" (match api_run tl [] 10 (api_lower tl (z 1) r) [] [ z 1 ] with
+                         | Some ((ONormal, [ v ]), _) -> BigZ.equal v (BigZ.of_string "4294967295") | _ -> false);
+  check "cond upstream" (obs_eq (api_run tl [] 10 (api_lower_upstream tl (z 1) r) [] [ z 1 ]) [ -1 ]);
+  (* 2. bool_call_collapse (#244) -- no manual api_tmp entries in tenv needed *)
+  let tb = [ (z 1, KBool) ] in
+  let rc = RCall (z 7, [], KUChar) in
+  check "bool src" (match api_asg_src tb [ z 2 ] (z 1) rc [] [ z 1 ] with Some (v, _) -> List.for_all2 BigZ.equal v [ z 1 ] | None -> false);
+  check "bool verified" (obs_eq (api_run tb [ z 2 ] 10 (api_lower tb (z 1) rc) [] [ z 1 ]) [ 1 ]);
+  check "bool upstream" (obs_eq (api_run tb [ z 2 ] 10 (api_lower_upstream tb (z 1) rc) [] [ z 1 ]) [ 2 ]);
+  check "collapse" (api_collapse_upstream KBool KUChar && not (api_collapse KBool KUChar) && api_collapse KUChar KUChar);
+  (* 3. compound assignment and postfix on _Bool and KUInt -> KLong (no manual tmp in tenv) *)
+  check "bool +=" (match api_asgop_src [ (z 1, KBool) ] OAdd (z 1) (PConst (z 2, KInt)) [ (z 1, z 1) ] [ z 1 ] with
+                   | Some [ v ] -> BigZ.equal v (z 1) | _ -> false);
+  check "bool += lowered" (obs_eq (api_run [ (z 1, KBool) ] [] 5 (api_lower_asgop OAdd (z 1) (PConst (z 2, KInt))) [ (z 1, z 1) ] [ z 1 ]) [ 1 ]);
+  let tp = [ (z 1, KBool); (z 2, KInt) ] in
+  check "postinc src" (match api_postinc_src tp (z 2) (z 1) (z (-1)) [ (z 1, z 0) ] [ z 1; z 2 ] with
+                       | Some [ a; b ] -> BigZ.equal a (z 1) && BigZ.equal b (z 0) | _ -> false);
+  check "postinc lowered" (obs_eq (api_run tp [] 10 (api_lower_postinc tp (z 2) (z 1) (z (-1))) [ (z 1, z 0) ] [ z 1; z 2 ]) [ 1; 0 ]);
+  let tu_pi = [ (z 1, KUInt); (z 2, KLong) ] in
+  check "postinc uint->long"
+    (match api_run tu_pi [] 5 (api_lower_postinc tu_pi (z 2) (z 1) (z 1))
+             [ (z 1, BigZ.of_string "3000000000") ] [ z 1; z 2 ] with
+     | Some ((ONormal, [ a; b ]), _) ->
+         BigZ.equal a (BigZ.of_string "3000000001") && BigZ.equal b (BigZ.of_string "3000000000")
+     | _ -> false);
+  check "conv" (BigZ.equal (api_conv KUChar (z 300)) (z 44) && api_uac KInt KUInt = KUInt);
+  (* 4. unrolling with break / continue *)
+  let x = z 3 in
+  let body = [ ([], SIf (PBin (OGe, pVar x, PConst (z 5, KInt)), SBreak, SSkip));
+               ([], SSet (x, PConst (z 0, KInt), PBin (OAdd, pVar x, PConst (z 1, KInt))));
+               ([], SIf (PBin (OEq, pVar x, PConst (z 2, KInt)), SContinue, SSkip)) ] in
+  let l = SLoop body in
+  List.iter (fun k ->
+      check ("unroll " ^ string_of_int k)
+        (api_run [] [] 200 (api_unroll k (z 90) (z 91) body) [] [ x ] = api_run [] [] 200 l [] [ x ]))
+    [ 0; 1; 2; 3; 7 ];
+  check "loop result" (obs_eq (api_run [] [] 200 l [] [ x ]) [ 5 ]);
+  (* 5. simplify_cfg_default (#245) *)
+  let items = [ [ LCase (z 1); LDefault ]; [ LCase (z 2) ] ] in
+  check "dispatch upstream" (api_dispatch_upstream items (z 2) = Some 0);
+  check "dispatch verified" (api_dispatch items (z 2) = Some 1 && api_dispatch items (z 9) = Some 0);
+  (* 6. ulevel annotations (#246, #250, #251, #252) *)
+  let tr k = z k in
+  check "entry" (BigZ.equal (api_entry_upstream tr 2 5) (z 2) && BigZ.equal (api_entry tr 2 5) (z 0));
+  let inv v = BigZ.leq (z 2) v in
+  check "invariant" (api_inv_obligations_upstream inv tr 2 10 && not (api_inv_obligations inv tr 2 10));
+  let sc = [ (z 7, Some (z 4)) ] in
+  check "copy name upstream" (api_copy_name_upstream sc (z 7) (z 4) = (z 7, Some (z 4)));
+  check "copy name verified" (not (List.mem (api_copy_name sc (z 7) (z 4)) sc));
+  let s = { ls_labels = [ (z 1, [ z 5 ]) ]; ls_gotos = [] } in
+  check "retarget" (not (api_labelled (api_retarget_upstream s (z 1) (z 2) [ z 1 ]))
+                    && api_labelled (api_retarget s (z 1) (z 2) [ z 1 ]));
+  (* 7. inline (#247, #253) *)
+  let p = AEq (TAt (z 1, APre), TConst (z 0)) in
+  let env l _ = match l with APre -> z 0 | ALab k when BigZ.equal k (z 9) -> z 5 | _ -> z 6 in
+  check "inline pre upstream" (api_eval_pred env (api_inline_pred_upstream (z 9) p));
+  check "inline pre verified" (not (api_eval_pred env (api_inline_pred (z 9) p)));
+  let rq = [ ANot (AEq (TAt (z 2, AHere), TConst (z 0))) ] in
+  let env0 _ _ = z 0 in
+  check "inline req" (api_inline_requires_upstream (z 9) rq = []
+                      && not (List.for_all (api_eval_pred env0) (api_inline_requires (z 9) rq)));
+  (* 8. special float (#248, #249) *)
+  let bn = { b_assumes = (fun v -> BigZ.lt v (z 0)); b_requires = [ (fun v -> BigZ.lt (z (-10)) v) ];
+             b_special = true; b_assigns = None } in
+  let bo = { b_assumes = (fun v -> BigZ.leq (z 0) v); b_requires = []; b_special = false; b_assigns = None } in
+  let c = { c_requires = []; c_assigns = None; c_bhvs = [ bn; bo ]; c_cd = false } in
+  check "sf req" (api_sf_pre (api_sf_upstream c) (z (-20)) && not (api_sf_pre c (z (-20)))
+                  && not (api_sf_pre (api_sf c) (z (-20))));
+  let bog = { bo with b_assigns = Some [ z 3 ] } in
+  let bn2 = { bn with b_requires = [] } in
+  let c2 = { c_requires = []; c_assigns = Some []; c_bhvs = [ bn2; bog ]; c_cd = true } in
+  check "sf assigns" (api_sf_allowed (api_sf_upstream c2) (z 1) (z 3) && not (api_sf_allowed c2 (z 1) (z 3))
+                      && not (api_sf_allowed (api_sf c2) (z 1) (z 3)));
+  check "sf no special" (api_sf_no_special c (z 1) && not (api_sf_no_special c (z (-1))));
+  check "binop" (api_binop_eval ODiv KInt (z 7) KInt (z 0) = None);
+  (* 9. oneret *)
+  let rv = z 50 in
+  let tr = [ (rv, KUChar) ] in
+  let sb = SIf (PBin (OLt, pVar (z 4), PConst (z 0, KInt)),
+                SReturn (Some (PConst (z 300, KInt))), SReturn (Some (PConst (z 7, KInt)))) in
+  check "oneret" (match api_run tr [] 20 (api_oneret rv (z 77) sb) [ (z 4, z (-1)) ] [] with
+                  | Some ((OReturn (Some v), _), _) -> BigZ.equal v (z 44) | _ -> false);
+  (* 10. merge and rmtmps *)
+  let tu1 = [ { g_name = z 1; g_static = true; g_def = GTentative };
+              { g_name = z 1; g_static = true; g_def = GInit (z 10) };
+              { g_name = z 2; g_static = false; g_def = GTentative } ] in
+  let tu2 = [ { g_name = z 1; g_static = true; g_def = GInit (z 20) }; { g_name = z 2; g_static = false; g_def = GInit (z 5) } ] in
+  let pr = [ tu1; tu2 ] in
+  let m = api_merge pr in
+  List.iter (fun (i, x) ->
+      check "merge" (api_lookup m (api_rename_ref pr i (z x)) = api_resolve_sep pr i (z x)))
+    [ (0, 1); (1, 1); (0, 2); (1, 2); (0, 3) ];
+  check "statics" (api_resolve_sep pr 0 (z 1) = Some (z 10) && api_resolve_sep pr 1 (z 1) = Some (z 20));
+  let g = [ (z 1, [ z 2 ]); (z 2, [ z 3 ]); (z 3, []); (z 4, [ z 1 ]) ] in
+  (match api_keep_closure 10 g [ z 1 ] with
+   | Some k -> check "rmtmps" (List.mem (z 3) k && not (List.mem (z 4) k))
+   | None -> check "rmtmps converged" false);
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml CIL_TRANSFORM_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+fail_on_unbacked_bugs = false
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "CT_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "cil_transform_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "cil_transform_build_warning_count"
+extracted_files = [
+  "extracted/cil_transform_core_rocq.ml",
+  "extracted/cil_transform_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "CilTransformCompCertBridge.v"
+module = "CilTransformCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_cil_transform"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,AST,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"

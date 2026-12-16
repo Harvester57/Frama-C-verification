@@ -1,0 +1,316 @@
+# Declarative Rocq 9.2 verification config for taint-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "taint-verified"
+rocq_files = [
+  "TaintZone.v",
+  "TaintTypes.v",
+  "TaintState.v",
+  "TaintDomain.v",
+  "TaintEngineHooks.v",
+  "TaintCexp.v",
+  "TaintApi.v",
+  "TaintCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+  "ExtractDiff.v",
+]
+write_failure_report = false
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "taint"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[[build.deps]]
+dir = "../../hptmap-verified/rocq"
+subdir = "hptmap"
+env_var = "HPTMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[assumptions]
+mode = "two_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["TaintCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[extraction]
+core_module = "taint_core_rocq"
+diff_module = "taint_diff_rocq"
+compare_committed = false
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = true
+alpha_rename_diff = false
+split_module_headers = true
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/taint_core_rocq.ml",
+  "extracted/taint_core_rocq.mli",
+  "extracted/taint_diff_rocq.ml",
+  "extracted/taint_diff_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "taint_core_rocq.mli",
+    "taint_core_rocq.ml",
+    "taint_diff_rocq.mli",
+    "taint_diff_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+exported_ops_from_parity = "diff_operations"
+mli_module = "taint_diff_rocq"
+sig_check_ml = '''
+module type TAINT_CORE = sig
+  open Taint_core_rocq
+  val insert_itv :
+    Zarith_shim.z -> Zarith_shim.z -> (Zarith_shim.z * Zarith_shim.z) list ->
+    (Zarith_shim.z * Zarith_shim.z) list
+  val api_z_bottom : tzone
+  val api_z_top : tzone
+  val api_z_inject : base_id0 -> int_intervals -> tzone
+  val api_zone_memb : tzone -> base_id0 -> Zarith_shim.z -> bool
+  val api_ss_empty : stmt_set
+  val api_ts_empty : single_taint_state
+  val api_ts_intersects : single_taint_state -> tzone -> bool
+  val api_ts_filter_memexec : base_id0 list -> single_taint_state -> single_taint_state
+  val api_ts_reuse_memexec : base_id0 list -> single_taint_state -> single_taint_state -> single_taint_state
+  val api_mt_empty : multi_taint_state
+  val api_mt_top : multi_taint_state
+  val api_mt_relate : base_id0 list -> multi_taint_state -> base_set0
+  val api_memexec_extend_bases : base_id0 list -> base_id0 list -> base_id0 list
+  val api_partitions_must_merge : (stmt_id -> stmt_id -> bool) -> stmt_id -> stmt_id list list -> bool
+  val api_tz_add_hc : taint_hc_hooks -> base_id0 -> int_intervals -> tzone -> tzone
+  val api_tz_to_list : tzone -> (base_id0 * int_intervals) list option
+  val api_ss_elements : stmt_set -> stmt_id list
+  val api_mt_all_assumes : multi_taint_state -> stmt_id list list
+  val api_mt_bindings : multi_taint_state -> (taint_ns * single_taint_state) list option
+  val api_mt_join_hc : taint_hc_hooks -> multi_taint_state -> multi_taint_state -> multi_taint_state
+  val api_mt_widen_hc : taint_hc_hooks -> multi_taint_state -> multi_taint_state -> multi_taint_state
+  val api_mt_narrow_hc : taint_hc_hooks -> multi_taint_state -> multi_taint_state -> multi_taint_state
+  val api_mt_is_included_hc : taint_hc_hooks -> multi_taint_state -> multi_taint_state -> bool
+  val api_mt_filter_hc : taint_hc_hooks -> base_id0 list -> multi_taint_state -> multi_taint_state
+  val api_mt_reuse_hc :
+    taint_hc_hooks -> base_id0 list -> multi_taint_state -> multi_taint_state -> multi_taint_state
+  val api_mt_start_call_hc :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone -> (tzone * deps) list ->
+    multi_taint_state -> multi_taint_state
+  val api_mt_finalize_call_hc : taint_hc_hooks -> multi_taint_state -> multi_taint_state -> multi_taint_state
+  val api_mt_start_recursive_call_hc :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone -> (base_id0 * base_id0) list ->
+    (tzone * deps) list -> multi_taint_state -> multi_taint_state
+  val api_mt_finalize_recursive_call_hc :
+    taint_hc_hooks -> (base_id0 * base_id0) list -> base_id0 list -> multi_taint_state -> multi_taint_state ->
+    multi_taint_state
+  val api_mt_enter_scope_hc : taint_hc_hooks -> bool -> tzone list -> multi_taint_state -> multi_taint_state
+  val api_mt_leave_scope_hc : taint_hc_hooks -> bool -> base_id0 list -> multi_taint_state -> multi_taint_state
+  val api_mt_acsl_taint_hc :
+    taint_hc_hooks -> taint_ns list -> acsl_taint_kind -> tzone -> multi_taint_state -> multi_taint_state
+  val api_mt_assign_interference_hc :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone -> lval_info -> deps ->
+    multi_taint_state -> bool * bool
+  val api_mt_assume_interference_hc :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> stmt_id -> tzone -> multi_taint_state -> bool
+  val api_join_auto_target : auto_target -> auto_target -> auto_target
+  val api_mt_apply_auto_taint_hc :
+    taint_hc_hooks -> model_env -> taint_ns -> auto_target -> multi_taint_state -> multi_taint_state
+  val api_eval_taint_pred_hc : taint_hc_hooks -> multi_taint_state -> taint_pred -> taint_truth
+  val api_reduce_taint_pred_hc : taint_hc_hooks -> bool -> taint_pred -> multi_taint_state -> multi_taint_state
+  val api_mt_assign_hc_opt :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> ((stmt_id * lval_info) * deps) option ->
+    multi_taint_state -> multi_taint_state
+  val api_mt_assume_hc_opt :
+    taint_hc_hooks -> (stmt_id -> stmt_id -> bool) -> (stmt_id * tzone) option -> multi_taint_state ->
+    multi_taint_state
+  val api_mt_logic_assign_deps_hc_opt :
+    taint_hc_hooks -> (((logic_dep_item list * tzone option) * tzone) * multi_taint_state) option ->
+    multi_taint_state -> multi_taint_state
+end
+
+(* What Frama-C links: the 42 roots of Extract.v. *)
+module Core_check : TAINT_CORE = Taint_core_rocq
+
+(* What the differential harness links: the roots of ExtractDiff.v. *)
+module M = Taint_diff_rocq
+
+let () =
+  ignore Core_check.api_mt_empty;
+  ignore M.api_exported_ops;
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("FRAMA_C_FACING_OPS=" ^ string_of_int 42);
+  print_endline "OCaml TAINT_CORE and TAINT_DIFF interfaces + compilation check passed."
+'''
+
+[witnesses]
+mode = "bug_diff"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "none"
+diff_report_path = "../diff/diff_report.json"
+
+[witnesses.static_witnesses]
+bug_taint_recursive_unscope_drops_caller_taint = "refuted"
+bug_taint_memexec_acsl_taint_dropped = "refuted"
+bug_taint_is_included_ignores_assume_stmts = "refuted"
+bug_taint_start_call_ignores_callee_fnptr = "refuted"
+bug_taint_logic_assign_drops_control_and_lhs_taint = "refuted"
+bug_taint_logic_assign_misclassifies_indirect_as_direct = "refuted"
+bug_taint_auto_taint_arg_only_first_byte = "refuted"
+bug_taint_slevel_one_sided_branch_drops_taint = "refuted"
+
+[witnesses.static_details]
+bug_taint_recursive_unscope_drops_caller_taint = { diff_report_id = "bug_taint_recursive_unscope_drops_caller_taint", refutations = ["refute_buggy_taint_recursive_unscope_drops_caller_taint"], fixed_theorems = ["fixed_taint_recursive_unscope_drops_caller_taint_satisfies_spec"] }
+bug_taint_memexec_acsl_taint_dropped = { diff_report_id = "bug_taint_memexec_acsl_taint_dropped", refutations = ["refute_buggy_taint_memexec_acsl_taint_dropped"], fixed_theorems = ["fixed_taint_memexec_acsl_taint_dropped_satisfies_spec"] }
+bug_taint_is_included_ignores_assume_stmts = { diff_report_id = "bug_taint_is_included_ignores_assume_stmts", refutations = ["refute_buggy_taint_is_included_ignores_assume_stmts"], fixed_theorems = ["fixed_taint_is_included_ignores_assume_stmts_satisfies_spec"] }
+bug_taint_start_call_ignores_callee_fnptr = { diff_report_id = "bug_taint_start_call_ignores_callee_fnptr", refutations = ["refute_buggy_taint_start_call_ignores_callee_fnptr"], fixed_theorems = ["fixed_taint_start_call_ignores_callee_fnptr_satisfies_spec"] }
+bug_taint_logic_assign_drops_control_and_lhs_taint = { diff_report_id = "bug_taint_logic_assign_drops_control_and_lhs_taint", refutations = ["refute_buggy_taint_logic_assign_drops_control_and_lhs_taint"], fixed_theorems = ["fixed_taint_logic_assign_drops_control_and_lhs_taint_satisfies_spec"] }
+bug_taint_logic_assign_misclassifies_indirect_as_direct = { diff_report_id = "bug_taint_logic_assign_misclassifies_indirect_as_direct", refutations = ["refute_buggy_taint_logic_assign_misclassifies_indirect_as_direct"], fixed_theorems = ["fixed_taint_logic_assign_misclassifies_indirect_as_direct_satisfies_spec"] }
+bug_taint_auto_taint_arg_only_first_byte = { diff_report_id = "bug_taint_auto_taint_arg_only_first_byte", refutations = ["refute_buggy_taint_auto_taint_arg_only_first_byte"], fixed_theorems = ["fixed_taint_auto_taint_arg_only_first_byte_satisfies_spec"] }
+bug_taint_slevel_one_sided_branch_drops_taint = { diff_report_id = "bug_taint_slevel_one_sided_branch_drops_taint", refutations = ["refute_buggy_taint_slevel_one_sided_branch_drops_taint"], fixed_theorems = ["fixed_taint_slevel_one_sided_branch_drops_taint_satisfies_spec"] }
+
+[report]
+schema = "early_flat"
+key_order = [
+  "track",
+  "tool",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "allowed_stdlib_reals_axioms",
+  "unexpected_axioms",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "negative_witness_details",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
+  "extracted_files",
+]
+extracted_files = [
+  "extracted/taint_core_rocq.ml",
+  "extracted/taint_core_rocq.mli",
+  "extracted/taint_diff_rocq.ml",
+  "extracted/taint_diff_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "TaintCompCertBridge.v"
+module = "TaintCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep_noninterference"
+upstream_reference = "coq-compcert 3.18 (compcert.cfrontend.ClightBigstep, Clight, Cop, Ctypes; compcert.common.Memory, Values, Globalenvs, Events)"

@@ -1,0 +1,436 @@
+# Declarative Rocq 9.2 verification config for specialized-plugins-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "specialized-plugins-verified"
+rocq_files = [
+  "SpBase.v",
+  "SpAorai.v",
+  "SpAoraiProof.v",
+  "SpInstantiate.v",
+  "SpAcslImporter.v",
+  "SpInoutCallgraph.v",
+  "SpLoopAnalysis.v",
+  "SpNontermMisc.v",
+  "NegativeWitnesses.v",
+  "SpecializedPluginsApi.v",
+  "SpecializedPluginsCompCertBridge.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort", "admit"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 4
+timeout_seconds = 1800
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = true
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+  "ProofIrrelevance.proof_irrelevance",
+]
+upstream_compcert_parameters = [
+  "Clight.extcall_sem",
+  "Events.builtin_enabled",
+  "Events.external_functions_sem",
+  "Events.inline_assembly_sem",
+  "Mem.mem_inj",
+]
+core_exempt_modules = ["SpecializedPluginsCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+SpBase = "closed"
+SpAorai = "closed"
+SpAoraiProof = "closed"
+SpInstantiate = "closed"
+SpAcslImporter = "closed"
+SpInoutCallgraph = "closed"
+SpLoopAnalysis = "closed"
+SpNontermMisc = "closed"
+NegativeWitnesses = "closed"
+SpecializedPluginsApi = "closed"
+SpecializedPluginsCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "specialized_plugins_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/specialized_plugins_core_rocq.ml",
+  "extracted/specialized_plugins_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "specialized_plugins_core_rocq.mli",
+    "specialized_plugins_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_b3_and",
+  "api_b3_or",
+  "api_b3_not",
+  "api_aorai_swap_rel",
+  "api_aorai_contradict_rel",
+  "api_aorai_simplify_clauses",
+  "api_aorai_positive_call_ret",
+  "api_aorai_simplify_cond",
+  "api_aorai_eval_rel_init",
+  "api_aorai_included_range",
+  "api_aorai_merge_range",
+  "api_aorai_join_range",
+  "api_aorai_compose_range",
+  "api_aorai_exit_loops",
+  "api_aorai_post_guard",
+  "api_aorai_loop_inv_label",
+  "api_aorai_mk_loop_inv_eq",
+  "api_aorai_default_trans",
+  "api_aorai_parse_sub_left",
+  "api_aorai_sync_step",
+  "api_inst_memmove_post",
+  "api_inst_memset_aligned",
+  "api_inst_memset_assigns_bytes",
+  "api_inst_memset_byte_val",
+  "api_inst_memcmp_iff",
+  "api_inst_calloc_count",
+  "api_inst_never_allocable",
+  "api_inst_can_specialize",
+  "api_acsl_unroll_for",
+  "api_acsl_resolve_var",
+  "api_acsl_merge_funspec",
+  "api_acsl_resolve_includes",
+  "api_acsl_resolve_markup",
+  "api_inout_nonterm_subcall",
+  "api_inout_compound_init",
+  "api_inout_add_read",
+  "api_inout_add_out",
+  "api_inout_derefs",
+  "api_inout_asm",
+  "api_inout_asm_raw_inputs",
+  "api_inout_eval",
+  "api_cg_subgraph",
+  "api_cg_service_roots",
+  "api_cg_is_uncalled_leaf",
+  "api_cg_prune_uncalled",
+  "api_cg_nb_calls",
+  "api_loop_not_cond",
+  "api_loop_store_transfer",
+  "api_loop_no_wrap_check",
+  "api_loop_bound_compute",
+  "api_region_compile_preds",
+  "api_region_compile_fuel",
+  "api_nonterm_analyze",
+  "api_nonterm_call_status",
+  "api_vol_match_lpath",
+  "api_vol_rewrite_instr",
+  "api_sec_slice_bwd",
+  "api_sec_slice_fwd",
+  "api_sec_handle_top",
+  "api_cp_fold_expr",
+  "api_cp_format_float",
+  "api_cp_parse_float",
+  "api_cp_guard_fold",
+  "api_cp_fold_verified",
+  "api_aorai_swap_rel_upstream",
+  "api_aorai_contradict_rel_upstream",
+  "api_aorai_simplify_clauses_upstream",
+  "api_aorai_positive_call_ret_upstream",
+  "api_aorai_eval_rel_init_upstream",
+  "api_aorai_included_range_upstream",
+  "api_aorai_join_range_upstream",
+  "api_aorai_exit_loops_upstream",
+  "api_aorai_post_guard_upstream",
+  "api_aorai_loop_inv_label_upstream",
+  "api_aorai_mk_loop_inv_eq_upstream",
+  "api_aorai_default_trans_upstream",
+  "api_aorai_parse_sub_right_upstream",
+  "api_aorai_sync_step_upstream",
+  "api_inst_memmove_post_upstream",
+  "api_inst_memset_aligned_upstream",
+  "api_inst_memset_byte_val_upstream",
+  "api_inst_memcmp_iff_upstream",
+  "api_inst_calloc_count_upstream",
+  "api_inst_never_allocable_upstream",
+  "api_inst_can_specialize_upstream",
+  "api_acsl_unroll_for_upstream",
+  "api_acsl_resolve_var_upstream",
+  "api_acsl_merge_funspec_upstream",
+  "api_acsl_resolve_includes_upstream",
+  "api_acsl_resolve_markup_upstream",
+  "api_inout_nonterm_subcall_upstream",
+  "api_inout_compound_init_upstream",
+  "api_inout_add_out_upstream",
+  "api_inout_derefs_upstream",
+  "api_inout_asm_upstream",
+  "api_inout_asm_raw_inputs_upstream",
+  "api_cg_subgraph_upstream",
+  "api_cg_service_roots_upstream",
+  "api_cg_is_uncalled_leaf_upstream",
+  "api_cg_prune_uncalled_upstream",
+  "api_cg_nb_calls_upstream",
+  "api_loop_not_cond_upstream",
+  "api_loop_store_transfer_upstream",
+  "api_loop_no_wrap_check_upstream",
+  "api_loop_bound_compute_upstream",
+  "api_region_compile_preds_upstream",
+  "api_region_step_upstream",
+  "api_nonterm_analyze_upstream",
+  "api_nonterm_call_status_upstream",
+  "api_vol_match_lpath_upstream",
+  "api_vol_rewrite_instr_upstream",
+  "api_sec_slice_upstream",
+  "api_sec_handle_top_upstream",
+  "api_cp_fold_expr_upstream",
+  "api_cp_format_float_upstream",
+  "api_cp_guard_fold_upstream",
+]
+api_v_file = "SpecializedPluginsApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Specialized_plugins_core_rocq
+
+let z = BigZ.of_int
+let z_mem_l x zs = List.exists (fun y -> BigZ.equal x y) zs
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* 1. Aorai (SP-01, SP-05) *)
+  let a1 = ((RLt, ATConst (z 0)), ATConst (z 1)) in
+  let a2 = ((RLe, ATConst (z 0)), ATConst (z 1)) in
+  check "SP-01 fixed" (not (api_aorai_contradict_rel a1 a2));
+  check "SP-01 upstream" (api_aorai_contradict_rel_upstream a1 a2);
+  check "SP-05 fixed" (not (api_aorai_included_range (RUnbounded (z 0)) (RUnbounded (z 5))));
+  check "SP-05 upstream" (api_aorai_included_range_upstream (RUnbounded (z 0)) (RUnbounded (z 5)));
+
+  (* 2. Instantiate (SP-10, SP-12, SP-13) *)
+  let m_pre i = if BigZ.equal i (z 0) then z 10 else if BigZ.equal i (z 1) then z 20 else z 30 in
+  let m_post i = if BigZ.equal i (z 1) then z 10 else if BigZ.equal i (z 2) then z 20 else m_pre i in
+  check "SP-10 fixed" (api_inst_memmove_post m_pre m_post (z 1) (z 0) (z 1) (z 2));
+  check "SP-10 upstream" (not (api_inst_memmove_post_upstream m_post (z 1) (z 0) (z 1) (z 2)));
+  check "SP-12 fixed" (not (api_inst_memcmp_iff CTFloat));
+  check "SP-12 upstream" (api_inst_memcmp_iff_upstream CTFloat);
+  check "SP-13 fixed" (api_inst_never_allocable (z 10) (z (-1)));
+  check "SP-13 upstream" (not (api_inst_never_allocable_upstream (z 10) (z (-1))));
+
+  (* 3. ACSL-Importer (SP-16, SP-17) *)
+  let gs = [ { ag_tu = z 1; ag_name = z 100; ag_link = LinkExtern; ag_vid = z 10 } ] in
+  let fn = { af_tu = z 1; af_formals = []; af_locals = [ { al_name = z 100; al_vid = z 20 } ]; af_c_labels = [] } in
+  check "SP-16 fixed" (api_acsl_resolve_var false gs fn LblPre0 (z 100) = Some (z 10));
+  check "SP-16 upstream" (api_acsl_resolve_var_upstream false gs fn LblPre0 (z 100) = Some (z 20));
+  check "SP-17 fixed" (match api_acsl_resolve_includes [ (z 1, [ z 1 ]) ] (z 1) with AcslErr (ErrIncludeCycle _) -> true | _ -> false);
+  check "SP-17 upstream" (api_acsl_resolve_includes_upstream 5 [ (z 1, [ z 1 ]) ] (z 1) = UpDiverge);
+
+  (* 4. Inout (SP-18, SP-20) *)
+  let st18 = { os_over_in = []; os_under_out = []; os_over_out = [ z 1 ]; os_nonterm_in = [] } in
+  check "SP-18 fixed" (z_mem_l (z 1) (api_inout_nonterm_subcall st18 [ z 1 ]).os_nonterm_in);
+  check "SP-18 upstream" (not (z_mem_l (z 1) (api_inout_nonterm_subcall_upstream st18 [ z 1 ]).os_nonterm_in));
+  let st20_empty = { os_over_in = []; os_under_out = []; os_over_out = []; os_nonterm_in = [] } in
+  let st20_f = api_inout_add_read [ z 7 ] (api_inout_add_out [ z 7 ] [] true [ z 7 ] [] st20_empty) in
+  let st20_u = api_inout_add_read [ z 7 ] (api_inout_add_out_upstream true [ z 7 ] [] st20_empty) in
+  check "SP-20 fixed" (z_mem_l (z 7) st20_f.os_over_in);
+  check "SP-20 upstream" (not (z_mem_l (z 7) st20_u.os_over_in));
+
+  (* 5. Callgraph (SP-22, SP-23) *)
+  let g22 = { dg_nodes = [ z 1; z 2 ]; dg_edges = [ (z 1, z 2) ] } in
+  check "SP-22 fixed" (z_mem_l (z 2) (api_cg_subgraph g22 [ z 2 ]).dg_nodes);
+  check "SP-22 upstream" (match api_cg_subgraph_upstream g22 [ z 2 ] with Some sg -> not (z_mem_l (z 2) sg.dg_nodes) | None -> false);
+  check "SP-23 fixed" (api_cg_nb_calls g22 = 1);
+  check "SP-23 upstream" (api_cg_nb_calls_upstream g22 = 0);
+
+  (* 6. Loop Analysis (SP-24, SP-25) *)
+  check "SP-24 fixed" (api_loop_not_cond RLt = RGe);
+  check "SP-24 upstream" (api_loop_not_cond_upstream RLt = RGt);
+  check "SP-25 fixed" (not (api_loop_no_wrap_check W8 false None (z 0) (z 1) (z 300)));
+  check "SP-25 upstream" (api_loop_no_wrap_check_upstream W8 false None (z 0) (z 1) (z 300));
+
+  (* 7. Nonterm (SP-29) *)
+  check "SP-29 fixed" (api_nonterm_call_status true false true false false false = NTCNonTerm);
+  check "SP-29 upstream" (api_nonterm_call_status_upstream true false true false false false = NTCTerminates);
+
+  (* 8. Volatile (SP-30) *)
+  let ty_vi = { vqt_const = false; vqt_vol = true; vqt_base = VBTInt } in
+  let b30 = { vb_path = VPDeref (VPVar (z 1)); vb_type = ty_vi; vb_read_hook = Some (z 10); vb_write_hook = None } in
+  check "SP-30 fixed" (not (api_vol_match_lpath false (VPVar (z 1)) ty_vi b30));
+  check "SP-30 upstream" (api_vol_match_lpath_upstream (VPVar (z 1)) b30);
+
+  (* 9. Security Slicing (SP-32, SP-33) *)
+  let g32 = { ipdg_nodes = [ z 1; z 2; z 3 ];
+              ipdg_status = PdgExact [ { ie_src = z 1; ie_dst = z 2; ie_kind = EDAddr };
+                                       { ie_src = z 2; ie_dst = z 3; ie_kind = EDData } ] } in
+  check "SP-32 fixed" (z_mem_l (z 1) (api_sec_slice_bwd g32 [ z 3 ]));
+  check "SP-32 upstream" (not (z_mem_l (z 1) (api_sec_slice_upstream false g32 [ z 3 ])));
+  let g33 = { ipdg_nodes = [ z 1; z 2 ]; ipdg_status = PdgTop } in
+  check "SP-33 fixed" (api_sec_handle_top g33 true [ z 1 ] = SecSlice [ z 1; z 2 ]);
+  check "SP-33 upstream" (api_sec_handle_top_upstream g33 true [ z 1 ] = SecCrashTop);
+
+  (* 10. Constant Propagation (SP-34, SP-35, SP-36) *)
+  let e34 = CPEBinop (CPBMul, CPEVar (z 1, true), CPEConst (CPInt (z 0))) in
+  check "SP-34 fixed" (api_cp_fold_expr e34 (Some (CPInt (z 0))) = e34);
+  check "SP-34 upstream" (api_cp_fold_expr_upstream e34 (Some (CPInt (z 0))) = CPEConst (CPInt (z 0)));
+  check "SP-35 fixed" (api_cp_format_float (z 0) false = None);
+  check "SP-35 upstream" (api_cp_format_float_upstream (z 0) false = Some CFLInvalidInf);
+  check "SP-36 fixed" (api_cp_guard_fold false (CPPtr (false, z 0, z 0)) = CPNoFold);
+  check "SP-36 upstream" (api_cp_guard_fold_upstream false false (CPPtr (false, z 0, z 0)) = CPCrashDivZero);
+
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml SPECIALIZED_PLUGINS_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+fail_on_unbacked_bugs = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "SP_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "specialized_plugins_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "specialized_plugins_build_warning_count"
+extracted_files = [
+  "extracted/specialized_plugins_core_rocq.ml",
+  "extracted/specialized_plugins_core_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "SpecializedPluginsCompCertBridge.v"
+module = "SpecializedPluginsCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_specialized_plugins"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Coqlib,Maps,Integers,Floats}, compcert.common.{AST,Values,Events,Memory,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"

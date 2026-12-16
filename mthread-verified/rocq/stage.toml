@@ -1,0 +1,312 @@
+# Declarative Rocq 9.2 verification config for mthread-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "mthread-verified"
+rocq_files = [
+  "MthreadTypes.v",
+  "LocksetDomain.v",
+  "Interferences.v",
+  "MthreadFixpoint.v",
+  "MthreadApi.v",
+  "MthreadCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "mthread"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./mthread/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["MthreadCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+MthreadTypes = "closed"
+LocksetDomain = "closed"
+Interferences = "closed"
+MthreadFixpoint = "closed"
+MthreadApi = "closed"
+NegativeWitnesses = "closed"
+MthreadCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "mthread_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = ["zarith_shim.ml", "extracted/mthread_core_rocq.ml", "extracted/mthread_core_rocq.mli"]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "mthread_core_rocq.mli",
+    "mthread_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+sig_check_ml = '''
+
+module BigZ = Z
+open Mthread_core_rocq
+
+let z = BigZ.of_int
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* 1. Weak update vs upstream strong update (#95) *)
+  let mr0 = api_mr_register (z 2) (api_mr_register (z 1) api_mr_top) in
+  let mr_up = api_mr_lock_upstream (Some [z 1; z 2]) mr0 in
+  let mr_fx = api_mr_lock (Some [z 1; z 2]) mr0 in
+  check "bug95 upstream marks both locked" (List.length (api_mr_locked mr_up) = 2);
+  check "bug95 fixed marks neither locked" (List.length (api_mr_locked mr_fx) = 0);
+
+  (* 2. Unlock error fallback (#96) *)
+  let mr1 = api_mr_lock (Some [z 1]) mr0 in
+  check "bug96 upstream keeps locked on error" (List.length (api_mr_locked (api_mr_unlock_upstream None mr1)) = 1);
+  check "bug96 fixed clears lock on error" (List.length (api_mr_locked (api_mr_unlock None mr1)) = 0);
+
+  (* 3. Self-replicated thread interference (#97) *)
+  let tr_rep = api_tr_start (Some [z 2]) (api_tr_register (z 2) (api_tr_register (z 2) api_tr_top)) in
+  check "bug97 upstream blocks self-interference" (not (api_can_thread_interfere_upstream (z 2) (z 2) tr_rep));
+  check "bug97 fixed allows replicated self-interference" (api_can_thread_interfere (z 2) (z 2) tr_rep);
+
+  (* 4. Interference.is_included access check (#98) *)
+  let z1 = api_zone_base (z 1) in
+  let z12 = api_zone_join z1 (api_zone_base (z 2)) in
+  let i_old = api_interf_make api_mem_top api_zset_empty (api_access_make api_zone_bottom z1) in
+  let i_new = api_interf_make api_mem_top api_zset_empty (api_access_make api_zone_bottom z12) in
+  check "bug98 upstream ignores access growth" (api_interf_is_included_upstream i_new i_old);
+  check "bug98 fixed detects access growth" (not (api_interf_is_included i_new i_old));
+
+  (* 5. Write-only shared var (#99) *)
+  let a1 = api_tba_make (z 1) api_zset_empty (api_zset_singleton (z 5)) in
+  let a2 = api_tba_make (z 2) api_zset_empty (api_zset_singleton (z 5)) in
+  check "bug99 upstream drops ww" (not (api_zset_memb (z 5) (api_compute_shared_bases_upstream false a1 a2)));
+  check "bug99 fixed includes ww" (api_zset_memb (z 5) (api_compute_shared_bases api_tr_top [a1; a2]));
+
+  (* 6. Escaped stack-local base (#100) *)
+  let z10 = api_zone_base (z 10) in
+  let i10 = api_interf_make (api_mem_set (z 10) (api_aval_singleton (z 42)) api_mem_empty)
+              api_zset_empty (api_access_make api_zone_bottom z10) in
+  let tbl10 = api_itbl_make [(z 2, i10)] (api_zset_singleton (z 10)) in
+  let m0 = api_mem_set (z 10) (api_aval_singleton (z 0)) api_mem_empty in
+  let acc10 = api_access_make z10 api_zone_bottom in
+  let m_up10 = api_inject_after_change_upstream (fun _ -> false) (z 1) api_mt_top tbl10 acc10 m0 in
+  let m_fx10 = api_inject_after_change (z 1) api_mt_top tbl10 acc10 m0 in
+  check "bug100 upstream misses local write" (not (api_aval_is_included (api_aval_singleton (z 42)) (api_mem_get (z 10) m_up10)));
+  check "bug100 fixed captures local write" (api_aval_is_included (api_aval_singleton (z 42)) (api_mem_get (z 10) m_fx10));
+
+  (* 7. Unlock domain injection (#101) *)
+  let m_up101 = api_inject_after_unlock_upstream (z 1) api_mt_top tbl10 m0 in
+  let m_fx101 = api_inject_after_unlock (z 1) api_mt_top tbl10 m0 in
+  check "bug101 upstream skips unlock injection" (not (api_aval_is_included (api_aval_singleton (z 42)) (api_mem_get (z 10) m_up101)));
+  check "bug101 fixed injects on unlock" (api_aval_is_included (api_aval_singleton (z 42)) (api_mem_get (z 10) m_fx101));
+
+  (* 8. CFG pre-state lockset (#102) *)
+  check "bug102 upstream uses state_after"
+    (api_locksets_protect (api_cfg_locks_upstream api_zset_empty (api_zset_singleton (z 1))) (api_zset_singleton (z 1)));
+  check "bug102 fixed uses state_before"
+    (not (api_locksets_protect (api_cfg_locks_pre api_zset_empty (api_zset_singleton (z 1))) (api_zset_singleton (z 1))));
+
+  (* 9. Imprecise thread start (#103) *)
+  let tr_two = api_tr_register (z 3) (api_tr_register (z 2) api_tr_top) in
+  let tr_up103 = api_tr_start_upstream (Some [z 2; z 3]) tr_two in
+  let tr_fx103 = api_tr_start (Some [z 2; z 3]) tr_two in
+  check "bug103 upstream drops imprecise start" (not (api_can_thread_interfere (z 1) (z 2) tr_up103));
+  check "bug103 fixed marks both maybe running" (api_can_thread_interfere (z 1) (z 2) tr_fx103);
+
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline "OCaml MTHREAD_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = true
+fail_on_unbacked_bugs = false
+diff_report_mode = "part_d_mthread"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "MTHREAD_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "mthread_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "shims_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "mthread_build_warning_count"
+extracted_files = ["extracted/mthread_core_rocq.ml", "extracted/mthread_core_rocq.mli", "zarith_shim.ml"]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "MthreadCompCertBridge.v"
+module = "MthreadCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "theorems_naming_exec_stmt_in_statement",
+  "theorems_naming_eval_lvalue_in_statement_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_interleaving"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Coqlib,Maps,Integers}, compcert.common.{AST,Values,Memdata,Memory,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"
+theorems_naming_exec_stmt_in_statement = [
+  "MthreadCompCertBridge.bridge_stmt_sskip",
+  "MthreadCompCertBridge.bridge_stmt_sset",
+  "MthreadCompCertBridge.bridge_stmt_sassign_writer",
+  "MthreadCompCertBridge.bridge_stmt_sassign_concurrent_reader",
+  "MthreadCompCertBridge.bridge_clight_mt_step_sound",
+  "MthreadCompCertBridge.bridge_clight_interleaving_sound",
+]
+
+[report.bridges.statement_scans]
+theorems_naming_eval_lvalue_in_statement_count = { pattern = "\\beval_lvalue\\b", kind = "count" }

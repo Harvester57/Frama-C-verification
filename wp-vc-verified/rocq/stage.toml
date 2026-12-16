@@ -1,0 +1,379 @@
+# Declarative Rocq 9.2 verification config for wp-vc-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "wp-vc-verified"
+rocq_files = [
+  "WpVcTypes.v",
+  "WpSem.v",
+  "WpLabelsLogic.v",
+  "WpCfgCalculus.v",
+  "WpConditions.v",
+  "WpTacticals.v",
+  "NegativeWitnesses.v",
+  "WpVcApi.v",
+  "WpVcCompCertBridge.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort", "admit"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["WpVcCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+WpVcTypes = "closed"
+WpSem = "closed"
+WpLabelsLogic = "closed"
+WpCfgCalculus = "closed"
+WpConditions = "closed"
+WpTacticals = "closed"
+NegativeWitnesses = "closed"
+WpVcApi = "closed"
+WpVcCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "wp_vc_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = ["zarith_shim.ml", "extracted/wp_vc_core_rocq.ml", "extracted/wp_vc_core_rocq.mli"]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "wp_vc_core_rocq.mli",
+    "wp_vc_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_genv_of_list",
+  "api_mem_of_list",
+  "api_mem_read",
+  "api_fenv_of_list",
+  "api_eval",
+  "api_binop",
+  "api_norm_label",
+  "api_norm_label_here",
+  "api_prelabel_norm",
+  "api_compile_asg",
+  "api_tflat",
+  "api_tformals",
+  "api_wp",
+  "api_fvc",
+  "api_wf",
+  "api_pqf",
+  "api_pdec",
+  "api_vc_at",
+  "api_wf_fd",
+  "api_swrites",
+  "api_call_alocs",
+  "api_select",
+  "api_frame",
+  "api_frame_upstream",
+  "api_dead_exit",
+  "api_dead_exit_upstream",
+  "api_case_values",
+  "api_case_values_upstream",
+  "api_sig",
+  "api_sig_upstream",
+  "api_fdec",
+  "api_seq_holds",
+  "api_seq_qf",
+  "api_letify",
+  "api_simp",
+  "api_clean_var",
+  "api_filter_var",
+  "api_filter_var_upstream",
+  "api_split_goal",
+  "api_split_branch",
+  "api_tac_cut",
+  "api_tac_clear",
+  "api_tac_split",
+  "api_tac_split_upstream",
+  "api_tac_nf_xor",
+  "api_tac_nf_xor_upstream",
+  "api_tac_range",
+  "api_tac_induction",
+  "api_tac_rewrite",
+  "api_tac_shift_left",
+  "api_tac_shift_right",
+  "api_tac_modmask",
+  "api_tac_overflow",
+  "api_tac_overflow_upstream",
+  "api_tac_congruence",
+  "api_tac_congruence_upstream",
+  "api_tac_compute_ite",
+  "api_tac_compute_ite_upstream",
+  "api_tac_separated",
+  "api_tac_separated_upstream",
+  "api_tac_filter_var",
+  "api_tac_filter_var_upstream",
+  "api_tac_lemma",
+  "api_tac_lemma_upstream",
+  "api_refuted_at",
+]
+api_v_file = "WpVcApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Wp_vc_core_rocq
+
+let z = BigZ.of_int
+let zs = BigZ.of_string
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+let g l = api_genv_of_list (List.map z l)
+let refuted r gl s = api_refuted_at r (g gl) s
+let c k = LCst (z k)
+let have p rest = SCons (Have p, rest)
+
+let () =
+  let x0 = LVar 0 and x1 = LVar 1 and x2 = LVar 2 in
+  (* 1. WpVcTypes: C99 truncated division, memory, expressions *)
+  check "quot" (BigZ.equal (api_binop ODiv (z (-7)) (z 2)) (z (-3)));
+  check "rem" (BigZ.equal (api_binop OMod (z (-7)) (z 2)) (z (-1)));
+  let m = api_mem_of_list [ ((0, z 0), z 5); ((1, z 2), z 9) ] in
+  check "mem_read" (BigZ.equal (api_mem_read m 1 (z 2)) (z 9));
+  check "eval" (BigZ.equal (api_eval m (EBin (OAdd, EVar 0, EIdx (1, EConst (z 2))))) (z 14));
+  (* 2. WpLabelsLogic: label normalization and assigns compilation *)
+  check "norm Old" (api_norm_label None LOld = LPre);
+  check "norm LoopEntry" (api_norm_label (Some 3) LLoopEntry = LLoop 3);
+  check "norm LoopCurrent" (api_norm_label (Some 3) LLoopCurrent = LIter 3);
+  check "compile_asg" (api_compile_asg (AsUnion (AsLoc (0, TConst (z 1)), AsAll 2))
+                       = Some [ ALoc (0, z 1); AAll 2 ]);
+  (* 3. WpCfgCalculus: wp of skip / if *)
+  let q = { q_n = PTrue; q_b = PFalse; q_c = PFalse; q_r = PFalse } in
+  let fe = api_fenv_of_list [] in
+  check "wp skip" (api_wp fe [] SSkip q = PTrue);
+  check "wf skip" (api_wf [] SSkip);
+  (match api_wp fe [] (SIf (EVar 0, SSkip, SSkip)) q with
+   | PAnd (PImp (_, PTrue), PImp (_, PTrue)) -> ()
+   | _ -> check "wp if" false);
+  (* 3b. WpVcApi: the VC of a function at a concrete entry memory *)
+  let quot = TBin (ODiv, TVar 0, TVar 1) in
+  let mk ens = { f_formals = [ 0; 1 ]; f_req = PRel (RNe, TVar 1, TConst BigZ.zero); f_ens = ens;
+                 f_asg = []; f_body = SReturn (EBin (ODiv, EVar 0, EVar 1)) } in
+  let m72 = api_mem_of_list [ ((0, BigZ.zero), z 7); ((1, BigZ.zero), z (-2)) ] in
+  check "vc_at true" (api_vc_at fe (mk (PRel (REq, TResult, quot))) m72 = Some true);
+  check "vc_at false" (api_vc_at fe (mk (PRel (REq, TResult, TBin (OAdd, quot, TConst BigZ.one)))) m72 = Some false);
+  check "pqf" (api_pqf (api_fvc fe (mk PTrue)) && api_pdec m72 (PRel (REq, TVar 0, TConst (z 7))));
+  (* 4. WpConditions: decision procedure and simplifiers *)
+  let s_ok = { hyps = have (FCmp (RLe, c 1, x0)) SNil; goal = FCmp (RLt, c 0, x0) } in
+  check "seq_qf" (api_seq_qf s_ok);
+  check "seq_holds" (api_seq_holds (g [ 5 ]) s_ok && api_seq_holds (g [ 0 ]) s_ok);
+  check "fdec" (api_fdec (g [ 3 ]) (FXor (FCmp (RLt, c 0, x0), FCmp (RLt, x0, c 0))));
+  (* 5. #219 guarded assigns frame *)
+  let cls = [ { b_guard = Some (2, z 1); b_locs = [ ALoc (0, BigZ.zero) ] } ] in
+  check "frame upstream" (api_frame_upstream cls = Some [ ALoc (0, BigZ.zero) ]);
+  check "frame verified" (api_frame (api_mem_of_list []) cls = None);
+  (* 6. #220 dead exit after an indirect call *)
+  check "dead exit upstream" (api_dead_exit_upstream [ Indirect None ]);
+  check "dead exit verified" (not (api_dead_exit [ Indirect None ]));
+  (* 7. #221 switch case value outside int64 *)
+  check "case values upstream" (api_case_values_upstream [ zs "9223372036854775808" ] = None);
+  check "case values verified" (api_case_values [ zs "9223372036854775808" ] <> None);
+  (* 8. #228 recursive logic label permutation *)
+  check "sig verified" (api_sig 2 = [ 0; 1 ]);
+  check "sig upstream" (List.length (api_sig_upstream [ 0 ]) = 2);
+  (* 9. #227 filter drops the Branch condition *)
+  let fb = { hyps = SCons (Branch (FCmp (RLt, c 0, x0),
+                                   have (FCmp (REq, x1, LOp (OMul, x2, x2))) SNil,
+                                   have (FCmp (REq, x1, c (-1))) SNil), SNil);
+             goal = FCmp (RLe, c 0, x1) } in
+  check "filter upstream refuted" (refuted (api_tac_filter_var_upstream 0 fb) [ 0; -1; 0 ] fb);
+  check "filter verified" (not (refuted (api_tac_filter_var 0 fb) [ 0; -1; 0 ] fb));
+  (* 10. #229 TacOverflow Lower *)
+  let ov = { hyps = have (FCmp (RLe, c (-200), x0)) (have (FCmp (RLt, x0, c (-128))) SNil);
+             goal = FCmp (RLt, LWrap (z (-128), z 127, x0), c (-128)) } in
+  check "overflow upstream refuted"
+    (refuted (api_tac_overflow_upstream (z (-128)) (z 127) x0 ov) [ -129 ] ov);
+  check "overflow verified" (not (refuted (api_tac_overflow (z (-128)) (z 127) x0 ov) [ -129 ] ov));
+  (* 11. #230 TacCongruence *)
+  let cg = { hyps = have (FCmp (RLe, x0, LOp (OAdd, LOp (OMul, c 2, x1), c 2))) SNil;
+             goal = FCmp (RLe, LOp (ODiv, x0, c 2), x1) } in
+  check "congruence upstream refuted" (refuted (api_tac_congruence_upstream cg) [ 2; 0 ] cg);
+  check "congruence verified" (not (refuted (api_tac_congruence cg) [ 2; 0 ] cg));
+  (* 12. #231 TacCompute if-then-else *)
+  let ci = { hyps = SNil; goal = FCmp (REq, LIte (x0, x0, x1), x0) } in
+  check "compute upstream refuted" (refuted (api_tac_compute_ite_upstream x0 x0 x1 ci) [ 0; 1 ] ci);
+  check "compute verified" (not (refuted (api_tac_compute_ite x0 x0 x1 ci) [ 0; 1 ] ci));
+  (* 13. #232 / #233 xor splitting *)
+  let sx = { hyps = SNil; goal = FXor (FCmp (RLt, c 1, x0), FCmp (RLt, x0, c 0)) } in
+  check "split xor upstream refuted" (refuted (api_tac_split_upstream sx) [ 0 ] sx);
+  check "split xor verified" (not (refuted (api_tac_split sx) [ 0 ] sx));
+  let nx = { hyps = SNil; goal = FXor (FCmp (RLe, c 0, x0), FCmp (RLe, x0, c 0)) } in
+  check "cnf xor upstream refuted" (refuted (api_tac_nf_xor_upstream nx) [ 0 ] nx);
+  check "cnf xor verified" (not (refuted (api_tac_nf_xor nx) [ 0 ] nx));
+  (* 14. #234 TacHavoc separated *)
+  let sp = { hyps = have (FCmp (RLe, c (-7), x2)) (have (FCmp (RLt, x2, c 0))
+                    (have (FCmp (REq, x0, LOp (OAdd, x1, c 7))) SNil));
+             goal = FNot (FSep (x0, LOp (OAdd, x2, c 1), x1, c 10)) } in
+  check "separated upstream refuted" (refuted (api_tac_separated_upstream sp) [ 7; 0; -1 ] sp);
+  check "separated verified" (not (refuted (api_tac_separated sp) [ 7; 0; -1 ] sp));
+  (* 15. #235 TacLemma circular *)
+  let db = [ FCmp (RLt, c 0, x0) ] in
+  let lm = { hyps = SNil; goal = FCmp (RLt, c 0, x0) } in
+  check "lemma upstream refuted" (refuted (api_tac_lemma_upstream db 0 0 lm) [ 0 ] lm);
+  check "lemma verified rejects" (api_tac_lemma db 0 0 lm = None);
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml WP_VC_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+fail_on_unbacked_bugs = false
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "WPVC_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "wp_vc_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "wp_vc_build_warning_count"
+extracted_files = ["extracted/wp_vc_core_rocq.ml", "extracted/wp_vc_core_rocq.mli", "zarith_shim.ml"]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "WpVcCompCertBridge.v"
+module = "WpVcCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_wp_vc"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib,Maps,Zbits}, compcert.common.{Values,Memory,AST,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"

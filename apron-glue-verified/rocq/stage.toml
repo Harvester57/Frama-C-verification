@@ -1,0 +1,238 @@
+# Declarative Rocq 9.2 verification config for apron-glue-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "apron-glue-verified"
+rocq_files = [
+  "ApronTypes.v",
+  "ApronTranslate.v",
+  "ApronDomain.v",
+  "ApronBoxManager.v",
+  "LocationsContextProduct.v",
+  "ApronGlueApi.v",
+  "ApronGlueCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+rocq_version_cmd = ["coqc", "--version"]
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+forbidden_shims = ["float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+shim_ref_required = true
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "apron_glue"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["ApronGlueCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[extraction]
+core_module = "apron_glue_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = true
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+
+[ocaml]
+compile_commands = [
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "zarith_shim.ml"],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "apron_glue_core_rocq.mli"],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "apron_glue_core_rocq.ml"],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.cmx",
+    "apron_glue_core_rocq.cmx",
+    "smoke.ml",
+    "-o",
+    "smoke",
+  ],
+]
+run_binaries = ["./smoke"]
+parse_exported_ops = false
+smoke_ml = '''
+let z = Z.of_int
+let z_str = Z.of_string
+let z_equal = Z.equal
+open Apron_glue_core_rocq
+
+let () =
+  let cfg = api_apron_default_cfg in
+  let u32 = api_apron_mk_range (z 32) false false in
+  let u64 = api_apron_mk_range (z 64) false false in
+  let s64 = api_apron_mk_range (z 64) true false in
+  let u8 = api_apron_mk_range (z 8) false false in
+  let rbool = api_apron_mk_range (z 1) false true in
+  let vr x = if z_equal x (z 1) then Some u32 else None in
+  let st0 = api_apron_box_top [z 1] in
+  let st1 =
+    match api_apron_assign cfg vr (fun _ -> None) (LVVar (z 1, u32)) (LBSet [z 1]) (CEConst (z_str "4294967295", u32)) st0 with
+    | Value s -> s
+    | Bottom -> failwith "init assign failed"
+  in
+  (* 1. DEF-APRON-01: (unsigned long long)(a + 1u) == 0 *)
+  let e_cast = CECast (CTInt u64, CEBinop (CBPlus, CELval (LVVar (z 1, u32)), CEConst (z 1, u32), u32)) in
+  (match api_apron_translate_expr cfg vr (api_apron_box_bound st1) (fun _ -> None) e_cast with
+   | Some te ->
+     (match api_apron_box_bound st1 te with
+      | AItv (Some lo, Some hi) when z_equal lo (z 0) && z_equal hi (z 0) -> ()
+      | _ -> failwith "DEF-APRON-01 cast widening smoke failed")
+   | None -> failwith "DEF-APRON-01 translate returned None");
+  (* 2. DEF-APRON-01b: (long long)(-u) == 4294967295 *)
+  let st_u =
+    match api_apron_assign cfg vr (fun _ -> None) (LVVar (z 1, u32)) (LBSet [z 1]) (CEConst (z 1, u32)) st0 with
+    | Value s -> s
+    | Bottom -> failwith "u init failed"
+  in
+  let e_neg = CECast (CTInt s64, CEUnop (CUNeg, CELval (LVVar (z 1, u32)), u32)) in
+  (match api_apron_translate_expr cfg vr (api_apron_box_bound st_u) (fun _ -> None) e_neg with
+   | Some te ->
+     (match api_apron_box_bound st_u te with
+      | AItv (Some lo, Some hi) when z_equal lo (z_str "4294967295") && z_equal hi (z_str "4294967295") -> ()
+      | _ -> failwith "DEF-APRON-01b neg cast smoke failed")
+   | None -> failwith "DEF-APRON-01b translate returned None");
+  (* 3. DEF-APRON-02: start_call coerces f(-u) to 4294967295 *)
+  let call_arg = { ca_formal = z 2; ca_formal_range = u32; ca_concrete = CEUnop (CUNeg, CELval (LVVar (z 1, u32)), u32) } in
+  (match api_apron_start_call cfg vr (fun _ -> None) [call_arg] st_u with
+   | Value s_call ->
+     (match api_apron_box_bound s_call (ATVar (z 2)) with
+      | AItv (Some lo, Some hi) when z_equal lo (z_str "4294967295") && z_equal hi (z_str "4294967295") -> ()
+      | _ -> failwith "DEF-APRON-02 start_call smoke failed")
+   | Bottom -> failwith "DEF-APRON-02 start_call returned Bottom");
+  (* 4. DEF-APRON-03: truncate_interval does not clamp under unsigned wraparound *)
+  (match api_apron_truncate_interval cfg u8 (AItv (Some (z 250), Some (z 260))) with
+   | AItv (Some lo, Some hi) when z_equal lo (z 250) && z_equal hi (z 260) -> ()
+   | _ -> failwith "DEF-APRON-03 truncate_interval smoke failed");
+  (* 5. DEF-APRON-04: reduce_itv returns Bottom cleanly on disjoint intervals *)
+  let cval_even = { min = Some (z 0); max = Some (z 2); rem = z 0; modu = z 2 } in
+  let apron_one = { min = Some (z 1); max = Some (z 1); rem = z 0; modu = z 1 } in
+  (match api_apron_reduce_itv cval_even (Some apron_one) with
+   | Bottom -> ()
+   | Value _ -> failwith "DEF-APRON-04 reduce_itv smoke failed");
+  (* 6. DEF-APRON-05: mismatched env is_included, enter_scope dedup, total compare *)
+  if not (api_apron_is_included st1 (api_apron_box_top [])) then
+    failwith "DEF-APRON-05 env mismatch is_included failed";
+  let st_re = api_apron_enter_scope [z 1] st1 in
+  if List.length (api_apron_box_env st_re) <> 1 then
+    failwith "DEF-APRON-05 enter_scope dedup failed";
+  let c12 = api_apron_box_compare st1 st_u in
+  let c21 = api_apron_box_compare st_u st1 in
+  if c12 <> -c21 then failwith "DEF-APRON-05 compare antisymmetry failed";
+  (* 7. _Bool normalization and Locations_product checked size *)
+  if not (z_equal (api_apron_c99_wrap rbool (z 2)) (z 1)) then
+    failwith "bool wrap smoke failed";
+  let l1 = { sl_base = Some (z 1); sl_offset = { min = None; max = None; rem = z 0; modu = z 1 }; sl_size = ZVal (z 32); sl_volatile = false } in
+  let l2 = { sl_base = Some (z 1); sl_offset = { min = None; max = None; rem = z 0; modu = z 1 }; sl_size = ZVal (z 64); sl_volatile = true } in
+  (match api_loc_prod_size_checked (l1, l2) with
+   | Bottom -> ()
+   | Value _ -> failwith "loc_prod_size_checked smoke failed");
+  if api_loc_prod_is_volatile (l1, l2) then failwith "loc_prod_is_volatile smoke failed";
+  print_endline "  Smoke test passed: all Apron glue, Locations_product, and Context_product checks OK."
+'''
+
+[witnesses]
+mode = "apron_file"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "known_bugs_strict"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "APRON_GLUE_DIFF_REPORT"
+
+[report]
+schema = "nested"
+key_order = [
+  "track",
+  "tool",
+  "rocq_version",
+  "ocaml_version",
+  "status",
+  "gates_passed",
+  "gates_total",
+  "build_seconds",
+  "admitted_count",
+  "zarith_shim_sha256",
+  "theorems_total",
+  "lemmas_total",
+  "proved_statements_total",
+  "lines_total",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "lines_by_file",
+  "axiom_audit",
+  "extraction",
+  "negative_witnesses",
+  "notes",
+]
+include_composition = false
+composition_include_siblings = false

@@ -604,6 +604,8 @@ def test_extracted_ocaml_hygiene() -> None:
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
+    import tomllib
+
     defs = _api_definitions()
     assert len(defs) == len(set(defs)) == EXPECTED_API_OPS
     mli_names = re.findall(r"^val\s+(api_\w+)\s*:", _read(EXTRACTED_MLI), re.M)
@@ -611,10 +613,8 @@ def test_api_surface_is_counted_consistently() -> None:
     extract = _read(ROCQ_DIR / "Extract.v")
     assert re.findall(r"^\s+LogicEvalApi\.(api_\w+)", extract, re.M) == defs
     assert f"(* LOGIC_EVAL_CORE: {EXPECTED_API_OPS} operations. *)" in extract
-    verify = _read(ROCQ_DIR / "verify.sh")
-    block = re.search(r'LOGIC_EVAL_CORE = """\n(.*?)\n"""\.split\(\)', verify, re.S)
-    assert block is not None
-    assert block.group(1).split() == defs
+    cfg = tomllib.loads(_read(ROCQ_DIR / "stage.toml"))
+    assert cfg["ocaml"]["expected_api_ops"] == defs
     for op in UPSTREAM_OPS:
         assert op in defs, op
         assert op[: -len("_upstream")] in defs, op
@@ -627,12 +627,15 @@ def test_api_surface_is_counted_consistently() -> None:
 
 @pytest.mark.unit
 def test_verify_script_has_six_gates() -> None:
+    import tomllib
+
     verify = _read(ROCQ_DIR / "verify.sh")
+    assert "tools/verify/run_verify.py" in verify
+    runner = _read(REPO_ROOT / "tools" / "verify" / "run_verify.py")
     for i in range(1, 7):
-        assert f'echo "[{i}/6]' in verify
-    assert "CURRENT_GATE=6" in verify and "CURRENT_GATE=7" not in verify
-    for name in LOGIC_EVAL_V_FILES:
-        assert f"  {name}\n" in verify, name
+        assert f"[{i}/6]" in runner
+    cfg = tomllib.loads(_read(ROCQ_DIR / "stage.toml"))
+    assert tuple(cfg["stage"]["rocq_files"]) == LOGIC_EVAL_V_FILES
     run_diff = _read(DIFF_DIR / "run_diff.sh")
     for needle in ("gcc clang", "O2 O0", "-fsanitize=address,undefined", "DIFF_STAGE=gen", "DIFF_STAGE=check"):
         assert needle in run_diff, needle

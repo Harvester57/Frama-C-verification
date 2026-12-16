@@ -3396,21 +3396,19 @@
    },
    "proof": {
     "days": [
-     "2026-12-12",
-     "2026-12-14",
      "2026-12-15",
      "2026-12-16"
     ],
     "frama_c": [],
     "images": {
+     "frama-c-verification-track-b:local": [
+      "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+     ],
      "framac-dropin-src:local": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "hptmap-rocq:local": [
       "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
-     ],
-     "rte-rocq:local": [
-      "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
      ]
     },
     "inputs_changed_since_the_replay": [],

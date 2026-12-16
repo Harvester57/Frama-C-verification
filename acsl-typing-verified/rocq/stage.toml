@@ -1,0 +1,343 @@
+# Declarative Rocq 9.2 verification config for acsl-typing-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "acsl-typing-verified"
+rocq_files = [
+  "AcslTypes.v",
+  "AcslUnify.v",
+  "AcslLogicConst.v",
+  "AcslFold.v",
+  "AcslCoerce.v",
+  "AcslSpec.v",
+  "AcslInductive.v",
+  "AcslTyping.v",
+  "AcslScope.v",
+  "AcslSame.v",
+  "NegativeWitnesses.v",
+  "AcslTypingApi.v",
+  "AcslCompCertBridge.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort", "admit"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 4
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["AcslCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+AcslTypes = "closed"
+AcslUnify = "closed"
+AcslLogicConst = "closed"
+AcslFold = "closed"
+AcslCoerce = "reals"
+AcslSpec = "closed"
+AcslInductive = "closed"
+AcslTyping = "closed"
+AcslScope = "closed"
+AcslSame = "reals"
+NegativeWitnesses = "reals"
+AcslTypingApi = "closed"
+AcslCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "acsl_typing_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/acsl_typing_core_rocq.ml",
+  "extracted/acsl_typing_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "acsl_typing_core_rocq.mli",
+    "acsl_typing_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_ik_min",
+  "api_ik_max",
+  "api_wrap",
+  "api_in_range",
+  "api_unify",
+  "api_is_instance",
+  "api_apply_subst",
+  "api_env_of_list",
+  "api_teval",
+  "api_peval",
+  "api_pand",
+  "api_por",
+  "api_pnot",
+  "api_pxor",
+  "api_pxor_upstream",
+  "api_pimplies",
+  "api_pif",
+  "api_piff",
+  "api_pforall",
+  "api_pexists",
+  "api_fold",
+  "api_fold_upstream",
+  "api_fsem",
+  "api_c_literal",
+  "api_suffixed_literal",
+  "api_denote",
+  "api_numeric_coerce",
+  "api_numeric_coerce_upstream",
+  "api_qeq",
+  "api_is_same_behavior",
+  "api_is_same_behavior_upstream",
+  "api_merge_behavior",
+  "api_merge_behavior_upstream",
+  "api_merge_allocation",
+  "api_check_def",
+  "api_check_def_upstream",
+  "api_implicit_int",
+  "api_implicit_int_upstream",
+  "api_arith_binop_type",
+  "api_elab_cast",
+  "api_run_cast",
+  "api_type_ptr_sub",
+  "api_type_ptr_sub_upstream",
+  "api_lookup",
+  "api_psubst",
+  "api_label_ok",
+  "api_default_label",
+]
+api_v_file = "AcslTypingApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Acsl_typing_core_rocq
+
+let z = BigZ.of_int
+let zs = BigZ.of_string
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* 1. AcslTypes: ranges and modular casts *)
+  check "ik_max int" (BigZ.equal (api_ik_max IInt) (z 2147483647));
+  check "ik_min bool" (BigZ.equal (api_ik_min IBool) (z 0));
+  check "wrap uchar" (BigZ.equal (api_wrap IUChar (z 300)) (z 44));
+  check "wrap bool" (BigZ.equal (api_wrap IBool (z 2)) (z 1));
+  check "wrap int" (BigZ.equal (api_wrap IInt (zs "2147483648")) (zs "-2147483648"));
+  (* 2. AcslUnify: instances and occurs check *)
+  check "instance set" (api_is_instance (LVar 0) (LSet LInteger));
+  check "occurs check" (not (api_is_instance (LVar 0) (LSet (LVar 0))));
+  (* 3. AcslLogicConst: smart constructors, #237 *)
+  let e = api_env_of_list [ z 3 ] in
+  let xx = PRel (REq, TV 0, TV 0) in
+  check "pxor upstream" (api_pxor_upstream PT xx = PT);
+  check "pxor verified" (api_peval e (api_pxor PT xx) = Some false);
+  check "pand" (api_pand PT xx = xx);
+  check "pimplies" (api_pimplies PF xx = PT);
+  check "peval quot" (api_peval e (PRel (REq, TBin (ODiv, TK (z (-7)), TK (z 2)), TK (z (-3)))) = Some true);
+  (* 4. AcslFold: #238 *)
+  let d = FBin (FDiv, FK (z (-7)), FK (z 2)) in
+  check "fold verified" (api_fold d = Some (z (-3)));
+  check "fold upstream" (api_fold_upstream d = FVal (Some (z (-4))));
+  check "fold upstream crash" (api_fold_upstream (FBin (FDiv, FK (z 1), FK (z 0))) = FCrash);
+  check "fold verified zero" (api_fold (FBin (FDiv, FK (z 1), FK (z 0))) = None);
+  (* 5. AcslCoerce: #236 and #240 *)
+  let c01 = CTCastF (FDouble, api_c_literal FDouble (z 1) (z (-1))) in
+  check "coerce upstream strips 0.1"
+    (match api_numeric_coerce_upstream ToReal c01 with CTReal _ -> true | _ -> false);
+  check "coerce upstream changes value"
+    (not (api_qeq (api_denote (api_numeric_coerce_upstream ToReal c01)) (api_denote c01)));
+  check "coerce verified keeps value" (api_qeq (api_denote (api_numeric_coerce ToReal c01)) (api_denote c01));
+  let c05 = CTCastF (FDouble, api_c_literal FDouble (z 5) (z (-1))) in
+  check "coerce verified strips 0.5"
+    (match api_numeric_coerce ToReal c05 with CTReal _ -> true | _ -> false);
+  check "bool cast upstream" (api_numeric_coerce_upstream ToInteger (CTCastI (IBool, z 2)) = CTInt (z 2));
+  check "bool cast verified" (api_numeric_coerce ToInteger (CTCastI (IBool, z 2)) <> CTInt (z 2));
+  (* 6. AcslSpec: #239 *)
+  let bo = { b_name = 0; b_assumes = []; b_requires = [ 1 ]; b_post = [];
+             b_assigns = Writes []; b_alloc = AllocAny } in
+  let bf = { bo with b_alloc = Alloc ([ 7 ], []) } in
+  check "same upstream" (api_is_same_behavior_upstream bf bo);
+  check "same verified" (not (api_is_same_behavior bf bo));
+  check "merge verified"
+    (match api_merge_behavior bo bf with (r, false) -> r.b_alloc = Alloc ([ 7 ], []) | _ -> false);
+  (* 7. AcslInductive: #241 *)
+  let ci = [ CIf (HP (AK (z 0)), CP (AK (z 1)), CP (AK (z 0))) ] in
+  check "inductive upstream accepts" (api_check_def_upstream ci);
+  check "inductive verified rejects" (not (api_check_def ci));
+  check "inductive positive" (api_check_def [ CImp (HP (AX (z 0)), CP (AX (z 2))) ]);
+  (* 8. AcslTyping: #242 and implicit conversions *)
+  check "ptr sub upstream" (api_type_ptr_sub_upstream (CPtr (CInt IInt)) (CPtr (CInt IChar)) = Some LInteger);
+  check "ptr sub verified" (api_type_ptr_sub (CPtr (CInt IInt)) (CPtr (CInt IChar)) = None);
+  check "implicit upstream" (api_implicit_int_upstream (CInt IInt) (CInt IULong));
+  check "implicit verified" (not (api_implicit_int (CInt IInt) (CInt IULong)));
+  check "binop type" (api_arith_binop_type (LC (CInt IInt)) (LC (CFloat FDouble)) = Some LReal);
+  (* 9. AcslScope: labels *)
+  check "label old in requires" (not (api_label_ok KRequires LOld));
+  check "default label ensures" (api_default_label KEnsures = LPost);
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml ACSL_TYPING_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+fail_on_unbacked_bugs = false
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "ACSL_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "acsl_typing_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "acsl_typing_build_warning_count"
+extracted_files = [
+  "extracted/acsl_typing_core_rocq.ml",
+  "extracted/acsl_typing_core_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "AcslCompCertBridge.v"
+module = "AcslCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_acsl_typing"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Coqlib,Integers,Floats}, compcert.cfrontend.{Ctypes,Cop}) and Flocq 4.2.2 (Core, IEEE754.Binary)"

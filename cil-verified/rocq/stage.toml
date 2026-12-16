@@ -1,0 +1,388 @@
+# Declarative Rocq 9.2 verification config for cil-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "cil-verified"
+rocq_files = [
+  "CilTypes.v",
+  "CilConstFold.v",
+  "CilFloatFold.v",
+  "CilLayout.v",
+  "CilInit.v",
+  "CilApi.v",
+  "CilCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["CilCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+CilTypes = "closed"
+CilConstFold = "closed"
+CilLayout = "closed"
+CilInit = "closed"
+CilFloatFold = "reals"
+CilApi = "reals"
+NegativeWitnesses = "reals"
+CilCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "cil_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/cil_core_rocq.ml",
+  "extracted/cil_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "float_shim.ml"],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "cil_core_rocq.mli",
+    "cil_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_ik_size",
+  "api_ik_align",
+  "api_ik_signed",
+  "api_ik_min",
+  "api_ik_max",
+  "api_rank",
+  "api_conv_ik",
+  "api_in_ik",
+  "api_integer_promotion",
+  "api_usual_arith_conv",
+  "api_arith_conv_upstream",
+  "api_literal_type",
+  "api_need_cast",
+  "api_need_cast_upstream",
+  "api_conv_at",
+  "api_ternary_type",
+  "api_eval_unop",
+  "api_eval_binop",
+  "api_eval",
+  "api_const_fold",
+  "api_const_fold_upstream",
+  "api_const_value",
+  "api_long_to_single_bits",
+  "api_long_to_single_bits_upstream",
+  "api_long_to_double_bits",
+  "api_hex_single_bits",
+  "api_hex_single_bits_upstream",
+  "api_hex_double_bits",
+  "api_bool_of_double_bits",
+  "api_double_to_int",
+  "api_struct_size",
+  "api_struct_align",
+  "api_field_offsets",
+  "api_union_size",
+  "api_scalar_fd",
+  "api_initialize",
+  "api_initialize_upstream",
+  "api_get_at",
+  "api_eval_r",
+  "api_subst",
+  "api_subst_upstream",
+  "api_sizeof_array",
+  "api_sizeof_array_upstream",
+  "api_cond_const",
+  "api_cond_const_upstream",
+  "api_struct_size_upstream",
+  "api_field_offsets_upstream",
+]
+api_v_file = "CilApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Cil_core_rocq
+
+let z = BigZ.of_int
+let zs = BigZ.of_string
+let zeq = BigZ.equal
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* 1. CilTypes: machdeps, kinds, promotions, conversions *)
+  check "int size" (zeq (api_ik_size (z 0) (z 6)) (z 4));
+  check "long LP64" (zeq (api_ik_size (z 0) (z 8)) (z 8));
+  check "long ILP32" (zeq (api_ik_size (z 1) (z 8)) (z 4));
+  check "int min" (zeq (api_ik_min (z 0) (z 6)) (zs "-2147483648"));
+  check "conv uchar" (zeq (api_conv_ik (z 0) (z 3) (z 300)) (z 44));
+  check "conv bool" (zeq (api_conv_ik (z 0) (z 0) (z 256)) (z 1));
+  check "promote u31" (let (k, w) = api_integer_promotion (z 0) (z 7) (z 31) in zeq k (z 6) && zeq w (z (-1)));
+  check "promote u32" (let (k, _) = api_integer_promotion (z 0) (z 7) (z 32) in zeq k (z 7));
+  check "promote ull33" (let (k, _) = api_integer_promotion (z 0) (z 11) (z 33) in zeq k (z 11));
+  check "uac int uint" (let (k, _) = api_usual_arith_conv (z 0) (z 6) (z (-1)) (z 7) (z (-1)) in zeq k (z 7));
+  check "uac upstream LP64" (zeq (api_arith_conv_upstream (z 0) (z 8) (z 7)) (z 8));
+  check "uac upstream ILP32" (zeq (api_arith_conv_upstream (z 1) (z 8) (z 7)) (z 9));
+  check "literal decimal" (api_literal_type (z 0) (zs "2147483648") true false (z 0) = Some (z 8));
+  check "literal hex" (api_literal_type (z 0) (zs "2147483648") false false (z 0) = Some (z 7));
+  check "need_cast short int" (not (api_need_cast (z 0) (z 4) (z (-1)) (z 6) (z (-1))));
+  check "need_cast upstream" (api_need_cast_upstream (z 4) (z (-1)) (z 6) (z (-1)));
+  check "need_cast int short" (api_need_cast (z 0) (z 6) (z (-1)) (z 4) (z (-1)));
+  (* 2. CilConstFold and live defects constfold_overflow_wrap / constfold_absorb_ub *)
+  let imin = zs "-2147483648" in
+  check "div" (api_eval_binop (z 0) (z 3) (z 6) (z 6) (z (-7)) (z 2) = Some (z (-3)));
+  check "div min -1" (api_eval_binop (z 0) (z 3) (z 6) (z 6) imin (z (-1)) = None);
+  check "shl 31" (api_eval_binop (z 0) (z 5) (z 6) (z 6) (z 1) (z 31) = None);
+  check "shl unsigned" (api_eval_binop (z 0) (z 5) (z 7) (z 7) (z 1) (z 31) = Some (zs "2147483648"));
+  let ovf = EBin (OAdd, EConst (zs "2147483647", IInt), EConst (z 1, IInt), IInt, IInt) in
+  check "overflow eval" (api_eval (z 0) [] ovf = None);
+  check "overflow verified" (api_const_value (api_const_fold (z 0) ovf) = None);
+  check "overflow upstream" (api_const_value (api_const_fold_upstream (z 0) ovf) = Some imin);
+  let ok = EBin (OAdd, EConst (z 40, IInt), EConst (z 2, IInt), IInt, IInt) in
+  check "fold ok" (api_const_value (api_const_fold (z 0) ok) = Some (z 42));
+  let ab = EBin (OMul, EConst (z 0, IInt), EBin (ODiv, EVar (0, IInt), EConst (z 0, IInt), IInt, IInt), IInt, IInt) in
+  check "absorb eval" (api_eval (z 0) [ z 5 ] ab = None);
+  check "absorb verified" (api_const_value (api_const_fold (z 0) ab) = None);
+  check "absorb upstream" (api_const_value (api_const_fold_upstream (z 0) ab) = Some (z 0));
+  (* 3. CilFloatFold and live defects int_to_float / hexfloat double rounding *)
+  check "l2f verified" (zeq (api_long_to_single_bits (zs "18014399583223809")) (zs "1518338049"));
+  check "l2f upstream" (zeq (api_long_to_single_bits_upstream (zs "18014399583223809")) (zs "1518338048"));
+  check "l2f agree small" (zeq (api_long_to_single_bits (z 16777217)) (api_long_to_single_bits_upstream (z 16777217)));
+  let hm = zs "309485028268089142434332673" in
+  check "hex verified" (zeq (api_hex_single_bits hm (z (-88))) (zs "1065353217"));
+  check "hex upstream" (zeq (api_hex_single_bits_upstream hm (z (-88))) (zs "1065353216"));
+  check "bool 0.5" (zeq (api_bool_of_double_bits (zs "4602678819172646912")) (z 1));
+  check "bool -0.0" (zeq (api_bool_of_double_bits (zs "9223372036854775808")) (z 0));
+  check "bool nan" (zeq (api_bool_of_double_bits (zs "9221120237041090560")) (z 1));
+  check "d2i nan" (api_double_to_int (zs "9221120237041090560") = None);
+  (* 4. CilLayout *)
+  let fd s a b = (((z s, z a), z b), z 0) in
+  check "S3 size" (zeq (api_struct_size false (z 0) [ fd 1 1 (-1); fd 8 8 33; fd 1 1 (-1) ]) (z 8));
+  check "S2 size" (zeq (api_struct_size false (z 0) [ fd 1 1 (-1); fd 4 4 0; fd 1 1 (-1) ]) (z 5));
+  check "S4 packed" (zeq (api_struct_size true (z 0) [ fd 1 1 (-1); fd 4 4 (-1) ]) (z 5));
+  check "U1" (zeq (api_union_size false (z 0) [ fd 5 1 (-1); fd 4 4 (-1) ]) (z 8));
+  check "offsets"
+    (match api_field_offsets false [ fd 1 1 (-1); fd 4 4 (-1) ] with
+     | [ (o1, _); (o2, _) ] -> zeq o1 (z 0) && zeq o2 (z 32)
+     | _ -> false);
+  (* 5. CilInit and live defects desig_brace_reinit_stale / union_multi_designator_rejected *)
+  let ti = OStruct [ OScalar; OArr (3, OScalar) ] in
+  let items = [ ([ 1; 1 ], IExpr (z 5)); ([ 1 ], IBrace [ ([ 0 ], IExpr (z 7)) ]) ] in
+  let vi a b c d = VAgg [ VScalar (z a); VAgg [ VScalar (z b); VScalar (z c); VScalar (z d) ] ] in
+  check "init verified" (api_initialize ti items = Some (vi 0 7 0 0));
+  check "init upstream" (api_initialize_upstream ti items = Some (vi 0 7 5 0));
+  let tu = OUnion [ OScalar; OScalar ] in
+  let iu = [ ([ 1 ], IExpr (z 1)); ([ 0 ], IExpr (z 9)) ] in
+  check "union verified" (api_initialize tu iu = Some (VUnion (Some 0, VScalar (z 9))));
+  check "union upstream" (api_initialize_upstream tu iu = None);
+  (* 6. const substitution and live defects const_subst_zero_fallback / const_subst_volatile *)
+  let gs = [ ((true, false), [ z 10; z 20; z 30 ]) ] in
+  let rd = RRead (0, RVar 0) in
+  check "subst verified" (api_eval_r gs [] [ z 1 ] (api_subst gs rd) = Some (z 20));
+  check "subst upstream" (api_eval_r gs [] [ z 1 ] (api_subst_upstream gs rd) = Some (z 0));
+  check "subst const index" (api_subst gs (RRead (0, RConst (z 2))) = RConst (z 30));
+  let gv = [ ((true, true), [ z 5 ]) ] in
+  let rv = RRead (0, RConst (z 0)) in
+  check "volatile verified" (api_eval_r gv [ z 7 ] [] (api_subst gv rv) = Some (z 7));
+  check "volatile upstream" (api_eval_r gv [ z 7 ] [] (api_subst_upstream gv rv) = Some (z 5));
+  (* 7. live defect sizeof_vla_call_rejected *)
+  check "sizeof verified" (api_sizeof_array (z 4) true (z 3) = Some (z 12, 1));
+  check "sizeof upstream" (api_sizeof_array_upstream (z 4) true true (z 3) = None);
+  (* 8. live defect constexpr_lnot_logic_rejected *)
+  let lnot_or = COr (CNot (CLit (z 1)), CLit (z 0)) in
+  check "cond verified" (match api_cond_const lnot_or with Some v -> zeq v (z 0) | None -> false);
+  check "cond upstream" (api_cond_const_upstream lnot_or = None);
+  check "cond upstream right" (match api_cond_const_upstream (COr (CLit (z 0), CNot (CLit (z 1)))) with
+                               | Some v -> zeq v (z 0) | None -> false);
+  (* 9. live defect packed_zero_width_bitfield_layout *)
+  let p1 = [ (((z 1, z 1), z (-1)), z 0); (((z 4, z 4), z 0), z 0); (((z 1, z 1), z (-1)), z 0) ] in
+  check "packed zw verified" (zeq (api_struct_size true (z 0) p1) (z 5));
+  check "packed zw upstream" (zeq (api_struct_size_upstream true (z 0) p1) (z 2));
+  check "packed zw offsets" (match api_field_offsets_upstream true p1, api_field_offsets true p1 with
+                             | [ _; _; (o, _) ], [ _; _; (o', _) ] -> zeq o (z 8) && zeq o' (z 32)
+                             | _ -> false);
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml CIL_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+fail_on_unbacked_bugs = false
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "CIL_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "cil_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "cil_build_warning_count"
+extracted_files = [
+  "extracted/cil_core_rocq.ml",
+  "extracted/cil_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "CilCompCertBridge.v"
+module = "CilCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_cil"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,Events,Errors}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"

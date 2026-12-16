@@ -1,0 +1,419 @@
+# Declarative Rocq 9.2 verification config for partitioning-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "partitioning-verified"
+rocq_files = [
+  "PartitionTypes.v",
+  "PartitionStore.v",
+  "WtoIterator.v",
+  "LoopUnroll.v",
+  "PartitionApi.v",
+  "PartitionCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "partitioning"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./partitioning/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../engine-verified/rocq"
+subdir = "engine"
+env_var = "ENGINE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["PartitionCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+PartitionTypes = "closed"
+PartitionStore = "closed"
+WtoIterator = "closed"
+LoopUnroll = "closed"
+NegativeWitnesses = "closed"
+PartitionApi = "reals"
+PartitionCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "partitioning_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/partitioning_core_rocq.ml",
+  "extracted/partitioning_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "partitioning_core_rocq.mli",
+    "partitioning_core_rocq.ml",
+    "sig_check.ml",
+    "float_shim_stubs.o",
+    "-cclib",
+    "-lm",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+sig_check_ml = '''
+
+module BigZ = Z
+
+open Partitioning_core_rocq
+
+let z = BigZ.of_int
+let i32 n = MEint (z n, MI32)
+let tmp id = MEtemp (z id, MI32)
+let var id base bits =
+  { av_id = z id; av_base = z base; av_size = z bits; av_global = false; av_read_only = false }
+let eng_cfg hints wfuel nfuel vars =
+  { ac_hints = List.map z hints; ac_wfuel = z wfuel; ac_nfuel = z nfuel; ac_vars = vars }
+let pcfg ?(slevel = 0) ?(merge_loop = false) ?(hsz = 0) ?(unroll = 0)
+    ?(split_ret = SRNone) ?(delay = 3) ?(period = 1) ?(hints = []) ?(wfuel = 16)
+    ?(nfuel = 2) ?(vars = []) () =
+  {
+    apc_engine = eng_cfg hints wfuel nfuel vars;
+    apc_slevel = z slevel;
+    apc_merge_after_loop = merge_loop;
+    apc_history_size = z hsz;
+    apc_auto_unroll_limit = z unroll;
+    apc_split_return = split_ret;
+    apc_widen_delay = z delay;
+    apc_widen_period = z period;
+  }
+let itemp id lo hi = { tp_id = z id; tp_signed = true; tp_lo = z lo; tp_hi = z hi }
+
+let is_int_range (o : api_obs) lo hi =
+  o.ob_kind = VKInt && o.ob_lo = Some (z lo) && o.ob_hi = Some (z hi) && o.ob_init
+let no_alarm a =
+  api_p_as_is_empty a && api_p_as_only_true a && api_p_alarm_list a = []
+let check name b = if not b then (Printf.printf "SMOKE FAILURE: %s\n" name; exit 1)
+
+let () =
+  let n = BigZ.to_int api_p_exported_ops in
+  check "api_p_exported_ops" (n = 61 - 1);
+
+  (* 1. Trace partitioning under slevel=4, history_size=2 vs slevel=0:
+        if (x < 5) y = 1; else y = 2; with x in [0, 9] *)
+  let br_stmt =
+    MSif (MEbinop (MBlt, tmp 1, i32 5, MI32), MSset (z 2, i32 1), MSset (z 2, i32 2))
+  in
+  let c_split = pcfg ~slevel:4 ~hsz:2 () in
+  let f0 = api_p_init_flow c_split [ itemp 1 0 9 ] [] in
+  let o_split = api_p_analyze c_split br_stmt f0 in
+  let nf_split = api_p_out_normal o_split in
+  check "branch split card=2" (BigZ.to_int (api_p_flow_card nf_split) = 2);
+  check "branch split collapsed y in [1,2]" (is_int_range (api_p_obs_flow_temp c_split nf_split (z 2)) 1 2);
+  check "branch split no alarms" (no_alarm (api_p_out_alarms o_split));
+  let bobs = api_p_obs_flow_buckets_temp nf_split (z 2) in
+  check "branch split exact buckets"
+    (List.length bobs = 2
+     && List.exists (fun o -> is_int_range o 1 1) bobs
+     && List.exists (fun o -> is_int_range o 2 2) bobs);
+
+  let c_merge = pcfg ~slevel:0 ~hsz:2 () in
+  let o_merge = api_p_analyze c_merge br_stmt (api_p_init_flow c_merge [ itemp 1 0 9 ] []) in
+  check "slevel=0 collapses to card=1" (BigZ.to_int (api_p_flow_card (api_p_out_normal o_merge)) = 1);
+
+  (* 2. Dynamic value split (//@ split x;) + merge (//@ merge x;): x in [0, 2] *)
+  let c_sp = pcfg ~slevel:8 () in
+  let f_sp0 = api_p_init_flow c_sp [ itemp 1 0 2 ] [] in
+  let ps_split = PSSplit (z 1, z 8, tmp 1) in
+  let o_sp = api_p_analyze_part c_sp ps_split f_sp0 in
+  let nf_sp = api_p_out_normal o_sp in
+  check "split expr card=3" (BigZ.to_int (api_p_flow_card nf_sp) = 3);
+  let o_mg = api_p_analyze_part c_sp (PSMerge (z 1)) nf_sp in
+  check "merge expr card=1" (BigZ.to_int (api_p_flow_card (api_p_out_normal o_mg)) = 1);
+
+  (* 3. auto_loop_unroll: exact bounds + volatile/alias/wraparound rejection *)
+  let mk_spec ?(init = 0) ?(bound = 10) ?(step = 1) ?(cmp = CmpLt) ?(bits = 32)
+      ?(signed = true) ?(vol = false) ?(alias = false) ?(inner = false) () =
+    {
+      lbs_counter = CKTemp (z 1);
+      lbs_init = z init;
+      lbs_bound = z bound;
+      lbs_step = z step;
+      lbs_cmp = cmp;
+      lbs_bits = z bits;
+      lbs_signed = signed;
+      lbs_is_volatile = vol;
+      lbs_may_alias = alias;
+      lbs_inner_modified = inner;
+    }
+  in
+  check "auto_unroll < 10" (api_p_auto_loop_unroll (mk_spec ()) (z 20) = UDUnroll 10);
+  check "auto_unroll <= 10 step 2"
+    (api_p_auto_loop_unroll (mk_spec ~bound:10 ~step:2 ~cmp:CmpLe ()) (z 20) = UDUnroll 6);
+  check "auto_unroll rejects volatile"
+    (api_p_auto_loop_unroll (mk_spec ~vol:true ()) (z 20) = UDNoUnroll);
+  check "auto_unroll rejects alias"
+    (api_p_auto_loop_unroll (mk_spec ~alias:true ()) (z 20) = UDNoUnroll);
+  check "auto_unroll rejects uint8 wraparound"
+    (api_p_auto_loop_unroll (mk_spec ~init:250 ~bound:260 ~step:4 ~bits:8 ~signed:false ()) (z 20)
+     = UDNoUnroll);
+
+  (* 4. Widening delay=3, period=2 schedule *)
+  let sched = List.init 8 (fun i -> api_p_should_widen (z 3) (z 2) (z i)) in
+  check "widening delay/period schedule"
+    (sched = [ false; false; false; true; false; true; false; true ]);
+
+  (* 5. Bounded unrolling + WTO loop fixpoint: i = 0; while (i < 10) i = i + 1; *)
+  let loop_stmt =
+    MSseq
+      ( MSset (z 1, i32 0),
+        MSwhile (MEbinop (MBlt, tmp 1, i32 10, MI32), MSset (z 1, MEbinop (MBadd, tmp 1, i32 1, MI32))) )
+  in
+  let c_unroll = pcfg ~slevel:16 ~unroll:10 ~merge_loop:true () in
+  let o_u = api_p_analyze c_unroll loop_stmt (api_p_init_flow c_unroll [] []) in
+  check "unrolled loop exit i=10" (is_int_range (api_p_obs_flow_temp c_unroll (api_p_out_normal o_u) (z 1)) 10 10);
+  check "unrolled loop merge_after_loop card=1"
+    (BigZ.to_int (api_p_flow_card (api_p_out_normal o_u)) = 1);
+  check "unrolled loop 0 alarms" (no_alarm (api_p_out_alarms o_u));
+
+  let c_wto = pcfg ~slevel:2 ~unroll:2 ~delay:2 ~period:1 () in
+  let o_w = api_p_analyze c_wto loop_stmt (api_p_init_flow c_wto [] []) in
+  check "wto residual loop exit i=10" (is_int_range (api_p_obs_flow_temp c_wto (api_p_out_normal o_w) (z 1)) 10 10);
+  check "wto residual loop 0 alarms" (no_alarm (api_p_out_alarms o_w));
+
+  (* 6. -eva-split-return: if (x < 5) return 0; else return 1; *)
+  let ret_stmt =
+    MSif (MEbinop (MBlt, tmp 1, i32 5, MI32), MSreturn (Some (i32 0)), MSreturn (Some (i32 1)))
+  in
+  let c_sr = pcfg ~slevel:4 ~hsz:2 ~split_ret:SRFull () in
+  let o_sr = api_p_analyze c_sr ret_stmt (api_p_init_flow c_sr [ itemp 1 0 9 ] []) in
+  check "split-return SRFull card=2" (BigZ.to_int (api_p_flow_card (api_p_out_return o_sr)) = 2);
+
+  let c_nsr = pcfg ~slevel:4 ~hsz:2 ~split_ret:SRNone () in
+  let o_nsr = api_p_analyze c_nsr ret_stmt (api_p_init_flow c_nsr [ itemp 1 0 9 ] []) in
+  check "split-return SRNone card=1" (BigZ.to_int (api_p_flow_card (api_p_out_return o_nsr)) = 1);
+
+  (* 7. Division by zero alarm detected under partitioned execution *)
+  let div_stmt = MSset (z 3, MEbinop (MBdiv, i32 100, tmp 2, MI32)) in
+  let o_div = api_p_analyze c_split div_stmt (api_p_init_flow c_split [ itemp 2 (-1) 1 ] []) in
+  check "partitioned div alarm"
+    (api_p_as_find (api_p_alarm_key AKDivisionByZero (z 1)) (api_p_out_alarms o_div) = STUnknown);
+
+  Printf.printf "API_EXPORTED_OPS=%d\n" n;
+  print_endline "OCaml PARTITIONING_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "bug_diff"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+fail_on_unbacked_bugs = false
+diff_report_mode = "engine_style"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "PARTITIONING_DIFF_REPORT"
+
+[witnesses.static_witnesses]
+bug_hierarchical_convergence_stale_index = "refuted"
+bug_skip_annot_loop_head_never_widens = "refuted"
+bug_find_next_branches_cycle_diverge = "refuted"
+bug_widen_hint_non_c_lval_crash = "refuted"
+
+[witnesses.static_details]
+bug_hierarchical_convergence_stale_index = { diff_report_id = "bug_hierarchical_convergence_stale_index", refutations = ["refute_buggy_hierarchical_convergence_stale_index"], fixed_theorems = ["fixed_hierarchical_convergence_stale_index_satisfies_spec"] }
+bug_skip_annot_loop_head_never_widens = { diff_report_id = "bug_skip_annot_loop_head_never_widens", refutations = ["refute_buggy_skip_annot_loop_head_never_widens"], fixed_theorems = ["fixed_skip_annot_loop_head_never_widens_satisfies_spec"] }
+bug_find_next_branches_cycle_diverge = { diff_report_id = "bug_find_next_branches_cycle_diverge", refutations = ["refute_buggy_find_next_branches_cycle_diverge"], fixed_theorems = ["fixed_find_next_branches_cycle_diverge_satisfies_spec"] }
+bug_widen_hint_non_c_lval_crash = { diff_report_id = "bug_widen_hint_non_c_lval_crash", refutations = ["refute_buggy_widen_hint_non_c_lval_crash"], fixed_theorems = ["fixed_widen_hint_non_c_lval_crash_satisfies_spec"] }
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "partitioning_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "negative_witness_details",
+  "diff_report",
+  "clight_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "partitioning_build_warning_count"
+extracted_files = [
+  "extracted/partitioning_core_rocq.ml",
+  "extracted/partitioning_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "clight_bridge"
+file = "PartitionCompCertBridge.v"
+module = "PartitionCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "exec_stmt_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert 3.18 (compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes; compcert.common.Memory, Values, Events, Globalenvs; compcert.lib.Integers, Floats)"
+exec_stmt_theorems = [
+  "PartitionCompCertBridge.exec_loop_unroll_clight_sound",
+  "PartitionCompCertBridge.exec_loop_auto_unroll_clight_sound",
+  "PartitionCompCertBridge.exec_stmt_partitioned_transfer_sound",
+  "PartitionCompCertBridge.exec_stmt_partitioned_sound",
+  "PartitionCompCertBridge.exec_stmt_partitioned_normal_sound",
+  "PartitionCompCertBridge.exec_stmt_partitioned_break_sound",
+  "PartitionCompCertBridge.exec_stmt_partitioned_continue_sound",
+  "PartitionCompCertBridge.exec_stmt_partitioned_return_sound",
+  "PartitionCompCertBridge.exec_stmt_partitioned_bottom_unreachable",
+  "PartitionCompCertBridge.api_p_analyze_clight_sound",
+  "PartitionCompCertBridge.partitioned_zero_alarm_safety",
+  "PartitionCompCertBridge.partitioned_zero_alarm_safety_none",
+  "PartitionCompCertBridge.partitioned_clight_loop_nonvacuity_witness",
+]
