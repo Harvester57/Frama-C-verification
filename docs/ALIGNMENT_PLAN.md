@@ -1,10 +1,10 @@
 # Plan: align Frama-C-Verification with its claims
 
-> **Status: approved by the owner on 2026-12-11. In progress.** `align/phase-0-1` is merged on
-> `main` (`1d7dcb0`), `baseline-2026-12` is tagged on both `main` and `../frama-c-verified`
-> `verified-main`, and `fix/cil-clight-glue-hardening` (`5d97ea6`) plus
-> `feat/verified-clight-cfg-lowering` (`29d4ddc`) are merged and synced. Remaining Phase 0/1
-> closure work sits on `align/phase-1`; `feat/p384-case-study` is the sole open in-flight branch.
+> **Status: completed; Alignment Freeze lifted by the owner on 2026-12-16.** Phases 0 through 7
+> are merged on `main` (Phase 4 PRs `#466`/`#469`/`#470`, Phase 5 PRs `#460`/`#461`/`#471`,
+> Phase 6 PR `#472` at `d8b93b6`, Phase 7 PR `#473` at `6faff74`). The freeze in
+> [`../AGENTS.md`](../AGENTS.md) Section 7 is lifted while keeping all computed-claim,
+> extraction-realization, and Class A ratchet gates permanently enforced.
 > Post-approval revisions are recorded under [Amendments after approval](#amendments-after-approval)
 > and integrated directly into the sections below.
 
@@ -453,4 +453,10 @@ New end-to-end checks:
         [Unattributed changes](./TEST_ORACLE_ATTRIBUTION.md#unattributed-changes).
       - The gate names a scheduled run. None exists before Phase 6, so the gate was checked by runs
         started by hand.
-    - The freeze of AGENTS.md Section 7 stays in place until the owner lifts it.
+    - The freeze of AGENTS.md Section 7 stayed in place until Phases 4–7 completed.
+13. **Phases 4–7 closed and Alignment Freeze lifted (2026-12-16).**
+    - **Phase 4** (PRs `#466`, `#469`, `#470`): S1 Eva value/memory stack (`Ival`, `Fval`, `Offsetmap`, `Cvalue`, `Model`, `Hptmap`), S2 built-in Eva domains, and S3 `cil-clight-bridge` corpus certification rate raised and synced with the verified fork (`403` Class A operations: `246` A1 + `157` A2).
+    - **Phase 5** (PRs `#460`, `#461`, `#471`): automated specification scan, mutation reports, S1 positive witnesses (0 misses across all 6 S1 stages), and refreshed shortlist `SPEC_DIGEST.md` reviews closed with 0 stale entries.
+    - **Phase 6** (PR `#472`, `d8b93b6`): unified Track B base image across all 52 Dockerfiles, Class A liveness ratchet (`tools/ledger/ratchet.py`), negative gate tests, and 3/3 consecutive clean 50-stage offline recomputation runs recorded.
+    - **Phase 7** (PR `#473`, `6faff74`): 50 `rocq/verify.sh` scripts unified into `tools/verify/` + per-stage `stage.toml` shims with full offline replay, and extracted `.ml`/`.mli` files marked `linguist-generated` in `.gitattributes`.
+    - **Freeze lifted:** Owner lifted the Alignment Freeze in [`../AGENTS.md`](../AGENTS.md) Section 7 on 2026-12-16. Permanent computed-claim discipline and CI gates remain active.
