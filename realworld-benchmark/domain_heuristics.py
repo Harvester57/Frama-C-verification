@@ -15,11 +15,13 @@ observed limitations:
 
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 import subprocess
 import tempfile
-from collections.abc import Callable, Iterable, Sequence
+from collections import deque
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -804,3 +806,528 @@ def check_c99_concrete_oracle(
             "stdout_tail": r_proc.stdout[-400:],
             "stderr_tail": r_proc.stderr[-400:],
         }
+
+
+# ---------------------------------------------------------------------------
+# Per-function CIL-native feature schema, callgraph prioritization,
+# cost-aware & coverage-safe labeling, and JSON dataset export helpers.
+# ---------------------------------------------------------------------------
+
+CIL_FUNCTION_FEATURE_NAMES: tuple[str, ...] = (
+    "stmt_count",
+    "cyclomatic_complexity",
+    "loop_count",
+    "max_loop_nesting_depth",
+    "array_subscripts_1d",
+    "array_subscripts_multid",
+    "struct_union_copies",
+    "ptr_arith_count",
+    "ptr_deref_count",
+    "ptr_density",
+    "affine_iv_candidates",
+    "bitwise_op_count",
+    "bitwise_density",
+    "float_op_count",
+    "global_read_count",
+    "global_write_count",
+    "callgraph_fan_in",
+    "callgraph_fan_out",
+    "is_recursive",
+    "has_indirect_call",
+    "scalar_eq_assign_count",
+    "relational_cond_count",
+    "signed_int_op_count",
+    "const_bounded_loops",
+)
+
+
+def format_eva_domains_function_flag(
+    assignments: Mapping[str, Sequence[str]],
+    mode: str = "verified",
+) -> str:
+    """Format per-function domain assignments for Frama-C ``-eva-domains-function``.
+
+    Frama-C 35 expects ``<domain>:<function>`` entries separated by commas.
+    ``assignments`` maps ``function_name -> sequence of canonical domain keys``.
+    """
+    table = VERIFIED_DOMAIN_NAME if mode == "verified" else VANILLA_DOMAIN_NAME
+    pairs: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for fn_name in sorted(assignments.keys()):
+        fn = fn_name.strip()
+        if not fn:
+            continue
+        canon = canonical_domain_subset(assignments[fn_name])
+        for dom_key in canon:
+            if dom_key == BASE_DOMAIN:
+                continue
+            dom_cli = table[dom_key]
+            pair = (dom_cli, fn)
+            if pair not in seen:
+                seen.add(pair)
+                pairs.append(pair)
+    pairs.sort()
+    return ",".join(f"{dom}:{fn}" for dom, fn in pairs)
+
+
+def build_feature_dump_command(
+    frama_c_base_cmd: Sequence[str],
+    out_json_path: str | pathlib.Path,
+) -> list[str]:
+    """Append verified-heuristics feature-dump CLI flags to a Frama-C command."""
+    return [
+        *frama_c_base_cmd,
+        "-verified-heuristic-mode",
+        "off",
+        "-verified-heuristic-dump-features",
+        str(out_json_path),
+    ]
+
+
+def parse_eva_alarms_by_function(eva_stdout: str) -> dict[str, int]:
+    """Estimate per-function alarm counts from Frama-C/Eva stdout logs.
+
+    Tracks the active function context announced by ``[eva] computing for
+    function <fn>`` / ``[eva] Recording results for <fn>`` and attributes
+    ``[eva:alarm]`` lines accordingly.
+    """
+    counts: dict[str, int] = {}
+    current_fn: str | None = None
+    fn_enter_re = re.compile(r"\[eva\]\s+computing for function\s+([A-Za-z_][A-Za-z0-9_]*)")
+    fn_done_re = re.compile(r"\[eva\]\s+Done for function\s+([A-Za-z_][A-Za-z0-9_]*)")
+    alarm_re = re.compile(r"\[eva:alarm\]")
+    stack: list[str] = []
+
+    for line in eva_stdout.splitlines():
+        m_enter = fn_enter_re.search(line)
+        if m_enter:
+            fn = m_enter.group(1)
+            stack.append(fn)
+            current_fn = fn
+            continue
+        m_done = fn_done_re.search(line)
+        if m_done:
+            fn = m_done.group(1)
+            if stack and stack[-1] == fn:
+                stack.pop()
+            elif fn in stack:
+                stack.remove(fn)
+            current_fn = stack[-1] if stack else None
+            continue
+        if alarm_re.search(line) and current_fn is not None:
+            counts[current_fn] = counts.get(current_fn, 0) + 1
+    return counts
+
+
+def prioritize_functions_for_labeling(
+    feature_payload: Mapping[str, Any],
+    baseline_alarms_by_func: Mapping[str, int],
+    *,
+    max_functions: int | None = None,
+    max_callgraph_hops: int = 2,
+) -> list[dict[str, Any]]:
+    """Prioritize functions emitting baseline cvalue alarms or feeding alarmed callers.
+
+    Uses the callgraph (``callees`` / ``callers``) exported by ``cil_features.ml``
+    so per-function labeling focuses on alarmed functions (hop 0) and their
+    direct/indirect callgraph neighbors up to ``max_callgraph_hops``.
+    """
+    raw_funcs = list(feature_payload.get("functions", ()))
+    if not raw_funcs:
+        return []
+
+    by_name: dict[str, dict[str, Any]] = {}
+    for fn in raw_funcs:
+        name = str(fn.get("name", "")).strip()
+        if name:
+            by_name[name] = dict(fn)
+
+    alarmed_seeds = [name for name in by_name if int(baseline_alarms_by_func.get(name, 0)) > 0]
+    hop_dist: dict[str, int] = {}
+
+    if alarmed_seeds:
+        q: deque[tuple[str, int]] = deque()
+        for seed in sorted(alarmed_seeds):
+            hop_dist[seed] = 0
+            q.append((seed, 0))
+        while q:
+            cur, dist = q.popleft()
+            if dist >= max_callgraph_hops:
+                continue
+            node = by_name[cur]
+            neighbors = list(node.get("callees", ())) + list(node.get("callers", ()))
+            for nb in sorted(set(neighbors)):
+                if nb in by_name and nb not in hop_dist:
+                    hop_dist[nb] = dist + 1
+                    q.append((nb, dist + 1))
+        eligible = [name for name in by_name if name in hop_dist]
+    else:
+        eligible = list(by_name.keys())
+        for name in eligible:
+            hop_dist[name] = 0
+
+    def _stmt_count(name: str) -> float:
+        feats = by_name[name].get("features", {})
+        return float(feats.get("stmt_count", 0.0))
+
+    eligible.sort(
+        key=lambda n: (
+            0 if int(baseline_alarms_by_func.get(n, 0)) > 0 else 1,
+            hop_dist.get(n, max_callgraph_hops + 1),
+            -int(baseline_alarms_by_func.get(n, 0)),
+            -_stmt_count(n),
+            n,
+        )
+    )
+    if max_functions is not None and max_functions >= 0:
+        eligible = eligible[:max_functions]
+
+    prioritized: list[dict[str, Any]] = []
+    for name in eligible:
+        entry = dict(by_name[name])
+        entry["baseline_alarms"] = int(baseline_alarms_by_func.get(name, 0))
+        entry["callgraph_hop"] = hop_dist.get(name, -1)
+        prioritized.append(entry)
+    return prioritized
+
+
+@dataclass(frozen=True)
+class FunctionDomainLabel:
+    """Cost-aware & coverage-safe per-function domain labeling result."""
+
+    target_id: str
+    project_id: str
+    function_name: str
+    selected_domains: tuple[str, ...]
+    domain_labels: dict[str, int]
+    baseline_alarms: int
+    final_alarms: int
+    baseline_wall_s: float
+    final_wall_s: float
+    callgraph_hop: int
+    coverage_guarded_domains: tuple[str, ...] = ()
+    oracle_verified_domains: tuple[str, ...] = ()
+    steps: tuple[dict[str, Any], ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "target_id": self.target_id,
+            "project_id": self.project_id,
+            "function_name": self.function_name,
+            "selected_domains": list(self.selected_domains),
+            "domain_labels": dict(self.domain_labels),
+            "baseline_alarms": self.baseline_alarms,
+            "final_alarms": self.final_alarms,
+            "baseline_wall_s": round(self.baseline_wall_s, 4),
+            "final_wall_s": round(self.final_wall_s, 4),
+            "callgraph_hop": self.callgraph_hop,
+            "coverage_guarded_domains": list(self.coverage_guarded_domains),
+            "oracle_verified_domains": list(self.oracle_verified_domains),
+            "steps": list(self.steps),
+        }
+
+
+@dataclass(frozen=True)
+class PerFunctionLabelingResult:
+    """Aggregate per-function labeling output for one corpus target."""
+
+    target_id: str
+    project_id: str
+    baseline_record: DomainEvalRecord
+    final_record: DomainEvalRecord
+    selected_assignments: dict[str, tuple[str, ...]]
+    function_labels: tuple[FunctionDomainLabel, ...]
+    anomalies: tuple[DomainAnomaly, ...]
+    eva_domains_function_flag: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "target_id": self.target_id,
+            "project_id": self.project_id,
+            "baseline_record": self.baseline_record.to_dict(),
+            "final_record": self.final_record.to_dict(),
+            "selected_assignments": {k: list(v) for k, v in sorted(self.selected_assignments.items())},
+            "function_labels": [fl.to_dict() for fl in self.function_labels],
+            "anomalies": [a.to_dict() for a in self.anomalies],
+            "eva_domains_function_flag": self.eva_domains_function_flag,
+        }
+
+
+PerFunctionEvalFn = Callable[[Mapping[str, tuple[str, ...]]], DomainEvalRecord]
+ConcreteOracleFn = Callable[[], dict[str, Any]]
+
+
+def should_accept_domain_activation(
+    baseline: DomainEvalRecord,
+    current_best: DomainEvalRecord,
+    trial: DomainEvalRecord,
+    *,
+    max_wall_s: float | None = None,
+    cost_weight: float = 0.0,
+    min_alarms_per_second: float = 0.0,
+    guard_coverage: bool = True,
+    concrete_oracle_fn: ConcreteOracleFn | None = None,
+) -> tuple[bool, str, bool]:
+    """Evaluate Section 3.1 cost-aware & coverage-safe acceptance criterion.
+
+    Returns ``(accepted, reason, oracle_verified)``.
+    Accepts ``trial`` only when:
+      1. ``trial.succeeded`` (``exit_code == 0`` and not ``timed_out``),
+      2. ``max_wall_s`` is respected,
+      3. ``is_coverage_drop_with_alarm_drop(baseline, trial)`` is False (or
+         explicitly confirmed as UB-free dead-path pruning by ``concrete_oracle_fn``),
+      4. ``alarms_total`` decreases and meets ``cost_weight`` or
+         ``min_alarms_per_second`` (``delta_alarms / max(delta_t, 0.01) >= tau``).
+    """
+    if not trial.succeeded:
+        return (False, "trial_failed_or_timed_out", False)
+    if max_wall_s is not None and trial.wall_s > max_wall_s:
+        return (False, "exceeded_wall_budget", False)
+
+    oracle_verified = False
+    if guard_coverage and is_coverage_drop_with_alarm_drop(baseline, trial):
+        if concrete_oracle_fn is not None:
+            oracle_res = concrete_oracle_fn()
+            if bool(oracle_res.get("ub_free_run")) and bool(oracle_res.get("dead_path_confirmed")):
+                oracle_verified = True
+            else:
+                return (False, "blocked_by_coverage_drop_guard_oracle_unconfirmed", False)
+        else:
+            return (False, "blocked_by_coverage_drop_guard", False)
+
+    alarm_gain = current_best.alarms_total - trial.alarms_total
+    if alarm_gain <= 0:
+        return (False, "no_alarm_reduction", oracle_verified)
+
+    delta_t = max(trial.wall_s - current_best.wall_s, 0.01)
+    gain_rate = alarm_gain / delta_t
+
+    cur_obj = current_best.alarms_total + cost_weight * current_best.wall_s
+    trial_obj = trial.alarms_total + cost_weight * trial.wall_s
+    obj_improves = trial_obj < cur_obj
+    rate_meets = gain_rate >= min_alarms_per_second
+
+    if cost_weight > 0.0 and min_alarms_per_second > 0.0:
+        if obj_improves or rate_meets:
+            reason = "accepted_oracle_verified_cost_gain" if oracle_verified else "accepted_cost_or_rate_gain"
+            return (True, reason, oracle_verified)
+        return (False, "below_cost_and_rate_threshold", oracle_verified)
+    if cost_weight > 0.0:
+        if obj_improves:
+            reason = "accepted_oracle_verified_cost_gain" if oracle_verified else "accepted_cost_weight_gain"
+            return (True, reason, oracle_verified)
+        return (False, "below_cost_weight_objective", oracle_verified)
+    if min_alarms_per_second > 0.0:
+        if rate_meets:
+            reason = "accepted_oracle_verified_rate_gain" if oracle_verified else "accepted_rate_threshold"
+            return (True, reason, oracle_verified)
+        return (False, "below_min_alarms_per_second", oracle_verified)
+
+    reason = "accepted_oracle_verified_alarm_drop" if oracle_verified else "accepted_alarm_drop"
+    return (True, reason, oracle_verified)
+
+
+def label_target_per_function(
+    target_id: str,
+    project_id: str,
+    feature_payload: Mapping[str, Any],
+    baseline_alarms_by_func: Mapping[str, int],
+    eval_assignment_fn: PerFunctionEvalFn,
+    *,
+    candidates: Sequence[str] = CANDIDATE_DOMAINS,
+    mode: str = "verified",
+    max_wall_s: float | None = None,
+    cost_weight: float = 0.0,
+    min_alarms_per_second: float = 0.0,
+    guard_coverage: bool = True,
+    max_functions: int | None = None,
+    max_callgraph_hops: int = 2,
+    max_domains_per_fn: int = 4,
+    concrete_oracle_fn: ConcreteOracleFn | None = None,
+) -> PerFunctionLabelingResult:
+    """Run cost-aware & coverage-safe per-function domain labeling for one target.
+
+    Prioritizes functions that emit baseline ``cvalue`` alarms or feed alarmed
+    callers via the callgraph, then greedily evaluates per-function candidate
+    activations via ``eval_assignment_fn`` under the Section 3.1 objective.
+    """
+    ordered_cands = [d for d in candidates if d != BASE_DOMAIN]
+    for d in ordered_cands:
+        if d not in VANILLA_DOMAIN_NAME:
+            raise ValueError(f"Unknown Eva domain key: {d}")
+
+    prioritized = prioritize_functions_for_labeling(
+        feature_payload,
+        baseline_alarms_by_func,
+        max_functions=max_functions,
+        max_callgraph_hops=max_callgraph_hops,
+    )
+
+    assignments: dict[str, tuple[str, ...]] = {}
+    baseline_rec = eval_assignment_fn({})
+    current_best = baseline_rec
+    all_evals: list[DomainEvalRecord] = [baseline_rec]
+    fn_labels: list[FunctionDomainLabel] = []
+
+    for fn_entry in prioritized:
+        fn_name = str(fn_entry["name"])
+        fn_feats = fn_entry.get("features", {})
+        is_rec = float(fn_feats.get("is_recursive", 0.0)) >= 0.5
+        fn_start_rec = current_best
+        accepted_for_fn: list[str] = []
+        guarded_for_fn: list[str] = []
+        oracle_for_fn: list[str] = []
+        steps: list[dict[str, Any]] = []
+
+        for cand in ordered_cands:
+            if len(accepted_for_fn) >= max_domains_per_fn:
+                break
+            if cand == "multidim" and is_rec:
+                steps.append(
+                    {
+                        "function": fn_name,
+                        "candidate": cand,
+                        "accepted": False,
+                        "reason": "skipped_recursive_multidim_gate",
+                    }
+                )
+                continue
+
+            trial_fn_doms = tuple([*accepted_for_fn, cand])
+            trial_assign = dict(assignments)
+            trial_assign[fn_name] = trial_fn_doms
+            trial_rec = eval_assignment_fn(trial_assign)
+            all_evals.append(trial_rec)
+
+            accepted, reason, oracle_ok = should_accept_domain_activation(
+                baseline_rec,
+                current_best,
+                trial_rec,
+                max_wall_s=max_wall_s,
+                cost_weight=cost_weight,
+                min_alarms_per_second=min_alarms_per_second,
+                guard_coverage=guard_coverage,
+                concrete_oracle_fn=concrete_oracle_fn,
+            )
+            if reason.startswith("blocked_by_coverage_drop_guard"):
+                guarded_for_fn.append(cand)
+            if accepted and oracle_ok:
+                oracle_for_fn.append(cand)
+
+            steps.append(
+                {
+                    "function": fn_name,
+                    "candidate": cand,
+                    "accepted": accepted,
+                    "reason": reason,
+                    "trial_succeeded": trial_rec.succeeded,
+                    "trial_alarms": trial_rec.alarms_total,
+                    "trial_wall_s": round(trial_rec.wall_s, 4),
+                    "best_alarms_before": current_best.alarms_total,
+                    "best_wall_s_before": round(current_best.wall_s, 4),
+                    "oracle_verified": oracle_ok,
+                }
+            )
+            if accepted:
+                accepted_for_fn.append(cand)
+                assignments[fn_name] = tuple(accepted_for_fn)
+                current_best = trial_rec
+
+        dom_label_map = {d: (1 if d in accepted_for_fn else 0) for d in CANDIDATE_DOMAINS}
+        fn_labels.append(
+            FunctionDomainLabel(
+                target_id=target_id,
+                project_id=project_id,
+                function_name=fn_name,
+                selected_domains=tuple(accepted_for_fn),
+                domain_labels=dom_label_map,
+                baseline_alarms=fn_start_rec.alarms_total,
+                final_alarms=current_best.alarms_total,
+                baseline_wall_s=fn_start_rec.wall_s,
+                final_wall_s=current_best.wall_s,
+                callgraph_hop=int(fn_entry.get("callgraph_hop", -1)),
+                coverage_guarded_domains=tuple(guarded_for_fn),
+                oracle_verified_domains=tuple(oracle_for_fn),
+                steps=tuple(steps),
+            )
+        )
+
+    anomalies = analyze_domain_sweep_anomalies(baseline_rec, all_evals)
+    cli_flag = format_eva_domains_function_flag(assignments, mode=mode)
+    return PerFunctionLabelingResult(
+        target_id=target_id,
+        project_id=project_id,
+        baseline_record=baseline_rec,
+        final_record=current_best,
+        selected_assignments=assignments,
+        function_labels=tuple(fn_labels),
+        anomalies=anomalies,
+        eva_domains_function_flag=cli_flag,
+    )
+
+
+def build_training_dataset(
+    feature_payloads_by_target: Mapping[str, Mapping[str, Any]],
+    labeling_results_by_target: Mapping[str, PerFunctionLabelingResult],
+) -> dict[str, Any]:
+    """Join OCaml-dumped CIL feature vectors with per-function labeling outcomes.
+
+    Produces a deterministic JSON-serializable dataset consumed directly by
+    ``realworld-benchmark/train_heuristics.py``.
+    """
+    samples: list[dict[str, Any]] = []
+    for target_id in sorted(labeling_results_by_target.keys()):
+        res = labeling_results_by_target[target_id]
+        feat_payload = feature_payloads_by_target.get(target_id, {})
+        fn_by_name = {str(f["name"]): f for f in feat_payload.get("functions", ()) if "name" in f}
+        for fl in res.function_labels:
+            feat_entry = fn_by_name.get(fl.function_name)
+            if feat_entry is None:
+                continue
+            raw_feats = feat_entry.get("features", {})
+            vec = [float(raw_feats.get(name, 0.0)) for name in CIL_FUNCTION_FEATURE_NAMES]
+            samples.append(
+                {
+                    "target_id": res.target_id,
+                    "project_id": res.project_id,
+                    "function_name": fl.function_name,
+                    "features": {name: vec[i] for i, name in enumerate(CIL_FUNCTION_FEATURE_NAMES)},
+                    "feature_vector": vec,
+                    "labels": {d: int(fl.domain_labels.get(d, 0)) for d in CANDIDATE_DOMAINS},
+                    "selected_domains": list(fl.selected_domains),
+                    "callgraph_hop": fl.callgraph_hop,
+                    "baseline_alarms": fl.baseline_alarms,
+                    "final_alarms": fl.final_alarms,
+                    "baseline_wall_s": round(fl.baseline_wall_s, 4),
+                    "final_wall_s": round(fl.final_wall_s, 4),
+                    "loops": list(feat_entry.get("loops", ())),
+                    "branches": list(feat_entry.get("branches", ())),
+                }
+            )
+    return {
+        "schema_version": "1.0",
+        "kind": "cil_heuristics_dataset",
+        "feature_names": list(CIL_FUNCTION_FEATURE_NAMES),
+        "candidate_domains": list(CANDIDATE_DOMAINS),
+        "sample_count": len(samples),
+        "samples": samples,
+    }
+
+
+def export_training_dataset(dataset: Mapping[str, Any], out_path: str | pathlib.Path) -> pathlib.Path:
+    """Write a CIL heuristics feature/label dataset to disk with LF line endings."""
+    path = pathlib.Path(out_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(dataset, indent=2, sort_keys=False) + "\n"
+    path.write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
+    return path
+
+
+def load_training_dataset(path: str | pathlib.Path) -> dict[str, Any]:
+    """Load and validate a CIL heuristics feature/label dataset JSON file."""
+    data: dict[str, Any] = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    if data.get("kind") != "cil_heuristics_dataset":
+        raise ValueError(f"Unexpected dataset kind: {data.get('kind')!r}")
+    if tuple(data.get("feature_names", ())) != CIL_FUNCTION_FEATURE_NAMES:
+        raise ValueError("Dataset feature_names do not match CIL_FUNCTION_FEATURE_NAMES")
+    return data
