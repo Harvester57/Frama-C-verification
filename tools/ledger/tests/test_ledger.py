@@ -16,6 +16,7 @@ import extraction
 import hooks
 import ledgerlib
 import pytest
+import ratchet
 import render_docs
 import replay_stage
 import replays
@@ -254,9 +255,13 @@ def test_every_generated_figure_has_a_source_and_appears_in_the_documents() -> N
                 f"{key}: {entry['source']} is not a report a figure may be relayed from"
             )
         if entry["kind"] == "recorded":
-            assert entry["source"] in (extraction.ALLOWLIST, render_docs.SCOPE_REGISTRY, hooks.HOOKS), (
-                f"{key}: only the reviewed realization list, the scope descriptions and the hook tables are recorded"
-            )
+            assert entry["source"] in (
+                extraction.ALLOWLIST,
+                render_docs.SCOPE_REGISTRY,
+                hooks.HOOKS,
+                ratchet.BASELINE,
+                ratchet.WAIVERS,
+            ), f"{key}: unexpected recorded source {entry['source']}"
         if isinstance(entry["value"], int):
             assert f"`{entry['value']:,}`" in documents, f"{key} = {entry['value']} is not printed"
     for claim in inventory["withdrawn_baseline_claims"]:

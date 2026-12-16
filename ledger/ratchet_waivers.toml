@@ -1,0 +1,27 @@
+# Reviewed waivers for the Class A (A1 + A2) liveness ratchet (`tools/ledger/ratchet.py`).
+#
+# Every entry here is rendered into the generated README block so temporary regressions or
+# intentional Class A removals are visible in public documentation.
+#
+# Operation regression or removal waiver schema:
+#
+# [[operation_waivers]]
+# stage = "ival-verified"
+# operation = "api_example"
+# from_class = "A1"          # "A1" or "A2"
+# to_class = "B"             # "B", "C", "D", "unmeasured", or "removed"
+# reason = "Why this regression or removal is temporarily accepted and when it closes."
+# approved_by = "owner"
+# date = "2026-12-15"
+#
+# Aggregate Class A count-drop waiver schema (for pruned Class A operations not replaced 1-for-1):
+#
+# [[count_waivers]]
+# id = "phase4-prune-example"
+# max_drop = 1
+# reason = "Why the aggregate Class A count intentionally dropped."
+# approved_by = "owner"
+# date = "2026-12-15"
+
+operation_waivers = []
+count_waivers = []

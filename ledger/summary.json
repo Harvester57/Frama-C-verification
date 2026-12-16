@@ -3121,9 +3121,9 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 48,
+    "call_counts_differing": 43,
     "functions_compared": 14198,
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-16"
    },
    "suites": {
     "fc_certc": {
@@ -3198,12 +3198,12 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
+    "commit": "8fe36f84a024549e3cdb8afac019358d08dad483",
     "origin_verified_main": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
+    "commit": "8fe36f84a024549e3cdb8afac019358d08dad483",
     "origin_verified_main": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
     "tracked_changes": 0
    }
@@ -3213,7 +3213,7 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "268b3eb20d3d91e0d6ae039d1b5a9db93b14cc30e921e29204012bf0b723989b",
+  "manifest_digest": "069665e217f765e5c127fa8b45e42445f89d1a3c635d20c7c191c174c2e5ed69",
   "measured": true,
   "reasons": {
    "A1": {
@@ -3364,7 +3364,8 @@
     "days": [
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "frama_c": [
      "35.0~~dev (Bromine)"
@@ -3397,7 +3398,8 @@
     "days": [
      "2026-12-12",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "frama_c": [],
     "images": {

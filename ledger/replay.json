@@ -127,11 +127,11 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "807c5ca3930e3c0c7d7c06b710c2e2dada9c409f2c36bb0b9a4dfab60a7f0499",
+   "inputs": "de98fbe599d18eb78d70b1208c79006d475886e61925a5a04b3f9ae5eafcb7ba",
    "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
    "script": "engine-verified/diff/run_diff.sh",
    "status": "failed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-16"
   },
   "equality-verified": {
    "frama_c": "35.0~~dev (Bromine)",
@@ -149,11 +149,11 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "af9cad99640c30e798dec0a11079c77d426ad6535723f93137034405f7d63659",
+   "inputs": "c29ade7aed734151d8caec8c3b850e11bbf1745f413a6c6a7b7383f34e700ffb",
    "report": "41ca123f325ff37b2a03568423e2343e08f3bcae24da48328ff76fa02cb133e3",
    "script": "eva-gap-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-16"
   },
   "eva-glue-verified": {
    "frama_c": "35.0~~dev (Bromine)",
@@ -238,11 +238,11 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "a319a717c06b4d41564484f8a60b58bf2ccd889f3a36cf654519666ccf7a75bb",
+   "inputs": "d52ef02505c2c3d1735e6d0e6da5842603cd0ae003629e9c8623fb67371570cc",
    "report": "7e3fa65ca60098256fda38b93b9d6aed8d019d1ffa14fb02483e0f104160069b",
    "script": "init-scoping-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-16"
   },
   "inout-sign-verified": {
    "frama_c": "35.0~~dev (Bromine)",
@@ -414,22 +414,22 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "e1169d52cc5a1c2650701cdf1e3a27b5074accd60abfdeca2b4f3d5700331b81",
-   "report": "12771fcd9901f548cad3bbee8dd0fe8abf71c1615dde41fc47d0683bf2a48eb8",
+   "inputs": "ab6f374de2ef797c4e4b1cb77805989fd0e5043759b29b64dda483225809e648",
+   "report": "927ef903e942ee3b4cd1f9ea2c09c280cf278cbc665a37cb301df6652c59f663",
    "script": "partitioning-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-16"
   },
   "rich-engine-verified": {
    "frama_c": "35.0~~dev (Bromine)",
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "08dee719ea77a87763ce23f21a00293250fe7cbaa1aec68ee0a8c7f3a9bf399a",
+   "inputs": "4b9bc9c79c4b2057f3d196d48c292f366c4b93361f53557db7cc86f00ea5af52",
    "report": "f3d400fdf44d2c1ebc53ce2e494f8a31b1b50d1443daea19009214edd9dd5ae1",
    "script": "rich-engine-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-16"
   },
   "rte-verified": {
    "frama_c": "35.0~~dev (Bromine)",
@@ -458,11 +458,11 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "09f6f6eb49f9b611ad796e7f9b1d89581ed8b8b86c6078d09aa2391fd9ee2524",
-   "report": "3d8469c17860113b401869a1d08691e3156a30f9bc81d3b4c71c95c3950246f3",
+   "inputs": "74c5258ae634711c1630273b8d6acf11e0526949c894c19f51b9615bc88944f5",
+   "report": "23ad3aa90a76ca9984cb754ee54f6453617da8910afc0eacc7da3537d6d31e18",
    "script": "subdivided-eval-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-16"
   },
   "symbolic-locs-verified": {
    "frama_c": "35.0~~dev (Bromine)",
@@ -658,10 +658,10 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "7bd77448985d6af25c7acd48f5b3d557f8a55935efcf713aa3f1cdb18fffd8c9",
+   "inputs": "000b140baf7960d252289103aebfccb1cbd0cceee280f4a2877e70b48dd02e55",
    "script": "engine-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-16"
   },
   "equality-verified": {
    "images": {
@@ -676,10 +676,10 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "3113e49da8b1ad06aefb52a70eb6cbdb729ed00ff8b6a0aa6617878387451702",
+   "inputs": "21a321cdcc2887ecc967dc4945f85611d2ae0a1dab9c7c105ea4a62c91e157dc",
    "script": "eva-gap-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-16"
   },
   "eva-glue-verified": {
    "images": {
@@ -749,10 +749,10 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "c1ebb922f7ec044e960a8ef15b2164a1d68b15f58bfd15439b7fe166e3e23bd4",
+   "inputs": "d7dd1ed1ed4dc1b989152ff526cf1514ee02df34447d1446dc8a94abdbe154cc",
    "script": "init-scoping-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-16"
   },
   "inout-sign-verified": {
    "images": {
@@ -893,19 +893,19 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "13d09e0b9ab40bc72fdf4da106cef46a771f7363f92863ced6f06276a0dc1f9f",
+   "inputs": "e3fdee119cbfaa655826512a4b27d7e112067001462e5b2f04a3d69572fe9f05",
    "script": "partitioning-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-16"
   },
   "rich-engine-verified": {
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "bea746aa2ab2a87499b58f802ee6ba346e7ee6428589e294d782f5a5858e0590",
+   "inputs": "a690deba44310294363164e6352a23ad4829cae69bb9d411f6d0bd24f7f2d234",
    "script": "rich-engine-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-16"
   },
   "rte-verified": {
    "images": {
@@ -929,10 +929,10 @@
    "images": {
     "rte-rocq:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
    },
-   "inputs": "534ba2f3d52f1789528e322f3818ed2dc8a45a8d8fe528bf658464861ee4ab6d",
+   "inputs": "27486935fbb1ad6b203ee6993e36df6abbd722fbc8b5dc7596f97218a44efa2b",
    "script": "subdivided-eval-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-12"
+   "taken_on": "2026-12-16"
   },
   "symbolic-locs-verified": {
    "images": {

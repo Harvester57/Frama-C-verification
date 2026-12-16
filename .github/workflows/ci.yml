@@ -39,6 +39,11 @@ jobs:
       - name: Generated documents are current
         if: github.ref_name == 'main' || startsWith(github.ref_name, 'align/') || startsWith(github.head_ref, 'align/')
         run: python tools/ledger/render_docs.py --check
+      # Phase 6 Class A liveness ratchet: enforces non-decreasing Class A (A1 + A2) count and
+      # zero unwaived A1/A2 -> B/C/D regressions against both the committed watermark and origin/main.
+      - name: Class A liveness ratchet
+        if: github.ref_name == 'main' || startsWith(github.ref_name, 'align/') || startsWith(github.head_ref, 'align/')
+        run: python tools/ledger/ratchet.py --check --base-ref origin/main
       # The specification scan (Phase 5) reads every stage, so like the ledger it is refreshed and checked
       # on main and align/* branches.
       - name: Specification scan is current

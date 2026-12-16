@@ -6535,7 +6535,13 @@
    "formula": "`fork_checkout.commit`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "74a15368dd"
+   "value": "8fe36f84a0"
+  },
+  "liveness.coverage.fork_tracked_changes": {
+   "formula": "`fork_checkout.tracked_changes`",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": 0
   },
   "liveness.coverage.frama_c": {
    "formula": "`frama_c` field",
@@ -6559,7 +6565,7 @@
    "formula": "first 12 digits of `manifest_digest`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "268b3eb20d3d"
+   "value": "069665e217f7"
   },
   "liveness.coverage.modules": {
    "formula": "extracted interfaces listed by the manifest of the fork",
@@ -6577,7 +6583,7 @@
    "formula": "functions whose raw call counts differ between the two runs",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 48
+   "value": 43
   },
   "liveness.coverage.second_run.functions_compared": {
    "formula": "functions compared between the two runs",
@@ -6650,12 +6656,6 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": 1687
-  },
-  "liveness.fork_commit": {
-   "formula": "`fork_checkout.commit`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": "74a15368dd"
   },
   "liveness.reason.C.absent": {
    "formula": "operations of the stages of which the fork holds no module",
@@ -7601,6 +7601,24 @@
    "source": "ledger/stages.toml",
    "value": 17
   },
+  "ratchet.active_waivers": {
+   "formula": "active reviewed waivers applied by `tools/ledger/ratchet.py`",
+   "kind": "recorded",
+   "source": "ledger/ratchet_waivers.toml",
+   "value": 0
+  },
+  "ratchet.class_a_baseline": {
+   "formula": "field `class_a_total` of the committed Class A ratchet watermark",
+   "kind": "recorded",
+   "source": "ledger/ratchet_baseline.json",
+   "value": 403
+  },
+  "ratchet.class_a_current": {
+   "formula": "current Class A (`A1` + `A2`) operations compared against the committed ratchet watermark",
+   "kind": "computed",
+   "source": "ledger/ratchet_baseline.json",
+   "value": 403
+  },
   "replay.differential.changed": {
    "formula": "entries whose recorded input digest differs from the digest of the tree",
    "kind": "computed",
@@ -7624,6 +7642,12 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-15"
+  },
+  "replay.differential.day.3": {
+   "formula": "field `taken_on`",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-16"
   },
   "replay.differential.failing.engine-verified": {
    "formula": "one entry whose script did not pass",
@@ -7705,6 +7729,12 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-15"
+  },
+  "replay.proof.day.3": {
+   "formula": "field `taken_on`",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-16"
   },
   "replay.proof.image.framac-dropin-src:local.0": {
    "formula": "image id (first characters)",
@@ -8680,7 +8710,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-14"
+   "value": "2026-12-16"
   },
   "scope.engine-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -8698,7 +8728,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.engine-verified.rocq/EngineApi.v.mini_expr": {
    "formula": "constructors of the declaration `mini_expr`",
@@ -8840,7 +8870,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-14"
+   "value": "2026-12-16"
   },
   "scope.eva-gap-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -8852,7 +8882,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.eva-gap-verified.rocq/EvaGapEngineDomains.v.inout_state": {
    "formula": "fields of the declaration `inout_state`",
@@ -9480,7 +9510,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-14"
+   "value": "2026-12-16"
   },
   "scope.init-scoping-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -9492,7 +9522,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.init-scoping-verified.rocq/InitScopingTypes.v.block_mem": {
    "formula": "fields of the declaration `block_mem`",
@@ -10796,7 +10826,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-14"
+   "value": "2026-12-16"
   },
   "scope.partitioning-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -10808,7 +10838,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.partitioning-verified.rocq/PartitionApi.v.part_stmt": {
    "formula": "constructors of the declaration `part_stmt`",
@@ -10858,7 +10888,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-14"
+   "value": "2026-12-16"
   },
   "scope.rich-engine-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -10870,7 +10900,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.rich-engine-verified.rocq/RichEngineApi.v.rcases": {
    "formula": "constructors of the declaration `rcases`",
@@ -11116,7 +11146,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-14"
+   "value": "2026-12-16"
   },
   "scope.subdivided-eval-verified.replay.differential.frama_c": {
    "formula": "what `frama-c -version` printed in the image",
@@ -11128,7 +11158,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.subdivided-eval-verified.rocq/SubdivEval.v.lval_occ": {
    "formula": "fields of the declaration `lval_occ`",
@@ -13074,7 +13104,13 @@
    "recorded": "none"
   },
   "docs/DOCKER_REPRODUCTION.md": {
-   "figures": [],
+   "figures": [
+    {
+     "context": "xecuted offline (`--network=none`). All 52 Track B stage Dockerfiles (`*",
+     "line": 5,
+     "text": "52"
+    }
+   ],
    "flagged_wording": [],
    "note": "commands and their expected output; not replayed by the ledger",
    "recorded": "listed"

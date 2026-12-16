@@ -659,7 +659,7 @@ Proof.
       rewrite (proj2 (Z.ltb_lt 0 b) Hb), Hlu. reflexivity.
     + right. rewrite cval_mentions_base_top_iff by exact H2. exact H.
   - destruct H1 as [Hs1 _], H2 as [Hs2 _].
-    destruct (CvalLattice.cv_map_merge_opt (CvalLattice.iv_join sc) (p1 :: r1) (p2 :: r2))
+    destruct (CvalLattice.cv_map_merge_opt (CvalLattice.cv_lat_iv_join sc) (p1 :: r1) (p2 :: r2))
       as [m3 |] eqn:Em.
     + unfold cval_mentions_base in Hm |- *.
       destruct (Z.ltb_spec 0 b) as [Hb | Hnb]; [| discriminate].

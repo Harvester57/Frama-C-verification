@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 103.357,
+  "build_time_seconds": 102.706,
   "eva_gap_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -32,8 +32,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/eva_gap_core_rocq.ml": "9afba3d5a70b667b2358f28184a56ec3e1e7d23f5eb845da186915e1ae9e0cf5",
-    "extracted/eva_gap_core_rocq.mli": "d2f9d334506cd6f527d10cf5e7b28aa6ba7acd677538b14e3547050f52a81f5b"
+    "extracted/eva_gap_core_rocq.ml": "80cb834b96a17ddc4e02cb617009284f9ce33dac0d35865e0d1b5611cb236c63",
+    "extracted/eva_gap_core_rocq.mli": "555ad6bada6c0ce41e225826214c95915742772fa081c126c5aa2a7b97430efc"
   },
   "exported_operations_count": 148,
   "verified_operations_count": 135,

@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 144.098,
+  "build_time_seconds": 143.364,
   "partitioning_build_warning_count": 13,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -24,8 +24,8 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/partitioning_core_rocq.ml": "dcf39b270252cae1bd585f5af53be1fc4d37329006b2cb82fbae2a2e602f3002",
-    "extracted/partitioning_core_rocq.mli": "c5203156e0a5f1f15000cae53c5cf66bd18005a5cfa413aace196d081c86c0fc"
+    "extracted/partitioning_core_rocq.ml": "6d0048ba8a0610108cbf61ad3f2e2bfc407123878587f1efbba5d194a6142d30",
+    "extracted/partitioning_core_rocq.mli": "b1500f237fca6f89a6b9cff1b9de2760ee047859b293df52427fc95a3ae96183"
   },
   "exported_operations_count": 60,
   "assumptions_checked": 162,

@@ -83,6 +83,8 @@ function Resolve-DockerImage([string]$DomainName, [string]$Override) {
     }
     $short = $DomainName -replace '-verified$', ''
     $preferred = @(
+        "frama-c-verification-track-b:local",
+        "ghcr.io/harvester57/frama-c-verification-track-b:latest",
         "$short-rocq:local",
         "ival-rocq:local",
         "fval-rocq:local",
@@ -98,7 +100,7 @@ function Resolve-DockerImage([string]$DomainName, [string]$Override) {
     if ($fallback) {
         return $fallback
     }
-    Fail "No Track B '*-rocq:local' image found locally. Build one or pass -Image <image>."
+    Fail "No Track B image ('frama-c-verification-track-b:local' or '*-rocq:local') found locally. Build docker/track-b-base/Dockerfile or pass -Image <image>."
 }
 
 function Parse-DuneTheory([string]$DunePath) {
