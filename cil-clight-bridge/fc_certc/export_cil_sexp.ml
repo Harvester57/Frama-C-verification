@@ -1176,29 +1176,49 @@ let export_all (out_path : string) =
       import_order := nm :: !import_order
     end
   in
-  (* Compute strictly pure user functions (zero global/memory/volatile writes or
-     calls to impure functions) so order-independent pure expressions like
-     R(x,28) ^ R(x,34) ^ R(x,39) are not falsely flagged as side-effect hazards. *)
+  (* Compute strictly read-only / pure user functions (zero writes to globals,
+     caller-visible memory, or volatile locations, and no calls to impure
+     functions except memcpy into a stack local) so order-independent expressions
+     like R(x,28) ^ R(x,34) or get_unaligned(a) ^ get_unaligned(b) are not
+     falsely flagged as evaluation-order side-effect hazards. *)
   Hashtbl.clear pure_fns;
   let user_fds =
     List.filter_map (function GFun (fd, loc) when is_user_loc loc -> Some fd | _ -> None) file.globals
   in
   let rec exp_is_pure (e : exp) : bool =
     match e.enode with
-    | Lval lv -> not (lval_is_volatile lv) && (match fst lv with Var vi -> not vi.vglob || is_type_const vi.vtype | Mem e1 -> exp_is_pure e1)
+    | Lval lv -> not (lval_is_volatile lv) && (match fst lv with Var _ -> true | Mem e1 -> exp_is_pure e1)
     | AddrOf (Mem e1, _) | StartOf (Mem e1, _) | UnOp (_, e1, _) | CastE (_, e1) -> exp_is_pure e1
     | BinOp (_, e1, e2, _) -> exp_is_pure e1 && exp_is_pure e2
     | _ -> true
   in
-  let rec stmt_is_pure (s : stmt) : bool =
+  let is_local_addr_arg (local_vids : (int, unit) Hashtbl.t) (e : exp) : bool =
+    let rec strip (ex : exp) = match ex.enode with CastE (_, inner) -> strip inner | _ -> ex in
+    match (strip e).enode with
+    | AddrOf (Var vi, _) | StartOf (Var vi, _) ->
+      (not vi.vglob) && (not (is_type_volatile vi.vtype)) && Hashtbl.mem local_vids vi.vid
+    | _ -> false
+  in
+  let rec stmt_is_pure (local_vids : (int, unit) Hashtbl.t) (s : stmt) : bool =
     match s.skind with
     | Instr (Set ((Var vi, _), e, _)) ->
       (not vi.vglob) && (not (is_type_volatile vi.vtype)) && exp_is_pure e
     | Instr (Set ((Mem _, _), _, _)) -> false
     | Instr (Call (ret_opt, Var fn_vi, args, _)) ->
-      Hashtbl.mem pure_fns fn_vi.vname &&
-      (match ret_opt with None -> true | Some (Var vi, _) -> not vi.vglob && not (is_type_volatile vi.vtype) | Some (Mem _, _) -> false) &&
-      List.for_all exp_is_pure args
+      let ret_ok =
+        match ret_opt with
+        | None -> true
+        | Some (Var vi, _) -> (not vi.vglob) && (not (is_type_volatile vi.vtype))
+        | Some (Mem _, _) -> false
+      in
+      let fn_ok =
+        Hashtbl.mem pure_fns fn_vi.vname ||
+        (fn_vi.vname = "memcpy" &&
+         match args with
+         | [ dst; src; sz ] -> is_local_addr_arg local_vids dst && exp_is_pure src && exp_is_pure sz
+         | _ -> false)
+      in
+      ret_ok && fn_ok && List.for_all exp_is_pure args
     | Instr (Call (_, Mem _, _, _)) -> false
     | Instr (Local_init (vi, AssignInit (SingleInit e), _)) ->
       (not vi.vglob) && (not (is_type_volatile vi.vtype)) && exp_is_pure e
@@ -1210,19 +1230,23 @@ let export_all (out_path : string) =
     | Return (None, _) | Break _ | Continue _ -> true
     | Return (Some e, _) -> exp_is_pure e
     | If (c, tb, eb, _) ->
-      exp_is_pure c && List.for_all stmt_is_pure tb.bstmts && List.for_all stmt_is_pure eb.bstmts
-    | Switch (e, blk, _, _) -> exp_is_pure e && List.for_all stmt_is_pure blk.bstmts
-    | Loop (_, blk, _, _, _) | Block blk -> List.for_all stmt_is_pure blk.bstmts
-    | UnspecifiedSequence items -> List.for_all (fun (st, _, _, _, _) -> stmt_is_pure st) items
+      exp_is_pure c && List.for_all (stmt_is_pure local_vids) tb.bstmts && List.for_all (stmt_is_pure local_vids) eb.bstmts
+    | Switch (e, blk, _, _) -> exp_is_pure e && List.for_all (stmt_is_pure local_vids) blk.bstmts
+    | Loop (_, blk, _, _, _) | Block blk -> List.for_all (stmt_is_pure local_vids) blk.bstmts
+    | UnspecifiedSequence items -> List.for_all (fun (st, _, _, _, _) -> stmt_is_pure local_vids st) items
     | Goto _ | Throw _ | TryCatch _ | TryFinally _ | TryExcept _ -> false
   in
   let changed = ref true in
   while !changed do
     changed := false;
     List.iter (fun fd ->
-      if not (Hashtbl.mem pure_fns fd.svar.vname) && List.for_all stmt_is_pure fd.sbody.bstmts then begin
-        Hashtbl.replace pure_fns fd.svar.vname ();
-        changed := true
+      if not (Hashtbl.mem pure_fns fd.svar.vname) then begin
+        let local_vids = Hashtbl.create 16 in
+        List.iter (fun vi -> Hashtbl.replace local_vids vi.vid ()) fd.slocals;
+        if List.for_all (stmt_is_pure local_vids) fd.sbody.bstmts then begin
+          Hashtbl.replace pure_fns fd.svar.vname ();
+          changed := true
+        end
       end
     ) user_fds
   done;

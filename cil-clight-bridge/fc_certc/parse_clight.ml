@@ -1898,6 +1898,29 @@ let parse_file ?(ptr64 = true) ?(char_signed = true) (src : string) : cl_prog =
     extern_list = ref []; vars = Hashtbl.create 16; temps = Hashtbl.create 16;
     cur_ret_ty = TVoid; asm_counter = 0; goto_counter = 0;
   } in
+  (* Pre-declare CompCert 3.18 non-variadic built-in intrinsics (strictly excluding
+     variadic builtins such as __builtin_va_start). *)
+  let t_i32s = TInt (I32, Signed, false) in
+  let t_u16 = TInt (I16, Unsigned, false) in
+  let t_u32 = TInt (I32, Unsigned, false) in
+  let t_ulong = if ptr64 then TLong (Unsigned, false) else t_u32 in
+  let t_u64 = TLong (Unsigned, false) in
+  let t_f32 = TFloat (F32, false) in
+  let t_f64 = TFloat (F64, false) in
+  List.iter (fun (nm, ty) -> Hashtbl.replace st.fn_sigs nm ty) [
+    ("__builtin_clz", TFunc ([ t_u32 ], t_i32s));
+    ("__builtin_clzl", TFunc ([ t_ulong ], t_i32s));
+    ("__builtin_clzll", TFunc ([ t_u64 ], t_i32s));
+    ("__builtin_ctz", TFunc ([ t_u32 ], t_i32s));
+    ("__builtin_ctzl", TFunc ([ t_ulong ], t_i32s));
+    ("__builtin_ctzll", TFunc ([ t_u64 ], t_i32s));
+    ("__builtin_bswap16", TFunc ([ t_u16 ], t_u16));
+    ("__builtin_bswap32", TFunc ([ t_u32 ], t_u32));
+    ("__builtin_bswap64", TFunc ([ t_u64 ], t_u64));
+    ("__builtin_fabs", TFunc ([ t_f64 ], t_f64));
+    ("__builtin_fabsf", TFunc ([ t_f32 ], t_f32));
+    ("__builtin_fsqrt", TFunc ([ t_f64 ], t_f64));
+  ];
   (* Pass 1: parse composites and collect all top-level global & function types
      so forward references to later globals/functions resolve cleanly. *)
   let pending_globals = ref [] in

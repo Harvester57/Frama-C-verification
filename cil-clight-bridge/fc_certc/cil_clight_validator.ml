@@ -708,7 +708,42 @@ let rec kstmt_of_cl (fctx : cl_fn_conv_ctx) =
   | P.SAsm id -> KSAsm (z id)
   | P.SGoto id -> KSGoto (z id)
 
-let kfn_of_cl (tbl : id_tables) (cl_sym_name : string -> string) (prog : P.cl_prog) (f : P.cl_func) : clight_function =
+let parse_cl_shadow_name (nm : string) : (string * int) option =
+  let len = String.length nm in
+  let rec find_sep i =
+    if i < 1 then None
+    else if nm.[i] = '_' && nm.[i - 1] = '_' then Some (i - 1)
+    else find_sep (i - 1)
+  in
+  match find_sep (len - 1) with
+  | None -> None
+  | Some idx ->
+    let suf_start = idx + 2 in
+    if suf_start >= len then None
+    else
+      let suf = String.sub nm suf_start (len - suf_start) in
+      if String.for_all (fun c -> c >= '0' && c <= '9') suf then
+        (match int_of_string_opt suf with
+         | Some k when k >= 1 -> Some (String.sub nm 0 idx, k)
+         | _ -> None)
+      else None
+
+let parse_cil_shadow_name (nm : string) : (string * int) option =
+  let len = String.length nm in
+  match String.rindex_opt nm '_' with
+  | None -> None
+  | Some idx when idx > 0 && idx + 1 < len ->
+    let suf = String.sub nm (idx + 1) (len - idx - 1) in
+    if String.for_all (fun c -> c >= '0' && c <= '9') suf then
+      (match int_of_string_opt suf with
+       | Some k when k >= 0 -> Some (String.sub nm 0 idx, k)
+       | _ -> None)
+    else None
+  | _ -> None
+
+let kfn_of_cl (tbl : id_tables) (cl_sym_name : string -> string)
+    (cil_fn_vars_opt : ((string * btype) list * (string * btype) list) option)
+    (prog : P.cl_prog) (f : P.cl_func) : clight_function =
   let var_types : (string, btype) Hashtbl.t = Hashtbl.create 32 in
   List.iter (fun (ex : P.cl_extern) ->
     if not ex.P.ce_is_func then
@@ -717,21 +752,103 @@ let kfn_of_cl (tbl : id_tables) (cl_sym_name : string -> string) (prog : P.cl_pr
   List.iter (fun (g : P.cl_global) ->
     Hashtbl.replace var_types g.P.cg_name (btype_of_cl tbl g.P.cg_type)
   ) prog.P.pr_globals;
+  let local_alias : (string, string) Hashtbl.t = Hashtbl.create 8 in
+  (match cil_fn_vars_opt with
+   | None -> ()
+   | Some (cil_params, cil_locals) ->
+     (* 1. Shadowed parameter alignment (e.g. Clight msg__1 vs CIL msg when shadowing a global/typedef). *)
+     if List.length cil_params = List.length f.P.fn_params then
+       List.iter2 (fun (cnm, cty) (knm, kty) ->
+         if knm <> cnm then
+           let kbty = btype_of_cl tbl kty in
+           if btype_eqb cty kbty then
+             let kbase = match parse_cl_shadow_name knm with Some (b, _) -> b | None -> knm in
+             let cbase = match parse_cil_shadow_name cnm with Some (b, _) -> b | None -> cnm in
+             if kbase = cnm || kbase = cbase then
+               Hashtbl.replace local_alias knm cnm
+       ) cil_params f.P.fn_params;
+     (* 2. Shadowed local variable alignment (exact match -> k-1 suffix -> base-grouped 1-to-1 declaration order). *)
+     let cil_loc_tbl = Hashtbl.create 16 in
+     List.iter (fun (cnm, cty) -> Hashtbl.replace cil_loc_tbl cnm cty) cil_locals;
+     let used_cil = Hashtbl.create 16 and matched_cl = Hashtbl.create 16 in
+     List.iter (fun (knm, kty) ->
+       let kbty = btype_of_cl tbl kty in
+       match Hashtbl.find_opt cil_loc_tbl knm with
+       | Some cty when btype_eqb cty kbty ->
+         Hashtbl.replace used_cil knm ();
+         Hashtbl.replace matched_cl knm ()
+       | _ -> ()
+     ) f.P.fn_vars;
+     List.iter (fun (knm, kty) ->
+       if not (Hashtbl.mem matched_cl knm) then
+         match parse_cl_shadow_name knm with
+         | Some (base, k) ->
+           let kbty = btype_of_cl tbl kty in
+           let cands = [ Printf.sprintf "%s_%d" base (k - 1); base ] in
+           let rec try_cands = function
+             | [] -> ()
+             | cand :: rest ->
+               (match Hashtbl.find_opt cil_loc_tbl cand with
+                | Some cty when btype_eqb cty kbty && not (Hashtbl.mem used_cil cand) ->
+                  Hashtbl.replace used_cil cand ();
+                  Hashtbl.replace matched_cl knm ();
+                  Hashtbl.replace local_alias knm cand
+                | _ -> try_cands rest)
+           in
+           try_cands cands
+         | None -> ()
+     ) f.P.fn_vars;
+     let rem_cil = List.filter (fun (cnm, _) -> not (Hashtbl.mem used_cil cnm)) cil_locals in
+     let rem_cl =
+       List.filter_map (fun (knm, kty) ->
+         if Hashtbl.mem matched_cl knm then None else Some (knm, btype_of_cl tbl kty)
+       ) f.P.fn_vars
+     in
+     if rem_cil <> [] && rem_cl <> [] then begin
+       let cil_by_base : (string, (string * btype) list) Hashtbl.t = Hashtbl.create 8 in
+       let cl_by_base : (string, (string * btype) list) Hashtbl.t = Hashtbl.create 8 in
+       let add_grp tbl_g base item =
+         let cur = Option.value ~default:[] (Hashtbl.find_opt tbl_g base) in
+         Hashtbl.replace tbl_g base (cur @ [ item ])
+       in
+       List.iter (fun (cnm, cty) ->
+         let base = match parse_cil_shadow_name cnm with Some (b, _) -> b | None -> cnm in
+         add_grp cil_by_base base (cnm, cty)
+       ) rem_cil;
+       List.iter (fun (knm, kbty) ->
+         let base = match parse_cl_shadow_name knm with Some (b, _) -> b | None -> knm in
+         add_grp cl_by_base base (knm, kbty)
+       ) rem_cl;
+       Hashtbl.iter (fun base cl_grp ->
+         match Hashtbl.find_opt cil_by_base base with
+         | Some cil_grp when List.length cil_grp = List.length cl_grp
+                          && List.for_all2 (fun (_, cty) (_, kbty) -> btype_eqb cty kbty) cil_grp cl_grp ->
+           List.iter2 (fun (cnm, _) (knm, _) ->
+             Hashtbl.replace local_alias knm cnm
+           ) cil_grp cl_grp
+         | _ -> ()
+       ) cl_by_base
+     end);
+  let fn_sym_name nm =
+    match Hashtbl.find_opt local_alias nm with
+    | Some c -> c
+    | None -> cl_sym_name nm
+  in
   let params = List.map (fun (nm, ty) ->
     let bty = btype_of_cl tbl ty in
     Hashtbl.replace var_types nm bty;
-    (sym_id tbl nm, bty)
+    (sym_id tbl (fn_sym_name nm), bty)
   ) f.P.fn_params in
   let vars = List.map (fun (nm, ty) ->
     let bty = btype_of_cl tbl ty in
     Hashtbl.replace var_types nm bty;
-    (sym_id tbl nm, bty)
+    (sym_id tbl (fn_sym_name nm), bty)
   ) f.P.fn_vars in
   let base_temps = List.map (fun (k, ty) -> (z k, btype_of_cl tbl ty)) f.P.fn_temps in
   let start_temp = BigZ.max BigZ.one (BigZ.succ (z (max_temp_in_cl_func f))) in
   let fctx = {
     cf_tbl = tbl;
-    cf_sym_name = cl_sym_name;
+    cf_sym_name = fn_sym_name;
     cf_fn_name = f.P.fn_name;
     cf_var_types = var_types;
     cf_next_temp = ref start_temp;
@@ -2417,6 +2534,53 @@ let prepare_tu tbl target_cfg ptr64 char_signed (cil_json : J.t) (clight_src : s
     String.length nm >= 2 && nm.[0] = '_' &&
     String.for_all (fun c -> c >= '0' && c <= '9') (String.sub nm 1 (String.length nm - 1))
   in
+  (* Structural type signature for anonymous composite alignment (disambiguating
+     same-offset fields with different types and supporting nested anonymous tags). *)
+  let rec json_type_struct_sig (j : J.t) : string =
+    let k = JU.(j |> member "kind" |> to_string) in
+    let vol = if opt_bool_field "btype" j "volatile" false then "v:" else "" in
+    match k with
+    | "void" -> "void"
+    | "int" ->
+      Printf.sprintf "%sint:%s:%s" vol JU.(j |> member "size" |> to_string) JU.(j |> member "signed" |> to_string)
+    | "float" -> Printf.sprintf "%sfloat:%s" vol JU.(j |> member "size" |> to_string)
+    | "pointer" -> Printf.sprintf "%sptr(%s)" vol (json_type_struct_sig JU.(j |> member "elem"))
+    | "array" ->
+      Printf.sprintf "%sarr(%s,%s)" vol (json_type_struct_sig JU.(j |> member "elem")) JU.(j |> member "len" |> to_string)
+    | "struct" ->
+      let nm = JU.(j |> member "name" |> to_string) in
+      Printf.sprintf "%sstruct:%s" vol (if is_cil_anon nm then "<anon>" else nm)
+    | "union" ->
+      let nm = JU.(j |> member "name" |> to_string) in
+      Printf.sprintf "%sunion:%s" vol (if is_cil_anon nm then "<anon>" else nm)
+    | "function" ->
+      let args = List.map json_type_struct_sig JU.(j |> member "args" |> to_list) in
+      Printf.sprintf "fn(%s)->%s" (String.concat "," args) (json_type_struct_sig JU.(j |> member "ret"))
+    | other -> other
+  in
+  let rec cl_type_struct_sig = function
+    | P.TVoid -> "void"
+    | P.TInt (sz, sg, v) ->
+      let vs = if v then "v:" else "" in
+      let szs = match sz with P.IBool -> "bool" | P.I8 -> "i8" | P.I16 -> "i16" | P.I32 -> "i32" in
+      let sgs = if sg = P.Signed then "signed" else "unsigned" in
+      Printf.sprintf "%sint:%s:%s" vs szs sgs
+    | P.TLong (sg, v) ->
+      Printf.sprintf "%sint:i64:%s" (if v then "v:" else "") (if sg = P.Signed then "signed" else "unsigned")
+    | P.TFloat (fsz, v) ->
+      Printf.sprintf "%sfloat:%s" (if v then "v:" else "") (if fsz = P.F32 then "f32" else "f64")
+    | P.TPtr (t, v) -> Printf.sprintf "%sptr(%s)" (if v then "v:" else "") (cl_type_struct_sig t)
+    | P.TArray (t, n, v) -> Printf.sprintf "%sarr(%s,%s)" (if v then "v:" else "") (cl_type_struct_sig t) (BigZ.to_string n)
+    | P.TStruct (nm, v) ->
+      Printf.sprintf "%sstruct:%s" (if v then "v:" else "") (if is_cl_anon nm then "<anon>" else nm)
+    | P.TUnion (nm, v) ->
+      Printf.sprintf "%sunion:%s" (if v then "v:" else "") (if is_cl_anon nm then "<anon>" else nm)
+    | P.TFunc (args, ret) ->
+      Printf.sprintf "fn(%s)->%s" (String.concat "," (List.map cl_type_struct_sig args)) (cl_type_struct_sig ret)
+  in
+  (* Clear any stale Clight anonymous tag aliases from previous TUs in multi-TU mode. *)
+  let stale_cl_anons = Hashtbl.fold (fun k _ acc -> if is_cl_anon k then k :: acc else acc) tbl.comps [] in
+  List.iter (Hashtbl.remove tbl.comps) stale_cl_anons;
   let cil_comp_jsons = JU.(cil_json |> member "composites" |> to_list) in
   let cil_comps = List.map (comp_of_json tbl) cil_comp_jsons in
   let cil_anon_sigs =
@@ -2424,20 +2588,59 @@ let prepare_tu tbl target_cfg ptr64 char_signed (cil_json : J.t) (clight_src : s
       let nm = JU.(cj |> member "name" |> to_string) in
       if not (is_cil_anon nm) then None
       else
-        let flds = List.map (fun fj -> (JU.(fj |> member "name" |> to_string), JU.(fj |> member "offset" |> to_int))) JU.(cj |> member "fields" |> to_list) in
-        Some (nm, (JU.(cj |> member "is_struct" |> to_bool), JU.(cj |> member "sizeof" |> to_int), JU.(cj |> member "alignof" |> to_int), flds))
+        let flds =
+          List.map (fun fj ->
+            (JU.(fj |> member "name" |> to_string),
+             JU.(fj |> member "offset" |> to_int),
+             json_type_struct_sig JU.(fj |> member "type"))
+          ) JU.(cj |> member "fields" |> to_list)
+        in
+        Some (nm, (JU.(cj |> member "is_struct" |> to_bool), JU.(cj |> member "sizeof" |> to_int), JU.(cj |> member "alignof" |> to_int), List.length flds, flds))
     ) cil_comp_jsons
   in
+  let cl_anon_sigs =
+    List.filter_map (fun (c : P.cl_comp) ->
+      if is_cl_anon c.P.cc_name then
+        let cl_flds_typed = List.map (fun f -> (f.P.cf_name, f.P.cf_offset, cl_type_struct_sig f.P.cf_type)) c.P.cc_fields in
+        Some (c.P.cc_name, (c.P.cc_is_struct, c.P.cc_sizeof, c.P.cc_alignof, List.length cl_flds_typed, cl_flds_typed))
+      else None
+    ) cl_prog_raw.P.pr_composites
+  in
   let used_cil_anons = Hashtbl.create 8 in
+  let used_cl_anons = Hashtbl.create 8 in
   List.iter (fun (c : P.cl_comp) ->
     if is_cl_anon c.P.cc_name then begin
-      let cl_sig = (c.P.cc_is_struct, c.P.cc_sizeof, c.P.cc_alignof, List.map (fun f -> (f.P.cf_name, f.P.cf_offset)) c.P.cc_fields) in
-      match List.filter (fun (cnm, csig) -> csig = cl_sig && not (Hashtbl.mem used_cil_anons cnm)) cil_anon_sigs with
-      | [ (cnm, _) ] ->
+      let cl_flds_typed = List.map (fun f -> (f.P.cf_name, f.P.cf_offset, cl_type_struct_sig f.P.cf_type)) c.P.cc_fields in
+      let cl_sig_typed = (c.P.cc_is_struct, c.P.cc_sizeof, c.P.cc_alignof, List.length cl_flds_typed, cl_flds_typed) in
+      let exact_matches =
+        List.filter (fun (cnm, csig) -> csig = cl_sig_typed && not (Hashtbl.mem used_cil_anons cnm)) cil_anon_sigs
+      in
+      let rem_cl_exact =
+        List.filter (fun (knm, ksig) -> ksig = cl_sig_typed && not (Hashtbl.mem used_cl_anons knm)) cl_anon_sigs
+      in
+      let chosen =
+        match exact_matches with
+        | [ (cnm, _) ] -> Some cnm
+        | (cnm, _) :: _ when List.length exact_matches = List.length rem_cl_exact -> Some cnm
+        | [] ->
+          let cl_flds_basic = List.map (fun f -> (f.P.cf_name, f.P.cf_offset)) c.P.cc_fields in
+          let cl_sig_basic = (c.P.cc_is_struct, c.P.cc_sizeof, c.P.cc_alignof, List.length cl_flds_basic, cl_flds_basic) in
+          let basic_matches =
+            List.filter (fun (cnm, (is_s, sz, al, n, flds)) ->
+              let fb = List.map (fun (fn, fo, _) -> (fn, fo)) flds in
+              (is_s, sz, al, n, fb) = cl_sig_basic && not (Hashtbl.mem used_cil_anons cnm)
+            ) cil_anon_sigs
+          in
+          (match basic_matches with [ (cnm, _) ] -> Some cnm | _ -> None)
+        | _ -> None
+      in
+      match chosen with
+      | Some cnm ->
         Hashtbl.replace used_cil_anons cnm true;
+        Hashtbl.replace used_cl_anons c.P.cc_name true;
         (* Alias Clight anonymous tag to canonical CIL comp_id without polluting canonical_comps bijection. *)
         Hashtbl.replace tbl.comps c.P.cc_name (comp_id tbl cnm)
-      | _ -> ()
+      | None -> ()
     end
   ) cl_prog_raw.P.pr_composites;
   let cl_comps = List.map (comp_of_cl tbl) cl_prog_raw.P.pr_composites in
@@ -2487,24 +2690,31 @@ let prepare_tu tbl target_cfg ptr64 char_signed (cil_json : J.t) (clight_src : s
   let cl_sym_name nm = Option.value ~default:nm (Hashtbl.find_opt strlit_alias nm) in
   let cil_globals = List.map (global_of_json tbl) JU.(cil_json |> member "globals" |> to_list) in
   let cl_globals = List.map (global_of_cl tbl cl_sym_name) cl_prog_raw.P.pr_globals in
+  let cil_fn_vars_tbl : (string, (string * btype) list * (string * btype) list) Hashtbl.t = Hashtbl.create 16 in
   let cil_fn_pairs =
     List.map (fun fj ->
       let name = JU.(fj |> member "name" |> to_string) in
       let ret = btype_of_json tbl JU.(fj |> member "return_type") in
-      let params = List.map (fun pj -> (sym_id tbl JU.(pj |> member "name" |> to_string), btype_of_json tbl JU.(pj |> member "type"))) JU.(fj |> member "params" |> to_list) in
-      let user_locals =
+      let param_named =
+        List.map (fun pj -> (JU.(pj |> member "name" |> to_string), btype_of_json tbl JU.(pj |> member "type")))
+          JU.(fj |> member "params" |> to_list)
+      in
+      let params = List.map (fun (nm, bty) -> (sym_id tbl nm, bty)) param_named in
+      let local_named =
         List.filter_map (fun lj ->
           let nm = JU.(lj |> member "name" |> to_string) in
           if JU.(lj |> member "temp" |> to_bool) || nm = "__retres" then None
-          else Some (sym_id tbl nm, btype_of_json tbl JU.(lj |> member "type"))
+          else Some (nm, btype_of_json tbl JU.(lj |> member "type"))
         ) JU.(fj |> member "locals" |> to_list)
       in
+      let user_locals = List.map (fun (nm, bty) -> (sym_id tbl nm, bty)) local_named in
+      Hashtbl.replace cil_fn_vars_tbl name (param_named, local_named);
       (name, Mk_cil_function (sym_id tbl name, ret, params, user_locals, cil_stmt_of_json tbl JU.(fj |> member "body")))
     ) JU.(cil_json |> member "functions" |> to_list)
   in
   let cl_fn_map = Hashtbl.create 16 and cl_fn_order = ref [] in
   List.iter (fun f ->
-    let kf = kfn_of_cl tbl cl_sym_name cl_prog_raw f in
+    let kf = kfn_of_cl tbl cl_sym_name (Hashtbl.find_opt cil_fn_vars_tbl f.P.fn_name) cl_prog_raw f in
     Hashtbl.replace cl_fn_map f.P.fn_name kf;
     cl_fn_order := f.P.fn_name :: !cl_fn_order
   ) cl_prog_raw.P.pr_functions;
