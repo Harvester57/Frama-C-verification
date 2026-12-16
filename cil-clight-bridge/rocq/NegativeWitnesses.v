@@ -1,4 +1,4 @@
-(** * NegativeWitnesses: Formal refutations of 23 naive-bridge bugs and real
+(** * NegativeWitnesses: Formal refutations of 28 naive-bridge bugs and real
       CIL-vs-CompCert semantic divergences, paired with exact validator
       rejection theorems (all Closed under the global context, zero axioms).
 
@@ -25,6 +25,11 @@
     WITNESS stem=forged_rel_off_by_one class=soundness
     WITNESS stem=forged_nullable_and_non_cstr class=soundness
     WITNESS stem=forged_dlist_sentinel_remove class=soundness
+    WITNESS stem=tier_a_strlit_invalid class=soundness
+    WITNESS stem=tier_a_addrof_offset class=soundness
+    WITNESS stem=tier_a_incomplete_array class=soundness
+    WITNESS stem=tier_a_union_init class=soundness
+    WITNESS stem=tier_a_unlisted_variadic_extern class=soundness
 *)
 
 From Stdlib Require Import ZArith Lia Bool List.
@@ -966,4 +971,237 @@ Theorem validator_rejects_forged_dlist_sentinel_remove :
     VErr (ControlFlowMismatch 528).
 Proof.
   vm_compute; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 24: Tier A string literal violations (ro, wide, NUL, payload, len)*)
+(* ========================================================================= *)
+
+Definition naive_validate_strlit (s1 s2 : strlit_desc) : bool :=
+  Z.eqb (sl_id s1) (sl_id s2).
+
+Definition strlit_non_ro : strlit_desc :=
+  mk_strlit_desc 101 true [65; 0] false false false.
+
+Definition strlit_wide : strlit_desc :=
+  mk_strlit_desc 102 true [65; 0] true false true.
+
+Definition strlit_missing_nul : strlit_desc :=
+  mk_strlit_desc 103 true [65; 66] true false false.
+
+Definition strlit_payload_a : strlit_desc :=
+  mk_strlit_desc 104 true [65; 0] true false false.
+
+Definition strlit_payload_b : strlit_desc :=
+  mk_strlit_desc 104 true [66; 0] true false false.
+
+Definition strlit_glob_len_mismatch : global_var_desc :=
+  mk_global_var_desc 105 (BTarray (BTint BI8 BSigned false) 3 false)
+    true false [IDInt8 65; IDInt8 0].
+
+Theorem refute_naive_tier_a_strlit_invalid :
+  naive_validate_strlit strlit_non_ro strlit_non_ro = true /\
+  sl_readonly strlit_non_ro = false /\
+  naive_validate_strlit strlit_wide strlit_wide = true /\
+  sl_is_wide strlit_wide = true /\
+  naive_validate_strlit strlit_missing_nul strlit_missing_nul = true /\
+  last_byte_is_zero (sl_bytes strlit_missing_nul) = false /\
+  naive_validate_strlit strlit_payload_a strlit_payload_b = true /\
+  sl_bytes strlit_payload_a <> sl_bytes strlit_payload_b /\
+  Z.of_nat (length [65; 0]) <> 3.
+Proof.
+  repeat split; try reflexivity; discriminate.
+Qed.
+
+Theorem validator_rejects_tier_a_strlit_invalid :
+  validate_strlit strlit_non_ro strlit_non_ro = VErr (GlobalInitMismatch 20) /\
+  validate_strlit strlit_wide strlit_wide = VErr (TypeOrSignednessMismatch 21) /\
+  validate_strlit strlit_missing_nul strlit_missing_nul = VErr (GlobalInitMismatch 22) /\
+  validate_strlit strlit_payload_a strlit_payload_b = VErr (GlobalInitMismatch 23) /\
+  validate_strlit_global strlit_glob_len_mismatch strlit_glob_len_mismatch =
+    VErr (GlobalInitMismatch 21).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 25: Tier A IDAddrof pointer-offset violations (neg, OOB, mismatch)*)
+(* ========================================================================= *)
+
+Definition naive_validate_addrof (d1 d2 : init_datum) : bool :=
+  match d1, d2 with
+  | IDAddrof s1 _, IDAddrof s2 _ => Z.eqb s1 s2
+  | _, _ => false
+  end.
+
+Definition addrof_neg_ofs : init_datum := IDAddrof 10 (-4).
+Definition addrof_oob_64  : init_datum := IDAddrof 10 (ptr_max_unsigned true + 1).
+Definition addrof_oob_32  : init_datum := IDAddrof 10 (ptr_max_unsigned false + 1).
+Definition addrof_ofs_4   : init_datum := IDAddrof 10 4.
+Definition addrof_ofs_8   : init_datum := IDAddrof 10 8.
+
+Theorem refute_naive_tier_a_addrof_offset :
+  naive_validate_addrof addrof_neg_ofs addrof_neg_ofs = true /\
+  naive_validate_addrof addrof_oob_64 addrof_oob_64 = true /\
+  naive_validate_addrof addrof_ofs_4 addrof_ofs_8 = true /\
+  (-4 < 0)%Z /\
+  (ptr_max_unsigned true + 1 > ptr_max_unsigned true)%Z /\
+  (4 : Z) <> 8.
+Proof.
+  repeat split; try reflexivity; try discriminate; unfold ptr_max_unsigned; lia.
+Qed.
+
+Theorem validator_rejects_tier_a_addrof_offset :
+  validate_init_datum true addrof_neg_ofs addrof_neg_ofs = VErr (GlobalInitMismatch 12) /\
+  validate_init_datum true addrof_oob_64 addrof_oob_64 = VErr (GlobalInitMismatch 13) /\
+  validate_init_datum false addrof_oob_32 addrof_oob_32 = VErr (GlobalInitMismatch 13) /\
+  validate_init_datum true addrof_ofs_4 addrof_ofs_8 = VErr (GlobalInitMismatch 3).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 26: Tier A incomplete extern array violations                     *)
+(* ========================================================================= *)
+
+Definition naive_incomplete_array_ok (_t : btype) : bool := true.
+
+Definition glob_inc_arr_with_init : global_var_desc :=
+  mk_global_var_desc 200 (BTarray t_i32s 0 false) false false [IDInt32 0].
+
+Definition comp_with_inc_arr_field : comp_desc :=
+  mk_comp_desc 15 true false 4 4
+    [mk_field_desc 1 (BTarray t_i32s 0 false) 0 false].
+
+Definition glob_arr_i32_4 : global_var_desc :=
+  mk_global_var_desc 20 (BTarray t_i32s 4 false) false false
+    [IDInt32 1; IDInt32 2; IDInt32 3; IDInt32 4].
+
+Definition tu_arr_def_i32 : tu_unit :=
+  mk_simple_tu 1 nil [glob_arr_i32_4]
+    [mk_simple_fn_cil 10 t_i32s]
+    [mk_simple_fn_cl 10 t_i32s]
+    [mk_sym_sig 10 true (BTfunction [t_i32s] t_i32s) false false;
+     mk_sym_sig 20 false (BTarray t_i32s 4 false) false false]
+    nil.
+
+Definition tu_arr_use_bad_elem : tu_unit :=
+  mk_simple_tu 2 nil nil
+    [mk_simple_fn_cil 1 t_i32s]
+    [mk_simple_fn_cl 1 t_i32s]
+    [mk_sym_sig 1 true (BTfunction [t_i32s] t_i32s) false false]
+    [mk_sym_sig 20 false (BTarray t_i32u 0 false) false false].
+
+Theorem refute_naive_tier_a_incomplete_array :
+  naive_incomplete_array_ok (BTarray t_i32s 0 false) = true /\
+  btype_complete_object (BTarray t_i32s 0 false) = false /\
+  naive_validate_multi_tu [tu_arr_def_i32; tu_arr_use_bad_elem] = true /\
+  btype_eqb t_i32u t_i32s = false.
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+Theorem validator_rejects_tier_a_incomplete_array :
+  validate_global_checked true x86_64_linux_cil_machdep nil
+    glob_inc_arr_with_init glob_inc_arr_with_init = VErr (GlobalInitMismatch 31) /\
+  validate_var_list [(2, BTarray t_i32s 0 false)] [(2, BTarray t_i32s 0 false)] =
+    VErr (TypeOrSignednessMismatch 12) /\
+  validate_composites_complete [comp_with_inc_arr_field] =
+    VErr (TypeOrSignednessMismatch 13) /\
+  validate_multi_tu nil [tu_arr_def_i32; tu_arr_use_bad_elem] =
+    VErr (CrossTuInterfaceMismatch 20).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 27: Tier A static union initializer violations                    *)
+(* ========================================================================= *)
+
+Definition comp_union_u8b : comp_desc :=
+  mk_comp_desc 30 false false 8 8
+    [mk_field_desc 1 t_i32s 0 false;
+     mk_field_desc 2 (BTlong BSigned false) 0 false].
+
+Definition naive_validate_union_init (g1 g2 : global_var_desc) : bool :=
+  Z.eqb (gv_id g1) (gv_id g2) && btype_eqb (gv_type g1) (gv_type g2).
+
+Definition union_glob_missing_pad : global_var_desc :=
+  mk_global_var_desc 300 (BTunion 30 false) false false [IDInt32 7].
+
+Definition union_glob_padded : global_var_desc :=
+  mk_global_var_desc 301 (BTunion 30 false) false false [IDInt32 7; IDSpace 4].
+
+Definition union_glob_zero_instead_of_pad : global_var_desc :=
+  mk_global_var_desc 301 (BTunion 30 false) false false [IDInt32 7; IDInt32 0].
+
+Definition union_glob_empty_init : global_var_desc :=
+  mk_global_var_desc 302 (BTunion 30 false) false false nil.
+
+Theorem refute_naive_tier_a_union_init :
+  naive_validate_union_init union_glob_missing_pad union_glob_missing_pad = true /\
+  init_list_size true (gv_init union_glob_missing_pad) <>
+    cil_sizeof_type x86_64_linux_cil_machdep [comp_union_u8b] (BTunion 30 false) /\
+  naive_validate_union_init union_glob_padded union_glob_zero_instead_of_pad = true /\
+  gv_init union_glob_padded <> gv_init union_glob_zero_instead_of_pad /\
+  naive_validate_union_init union_glob_empty_init union_glob_empty_init = true.
+Proof.
+  repeat split; try reflexivity; discriminate.
+Qed.
+
+Theorem validator_rejects_tier_a_union_init :
+  validate_union_global true x86_64_linux_cil_machdep [comp_union_u8b]
+    union_glob_missing_pad union_glob_missing_pad = VErr (GlobalInitMismatch 34) /\
+  validate_union_global true x86_64_linux_cil_machdep [comp_union_u8b]
+    union_glob_padded union_glob_zero_instead_of_pad = VErr (GlobalInitMismatch 3) /\
+  validate_union_global true x86_64_linux_cil_machdep [comp_union_u8b]
+    union_glob_empty_init union_glob_empty_init = VErr (GlobalInitMismatch 35).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 28: Tier A unlisted / variadic extern rejection (printf, unknown) *)
+(* ========================================================================= *)
+
+Definition nm_printf  : list Z := [112; 114; 105; 110; 116; 102].
+Definition nm_evil_fn : list Z := [101; 118; 105; 108; 95; 102; 110].
+
+Definition printf_syms : list id_binding :=
+  [mk_id_binding nm_main 1; mk_id_binding nm_printf 40; mk_id_binding nm_evil_fn 41].
+
+Definition forged_printf_spec : extern_spec_entry :=
+  mk_extern_spec nm_printf
+    (mk_sym_sig 40 true (BTfunction [BTpointer t_i8s false] t_i32s) false false)
+    ExtIoPure true.
+
+Definition forged_evil_spec : extern_spec_entry :=
+  mk_extern_spec nm_evil_fn
+    (mk_sym_sig 41 true (BTfunction [t_i32s] t_i32s) false false)
+    ExtPure true.
+
+Definition tu_calls_printf : tu_unit :=
+  mk_simple_tu 1 nil nil
+    [mk_simple_fn_cil 1 t_i32s]
+    [mk_simple_fn_cl 1 t_i32s]
+    [mk_sym_sig 1 true (BTfunction [t_i32s] t_i32s) false false]
+    [mk_sym_sig 40 true (BTfunction [BTpointer t_i8s false] t_i32s) false false].
+
+Theorem refute_naive_tier_a_unlisted_variadic_extern :
+  naive_validate_multi_tu [tu_calls_printf] = true /\
+  lookup_audited_libc_template true true 0 nm_printf = None /\
+  lookup_audited_libc_template true true 0 nm_evil_fn = None.
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+Theorem validator_rejects_tier_a_unlisted_variadic_extern :
+  validate_extern_spec_table_audited true true 0 printf_syms [forged_printf_spec] =
+    VErr (UnresolvedExtern 40) /\
+  validate_extern_spec_table_audited true true 0 printf_syms [forged_evil_spec] =
+    VErr (UnresolvedExtern 41) /\
+  validate_multi_tu_checked printf_syms nil [printf_syms] [nil] nil [tu_calls_printf] =
+    VErr (UnresolvedExtern 40).
+Proof.
+  repeat split; reflexivity.
 Qed.

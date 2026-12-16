@@ -155,6 +155,40 @@ Definition api_lower_clight_function (cfg : lower_config) (entry_env : abs_env)
   (kf : clight_function) : validation_result cfg_func :=
   lower_clight_function cfg entry_env kf.
 
+(* Tier A C99 validator & audited Stage 48 libc extern catalogue wrappers *)
+
+Definition api_validate_strlit (s1 s2 : strlit_desc) : validation_result unit :=
+  validate_strlit s1 s2.
+
+Definition api_validate_strlit_list (ss1 ss2 : list strlit_desc)
+  : validation_result unit :=
+  validate_strlit_list ss1 ss2.
+
+Definition api_validate_strlit_global (g1 g2 : global_var_desc)
+  : validation_result unit :=
+  validate_strlit_global g1 g2.
+
+Definition api_validate_extern_array_decl (g1 g2 : global_var_desc)
+  : validation_result unit :=
+  validate_extern_array_decl g1 g2.
+
+Definition api_validate_union_global (ptr64 : bool) (md : cil_machdep)
+  (ce : list comp_desc) (g1 g2 : global_var_desc) : validation_result unit :=
+  validate_union_global ptr64 md ce g1 g2.
+
+Definition api_stage48_audited_libc_catalogue (ptr64 char_signed : bool)
+  (file_cid : Z) : list audited_libc_template :=
+  stage48_audited_libc_catalogue ptr64 char_signed file_cid.
+
+Definition api_lookup_audited_libc_template (ptr64 char_signed : bool)
+  (file_cid : Z) (nm : list Z) : option audited_libc_template :=
+  lookup_audited_libc_template ptr64 char_signed file_cid nm.
+
+Definition api_validate_extern_spec_table_audited (ptr64 char_signed : bool)
+  (file_cid : Z) (global_syms : list id_binding) (specs : list extern_spec_entry)
+  : validation_result (list sym_sig) :=
+  validate_extern_spec_table_audited ptr64 char_signed file_cid global_syms specs.
+
 (* API faithfulness theorems (Closed under global context) *)
 
 Theorem api_check_machdep_x86_64 :
@@ -251,4 +285,41 @@ Proof.
               (kf_body kf) (mk_lower_state 2 (fresh_tmp_base (lc_global_vars cfg) kf) [mk_cfg_node 1 CIReturnVoid]))
     as [st'|]; [|discriminate].
   inversion H; subst; split; reflexivity.
+Qed.
+
+Theorem api_validate_strlit_eq : forall s1 s2,
+  api_validate_strlit s1 s2 = VOk tt -> s1 = s2.
+Proof.
+  exact validate_strlit_eq.
+Qed.
+
+Theorem api_validate_extern_array_decl_eq : forall g1 g2,
+  api_validate_extern_array_decl g1 g2 = VOk tt -> g1 = g2.
+Proof.
+  exact validate_extern_array_decl_eq.
+Qed.
+
+Theorem api_validate_union_global_eq : forall ptr64 md ce g1 g2,
+  api_validate_union_global ptr64 md ce g1 g2 = VOk tt -> g1 = g2.
+Proof.
+  exact validate_union_global_eq.
+Qed.
+
+Theorem api_validate_extern_spec_table_audited_sound :
+  forall ptr64 char_signed file_cid global_syms specs wl,
+  api_validate_extern_spec_table_audited ptr64 char_signed file_cid global_syms specs = VOk wl ->
+  wl = map es_sig specs /\
+  (forall e, In e specs ->
+     es_audited e = true /\
+     extern_fn_type_ok (ss_type (es_sig e)) = true /\
+     In (mk_id_binding (es_name e) (ss_id (es_sig e))) global_syms /\
+     exists tpl,
+       In tpl (stage48_audited_libc_catalogue ptr64 char_signed file_cid) /\
+       alt_name tpl = es_name e /\
+       alt_type tpl = ss_type (es_sig e) /\
+       alt_effect tpl = es_effect e) /\
+  (forall e1 e2, In e1 specs -> In e2 specs ->
+     ss_id (es_sig e1) = ss_id (es_sig e2) -> e1 = e2).
+Proof.
+  exact validate_extern_spec_table_audited_sound.
 Qed.

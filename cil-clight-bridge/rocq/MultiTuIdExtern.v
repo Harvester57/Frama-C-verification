@@ -641,3 +641,310 @@ Proof.
   - intros e1 e2 Hin1 Hin2 Hid.
     eapply check_extern_spec_entries_unique; eassumption.
 Qed.
+
+(* ========================================================================= *)
+(* 5. Stage 48 Audited Non-Variadic C99 Libc Extern Catalogue (54 entries)   *)
+(* ========================================================================= *)
+
+Definition extern_effect_class_eqb (c1 c2 : extern_effect_class) : bool :=
+  match c1, c2 with
+  | ExtIoPure, ExtIoPure => true
+  | ExtPure, ExtPure => true
+  | ExtReadOnlyMem, ExtReadOnlyMem => true
+  | ExtBoundedWriteDst, ExtBoundedWriteDst => true
+  | _, _ => false
+  end.
+
+Theorem extern_effect_class_eqb_eq : forall c1 c2,
+  extern_effect_class_eqb c1 c2 = true <-> c1 = c2.
+Proof.
+  intros [] []; simpl; split; intro H; try reflexivity; discriminate.
+Qed.
+
+Record audited_libc_template : Type := mk_audited_libc_template {
+  alt_name : list Z;
+  alt_type : btype;
+  alt_effect : extern_effect_class
+}.
+
+(* Canonical Stage 48 audited C99 non-variadic libc extern catalogue:
+   - Strictly excludes all variadic functions (printf, snprintf, sprintf,
+     scanf, fprintf, etc.), long double / __int128 signatures, and OS/shell
+     calls (system, popen, exec*, etc.).
+   - Parameterized by target pointer width (ptr64), char signedness, and the
+     composite ID for FILE (file_cid > 0 uses struct FILE pointer; <= 0 uses void pointer). *)
+Definition stage48_audited_libc_catalogue
+  (ptr64 char_signed : bool) (file_cid : Z) : list audited_libc_template :=
+  let t_i32s := BTint BI32 BSigned false in
+  let t_long_s := if ptr64 then BTlong BSigned false else t_i32s in
+  let t_long_u := if ptr64 then BTlong BUnsigned false else BTint BI32 BUnsigned false in
+  let t_llong_s := BTlong BSigned false in
+  let t_size := t_long_u in
+  let t_char := BTint BI8 (if char_signed then BSigned else BUnsigned) false in
+  let t_void_p := BTpointer BTvoid false in
+  let t_char_p := BTpointer t_char false in
+  let t_char_pp := BTpointer t_char_p false in
+  let t_f32 := BTfloat BF32 false in
+  let t_f64 := BTfloat BF64 false in
+  let t_file_p :=
+    if Z.gtb file_cid 0 then BTpointer (BTstruct file_cid false) false else t_void_p in
+  [ (* Original 11 audited libc externs *)
+    mk_audited_libc_template [112; 117; 116; 99; 104; 97; 114] (BTfunction [t_i32s] t_i32s) ExtIoPure; (* putchar *)
+    mk_audited_libc_template [97; 98; 115] (BTfunction [t_i32s] t_i32s) ExtPure; (* abs *)
+    mk_audited_libc_template [108; 97; 98; 115] (BTfunction [t_long_s] t_long_s) ExtPure; (* labs *)
+    mk_audited_libc_template [109; 101; 109; 99; 109; 112] (BTfunction [t_void_p; t_void_p; t_size] t_i32s) ExtReadOnlyMem; (* memcmp *)
+    mk_audited_libc_template [115; 116; 114; 99; 109; 112] (BTfunction [t_char_p; t_char_p] t_i32s) ExtReadOnlyMem; (* strcmp *)
+    mk_audited_libc_template [115; 116; 114; 110; 99; 109; 112] (BTfunction [t_char_p; t_char_p; t_size] t_i32s) ExtReadOnlyMem; (* strncmp *)
+    mk_audited_libc_template [115; 116; 114; 108; 101; 110] (BTfunction [t_char_p] t_size) ExtReadOnlyMem; (* strlen *)
+    mk_audited_libc_template [115; 116; 114; 110; 108; 101; 110] (BTfunction [t_char_p; t_size] t_size) ExtReadOnlyMem; (* strnlen *)
+    mk_audited_libc_template [109; 101; 109; 99; 112; 121] (BTfunction [t_void_p; t_void_p; t_size] t_void_p) ExtBoundedWriteDst; (* memcpy *)
+    mk_audited_libc_template [109; 101; 109; 109; 111; 118; 101] (BTfunction [t_void_p; t_void_p; t_size] t_void_p) ExtBoundedWriteDst; (* memmove *)
+    mk_audited_libc_template [109; 101; 109; 115; 101; 116] (BTfunction [t_void_p; t_i32s; t_size] t_void_p) ExtBoundedWriteDst; (* memset *)
+    (* Tier A ExtPure additions (21 non-variadic stdlib/math/ctype functions) *)
+    mk_audited_libc_template [108; 108; 97; 98; 115] (BTfunction [t_llong_s] t_llong_s) ExtPure; (* llabs *)
+    mk_audited_libc_template [102; 97; 98; 115] (BTfunction [t_f64] t_f64) ExtPure; (* fabs *)
+    mk_audited_libc_template [102; 97; 98; 115; 102] (BTfunction [t_f32] t_f32) ExtPure; (* fabsf *)
+    mk_audited_libc_template [115; 113; 114; 116] (BTfunction [t_f64] t_f64) ExtPure; (* sqrt *)
+    mk_audited_libc_template [115; 113; 114; 116; 102] (BTfunction [t_f32] t_f32) ExtPure; (* sqrtf *)
+    mk_audited_libc_template [101; 120; 112] (BTfunction [t_f64] t_f64) ExtPure; (* exp *)
+    mk_audited_libc_template [112; 111; 119] (BTfunction [t_f64; t_f64] t_f64) ExtPure; (* pow *)
+    mk_audited_libc_template [108; 100; 101; 120; 112] (BTfunction [t_f64; t_i32s] t_f64) ExtPure; (* ldexp *)
+    mk_audited_libc_template [102; 108; 111; 111; 114] (BTfunction [t_f64] t_f64) ExtPure; (* floor *)
+    mk_audited_libc_template [99; 101; 105; 108] (BTfunction [t_f64] t_f64) ExtPure; (* ceil *)
+    mk_audited_libc_template [114; 105; 110; 116] (BTfunction [t_f64] t_f64) ExtPure; (* rint *)
+    mk_audited_libc_template [99; 111; 112; 121; 115; 105; 103; 110] (BTfunction [t_f64; t_f64] t_f64) ExtPure; (* copysign *)
+    mk_audited_libc_template [115; 99; 97; 108; 98; 110] (BTfunction [t_f64; t_i32s] t_f64) ExtPure; (* scalbn *)
+    mk_audited_libc_template [115; 105; 110] (BTfunction [t_f64] t_f64) ExtPure; (* sin *)
+    mk_audited_libc_template [99; 111; 115] (BTfunction [t_f64] t_f64) ExtPure; (* cos *)
+    mk_audited_libc_template [108; 111; 103] (BTfunction [t_f64] t_f64) ExtPure; (* log *)
+    mk_audited_libc_template [97; 116; 97; 110; 50] (BTfunction [t_f64; t_f64] t_f64) ExtPure; (* atan2 *)
+    mk_audited_libc_template [102; 109; 111; 100] (BTfunction [t_f64; t_f64] t_f64) ExtPure; (* fmod *)
+    mk_audited_libc_template [99; 98; 114; 116; 102] (BTfunction [t_f32] t_f32) ExtPure; (* cbrtf *)
+    mk_audited_libc_template [116; 111; 108; 111; 119; 101; 114] (BTfunction [t_i32s] t_i32s) ExtPure; (* tolower *)
+    mk_audited_libc_template [116; 111; 117; 112; 112; 101; 114] (BTfunction [t_i32s] t_i32s) ExtPure; (* toupper *)
+    (* Tier A ExtReadOnlyMem additions (7 non-variadic string/memory readers) *)
+    mk_audited_libc_template [115; 116; 114; 99; 104; 114] (BTfunction [t_char_p; t_i32s] t_char_p) ExtReadOnlyMem; (* strchr *)
+    mk_audited_libc_template [115; 116; 114; 114; 99; 104; 114] (BTfunction [t_char_p; t_i32s] t_char_p) ExtReadOnlyMem; (* strrchr *)
+    mk_audited_libc_template [115; 116; 114; 115; 116; 114] (BTfunction [t_char_p; t_char_p] t_char_p) ExtReadOnlyMem; (* strstr *)
+    mk_audited_libc_template [97; 116; 111; 105] (BTfunction [t_char_p] t_i32s) ExtReadOnlyMem; (* atoi *)
+    mk_audited_libc_template [115; 116; 114; 116; 111; 108] (BTfunction [t_char_p; t_char_pp; t_i32s] t_long_s) ExtReadOnlyMem; (* strtol *)
+    mk_audited_libc_template [115; 116; 114; 116; 111; 117; 108] (BTfunction [t_char_p; t_char_pp; t_i32s] t_long_u) ExtReadOnlyMem; (* strtoul *)
+    mk_audited_libc_template [109; 101; 109; 99; 104; 114] (BTfunction [t_void_p; t_i32s; t_size] t_void_p) ExtReadOnlyMem; (* memchr *)
+    (* Tier A ExtBoundedWriteDst additions (9 non-variadic buffer/allocator/read functions) *)
+    mk_audited_libc_template [115; 116; 114; 99; 112; 121] (BTfunction [t_char_p; t_char_p] t_char_p) ExtBoundedWriteDst; (* strcpy *)
+    mk_audited_libc_template [115; 116; 114; 110; 99; 112; 121] (BTfunction [t_char_p; t_char_p; t_size] t_char_p) ExtBoundedWriteDst; (* strncpy *)
+    mk_audited_libc_template [115; 116; 114; 99; 97; 116] (BTfunction [t_char_p; t_char_p] t_char_p) ExtBoundedWriteDst; (* strcat *)
+    mk_audited_libc_template [115; 116; 114; 110; 99; 97; 116] (BTfunction [t_char_p; t_char_p; t_size] t_char_p) ExtBoundedWriteDst; (* strncat *)
+    mk_audited_libc_template [109; 97; 108; 108; 111; 99] (BTfunction [t_size] t_void_p) ExtBoundedWriteDst; (* malloc *)
+    mk_audited_libc_template [99; 97; 108; 108; 111; 99] (BTfunction [t_size; t_size] t_void_p) ExtBoundedWriteDst; (* calloc *)
+    mk_audited_libc_template [114; 101; 97; 108; 108; 111; 99] (BTfunction [t_void_p; t_size] t_void_p) ExtBoundedWriteDst; (* realloc *)
+    mk_audited_libc_template [102; 114; 101; 101] (BTfunction [t_void_p] BTvoid) ExtBoundedWriteDst; (* free *)
+    mk_audited_libc_template [102; 114; 101; 97; 100] (BTfunction [t_void_p; t_size; t_size; t_file_p] t_size) ExtBoundedWriteDst; (* fread *)
+    (* Tier A ExtIoPure additions (6 non-variadic stdio/termination functions) *)
+    mk_audited_libc_template [101; 120; 105; 116] (BTfunction [t_i32s] BTvoid) ExtIoPure; (* exit *)
+    mk_audited_libc_template [97; 98; 111; 114; 116] (BTfunction nil BTvoid) ExtIoPure; (* abort *)
+    mk_audited_libc_template [102; 112; 117; 116; 115] (BTfunction [t_char_p; t_file_p] t_i32s) ExtIoPure; (* fputs *)
+    mk_audited_libc_template [102; 119; 114; 105; 116; 101] (BTfunction [t_void_p; t_size; t_size; t_file_p] t_size) ExtIoPure; (* fwrite *)
+    mk_audited_libc_template [102; 102; 108; 117; 115; 104] (BTfunction [t_file_p] t_i32s) ExtIoPure; (* fflush *)
+    mk_audited_libc_template [112; 117; 116; 115] (BTfunction [t_char_p] t_i32s) ExtIoPure (* puts *)
+  ].
+
+Fixpoint lookup_audited_template_list
+  (ts : list audited_libc_template) (nm : list Z) : option audited_libc_template :=
+  match ts with
+  | nil => None
+  | t :: tl =>
+      if name_eqb (alt_name t) nm then Some t
+      else lookup_audited_template_list tl nm
+  end.
+
+Definition lookup_audited_libc_template
+  (ptr64 char_signed : bool) (file_cid : Z) (nm : list Z) : option audited_libc_template :=
+  lookup_audited_template_list (stage48_audited_libc_catalogue ptr64 char_signed file_cid) nm.
+
+Definition check_extern_spec_in_catalogue
+  (ptr64 char_signed : bool) (file_cid : Z)
+  (e : extern_spec_entry) : validation_result unit :=
+  match lookup_audited_libc_template ptr64 char_signed file_cid (es_name e) with
+  | None => VErr (UnresolvedExtern (ss_id (es_sig e)))
+  | Some tpl =>
+      if btype_eqb (ss_type (es_sig e)) (alt_type tpl) &&
+         extern_effect_class_eqb (es_effect e) (alt_effect tpl) then
+        VOk tt
+      else
+        VErr (CrossTuInterfaceMismatch (ss_id (es_sig e)))
+  end.
+
+Fixpoint check_extern_specs_in_catalogue
+  (ptr64 char_signed : bool) (file_cid : Z)
+  (specs : list extern_spec_entry) : validation_result unit :=
+  match specs with
+  | nil => VOk tt
+  | e :: tl =>
+      vbind (check_extern_spec_in_catalogue ptr64 char_signed file_cid e) (fun _ =>
+        check_extern_specs_in_catalogue ptr64 char_signed file_cid tl)
+  end.
+
+Definition validate_extern_spec_table_audited
+  (ptr64 char_signed : bool) (file_cid : Z)
+  (global_syms : list id_binding) (specs : list extern_spec_entry)
+  : validation_result (list sym_sig) :=
+  vbind (validate_extern_spec_table global_syms specs) (fun wl =>
+    vbind (check_extern_specs_in_catalogue ptr64 char_signed file_cid specs)
+      (fun _ => VOk wl)).
+
+Definition audited_template_wf (t : audited_libc_template) : bool :=
+  match alt_name t with
+  | nil => false
+  | _ :: _ => extern_fn_type_ok (alt_type t)
+  end.
+
+Fixpoint no_dup_template_names (ts : list audited_libc_template) : bool :=
+  match ts with
+  | nil => true
+  | t :: tl =>
+      match lookup_audited_template_list tl (alt_name t) with
+      | Some _ => false
+      | None => no_dup_template_names tl
+      end
+  end.
+
+Lemma lookup_audited_template_list_in : forall ts nm tpl,
+  lookup_audited_template_list ts nm = Some tpl ->
+  In tpl ts /\ alt_name tpl = nm.
+Proof.
+  induction ts as [|hd tl IH]; intros nm tpl H; simpl in H; [discriminate|].
+  destruct (name_eqb (alt_name hd) nm) eqn:E.
+  - inversion H; subst. apply name_eqb_eq in E. split; [left; reflexivity | exact E].
+  - apply IH in H. destruct H as [Hin Hnm]. split; [right; exact Hin | exact Hnm].
+Qed.
+
+Lemma in_lookup_audited_template_list : forall ts t,
+  In t ts -> exists t', lookup_audited_template_list ts (alt_name t) = Some t'.
+Proof.
+  induction ts as [|hd tl IH]; intros t Hin; [inversion Hin|].
+  simpl. destruct (name_eqb (alt_name hd) (alt_name t)) eqn:E.
+  - exists hd. reflexivity.
+  - destruct Hin as [Heq | Htl].
+    + subst. rewrite name_eqb_refl in E. discriminate.
+    + apply IH; exact Htl.
+Qed.
+
+Lemma no_dup_template_names_unique : forall ts t1 t2,
+  no_dup_template_names ts = true ->
+  In t1 ts -> In t2 ts ->
+  alt_name t1 = alt_name t2 ->
+  t1 = t2.
+Proof.
+  induction ts as [|hd tl IH]; intros t1 t2 Hnd H1 H2 Hnm; [inversion H1|].
+  simpl in Hnd.
+  destruct (lookup_audited_template_list tl (alt_name hd)) eqn:Hlu; [discriminate|].
+  destruct H1 as [E1 | Ht1]; destruct H2 as [E2 | Ht2]; subst.
+  - reflexivity.
+  - destruct (in_lookup_audited_template_list tl t2 Ht2) as [t' Hlu'].
+    rewrite <- Hnm in Hlu'. rewrite Hlu in Hlu'. discriminate.
+  - destruct (in_lookup_audited_template_list tl t1 Ht1) as [t' Hlu'].
+    rewrite Hnm in Hlu'. rewrite Hlu in Hlu'. discriminate.
+  - apply IH; assumption.
+Qed.
+
+Theorem stage48_catalogue_wf : forall ptr64 char_signed file_cid t,
+  In t (stage48_audited_libc_catalogue ptr64 char_signed file_cid) ->
+  alt_name t <> nil /\ extern_fn_type_ok (alt_type t) = true.
+Proof.
+  intros ptr64 char_signed file_cid t Hin.
+  assert (Hfa : forallb audited_template_wf
+                  (stage48_audited_libc_catalogue ptr64 char_signed file_cid) = true).
+  { unfold stage48_audited_libc_catalogue.
+    destruct ptr64, char_signed; destruct (Z.gtb file_cid 0) eqn:Hfc;
+      cbn; repeat rewrite Hfc; reflexivity. }
+  rewrite forallb_forall in Hfa.
+  specialize (Hfa t Hin). unfold audited_template_wf in Hfa.
+  destruct (alt_name t); [discriminate | split; [discriminate | exact Hfa]].
+Qed.
+
+Theorem stage48_catalogue_names_unique : forall ptr64 char_signed file_cid t1 t2,
+  In t1 (stage48_audited_libc_catalogue ptr64 char_signed file_cid) ->
+  In t2 (stage48_audited_libc_catalogue ptr64 char_signed file_cid) ->
+  alt_name t1 = alt_name t2 ->
+  t1 = t2.
+Proof.
+  intros ptr64 char_signed file_cid t1 t2 H1 H2 Hnm.
+  eapply no_dup_template_names_unique; [| exact H1 | exact H2 | exact Hnm].
+  unfold stage48_audited_libc_catalogue.
+  destruct ptr64, char_signed; destruct (Z.gtb file_cid 0);
+    vm_compute; reflexivity.
+Qed.
+
+Theorem stage48_catalogue_rejects_variadic_and_unsafe : forall ptr64 char_signed file_cid,
+  lookup_audited_libc_template ptr64 char_signed file_cid [112; 114; 105; 110; 116; 102] = None /\
+  lookup_audited_libc_template ptr64 char_signed file_cid [115; 110; 112; 114; 105; 110; 116; 102] = None /\
+  lookup_audited_libc_template ptr64 char_signed file_cid [115; 112; 114; 105; 110; 116; 102] = None /\
+  lookup_audited_libc_template ptr64 char_signed file_cid [115; 99; 97; 110; 102] = None /\
+  lookup_audited_libc_template ptr64 char_signed file_cid [102; 112; 114; 105; 110; 116; 102] = None /\
+  lookup_audited_libc_template ptr64 char_signed file_cid [115; 121; 115; 116; 101; 109] = None.
+Proof.
+  intros ptr64 char_signed file_cid.
+  unfold lookup_audited_libc_template, stage48_audited_libc_catalogue.
+  destruct ptr64, char_signed; destruct (Z.gtb file_cid 0);
+    repeat split; reflexivity.
+Qed.
+
+Lemma check_extern_specs_in_catalogue_in : forall ptr64 char_signed file_cid specs e,
+  check_extern_specs_in_catalogue ptr64 char_signed file_cid specs = VOk tt ->
+  In e specs ->
+  exists tpl,
+    In tpl (stage48_audited_libc_catalogue ptr64 char_signed file_cid) /\
+    alt_name tpl = es_name e /\
+    alt_type tpl = ss_type (es_sig e) /\
+    alt_effect tpl = es_effect e.
+Proof.
+  intros ptr64 char_signed file_cid.
+  induction specs as [|hd tl IH]; intros e Hchk Hin; [inversion Hin|].
+  simpl in Hchk. unfold vbind in Hchk.
+  destruct (check_extern_spec_in_catalogue ptr64 char_signed file_cid hd) as [[]|] eqn:Ehd;
+    [|discriminate].
+  destruct Hin as [Heq | Htl]; [| apply IH; assumption].
+  subst hd. unfold check_extern_spec_in_catalogue in Ehd.
+  destruct (lookup_audited_libc_template ptr64 char_signed file_cid (es_name e))
+    as [tpl|] eqn:Hlu; [|discriminate].
+  destruct (btype_eqb (ss_type (es_sig e)) (alt_type tpl) &&
+            extern_effect_class_eqb (es_effect e) (alt_effect tpl)) eqn:Eeq; [|discriminate].
+  apply andb_true_iff in Eeq. destruct Eeq as [Hty Heff].
+  apply btype_eqb_eq in Hty. apply extern_effect_class_eqb_eq in Heff.
+  unfold lookup_audited_libc_template in Hlu.
+  apply lookup_audited_template_list_in in Hlu. destruct Hlu as [Hin_cat Hnm].
+  exists tpl. repeat split; congruence.
+Qed.
+
+Theorem validate_extern_spec_table_audited_sound :
+  forall ptr64 char_signed file_cid global_syms specs wl,
+  validate_extern_spec_table_audited ptr64 char_signed file_cid global_syms specs = VOk wl ->
+  wl = map es_sig specs /\
+  (forall e, In e specs ->
+     es_audited e = true /\
+     extern_fn_type_ok (ss_type (es_sig e)) = true /\
+     In (mk_id_binding (es_name e) (ss_id (es_sig e))) global_syms /\
+     exists tpl,
+       In tpl (stage48_audited_libc_catalogue ptr64 char_signed file_cid) /\
+       alt_name tpl = es_name e /\
+       alt_type tpl = ss_type (es_sig e) /\
+       alt_effect tpl = es_effect e) /\
+  (forall e1 e2, In e1 specs -> In e2 specs ->
+     ss_id (es_sig e1) = ss_id (es_sig e2) -> e1 = e2).
+Proof.
+  intros ptr64 char_signed file_cid global_syms specs wl H.
+  unfold validate_extern_spec_table_audited, vbind in H.
+  destruct (validate_extern_spec_table global_syms specs) as [wl0|] eqn:Hval; [|discriminate].
+  destruct (check_extern_specs_in_catalogue ptr64 char_signed file_cid specs) as [[]|] eqn:Hcat;
+    [|discriminate].
+  inversion H; subst wl.
+  pose proof (validate_extern_spec_table_sound global_syms specs wl0 Hval)
+    as [Hmap [Hok Huniq]].
+  split; [exact Hmap|].
+  split; [|exact Huniq].
+  intros e Hin.
+  destruct (Hok e Hin) as [Haud [_ [_ [_ [_ [_ [Hfn Hbind]]]]]]].
+  repeat split; try assumption.
+  eapply check_extern_specs_in_catalogue_in; eassumption.
+Qed.

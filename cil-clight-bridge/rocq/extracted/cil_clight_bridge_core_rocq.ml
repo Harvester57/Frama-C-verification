@@ -1460,6 +1460,340 @@ let kp_functions = function
 let kp_main = function
 | Mk_clight_program (_, _, _, _, kp_main0) -> kp_main0
 
+(** val ptr_max_unsigned : bool -> Zarith_shim.z **)
+
+let ptr_max_unsigned = function
+| true ->
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    Zarith_shim.z_one)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+| false ->
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    Zarith_shim.z_one)))))))))))))))))))))))))))))))
+
+(** val init_datum_size : bool -> init_datum -> Zarith_shim.z **)
+
+let init_datum_size ptr65 = function
+| IDInt8 _ -> Zarith_shim.z_one
+| IDInt16 _ -> (Zarith_shim.z_2p Zarith_shim.z_one)
+| IDInt32 _ -> (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))
+| IDFloat32 _ -> (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))
+| IDSpace n0 -> Zarith_shim.z_max n0 Zarith_shim.z_zero
+| IDAddrof (_, _) ->
+  if ptr65
+  then (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+         Zarith_shim.z_one)))
+  else (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))
+| _ ->
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)))
+
+(** val init_list_size : bool -> init_datum list -> Zarith_shim.z **)
+
+let rec init_list_size ptr65 = function
+| [] -> Zarith_shim.z_zero
+| d :: tl ->
+  Zarith_shim.z_add (init_datum_size ptr65 d) (init_list_size ptr65 tl)
+
+(** val init_datum_wf : bool -> init_datum -> bool **)
+
+let init_datum_wf ptr65 = function
+| IDInt8 v ->
+  (&&)
+    (Zarith_shim.z_leb (Zarith_shim.z_opp (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p Zarith_shim.z_one)))))))) v)
+    (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 Zarith_shim.z_one))))))))
+| IDInt16 v ->
+  (&&)
+    (Zarith_shim.z_leb (Zarith_shim.z_opp (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p Zarith_shim.z_one)))))))))))))))) v)
+    (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 Zarith_shim.z_one))))))))))))))))
+| IDInt32 v ->
+  (&&)
+    (Zarith_shim.z_leb (Zarith_shim.z_opp (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p Zarith_shim.z_one)))))))))))))))))))))))))))))))) v)
+    (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      Zarith_shim.z_one))))))))))))))))))))))))))))))))
+| IDInt64 v ->
+  (&&)
+    (Zarith_shim.z_leb (Zarith_shim.z_opp (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p
+      Zarith_shim.z_one))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+      v)
+    (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1
+      Zarith_shim.z_one))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+| IDFloat32 b ->
+  (&&) (Zarith_shim.z_leb Zarith_shim.z_zero b)
+    (Zarith_shim.z_leb b (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      Zarith_shim.z_one))))))))))))))))))))))))))))))))
+| IDFloat64 b ->
+  (&&) (Zarith_shim.z_leb Zarith_shim.z_zero b)
+    (Zarith_shim.z_leb b (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1
+      Zarith_shim.z_one))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+| IDSpace n0 -> Zarith_shim.z_geb n0 Zarith_shim.z_zero
+| IDAddrof (sym, ofs) ->
+  (&&)
+    ((&&) (Zarith_shim.z_gtb sym Zarith_shim.z_zero)
+      (Zarith_shim.z_leb Zarith_shim.z_zero ofs))
+    (Zarith_shim.z_leb ofs (ptr_max_unsigned ptr65))
+
+(** val btype_array_lens_nonneg : btype -> bool **)
+
+let rec btype_array_lens_nonneg = function
+| BTpointer (p, _) -> btype_array_lens_nonneg p
+| BTarray (elem, len, _) ->
+  (&&) (Zarith_shim.z_geb len Zarith_shim.z_zero)
+    (btype_array_lens_nonneg elem)
+| BTstruct (cid, _) -> Zarith_shim.z_gtb cid Zarith_shim.z_zero
+| BTunion (cid, _) -> Zarith_shim.z_gtb cid Zarith_shim.z_zero
+| BTfunction (args, res) ->
+  (&&)
+    (let rec list_ok = function
+     | [] -> true
+     | a :: tl -> (&&) (btype_array_lens_nonneg a) (list_ok tl)
+     in list_ok args)
+    (btype_array_lens_nonneg res)
+| _ -> true
+
+(** val btype_complete_object : btype -> bool **)
+
+let rec btype_complete_object = function
+| BTvoid -> false
+| BTpointer (p, _) -> btype_array_lens_nonneg p
+| BTarray (elem, len, _) ->
+  (&&) (Zarith_shim.z_gtb len Zarith_shim.z_zero) (btype_complete_object elem)
+| BTstruct (cid, _) -> Zarith_shim.z_gtb cid Zarith_shim.z_zero
+| BTunion (cid, _) -> Zarith_shim.z_gtb cid Zarith_shim.z_zero
+| BTfunction (_, _) -> false
+| _ -> true
+
+(** val btype_is_incomplete_array : btype -> bool **)
+
+let btype_is_incomplete_array = function
+| BTarray (elem, len, _) ->
+  (&&) (Zarith_shim.z_eqb len Zarith_shim.z_zero) (btype_complete_object elem)
+| _ -> false
+
+(** val btype_return_ok : btype -> bool **)
+
+let btype_return_ok t = match t with
+| BTvoid -> true
+| _ -> btype_complete_object t
+
+(** val byte_in_char_range : bsignedness -> Zarith_shim.z -> bool **)
+
+let byte_in_char_range sg b =
+  match sg with
+  | BSigned ->
+    (&&)
+      (Zarith_shim.z_leb (Zarith_shim.z_opp (Zarith_shim.z_2p
+        (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+        (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+        Zarith_shim.z_one)))))))) b)
+      (Zarith_shim.z_leb b (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+        (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+        (Zarith_shim.z_2p1 Zarith_shim.z_one)))))))
+  | BUnsigned ->
+    (&&) (Zarith_shim.z_leb Zarith_shim.z_zero b)
+      (Zarith_shim.z_leb b (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+        (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+        (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 Zarith_shim.z_one))))))))
+
+(** val last_byte_is_zero : Zarith_shim.z list -> bool **)
+
+let rec last_byte_is_zero = function
+| [] -> false
+| b :: tl ->
+  (match tl with
+   | [] -> Zarith_shim.z_eqb b Zarith_shim.z_zero
+   | _ :: _ -> last_byte_is_zero tl)
+
+(** val strlit_bytes_of_init :
+    init_datum list -> Zarith_shim.z list option **)
+
+let rec strlit_bytes_of_init = function
+| [] -> Some []
+| i :: tl ->
+  (match i with
+   | IDInt8 b ->
+     (match strlit_bytes_of_init tl with
+      | Some bs -> Some (b :: bs)
+      | None -> None)
+   | _ -> None)
+
+type strlit_desc =
+| Mk_strlit_desc of Zarith_shim.z * bool * Zarith_shim.z list * bool * 
+   bool * bool
+
+(** val sl_id : strlit_desc -> Zarith_shim.z **)
+
+let sl_id = function
+| Mk_strlit_desc (sl_id0, _, _, _, _, _) -> sl_id0
+
+(** val sl_char_signed : strlit_desc -> bool **)
+
+let sl_char_signed = function
+| Mk_strlit_desc (_, sl_char_signed0, _, _, _, _) -> sl_char_signed0
+
+(** val sl_bytes : strlit_desc -> Zarith_shim.z list **)
+
+let sl_bytes = function
+| Mk_strlit_desc (_, _, sl_bytes0, _, _, _) -> sl_bytes0
+
+(** val sl_readonly : strlit_desc -> bool **)
+
+let sl_readonly = function
+| Mk_strlit_desc (_, _, _, sl_readonly0, _, _) -> sl_readonly0
+
+(** val sl_volatile : strlit_desc -> bool **)
+
+let sl_volatile = function
+| Mk_strlit_desc (_, _, _, _, sl_volatile0, _) -> sl_volatile0
+
+(** val sl_is_wide : strlit_desc -> bool **)
+
+let sl_is_wide = function
+| Mk_strlit_desc (_, _, _, _, _, sl_is_wide0) -> sl_is_wide0
+
+(** val strlit_btype : strlit_desc -> btype **)
+
+let strlit_btype sl =
+  BTarray ((BTint (BI8, (if sl_char_signed sl then BSigned else BUnsigned),
+    false)), (Z.of_nat (length __ (sl_bytes sl))), (sl_volatile sl))
+
+(** val strlit_init : strlit_desc -> init_datum list **)
+
+let strlit_init sl =
+  map __ __ (fun x -> IDInt8 x) (sl_bytes sl)
+
+(** val strlit_to_global : strlit_desc -> global_var_desc **)
+
+let strlit_to_global sl =
+  Mk_global_var_desc ((sl_id sl), (strlit_btype sl), (sl_readonly sl),
+    (sl_volatile sl), (strlit_init sl))
+
 (** val split_bits :
     Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z ->
     (bool * Zarith_shim.z) * Zarith_shim.z **)
@@ -3334,7 +3668,97 @@ let rec validate_var_list vs1 vs2 =
        then VErr (TypeOrSignednessMismatch (Zarith_shim.z_2p
               (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one))))
        else vbind __ __ (validate_type t1 t2) (fun _ ->
-              validate_var_list tl1 tl2))
+              if negb (btype_complete_object t1)
+              then VErr (TypeOrSignednessMismatch (Zarith_shim.z_2p
+                     (Zarith_shim.z_2p (Zarith_shim.z_2p1
+                     Zarith_shim.z_one))))
+              else validate_var_list tl1 tl2))
+
+(** val check_init_datum_wf : bool -> init_datum -> unit validation_result **)
+
+let check_init_datum_wf ptr65 d = match d with
+| IDSpace n0 ->
+  if negb (Zarith_shim.z_geb n0 Zarith_shim.z_zero)
+  then VErr (GlobalInitMismatch (Zarith_shim.z_2p (Zarith_shim.z_2p1
+         (Zarith_shim.z_2p1 Zarith_shim.z_one))))
+  else VOk ()
+| IDAddrof (sym, ofs) ->
+  if negb (Zarith_shim.z_gtb sym Zarith_shim.z_zero)
+  then VErr (GlobalInitMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+         (Zarith_shim.z_2p Zarith_shim.z_one))))
+  else if negb (Zarith_shim.z_leb Zarith_shim.z_zero ofs)
+       then VErr (GlobalInitMismatch (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p1 Zarith_shim.z_one))))
+       else if negb (Zarith_shim.z_leb ofs (ptr_max_unsigned ptr65))
+            then VErr (GlobalInitMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+                   (Zarith_shim.z_2p1 Zarith_shim.z_one))))
+            else VOk ()
+| _ ->
+  if init_datum_wf ptr65 d
+  then VOk ()
+  else VErr (GlobalInitMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+         (Zarith_shim.z_2p1 Zarith_shim.z_one))))
+
+(** val validate_init_datum :
+    bool -> init_datum -> init_datum -> unit validation_result **)
+
+let validate_init_datum ptr65 d1 d2 =
+  vbind __ __ (check_init_datum_wf ptr65 d1) (fun _ ->
+    vbind __ __ (check_init_datum_wf ptr65 d2) (fun _ ->
+      if init_datum_eqb d1 d2
+      then VOk ()
+      else VErr (GlobalInitMismatch (Zarith_shim.z_2p1 Zarith_shim.z_one))))
+
+(** val validate_init_list :
+    bool -> init_datum list -> init_datum list -> unit validation_result **)
+
+let rec validate_init_list ptr65 l1 l2 =
+  match l1 with
+  | [] ->
+    (match l2 with
+     | [] -> VOk ()
+     | _ :: _ ->
+       VErr (GlobalInitMismatch (Zarith_shim.z_2p1 Zarith_shim.z_one)))
+  | d1 :: t1 ->
+    (match l2 with
+     | [] -> VErr (GlobalInitMismatch (Zarith_shim.z_2p1 Zarith_shim.z_one))
+     | d2 :: t2 ->
+       vbind __ __ (validate_init_datum ptr65 d1 d2) (fun _ ->
+         validate_init_list ptr65 t1 t2))
+
+(** val btype_comp_kinds_ok : comp_desc list -> btype -> bool **)
+
+let rec btype_comp_kinds_ok ce = function
+| BTarray (elem, _, _) -> btype_comp_kinds_ok ce elem
+| BTstruct (cid, _) ->
+  (match lookup_comp ce cid with
+   | Some c -> cd_is_struct c
+   | None -> false)
+| BTunion (cid, _) ->
+  (match lookup_comp ce cid with
+   | Some c -> negb (cd_is_struct c)
+   | None -> false)
+| _ -> true
+
+(** val validate_fields_complete :
+    field_desc list -> unit validation_result **)
+
+let rec validate_fields_complete = function
+| [] -> VOk ()
+| f :: tl ->
+  if negb (btype_complete_object (fd_type f))
+  then VErr (TypeOrSignednessMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+         (Zarith_shim.z_2p1 Zarith_shim.z_one))))
+  else validate_fields_complete tl
+
+(** val validate_composites_complete :
+    comp_desc list -> unit validation_result **)
+
+let rec validate_composites_complete = function
+| [] -> VOk ()
+| c :: tl ->
+  vbind __ __ (validate_fields_complete (cd_fields c)) (fun _ ->
+    validate_composites_complete tl)
 
 (** val validate_global :
     global_var_desc -> global_var_desc -> unit validation_result **)
@@ -3352,15 +3776,110 @@ let validate_global g1 g2 =
                    Zarith_shim.z_one))
             else vbind __ __ (validate_type (gv_type g1) (gv_type g2))
                    (fun _ ->
-                   if init_list_eqb (gv_init g1) (gv_init g2)
-                   then VOk ()
-                   else VErr (GlobalInitMismatch (Zarith_shim.z_2p1
+                   match gv_init g1 with
+                   | [] ->
+                     (match gv_init g2 with
+                      | [] ->
+                        if (||) (btype_complete_object (gv_type g1))
+                             (btype_is_incomplete_array (gv_type g1))
+                        then VOk ()
+                        else VErr (GlobalInitMismatch (Zarith_shim.z_2p
+                               (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                               (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
+                      | _ :: _ ->
+                        VErr (GlobalInitMismatch (Zarith_shim.z_2p1
                           Zarith_shim.z_one)))
+                   | _ :: _ ->
+                     (match gv_init g2 with
+                      | [] ->
+                        VErr (GlobalInitMismatch (Zarith_shim.z_2p1
+                          Zarith_shim.z_one))
+                      | _ :: _ ->
+                        if negb (btype_complete_object (gv_type g1))
+                        then VErr (GlobalInitMismatch (Zarith_shim.z_2p1
+                               (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                               (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
+                        else validate_init_list true (gv_init g1) (gv_init g2)))
 
-(** val validate_globals :
-    global_var_desc list -> global_var_desc list -> unit validation_result **)
+(** val validate_global_checked :
+    bool -> cil_machdep -> comp_desc list -> global_var_desc ->
+    global_var_desc -> unit validation_result **)
 
-let rec validate_globals gs1 gs2 =
+let validate_global_checked ptr65 md ce g1 g2 =
+  if negb
+       ((&&) (Zarith_shim.z_gtb (gv_id g1) Zarith_shim.z_zero)
+         (Zarith_shim.z_eqb (gv_id g1) (gv_id g2)))
+  then VErr (GlobalInitMismatch Zarith_shim.z_one)
+  else if negb (eqb (gv_volatile g1) (gv_volatile g2))
+       then VErr (VolatileMismatch (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p Zarith_shim.z_one))))
+       else if negb (eqb (gv_readonly g1) (gv_readonly g2))
+            then VErr (GlobalInitMismatch (Zarith_shim.z_2p
+                   Zarith_shim.z_one))
+            else vbind __ __ (validate_type (gv_type g1) (gv_type g2))
+                   (fun _ ->
+                   match gv_init g1 with
+                   | [] ->
+                     (match gv_init g2 with
+                      | [] ->
+                        if (||) (btype_complete_object (gv_type g1))
+                             (btype_is_incomplete_array (gv_type g1))
+                        then VOk ()
+                        else VErr (GlobalInitMismatch (Zarith_shim.z_2p
+                               (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                               (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
+                      | _ :: _ ->
+                        VErr (GlobalInitMismatch (Zarith_shim.z_2p1
+                          Zarith_shim.z_one)))
+                   | _ :: _ ->
+                     (match gv_init g2 with
+                      | [] ->
+                        VErr (GlobalInitMismatch (Zarith_shim.z_2p1
+                          Zarith_shim.z_one))
+                      | _ :: _ ->
+                        if negb (btype_complete_object (gv_type g1))
+                        then VErr (GlobalInitMismatch (Zarith_shim.z_2p1
+                               (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                               (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
+                        else if negb (btype_comp_kinds_ok ce (gv_type g1))
+                             then VErr (GlobalInitMismatch (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    Zarith_shim.z_one))))))
+                             else vbind __ __
+                                    (validate_init_list ptr65 (gv_init g1)
+                                      (gv_init g2))
+                                    (fun _ ->
+                                    let expected_sz =
+                                      cil_sizeof_type md ce (gv_type g1)
+                                    in
+                                    if negb
+                                         (Zarith_shim.z_gtb expected_sz
+                                           Zarith_shim.z_zero)
+                                    then VErr (GlobalInitMismatch
+                                           (Zarith_shim.z_2p1
+                                           (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                           (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                           Zarith_shim.z_one))))))
+                                    else if negb
+                                              (Zarith_shim.z_eqb
+                                                (init_list_size ptr65
+                                                  (gv_init g1))
+                                                expected_sz)
+                                         then VErr (GlobalInitMismatch
+                                                (Zarith_shim.z_2p
+                                                (Zarith_shim.z_2p1
+                                                (Zarith_shim.z_2p
+                                                (Zarith_shim.z_2p
+                                                (Zarith_shim.z_2p
+                                                Zarith_shim.z_one))))))
+                                         else VOk ())))
+
+(** val validate_globals_checked :
+    bool -> cil_machdep -> comp_desc list -> global_var_desc list ->
+    global_var_desc list -> unit validation_result **)
+
+let rec validate_globals_checked ptr65 md ce gs1 gs2 =
   match gs1 with
   | [] ->
     (match gs2 with
@@ -3374,7 +3893,197 @@ let rec validate_globals gs1 gs2 =
        VErr (GlobalInitMismatch (Zarith_shim.z_2p (Zarith_shim.z_2p
          Zarith_shim.z_one)))
      | g2 :: tl2 ->
-       vbind __ __ (validate_global g1 g2) (fun _ -> validate_globals tl1 tl2))
+       vbind __ __ (validate_global_checked ptr65 md ce g1 g2) (fun _ ->
+         validate_globals_checked ptr65 md ce tl1 tl2))
+
+(** val validate_extern_array_decl :
+    global_var_desc -> global_var_desc -> unit validation_result **)
+
+let validate_extern_array_decl g1 g2 =
+  if negb
+       ((&&) (Zarith_shim.z_gtb (gv_id g1) Zarith_shim.z_zero)
+         (Zarith_shim.z_eqb (gv_id g1) (gv_id g2)))
+  then VErr (GlobalInitMismatch Zarith_shim.z_one)
+  else if negb (eqb (gv_volatile g1) (gv_volatile g2))
+       then VErr (VolatileMismatch (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p Zarith_shim.z_one))))
+       else if negb (eqb (gv_readonly g1) (gv_readonly g2))
+            then VErr (GlobalInitMismatch (Zarith_shim.z_2p
+                   Zarith_shim.z_one))
+            else vbind __ __ (validate_type (gv_type g1) (gv_type g2))
+                   (fun _ ->
+                   if negb (btype_is_incomplete_array (gv_type g1))
+                   then VErr (GlobalInitMismatch (Zarith_shim.z_2p
+                          (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                          (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
+                   else (match gv_init g1 with
+                         | [] ->
+                           (match gv_init g2 with
+                            | [] -> VOk ()
+                            | _ :: _ ->
+                              VErr (GlobalInitMismatch (Zarith_shim.z_2p1
+                                (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                (Zarith_shim.z_2p1 Zarith_shim.z_one))))))
+                         | _ :: _ ->
+                           VErr (GlobalInitMismatch (Zarith_shim.z_2p1
+                             (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                             (Zarith_shim.z_2p1 Zarith_shim.z_one)))))))
+
+(** val validate_union_global :
+    bool -> cil_machdep -> comp_desc list -> global_var_desc ->
+    global_var_desc -> unit validation_result **)
+
+let validate_union_global ptr65 md ce g1 g2 =
+  match gv_type g1 with
+  | BTunion (_, _) ->
+    (match gv_init g1 with
+     | [] ->
+       VErr (GlobalInitMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+         (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+         Zarith_shim.z_one))))))
+     | _ :: _ -> validate_global_checked ptr65 md ce g1 g2)
+  | _ ->
+    VErr (TypeOrSignednessMismatch (Zarith_shim.z_2p (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 Zarith_shim.z_one))))
+
+(** val validate_strlit_global :
+    global_var_desc -> global_var_desc -> unit validation_result **)
+
+let validate_strlit_global g1 g2 =
+  if negb
+       ((&&) (Zarith_shim.z_gtb (gv_id g1) Zarith_shim.z_zero)
+         (Zarith_shim.z_eqb (gv_id g1) (gv_id g2)))
+  then VErr (GlobalInitMismatch Zarith_shim.z_one)
+  else if (||) (gv_volatile g1) (gv_volatile g2)
+       then VErr (VolatileMismatch (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p Zarith_shim.z_one))))
+       else if negb ((&&) (gv_readonly g1) (gv_readonly g2))
+            then VErr (GlobalInitMismatch (Zarith_shim.z_2p (Zarith_shim.z_2p
+                   (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one)))))
+            else vbind __ __ (validate_type (gv_type g1) (gv_type g2))
+                   (fun _ ->
+                   match gv_type g1 with
+                   | BTarray (elem, len, vol) ->
+                     (match elem with
+                      | BTint (sz, sg, vol0) ->
+                        (match sz with
+                         | BI8 ->
+                           if vol0
+                           then VErr (TypeOrSignednessMismatch
+                                  (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                  (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+                                  Zarith_shim.z_one)))))
+                           else if vol
+                                then VErr (TypeOrSignednessMismatch
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+                                       Zarith_shim.z_one)))))
+                                else if negb
+                                          (Zarith_shim.z_geb len
+                                            Zarith_shim.z_one)
+                                     then VErr (GlobalInitMismatch
+                                            (Zarith_shim.z_2p1
+                                            (Zarith_shim.z_2p
+                                            (Zarith_shim.z_2p1
+                                            (Zarith_shim.z_2p
+                                            Zarith_shim.z_one)))))
+                                     else (match strlit_bytes_of_init
+                                                   (gv_init g1) with
+                                           | Some bs1 ->
+                                             if negb
+                                                  (Zarith_shim.z_eqb
+                                                    (Z.of_nat (length __ bs1))
+                                                    len)
+                                             then VErr (GlobalInitMismatch
+                                                    (Zarith_shim.z_2p1
+                                                    (Zarith_shim.z_2p
+                                                    (Zarith_shim.z_2p1
+                                                    (Zarith_shim.z_2p
+                                                    Zarith_shim.z_one)))))
+                                             else if negb
+                                                       (forallb __
+                                                         (byte_in_char_range
+                                                           sg)
+                                                         bs1)
+                                                  then VErr
+                                                         (GlobalInitMismatch
+                                                         (Zarith_shim.z_2p
+                                                         (Zarith_shim.z_2p
+                                                         (Zarith_shim.z_2p
+                                                         (Zarith_shim.z_2p1
+                                                         Zarith_shim.z_one)))))
+                                                  else if negb
+                                                            (last_byte_is_zero
+                                                              bs1)
+                                                       then VErr
+                                                              (GlobalInitMismatch
+                                                              (Zarith_shim.z_2p
+                                                              (Zarith_shim.z_2p1
+                                                              (Zarith_shim.z_2p1
+                                                              (Zarith_shim.z_2p
+                                                              Zarith_shim.z_one)))))
+                                                       else if negb
+                                                                 (init_list_eqb
+                                                                   (gv_init
+                                                                    g1)
+                                                                   (gv_init
+                                                                    g2))
+                                                            then VErr
+                                                                   (GlobalInitMismatch
+                                                                   (Zarith_shim.z_2p1
+                                                                   (Zarith_shim.z_2p1
+                                                                   (Zarith_shim.z_2p1
+                                                                   (Zarith_shim.z_2p
+                                                                   Zarith_shim.z_one)))))
+                                                            else VOk ()
+                                           | None ->
+                                             VErr (GlobalInitMismatch
+                                               (Zarith_shim.z_2p1
+                                               (Zarith_shim.z_2p1
+                                               (Zarith_shim.z_2p1
+                                               (Zarith_shim.z_2p
+                                               Zarith_shim.z_one))))))
+                         | _ ->
+                           VErr (TypeOrSignednessMismatch (Zarith_shim.z_2p
+                             (Zarith_shim.z_2p (Zarith_shim.z_2p1
+                             (Zarith_shim.z_2p Zarith_shim.z_one))))))
+                      | _ ->
+                        VErr (TypeOrSignednessMismatch (Zarith_shim.z_2p
+                          (Zarith_shim.z_2p (Zarith_shim.z_2p1
+                          (Zarith_shim.z_2p Zarith_shim.z_one))))))
+                   | _ ->
+                     VErr (TypeOrSignednessMismatch (Zarith_shim.z_2p
+                       (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+                       Zarith_shim.z_one))))))
+
+(** val validate_strlit :
+    strlit_desc -> strlit_desc -> unit validation_result **)
+
+let validate_strlit s1 s2 =
+  if (||) (sl_is_wide s1) (sl_is_wide s2)
+  then VErr (TypeOrSignednessMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+         (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one)))))
+  else validate_strlit_global (strlit_to_global s1) (strlit_to_global s2)
+
+(** val validate_strlit_list :
+    strlit_desc list -> strlit_desc list -> unit validation_result **)
+
+let rec validate_strlit_list ss1 ss2 =
+  match ss1 with
+  | [] ->
+    (match ss2 with
+     | [] -> VOk ()
+     | _ :: _ ->
+       VErr (GlobalInitMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+         (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one))))))
+  | s1 :: t1 ->
+    (match ss2 with
+     | [] ->
+       VErr (GlobalInitMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+         (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
+     | s2 :: t2 ->
+       vbind __ __ (validate_strlit s1 s2) (fun _ ->
+         validate_strlit_list t1 t2))
 
 (** val validate_function :
     cil_function -> clight_function -> unit validation_result **)
@@ -3386,14 +4095,18 @@ let validate_function cf kf =
   then VErr (ControlFlowMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
          (Zarith_shim.z_2p Zarith_shim.z_one))))
   else vbind __ __ (validate_type (cf_return cf) (kf_return kf)) (fun _ ->
-         vbind __ __ (validate_var_list (cf_params cf) (kf_params kf))
-           (fun _ ->
-           vbind __ __ (validate_var_list (cf_vars cf) (kf_vars kf)) (fun _ ->
-             vbind __ __
-               (validate_stmt_core []
-                 (norm_cil_body (cf_return cf) (cf_body cf))
-                 (norm_clight_body (kf_body kf)))
-               (fun _ -> VOk ()))))
+         if negb (btype_return_ok (cf_return cf))
+         then VErr (TypeOrSignednessMismatch (Zarith_shim.z_2p1
+                (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 Zarith_shim.z_one))))
+         else vbind __ __ (validate_var_list (cf_params cf) (kf_params kf))
+                (fun _ ->
+                vbind __ __ (validate_var_list (cf_vars cf) (kf_vars kf))
+                  (fun _ ->
+                  vbind __ __
+                    (validate_stmt_core []
+                      (norm_cil_body (cf_return cf) (cf_body cf))
+                      (norm_clight_body (kf_body kf)))
+                    (fun _ -> VOk ()))))
 
 (** val validate_functions :
     cil_function list -> clight_function list -> unit validation_result **)
@@ -3423,14 +4136,18 @@ let validate_program cp kp =
     vbind __ __
       (check_composite_env_list (cp_composites cp) (kp_composites kp))
       (fun _ ->
-      vbind __ __ (validate_globals (cp_globals cp) (kp_globals kp)) (fun _ ->
-        vbind __ __ (validate_functions (cp_functions cp) (kp_functions kp))
+      vbind __ __ (validate_composites_complete (cp_composites cp)) (fun _ ->
+        vbind __ __
+          (validate_globals_checked (cc_ptr64 (kp_target kp)) (cp_machdep cp)
+            (cp_composites cp) (cp_globals cp) (kp_globals kp))
           (fun _ ->
-          if (&&) (Zarith_shim.z_gtb (cp_main cp) Zarith_shim.z_zero)
-               (Zarith_shim.z_eqb (cp_main cp) (kp_main kp))
-          then VOk ()
-          else VErr (ControlFlowMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p
-                 (Zarith_shim.z_2p1 Zarith_shim.z_one))))))))
+          vbind __ __ (validate_functions (cp_functions cp) (kp_functions kp))
+            (fun _ ->
+            if (&&) (Zarith_shim.z_gtb (cp_main cp) Zarith_shim.z_zero)
+                 (Zarith_shim.z_eqb (cp_main cp) (kp_main kp))
+            then VOk ()
+            else VErr (ControlFlowMismatch (Zarith_shim.z_2p1
+                   (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one)))))))))
 
 type sym_sig =
 | Mk_sym_sig of Zarith_shim.z * bool * btype * bool * bool
@@ -3704,6 +4421,11 @@ let es_name = function
 let es_sig = function
 | Mk_extern_spec (_, es_sig0, _, _) -> es_sig0
 
+(** val es_effect : extern_spec_entry -> extern_effect_class **)
+
+let es_effect = function
+| Mk_extern_spec (_, _, es_effect0, _) -> es_effect0
+
 (** val es_audited : extern_spec_entry -> bool **)
 
 let es_audited = function
@@ -3801,6 +4523,795 @@ let validate_extern_spec_table global_syms specs =
   vbind __ __ (check_extern_spec_entries global_syms specs) (fun _ -> VOk
     (map __ __ es_sig specs))
 
+(** val extern_effect_class_eqb :
+    extern_effect_class -> extern_effect_class -> bool **)
+
+let extern_effect_class_eqb c1 c2 =
+  match c1 with
+  | ExtIoPure -> (match c2 with
+                  | ExtIoPure -> true
+                  | _ -> false)
+  | ExtPure -> (match c2 with
+                | ExtPure -> true
+                | _ -> false)
+  | ExtReadOnlyMem -> (match c2 with
+                       | ExtReadOnlyMem -> true
+                       | _ -> false)
+  | ExtBoundedWriteDst ->
+    (match c2 with
+     | ExtBoundedWriteDst -> true
+     | _ -> false)
+
+type audited_libc_template =
+| Mk_audited_libc_template of Zarith_shim.z list * btype * extern_effect_class
+
+(** val alt_name : audited_libc_template -> Zarith_shim.z list **)
+
+let alt_name = function
+| Mk_audited_libc_template (alt_name0, _, _) -> alt_name0
+
+(** val alt_type : audited_libc_template -> btype **)
+
+let alt_type = function
+| Mk_audited_libc_template (_, alt_type0, _) -> alt_type0
+
+(** val alt_effect : audited_libc_template -> extern_effect_class **)
+
+let alt_effect = function
+| Mk_audited_libc_template (_, _, alt_effect0) -> alt_effect0
+
+(** val stage48_audited_libc_catalogue :
+    bool -> bool -> Zarith_shim.z -> audited_libc_template list **)
+
+let stage48_audited_libc_catalogue ptr65 char_signed file_cid =
+  let t_i32s = BTint (BI32, BSigned, false) in
+  let t_long_s = if ptr65 then BTlong (BSigned, false) else t_i32s in
+  let t_long_u =
+    if ptr65
+    then BTlong (BUnsigned, false)
+    else BTint (BI32, BUnsigned, false)
+  in
+  let t_llong_s = BTlong (BSigned, false) in
+  let t_char = BTint (BI8, (if char_signed then BSigned else BUnsigned),
+    false)
+  in
+  let t_void_p = BTpointer (BTvoid, false) in
+  let t_char_p = BTpointer (t_char, false) in
+  let t_char_pp = BTpointer (t_char_p, false) in
+  let t_f32 = BTfloat (BF32, false) in
+  let t_f64 = BTfloat (BF64, false) in
+  let t_file_p =
+    if Zarith_shim.z_gtb file_cid Zarith_shim.z_zero
+    then BTpointer ((BTstruct (file_cid, false)), false)
+    else t_void_p
+  in
+  (Mk_audited_libc_template (((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: []))))))), (BTfunction ((t_i32s :: []), t_i32s)),
+  ExtIoPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))), (BTfunction
+  ((t_i32s :: []), t_i32s)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: [])))), (BTfunction ((t_long_s :: []),
+  t_long_s)), ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_void_p :: (t_void_p :: (t_long_u :: []))), t_i32s)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_char_p :: (t_char_p :: [])), t_i32s)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))))), (BTfunction
+  ((t_char_p :: (t_char_p :: (t_long_u :: []))), t_i32s)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_char_p :: []), t_long_u)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))))), (BTfunction
+  ((t_char_p :: (t_long_u :: [])), t_long_u)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_void_p :: (t_void_p :: (t_long_u :: []))), t_void_p)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))))), (BTfunction
+  ((t_void_p :: (t_void_p :: (t_long_u :: []))), t_void_p)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_void_p :: (t_i32s :: (t_long_u :: []))), t_void_p)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))), (BTfunction
+  ((t_llong_s :: []), t_llong_s)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: [])))), (BTfunction ((t_f64 :: []), t_f64)),
+  ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))), (BTfunction
+  ((t_f32 :: []), t_f32)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: [])))), (BTfunction ((t_f64 :: []), t_f64)),
+  ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))), (BTfunction
+  ((t_f32 :: []), t_f32)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: []))), (BTfunction ((t_f64 :: []), t_f64)),
+  ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))), (BTfunction
+  ((t_f64 :: (t_f64 :: [])), t_f64)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: []))))), (BTfunction ((t_f64 :: (t_i32s :: [])),
+  t_f64)), ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))), (BTfunction
+  ((t_f64 :: []), t_f64)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: [])))), (BTfunction ((t_f64 :: []), t_f64)),
+  ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))), (BTfunction
+  ((t_f64 :: []), t_f64)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: [])))))))), (BTfunction
+  ((t_f64 :: (t_f64 :: [])), t_f64)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: [])))))), (BTfunction ((t_f64 :: (t_i32s :: [])),
+  t_f64)), ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))), (BTfunction
+  ((t_f64 :: []), t_f64)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: []))), (BTfunction ((t_f64 :: []), t_f64)),
+  ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))), (BTfunction
+  ((t_f64 :: []), t_f64)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one))))) :: []))))), (BTfunction ((t_f64 :: (t_f64 :: [])),
+  t_f64)), ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))), (BTfunction
+  ((t_f64 :: (t_f64 :: [])), t_f64)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: []))))), (BTfunction ((t_f32 :: []), t_f32)),
+  ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))))), (BTfunction
+  ((t_i32s :: []), t_i32s)), ExtPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: []))))))), (BTfunction ((t_i32s :: []), t_i32s)),
+  ExtPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_char_p :: (t_i32s :: [])), t_char_p)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))))), (BTfunction
+  ((t_char_p :: (t_i32s :: [])), t_char_p)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_char_p :: (t_char_p :: [])), t_char_p)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))), (BTfunction
+  ((t_char_p :: []), t_i32s)), ExtReadOnlyMem)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_char_p :: (t_char_pp :: (t_i32s :: []))), t_long_s)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))))), (BTfunction
+  ((t_char_p :: (t_char_pp :: (t_i32s :: []))), t_long_u)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_void_p :: (t_i32s :: (t_long_u :: []))), t_void_p)),
+  ExtReadOnlyMem)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_char_p :: (t_char_p :: [])), t_char_p)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))))), (BTfunction
+  ((t_char_p :: (t_char_p :: (t_long_u :: []))), t_char_p)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_char_p :: (t_char_p :: [])), t_char_p)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))))), (BTfunction
+  ((t_char_p :: (t_char_p :: (t_long_u :: []))), t_char_p)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_long_u :: []), t_void_p)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_long_u :: (t_long_u :: [])), t_void_p)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))))), (BTfunction
+  ((t_void_p :: (t_long_u :: [])), t_void_p)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))), (BTfunction
+  ((t_void_p :: []), BTvoid)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))), (BTfunction
+  ((t_void_p :: (t_long_u :: (t_long_u :: (t_file_p :: [])))), t_long_u)),
+  ExtBoundedWriteDst)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))), (BTfunction
+  ((t_i32s :: []), BTvoid)), ExtIoPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: []))))), (BTfunction ([], BTvoid)),
+  ExtIoPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: []))))), (BTfunction
+  ((t_char_p :: (t_file_p :: [])), t_i32s)),
+  ExtIoPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_void_p :: (t_long_u :: (t_long_u :: (t_file_p :: [])))), t_long_u)),
+  ExtIoPure)) :: ((Mk_audited_libc_template (((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 Zarith_shim.z_one)))))) :: [])))))), (BTfunction
+  ((t_file_p :: []), t_i32s)), ExtIoPure)) :: ((Mk_audited_libc_template
+  (((Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p (Zarith_shim.z_2p
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: ((Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+  Zarith_shim.z_one)))))) :: [])))), (BTfunction ((t_char_p :: []), t_i32s)),
+  ExtIoPure)) :: [])))))))))))))))))))))))))))))))))))))))))))))))))))))
+
+(** val lookup_audited_template_list :
+    audited_libc_template list -> Zarith_shim.z list -> audited_libc_template
+    option **)
+
+let rec lookup_audited_template_list ts nm =
+  match ts with
+  | [] -> None
+  | t :: tl ->
+    if name_eqb (alt_name t) nm
+    then Some t
+    else lookup_audited_template_list tl nm
+
+(** val lookup_audited_libc_template :
+    bool -> bool -> Zarith_shim.z -> Zarith_shim.z list ->
+    audited_libc_template option **)
+
+let lookup_audited_libc_template ptr65 char_signed file_cid nm =
+  lookup_audited_template_list
+    (stage48_audited_libc_catalogue ptr65 char_signed file_cid) nm
+
+(** val check_extern_spec_in_catalogue :
+    bool -> bool -> Zarith_shim.z -> extern_spec_entry -> unit
+    validation_result **)
+
+let check_extern_spec_in_catalogue ptr65 char_signed file_cid e =
+  match lookup_audited_libc_template ptr65 char_signed file_cid (es_name e) with
+  | Some tpl ->
+    if (&&) (btype_eqb (ss_type (es_sig e)) (alt_type tpl))
+         (extern_effect_class_eqb (es_effect e) (alt_effect tpl))
+    then VOk ()
+    else VErr (CrossTuInterfaceMismatch (ss_id (es_sig e)))
+  | None -> VErr (UnresolvedExtern (ss_id (es_sig e)))
+
+(** val check_extern_specs_in_catalogue :
+    bool -> bool -> Zarith_shim.z -> extern_spec_entry list -> unit
+    validation_result **)
+
+let rec check_extern_specs_in_catalogue ptr65 char_signed file_cid = function
+| [] -> VOk ()
+| e :: tl ->
+  vbind __ __ (check_extern_spec_in_catalogue ptr65 char_signed file_cid e)
+    (fun _ -> check_extern_specs_in_catalogue ptr65 char_signed file_cid tl)
+
+(** val validate_extern_spec_table_audited :
+    bool -> bool -> Zarith_shim.z -> id_binding list -> extern_spec_entry list
+    -> sym_sig list validation_result **)
+
+let validate_extern_spec_table_audited ptr65 char_signed file_cid global_syms specs =
+  vbind __ __ (validate_extern_spec_table global_syms specs) (fun wl ->
+    vbind __ __
+      (check_extern_specs_in_catalogue ptr65 char_signed file_cid specs)
+      (fun _ -> VOk wl))
+
 (** val lookup_cil_func :
     cil_function list -> Zarith_shim.z -> cil_function option **)
 
@@ -3842,8 +5353,13 @@ let check_export_matches_tu cp s =
              | None -> VErr (CrossTuInterfaceMismatch (ss_id s)))
        else (match lookup_cil_global (cp_globals cp) (ss_id s) with
              | Some g ->
+               let has_init =
+                 match gv_init g with
+                 | [] -> false
+                 | _ :: _ -> true
+               in
                if (&&)
-                    ((&&) (btype_eqb (ss_type s) (gv_type g))
+                    ((&&) ((&&) has_init (btype_eqb (ss_type s) (gv_type g)))
                       (eqb (ss_readonly s) (gv_readonly g)))
                     (eqb (ss_volatile s) (gv_volatile g))
                then VOk ()
@@ -3928,6 +5444,38 @@ let rec check_all_tus_valid md0 cfg0 main0 = function
                      (check_exports_match_tu (tu_cil u) (tu_exports u))
                      (fun _ -> check_all_tus_valid md0 cfg0 main0 tl))
 
+(** val sym_sig_import_matches_export : sym_sig -> sym_sig -> bool **)
+
+let sym_sig_import_matches_export imp exp =
+  if sym_sig_eqb imp exp
+  then true
+  else (&&)
+         ((&&)
+           ((&&)
+             ((&&)
+               ((&&) (Zarith_shim.z_eqb (ss_id imp) (ss_id exp))
+                 (negb (ss_is_func imp)))
+               (negb (ss_is_func exp)))
+             (eqb (ss_readonly imp) (ss_readonly exp)))
+           (eqb (ss_volatile imp) (ss_volatile exp)))
+         (match ss_type imp with
+          | BTarray (elem1, len, vol1) ->
+            (Zarith_shim.z_case
+               (fun _ ->
+               match ss_type exp with
+               | BTarray (elem2, len2, vol2) ->
+                 (&&)
+                   ((&&)
+                     ((&&) (btype_complete_object elem1)
+                       (btype_eqb elem1 elem2))
+                     (eqb vol1 vol2))
+                   (Zarith_shim.z_gtb len2 Zarith_shim.z_zero)
+               | _ -> false)
+               (fun _ -> false)
+               (fun _ -> false)
+               len)
+          | _ -> false)
+
 (** val check_import_resolved :
     sym_sig list -> sym_sig list -> sym_sig -> unit validation_result **)
 
@@ -3936,7 +5484,7 @@ let check_import_resolved all_exps whitelist imp =
   then VErr (UnresolvedExtern (ss_id imp))
   else (match lookup_sym all_exps (ss_id imp) with
         | Some exp ->
-          if sym_sig_eqb imp exp
+          if sym_sig_import_matches_export imp exp
           then VOk ()
           else VErr (CrossTuInterfaceMismatch (ss_id imp))
         | None ->
@@ -64020,3 +65568,54 @@ let api_collect_addr_taken_stmt =
 
 let api_lower_clight_function =
   lower_clight_function
+
+(** val api_validate_strlit :
+    strlit_desc -> strlit_desc -> unit validation_result **)
+
+let api_validate_strlit =
+  validate_strlit
+
+(** val api_validate_strlit_list :
+    strlit_desc list -> strlit_desc list -> unit validation_result **)
+
+let api_validate_strlit_list =
+  validate_strlit_list
+
+(** val api_validate_strlit_global :
+    global_var_desc -> global_var_desc -> unit validation_result **)
+
+let api_validate_strlit_global =
+  validate_strlit_global
+
+(** val api_validate_extern_array_decl :
+    global_var_desc -> global_var_desc -> unit validation_result **)
+
+let api_validate_extern_array_decl =
+  validate_extern_array_decl
+
+(** val api_validate_union_global :
+    bool -> cil_machdep -> comp_desc list -> global_var_desc ->
+    global_var_desc -> unit validation_result **)
+
+let api_validate_union_global =
+  validate_union_global
+
+(** val api_stage48_audited_libc_catalogue :
+    bool -> bool -> Zarith_shim.z -> audited_libc_template list **)
+
+let api_stage48_audited_libc_catalogue =
+  stage48_audited_libc_catalogue
+
+(** val api_lookup_audited_libc_template :
+    bool -> bool -> Zarith_shim.z -> Zarith_shim.z list ->
+    audited_libc_template option **)
+
+let api_lookup_audited_libc_template =
+  lookup_audited_libc_template
+
+(** val api_validate_extern_spec_table_audited :
+    bool -> bool -> Zarith_shim.z -> id_binding list -> extern_spec_entry list
+    -> sym_sig list validation_result **)
+
+let api_validate_extern_spec_table_audited =
+  validate_extern_spec_table_audited

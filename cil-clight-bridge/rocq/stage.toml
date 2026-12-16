@@ -11,6 +11,7 @@ rocq_files = [
   "CilClightPostInc.v",
   "CilClightNormalize.v",
   "CilClightValidator.v",
+  "ValidatorTierASoundness.v",
   "ValidatorSoundness.v",
   "MultiTuIdExtern.v",
   "MultiTuLink.v",
@@ -106,6 +107,7 @@ CilClightShortCircuit = "reals_compcert"
 CilClightPostInc = "reals_compcert"
 CilClightNormalize = "reals_compcert"
 CilClightValidator = "closed"
+ValidatorTierASoundness = "reals"
 ValidatorSoundness = "reals_compcert"
 MultiTuIdExtern = "closed"
 MultiTuLink = "reals_compcert"
@@ -213,6 +215,14 @@ expected_api_ops = [
   "api_check_cfg_module_rel",
   "api_collect_addr_taken_stmt",
   "api_lower_clight_function",
+  "api_validate_strlit",
+  "api_validate_strlit_list",
+  "api_validate_strlit_global",
+  "api_validate_extern_array_decl",
+  "api_validate_union_global",
+  "api_stage48_audited_libc_catalogue",
+  "api_lookup_audited_libc_template",
+  "api_validate_extern_spec_table_audited",
 ]
 api_v_file = "CilClightBridgeApi.v"
 sig_check_ml = '''
@@ -409,6 +419,37 @@ let () =
   let at_stmt = KSSet (z 10, KEAddrof (KEVar (z 5, t_i32s), BTpointer (t_i32s, false))) in
   check "collect_addr_taken_stmt finds vid"
     (List.exists (fun v -> zeq v (z 5)) (api_collect_addr_taken_stmt at_stmt));
+  (* 7. Tier A C99 validators & Stage 48 audited libc extern catalogue *)
+  let sl_ok = Mk_strlit_desc (z 201, true, [z 104; z 105; z 0], true, false, false) in
+  check "strlit ok" (api_validate_strlit sl_ok sl_ok = VOk ());
+  check "strlit list ok" (api_validate_strlit_list [sl_ok] [sl_ok] = VOk ());
+  let sl_non_ro = Mk_strlit_desc (z 201, true, [z 104; z 105; z 0], false, false, false) in
+  check "strlit non-readonly rejected"
+    (match api_validate_strlit sl_non_ro sl_non_ro with
+     | VErr (GlobalInitMismatch d) -> zeq d (z 20) | _ -> false);
+  let g_ext_arr = Mk_global_var_desc (z 202, BTarray (t_i32s, z 0, false), false, false, []) in
+  check "extern incomplete array decl ok"
+    (api_validate_extern_array_decl g_ext_arr g_ext_arr = VOk ());
+  let comp_u = Mk_comp_desc (z 30, false, false, z 8, z 8,
+    [Mk_field_desc (z 1, t_i32s, z 0, false);
+     Mk_field_desc (z 2, BTlong (BSigned, false), z 0, false)]) in
+  let g_u_ok = Mk_global_var_desc (z 203, BTunion (z 30, false), false, false, [IDInt32 (z 7); IDSpace (z 4)]) in
+  let g_u_bad = Mk_global_var_desc (z 203, BTunion (z 30, false), false, false, [IDInt32 (z 7)]) in
+  check "union global init ok"
+    (api_validate_union_global true api_x86_64_cil_machdep [comp_u] g_u_ok g_u_ok = VOk ());
+  check "union global missing padding rejected"
+    (match api_validate_union_global true api_x86_64_cil_machdep [comp_u] g_u_bad g_u_bad with
+     | VErr (GlobalInitMismatch d) -> zeq d (z 34) | _ -> false);
+  let cat = api_stage48_audited_libc_catalogue true true (z 0) in
+  check "stage48 audited libc catalogue has 54 entries" (List.length cat = 54);
+  check "stage48 catalogue contains malloc"
+    (match api_lookup_audited_libc_template true true (z 0) (zname "malloc") with
+     | Some _ -> true | None -> false);
+  check "stage48 catalogue rejects printf"
+    (api_lookup_audited_libc_template true true (z 0) (zname "printf") = None);
+  check "audited extern spec table accepts putchar"
+    (match api_validate_extern_spec_table_audited true true (z 0) gsyms especs with
+     | VOk _ -> true | VErr _ -> false);
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml CIL_CLIGHT_BRIDGE_CORE interface + smoke checks passed."
 '''
