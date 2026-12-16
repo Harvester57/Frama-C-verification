@@ -8,7 +8,7 @@
 
    Writes JSON report to `DIFF_EXTRACTED_OUT`. *)
 
-module E = Wp_qed_core_rocq
+module E = Wp_qed_diff_rocq
 
 let getenv_int name default =
   match Sys.getenv_opt name with

@@ -525,158 +525,42 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* WP_QED_CORE: 148 operations (111 verified + 37 _upstream). *)
+(* WP_QED_CORE: 27 Frama-C-facing operations called by dropin-integration
+   (plugins/wp/src/{Cfloat,Cint,Cmath,CodeSemantics,MemAddr,MemTyped,MemVar}.ml
+   and src/lib/qed/term.ml). The differential harness links wp_qed_diff_rocq.ml,
+   extracted by ExtractDiff.v under the exact same directives, which adds the
+   remaining 124 operations (diff-only verified helpers and _upstream models). *)
 Extraction "wp_qed_core_rocq.ml"
-  (* QedCore: 23 ops *)
-  WpQedApi.api_qed_not
-  WpQedApi.api_qed_and
-  WpQedApi.api_qed_or
-  WpQedApi.api_qed_imply
-  WpQedApi.api_qed_if
+  (* Frama-C-facing helper roots (3) *)
+  WpBitwise.sign_gt_zero
+  WpBitwise.sign_lt_zero
+  WpMemory.ptr_modulus
+  (* QedCore: 3 ops *)
   WpQedApi.api_qed_consequence
-  WpQedApi.api_qed_consequence_upstream
-  WpQedApi.api_qed_add
-  WpQedApi.api_qed_sub
-  WpQedApi.api_qed_mul
-  WpQedApi.api_qed_times
-  WpQedApi.api_qed_div
-  WpQedApi.api_qed_mod
-  WpQedApi.api_qed_gcd_cong_eq
-  WpQedApi.api_qed_gcd_cong_lt
-  WpQedApi.api_qed_ratio_max_le
-  WpQedApi.api_qed_ratio_min_le
-  WpQedApi.api_qed_aget
-  WpQedApi.api_qed_aset
   WpQedApi.api_qed_eq_acst_aset
-  WpQedApi.api_qed_eq_acst_aset_upstream
   WpQedApi.api_qed_subst_arr
-  WpQedApi.api_qed_subst_arr_upstream
-  (* WpArith: 17 ops *)
-  WpQedApi.api_cint_min
-  WpQedApi.api_cint_max
-  WpQedApi.api_is_cint
-  WpQedApi.api_to_cint
-  WpQedApi.api_simplify_range_comp
-  WpQedApi.api_simplify_f_to_bounds
-  WpQedApi.api_simplify_leq_lo
-  WpQedApi.api_simplify_leq_hi
-  WpQedApi.api_simplify_is_cint_bounds
-  WpQedApi.api_cint_downcast
-  WpQedApi.api_cint_downcast_upstream
-  WpQedApi.api_cint_overflow
-  WpQedApi.api_cint_cdiv
-  WpQedApi.api_cint_cmod
-  WpQedApi.api_cmath_iabs
+  (* WpArith: 1 op *)
   WpQedApi.api_cmath_pow_simp
-  WpQedApi.api_cmath_pow_simp_upstream
-  (* WpBitwise: 36 ops *)
-  WpQedApi.api_z_lnot
-  WpQedApi.api_z_land
-  WpQedApi.api_z_lor
-  WpQedApi.api_z_lxor
-  WpQedApi.api_to_uint
-  WpQedApi.api_is_uint
+  (* WpBitwise: 7 ops *)
   WpQedApi.api_smp_cmp_with_lsl
-  WpQedApi.api_smp_cmp_with_lsl_upstream
   WpQedApi.api_smp_bitk_lsr
-  WpQedApi.api_smp_bitk_lsr_upstream
   WpQedApi.api_smp_bitk_lsl
-  WpQedApi.api_smp_bitk_lsl_upstream
   WpQedApi.api_smp_bitk_power2
-  WpQedApi.api_smp_bitk_power2_upstream
   WpQedApi.api_smp_eq_with_lsl_cst
-  WpQedApi.api_smp_eq_with_lsl_cst_upstream
   WpQedApi.api_smp_shift_lsl
   WpQedApi.api_smp_shift_lsr
-  WpQedApi.api_smp_shift_lsl_upstream
-  WpQedApi.api_smp_eq_with_land_mask
-  WpQedApi.api_smp_leq_with_land
-  WpQedApi.api_smp_leq_with_lsr_lo
-  WpQedApi.api_smp_leq_with_lsr_hi
-  WpQedApi.api_smp_eq_with_lsr
-  WpQedApi.api_to_uint_land
-  WpQedApi.api_to_uint_lor
-  WpQedApi.api_to_uint_lnot
-  WpQedApi.api_is_uint_lor
-  WpQedApi.api_tac_bitrange_land_leq
-  WpQedApi.api_tac_bitrange_land_leq_upstream
-  WpQedApi.api_mask_lnot
-  WpQedApi.api_mask_land
-  WpQedApi.api_mask_lor
-  WpQedApi.api_mask_lxor
-  WpQedApi.api_mask_to_uint
-  WpQedApi.api_mask_bittest
-  (* WpFloat: 30 ops *)
-  WpQedApi.api_f32_is_finite
-  WpQedApi.api_f32_is_nan
-  WpQedApi.api_f32_is_inf
+  (* WpFloat: 3 ops *)
   WpQedApi.api_f32_is_neg_zero
-  WpQedApi.api_f32_feq
-  WpQedApi.api_f32_neg
-  WpQedApi.api_f32_add
-  WpQedApi.api_f32_sub
-  WpQedApi.api_f32_mul
-  WpQedApi.api_f32_div
-  WpQedApi.api_f32_fold_upstream
   WpQedApi.api_f32_round_of_real
-  WpQedApi.api_f32_round_of_real_upstream
-  WpQedApi.api_f32_of_Z_rne
-  WpQedApi.api_f32_of_Z_rtz
-  WpQedApi.api_f32_of_Z_rtn
-  WpQedApi.api_f32_of_Z_rtp
-  WpQedApi.api_f32_mlw_overflow_upstream
-  WpQedApi.api_f32_mlw_rtz_upstream
-  WpQedApi.api_f32_sign
-  WpQedApi.api_f32_sign_upstream
   WpQedApi.api_f32_to_bool
-  WpQedApi.api_f32_to_bool_upstream
-  WpQedApi.api_f32_to_f64
-  WpQedApi.api_f64_to_f32
-  WpQedApi.api_z_to_f32_single
-  WpQedApi.api_z_to_f32_double_upstream
-  WpQedApi.api_membytes_f32_of_int
-  WpQedApi.api_membytes_int_of_f32
-  WpQedApi.api_membytes_codec_upstream
-  (* WpMemory: 42 ops *)
-  WpQedApi.api_addr_shift
-  WpQedApi.api_r_eq_shift
-  WpQedApi.api_valid_rd
-  WpQedApi.api_valid_rw
+  (* WpMemory: 10 ops *)
   WpQedApi.api_valid_obj
-  WpQedApi.api_valid_obj_upstream
-  WpQedApi.api_r_invalid
-  WpQedApi.api_r_separated
-  WpQedApi.api_r_included
-  WpQedApi.api_memaddr_range
-  WpQedApi.api_memaddr_range_upstream
-  WpQedApi.api_range_included
-  WpQedApi.api_memvar_included_delta_upstream
   WpQedApi.api_addr_of_int_trunc
   WpQedApi.api_int_of_addr_trunc
-  WpQedApi.api_int_of_addr_upstream
   WpQedApi.api_chunk_rank
-  WpQedApi.api_chunk_rank_upstream
-  WpQedApi.api_memloader_2d_get
-  WpQedApi.api_memloader_2d_get_rev_upstream
-  WpQedApi.api_memloader_oob_get_upstream
-  WpQedApi.api_layout_fits
-  WpQedApi.api_layout_fits_upstream
   WpQedApi.api_layout_fits_typed
-  WpQedApi.api_layout_fits_typed_upstream
-  WpQedApi.api_cstring_char_val
-  WpQedApi.api_cstring_char_val_upstream
-  WpQedApi.api_refusage_param
-  WpQedApi.api_refusage_param_upstream
   WpQedApi.api_memvar_range_check_2d
-  WpQedApi.api_memvar_range_check_2d_upstream
   WpQedApi.api_memvar_loc_lt
-  WpQedApi.api_memvar_loc_lt_upstream
-  WpQedApi.api_memvar_loc_eq_nullable
-  WpQedApi.api_memvar_loc_eq_nullable_upstream
   WpQedApi.api_memvar_cref_init
-  WpQedApi.api_memvar_cref_init_upstream
   WpQedApi.api_memvar_valid_base
-  WpQedApi.api_memvar_valid_base_upstream
-  WpQedApi.api_typed_cast_sound
-  WpQedApi.api_typed_cast_unsafe_upstream
-  WpQedApi.api_byte_heap_u32_to_s32.
+  WpQedApi.api_typed_cast_sound.

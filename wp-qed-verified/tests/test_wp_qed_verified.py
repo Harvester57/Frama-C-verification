@@ -19,8 +19,11 @@ REPO_ROOT = PROTO_ROOT.parent
 ROCQ_DIR = PROTO_ROOT / "rocq"
 DIFF_DIR = PROTO_ROOT / "diff"
 PLAN_DOC = REPO_ROOT / "docs" / "PLAN_WP_QED_VERIFIED.md"
+EXTRACTED_MODULES: tuple[str, ...] = ("wp_qed_core_rocq", "wp_qed_diff_rocq")
 EXTRACTED_ML = ROCQ_DIR / "extracted" / "wp_qed_core_rocq.ml"
 EXTRACTED_MLI = ROCQ_DIR / "extracted" / "wp_qed_core_rocq.mli"
+DIFF_ML = ROCQ_DIR / "extracted" / "wp_qed_diff_rocq.ml"
+DIFF_MLI = ROCQ_DIR / "extracted" / "wp_qed_diff_rocq.mli"
 
 V_FILES: tuple[str, ...] = (
     "QedCore.v",
@@ -32,6 +35,39 @@ V_FILES: tuple[str, ...] = (
     "WpQedCompCertBridge.v",
     "NegativeWitnesses.v",
     "Extract.v",
+    "ExtractDiff.v",
+)
+EXTRACTION_V_FILES: tuple[str, ...] = ("Extract.v", "ExtractDiff.v")
+FRAMA_C_HELPER_ROOTS: tuple[str, ...] = (
+    "WpBitwise.sign_gt_zero",
+    "WpBitwise.sign_lt_zero",
+    "WpMemory.ptr_modulus",
+)
+FRAMA_C_API_ROOTS: tuple[str, ...] = (
+    "api_qed_consequence",
+    "api_qed_eq_acst_aset",
+    "api_qed_subst_arr",
+    "api_cmath_pow_simp",
+    "api_smp_cmp_with_lsl",
+    "api_smp_bitk_lsr",
+    "api_smp_bitk_lsl",
+    "api_smp_bitk_power2",
+    "api_smp_eq_with_lsl_cst",
+    "api_smp_shift_lsl",
+    "api_smp_shift_lsr",
+    "api_f32_is_neg_zero",
+    "api_f32_round_of_real",
+    "api_f32_to_bool",
+    "api_valid_obj",
+    "api_addr_of_int_trunc",
+    "api_int_of_addr_trunc",
+    "api_chunk_rank",
+    "api_layout_fits_typed",
+    "api_memvar_range_check_2d",
+    "api_memvar_loc_lt",
+    "api_memvar_cref_init",
+    "api_memvar_valid_base",
+    "api_typed_cast_sound",
 )
 BRIDGE_FILE = "WpQedCompCertBridge.v"
 SHIM_FILES: tuple[str, ...] = (
@@ -52,6 +88,8 @@ REQUIRED_FILES: tuple[str, ...] = (
     "rocq/float_shim_stubs.c",
     "rocq/extracted/wp_qed_core_rocq.ml",
     "rocq/extracted/wp_qed_core_rocq.mli",
+    "rocq/extracted/wp_qed_diff_rocq.ml",
+    "rocq/extracted/wp_qed_diff_rocq.mli",
     "diff/run_diff.sh",
     "diff/diff_driver.py",
     "diff/seeded_snippets.py",
@@ -217,31 +255,44 @@ def test_dune_links_upstream_flocq_and_compcert() -> None:
 
 
 def test_extracted_ocaml_hygiene_and_exports() -> None:
-    ml_bytes = EXTRACTED_ML.read_bytes()
-    mli_bytes = EXTRACTED_MLI.read_bytes()
-    assert b"\r" not in ml_bytes, "CR in extracted .ml"
-    assert b"\r" not in mli_bytes, "CR in extracted .mli"
-    assert all(b < 128 for b in ml_bytes), "non-ASCII in extracted .ml"
-    assert all(b < 128 for b in mli_bytes), "non-ASCII in extracted .mli"
+    for mod in EXTRACTED_MODULES:
+        ml_bytes = (ROCQ_DIR / "extracted" / f"{mod}.ml").read_bytes()
+        mli_bytes = (ROCQ_DIR / "extracted" / f"{mod}.mli").read_bytes()
+        assert b"\r" not in ml_bytes, f"CR in extracted {mod}.ml"
+        assert b"\r" not in mli_bytes, f"CR in extracted {mod}.mli"
+        assert all(b < 128 for b in ml_bytes), f"non-ASCII in extracted {mod}.ml"
+        assert all(b < 128 for b in mli_bytes), f"non-ASCII in extracted {mod}.mli"
 
-    ml = ml_bytes.decode("utf-8")
-    mli = mli_bytes.decode("utf-8")
-    for text, label in ((ml, ".ml"), (mli, ".mli")):
-        assert "Obj.magic" not in text, f"Obj.magic found in extracted {label}"
-        assert "Rdefinitions" not in text, f"Rdefinitions found in extracted {label}"
-        assert "Classical" not in text, f"Classical found in extracted {label}"
-    assert "assert false" not in ml, "assert false found in extracted .ml"
-    assert "==" not in ml, "physical equality (==) found in extracted .ml"
-    assert not re.search(r"\bref\b|:=|\bmutable\b", ml), "mutable state found in extracted .ml"
+        ml = ml_bytes.decode("utf-8")
+        mli = mli_bytes.decode("utf-8")
+        for text, label in ((ml, f"{mod}.ml"), (mli, f"{mod}.mli")):
+            assert "Obj.magic" not in text, f"Obj.magic found in extracted {label}"
+            assert "Rdefinitions" not in text, f"Rdefinitions found in extracted {label}"
+            assert "Classical" not in text, f"Classical found in extracted {label}"
+        assert "assert false" not in ml, f"assert false found in extracted {mod}.ml"
+        assert "==" not in ml, f"physical equality (==) found in extracted {mod}.ml"
+        assert not re.search(r"\bref\b|:=|\bmutable\b", ml), f"mutable state found in extracted {mod}.ml"
 
+    # Full 148 api_* surface in ExtractDiff.v / wp_qed_diff_rocq.mli
+    diff_mli = DIFF_MLI.read_text(encoding="utf-8")
     api_defs = re.findall(r"^Definition\s+(api_[A-Za-z0-9_']+)", _rocq_source("WpQedApi.v"), re.M)
-    mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli, re.M)
-    assert set(api_defs) == set(mli_vals)
-    assert len(mli_vals) == 148
-    upstream_ops = [op for op in mli_vals if op.endswith("_upstream")]
-    verified_ops = [op for op in mli_vals if not op.endswith("_upstream")]
+    diff_mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", diff_mli, re.M)
+    assert set(api_defs) == set(diff_mli_vals)
+    assert len(diff_mli_vals) == 148
+    upstream_ops = [op for op in diff_mli_vals if op.endswith("_upstream")]
+    verified_ops = [op for op in diff_mli_vals if not op.endswith("_upstream")]
     assert len(verified_ops) == 111
     assert len(upstream_ops) == 37
+
+    # Frama-C-facing surface in Extract.v / wp_qed_core_rocq.mli (24 api_* + 3 helpers, 0 _upstream)
+    core_mli = EXTRACTED_MLI.read_text(encoding="utf-8")
+    core_api_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", core_mli, re.M)
+    assert set(core_api_vals) == set(FRAMA_C_API_ROOTS)
+    assert not any(op.endswith("_upstream") for op in core_api_vals)
+    for helper in FRAMA_C_HELPER_ROOTS:
+        hname = helper.split(".")[-1]
+        assert re.search(rf"^val\s+{re.escape(hname)}\s*:", core_mli, re.M), f"missing {hname} in core mli"
+        assert re.search(rf"^val\s+{re.escape(hname)}\s*:", diff_mli, re.M), f"missing {hname} in diff mli"
 
 
 def test_rocq_report_gates_counts_and_hashes() -> None:
@@ -267,8 +318,8 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     assert rep["smoke_test_ok"] is True
 
     # Statement counts must match actual Rocq sources and audited report.
-    total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
-    total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
+    total_thms = sum(len(_theorems(v)) for v in V_FILES if v not in EXTRACTION_V_FILES)
+    total_lems = sum(len(_lemmas(v)) for v in V_FILES if v not in EXTRACTION_V_FILES)
     assert total_thms == 353
     assert total_lems == 95
     assert rep["theorem_count"] == 353
@@ -283,14 +334,20 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
         == 353
     )
 
-    # Exported op counts.
+    # Exported op counts and Extract.v / ExtractDiff.v split parity.
     assert rep["exported_operations_count"] == 148
     assert rep["verified_operations_count"] == 111
     assert rep["upstream_operations_count"] == 37
+    assert rep["frama_c_facing_operations"] == len(FRAMA_C_HELPER_ROOTS) + len(FRAMA_C_API_ROOTS) == 27
+    assert rep["diff_harness_operations"] == len(FRAMA_C_HELPER_ROOTS) + 148 == 151
+    assert rep["extraction_directives_identical"] is True
+    assert rep["extraction_directive_count"] == 112
 
     # SHA-256 parity with committed extracted files and shims.
     assert rep["extracted_sha256"]["extracted/wp_qed_core_rocq.ml"] == _sha256(EXTRACTED_ML)
     assert rep["extracted_sha256"]["extracted/wp_qed_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
+    assert rep["extracted_sha256"]["extracted/wp_qed_diff_rocq.ml"] == _sha256(DIFF_ML)
+    assert rep["extracted_sha256"]["extracted/wp_qed_diff_rocq.mli"] == _sha256(DIFF_MLI)
     for shim in SHIM_FILES:
         assert rep["shim_sha256"][shim] == _sha256(ROCQ_DIR / shim)
 
