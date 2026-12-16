@@ -58,7 +58,7 @@ S1 = digest.SHORTLIST["S1"]
 # the first stage of each by SHA-256 of its name is taken. tools/specreview/tests/test_gate.py redoes it.
 SAMPLE_STRATA: dict[str, tuple[str, ...]] = {
     "S2 domains": (
-        "octagons-verified", "gauges-verified", "equality-verified", "multidim-glue-verified",
+        "octagons-verified", "gauges-verified", "gauges-term-verified", "equality-verified", "multidim-glue-verified",
         "bitwise-offsm-verified", "taint-verified", "symbolic-locs-verified", "inout-sign-verified",
     ),
     "WP": (

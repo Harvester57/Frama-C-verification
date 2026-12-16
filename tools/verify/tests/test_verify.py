@@ -320,7 +320,7 @@ def test_compare_reports_and_extracted_dirs(tmp_path: Path) -> None:
 def test_all_50_stage_tomls_pass_audit() -> None:
     covered, errors = audit_all(REPO_ROOT)
     assert errors == [], "\n".join(errors)
-    assert len(covered) == 50
+    assert len(covered) == 51
     assert len(STANDALONE_SCRIPTS) == 5
     for stage in covered:
         cfg = load_config(REPO_ROOT / stage / "rocq" / "stage.toml")

@@ -3466,6 +3466,100 @@
    "statements": 514,
    "tautological_clauses": []
   },
+  "gauges-term-verified": {
+   "assumed_never_concluded": [
+    {
+     "about_the_conclusion": false,
+     "audited_statements_assuming": 2,
+     "defined_by": "Definition",
+     "file": "rocq/TermTypes.v",
+     "first": [
+      "TermApi.api_term_cg_recursive_nodes_sound",
+      "TermTypes.cg_reaches_cycle_in_recursive_nodes"
+     ],
+     "line": 687,
+     "name": "cg_reaches_cycle"
+    },
+    {
+     "about_the_conclusion": false,
+     "audited_statements_assuming": 1,
+     "defined_by": "Definition",
+     "file": "rocq/TermCompCertBridge.v",
+     "first": [
+      "TermCompCertBridge.clight_term_measure_decreases"
+     ],
+     "line": 380,
+     "name": "clight_gauges_step_ok"
+    },
+    {
+     "about_the_conclusion": false,
+     "audited_statements_assuming": 4,
+     "defined_by": "Definition",
+     "file": "rocq/TermWTO.v",
+     "first": [
+      "TermApi.api_term_wto_step_rank_decreases",
+      "TermWTO.wto_counter_step_lex_remaining",
+      "TermWTO.wto_step_rank_Z_decreases"
+     ],
+     "line": 160,
+     "name": "wto_counter_step"
+    }
+   ],
+   "audited_statements_found": 203,
+   "audited_statements_named": 203,
+   "closed_statements": 22,
+   "core": "GaugesTerm_core",
+   "default_true_branches": {
+    "concluded:constructor": 2,
+    "concluded:top": 2
+   },
+   "default_true_branches_cleared_by_rule": [
+    {
+     "branches": 1,
+     "cleared_as": "top",
+     "file": "rocq/TermTypes.v",
+     "line": 164,
+     "name": "gamma_verdict",
+     "pattern": "TV_Unknown _, _",
+     "pattern_class": "top"
+    },
+    {
+     "branches": 1,
+     "cleared_as": "top",
+     "file": "rocq/TermTypes.v",
+     "line": 175,
+     "name": "tv_le",
+     "pattern": "_, TV_Unknown _",
+     "pattern_class": "top"
+    }
+   ],
+   "hits": [
+    {
+     "branches": 1,
+     "decision": null,
+     "file": "rocq/TermTypes.v",
+     "kind": "default_true_branch",
+     "line": 164,
+     "name": "gamma_verdict",
+     "pattern": "TV_NonTerm, None",
+     "pattern_class": "constructor"
+    },
+    {
+     "branches": 1,
+     "decision": null,
+     "file": "rocq/TermTypes.v",
+     "kind": "default_true_branch",
+     "line": 175,
+     "name": "tv_le",
+     "pattern": "TV_NonTerm, TV_NonTerm",
+     "pattern_class": "constructor"
+    }
+   ],
+   "section_commands": {},
+   "sections_with_assumptions": [],
+   "statements": 203,
+   "tautological_clauses": []
+  },
   "gauges-verified": {
    "assumed_never_concluded": [
     {
@@ -9071,8 +9165,8 @@
   }
  },
  "totals": {
-  "assumed_never_concluded": 204,
-  "closed_statements": 1754,
+  "assumed_never_concluded": 207,
+  "closed_statements": 1776,
   "decided": {
    "default_true_branch": 103,
    "premise_about_the_conclusion": 12,
@@ -9093,8 +9187,8 @@
   "default_true_branches": {
    "concluded:absent": 22,
    "concluded:base": 24,
-   "concluded:constructor": 71,
-   "concluded:top": 42,
+   "concluded:constructor": 73,
+   "concluded:top": 44,
    "concluded:wildcard": 12,
    "not_concluded:absent": 3,
    "not_concluded:base": 8,
@@ -9103,7 +9197,7 @@
    "not_concluded:wildcard": 12
   },
   "hits": {
-   "default_true_branch": 103,
+   "default_true_branch": 105,
    "premise_about_the_conclusion": 12,
    "section_hypothesis": 13,
    "tautology": 0
@@ -9114,12 +9208,12 @@
    "Variable": 94
   },
   "sections_with_assumptions": 36,
-  "stages": 50,
+  "stages": 51,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16304,
+  "statements": 16507,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
-   "default_true_branch": 0,
+   "default_true_branch": 2,
    "premise_about_the_conclusion": 0,
    "section_hypothesis": 0,
    "tautology": 0
