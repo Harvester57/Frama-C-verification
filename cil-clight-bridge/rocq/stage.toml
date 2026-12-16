@@ -15,6 +15,7 @@ rocq_files = [
   "ValidatorSoundness.v",
   "MultiTuIdExtern.v",
   "MultiTuLink.v",
+  "CilClightExprNorm.v",
   "CertifiedEvaArithAux.v",
   "CertifiedEvaFloat.v",
   "CertifiedEvaDomain.v",
@@ -90,6 +91,7 @@ core_exempt_modules = [
   "CilClightNormalize",
   "ValidatorSoundness",
   "MultiTuLink",
+  "CilClightExprNorm",
   "CertifiedEvaChecker",
   "CertifiedEvaFlowChecker",
   "CertifiedEvaRelCheckerSound",
@@ -111,6 +113,7 @@ ValidatorTierASoundness = "reals"
 ValidatorSoundness = "reals_compcert"
 MultiTuIdExtern = "closed"
 MultiTuLink = "reals_compcert"
+CilClightExprNorm = "reals_compcert"
 CertifiedEvaArithAux = "closed"
 CertifiedEvaFloat = "reals"
 CertifiedEvaDomain = "reals"
@@ -450,6 +453,48 @@ let () =
   check "audited extern spec table accepts putchar"
     (match api_validate_extern_spec_table_audited true true (z 0) gsyms especs with
      | VOk _ -> true | VErr _ -> false);
+  (* 8. Wave 2.5 expression & implicit-cast normalization smoke tests *)
+  let t_u8 = BTint (BI8, BUnsigned, false) in
+  let t_i16s = BTint (BI16, BSigned, false) in
+  let t_u64 = BTlong (BUnsigned, false) in
+  let t_vptr = BTpointer (BTvoid, false) in
+  let t_iptr = BTpointer (t_i32s, false) in
+  check "neg int literal -1 normalized"
+    (api_validate_expr []
+       (CEUnop (BNeg, CEConstInt (z 1, t_i32s), t_i32s))
+       (KEConstInt (z (-1), t_i32s)) = VOk ());
+  check "neg f64 literal -1.0 normalized"
+    (api_validate_expr []
+       (CEUnop (BNeg, CEConstFloat64 (BigZ.of_string "4607182418800017408", t_f64), t_f64))
+       (KEConstFloat64 (BigZ.of_string "13830554455654793216", t_f64)) = VOk ());
+  check "null ptr cast (int *)0 vs (void *)0 in BEq"
+    (api_validate_expr []
+       (CEBinop (BEq, CEVar (z 1, t_iptr), CECast (CEConstInt (z 0, t_i32s), t_iptr), t_i32s))
+       (KEBinop (BEq, KEVar (z 1, t_iptr), KECast (KEConstInt (z 0, t_i32s), t_vptr), t_i32s)) = VOk ());
+  check "uac cast d < (u64)32 vs d < 32"
+    (api_validate_expr []
+       (CEBinop (BLt, CEVar (z 1, t_u64), CECast (CEConstInt (z 32, t_i32s), t_u64), t_i32s))
+       (KEBinop (BLt, KEVar (z 1, t_u64), KEConstLong (z 32, t_u64), t_i32s)) = VOk ());
+  check "uac cast (double)3 * x vs 3.0 * x"
+    (api_validate_expr []
+       (CEBinop (BMul, CECast (CEConstInt (z 3, t_i32s), t_f64), CEVar (z 1, t_f64), t_f64))
+       (KEBinop (BMul, KEConstFloat64 (BigZ.of_string "4613937818241073152", t_f64), KEVar (z 1, t_f64), t_f64)) = VOk ());
+  check "assign implicit cast stripped"
+    (match api_validate_stmt []
+       (CSAssign (CLVar (z 1, t_i16s), CECast (CEVar (z 2, t_i32s), t_i16s)))
+       (KSAssign (KEVar (z 1, t_i16s), KEVar (z 2, t_i32s))) with
+     | VOk _ -> true | VErr _ -> false);
+  check "return implicit cast stripped"
+    (let cf_ret = Mk_cil_function (z 3, t_i32s, [(z 2, t_u64)], [],
+       CSReturn (Some (CECast (CEVar (z 2, t_u64), t_i32s)))) in
+     let kf_ret = Mk_clight_function (z 3, t_i32s, [(z 2, t_u64)], [], [],
+       KSReturn (Some (KEVar (z 2, t_u64)))) in
+     api_validate_function cf_ret kf_ret = VOk ());
+  check "bridge_17 truncating const cast STILL rejected"
+    (match api_validate_stmt []
+       (CSAssign (CLVar (z 1, t_u8), CEConstInt (z 44, t_u8)))
+       (KSAssign (KEVar (z 1, t_u8), KECast (KEConstInt (z 300, t_i32s), t_u8))) with
+     | VErr (ImplicitCastMismatch _) -> true | _ -> false);
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml CIL_CLIGHT_BRIDGE_CORE interface + smoke checks passed."
 '''

@@ -43,6 +43,25 @@ let rec app a l m =
 let eqb b1 b2 =
   if b1 then b2 else if b2 then false else true
 
+module Nat =
+ struct
+  (** val eqb : int -> int -> bool **)
+
+  let rec eqb n0 m =
+    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+      (fun _ ->
+      (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+        (fun _ -> true)
+        (fun _ -> false)
+        m)
+      (fun n' ->
+      (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+        (fun _ -> false)
+        (fun m' -> eqb n' m')
+        m)
+      n0
+ end
+
 module Pos =
  struct
   (** val add_carry : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
@@ -76,6 +95,15 @@ module Pos =
       (fun p -> Zarith_shim.z_2p1 (Zarith_shim.z_2p p))
       (fun p -> Zarith_shim.z_2p1 (pred_double p))
       (fun _ -> Zarith_shim.z_one)
+      x
+
+  (** val pred_N : Zarith_shim.z -> Zarith_shim.z **)
+
+  let pred_N x =
+    Zarith_shim.z_pos_case
+      (fun p -> (Zarith_shim.z_2p p))
+      (fun p -> (pred_double p))
+      (fun _ -> Zarith_shim.z_zero)
       x
 
   type mask =
@@ -199,6 +227,118 @@ module Pos =
         y)
       x
 
+  (** val coq_Nsucc_double : Zarith_shim.z -> Zarith_shim.z **)
+
+  let coq_Nsucc_double x =
+    Zarith_shim.z_n_case
+      (fun _ -> Zarith_shim.z_one)
+      (fun p -> (Zarith_shim.z_2p1 p))
+      x
+
+  (** val coq_Ndouble : Zarith_shim.z -> Zarith_shim.z **)
+
+  let coq_Ndouble n0 =
+    Zarith_shim.z_n_case
+      (fun _ -> Zarith_shim.z_zero)
+      (fun p -> (Zarith_shim.z_2p p))
+      n0
+
+  (** val coq_lor : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let rec coq_lor p q =
+    Zarith_shim.z_pos_case
+      (fun p0 ->
+      Zarith_shim.z_pos_case
+        (fun q0 -> Zarith_shim.z_2p1 (coq_lor p0 q0))
+        (fun q0 -> Zarith_shim.z_2p1 (coq_lor p0 q0))
+        (fun _ -> p)
+        q)
+      (fun p0 ->
+      Zarith_shim.z_pos_case
+        (fun q0 -> Zarith_shim.z_2p1 (coq_lor p0 q0))
+        (fun q0 -> Zarith_shim.z_2p (coq_lor p0 q0))
+        (fun _ -> Zarith_shim.z_2p1 p0)
+        q)
+      (fun _ ->
+      Zarith_shim.z_pos_case
+        (fun _ -> q)
+        (fun q0 -> Zarith_shim.z_2p1 q0)
+        (fun _ -> q)
+        q)
+      p
+
+  (** val coq_land : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let rec coq_land p q =
+    Zarith_shim.z_pos_case
+      (fun p0 ->
+      Zarith_shim.z_pos_case
+        (fun q0 -> coq_Nsucc_double (coq_land p0 q0))
+        (fun q0 -> coq_Ndouble (coq_land p0 q0))
+        (fun _ -> Zarith_shim.z_one)
+        q)
+      (fun p0 ->
+      Zarith_shim.z_pos_case
+        (fun q0 -> coq_Ndouble (coq_land p0 q0))
+        (fun q0 -> coq_Ndouble (coq_land p0 q0))
+        (fun _ -> Zarith_shim.z_zero)
+        q)
+      (fun _ ->
+      Zarith_shim.z_pos_case
+        (fun _ -> Zarith_shim.z_one)
+        (fun _ -> Zarith_shim.z_zero)
+        (fun _ -> Zarith_shim.z_one)
+        q)
+      p
+
+  (** val ldiff : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let rec ldiff p q =
+    Zarith_shim.z_pos_case
+      (fun p0 ->
+      Zarith_shim.z_pos_case
+        (fun q0 -> coq_Ndouble (ldiff p0 q0))
+        (fun q0 -> coq_Nsucc_double (ldiff p0 q0))
+        (fun _ -> (Zarith_shim.z_2p p0))
+        q)
+      (fun p0 ->
+      Zarith_shim.z_pos_case
+        (fun q0 -> coq_Ndouble (ldiff p0 q0))
+        (fun q0 -> coq_Ndouble (ldiff p0 q0))
+        (fun _ -> p)
+        q)
+      (fun _ ->
+      Zarith_shim.z_pos_case
+        (fun _ -> Zarith_shim.z_zero)
+        (fun _ -> Zarith_shim.z_one)
+        (fun _ -> Zarith_shim.z_zero)
+        q)
+      p
+
+  (** val coq_lxor : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let rec coq_lxor p q =
+    Zarith_shim.z_pos_case
+      (fun p0 ->
+      Zarith_shim.z_pos_case
+        (fun q0 -> coq_Ndouble (coq_lxor p0 q0))
+        (fun q0 -> coq_Nsucc_double (coq_lxor p0 q0))
+        (fun _ -> (Zarith_shim.z_2p p0))
+        q)
+      (fun p0 ->
+      Zarith_shim.z_pos_case
+        (fun q0 -> coq_Nsucc_double (coq_lxor p0 q0))
+        (fun q0 -> coq_Ndouble (coq_lxor p0 q0))
+        (fun _ -> (Zarith_shim.z_2p1 p0))
+        q)
+      (fun _ ->
+      Zarith_shim.z_pos_case
+        (fun q0 -> (Zarith_shim.z_2p q0))
+        (fun q0 -> (Zarith_shim.z_2p1 q0))
+        (fun _ -> Zarith_shim.z_zero)
+        q)
+      p
+
   (** val of_succ_nat : int -> Zarith_shim.z **)
 
   let rec of_succ_nat n0 =
@@ -210,6 +350,15 @@ module Pos =
 
 module Coq_Pos =
  struct
+  (** val succ : Zarith_shim.z -> Zarith_shim.z **)
+
+  let rec succ x =
+    Zarith_shim.z_pos_case
+      (fun p -> Zarith_shim.z_2p (succ p))
+      (fun p -> Zarith_shim.z_2p1 p)
+      (fun _ -> Zarith_shim.z_2p Zarith_shim.z_one)
+      x
+
   (** val pred_double : Zarith_shim.z -> Zarith_shim.z **)
 
   let rec pred_double x =
@@ -358,6 +507,15 @@ module Coq_Pos =
       (fun _ -> Stdlib.succ 0)
       p
 
+  (** val size : Zarith_shim.z -> Zarith_shim.z **)
+
+  let rec size p =
+    Zarith_shim.z_pos_case
+      (fun p0 -> succ (size p0))
+      (fun p0 -> succ (size p0))
+      (fun _ -> Zarith_shim.z_one)
+      p
+
   (** val gcdn : int -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
 
   let rec gcdn n0 a b =
@@ -408,6 +566,14 @@ module N =
     Zarith_shim.z_n_case
       (fun _ -> Zarith_shim.z_zero)
       (fun p -> (Zarith_shim.z_2p p))
+      n0
+
+  (** val succ_pos : Zarith_shim.z -> Zarith_shim.z **)
+
+  let succ_pos n0 =
+    Zarith_shim.z_n_case
+      (fun _ -> Zarith_shim.z_one)
+      (fun p -> Zarith_shim.z_succ p)
       n0
 
   (** val sub : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
@@ -473,6 +639,41 @@ module N =
           p)
         b)
       a
+
+  (** val coq_land : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let coq_land n0 m =
+    Zarith_shim.z_n_case
+      (fun _ -> Zarith_shim.z_zero)
+      (fun p ->
+      Zarith_shim.z_n_case
+        (fun _ -> Zarith_shim.z_zero)
+        (fun q -> Pos.coq_land p q)
+        m)
+      n0
+
+  (** val ldiff : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let ldiff n0 m =
+    Zarith_shim.z_n_case
+      (fun _ -> Zarith_shim.z_zero)
+      (fun p -> Zarith_shim.z_n_case
+                  (fun _ -> n0)
+                  (fun q -> Pos.ldiff p q)
+                  m)
+      n0
+
+  (** val coq_lxor : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let coq_lxor n0 m =
+    Zarith_shim.z_n_case
+      (fun _ -> m)
+      (fun p ->
+      Zarith_shim.z_n_case
+        (fun _ -> n0)
+        (fun q -> Pos.coq_lxor p q)
+        m)
+      n0
  end
 
 module Z =
@@ -4193,6 +4394,11 @@ type tu_unit =
 | Mk_tu_unit of Zarith_shim.z * cil_program * clight_program * sym_sig list
    * sym_sig list
 
+(** val tu_id : tu_unit -> Zarith_shim.z **)
+
+let tu_id = function
+| Mk_tu_unit (tu_id0, _, _, _, _) -> tu_id0
+
 (** val tu_cil : tu_unit -> cil_program **)
 
 let tu_cil = function
@@ -5555,6 +5761,2067 @@ let validate_multi_tu_checked global_syms global_comps tu_sym_tbls tu_comp_tbls 
             (fun _ ->
             vbind __ __ (validate_extern_spec_table global_syms extern_specs)
               (fun wl -> validate_multi_tu wl tus))))))
+
+(** val is_nonvol_scalar_btype0 : btype -> bool **)
+
+let is_nonvol_scalar_btype0 = function
+| BTint (_, _, vol) -> if vol then false else true
+| BTlong (_, vol) -> if vol then false else true
+| BTfloat (_, vol) -> if vol then false else true
+| BTpointer (_, vol) -> if vol then false else true
+| _ -> false
+
+(** val z_in_int_btype : Zarith_shim.z -> btype -> bool **)
+
+let z_in_int_btype v = function
+| BTint (sz, sg, vol) ->
+  (match sz with
+   | BI8 ->
+     (match sg with
+      | BSigned ->
+        if vol
+        then false
+        else (&&)
+               (Zarith_shim.z_leb (Zarith_shim.z_opp (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 Zarith_shim.z_one)))))))) v)
+               (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 Zarith_shim.z_one)))))))
+      | BUnsigned ->
+        if vol
+        then false
+        else (&&) (Zarith_shim.z_leb Zarith_shim.z_zero v)
+               (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 Zarith_shim.z_one)))))))))
+   | BI16 ->
+     (match sg with
+      | BSigned ->
+        if vol
+        then false
+        else (&&)
+               (Zarith_shim.z_leb (Zarith_shim.z_opp (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 Zarith_shim.z_one)))))))))))))))) v)
+               (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 Zarith_shim.z_one)))))))))))))))
+      | BUnsigned ->
+        if vol
+        then false
+        else (&&) (Zarith_shim.z_leb Zarith_shim.z_zero v)
+               (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 Zarith_shim.z_one)))))))))))))))))
+   | BI32 ->
+     (match sg with
+      | BSigned ->
+        if vol
+        then false
+        else (&&)
+               (Zarith_shim.z_leb (Zarith_shim.z_opp (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                 Zarith_shim.z_one)))))))))))))))))))))))))))))))) v)
+               (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1
+                 Zarith_shim.z_one)))))))))))))))))))))))))))))))
+      | BUnsigned ->
+        if vol
+        then false
+        else (&&) (Zarith_shim.z_leb Zarith_shim.z_zero v)
+               (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                 Zarith_shim.z_one)))))))))))))))))))))))))))))))))
+   | BIBool ->
+     (match sg with
+      | BSigned -> false
+      | BUnsigned ->
+        if vol
+        then false
+        else (||) (Zarith_shim.z_eqb v Zarith_shim.z_zero)
+               (Zarith_shim.z_eqb v Zarith_shim.z_one)))
+| BTlong (sg, vol) ->
+  (match sg with
+   | BSigned ->
+     if vol
+     then false
+     else (&&)
+            (Zarith_shim.z_leb (Zarith_shim.z_opp (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p
+              Zarith_shim.z_one))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+              v)
+            (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              Zarith_shim.z_one)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+   | BUnsigned ->
+     if vol
+     then false
+     else (&&) (Zarith_shim.z_leb Zarith_shim.z_zero v)
+            (Zarith_shim.z_leb v (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+              (Zarith_shim.z_2p1
+              Zarith_shim.z_one)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+| _ -> false
+
+(** val f64_neg_bits : Zarith_shim.z -> Zarith_shim.z **)
+
+let f64_neg_bits b =
+  Zarith_shim.z_lxor b
+    (Zarith_shim.z_shiftl Zarith_shim.z_one (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 Zarith_shim.z_one))))))
+
+(** val f32_neg_bits : Zarith_shim.z -> Zarith_shim.z **)
+
+let f32_neg_bits b =
+  Zarith_shim.z_lxor b
+    (Zarith_shim.z_shiftl Zarith_shim.z_one (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      Zarith_shim.z_one)))))
+
+(** val z_to_f64_bits : Zarith_shim.z -> Zarith_shim.z **)
+
+let z_to_f64_bits v =
+  if Zarith_shim.z_eqb v Zarith_shim.z_zero
+  then Zarith_shim.z_zero
+  else let sign =
+         if Zarith_shim.z_ltb v Zarith_shim.z_zero
+         then Zarith_shim.z_one
+         else Zarith_shim.z_zero
+       in
+       let a = Zarith_shim.z_abs v in
+       let k = Zarith_shim.z_log2 a in
+       Zarith_shim.z_lor
+         (Zarith_shim.z_shiftl sign (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+           (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+           Zarith_shim.z_one))))))
+         (Zarith_shim.z_lor
+           (Zarith_shim.z_shiftl
+             (Zarith_shim.z_add k (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+               (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+               (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+               (Zarith_shim.z_2p1 Zarith_shim.z_one))))))))))
+             (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+             (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one))))))
+           (Zarith_shim.z_shiftl
+             (Zarith_shim.z_sub a (Zarith_shim.z_shiftl Zarith_shim.z_one k))
+             (Zarith_shim.z_sub (Zarith_shim.z_2p (Zarith_shim.z_2p
+               (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+               Zarith_shim.z_one))))) k)))
+
+(** val z_to_f32_bits : Zarith_shim.z -> Zarith_shim.z **)
+
+let z_to_f32_bits v =
+  if Zarith_shim.z_eqb v Zarith_shim.z_zero
+  then Zarith_shim.z_zero
+  else let sign =
+         if Zarith_shim.z_ltb v Zarith_shim.z_zero
+         then Zarith_shim.z_one
+         else Zarith_shim.z_zero
+       in
+       let a = Zarith_shim.z_abs v in
+       let k = Zarith_shim.z_log2 a in
+       Zarith_shim.z_lor
+         (Zarith_shim.z_shiftl sign (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+           (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
+         (Zarith_shim.z_lor
+           (Zarith_shim.z_shiftl
+             (Zarith_shim.z_add k (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+               (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+               (Zarith_shim.z_2p1 Zarith_shim.z_one)))))))
+             (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+             (Zarith_shim.z_2p Zarith_shim.z_one)))))
+           (Zarith_shim.z_shiftl
+             (Zarith_shim.z_sub a (Zarith_shim.z_shiftl Zarith_shim.z_one k))
+             (Zarith_shim.z_sub (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+               (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one)))) k)))
+
+(** val binop_uses_uac : bbinop -> bool **)
+
+let binop_uses_uac = function
+| BShl -> false
+| BShr -> false
+| _ -> true
+
+(** val uac_btype : btype -> btype -> btype option **)
+
+let uac_btype t1 t2 =
+  match t1 with
+  | BTint (sz, sg0, vol) ->
+    (match sz with
+     | BI32 ->
+       (match sg0 with
+        | BSigned ->
+          if vol
+          then None
+          else (match t2 with
+                | BTint (sz0, sg, vol0) ->
+                  (match sz0 with
+                   | BI32 ->
+                     if vol0 then None else Some (BTint (BI32, sg, false))
+                   | _ ->
+                     if vol0
+                     then None
+                     else Some (BTint (BI32, BSigned, false)))
+                | BTlong (sg, vol0) ->
+                  if vol0 then None else Some (BTlong (sg, false))
+                | BTfloat (fsz, vol0) ->
+                  if vol0 then None else Some (BTfloat (fsz, false))
+                | _ -> None)
+        | BUnsigned ->
+          if vol
+          then None
+          else (match t2 with
+                | BTint (_, _, vol0) ->
+                  if vol0 then None else Some (BTint (BI32, BUnsigned, false))
+                | BTlong (sg, vol0) ->
+                  if vol0 then None else Some (BTlong (sg, false))
+                | BTfloat (fsz, vol0) ->
+                  if vol0 then None else Some (BTfloat (fsz, false))
+                | _ -> None))
+     | _ ->
+       if vol
+       then None
+       else (match t2 with
+             | BTint (sz0, sg, vol0) ->
+               (match sz0 with
+                | BI32 ->
+                  if vol0 then None else Some (BTint (BI32, sg, false))
+                | _ ->
+                  if vol0 then None else Some (BTint (BI32, BSigned, false)))
+             | BTlong (sg, vol0) ->
+               if vol0 then None else Some (BTlong (sg, false))
+             | BTfloat (fsz, vol0) ->
+               if vol0 then None else Some (BTfloat (fsz, false))
+             | _ -> None))
+  | BTlong (sg, vol) ->
+    (match sg with
+     | BSigned ->
+       if vol
+       then None
+       else (match t2 with
+             | BTint (_, _, vol0) ->
+               if vol0 then None else Some (BTlong (sg, false))
+             | BTlong (sg0, vol0) ->
+               if vol0 then None else Some (BTlong (sg0, false))
+             | BTfloat (fsz, vol0) ->
+               if vol0 then None else Some (BTfloat (fsz, false))
+             | _ -> None)
+     | BUnsigned ->
+       if vol
+       then None
+       else (match t2 with
+             | BTint (_, _, vol0) ->
+               if vol0 then None else Some (BTlong (sg, false))
+             | BTlong (_, vol0) ->
+               if vol0 then None else Some (BTlong (BUnsigned, false))
+             | BTfloat (fsz, vol0) ->
+               if vol0 then None else Some (BTfloat (fsz, false))
+             | _ -> None))
+  | BTfloat (fsz, vol) ->
+    (match fsz with
+     | BF32 ->
+       if vol
+       then None
+       else (match t2 with
+             | BTint (_, _, vol0) ->
+               if vol0 then None else Some (BTfloat (BF32, false))
+             | BTlong (_, vol0) ->
+               if vol0 then None else Some (BTfloat (BF32, false))
+             | BTfloat (fsz0, vol0) ->
+               if vol0 then None else Some (BTfloat (fsz0, false))
+             | _ -> None)
+     | BF64 ->
+       if vol
+       then None
+       else (match t2 with
+             | BTint (_, _, vol0) ->
+               if vol0 then None else Some (BTfloat (BF64, false))
+             | BTlong (_, vol0) ->
+               if vol0 then None else Some (BTfloat (BF64, false))
+             | BTfloat (_, vol0) ->
+               if vol0 then None else Some (BTfloat (BF64, false))
+             | _ -> None))
+  | _ -> None
+
+(** val ptr_target_of_btype : btype -> btype option **)
+
+let ptr_target_of_btype = function
+| BTpointer (pt, vol) ->
+  if vol
+  then None
+  else if negb (btype_volatile pt) then Some (BTpointer (pt, false)) else None
+| BTarray (pt, _, vol) ->
+  if vol
+  then None
+  else if negb (btype_volatile pt) then Some (BTpointer (pt, false)) else None
+| _ -> None
+
+(** val param_tys_of_fn_btype : btype -> btype list option **)
+
+let param_tys_of_fn_btype = function
+| BTpointer (pointee, _) ->
+  (match pointee with
+   | BTfunction (pts, _) -> Some pts
+   | _ -> None)
+| BTfunction (pts, _) -> Some pts
+| _ -> None
+
+(** val is_int_const_cil : cil_expr -> bool **)
+
+let is_int_const_cil = function
+| CEConstInt (_, _) -> true
+| CEConstLong (_, _) -> true
+| _ -> false
+
+(** val is_null_zero_cil : cil_expr -> bool **)
+
+let is_null_zero_cil = function
+| CEConstInt (v, ty) ->
+  (match ty with
+   | BTint (_, _, vol) ->
+     if vol then false else Zarith_shim.z_eqb v Zarith_shim.z_zero
+   | _ -> false)
+| CEConstLong (v, ty) ->
+  (match ty with
+   | BTlong (_, vol) ->
+     if vol then false else Zarith_shim.z_eqb v Zarith_shim.z_zero
+   | _ -> false)
+| _ -> false
+
+(** val is_void_ptr_null_cil : cil_expr -> cil_expr option **)
+
+let is_void_ptr_null_cil = function
+| CECast (z0, ty) ->
+  (match ty with
+   | BTpointer (pointee, vol) ->
+     (match pointee with
+      | BTvoid ->
+        if vol then None else if is_null_zero_cil z0 then Some z0 else None
+      | _ -> None)
+   | _ -> None)
+| _ -> None
+
+(** val retarget_null_cil : btype -> cil_expr -> cil_expr **)
+
+let retarget_null_cil dst_ty e =
+  match dst_ty with
+  | BTpointer (pt, vol) ->
+    if vol
+    then e
+    else if negb (btype_volatile pt)
+         then (match is_void_ptr_null_cil e with
+               | Some z0 -> CECast (z0, (BTpointer (pt, false)))
+               | None -> e)
+         else e
+  | _ -> e
+
+(** val strip_implicit_cast_cil : btype -> cil_expr -> cil_expr **)
+
+let strip_implicit_cast_cil dst_ty e =
+  let e1 = retarget_null_cil dst_ty e in
+  if is_nonvol_scalar_btype0 dst_ty
+  then (match e1 with
+        | CECast (inner, t_cast) ->
+          if (&&) (btype_eqb t_cast dst_ty) (negb (is_int_const_cil inner))
+          then inner
+          else e1
+        | _ -> e1)
+  else e1
+
+(** val norm_unop_cil : bunop -> cil_expr -> btype -> cil_expr **)
+
+let norm_unop_cil op a ty =
+  match op with
+  | BNeg ->
+    (match a with
+     | CEConstInt (v, ty0) ->
+       (match ty0 with
+        | BTint (sz, sg, vol) ->
+          (match sz with
+           | BI32 ->
+             (match sg with
+              | BSigned ->
+                if vol
+                then CEUnop (op, a, ty)
+                else (match ty with
+                      | BTint (sz0, sg0, vol0) ->
+                        (match sz0 with
+                         | BI32 ->
+                           (match sg0 with
+                            | BSigned ->
+                              if vol0
+                              then CEUnop (op, a, ty)
+                              else if (&&)
+                                        (Zarith_shim.z_leb (Zarith_shim.z_opp
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          Zarith_shim.z_one)))))))))))))))))))))))))))))))
+                                          v)
+                                        (Zarith_shim.z_leb v (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          Zarith_shim.z_one))))))))))))))))))))))))))))))))
+                                   then CEConstInt ((Zarith_shim.z_opp v), ty)
+                                   else CEUnop (op, a, ty)
+                            | BUnsigned -> CEUnop (op, a, ty))
+                         | _ -> CEUnop (op, a, ty))
+                      | _ -> CEUnop (op, a, ty))
+              | BUnsigned ->
+                if vol
+                then CEUnop (op, a, ty)
+                else (match ty with
+                      | BTint (sz0, sg0, vol0) ->
+                        (match sz0 with
+                         | BI32 ->
+                           (match sg0 with
+                            | BSigned ->
+                              if vol0
+                              then CEUnop (op, a, ty)
+                              else if (&&)
+                                        (Zarith_shim.z_leb (Zarith_shim.z_opp
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          Zarith_shim.z_one)))))))))))))))))))))))))))))))
+                                          v)
+                                        (Zarith_shim.z_leb v (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          Zarith_shim.z_one))))))))))))))))))))))))))))))))
+                                   then CEConstInt ((Zarith_shim.z_opp v), ty)
+                                   else CEUnop (op, a, ty)
+                            | BUnsigned ->
+                              if vol0
+                              then CEUnop (op, a, ty)
+                              else if (&&)
+                                        (Zarith_shim.z_leb Zarith_shim.z_zero
+                                          v)
+                                        (Zarith_shim.z_ltb v (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p
+                                          Zarith_shim.z_one)))))))))))))))))))))))))))))))))
+                                   then CEConstInt
+                                          ((Zarith_shim.z_fmod
+                                             (Zarith_shim.z_opp v)
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             Zarith_shim.z_one))))))))))))))))))))))))))))))))),
+                                          ty)
+                                   else CEUnop (op, a, ty))
+                         | _ -> CEUnop (op, a, ty))
+                      | _ -> CEUnop (op, a, ty)))
+           | _ ->
+             if vol
+             then CEUnop (op, a, ty)
+             else (match ty with
+                   | BTint (sz0, sg0, vol0) ->
+                     (match sz0 with
+                      | BI32 ->
+                        (match sg0 with
+                         | BSigned ->
+                           if vol0
+                           then CEUnop (op, a, ty)
+                           else if (&&)
+                                     (Zarith_shim.z_leb (Zarith_shim.z_opp
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       Zarith_shim.z_one)))))))))))))))))))))))))))))))
+                                       v)
+                                     (Zarith_shim.z_leb v (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       Zarith_shim.z_one))))))))))))))))))))))))))))))))
+                                then CEConstInt ((Zarith_shim.z_opp v), ty)
+                                else CEUnop (op, a, ty)
+                         | BUnsigned -> CEUnop (op, a, ty))
+                      | _ -> CEUnop (op, a, ty))
+                   | _ -> CEUnop (op, a, ty)))
+        | _ -> CEUnop (op, a, ty))
+     | CEConstLong (v, ty0) ->
+       (match ty0 with
+        | BTlong (sg, vol) ->
+          (match sg with
+           | BSigned ->
+             if vol
+             then CEUnop (op, a, ty)
+             else (match ty with
+                   | BTlong (sg0, vol0) ->
+                     (match sg0 with
+                      | BSigned ->
+                        if vol0
+                        then CEUnop (op, a, ty)
+                        else if (&&)
+                                  (Zarith_shim.z_leb (Zarith_shim.z_opp
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    Zarith_shim.z_one)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                                    v)
+                                  (Zarith_shim.z_leb v (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    Zarith_shim.z_one))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                             then CEConstLong ((Zarith_shim.z_opp v), ty)
+                             else CEUnop (op, a, ty)
+                      | BUnsigned -> CEUnop (op, a, ty))
+                   | _ -> CEUnop (op, a, ty))
+           | BUnsigned ->
+             if vol
+             then CEUnop (op, a, ty)
+             else (match ty with
+                   | BTlong (sg0, vol0) ->
+                     (match sg0 with
+                      | BSigned -> CEUnop (op, a, ty)
+                      | BUnsigned ->
+                        if vol0
+                        then CEUnop (op, a, ty)
+                        else if (&&) (Zarith_shim.z_leb Zarith_shim.z_zero v)
+                                  (Zarith_shim.z_ltb v (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p
+                                    Zarith_shim.z_one)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                             then CEConstLong
+                                    ((Zarith_shim.z_fmod (Zarith_shim.z_opp v)
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       Zarith_shim.z_one))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))),
+                                    ty)
+                             else CEUnop (op, a, ty))
+                   | _ -> CEUnop (op, a, ty)))
+        | _ -> CEUnop (op, a, ty))
+     | CEConstFloat32 (b, ty0) ->
+       (match ty0 with
+        | BTfloat (fsz, vol) ->
+          (match fsz with
+           | BF32 ->
+             if vol
+             then CEUnop (op, a, ty)
+             else (match ty with
+                   | BTfloat (fsz0, vol0) ->
+                     (match fsz0 with
+                      | BF32 ->
+                        if vol0
+                        then CEUnop (op, a, ty)
+                        else if (&&) (Zarith_shim.z_leb Zarith_shim.z_zero b)
+                                  (Zarith_shim.z_ltb b (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p
+                                    Zarith_shim.z_one)))))))))))))))))))))))))))))))))
+                             then CEConstFloat32 ((f32_neg_bits b), ty)
+                             else CEUnop (op, a, ty)
+                      | BF64 -> CEUnop (op, a, ty))
+                   | _ -> CEUnop (op, a, ty))
+           | BF64 -> CEUnop (op, a, ty))
+        | _ -> CEUnop (op, a, ty))
+     | CEConstFloat64 (b, ty0) ->
+       (match ty0 with
+        | BTfloat (fsz, vol) ->
+          (match fsz with
+           | BF32 -> CEUnop (op, a, ty)
+           | BF64 ->
+             if vol
+             then CEUnop (op, a, ty)
+             else (match ty with
+                   | BTfloat (fsz0, vol0) ->
+                     (match fsz0 with
+                      | BF32 -> CEUnop (op, a, ty)
+                      | BF64 ->
+                        if vol0
+                        then CEUnop (op, a, ty)
+                        else if (&&) (Zarith_shim.z_leb Zarith_shim.z_zero b)
+                                  (Zarith_shim.z_ltb b (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p
+                                    Zarith_shim.z_one)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                             then CEConstFloat64 ((f64_neg_bits b), ty)
+                             else CEUnop (op, a, ty))
+                   | _ -> CEUnop (op, a, ty)))
+        | _ -> CEUnop (op, a, ty))
+     | _ -> CEUnop (op, a, ty))
+  | _ -> CEUnop (op, a, ty)
+
+(** val norm_cast_cil : cil_expr -> btype -> cil_expr **)
+
+let norm_cast_cil a dst_ty = match dst_ty with
+| BTint (_, _, vol) ->
+  if vol
+  then CECast (a, dst_ty)
+  else (match a with
+        | CEConstInt (v, src_ty) ->
+          (match src_ty with
+           | BTint (_, _, vol0) ->
+             if vol0
+             then CECast (a, dst_ty)
+             else if (&&) (z_in_int_btype v src_ty) (z_in_int_btype v dst_ty)
+                  then CEConstInt (v, dst_ty)
+                  else CECast (a, dst_ty)
+           | _ -> CECast (a, dst_ty))
+        | CEConstLong (v, src_ty) ->
+          (match src_ty with
+           | BTlong (_, vol0) ->
+             if vol0
+             then CECast (a, dst_ty)
+             else if (&&) (z_in_int_btype v src_ty) (z_in_int_btype v dst_ty)
+                  then CEConstInt (v, dst_ty)
+                  else CECast (a, dst_ty)
+           | _ -> CECast (a, dst_ty))
+        | _ -> CECast (a, dst_ty))
+| BTlong (_, vol) ->
+  if vol
+  then CECast (a, dst_ty)
+  else (match a with
+        | CEConstInt (v, src_ty) ->
+          (match src_ty with
+           | BTint (_, _, vol0) ->
+             if vol0
+             then CECast (a, dst_ty)
+             else if (&&) (z_in_int_btype v src_ty) (z_in_int_btype v dst_ty)
+                  then CEConstLong (v, dst_ty)
+                  else CECast (a, dst_ty)
+           | _ -> CECast (a, dst_ty))
+        | CEConstLong (v, src_ty) ->
+          (match src_ty with
+           | BTlong (_, vol0) ->
+             if vol0
+             then CECast (a, dst_ty)
+             else if (&&) (z_in_int_btype v src_ty) (z_in_int_btype v dst_ty)
+                  then CEConstLong (v, dst_ty)
+                  else CECast (a, dst_ty)
+           | _ -> CECast (a, dst_ty))
+        | _ -> CECast (a, dst_ty))
+| BTfloat (fsz, vol) ->
+  (match fsz with
+   | BF32 ->
+     if vol
+     then CECast (a, dst_ty)
+     else (match a with
+           | CEConstInt (v, src_ty) ->
+             (match src_ty with
+              | BTint (_, _, vol0) ->
+                if vol0
+                then CECast (a, dst_ty)
+                else if (&&) (z_in_int_btype v src_ty)
+                          (Zarith_shim.z_ltb (Zarith_shim.z_abs v)
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            Zarith_shim.z_one)))))))))))))))))))))))))
+                     then CEConstFloat32 ((z_to_f32_bits v), dst_ty)
+                     else CECast (a, dst_ty)
+              | _ -> CECast (a, dst_ty))
+           | _ -> CECast (a, dst_ty))
+   | BF64 ->
+     if vol
+     then CECast (a, dst_ty)
+     else (match a with
+           | CEConstInt (v, src_ty) ->
+             (match src_ty with
+              | BTint (_, _, vol0) ->
+                if vol0
+                then CECast (a, dst_ty)
+                else if z_in_int_btype v src_ty
+                     then CEConstFloat64 ((z_to_f64_bits v), dst_ty)
+                     else CECast (a, dst_ty)
+              | _ -> CECast (a, dst_ty))
+           | _ -> CECast (a, dst_ty)))
+| BTpointer (pt, vol) ->
+  if vol
+  then CECast (a, dst_ty)
+  else if negb (btype_volatile pt)
+       then (match is_void_ptr_null_cil a with
+             | Some z0 -> CECast (z0, (BTpointer (pt, false)))
+             | None -> CECast (a, dst_ty))
+       else CECast (a, dst_ty)
+| _ -> CECast (a, dst_ty)
+
+(** val strip_uac_lhs_cil : cil_expr -> cil_expr -> cil_expr **)
+
+let strip_uac_lhs_cil a b =
+  match a with
+  | CECast (a_in, t_a) ->
+    (match uac_btype (cil_typeof a_in) (cil_typeof b) with
+     | Some t_uac -> if btype_eqb t_a t_uac then a_in else a
+     | None -> a)
+  | _ -> a
+
+(** val strip_uac_rhs_cil : cil_expr -> cil_expr -> cil_expr **)
+
+let strip_uac_rhs_cil a b = match b with
+| CECast (b_in, t_b) ->
+  (match uac_btype (cil_typeof a) (cil_typeof b_in) with
+   | Some t_uac -> if btype_eqb t_b t_uac then b_in else b
+   | None -> b)
+| _ -> b
+
+(** val norm_binop_cil :
+    bbinop -> cil_expr -> cil_expr -> btype -> cil_expr **)
+
+let norm_binop_cil op a b ty =
+  let a1 =
+    match op with
+    | BEq ->
+      (match ptr_target_of_btype (cil_typeof b) with
+       | Some pt -> retarget_null_cil pt a
+       | None -> a)
+    | BNe ->
+      (match ptr_target_of_btype (cil_typeof b) with
+       | Some pt -> retarget_null_cil pt a
+       | None -> a)
+    | _ -> a
+  in
+  let b1 =
+    match op with
+    | BEq ->
+      (match ptr_target_of_btype (cil_typeof a1) with
+       | Some pt -> retarget_null_cil pt b
+       | None -> b)
+    | BNe ->
+      (match ptr_target_of_btype (cil_typeof a1) with
+       | Some pt -> retarget_null_cil pt b
+       | None -> b)
+    | _ -> b
+  in
+  if binop_uses_uac op
+  then let a2 = strip_uac_lhs_cil a1 b1 in
+       CEBinop (op, a2, (strip_uac_rhs_cil a2 b1), ty)
+  else CEBinop (op, a1, b1, ty)
+
+(** val norm_expr_cil : cil_expr -> cil_expr **)
+
+let rec norm_expr_cil e = match e with
+| CEDeref (a, ty) -> CEDeref ((norm_expr_cil a), ty)
+| CEAddrof (a, ty) -> CEAddrof ((norm_expr_cil a), ty)
+| CEUnop (op, a, ty) -> norm_unop_cil op (norm_expr_cil a) ty
+| CEBinop (op, a, b, ty) ->
+  norm_binop_cil op (norm_expr_cil a) (norm_expr_cil b) ty
+| CECast (a, ty) -> norm_cast_cil (norm_expr_cil a) ty
+| CEField (a, fid, ty) -> CEField ((norm_expr_cil a), fid, ty)
+| CECond (c, a, b, ty) ->
+  CECond ((norm_expr_cil c), (norm_expr_cil a), (norm_expr_cil b), ty)
+| CEBitfield (a, fid, ty) -> CEBitfield ((norm_expr_cil a), fid, ty)
+| _ -> e
+
+(** val norm_lval_cil : cil_lval -> cil_lval **)
+
+let rec norm_lval_cil = function
+| CLVar (id, ty) -> CLVar (id, ty)
+| CLDeref (a, ty) -> CLDeref ((norm_expr_cil a), ty)
+| CLField (base, fid, ty) -> CLField ((norm_lval_cil base), fid, ty)
+| CLBitfield (base, fid, ty) -> CLBitfield ((norm_lval_cil base), fid, ty)
+
+(** val norm_call_args_cil : btype list -> cil_expr list -> cil_expr list **)
+
+let rec norm_call_args_cil pts args =
+  match pts with
+  | [] -> map __ __ norm_expr_cil args
+  | pty :: pt_tl ->
+    (match args with
+     | [] -> map __ __ norm_expr_cil args
+     | arg :: arg_tl ->
+       (strip_implicit_cast_cil pty (norm_expr_cil arg)) :: (norm_call_args_cil
+                                                              pt_tl arg_tl))
+
+(** val norm_expr_cil_stmt : btype -> cil_stmt -> cil_stmt **)
+
+let rec norm_expr_cil_stmt ret_ty s = match s with
+| CSAssign (lv, rhs) ->
+  let lv' = norm_lval_cil lv in
+  CSAssign (lv',
+  (strip_implicit_cast_cil (cil_lval_typeof lv') (norm_expr_cil rhs)))
+| CSSetTemp (tid, rhs) -> CSSetTemp (tid, (norm_expr_cil rhs))
+| CSCall (ret, fn, args) ->
+  let fn' = norm_expr_cil fn in
+  CSCall (ret, fn',
+  (match param_tys_of_fn_btype (cil_typeof fn') with
+   | Some pts ->
+     if Nat.eqb (length __ pts) (length __ args)
+     then norm_call_args_cil pts args
+     else map __ __ norm_expr_cil args
+   | None -> map __ __ norm_expr_cil args))
+| CSVolatileLoad (r, addr, ty) -> CSVolatileLoad (r, (norm_expr_cil addr), ty)
+| CSVolatileStore (addr, rhs, ty) ->
+  CSVolatileStore ((norm_expr_cil addr), (norm_expr_cil rhs), ty)
+| CSSeq (s1, s2) ->
+  CSSeq ((norm_expr_cil_stmt ret_ty s1), (norm_expr_cil_stmt ret_ty s2))
+| CSIf (c, t, f) ->
+  CSIf ((norm_expr_cil c), (norm_expr_cil_stmt ret_ty t),
+    (norm_expr_cil_stmt ret_ty f))
+| CSLoop (b, i) ->
+  CSLoop ((norm_expr_cil_stmt ret_ty b), (norm_expr_cil_stmt ret_ty i))
+| CSSwitch (c, cs) ->
+  CSSwitch ((norm_expr_cil c),
+    (let rec norm_cs = function
+     | [] -> []
+     | y :: tl ->
+       let (k, b) = y in (k, (norm_expr_cil_stmt ret_ty b)) :: (norm_cs tl)
+     in norm_cs cs))
+| CSReturn e0 ->
+  (match e0 with
+   | Some e ->
+     CSReturn (Some (strip_implicit_cast_cil ret_ty (norm_expr_cil e)))
+   | None -> s)
+| _ -> s
+
+(** val is_int_const_clight : clight_expr -> bool **)
+
+let is_int_const_clight = function
+| KEConstInt (_, _) -> true
+| KEConstLong (_, _) -> true
+| _ -> false
+
+(** val is_null_zero_clight : clight_expr -> bool **)
+
+let is_null_zero_clight = function
+| KEConstInt (v, ty) ->
+  (match ty with
+   | BTint (_, _, vol) ->
+     if vol then false else Zarith_shim.z_eqb v Zarith_shim.z_zero
+   | _ -> false)
+| KEConstLong (v, ty) ->
+  (match ty with
+   | BTlong (_, vol) ->
+     if vol then false else Zarith_shim.z_eqb v Zarith_shim.z_zero
+   | _ -> false)
+| _ -> false
+
+(** val is_void_ptr_null_clight : clight_expr -> clight_expr option **)
+
+let is_void_ptr_null_clight = function
+| KECast (z0, ty) ->
+  (match ty with
+   | BTpointer (pointee, vol) ->
+     (match pointee with
+      | BTvoid ->
+        if vol then None else if is_null_zero_clight z0 then Some z0 else None
+      | _ -> None)
+   | _ -> None)
+| _ -> None
+
+(** val retarget_null_clight : btype -> clight_expr -> clight_expr **)
+
+let retarget_null_clight dst_ty e =
+  match dst_ty with
+  | BTpointer (pt, vol) ->
+    if vol
+    then e
+    else if negb (btype_volatile pt)
+         then (match is_void_ptr_null_clight e with
+               | Some z0 -> KECast (z0, (BTpointer (pt, false)))
+               | None -> e)
+         else e
+  | _ -> e
+
+(** val strip_implicit_cast_clight : btype -> clight_expr -> clight_expr **)
+
+let strip_implicit_cast_clight dst_ty e =
+  let e1 = retarget_null_clight dst_ty e in
+  if is_nonvol_scalar_btype0 dst_ty
+  then (match e1 with
+        | KECast (inner, t_cast) ->
+          if (&&) (btype_eqb t_cast dst_ty) (negb (is_int_const_clight inner))
+          then inner
+          else e1
+        | _ -> e1)
+  else e1
+
+(** val norm_unop_clight : bunop -> clight_expr -> btype -> clight_expr **)
+
+let norm_unop_clight op a ty =
+  match op with
+  | BNeg ->
+    (match a with
+     | KEConstInt (v, ty0) ->
+       (match ty0 with
+        | BTint (sz, sg, vol) ->
+          (match sz with
+           | BI32 ->
+             (match sg with
+              | BSigned ->
+                if vol
+                then KEUnop (op, a, ty)
+                else (match ty with
+                      | BTint (sz0, sg0, vol0) ->
+                        (match sz0 with
+                         | BI32 ->
+                           (match sg0 with
+                            | BSigned ->
+                              if vol0
+                              then KEUnop (op, a, ty)
+                              else if (&&)
+                                        (Zarith_shim.z_leb (Zarith_shim.z_opp
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          Zarith_shim.z_one)))))))))))))))))))))))))))))))
+                                          v)
+                                        (Zarith_shim.z_leb v (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          Zarith_shim.z_one))))))))))))))))))))))))))))))))
+                                   then KEConstInt ((Zarith_shim.z_opp v), ty)
+                                   else KEUnop (op, a, ty)
+                            | BUnsigned -> KEUnop (op, a, ty))
+                         | _ -> KEUnop (op, a, ty))
+                      | _ -> KEUnop (op, a, ty))
+              | BUnsigned ->
+                if vol
+                then KEUnop (op, a, ty)
+                else (match ty with
+                      | BTint (sz0, sg0, vol0) ->
+                        (match sz0 with
+                         | BI32 ->
+                           (match sg0 with
+                            | BSigned ->
+                              if vol0
+                              then KEUnop (op, a, ty)
+                              else if (&&)
+                                        (Zarith_shim.z_leb (Zarith_shim.z_opp
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          (Zarith_shim.z_2p1
+                                          Zarith_shim.z_one)))))))))))))))))))))))))))))))
+                                          v)
+                                        (Zarith_shim.z_leb v (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          Zarith_shim.z_one))))))))))))))))))))))))))))))))
+                                   then KEConstInt ((Zarith_shim.z_opp v), ty)
+                                   else KEUnop (op, a, ty)
+                            | BUnsigned ->
+                              if vol0
+                              then KEUnop (op, a, ty)
+                              else if (&&)
+                                        (Zarith_shim.z_leb Zarith_shim.z_zero
+                                          v)
+                                        (Zarith_shim.z_ltb v (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                          (Zarith_shim.z_2p
+                                          Zarith_shim.z_one)))))))))))))))))))))))))))))))))
+                                   then KEConstInt
+                                          ((Zarith_shim.z_fmod
+                                             (Zarith_shim.z_opp v)
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             (Zarith_shim.z_2p
+                                             Zarith_shim.z_one))))))))))))))))))))))))))))))))),
+                                          ty)
+                                   else KEUnop (op, a, ty))
+                         | _ -> KEUnop (op, a, ty))
+                      | _ -> KEUnop (op, a, ty)))
+           | _ ->
+             if vol
+             then KEUnop (op, a, ty)
+             else (match ty with
+                   | BTint (sz0, sg0, vol0) ->
+                     (match sz0 with
+                      | BI32 ->
+                        (match sg0 with
+                         | BSigned ->
+                           if vol0
+                           then KEUnop (op, a, ty)
+                           else if (&&)
+                                     (Zarith_shim.z_leb (Zarith_shim.z_opp
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                       Zarith_shim.z_one)))))))))))))))))))))))))))))))
+                                       v)
+                                     (Zarith_shim.z_leb v (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       Zarith_shim.z_one))))))))))))))))))))))))))))))))
+                                then KEConstInt ((Zarith_shim.z_opp v), ty)
+                                else KEUnop (op, a, ty)
+                         | BUnsigned -> KEUnop (op, a, ty))
+                      | _ -> KEUnop (op, a, ty))
+                   | _ -> KEUnop (op, a, ty)))
+        | _ -> KEUnop (op, a, ty))
+     | KEConstLong (v, ty0) ->
+       (match ty0 with
+        | BTlong (sg, vol) ->
+          (match sg with
+           | BSigned ->
+             if vol
+             then KEUnop (op, a, ty)
+             else (match ty with
+                   | BTlong (sg0, vol0) ->
+                     (match sg0 with
+                      | BSigned ->
+                        if vol0
+                        then KEUnop (op, a, ty)
+                        else if (&&)
+                                  (Zarith_shim.z_leb (Zarith_shim.z_opp
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                                    Zarith_shim.z_one)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                                    v)
+                                  (Zarith_shim.z_leb v (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    Zarith_shim.z_one))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                             then KEConstLong ((Zarith_shim.z_opp v), ty)
+                             else KEUnop (op, a, ty)
+                      | BUnsigned -> KEUnop (op, a, ty))
+                   | _ -> KEUnop (op, a, ty))
+           | BUnsigned ->
+             if vol
+             then KEUnop (op, a, ty)
+             else (match ty with
+                   | BTlong (sg0, vol0) ->
+                     (match sg0 with
+                      | BSigned -> KEUnop (op, a, ty)
+                      | BUnsigned ->
+                        if vol0
+                        then KEUnop (op, a, ty)
+                        else if (&&) (Zarith_shim.z_leb Zarith_shim.z_zero v)
+                                  (Zarith_shim.z_ltb v (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p
+                                    Zarith_shim.z_one)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                             then KEConstLong
+                                    ((Zarith_shim.z_fmod (Zarith_shim.z_opp v)
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                       Zarith_shim.z_one))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))),
+                                    ty)
+                             else KEUnop (op, a, ty))
+                   | _ -> KEUnop (op, a, ty)))
+        | _ -> KEUnop (op, a, ty))
+     | KEConstFloat32 (b, ty0) ->
+       (match ty0 with
+        | BTfloat (fsz, vol) ->
+          (match fsz with
+           | BF32 ->
+             if vol
+             then KEUnop (op, a, ty)
+             else (match ty with
+                   | BTfloat (fsz0, vol0) ->
+                     (match fsz0 with
+                      | BF32 ->
+                        if vol0
+                        then KEUnop (op, a, ty)
+                        else if (&&) (Zarith_shim.z_leb Zarith_shim.z_zero b)
+                                  (Zarith_shim.z_ltb b (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p
+                                    Zarith_shim.z_one)))))))))))))))))))))))))))))))))
+                             then KEConstFloat32 ((f32_neg_bits b), ty)
+                             else KEUnop (op, a, ty)
+                      | BF64 -> KEUnop (op, a, ty))
+                   | _ -> KEUnop (op, a, ty))
+           | BF64 -> KEUnop (op, a, ty))
+        | _ -> KEUnop (op, a, ty))
+     | KEConstFloat64 (b, ty0) ->
+       (match ty0 with
+        | BTfloat (fsz, vol) ->
+          (match fsz with
+           | BF32 -> KEUnop (op, a, ty)
+           | BF64 ->
+             if vol
+             then KEUnop (op, a, ty)
+             else (match ty with
+                   | BTfloat (fsz0, vol0) ->
+                     (match fsz0 with
+                      | BF32 -> KEUnop (op, a, ty)
+                      | BF64 ->
+                        if vol0
+                        then KEUnop (op, a, ty)
+                        else if (&&) (Zarith_shim.z_leb Zarith_shim.z_zero b)
+                                  (Zarith_shim.z_ltb b (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p (Zarith_shim.z_2p
+                                    (Zarith_shim.z_2p
+                                    Zarith_shim.z_one)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                             then KEConstFloat64 ((f64_neg_bits b), ty)
+                             else KEUnop (op, a, ty))
+                   | _ -> KEUnop (op, a, ty)))
+        | _ -> KEUnop (op, a, ty))
+     | _ -> KEUnop (op, a, ty))
+  | _ -> KEUnop (op, a, ty)
+
+(** val norm_cast_clight : clight_expr -> btype -> clight_expr **)
+
+let norm_cast_clight a dst_ty = match dst_ty with
+| BTint (_, _, vol) ->
+  if vol
+  then KECast (a, dst_ty)
+  else (match a with
+        | KEConstInt (v, src_ty) ->
+          (match src_ty with
+           | BTint (_, _, vol0) ->
+             if vol0
+             then KECast (a, dst_ty)
+             else if (&&) (z_in_int_btype v src_ty) (z_in_int_btype v dst_ty)
+                  then KEConstInt (v, dst_ty)
+                  else KECast (a, dst_ty)
+           | _ -> KECast (a, dst_ty))
+        | KEConstLong (v, src_ty) ->
+          (match src_ty with
+           | BTlong (_, vol0) ->
+             if vol0
+             then KECast (a, dst_ty)
+             else if (&&) (z_in_int_btype v src_ty) (z_in_int_btype v dst_ty)
+                  then KEConstInt (v, dst_ty)
+                  else KECast (a, dst_ty)
+           | _ -> KECast (a, dst_ty))
+        | _ -> KECast (a, dst_ty))
+| BTlong (_, vol) ->
+  if vol
+  then KECast (a, dst_ty)
+  else (match a with
+        | KEConstInt (v, src_ty) ->
+          (match src_ty with
+           | BTint (_, _, vol0) ->
+             if vol0
+             then KECast (a, dst_ty)
+             else if (&&) (z_in_int_btype v src_ty) (z_in_int_btype v dst_ty)
+                  then KEConstLong (v, dst_ty)
+                  else KECast (a, dst_ty)
+           | _ -> KECast (a, dst_ty))
+        | KEConstLong (v, src_ty) ->
+          (match src_ty with
+           | BTlong (_, vol0) ->
+             if vol0
+             then KECast (a, dst_ty)
+             else if (&&) (z_in_int_btype v src_ty) (z_in_int_btype v dst_ty)
+                  then KEConstLong (v, dst_ty)
+                  else KECast (a, dst_ty)
+           | _ -> KECast (a, dst_ty))
+        | _ -> KECast (a, dst_ty))
+| BTfloat (fsz, vol) ->
+  (match fsz with
+   | BF32 ->
+     if vol
+     then KECast (a, dst_ty)
+     else (match a with
+           | KEConstInt (v, src_ty) ->
+             (match src_ty with
+              | BTint (_, _, vol0) ->
+                if vol0
+                then KECast (a, dst_ty)
+                else if (&&) (z_in_int_btype v src_ty)
+                          (Zarith_shim.z_ltb (Zarith_shim.z_abs v)
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            (Zarith_shim.z_2p (Zarith_shim.z_2p
+                            Zarith_shim.z_one)))))))))))))))))))))))))
+                     then KEConstFloat32 ((z_to_f32_bits v), dst_ty)
+                     else KECast (a, dst_ty)
+              | _ -> KECast (a, dst_ty))
+           | _ -> KECast (a, dst_ty))
+   | BF64 ->
+     if vol
+     then KECast (a, dst_ty)
+     else (match a with
+           | KEConstInt (v, src_ty) ->
+             (match src_ty with
+              | BTint (_, _, vol0) ->
+                if vol0
+                then KECast (a, dst_ty)
+                else if z_in_int_btype v src_ty
+                     then KEConstFloat64 ((z_to_f64_bits v), dst_ty)
+                     else KECast (a, dst_ty)
+              | _ -> KECast (a, dst_ty))
+           | _ -> KECast (a, dst_ty)))
+| BTpointer (pt, vol) ->
+  if vol
+  then KECast (a, dst_ty)
+  else if negb (btype_volatile pt)
+       then (match is_void_ptr_null_clight a with
+             | Some z0 -> KECast (z0, (BTpointer (pt, false)))
+             | None -> KECast (a, dst_ty))
+       else KECast (a, dst_ty)
+| _ -> KECast (a, dst_ty)
+
+(** val strip_uac_lhs_clight : clight_expr -> clight_expr -> clight_expr **)
+
+let strip_uac_lhs_clight a b =
+  match a with
+  | KECast (a_in, t_a) ->
+    (match uac_btype (clight_typeof a_in) (clight_typeof b) with
+     | Some t_uac -> if btype_eqb t_a t_uac then a_in else a
+     | None -> a)
+  | _ -> a
+
+(** val strip_uac_rhs_clight : clight_expr -> clight_expr -> clight_expr **)
+
+let strip_uac_rhs_clight a b = match b with
+| KECast (b_in, t_b) ->
+  (match uac_btype (clight_typeof a) (clight_typeof b_in) with
+   | Some t_uac -> if btype_eqb t_b t_uac then b_in else b
+   | None -> b)
+| _ -> b
+
+(** val norm_binop_clight :
+    bbinop -> clight_expr -> clight_expr -> btype -> clight_expr **)
+
+let norm_binop_clight op a b ty =
+  let a1 =
+    match op with
+    | BEq ->
+      (match ptr_target_of_btype (clight_typeof b) with
+       | Some pt -> retarget_null_clight pt a
+       | None -> a)
+    | BNe ->
+      (match ptr_target_of_btype (clight_typeof b) with
+       | Some pt -> retarget_null_clight pt a
+       | None -> a)
+    | _ -> a
+  in
+  let b1 =
+    match op with
+    | BEq ->
+      (match ptr_target_of_btype (clight_typeof a1) with
+       | Some pt -> retarget_null_clight pt b
+       | None -> b)
+    | BNe ->
+      (match ptr_target_of_btype (clight_typeof a1) with
+       | Some pt -> retarget_null_clight pt b
+       | None -> b)
+    | _ -> b
+  in
+  if binop_uses_uac op
+  then let a2 = strip_uac_lhs_clight a1 b1 in
+       KEBinop (op, a2, (strip_uac_rhs_clight a2 b1), ty)
+  else KEBinop (op, a1, b1, ty)
+
+(** val norm_expr_clight : clight_expr -> clight_expr **)
+
+let rec norm_expr_clight e = match e with
+| KEDeref (a, ty) -> KEDeref ((norm_expr_clight a), ty)
+| KEAddrof (a, ty) -> KEAddrof ((norm_expr_clight a), ty)
+| KEUnop (op, a, ty) -> norm_unop_clight op (norm_expr_clight a) ty
+| KEBinop (op, a, b, ty) ->
+  norm_binop_clight op (norm_expr_clight a) (norm_expr_clight b) ty
+| KECast (a, ty) -> norm_cast_clight (norm_expr_clight a) ty
+| KEField (a, fid, ty) -> KEField ((norm_expr_clight a), fid, ty)
+| _ -> e
+
+(** val norm_call_args_clight :
+    btype list -> clight_expr list -> clight_expr list **)
+
+let rec norm_call_args_clight pts args =
+  match pts with
+  | [] -> map __ __ norm_expr_clight args
+  | pty :: pt_tl ->
+    (match args with
+     | [] -> map __ __ norm_expr_clight args
+     | arg :: arg_tl ->
+       (strip_implicit_cast_clight pty (norm_expr_clight arg)) :: (norm_call_args_clight
+                                                                    pt_tl
+                                                                    arg_tl))
+
+(** val norm_expr_clight_stmt : btype -> clight_stmt -> clight_stmt **)
+
+let rec norm_expr_clight_stmt ret_ty s = match s with
+| KSAssign (lhs, rhs) ->
+  let lhs' = norm_expr_clight lhs in
+  KSAssign (lhs',
+  (strip_implicit_cast_clight (clight_typeof lhs') (norm_expr_clight rhs)))
+| KSSet (tid, rhs) -> KSSet (tid, (norm_expr_clight rhs))
+| KSCall (ret, fn, args) ->
+  let fn' = norm_expr_clight fn in
+  KSCall (ret, fn',
+  (match param_tys_of_fn_btype (clight_typeof fn') with
+   | Some pts ->
+     if Nat.eqb (length __ pts) (length __ args)
+     then norm_call_args_clight pts args
+     else map __ __ norm_expr_clight args
+   | None -> map __ __ norm_expr_clight args))
+| KSVolatileLoad (r, addr, ty) ->
+  KSVolatileLoad (r, (norm_expr_clight addr), ty)
+| KSVolatileStore (addr, rhs, ty) ->
+  KSVolatileStore ((norm_expr_clight addr), (norm_expr_clight rhs), ty)
+| KSSeq (s1, s2) ->
+  KSSeq ((norm_expr_clight_stmt ret_ty s1), (norm_expr_clight_stmt ret_ty s2))
+| KSIf (c, t, f) ->
+  KSIf ((norm_expr_clight c), (norm_expr_clight_stmt ret_ty t),
+    (norm_expr_clight_stmt ret_ty f))
+| KSLoop (b, i) ->
+  KSLoop ((norm_expr_clight_stmt ret_ty b), (norm_expr_clight_stmt ret_ty i))
+| KSSwitch (c, cs) ->
+  KSSwitch ((norm_expr_clight c),
+    (let rec norm_cs = function
+     | [] -> []
+     | y :: tl ->
+       let (k, b) = y in (k, (norm_expr_clight_stmt ret_ty b)) :: (norm_cs tl)
+     in norm_cs cs))
+| KSReturn e0 ->
+  (match e0 with
+   | Some e ->
+     KSReturn (Some (strip_implicit_cast_clight ret_ty (norm_expr_clight e)))
+   | None -> s)
+| _ -> s
+
+(** val norm_cil_function_expr : cil_function -> cil_function **)
+
+let norm_cil_function_expr cf =
+  Mk_cil_function ((cf_id cf), (cf_return cf), (cf_params cf), (cf_vars cf),
+    (norm_expr_cil_stmt (cf_return cf)
+      (norm_cil_body (cf_return cf) (cf_body cf))))
+
+(** val norm_clight_function_expr : clight_function -> clight_function **)
+
+let norm_clight_function_expr kf =
+  Mk_clight_function ((kf_id kf), (kf_return kf), (kf_params kf),
+    (kf_vars kf), (kf_temps kf),
+    (norm_expr_clight_stmt (kf_return kf) (norm_clight_body (kf_body kf))))
+
+(** val norm_cil_program_expr : cil_program -> cil_program **)
+
+let norm_cil_program_expr cp =
+  Mk_cil_program ((cp_machdep cp), (cp_composites cp), (cp_globals cp),
+    (map __ __ norm_cil_function_expr (cp_functions cp)), (cp_main cp))
+
+(** val norm_clight_program_expr : clight_program -> clight_program **)
+
+let norm_clight_program_expr kp =
+  Mk_clight_program ((kp_target kp), (kp_composites kp), (kp_globals kp),
+    (map __ __ norm_clight_function_expr (kp_functions kp)), (kp_main kp))
+
+(** val norm_tu_unit_expr : tu_unit -> tu_unit **)
+
+let norm_tu_unit_expr u =
+  Mk_tu_unit ((tu_id u), (norm_cil_program_expr (tu_cil u)),
+    (norm_clight_program_expr (tu_clight u)), (tu_exports u), (tu_imports u))
 
 (** val f_scale_exp : Zarith_shim.z **)
 
@@ -65424,14 +67691,15 @@ let api_validate_lval =
 (** val api_validate_expr :
     temp_map -> cil_expr -> clight_expr -> unit validation_result **)
 
-let api_validate_expr =
-  validate_expr
+let api_validate_expr tm ce ke =
+  validate_expr tm (norm_expr_cil ce) (norm_expr_clight ke)
 
 (** val api_validate_stmt :
     temp_map -> cil_stmt -> clight_stmt -> temp_map validation_result **)
 
-let api_validate_stmt =
-  validate_stmt
+let api_validate_stmt tm cs ks =
+  validate_stmt tm (norm_expr_cil_stmt BTvoid cs)
+    (norm_expr_clight_stmt BTvoid ks)
 
 (** val api_validate_global :
     global_var_desc -> global_var_desc -> unit validation_result **)
@@ -65442,20 +67710,20 @@ let api_validate_global =
 (** val api_validate_function :
     cil_function -> clight_function -> unit validation_result **)
 
-let api_validate_function =
-  validate_function
+let api_validate_function cf kf =
+  validate_function (norm_cil_function_expr cf) (norm_clight_function_expr kf)
 
 (** val api_validate_program :
     cil_program -> clight_program -> unit validation_result **)
 
-let api_validate_program =
-  validate_program
+let api_validate_program cp kp =
+  validate_program (norm_cil_program_expr cp) (norm_clight_program_expr kp)
 
 (** val api_validate_multi_tu :
     sym_sig list -> tu_unit list -> unit validation_result **)
 
-let api_validate_multi_tu =
-  validate_multi_tu
+let api_validate_multi_tu whitelist tus =
+  validate_multi_tu whitelist (map __ __ norm_tu_unit_expr tus)
 
 (** val api_check_id_bijection :
     (Zarith_shim.z -> bridge_error) -> id_binding list -> unit
@@ -65490,13 +67758,14 @@ let api_validate_extern_spec_table =
     list list -> extern_spec_entry list -> tu_unit list -> unit
     validation_result **)
 
-let api_validate_multi_tu_checked =
-  validate_multi_tu_checked
+let api_validate_multi_tu_checked global_syms global_comps tu_sym_tbls tu_comp_tbls extern_specs tus =
+  validate_multi_tu_checked global_syms global_comps tu_sym_tbls tu_comp_tbls
+    extern_specs (map __ __ norm_tu_unit_expr tus)
 
 (** val api_norm_cil_body : btype -> cil_stmt -> cil_stmt **)
 
-let api_norm_cil_body =
-  norm_cil_body
+let api_norm_cil_body ret_ty s =
+  norm_expr_cil_stmt ret_ty (norm_cil_body ret_ty s)
 
 (** val api_norm_clight_body : clight_stmt -> clight_stmt **)
 
