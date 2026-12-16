@@ -1,0 +1,1427 @@
+{
+  "schema_version": "1.0",
+  "plugin": "verified_termination",
+  "core": "GaugesTerm_core",
+  "framac_version": "35.0~~dev (Bromine)",
+  "compiler_warnings": 0,
+  "hygiene": {
+    "obj_magic": 0,
+    "assert_false": 0,
+    "api_ops_total": 14,
+    "api_ops_live_wired": 14,
+    "api_ops": [
+      {
+        "operation": "api_term_extract_iter_bound",
+        "call_sites": 3
+      },
+      {
+        "operation": "api_term_extract_loop_bound",
+        "call_sites": 1
+      },
+      {
+        "operation": "api_term_merge_bound",
+        "call_sites": 2
+      },
+      {
+        "operation": "api_term_classify_loop",
+        "call_sites": 2
+      },
+      {
+        "operation": "api_term_join_verdict",
+        "call_sites": 2
+      },
+      {
+        "operation": "api_term_verdict_is_terminates",
+        "call_sites": 4
+      },
+      {
+        "operation": "api_term_verdict_bound",
+        "call_sites": 3
+      },
+      {
+        "operation": "api_term_wto_heads",
+        "call_sites": 1
+      },
+      {
+        "operation": "api_term_wto_is_well_formed",
+        "call_sites": 1
+      },
+      {
+        "operation": "api_term_cg_is_acyclic",
+        "call_sites": 1
+      },
+      {
+        "operation": "api_term_cg_recursive_nodes",
+        "call_sites": 1
+      },
+      {
+        "operation": "api_term_eval_function",
+        "call_sites": 4
+      },
+      {
+        "operation": "api_term_emit_loop_variant",
+        "call_sites": 1
+      },
+      {
+        "operation": "api_term_wto_max_steps",
+        "call_sites": 1
+      }
+    ]
+  },
+  "test1_wp_variant_smoke": {
+    "docker_image": "framac-dropin-src:local",
+    "source": "wp_variant_smoke.c",
+    "wp_prover": "alt-ergo",
+    "wp_rte": true,
+    "wp_goals_proved": 32,
+    "wp_goals_total": 32,
+    "summary": {
+      "callgraph_acyclic": true,
+      "total_functions": 4,
+      "terminating_functions": 4,
+      "total_wto_loops": 4,
+      "unreachable_wto_loops": 0,
+      "wto_backgoto_loops": 0,
+      "acsl_variants_emitted": 4,
+      "verdict_counts": {
+        "Terminates": 4,
+        "Unknown_non_affine": 0,
+        "Unknown_pointer_sentinel": 0,
+        "Unknown_data_dependent": 0,
+        "Unknown_unreduced_guard": 0,
+        "Unknown_recursive": 0,
+        "Unknown_overflow_tainted": 0,
+        "Unknown_partial_analysis": 0,
+        "NonTerminating": 0
+      }
+    },
+    "loops": [
+      {
+        "function": "nested_grid",
+        "sid": 30,
+        "line": 39,
+        "verdict": "Terminates",
+        "proven_bound": 2,
+        "variant_expr": "2 - lambda_30",
+        "acsl_variant": "4 - i"
+      },
+      {
+        "function": "nested_grid",
+        "sid": 36,
+        "line": 43,
+        "verdict": "Terminates",
+        "proven_bound": 3,
+        "variant_expr": "3 - lambda_36",
+        "acsl_variant": "5 - j"
+      },
+      {
+        "function": "sum_countdown_10",
+        "sid": 17,
+        "line": 26,
+        "verdict": "Terminates",
+        "proven_bound": 9,
+        "variant_expr": "9 - lambda_17",
+        "acsl_variant": "i - (-1)"
+      },
+      {
+        "function": "sum_up_to_10",
+        "sid": 4,
+        "line": 13,
+        "verdict": "Terminates",
+        "proven_bound": 9,
+        "variant_expr": "9 - lambda_4",
+        "acsl_variant": "11 - i"
+      }
+    ],
+    "functions": [
+      {
+        "function": "main",
+        "eva_status": "Complete",
+        "wto_well_formed": true,
+        "is_recursive_scc": false,
+        "reaches_recursive": false,
+        "num_loops": 0,
+        "num_terminating_loops": 0,
+        "verdict": "Terminates",
+        "bound": 23,
+        "max_steps": 1,
+        "worst_loop_verdict": null,
+        "reason": "acyclic callgraph, all loops and callees certified terminating"
+      },
+      {
+        "function": "nested_grid",
+        "eva_status": "Complete",
+        "wto_well_formed": true,
+        "is_recursive_scc": false,
+        "reaches_recursive": false,
+        "num_loops": 2,
+        "num_terminating_loops": 2,
+        "verdict": "Terminates",
+        "bound": 5,
+        "max_steps": 12,
+        "worst_loop_verdict": "Terminates",
+        "reason": "acyclic callgraph, all loops and callees certified terminating"
+      },
+      {
+        "function": "sum_countdown_10",
+        "eva_status": "Complete",
+        "wto_well_formed": true,
+        "is_recursive_scc": false,
+        "reaches_recursive": false,
+        "num_loops": 1,
+        "num_terminating_loops": 1,
+        "verdict": "Terminates",
+        "bound": 9,
+        "max_steps": 10,
+        "worst_loop_verdict": "Terminates",
+        "reason": "acyclic callgraph, all loops and callees certified terminating"
+      },
+      {
+        "function": "sum_up_to_10",
+        "eva_status": "Complete",
+        "wto_well_formed": true,
+        "is_recursive_scc": false,
+        "reaches_recursive": false,
+        "num_loops": 1,
+        "num_terminating_loops": 1,
+        "verdict": "Terminates",
+        "bound": 9,
+        "max_steps": 10,
+        "worst_loop_verdict": "Terminates",
+        "reason": "acyclic callgraph, all loops and callees certified terminating"
+      }
+    ]
+  },
+  "test2_adversarial_nonterm_controls": {
+    "docker_image": "framac-dropin-src:local",
+    "total_controls": 30,
+    "false_terminates": 0,
+    "errors": 0,
+    "verdict_breakdown": {
+      "NonTerminating": 22,
+      "Unknown_recursive": 6,
+      "Unknown_unreduced_guard": 2
+    },
+    "controls": [
+      {
+        "file": "nt_goto_01_uncond_cycle.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_goto_02_false_exit_guard.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_goto_03_nonprogress_goto.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_goto_04_irreducible_cycle.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_goto_05_nested_goto_reset.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 2,
+        "terminating_loops": 1,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 1,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_goto_06_goto_skip_neq.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_misc_01_while_one.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_misc_02_stagnant_var.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_misc_03_nonprogress_ptr.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_misc_04_outer_reset_in_inner.c",
+        "main_verdict": "Unknown_unreduced_guard",
+        "total_loops": 2,
+        "terminating_loops": 1,
+        "nonterm_loops": 0,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 1,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 1,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 0
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_misc_05_aliased_ptr_reset.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_rec_01_direct_inc.c",
+        "main_verdict": "Unknown_recursive",
+        "total_loops": 0,
+        "terminating_loops": 0,
+        "nonterm_loops": 0,
+        "callgraph_acyclic": false,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 0
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_rec_02_direct_const.c",
+        "main_verdict": "Unknown_recursive",
+        "total_loops": 0,
+        "terminating_loops": 0,
+        "nonterm_loops": 0,
+        "callgraph_acyclic": false,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 0
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_rec_03_mutual_even_odd.c",
+        "main_verdict": "Unknown_recursive",
+        "total_loops": 0,
+        "terminating_loops": 0,
+        "nonterm_loops": 0,
+        "callgraph_acyclic": false,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 0
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_rec_04_tail_no_base.c",
+        "main_verdict": "Unknown_recursive",
+        "total_loops": 0,
+        "terminating_loops": 0,
+        "nonterm_loops": 0,
+        "callgraph_acyclic": false,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 0
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_rec_05_loop_calls_rec.c",
+        "main_verdict": "Unknown_recursive",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 0,
+        "callgraph_acyclic": false,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 1,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 0
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_rec_06_mutual_3cycle.c",
+        "main_verdict": "Unknown_recursive",
+        "total_loops": 0,
+        "terminating_loops": 0,
+        "nonterm_loops": 0,
+        "callgraph_acyclic": false,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 0
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_step_01_int_neq_nondiv.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_step_02_int_wrong_dir_dec.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_step_03_int_wrong_dir_inc.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_step_04_int_neq_wrong_sign.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_step_05_int_mod_skip.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_wrap_01_uint32_ge_zero.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_wrap_02_uint32_lt_uintmax_stride2.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_wrap_03_uint32_odd_neq_zero.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_wrap_04_uint32_le_uintmax.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_wrap_05_uint64_lt_max_stride2.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_wrap_06_uint8_wrap_stride2.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_wrap_07_uint16_odd_neq_zero.c",
+        "main_verdict": "NonTerminating",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 1,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 0,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 1
+        },
+        "false_terminates": false
+      },
+      {
+        "file": "nt_wrap_08_uint32_sym_n_near_max.c",
+        "main_verdict": "Unknown_unreduced_guard",
+        "total_loops": 1,
+        "terminating_loops": 0,
+        "nonterm_loops": 0,
+        "callgraph_acyclic": true,
+        "verdict_counts": {
+          "Terminates": 0,
+          "Unknown_non_affine": 0,
+          "Unknown_pointer_sentinel": 0,
+          "Unknown_data_dependent": 0,
+          "Unknown_unreduced_guard": 1,
+          "Unknown_recursive": 0,
+          "Unknown_overflow_tainted": 0,
+          "Unknown_partial_analysis": 0,
+          "NonTerminating": 0
+        },
+        "false_terminates": false
+      }
+    ]
+  },
+  "test3_realworld_s1_benchmark": {
+    "docker_image": "framac-realworld-corpus:local",
+    "targets_total": 19,
+    "targets_ok": 19,
+    "errors": 0,
+    "timeouts": 0,
+    "total_functions": 1644,
+    "terminating_functions": 1387,
+    "total_wto_loops": 775,
+    "proved_terminating_loops": 358,
+    "nonterminating_loops": 2,
+    "proved_loop_rate_pct": 46.19,
+    "verdict_counts": {
+      "Terminates": 358,
+      "Unknown_non_affine": 20,
+      "Unknown_pointer_sentinel": 60,
+      "Unknown_data_dependent": 183,
+      "Unknown_unreduced_guard": 90,
+      "Unknown_recursive": 48,
+      "Unknown_overflow_tainted": 14,
+      "Unknown_partial_analysis": 0,
+      "NonTerminating": 2
+    },
+    "median_wall_overhead_ratio": 1.0067,
+    "mean_wall_overhead_ratio": 0.9989,
+    "min_wall_overhead_ratio": 0.8474,
+    "max_wall_overhead_ratio": 1.0381,
+    "targets": [
+      {
+        "id": "oscs_2048",
+        "family": "oscs",
+        "raw_loc": 440,
+        "cil_statements": 399,
+        "baseline_status": "ok",
+        "baseline_wall_s": 0.9663,
+        "term_status": "ok",
+        "term_wall_s": 0.9664,
+        "wall_overhead_ratio": 1.0001,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 50,
+          "terminating_functions": 38,
+          "total_wto_loops": 19,
+          "unreachable_wto_loops": 0,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 15,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 1,
+            "Unknown_data_dependent": 1,
+            "Unknown_unreduced_guard": 2,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_khash",
+        "family": "oscs",
+        "raw_loc": 650,
+        "cil_statements": 205,
+        "baseline_status": "ok",
+        "baseline_wall_s": 0.365,
+        "term_status": "ok",
+        "term_wall_s": 0.3649,
+        "wall_overhead_ratio": 0.9997,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 12,
+          "terminating_functions": 12,
+          "total_wto_loops": 3,
+          "unreachable_wto_loops": 3,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 3,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 0,
+            "Unknown_data_dependent": 0,
+            "Unknown_unreduced_guard": 0,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_jsmn",
+        "family": "oscs",
+        "raw_loc": 1016,
+        "cil_statements": 1220,
+        "baseline_status": "ok",
+        "baseline_wall_s": 13.3472,
+        "term_status": "ok",
+        "term_wall_s": 12.9961,
+        "wall_overhead_ratio": 0.9737,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 40,
+          "terminating_functions": 18,
+          "total_wto_loops": 11,
+          "unreachable_wto_loops": 0,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 7,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 3,
+            "Unknown_data_dependent": 0,
+            "Unknown_unreduced_guard": 0,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 1,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "tweetnacl_crypto",
+        "family": "mbedtls_tweetnacl",
+        "raw_loc": 1168,
+        "cil_statements": 1114,
+        "baseline_status": "ok",
+        "baseline_wall_s": 1.317,
+        "term_status": "ok",
+        "term_wall_s": 1.3672,
+        "wall_overhead_ratio": 1.0381,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 34,
+          "terminating_functions": 34,
+          "total_wto_loops": 52,
+          "unreachable_wto_loops": 2,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 52,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 0,
+            "Unknown_data_dependent": 0,
+            "Unknown_unreduced_guard": 0,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_qlz",
+        "family": "oscs",
+        "raw_loc": 1168,
+        "cil_statements": 369,
+        "baseline_status": "ok",
+        "baseline_wall_s": 0.5153,
+        "term_status": "ok",
+        "term_wall_s": 0.5153,
+        "wall_overhead_ratio": 1.0,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 17,
+          "terminating_functions": 13,
+          "total_wto_loops": 5,
+          "unreachable_wto_loops": 1,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 3,
+            "Unknown_non_affine": 2,
+            "Unknown_pointer_sentinel": 0,
+            "Unknown_data_dependent": 0,
+            "Unknown_unreduced_guard": 0,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_genann",
+        "family": "oscs",
+        "raw_loc": 1186,
+        "cil_statements": 1052,
+        "baseline_status": "ok",
+        "baseline_wall_s": 2.8709,
+        "term_status": "ok",
+        "term_wall_s": 2.9712,
+        "wall_overhead_ratio": 1.0349,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 93,
+          "terminating_functions": 91,
+          "total_wto_loops": 29,
+          "unreachable_wto_loops": 3,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 28,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 0,
+            "Unknown_data_dependent": 1,
+            "Unknown_unreduced_guard": 0,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "musl_string",
+        "family": "musl",
+        "raw_loc": 795,
+        "cil_statements": 540,
+        "baseline_status": "ok",
+        "baseline_wall_s": 0.5655,
+        "term_status": "ok",
+        "term_wall_s": 0.5653,
+        "wall_overhead_ratio": 0.9996,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 25,
+          "terminating_functions": 20,
+          "total_wto_loops": 21,
+          "unreachable_wto_loops": 4,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 15,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 2,
+            "Unknown_data_dependent": 2,
+            "Unknown_unreduced_guard": 2,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_libspng",
+        "family": "oscs",
+        "raw_loc": 4455,
+        "cil_statements": 3779,
+        "baseline_status": "ok",
+        "baseline_wall_s": 5.9775,
+        "term_status": "ok",
+        "term_wall_s": 6.0279,
+        "wall_overhead_ratio": 1.0084,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 72,
+          "terminating_functions": 61,
+          "total_wto_loops": 17,
+          "unreachable_wto_loops": 5,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 5,
+            "Unknown_non_affine": 1,
+            "Unknown_pointer_sentinel": 7,
+            "Unknown_data_dependent": 1,
+            "Unknown_unreduced_guard": 3,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "musl_math",
+        "family": "musl",
+        "raw_loc": 3090,
+        "cil_statements": 1808,
+        "baseline_status": "ok",
+        "baseline_wall_s": 3.0715,
+        "term_status": "ok",
+        "term_wall_s": 3.0709,
+        "wall_overhead_ratio": 0.9998,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 58,
+          "terminating_functions": 51,
+          "total_wto_loops": 24,
+          "unreachable_wto_loops": 6,
+          "wto_backgoto_loops": 1,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 14,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 0,
+            "Unknown_data_dependent": 0,
+            "Unknown_unreduced_guard": 6,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 4,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_x509_parser",
+        "family": "oscs",
+        "raw_loc": 9457,
+        "cil_statements": 3125,
+        "baseline_status": "ok",
+        "baseline_wall_s": 6.4788,
+        "term_status": "ok",
+        "term_wall_s": 6.5289,
+        "wall_overhead_ratio": 1.0077,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 100,
+          "terminating_functions": 68,
+          "total_wto_loops": 35,
+          "unreachable_wto_loops": 0,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 20,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 0,
+            "Unknown_data_dependent": 0,
+            "Unknown_unreduced_guard": 14,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 1,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_miniz",
+        "family": "oscs",
+        "raw_loc": 10846,
+        "cil_statements": 4081,
+        "baseline_status": "ok",
+        "baseline_wall_s": 50.6427,
+        "term_status": "ok",
+        "term_wall_s": 50.9843,
+        "wall_overhead_ratio": 1.0067,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 61,
+          "terminating_functions": 39,
+          "total_wto_loops": 136,
+          "unreachable_wto_loops": 6,
+          "wto_backgoto_loops": 4,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 23,
+            "Unknown_non_affine": 13,
+            "Unknown_pointer_sentinel": 23,
+            "Unknown_data_dependent": 4,
+            "Unknown_unreduced_guard": 44,
+            "Unknown_recursive": 25,
+            "Unknown_overflow_tainted": 4,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_mini_gmp",
+        "family": "oscs",
+        "raw_loc": 11706,
+        "cil_statements": 3876,
+        "baseline_status": "ok",
+        "baseline_wall_s": 2.6202,
+        "term_status": "ok",
+        "term_wall_s": 2.6705,
+        "wall_overhead_ratio": 1.0192,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 57,
+          "terminating_functions": 47,
+          "total_wto_loops": 14,
+          "unreachable_wto_loops": 1,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 8,
+            "Unknown_non_affine": 1,
+            "Unknown_pointer_sentinel": 1,
+            "Unknown_data_dependent": 1,
+            "Unknown_unreduced_guard": 3,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_papabench",
+        "family": "oscs",
+        "raw_loc": 12250,
+        "cil_statements": 3908,
+        "baseline_status": "ok",
+        "baseline_wall_s": 3.1721,
+        "term_status": "ok",
+        "term_wall_s": 3.2215,
+        "wall_overhead_ratio": 1.0156,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 68,
+          "terminating_functions": 56,
+          "total_wto_loops": 22,
+          "unreachable_wto_loops": 0,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 2,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 0,
+            "Unknown_data_dependent": 18,
+            "Unknown_unreduced_guard": 1,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 1
+          }
+        }
+      },
+      {
+        "id": "oscs_libyaml",
+        "family": "oscs",
+        "raw_loc": 16983,
+        "cil_statements": 16592,
+        "baseline_status": "ok",
+        "baseline_wall_s": 10.8389,
+        "term_status": "ok",
+        "term_wall_s": 10.9395,
+        "wall_overhead_ratio": 1.0093,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 53,
+          "terminating_functions": 46,
+          "total_wto_loops": 15,
+          "unreachable_wto_loops": 0,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 8,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 6,
+            "Unknown_data_dependent": 0,
+            "Unknown_unreduced_guard": 1,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "mbedtls_core",
+        "family": "mbedtls_tweetnacl",
+        "raw_loc": 22049,
+        "cil_statements": 5604,
+        "baseline_status": "ok",
+        "baseline_wall_s": 4.525,
+        "term_status": "ok",
+        "term_wall_s": 4.4246,
+        "wall_overhead_ratio": 0.9778,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 102,
+          "terminating_functions": 91,
+          "total_wto_loops": 46,
+          "unreachable_wto_loops": 3,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 35,
+            "Unknown_non_affine": 2,
+            "Unknown_pointer_sentinel": 7,
+            "Unknown_data_dependent": 2,
+            "Unknown_unreduced_guard": 0,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "freertos_kernel",
+        "family": "freertos",
+        "raw_loc": 29830,
+        "cil_statements": 2960,
+        "baseline_status": "ok",
+        "baseline_wall_s": 1.3184,
+        "term_status": "ok",
+        "term_wall_s": 1.3672,
+        "wall_overhead_ratio": 1.037,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 53,
+          "terminating_functions": 47,
+          "total_wto_loops": 12,
+          "unreachable_wto_loops": 1,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 10,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 1,
+            "Unknown_data_dependent": 1,
+            "Unknown_unreduced_guard": 0,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_chrony",
+        "family": "oscs",
+        "raw_loc": 39501,
+        "cil_statements": 8291,
+        "baseline_status": "ok",
+        "baseline_wall_s": 11.1402,
+        "term_status": "ok",
+        "term_wall_s": 11.3392,
+        "wall_overhead_ratio": 1.0179,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 40,
+          "terminating_functions": 29,
+          "total_wto_loops": 38,
+          "unreachable_wto_loops": 0,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 21,
+            "Unknown_non_affine": 1,
+            "Unknown_pointer_sentinel": 3,
+            "Unknown_data_dependent": 1,
+            "Unknown_unreduced_guard": 11,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 1,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      },
+      {
+        "id": "oscs_microstrain",
+        "family": "oscs",
+        "raw_loc": 51020,
+        "cil_statements": 4939,
+        "baseline_status": "ok",
+        "baseline_wall_s": 40.006,
+        "term_status": "ok",
+        "term_wall_s": 33.9014,
+        "wall_overhead_ratio": 0.8474,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 673,
+          "terminating_functions": 606,
+          "total_wto_loops": 219,
+          "unreachable_wto_loops": 0,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 64,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 5,
+            "Unknown_data_dependent": 149,
+            "Unknown_unreduced_guard": 0,
+            "Unknown_recursive": 0,
+            "Unknown_overflow_tainted": 0,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 1
+          }
+        }
+      },
+      {
+        "id": "sqlite_core_50k",
+        "family": "sqlite",
+        "raw_loc": 52650,
+        "cil_statements": 12162,
+        "baseline_status": "ok",
+        "baseline_wall_s": 3.8228,
+        "term_status": "ok",
+        "term_wall_s": 3.7725,
+        "wall_overhead_ratio": 0.9868,
+        "summary": {
+          "callgraph_acyclic": true,
+          "total_functions": 36,
+          "terminating_functions": 20,
+          "total_wto_loops": 57,
+          "unreachable_wto_loops": 7,
+          "wto_backgoto_loops": 0,
+          "acsl_variants_emitted": 0,
+          "verdict_counts": {
+            "Terminates": 25,
+            "Unknown_non_affine": 0,
+            "Unknown_pointer_sentinel": 1,
+            "Unknown_data_dependent": 2,
+            "Unknown_unreduced_guard": 3,
+            "Unknown_recursive": 23,
+            "Unknown_overflow_tainted": 3,
+            "Unknown_partial_analysis": 0,
+            "NonTerminating": 0
+          }
+        }
+      }
+    ]
+  }
+}
