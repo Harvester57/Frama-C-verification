@@ -582,3 +582,113 @@ def test_ocaml_feature_names_and_notes_hygiene() -> None:
         assert target.startswith(("./", "../")), f"non-explicit relative link '{target}' in NOTES.md"
         resolved = (vh_dir / target.split("#", 1)[0]).resolve()
         assert resolved.exists(), f"broken relative link '{target}' in NOTES.md -> {resolved}"
+
+
+def test_trained_heuristic_model_gbdt_block_and_hygiene() -> None:
+    model_path = REPO_ROOT / "dropin-integration" / "eva_plugins" / "verified_heuristics" / "heuristic_model.ml"
+    raw = model_path.read_bytes()
+    assert b"\r\n" not in raw, "CRLF found in heuristic_model.ml"
+    text = raw.decode("utf-8")
+    start = text.find(train_heuristics.BEGIN_MARKER)
+    end = text.find(train_heuristics.END_MARKER)
+    assert 0 <= start < end, "Missing Tier 1 GBDT markers in heuristic_model.ml"
+
+    block = text[start:end]
+    m_ver = re.search(r'let tier1_model_version : string = "([^"]+)"', block)
+    assert m_ver is not None, "Missing tier1_model_version in heuristic_model.ml"
+    assert m_ver.group(1).startswith("trained-"), f"Expected trained model version, got {m_ver.group(1)!r}"
+    assert "bootstrap-v1" not in block
+
+    for ctor in train_heuristics.OCAML_DOMAIN_CONSTRUCTOR.values():
+        assert f"head_domain = {ctor};" in block, f"Missing GBDT head for {ctor}"
+    assert "Split (" in block, "Trained GBDT block should contain learned decision tree splits"
+    for forbidden in ("Obj.magic", "assert false", " == "):
+        assert forbidden not in block, f"Forbidden OCaml construct {forbidden!r} in generated GBDT block"
+
+
+def test_weighted_gbdt_roc_auc_and_threshold_calibration() -> None:
+    samples = _synthetic_cross_project_samples()
+    cv = train_heuristics.evaluate_cross_project(
+        samples,
+        n_folds=3,
+        seed=42,
+        n_estimators=8,
+        max_depth=2,
+        learning_rate=0.2,
+        l2_reg=2.0,
+        min_child_weight=1.0,
+        pos_weight_cap=10.0,
+        calibrate_thresholds=True,
+    )
+    assert cv["pos_weight_cap"] == 10.0
+    assert cv["calibrate_thresholds"] is True
+    assert cv["gbdt"]["macro_roc_auc_active_domains"] >= 0.90
+    assert cv["linear_baseline"]["macro_roc_auc_active_domains"] >= 0.85
+    assert "calibrated_gbdt_thresholds" in cv
+    for dom in CANDIDATE_DOMAINS:
+        assert 0.0 < cv["calibrated_gbdt_thresholds"][dom] < 1.0
+
+
+def test_committed_cil_heuristics_dataset_and_eval_report_invariants() -> None:
+    ds_path = BENCH_DIR / "reports" / "cil_heuristics_dataset.json"
+    eval_path = BENCH_DIR / "reports" / "cil_heuristics_eval_report.json"
+    assert ds_path.exists(), f"missing {ds_path}"
+    assert eval_path.exists(), f"missing {eval_path}"
+    assert b"\r\n" not in ds_path.read_bytes(), "CRLF found in cil_heuristics_dataset.json"
+    assert b"\r\n" not in eval_path.read_bytes(), "CRLF found in cil_heuristics_eval_report.json"
+
+    ds = load_training_dataset(ds_path)
+    assert ds["metadata"]["network_mode"] == "none"
+    assert ds["metadata"]["target_count"] == 19
+    assert ds["sample_count"] == len(ds["samples"]) >= 2500
+    projects = {s["project_id"] for s in ds["samples"]}
+    assert len(projects) == 19
+
+    ev: dict[str, Any] = json.loads(eval_path.read_text(encoding="utf-8"))
+    assert ev["schema_version"] == "1.0"
+    assert ev["kind"] == "cil_heuristics_eval_report"
+    assert ev["metadata"]["network_mode"] == "none"
+    assert ev["metadata"]["target_count"] == 19
+    assert ev["metadata"]["config_count"] >= 8
+    assert len(ev["per_target"]) == 19
+
+    required_cfgs = {
+        "cvalue",
+        "eva-precision-1",
+        "eva-precision-2",
+        "eva-precision-3",
+        "full-domains-eva-no-multidim",
+        "full-domains-eva",
+        "tier0-apply",
+        "tier1-apply",
+    }
+    assert required_cfgs.issubset(set(ev["config_summaries"].keys()))
+    for tid, cfgs in ev["per_target"].items():
+        assert required_cfgs.issubset(set(cfgs.keys())), f"Missing required configs for {tid}"
+        t1_row = cfgs["tier1-apply"]
+        assert t1_row["heuristic"] is not None, f"Missing heuristic timing instrumentation on {tid}"
+        assert t1_row["heuristic"]["extract_ms"] >= 0.0
+        assert t1_row["heuristic"]["infer_ms"] >= 0.0
+
+    # Cross-project CV sanity (strict zero project leakage verified in fold summaries)
+    for cv_key in ("kfold_5", "lopo_19"):
+        cv = ev["cross_project_cv"][cv_key]
+        for fold in cv["folds"]:
+            assert set(fold["train_projects"]).isdisjoint(set(fold["test_projects"]))
+        assert cv["gbdt"]["macro_roc_auc_active_domains"] > 0.80
+
+    # Exit gates checks
+    eg = ev["exit_gates"]
+    t1 = ev["config_summaries"]["tier1-apply"]
+    fd = ev["config_summaries"]["full-domains-eva"]
+    assert eg["zero_ooms"] is True and t1["oom_count"] == 0
+    assert eg["strictly_fewer_timeouts_than_full_domains"] is True
+    assert t1["timeout_count"] < fd["timeout_count"]
+    assert eg["zero_unexplained_coverage_drop_with_alarm_drop"] is True
+    assert t1["unexplained_coverage_drop_count"] == 0
+    assert eg["median_wall_faster_than_full_domains"] is True
+    assert t1["median_wall_s_on_full_completing"] < fd["median_wall_s_on_full_completing"]
+    assert eg["retains_at_least_80pct_alarm_reductions"] is True
+    assert t1["alarm_reduction_retention_pct_raw"] >= 80.0
+    assert t1["alarm_reduction_retention_pct_capped"] >= 80.0
+    assert eg["all_gates_passed"] is True
