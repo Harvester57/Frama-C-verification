@@ -6578,7 +6578,7 @@
    "formula": "`fork_checkout.commit`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "f7bc386044"
+   "value": "a9c34e740b"
   },
   "liveness.coverage.frama_c": {
    "formula": "`frama_c` field",
@@ -6602,7 +6602,7 @@
    "formula": "first 12 digits of `manifest_digest`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "9f31cf40ddfa"
+   "value": "b092cf95afa5"
   },
   "liveness.coverage.modules": {
    "formula": "extracted interfaces listed by the manifest of the fork",
@@ -6615,6 +6615,18 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": 12
+  },
+  "liveness.coverage.second_run.call_counts_differing": {
+   "formula": "functions whose raw call counts differ between the two runs",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": 52
+  },
+  "liveness.coverage.second_run.functions_compared": {
+   "formula": "functions compared between the two runs",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": 12332
   },
   "liveness.coverage.sections_identical": {
    "formula": "sections of the fork assessment whose tallies equal those of the uninstrumented build",
@@ -6686,7 +6698,7 @@
    "formula": "`fork_checkout.commit`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "f7bc386044"
+   "value": "a9c34e740b"
   },
   "liveness.reason.C.absent": {
    "formula": "operations of the stages of which the fork holds no module",
@@ -7568,7 +7580,7 @@
    "formula": "applications of an extracted function",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 1240
+   "value": 1237
   },
   "liveness.wiring.callers": {
    "formula": "functions that call an extracted function",
@@ -7580,7 +7592,7 @@
    "formula": "sites flagged by a rule",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 1
+   "value": 0
   },
   "liveness.wiring.native": {
    "formula": "calling functions with a result that derives from no extracted call",

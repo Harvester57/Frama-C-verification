@@ -3127,7 +3127,11 @@
     "loaded_code": "any other frama-c process loading OCaml code from the command line (a probe)",
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
-   "second_run": null,
+   "second_run": {
+    "call_counts_differing": 52,
+    "functions_compared": 12332,
+    "taken_on": "2026-12-16"
+   },
    "suites": {
     "fc_certc": {
      "distinct_command_lines": {
@@ -3201,13 +3205,13 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "f7bc386044c47322935410713d708a55139738bc",
-    "origin_verified_main": "f7bc386044c47322935410713d708a55139738bc",
+    "commit": "a9c34e740ba4926878b79ab665186d211db4eb13",
+    "origin_verified_main": "a9c34e740ba4926878b79ab665186d211db4eb13",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "f7bc386044c47322935410713d708a55139738bc",
-    "origin_verified_main": "f7bc386044c47322935410713d708a55139738bc",
+    "commit": "a9c34e740ba4926878b79ab665186d211db4eb13",
+    "origin_verified_main": "a9c34e740ba4926878b79ab665186d211db4eb13",
     "tracked_changes": 0
    }
   },
@@ -3216,7 +3220,7 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "9f31cf40ddfa2975717fd51f301d9885c4852ac8b706d361004be94f2b6e4e35",
+  "manifest_digest": "b092cf95afa55a95438cdb748151b650f1363dfc5d40bb8d2993c45caaf2a3f2",
   "measured": true,
   "reasons": {
    "A1": {
@@ -3278,12 +3282,12 @@
     "unit_argument": "a call to an extracted function whose only argument is `()`"
    },
    "totals": {
-    "call_sites": 1240,
+    "call_sites": 1237,
     "extracted_functions_applied": 1008,
     "extracted_values_named": 1111,
-    "flagged_sites": 1,
+    "flagged_sites": 0,
     "flagged_sites_by_rule": {
-     "constant_arguments": 1,
+     "constant_arguments": 0,
      "constant_probe": 0,
      "dummy_identifier": 0,
      "identical_arms": 0,
@@ -3297,9 +3301,9 @@
      "synthetic_arguments": 0,
      "unit_argument": 0
     },
-    "functions_with_a_flagged_site": 1,
+    "functions_with_a_flagged_site": 0,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1419,
+    "references": 1416,
     "values_calling_an_extracted_function": 922,
     "values_returning_only_core_results": 533,
     "values_with_a_native_result": 389
