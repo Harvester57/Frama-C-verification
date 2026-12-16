@@ -1088,7 +1088,7 @@ index 6201d7d..191c254 100644
    let default_contents = Lmap.Bottom
    (* this works because, currently:
 diff --git a/src/kernel/services/abstract_interp/offsetmap.ml b/src/kernel/services/abstract_interp/offsetmap.ml
-index 6e8d1cc..9d44b25 100644
+index 6e8d1cc..f875bdd 100644
 --- a/src/kernel/services/abstract_interp/offsetmap.ml
 +++ b/src/kernel/services/abstract_interp/offsetmap.ml
 @@ -6,6 +6,8 @@
@@ -1465,15 +1465,15 @@ index 6e8d1cc..9d44b25 100644
 -    let v1' =
 -      extract_bits_and_stitch ~topify ~conflate_bottom:false
 -        ~offset ~size offset (rem1, modu1, v1) abs_max V.merge_neutral_element
+-    in
+-    let v2' =
+-      extract_bits_and_stitch ~topify ~conflate_bottom:false
+-        ~offset ~size offset (rem2, modu2, v2) abs_max V.merge_neutral_element
 +    let (rem, modu), v =
 +      OM_core.om_merge_node_decision vops_merge (Machine.little_endian ())
 +        OM_core.MergeNarrowReinterpret merge_v abs_min abs_max
 +        (rel_to_z rem1) modu1 v1 (rel_to_z rem2) modu2 v2
      in
--    let v2' =
--      extract_bits_and_stitch ~topify ~conflate_bottom:false
--        ~offset ~size offset (rem2, modu2, v2) abs_max V.merge_neutral_element
--    in
 -    Rel.zero, size, (merge_v size v1' v2': v)
 +    z_to_rel rem, modu, (v : v)
    ;;
@@ -1851,7 +1851,12 @@ index 6e8d1cc..9d44b25 100644
 -        | Base.Invalid | Base.Empty (* size > 0 *) -> Z.zero, Z.minus_one
 -        | Base.Known (b, e) | Base.Unknown (b, _, e) -> b, e
 -        | Base.Variable { Base.max_alloc } -> Z.zero, max_alloc
--      in
++      let res =
++        List.fold_left
++          (fun acc start_to ->
++             paste_slice_itv ~exact:exact_eff src stop_src start_to acc)
++          dst offs
+       in
 -      let aux start_to (acc_offsm, acc_success) =
 -        let stop_to = Z.pred (Z.add start_to size) in
 -        (* check if at least one access is possibly valid *)
@@ -1861,12 +1866,7 @@ index 6e8d1cc..9d44b25 100644
 -        else
 -          let exact = exact && not (Base.is_weak_validity validity) in
 -          paste_slice_itv ~exact src stop_src start_to acc_offsm, true
-+      let res =
-+        List.fold_left
-+          (fun acc start_to ->
-+             paste_slice_itv ~exact:exact_eff src stop_src start_to acc)
-+          dst offs
-       in
+-      in
 -      (* TODO: this should be improved if offsets if of the form [a..b]c%d
 -         with d >= size. In this case, the write do not overlap, and
 -         could be done in one run in the offsetmap itself, using a zipper *)
@@ -2255,7 +2255,7 @@ index 6e8d1cc..9d44b25 100644
  
    let range_covers_whole_type typ itvs =
      match project_singleton itvs with
-@@ -2814,43 +2574,108 @@ module Make_bitwise(V: sig
+@@ -2814,43 +2574,121 @@ module Make_bitwise(V: sig
  
    type intervals = Int_Intervals.intervals
  
@@ -2280,21 +2280,33 @@ index 6e8d1cc..9d44b25 100644
 +        (fold_offset (fun itv (v, _, _) acc -> (itv, v) :: acc)
 +           ~offset:Z.zero m [])
 +
-+  let of_bo (bo : V.t MC_core.bit_offsetmap) : t =
++  let coalesce_bo (bo : V.t MC_core.bit_offsetmap) : V.t MC_core.bit_offsetmap =
++    let rec loop acc lo hi v = function
++      | [] -> List.rev (((lo, hi), v) :: acc)
++      | ((lo2, hi2), v2) :: tl ->
++        if Z.equal (Z.succ hi) lo2 && V.equal v v2 then
++          loop acc lo hi2 v tl
++        else
++          loop (((lo, hi), v) :: acc) lo2 hi2 v2 tl
++    in
 +    match bo with
++    | [] | [ _ ] -> bo
++    | ((lo, hi), v) :: tl -> loop [] lo hi v tl
++
++  let of_bo (bo : V.t MC_core.bit_offsetmap) : t =
++    match coalesce_bo bo with
 +    | [] -> Empty
 +    | [ ((lo, hi), v) ] when lo =~ Z.zero ->
 +      interval_aux hi Rel.zero Z.one v
-+    | _ ->
++    | bo' ->
 +      let _, tree =
 +        List.fold_left
 +          (fun (co, acc) ((lo, hi), v) ->
 +             add_node ~min:lo ~max:hi Rel.zero Z.one v co acc)
-+          (Z.zero, Empty) bo
++          (Z.zero, Empty) bo'
 +      in
 +      tree
- 
--  let v_size_mod v = (v, Z.one, Rel.zero)
++
 +  let to_mc_itvs (itvs : Int_Intervals.t) : MC_core.int_intervals =
 +    match Int_Intervals.to_om_itvs itvs with
 +    | OM_core.IItvBot -> MC_core.IItvBot
@@ -2321,7 +2333,8 @@ index 6e8d1cc..9d44b25 100644
 +  let of_mc_opt = function
 +    | None -> `Bottom
 +    | Some v -> `Value v
-+
+ 
+-  let v_size_mod v = (v, Z.one, Rel.zero)
 +  let of_mc_ob = function
 +    | MC_core.Bottom -> `Bottom
 +    | MC_core.Value bo' -> `Value (of_bo bo')
@@ -2389,7 +2402,7 @@ index 6e8d1cc..9d44b25 100644
  
    module V_Hashtbl = Hashtbl.Make(V)
  
-@@ -2919,7 +2744,7 @@ module Make_bitwise(V: sig
+@@ -2919,7 +2757,7 @@ module Make_bitwise(V: sig
      if !first then Format.fprintf fmt "%s@ %t" sep Unicode.pp_empty_set;
      Format.fprintf fmt "@]"
  
