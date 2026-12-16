@@ -1,0 +1,507 @@
+{
+  "comment": "Live Frama-C -eva reproducers, controls, and UB-clean executions for logic-eval-ext-verified.",
+  "defects": [
+    {
+      "id": "live_freeable_ignores_free",
+      "github_issue": 127,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_freeable_ignores_free.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "postcondition 'not_freeable' got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Post-condition 'not_freeable'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "var_freeable_ignores_free_at_pre.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'fr' (\"var_freeable_ignores_free_at_pre.c\", line 5)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'fr_here' (\"var_freeable_ignores_free_at_pre.c\", line 8)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_freeable_ignores_free.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Post-condition 'still_freeable'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_freeable_ignores_free.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 1
+            }
+          ]
+        },
+        {
+          "file": "var_freeable_ignores_free_at_pre.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_extremum_real_empty_range_crash",
+      "github_issue": 128,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_extremum_real_empty_range_crash.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error"
+            },
+            {
+              "kind": "contains",
+              "text": "ival.ml"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_extremum_real_empty_range_crash.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'n3' (\"ctrl_extremum_real_empty_range_crash.c\", line 5)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'n9' (\"ctrl_extremum_real_empty_range_crash.c\", line 7)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_extremum_real_empty_range_crash.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_offsm_under_interval_misaligned",
+      "github_issue": 129,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_offsm_under_interval_misaligned.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'p1' (\"repro_offsm_under_interval_misaligned.c\", line 6)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "var_offsm_under_interval_misaligned_stride.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'k1' (\"var_offsm_under_interval_misaligned_stride.c\", line 7)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_offsm_under_interval_misaligned.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Check 'q1' (\"ctrl_offsm_under_interval_misaligned.c\", line 6)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_offsm_under_interval_misaligned.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_from_verify_under_assigns_zone",
+      "github_issue": 123,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-from-verify-assigns",
+            "repro_from_verify_under_assigns_zone.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Froms (\"repro_from_verify_under_assigns_zone.c\", line 4)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-from-verify-assigns",
+            "var_from_verify_under_assigns_zone_array.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Froms (\"var_from_verify_under_assigns_zone_array.c\", line 5)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-from-verify-assigns",
+            "ctrl_from_verify_under_assigns_zone.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "cannot validate direct and indirect dependencies"
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Froms (\"ctrl_from_verify_under_assigns_zone.c\", line 4)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_from_verify_under_assigns_zone.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_use_spec_post_valid_without_hyps",
+      "github_issue": 124,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-use-spec",
+            "f",
+            "repro_use_spec_post_valid_without_hyps.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Post-condition (\"repro_use_spec_post_valid_without_hyps.c\", line 4)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_use_spec_post_valid_without_hyps.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "postcondition got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Post-condition (\"repro_use_spec_post_valid_without_hyps.c\", line 4)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_use_spec_post_valid_without_hyps.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_per_behavior_unknown_assumes_active",
+      "github_issue": 125,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_per_behavior_unknown_assumes_active.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "behavior never: precondition got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Pre-condition for 'never' (\"repro_per_behavior_unknown_assumes_active.c\", line 5)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-use-spec",
+            "f",
+            "var_per_behavior_unknown_assumes_active_ens.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Post-condition for 'never' (\"var_per_behavior_unknown_assumes_active_ens.c\", line 5)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_per_behavior_unknown_assumes_active.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Pre-condition for 'never' (\"ctrl_per_behavior_unknown_assumes_active.c\", line 5)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-use-spec",
+            "f",
+            "var_per_behavior_unknown_assumes_active_ens_ctrl.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Post-condition for 'never' (\"var_per_behavior_unknown_assumes_active_ens_ctrl.c\", line 5)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "var_per_behavior_unknown_assumes_active_ens.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_for_behavior_annot_raw_status",
+      "github_issue": 126,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_for_behavior_annot_raw_status.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Assertion for 'never' (\"repro_for_behavior_annot_raw_status.c\", line 8)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_for_behavior_annot_raw_status.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[    -    ] Assertion (\"ctrl_for_behavior_annot_raw_status.c\", line 8)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_for_behavior_annot_raw_status.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

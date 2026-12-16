@@ -1,0 +1,372 @@
+{
+  "comment": "Live Frama-C -rte reproducers, controls, and UB-clean executions for rte-verified.",
+  "defects": [
+    {
+      "id": "bug_f2i_typedef_dst",
+      "github_issue": 192,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "bug_f2i_typedef_dst.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "myint f1(double d) { myint __retres; __retres = (myint)d; return __retres; }"
+            },
+            {
+              "kind": "absent",
+              "text": "float_to_int"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "ctrl_f2i_typedef_dst.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert rte: float_to_int: d < 2147483648;"
+            },
+            {
+              "kind": "contains",
+              "text": "assert rte: float_to_int: -2147483649 < d;"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_f2i_enum_dst",
+      "github_issue": 193,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "bug_f2i_enum_dst.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "enum E f4(double d) { enum E __retres; __retres = (enum E)d; return __retres; }"
+            },
+            {
+              "kind": "absent",
+              "text": "float_to_int"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "ctrl_f2i_enum_dst.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert rte: float_to_int: d < 4294967296;"
+            },
+            {
+              "kind": "contains",
+              "text": "assert rte: float_to_int: -1 < d;"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_f2i_real_arith_pred",
+      "github_issue": 194,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "repro_f2i_real_arith_pred_wp.c",
+            "-print",
+            "-then",
+            "-wp",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "-wp-cache",
+            "none",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert rte: float_to_int: a + 64.0f < 2147483648;"
+            },
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'rte,float_to_int'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "ctrl_f2i_real_arith_pred_wp.c",
+            "-print",
+            "-then",
+            "-wp",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "-wp-cache",
+            "none",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert rte: float_to_int: t < 2147483648;"
+            },
+            {
+              "kind": "not_all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Assertion 'rte,float_to_int'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_f2i_real_arith_pred.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "fin32=1 ovf32=1 ovf64=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_zero_length_var_unguarded",
+      "github_issue": 195,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-machdep",
+            "gcc_x86_64",
+            "-no-unicode",
+            "bug_zero_length_var_unguarded.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "/*@ assert rte: index_bound: 0 <= i; */ __retres = a[i];"
+            },
+            {
+              "kind": "absent",
+              "text": "mem_access"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-machdep",
+            "gcc_x86_64",
+            "-no-unicode",
+            "ctrl_zero_length_var_unguarded.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert rte: mem_access: \\valid_read(&p->a[i]);"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_shift_trivial_false_invalid",
+      "github_issue": 196,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "bug_shift_trivial_false_invalid.c",
+            "-print",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "guaranteed RTE: assert signed_overflow: 2147483647 << 0 <= 2147483647;"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Assertion 'rte,signed_overflow' (\"bug_shift_trivial_false_invalid.c\", line 8)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "ctrl_shift_trivial_false_invalid.c",
+            "-print",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "r = 1073741824 << 0;"
+            },
+            {
+              "kind": "absent",
+              "text": "guaranteed RTE"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_shift_trivial_false_invalid.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "2147483647 4294967295"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_shift_trivial_zoverflow_crash",
+      "github_issue": 197,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "bug_shift_trivial_zoverflow_crash.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error (Z.Overflow)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "bug_shift_trivial_zoverflow_crash_int.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error (Z.Overflow)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-rte",
+            "-no-unicode",
+            "ctrl_shift_trivial_zoverflow_crash.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "guaranteed RTE: assert shift: 0 <= 64 < 32;"
+            },
+            {
+              "kind": "absent",
+              "text": "Unexpected error"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    }
+  ]
+}

@@ -1,0 +1,809 @@
+{
+  "comment": "Live Frama-C -eva reproducers, controls, and UB-clean executions for logic-eval-verified.",
+  "defects": [
+    {
+      "id": "live_bnot_unsigned_etype",
+      "github_issue": 82,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_bnot_unsigned_etype.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assertion 'neg' got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "NON TERMINATING FUNCTION"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_bnot_unsigned_etype.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'neg' (\"ctrl_bnot_unsigned_etype.c\", line 7)"
+            },
+            {
+              "kind": "absent",
+              "text": "NON TERMINATING"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_bnot_unsigned_etype.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "neg=1 reached=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_nexists_positive_reduce",
+      "github_issue": 83,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_nexists_positive_reduce.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "check 'c' got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'wrong' (\"repro_nexists_positive_reduce.c\", line 7)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_nexists_positive_reduce.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c' (\"ctrl_nexists_positive_reduce.c\", line 6)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_nexists_positive_reduce.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "x=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_not_aligned_reduce",
+      "github_issue": 84,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_not_aligned_reduce.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "check 'c' got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'wrong' (\"repro_not_aligned_reduce.c\", line 8)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_not_aligned_reduce.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c' (\"ctrl_not_aligned_reduce.c\", line 7)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_not_aligned_reduce.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "off=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_subset_maybe_empty",
+      "github_issue": 85,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_subset_maybe_empty.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Check 'c1' (\"repro_subset_maybe_empty.c\", line 7)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Check 'c2' (\"repro_subset_maybe_empty.c\", line 8)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'wrong1' (\"repro_subset_maybe_empty.c\", line 9)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'wrong2' (\"repro_subset_maybe_empty.c\", line 10)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_subset_maybe_empty.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c1' (\"ctrl_subset_maybe_empty.c\", line 6)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c2' (\"ctrl_subset_maybe_empty.c\", line 7)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_subset_maybe_empty.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "n=5 m=-1 x=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_not_initialized_aggregate",
+      "github_issue": 86,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_not_initialized_aggregate.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "NON TERMINATING FUNCTION"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_not_initialized_aggregate.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[    -    ] Assertion 'a' (\"ctrl_not_initialized_aggregate.c\", line 7)"
+            },
+            {
+              "kind": "absent",
+              "text": "NON TERMINATING"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_not_initialized_aggregate.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "reached=1 a=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_bool_cast_noop",
+      "github_issue": 87,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_bool_cast_noop.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Check 'c1' (\"repro_bool_cast_noop.c\", line 4)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'wrong' (\"repro_bool_cast_noop.c\", line 5)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_bool_cast_noop.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c1' (\"ctrl_bool_cast_noop.c\", line 4)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_bool_cast_noop.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "b=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_block_length_etype_crash",
+      "github_issue": 88,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_block_length_etype_crash.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error"
+            },
+            {
+              "kind": "contains",
+              "text": "eval_terms.ml"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_block_length_etype_crash.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c' (\"ctrl_block_length_etype_crash.c\", line 5)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_block_length_etype_crash.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "rem=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_float_to_int_cast_range",
+      "github_issue": 89,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_float_to_int_cast_range.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c' (\"repro_float_to_int_cast_range.c\", line 7)"
+            },
+            {
+              "kind": "contains",
+              "text": "0 alarms generated by the analysis."
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_float_to_int_cast_range.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[    -    ] Check 'c' (\"ctrl_float_to_int_cast_range.c\", line 5)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_float_to_int_cast_range.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "trunc=3000000000 wrapped=-1294967296"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_integer_var_real_narrow_crash",
+      "github_issue": 90,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_integer_var_real_narrow_crash.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error"
+            },
+            {
+              "kind": "contains",
+              "text": "ival.ml"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_integer_var_real_narrow_crash.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c' (\"ctrl_integer_var_real_narrow_crash.c\", line 3)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_integer_var_real_narrow_crash.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_valid_const_empty",
+      "github_issue": 91,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_valid_const_empty.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Check 'c1' (\"repro_valid_const_empty.c\", line 5)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'wrong' (\"repro_valid_const_empty.c\", line 6)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_valid_const_empty.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c1' (\"ctrl_valid_const_empty.c\", line 5)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_valid_const_empty.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "x=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_valid_label_ignored",
+      "github_issue": 92,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_valid_label_ignored.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c' (\"repro_valid_label_ignored.c\", line 10)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_valid_label_ignored.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c' (\"ctrl_valid_label_ignored.c\", line 7)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_valid_label_ignored.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "r=2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_inactive_behavior_invalid",
+      "github_issue": 125,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_inactive_behavior_invalid.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "postcondition got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Post-condition for 'never' (\"repro_inactive_behavior_invalid.c\", line 6)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_inactive_behavior_invalid.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Post-condition for 'never' (\"ctrl_inactive_behavior_invalid.c\", line 5)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_inactive_behavior_invalid.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "r=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_comprehension_under_separated",
+      "github_issue": 94,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "repro_comprehension_under_separated.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Check 'c' (\"repro_comprehension_under_separated.c\", line 6)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'wrong' (\"repro_comprehension_under_separated.c\", line 7)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctrl_comprehension_under_separated.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'c' (\"ctrl_comprehension_under_separated.c\", line 6)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_comprehension_under_separated.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "c=0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

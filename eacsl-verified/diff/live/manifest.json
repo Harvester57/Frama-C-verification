@@ -1,0 +1,537 @@
+{
+  "comment": "Live frama-c -e-acsl CLI reproducers and controls for eacsl-verified codegen and crash defects. Runtime-only C library defects (bug_initialized_empty_range, bug_runtime_shadow_misaligned) require linking share/e-acsl via e-acsl-gcc.sh and are omitted here.",
+  "defects": [
+    {
+      "id": "bug_float_literal_trunc",
+      "github_issue": 182,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_float_literal_trunc.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "__e_acsl_assert((double)f != 0.10000000149,& __gen_e_acsl_assert_data);"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_float_literal_trunc_pi.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "__e_acsl_assert(p != 3.14159265359,& __gen_e_acsl_assert_data);"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "ctrl_float_literal_trunc.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "__e_acsl_assert((double)f != 0.5,& __gen_e_acsl_assert_data);"
+            },
+            {
+              "kind": "absent",
+              "text": "0.10000000149"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_tif_register_unguarded",
+      "github_issue": 184,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_tif_register_unguarded.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "else __gen_e_acsl_if = 0; __e_acsl_assert_register_int(& __gen_e_acsl_assert_data,\"*p\",0,*p);"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_tif_register_unguarded_let.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "__gen_e_acsl_if = __gen_e_acsl_l; } __e_acsl_assert_register_int(& __gen_e_acsl_assert_data,\"x\",0,x); __e_acsl_assert_register_int(& __gen_e_acsl_assert_data,\"l\",0, __gen_e_acsl_l);"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_tif_register_unguarded_oob.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "else __gen_e_acsl_if = 0; __e_acsl_assert_register_int(& __gen_e_acsl_assert_data,\"t[i]\",0,t[i]);"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "ctrl_tif_register_unguarded.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "int *p = & x;"
+            },
+            {
+              "kind": "contains",
+              "text": "__e_acsl_assert(__gen_e_acsl_if == 0,& __gen_e_acsl_assert_data);"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_range_size_stale_n2",
+      "github_issue": 185,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_range_size_stale_n2.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "(__e_acsl_mpz_struct const *)(-4611686018427387905L)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "ctrl_range_size_stale_n2.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "__gen_e_acsl_size = 4L * ((long)(hi - 0) + 1L);"
+            },
+            {
+              "kind": "absent",
+              "text": "__e_acsl_mpz_struct const *"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_quantif_guard_stale_bound",
+      "github_issue": 186,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_quantif_guard_stale_bound.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "(__e_acsl_mpz_struct const *)(9223372036854775807UL - 1UL)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_quantif_guard_stale_bound_crash.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Frama-C aborted: internal error (Cil.mkBinOp: typing expression '__gen_e_acsl_i > 0UL' failed"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "ctrl_quantif_guard_stale_bound.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "if (__gen_e_acsl_i <= 10L) ; else break;"
+            },
+            {
+              "kind": "absent",
+              "text": "__gmpz_cmp"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_real_cast_arith_crash",
+      "github_issue": 187,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_real_cast_arith_crash.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error"
+            },
+            {
+              "kind": "contains",
+              "text": "translate_terms.ml"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "ctrl_real_cast_arith_crash.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "__e_acsl_assert(a == 1,& __gen_e_acsl_assert_data);"
+            },
+            {
+              "kind": "absent",
+              "text": "Unexpected error"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_ull_bitfield_gmp_crash",
+      "github_issue": 188,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_ull_bitfield_gmp_crash.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Frama-C aborted: internal error (Taking the address of a bitfield with &[ s.a ])"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "ctrl_ull_bitfield_gmp_crash.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "__e_acsl_assert(s.a + 1UL == 6UL,& __gen_e_acsl_assert_data);"
+            },
+            {
+              "kind": "absent",
+              "text": "Taking the address of a bitfield"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_rem_int_min_overflow",
+      "github_issue": 189,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_rem_int_min_overflow.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "int volatile vy = -1;"
+            },
+            {
+              "kind": "contains",
+              "text": "__e_acsl_assert(x % y == 0,& __gen_e_acsl_assert_data);"
+            },
+            {
+              "kind": "absent",
+              "text": "__gmpz_"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "ctrl_rem_int_min_overflow.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "int volatile vy = -3;"
+            },
+            {
+              "kind": "contains",
+              "text": "__e_acsl_assert(x % y == -2,& __gen_e_acsl_assert_data);"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_exists_conjunct_dropped",
+      "github_issue": 191,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_exists_conjunct_dropped.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "if (__gen_e_acsl_i <= 1) ; else break; if (! (__gen_e_acsl_i >= 0)) ; else {"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "bug_exists_conjunct_dropped_paren.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "if (__gen_e_acsl_i <= 3) ; else break; if (! (x5 >= __gen_e_acsl_i)) ; else {"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-e-acsl",
+            "ctrl_exists_conjunct_dropped.c",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "if (! (__gen_e_acsl_i == 100)) ; else {"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    }
+  ]
+}
