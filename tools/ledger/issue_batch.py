@@ -8,7 +8,9 @@ The plan is computed from the committed ledger and the issues as GitHub has them
 
 - labels: every issue of `ledger/issues.json` gets exactly the `evidence:*`, `reach:*` and `impact:*`
   labels the ledger computes for it (`labels`), and loses any other label of those three families;
-- `soundness`: removed from every issue whose computed impact is not `soundness`. It is never added;
+- `soundness`: carried on an issue exactly when the ledger computes the impact `soundness` for it
+  (removed when another impact or none is computed; restored when a case later computes `soundness`,
+  never added by hand);
 - `unconfirmed`: an open issue carries it exactly when the ledger does not confirm the issue;
 - taxonomy: every label of the enums of `ledger/schema/defect.json` that the repository lacks is created,
   with `unconfirmed` when the plan uses it;
@@ -157,14 +159,16 @@ def plan(
         have_family = {lb for lb in have if lb.startswith(FAMILIES)}
         add = sorted(want_family - have_family)
         remove = sorted(have_family - want_family)
-        if "soundness" in have and not entry["soundness"]:
+        if entry["soundness"] and "soundness" not in have:
+            add.append("soundness")
+        elif "soundness" in have and not entry["soundness"]:
             remove.append("soundness")
         if "unconfirmed" not in skip and issue["state"] == "OPEN":
             if not entry["confirmed"] and "unconfirmed" not in have:
                 add.append("unconfirmed")
             elif entry["confirmed"] and "unconfirmed" in have:
                 remove.append("unconfirmed")
-        assert "soundness" not in add
+        assert ("soundness" in add) <= bool(entry["soundness"])
         action: dict[str, Any] = {}
         if add:
             action["add"] = sorted(add)
@@ -223,6 +227,7 @@ def plan(
             "issues_with_an_action": len(actions),
             "label_additions": sum(len(a.get("add", [])) for a in actions.values()),
             "label_removals": sum(len(a.get("remove", [])) for a in actions.values()),
+            "soundness_added": sum("soundness" in a.get("add", []) for a in actions.values()),
             "soundness_removed": sum("soundness" in a.get("remove", []) for a in actions.values()),
             "unconfirmed_added": sum("unconfirmed" in a.get("add", []) for a in actions.values()),
             "unconfirmed_removed": sum("unconfirmed" in a.get("remove", []) for a in actions.values()),

@@ -351,6 +351,23 @@ def test_the_batch_plan_removes_soundness_only_where_the_ledger_does_not_compute
     assert issue_batch.plan(_data(), after)["actions"] == {}
 
 
+def test_the_batch_plan_restores_soundness_when_ledger_computes_it() -> None:
+    live: dict[str, Any] = {
+        "issues": [
+            {"number": 1, "state": "OPEN", "labels": ["bug", "unconfirmed"], "body": "One."},
+            {"number": 2, "state": "OPEN", "labels": ["bug", "soundness"], "body": "Two."},
+        ],
+        "labels": ["bug", "soundness", "unconfirmed", "evidence:cli", "reach:default", "impact:soundness"],
+    }
+    result = issue_batch.plan(_data(), live, ("bodies", "closures"))
+    assert result["actions"]["1"]["add"] == ["evidence:cli", "impact:soundness", "reach:default", "soundness"]
+    assert result["actions"]["1"]["remove"] == ["unconfirmed"]
+    assert result["actions"]["2"]["remove"] == ["soundness"]
+    assert result["totals"]["soundness_added"] == 1
+    assert result["totals"]["soundness_removed"] == 1
+    assert result["totals"]["counts_equal_after"] is True
+
+
 def test_the_batch_plan_leaves_out_the_kinds_it_is_told_to_skip() -> None:
     live: dict[str, Any] = {
         "issues": [
