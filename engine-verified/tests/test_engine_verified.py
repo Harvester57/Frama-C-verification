@@ -28,6 +28,21 @@ ENGINE_V_FILES: tuple[str, ...] = (
     "ClightBridge.v",
     "NegativeWitnesses.v",
     "Extract.v",
+    "ExtractDiff.v",
+)
+
+FRAMAC_FACING_ENGINE_OPS: tuple[str, ...] = (
+    "api_as_none",
+    "api_as_all",
+    "api_as_is_empty",
+    "api_as_only_true",
+    "api_as_singleton",
+    "api_as_set",
+    "api_as_union",
+    "api_as_inter",
+    "api_as_combine",
+    "api_as_status_narrow",
+    "api_as_find",
 )
 
 SIBLING_DOMAINS: tuple[str, ...] = (
@@ -315,7 +330,7 @@ def _line_count(path: Path) -> int:
 
 
 def _mli_api_values() -> list[str]:
-    mli = (ROCQ_DIR / "extracted" / "engine_core_rocq.mli").read_text(encoding="utf-8")
+    mli = (ROCQ_DIR / "extracted" / "engine_diff_rocq.mli").read_text(encoding="utf-8")
     return [op for op in re.findall(r"^val (api_[A-Za-z0-9_]+)\s*:", mli, re.M) if op != "api_exported_ops"]
 
 
@@ -331,9 +346,9 @@ def _decode_extracted_positive(expr: str) -> int:
 
 
 def _extracted_api_exported_ops() -> int:
-    ml = (ROCQ_DIR / "extracted" / "engine_core_rocq.ml").read_text(encoding="utf-8")
+    ml = (ROCQ_DIR / "extracted" / "engine_diff_rocq.ml").read_text(encoding="utf-8")
     m = re.search(r"^let api_exported_ops\s*=(.*?)(?=^let |\Z)", ml, re.M | re.S)
-    assert m, "engine_core_rocq.ml does not define api_exported_ops"
+    assert m, "engine_diff_rocq.ml does not define api_exported_ops"
     return _decode_extracted_positive(m.group(1))
 
 
@@ -486,7 +501,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
 
     diff_summary = rdata["diff_report"]
     assert diff_summary["status"] == "passed"
-    assert diff_summary["frama_c_version"] == "34.0~beta"
+    assert diff_summary["frama_c_version"].startswith(("34.0~beta", "35.0~~dev"))
     assert sorted(diff_summary["known_bug_ids"]) == sorted(CONFIRMED_BUG_IDS)
 
     cc_bridge = rdata["clight_bridge"]
@@ -502,7 +517,13 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     assert isinstance(composition, dict)
     assert composition["sibling_theories"] == list(SIBLING_THEORIES)
     assert sorted(rdata["extracted_files"]) == sorted(
-        ["extracted/engine_core_rocq.ml", "extracted/engine_core_rocq.mli", *SHARED_SHIM_FILES]
+        [
+            "extracted/engine_core_rocq.ml",
+            "extracted/engine_core_rocq.mli",
+            "extracted/engine_diff_rocq.ml",
+            "extracted/engine_diff_rocq.mli",
+            *SHARED_SHIM_FILES,
+        ]
     )
 
 
@@ -534,7 +555,7 @@ def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     assert data["schema_version"] == 1
     assert data["status"] == "passed"
     assert data["passed"] is True
-    assert data["frama_c_version"] == "34.0~beta"
+    assert data["frama_c_version"].startswith(("34.0~beta", "35.0~~dev"))
     assert data["ocaml_version"] == "5.5.2"
     assert data["engine_core_failure_samples"] == []
     assert data["framac_unexplained_samples"] == []
@@ -636,6 +657,8 @@ def test_prototype_layout_and_required_files() -> None:
         *(f"rocq/{name}" for name in SHARED_SHIM_FILES),
         "rocq/extracted/engine_core_rocq.ml",
         "rocq/extracted/engine_core_rocq.mli",
+        "rocq/extracted/engine_diff_rocq.ml",
+        "rocq/extracted/engine_diff_rocq.mli",
         "rocq/verify.sh",
         "rocq/rocq_report.json",
         "diff/c99_engine_oracle.c",
@@ -801,9 +824,11 @@ def test_every_theorem_is_under_print_assumptions() -> None:
 
 @pytest.mark.unit
 def test_extracted_ocaml_hygiene() -> None:
-    extracted_ml = ROCQ_DIR / "extracted" / "engine_core_rocq.ml"
-    extracted_mli = ROCQ_DIR / "extracted" / "engine_core_rocq.mli"
-    for path in (extracted_ml, extracted_mli):
+    core_ml = ROCQ_DIR / "extracted" / "engine_core_rocq.ml"
+    core_mli = ROCQ_DIR / "extracted" / "engine_core_rocq.mli"
+    diff_ml = ROCQ_DIR / "extracted" / "engine_diff_rocq.ml"
+    diff_mli = ROCQ_DIR / "extracted" / "engine_diff_rocq.mli"
+    for path in (core_ml, core_mli, diff_ml, diff_mli):
         code = _strip_ocaml_comments(path.read_text(encoding="utf-8"))
         assert "Obj.magic" not in code, f"{path.name} must not contain Obj.magic"
         assert "assert false" not in code, f"{path.name} must not contain assert false"
@@ -811,24 +836,26 @@ def test_extracted_ocaml_hygiene() -> None:
         assert ":=" not in code, f"{path.name} must not use mutable assignment (:=)"
         assert not re.search(r"\bref\b", code), f"{path.name} must not use mutable refs"
         assert not re.search(r"\bmutable\b", code), f"{path.name} must not declare mutable fields"
-    ml_code = _strip_ocaml_comments(extracted_ml.read_text(encoding="utf-8"))
-    unsafe = sorted(set(re.findall(r"\b(Obj|Unix|Sys|Marshal|Printf|Format|Hashtbl|Array|Bytes)\.", ml_code)))
-    assert not unsafe, f"Extracted code references runtime modules outside the pure core: {unsafe}"
-    assert "Zarith_shim." in ml_code
+    for ml_path in (core_ml, diff_ml):
+        ml_code = _strip_ocaml_comments(ml_path.read_text(encoding="utf-8"))
+        unsafe = sorted(set(re.findall(r"\b(Obj|Unix|Sys|Marshal|Printf|Format|Hashtbl|Array|Bytes)\.", ml_code)))
+        assert not unsafe, f"{ml_path.name} references runtime modules outside the pure core: {unsafe}"
+        assert "Zarith_shim." in ml_code
+    ml_code = _strip_ocaml_comments(diff_ml.read_text(encoding="utf-8"))
     assert "Float_shim." in ml_code
     direct = set(re.findall(r"\b(?:Stdlib|Q)\.[A-Za-z0-9_.]+", ml_code))
     assert direct == ALLOWED_DIRECT_RUNTIME_REFS, f"Unexpected direct runtime references: {sorted(direct)}"
     # Zero legacy Stdlib.ldexp / Q.* / B2BSN finite-float conversion or float pruning stubs.
-    assert "Stdlib.ldexp" not in ml_code, "engine_core_rocq.ml must not use Stdlib.ldexp"
-    assert "Q.to_float" not in ml_code, "engine_core_rocq.ml must not use Q.to_float"
-    assert "Q.of_bigint" not in ml_code, "engine_core_rocq.ml must not use Q.of_bigint"
-    assert "Q.to_int" not in ml_code, "engine_core_rocq.ml must not use Q.to_int"
-    assert "Stdlib.Float.neg" not in ml_code, "engine_core_rocq.ml must not use Stdlib.Float.neg"
-    assert "b2BSN" not in ml_code, "Binary.B2BSN must be unreachable in engine_core_rocq.ml"
+    assert "Stdlib.ldexp" not in ml_code, "engine_diff_rocq.ml must not use Stdlib.ldexp"
+    assert "Q.to_float" not in ml_code, "engine_diff_rocq.ml must not use Q.to_float"
+    assert "Q.of_bigint" not in ml_code, "engine_diff_rocq.ml must not use Q.of_bigint"
+    assert "Q.to_int" not in ml_code, "engine_diff_rocq.ml must not use Q.to_int"
+    assert "Stdlib.Float.neg" not in ml_code, "engine_diff_rocq.ml must not use Stdlib.Float.neg"
+    assert "b2BSN" not in ml_code, "Binary.B2BSN must be unreachable in engine_diff_rocq.ml"
     assert "(fun _ _ _ -> Float_shim.f_nan)" not in ml_code, "B754_finite stub must not appear"
     assert "(fun _ _ _ _ _ -> Float_shim.f_nan)" not in ml_code, "binary_float match stub must not appear"
     assert "bits_of_b64" in ml_code and "bits_of_b32" in ml_code, (
-        "Expected Rocq-extracted Flocq Bits.bits_of_b64 / bits_of_b32 in engine_core_rocq.ml"
+        "Expected Rocq-extracted Flocq Bits.bits_of_b64 / bits_of_b32 in engine_diff_rocq.ml"
     )
 
 
@@ -840,13 +867,23 @@ def test_api_surface_is_counted_consistently() -> None:
     assert len(set(mli_values)) == len(mli_values)
     assert sorted(mli_values) == sorted(REQUIRED_ENGINE_OPS + SIBLING_API_VALUES_IN_CLOSURE)
 
+    core_mli = (ROCQ_DIR / "extracted" / "engine_core_rocq.mli").read_text(encoding="utf-8")
+    core_api_values = re.findall(r"^val (api_[A-Za-z0-9_]+)\s*:", core_mli, re.M)
+    assert sorted(core_api_values) == sorted(FRAMAC_FACING_ENGINE_OPS)
+
     exported = _extracted_api_exported_ops()
     assert exported == len(REQUIRED_ENGINE_OPS)
 
     extract_src = _rocq_source("Extract.v")
     extraction = re.search(r'Extraction "engine_core_rocq\.ml"(.*?)\.\s*\Z', extract_src, re.S)
     assert extraction, "Extract.v has no Extraction command for engine_core_rocq.ml"
-    listed = re.findall(r"\bEngineApi\.(api_[A-Za-z0-9_]+)", extraction.group(1))
+    listed_core = re.findall(r"\bEngineApi\.(api_[A-Za-z0-9_]+)", extraction.group(1))
+    assert sorted(listed_core) == sorted(FRAMAC_FACING_ENGINE_OPS)
+
+    extract_diff_src = _rocq_source("ExtractDiff.v")
+    extraction_diff = re.search(r'Extraction "engine_diff_rocq\.ml"(.*?)\.\s*\Z', extract_diff_src, re.S)
+    assert extraction_diff, "ExtractDiff.v has no Extraction command for engine_diff_rocq.ml"
+    listed = re.findall(r"\bEngineApi\.(api_[A-Za-z0-9_]+)", extraction_diff.group(1))
     assert sorted(listed) == sorted((*REQUIRED_ENGINE_OPS, "api_exported_ops"))
 
     api_src = _rocq_source("EngineApi.v")
@@ -857,7 +894,7 @@ def test_api_surface_is_counted_consistently() -> None:
         assert not re.search(rf"^\s*Definition\s+{op}\b", api_src, re.M)
 
     probe_src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
-    assert "module E = Engine_core_rocq" in probe_src
+    assert "module E = Engine_diff_rocq" in probe_src
     for op in ("api_exported_ops", "api_analyze", "api_init_state", "api_as_combine", "api_as_find"):
         assert f"E.{op}" in probe_src, f"diff_probe.ml does not call E.{op}"
 

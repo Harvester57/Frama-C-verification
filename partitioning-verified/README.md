@@ -28,7 +28,7 @@ The theory `PartitioningVerified` is proved in **Rocq 9.2.0** with **zero `Admit
 ## File Index
 
 - **Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 Verification Image:** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) (`partitioning-rocq:local`; byte-identical `ARG`/`FROM`/`RUN`/`ENV` layers before `LABEL` to [`../engine-verified/docker/Dockerfile.rocq`](../engine-verified/docker/Dockerfile.rocq) for Docker layer-cache sharing)
-- **Rocq Formalization & Proofs (`6,980` LoC across `8` `.v` files, `273` proved statements = `162` Theorems + `111` Lemmas, recorded in [`./rocq/rocq_report.json`](./rocq/rocq_report.json) by [`./rocq/verify.sh`](./rocq/verify.sh)):**
+- **Rocq Formalization & Proofs (`7,241` LoC across `9` `.v` files, `273` proved statements = `162` Theorems + `111` Lemmas, recorded in [`./rocq/rocq_report.json`](./rocq/rocq_report.json) by [`./rocq/verify.sh`](./rocq/verify.sh)):**
   - [`./rocq/dune`](./rocq/dune), [`./rocq/dune-project`](./rocq/dune-project): theory `PartitioningVerified` depending on `Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified ModelVerified EngineVerified`
   - [`./rocq/PartitionTypes.v`](./rocq/PartitionTypes.v): partition keys (`part_key`, `loop_marker`, total lexicographic order), directives (`PDSlevel`, `PDMergeAll`, `PDSplit`, `PDMerge`, `PDUnroll`, `PDMergeAfterLoop`, `PDSplitReturn`), partitioned `pstore`/`pflow`/`pout`, loop-unroll bound AST, Bourdoncle WTO component tree (`wto_elem`), widening config, well-formedness, and bucket-union concretizations (`744` LoC, `10` Theorems, `18` Lemmas)
   - [`./rocq/PartitionStore.v`](./rocq/PartitionStore.v): partitioned `Store` and `Flow` operations (`empty`, `singleton`, `top`, `add`, `join`/`union`, `widen`, `narrow`, `is_included`, `collapse`, `enforce_slevel`, `ration`, `split_branch`, `split_values`, `merge_split`, `merge_all`, `merge_after_loop`, `tag_return`, `flow_to_store`, `store_to_flow`, `pflow_transfer`, `sanitize`) with well-formedness and bucket-union soundness (`1,629` LoC, `62` Theorems, `50` Lemmas)
@@ -70,7 +70,7 @@ Proof metrics come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (wr
 
 | Verification Layer | Result | Key Metric |
 | :--- | :--- | :--- |
-| **Rocq 9.2.0 Proof Suite** | PASS | `273` proved statements (`162` Theorems + `111` Lemmas) across `6,980` LoC in `8` `.v` files; isolated 7-theory offline dune build (`72.037s`); **`0` `Admitted`**, **`0` custom axioms** |
+| **Rocq 9.2.0 Proof Suite** | PASS | `273` proved statements (`162` Theorems + `111` Lemmas) across `7,241` LoC in `9` `.v` files; isolated 7-theory offline dune build (`77.861s`); **`0` `Admitted`**, **`0` custom axioms** |
 | **`Print Assumptions` Audit** | PASS | `162`/`162` theorems audited: `137` `Closed under the global context` (100% of `PartitionTypes`, `PartitionStore`, `WtoIterator`, `LoopUnroll`, `NegativeWitnesses`), `11` `Stdlib.Reals`-only, `14` `Stdlib.Reals` + CompCert `Events` parameters (`exec_stmt`), `0` unexpected axioms |
 | **Upstream CompCert `3.18` Clight Bridge** | PASS | `35` Theorems + `22` Lemmas in [`./rocq/PartitionCompCertBridge.v`](./rocq/PartitionCompCertBridge.v) directly importing `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`; concrete `Mem.alloc` non-vacuity witness; `0` manual mirrors |
 | **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/partitioning_core_rocq.ml` (`14,592` LoC) + `.mli` (`3,393` LoC); `60` exported ops; **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; byte-identical to fresh extraction |

@@ -301,6 +301,14 @@ Extract Inlined Constant Init.Nat.leb => "(<=)".
 Extract Inlined Constant Init.Nat.ltb => "(<)".
 Extract Inlined Constant Init.Nat.eqb => "(=)".
 Extract Inlined Constant Init.Nat.modulo => "(fun a b -> if b = 0 then a else a mod b)".
+Extract Inlined Constant Nat.sub => "(fun a b -> let d = a - b in if d < 0 then 0 else d)".
+Extract Inlined Constant Nat.max => "Stdlib.max".
+Extract Inlined Constant Nat.ltb => "(<)".
+Extract Inlined Constant Nat.eqb => "(=)".
+Extract Inlined Constant BinPos.Pos.of_succ_nat =>
+  "(fun n -> let rec go k = if k <= 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go (Stdlib.max 0 n + 1))".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.of_succ_nat =>
+  "(fun n -> let rec go k = if k <= 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go (Stdlib.max 0 n + 1))".
 Extract Inlined Constant BinPos.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant BinPos.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 Extract Inlined Constant BinPos.Pos.mul => "Zarith_shim.z_mul".
@@ -400,70 +408,15 @@ Extract Inductive BinarySingleNaN.binary_float => "float"
     "(fun (s, m, e) -> let x = Stdlib.ldexp (Q.to_float (Q.of_bigint m)) (Q.to_int (Q.of_bigint e)) in if s then Stdlib.Float.neg x else x)" ]
   "(fun _ _ _ _ _ -> Float_shim.f_nan)".
 
+(* The operations Frama-C calls (dropin-integration/eva_ext_patch:
+   plugins/eva/src/utils/eva_ext_partitioning.ml, trace_partitioning.ml,
+   auto_loop_unroll.ml, partition.ml). The differential harness links
+   partitioning_diff_rocq.ml, extracted by ExtractDiff.v under the same
+   directives, which adds the standalone mini-AST partitioned analyzer. *)
 Extraction "partitioning_core_rocq.ml"
-  (* mini-AST translators *)
-  EngineApi.mini_type_to_clight
-  EngineApi.mini_expr_to_clight
-  EngineApi.mini_stmt_to_clight
-  (* 61 api_p_* values (60 operations + api_p_exported_ops) *)
-  PartitionApi.api_p_policy
-  PartitionApi.api_p_actx
-  PartitionApi.api_p_sanitize_flow
-  PartitionApi.api_p_sanitize_store
-  PartitionApi.api_p_init_flow
-  PartitionApi.api_p_init_store
-  PartitionApi.api_p_flow_empty
-  PartitionApi.api_p_flow_top
-  PartitionApi.api_p_store_empty
-  PartitionApi.api_p_store_top
-  PartitionApi.api_p_store_add
-  PartitionApi.api_p_store_join
-  PartitionApi.api_p_store_widen
-  PartitionApi.api_p_store_narrow
-  PartitionApi.api_p_store_is_included
-  PartitionApi.api_p_store_collapse
-  PartitionApi.api_p_store_enforce_slevel
-  PartitionApi.api_p_store_card
-  PartitionApi.api_p_store_is_empty
-  PartitionApi.api_p_flow_add
-  PartitionApi.api_p_flow_union
-  PartitionApi.api_p_flow_widen
-  PartitionApi.api_p_flow_narrow
-  PartitionApi.api_p_flow_is_included
-  PartitionApi.api_p_flow_collapse
-  PartitionApi.api_p_flow_enforce_slevel
-  PartitionApi.api_p_flow_ration
-  PartitionApi.api_p_flow_split_branch
-  PartitionApi.api_p_flow_split_on_expr
-  PartitionApi.api_p_flow_merge_split
-  PartitionApi.api_p_flow_merge_all
-  PartitionApi.api_p_flow_merge_after_loop
-  PartitionApi.api_p_flow_tag_return
-  PartitionApi.api_p_flow_card
-  PartitionApi.api_p_flow_is_empty
-  PartitionApi.api_p_flow_to_store
-  PartitionApi.api_p_store_to_flow
   PartitionApi.api_p_auto_loop_unroll
   PartitionApi.api_p_compute_trip_count
   PartitionApi.api_p_no_wraparound
   PartitionApi.api_p_should_widen
-  PartitionApi.api_p_wto_fixpoint_flow
-  PartitionApi.api_p_wto_eval
-  PartitionApi.api_p_transfer_stmt
-  PartitionApi.api_p_analyze
-  PartitionApi.api_p_analyze_part
-  PartitionApi.api_p_out_normal
-  PartitionApi.api_p_out_break
-  PartitionApi.api_p_out_continue
-  PartitionApi.api_p_out_return
-  PartitionApi.api_p_out_alarms
-  PartitionApi.api_p_obs_flow_temp
-  PartitionApi.api_p_obs_flow_buckets_temp
-  PartitionApi.api_p_obs_flow_cell
-  PartitionApi.api_p_key_empty
-  PartitionApi.api_p_as_is_empty
-  PartitionApi.api_p_as_only_true
-  PartitionApi.api_p_as_find
-  PartitionApi.api_p_alarm_key
-  PartitionApi.api_p_alarm_list
-  PartitionApi.api_p_exported_ops.
+  PartitionTypes.loop_marker_compare
+  PartitionTypes.take_n.

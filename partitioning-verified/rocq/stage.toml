@@ -12,6 +12,7 @@ rocq_files = [
   "PartitionCompCertBridge.v",
   "NegativeWitnesses.v",
   "Extract.v",
+  "ExtractDiff.v",
 ]
 write_failure_report = true
 
@@ -40,37 +41,37 @@ warning_prefix = "File \"./partitioning/"
 dir = "../../ival-verified/rocq"
 subdir = "ival"
 env_var = "IVAL_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [[build.deps]]
 dir = "../../fval-verified/rocq"
 subdir = "fval"
 env_var = "FVAL_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [[build.deps]]
 dir = "../../offsetmap-verified/rocq"
 subdir = "offsetmap"
 env_var = "OFFSETMAP_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [[build.deps]]
 dir = "../../cvalue-verified/rocq"
 subdir = "cvalue"
 env_var = "CVALUE_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [[build.deps]]
 dir = "../../model-verified/rocq"
 subdir = "model"
 env_var = "MODEL_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [[build.deps]]
 dir = "../../engine-verified/rocq"
 subdir = "engine"
 env_var = "ENGINE_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [assumptions]
 mode = "three_class"
@@ -101,13 +102,14 @@ PartitionCompCertBridge = "reals_compcert"
 
 [extraction]
 core_module = "partitioning_core_rocq"
+diff_module = "partitioning_diff_rocq"
 compare_committed = true
 forbid_rdefinitions = false
 forbid_classical = false
 forbid_float_module = false
-check_diff_parity = false
-alpha_rename_diff = false
-split_module_headers = false
+check_diff_parity = true
+alpha_rename_diff = true
+split_module_headers = true
 include_all_extraction = false
 ocaml_loc_files = [
   "zarith_shim.ml",
@@ -115,6 +117,8 @@ ocaml_loc_files = [
   "float_shim_stubs.c",
   "extracted/partitioning_core_rocq.ml",
   "extracted/partitioning_core_rocq.mli",
+  "extracted/partitioning_diff_rocq.ml",
+  "extracted/partitioning_diff_rocq.mli",
 ]
 
 [ocaml]
@@ -145,6 +149,8 @@ compile_commands = [
     "float_shim.ml",
     "partitioning_core_rocq.mli",
     "partitioning_core_rocq.ml",
+    "partitioning_diff_rocq.mli",
+    "partitioning_diff_rocq.ml",
     "sig_check.ml",
     "float_shim_stubs.o",
     "-cclib",
@@ -160,7 +166,34 @@ sig_check_ml = '''
 
 module BigZ = Z
 
-open Partitioning_core_rocq
+module type PARTITIONING_CORE = sig
+  type loop_marker = { lm_loop : BigZ.t; lm_current : BigZ.t; lm_limit : BigZ.t }
+  type cmp_dir = CmpLt | CmpLe | CmpGt | CmpGe | CmpNe
+  type counter_kind = CKTemp of BigZ.t | CKVar of BigZ.t
+  type loop_bound_spec = {
+    lbs_counter : counter_kind;
+    lbs_init : BigZ.t;
+    lbs_bound : BigZ.t;
+    lbs_step : BigZ.t;
+    lbs_cmp : cmp_dir;
+    lbs_bits : BigZ.t;
+    lbs_signed : bool;
+    lbs_is_volatile : bool;
+    lbs_may_alias : bool;
+    lbs_inner_modified : bool;
+  }
+  type unroll_decision = UDNoUnroll | UDUnroll of int
+  val api_p_auto_loop_unroll : loop_bound_spec -> BigZ.t -> unroll_decision
+  val api_p_compute_trip_count : loop_bound_spec -> BigZ.t option
+  val api_p_no_wraparound : BigZ.t -> bool -> BigZ.t -> BigZ.t -> BigZ.t -> bool
+  val api_p_should_widen : BigZ.t -> BigZ.t -> BigZ.t -> bool
+  val loop_marker_compare : loop_marker -> loop_marker -> int
+  val take_n : int -> 'a list -> 'a list
+end
+
+module Core_check : PARTITIONING_CORE = Partitioning_core_rocq
+
+open Partitioning_diff_rocq
 
 let z = BigZ.of_int
 let i32 n = MEint (z n, MI32)
@@ -294,6 +327,14 @@ let () =
   check "partitioned div alarm"
     (api_p_as_find (api_p_alarm_key AKDivisionByZero (z 1)) (api_p_out_alarms o_div) = STUnknown);
 
+  (* Core Frama-C-facing smoke checks *)
+  check "core should_widen" (Core_check.api_p_should_widen (z 3) (z 2) (z 3));
+  check "core no_wraparound" (Core_check.api_p_no_wraparound (z 32) true (z 0) (z 1) (z 10));
+  check "core take_n" (Core_check.take_n 2 [ 1; 2; 3 ] = [ 1; 2 ]);
+  check "core loop_marker_compare"
+    (Core_check.loop_marker_compare
+       { Core_check.lm_loop = z 1; lm_current = z 2; lm_limit = z 5 }
+       { Core_check.lm_loop = z 1; lm_current = z 3; lm_limit = z 5 } < 0);
   Printf.printf "API_EXPORTED_OPS=%d\n" n;
   print_endline "OCaml PARTITIONING_CORE interface + smoke checks passed."
 '''
@@ -370,12 +411,20 @@ key_order = [
   "ocaml_compile_ok",
   "signature_check_ok",
   "smoke_test_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "core_blocks_alpha_renamed",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
   "extracted_files",
 ]
 warning_count_key = "partitioning_build_warning_count"
 extracted_files = [
   "extracted/partitioning_core_rocq.ml",
   "extracted/partitioning_core_rocq.mli",
+  "extracted/partitioning_diff_rocq.ml",
+  "extracted/partitioning_diff_rocq.mli",
   "zarith_shim.ml",
   "float_shim.ml",
   "float_shim_stubs.c",

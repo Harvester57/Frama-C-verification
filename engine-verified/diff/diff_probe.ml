@@ -48,7 +48,7 @@
 
 module K = Frama_c_kernel
 module AS = Eva__Alarmset
-module E = Engine_core_rocq
+module E = Engine_diff_rocq
 module Ival = K.Ival
 module Fval = K.Fval
 module Cv = K.Cvalue
@@ -2807,6 +2807,7 @@ type c_stats = {
   mutable c_runs_fuel : int;
   mutable c_fc_checks : int;
   mutable c_fc_value : int;
+  mutable c_fc_value_bug_fval_backward_cast : int;
   mutable c_fc_reach : int;
   mutable c_fc_missed_alarm : int;
   mutable c_fc_assert : int;
@@ -2823,7 +2824,8 @@ type c_stats = {
 
 let c_stats =
   {
-    c_snippets = 0; c_runs = 0; c_runs_ub = 0; c_runs_assert = 0; c_runs_fuel = 0; c_fc_checks = 0; c_fc_value = 0; c_fc_reach = 0; c_fc_missed_alarm = 0;
+    c_snippets = 0; c_runs = 0; c_runs_ub = 0; c_runs_assert = 0; c_runs_fuel = 0; c_fc_checks = 0; c_fc_value = 0;
+    c_fc_value_bug_fval_backward_cast = 0; c_fc_reach = 0; c_fc_missed_alarm = 0;
     c_fc_assert = 0; c_fc_crash = 0; c_en_analyzed = 0; c_en_checks = 0; c_en_fail = 0; c_en_crash = 0; c_en_timeout = 0; c_en_skipped = []; c_en_vars = 0;
     c_en_top_vars = 0;
   }
@@ -2880,6 +2882,60 @@ let part_c_counts (all : snip list) (truth : (int, srec list) Hashtbl.t) : unit 
         recs)
     all
 
+(* Cross-stage catalogued soundness defect bug_fval_backward_cast (fval-verified,
+   GitHub #4): on Frama-C 35.0~~dev snapshots where Fval.backward_cast ~src:Double
+   ~dst:Single computes F.next_float Double (-inf) = -.max_float and
+   F.prev_float Double (+inf) = max_float, backward reduction across a (float)x
+   cast drops +/-infinity from a double interval. We probe Fval.backward_cast
+   directly at runtime and attribute Part C float snippet failures ONLY when
+   the host Frama-C exhibits this exact bug, the snippet contains a double->float
+   cast, and the dropped value is +/-infinity against +/-max_float. *)
+let fval_backward_cast_drops_inf =
+  lazy
+    (match Fval.backward_cast ~src:Fval.Double ~dst:Fval.Single (Fval.inject Fval.Single (Fval.F.of_float neg_infinity) (Fval.F.of_float infinity)) with
+     | `Value f -> not (Fval.contains_neg_infinity f && Fval.contains_pos_infinity f)
+     | `Bottom -> true)
+
+let rec exp_has_double_to_float_cast (e : exp) : bool =
+  match e.enode with
+  | CastE (dst_ty, inner) ->
+      (match (K.Ast_types.unroll_node dst_ty, K.Ast_types.unroll_node (K.Cil.typeOf inner)) with
+       | TFloat FFloat, TFloat FDouble -> true
+       | _ -> false)
+      || exp_has_double_to_float_cast inner
+  | UnOp (_, e1, _) -> exp_has_double_to_float_cast e1
+  | BinOp (_, e1, e2, _) -> exp_has_double_to_float_cast e1 || exp_has_double_to_float_cast e2
+  | Lval lv | AddrOf lv | StartOf lv -> lval_has_double_to_float_cast lv
+  | _ -> false
+
+and lval_has_double_to_float_cast (h, off) =
+  (match h with Var _ -> false | Mem e -> exp_has_double_to_float_cast e)
+  || offset_has_double_to_float_cast off
+
+and offset_has_double_to_float_cast = function
+  | NoOffset -> false
+  | Field (_, o) -> offset_has_double_to_float_cast o
+  | Index (e, o) -> exp_has_double_to_float_cast e || offset_has_double_to_float_cast o
+
+let fundec_has_double_to_float_cast (fd : fundec) : bool =
+  List.exists
+    (fun s ->
+      match s.skind with
+      | If (e, _, _, _) | Switch (e, _, _, _) | Return (Some e, _) -> exp_has_double_to_float_cast e
+      | Instr (Set (lv, e, _)) -> lval_has_double_to_float_cast lv || exp_has_double_to_float_cast e
+      | Instr (Call (_, f, args, _)) -> lval_has_double_to_float_cast (f, NoOffset) || List.exists exp_has_double_to_float_cast args
+      | _ -> false)
+    fd.sallstmts
+
+let is_bug_fval_backward_cast (s : snip) (has_d2f : bool) (c : cval) (v : nval) : bool =
+  Lazy.force fval_backward_cast_drops_inf
+  && s.sn_family = "float"
+  && has_d2f
+  && match (c, v) with
+     | CF f, NFlt { has = true; flo; fhi; _ } ->
+         (f = neg_infinity && flo = -.max_float) || (f = infinity && fhi = max_float)
+     | _ -> false
+
 (* Eva on the snippets under one configuration: Eva's own soundness
    obligations against the concrete runs. *)
 let part_c_eva (cfg : evacfg) (all : snip list) (truth : (int, srec list) Hashtbl.t) : unit =
@@ -2891,6 +2947,7 @@ let part_c_eva (cfg : evacfg) (all : snip list) (truth : (int, srec list) Hashtb
           eva_item cfg "C" where (p "snip_main_%d" s.sn_id) (fun () -> c_stats.c_fc_crash <- c_stats.c_fc_crash + 1) @@ fun () ->
               let kf = K.Globals.Functions.find_by_name (p "snip_%d" s.sn_id) in
               let fd = K.Kernel_function.get_definition kf in
+              let has_d2f = fundec_has_double_to_float_cast fd in
               let vals =
                 List.map (fun (name, ty) -> match local_var fd name with Some vi -> eva_value_at_return kf vi (cty_is_float ty) | None -> NTop) s.sn_obs
               in
@@ -2933,8 +2990,13 @@ let part_c_eva (cfg : evacfg) (all : snip list) (truth : (int, srec list) Hashtb
                             let v = List.nth vals k in
                             if not (mem_conc c v) then
                               once ("val" ^ name) (fun () ->
-                                  c_stats.c_fc_value <- c_stats.c_fc_value + 1;
-                                  add_failure "framac" "C" "value" where (p "inputs %s: %s = %s not in %s" r.sr_inputs name (pp_conc c) (pp_nval v))))
+                                  if is_bug_fval_backward_cast s has_d2f c v then begin
+                                    c_stats.c_fc_value_bug_fval_backward_cast <- c_stats.c_fc_value_bug_fval_backward_cast + 1;
+                                    attribute "bug_fval_backward_cast" (p "%s: %s = %s not in %s" where name (pp_conc c) (pp_nval v))
+                                  end else begin
+                                    c_stats.c_fc_value <- c_stats.c_fc_value + 1;
+                                    add_failure "framac" "C" "value" where (p "inputs %s: %s = %s not in %s" r.sr_inputs name (pp_conc c) (pp_nval v))
+                                  end))
                           s.sn_obs
                   | 1 ->
                       c_stats.c_fc_checks <- c_stats.c_fc_checks + 1;
@@ -3272,8 +3334,9 @@ let build_catalogue () : entry list =
         "Candidates of the three hunted classes: backward reduction on guards (mixed signed and unsigned comparisons, floating-point NaN and signed zeros, !e, && and ||), loop widening and narrowing (off-by-one, unsigned wrap-around, reachability after the loop), assignments and alarms (x = x / y, a[i] = e, uninitialized reads, pointer arithmetic, byte access, aliasing writes). No concrete value outside a final abstract value, no concretely reached statement marked dead, no undefined behaviour without alarm, no proved failing assertion, no crash, in any of the three configurations.";
       k_reproducer = "the generated snippets (seeded) and the hand-written ones, each analyzed under every configuration";
       k_observed =
-        p "%d checks on %d concrete runs of %d snippets: %d value, %d reachability, %d missed alarm, %d proved failing assertion, %d crash" c_stats.c_fc_checks c_stats.c_runs
-          c_stats.c_snippets c_stats.c_fc_value c_stats.c_fc_reach c_stats.c_fc_missed_alarm c_stats.c_fc_assert c_stats.c_fc_crash;
+        p "%d checks on %d concrete runs of %d snippets: %d unexplained value (%d attributed to cross-stage bug_fval_backward_cast #4), %d reachability, %d missed alarm, %d proved failing assertion, %d crash"
+          c_stats.c_fc_checks c_stats.c_runs c_stats.c_snippets c_stats.c_fc_value c_stats.c_fc_value_bug_fval_backward_cast
+          c_stats.c_fc_reach c_stats.c_fc_missed_alarm c_stats.c_fc_assert c_stats.c_fc_crash;
       k_expected = "no failure";
       k_engine = p "%d snippets analyzed, %d checks, %d soundness failures, %d crashes" c_stats.c_en_analyzed c_stats.c_en_checks c_stats.c_en_fail c_stats.c_en_crash;
       k_engine_sound = c_stats.c_en_fail = 0;
@@ -3463,7 +3526,9 @@ let run_main () : unit =
             ( "framac",
               J.obj
                 [
-                  ("checks", J.int c_stats.c_fc_checks); ("value_failures", J.int c_stats.c_fc_value); ("reachability_failures", J.int c_stats.c_fc_reach);
+                  ("checks", J.int c_stats.c_fc_checks); ("value_failures", J.int c_stats.c_fc_value);
+                  ("value_failures_attributed_to_bug_fval_backward_cast", J.int c_stats.c_fc_value_bug_fval_backward_cast);
+                  ("reachability_failures", J.int c_stats.c_fc_reach);
                   ("missed_alarms", J.int c_stats.c_fc_missed_alarm); ("proved_failing_assertions", J.int c_stats.c_fc_assert);
                   ("soundness_failures", J.int (kind_count "C" "value" + kind_count "C" "reach" + kind_count "C" "missed_alarm" + kind_count "C" "assert_true"));
                   ("crashes", J.int c_stats.c_fc_crash);

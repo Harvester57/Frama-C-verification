@@ -12,6 +12,7 @@ rocq_files = [
   "ClightBridge.v",
   "NegativeWitnesses.v",
   "Extract.v",
+  "ExtractDiff.v",
 ]
 write_failure_report = true
 
@@ -40,31 +41,31 @@ warning_prefix = "File \"./engine/"
 dir = "../../ival-verified/rocq"
 subdir = "ival"
 env_var = "IVAL_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [[build.deps]]
 dir = "../../fval-verified/rocq"
 subdir = "fval"
 env_var = "FVAL_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [[build.deps]]
 dir = "../../offsetmap-verified/rocq"
 subdir = "offsetmap"
 env_var = "OFFSETMAP_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [[build.deps]]
 dir = "../../cvalue-verified/rocq"
 subdir = "cvalue"
 env_var = "CVALUE_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [[build.deps]]
 dir = "../../model-verified/rocq"
 subdir = "model"
 env_var = "MODEL_ROCQ_DIR"
-exclude = ["Extract.v"]
+exclude = ["Extract.v", "ExtractDiff.v"]
 
 [assumptions]
 mode = "three_class"
@@ -95,13 +96,14 @@ ClightBridge = "reals_compcert"
 
 [extraction]
 core_module = "engine_core_rocq"
+diff_module = "engine_diff_rocq"
 compare_committed = true
 forbid_rdefinitions = false
 forbid_classical = false
 forbid_float_module = false
-check_diff_parity = false
-alpha_rename_diff = false
-split_module_headers = false
+check_diff_parity = true
+alpha_rename_diff = true
+split_module_headers = true
 include_all_extraction = false
 ocaml_loc_files = [
   "zarith_shim.ml",
@@ -109,6 +111,8 @@ ocaml_loc_files = [
   "float_shim_stubs.c",
   "extracted/engine_core_rocq.ml",
   "extracted/engine_core_rocq.mli",
+  "extracted/engine_diff_rocq.ml",
+  "extracted/engine_diff_rocq.mli",
 ]
 
 [ocaml]
@@ -139,6 +143,8 @@ compile_commands = [
     "float_shim.ml",
     "engine_core_rocq.mli",
     "engine_core_rocq.ml",
+    "engine_diff_rocq.mli",
+    "engine_diff_rocq.ml",
     "sig_check.ml",
     "float_shim_stubs.o",
     "-cclib",
@@ -152,11 +158,31 @@ parse_exported_ops = true
 smoke_ok_substring = "smoke checks passed"
 sig_check_ml = '''
 
-(* Engine_core_rocq defines its own modules Z, Int, Int64, Float, ...: alias
+(* Engine_diff_rocq defines its own modules Z, Int, Int64, Float, ...: alias
    Zarith before opening it. *)
 module BigZ = Z
 
-open Engine_core_rocq
+module type ENGINE_CORE = sig
+  type alarm_status = STTrue | STFalse | STUnknown
+  type alarmset =
+    | ASJust of (BigZ.t * alarm_status) list
+    | ASAllBut of (BigZ.t * alarm_status) list
+  val api_as_none : alarmset
+  val api_as_all : alarmset
+  val api_as_is_empty : alarmset -> bool
+  val api_as_only_true : alarmset -> bool
+  val api_as_singleton : alarm_status -> BigZ.t -> alarmset
+  val api_as_set : BigZ.t -> alarm_status -> alarmset -> alarmset
+  val api_as_union : alarmset -> alarmset -> alarmset
+  val api_as_inter : alarmset -> alarmset -> alarmset option
+  val api_as_combine : alarmset -> alarmset -> alarmset
+  val api_as_status_narrow : alarm_status -> alarm_status -> alarm_status option
+  val api_as_find : BigZ.t -> alarmset -> alarm_status
+end
+
+module Core_check : ENGINE_CORE = Engine_core_rocq
+
+open Engine_diff_rocq
 
 let z = BigZ.of_int
 let i32 n = MEint (z n, MI32)
@@ -319,6 +345,12 @@ let () =
   check_f32_const "f32 -inf" 0xff800000l false;
   check_f32_const "f32 qNaN" 0x7fc00000l true;
 
+  (* Core Alarmset smoke check against Frama-C-facing Engine_core_rocq *)
+  check "core combine canonical"
+    (Core_check.api_as_is_empty
+       (Core_check.api_as_combine
+          (Core_check.api_as_set (z 48) Core_check.STTrue Core_check.api_as_all)
+          Core_check.api_as_none));
   Printf.printf "API_EXPORTED_OPS=%d\n" n;
   print_endline "OCaml ENGINE_CORE interface + smoke checks passed."
 '''
@@ -399,12 +431,20 @@ key_order = [
   "ocaml_compile_ok",
   "signature_check_ok",
   "smoke_test_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "core_blocks_alpha_renamed",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
   "extracted_files",
 ]
 warning_count_key = "engine_build_warning_count"
 extracted_files = [
   "extracted/engine_core_rocq.ml",
   "extracted/engine_core_rocq.mli",
+  "extracted/engine_diff_rocq.ml",
+  "extracted/engine_diff_rocq.mli",
   "zarith_shim.ml",
   "float_shim.ml",
   "float_shim_stubs.c",

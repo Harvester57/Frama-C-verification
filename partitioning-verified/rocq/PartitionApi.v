@@ -743,7 +743,10 @@ Definition api_p_auto_loop_unroll (spec : loop_bound_spec) (limit : Z)
   auto_loop_unroll spec (Z.to_nat limit).
 
 Definition api_p_compute_trip_count (spec : loop_bound_spec) : option Z :=
-  option_map Z.of_nat (compute_trip_count spec).
+  match compute_trip_count spec with
+  | Some k => Some (Z.of_nat k)
+  | None => None
+  end.
 
 Definition api_p_no_wraparound (bits : Z) (signed : bool)
   (init step k : Z) : bool :=

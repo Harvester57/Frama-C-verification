@@ -14,7 +14,7 @@
      - `run`: runs Parts A, B, C, D and writes JSON report DIFF_OUT. *)
 
 module K = Frama_c_kernel
-module P = Partitioning_core_rocq
+module P = Partitioning_diff_rocq
 module Ival = K.Ival
 module Fval = K.Fval
 module Cv = K.Cvalue

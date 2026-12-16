@@ -13,8 +13,8 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 174.121,
-  "engine_build_warning_count": 2,
+  "build_time_seconds": 153.229,
+  "engine_build_warning_count": 3,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -24,8 +24,10 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/engine_core_rocq.ml": "26048b73ec63924ad9ebe586519532814bcabcec7de6422ef0f23883f40f6fa5",
-    "extracted/engine_core_rocq.mli": "1f9a9882771d24447f6884007b6d4fcaabe3a6c8090bd79c98c11d106582847f"
+    "extracted/engine_core_rocq.ml": "484787f2120cf3bed9c7ae4ce244f8fa973d7d75c231ad198c7d1920aad0e5c7",
+    "extracted/engine_core_rocq.mli": "392451f643cc5ade94fa34f2588b3d71d78e9cc04adf5d21476b301d3e350995",
+    "extracted/engine_diff_rocq.ml": "26048b73ec63924ad9ebe586519532814bcabcec7de6422ef0f23883f40f6fa5",
+    "extracted/engine_diff_rocq.mli": "1f9a9882771d24447f6884007b6d4fcaabe3a6c8090bd79c98c11d106582847f"
   },
   "exported_operations_count": 64,
   "assumptions_checked": 175,
@@ -276,7 +278,8 @@
     "EngineApi.v": 31,
     "ClightBridge.v": 32,
     "NegativeWitnesses.v": 12,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "EngineTypes.v": 9,
@@ -286,9 +289,10 @@
     "EngineApi.v": 10,
     "ClightBridge.v": 15,
     "NegativeWitnesses.v": 14,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 12632,
+  "rocq_loc_total": 12871,
   "rocq_loc_by_file": {
     "EngineTypes.v": 424,
     "AlarmsetSpec.v": 895,
@@ -297,14 +301,17 @@
     "EngineApi.v": 1078,
     "ClightBridge.v": 1258,
     "NegativeWitnesses.v": 590,
-    "Extract.v": 499
+    "Extract.v": 444,
+    "ExtractDiff.v": 294
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/engine_core_rocq.ml": 13143,
-    "extracted/engine_core_rocq.mli": 3042
+    "extracted/engine_core_rocq.ml": 368,
+    "extracted/engine_core_rocq.mli": 118,
+    "extracted/engine_diff_rocq.ml": 13143,
+    "extracted/engine_diff_rocq.mli": 3042
   },
   "negative_witnesses": {
     "bug_alarmset_combine_noncanonical": "refuted",
@@ -342,7 +349,7 @@
   },
   "diff_report": {
     "status": "passed",
-    "frama_c_version": "34.0~beta",
+    "frama_c_version": "35.0~~dev",
     "known_bug_ids": [
       "bug_alarmset_combine_noncanonical",
       "bug_stale_status_after_tuning_revert"
@@ -392,9 +399,23 @@
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
   "smoke_test_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 144,
+  "core_blocks_in_diff_module": {
+    "ml": 92,
+    "mli": 50
+  },
+  "core_blocks_alpha_renamed": {
+    "ml": 5,
+    "mli": 0
+  },
+  "frama_c_facing_operations": 11,
+  "diff_harness_operations": 68,
   "extracted_files": [
     "extracted/engine_core_rocq.ml",
     "extracted/engine_core_rocq.mli",
+    "extracted/engine_diff_rocq.ml",
+    "extracted/engine_diff_rocq.mli",
     "zarith_shim.ml",
     "float_shim.ml",
     "float_shim_stubs.c"
