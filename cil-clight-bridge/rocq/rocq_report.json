@@ -12,9 +12,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 437.592,
+  "build_time_seconds": 204.63,
   "build_warning_count": 75,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -31,8 +31,8 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/cil_clight_bridge_core_rocq.ml": "feb39e8da26c921cda336d40abee71c5efe3e099d0a3565fc38d419da8ffc0cf",
-    "extracted/cil_clight_bridge_core_rocq.mli": "10171155822d206474a3a3ce66b6a51246d1ea6a45e52440cccdc3ba8746ef9d"
+    "extracted/cil_clight_bridge_core_rocq.ml": "6f633852014829db734086baeb0137a8a72d85f0d03a8bd20f670004ef77c82c",
+    "extracted/cil_clight_bridge_core_rocq.mli": "a3a6d3d9de91e2d3a1659c64e4f302b8e2c5893af82846166e9f934277a287f0"
   },
   "exported_operations_count": 38,
   "assumptions_checked": 257,
@@ -527,8 +527,8 @@
     "CertifiedEvaLowerStmtSound.lower_and_check_clight_safety"
   ],
   "theorem_count": 257,
-  "lemma_count": 616,
-  "total_proved_statements": 873,
+  "lemma_count": 617,
+  "total_proved_statements": 874,
   "theorems_by_file": {
     "CilBridgeTypes.v": 11,
     "MachdepLockstep.v": 25,
@@ -595,7 +595,7 @@
     "CertifiedEvaFlowChecker.v": 17,
     "CertifiedEvaRelState.v": 25,
     "CertifiedEvaRelTransfer.v": 11,
-    "CertifiedEvaRelTransferSound.v": 13,
+    "CertifiedEvaRelTransferSound.v": 14,
     "CertifiedEvaListPool.v": 38,
     "CertifiedEvaListTransfer.v": 0,
     "CertifiedEvaListSound.v": 20,
@@ -613,7 +613,7 @@
     "CilClightBridgeApi.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 39947,
+  "rocq_loc_total": 39954,
   "rocq_loc_by_file": {
     "CilBridgeTypes.v": 718,
     "MachdepLockstep.v": 1042,
@@ -637,8 +637,8 @@
     "CertifiedEvaChecker.v": 1371,
     "CertifiedEvaFlowChecker.v": 1404,
     "CertifiedEvaRelState.v": 1495,
-    "CertifiedEvaRelTransfer.v": 1493,
-    "CertifiedEvaRelTransferSound.v": 1496,
+    "CertifiedEvaRelTransfer.v": 1499,
+    "CertifiedEvaRelTransferSound.v": 1497,
     "CertifiedEvaListPool.v": 1233,
     "CertifiedEvaListTransfer.v": 929,
     "CertifiedEvaListSound.v": 1081,
@@ -658,8 +658,8 @@
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/cil_clight_bridge_core_rocq.ml": 64025,
-    "extracted/cil_clight_bridge_core_rocq.mli": 2231
+    "extracted/cil_clight_bridge_core_rocq.ml": 64022,
+    "extracted/cil_clight_bridge_core_rocq.mli": 2233
   },
   "negative_witness_count": 23,
   "negative_witnesses": [

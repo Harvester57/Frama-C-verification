@@ -55598,6 +55598,36 @@ let store_base_var ptr =
         | _ -> None)
      | _ -> None)
 
+(** val unwrap_byte_temp : clight_expr -> Zarith_shim.z option **)
+
+let unwrap_byte_temp = function
+| KETemp (tid, ty) ->
+  (match ty with
+   | BTint (sz, _, vol) ->
+     (match sz with
+      | BI8 -> if vol then None else Some tid
+      | _ -> None)
+   | _ -> None)
+| KECast (e0, ty) ->
+  (match e0 with
+   | KETemp (tid, ty0) ->
+     (match ty0 with
+      | BTint (sz, _, vol) ->
+        (match sz with
+         | BI8 ->
+           if vol
+           then None
+           else (match ty with
+                 | BTint (sz0, _, vol0) ->
+                   (match sz0 with
+                    | BI8 -> if vol0 then None else Some tid
+                    | _ -> None)
+                 | _ -> None)
+         | _ -> None)
+      | _ -> None)
+   | _ -> None)
+| _ -> None
+
 (** val rel_transfer_store :
     abs_env -> rel_bundle -> clight_expr -> clight_expr -> btype -> rel_bundle **)
 
@@ -55651,138 +55681,105 @@ let rel_transfer_store ae rb ptr rhs elem_ty =
                      | BTpointer (et, vol0) ->
                        if vol0
                        then []
-                       else (match rhs with
-                             | KEConstInt (_, _) -> []
-                             | KEConstLong (_, _) -> []
-                             | KEConstFloat32 (_, _) -> []
-                             | KEConstFloat64 (_, _) -> []
-                             | KEVar (_, _) -> []
-                             | KETemp (tid, ty0) ->
-                               (match ty0 with
-                                | BTvoid -> []
-                                | BTint (sz0, _, vol1) ->
-                                  (match sz0 with
-                                   | BI8 ->
-                                     if vol1
-                                     then []
-                                     else if (&&)
-                                               (btype_eqb (clight_typeof p)
-                                                 (BTpointer (et, false)))
-                                               (Zarith_shim.z_eqb
-                                                 (btype_elem_size et)
-                                                 Zarith_shim.z_one)
-                                          then (match strip_ptr_casts_var p with
-                                                | Some did ->
-                                                  (match unwrap_int_temp idx with
-                                                   | Some p0 ->
-                                                     let (iid, iir) = p0 in
-                                                     (match expr_int_bounds ae
-                                                              idx with
-                                                      | Some p1 ->
-                                                        let (p2, _) = p1 in
-                                                        let (_, lo) = p2 in
-                                                        if (&&)
-                                                             (Zarith_shim.z_leb
-                                                               Zarith_shim.z_zero
-                                                               lo)
-                                                             (match ae_get ae
-                                                                    did with
-                                                              | AVPtr (
-                                                                  _, off_lo,
-                                                                  off_hi, _) ->
-                                                                (Zarith_shim.z_case
-                                                                   (fun _ ->
-                                                                   Zarith_shim.z_case
-                                                                    (fun _ ->
-                                                                    true)
-                                                                    (fun _ ->
-                                                                    false)
-                                                                    (fun _ ->
-                                                                    false)
-                                                                    off_hi)
-                                                                   (fun _ ->
-                                                                   false)
-                                                                   (fun _ ->
-                                                                   false)
-                                                                   off_lo)
-                                                              | AVPtrBound (
-                                                                  off_lo,
-                                                                  off_hi, _, _) ->
-                                                                (Zarith_shim.z_case
-                                                                   (fun _ ->
-                                                                   Zarith_shim.z_case
-                                                                    (fun _ ->
-                                                                    true)
-                                                                    (fun _ ->
-                                                                    false)
-                                                                    (fun _ ->
-                                                                    false)
-                                                                    off_hi)
-                                                                   (fun _ ->
-                                                                   false)
-                                                                   (fun _ ->
-                                                                   false)
-                                                                   off_lo)
-                                                              | _ -> false)
-                                                        then flat_map __ __
-                                                               (fun cp ->
-                                                               if (&&)
-                                                                    ((&&)
-                                                                    ((&&)
-                                                                    ((&&)
-                                                                    (Zarith_shim.z_eqb
-                                                                    (cpe_dst
-                                                                    cp) did)
-                                                                    (Zarith_shim.z_eqb
-                                                                    (cpe_idx
-                                                                    cp) iid))
-                                                                    (int_repr_eqb
-                                                                    (cpe_ir
-                                                                    cp) iir))
-                                                                    (Zarith_shim.z_eqb
-                                                                    (cpe_extra
-                                                                    cp)
-                                                                    Zarith_shim.z_zero))
-                                                                    (existsb
-                                                                    __
-                                                                    (fun a ->
-                                                                    (&&)
-                                                                    ((&&)
-                                                                    ((&&)
-                                                                    (Zarith_shim.z_eqb
-                                                                    (bia_tmp
-                                                                    a) tid)
-                                                                    (Zarith_shim.z_eqb
-                                                                    (bia_src
-                                                                    a)
-                                                                    (cpe_src
+                       else (match unwrap_byte_temp rhs with
+                             | Some tid ->
+                               if (&&)
+                                    (btype_eqb (clight_typeof p) (BTpointer
+                                      (et, false)))
+                                    (Zarith_shim.z_eqb (btype_elem_size et)
+                                      Zarith_shim.z_one)
+                               then (match strip_ptr_casts_var p with
+                                     | Some did ->
+                                       (match unwrap_int_temp idx with
+                                        | Some p0 ->
+                                          let (iid, iir) = p0 in
+                                          (match expr_int_bounds ae idx with
+                                           | Some p1 ->
+                                             let (p2, _) = p1 in
+                                             let (_, lo) = p2 in
+                                             if (&&)
+                                                  (Zarith_shim.z_leb
+                                                    Zarith_shim.z_zero lo)
+                                                  (match ae_get ae did with
+                                                   | AVPtr (_, off_lo, off_hi,
+                                                            _) ->
+                                                     (Zarith_shim.z_case
+                                                        (fun _ ->
+                                                        Zarith_shim.z_case
+                                                          (fun _ ->
+                                                          true)
+                                                          (fun _ ->
+                                                          false)
+                                                          (fun _ ->
+                                                          false)
+                                                          off_hi)
+                                                        (fun _ ->
+                                                        false)
+                                                        (fun _ -> false)
+                                                        off_lo)
+                                                   | AVPtrBound (off_lo,
+                                                                 off_hi, _, _) ->
+                                                     (Zarith_shim.z_case
+                                                        (fun _ ->
+                                                        Zarith_shim.z_case
+                                                          (fun _ ->
+                                                          true)
+                                                          (fun _ ->
+                                                          false)
+                                                          (fun _ ->
+                                                          false)
+                                                          off_hi)
+                                                        (fun _ ->
+                                                        false)
+                                                        (fun _ -> false)
+                                                        off_lo)
+                                                   | _ -> false)
+                                             then flat_map __ __ (fun cp ->
+                                                    if (&&)
+                                                         ((&&)
+                                                           ((&&)
+                                                             ((&&)
+                                                               (Zarith_shim.z_eqb
+                                                                 (cpe_dst cp)
+                                                                 did)
+                                                               (Zarith_shim.z_eqb
+                                                                 (cpe_idx cp)
+                                                                 iid))
+                                                             (int_repr_eqb
+                                                               (cpe_ir cp)
+                                                               iir))
+                                                           (Zarith_shim.z_eqb
+                                                             (cpe_extra cp)
+                                                             Zarith_shim.z_zero))
+                                                         (existsb __ (fun a ->
+                                                           (&&)
+                                                             ((&&)
+                                                               ((&&)
+                                                                 (Zarith_shim.z_eqb
+                                                                   (bia_tmp a)
+                                                                   tid)
+                                                                 (Zarith_shim.z_eqb
+                                                                   (bia_src a)
+                                                                   (cpe_src
                                                                     cp)))
-                                                                    (Zarith_shim.z_eqb
-                                                                    (bia_idx
-                                                                    a) iid))
-                                                                    (int_repr_eqb
-                                                                    (bia_ir a)
-                                                                    iir))
-                                                                    (rb_bias
-                                                                    rb))
-                                                               then (Mk_copy_prefix_ext
-                                                                    (did,
-                                                                    (cpe_src
-                                                                    cp), iid,
-                                                                    iir,
-                                                                    (cpe_len
-                                                                    cp),
-                                                                    Zarith_shim.z_one)) :: []
-                                                               else [])
-                                                               (rb_cps rb)
-                                                        else []
-                                                      | None -> [])
-                                                   | None -> [])
-                                                | None -> [])
-                                          else []
-                                   | _ -> [])
-                                | _ -> [])
-                             | _ -> [])
+                                                               (Zarith_shim.z_eqb
+                                                                 (bia_idx a)
+                                                                 iid))
+                                                             (int_repr_eqb
+                                                               (bia_ir a) iir))
+                                                           (rb_bias rb))
+                                                    then (Mk_copy_prefix_ext
+                                                           (did, (cpe_src cp),
+                                                           iid, iir,
+                                                           (cpe_len cp),
+                                                           Zarith_shim.z_one)) :: []
+                                                    else []) (rb_cps rb)
+                                             else []
+                                           | None -> [])
+                                        | None -> [])
+                                     | None -> [])
+                               else []
+                             | None -> [])
                      | _ -> [])
                   | _ -> [])
                | _ -> [])

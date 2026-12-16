@@ -1502,6 +1502,8 @@ val rel_transfer_load :
 
 val store_base_var : clight_expr -> Zarith_shim.z option
 
+val unwrap_byte_temp : clight_expr -> Zarith_shim.z option
+
 val rel_transfer_store :
   abs_env -> rel_bundle -> clight_expr -> clight_expr -> btype -> rel_bundle
 
