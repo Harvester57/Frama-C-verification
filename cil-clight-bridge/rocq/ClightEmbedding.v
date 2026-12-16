@@ -3,9 +3,10 @@
 
     Directly imports upstream coq-compcert.3.18 with zero manual mirrors. *)
 
-From Stdlib Require Import ZArith List.
+From Stdlib Require Import ZArith List Lia.
 From compcert.lib Require Import Integers Floats.
 From compcert.common Require Import AST.
+From compcert.x86_64 Require Import Archi.
 From compcert.cfrontend Require Import Ctypes Cop Clight.
 From CilClightBridge Require Import CilBridgeTypes MachdepLockstep.
 
@@ -178,4 +179,61 @@ Theorem cil_to_clight_expr_typeof : forall e,
   Clight.typeof (cil_to_clight_expr e) = to_ctype (cil_typeof e).
 Proof.
   destruct e; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* 2. CompCert 3.18 AST.init_data and AST.globvar embedding (Tier A C99)     *)
+(* ========================================================================= *)
+
+Definition to_init_data (d : init_datum) : AST.init_data :=
+  match d with
+  | IDInt8 v => AST.Init_int8 (Int.repr v)
+  | IDInt16 v => AST.Init_int16 (Int.repr v)
+  | IDInt32 v => AST.Init_int32 (Int.repr v)
+  | IDInt64 v => AST.Init_int64 (Int64.repr v)
+  | IDFloat32 b => AST.Init_float32 (Float32.of_bits (Int.repr b))
+  | IDFloat64 b => AST.Init_float64 (Float.of_bits (Int64.repr b))
+  | IDSpace n => AST.Init_space n
+  | IDAddrof sym ofs => AST.Init_addrof (pos_of_z sym) (Ptrofs.repr ofs)
+  end.
+
+Definition to_init_data_list (l : list init_datum) : list AST.init_data :=
+  map to_init_data l.
+
+Definition to_globvar (g : global_var_desc) : AST.globvar Ctypes.type :=
+  {| AST.gvar_info := to_ctype (gv_type g);
+     AST.gvar_init := to_init_data_list (gv_init g);
+     AST.gvar_readonly := gv_readonly g;
+     AST.gvar_volatile := gv_volatile g |}.
+
+Definition to_strlit_globvar (sl : strlit_desc) : AST.globvar Ctypes.type :=
+  to_globvar (strlit_to_global sl).
+
+Theorem ptr_max_unsigned_compcert :
+  ptr_max_unsigned Archi.ptr64 = Ptrofs.max_unsigned.
+Proof.
+  unfold ptr_max_unsigned, Ptrofs.max_unsigned, Ptrofs.modulus, Ptrofs.wordsize,
+         Wordsize_Ptrofs.wordsize.
+  change Archi.ptr64 with true.
+  reflexivity.
+Qed.
+
+Theorem to_init_data_size_agree : forall d,
+  init_datum_size Archi.ptr64 d = AST.init_data_size (to_init_data d).
+Proof.
+  intro d. destruct d; simpl; reflexivity.
+Qed.
+
+Theorem to_init_data_list_size_agree : forall l,
+  init_list_size Archi.ptr64 l = AST.init_data_list_size (to_init_data_list l).
+Proof.
+  induction l as [|d tl IH]; simpl; [reflexivity|].
+  rewrite to_init_data_size_agree, IH. reflexivity.
+Qed.
+
+Theorem to_globvar_extern_array : forall id elem ro vol,
+  to_globvar (mk_global_var_desc id (BTarray elem 0 false) ro vol nil) =
+  AST.mkglobvar (Ctypes.Tarray (to_ctype elem) 0 Ctypes.noattr) nil ro vol.
+Proof.
+  intros id elem ro vol. reflexivity.
 Qed.
