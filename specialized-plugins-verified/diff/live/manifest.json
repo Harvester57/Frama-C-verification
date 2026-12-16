@@ -10,7 +10,72 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp01.c",
       "ctl_file": "ctl_sp01.c",
-      "summary": "aorai swap_rel flips relation without swapping operands, turning x < y && x <= y into TFalse and deleting reachable state S2"
+      "summary": "aorai swap_rel flips relation without swapping operands, turning x < y && x <= y into TFalse and deleting reachable state S2",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "bug_sp01.ya",
+            "bug_sp01.c",
+            "-aorai-acceptance",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "enum aorai_States"
+            },
+            {
+              "kind": "contains",
+              "text": "S1"
+            },
+            {
+              "kind": "absent",
+              "text": "S2"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "ctl_sp01.ya",
+            "ctl_sp01.c",
+            "-aorai-acceptance",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "enum aorai_States"
+            },
+            {
+              "kind": "contains",
+              "text": "S2"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-02",
@@ -20,7 +85,66 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp02.c",
       "ctl_file": "ctl_sp02.c",
-      "summary": "aorai simplifyClauses mistakes negativeClause for clause negation, collapsing XNOR guard to TTrue"
+      "summary": "aorai simplifyClauses mistakes negativeClause for clause negation, collapsing XNOR guard to TTrue",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "bug_sp02.ya",
+            "bug_sp02.c",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "assumes aorai_CurStates == S1;"
+            },
+            {
+              "kind": "absent",
+              "text": "x == 0 && y == 0"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "ctl_sp02.ya",
+            "ctl_sp02.c",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "x == 0 && y == 0"
+            },
+            {
+              "kind": "contains",
+              "text": "x != 0 && y == 1"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-03",
@@ -30,7 +154,68 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp03.c",
       "ctl_file": "ctl_sp03.c",
-      "summary": "aorai positiveCallOrRet inverts subsumption between TCall(kf, None) and TCall(kf, Some b), erasing valid other branch S3"
+      "summary": "aorai positiveCallOrRet inverts subsumption between TCall(kf, None) and TCall(kf, Some b), erasing valid other branch S3",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "bug_sp03.ya",
+            "bug_sp03.c",
+            "-aorai-acceptance",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "S2"
+            },
+            {
+              "kind": "absent",
+              "text": "S3"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "ctl_sp03.ya",
+            "ctl_sp03.c",
+            "-aorai-acceptance",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "S3"
+            },
+            {
+              "kind": "contains",
+              "text": "1 == S3"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-04",
@@ -40,7 +225,68 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp04.c",
       "ctl_file": "ctl_sp04.c",
-      "summary": "aorai isCrossableAtInit inverts inequalities via ((<) 0), pruning reachable S1 and emitting ensures \\false"
+      "summary": "aorai isCrossableAtInit inverts inequalities via ((<) 0), pruning reachable S1 and emitting ensures \\false",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "bug_sp04.ya",
+            "bug_sp04.c",
+            "-aorai-acceptance",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "ensures \\false;"
+            },
+            {
+              "kind": "contains",
+              "text": "x >= y"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "ctl_sp04.ya",
+            "ctl_sp04.c",
+            "-aorai-acceptance",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "ensures aorai_CurStates == S1;"
+            },
+            {
+              "kind": "absent",
+              "text": "ensures \\false;"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-05",
@@ -50,7 +296,62 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp05.c",
       "ctl_file": "ctl_sp05.c",
-      "summary": "aorai included_range inverts <= on Unbounded ranges during dataflow join, emitting unsound lower bound 3 <= aorai_counter"
+      "summary": "aorai included_range inverts <= on Unbounded ranges during dataflow join, emitting unsound lower bound 3 <= aorai_counter",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "bug_sp05.ya",
+            "bug_sp05.c",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "3 <= aorai_counter"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "ctl_sp05.ya",
+            "ctl_sp05.c",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "1 <= aorai_counter"
+            },
+            {
+              "kind": "absent",
+              "text": "3 <= aorai_counter"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-06",
@@ -60,7 +361,64 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp06.c",
       "ctl_file": "ctl_sp06.c",
-      "summary": "aorai doEdge/set_call_state only exit innermost loop, corrupting nested loops with early return into requires \\false"
+      "summary": "aorai doEdge/set_call_state only exit innermost loop, corrupting nested loops with early return into requires \\false",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "bug_sp06.ya",
+            "bug_sp06.c",
+            "-aorai-acceptance",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "requires \\false;"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "ctl_sp06.ya",
+            "ctl_sp06.c",
+            "-aorai-acceptance",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "requires aorai_CurStates == S0;"
+            },
+            {
+              "kind": "absent",
+              "text": "requires \\false;"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-07",
@@ -70,7 +428,66 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp07.c",
       "ctl_file": "ctl_sp07.c",
-      "summary": "aorai emits post-state guard without \\old on mutated metavariable, creating contradictory postconditions aorai_m == 0 and aorai_m == 1"
+      "summary": "aorai emits post-state guard without \\old on mutated metavariable, creating contradictory postconditions aorai_m == 0 and aorai_m == 1",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "bug_sp07.ya",
+            "bug_sp07.c",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "ensures aorai_CurStates == S3 ==> aorai_m == 0;"
+            },
+            {
+              "kind": "contains",
+              "text": "aorai_m == \\at(1,Pre)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "ctl_sp07.ya",
+            "ctl_sp07.c",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "ensures aorai_CurStates == S3 ==> aorai_m == 0;"
+            },
+            {
+              "kind": "absent",
+              "text": "aorai_m == \\at(1,Pre)"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-08",
@@ -80,7 +497,62 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp08.c",
       "ctl_file": "ctl_sp08.c",
-      "summary": "aorai add_default_trans silently drops metavariable actions on other transitions"
+      "summary": "aorai add_default_trans silently drops metavariable actions on other transitions",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "bug_sp08.ya",
+            "bug_sp08.c",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "aorai_m == 0;"
+            },
+            {
+              "kind": "absent",
+              "text": "aorai_m = 42;"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "ctl_sp08.ya",
+            "ctl_sp08.c",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "aorai_m = 42;"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-09",
@@ -90,7 +562,63 @@
       "failure_class": "Soundness / Crash",
       "bug_file": "bug_sp09.c",
       "ctl_file": "ctl_sp09.c",
-      "summary": "aorai -aorai-spec-off skips dataflow and emits unconditional aorai_CurStates = aorai_reject in every pre/post function"
+      "summary": "aorai -aorai-spec-off skips dataflow and emits unconditional aorai_CurStates = aorai_reject in every pre/post function",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "bug_sp09.ya",
+            "bug_sp09.c",
+            "-aorai-spec-off",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "aorai_CurStates = aorai_reject;"
+            },
+            {
+              "kind": "absent",
+              "text": "aorai_CurStates = S1;"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-aorai-automata",
+            "ctl_sp09.ya",
+            "ctl_sp09.c",
+            "-then-on",
+            "aorai",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "aorai_CurStates = S1;"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-10",
@@ -100,7 +628,76 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp10.c",
       "ctl_file": "ctl_sp10.c",
-      "summary": "instantiate memmove postcondition omits \\old(...) on src, letting WP prove false assertion a[2] == 1 while gcc returns 2"
+      "summary": "instantiate memmove postcondition omits \\old(...) on src, letting WP prove false assertion a[2] == 1 while gcc returns 2",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-instantiate",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-fct",
+            "test_memmove",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-timeout",
+            "5",
+            "bug_sp10.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-instantiate",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-fct",
+            "test_memmove",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-timeout",
+            "5",
+            "ctl_sp10.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_sp10.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 2
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "SP-11",
@@ -110,7 +707,80 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp11.c",
       "ctl_file": "ctl_sp11.c",
-      "summary": "instantiate memset omits aligned_end on char[N], letting WP prove false assertion a[1][0] == 0 while gcc returns 1"
+      "summary": "instantiate memset omits aligned_end on char[N], letting WP prove false assertion a[1][0] == 0 while gcc returns 1",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-instantiate",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-fct",
+            "test_memset_arr",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-timeout",
+            "5",
+            "bug_sp11.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-instantiate",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-fct",
+            "test_memset_int",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-timeout",
+            "3",
+            "ctl_sp11.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "not_all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "aligned_end"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_sp11.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 1
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "SP-12",
@@ -120,7 +790,75 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp12.c",
       "ctl_file": "ctl_sp12.c",
-      "summary": "instantiate memcmp postcondition \\result == 0 <==> s1[j] == s2[j] lets WP prove memcmp(+0.0, -0.0) == 0 while gcc returns non-zero"
+      "summary": "instantiate memcmp postcondition \\result == 0 <==> s1[j] == s2[j] lets WP prove memcmp(+0.0, -0.0) == 0 while gcc returns non-zero",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-instantiate",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-fct",
+            "test_float",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-timeout",
+            "5",
+            "bug_sp12.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-fct",
+            "test_float",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-timeout",
+            "2",
+            "ctl_sp12.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "not_all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_sp12.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 1
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "SP-13",
@@ -130,7 +868,60 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp13.c",
       "ctl_file": "ctl_sp13.c",
-      "summary": "instantiate calloc quantifies over 0 <= j0 < num on size == 0 and emits never_allocable with && instead of ||"
+      "summary": "instantiate calloc quantifies over 0 <= j0 < num on size == 0 and emits never_allocable with && instead of ||",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-instantiate",
+            "-print",
+            "bug_sp13.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "0 <= j0 < num ==> *(\\result + j0) == 0"
+            },
+            {
+              "kind": "contains",
+              "text": "i < 0 && i >"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-instantiate",
+            "-print",
+            "ctl_sp13.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "0 <= j1 < __fc_flexlen"
+            },
+            {
+              "kind": "absent",
+              "text": "i < 0 && i >"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-14",
@@ -140,7 +931,78 @@
       "failure_class": "Soundness / Crash",
       "bug_file": "bug_sp14.c",
       "ctl_file": "ctl_sp14.c",
-      "summary": "instantiate hijacks user-defined memcpy, letting WP prove false my_flag == 0 while gcc returns 1"
+      "summary": "instantiate hijacks user-defined memcpy, letting WP prove false my_flag == 0 while gcc returns 1",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-instantiate",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-fct",
+            "test_memcpy",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-timeout",
+            "5",
+            "bug_sp14.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-fct",
+            "test_memcpy",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-timeout",
+            "2",
+            "ctl_sp14.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "not_all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_sp14.c",
+          "compile_flags": [
+            "-fno-builtin"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 1
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "SP-15",
@@ -150,7 +1012,65 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp15.c",
       "ctl_file": "ctl_sp15.c",
-      "summary": "acsl-importer -acsl-import-unroll-loop-conditions breaks continue inside for loops, turning terminating loop into NON TERMINATING FUNCTION"
+      "summary": "acsl-importer -acsl-import-unroll-loop-conditions breaks continue inside for loops, turning terminating loop into NON TERMINATING FUNCTION",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-acsl-import-unroll-loop-conditions",
+            "-eva",
+            "bug_sp15.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "NON TERMINATING FUNCTION"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "ctl_sp15.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "40"
+            },
+            {
+              "kind": "absent",
+              "text": "NON TERMINATING FUNCTION"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_sp15.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 40
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "SP-16",
@@ -160,7 +1080,52 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp16.c",
       "ctl_file": "ctl_sp16.c",
-      "summary": "acsl-importer \\at(x, Pre) captures shadowing local variable x_0 instead of rejecting or binding global x"
+      "summary": "acsl-importer \\at(x, Pre) captures shadowing local variable x_0 instead of rejecting or binding global x",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-acsl-import",
+            "bug_sp16.acsl",
+            "-check",
+            "-print",
+            "bug_sp16.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "\\at(x_0,Pre) == 10"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_sp16.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 1
+            },
+            {
+              "kind": "contains",
+              "text": "unbound logic variable x"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-17",
@@ -170,7 +1135,54 @@
       "failure_class": "Crash / Hang",
       "bug_file": "bug_sp17.c",
       "ctl_file": "ctl_sp17.c",
-      "summary": "acsl-importer hangs indefinitely in unbounded recursion on cyclic include directive in .acsl file"
+      "summary": "acsl-importer hangs indefinitely in unbounded recursion on cyclic include directive in .acsl file",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-acsl-import",
+            "bug_sp17.acsl",
+            "-print",
+            "bug_sp17.c"
+          ],
+          "checks": [
+            {
+              "kind": "timeout"
+            },
+            {
+              "kind": "contains",
+              "text": "[kernel] Parsing bug_sp17.c"
+            }
+          ],
+          "timeout_sec": 6
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-acsl-import",
+            "ctl_sp17.acsl",
+            "-print",
+            "ctl_sp17.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "assigns \\nothing;"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-18",
@@ -180,7 +1192,62 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp18.c",
       "ctl_file": "ctl_sp18.c",
-      "summary": "inout store_non_terminating_subcall subtracts over_outputs_d instead of under_outputs_d, dropping conditionally written input g"
+      "summary": "inout store_non_terminating_subcall subtracts over_outputs_d instead of under_outputs_d, dropping conditionally written input g",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-inout",
+            "bug_sp18.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Operational inputs: c"
+            },
+            {
+              "kind": "absent",
+              "text": "Operational inputs: c; g"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-inout",
+            "ctl_sp18.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Operational inputs:"
+            },
+            {
+              "kind": "contains",
+              "text": "g"
+            },
+            {
+              "kind": "contains",
+              "text": "c"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-19",
@@ -190,7 +1257,83 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp19.c",
       "ctl_file": "ctl_sp19.c",
-      "summary": "inout scalar-array CompoundInit discards folded reads, reporting \\nothing for operational inputs on termination"
+      "summary": "inout scalar-array CompoundInit discards folded reads, reporting \\nothing for operational inputs on termination",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-inout",
+            "bug_sp19.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Operational inputs on termination: \\nothing"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-inout",
+            "ctl_sp19.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Operational inputs on termination: g"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_sp19.c",
+          "defines": [
+            "G_VAL=1"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "f=1"
+            }
+          ]
+        },
+        {
+          "file": "exec_sp19.c",
+          "defines": [
+            "G_VAL=2"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "f=2"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "SP-20",
@@ -200,7 +1343,56 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp20.c",
       "ctl_file": "ctl_sp20.c",
-      "summary": "inout adds volatile write to under_outputs_d, erasing subsequent volatile read from operational inputs"
+      "summary": "inout adds volatile write to under_outputs_d, erasing subsequent volatile read from operational inputs",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-inout",
+            "-input",
+            "bug_sp20.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Operational inputs: \\nothing"
+            },
+            {
+              "kind": "contains",
+              "text": "Sure outputs: v"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-inout",
+            "-input",
+            "ctl_sp20.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Operational inputs: v"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-21",
@@ -210,7 +1402,54 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp21.c",
       "ctl_file": "ctl_sp21.c",
-      "summary": "inout -deref ignores lval field offset on p->b, reporting s.a instead of s.b"
+      "summary": "inout -deref ignores lval field offset on p->b, reporting s.a instead of s.b",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-deref",
+            "bug_sp21.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Derefs for function main: s.a"
+            },
+            {
+              "kind": "absent",
+              "text": "s.b"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-deref",
+            "ctl_sp21.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Derefs for function main: s.b"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-22",
@@ -220,7 +1459,62 @@
       "failure_class": "Soundness / Crash",
       "bug_file": "bug_sp22.c",
       "ctl_file": "ctl_sp22.c",
-      "summary": "callgraph Subgraph.Make.compute omits leaf root vertex when -cg-roots names a leaf function"
+      "summary": "callgraph Subgraph.Make.compute omits leaf root vertex when -cg-roots names a leaf function",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-cg-no-services",
+            "-cg-roots",
+            "leaf",
+            "-cg",
+            "/dev/stdout",
+            "bug_sp22.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "digraph G {"
+            },
+            {
+              "kind": "absent",
+              "text": "leaf"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-cg-no-services",
+            "-cg-roots",
+            "main",
+            "-cg",
+            "/dev/stdout",
+            "ctl_sp22.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "main -> leaf;"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-23",
@@ -230,7 +1524,86 @@
       "failure_class": "Soundness / Spec",
       "bug_file": "bug_sp23.c",
       "ctl_file": "ctl_sp23.c",
-      "summary": "callgraph Uses.nb_calls divides directed edge count by 2, returning 0 for 1 directed call edge"
+      "summary": "callgraph Uses.nb_calls divides directed edge count by 2, returning 0 for 1 directed call edge",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-cg-no-services",
+            "-cg-no-uncalled-leaf",
+            "-cg",
+            "/dev/stdout",
+            "bug_sp23_pruning.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "dead_leaf"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-cg-no-services",
+            "-cg-no-uncalled",
+            "-cg",
+            "/dev/stdout",
+            "bug_sp23_pruning.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "aaa_callee"
+            },
+            {
+              "kind": "contains",
+              "text": "cyc1"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-cg-no-services",
+            "-cg-no-uncalled-leaf",
+            "-cg",
+            "/dev/stdout",
+            "ctl_sp23_pruning.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "main -> leaf;"
+            },
+            {
+              "kind": "absent",
+              "text": "dead_leaf"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-24",
@@ -240,7 +1613,68 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp24.c",
       "ctl_file": "ctl_sp24.c",
-      "summary": "loop_analysis Binary.not_cond drops equality boundary, under-reporting 11-iteration loop as 10"
+      "summary": "loop_analysis Binary.not_cond drops equality boundary, under-reporting 11-iteration loop as 10",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-loop",
+            "bug_sp24.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "regex",
+              "pattern": ":\\s*10\\b"
+            },
+            {
+              "kind": "absent",
+              "text": ": 11"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-loop",
+            "ctl_sp24.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "regex",
+              "pattern": ":\\s*11\\b"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_sp24.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "iters=11"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "SP-25",
@@ -250,7 +1684,54 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp25.c",
       "ctl_file": "ctl_sp25.c",
-      "summary": "loop_analysis Store.do_instr ignores Call return assignment to loop counter, reporting finite bound 10 on infinite loop"
+      "summary": "loop_analysis Store.do_instr ignores Call return assignment to loop counter, reporting finite bound 10 on infinite loop",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-loop",
+            "bug_sp25.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "regex",
+              "pattern": ":\\s*10\\b"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-loop",
+            "ctl_sp25.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "[loop]"
+            },
+            {
+              "kind": "absent",
+              "text": ": 10"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-26",
@@ -260,7 +1741,68 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp26.c",
       "ctl_file": "ctl_sp26.c",
-      "summary": "loop_analysis uses wrong offset sign on descending loops, under-reporting 15-iteration loop as 5"
+      "summary": "loop_analysis uses wrong offset sign on descending loops, under-reporting 15-iteration loop as 5",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-loop",
+            "bug_sp26.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "regex",
+              "pattern": ":\\s*5\\b"
+            },
+            {
+              "kind": "absent",
+              "text": ": 15"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-loop",
+            "ctl_sp26.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "regex",
+              "pattern": ":\\s*15\\b"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_sp26.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "iters=15"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "SP-27",
@@ -270,7 +1812,50 @@
       "failure_class": "Hang / Crash",
       "bug_file": "bug_sp27.c",
       "ctl_file": "ctl_sp27.c",
-      "summary": "loop_analysis region_analysis.ml:163 typo N.Set.mem n tset causes infinite recursion/hang on unreachable loop"
+      "summary": "loop_analysis region_analysis.ml:163 typo N.Set.mem n tset causes infinite recursion/hang on unreachable loop",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-loop",
+            "bug_sp27.c"
+          ],
+          "checks": [
+            {
+              "kind": "timeout"
+            },
+            {
+              "kind": "contains",
+              "text": "[kernel] Parsing bug_sp27.c"
+            }
+          ],
+          "timeout_sec": 6
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-loop",
+            "ctl_sp27.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "regex",
+              "pattern": ":\\s*10\\b"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-28",
@@ -280,7 +1865,60 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp28.c",
       "ctl_file": "ctl_sp28.c",
-      "summary": "nonterm completely misses goto-based infinite loop when another branch returns"
+      "summary": "nonterm completely misses goto-based infinite loop when another branch returns",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-nonterm",
+            "bug_sp28.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "No errors or warnings raised during the analysis."
+            },
+            {
+              "kind": "contains",
+              "text": "0 alarms generated by the analysis"
+            },
+            {
+              "kind": "absent",
+              "text": "non-terminating"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-nonterm",
+            "ctl_sp28.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "non-terminating loop"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-29",
@@ -290,7 +1928,60 @@
       "failure_class": "Soundness / Spec",
       "bug_file": "bug_sp29.c",
       "ctl_file": "ctl_sp29.c",
-      "summary": "nonterm ignores terminates \\false specification on spec-only callee and emits zero warnings"
+      "summary": "nonterm ignores terminates \\false specification on spec-only callee and emits zero warnings",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-nonterm",
+            "bug_sp29.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "No errors or warnings raised during the analysis."
+            },
+            {
+              "kind": "contains",
+              "text": "0 alarms generated by the analysis"
+            },
+            {
+              "kind": "absent",
+              "text": "non-terminating"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-nonterm",
+            "ctl_sp29.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "non-terminating function call"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-30",
@@ -300,7 +1991,60 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp30.c",
       "ctl_file": "ctl_sp30.c",
-      "summary": "volatile L_PATH conflates p and *p without type checking, injecting int read hook onto volatile pointer read"
+      "summary": "volatile L_PATH conflates p and *p without type checking, injecting int read hook onto volatile pointer read",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_sp30.c",
+            "-volatile",
+            "-then-on",
+            "Volatile",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "rd_int((int volatile *)(& p))"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_sp30.c",
+            "-volatile",
+            "-then-on",
+            "Volatile",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "int volatile *q = p;"
+            },
+            {
+              "kind": "absent",
+              "text": "rd_int((int volatile *)(& p))"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-31",
@@ -310,7 +2054,72 @@
       "failure_class": "Soundness / Crash",
       "bug_file": "bug_sp31.c",
       "ctl_file": "ctl_sp31.c",
-      "summary": "volatile vinst omits Local_init, silently dropping volatile write hook on local initialization"
+      "summary": "volatile vinst omits Local_init, silently dropping volatile write hook on local initialization",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_sp31.c",
+            "-volatile",
+            "-volatile-binding",
+            "wr_int",
+            "-then-on",
+            "Volatile",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "int volatile x = 42;"
+            },
+            {
+              "kind": "contains",
+              "text": "wr_int(& x,99);"
+            },
+            {
+              "kind": "absent",
+              "text": "wr_int(& x,42);"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_sp31.c",
+            "-volatile",
+            "-volatile-binding",
+            "wr_int",
+            "-then-on",
+            "Volatile",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "wr_int(& x,42);"
+            },
+            {
+              "kind": "contains",
+              "text": "wr_int(& x,99);"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-32",
@@ -320,7 +2129,10 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp32.c",
       "ctl_file": "ctl_sp32.c",
-      "summary": "security_slicing get_forward_component omits address dependencies, returning 0 statements on arr[secret] leak"
+      "summary": "security_slicing get_forward_component omits address dependencies, returning 0 statements on arr[secret] leak",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
     },
     {
       "id": "SP-33",
@@ -330,7 +2142,10 @@
       "failure_class": "Soundness / Crash",
       "bug_file": "bug_sp33.c",
       "ctl_file": "ctl_sp33.c",
-      "summary": "security_slicing impact_analysis crashes with uncaught Pdg.Top on variadic function under -no-variadic-translation"
+      "summary": "security_slicing impact_analysis crashes with uncaught Pdg.Top on variadic function under -no-variadic-translation",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
     },
     {
       "id": "SP-34",
@@ -340,7 +2155,54 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp34.c",
       "ctl_file": "ctl_sp34.c",
-      "summary": "constant_propagation -scf folds absorbing expression v * 0 on volatile v to constant 0, erasing volatile read"
+      "summary": "constant_propagation -scf folds absorbing expression v * 0 on volatile v to constant 0, erasing volatile read",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-scf",
+            "bug_sp34.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "int x = 0;"
+            },
+            {
+              "kind": "absent",
+              "text": "v * 0"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-scf",
+            "ctl_sp34.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "int x = v;"
+            }
+          ]
+        }
+      ],
+      "exec": []
     },
     {
       "id": "SP-35",
@@ -350,7 +2212,70 @@
       "failure_class": "Soundness",
       "bug_file": "bug_sp35.c",
       "ctl_file": "ctl_sp35.c",
-      "summary": "constant_propagation truncates double 1.0/3.0 to 12 decimal digits, flipping gcc runtime result from 1 to 0"
+      "summary": "constant_propagation truncates double 1.0/3.0 to 12 decimal digits, flipping gcc runtime result from 1 to 0",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_sp35.c",
+            "-scf",
+            "-then-on",
+            "propagated",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "0.333333333333"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_sp35.c",
+            "-scf",
+            "-then-on",
+            "propagated",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "double a = 0.5;"
+            },
+            {
+              "kind": "contains",
+              "text": "0.5 == ref"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_sp35.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 1
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "SP-36",
@@ -360,7 +2285,54 @@
       "failure_class": "Soundness / Crash",
       "bug_file": "bug_sp36.c",
       "ctl_file": "ctl_sp36.c",
-      "summary": "constant_propagation folds alarm-filtered division 10 / x to constant 10, erasing division-by-zero runtime fault"
+      "summary": "constant_propagation folds alarm-filtered division 10 / x to constant 10, erasing division-by-zero runtime fault",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-scf",
+            "bug_sp36.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "int y = 10;"
+            },
+            {
+              "kind": "absent",
+              "text": "10 / x"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-scf",
+            "ctl_sp36.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "10 / x"
+            }
+          ]
+        }
+      ],
+      "exec": []
     }
   ]
 }

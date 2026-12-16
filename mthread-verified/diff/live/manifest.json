@@ -1,0 +1,324 @@
+{
+  "schema_version": 1,
+  "domain": "Mthread_core",
+  "framac_version": "35.0~~dev (Bromine)",
+  "defects": [
+    {
+      "id": "live_weak_update_strong_lock_suspend",
+      "github_issue": 95,
+      "summary": "Mthread treats weak lock of cond ? m1 : m2 as strong lock of both mutexes, falsely proving r == 0 valid.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "repro_weak_update_strong_lock_suspend.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "ctrl_weak_update_strong_lock_suspend.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 0 valid 1 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_weak_update_strong_lock_suspend.c",
+          "compile_flags": ["-pthread"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "r=42"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_unlock_error_keeps_locked",
+      "github_issue": 96,
+      "summary": "Mthread keeps m1 locked when Frama_C_mutex_unlock(cond ? m1 : 99) has an invalid-mutex branch, falsely proving r == 0 valid.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "repro_unlock_error_keeps_locked.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "ctrl_unlock_error_keeps_locked.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 0 valid 1 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_unlock_error_keeps_locked.c",
+          "compile_flags": ["-pthread"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "r=42"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_self_replicated_thread_no_interference",
+      "github_issue": 97,
+      "summary": "Mthread omits self-interference between two instances of a thread created in a loop, falsely proving r == 0 valid.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "repro_self_replicated_thread_no_interference.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "ctrl_self_replicated_thread_no_interference.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 0 valid 1 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_self_replicated_thread_no_interference.c",
+          "compile_flags": ["-pthread"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "r=42"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_interference_is_included_ignores_access",
+      "github_issue": 98,
+      "summary": "Mthread interference fixpoint check drops write interference on g2 after g1 write, falsely proving b == 0 valid.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "repro_interference_is_included_ignores_access.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "ctrl_interference_is_included_ignores_access.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 0 valid 1 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_interference_is_included_ignores_access.c",
+          "compile_flags": ["-pthread"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "b=1"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_write_only_shared_var_dropped",
+      "github_issue": 99,
+      "summary": "Mthread drops write-only shared global g from interference without -mt-write-races, falsely proving assert g == 1 valid.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "repro_write_only_shared_var_dropped.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "-mt-write-races", "repro_write_only_shared_var_dropped.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 0 valid 1 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_write_only_shared_var_dropped.c",
+          "compile_flags": ["-pthread"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "g=2"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_local_stack_ptr_shared_ignored",
+      "github_issue": 100,
+      "summary": "Mthread ignores shared writes through a pointer to main's local stack variable, falsely proving r == 0 valid.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "repro_local_stack_ptr_shared_ignored.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "ctrl_local_stack_ptr_shared_ignored.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 0 valid 1 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_local_stack_ptr_shared_ignored.c",
+          "compile_flags": ["-pthread"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "r=42"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_unlock_missing_domain_interference_injection",
+      "github_issue": 101,
+      "summary": "With -eva-domains symbolic-locations, Mthread mutex unlock fails to invalidate symbolic-locations state, falsely proving r == 0 valid.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "-eva-domains", "symbolic-locations", "repro_unlock_missing_domain_interference_injection.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "repro_unlock_missing_domain_interference_injection.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 0 valid 1 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_unlock_missing_domain_interference_injection.c",
+          "compile_flags": ["-pthread"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "r=42"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_cfg_context_state_after_hides_call_arg_race",
+      "github_issue": 102,
+      "summary": "Mthread uses post-call lockset for call argument evaluation, hiding the unprotected read of g passed to take_and_lock(g).",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "-eva-msg-key", "data-races,shared-memory:mutex,shared-memory:mutex-details", "repro_cfg_context_state_after_hides_call_arg_race.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Shared memory: g"},
+            {"kind": "contains", "text": "0 alarms generated by the analysis"},
+            {"kind": "absent", "text": "read by <main>"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "-eva-msg-key", "data-races,shared-memory:mutex,shared-memory:mutex-details", "ctrl_cfg_context_state_after_hides_call_arg_race.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "read by <main>"}
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_cfg_context_state_after_hides_call_arg_race.c",
+          "compile_flags": ["-pthread"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "r=42"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_imprecise_thread_create_start_ignored",
+      "github_issue": 103,
+      "summary": "Mthread ignores imprecise Frama_C_thread_start(cond ? t1 : t2), omitting worker w1 and falsely proving r == 0 valid.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "repro_imprecise_thread_create_start_ignored.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": ["frama-c", "-no-unicode", "-eva", "-mthread", "ctrl_imprecise_thread_create_start_ignored.c"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "Assertions 0 valid 1 unknown 0 invalid 1 total"}
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_imprecise_thread_create_start_ignored.c",
+          "compile_flags": ["-pthread"],
+          "checks": [
+            {"kind": "exit_eq", "expect": 0},
+            {"kind": "contains", "text": "r=42"}
+          ]
+        }
+      ]
+    }
+  ]
+}
