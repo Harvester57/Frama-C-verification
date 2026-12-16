@@ -104,24 +104,73 @@ let target_cfg_of_name = function
 
 let audited_extern_catalogue (ptr64 : bool) (char_signed : bool)
     : (string * btype * extern_effect_class * string) list =
+  let t_void = BTvoid in
   let t_i32s = BTint (BI32, BSigned, false) in
   let t_long_s = if ptr64 then BTlong (BSigned, false) else t_i32s in
-  let t_size = if ptr64 then BTlong (BUnsigned, false) else BTint (BI32, BUnsigned, false) in
+  let t_ulong = if ptr64 then BTlong (BUnsigned, false) else BTint (BI32, BUnsigned, false) in
+  let t_ll_s = BTlong (BSigned, false) in
+  let t_size = t_ulong in
+  let t_f32 = BTfloat (BF32, false) in
+  let t_f64 = BTfloat (BF64, false) in
   let t_char = BTint (BI8, (if char_signed then BSigned else BUnsigned), false) in
   let t_void_p = BTpointer (BTvoid, false) in
   let t_char_p = BTpointer (t_char, false) in
+  let t_char_pp = BTpointer (t_char_p, false) in
   [
+    (* ExtIoPure *)
     ("putchar", BTfunction ([ t_i32s ], t_i32s), ExtIoPure, "putchar(int) -> int");
+    ("puts", BTfunction ([ t_char_p ], t_i32s), ExtIoPure, "puts(const char*) -> int");
+    ("exit", BTfunction ([ t_i32s ], t_void), ExtIoPure, "exit(int) -> void");
+    ("abort", BTfunction ([], t_void), ExtIoPure, "abort(void) -> void");
+    (* ExtPure *)
     ("abs", BTfunction ([ t_i32s ], t_i32s), ExtPure, "abs(int) -> int");
     ("labs", BTfunction ([ t_long_s ], t_long_s), ExtPure, "labs(long) -> long");
+    ("llabs", BTfunction ([ t_ll_s ], t_ll_s), ExtPure, "llabs(long long) -> long long");
+    ("tolower", BTfunction ([ t_i32s ], t_i32s), ExtPure, "tolower(int) -> int");
+    ("toupper", BTfunction ([ t_i32s ], t_i32s), ExtPure, "toupper(int) -> int");
+    ("fabs", BTfunction ([ t_f64 ], t_f64), ExtPure, "fabs(double) -> double");
+    ("sqrt", BTfunction ([ t_f64 ], t_f64), ExtPure, "sqrt(double) -> double");
+    ("exp", BTfunction ([ t_f64 ], t_f64), ExtPure, "exp(double) -> double");
+    ("pow", BTfunction ([ t_f64; t_f64 ], t_f64), ExtPure, "pow(double, double) -> double");
+    ("ldexp", BTfunction ([ t_f64; t_i32s ], t_f64), ExtPure, "ldexp(double, int) -> double");
+    ("floor", BTfunction ([ t_f64 ], t_f64), ExtPure, "floor(double) -> double");
+    ("ceil", BTfunction ([ t_f64 ], t_f64), ExtPure, "ceil(double) -> double");
+    ("rint", BTfunction ([ t_f64 ], t_f64), ExtPure, "rint(double) -> double");
+    ("copysign", BTfunction ([ t_f64; t_f64 ], t_f64), ExtPure, "copysign(double, double) -> double");
+    ("scalbn", BTfunction ([ t_f64; t_i32s ], t_f64), ExtPure, "scalbn(double, int) -> double");
+    ("sin", BTfunction ([ t_f64 ], t_f64), ExtPure, "sin(double) -> double");
+    ("cos", BTfunction ([ t_f64 ], t_f64), ExtPure, "cos(double) -> double");
+    ("log", BTfunction ([ t_f64 ], t_f64), ExtPure, "log(double) -> double");
+    ("atan2", BTfunction ([ t_f64; t_f64 ], t_f64), ExtPure, "atan2(double, double) -> double");
+    ("fmod", BTfunction ([ t_f64; t_f64 ], t_f64), ExtPure, "fmod(double, double) -> double");
+    ("fabsf", BTfunction ([ t_f32 ], t_f32), ExtPure, "fabsf(float) -> float");
+    ("sqrtf", BTfunction ([ t_f32 ], t_f32), ExtPure, "sqrtf(float) -> float");
+    ("cbrtf", BTfunction ([ t_f32 ], t_f32), ExtPure, "cbrtf(float) -> float");
+    (* ExtReadOnlyMem *)
     ("memcmp", BTfunction ([ t_void_p; t_void_p; t_size ], t_i32s), ExtReadOnlyMem, "memcmp(const void*, const void*, size_t) -> int");
+    ("memchr", BTfunction ([ t_void_p; t_i32s; t_size ], t_void_p), ExtReadOnlyMem, "memchr(const void*, int, size_t) -> void*");
     ("strcmp", BTfunction ([ t_char_p; t_char_p ], t_i32s), ExtReadOnlyMem, "strcmp(const char*, const char*) -> int");
     ("strncmp", BTfunction ([ t_char_p; t_char_p; t_size ], t_i32s), ExtReadOnlyMem, "strncmp(const char*, const char*, size_t) -> int");
     ("strlen", BTfunction ([ t_char_p ], t_size), ExtReadOnlyMem, "strlen(const char*) -> size_t");
     ("strnlen", BTfunction ([ t_char_p; t_size ], t_size), ExtReadOnlyMem, "strnlen(const char*, size_t) -> size_t");
+    ("strchr", BTfunction ([ t_char_p; t_i32s ], t_char_p), ExtReadOnlyMem, "strchr(const char*, int) -> char*");
+    ("strrchr", BTfunction ([ t_char_p; t_i32s ], t_char_p), ExtReadOnlyMem, "strrchr(const char*, int) -> char*");
+    ("strstr", BTfunction ([ t_char_p; t_char_p ], t_char_p), ExtReadOnlyMem, "strstr(const char*, const char*) -> char*");
+    ("atoi", BTfunction ([ t_char_p ], t_i32s), ExtReadOnlyMem, "atoi(const char*) -> int");
+    ("strtol", BTfunction ([ t_char_p; t_char_pp; t_i32s ], t_long_s), ExtReadOnlyMem, "strtol(const char*, char**, int) -> long");
+    ("strtoul", BTfunction ([ t_char_p; t_char_pp; t_i32s ], t_ulong), ExtReadOnlyMem, "strtoul(const char*, char**, int) -> unsigned long");
+    (* ExtBoundedWriteDst *)
     ("memcpy", BTfunction ([ t_void_p; t_void_p; t_size ], t_void_p), ExtBoundedWriteDst, "memcpy(void*, const void*, size_t) -> void*");
     ("memmove", BTfunction ([ t_void_p; t_void_p; t_size ], t_void_p), ExtBoundedWriteDst, "memmove(void*, const void*, size_t) -> void*");
     ("memset", BTfunction ([ t_void_p; t_i32s; t_size ], t_void_p), ExtBoundedWriteDst, "memset(void*, int, size_t) -> void*");
+    ("strcpy", BTfunction ([ t_char_p; t_char_p ], t_char_p), ExtBoundedWriteDst, "strcpy(char*, const char*) -> char*");
+    ("strncpy", BTfunction ([ t_char_p; t_char_p; t_size ], t_char_p), ExtBoundedWriteDst, "strncpy(char*, const char*, size_t) -> char*");
+    ("strcat", BTfunction ([ t_char_p; t_char_p ], t_char_p), ExtBoundedWriteDst, "strcat(char*, const char*) -> char*");
+    ("strncat", BTfunction ([ t_char_p; t_char_p; t_size ], t_char_p), ExtBoundedWriteDst, "strncat(char*, const char*, size_t) -> char*");
+    ("malloc", BTfunction ([ t_size ], t_void_p), ExtBoundedWriteDst, "malloc(size_t) -> void*");
+    ("calloc", BTfunction ([ t_size; t_size ], t_void_p), ExtBoundedWriteDst, "calloc(size_t, size_t) -> void*");
+    ("realloc", BTfunction ([ t_void_p; t_size ], t_void_p), ExtBoundedWriteDst, "realloc(void*, size_t) -> void*");
+    ("free", BTfunction ([ t_void_p ], t_void), ExtBoundedWriteDst, "free(void*) -> void");
   ]
 
 (* ========================================================================= *)
@@ -281,7 +330,14 @@ let init_of_json tbl (j : J.t) : init_datum =
     let sz = JU.(j |> member "size" |> to_int) in
     if sz < 0 then failwith (Printf.sprintf "validate_glue: negative init space size: %d" sz)
     else IDSpace (z sz)
-  | "addrof" -> IDAddrof (sym_id tbl JU.(j |> member "name" |> to_string), z JU.(j |> member "offset" |> to_int))
+  | "addrof" ->
+    let ofs =
+      match JU.(j |> member "offset") with
+      | `Int n -> z n
+      | `String s -> parse_z "init.addrof.offset" s
+      | other -> failwith ("validate_glue: invalid init.addrof.offset: " ^ J.to_string other)
+    in
+    IDAddrof (sym_id tbl JU.(j |> member "name" |> to_string), ofs)
   | other -> failwith ("validate_glue: unknown init datum kind: " ^ other)
 
 let global_of_json tbl (j : J.t) : global_var_desc =
@@ -379,6 +435,7 @@ let rec cil_lval_of_json tbl hoisted (j : J.t) : cil_lval =
   let ty = btype_of_json tbl JU.(j |> member "type") in
   match JU.(j |> member "kind" |> to_string) with
   | "var" -> CLVar (sym_id tbl JU.(j |> member "name" |> to_string), ty)
+  | "temp" -> CLVar (cil_temp_id tbl JU.(j |> member "name" |> to_string), ty)
   | "deref" -> CLDeref (cil_expr_of_json tbl hoisted JU.(j |> member "expr"), ty)
   | "field" -> CLField (cil_lval_of_json tbl hoisted JU.(j |> member "base"), field_id tbl JU.(j |> member "field" |> to_string), ty)
   | "bitfield" -> CLBitfield (cil_lval_of_json tbl hoisted JU.(j |> member "base"), field_id tbl JU.(j |> member "field" |> to_string), ty)
@@ -501,15 +558,16 @@ let comp_of_cl tbl (c : P.cl_comp) : comp_desc =
     ) c.P.cc_fields
   )
 
-let init_of_cl tbl = function
+let init_of_cl tbl (cl_sym_name : string -> string) = function
   | P.CI_Int8 v -> IDInt8 v | P.CI_Int16 v -> IDInt16 v
   | P.CI_Int32 v -> IDInt32 v | P.CI_Int64 v -> IDInt64 v
   | P.CI_Float32 b -> IDFloat32 b | P.CI_Float64 b -> IDFloat64 b
-  | P.CI_Space n -> IDSpace (z n) | P.CI_Addrof (nm, off) -> IDAddrof (sym_id tbl nm, z off)
+  | P.CI_Space n -> IDSpace (z n)
+  | P.CI_Addrof (nm, off) -> IDAddrof (sym_id tbl (cl_sym_name nm), off)
 
-let global_of_cl tbl (g : P.cl_global) : global_var_desc =
-  Mk_global_var_desc (sym_id tbl g.P.cg_name, btype_of_cl tbl g.P.cg_type,
-                      g.P.cg_readonly, g.P.cg_volatile, List.map (init_of_cl tbl) g.P.cg_init)
+let global_of_cl tbl (cl_sym_name : string -> string) (g : P.cl_global) : global_var_desc =
+  Mk_global_var_desc (sym_id tbl (cl_sym_name g.P.cg_name), btype_of_cl tbl g.P.cg_type,
+                      g.P.cg_readonly, g.P.cg_volatile, List.map (init_of_cl tbl cl_sym_name) g.P.cg_init)
 
 let bunop_of_cl = function
   | P.UNotbool -> BNotbool | P.UNotint -> BNotint | P.UNeg -> BNeg | P.UAbsfloat -> BAbsfloat
@@ -519,36 +577,43 @@ let bbinop_of_cl = function
   | P.BAnd -> BAnd | P.BOr -> BOr | P.BXor -> BXor | P.BShl -> BShl | P.BShr -> BShr
   | P.BEq -> BEq | P.BNe -> BNe | P.BLt -> BLt | P.BGt -> BGt | P.BLe -> BLe | P.BGe -> BGe
 
-let rec kexpr_of_cl tbl = function
+let rec kexpr_of_cl tbl (cl_sym_name : string -> string) = function
   | P.EConstInt (v, t) -> KEConstInt (v, btype_of_cl tbl t)
   | P.EConstLong (v, t) -> KEConstLong (v, btype_of_cl tbl t)
   | P.EConstFloat32 (b, t) -> KEConstFloat32 (b, btype_of_cl tbl t)
   | P.EConstFloat64 (b, t) -> KEConstFloat64 (b, btype_of_cl tbl t)
-  | P.EVar (nm, t) -> KEVar (sym_id tbl nm, btype_of_cl tbl t)
+  | P.EVar (nm, t) -> KEVar (sym_id tbl (cl_sym_name nm), btype_of_cl tbl t)
   | P.ETemp (k, t) -> KETemp (z k, btype_of_cl tbl t)
-  | P.EDeref (e, t) -> KEDeref (kexpr_of_cl tbl e, btype_of_cl tbl t)
-  | P.EAddrof (e, t) -> KEAddrof (kexpr_of_cl tbl e, btype_of_cl tbl t)
-  | P.EUnop (op, e, t) -> KEUnop (bunop_of_cl op, kexpr_of_cl tbl e, btype_of_cl tbl t)
-  | P.EBinop (op, e1, e2, t) -> KEBinop (bbinop_of_cl op, kexpr_of_cl tbl e1, kexpr_of_cl tbl e2, btype_of_cl tbl t)
+  | P.EDeref (e, t) -> KEDeref (kexpr_of_cl tbl cl_sym_name e, btype_of_cl tbl t)
+  | P.EAddrof (e, t) ->
+    let ke = kexpr_of_cl tbl cl_sym_name e and kt = btype_of_cl tbl t in
+    (match ke with
+     | KEDeref (ptr_e, _) when btype_eqb (clight_typeof ptr_e) kt -> ptr_e
+     | _ -> KEAddrof (ke, kt))
+  | P.EUnop (op, e, t) -> KEUnop (bunop_of_cl op, kexpr_of_cl tbl cl_sym_name e, btype_of_cl tbl t)
+  | P.EBinop (op, e1, e2, t) ->
+    KEBinop (bbinop_of_cl op, kexpr_of_cl tbl cl_sym_name e1, kexpr_of_cl tbl cl_sym_name e2, btype_of_cl tbl t)
   | P.ECast (e, t) ->
-    let ke = kexpr_of_cl tbl e and kt = btype_of_cl tbl t in
+    let ke = kexpr_of_cl tbl cl_sym_name e and kt = btype_of_cl tbl t in
     let kt1 = clight_typeof ke in
     if btype_eqb (btype_strip_volatile kt1) (btype_strip_volatile kt) && btype_volatile kt1 = btype_volatile kt then ke
     else
-      (match ke, kt with
-       | KEConstInt (v, _), BTint ((BI8 | BI16 | BI32), _, false)
+      (match ke, kt1, kt with
+       | _, BTarray (et1, _, false), BTpointer (et2, false) when btype_eqb et1 et2 -> ke
+       | KEConstInt (v, _), _, BTint ((BI8 | BI16 | BI32), _, false)
          when z_in_btype_range v kt1 && z_in_btype_range v kt ->
          KEConstInt (v, kt)
-       | KEConstInt (v, _), BTlong (_, false)
+       | KEConstInt (v, _), _, BTlong (_, false)
          when z_in_btype_range v kt1 && z_in_btype_range v kt ->
          KEConstLong (v, kt)
        | _ -> KECast (ke, kt))
-  | P.EField (e, fn, t) -> KEField (kexpr_of_cl tbl e, field_id tbl fn, btype_of_cl tbl t)
+  | P.EField (e, fn, t) -> KEField (kexpr_of_cl tbl cl_sym_name e, field_id tbl fn, btype_of_cl tbl t)
   | P.ESizeof (a, t) -> KESizeof (btype_of_cl tbl a, btype_of_cl tbl t)
   | P.EAlignof (a, t) -> KEAlignof (btype_of_cl tbl a, btype_of_cl tbl t)
 
 type cl_fn_conv_ctx = {
   cf_tbl : id_tables;
+  cf_sym_name : string -> string;
   cf_fn_name : string;
   cf_var_types : (string, btype) Hashtbl.t;
   cf_next_temp : BigZ.t ref;
@@ -600,10 +665,11 @@ let lookup_cl_var_type (fctx : cl_fn_conv_ctx) (vnm : string) : btype =
 
 let rec kstmt_of_cl (fctx : cl_fn_conv_ctx) =
   let tbl = fctx.cf_tbl in
+  let snm = fctx.cf_sym_name in
   function
   | P.SSkip -> KSSkip
   | P.SAssign (l, r) ->
-    let kl = kexpr_of_cl tbl l and kr = kexpr_of_cl tbl r in
+    let kl = kexpr_of_cl tbl snm l and kr = kexpr_of_cl tbl snm r in
     let kr' =
       match clight_typeof kl, kr with
       | (BTint ((BI8 | BI16 | BI32), _, false) as lt), KEConstInt (v, rt) ->
@@ -616,33 +682,33 @@ let rec kstmt_of_cl (fctx : cl_fn_conv_ctx) =
       | _ -> kr
     in
     KSAssign (kl, kr')
-  | P.SSet (k, r) -> KSSet (z k, kexpr_of_cl tbl r)
+  | P.SSet (k, r) -> KSSet (z k, kexpr_of_cl tbl snm r)
   | P.SCall ((tmp_opt, var_opt), fn, args) ->
-    let kfn = kexpr_of_cl tbl fn and kargs = List.map (kexpr_of_cl tbl) args in
+    let kfn = kexpr_of_cl tbl snm fn and kargs = List.map (kexpr_of_cl tbl snm) args in
     (match tmp_opt, var_opt with
      | Some k, None -> KSCall (Some (z k), kfn, kargs)
      | None, Some vnm ->
        let vt = lookup_cl_var_type fctx vnm in
        let fresh = alloc_cl_fresh_temp fctx vt in
-       KSSeq (KSCall (Some fresh, kfn, kargs), KSAssign (KEVar (sym_id tbl vnm, vt), KETemp (fresh, vt)))
+       KSSeq (KSCall (Some fresh, kfn, kargs), KSAssign (KEVar (sym_id tbl (snm vnm), vt), KETemp (fresh, vt)))
      | None, None -> KSCall (None, kfn, kargs)
      | Some _, Some vnm ->
        failwith (Printf.sprintf "validate_glue: ambiguous call return targeting both temp and variable %S in function %S"
                    vnm fctx.cf_fn_name))
-  | P.SVolatileLoad (k, a, t) -> KSVolatileLoad (z k, kexpr_of_cl tbl a, btype_of_cl tbl t)
-  | P.SVolatileStore (a, r, t) -> KSVolatileStore (kexpr_of_cl tbl a, kexpr_of_cl tbl r, btype_of_cl tbl t)
+  | P.SVolatileLoad (k, a, t) -> KSVolatileLoad (z k, kexpr_of_cl tbl snm a, btype_of_cl tbl t)
+  | P.SVolatileStore (a, r, t) -> KSVolatileStore (kexpr_of_cl tbl snm a, kexpr_of_cl tbl snm r, btype_of_cl tbl t)
   | P.SSeq (a, b) -> KSSeq (kstmt_of_cl fctx a, kstmt_of_cl fctx b)
-  | P.SIf (c, t, e) -> KSIf (kexpr_of_cl tbl c, kstmt_of_cl fctx t, kstmt_of_cl fctx e)
+  | P.SIf (c, t, e) -> KSIf (kexpr_of_cl tbl snm c, kstmt_of_cl fctx t, kstmt_of_cl fctx e)
   | P.SLoop (b, inc) -> KSLoop (kstmt_of_cl fctx b, kstmt_of_cl fctx inc)
-  | P.SSwitch (e, cs) -> KSSwitch (kexpr_of_cl tbl e, List.map (fun (k, b) -> (k, kstmt_of_cl fctx b)) cs)
+  | P.SSwitch (e, cs) -> KSSwitch (kexpr_of_cl tbl snm e, List.map (fun (k, b) -> (k, kstmt_of_cl fctx b)) cs)
   | P.SBreak -> KSBreak
   | P.SContinue -> KSContinue
   | P.SReturn None -> KSReturn None
-  | P.SReturn (Some e) -> KSReturn (Some (kexpr_of_cl tbl e))
+  | P.SReturn (Some e) -> KSReturn (Some (kexpr_of_cl tbl snm e))
   | P.SAsm id -> KSAsm (z id)
   | P.SGoto id -> KSGoto (z id)
 
-let kfn_of_cl (tbl : id_tables) (prog : P.cl_prog) (f : P.cl_func) : clight_function =
+let kfn_of_cl (tbl : id_tables) (cl_sym_name : string -> string) (prog : P.cl_prog) (f : P.cl_func) : clight_function =
   let var_types : (string, btype) Hashtbl.t = Hashtbl.create 32 in
   List.iter (fun (ex : P.cl_extern) ->
     if not ex.P.ce_is_func then
@@ -665,6 +731,7 @@ let kfn_of_cl (tbl : id_tables) (prog : P.cl_prog) (f : P.cl_func) : clight_func
   let start_temp = BigZ.max BigZ.one (BigZ.succ (z (max_temp_in_cl_func f))) in
   let fctx = {
     cf_tbl = tbl;
+    cf_sym_name = cl_sym_name;
     cf_fn_name = f.P.fn_name;
     cf_var_types = var_types;
     cf_next_temp = ref start_temp;
@@ -2383,8 +2450,43 @@ let prepare_tu tbl target_cfg ptr64 char_signed (cil_json : J.t) (clight_src : s
     ) cil_comps
   in
   let cl_comps_aligned = matched_comps @ List.filter (fun c -> Hashtbl.mem cl_comp_map (cd_id c)) cl_comps in
+  let canonical_strlit_name_of_cl_global (g : P.cl_global) : string option =
+    if not (String.starts_with ~prefix:"__stringlit_" g.P.cg_name) then None
+    else
+      match g.P.cg_type with
+      | P.TArray (P.TInt (P.I8, _, false), len_z, false) when BigZ.geq len_z BigZ.one && BigZ.fits_int len_z ->
+        let len = BigZ.to_int len_z in
+        let rec extract_bytes acc = function
+          | [] -> Some (List.rev acc)
+          | P.CI_Int8 v :: tl when BigZ.fits_int v -> extract_bytes (BigZ.to_int v :: acc) tl
+          | _ -> None
+        in
+        (match extract_bytes [] g.P.cg_init with
+         | Some bs when List.length bs = len ->
+           (match List.rev bs with
+            | 0 :: rev_prefix ->
+              let prefix = List.rev rev_prefix in
+              let s = String.init (List.length prefix) (fun i -> Char.chr ((List.nth prefix i) land 0xff)) in
+              Some ("__fc_strlit_" ^ Digest.to_hex (Digest.string s))
+            | _ -> None)
+         | _ -> None)
+      | _ -> None
+  in
+  (* Per-TU deterministic content-keyed alias for CompCert __stringlit_* globals.
+     Every hoisted string global still passes through Rocq's validate_program /
+     validate_global_checked (checking ID, readonly, volatile, length, and every byte). *)
+  let strlit_alias : (string, string) Hashtbl.t = Hashtbl.create 16 in
+  let used_strlit_canon : (string, unit) Hashtbl.t = Hashtbl.create 16 in
+  List.iter (fun (g : P.cl_global) ->
+    match canonical_strlit_name_of_cl_global g with
+    | Some canon when not (Hashtbl.mem used_strlit_canon canon) ->
+      Hashtbl.replace used_strlit_canon canon ();
+      Hashtbl.replace strlit_alias g.P.cg_name canon
+    | _ -> ()
+  ) cl_prog_raw.P.pr_globals;
+  let cl_sym_name nm = Option.value ~default:nm (Hashtbl.find_opt strlit_alias nm) in
   let cil_globals = List.map (global_of_json tbl) JU.(cil_json |> member "globals" |> to_list) in
-  let cl_globals = List.map (global_of_cl tbl) cl_prog_raw.P.pr_globals in
+  let cl_globals = List.map (global_of_cl tbl cl_sym_name) cl_prog_raw.P.pr_globals in
   let cil_fn_pairs =
     List.map (fun fj ->
       let name = JU.(fj |> member "name" |> to_string) in
@@ -2402,7 +2504,7 @@ let prepare_tu tbl target_cfg ptr64 char_signed (cil_json : J.t) (clight_src : s
   in
   let cl_fn_map = Hashtbl.create 16 and cl_fn_order = ref [] in
   List.iter (fun f ->
-    let kf = kfn_of_cl tbl cl_prog_raw f in
+    let kf = kfn_of_cl tbl cl_sym_name cl_prog_raw f in
     Hashtbl.replace cl_fn_map f.P.fn_name kf;
     cl_fn_order := f.P.fn_name :: !cl_fn_order
   ) cl_prog_raw.P.pr_functions;
