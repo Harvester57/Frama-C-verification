@@ -1,0 +1,1975 @@
+{
+  "comment": "Live Frama-C -wp reproducers, controls, and UB-clean executions for wp-qed-verified (30 CLI rows). Four internal Qed/WP OCaml API rows (bug_qed_acst_aset_eq, bug_qed_consequence_or_imply, bug_qed_acst_subst_alpha, bug_cint_bittest_neg_k) are not reachable from CLI syntax and are omitted here.",
+  "wp_common": [
+    "-wp-cache",
+    "none"
+  ],
+  "defects": [
+    {
+      "id": "arith_pow_neg_zero",
+      "github_issue": 157,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "repro_arith_pow_neg_zero.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "ctrl_arith_pow_neg_zero.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bw_lsl_cmp_nonzero",
+      "github_issue": 158,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "repro_bw_lsl_cmp_nonzero.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "ctrl_bw_lsl_cmp_nonzero.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_bw_lsl_cmp_nonzero.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "le=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bw_lsl_cst_neg_shift",
+      "github_issue": 160,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "repro_bw_lsl_cst_neg_shift.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "ctrl_bw_lsl_cst_neg_shift.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bw_shift_overflow_crash",
+      "github_issue": 161,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "repro_bw_shift_overflow_crash.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error (Z.Overflow)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "ctrl_bw_shift_overflow_crash.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "flt_bool_if_why3_error",
+      "github_issue": 167,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "repro_flt_bool_if_why3_error.c"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "Why3 Error"
+            },
+            {
+              "kind": "contains",
+              "text": "Type mismatch"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "ctrl_flt_bool_if_why3_error.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "absent",
+              "text": "Why3 Error"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "flt_cfloat_mlw_nan_false",
+      "github_issue": 164,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "repro_flt_cfloat_mlw_nan_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "ctrl_flt_cfloat_mlw_nan_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_flt_cfloat_mlw_nan_false.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "in_nan=1 out_nan=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flt_cfloat_mlw_neg0_false",
+      "github_issue": 164,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "repro_flt_cfloat_mlw_neg0_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "ctrl_flt_cfloat_mlw_neg0_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_flt_cfloat_mlw_neg0_false.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "eq=1 sdx=1 sdy=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flt_cfloat_mlw_overflow_false",
+      "github_issue": 164,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "15",
+            "-wp-prover",
+            "qed,z3,alt-ergo,cvc5",
+            "repro_flt_cfloat_mlw_overflow_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "15",
+            "-wp-prover",
+            "qed,z3,alt-ergo,cvc5",
+            "ctrl_flt_cfloat_mlw_overflow_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_flt_cfloat_mlw_overflow_false.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "gt_max=1 finite=1 isinf=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flt_cfloat_mlw_sign_nan_false",
+      "github_issue": 165,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "repro_flt_cfloat_mlw_sign_nan_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "ctrl_flt_cfloat_mlw_sign_nan_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_flt_cfloat_mlw_sign_nan_false.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "isnan=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flt_neg_zero_div",
+      "github_issue": 162,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "repro_flt_neg_zero_div.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "ctrl_flt_neg_zero_div.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_flt_neg_zero_div.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "isinf=1 signbit=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flt_neg_zero_mul",
+      "github_issue": 162,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "repro_flt_neg_zero_mul.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "ctrl_flt_neg_zero_mul.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_flt_neg_zero_mul.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "isinf=1 signbit=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flt_round_rtz_overflow",
+      "github_issue": 166,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "repro_flt_round_rtz_overflow.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "ctrl_flt_round_rtz_overflow.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_flt_round_rtz_overflow.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "finite=1 eq_flt_max=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_2d_array_reversal",
+      "github_issue": 168,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "repro_mem_2d_array_reversal.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "ctrl_mem_2d_array_reversal.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_2d_array_reversal.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "r=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_addr_range_drop_offset",
+      "github_issue": 171,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "repro_mem_addr_range_drop_offset.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "ctrl_mem_addr_range_drop_offset.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_addr_range_drop_offset.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "sep=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_array_oob_framed_false",
+      "github_issue": 169,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "repro_mem_array_oob_framed_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "ctrl_mem_array_oob_framed_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_array_oob_framed_false.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "eq=1 raw2=31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_chunk_rank_u128_f32",
+      "github_issue": 170,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "-machdep",
+            "gcc_x86_64",
+            "repro_mem_chunk_rank_u128_f32.c"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "Why3 Error"
+            },
+            {
+              "kind": "contains",
+              "text": "Type mismatch"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "-machdep",
+            "gcc_x86_64",
+            "ctrl_mem_chunk_rank_u128_f32.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "absent",
+              "text": "Why3 Error"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "mem_layout_fits_ptr_ptr",
+      "github_issue": 177,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "repro_mem_layout_fits_ptr_ptr.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "ctrl_mem_layout_fits_ptr_ptr.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_layout_fits_ptr_ptr.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "x=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_layout_fits_tail_pad",
+      "github_issue": 177,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "repro_mem_layout_fits_tail_pad.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "ctrl_mem_layout_fits_tail_pad.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_layout_fits_tail_pad.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "diff=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_ref_always_init_false",
+      "github_issue": 174,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "-wp-model",
+            "Typed+ref",
+            "repro_mem_ref_always_init_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "-wp-model",
+            "Typed+ref",
+            "ctrl_mem_ref_always_init_false.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_ref_always_init_false.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "x=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_typed_cast_type_pun",
+      "github_issue": 178,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "-wp-model",
+            "Typed+cast",
+            "repro_mem_typed_cast_type_pun.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "-wp-model",
+            "Typed+cast",
+            "ctrl_mem_typed_cast_type_pun.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_typed_cast_type_pun.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "r=2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_typed_obj_drops_len",
+      "github_issue": 175,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "repro_mem_typed_obj_drops_len.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "ctrl_mem_typed_obj_drops_len.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_typed_obj_drops_len.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "sz=4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_var_2d_range_check",
+      "github_issue": 172,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "repro_mem_var_2d_range_check.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "ctrl_mem_var_2d_range_check.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_var_2d_range_check.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "total=12 row=4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_var_const_local_valid",
+      "github_issue": 176,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "repro_mem_var_const_local_valid.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5",
+            "ctrl_mem_var_const_local_valid.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_var_const_local_valid.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "same=1 val=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mem_var_loc_compare_lt",
+      "github_issue": 173,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "repro_mem_var_loc_compare_lt.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "ctrl_mem_var_loc_compare_lt.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_mem_var_loc_compare_lt.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "both_lt=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_cfloat_neg_zero_fold",
+      "github_issue": 162,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "repro_flt_neg_zero_div.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "ctrl_flt_neg_zero_div.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_flt_neg_zero_div.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "isinf=1 signbit=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_cfloat_round_of_real_uncond",
+      "github_issue": 163,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "repro_cfloat_round_of_real_uncond.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "ctrl_cfloat_round_of_real_uncond.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_cfloat_round_of_real_uncond.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "hyp=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_cint_lsl_cmp_nonzero",
+      "github_issue": 158,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "repro_bw_lsl_cmp_nonzero.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "ctrl_bw_lsl_cmp_nonzero.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_bw_lsl_cmp_nonzero.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "le=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_cint_lsl_cst_unconstrained_shift",
+      "github_issue": 160,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "repro_bw_lsl_cst_neg_shift.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "ctrl_bw_lsl_cst_neg_shift.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_cint_shift_overflow_crash",
+      "github_issue": 161,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "repro_bw_shift_overflow_crash.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error (Z.Overflow)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed",
+            "ctrl_bw_shift_overflow_crash.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_memaddr_int_of_addr_trunc",
+      "github_issue": 179,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "-machdep",
+            "gcc_x86_32",
+            "repro_memaddr_int_of_addr_trunc.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-wp",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-prover",
+            "qed,alt-ergo",
+            "-machdep",
+            "gcc_x86_32",
+            "ctrl_memaddr_int_of_addr_trunc.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    }
+  ]
+}
