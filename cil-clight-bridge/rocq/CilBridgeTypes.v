@@ -716,3 +716,236 @@ Proof.
     repeat rewrite andb_true_iff; repeat split;
       try apply Z.eqb_refl; try apply Bool.eqb_reflx.
 Qed.
+
+(* ========================================================================= *)
+(* 8. Tier A C99 helpers: initializer sizing/bounds, type completeness,      *)
+(*    and read-only string literal descriptors                               *)
+(* ========================================================================= *)
+
+Definition ptr_max_unsigned (ptr64 : bool) : Z :=
+  if ptr64 then 18446744073709551615 else 4294967295.
+
+Definition init_datum_size (ptr64 : bool) (d : init_datum) : Z :=
+  match d with
+  | IDInt8 _ => 1
+  | IDInt16 _ => 2
+  | IDInt32 _ | IDFloat32 _ => 4
+  | IDInt64 _ | IDFloat64 _ => 8
+  | IDSpace n => Z.max n 0
+  | IDAddrof _ _ => if ptr64 then 8 else 4
+  end.
+
+Fixpoint init_list_size (ptr64 : bool) (l : list init_datum) : Z :=
+  match l with
+  | nil => 0
+  | d :: tl => init_datum_size ptr64 d + init_list_size ptr64 tl
+  end.
+
+Definition init_datum_wf (ptr64 : bool) (d : init_datum) : bool :=
+  match d with
+  | IDInt8 v => Z.leb (-128) v && Z.leb v 255
+  | IDInt16 v => Z.leb (-32768) v && Z.leb v 65535
+  | IDInt32 v => Z.leb (-2147483648) v && Z.leb v 4294967295
+  | IDInt64 v => Z.leb (-9223372036854775808) v && Z.leb v 18446744073709551615
+  | IDFloat32 b => Z.leb 0 b && Z.leb b 4294967295
+  | IDFloat64 b => Z.leb 0 b && Z.leb b 18446744073709551615
+  | IDSpace n => Z.geb n 0
+  | IDAddrof sym ofs =>
+      Z.gtb sym 0 && Z.leb 0 ofs && Z.leb ofs (ptr_max_unsigned ptr64)
+  end.
+
+Definition init_list_wf (ptr64 : bool) (l : list init_datum) : bool :=
+  forallb (init_datum_wf ptr64) l.
+
+Fixpoint btype_array_lens_nonneg (t : btype) : bool :=
+  match t with
+  | BTvoid => true
+  | BTint _ _ _ => true
+  | BTlong _ _ => true
+  | BTfloat _ _ => true
+  | BTpointer p _ => btype_array_lens_nonneg p
+  | BTarray elem len _ => Z.geb len 0 && btype_array_lens_nonneg elem
+  | BTstruct cid _ => Z.gtb cid 0
+  | BTunion cid _ => Z.gtb cid 0
+  | BTfunction args res =>
+      (fix list_ok l :=
+         match l with
+         | nil => true
+         | a :: tl => btype_array_lens_nonneg a && list_ok tl
+         end) args && btype_array_lens_nonneg res
+  end.
+
+Fixpoint btype_complete_object (t : btype) : bool :=
+  match t with
+  | BTvoid => false
+  | BTint _ _ _ => true
+  | BTlong _ _ => true
+  | BTfloat _ _ => true
+  | BTpointer p _ => btype_array_lens_nonneg p
+  | BTarray elem len _ => Z.gtb len 0 && btype_complete_object elem
+  | BTstruct cid _ => Z.gtb cid 0
+  | BTunion cid _ => Z.gtb cid 0
+  | BTfunction _ _ => false
+  end.
+
+Definition btype_is_incomplete_array (t : btype) : bool :=
+  match t with
+  | BTarray elem len _ => Z.eqb len 0 && btype_complete_object elem
+  | _ => false
+  end.
+
+Definition btype_return_ok (t : btype) : bool :=
+  match t with
+  | BTvoid => true
+  | _ => btype_complete_object t
+  end.
+
+Definition byte_in_char_range (sg : bsignedness) (b : Z) : bool :=
+  match sg with
+  | BSigned => Z.leb (-128) b && Z.leb b 127
+  | BUnsigned => Z.leb 0 b && Z.leb b 255
+  end.
+
+Fixpoint last_byte_is_zero (bs : list Z) : bool :=
+  match bs with
+  | nil => false
+  | b :: nil => Z.eqb b 0
+  | _ :: tl => last_byte_is_zero tl
+  end.
+
+Fixpoint strlit_bytes_of_init (l : list init_datum) : option (list Z) :=
+  match l with
+  | nil => Some nil
+  | IDInt8 b :: tl =>
+      match strlit_bytes_of_init tl with
+      | Some bs => Some (b :: bs)
+      | None => None
+      end
+  | _ :: _ => None
+  end.
+
+Record strlit_desc : Type := mk_strlit_desc {
+  sl_id : Z;
+  sl_char_signed : bool;
+  sl_bytes : list Z;
+  sl_readonly : bool;
+  sl_volatile : bool;
+  sl_is_wide : bool
+}.
+
+Definition strlit_btype (sl : strlit_desc) : btype :=
+  BTarray
+    (BTint BI8 (if sl_char_signed sl then BSigned else BUnsigned) false)
+    (Z.of_nat (length (sl_bytes sl)))
+    (sl_volatile sl).
+
+Definition strlit_init (sl : strlit_desc) : list init_datum :=
+  map IDInt8 (sl_bytes sl).
+
+Definition strlit_to_global (sl : strlit_desc) : global_var_desc :=
+  mk_global_var_desc
+    (sl_id sl)
+    (strlit_btype sl)
+    (sl_readonly sl)
+    (sl_volatile sl)
+    (strlit_init sl).
+
+Fixpoint z_list_eqb (l1 l2 : list Z) : bool :=
+  match l1, l2 with
+  | nil, nil => true
+  | x1 :: t1, x2 :: t2 => Z.eqb x1 x2 && z_list_eqb t1 t2
+  | _, _ => false
+  end.
+
+Definition strlit_desc_eqb (s1 s2 : strlit_desc) : bool :=
+  Z.eqb (sl_id s1) (sl_id s2) &&
+  Bool.eqb (sl_char_signed s1) (sl_char_signed s2) &&
+  z_list_eqb (sl_bytes s1) (sl_bytes s2) &&
+  Bool.eqb (sl_readonly s1) (sl_readonly s2) &&
+  Bool.eqb (sl_volatile s1) (sl_volatile s2) &&
+  Bool.eqb (sl_is_wide s1) (sl_is_wide s2).
+
+Theorem init_datum_size_nonneg : forall ptr64 d,
+  init_datum_size ptr64 d >= 0.
+Proof.
+  intros ptr64 d. destruct d; simpl; try destruct ptr64; lia.
+Qed.
+
+Theorem init_list_size_nonneg : forall ptr64 l,
+  init_list_size ptr64 l >= 0.
+Proof.
+  intros ptr64 l. induction l as [|d tl IH]; simpl; [lia|].
+  pose proof (init_datum_size_nonneg ptr64 d). lia.
+Qed.
+
+Theorem init_list_size_app : forall ptr64 l1 l2,
+  init_list_size ptr64 (l1 ++ l2) =
+  init_list_size ptr64 l1 + init_list_size ptr64 l2.
+Proof.
+  intros ptr64 l1 l2. induction l1 as [|d tl IH]; simpl; [lia|].
+  rewrite IH. lia.
+Qed.
+
+Theorem strlit_bytes_of_init_map : forall bs,
+  strlit_bytes_of_init (map IDInt8 bs) = Some bs.
+Proof.
+  induction bs as [|b tl IH]; simpl; [reflexivity|].
+  rewrite IH. reflexivity.
+Qed.
+
+Theorem strlit_bytes_of_init_inv : forall l bs,
+  strlit_bytes_of_init l = Some bs -> l = map IDInt8 bs.
+Proof.
+  induction l as [|d tl IH]; intros bs H; simpl in H.
+  - inversion H; subst. reflexivity.
+  - destruct d; try discriminate.
+    destruct (strlit_bytes_of_init tl) as [bs'|] eqn:E; [|discriminate].
+    inversion H; subst. simpl. f_equal. apply IH. reflexivity.
+Qed.
+
+Theorem last_byte_is_zero_spec : forall bs,
+  last_byte_is_zero bs = true ->
+  (length bs >= 1)%nat /\ nth_error bs (length bs - 1) = Some 0.
+Proof.
+  induction bs as [|b tl IH]; simpl; intro H; [discriminate|].
+  destruct tl as [|b2 tl2].
+  - apply Z.eqb_eq in H. subst. split; [lia | reflexivity].
+  - apply IH in H. destruct H as [Hlen Hnth].
+    split; [lia|].
+    replace (S (length tl2) - 0)%nat with (S (length tl2))%nat by lia.
+    simpl.
+    replace (length tl2) with (S (length tl2) - 1)%nat by lia.
+    exact Hnth.
+Qed.
+
+Theorem z_list_eqb_eq : forall l1 l2,
+  z_list_eqb l1 l2 = true <-> l1 = l2.
+Proof.
+  induction l1 as [|x1 t1 IH]; destruct l2 as [|x2 t2]; simpl; split; intro H;
+    try reflexivity; try discriminate.
+  - apply andb_true_iff in H. destruct H as [Hx Ht].
+    apply Z.eqb_eq in Hx. apply IH in Ht. subst. reflexivity.
+  - inversion H; subst. rewrite andb_true_iff.
+    split; [apply Z.eqb_refl | apply IH; reflexivity].
+Qed.
+
+Theorem strlit_desc_eqb_eq : forall s1 s2,
+  strlit_desc_eqb s1 s2 = true <-> s1 = s2.
+Proof.
+  intros [id1 cs1 bs1 ro1 vo1 w1] [id2 cs2 bs2 ro2 vo2 w2].
+  unfold strlit_desc_eqb; simpl.
+  split; intro H.
+  - repeat match goal with
+    | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
+    end.
+    repeat match goal with
+    | H' : Z.eqb _ _ = true |- _ => apply Z.eqb_eq in H'
+    | H' : Bool.eqb _ _ = true |- _ => apply Bool.eqb_prop in H'
+    | H' : z_list_eqb _ _ = true |- _ => apply z_list_eqb_eq in H'
+    end.
+    subst. reflexivity.
+  - inversion H; subst.
+    repeat rewrite andb_true_iff; repeat split;
+      try apply Z.eqb_refl; try apply Bool.eqb_reflx;
+      try (apply z_list_eqb_eq; reflexivity).
+Qed.

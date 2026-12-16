@@ -8,7 +8,7 @@ From Stdlib Require Import ZArith Lia Bool List.
 From compcert.lib Require Import Integers Floats Coqlib Maps.
 From compcert.common Require Import Errors Values AST Events Globalenvs Memory.
 From compcert.cfrontend Require Import Ctypes Cop Clight ClightBigstep.
-From CilClightBridge Require Import CilBridgeTypes MachdepLockstep ClightEmbedding CilClightNormalize CilClightValidator.
+From CilClightBridge Require Import CilBridgeTypes MachdepLockstep ClightEmbedding CilClightNormalize CilClightValidator ValidatorTierASoundness.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -1137,6 +1137,7 @@ Proof.
   unfold validate_function in Hval.
   destruct (Z.gtb (cf_id cf) 0 && Z.eqb (cf_id cf) (kf_id kf)); [|discriminate].
   destruct (validate_type (cf_return cf) (kf_return kf)) as [[]|] eqn:Hret; [|discriminate].
+  destruct (btype_return_ok (cf_return cf)); [|discriminate].
   destruct (validate_var_list (cf_params cf) (kf_params kf)) as [[]|]; [|discriminate].
   destruct (validate_var_list (cf_vars cf) (kf_vars kf)) as [[]|]; [|discriminate].
   destruct (validate_stmt_core nil
@@ -1397,7 +1398,9 @@ Proof.
   unfold validate_program in Hprog.
   destruct (check_machdep (cp_machdep cp) (kp_target kp)) as [[]|]; [|discriminate].
   destruct (check_composite_env_list (cp_composites cp) (kp_composites kp)) as [[]|]; [|discriminate].
-  destruct (validate_globals (cp_globals cp) (kp_globals kp)) as [[]|]; [|discriminate].
+  destruct (validate_composites_complete (cp_composites cp)) as [[]|]; [|discriminate].
+  destruct (validate_globals_checked (cc_ptr64 (kp_target kp)) (cp_machdep cp)
+              (cp_composites cp) (cp_globals cp) (kp_globals kp)) as [[]|]; [|discriminate].
   destruct (validate_functions (cp_functions cp) (kp_functions kp)) as [[]|] eqn:Hfs; [|discriminate].
   assert (Hvf : validate_function cf kf = VOk tt).
   { clear - Hfs Hin.
@@ -1413,6 +1416,7 @@ Proof.
   unfold validate_function in Hvf.
   destruct (Z.gtb (cf_id cf) 0 && Z.eqb (cf_id cf) (kf_id kf)); [|discriminate].
   destruct (validate_type (cf_return cf) (kf_return kf)) as [[]|]; [|discriminate].
+  destruct (btype_return_ok (cf_return cf)); [|discriminate].
   destruct (validate_var_list (cf_params cf) (kf_params kf)) as [[]|]; [|discriminate].
   destruct (validate_var_list (cf_vars cf) (kf_vars kf)) as [[]|]; [|discriminate].
   destruct (validate_stmt_core nil
