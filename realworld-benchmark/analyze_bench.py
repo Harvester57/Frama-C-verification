@@ -15,8 +15,27 @@ import re
 import signal
 import statistics
 import subprocess
+import sys
 import time
 from typing import Any
+
+_BENCH_DIR = pathlib.Path(__file__).resolve().parent
+if str(_BENCH_DIR) not in sys.path:
+    sys.path.insert(0, str(_BENCH_DIR))
+
+from domain_heuristics import (  # noqa: E402
+    BASE_DOMAIN,
+    CANDIDATE_DOMAINS,
+    DomainEvalRecord,
+    analyze_domain_sweep_anomalies,
+    canonical_domain_subset,
+    compute_pareto_frontier,
+    cost_aware_decremental_search,
+    cost_aware_incremental_search,
+    extract_ocaml_backtrace,
+    format_eva_domains_flag,
+    minimize_failure_subset,
+)
 
 PROFILES = (
     "core-eva-rte",
@@ -119,15 +138,20 @@ def build_load_modules(
     profile: str,
     builtin_eva_domains: bool = False,
 ) -> list[str]:
+    if not plugin_dir:
+        return []
     pdir = pathlib.Path(plugin_dir)
     if (
         mode == "verified"
         and not builtin_eva_domains
-        and (profile.startswith("full-domains-eva") or profile.startswith("ablation-"))
+        and (profile.startswith("full-domains-eva") or profile.startswith("ablation-") or profile.startswith("sweep-"))
     ):
         mods = [str(pdir / name) for name in VERIFIED_PLUGINS_ORDER]
     else:
-        mods = [str(pdir / "dropin_profile.cmxs")]
+        prof_mod = pdir / "dropin_profile.cmxs"
+        if not prof_mod.exists():
+            return []
+        mods = [str(prof_mod)]
     return ["-load-module", ",".join(mods)]
 
 
@@ -239,7 +263,7 @@ def classify_exception(stdout: str, stderr: str, rc: int) -> tuple[str | None, s
         ("Division_by_zero", r"Division_by_zero[^\n]*"),
         ("AbortFatal", r"AbortFatal[^\n]*|fatal error[^\n]*|Current source was:[^\n]*"),
         ("Unexpected_error", r"Unexpected error[^\n]*|Fatal error: exception [^\n]*"),
-        ("User_error", r"\[kernel\] User Error:[^\n]*"),
+        ("User_error", r"\[(?:kernel|eva)[^\]]*\][^\n]*User Error:[^\n]*(?:\n[ \t]+[^\n]+)?"),
     )
     for cls, pat in patterns:
         m = re.search(pat, combined)
@@ -1190,6 +1214,240 @@ def cmd_compare(args: argparse.Namespace) -> int:
     return 0
 
 
+def evaluate_domain_subset(
+    mode: str,
+    target: dict[str, Any],
+    domains: tuple[str, ...],
+    work_dir: str,
+    plugin_dir: str,
+    out_dir: pathlib.Path,
+    *,
+    timeout_s: int,
+    builtin_eva_domains: bool = False,
+) -> DomainEvalRecord:
+    canon = canonical_domain_subset(domains)
+    slug = "_".join(canon)
+    tid = str(target["id"])
+    csv_dir = out_dir / "csv"
+    gc_dir = out_dir / "gc"
+    log_dir = out_dir / "logs"
+    for d in (csv_dir, gc_dir, log_dir):
+        d.mkdir(parents=True, exist_ok=True)
+
+    base_args, cwd = build_base_args(target, work_dir)
+    mod_args = build_load_modules(mode, plugin_dir, f"sweep-{slug}", builtin_eva_domains=builtin_eva_domains)
+    csv_path = csv_dir / f"{tid}__{slug}.csv"
+    if csv_path.exists():
+        csv_path.unlink()
+    dom_flag = format_eva_domains_flag(canon, mode)
+    cmd = [
+        "frama-c",
+        *mod_args,
+        *base_args,
+        "-eva",
+        "-eva-domains",
+        dom_flag,
+        "-then",
+        "-report-csv",
+        str(csv_path),
+    ]
+    gc_path = gc_dir / f"{tid}__{slug}.json"
+    env_prev = os.environ.get("OCAMLRUNPARAM")
+    os.environ["OCAMLRUNPARAM"] = "b"
+    try:
+        r = run_single_invocation(cmd, cwd, timeout_s, gc_path)
+    finally:
+        if env_prev is None:
+            os.environ.pop("OCAMLRUNPARAM", None)
+        else:
+            os.environ["OCAMLRUNPARAM"] = env_prev
+
+    (log_dir / f"{tid}__{slug}.stdout.log").write_text(r["stdout"], encoding="utf-8", errors="replace")
+    (log_dir / f"{tid}__{slug}.stderr.log").write_text(r["stderr"], encoding="utf-8", errors="replace")
+
+    rc = int(r["exit_code"])
+    exc_cls, exc_excerpt = classify_exception(r["stdout"], r["stderr"], rc)
+    status_counts, _ = parse_report_csv(csv_path)
+    eva_wp = parse_eva_and_wp_stdout(r["stdout"])
+    bt = extract_ocaml_backtrace(r["stdout"], r["stderr"]) if rc != 0 else ()
+
+    return DomainEvalRecord(
+        domains=canon,
+        exit_code=rc,
+        timed_out=(rc == 124),
+        wall_s=float(r["wall_s"]),
+        rss_mib=r["rss_mib"],
+        alarms_total=int(eva_wp["alarms_total"]),
+        sure_alarms=int(eva_wp["sure_alarms"]),
+        statements_reached=eva_wp["statements_reached"],
+        statements_total=eva_wp["statements_total"],
+        exception_class=exc_cls,
+        exception_excerpt=exc_excerpt,
+        property_statuses=status_counts,
+        backtrace_top=bt,
+    )
+
+
+def cmd_domain_sweep(args: argparse.Namespace) -> int:
+    manifest = load_manifest(pathlib.Path(args.manifest))
+    out_json = pathlib.Path(args.out_json)
+    out_dir = out_json.parent / f"{out_json.stem}_work"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    candidates = tuple(args.domains) if args.domains else CANDIDATE_DOMAINS
+
+    selected_targets = [t for t in manifest["targets"] if not args.targets or str(t["id"]) in args.targets]
+    target_reports: list[dict[str, Any]] = []
+
+    for tgt in selected_targets:
+        tid = str(tgt["id"])
+        timeout_s = int(args.timeout_s) if args.timeout_s is not None else int(tgt.get("timeout_seconds", 120))
+        cache: dict[tuple[str, ...], DomainEvalRecord] = {}
+
+        def _eval(
+            doms: tuple[str, ...],
+            *,
+            _tgt: dict[str, Any] = tgt,
+            _to: int = timeout_s,
+            _cache: dict[tuple[str, ...], DomainEvalRecord] = cache,
+        ) -> DomainEvalRecord:
+            canon = canonical_domain_subset(doms)
+            if canon not in _cache:
+                rec = evaluate_domain_subset(
+                    args.mode,
+                    _tgt,
+                    canon,
+                    args.work_dir,
+                    args.plugin_dir,
+                    out_dir,
+                    timeout_s=_to,
+                    builtin_eva_domains=bool(args.builtin_eva_domains),
+                )
+                _cache[canon] = rec
+                print(
+                    f"[domain-sweep:{args.mode}] {str(_tgt['id']):18s} {','.join(canon):48s} "
+                    f"rc={rec.exit_code:3d} wall={rec.wall_s:6.2f}s alarms={rec.alarms_total:4d} "
+                    f"stmts={str(rec.statements_reached):6s} exc={rec.exception_class or '-'}",
+                    flush=True,
+                )
+            return _cache[canon]
+
+        baseline = _eval((BASE_DOMAIN,))
+        singleton_evals: list[DomainEvalRecord] = []
+        if args.with_singletons:
+            for cand in candidates:
+                singleton_evals.append(_eval((BASE_DOMAIN, cand)))
+
+        searches: dict[str, Any] = {}
+        if args.search_mode in ("decremental", "both"):
+            dec = cost_aware_decremental_search(
+                candidates,
+                _eval,
+                baseline=baseline,
+                alarm_tolerance=int(args.alarm_tolerance),
+                max_wall_s=args.max_wall_s,
+                cost_weight=float(args.cost_weight),
+                guard_coverage=not bool(args.no_coverage_guard),
+            )
+            searches["decremental"] = dec.to_dict()
+        if args.search_mode in ("incremental", "both"):
+            inc = cost_aware_incremental_search(
+                candidates,
+                _eval,
+                baseline=baseline,
+                min_alarms_per_second=float(args.min_alarms_per_second),
+                max_wall_s=args.max_wall_s,
+                guard_coverage=not bool(args.no_coverage_guard),
+            )
+            searches["incremental"] = inc.to_dict()
+
+        all_evals = list(cache.values())
+        frontier = compute_pareto_frontier(all_evals, baseline=baseline)
+        anomalies = analyze_domain_sweep_anomalies(baseline, all_evals)
+
+        target_reports.append(
+            {
+                "target_id": tid,
+                "mode": args.mode,
+                "timeout_s": timeout_s,
+                "baseline": baseline.to_dict(),
+                "singletons": [r.to_dict() for r in singleton_evals],
+                "searches": searches,
+                "pareto_frontier": [p.to_dict() for p in frontier],
+                "anomalies": [a.to_dict() for a in anomalies],
+                "unique_subsets_evaluated": len(all_evals),
+            }
+        )
+
+    payload = {
+        "schema_version": "1.0",
+        "kind": "domain_sweep",
+        "mode": args.mode,
+        "candidates": list(candidates),
+        "search_mode": args.search_mode,
+        "parameters": {
+            "timeout_s": args.timeout_s,
+            "alarm_tolerance": int(args.alarm_tolerance),
+            "cost_weight": float(args.cost_weight),
+            "min_alarms_per_second": float(args.min_alarms_per_second),
+            "max_wall_s": args.max_wall_s,
+            "guard_coverage": not bool(args.no_coverage_guard),
+            "with_singletons": bool(args.with_singletons),
+        },
+        "targets": target_reports,
+    }
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
+def cmd_isolate_failure(args: argparse.Namespace) -> int:
+    manifest = load_manifest(pathlib.Path(args.manifest))
+    out_json = pathlib.Path(args.out_json)
+    out_dir = out_json.parent / f"{out_json.stem}_work"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    tgt = next((t for t in manifest["targets"] if str(t["id"]) == args.target_id), None)
+    if tgt is None:
+        raise SystemExit(f"Unknown target_id: {args.target_id}")
+    timeout_s = int(args.timeout_s) if args.timeout_s is not None else int(tgt.get("timeout_seconds", 120))
+    initial = tuple(args.initial_domains) if args.initial_domains else CANDIDATE_DOMAINS
+
+    def _eval(doms: tuple[str, ...]) -> DomainEvalRecord:
+        rec = evaluate_domain_subset(
+            args.mode,
+            tgt,
+            doms,
+            args.work_dir,
+            args.plugin_dir,
+            out_dir,
+            timeout_s=timeout_s,
+            builtin_eva_domains=bool(args.builtin_eva_domains),
+        )
+        print(
+            f"[isolate-failure:{args.mode}] {args.target_id:18s} {','.join(rec.domains):48s} "
+            f"rc={rec.exit_code:3d} wall={rec.wall_s:6.2f}s exc={rec.exception_class or '-'}",
+            flush=True,
+        )
+        return rec
+
+    res = minimize_failure_subset(
+        initial,
+        _eval,
+        match_exception_class=not bool(args.any_failure),
+    )
+    payload = {
+        "schema_version": "1.0",
+        "kind": "isolate_failure",
+        "mode": args.mode,
+        "target_id": args.target_id,
+        "timeout_s": timeout_s,
+        "result": res.to_dict(),
+    }
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Real-world Frama-C head-to-head benchmark")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1223,6 +1481,36 @@ def main() -> int:
     p_c.add_argument("--verified-commit", default=None)
     p_c.add_argument("--verified-dropin", default=None)
 
+    p_ds = sub.add_parser("domain-sweep")
+    p_ds.add_argument("mode", choices=["vanilla", "verified"])
+    p_ds.add_argument("manifest")
+    p_ds.add_argument("work_dir")
+    p_ds.add_argument("plugin_dir")
+    p_ds.add_argument("out_json")
+    p_ds.add_argument("--targets", nargs="*", default=None)
+    p_ds.add_argument("--domains", nargs="*", default=None)
+    p_ds.add_argument("--search-mode", choices=["decremental", "incremental", "both"], default="decremental")
+    p_ds.add_argument("--timeout-s", type=int, default=120)
+    p_ds.add_argument("--alarm-tolerance", type=int, default=0)
+    p_ds.add_argument("--cost-weight", type=float, default=0.0)
+    p_ds.add_argument("--min-alarms-per-second", type=float, default=0.0)
+    p_ds.add_argument("--max-wall-s", type=float, default=None)
+    p_ds.add_argument("--no-coverage-guard", action="store_true")
+    p_ds.add_argument("--with-singletons", action="store_true")
+    p_ds.add_argument("--builtin-eva-domains", action="store_true")
+
+    p_if = sub.add_parser("isolate-failure")
+    p_if.add_argument("mode", choices=["vanilla", "verified"])
+    p_if.add_argument("manifest")
+    p_if.add_argument("work_dir")
+    p_if.add_argument("plugin_dir")
+    p_if.add_argument("target_id")
+    p_if.add_argument("out_json")
+    p_if.add_argument("--initial-domains", nargs="*", default=None)
+    p_if.add_argument("--timeout-s", type=int, default=120)
+    p_if.add_argument("--any-failure", action="store_true")
+    p_if.add_argument("--builtin-eva-domains", action="store_true")
+
     ns = ap.parse_args()
     if ns.cmd == "metrics":
         return cmd_metrics(ns)
@@ -1230,6 +1518,10 @@ def main() -> int:
         return cmd_run_phase(ns)
     if ns.cmd == "compare":
         return cmd_compare(ns)
+    if ns.cmd == "domain-sweep":
+        return cmd_domain_sweep(ns)
+    if ns.cmd == "isolate-failure":
+        return cmd_isolate_failure(ns)
     return 2
 
 
