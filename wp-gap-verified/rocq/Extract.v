@@ -327,6 +327,12 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
+Extract Inlined Constant Init.Nat.eqb => "(=)".
+Extract Inlined Constant Init.Nat.leb => "(<=)".
+Extract Inlined Constant Init.Nat.ltb => "(<)".
+Extract Inlined Constant Init.Nat.min => "(fun a b -> Stdlib.min (Stdlib.max 0 a) (Stdlib.max 0 b))".
+Extract Inlined Constant Nat.eqb => "(=)".
+Extract Inlined Constant Nat.ltb => "(<)".
 
 (* WP_GAP_CORE: 48 operations (33 verified + 15 _upstream). *)
 Extraction "wp_gap_core_rocq.ml"
