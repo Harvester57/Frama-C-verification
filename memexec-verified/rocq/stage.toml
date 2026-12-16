@@ -1,0 +1,284 @@
+# Declarative Rocq 9.2 verification config for memexec-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "memexec-verified"
+rocq_files = [
+  "MemExecContract.v",
+  "MemExecCache.v",
+  "InoutRecursion.v",
+  "MemExecApi.v",
+  "MemExecCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "memexec"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./memexec/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["MemExecCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+MemExecContract = "closed"
+MemExecCache = "closed"
+InoutRecursion = "closed"
+MemExecApi = "closed"
+NegativeWitnesses = "closed"
+MemExecCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "memexec_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = true
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "memexec_core_rocq.mli",
+    "memexec_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+sig_check_ml = '''
+
+module BigZ = Z
+open Memexec_core_rocq
+
+let z = BigZ.of_int
+let check name b = if not b then (Printf.printf "SMOKE FAILURE: %s\n" name; exit 1)
+
+let () =
+  let n = BigZ.to_int memexec_exported_ops in
+  check "memexec_exported_ops" (n = 35 - 1);
+
+  (* 1. Inout_access lattice + globals filter *)
+  let a0 = api_acc_bottom in
+  check "acc_is_bottom" (api_acc_is_bottom a0);
+  let a1 = api_acc_add_read (z_inject (z 1) IItvTop) a0 in
+  let a2 = api_acc_add_write (z_inject (z 2) IItvTop) a1 in
+  check "acc_not_bottom" (not (api_acc_is_bottom a2));
+  check "acc_incl_join" (api_acc_is_included a1 (api_acc_join a1 a2));
+  let ag = api_acc_keep_globals (fun b -> BigZ.equal b (z 1)) a2 in
+  check "acc_globals" (not (api_acc_is_bottom ag));
+
+  (* 2. Transitive relate expansion & fuel-bound Top fallback *)
+  let rs = { rs_pairs = [
+    { rp_x = z 1; rp_y = z 2; rp_lo = z 0; rp_hi = z 0 };
+    { rp_x = z 2; rp_y = z 3; rp_lo = z 0; rp_hi = z 0 }
+  ]; rs_modified = [] } in
+  (match api_expand_relations_rs 2 [ z 1 ] rs with
+   | BSLSet bs -> check "relate_closure_3" (List.exists (BigZ.equal (z 3)) bs)
+   | BSLTop -> check "relate_closure_unexpected_top" false);
+  (match api_expand_relations_rs 0 [ z 1 ] rs with
+   | BSLTop -> ()
+   | BSLSet _ -> check "relate_fuel_top" false);
+
+  (* 3. Prod cache store & replay *)
+  let inout = {
+    io_over_inputs = z_inject (z 1) IItvTop;
+    io_over_logic_inputs = z_bottom;
+    io_over_outputs = z_inject (z 2) IItvTop;
+    io_under_outputs = z_inject (z 2) (IItvList [ (z 0, z 31) ])
+  } in
+  let val_fn _ = api_val_validity_known (z 0) (z 31) in
+  let vm1 = [ (z 1, (z 5, z 5)); (z 2, (z 0, z 0)); (z 3, (z 10, z 10)) ] in
+  let st1 = (vm1, { rs_pairs = []; rs_modified = [] }) in
+  let vm_out = [ (z 1, (z 5, z 5)); (z 2, (z 5, z 5)); (z 3, (z 10, z 10)) ] in
+  let st_out = (vm_out, { rs_pairs = []; rs_modified = [ z 2 ] }) in
+  let cache = api_store_call_prod true val_fn 2 (z 100) [] inout None st1 [ (z 0, st_out) ] (z 1) api_cache_empty in
+  let vm2 = [ (z 1, (z 5, z 5)); (z 2, (z 99, z 99)); (z 3, (z 42, z 42)) ] in
+  let st2 = (vm2, { rs_pairs = []; rs_modified = [] }) in
+  (match api_reuse_call_prod (z 100) [] st2 cache with
+   | Some ([ (k, (vm_r, _)) ], cid) ->
+       check "cache_cid" (BigZ.equal cid (z 1));
+       check "cache_key" (BigZ.equal k (z 0));
+       check "cache_z2_updated" (List.assoc (z 2) vm_r = (z 5, z 5));
+       check "cache_z3_preserved" (List.assoc (z 3) vm_r = (z 42, z 42))
+   | _ -> check "cache_hit" false);
+
+  (* 4. Recursion push/pop with pointer alias + fixed vs upstream bugs *)
+  (match api_rec_make (z 1) [ ((z 1, z 11), true); ((z 2, z 12), false) ] with
+   | Some r ->
+       let pre b = if BigZ.equal b (z 2) then RVInt (z 77) else RVInt (z 0) in
+       let post b = if BigZ.equal b (z 11) then RVInt (z 42) else RVInt (z 0) in
+       let res = api_rec_finalize_mem r pre post in
+       check "rec_ptr_alias" (res (z 1) = RVInt (z 42));
+       check "rec_withdrawal" (res (z 2) = RVInt (z 77));
+       let oct_pre = { rs_pairs = [ { rp_x = z 1; rp_y = z 2; rp_lo = z (-1); rp_hi = z (-1) } ]; rs_modified = [] } in
+       let oct_post = { rs_pairs = []; rs_modified = [ z 11 ] } in
+       check "oct_fixed_kills" ((api_rec_finalize_oct_fixed (Some r) oct_pre oct_post).rs_pairs = []);
+       check "oct_upstream_bug" ((api_rec_finalize_oct_upstream oct_pre oct_post).rs_pairs <> [])
+   | None -> check "rec_make" false);
+
+  Printf.printf "API_EXPORTED_OPS=%d\n" n;
+  print_endline "OCaml MEMEXEC_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "simple_tags"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = false
+diff_report_mode = "domain_product"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "MEMEXEC_DIFF_REPORT"
+
+[report]
+schema = "loc_by_file"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "memexec_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_float_primitives",
+  "zarith_shim_sha256",
+  "extraction_identical_to_committed",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_sha256",
+  "extracted_files",
+  "exported_operations_count",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "loc_by_file",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "unexpected_axioms",
+  "negative_witness_count",
+  "negative_witness_classes",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "compcert_bridge",
+  "composition",
+]
+warning_count_key = "memexec_build_warning_count"
+extracted_files = ["extracted/memexec_core_rocq.ml", "extracted/memexec_core_rocq.mli", "zarith_shim.ml"]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "MemExecCompCertBridge.v"
+module = "MemExecCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert.3.18 (ClightBigstep.eval_funcall & bigstep_program_terminates)"

@@ -1,0 +1,267 @@
+# Declarative Rocq 9.2 verification config for numerors-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "numerors-verified"
+rocq_files = [
+  "NumScalar.v",
+  "FieldInterval.v",
+  "ErrorModel.v",
+  "NumerorsValue.v",
+  "NumerorsTransfer.v",
+  "NumerorsDomain.v",
+  "NumerorsCompCertBridge.v",
+  "UpstreamModels.v",
+  "NegativeWitnesses.v",
+  "NumerorsApi.v",
+  "Extract.v",
+]
+write_failure_report = false
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "numerors"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = true
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["NumerorsCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[extraction]
+core_module = "numerors_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "sig_check.ml",
+  "extracted/numerors_core_rocq.ml",
+  "extracted/numerors_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "numerors_core_rocq.mli",
+    "numerors_core_rocq.ml",
+    "sig_check.ml",
+    "float_shim_stubs.o",
+    "-cclib",
+    "-lm",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+check_sig_block_in_file = "sig_check.ml"
+
+[witnesses]
+mode = "bug_issue"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+diff_report_mode = "none"
+diff_report_path = "../diff/diff_report.json"
+
+[witnesses.static_witnesses]
+bug_elementary_log2_zero = "refuted"
+bug_pow2_scaling_underflow = "refuted"
+bug_backward_compare_on_reals = "refuted"
+bug_int_to_float_cast_exact = "refuted"
+bug_sqrt_infinite_bound_hang = "refuted"
+bug_sqrt_absolute_scale = "refuted"
+bug_double_interval_real_bounds = "refuted"
+bug_represents_double_rounding = "refuted"
+bug_cast_singleton_real_rounding = "refuted"
+bug_sterbenz_zero_endpoint = "refuted"
+
+[witnesses.static_details]
+bug_elementary_log2_zero = { github_issue = 130, refutations = ["refute_buggy_elementary_log2_zero"], fixed_theorems = ["fixed_elementary_log2_zero_satisfies_spec"] }
+bug_pow2_scaling_underflow = { github_issue = 131, refutations = ["refute_buggy_pow2_scaling_underflow"], fixed_theorems = ["fixed_pow2_scaling_underflow_satisfies_spec"] }
+bug_backward_compare_on_reals = { github_issue = 132, refutations = ["refute_buggy_backward_compare_on_reals", "refute_buggy_backward_compare_on_reals_ne"], fixed_theorems = ["fixed_backward_compare_on_reals_satisfies_spec"] }
+bug_int_to_float_cast_exact = { github_issue = 133, refutations = ["refute_buggy_int_to_float_cast_exact"], fixed_theorems = ["fixed_int_to_float_cast_exact_satisfies_spec"] }
+bug_sqrt_infinite_bound_hang = { github_issue = 134, refutations = ["refute_buggy_sqrt_infinite_bound_hang"], fixed_theorems = ["fixed_sqrt_infinite_bound_hang_satisfies_spec"] }
+bug_sqrt_absolute_scale = { github_issue = 135, refutations = ["refute_buggy_sqrt_absolute_scale"], fixed_theorems = ["fixed_sqrt_absolute_scale_satisfies_spec"] }
+bug_double_interval_real_bounds = { github_issue = 136, refutations = ["refute_buggy_double_interval_real_bounds"], fixed_theorems = ["fixed_double_interval_real_bounds_satisfies_spec"] }
+bug_represents_double_rounding = { github_issue = 137, refutations = ["refute_buggy_represents_double_rounding"], fixed_theorems = ["fixed_represents_double_rounding_satisfies_spec"] }
+bug_cast_singleton_real_rounding = { github_issue = 138, refutations = ["refute_buggy_cast_singleton_real_rounding"], fixed_theorems = ["fixed_cast_singleton_real_rounding_satisfies_spec"] }
+bug_sterbenz_zero_endpoint = { github_issue = 139, refutations = ["refute_buggy_sterbenz_zero_endpoint"], fixed_theorems = ["fixed_sterbenz_zero_endpoint_satisfies_spec"] }
+
+[report]
+schema = "early_flat"
+key_order = [
+  "track",
+  "tool",
+  "domain",
+  "upstream_targets",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "shims_identical_to_fval",
+  "extraction_byte_identical_to_committed",
+  "exported_operations_count",
+  "smoke_checks",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_only_theorems",
+  "allowed_stdlib_reals_axioms",
+  "unexpected_axioms",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "negative_witness_details",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "extracted_files",
+]
+extracted_files = [
+  "extracted/numerors_core_rocq.ml",
+  "extracted/numerors_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+domain = "Numerors_core"
+upstream_targets = [
+  "Frama-C 34.0~beta (framac-analysis:latest)",
+  "Frama-C master 438c6df4 (framac-master-audit:438c6df4)",
+]
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "NumerorsCompCertBridge.v"
+module = "NumerorsCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "operations_covered",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_floats_and_flocq_4_2_2_binary"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.Floats Float/Float32, compcert.lib.IEEE754_extra Bconv/BofZ, compcert.lib.Integers Int64) and coq-flocq 4.2.2 (IEEE754.Binary Bplus/Bminus/Bmult/Bdiv/Bsqrt _correct, Core round_N)"
+operations_covered = [
+  "Float.add",
+  "Float.div",
+  "Float.mul",
+  "Float.of_long",
+  "Float.sqrt",
+  "Float.sub",
+  "Float.to_single",
+  "Float32.add",
+  "Float32.mul",
+  "Int64.signed",
+]

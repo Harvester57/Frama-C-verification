@@ -1,0 +1,449 @@
+# Declarative Rocq 9.2 verification config for engine-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "engine-verified"
+rocq_files = [
+  "EngineTypes.v",
+  "AlarmsetSpec.v",
+  "EvalExprs.v",
+  "TransferStmt.v",
+  "EngineApi.v",
+  "ClightBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "engine"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./engine/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["TransferStmt", "EngineApi", "ClightBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+EngineTypes = "closed"
+AlarmsetSpec = "closed"
+NegativeWitnesses = "closed"
+EvalExprs = "reals"
+TransferStmt = "reals_compcert"
+EngineApi = "reals_compcert"
+ClightBridge = "reals_compcert"
+
+[extraction]
+core_module = "engine_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/engine_core_rocq.ml",
+  "extracted/engine_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "engine_core_rocq.mli",
+    "engine_core_rocq.ml",
+    "sig_check.ml",
+    "float_shim_stubs.o",
+    "-cclib",
+    "-lm",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+sig_check_ml = '''
+
+(* Engine_core_rocq defines its own modules Z, Int, Int64, Float, ...: alias
+   Zarith before opening it. *)
+module BigZ = Z
+
+open Engine_core_rocq
+
+let z = BigZ.of_int
+let i32 n = MEint (z n, MI32)
+let tmp id = MEtemp (z id, MI32)
+let var id base bits =
+  { av_id = z id; av_base = z base; av_size = z bits; av_global = false; av_read_only = false }
+let cfg hints wfuel nfuel vars =
+  { ac_hints = List.map z hints; ac_wfuel = z wfuel; ac_nfuel = z nfuel; ac_vars = vars }
+let itemp id lo hi = { tp_id = z id; tp_signed = true; tp_lo = z lo; tp_hi = z hi }
+
+let is_int_range (o : api_obs) lo hi =
+  o.ob_kind = VKInt && o.ob_lo = Some (z lo) && o.ob_hi = Some (z hi) && o.ob_init
+let no_alarm a =
+  api_as_is_empty a && api_as_only_true a && api_alarm_list a = [] && not (api_alarm_is_all_but a)
+let check name b = if not b then (Printf.printf "SMOKE FAILURE: %s\n" name; exit 1)
+
+let () =
+  (* Operation count: every api_* value of the interface but api_exported_ops. *)
+  let n = BigZ.to_int api_exported_ops in
+  check "api_exported_ops" (n = 65 - 1);
+
+  (* 1. Temporary assignment t = 7: interval [7,7], no alarm. *)
+  let c0 = cfg [] 8 2 [] in
+  let o = api_analyze c0 (MSset (z 1, i32 7)) (api_init_state c0 [] []) in
+  check "t = 7 value" (is_int_range (api_obs_temp (api_out_normal o) (z 1)) 7 7);
+  check "t = 7 alarms" (no_alarm (api_out_alarms o));
+
+  (* 2. Memory assignment v = 7 (int v: variable 5, base 1, 32 bits); t = v. *)
+  let c = cfg [] 8 2 [ var 5 1 32; var 6 2 64 ] in
+  let st = api_init_state c [] [] in
+  let v = MEvar (z 5, MI32) in
+  let o = api_analyze c (MSseq (MSassign (v, i32 7), MSset (z 4, v))) st in
+  check "v = 7 cell" (is_int_range (api_obs_cell c (api_out_normal o) (z 1) (z 0) (z 32) true) 7 7);
+  check "v = 7; t = v" (is_int_range (api_obs_temp (api_out_normal o) (z 4)) 7 7);
+  check "v = 7 alarms" (no_alarm (api_out_alarms o));
+  check "v = 7 state" (not (api_state_is_bottom (api_out_normal o)) && not (api_mem_is_top (api_out_normal o)));
+
+  (* 3. Out-of-bounds write through (int* )((unsigned char* )&v + 4):
+        MemoryAccess alarm with status Unknown at the site of the statement. *)
+  let oob =
+    MEderef
+      ( MEcast
+          ( MEbinop
+              ( MBadd, MEcast (MEaddrof (v, MPtr MI32), MPtr MU8), i32 4, MPtr MU8 ),
+            MPtr MI32 ),
+        MI32 )
+  in
+  let o = api_analyze c (MSassign (oob, i32 7)) st in
+  let al = api_out_alarms o in
+  check "oob write alarm status" (api_as_find (api_alarm_key AKMemoryAccess (z 1)) al = STUnknown);
+  check "oob write alarm list"
+    (List.exists
+       (fun (k, s) ->
+         s = STUnknown && BigZ.equal (api_alarm_key_kind k) (z 4) && BigZ.equal (api_alarm_key_site k) (z 1))
+       (api_alarm_list al));
+  check "oob write not empty" (not (api_as_is_empty al) && not (api_as_only_true al));
+
+  (* 4. Out-of-bounds read: MemoryAccess Unknown as well. *)
+  let o = api_analyze c (MSset (z 4, oob)) st in
+  check "oob read alarm" (api_as_find (api_alarm_key AKMemoryAccess (z 1)) (api_out_alarms o) = STUnknown);
+
+  (* 5. r = 100 / d with d in [-1,1]: DivisionByZero Unknown, r in [-100,100];
+        with d in [1,4]: no alarm, r in [25,100]. *)
+  let div = MSset (z 3, MEbinop (MBdiv, i32 100, tmp 2, MI32)) in
+  let o = api_analyze c0 div (api_init_state c0 [ itemp 2 (-1) 1 ] []) in
+  check "div alarm" (api_as_find (api_alarm_key AKDivisionByZero (z 1)) (api_out_alarms o) = STUnknown);
+  check "div value" (is_int_range (api_obs_temp (api_out_normal o) (z 3)) (-100) 100);
+  let o = api_analyze c0 div (api_init_state c0 [ itemp 2 1 4 ] []) in
+  check "div no alarm" (no_alarm (api_out_alarms o));
+  check "div value 2" (is_int_range (api_obs_temp (api_out_normal o) (z 3)) 25 100);
+
+  (* 6. i = 0; while (i < 10) i = i + 1;  exit value [10,10] with narrowing. *)
+  let loop =
+    MSseq
+      ( MSset (z 1, i32 0),
+        MSwhile (MEbinop (MBlt, tmp 1, i32 10, MI32), MSset (z 1, MEbinop (MBadd, tmp 1, i32 1, MI32))) )
+  in
+  let o = api_analyze c0 loop (api_init_state c0 [] []) in
+  check "loop exit value" (is_int_range (api_obs_temp (api_out_normal o) (z 1)) 10 10);
+  check "loop alarms" (no_alarm (api_out_alarms o));
+
+  (* 7. Guard reduction: x in [0,10], x < 5. *)
+  let stx = api_init_state c0 [ itemp 2 0 10 ] [] in
+  let cond = MEbinop (MBlt, tmp 2, i32 5, MI32) in
+  check "reduce true" (is_int_range (api_obs_temp (api_reduce_by_cond c0 true cond stx) (z 2)) 0 4);
+  check "reduce false" (is_int_range (api_obs_temp (api_reduce_by_cond c0 false cond stx) (z 2)) 5 10);
+
+  (* 8. NegativeWitnesses, bug_alarmset_combine_noncanonical: the verified
+        combine returns the canonical empty set on the witness. *)
+  let k = api_alarm_key AKDivisionByZero (z 3) in
+  check "witness key" (BigZ.equal k (z 48));
+  let r = api_as_combine (api_as_set k STTrue api_as_all) api_as_none in
+  check "combine witness" (r = ASJust [] && api_as_is_empty r && api_as_find k r = STTrue);
+  (* precond_alarmset_combine_inconsistent: total, Unknown for the alarm. *)
+  let r = api_as_combine (api_as_set k STFalse api_as_none) (api_as_set k STTrue api_as_all) in
+  check "combine total" (r = ASJust [ (k, STUnknown) ] && not (api_alarm_is_all_but r));
+
+  (* 9. Bit-exact IEEE-754 binary64 & binary32 float constants via
+        Bits.bits_of_b64/b32 + flt64/32_of_bits (subnormals, normals, +/-0,
+        +/-inf, NaN, max finite). *)
+  let st0 = api_init_state c0 [] [] in
+  let z_u64 (x : int64) : BigZ.t =
+    if Stdlib.Int64.compare x 0L >= 0 then BigZ.of_int64 x
+    else BigZ.add (BigZ.of_int64 x) (BigZ.shift_left BigZ.one 64)
+  in
+  let z_u32 (x : int32) : BigZ.t =
+    if Stdlib.Int32.compare x 0l >= 0 then BigZ.of_int32 x
+    else BigZ.add (BigZ.of_int32 x) (BigZ.shift_left BigZ.one 32)
+  in
+  let check_f64_const name (bits : int64) (expect_nan : bool) =
+    let cv, al = api_eval_expr c0 (z 1) (MEfloat (z_u64 bits, MF64)) st0 in
+    check (name ^ " no alarm") (no_alarm al);
+    match cv with
+    | CVMap [ (_, IFloat64 FNaN) ] -> check (name ^ " nan") expect_nan
+    | CVMap [ (_, IFloat64 (FItv (lo, hi, hn))) ] ->
+        check (name ^ " bits")
+          ((not expect_nan)
+           && (not hn)
+           && Stdlib.Int64.bits_of_float lo = bits
+           && Stdlib.Int64.bits_of_float hi = bits)
+    | _ -> check (name ^ " f64 shape") false
+  in
+  let check_f32_const name (bits : int32) (expect_nan : bool) =
+    let cv, al = api_eval_expr c0 (z 1) (MEfloat (z_u32 bits, MF32)) st0 in
+    check (name ^ " no alarm") (no_alarm al);
+    match cv with
+    | CVMap [ (_, IFloat32 FNaN) ] -> check (name ^ " nan") expect_nan
+    | CVMap [ (_, IFloat32 (FItv (lo, hi, hn))) ] ->
+        check (name ^ " bits")
+          ((not expect_nan)
+           && (not hn)
+           && Stdlib.Int32.bits_of_float lo = bits
+           && Stdlib.Int32.bits_of_float hi = bits)
+    | _ -> check (name ^ " f32 shape") false
+  in
+  check_f64_const "f64 +0.0" 0x0000000000000000L false;
+  check_f64_const "f64 -0.0" 0x8000000000000000L false;
+  check_f64_const "f64 min_sub" 0x0000000000000001L false;
+  check_f64_const "f64 -min_sub" 0x8000000000000001L false;
+  check_f64_const "f64 max_sub" 0x000fffffffffffffL false;
+  check_f64_const "f64 min_norm" 0x0010000000000000L false;
+  check_f64_const "f64 1.5" (Stdlib.Int64.bits_of_float 1.5) false;
+  check_f64_const "f64 -3.25" (Stdlib.Int64.bits_of_float (-3.25)) false;
+  check_f64_const "f64 max_fin" 0x7fefffffffffffffL false;
+  check_f64_const "f64 -max_fin" 0xffefffffffffffffL false;
+  check_f64_const "f64 +inf" 0x7ff0000000000000L false;
+  check_f64_const "f64 -inf" 0xfff0000000000000L false;
+  check_f64_const "f64 qNaN" 0x7ff8000000000000L true;
+  check_f32_const "f32 +0.0" 0x00000000l false;
+  check_f32_const "f32 -0.0" 0x80000000l false;
+  check_f32_const "f32 min_sub" 0x00000001l false;
+  check_f32_const "f32 -min_sub" 0x80000001l false;
+  check_f32_const "f32 max_sub" 0x007fffffl false;
+  check_f32_const "f32 min_norm" 0x00800000l false;
+  check_f32_const "f32 1.5" (Stdlib.Int32.bits_of_float 1.5) false;
+  check_f32_const "f32 -3.25" (Stdlib.Int32.bits_of_float (-3.25)) false;
+  check_f32_const "f32 max_fin" 0x7f7fffffl false;
+  check_f32_const "f32 -max_fin" 0xff7fffffl false;
+  check_f32_const "f32 +inf" 0x7f800000l false;
+  check_f32_const "f32 -inf" 0xff800000l false;
+  check_f32_const "f32 qNaN" 0x7fc00000l true;
+
+  Printf.printf "API_EXPORTED_OPS=%d\n" n;
+  print_endline "OCaml ENGINE_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "engine_style"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+diff_report_mode = "engine_style"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "ENGINE_DIFF_REPORT"
+
+[witnesses.static_witnesses]
+bug_alarmset_combine_noncanonical = "refuted"
+bug_stale_status_after_tuning_revert = "refuted"
+
+[witnesses.precondition_witnesses]
+precond_alarmset_combine_inconsistent = { diff_report_id = "precond_alarmset_combine_inconsistent", theorems = ["precond_alarmset_combine_inconsistent_total"] }
+
+[witnesses.static_details]
+bug_alarmset_combine_noncanonical = { diff_report_id = "bug_alarmset_combine_noncanonical", refutations = [
+  "refute_buggy_alarmset_combine_noncanonical_is_empty",
+  "refute_buggy_alarmset_combine_noncanonical_equal",
+  "refute_buggy_alarmset_combine_noncanonical",
+], fixed_theorems = ["fixed_alarmset_combine_noncanonical_satisfies_spec"] }
+bug_stale_status_after_tuning_revert = { diff_report_id = "bug_stale_status_after_tuning_revert", refutations = ["refute_buggy_stale_status_after_tuning_revert"], fixed_theorems = ["fixed_stale_status_after_tuning_revert_satisfies_spec"] }
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "engine_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "negative_witness_details",
+  "precondition_witnesses",
+  "diff_report",
+  "clight_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "engine_build_warning_count"
+extracted_files = [
+  "extracted/engine_core_rocq.ml",
+  "extracted/engine_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "clight_bridge"
+file = "ClightBridge.v"
+module = "ClightBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "exec_stmt_theorems",
+  "eval_expr_theorem_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert 3.18 (compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes; compcert.common.Memory, Values, Events, Globalenvs; compcert.lib.Integers, Floats)"
+exec_stmt_theorems = [
+  "TransferStmt.transfer_stmt_exec_sound",
+  "TransferStmt.analyze_stmt_sound",
+  "EngineApi.api_transfer_stmt_sound",
+  "EngineApi.api_analyze_sound",
+  "ClightBridge.exec_stmt_clight_sound",
+  "ClightBridge.exec_stmt_clight_transfer_sound",
+  "ClightBridge.exec_stmt_clight_normal_sound",
+  "ClightBridge.exec_stmt_clight_break_sound",
+  "ClightBridge.exec_stmt_clight_continue_sound",
+  "ClightBridge.exec_stmt_clight_return_sound",
+  "ClightBridge.exec_stmt_clight_bottom_unreachable",
+  "ClightBridge.analyze_stmt_zero_alarm_safe",
+  "ClightBridge.analyze_stmt_zero_alarm_safe_none",
+]
+eval_expr_theorem_count = 21

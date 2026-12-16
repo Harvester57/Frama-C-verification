@@ -1,0 +1,385 @@
+# Declarative Rocq 9.2 verification config for rte-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "rte-verified"
+rocq_files = [
+  "RteTypes.v",
+  "RteFloat.v",
+  "RteSem.v",
+  "RteAlarms.v",
+  "RteGen.v",
+  "RteStmt.v",
+  "RteApi.v",
+  "RteSoundBase.v",
+  "RteSound.v",
+  "RteSoundStmt.v",
+  "RteMono.v",
+  "RteCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["RteCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+RteTypes = "closed"
+RteFloat = "reals"
+RteSem = "reals"
+RteAlarms = "reals"
+RteGen = "closed"
+RteStmt = "closed"
+RteApi = "closed"
+RteSoundBase = "reals"
+RteSound = "reals"
+RteSoundStmt = "reals"
+RteMono = "reals"
+NegativeWitnesses = "reals"
+RteCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "rte_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/rte_core_rocq.ml",
+  "extracted/rte_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "float_shim.ml"],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "rte_core_rocq.mli",
+    "rte_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_flags_default",
+  "api_flags_all",
+  "api_with_trivial",
+  "api_rte_exp",
+  "api_rte_exp_upstream",
+  "api_rte_instr",
+  "api_rte_instr_upstream",
+  "api_crash_instr",
+  "api_crash_instr_upstream",
+  "api_alarm_code",
+  "api_codes",
+  "api_f2i",
+  "api_f2i_upstream",
+  "api_cast_node",
+  "api_cast_node_upstream",
+  "api_lval_assertion",
+  "api_lval_assertion_upstream",
+  "api_shl_exceeds",
+  "api_shl_exceeds_upstream",
+  "api_cfold",
+  "api_create_pred",
+  "api_create_pred_upstream",
+  "api_holds",
+  "api_holds_upstream",
+  "api_eval",
+  "api_exec_instr",
+  "api_store",
+  "api_typeof",
+  "api_sizeof",
+  "api_ub_enabled",
+  "api_ik_min",
+  "api_ik_max",
+  "api_wrap",
+  "api_f64_of_bits",
+  "api_f32_of_bits",
+  "api_bits_of_f64",
+  "api_bits_of_f32",
+  "api_zofb64",
+  "api_zofb32",
+  "api_f64_to_Q",
+  "api_f64_add",
+  "api_f32_add",
+  "api_annotate",
+  "api_annotate_upstream",
+  "api_exec",
+]
+api_v_file = "RteApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Rte_core_rocq
+
+let z = BigZ.of_int
+let zs = BigZ.of_string
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+let codes g = List.sort compare (List.map (fun (c, i) -> (BigZ.to_int c, i)) (api_codes g))
+let count c g = List.length (List.filter (fun (k, _) -> k = c) (codes g))
+
+let () =
+  let fl = api_flags_default in
+  let ti = TInt IInt in
+  let v id ty f = { vid = z id; vtype = ty; vglob = false; vformal = f; vtemp = false; vaddrof = false } in
+  let rd x = ELval (LV (LVar x, ONo)) in
+  let x = v 1 ti true and y = v 2 ti true and d = v 3 (TFloat FDouble) true in
+  let set e = ISet (LV (LVar (v 9 ti false), ONo), e) in
+  (* 1. RteTypes: integer ranges and wrap-around *)
+  check "ik_min int" (BigZ.equal (api_ik_min IInt) (zs "-2147483648"));
+  check "ik_max ull" (BigZ.equal (api_ik_max IULongLong) (zs "18446744073709551615"));
+  check "wrap" (BigZ.equal (api_wrap true (z 32) (zs "2147483648")) (zs "-2147483648"));
+  check "sizeof" (BigZ.equal (api_sizeof (TArray (ti, Some (z 3)))) (z 12));
+  (* 2. RteGen: division guards, verified and upstream agree *)
+  let div = set (EBinOp (Div, rd x, rd y, ti)) in
+  check "div alarms" (codes (api_rte_instr fl div) = [ (0, false); (4, false) ]);
+  check "div alarms upstream" (codes (api_rte_instr_upstream fl div) = codes (api_rte_instr fl div));
+  check "with_trivial keeps alarms"
+    (count 4 (api_rte_exp (api_with_trivial fl) (EBinOp (Shiftlt, EConst (z 1, IInt), EConst (z 3, IInt), ti))) = 1);
+  check "trivial removal" (codes (api_rte_exp fl (EBinOp (Shiftlt, EConst (z 1, IInt), EConst (z 3, IInt), ti))) = []);
+  (* 3. live defect: f2i_typedef_dst (#192) *)
+  let td = TNamed (NOther (z 1), ti) in
+  check "f2i typedef verified" (count 9 (api_rte_instr fl (set (ECast (td, rd d)))) = 2);
+  check "f2i typedef upstream" (count 9 (api_rte_instr_upstream fl (set (ECast (td, rd d)))) = 0);
+  check "f2i node" (List.length (api_f2i fl td (rd d)) = 2 && api_f2i_upstream fl td (rd d) = []);
+  (* 4. live defect: f2i_enum_dst (#193) *)
+  let te = TEnum IUInt in
+  check "f2i enum verified" (count 9 (api_cast_node fl te (rd d)) = 2);
+  check "f2i enum upstream" (count 9 (api_cast_node_upstream fl te (rd d)) = 0);
+  (* 5. live defect: f2i_real_arith_pred (#194) *)
+  let fa = api_f32_of_bits (z 1325400063) and f64 = api_f32_of_bits (z 1115684864) in
+  let sum = api_f32_add fa f64 in
+  check "f32 sum rounds to 2^31" (BigZ.equal (api_bits_of_f32 sum) (z 1325400064));
+  check "zofb32" (api_zofb32 sum = Some (zs "2147483648"));
+  let a = AFloatToInt (EBinOp (PlusA, EFConst32 fa, EFConst32 f64, TFloat FFloat), zs "2147483647", Upper) in
+  check "f2i predicates differ" (api_create_pred a <> api_create_pred_upstream a);
+  let env : env = fun i -> i in
+  let m0 = { m_size = (fun _ -> None); m_base = (fun _ -> BigZ.zero); m_cont = (fun _ _ -> None); m_fun = (fun _ -> None) } in
+  check "f2i verified guard fails" (api_holds fl env m0 a = Some false);
+  check "f2i upstream guard holds" (api_holds_upstream fl env m0 a = Some true);
+  (* 6. live defect: zero_length_var_unguarded (#195) *)
+  let zl = LV (LVar (v 4 (TArray (ti, Some (z 0))) false), OIndex (rd x, ONo)) in
+  check "zero-length verified" (count 1 (api_lval_assertion fl zl) = 1);
+  check "zero-length upstream" (count 1 (api_lval_assertion_upstream fl zl) = 0);
+  (* 7. live defect: shift_trivial_false_invalid (#196) *)
+  let sm = set (EBinOp (Shiftlt, EConst (z 2147483647, IInt), EConst (z 0, IInt), ti)) in
+  check "shift_max verified" (codes (api_rte_instr fl sm) = []);
+  check "shift_max upstream" (codes (api_rte_instr_upstream fl sm) = [ (4, true) ]);
+  check "shl strict" (not (api_shl_exceeds (zs "2147483647") BigZ.zero (zs "2147483647")));
+  check "shl upstream" (api_shl_exceeds_upstream (zs "2147483647") BigZ.zero (zs "2147483647"));
+  (* 8. live defect: shift_trivial_zoverflow_crash (#197) *)
+  let tll = TInt ILongLong in
+  let sh = ISet (LV (LVar (v 10 tll false), ONo),
+                 EBinOp (Shiftlt, EConst (z 1, ILongLong), EConst (zs "9223372036854775807", ILongLong), tll)) in
+  check "crash upstream" (api_crash_instr_upstream fl sh);
+  check "no crash verified" (not (api_crash_instr fl sh));
+  (* 9. RteSem / RteStmt: semantics and annotation *)
+  let m = { m_size = (fun b -> if List.exists (BigZ.equal b) [ z 1; z 2; z 9 ] then Some (z 4) else None);
+            m_base = (fun b -> BigZ.mul b (z 256));
+            m_cont = (fun b o ->
+                if not (BigZ.equal o BigZ.zero) then None
+                else if BigZ.equal b (z 1) then Some (VInt (z 7))
+                else if BigZ.equal b (z 2) then Some (VInt BigZ.zero) else None);
+            m_fun = (fun _ -> None) } in
+  check "eval div0" (api_eval fl env m (EBinOp (Div, rd x, rd y, ti)) = Ub UB_div_zero);
+  check "ub_enabled" (api_ub_enabled fl UB_div_zero);
+  check "exec_instr div0" (api_exec_instr fl env m div = Ub UB_div_zero);
+  let m2 = api_store m (z 2) BigZ.zero (VInt (z 2)) in
+  check "eval after store" (api_eval fl env m2 (EBinOp (Div, rd x, rd y, ti)) = Ok (VInt (z 3)));
+  check "annotated stops" (api_exec 20 fl env m (api_annotate fl (SInstr div)) = OAssertFail);
+  check "annotated upstream stops" (api_exec 20 fl env m (api_annotate_upstream fl (SInstr div)) = OAssertFail);
+  check "typeof" (api_typeof (EBinOp (Lt, rd x, rd y, ti)) = ti);
+  check "cfold" (api_cfold (EBinOp (Mult, EConst (z 6, IInt), EConst (z 7, IInt), ti)) = Some (z 42));
+  check "alarm code" (BigZ.equal (api_alarm_code (ADivByZero (rd y))) BigZ.zero);
+  check "flags_all" (api_flags_all.f_unsigned_overflow && not fl.f_unsigned_overflow);
+  (* 10. RteFloat *)
+  let half = api_f64_of_bits (zs "4602678819172646912") in
+  check "f64 bits" (BigZ.equal (api_bits_of_f64 half) (zs "4602678819172646912"));
+  check "f64_to_Q" (match api_f64_to_Q half with Some q -> BigZ.equal (BigZ.mul q.qnum (z 2)) q.qden | None -> false);
+  check "zofb64" (api_zofb64 (api_f64_add half half) = Some BigZ.one);
+  check "rte_exp upstream" (codes (api_rte_exp_upstream fl (ECast (td, rd d))) = []);
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml RTE_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "RTE_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "rte_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "rte_build_warning_count"
+extracted_files = [
+  "extracted/rte_core_rocq.ml",
+  "extracted/rte_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "RteCompCertBridge.v"
+module = "RteCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_rte"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memdata,Memory,Events}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"

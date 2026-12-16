@@ -1,0 +1,454 @@
+# Declarative Rocq 9.2 verification config for eacsl-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "eacsl-verified"
+rocq_files = [
+  "EacslTypes.v",
+  "EacslTyping.v",
+  "EacslMemory.v",
+  "EacslTranslate.v",
+  "EacslFloat.v",
+  "EacslApi.v",
+  "EacslCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["EacslCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+EacslTypes = "closed"
+EacslTyping = "closed"
+EacslMemory = "closed"
+EacslTranslate = "closed"
+EacslFloat = "reals"
+EacslApi = "reals"
+NegativeWitnesses = "reals"
+EacslCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "eacsl_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/eacsl_core_rocq.ml",
+  "extracted/eacsl_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "float_shim.ml"],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "eacsl_core_rocq.mli",
+    "eacsl_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_cint_min",
+  "api_cint_max",
+  "api_in_cint",
+  "api_wrap",
+  "api_eval_binop",
+  "api_c_div_overflow",
+  "api_itv_add",
+  "api_itv_sub",
+  "api_itv_mul",
+  "api_itv_quot",
+  "api_itv_shl",
+  "api_itv_shr",
+  "api_type_of_itv",
+  "api_interval_of_term",
+  "api_type_of_term",
+  "api_machine_eval",
+  "api_rem_type",
+  "api_rem_type_upstream",
+  "api_quantif_guard_ok",
+  "api_quantif_guard_ok_upstream",
+  "api_range_size_ok",
+  "api_range_size_ok_upstream",
+  "api_arith_translates",
+  "api_arith_translates_upstream",
+  "api_gmp_init_ok",
+  "api_gmp_init_ok_upstream",
+  "api_eval_term",
+  "api_eval_pred",
+  "api_rac_exec",
+  "api_rac_exec_typed",
+  "api_rac_exec_regs_upstream",
+  "api_rac_exec_init_upstream",
+  "api_rac_forall",
+  "api_rac_forall_upstream",
+  "api_rac_valid_range",
+  "api_rac_valid_range_upstream",
+  "api_rac_exists_conj",
+  "api_rac_exists_conj_upstream",
+  "api_rac_exists_ast",
+  "api_rac_exists_ast_upstream",
+  "api_sem_valid",
+  "api_sem_valid_read",
+  "api_sem_initialized",
+  "api_rac_valid",
+  "api_rac_valid_read",
+  "api_rac_initialized",
+  "api_rac_initialized_upstream",
+  "api_base_addr",
+  "api_offset",
+  "api_block_length",
+  "api_freeable",
+  "api_separated",
+  "api_clamp_size",
+  "api_slice_valid",
+  "api_temporal_reuse",
+  "api_shadow_access_ok",
+  "api_shadow_access_ok_upstream",
+  "api_f64_to_q",
+  "api_f32_to_q",
+  "api_f64_eq_real",
+  "api_f64_lt_real",
+  "api_f64_is_finite",
+  "api_f64_is_nan",
+  "api_q_trunc",
+  "api_print_g12",
+  "api_emit_literal",
+  "api_emit_literal_upstream",
+  "api_c_feq",
+]
+api_v_file = "EacslApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Eacsl_core_rocq
+
+let z = BigZ.of_int
+let zs = BigZ.of_string
+let zeq = BigZ.equal
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* 1. EacslTyping: C integer kinds, wrap, intervals, number typing *)
+  let imin = zs "-2147483648" in
+  check "cint_min" (zeq (api_cint_min (z 32) true) imin);
+  check "cint_max" (zeq (api_cint_max (z 64) false) (zs "18446744073709551615"));
+  check "in_cint" (api_in_cint (z 32) true imin && not (api_in_cint (z 32) true (zs "2147483648")));
+  check "wrap" (zeq (api_wrap (z 32) true (zs "2147483648")) imin);
+  check "eval_binop quot" (api_eval_binop ODiv (z (-7)) (z 2) = Some (z (-3)));
+  check "eval_binop rem" (api_eval_binop OMod (z (-7)) (z 2) = Some (z (-1)));
+  check "eval_binop div0" (api_eval_binop ODiv (z 1) (z 0) = None);
+  check "itv_mul" (let (l, h) = api_itv_mul (z (-2)) (z 3) (z (-5)) (z 7) in zeq l (z (-15)) && zeq h (z 21));
+  check "type int" (zeq (api_type_of_itv (z 0) (z 10)) (z 0));
+  check "type long" (zeq (api_type_of_itv (z 0) (zs "4294967296")) (z 1));
+  check "type gmp" (zeq (api_type_of_itv (z 0) (zs "9223372036854775808")) (z 2));
+  let mul = TBin (OMul, TVar 0, TVar 1) in
+  let vitv = [ (z 0, z 65536); (z 0, z 65536) ] in
+  check "type_of_term long" (zeq (api_type_of_term vitv [] mul) (z 1));
+  check "machine_eval exact" (api_machine_eval (z 64) true [ z 65536; z 65536 ] [] [] [] mul = Some (zs "4294967296"));
+  (* 2. live defect: rem_int_min_overflow *)
+  check "rem verified long" (zeq (api_rem_type imin imin (z (-1)) (z (-1))) (z 1));
+  check "rem upstream int" (zeq (api_rem_type_upstream imin imin (z (-1)) (z (-1))) (z 0));
+  check "div overflow" (api_c_div_overflow (z 32) true OMod imin (z (-1)));
+  check "machine rem ub" (api_machine_eval (z 32) true [ imin; z (-1) ] [] [] [] (TBin (OMod, TVar 0, TVar 1)) = None);
+  (* 3. live defect: quantif_guard_stale_bound *)
+  let llm1 = zs "9223372036854775806" in
+  check "quantif verified" (api_quantif_guard_ok (z 64) true true llm1 llm1 llm1 llm1);
+  check "quantif upstream" (not (api_quantif_guard_ok_upstream (z 64) true true llm1 llm1 llm1 llm1));
+  check "quantif upstream control ll" (api_quantif_guard_ok_upstream (z 64) true true (z 0) (z 0) (z 10) (z 10));
+  check "quantif upstream control int"
+    (api_quantif_guard_ok_upstream (z 32) true true (zs "2147483646") (zs "2147483646") (zs "2147483647") (zs "2147483647"));
+  check "quantif upstream control ull"
+    (api_quantif_guard_ok_upstream (z 64) false true (zs "18446744073709551614") (zs "18446744073709551614")
+       (zs "18446744073709551615") (zs "18446744073709551615"));
+  let body = PRel (RGt, TBound 0, TInt (z 0)) in
+  check "forall verified"
+    (let (c, v) = api_rac_forall (z 64) true true llm1 llm1 llm1 llm1 [] (TInt llm1) (TInt llm1) body in
+     zeq c (z 0) && zeq v (z 1));
+  check "forall upstream ub"
+    (let (c, _) = api_rac_forall_upstream (z 64) true true llm1 llm1 llm1 llm1 [] (TInt llm1) (TInt llm1) body in
+     zeq c (z 2));
+  (* 4. live defect: range_size_stale_n2 *)
+  let lo = zs "-4611686018427387905" in
+  let mx = [ (((z 1000, z 4), z 1), []) ] in
+  check "range verified" (api_range_size_ok (z 4) lo lo (z 1) (z 1));
+  check "range upstream" (not (api_range_size_ok_upstream (z 4) lo lo (z 1) (z 1)));
+  check "range upstream int var" (not (api_range_size_ok_upstream (z 4) lo lo imin (zs "2147483647")));
+  check "range upstream control" (api_range_size_ok_upstream (z 4) (z 0) (z 0) imin (zs "2147483647"));
+  check "range exec verified"
+    (let (c, v) = api_rac_valid_range (z 4) lo lo (z 1) (z 1) [] [ z 1000 ] mx 0 (TInt lo) (TInt (z 1)) in
+     zeq c (z 0) && zeq v (z 0));
+  check "range exec upstream ub"
+    (let (c, _) = api_rac_valid_range_upstream (z 4) lo lo (z 1) (z 1) [] [ z 1000 ] mx 0 (TInt lo) (TInt (z 1)) in
+     zeq c (z 2));
+  (* 5. live defects: real_cast_arith_crash, ull_bitfield_gmp_crash *)
+  check "real verified" (api_arith_translates (z 0) (z 1) true true);
+  check "real upstream" (not (api_arith_translates_upstream (z 0) (z 1) true true));
+  check "real upstream control" (api_arith_translates_upstream (z 0) (z 1) true false);
+  check "gmp verified" (api_gmp_init_ok (z 2) (z 64) false);
+  check "gmp upstream" (not (api_gmp_init_ok_upstream (z 2) (z 64) false));
+  check "gmp agree" (api_gmp_init_ok_upstream (z 0) (z 64) false);
+  (* 6. RAC translation and live defect: tif_register_unguarded *)
+  let ptif = PRel (REq, TIf (PRel (RNe, TVar 1, TInt (z 0)), TDeref (0, z 4), TInt (z 0)), TInt (z 0)) in
+  check "tif eval" (zeq (api_eval_pred [] [] [] [] ptif) (z 1));
+  check "tif verified pass" (zeq (api_rac_exec [] [] [] [] ptif) (z 0));
+  check "tif upstream ub" (zeq (api_rac_exec_regs_upstream [] [] [] [] ptif) (z 2));
+  let pdiv = PImpl (PRel (RNe, TVar 1, TInt (z 0)), PRel (RGt, TBin (ODiv, TVar 0, TVar 1), TInt (z 0))) in
+  check "guarded div" (zeq (api_rac_exec [ z 5; z 0 ] [] [] [] pdiv) (z 0));
+  let pbad = PRel (REq, TBin (ODiv, TVar 0, TVar 1), TInt (z 0)) in
+  check "rte abort" (zeq (api_rac_exec [ z 5; z 0 ] [] [] [] pbad) (z 1));
+  check "rte undefined" (zeq (api_eval_pred [ z 5; z 0 ] [] [] [] pbad) (z (-1)));
+  let pq = PForall (TInt (z 0), TInt (z 3), PRel (RLe, TBound 0, TInt (z 3))) in
+  check "forall true" (zeq (api_rac_exec [] [] [] [] pq) (z 0));
+  let pe = PExists (TInt (z 5), TInt (z 2), PTrue) in
+  check "exists empty" (zeq (api_rac_exec [] [] [] [] pe) (z 1));
+  (* live defect: exists_conjunct_dropped *)
+  let c100 = PRel (REq, TBound 0, TInt (z 100)) and cge = PRel (RGe, TBound 0, TInt (z 0)) in
+  check "exists verified" (api_rac_exists_conj [] (TInt (z 0)) (TInt (z 1)) [ c100; cge ] = (z 0, z 0));
+  check "exists upstream false pass" (api_rac_exists_conj_upstream [] (TInt (z 0)) (TInt (z 1)) [ c100; cge ] = (z 0, z 1));
+  check "exists upstream control" (api_rac_exists_conj_upstream [] (TInt (z 0)) (TInt (z 1)) [ c100 ] = (z 0, z 0));
+  let ast_ex = PAnd (PAnd (PAnd (PRel (RLe, TInt (z 0), TBound 0), PRel (RLe, TBound 0, TInt (z 1))), c100), cge) in
+  check "exists ast verified" (api_rac_exists_ast [] ast_ex = Some (z 0, z 0));
+  check "exists ast upstream false pass" (api_rac_exists_ast_upstream [] ast_ex = Some (z 0, z 1));
+  let ast_paren = PAnd (PAnd (PRel (RLe, TInt (z 2), TBound 0), PRel (RLe, TBound 0, TInt (z 3))),
+                        PAnd (c100, PRel (RGe, TVar 0, TBound 0))) in
+  check "exists ast paren verified" (api_rac_exists_ast [ z 5 ] ast_paren = Some (z 0, z 0));
+  check "exists ast paren upstream" (api_rac_exists_ast_upstream [ z 5 ] ast_paren = Some (z 0, z 1));
+  (* typed RAC execution driven by EacslTyping.type_of_term *)
+  let int_itv = [ (imin, zs "2147483647"); (imin, zs "2147483647") ] in
+  let prem = PRel (REq, TBin (OMod, TVar 0, TVar 1), TInt (z 0)) in
+  check "rac_exec_typed rem" (zeq (api_rac_exec_typed int_itv [] [ imin; z (-1) ] [] [] [] prem) (z 0));
+  let padd = PRel (REq, TBin (OAdd, TVar 0, TInt (z 1)), TInt (zs "2147483648")) in
+  check "rac_exec_typed add promote" (zeq (api_rac_exec_typed int_itv [] [ zs "2147483647" ] [] [] [] padd) (z 0));
+  (* 7. live defect: initialized_empty_range *)
+  let pni = PNot (PInitialized (0, z 4, TInt (z 1), TInt (z 0))) in
+  check "init eval false" (zeq (api_eval_pred [] [ z 1000 ] [] mx pni) (z 0));
+  check "init verified abort" (zeq (api_rac_exec [] [ z 1000 ] [] mx pni) (z 1));
+  check "init upstream pass" (zeq (api_rac_exec_init_upstream [] [ z 1000 ] [] mx pni) (z 0));
+  check "rac_init empty" (api_rac_initialized mx (z 1004) (z 0));
+  check "rac_init upstream empty" (not (api_rac_initialized_upstream mx (z 1004) (z 0)));
+  check "sem_init empty" (api_sem_initialized mx (z 1004) (z 0));
+  (* 8. Observation memory *)
+  let mh = [ (((z 2000, z 16), z 5), [ z 0; z 1; z 2; z 3 ]) ] in
+  check "valid" (api_rac_valid mh (z 2000) (z 16) && not (api_rac_valid mh (z 2000) (z 17)));
+  check "valid empty" (api_rac_valid mh (z 9999) (z (-3)));
+  check "valid_read" (api_rac_valid_read mh (z 2004) (z 12) && api_sem_valid_read mh (z 2004) (z 12));
+  check "initialized prefix" (api_rac_initialized mh (z 2000) (z 4) && not (api_rac_initialized mh (z 2000) (z 5)));
+  check "sem_valid" (api_sem_valid mh (z 2000) (z 16));
+  check "base_addr" (api_base_addr mh (z 2007) = Some (z 2000));
+  check "offset" (api_offset mh (z 2007) = Some (z 7));
+  check "block_length" (api_block_length mh (z 2007) = Some (z 16));
+  check "freeable" (api_freeable mh (z 2000) && not (api_freeable mh (z 2001)));
+  check "freeable stack" (not (api_freeable mx (z 1000)));
+  check "separated" (api_separated (z 0) (z 4) (z 4) (z 4) && not (api_separated (z 0) (z 5) (z 4) (z 4)));
+  check "clamp" (zeq (api_clamp_size (z (-4))) (z 0));
+  check "slice" (api_slice_valid [ z 2000 ] (mh @ mx) (z 2000) (z 16));
+  check "temporal" (let (a, b) = api_temporal_reuse (z 0) (z 4096) (z 16) in a && b);
+  (* 9. live defect: runtime_shadow_misaligned *)
+  check "shadow verified" (api_shadow_access_ok (z 4096) (z 1));
+  check "shadow upstream" (not (api_shadow_access_ok_upstream (z 4096) (z 1)));
+  check "shadow aligned agree" (api_shadow_access_ok_upstream (z 4096) (z 8));
+  (* 10. EacslFloat and live defect: float_literal_trunc *)
+  let f01 = zs "4591870180174331904" in
+  check "emit verified" (zeq (api_emit_literal f01) f01);
+  check "emit upstream" (zeq (api_emit_literal_upstream f01) (zs "4591870180174323537"));
+  check "feq verified" (api_c_feq f01 (api_emit_literal f01));
+  check "feq upstream" (not (api_c_feq f01 (api_emit_literal_upstream f01)));
+  check "g12"
+    (let (n, d) = api_print_g12 (z 13421773) (z 134217728) in
+     zeq (BigZ.mul n (zs "100000000000")) (BigZ.mul d (zs "10000000149")));
+  check "f64_to_q"
+    (match api_f64_to_q (zs "4602678819172646912") with
+     | Some (n, d) -> zeq (BigZ.mul n (z 2)) d
+     | None -> false);
+  check "f32_to_q" (match api_f32_to_q (zs "1056964608") with Some (n, d) -> zeq (BigZ.mul n (z 2)) d | None -> false);
+  check "neg zero real eq" (zeq (api_f64_eq_real (zs "9223372036854775808") (z 0)) (z 1));
+  check "lt real" (zeq (api_f64_lt_real (z 0) (zs "4607182418800017408")) (z 1));
+  check "nan" (api_f64_is_nan (zs "9221120237041090560") && not (api_f64_is_finite (zs "9221120237041090560")));
+  check "trunc" (zeq (api_q_trunc (z (-27)) (z 10)) (z (-2)));
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml EACSL_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "EACSL_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "eacsl_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "eacsl_build_warning_count"
+extracted_files = [
+  "extracted/eacsl_core_rocq.ml",
+  "extracted/eacsl_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "EacslCompCertBridge.v"
+module = "EacslCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_eacsl"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memdata,Memory,Events}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"

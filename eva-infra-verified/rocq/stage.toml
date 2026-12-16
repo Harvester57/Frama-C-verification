@@ -1,0 +1,375 @@
+# Declarative Rocq 9.2 verification config for eva-infra-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "eva-infra-verified"
+rocq_files = [
+  "EvaAstSpec.v",
+  "EvaAutomata.v",
+  "EvalTypWiden.v",
+  "ResultsQueries.v",
+  "BuiltinsDispatch.v",
+  "EvaInfraApi.v",
+  "EvaInfraCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "evainfra"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./evainfra/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["EvaInfraCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+EvaAstSpec = "closed"
+EvaAutomata = "closed"
+EvalTypWiden = "closed"
+ResultsQueries = "closed"
+BuiltinsDispatch = "closed"
+EvaInfraApi = "closed"
+NegativeWitnesses = "closed"
+EvaInfraCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "eva_infra_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = ["zarith_shim.ml", "extracted/eva_infra_core_rocq.ml", "extracted/eva_infra_core_rocq.mli"]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "eva_infra_core_rocq.mli",
+    "eva_infra_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_rel_of_code",
+  "api_rel_to_code",
+  "api_invert_relation",
+  "api_eval_norm_float_cond_upstream",
+  "api_eval_norm_float_cond",
+  "api_const_fold_land_val_upstream",
+  "api_const_fold_land_val",
+  "api_int_to_f32_double_upstream",
+  "api_int_to_f32_single",
+  "api_build_field_typedef_upstream",
+  "api_build_field_typedef",
+  "api_build_lval_const_typ_match_upstream",
+  "api_build_lval_const_typ_match",
+  "api_wto_priority_upstream",
+  "api_wto_priority",
+  "api_is_back_edge",
+  "api_wto_index_diff",
+  "api_loop_stmt",
+  "api_range_lower_bound_opt",
+  "api_range_upper_bound_opt",
+  "api_range_inclusion",
+  "api_ik_attrs_range_upstream",
+  "api_ik_attrs_range",
+  "api_need_cast_ptr_upstream",
+  "api_need_cast_ptr",
+  "api_need_cast_ulong_to_ptr_upstream",
+  "api_need_cast_ulong_to_ptr",
+  "api_compatible_functions_nonfun_safe",
+  "api_insert_sorted_z",
+  "api_next_upper_threshold",
+  "api_dynamic_bases_top_upstream",
+  "api_dynamic_bases_top",
+  "api_split_roundtrip_str0_is_cases_upstream",
+  "api_split_roundtrip_str0_is_cases",
+  "api_res_top_is_empty_upstream",
+  "api_res_top_is_empty",
+  "api_res_cvalue_is_empty_upstream",
+  "api_res_cvalue_is_empty",
+  "api_res_by_callstack_cvalue_upstream",
+  "api_res_by_callstack_cvalue",
+  "api_res_eval_bot_is_bottom_upstream",
+  "api_res_eval_bot_is_bottom",
+  "api_res_callee_upstream",
+  "api_res_callee",
+  "api_eva_results_preserves_dead_upstream",
+  "api_eva_results_preserves_dead",
+  "api_red_kglobal_is_red_upstream",
+  "api_red_kglobal_is_red",
+  "api_backward_padded_struct_upstream",
+  "api_backward_padded_struct",
+  "api_inconsistent_typedef_fn_upstream",
+  "api_inconsistent_typedef_fn",
+  "api_dispatch_extra_args_ok_upstream",
+  "api_dispatch_extra_args_ok",
+  "api_result_preserves_clobbered_upstream",
+  "api_result_preserves_clobbered",
+  "api_assert_verdict_code",
+  "api_assert_arg_of_code",
+  "api_frama_c_assert_upstream",
+  "api_frama_c_assert",
+  "api_abstract_cardinal_range",
+  "api_abstract_min_range",
+  "api_abstract_max_range",
+]
+api_v_file = "EvaInfraApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Eva_infra_core_rocq
+
+let z = BigZ.of_int
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* #140: normalize_condition on NaN < 1.0 negated *)
+  check "norm_nan_up" (api_eval_norm_float_cond_upstream (z 0) false true (z 0) false (z 1) = Some false);
+  check "norm_nan_fx" (api_eval_norm_float_cond (z 0) false true (z 0) false (z 1) = Some true);
+  (* #141: const_fold LAnd + double rounding *)
+  check "land_up" (let v, t = api_const_fold_land_val_upstream (z 1) (z 42) in BigZ.equal v (z 42) && not t);
+  check "land_fx" (let v, t = api_const_fold_land_val (z 1) (z 42) in BigZ.equal v (z 1) && t);
+  let w = BigZ.(add (add (shift_left one 54) (shift_left one 30)) one) in
+  check "rnd_diff" (not (BigZ.equal (api_int_to_f32_double_upstream w) (api_int_to_f32_single w)));
+  (* #142: Build.field typedef + Build.lval quals *)
+  check "bf_up" (not (api_build_field_typedef_upstream (z 7) (z 7)));
+  check "bf_fx" (api_build_field_typedef (z 7) (z 7));
+  check "bl_up" (not api_build_lval_const_typ_match_upstream);
+  check "bl_fx" api_build_lval_const_typ_match;
+  (* Automata WTO priority *)
+  check "wto_prio" (BigZ.gt (api_wto_priority true true) (api_wto_priority false true));
+  (* #143: Eval_typ.need_cast *)
+  check "nc_ptr_up" (not (api_need_cast_ptr_upstream (z 4) (z 1)));
+  check "nc_ptr_fx" (api_need_cast_ptr (z 4) (z 1));
+  check "nc_u64_up" (not (api_need_cast_ulong_to_ptr_upstream (z 4)));
+  check "nc_u64_fx" (api_need_cast_ulong_to_ptr (z 4));
+  (* #144: bitfield 0 + refine_fun_ptr *)
+  check "bf0_up" (BigZ.equal (api_ik_attrs_range_upstream (z 32) true (Some (z 0))) (z 0));
+  check "bf0_fx" (api_ik_attrs_range (z 32) true (Some (z 0)) = None);
+  check "nonfun_fx" (api_compatible_functions_nonfun_safe (z 0) = []);
+  (* #145: Widen dynamic Top *)
+  check "widen_top_up" (api_dynamic_bases_top_upstream = None);
+  check "widen_top_fx" (api_dynamic_bases_top = []);
+  (* #146: Split \\cases collision *)
+  check "cases_up" api_split_roundtrip_str0_is_cases_upstream;
+  check "cases_fx" (not api_split_roundtrip_str0_is_cases);
+  (* #147: Cvalue_queries padded struct *)
+  check "pad_up" (api_backward_padded_struct_upstream (z 1) = []);
+  check "pad_fx" (api_backward_padded_struct (z 1) = [z 0]);
+  (* #148: Eva_results roundtrip Dead -> Valid *)
+  check "rt_up" (not api_eva_results_preserves_dead_upstream);
+  check "rt_fx" api_eva_results_preserves_dead;
+  (* #149: Results is_empty / is_bottom / by_callstack / callee *)
+  check "res_top_up" api_res_top_is_empty_upstream;
+  check "res_top_fx" (not api_res_top_is_empty);
+  check "res_cv_up" api_res_cvalue_is_empty_upstream;
+  check "res_cv_fx" (not api_res_cvalue_is_empty);
+  check "res_bc_up" (api_res_by_callstack_cvalue_upstream = None);
+  check "res_bc_fx" (api_res_by_callstack_cvalue = []);
+  check "res_bot_up" (not api_res_eval_bot_is_bottom_upstream);
+  check "res_bot_fx" api_res_eval_bot_is_bottom;
+  check "res_cal_fx" (api_res_callee (z 1) (z 1) (z 2) = Some []);
+  (* #150: Red_statuses Kglobal *)
+  check "red_up" (not (api_red_kglobal_is_red_upstream (z 1) (z 42)));
+  check "red_fx" (api_red_kglobal_is_red (z 1) (z 42));
+  (* #151: Builtins clobbered_set *)
+  check "clob_up" (api_result_preserves_clobbered_upstream (z 7) = []);
+  check "clob_fx" (api_result_preserves_clobbered (z 7) = [z 7]);
+  (* #152: Builtins typedef fn & extra args *)
+  check "tdfn_up" (api_inconsistent_typedef_fn_upstream (z 0) (z 1) = None);
+  check "tdfn_fx" (not (api_inconsistent_typedef_fn (z 0) (z 1)));
+  check "xarg_up" (not (api_dispatch_extra_args_ok_upstream (z 1) [z 16] [z 42]));
+  check "xarg_fx" (api_dispatch_extra_args_ok (z 1) [z 16] [z 42]);
+  (* #153: Frama_C_assert struct *)
+  check "ass_crash_up" (BigZ.equal (api_frama_c_assert_upstream false (z 2)) (z 4));
+  check "ass_uninit_up" (BigZ.equal (api_frama_c_assert_upstream false (z 0)) (z 0));
+  check "ass_fx" (BigZ.equal (api_frama_c_assert false (z 2)) (z 3) &&
+                  BigZ.equal (api_frama_c_assert false (z 0)) (z 3));
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline "OCaml EVA_INFRA_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "eva_infra"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "EVA_INFRA_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "eva_infra_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "eva_infra_build_warning_count"
+extracted_files = ["extracted/eva_infra_core_rocq.ml", "extracted/eva_infra_core_rocq.mli", "zarith_shim.ml"]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "EvaInfraCompCertBridge.v"
+module = "EvaInfraCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "theorems_naming_exec_stmt_in_statement",
+  "theorems_naming_eval_expr_in_statement_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,Events}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})"
+theorems_naming_exec_stmt_in_statement = [
+  "EvaInfraCompCertBridge.compcert_clight_sseq_cfg_reach",
+  "EvaInfraCompCertBridge.compcert_clight_sifthenelse_cfg_reach",
+]
+
+[report.bridges.statement_scans]
+theorems_naming_eval_expr_in_statement_count = { pattern = "\\beval_expr\\b", kind = "count" }

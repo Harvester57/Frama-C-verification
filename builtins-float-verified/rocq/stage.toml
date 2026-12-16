@@ -1,0 +1,246 @@
+# Declarative Rocq 9.2 verification config for builtins-float-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "builtins-float-verified"
+rocq_files = [
+  "FloatBuiltinTypes.v",
+  "IEEE754Helpers.v",
+  "PowParity.v",
+  "FloatBuiltins.v",
+  "FloatPow.v",
+  "FloatFmod.v",
+  "FloatBuiltinWrapper.v",
+  "SplitMiscBuiltins.v",
+  "BuiltinsFloatCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "BuiltinsFloatApi.v",
+  "Extract.v",
+]
+write_failure_report = false
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "builtins_float"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = true
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["BuiltinsFloatCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[extraction]
+core_module = "builtins_float_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "sig_check.ml",
+  "extracted/builtins_float_core_rocq.ml",
+  "extracted/builtins_float_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "builtins_float_core_rocq.mli",
+    "builtins_float_core_rocq.ml",
+    "sig_check.ml",
+    "float_shim_stubs.o",
+    "-cclib",
+    "-lm",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+check_sig_block_in_file = "sig_check.ml"
+
+[witnesses]
+mode = "bug_issue"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+diff_report_mode = "none"
+diff_report_path = "../diff/diff_report.json"
+
+[witnesses.static_witnesses]
+bug_pow_nan_special_values = "refuted"
+bug_split_level_overflow = "refuted"
+bug_ieee754_elementary_threshold = "refuted"
+bug_ieee754_exactness_on_reals = "refuted"
+bug_watch_outside_fatal = "refuted"
+
+[witnesses.static_details]
+bug_pow_nan_special_values = { github_issue = 106, refutations = ["refute_buggy_pow_nan_special_values", "refute_buggy_pow_nan_special_values_one"], fixed_theorems = ["fixed_pow_nan_special_values_satisfies_spec"] }
+bug_split_level_overflow = { github_issue = 107, refutations = ["refute_buggy_split_level_overflow", "refute_buggy_split_level_overflow_max_int64"], fixed_theorems = ["fixed_split_level_overflow_satisfies_spec"] }
+bug_ieee754_elementary_threshold = { github_issue = 108, refutations = ["refute_buggy_ieee754_elementary_threshold"], fixed_theorems = ["fixed_ieee754_elementary_threshold_satisfies_spec"] }
+bug_ieee754_exactness_on_reals = { github_issue = 109, refutations = ["refute_buggy_ieee754_exactness_on_reals"], fixed_theorems = ["fixed_ieee754_exactness_on_reals_satisfies_spec"] }
+bug_watch_outside_fatal = { github_issue = 110, refutations = ["refute_buggy_watch_outside_fatal"], fixed_theorems = ["fixed_watch_outside_fatal_satisfies_spec"] }
+
+[report]
+schema = "early_flat"
+key_order = [
+  "track",
+  "tool",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "shims_identical_to_fval",
+  "extraction_byte_identical_to_committed",
+  "exported_operations_count",
+  "smoke_checks",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_only_theorems",
+  "allowed_stdlib_reals_axioms",
+  "unexpected_axioms",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "negative_witness_details",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "extracted_files",
+]
+extracted_files = [
+  "extracted/builtins_float_core_rocq.ml",
+  "extracted/builtins_float_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "BuiltinsFloatCompCertBridge.v"
+module = "BuiltinsFloatCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "operations_covered",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_floats_integers_values"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.Floats Float/Float32, compcert.lib.Integers Int64, compcert.common.Values val)"
+operations_covered = [
+  "Float.abs",
+  "Float.sqrt",
+  "Float32.abs",
+  "Float32.sqrt",
+  "Int64.signed",
+  "Vfloat",
+  "Vsingle",
+]

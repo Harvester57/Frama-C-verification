@@ -1,0 +1,436 @@
+# Declarative Rocq 9.2 verification config for traces-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "traces-verified"
+rocq_files = [
+  "TracesTypes.v",
+  "TracesGraph.v",
+  "TracesDomain.v",
+  "TracesApi.v",
+  "TracesCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "traces"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./traces/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["TracesCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+TracesTypes = "closed"
+TracesGraph = "closed"
+TracesDomain = "closed"
+TracesApi = "closed"
+NegativeWitnesses = "closed"
+TracesCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "traces_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = ["zarith_shim.ml", "extracted/traces_core_rocq.ml", "extracted/traces_core_rocq.mli"]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "traces_core_rocq.mli",
+    "traces_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_node_start",
+  "api_node_dumb",
+  "api_msg_join",
+  "api_msg_enter_loop",
+  "api_msg_leave_loop",
+  "api_msg_start_call",
+  "api_msg_finalize_call",
+  "api_msg_init_var",
+  "api_msg_init_var_type",
+  "api_msg_logic_assign",
+  "api_msg_builtin",
+  "api_msg_spec",
+  "api_ev_assign",
+  "api_ev_assume",
+  "api_ev_enter_scope",
+  "api_ev_leave_scope",
+  "api_ev_call_declared",
+  "api_ev_msg",
+  "api_sk_global",
+  "api_sk_formal",
+  "api_sk_local",
+  "api_sk_result",
+  "api_tr_event",
+  "api_tr_eps",
+  "api_tr_loop",
+  "api_lbase",
+  "api_lopen_loop",
+  "api_lunroll_loop",
+  "api_mk_graph_state",
+  "api_event_eqb",
+  "api_transition_eqb",
+  "api_edge_eqb",
+  "api_loops_eqb",
+  "api_state_eqb",
+  "api_is_bottom",
+  "api_is_top",
+  "api_is_declared_call",
+  "api_state_start",
+  "api_state_loops",
+  "api_state_globals",
+  "api_state_main_formals",
+  "api_loops_current_node",
+  "api_loops_current_graph",
+  "api_graph_empty",
+  "api_graph_singleton",
+  "api_graph_add_edge",
+  "api_graph_join",
+  "api_graph_diff",
+  "api_graph_is_included",
+  "api_graph_succs",
+  "api_graph_is_empty",
+  "api_graph_max_node",
+  "api_graph_shift",
+  "api_graph_epsilon_path",
+  "api_graph_reachable_nodes",
+  "api_graph_prune",
+  "api_join_path",
+  "api_accepts_graph",
+  "api_accepts_loops",
+  "api_accepts_trace",
+  "api_bottom",
+  "api_top",
+  "api_empty",
+  "api_is_included",
+  "api_join",
+  "api_widen",
+  "api_narrow",
+  "api_add_event",
+  "api_assign",
+  "api_assume",
+  "api_enter_scope",
+  "api_leave_scope",
+  "api_logic_assign",
+  "api_init_var",
+  "api_init_var_type",
+  "api_builtin",
+  "api_spec",
+  "api_start_call",
+  "api_finalize_call",
+  "api_enter_loop",
+  "api_incr_loop_counter",
+  "api_leave_loop",
+  "api_bs_bottom",
+  "api_bs_fin",
+  "api_bs_top",
+  "api_relate",
+  "api_filter",
+  "api_reuse",
+  "api_overwrite",
+  "api_graph_epsilon_path_upstream",
+  "api_loops_is_included_upstream",
+  "api_is_included_upstream",
+  "api_loops_join_upstream",
+  "api_join_upstream",
+  "api_widen_upstream",
+  "api_narrow_upstream",
+  "api_incr_loop_counter_upstream",
+  "api_leave_loop_upstream",
+  "api_enter_loop_upstream",
+  "api_reuse_upstream",
+  "api_state_loop_depth",
+  "api_widen_bounded",
+  "api_widen_unify_upstream",
+  "api_start_call_safe",
+  "api_start_call_upstream",
+  "api_post_analysis",
+  "api_post_analysis_upstream",
+  "api_assume_opt",
+  "api_assume_upstream",
+  "api_overwrite_join",
+  "api_overwrite_upstream",
+]
+api_v_file = "TracesApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Traces_core_rocq
+
+let z = BigZ.of_int
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  let ev_a = api_ev_assign (z 1) (z 10) (z 1) (z 100) in
+  let ev_b = api_ev_assign (z 2) (z 20) (z 1) (z 200) in
+  let ev_t = api_ev_assume (z 5) (z 50) true in
+  let ev_f = api_ev_assume (z 5) (z 50) false in
+
+  (* 1. Lattice basics *)
+  check "bottom <= empty" (api_is_included api_bottom api_empty);
+  check "empty <= top" (api_is_included api_empty api_top);
+  check "upstream empty <= top fails" (not (api_is_included_upstream api_empty api_top));
+  check "empty accepts nil" (api_accepts_trace 10 api_empty []);
+  check "bottom rejects nil" (not (api_accepts_trace 10 api_bottom []));
+  check "top accepts any" (api_accepts_trace 10 api_top [ ev_a; ev_b ]);
+
+  (* 2. Branch join and acceptance *)
+  let s1 = api_assign (z 1) (z 10) (z 1) (z 100) (api_assume (z 5) (z 50) true api_empty) in
+  let s2 = api_assign (z 2) (z 20) (z 1) (z 200) (api_assume (z 5) (z 50) false api_empty) in
+  let sj = api_join s1 s2 in
+  check "join accepts branch 1" (api_accepts_trace 20 sj [ ev_t; ev_a ]);
+  check "join accepts branch 2" (api_accepts_trace 20 sj [ ev_f; ev_b ]);
+  check "join rejects unrelated event"
+    (not (api_accepts_trace 20 sj [ api_ev_msg api_msg_logic_assign ]));
+  let g_back = api_graph_singleton (z 83) api_tr_eps (z 80) in
+  check "upstream backward epsilon path fails"
+    (not (api_graph_epsilon_path_upstream (z 83) (z 80) g_back));
+  check "fixed backward epsilon path succeeds"
+    (api_graph_epsilon_path (z 83) (z 80) g_back);
+
+  (* 3. Upstream is_included ignores base graph *)
+  let g_a = api_graph_singleton (z 0) (api_tr_event ev_a) (z 1) in
+  let g_b = api_graph_singleton (z 0) (api_tr_event ev_b) (z 1) in
+  let st_a = api_mk_graph_state (z 0) (api_lbase (z 1) g_a) (z 2) false [] [] in
+  let st_b = api_mk_graph_state (z 0) (api_lbase (z 1) g_b) (z 2) false [] [] in
+  check "upstream is_included false positive" (api_is_included_upstream st_a st_b);
+  check "fixed is_included rejects distinct graphs" (not (api_is_included st_a st_b));
+
+  (* 4. Loops, widening, incr_loop_counter, leave_loop *)
+  let sl0 = api_enter_loop false (z 7) api_empty in
+  let sl1 = api_assign (z 1) (z 10) (z 1) (z 100) sl0 in
+  let sl2 = api_incr_loop_counter (z 7) sl1 in
+  let sl3 = api_leave_loop (z 7) sl2 in
+  let ev_el = api_ev_msg api_msg_enter_loop in
+  let ev_ll = api_ev_msg api_msg_leave_loop in
+  check "loop accepts 0 iters" (api_accepts_trace 30 sl3 [ ev_el; ev_ll ]);
+  check "loop accepts 1 iter" (api_accepts_trace 30 sl3 [ ev_el; ev_a; ev_ll ]);
+  check "loop accepts 2 iters" (api_accepts_trace 30 sl3 [ ev_el; ev_a; ev_a; ev_ll ]);
+
+  (* 5. Empty open loop leave_loop crash in upstream vs fixed *)
+  check "upstream leave_loop empty iteration crashes"
+    (api_leave_loop_upstream (z 7) sl0 = None);
+  check "fixed leave_loop empty iteration succeeds"
+    (api_accepts_trace 20 (api_leave_loop (z 7) sl0) [ ev_el; ev_ll ]);
+
+  (* 6. Upstream widen crash on Top vs fixed *)
+  check "upstream widen crashes on top"
+    (api_widen_upstream true (z 7) api_empty api_top = None);
+  check "fixed widen handles top"
+    (api_is_top (api_widen true (z 7) api_empty api_top));
+
+  (* 7. Narrow descending property *)
+  check "upstream narrow grows above c1"
+    (not (api_is_included (api_narrow_upstream api_empty api_top) api_empty));
+  check "fixed narrow stays <= c1"
+    (api_is_included (api_narrow api_empty api_top) api_empty);
+
+  (* 8. Calls and Mem_exec *)
+  let sc = api_start_call true (z 42) (z 9) [ ((z 1, z 1), z 100) ] None false api_empty in
+  let sf = api_finalize_call (z 42) false api_empty sc in
+  check "call trace accepted"
+    (api_accepts_trace 30 sf
+       [ api_ev_msg api_msg_start_call;
+         api_ev_enter_scope (z 42) [ z 1 ];
+         api_ev_assign (z 9) (z 1) (z 1) (z 100);
+         api_ev_msg api_msg_finalize_call ]);
+  check "memexec filter identity" (api_state_eqb (api_filter api_bs_bottom sf) sf);
+  check "memexec reuse preserves bottom"
+    (api_is_bottom (api_reuse api_bs_bottom api_bottom sf));
+
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline "OCaml TRACES_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "part_d"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "TRACES_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "traces_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "shims_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "traces_build_warning_count"
+extracted_files = ["extracted/traces_core_rocq.ml", "extracted/traces_core_rocq.mli", "zarith_shim.ml"]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "TracesCompCertBridge.v"
+module = "TracesCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "theorems_naming_exec_stmt_in_statement",
+  "theorems_naming_eval_funcall_in_statement",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Events,Values,Memory}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})"
+theorems_naming_exec_stmt_in_statement = [
+  "TracesCompCertBridge.exec_stmt_tr_implies_exec_stmt",
+  "TracesCompCertBridge.exec_sloop_tr_implies_exec_stmt",
+  "TracesCompCertBridge.exec_stmt_implies_exists_tr",
+]
+theorems_naming_eval_funcall_in_statement = [
+  "TracesCompCertBridge.eval_funcall_tr_implies_eval_funcall",
+  "TracesCompCertBridge.eval_funcall_implies_exists_tr",
+]

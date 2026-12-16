@@ -1,0 +1,281 @@
+# Declarative Rocq 9.2 verification config for eva-glue-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "eva-glue-verified"
+rocq_files = [
+  "EvaGlueTypes.v",
+  "EvaAlarmset.v",
+  "EvaEvalMonad.v",
+  "EvaEqualityCoop.v",
+  "EvaParameters.v",
+  "DropinAdapters.v",
+  "EvaGlueApi.v",
+  "EvaGlueCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = true
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["EvaGlueCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+EvaGlueTypes = "closed"
+EvaAlarmset = "closed"
+EvaEvalMonad = "closed"
+EvaEqualityCoop = "closed"
+EvaParameters = "closed"
+DropinAdapters = "reals"
+EvaGlueApi = "closed"
+NegativeWitnesses = "reals"
+EvaGlueCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "eva_glue_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = ["zarith_shim.ml", "extracted/eva_glue_core_rocq.ml", "extracted/eva_glue_core_rocq.mli"]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "eva_glue_core_rocq.mli",
+    "eva_glue_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+sig_check_ml = '''
+
+module BigZ = Z
+open Eva_glue_core_rocq
+
+let z = BigZ.of_int
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  let dq = api_dangling (z 2) and up = api_uninit (z 2) in
+  (* 1. Alarmset lattice *)
+  check "none/all" (api_find dq api_none = STrue && api_find dq api_all = SUnknown);
+  let s1 = api_set dq SUnknown api_none in
+  check "set/find" (api_find dq s1 = SUnknown && api_find up s1 = STrue);
+  check "singleton" (api_find dq (api_singleton SFalse dq) = SFalse);
+  check "is_empty" (api_is_empty api_none && not (api_is_empty api_all) && not (api_is_empty s1));
+  check "union" (api_find dq (api_union s1 api_none) = SUnknown);
+  check "status ops" (api_status_join STrue SFalse = SUnknown && api_status_inter STrue SFalse = None);
+  check "inter none absorbs" (match api_inter s1 api_none with Some r -> api_find dq r = STrue | None -> false);
+  check "inter all neutral" (match api_inter s1 api_all with Some r -> api_find dq r = SUnknown | None -> false);
+  check "inter inconsistent" (api_inter (api_singleton SFalse dq) api_none = None);
+  check "combine none all" (api_find dq (api_combine api_none api_all) = STrue);
+  (* 2. evaluation formulas *)
+  check "close_deref" (api_find dq (api_close_deref (z 2) s1) = SUnknown);
+  let ((init, esc), _) = api_copy_flags (z 2) s1 in
+  check "copy flags" (init && esc);
+  check "product" (match api_product_alarms s1 api_all with (true, r) -> api_find dq r = SUnknown | _ -> false);
+  check "emitted_expr none" (match api_emitted_expr s1 [api_all; api_none] with (true, r) -> api_find dq r = STrue | _ -> false);
+  check "emitted_lval" (match api_emitted_lval (z 2) api_none [s1; api_all] with (true, r) -> api_find dq r = SUnknown | _ -> false);
+  (* 3. issue #198, witness 1 (eq_free.c) *)
+  let s0 = [ { cvars = []; clive = [ z 100; z 200 ] } ] in
+  let prog = [ SNondetAddr (z 1, z 200, z 100); SCopy (z 2, z 1); SFreeUnless (z 1, z 100) ] in
+  let st = api_run_c prog s0 and eq = api_run_eq prog [] in
+  check "exec_c" (List.length (api_exec_c (SFreeMaybe (z 1)) st) = 4);
+  check "dangling path" (List.exists (fun s -> api_dangb s (z 2)) st);
+  check "cv status" (api_cv_status st (z 2) = SUnknown && api_in_class eq (z 2));
+  check "coop" (api_eq_coop eq (z 2) = api_all && api_eq_coop_upstream eq (z 2) = api_none);
+  check "#198 verified" (api_find dq (snd (api_read_alarms st eq (z 2))) = SUnknown);
+  check "#198 upstream" (api_find dq (snd (api_read_alarms_upstream st eq (z 2))) = STrue);
+  (* 4. parameters *)
+  let w = api_kernel_defaults in
+  check "warn defaults" (api_kind_enabled w KSignedOverflow && not (api_kind_enabled w KUnsignedOverflow));
+  check "precision domains" ((api_precision_domains (z 2)).d_equality && not (api_precision_domains (z 1)).d_equality);
+  check "slevel table" (BigZ.equal (api_slevel_of_precision (z 3)) (z 35));
+  let o0 = { o_val = z 0; o_is_set = false; o_prev = None } in
+  let o1 = api_user_set_upstream (z 10) (api_prec_set_upstream false (z 10) o0) in
+  check "#216 upstream" (BigZ.equal (api_prec_set_upstream false (z 35) o1).o_val (z 35));
+  let v0 = { v_val = z 0; v_is_set = false; v_owned = false } in
+  let v1 = api_user_set (z 10) (api_prec_set false (z 10) v0) in
+  check "#216 verified" (BigZ.equal (api_prec_set false (z 35) v1).v_val (z 10));
+  check "#217" (api_lhs_shift_msg ShRight = Some ShRight && api_lhs_shift_msg_upstream ShRight = Some ShLeft);
+  check "#218" (List.for_all api_registered (api_help_refers OEqualityThroughCallsFunction)
+                && not (List.for_all api_registered (api_help_refers_upstream OEqualityThroughCallsFunction)));
+  (* 5. adapter boundary *)
+  check "view_of_bits" (api_view_of_bits (BMap [ (z 7, OItv (z 0, z 31)) ]) = VMap [ (z 7, None) ]);
+  let (i1, t1) = api_intern (z 5) api_empty_itab in
+  let (i2, _) = api_intern (z 9) t1 in
+  check "intern" (BigZ.equal i1 BigZ.one && not (BigZ.equal i1 i2) && BigZ.equal (fst (api_intern BigZ.zero t1)) BigZ.zero);
+  check "byte_itv" (api_byte_itv (z 3) (z 17) = (z 0, z 2));
+  check "over/under" (api_over None = ZTop && api_under None = ZBot);
+  let env b = if BigZ.equal b (z 1) then Some { vi_size = z 32; vi_typ = z 4; vi_tracked = true; vi_volatile = false } else None in
+  check "covers_base" (api_covers_base env (z 1) (z 4) (Some [ BigZ.zero ]) (z 32) && not (api_covers_base env (z 1) (z 4) None (z 32)));
+  check "hull" (api_hull [ z (-6); z 6 ] = Some (z (-6), z 6));
+  let ni = { n_min = Some (z 1); n_max = None; n_rem = z 0; n_modu = z 1 } in
+  check "int_itv" (api_int_itv_of_core (api_int_itv_to_core ni) = ni);
+  check "fval" (api_fval_of (api_fval_to NNaN) = NNaN);
+  check "stub" (api_stub_mode RUP RNE = RNE);
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml EVA_GLUE_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "EVA_GLUE_DIFF_REPORT"
+fixed_suffixes = ["_satisfies_spec", "_preserves_alarms"]
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "eva_glue_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "float_shims_extracted",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "eva_glue_build_warning_count"
+extracted_files = ["extracted/eva_glue_core_rocq.ml", "extracted/eva_glue_core_rocq.mli", "zarith_shim.ml"]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+float_shims_extracted = false
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "EvaGlueCompCertBridge.v"
+module = "EvaGlueCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_eva_glue"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"

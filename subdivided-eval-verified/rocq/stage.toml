@@ -1,0 +1,279 @@
+# Declarative Rocq 9.2 verification config for subdivided-eval-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "subdivided-eval-verified"
+rocq_files = [
+  "SubdivSplit.v",
+  "SubdivEval.v",
+  "SubdivApi.v",
+  "SubdivCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "subdivided_eval"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../engine-verified/rocq"
+subdir = "engine"
+env_var = "ENGINE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = []
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+SubdivSplit = "reals"
+SubdivEval = "reals"
+SubdivApi = "reals"
+SubdivCompCertBridge = "reals"
+NegativeWitnesses = "closed"
+
+[extraction]
+core_module = "subdivided_eval_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/subdivided_eval_rocq.ml",
+  "extracted/subdivided_eval_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "subdivided_eval_rocq.mli",
+    "subdivided_eval_rocq.ml",
+    "sig_check.ml",
+    "float_shim_stubs.o",
+    "-cclib",
+    "-lm",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_split_int_set",
+  "api_split_itv",
+  "api_split_fval32",
+  "api_split_fval64",
+  "api_split_ival",
+  "api_split_cval",
+  "api_can_subdivide_cval",
+  "api_split_env_list",
+  "api_enumerate_ival",
+  "api_enumerate_cval",
+  "api_select_nonlinear_vars",
+  "api_select_influential_vars",
+  "api_is_enumerable_cval",
+  "api_scale_budget",
+  "api_subdiv_evaluate",
+  "api_flatten_disjuncts",
+  "api_cv_contains_zero",
+  "api_cv_contains_non_zero",
+  "api_cond_may_hold_cval",
+  "api_reduce_by_enumeration",
+  "api_mini_temp_occs",
+  "api_subdiv_eval_mini",
+  "api_reduce_enum_mini",
+  "api_cv_range",
+  "api_cv_f64_range",
+  "api_cv_f32_range",
+  "api_cv_is_bottom",
+  "api_cv_int_min",
+  "api_cv_int_max",
+  "api_disjunct_val",
+  "api_disjunct_alarms",
+  "api_disjunct_hyps",
+  "api_make_state",
+  "api_empty_actx",
+  "api_exported_ops",
+]
+api_v_file = "SubdivApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Subdivided_eval_rocq
+
+let () =
+  let n = BigZ.to_int api_exported_ops in
+  if n <> 35 - 1 then (Printf.printf "SMOKE FAILURE: api_exported_ops\n"; exit 1);
+  (* Smoke 1: split_cval on [0..10] yields two non-bottom halves *)
+  let r = api_cv_range (BigZ.of_int 0) (BigZ.of_int 10) in
+  (match api_split_cval r with
+   | Some (v1, v2) ->
+       if api_cv_is_bottom v1 || api_cv_is_bottom v2 then
+         (Printf.printf "SMOKE FAILURE: split_cval bottom half\n"; exit 1)
+   | None ->
+       Printf.printf "SMOKE FAILURE: split_cval returned None\n"; exit 1);
+  (* Smoke 2: volatile lvalue is rejected by api_select_nonlinear_vars *)
+  let vol_occs = [
+    { lo_id = BigZ.of_int 1; lo_volatile = true; lo_singleton_loc = true };
+    { lo_id = BigZ.of_int 1; lo_volatile = true; lo_singleton_loc = true };
+  ] in
+  let sel = api_select_nonlinear_vars vol_occs (fun _ -> Some r) in
+  if sel <> [] then (Printf.printf "SMOKE FAILURE: volatile not rejected\n"; exit 1);
+  (* Smoke 3: non-volatile x - x on [0..10] subdivided with budget 16 yields [0..0] *)
+  let st = api_make_state [(BigZ.of_int 1, (true, r))] in
+  let e_x = MEtemp (BigZ.of_int 1, MI32) in
+  let e_sub = MEbinop (MBsub, e_x, e_x, MI32) in
+  let (res_cv, _al) = api_subdiv_eval_mini api_empty_actx (BigZ.of_int 1) 16 e_sub st in
+  (match api_cv_int_min res_cv, api_cv_int_max res_cv with
+   | Some lo, Some hi when BigZ.equal lo BigZ.zero && BigZ.equal hi BigZ.zero -> ()
+   | _ -> Printf.printf "SMOKE FAILURE: x - x not narrowed to 0\n"; exit 1);
+  Printf.printf "API_EXPORTED_OPS=%d\n" n;
+  print_endline "OCaml SUBDIVIDED_EVAL_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "bug_diff"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+diff_report_mode = "none"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "SUBDIVIDED_EVAL_DIFF_REPORT"
+
+[witnesses.static_witnesses]
+bug_subdiv_volatile_lvalue_unsound = "refuted"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+]
+include_composition = true
+composition_include_siblings = true

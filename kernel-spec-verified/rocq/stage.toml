@@ -1,0 +1,357 @@
+# Declarative Rocq 9.2 verification config for kernel-spec-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "kernel-spec-verified"
+rocq_files = [
+  "KernelSpecTypes.v",
+  "PropertyConsolidation.v",
+  "GhostNonInterference.v",
+  "SpecPopulate.v",
+  "ReducValue2Acsl.v",
+  "KernelSpecApi.v",
+  "NegativeWitnesses.v",
+  "KernelSpecCompCertBridge.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+forbidden_shims = ["float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 4
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["KernelSpecCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+KernelSpecTypes = "closed"
+PropertyConsolidation = "closed"
+GhostNonInterference = "closed"
+SpecPopulate = "closed"
+ReducValue2Acsl = "reals"
+KernelSpecApi = "closed"
+NegativeWitnesses = "reals"
+KernelSpecCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "kernel_spec_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/kernel_spec_core_rocq.ml",
+  "extracted/kernel_spec_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "kernel_spec_core_rocq.mli",
+    "kernel_spec_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_local_status",
+  "api_reduce",
+  "api_merge",
+  "api_merge_upstream",
+  "api_consolidate",
+  "api_consolidate_upstream",
+  "api_dump",
+  "api_classify",
+  "api_classify_upstream",
+  "api_rsev",
+  "api_proxy",
+  "api_proxy_upstream",
+  "api_ghost_check",
+  "api_ghost_check_upstream",
+  "api_ghost_check_term",
+  "api_ghost_exec",
+  "api_ghost_erase",
+  "api_ghost_eval",
+  "api_ghost_agree_on",
+  "api_infer_assigns",
+  "api_infer_assigns_upstream",
+  "api_populate_assigns",
+  "api_populate_assigns_upstream",
+  "api_populate_allocates",
+  "api_populate_allocates_upstream",
+  "api_covers",
+  "api_asm_assigns",
+  "api_asm_assigns_upstream",
+  "api_asm_covers",
+  "api_value2acsl",
+  "api_value2acsl_upstream",
+  "api_eval_pred",
+  "api_in_gamma",
+  "api_ext_bits",
+  "api_q12",
+]
+api_v_file = "KernelSpecApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Kernel_spec_core_rocq
+
+let z = BigZ.of_int
+let zs = BigZ.of_string
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+let em e s h = { em_emitter = z e; em_status = s; em_hyps = List.map z h }
+let pe i k l = { pe_id = z i; pe_kind = k; pe_ems = l }
+let is_none = function None -> true | Some _ -> false
+
+let () =
+  (* 1. PropertyConsolidation: cycle_memo_order (#212) *)
+  let db = [ pe 1 KNormal [ em 10 ETrue [ 4; 3 ] ]; pe 4 KNormal [ em 10 ETrue [ 1 ] ]; pe 3 KNormal [] ] in
+  check "cycle upstream A then D" (api_consolidate_upstream db [ z 1 ] (z 4) = CValid);
+  check "cycle upstream D first" (api_consolidate_upstream db [] (z 4) = CValidUnderHyp);
+  check "cycle verified" (api_consolidate db (z 4) = CValidUnderHyp);
+  let db2 = [ pe 1 KNormal [ em 10 ETrue [ 2 ] ]; pe 2 KNormal [ em 11 ETrue [] ] ] in
+  check "acyclic agree" (api_consolidate db2 (z 1) = CValid && api_consolidate_upstream db2 [] (z 1) = CValid);
+  check "admitted" (api_consolidate [ pe 5 KAdmitted [] ] (z 5) = CConsideredValid);
+  (* 2. false_reachable_dead (#215) *)
+  let db3 = [ pe 1 KNormal [ em 1 ETrue [ 2 ]; em 2 EFalseAndReach [] ]; pe 2 KNormal [] ] in
+  check "conflict upstream" (api_consolidate_upstream db3 [] (z 1) = CInvalidButDead);
+  check "conflict verified" (api_consolidate db3 (z 1) = CInvalid);
+  let db3s = [ pe 1 KNormal [ em 1 ETrue []; em 2 EFalseAndReach [ 2 ] ]; pe 2 KNormal [] ] in
+  check "conflict sym upstream" (api_consolidate_upstream db3s [] (z 1) = CValidButDead);
+  check "conflict sym verified" (api_consolidate db3s (z 1) = CValid);
+  check "dump" (api_dump CInvalidButDead = TDead && api_dump CValid = TValid);
+  (* 3. classify_invalid_under_hyp (#213) *)
+  check "classify upstream" (api_classify_upstream CInvalidUnderHyp [ RSkip ] = RSkip);
+  check "classify verified" (api_classify CInvalidUnderHyp [ RSkip ] = RInvalid);
+  check "rsev" (BigZ.equal (api_rsev RReview) (z 3));
+  (* 4. callsite_fptr_proxy (#214) *)
+  let sites = [ { cs_direct = true; cs_status = CValid }; { cs_direct = false; cs_status = CUnknown } ] in
+  check "proxy upstream" (api_proxy_upstream sites = CValid);
+  check "proxy verified" (api_proxy sites = CUnknown);
+  check "proxy empty" (api_proxy [] = CUnknown && api_proxy_upstream [] = CValid);
+  check "local status"
+    (match api_local_status [ em 1 ETrue []; em 2 EFalseIfReach [] ] with LInconsistent _ -> true | _ -> false);
+  check "reduce" (api_reduce CValidButDead = HDead);
+  let l = LBest (ETrue, [ em 1 ETrue [] ]) in
+  check "merge" (api_merge [ (em 1 ETrue [], HValid) ] l = CValid && api_merge_upstream [ (em 1 ETrue [], HValid) ] l = CValid);
+  (* 5. GhostNonInterference: ghost_builtin_write (#222), ghost_nonterm_call (#223) *)
+  let gi = { gi_ghost = (fun l -> BigZ.equal l (z 2)); gi_ptr = (fun _ -> false); gi_pghost = (fun _ -> false) } in
+  let m0 = fun _ -> BigZ.zero in
+  let pb = SGhost (SInstr (IBuiltin (LVar (z 1), GConst (z 1)))) in
+  check "builtin upstream accepts" (api_ghost_check_upstream gi [] pb);
+  check "builtin verified rejects" (not (api_ghost_check gi [] pb));
+  (match api_ghost_exec [] 5 pb m0, api_ghost_exec [] 5 (api_ghost_erase pb) m0 with
+   | Some m1, Some m2 -> check "builtin changes x" (not (api_ghost_agree_on gi [ z 1 ] m1 m2))
+   | _ -> check "builtin exec" false);
+  let fe = [ (z 7, SWhile (GConst (z 1), SSkip)) ] in
+  let ps = SGhost (SInstr (ICall (z 7))) in
+  check "spin upstream accepts" (api_ghost_check_upstream gi fe ps);
+  check "spin verified rejects" (not (api_ghost_check gi fe ps));
+  check "spin diverges" (is_none (api_ghost_exec fe 1000 ps m0));
+  check "erased terminates" (not (is_none (api_ghost_exec fe 3 (api_ghost_erase ps) m0)));
+  let ok = SSeq (SGhost (SInstr (ISet (LVar (z 2), GConst (z 5)))), SInstr (ISet (LVar (z 1), GConst (z 3)))) in
+  check "ghost ok" (api_ghost_check gi [] ok);
+  let tfe_spin = [ { gft_id = z 7; gft_body = SWhile (GConst (z 1), SSkip); gft_has_decreases = false; gft_terminates_ok = true } ] in
+  check "term spin rejects" (not (api_ghost_check_term gi tfe_spin ps));
+  let tfe_unann_rec = [ { gft_id = z 8; gft_body = SInstr (ICall (z 8)); gft_has_decreases = false; gft_terminates_ok = true } ] in
+  check "term unann rec rejects" (not (api_ghost_check_term gi tfe_unann_rec (SGhost (SInstr (ICall (z 8))))));
+  let tfe_tf = [ { gft_id = z 10; gft_body = SWhileVar (z 1, GVar (z 2), SInstr (ISet (LVar (z 2), GConst (z 0)))); gft_has_decreases = false; gft_terminates_ok = false } ] in
+  check "term false rejects" (not (api_ghost_check_term gi tfe_tf (SGhost (SInstr (ICall (z 10))))));
+  let tfe_verker = [
+    { gft_id = z 10; gft_body = SWhileVar (z 1, GVar (z 2), SInstr (ISet (LVar (z 2), GConst (z 0)))); gft_has_decreases = false; gft_terminates_ok = true };
+    { gft_id = z 11; gft_body = SIf (GVar (z 2), SSeq (SInstr (ISet (LVar (z 2), GConst (z 0))), SInstr (ICall (z 11))), SSkip); gft_has_decreases = true; gft_terminates_ok = true };
+    { gft_id = z 12; gft_body = SSeq (SInstr (ICall (z 10)), SInstr (ICall (z 11))); gft_has_decreases = false; gft_terminates_ok = true };
+  ] in
+  check "term verker lemma accepts" (api_ghost_check_term gi tfe_verker (SGhost (SInstr (ICall (z 12)))));
+  (match api_ghost_exec [] 5 ok m0, api_ghost_exec [] 5 (api_ghost_erase ok) m0 with
+   | Some m1, Some m2 -> check "erasure agree" (api_ghost_agree_on gi [ z 1; z 2; z 3 ] m1 m2)
+   | _ -> check "ghost ok exec" false);
+  check "eval" (BigZ.equal (api_ghost_eval m0 (GAdd (GConst (z 2), GConst (z 3)))) (z 5));
+  (* 6. SpecPopulate (design witnesses) *)
+  let ppp = { pr_params = [ CPtr (false, CPtr (false, CInt)) ]; pr_variadic = false } in
+  check "infer upstream" (api_infer_assigns_upstream ppp = Some []);
+  check "infer upstream misses **pp" (not (api_covers (api_infer_assigns_upstream ppp) (ADeref (0, 2))));
+  check "infer verified covers **pp" (api_covers (api_infer_assigns ppp) (ADeref (0, 2)));
+  check "populate" (is_none (api_populate_assigns GMSafe false ppp) && is_none (api_populate_assigns_upstream GMAcsl false ppp));
+  check "allocates" (is_none (api_populate_allocates GMFramac false) && api_populate_allocates_upstream GMFramac false = Some []);
+  let a = { asm_outs = []; asm_ins = [ AInAddrOf 0 ]; asm_memory = true } in
+  check "asm upstream" (api_asm_assigns_upstream a = []);
+  check "asm verified" (api_asm_covers (api_asm_assigns a) (ALObj 0));
+  (* 7. ReducValue2Acsl: reduc_nan_false (#224), float_bound_inward (#225), congruence_negative (#226) *)
+  let third = zs "4599676419421066581" and quarter = zs "4598175219545276416" and one = zs "4607182418800017408" in
+  let a1 = IFloat (quarter, third, false) in
+  check "in gamma" (api_in_gamma a1 (VF third));
+  check "inward upstream" (not (api_eval_pred (api_value2acsl_upstream a1) (VF third)));
+  check "inward verified" (api_eval_pred (api_value2acsl a1) (VF third));
+  let an = IFloat (one, one, true) in
+  check "nan upstream" (api_value2acsl_upstream an = PFalse);
+  check "nan verified" (api_eval_pred (api_value2acsl an) (VF one));
+  let ac = IItv (z (-399), z 397, z 1, z 4) in
+  check "cong upstream" (not (api_eval_pred (api_value2acsl_upstream ac) (VZ (z (-399)))));
+  check "cong verified" (api_eval_pred (api_value2acsl ac) (VZ (z (-399))));
+  (match api_ext_bits third with
+   | XFin q ->
+     let r = api_q12 q in
+     check "q12 third" (BigZ.equal r.qnum (zs "333333333333") && BigZ.equal r.qden (zs "1000000000000"))
+   | _ -> check "ext third" false);
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml KERNEL_SPEC_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "KS_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "kernel_spec_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "kernel_spec_build_warning_count"
+extracted_files = [
+  "extracted/kernel_spec_core_rocq.ml",
+  "extracted/kernel_spec_core_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "KernelSpecCompCertBridge.v"
+module = "KernelSpecCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_kernel_spec"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memdata,Memory,Events}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"

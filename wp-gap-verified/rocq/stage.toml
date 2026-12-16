@@ -1,0 +1,334 @@
+# Declarative Rocq 9.2 verification config for wp-gap-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "wp-gap-verified"
+rocq_files = [
+  "WgWhy3Math.v",
+  "WgWhy3MemBytes.v",
+  "WgSigmaLowering.v",
+  "WgCompilerLogic.v",
+  "WgWhy3Import.v",
+  "WgSequent.v",
+  "WgTacticalsA.v",
+  "WgTacticalsB.v",
+  "WgMemFrontier.v",
+  "WgCfgFrontier.v",
+  "NegativeWitnesses.v",
+  "WpGapApi.v",
+  "WpGapCompCertBridge.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 4
+timeout_seconds = 1800
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = true
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["WpGapCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+WgWhy3Math = "reals"
+WgWhy3MemBytes = "closed"
+WgSigmaLowering = "closed"
+WgCompilerLogic = "closed"
+WgWhy3Import = "closed"
+WgSequent = "closed"
+WgTacticalsA = "closed"
+WgTacticalsB = "closed"
+WgMemFrontier = "closed"
+WgCfgFrontier = "closed"
+NegativeWitnesses = "closed"
+WpGapApi = "closed"
+WpGapCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "wp_gap_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = ["zarith_shim.ml", "extracted/wp_gap_core_rocq.ml", "extracted/wp_gap_core_rocq.mli"]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "wp_gap_core_rocq.mli",
+    "wp_gap_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_cabs",
+  "api_pow_int_ok",
+  "api_pow_int",
+  "api_sqrt_lin1_ok",
+  "api_sqrt_lin0_ok",
+  "api_arctrig_domain_ok",
+  "api_encode_uint",
+  "api_decode_uint",
+  "api_encode_sint",
+  "api_decode_sint",
+  "api_encode_init",
+  "api_float_guard",
+  "api_float_guard_upstream",
+  "api_refusage_288_is_heap",
+  "api_refusage_288_is_heap_upstream",
+  "api_refusage_param_byaddr_ok",
+  "api_refusage_param_byaddr_ok_upstream",
+  "api_ptr_subset",
+  "api_ptr_subset_upstream",
+  "api_ptr_comparable",
+  "api_ptr_comparable_upstream",
+  "api_wprte_missing_sf",
+  "api_wprte_missing_sf_upstream",
+  "api_rec_ddata_count",
+  "api_rec_ddata_count_upstream",
+  "api_driver_lookup_bool",
+  "api_driver_lookup_bool_upstream",
+  "api_vset_descr_is_empty",
+  "api_vset_descr_is_empty_upstream",
+  "api_bitrange_land_leq_cond",
+  "api_bitrange_land_leq_cond_upstream",
+  "api_bitwised_mask",
+  "api_bitwised_mask_upstream",
+  "api_bitwised_eq",
+  "api_bitwised_eq_upstream",
+  "api_tac_range_covers",
+  "api_seq_repeat_len",
+  "api_proofscript_pending",
+  "api_caveat_main_sep",
+  "api_caveat_main_sep_upstream",
+  "api_heap_malloc_free_roundtrip",
+  "api_heap_free_region_allowed",
+  "api_region_merge_size",
+  "api_region_add_field_range_strict",
+  "api_region_add_field_range_strict_upstream",
+  "api_wpreached_por_false_is_dead",
+  "api_wpreached_por_false_is_dead_upstream",
+  "api_ctor_retained_globs",
+]
+api_v_file = "WpGapApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Wp_gap_core_rocq
+
+let z = BigZ.of_int
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* Area 1: cmath guards, codecs, float admit guard, #288, #427 *)
+  check "cabs" (BigZ.equal (api_cabs (z (-7))) (z 7));
+  check "pow_int_ok" (api_pow_int_ok (z 2) (z 3) && not (api_pow_int_ok (z 0) (z (-1))));
+  check "pow_int" (api_pow_int (z 2) (z 8) = Some (z 256));
+  check "sqrt_lin1" (api_sqrt_lin1_ok (z 3) (z 2) && not (api_sqrt_lin1_ok (z 1) (z 2)));
+  check "sqrt_lin0" (api_sqrt_lin0_ok (z 1) (z 2) && not (api_sqrt_lin0_ok (z 3) (z 2)));
+  check "arctrig" (api_arctrig_domain_ok (z 1) (z 2) && not (api_arctrig_domain_ok (z 3) (z 2)));
+  check "uint codec" (BigZ.equal (api_decode_uint (z 2) (api_encode_uint (z 2) (z 0x1234))) (z 0x1234));
+  check "sint codec" (BigZ.equal (api_decode_sint (z 2) (api_encode_sint (z 2) (z (-42)))) (z (-42)));
+  check "init codec" (api_encode_init (z 4) true = [ true; true; true; true ]);
+  check "float_guard fixed" (not (api_float_guard (z 32) (z (-1))) && api_float_guard (z 32) (z 0));
+  check "float_guard upstream" (api_float_guard_upstream (z 32) (z (-1)));
+  check "#288 fixed" api_refusage_288_is_heap;
+  check "#288 upstream" (not api_refusage_288_is_heap_upstream);
+  check "#427 fixed" (api_refusage_param_byaddr_ok true);
+  check "#427 upstream" (not (api_refusage_param_byaddr_ok_upstream true));
+  (* Area 2: #423, #424, #426, #428, #429, Vset *)
+  let seg a b c = ((z a, z b), z c) in
+  check "#423 fixed" (api_ptr_subset [ seg 1 0 1 ] [ seg 1 0 0; seg 1 1 1 ]);
+  check "#423 upstream" (not (api_ptr_subset_upstream [ seg 1 0 1 ] [ seg 1 0 0; seg 1 1 1 ]));
+  let al = [ (z 1, z 8) ] in
+  check "#424 fixed null" (api_ptr_comparable al (z 1) (z 0) (z 0) (z 0));
+  check "#424 upstream null" (not (api_ptr_comparable_upstream (z 1) (z 0) (z 0) (z 0)));
+  check "#424 fixed oob" (not (api_ptr_comparable al (z 1) (z 40) (z 1) (z 0)));
+  check "#424 upstream oob" (api_ptr_comparable_upstream (z 1) (z 40) (z 1) (z 0));
+  check "#426 fixed" (api_wprte_missing_sf true true false);
+  check "#426 upstream" (not (api_wprte_missing_sf_upstream true true false));
+  check "#428 fixed" (BigZ.equal (api_rec_ddata_count (z 1) [ z 1; z 1 ]) (z 1));
+  check "#428 upstream" (BigZ.equal (api_rec_ddata_count_upstream (z 1) [ z 1; z 1 ]) (z 2));
+  check "#429 fixed" (api_driver_lookup_bool true);
+  check "#429 upstream" (not (api_driver_lookup_bool_upstream true));
+  check "vset fixed" (not (api_vset_descr_is_empty [ (z 0, true) ]));
+  check "vset upstream" (api_vset_descr_is_empty_upstream [ (z 0, true) ]);
+  (* Area 3: #425 TacBitrange, TacBitwised, TacRange, TacSequence, ProofScript *)
+  check "#425 fixed zero" (not (api_bitrange_land_leq_cond false [ z (-1); z 1 ] (z 0)));
+  check "#425 upstream zero" (api_bitrange_land_leq_cond_upstream false [ z (-1); z 1 ] (z 0));
+  check "#425 fixed neg" (not (api_bitrange_land_leq_cond false [ z (-6); z 0 ] (z (-5))));
+  check "#425 upstream neg" (api_bitrange_land_leq_cond_upstream false [ z (-6); z 0 ] (z (-5)));
+  check "bitwised mask" (BigZ.gt (api_bitwised_mask (z 63)) BigZ.zero);
+  check "bitwised mask upstream" (BigZ.equal (api_bitwised_mask_upstream (z 63)) BigZ.zero && BigZ.lt (api_bitwised_mask_upstream (z 62)) BigZ.zero);
+  let p63 = BigZ.shift_left BigZ.one 63 in
+  check "bitwised eq fixed" (not (api_bitwised_eq (z 64) BigZ.zero p63) && api_bitwised_eq (z 64) p63 p63);
+  check "bitwised eq upstream" (api_bitwised_eq_upstream (z 64) p63 p63);
+  check "tac_range" (api_tac_range_covers (z 3) (z 0) (z 5));
+  check "seq_repeat_len" (BigZ.equal (api_seq_repeat_len (z 3) (z 4)) (z 12));
+  check "proofscript_pending" (BigZ.equal (api_proofscript_pending [ true; false; true ]) (z 1));
+  (* Area 4: #422 Caveat, malloc/free, Region gcd/strict, wpReached, constructors *)
+  check "#422 fixed" (not (api_caveat_main_sep [ seg 1 0 4; seg 1 0 4 ] [ seg 0 0 4 ]));
+  check "#422 upstream" (api_caveat_main_sep_upstream [ seg 1 0 4; seg 1 0 4 ] [ seg 0 0 4 ]);
+  check "heap roundtrip" (api_heap_malloc_free_roundtrip (z 16));
+  check "heap free region" (api_heap_free_region_allowed (z 3) (z 16) && not (api_heap_free_region_allowed (z 0) (z 16)) && not (api_heap_free_region_allowed (z 1) (z 16)) && not (api_heap_free_region_allowed (z 2) (z 16)));
+  check "region merge size" (BigZ.equal (api_region_merge_size (z 12) (z 8)) (z 4));
+  check "region strict fixed" (api_region_add_field_range_strict (z 8) (z 0) (z 8));
+  check "region strict upstream" (not (api_region_add_field_range_strict_upstream (z 8) (z 0) (z 8)));
+  check "wpreached fixed" (not (api_wpreached_por_false_is_dead true false) && api_wpreached_por_false_is_dead true true);
+  check "wpreached upstream" (api_wpreached_por_false_is_dead_upstream true false);
+  check "ctor retained" (List.map BigZ.to_int (api_ctor_retained_globs [ z 0; z 1; z 2 ] [ z 0 ] [ z 1 ] false) = [ 0; 2 ]);
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml WP_GAP_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "WG_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "wp_gap_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "wp_gap_build_warning_count"
+extracted_files = ["extracted/wp_gap_core_rocq.ml", "extracted/wp_gap_core_rocq.mli", "zarith_shim.ml"]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "WpGapCompCertBridge.v"
+module = "WpGapCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_wp_gap"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib}, compcert.common.{AST,Values,Memdata,Memory})"

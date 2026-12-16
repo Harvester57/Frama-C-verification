@@ -1,0 +1,424 @@
+# Declarative Rocq 9.2 verification config for multidim-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "multidim-verified"
+rocq_files = [
+  "MultidimTypes.v",
+  "AbstractOffset.v",
+  "Segmentation.v",
+  "AbstractStructure.v",
+  "TypedMemory.v",
+  "MultidimApi.v",
+  "MultidimCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml"]
+forbidden_shims = ["float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+shim_ref_required = true
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "multidim"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./multidim/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["MultidimCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+MultidimTypes = "closed"
+AbstractOffset = "closed"
+Segmentation = "closed"
+AbstractStructure = "closed"
+TypedMemory = "closed"
+MultidimApi = "closed"
+NegativeWitnesses = "closed"
+MultidimCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "multidim_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = true
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = ["zarith_shim.ml", "extracted/multidim_core_rocq.ml", "extracted/multidim_core_rocq.mli"]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "multidim_core_rocq.mli",
+    "multidim_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_bit_join",
+  "api_bit_is_included",
+  "api_bit_eqb",
+  "api_mv_top",
+  "api_mv_of_int",
+  "api_mv_of_itv",
+  "api_mv_of_bit",
+  "api_mv_to_bit",
+  "api_mv_to_integer",
+  "api_mv_is_initialized",
+  "api_mv_join",
+  "api_mv_widen",
+  "api_mv_is_included",
+  "api_mv_narrow",
+  "api_typ_eqb",
+  "api_typ_size",
+  "api_are_typ_compatible",
+  "api_ao_eqb",
+  "api_ao_append",
+  "api_ao_add_index",
+  "api_ao_is_singleton",
+  "api_ao_references",
+  "api_ao_of_var_address",
+  "api_ao_of_ival",
+  "api_path_bit_offset",
+  "api_b_cmp",
+  "api_b_lt",
+  "api_b_le",
+  "api_b_eq",
+  "api_b_to_integer",
+  "api_b_lower_bound",
+  "api_b_upper_bound",
+  "api_mb_succ",
+  "api_mb_pred",
+  "api_mb_incr",
+  "api_seg_single",
+  "api_seg_raw",
+  "api_seg_hull",
+  "api_seg_remove_empty",
+  "api_seg_aging",
+  "api_st_read",
+  "api_st_raw",
+  "api_mk_cfg",
+  "api_raw",
+  "api_of_raw",
+  "api_of_value",
+  "api_to_value",
+  "api_top",
+  "api_zero",
+  "api_is_top",
+  "api_get",
+  "api_extract",
+  "api_weak_erase",
+  "api_erase",
+  "api_set",
+  "api_overwrite",
+  "api_reinforce",
+  "api_is_included",
+  "api_join",
+  "api_widen",
+  "api_smash",
+  "api_incr_bound",
+  "api_segmentation_hint",
+]
+api_v_file = "MultidimApi.v"
+sig_check_ml = '''
+
+(* Multidim_core_rocq defines its own modules Z, Pos, ...: alias Zarith before
+   opening it. *)
+module BigZ = Z
+
+open Multidim_core_rocq
+
+let z = BigZ.of_int
+let o_top : oracle = fun _ -> top
+let bo : bioracle = fun _ -> o_top
+let i32 = TInt (z 32, true)
+let row = TArr (i32, Some (z 4))
+let matrix = TArr (row, Some (z 4))
+let cfg = api_mk_cfg false 8 (fun _ -> [])
+let int n = api_mv_of_int (z n)
+let cell i = AIndex (BConst (z i), BConst (z i), i32, ANoOffset i32)
+
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let get name = function
+  | Some x -> x
+  | None -> print_endline ("SMOKE FAILURE: unexpected None: " ^ name); exit 1
+
+let () =
+  (* 1. Values, bits and types. *)
+  check "top is top" (api_is_top api_top);
+  check "zero is not top" (not (api_is_top api_zero));
+  check "mv_of_int" (api_mv_to_integer (int 5) = Some (z 5));
+  check "mv below top" (api_mv_is_included (int 5) api_mv_top);
+  check "top not below mv" (not (api_mv_is_included api_mv_top (int 5)));
+  let j = api_mv_join (int 1) (int 3) in
+  check "mv_join"
+    (api_mv_is_included (int 1) j && api_mv_is_included (int 3) j
+     && not (api_mv_is_included (int 4) j));
+  check "typ_size" (api_typ_size matrix = Some (z 512));
+  check "typ compatible" (api_are_typ_compatible i32 (TFloat (z 32)));
+  check "typ incompatible" (not (api_are_typ_compatible i32 TPtr));
+  check "typ_eqb" (api_typ_eqb matrix matrix && not (api_typ_eqb matrix row));
+  check "bit_join" (api_bit_is_included BUninit (api_bit_join BUninit bit_zero));
+
+  (* 2. Bounds. *)
+  check "b_cmp" (api_b_cmp o_top (BConst (z 1)) (BConst (z 2)) = CLower);
+  check "b_lt same variable" (api_b_lt o_top (BVar (z 1, z 0)) (BVar (z 1, z 1)));
+  check "b_lt other variable" (not (api_b_lt o_top (BVar (z 1, z 0)) (BVar (z 2, z 0))));
+  check "mb_succ" (api_mb_succ (BConst (z 1)) = BConst (z 2));
+  check "mb_pred" (api_mb_pred (BVar (z 1, z 0)) = BVar (z 1, z (-1)));
+  check "mb_incr" (api_mb_incr (z 1) (Some (z 1)) (BVar (z 1, z 0)) = Some (BVar (z 1, z (-1))));
+  check "mb_incr unknown" (api_mb_incr (z 1) None (BVar (z 1, z 0)) = None);
+  check "seg_hull"
+    (api_seg_hull o_top (api_seg_single bit_zero (BConst (z 0)) (BConst (z 4)) api_zero)
+     = Some (z 0, z 4));
+
+  (* 3. a[2] = 7 on a zeroed array: strong update, reads, join, widening,
+        weak update, erasure. *)
+  let m1 = get "set" (api_set cfg o_top false api_zero (cell 2) (int 7)) in
+  check "get written cell" (api_mv_to_integer (api_get o_top m1 (cell 2)) = Some (z 7));
+  check "get other cell" (api_mv_to_integer (api_get o_top m1 (cell 0)) = Some (z 0));
+  check "written cell initialized" (api_mv_is_initialized (api_get o_top m1 (cell 2)));
+  check "set is strict" (not (api_is_included m1 api_zero));
+  check "below top" (api_is_included m1 api_top);
+  let jm = api_join cfg bo m1 api_zero in
+  check "join includes the left operand" (api_is_included m1 jm);
+  check "join keeps both values"
+    (let v = api_get o_top jm (cell 2) in
+     api_mv_is_included (int 7) v && api_mv_is_included (int 0) v);
+  check "widen includes the join" (api_is_included jm (api_widen cfg bo [] m1 jm));
+  let m2 = get "weak set" (api_set cfg o_top true m1 (cell 2) (int 9)) in
+  check "weak set keeps both values"
+    (let v = api_get o_top m2 (cell 2) in
+     api_mv_is_included (int 7) v && api_mv_is_included (int 9) v);
+  let m3 = get "erase" (api_erase cfg o_top false m1 (cell 2) BUninit) in
+  check "erased cell uninitialized" (not (api_mv_is_initialized (api_get o_top m3 (cell 2))));
+
+  (* 4. NegativeWitnesses, raw_union_padding: the raw view of a union whose
+        active member is zero and whose other bytes are uninitialized. *)
+  check "raw of a union"
+    (api_raw (MUnion (z 0, BUninit, MRaw bit_zero)) = BZero MaybeUninit);
+
+  (* 5. add_index_out_of_range: m[0][5] and m[1][1] are one C object. *)
+  check "path_bit_offset alias"
+    (api_path_bit_offset [] matrix [ PIdx (z 0); PIdx (z 5) ] = Some (z 160)
+     && api_path_bit_offset [] matrix [ PIdx (z 1); PIdx (z 1) ] = Some (z 160));
+  check "add_index"
+    (api_ao_add_index o_top (AIndex (BConst (z 0), BConst (z 0), row, cell 0)) (BConst (z 3))
+     = Some (AIndex (BConst (z 0), BConst (z 0), row, cell 3)));
+
+  (* 6. empty_segmentation: a segmentation without segment is a value, never
+        an exception; the hint with two equal bounds is answered. *)
+  let empty = MArray (i32, (BConst (z 0), z 0), [], bit_zero) in
+  check "raw of an empty segmentation" (api_raw empty = bit_zero);
+  check "get in an empty segmentation"
+    (api_mv_to_integer (api_get o_top empty (cell 1)) = Some (z 0));
+  let e1 = get "set in an empty segmentation" (api_set cfg o_top false empty (cell 1) (int 3)) in
+  check "get after set in an empty segmentation"
+    (api_mv_to_integer (api_get o_top e1 (cell 1)) = Some (z 3));
+  check "segmentation hint with equal bounds"
+    (api_segmentation_hint cfg o_top api_zero (cell 0) [ BConst (z 2); BConst (z 2) ] <> None);
+
+  (* 7. weak_erase_array_bounds: the bounds of the segmentation [0 .. i] are
+        not kept. *)
+  let warr =
+    MArray (i32, (BConst (z 0), z 0), [ (MRaw bit_zero, (BVar (z 0, z 0), z 0)) ], bit_zero)
+  in
+  check "weak_erase drops the bounds" (api_weak_erase bit_zero warr = MRaw bit_zero);
+
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline "OCaml MULTIDIM_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "multidim"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "multidim_full"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "MULTIDIM_DIFF_REPORT"
+upstream_dir = "src/plugins/eva/domains/multidim/"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (assert of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "multidim_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_float_primitives",
+  "zarith_shim_identical_to_fval",
+  "zarith_shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "negative_witnesses_without_refutation",
+  "live_defect_count",
+  "live_defect_ids",
+  "live_defects",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "multidim_build_warning_count"
+extracted_files = ["extracted/multidim_core_rocq.ml", "extracted/multidim_core_rocq.mli", "zarith_shim.ml"]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "MultidimCompCertBridge.v"
+module = "MultidimCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "theorems_naming_exec_stmt_in_statement",
+  "theorems_naming_eval_expr_in_statement_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.Integers, compcert.common.Values, Memory, Memdata, Globalenvs, Events, compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes)"
+theorems_naming_exec_stmt_in_statement = [
+  "MultidimCompCertBridge.bridge_init_iteration",
+  "MultidimCompCertBridge.bridge_init_loop_sound",
+  "MultidimCompCertBridge.bridge_init_for_sound",
+  "MultidimCompCertBridge.bridge_init_for_exec",
+  "MultidimCompCertBridge.bridge_tagged_update_exec",
+]
+
+[report.bridges.statement_scans]
+theorems_naming_eval_expr_in_statement_count = { pattern = "\\beval_expr\\b", kind = "count" }

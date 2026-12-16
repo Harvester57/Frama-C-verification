@@ -1,0 +1,438 @@
+# Declarative Rocq 9.2 verification config for logic-eval-ext-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "logic-eval-ext-verified"
+rocq_files = [
+  "ExtCommon.v",
+  "FloatReal.v",
+  "Lifetime.v",
+  "EvalOpUnder.v",
+  "Labels.v",
+  "SpecExt.v",
+  "LogicEvalExtApi.v",
+  "LogicExtCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "logicevalext"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./logicevalext/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["LogicExtCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+ExtCommon = "closed"
+FloatReal = "reals"
+Lifetime = "closed"
+EvalOpUnder = "closed"
+Labels = "closed"
+SpecExt = "closed"
+LogicEvalExtApi = "closed"
+NegativeWitnesses = "reals"
+LogicExtCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "logic_eval_ext_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/logic_eval_ext_core_rocq.ml",
+  "extracted/logic_eval_ext_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "logic_eval_ext_core_rocq.mli",
+    "logic_eval_ext_core_rocq.ml",
+    "sig_check.ml",
+    "float_shim_stubs.o",
+    "-cclib",
+    "-lm",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_is_finite",
+  "api_is_infinite",
+  "api_is_nan",
+  "api_is_plus_infinity",
+  "api_is_minus_infinity",
+  "api_reduce_is_finite",
+  "api_reduce_is_nan",
+  "api_q",
+  "api_r_range",
+  "api_r_mem",
+  "api_r_add",
+  "api_r_sub",
+  "api_r_neg",
+  "api_r_scale",
+  "api_r_divc",
+  "api_r_min",
+  "api_r_max",
+  "api_r_abs",
+  "api_r_cmp",
+  "api_qmin",
+  "api_qmax",
+  "api_qabs",
+  "api_qle",
+  "api_qeq",
+  "api_ceval",
+  "api_aeval",
+  "api_extremum",
+  "api_extremum_upstream",
+  "api_cmax",
+  "api_itv_single",
+  "api_itv_range",
+  "api_itv_mem",
+  "api_freeable",
+  "api_freeable_upstream",
+  "api_allocable",
+  "api_fresh",
+  "api_initialized",
+  "api_dangling",
+  "api_reduce_initialized",
+  "api_reduce_dangling",
+  "api_apply_frees",
+  "api_under",
+  "api_under_upstream",
+  "api_aeval_at",
+  "api_ceval_at",
+  "api_le_at",
+  "api_havoc",
+  "api_active_behaviors",
+  "api_behavior_clause",
+  "api_per_behavior_upstream",
+  "api_for_behavior",
+  "api_for_behavior_upstream",
+  "api_use_spec_post",
+  "api_use_spec_post_upstream",
+  "api_check_from",
+  "api_check_from_upstream",
+  "api_result_after_from",
+  "api_st_implies",
+  "api_st_not",
+]
+api_v_file = "LogicEvalExtApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+
+open Logic_eval_ext_core_rocq
+
+let z = BigZ.of_int
+let q n d = api_q (z n) (z d)
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* 1. Floating-point classification and reduction (double) *)
+  let fin a b = FItv (a, b, false) in
+  check "is_finite on [0, 1]" (api_is_finite (fin 0.0 1.0) = STrue);
+  check "is_finite on +inf" (api_is_finite (fin infinity infinity) = SFalse);
+  check "is_finite with NaN unknown" (api_is_finite (FItv (0.0, 1.0, true)) = SUnknown);
+  check "is_nan on NaN" (api_is_nan FNaN = STrue);
+  check "is_nan on [-0., 0.]" (api_is_nan (fin (-0.0) 0.0) = SFalse);
+  check "is_plus_infinity on +inf" (api_is_plus_infinity (fin infinity infinity) = STrue);
+  check "is_plus_infinity on [-0., 0.]" (api_is_plus_infinity (fin (-0.0) 0.0) = SFalse);
+  check "is_minus_infinity on -inf" (api_is_minus_infinity (fin neg_infinity neg_infinity) = STrue);
+  check "is_infinite on [1, +inf]" (api_is_infinite (fin 1.0 infinity) = SUnknown);
+  check "reduce is_finite keeps finite part"
+    (match api_reduce_is_finite true (FItv (1.0, infinity, true)) with
+     | Value (FItv (lo, hi, nan)) -> lo = 1.0 && hi < infinity && not nan
+     | _ -> false);
+  check "reduce !is_nan removes NaN"
+    (match api_reduce_is_nan false (FItv (0.0, 1.0, true)) with
+     | Value (FItv (_, _, nan)) -> not nan
+     | _ -> false);
+
+  (* 2. Reals *)
+  let r a b c d = api_r_range (Some (q a b)) (Some (q c d)) in
+  check "real addition" (api_r_mem (api_r_add (r 1 2 1 2) (r 1 4 1 4)) (q 3 4));
+  check "real scale by -2" (api_r_mem (api_r_scale (q (-2) 1) (r 0 1 1 1)) (q (-2) 1));
+  check "real division by 2" (api_r_mem (api_r_divc (r 19 1 19 1) (q 2 1)) (q 19 2));
+  check "abs of [-3, 1] contains 3" (api_r_mem (api_r_abs (r (-3) 1 1 1)) (q 3 1));
+  check "max of reals" (api_r_mem (api_r_max (r 0 1 1 1) (r 2 1 3 1)) (q 3 1));
+  check "min of reals" (api_r_mem (api_r_min (r 0 1 1 1) (r 2 1 3 1)) (q 0 1));
+  check "real lt true" (api_r_cmp QLt (r 0 1 1 1) (r 2 1 3 1) = STrue);
+  check "real eq of the two zeros" (api_r_cmp QEq (r 0 1 0 1) (r 0 1 0 1) = STrue);
+  check "real ge false" (api_r_cmp QGe (r 0 1 1 1) (r 2 1 3 1) = SFalse);
+
+  (* 3. Extremum *)
+  let half = EDivC (EVar, q 2 1) in
+  check "extremum_real_empty_range_crash: upstream aborts" (api_extremum_upstream (z 0) (z 19) half = None);
+  check "extremum_real_empty_range_crash: fixed contains 19/2"
+    (match api_extremum (z 0) (z 19) half with
+     | Some (NReal rr) -> api_r_mem rr (q 19 2)
+     | _ -> false);
+  check "cmax is 19/2" (match api_cmax half (z 0) (z 19) with Some m -> api_qeq m (q 19 2) | None -> false);
+
+  (* 4. Lifetime *)
+  let st alive dead = { a_kind = (fun _ -> KHeap); a_life = (fun _ -> { may_alive = alive; may_dead = dead }); a_alloc = [ z 1 ] } in
+  let p0 = [ (z 1, api_itv_single (z 0)) ] in
+  check "freeable on a live block" (api_freeable (st true false) p0 = STrue);
+  check "freeable_ignores_free: upstream valid" (api_freeable_upstream (st false true) p0 = STrue);
+  check "freeable_ignores_free: fixed invalid" (api_freeable (st false true) p0 = SFalse);
+  check "allocable on a freed block" (api_allocable (st false true) [ z 1 ] = STrue);
+  check "fresh between free and malloc" (api_fresh (st false true) (st true false) (z 1) = STrue);
+  let b v u e = { ab_val = v; ab_uninit = u; ab_esc = e } in
+  check "initialized" (api_initialized [ b true false false; b true false false ] = STrue);
+  check "uninitialized padding byte" (api_initialized [ b true false false; b false true false ] = SFalse);
+  check "dangling" (api_dangling [ b false false true ] = STrue);
+  check "not dangling" (api_dangling [ b true false false ] = SFalse);
+  check "reduce initialized drops the flag"
+    (match api_reduce_initialized [ b true true false ] with Some [ x ] -> not x.ab_uninit | _ -> false);
+  check "reduce initialized on an uninitialized byte is bottom" (api_reduce_initialized [ b false true false ] = None);
+
+  (* 5. Under-approximation *)
+  let bd s e v vs vo = { b_start = z s; b_stop = z e; b_value = z v; b_vsize = z vs; b_voffset = z vo } in
+  let om = [ bd 0 47 7 32 0; bd 48 55 1 8 0; bd 56 63 7 32 24; bd 64 511 0 32 0 ] in
+  check "offsm_under_interval_misaligned: upstream adds 7"
+    (List.exists (BigZ.equal (z 7)) (api_under_upstream om (z 32) (z 288) (z 32) (z 32)));
+  check "offsm_under_interval_misaligned: fixed drops 7"
+    (not (List.exists (BigZ.equal (z 7)) (api_under om (z 32) (z 288) (z 32) (z 32))));
+  check "under keeps 0" (List.exists (BigZ.equal (z 0)) (api_under om (z 32) (z 288) (z 32) (z 32)));
+
+  (* 6. Labels *)
+  let mem_of k = (fun _ -> api_itv_single (z k)) in
+  let env : aenv = function LPre | LOld -> Some (mem_of 3) | LHere -> Some (mem_of 5) | _ -> None in
+  check "at Pre <= Here" (api_le_at env (TAt (LPre, TCell (z 0))) (TCell (z 0)) = STrue);
+  check "missing LoopEntry is top" (api_aeval_at env LHere (TAt (LLoopEntry, TCell (z 0))) = None);
+  check "havoc forgets a cell" (api_itv_mem (z 1000) ((api_havoc (mem_of 3) [ z 0 ]) (z 0)));
+
+  (* 7. Behaviors and specifications *)
+  check "per_behavior_unknown_assumes_active: upstream invalid" (api_per_behavior_upstream SUnknown SFalse = SFalse);
+  check "per_behavior_unknown_assumes_active: fixed unknown" (api_behavior_clause SUnknown SFalse = SUnknown);
+  check "for_behavior_annot_raw_status: upstream invalid" (api_for_behavior_upstream SUnknown SFalse = SFalse);
+  check "for_behavior_annot_raw_status: fixed unknown" (api_for_behavior SUnknown SFalse = SUnknown);
+  check "use_spec_post_valid_without_hyps: upstream valid" (api_use_spec_post_upstream STrue false = CValid);
+  check "use_spec_post_valid_without_hyps: fixed not valid" (api_use_spec_post STrue false = CUnknown);
+  let deps w = if BigZ.equal w (z 1) || BigZ.equal w (z 2) then [ z 3 ] else [] in
+  check "from_verify_under_assigns_zone: upstream valid" (api_check_from_upstream [] [ z 1; z 2 ] [] deps = STrue);
+  check "from_verify_under_assigns_zone: fixed unknown" (api_check_from [] [ z 1; z 2 ] [] deps = SUnknown);
+  check "active behaviors" (api_active_behaviors [ STrue; SFalse; SUnknown ] = [ true; false; true ]);
+  check "result of a pointer function" (List.exists (BigZ.equal (z 0)) (api_result_after_from RPtr []).rv_bases);
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline "OCaml LOGIC_EVAL_EXT_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "part_d"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "LOGIC_EVAL_EXT_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "logic_eval_ext_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "shim_identical_to_fval",
+  "floating_point_shims_extracted",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "logic_eval_ext_build_warning_count"
+extracted_files = [
+  "extracted/logic_eval_ext_core_rocq.ml",
+  "extracted/logic_eval_ext_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+floating_point_shims_extracted = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "LogicExtCompCertBridge.v"
+module = "LogicExtCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "theorems_naming_exec_stmt_in_statement",
+  "theorems_naming_eval_expr_in_statement_count",
+  "theorems_naming_floats",
+  "theorems_naming_memory_lifetime",
+  "theorems_naming_loop_or_call",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_flocq_4_2_2"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.Floats, compcert.common.Memory, compcert.cfrontend.{Clight,ClightBigstep}) and coq-flocq 4.2.2 (IEEE754.Binary, IEEE754.BinarySingleNaN)"
+theorems_naming_exec_stmt_in_statement = [
+  "LogicExtCompCertBridge.bridge_loop_invariant",
+  "LogicExtCompCertBridge.bridge_loop_assigns",
+  "LogicExtCompCertBridge.bridge_call_contract",
+]
+theorems_naming_floats = [
+  "LogicExtCompCertBridge.bridge_is_nan_float32",
+  "LogicExtCompCertBridge.bridge_is_finite_float32",
+  "LogicExtCompCertBridge.bridge_signed_zero_equal",
+  "LogicExtCompCertBridge.bridge_signed_zero_equal32",
+]
+theorems_naming_memory_lifetime = [
+  "LogicExtCompCertBridge.bridge_alloc_freeable",
+  "LogicExtCompCertBridge.bridge_free_not_freeable",
+  "LogicExtCompCertBridge.bridge_free_keeps_valid_block",
+  "LogicExtCompCertBridge.bridge_free_lifetime",
+]
+theorems_naming_loop_or_call = [
+  "LogicExtCompCertBridge.bridge_loop_invariant",
+  "LogicExtCompCertBridge.bridge_loop_assigns",
+  "LogicExtCompCertBridge.bridge_call_contract",
+]
+
+[report.bridges.statement_scans]
+theorems_naming_eval_expr_in_statement_count = { pattern = "\\beval_expr\\b", kind = "count" }

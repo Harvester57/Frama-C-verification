@@ -1,0 +1,409 @@
+# Declarative Rocq 9.2 verification config for parser-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "parser-verified"
+rocq_files = [
+  "ParserTypes.v",
+  "CLexerCore.v",
+  "LexerhackEnv.v",
+  "CParserCore.v",
+  "LogicPreprocess.v",
+  "LogicLexerCore.v",
+  "LogicParserCore.v",
+  "NegativeWitnesses.v",
+  "ParserApi.v",
+  "ParserCompCertBridge.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 4
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = []
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+ParserTypes = "closed"
+CLexerCore = "closed"
+LexerhackEnv = "closed"
+CParserCore = "closed"
+LogicPreprocess = "closed"
+LogicLexerCore = "closed"
+LogicParserCore = "closed"
+NegativeWitnesses = "closed"
+ParserApi = "closed"
+ParserCompCertBridge = "reals"
+
+[extraction]
+core_module = "parser_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = ["zarith_shim.ml", "extracted/parser_core_rocq.ml", "extracted/parser_core_rocq.mli"]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "parser_core_rocq.mli",
+    "parser_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_env_of_list",
+  "api_ty_of_list",
+  "api_lex_c_int",
+  "api_scan_comment_or_annot",
+  "api_scan_comment_or_annot_upstream",
+  "api_scan_linedir_filename",
+  "api_scan_linedir_filename_upstream",
+  "api_scan_ghost_else",
+  "api_scan_ghost_else_upstream",
+  "api_step_oneline_ghost",
+  "api_step_oneline_ghost_upstream",
+  "api_decode_utf8_codepoints",
+  "api_decode_utf8_bytes_upstream",
+  "api_decode_c_hex_escape",
+  "api_decode_c_hex_escape_upstream",
+  "api_lh_empty",
+  "api_lh_push",
+  "api_lh_pop",
+  "api_lh_add_type",
+  "api_lh_add_ident",
+  "api_lh_classify",
+  "api_lh_enter_typedef",
+  "api_lh_exit_typedef",
+  "api_lh_is_typedef",
+  "api_lh_eval_for_scope",
+  "api_lh_eval_ghost_proto",
+  "api_scan_line_ref",
+  "api_lh_empty_upstream",
+  "api_lh_push_upstream",
+  "api_lh_pop_upstream",
+  "api_lh_add_type_upstream",
+  "api_lh_add_ident_upstream",
+  "api_lh_classify_upstream",
+  "api_lh_typedef_nested_upstream",
+  "api_lh_ghost_proto_upstream",
+  "api_lh_for_init_upstream",
+  "api_scan_line_ref_upstream",
+  "api_parse_c_expr",
+  "api_eval_c_expr",
+  "api_parse_param_paren",
+  "api_parse_param_paren_upstream",
+  "api_attach_decl_spec",
+  "api_attach_decl_spec_upstream",
+  "api_attach_ghost_spec",
+  "api_attach_ghost_spec_upstream",
+  "api_attach_label_spec",
+  "api_attach_label_spec_upstream",
+  "api_stmts_inside_contract",
+  "api_jump_target_stmt",
+  "api_pp_scan_annotations",
+  "api_pp_emit_oneline",
+  "api_pp_emit_oneline_upstream",
+  "api_has_premature_close",
+  "api_pp_encode_utf8",
+  "api_pp_encode_utf8_upstream",
+  "api_pp_decode_utf8",
+  "api_pp_decode_utf8_upstream",
+  "api_pp_strip_line_directive",
+  "api_pp_strip_line_directive_upstream",
+  "api_pp_close_annot_comment",
+  "api_pp_close_annot_comment_upstream",
+  "api_ends_with_line_splice",
+  "api_lex_acsl_hex_escape",
+  "api_lex_acsl_hex_escape_upstream",
+  "api_acsl_char_list_value",
+  "api_lex_acsl_oct_escape",
+  "api_lex_acsl_oct_escape_upstream",
+  "api_lex_acsl_simple_escape",
+  "api_lex_acsl_simple_escape_upstream",
+  "api_lex_acsl_ucn",
+  "api_lex_acsl_ucn_upstream",
+  "api_lex_utf8_step",
+  "api_lex_utf8_greedy_upstream",
+  "api_lex_acsl_stream_with_state",
+  "api_lex_acsl_stream",
+  "api_lex_acsl_stream_upstream",
+  "api_desugar_rel_chain",
+  "api_parse_acsl_expr",
+  "api_parse_acsl_unary_plus_upstream",
+  "api_eval_acsl_expr",
+  "api_acsl_expr_type",
+  "api_acsl_sizeof_expr",
+  "api_acsl_sizeof_expr_upstream",
+  "api_has_loop_assigns_for",
+  "api_has_loop_alloc_for",
+  "api_concat_loop_assigns_alloc",
+  "api_concat_loop_assigns_alloc_upstream",
+  "api_classify_acsl_annot",
+  "api_classify_acsl_annot_upstream",
+  "api_escape_acsl_label",
+  "api_escape_acsl_label_upstream",
+  "api_parse_inductive_cases",
+  "api_parse_inductive_cases_upstream",
+]
+api_v_file = "ParserApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Parser_core_rocq
+
+let z = BigZ.of_int
+let bs s = List.init (String.length s) (fun i -> z (Char.code s.[i]))
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* D1: /*@*/ comment eat, #line backslash, ghostelse crash, one_line_ghost *)
+  let s_d1 = bs "/*@*/ x = 1; /* end */" in
+  check "D1 verified empty annot"
+    (match api_scan_comment_or_annot s_d1 with
+     | Ok ((true, []), rem) -> rem = bs " x = 1; /* end */"
+     | _ -> false);
+  check "D1 upstream eats code"
+    (match api_scan_comment_or_annot_upstream s_d1 with
+     | Ok ((_, body), []) -> body = bs "/ x = 1; /* end "
+     | _ -> false);
+  check "D1 ghostelse verified no crash" (api_scan_ghost_else (bs "else") = Ok false);
+  check "D1 ghostelse upstream crash" (api_scan_ghost_else_upstream (bs "else") = Err ErrCrash);
+
+  (* D2: UTF-8 wide literal + \X + 64-bit hex wraparound *)
+  let utf8_e = [ z 195; z 169 ] in
+  check "D2 verified UTF-8 decode" (api_decode_utf8_codepoints utf8_e = Ok [ z 233 ]);
+  check "D2 upstream raw bytes" (api_decode_utf8_bytes_upstream utf8_e = Ok utf8_e);
+  check "D2 verified rejects upper X" (api_decode_c_hex_escape (z 88) (bs "41") (z 255) = Err ErrInvalidEscape);
+  check "D2 upstream accepts upper X" (api_decode_c_hex_escape_upstream (z 88) (bs "41") (z 255) = Ok (z 65));
+  check "D2 verified rejects 64-bit wrap"
+    (api_decode_c_hex_escape (z 120) (bs "10000000000000041") (z 255) = Err ErrHexOverflow);
+  check "D2 upstream wraps mod 2^64"
+    (api_decode_c_hex_escape_upstream (z 120) (bs "10000000000000041") (z 255) = Ok (z 65));
+
+  (* D3: int (T) parameter disambiguation *)
+  let env_t = api_lh_add_type (z 1) api_lh_empty in
+  check "D3 verified fnptr"
+    (match api_parse_param_paren env_t (CTInt CIKInt) (z 1) with
+     | ParamAbstract (CTPtr (CTFn _)) -> true
+     | _ -> false);
+  check "D3 upstream named"
+    (match api_parse_param_paren_upstream env_t (CTInt CIKInt) (z 1) with
+     | ParamNamed _ -> true
+     | _ -> false);
+
+  (* D4: typedef spec drop & ghost block contract narrowing *)
+  check "D4 verified rejects typedef spec" (api_attach_decl_spec DeclTypedef (Some (z 7)) = Err ErrDroppedSpec);
+  check "D4 upstream drops typedef spec" (api_attach_decl_spec_upstream DeclTypedef (Some (z 7)) = Ok None);
+
+  (* D5: Lexerhack scope stack & Parse_env line refs *)
+  let e1 = api_lh_pop (api_lh_add_type (z 1) (api_lh_push (api_lh_add_ident (z 1) api_lh_empty))) in
+  check "D5 verified restores outer ident" (api_lh_classify e1 (z 1) = SymIdent);
+  check "D5 verified CRLF flagless #line" (api_scan_line_ref (bs "# 1 \"a.h\"\r") = Some (bs "a.h"));
+  check "D5 upstream skips CRLF #line" (api_scan_line_ref_upstream (bs "# 1 \"a.h\"\r") = None);
+
+  (* D6: //@ with */ code injection *)
+  let inj = bs " assert x == 0; // */ x = 1; /*" in
+  check "D6 verified keeps //@" (not (api_has_premature_close (api_pp_emit_oneline inj)));
+  check "D6 upstream premature close" (api_has_premature_close (api_pp_emit_oneline_upstream inj));
+
+  (* D7: UTF-8 sentinel roundtrip & -P line drop *)
+  let s_utf = [ z 226; z 136; z 146; z 49 ] in
+  check "D7 verified roundtrip" (api_pp_decode_utf8 (api_pp_encode_utf8 s_utf) = Ok s_utf);
+  check "D7 upstream Char.chr crash" (api_pp_decode_utf8_upstream (api_pp_encode_utf8_upstream s_utf) = Err ErrCrash);
+  let annot_lines = [ bs "ensures \\result == 999;"; bs "assigns \\nothing;" ] in
+  check "D7 verified keeps non-hash first line" (api_pp_strip_line_directive annot_lines = annot_lines);
+  check "D7 upstream drops first line" (api_pp_strip_line_directive_upstream annot_lines = [ bs "assigns \\nothing;" ]);
+
+  (* D8: ACSL \x041, L'\x1234', \400, \uD800 *)
+  check "D8 verified \\x041 = 65" (api_lex_acsl_hex_escape (bs "041") false = Ok [ z 65 ]);
+  check "D8 upstream \\x041 = [4;1]" (api_lex_acsl_hex_escape_upstream (bs "041") false = Ok [ z 4; z 1 ]);
+  check "D8 verified \\400 error" (api_lex_acsl_oct_escape (bs "400") = Err ErrOctalOverflow);
+  check "D8 upstream \\400 crash" (api_lex_acsl_oct_escape_upstream (bs "400") = Err ErrCrash);
+  check "D8 verified \\uD800 error" (api_lex_acsl_ucn (z 0xD800) = Err ErrInvalidUCN);
+  check "D8 upstream \\uD800 crash" (api_lex_acsl_ucn_upstream (z 0xD800) = Err ErrCrash);
+
+  (* D9: check requires - x < 0 & state_stack leak *)
+  let toks_d9 = [ ATokCheck; ATokRequires; ATokMinus; ATokIdent (z 1); ATokLt; ATokInt (z 0) ] in
+  check "D9 verified preserves requires"
+    (match api_lex_acsl_stream toks_d9 with ATokCheck :: ATokRequires :: _ -> true | _ -> false);
+  check "D9 upstream eats requires"
+    (match snd (api_lex_acsl_stream_upstream [ STNormal ] toks_d9) with ATokCheckRequires :: _ -> true | _ -> false);
+
+  (* D10: concat_loop_assigns_alloc & unloaded plugin ext *)
+  let ann1 = [ { la_bhvs = [ z 1 ]; la_kind = LCAllocates [ z 10 ] } ] in
+  let merged_v = api_concat_loop_assigns_alloc [ z 1 ] (Some [ z 20 ]) (Some [ z 30 ]) ann1 in
+  let merged_u = api_concat_loop_assigns_alloc_upstream [ z 1 ] (Some [ z 20 ]) (Some [ z 30 ]) ann1 in
+  check "D10 verified preserves assigns" (api_has_loop_assigns_for (z 1) merged_v);
+  check "D10 upstream drops assigns" (not (api_has_loop_assigns_for (z 1) merged_u));
+  let clauses_ext = [ SCExt (z 99); SCEnsures (z 1) ] in
+  check "D10 verified keeps ensures after ext" (api_classify_acsl_annot clauses_ext = AKSpec [ SCEnsures (z 1) ]);
+  check "D10 upstream drops contract" (api_classify_acsl_annot_upstream clauses_ext = AKDropped);
+
+  (* D11: sizeof(+c) unary plus promotion, label escaping, inductive scope *)
+  let ty_c = api_ty_of_list [ (z 1, CIKChar) ] in
+  check "D11 verified sizeof(+c) = 4" (BigZ.equal (api_acsl_sizeof_expr ty_c (AEUnop (AUPlus, AEVar (z 1)))) (z 4));
+  check "D11 upstream sizeof(+c) = 1" (BigZ.equal (api_acsl_sizeof_expr_upstream ty_c (AEUnop (AUPlus, AEVar (z 1)))) (z 1));
+  check "D11 verified label escape" (api_escape_acsl_label (bs "it's") = bs "it\\'s");
+  check "D11 upstream label \\3" (api_escape_acsl_label_upstream (bs "it's") = bs "it\\3s");
+  check "D11 verified inductive tvars" (api_parse_inductive_cases [ z 1 ] [ [ z 1 ] ] = Ok [ z 1 ]);
+  check "D11 upstream inductive rejects" (api_parse_inductive_cases_upstream [ z 1 ] [ [ z 1 ] ] = Err ErrSyntax);
+
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml PARSER_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "PARSER_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "parser_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "parser_build_warning_count"
+extracted_files = ["extracted/parser_core_rocq.ml", "extracted/parser_core_rocq.mli", "zarith_shim.ml"]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "ParserCompCertBridge.v"
+module = "ParserCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_parser"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Coqlib,Maps,Integers,Floats}, compcert.common.{AST,Values,Memory}, compcert.cfrontend.{Ctypes,Cop}) and Flocq 4.2.2 (Core, IEEE754.Binary)"

@@ -1,0 +1,606 @@
+# Declarative Rocq 9.2 verification config for wp-qed-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "wp-qed-verified"
+rocq_files = [
+  "QedCore.v",
+  "WpArith.v",
+  "WpBitwise.v",
+  "WpFloat.v",
+  "WpMemory.v",
+  "WpQedApi.v",
+  "WpQedCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["WpQedCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+QedCore = "closed"
+WpArith = "closed"
+WpBitwise = "closed"
+WpFloat = "reals"
+WpMemory = "closed"
+WpQedApi = "reals"
+NegativeWitnesses = "reals"
+WpQedCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "wp_qed_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/wp_qed_core_rocq.ml",
+  "extracted/wp_qed_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "float_shim.ml"],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "wp_qed_core_rocq.mli",
+    "wp_qed_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_qed_not",
+  "api_qed_and",
+  "api_qed_or",
+  "api_qed_imply",
+  "api_qed_if",
+  "api_qed_consequence",
+  "api_qed_consequence_upstream",
+  "api_qed_add",
+  "api_qed_sub",
+  "api_qed_mul",
+  "api_qed_times",
+  "api_qed_div",
+  "api_qed_mod",
+  "api_qed_gcd_cong_eq",
+  "api_qed_gcd_cong_lt",
+  "api_qed_ratio_max_le",
+  "api_qed_ratio_min_le",
+  "api_qed_aget",
+  "api_qed_aset",
+  "api_qed_eq_acst_aset",
+  "api_qed_eq_acst_aset_upstream",
+  "api_qed_subst_arr",
+  "api_qed_subst_arr_upstream",
+  "api_cint_min",
+  "api_cint_max",
+  "api_is_cint",
+  "api_to_cint",
+  "api_simplify_range_comp",
+  "api_simplify_f_to_bounds",
+  "api_simplify_leq_lo",
+  "api_simplify_leq_hi",
+  "api_simplify_is_cint_bounds",
+  "api_cint_downcast",
+  "api_cint_downcast_upstream",
+  "api_cint_overflow",
+  "api_cint_cdiv",
+  "api_cint_cmod",
+  "api_cmath_iabs",
+  "api_cmath_pow_simp",
+  "api_cmath_pow_simp_upstream",
+  "api_z_lnot",
+  "api_z_land",
+  "api_z_lor",
+  "api_z_lxor",
+  "api_to_uint",
+  "api_is_uint",
+  "api_smp_cmp_with_lsl",
+  "api_smp_cmp_with_lsl_upstream",
+  "api_smp_bitk_lsr",
+  "api_smp_bitk_lsr_upstream",
+  "api_smp_bitk_lsl",
+  "api_smp_bitk_lsl_upstream",
+  "api_smp_bitk_power2",
+  "api_smp_bitk_power2_upstream",
+  "api_smp_eq_with_lsl_cst",
+  "api_smp_eq_with_lsl_cst_upstream",
+  "api_smp_shift_lsl",
+  "api_smp_shift_lsr",
+  "api_smp_shift_lsl_upstream",
+  "api_smp_eq_with_land_mask",
+  "api_smp_leq_with_land",
+  "api_smp_leq_with_lsr_lo",
+  "api_smp_leq_with_lsr_hi",
+  "api_smp_eq_with_lsr",
+  "api_to_uint_land",
+  "api_to_uint_lor",
+  "api_to_uint_lnot",
+  "api_is_uint_lor",
+  "api_tac_bitrange_land_leq",
+  "api_tac_bitrange_land_leq_upstream",
+  "api_mask_lnot",
+  "api_mask_land",
+  "api_mask_lor",
+  "api_mask_lxor",
+  "api_mask_to_uint",
+  "api_mask_bittest",
+  "api_f32_is_finite",
+  "api_f32_is_nan",
+  "api_f32_is_inf",
+  "api_f32_is_neg_zero",
+  "api_f32_feq",
+  "api_f32_neg",
+  "api_f32_add",
+  "api_f32_sub",
+  "api_f32_mul",
+  "api_f32_div",
+  "api_f32_fold_upstream",
+  "api_f32_round_of_real",
+  "api_f32_round_of_real_upstream",
+  "api_f32_of_Z_rne",
+  "api_f32_of_Z_rtz",
+  "api_f32_of_Z_rtn",
+  "api_f32_of_Z_rtp",
+  "api_f32_mlw_overflow_upstream",
+  "api_f32_mlw_rtz_upstream",
+  "api_f32_sign",
+  "api_f32_sign_upstream",
+  "api_f32_to_bool",
+  "api_f32_to_bool_upstream",
+  "api_f32_to_f64",
+  "api_f64_to_f32",
+  "api_z_to_f32_single",
+  "api_z_to_f32_double_upstream",
+  "api_membytes_f32_of_int",
+  "api_membytes_int_of_f32",
+  "api_membytes_codec_upstream",
+  "api_addr_shift",
+  "api_r_eq_shift",
+  "api_valid_rd",
+  "api_valid_rw",
+  "api_valid_obj",
+  "api_valid_obj_upstream",
+  "api_r_invalid",
+  "api_r_separated",
+  "api_r_included",
+  "api_memaddr_range",
+  "api_memaddr_range_upstream",
+  "api_range_included",
+  "api_memvar_included_delta_upstream",
+  "api_addr_of_int_trunc",
+  "api_int_of_addr_trunc",
+  "api_int_of_addr_upstream",
+  "api_chunk_rank",
+  "api_chunk_rank_upstream",
+  "api_memloader_2d_get",
+  "api_memloader_2d_get_rev_upstream",
+  "api_memloader_oob_get_upstream",
+  "api_layout_fits",
+  "api_layout_fits_upstream",
+  "api_layout_fits_typed",
+  "api_layout_fits_typed_upstream",
+  "api_cstring_char_val",
+  "api_cstring_char_val_upstream",
+  "api_refusage_param",
+  "api_refusage_param_upstream",
+  "api_memvar_range_check_2d",
+  "api_memvar_range_check_2d_upstream",
+  "api_memvar_loc_lt",
+  "api_memvar_loc_lt_upstream",
+  "api_memvar_loc_eq_nullable",
+  "api_memvar_loc_eq_nullable_upstream",
+  "api_memvar_cref_init",
+  "api_memvar_cref_init_upstream",
+  "api_memvar_valid_base",
+  "api_memvar_valid_base_upstream",
+  "api_typed_cast_sound",
+  "api_typed_cast_unsafe_upstream",
+  "api_byte_heap_u32_to_s32",
+]
+api_v_file = "WpQedApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Wp_qed_core_rocq
+
+let z = BigZ.of_int
+let z_str = BigZ.of_string
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* 1. QedCore: boolean, consequence, array acst/aset, subst_arr, linear arith *)
+  let p_var = QBVar (z 1) in
+  let q_var = QBVar (z 2) in
+  check "qed_not" (api_qed_not QBTrue = QBFalse && api_qed_not QBFalse = QBTrue);
+  check "qed_and" (api_qed_and QBTrue p_var = p_var && api_qed_and QBFalse p_var = QBFalse);
+  check "qed_or" (api_qed_or QBFalse p_var = p_var && api_qed_or QBTrue p_var = QBTrue);
+  check "qed_imply" (api_qed_imply QBFalse p_var = QBTrue && api_qed_imply p_var QBTrue = QBTrue);
+  check "qed_if" (api_qed_if QBTrue p_var q_var = p_var && api_qed_if QBFalse p_var q_var = q_var);
+  let h_not_a = QBNot p_var in
+  let imp_ab = QBImply (p_var, q_var) in
+  check "qed_conseq_fx" (api_qed_consequence h_not_a imp_ab = QBTrue);
+  check "qed_conseq_up" (api_qed_consequence_upstream h_not_a imp_ab = QBFalse);
+  let m0 = QAVar (z 0) in
+  let k0 = QIKint (z 0) in
+  let v1 = QIKint (z 1) in
+  let v2 = QIKint (z 2) in
+  check "qed_acst_aset_fx" (api_qed_eq_acst_aset m0 k0 v1 v2 = QBFalse &&
+                            api_qed_eq_acst_aset m0 k0 v1 v1 = QBAeq (QAAset (m0, k0, v1), QAAcst v1));
+  check "qed_acst_aset_up" (api_qed_eq_acst_aset_upstream m0 k0 v1 v1 = QBAnd (QBEq (v1, v1), QBAeq (m0, QAAcst v1)));
+  let arr_c = QAAcst (QIVar (z 1)) in
+  check "qed_subst_arr_fx" (api_qed_subst_arr (z 1) (QIKint (z 7)) arr_c = QAAcst (QIKint (z 7)));
+  check "qed_subst_arr_up" (api_qed_subst_arr_upstream (z 1) (QIKint (z 7)) arr_c = arr_c);
+  check "qed_arith" (
+    api_qed_add (QIKint (z 3)) (QIKint (z 4)) = QIKint (z 7) &&
+    api_qed_sub (QIKint (z 10)) (QIKint (z 3)) = QIKint (z 7) &&
+    api_qed_mul (QIKint (z 6)) (QIKint (z 7)) = QIKint (z 42) &&
+    api_qed_times (z 0) (QIVar (z 1)) = QIKint (z 0) &&
+    api_qed_div (QIKint (z (-7))) (QIKint (z 2)) = QIKint (z (-3)) &&
+    api_qed_mod (QIKint (z (-7))) (QIKint (z 2)) = QIKint (z (-1)) &&
+    api_qed_gcd_cong_eq (z 2) (z 1) (QIVar (z 1)) = QBFalse &&
+    api_qed_aget (api_qed_aset m0 k0 v2) k0 = v2
+  );
+
+  (* 2. WpArith: Cint & Cmath *)
+  check "cint_bounds" (BigZ.equal (api_cint_min SInt8) (z (-128)) && BigZ.equal (api_cint_max SInt8) (z 127));
+  check "is_to_cint" (api_is_cint UInt8 (z 255) && not (api_is_cint UInt8 (z 256)) &&
+                      BigZ.equal (api_to_cint SInt8 (z 128)) (z (-128)));
+  check "downcast_bool_fx" (BigZ.equal (api_cint_downcast true CBool (z 2)) (z 1));
+  check "downcast_bool_up" (BigZ.equal (api_cint_downcast_upstream true CBool (z 2)) (z 2));
+  check "cdiv_cmod" (BigZ.equal (api_cint_cdiv (z (-7)) (z 2)) (z (-3)) &&
+                     BigZ.equal (api_cint_cmod (z (-7)) (z 2)) (z (-1)));
+  check "iabs" (BigZ.equal (api_cmath_iabs (z (-42))) (z 42));
+  check "pow_simp_fx" (api_cmath_pow_simp false (z 0) (z 0) = None &&
+                       api_cmath_pow_simp true (z 5) (z 0) = Some (z 1));
+  check "pow_simp_up" (api_cmath_pow_simp_upstream (z 0) (z 0) = Some (z 1));
+
+  (* 3. WpBitwise: Cint bitwise/shifts + Bitrange + Masks *)
+  check "z_bitwise" (
+    BigZ.equal (api_z_land (z 0b1100) (z 0b1010)) (z 0b1000) &&
+    BigZ.equal (api_z_lor (z 0b1100) (z 0b1010)) (z 0b1110) &&
+    BigZ.equal (api_z_lxor (z 0b1100) (z 0b1010)) (z 0b0110) &&
+    BigZ.equal (api_z_lnot (z 0)) (z (-1))
+  );
+  let s_nz = { sv_neg = true; sv_zero = false; sv_pos = true } in
+  check "cmp_lsl" (api_smp_cmp_with_lsl s_nz (z 1) (z 2) = None &&
+                   api_smp_cmp_with_lsl_upstream s_nz (z 1) (z 2) = Some true);
+  check "bitk_lsr" (api_smp_bitk_lsr (z (-1)) (z 2) = None &&
+                    api_smp_bitk_lsr_upstream (z (-1)) (z 2) = Some (z 1));
+  check "bitk_lsl" (api_smp_bitk_lsl (z (-1)) (z 2) = None &&
+                    api_smp_bitk_lsl_upstream (z (-1)) (z 2) = Some None);
+  check "bitk_pow2" (api_smp_bitk_power2 (z 2) (z (-1)) = None &&
+                     api_smp_bitk_power2_upstream (z 2) (z (-1)) = Some false);
+  check "eq_lsl_cst" (api_smp_eq_with_lsl_cst s_nz (z 4) (z 2) = None &&
+                      api_smp_eq_with_lsl_cst_upstream s_nz (z 4) (z 2) = Some false);
+  let huge = BigZ.shift_left BigZ.one 62 in
+  check "shift_safe" (api_smp_shift_lsl (z 0) huge = Some (z 0) &&
+                      api_smp_shift_lsl (z 1) huge = None &&
+                      api_smp_shift_lsl_upstream (z 0) huge = ShiftOverflow &&
+                      api_smp_shift_lsr (z 42) huge = Some (z 0) &&
+                      api_smp_shift_lsr (z (-42)) huge = Some (z (-1)));
+  check "bitrange" (not (api_tac_bitrange_land_leq [z (-1); z 1] (z 0)) &&
+                    api_tac_bitrange_land_leq_upstream [z (-1); z 1] (z 0));
+  let m1 = { bm_set = z 0b0101; bm_unset = z 0b1010 } in
+  check "mask_bittest" (api_mask_bittest m1 (z 0) = Some true && api_mask_bittest m1 (z 1) = Some false);
+  let m_u8 = api_mask_to_uint (z 8) { bm_set = z 0; bm_unset = z 0 } in
+  check "mask_to_uint" (api_mask_bittest m_u8 (z 8) = Some false && api_mask_bittest m_u8 (z 0) = None);
+
+  (* 4. WpFloat: IEEE-754 binary32 & binary64 bit-exact semantics *)
+  let pzero = z_str "0x00000000" in
+  let nzero = z_str "0x80000000" in
+  let one   = z_str "0x3f800000" in
+  let two   = z_str "0x40000000" in
+  let three = z_str "0x40400000" in
+  let pinf  = z_str "0x7f800000" in
+  let ninf  = z_str "0xff800000" in
+  let qnan  = z_str "0x7fc00000" in
+  let fmax  = z_str "0x7f7fffff" in
+  let nfmax = z_str "0xff7fffff" in
+  check "f32_classify" (
+    api_f32_is_finite one && not (api_f32_is_nan one) && not (api_f32_is_inf one) &&
+    api_f32_is_nan qnan && api_f32_is_inf pinf && api_f32_is_neg_zero nzero &&
+    not (api_f32_is_neg_zero pzero)
+  );
+  check "f32_feq" (api_f32_feq pzero nzero && not (api_f32_feq qnan qnan));
+  check "f32_neg_arith" (
+    BigZ.equal (api_f32_neg pzero) nzero &&
+    BigZ.equal (api_f32_add one two) three &&
+    BigZ.equal (api_f32_sub three two) one &&
+    BigZ.equal (api_f32_mul two three) (z_str "0x40c00000") &&
+    BigZ.equal (api_f32_div one nzero) ninf &&
+    BigZ.equal (api_f32_div one (api_f32_fold_upstream nzero)) pinf
+  );
+  check "f32_round_of_real" (
+    api_f32_round_of_real qnan = None &&
+    api_f32_round_of_real pinf = None &&
+    api_f32_round_of_real nzero = Some pzero &&
+    BigZ.equal (api_f32_round_of_real_upstream nzero) nzero
+  );
+  let rne_gap = BigZ.(add (mul (sub (shift_left one 24) one) (shift_left one 104)) (shift_left one 102)) in
+  let two128 = BigZ.shift_left BigZ.one 128 in
+  check "f32_of_Z_modes" (
+    BigZ.equal (api_f32_of_Z_rne rne_gap) fmax &&
+    api_f32_mlw_overflow_upstream rne_gap &&
+    BigZ.equal (api_f32_of_Z_rtz two128) fmax &&
+    BigZ.equal (api_f32_mlw_rtz_upstream two128) pinf &&
+    BigZ.equal (api_f32_of_Z_rtn two128) fmax &&
+    BigZ.equal (api_f32_of_Z_rtp (BigZ.neg two128)) nfmax
+  );
+  check "f32_sign_bool" (
+    api_f32_sign qnan = None &&
+    api_f32_sign nzero = Some FNeg &&
+    api_f32_sign_upstream qnan = FPos &&
+    not (api_f32_to_bool nzero) &&
+    api_f32_to_bool_upstream nzero &&
+    api_f32_to_bool qnan
+  );
+  check "f32_f64_dblround" (
+    BigZ.equal (api_f64_to_f32 (api_f32_to_f64 three)) three &&
+    let dbl_w = BigZ.(add (add (shift_left one 54) (shift_left one 30)) one) in
+    not (BigZ.equal (api_z_to_f32_single dbl_w) (api_z_to_f32_double_upstream dbl_w))
+  );
+  let oob_bits = BigZ.shift_left BigZ.one 32 in
+  check "membytes_codec" (
+    api_membytes_f32_of_int oob_bits = None &&
+    api_membytes_f32_of_int one = Some one &&
+    BigZ.equal (api_membytes_int_of_f32 one) one &&
+    not (BigZ.equal (api_membytes_codec_upstream oob_bits) oob_bits)
+  );
+
+  (* 5. WpMemory: Typed / Typed+ref / Typed+cast *)
+  let p1 = { a_base = z 1; a_offset = z 0 } in
+  let p2 = api_addr_shift p1 (z 4) in
+  check "addr_valid_sep" (
+    api_r_eq_shift p2 { a_base = z 1; a_offset = z 4 } &&
+    not (api_valid_obj (z 4) { a_base = z 1; a_offset = z 2 } (z 5)) &&
+    api_valid_obj_upstream (z 4) { a_base = z 1; a_offset = z 2 } (z 5) &&
+    api_valid_rd (z 4) { a_base = z (-1); a_offset = z 0 } (z 4) &&
+    not (api_valid_rw (z 4) { a_base = z (-1); a_offset = z 0 } (z 4)) &&
+    api_r_separated p1 (z 4) p2 (z 4) &&
+    api_r_included { a_base = z 1; a_offset = z 1 } (z 2) p1 (z 4) &&
+    api_r_invalid (z 4) { a_base = z 0; a_offset = z 0 } (z 1)
+  );
+  check "memaddr_range" (
+    let p10 = { a_base = z 1; a_offset = z 10 } in
+    let (_, lo_fx), hi_fx = api_memaddr_range p10 (z 1) (Some (z 0)) None in
+    let (_, lo_up), hi_up = api_memaddr_range_upstream p10 (z 1) (Some (z 0)) None in
+    let (_, _), chi_fx = api_memaddr_range p1 (z 4) (Some (z 0)) (Some (z 0)) in
+    let (_, _), chi_up = api_memaddr_range_upstream p1 (z 4) (Some (z 0)) (Some (z 0)) in
+    lo_fx = Some (z 10) && hi_fx = None && lo_up = Some (z 0) && hi_up = None &&
+    chi_fx = Some (z 3) && chi_up = Some (z 4)
+  );
+  check "range_inc" (
+    let r_inf = ((z 1, None), None) in
+    let r_fin = ((z 1, Some (z 0)), Some (z 10)) in
+    not (api_range_included r_inf r_fin) &&
+    api_memvar_included_delta_upstream r_inf r_fin
+  );
+  check "ptr_trunc_rank" (
+    let big = BigZ.shift_left BigZ.one 64 in
+    BigZ.equal (api_int_of_addr_trunc (z 64) (api_addr_of_int_trunc (z 64) big)) (z 0) &&
+    BigZ.equal (api_int_of_addr_upstream big) big &&
+    not (BigZ.equal (api_chunk_rank CM_U128) (api_chunk_rank CM_F32)) &&
+    BigZ.equal (api_chunk_rank_upstream CM_U128) (api_chunk_rank_upstream CM_F32)
+  );
+  let mem_off q = q.a_offset in
+  check "memloader_2d" (
+    api_memloader_2d_get mem_off p1 (z 2) (z 3) (z 0) (z 1) = Some (z 1) &&
+    api_memloader_2d_get_rev_upstream mem_off p1 (z 2) (z 3) (z 0) (z 1) = Some (z 3) &&
+    api_memloader_2d_get mem_off p1 (z 2) (z 3) (z 2) (z 0) = None &&
+    BigZ.equal (api_memloader_oob_get_upstream mem_off p1 (z 2) (z 3) (z 2) (z 0)) (z 6)
+  );
+  let fl1 = { fl_byte_off = z 0; fl_size = z 4; fl_chunk = CM_U32 } in
+  let fl2 = { fl_byte_off = z 4; fl_size = z 4; fl_chunk = CM_S32 } in
+  let tf1 = { tf_layout = { fl_byte_off = z 0; fl_size = z 8; fl_chunk = CM_Ptr }; tf_ptee = Some CM_U32 } in
+  let tf2 = { tf_layout = { fl_byte_off = z 0; fl_size = z 8; fl_chunk = CM_Ptr }; tf_ptee = Some CM_S32 } in
+  check "layout_cstring_ref" (
+    not (api_layout_fits [fl1] [fl1; fl2]) &&
+    api_layout_fits_upstream [fl1] [fl1; fl2] &&
+    not (api_layout_fits_typed (z 8) (z 8) [tf1] [tf2]) &&
+    api_layout_fits_typed_upstream (z 8) (z 8) [tf1] [tf2] &&
+    BigZ.equal (api_cstring_char_val true (z 200)) (z (-56)) &&
+    BigZ.equal (api_cstring_char_val_upstream (z 200)) (z 200) &&
+    api_refusage_param U_ByAddr = U_ByAddr &&
+    api_refusage_param_upstream U_ByAddr = U_NoAccess
+  );
+  check "memvar_and_cast" (
+    not (api_memvar_range_check_2d (z 2) (z 3) (z 0) (z 0) (z 5)) &&
+    api_memvar_range_check_2d_upstream (z 2) (z 3) (z 0) (z 0) (z 5) &&
+    api_memvar_loc_lt false (z 0) (z 0) = CmpUnknown &&
+    api_memvar_loc_lt_upstream false (z 0) (z 0) = CmpTrue &&
+    api_memvar_loc_eq_nullable true true false true true = CmpTrue &&
+    api_memvar_loc_eq_nullable_upstream true true false true true = CmpFalse &&
+    not (api_memvar_cref_init false) && api_memvar_cref_init_upstream false &&
+    not (api_memvar_valid_base true true true) &&
+    api_memvar_valid_base_upstream false true true true &&
+    not (api_typed_cast_sound CM_U32 CM_S32) &&
+    BigZ.equal (api_typed_cast_unsafe_upstream CM_U32 CM_S32 (z 0) (z 42)) (z 0) &&
+    BigZ.equal (api_byte_heap_u32_to_s32 (z 42)) (z 42) &&
+    BigZ.equal (api_byte_heap_u32_to_s32 (z_str "0xffffffff")) (z (-1))
+  );
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml WP_QED_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "WP_QED_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "wp_qed_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "wp_qed_build_warning_count"
+extracted_files = [
+  "extracted/wp_qed_core_rocq.ml",
+  "extracted/wp_qed_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "WpQedCompCertBridge.v"
+module = "WpQedCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_wp_qed"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,Events}, compcert.cfrontend.{Clight,Cop,Ctypes})"

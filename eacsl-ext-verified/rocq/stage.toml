@@ -1,0 +1,398 @@
+# Declarative Rocq 9.2 verification config for eacsl-ext-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "eacsl-ext-verified"
+rocq_files = [
+  "EacslExtContract.v",
+  "EacslExtLogic.v",
+  "EacslExtTracking.v",
+  "EacslExtBittree.v",
+  "EacslExtApi.v",
+  "EacslExtCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 4
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["EacslExtCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+EacslExtContract = "closed"
+EacslExtLogic = "closed"
+EacslExtTracking = "closed"
+EacslExtBittree = "closed"
+EacslExtApi = "closed"
+NegativeWitnesses = "closed"
+EacslExtCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "eacsl_ext_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/eacsl_ext_core_rocq.ml",
+  "extracted/eacsl_ext_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  ["ocamlfind", "ocamlopt", "-package", "zarith", "-c", "float_shim.ml"],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "eacsl_ext_core_rocq.mli",
+    "eacsl_ext_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_contract_get_assumes",
+  "api_contract_set_assumes",
+  "api_partial_count_behaviors",
+  "api_partial_count_behaviors_upstream",
+  "api_check_complete",
+  "api_check_disjoint",
+  "api_eval_contract_pre",
+  "api_eval_contract_post",
+  "api_at_eval",
+  "api_at_eval_upstream",
+  "api_at_multivar_ok",
+  "api_at_multivar_ok_upstream",
+  "api_at_gmp_old",
+  "api_at_gmp_old_upstream",
+  "api_continue_delete_vars",
+  "api_continue_delete_vars_upstream",
+  "api_call_init",
+  "api_call_init_upstream",
+  "api_logic_fn_eval",
+  "api_logic_fn_eval_upstream",
+  "api_inductive_invert",
+  "api_inductive_invert_upstream",
+  "api_half_odd_spec",
+  "api_half_odd_upstream",
+  "api_inductive_ctor",
+  "api_inductive_ctor_upstream",
+  "api_normalize_prog_has_numof",
+  "api_normalize_prog_has_numof_upstream",
+  "api_array_cmp_safe",
+  "api_array_cmp_safe_upstream",
+  "api_interlang_if_eq",
+  "api_interlang_if_eq_upstream",
+  "api_relevance_back_iter",
+  "api_mtrack_rec",
+  "api_mtrack_rec_upstream",
+  "api_mtrack_seed_contract",
+  "api_mtrack_seed_contract_upstream",
+  "api_global_mark_ro",
+  "api_global_mark_ro_upstream",
+  "api_rte_array_cmp",
+  "api_rte_array_cmp_upstream",
+  "api_temporal_uaf_reuse",
+  "api_temporal_one_past_end",
+  "api_temporal_one_past_end_upstream",
+  "api_temporal_vla_init",
+  "api_temporal_vla_init_upstream",
+  "api_temporal_fp_call",
+  "api_temporal_fp_call_upstream",
+  "api_pt_lookup",
+  "api_pt_lookup_upstream",
+  "api_pt_find",
+  "api_bt_valid",
+  "api_bt_valid_read",
+  "api_bt_initialized",
+  "api_bt_initialized_upstream",
+  "api_bt_safeloc_valid",
+  "api_bt_safeloc_valid_upstream",
+  "api_freeable_safeloc",
+  "api_freeable_safeloc_upstream",
+  "api_bt_separated",
+  "api_bt_block_length",
+  "api_bt_offset",
+  "api_object_pointer",
+  "api_object_pointer_upstream",
+  "api_libc_memcpy_init",
+  "api_libc_memcpy_init_upstream",
+  "api_libc_strncat_src_ok",
+  "api_libc_strncat_src_ok_upstream",
+  "api_stdio_argno",
+  "api_stdio_argno_upstream",
+  "api_string_memcmp_ok",
+  "api_string_memcmp_ok_upstream",
+]
+api_v_file = "EacslExtApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Eacsl_ext_core_rocq
+
+let z = BigZ.of_int
+let zs = BigZ.of_string
+let zeq = BigZ.equal
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* 1. Contracts & \at & Exit_points & Injector *)
+  let bs = [ true; true; false; false ] in
+  check "contract_set_get" (api_contract_get_assumes (api_contract_set_assumes [ false; false ] 1 true) 1);
+  check "partial_count_ver" (zeq (api_partial_count_behaviors bs [ 2; 1; 0 ]) (z 2));
+  check "partial_count_up" (zeq (api_partial_count_behaviors_upstream bs [ 2; 1; 0 ]) (z 1));
+  check "complete_disjoint" (api_check_complete bs [ 2; 1; 0 ] && not (api_check_disjoint bs [ 2; 1; 0 ]));
+  check "eval_pre_post"
+    (api_eval_contract_pre true [ ((true, true), true) ] [ [ 0 ] ] [ [ 0 ] ] &&
+     api_eval_contract_post true [ ((true, true), true) ]);
+  check "at_eval"
+    (let tbl = [ ((0, 7), true); ((1, 7), false) ] in
+     api_at_eval tbl 0 7 false && not (api_at_eval_upstream tbl 0 7 false));
+  check "at_multivar" (api_at_multivar_ok (z 2) (z 3) && not (api_at_multivar_ok_upstream (z 2) (z 3)));
+  check "at_gmp_old"
+    (let steps = [ (1, z 0); (1, z 1) ] in
+     List.map BigZ.to_int (api_at_gmp_old steps) = [ 0; 1 ] &&
+     List.map BigZ.to_int (api_at_gmp_old_upstream steps) = [ 0; 0 ]);
+  check "continue_switch"
+    (api_continue_delete_vars [] [ 42 ] = [ 42 ] &&
+     api_continue_delete_vars_upstream [] [ 42 ] = []);
+  check "call_init"
+    (api_call_init false = (false, true) && api_call_init_upstream false = (true, true));
+  (* 2. Logic functions, Inductive, Normalizer, Arrays, Interlang *)
+  let umax = zs "4294967295" and half = zs "2147483648" in
+  check "logic_fn_memo"
+    (not (api_logic_fn_eval (z 0) half half (z 0) (z 0) umax umax (z 10) (z 100)) &&
+     api_logic_fn_eval_upstream (z 0) half half (z 0) (z 0) umax umax (z 10) (z 100));
+  check "inductive_div"
+    (api_inductive_invert (z 2) (z 1) (z 2) = None &&
+     api_inductive_invert_upstream (z 2) (z 1) (z 2) = Some (z 2) &&
+     api_half_odd_spec (z 1) && not (api_half_odd_upstream (z 1)));
+  check "inductive_ctor"
+    (zeq (api_inductive_ctor (z 0) (z 2)) (z 0) &&
+     zeq (api_inductive_ctor_upstream (z 0) (z 2)) (z (-1)));
+  check "norm_skip_fun"
+    (let fs = [ (0, ((z 1, z 0), z 2)) ] and anns = [ ((z 3, z 0), z 0) ] in
+     not (api_normalize_prog_has_numof fs anns) &&
+     api_normalize_prog_has_numof_upstream fs anns);
+  check "array_cmp"
+    (api_array_cmp_safe true (z 1) (z 1) && not (api_array_cmp_safe_upstream true (z 1) (z 1)));
+  check "interlang_coerce"
+    (not (api_interlang_if_eq (z 1) (z (-1)) (zs "3000000000") umax) &&
+     api_interlang_if_eq_upstream (z 1) (z (-1)) (zs "3000000000") umax);
+  (* 3. Tracking, Global observer, RTE, Temporal *)
+  check "relevance_back_iter" (List.mem 2 (api_relevance_back_iter 3 [ (0, 1); (1, 2); (2, 0) ] [ 0 ]));
+  check "mtrack_rec" (api_mtrack_rec 2 && not (api_mtrack_rec_upstream 2));
+  check "mtrack_main" (api_mtrack_seed_contract true false && not (api_mtrack_seed_contract_upstream true false));
+  check "global_ro" (zeq (api_global_mark_ro (z 4096) (z 42)) (z 4096) &&
+                     zeq (api_global_mark_ro_upstream (z 4096) (z 42)) (z 42));
+  check "rte_array_cmp" (zeq (api_rte_array_cmp (z 0)) (z 1) && zeq (api_rte_array_cmp_upstream (z 0)) (z 2));
+  check "temporal_uaf" (api_temporal_uaf_reuse (z 2) (z 4096) (z 16) = (false, true));
+  check "temporal_end" (api_temporal_one_past_end (z 2) (z 4096) (z 16) &&
+                        not (api_temporal_one_past_end_upstream (z 2) (z 4096) (z 16)));
+  check "temporal_vla" (api_temporal_vla_init (z 2) (z 4096) (z 16) &&
+                        not (api_temporal_vla_init_upstream (z 2) (z 4096) (z 16)));
+  check "temporal_fp" (not (api_temporal_fp_call (z 2) (z 8192) (z 4)) &&
+                       api_temporal_fp_call_upstream (z 2) (z 8192) (z 4));
+  (* 4. Patricia trie, Bittree, Libc *)
+  let blks = [ ((((z 4096, z 4), false), true), [ true; true; true; true ]) ] in
+  check "pt_lookup" (api_pt_lookup blks (z 4096) = Some (z 4) && api_pt_lookup_upstream blks (z 4096) = None);
+  check "pt_find" (api_pt_find blks (z 4098) = Some (z 4096));
+  check "bt_valid" (api_bt_valid blks [] (z 4096) (z 4) && api_bt_valid_read blks [] (z 4096) (z 4));
+  check "bt_init_bounds" (not (api_bt_initialized blks [] (z 4096) (z 256)) &&
+                          api_bt_initialized_upstream blks [] (z 4096) (z 256));
+  check "bt_safeloc" (api_bt_safeloc_valid (z 4096) && not (api_bt_safeloc_valid_upstream (z 4096)));
+  check "freeable_safeloc" (not (api_freeable_safeloc (z 4096)) && api_freeable_safeloc_upstream (z 4096));
+  check "bt_sep_len_ofs"
+    (api_bt_separated (z 0) (z 4) (z 4) (z 4) &&
+     api_bt_block_length blks [] (z 4097) = Some (z 4) &&
+     api_bt_offset blks [] (z 4097) = Some (z 1));
+  check "object_ptr" (api_object_pointer [] [] (z 0) (z 4) && not (api_object_pointer_upstream [] [] (z 0) (z 4)));
+  check "libc_memcpy" (api_libc_memcpy_init [ true; false ] 2 = [ true; false ] &&
+                       api_libc_memcpy_init_upstream [ true; false ] 2 = [ true; true ]);
+  check "libc_strncat" (api_libc_strncat_src_ok [ z 97; z 98; z 99 ] 3 &&
+                        not (api_libc_strncat_src_ok_upstream [ z 97; z 98; z 99 ] 3));
+  check "stdio_argno" (zeq (api_stdio_argno (z 2) true) (z 2) &&
+                       zeq (api_stdio_argno_upstream (z 2) true) (z 0));
+  check "string_memcmp" (api_string_memcmp_ok true true (z 4096) (z 4096) (z 4) &&
+                         not (api_string_memcmp_ok_upstream true true (z 4096) (z 4096) (z 4)));
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml EACSL_EXT_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "EACSL_EXT_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "eacsl_ext_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "eacsl_ext_build_warning_count"
+extracted_files = [
+  "extracted/eacsl_ext_core_rocq.ml",
+  "extracted/eacsl_ext_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "EacslExtCompCertBridge.v"
+module = "EacslExtCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_eacsl_ext"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memdata,Memory,Events}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"

@@ -1,0 +1,368 @@
+# Declarative Rocq 9.2 verification config for init-scoping-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "init-scoping-verified"
+rocq_files = [
+  "InitScopingTypes.v",
+  "GlobalInit.v",
+  "LibEntryInit.v",
+  "LocalsScoping.v",
+  "InitScopingApi.v",
+  "InitScopingCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = []
+
+[build]
+stage_subdir = "init_scoping"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./init_scoping/"
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["InitScopingCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+InitScopingTypes = "closed"
+GlobalInit = "closed"
+LibEntryInit = "closed"
+LocalsScoping = "closed"
+InitScopingApi = "closed"
+NegativeWitnesses = "closed"
+InitScopingCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "init_scoping_core_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/init_scoping_core_rocq.ml",
+  "extracted/init_scoping_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "init_scoping_core_rocq.mli",
+    "init_scoping_core_rocq.ml",
+    "sig_check.ml",
+    "float_shim_stubs.o",
+    "-cclib",
+    "-lm",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+smoke_ok_substring = "smoke checks passed"
+sig_check_ml = '''
+
+module BigZ = Z
+open Init_scoping_core_rocq
+
+let z = BigZ.of_int
+let check name b = if not b then (Printf.printf "SMOKE FAILURE: %s\n" name; exit 1)
+
+let () =
+  let n = BigZ.to_int init_scoping_exported_ops in
+  check "init_scoping_exported_ops" (n = 44 - 1);
+
+  (* 1. LE vs BE byte encoding of 0x12345678 *)
+  let le = List.map BigZ.to_int (api_encode_int_bytes true (z 4) (z 0x12345678)) in
+  let be = List.map BigZ.to_int (api_encode_int_bytes false (z 4) (z 0x12345678)) in
+  check "le_bytes" (le = [0x78; 0x56; 0x34; 0x12]);
+  check "be_bytes" (be = [0x12; 0x34; 0x56; 0x78]);
+
+  (* 2. Defect #62: union with volatile non-first member *)
+  let u_vol_ty = CTUnion (z 4, CMCons (z 1, CTScalar (z 1, true),
+                    CMCons (z 2, CTQual (false, true, CTScalar (z 4, true)), CMNil))) in
+  let gd_uvol = { gd_base = z 1; gd_size = z 4; gd_type = u_vol_ty;
+                  gd_readonly = false; gd_volatile = false; gd_extern = false;
+                  gd_fc_mutable = false; gd_init = None; gd_has_explicit_init = false } in
+  let st_uvol = api_init_global api_default_cfg gd_uvol api_empty_state in
+  check "bug_62_union_vol" (api_cell_is_top_byte (api_read_byte st_uvol (z 1) (z 0)));
+
+  (* 3. Defect #63: -lib-entry non-const union with const + mutable member *)
+  let u_cst_ty = CTUnion (z 4, CMCons (z 1, CTQual (true, false, CTScalar (z 4, true)),
+                    CMCons (z 2, CTScalar (z 4, true), CMNil))) in
+  let gd_ucst = { gd_base = z 1; gd_size = z 4; gd_type = u_cst_ty;
+                  gd_readonly = false; gd_volatile = false; gd_extern = false;
+                  gd_fc_mutable = false; gd_init = Some (CIInt (z 4, z 42));
+                  gd_has_explicit_init = true } in
+  let st_ucst = api_lib_entry_global api_default_cfg gd_ucst api_empty_state in
+  check "bug_63_union_const" (api_cell_is_top_byte (api_read_byte st_ucst (z 1) (z 0)));
+
+  (* 4. Defect #64: -lib-entry const fc_mutable char array with CIString *)
+  let gd_fcm = { gd_base = z 1; gd_size = z 4; gd_type = CTArray (CTScalar (z 1, true), z 4);
+                 gd_readonly = true; gd_volatile = false; gd_extern = false;
+                 gd_fc_mutable = true; gd_init = Some (CIString ([z 97; z 98; z 99; z 0], z 4));
+                 gd_has_explicit_init = true } in
+  let st_fcm = api_lib_entry_global api_default_cfg gd_fcm api_empty_state in
+  check "bug_64_fc_mutable"
+    (not (api_is_bottom st_fcm) && api_block_is_live st_fcm (z 1)
+     && not (api_block_is_readonly st_fcm (z 1))
+     && api_cell_is_top_byte (api_read_byte st_fcm (z 1) (z 0)));
+
+  (* 5. Defect #65: 3-way special float modes *)
+  check "bug_65_sf_all"
+    (api_float64_allows_nan (api_lib_entry_float64 SFAll)
+     && api_float64_allows_inf (api_lib_entry_float64 SFAll));
+  check "bug_65_sf_nonan"
+    (not (api_float64_allows_nan (api_lib_entry_float64 SFNoNan))
+     && api_float64_allows_inf (api_lib_entry_float64 SFNoNan));
+  check "bug_65_sf_finite"
+    (not (api_float64_allows_nan (api_lib_entry_float64 SFFinite))
+     && not (api_float64_allows_inf (api_lib_entry_float64 SFFinite)));
+
+  (* 6. Defect #67: memset with garbled mix of local address marks escaping on leave_block *)
+  let gd_buf = { gd_base = z 1; gd_size = z 8; gd_type = CTArray (CTScalar (z 1, false), z 8);
+                 gd_readonly = false; gd_volatile = false; gd_extern = false;
+                 gd_fc_mutable = false; gd_init = None; gd_has_explicit_init = false } in
+  let st0 = api_init_global api_default_cfg gd_buf api_empty_state in
+  let (locs, st1) = api_enter_block api_default_cfg [z 4] st0 in
+  let b_loc = fst (List.hd locs) in
+  let st2 = api_memset_bytes (api_bs_singleton (z 1)) (z 0) (z 8)
+              (api_cell_garbled (api_bs_singleton b_loc)) true st1 in
+  let st3 = api_leave_block st2 in
+  check "bug_67_memset_esc" (api_cell_is_escaping (api_read_raw st3 (z 1) (z 0)));
+
+  (* 7. Defect #66: recursive call copy-base reversion in clob + ptr *)
+  let st_r0 = api_init_global api_default_cfg gd_buf api_empty_state in
+  let (outer_locs, st_r1) = api_enter_call api_default_cfg (z 1) [z 4; z 8] st_r0 in
+  let b_ox = fst (List.nth outer_locs 0) in
+  let b_op = fst (List.nth outer_locs 1) in
+  let (inner_locs, st_r2) = api_enter_call api_default_cfg (z 2) [z 4; z 8] st_r1 in
+  let b_cx = fst (List.nth inner_locs 0) in
+  let b_cp = fst (List.nth inner_locs 1) in
+  let st_r3 = api_write_range_strong b_cp (z 0) (z 8) (api_cell_ptr b_cx (z 0)) st_r2 in
+  let st_r4 = api_finalize_recursive_call [(b_ox, b_cx); (b_op, b_cp)] (api_bs_of_list []) st_r3 in
+  check "bug_66_rec_clob" (api_is_clobbered st_r4 b_op);
+  check "bug_66_rec_ptr" (api_cell_mentions_base b_ox (api_read_raw st_r4 b_op (z 0)));
+
+  (* 8. Outer recursive frame stays non-escaping when inner frame exits *)
+  let st_f0 = api_init_global api_default_cfg gd_buf api_empty_state in
+  let (f1_locs, st_f1) = api_enter_call api_default_cfg (z 1) [z 4] st_f0 in
+  let b_outer = fst (List.hd f1_locs) in
+  let st_f2 = api_write_byte_strong (z 1) (z 0) (api_cell_ptr b_outer (z 0)) st_f1 in
+  let (_f2_locs, st_f3) = api_enter_call api_default_cfg (z 2) [z 4] st_f2 in
+  let st_f4 = api_leave_call st_f3 in
+  check "outer_frame_live"
+    (not (api_cell_is_escaping (api_read_raw st_f4 (z 1) (z 0)))
+     && api_cell_mentions_base b_outer (api_read_raw st_f4 (z 1) (z 0)));
+  let st_f5 = api_leave_call st_f4 in
+  check "outer_frame_freed" (api_cell_is_escaping (api_read_raw st_f5 (z 1) (z 0)));
+
+  Printf.printf "API_EXPORTED_OPS=%d\n" n;
+  print_endline "OCaml INIT_SCOPING_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "engine_style"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = false
+diff_report_mode = "engine_style"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "INIT_SCOPING_DIFF_REPORT"
+design_trap_theorems = [
+  "trap_union_padding",
+  "trap_const_volatile_fold",
+  "trap_weak_write_clob_miss",
+  "trap_recursive_frame_aliasing",
+  "trap_be_le_byte_order",
+]
+
+[witnesses.static_witnesses]
+bug_union_volatile_init = "refuted"
+bug_lib_entry_union_const_overwrite = "refuted"
+bug_lib_entry_fc_mutable_strinit_crash = "refuted"
+bug_cvalue_init_float_ignores_special_float = "refuted"
+bug_recursion_clob_base_rename = "refuted"
+bug_memset_drops_clobbered_locals = "refuted"
+
+[witnesses.static_details]
+bug_union_volatile_init = { diff_report_id = "bug_union_volatile_init", refutations = ["refute_buggy_union_volatile_init"], fixed_theorems = ["fixed_union_volatile_init"] }
+bug_lib_entry_union_const_overwrite = { diff_report_id = "bug_lib_entry_union_const_overwrite", refutations = ["refute_buggy_lib_entry_union_const_overwrite"], fixed_theorems = ["fixed_lib_entry_union_const_overwrite"] }
+bug_lib_entry_fc_mutable_strinit_crash = { diff_report_id = "bug_lib_entry_fc_mutable_strinit_crash", refutations = ["refute_buggy_lib_entry_fc_mutable_strinit_crash"], fixed_theorems = ["fixed_lib_entry_fc_mutable_strinit_crash"] }
+bug_cvalue_init_float_ignores_special_float = { diff_report_id = "bug_cvalue_init_float_ignores_special_float", refutations = ["refute_buggy_cvalue_init_float_ignores_special_float"], fixed_theorems = ["fixed_cvalue_init_float_ignores_special_float"] }
+bug_recursion_clob_base_rename = { diff_report_id = "bug_recursion_clob_base_rename", refutations = ["refute_buggy_recursion_clob_base_rename"], fixed_theorems = ["fixed_recursion_clob_base_rename"] }
+bug_memset_drops_clobbered_locals = { diff_report_id = "bug_memset_drops_clobbered_locals", refutations = ["refute_buggy_memset_drops_clobbered_locals"], fixed_theorems = ["fixed_memset_drops_clobbered_locals"] }
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "init_scoping_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_axioms_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witnesses",
+  "design_trap_theorems",
+  "negative_witness_details",
+  "precondition_witnesses",
+  "diff_report",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "init_scoping_build_warning_count"
+extracted_files = [
+  "extracted/init_scoping_core_rocq.ml",
+  "extracted/init_scoping_core_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[report.static_fields]
+zero_axioms_core = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "InitScopingCompCertBridge.v"
+module = "InitScopingCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_memory_and_genv"
+upstream_reference = "coq-compcert 3.18 (compcert.common.Memory, Memdata, Values, Globalenvs, AST, Events; compcert.cfrontend.Ctypes, Clight, ClightBigstep; compcert.lib.Integers, Floats)"

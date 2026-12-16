@@ -1,0 +1,526 @@
+# Declarative Rocq 9.2 verification config for kernel-stdlib-aux-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "kernel-stdlib-aux-verified"
+rocq_files = [
+  "KsaBase.v",
+  "KsaVariadic.v",
+  "KsaAnalysisCore.v",
+  "KsaAnalysis.v",
+  "KsaPrintingCore.v",
+  "KsaPrinting.v",
+  "KsaLibcCore.v",
+  "KsaLibcMath.v",
+  "KsaLibcPosix.v",
+  "NegativeWitnesses.v",
+  "KsaApi.v",
+  "KsaCompCertBridge.v",
+  "Extract.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = true
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 1500
+shims = ["zarith_shim.ml"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = ""
+in_place = false
+jobs = 4
+timeout_seconds = 0
+warning_prefix = "File \"./"
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["KsaCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+KsaBase = "closed"
+KsaVariadic = "closed"
+KsaAnalysisCore = "closed"
+KsaAnalysis = "closed"
+KsaPrintingCore = "closed"
+KsaPrinting = "closed"
+KsaLibcCore = "closed"
+KsaLibcMath = "reals"
+KsaLibcPosix = "closed"
+NegativeWitnesses = "closed"
+KsaApi = "closed"
+KsaCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "kernel_stdlib_aux_core_rocq"
+compare_committed = true
+forbid_rdefinitions = true
+forbid_classical = true
+forbid_float_module = false
+check_diff_parity = false
+alpha_rename_diff = false
+split_module_headers = false
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "extracted/kernel_stdlib_aux_core_rocq.ml",
+  "extracted/kernel_stdlib_aux_core_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "kernel_stdlib_aux_core_rocq.mli",
+    "kernel_stdlib_aux_core_rocq.ml",
+    "sig_check.ml",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+parse_verified_upstream_ops = true
+smoke_ok_substring = "smoke checks passed"
+expected_api_ops = [
+  "api_zone_mem",
+  "api_c_int_in_range",
+  "api_var_scanf_arg_dir",
+  "api_var_scanf_arg_dir_upstream",
+  "api_var_type_scanf_format",
+  "api_var_infer_scanf_spec",
+  "api_var_infer_scanf_spec_upstream",
+  "api_var_static_string",
+  "api_var_static_string_upstream",
+  "api_var_printf_s_precond",
+  "api_var_printf_s_precond_upstream",
+  "api_var_printf_s_precond_plan",
+  "api_var_parse_precision_literal",
+  "api_var_parse_precision_literal_upstream",
+  "api_var_scanf_ensures_init",
+  "api_var_scanf_ensures_init_upstream",
+  "api_var_scanf_init_plan",
+  "api_var_buffer_get",
+  "api_var_buffer_get_upstream",
+  "api_var_parse_scanset",
+  "api_var_parse_scanset_upstream",
+  "api_var_parse_scanf_spec",
+  "api_var_format_of_ikind",
+  "api_var_format_of_ikind_upstream",
+  "api_var_va_start_find_vpar",
+  "api_var_va_start_find_vpar_upstream",
+  "api_var_type_int_lm",
+  "api_var_type_int_lm_upstream",
+  "api_var_funptr_compat",
+  "api_var_funptr_compat_upstream",
+  "api_var_default_arg_promote",
+  "api_var_dispatch_overload",
+  "api_ana_expand_destructors",
+  "api_ana_expand_destructors_upstream",
+  "api_ana_switch_dispatch",
+  "api_ana_may_overlap_lval",
+  "api_ana_may_overlap_lval_upstream",
+  "api_ana_has_unseq_conflict",
+  "api_ana_has_unseq_conflict_upstream",
+  "api_ana_find_offset",
+  "api_ana_find_offset_upstream",
+  "api_ana_struct_size_aligned",
+  "api_ana_service_graph_compute",
+  "api_ana_service_graph_compute_upstream",
+  "api_ana_exn_dispatch",
+  "api_ana_exn_dispatch_upstream",
+  "api_ana_logic_deps_pred",
+  "api_ana_logic_deps_pred_upstream",
+  "api_ana_loop_annot_target",
+  "api_ana_loop_annot_target_upstream",
+  "api_ana_resolve_contract_label",
+  "api_ana_resolve_contract_label_upstream",
+  "api_ana_filecheck_expr",
+  "api_ana_filecheck_stmt",
+  "api_print_c_stmt",
+  "api_print_c_stmt_upstream",
+  "api_parse_c_stmt",
+  "api_print_lterm",
+  "api_print_lterm_upstream",
+  "api_parse_lterm",
+  "api_eval_lterm",
+  "api_elide_if_goto",
+  "api_elide_if_goto_upstream",
+  "api_encode_c_string",
+  "api_encode_asm_string_upstream",
+  "api_decode_c_string",
+  "api_unspec_seq_open",
+  "api_unspec_seq_open_upstream",
+  "api_scan_ghost_comment",
+  "api_needs_lexpr_inner_parens",
+  "api_needs_lexpr_inner_parens_upstream",
+  "api_print_acsl_label",
+  "api_print_acsl_label_upstream",
+  "api_parse_acsl_label",
+  "api_fold_pand_chain",
+  "api_fold_pand_chain_upstream",
+  "api_print_attrparam",
+  "api_print_attrparam_upstream",
+  "api_parse_attrparam",
+  "api_print_c_expr",
+  "api_parse_c_expr",
+  "api_print_acsl_pred",
+  "api_parse_acsl_pred",
+  "api_libc_memset",
+  "api_libc_memset_post",
+  "api_libc_memset_post_upstream",
+  "api_libc_memchr_idx",
+  "api_libc_memchr_idx_upstream",
+  "api_libc_ftell_post",
+  "api_libc_ftell_post_upstream",
+  "api_libc_ungetc_post",
+  "api_libc_ungetc_post_upstream",
+  "api_libc_fgetpos_post",
+  "api_libc_fgetpos_post_upstream",
+  "api_libc_strnlen",
+  "api_libc_strnlen_upstream",
+  "api_libc_strncat_len",
+  "api_libc_strncat_len_upstream",
+  "api_libc_strtod_assigns",
+  "api_libc_strtod_assigns_upstream",
+  "api_libc_strtol_cannot_convert_post",
+  "api_libc_strtol_cannot_convert_post_upstream",
+  "api_libc5_assigns",
+  "api_libc5_assigns_upstream",
+  "api_libc6_assigns",
+  "api_libc6_assigns_upstream",
+  "api_libc_strcasecmp",
+  "api_libc_strcasecmp_upstream",
+  "api_libc_isblank",
+  "api_libc_isblank_upstream",
+  "api_libc_scanf_exec",
+  "api_libc_scanf_exec_upstream",
+  "api_libc_imaxdiv_pre",
+  "api_libc_imaxdiv_pre_upstream",
+  "api_libc_imaxdiv_exec",
+  "api_libc_renameat_pre",
+  "api_libc_renameat_pre_upstream",
+  "api_libc_perror_pre",
+  "api_libc_perror_pre_upstream",
+  "api_math_f64_classify",
+  "api_math_f32_classify",
+  "api_math_frexp_check_post",
+  "api_math_frexp_check_post_upstream",
+  "api_math_frexp_b64_normal_bits",
+  "api_math_fmod_behaviors",
+  "api_math_fmod_behaviors_upstream",
+  "api_math_sqrt_rounded_post",
+  "api_math_sqrt_exact_eq_upstream",
+  "api_math_atan2_assigns",
+  "api_math_atan2_assigns_upstream",
+  "api_math_expf_no_error_guard",
+  "api_math_expf_no_error_guard_upstream",
+  "api_math_powf_finite_guard",
+  "api_math_powf_finite_guard_upstream",
+  "api_math_finite_double",
+  "api_math_finite_double_upstream",
+  "api_math_float_macro_kind",
+  "api_math_float_macro_kind_upstream",
+  "api_fenv_fesetenv",
+  "api_fenv_fesetenv_upstream",
+  "api_fenv_feupdateenv",
+  "api_fenv_feupdateenv_upstream",
+  "api_fenv_fetestexcept",
+  "api_fenv_fetestexcept_upstream",
+  "api_atomic_load",
+  "api_atomic_load_upstream",
+  "api_atomic_store_size",
+  "api_atomic_store_size_upstream",
+  "api_atomic_store_postinc",
+  "api_atomic_store_postinc_upstream",
+  "api_atomic_be_cas_bytes",
+  "api_atomic_be_cas_bytes_upstream",
+  "api_atomic_be_bytes_to_z",
+  "api_atomic_resolve_gcc_sym",
+  "api_atomic_resolve_gcc_sym_upstream",
+  "api_posix_strftime_post",
+  "api_posix_strftime_post_upstream",
+  "api_posix_clock_gettime_post",
+  "api_posix_clock_gettime_post_upstream",
+  "api_posix_timegm_post",
+  "api_posix_timegm_post_upstream",
+  "api_posix_ctime_r_assigns",
+  "api_posix_ctime_r_assigns_upstream",
+  "api_posix_setitimer_post",
+  "api_posix_setitimer_post_upstream",
+  "api_posix_recvmsg_post",
+  "api_posix_recvmsg_post_upstream",
+  "api_posix_accept_assigns",
+  "api_posix_accept_assigns_upstream",
+  "api_posix_getsockname_post",
+  "api_posix_getsockname_post_upstream",
+  "api_posix_recv_post",
+  "api_posix_recv_post_upstream",
+  "api_posix_getaddrinfo_post",
+  "api_posix_getaddrinfo_post_upstream",
+  "api_posix_dup_post",
+  "api_posix_dup_post_upstream",
+  "api_posix_getgroups_assigns",
+  "api_posix_getgroups_assigns_upstream",
+  "api_posix_getopt_assigns",
+  "api_posix_getopt_assigns_upstream",
+  "api_posix_getopt_long_pre",
+  "api_posix_getopt_long_pre_upstream",
+  "api_posix_pthread_cond_wait_post",
+  "api_posix_pthread_cond_wait_post_upstream",
+  "api_posix_pthread_mutex_lock_post",
+  "api_posix_pthread_mutex_lock_post_upstream",
+  "api_posix_pthread_once_assigns",
+  "api_posix_pthread_once_assigns_upstream",
+  "api_posix_pthread_sigmask_post",
+  "api_posix_pthread_sigmask_post_upstream",
+  "api_posix_msgrcv_assigns",
+  "api_posix_msgrcv_assigns_upstream",
+  "api_posix_utimensat_assigns",
+  "api_posix_utimensat_assigns_upstream",
+  "api_posix_waitpid_post",
+  "api_posix_waitpid_post_upstream",
+  "api_posix_sendfile_post",
+  "api_posix_sendfile_post_upstream",
+  "api_posix_pselect_const_pre",
+  "api_posix_pselect_const_pre_upstream",
+  "api_posix_setrlimit_assigns",
+  "api_posix_setrlimit_assigns_upstream",
+]
+api_v_file = "KsaApi.v"
+sig_check_ml = '''
+
+module BigZ = Z
+open Kernel_stdlib_aux_core_rocq
+
+let z = BigZ.of_int
+let z64 s = BigZ.of_string s
+let bs s = List.init (String.length s) (fun i -> z (Char.code s.[i]))
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  (* Base helpers *)
+  check "Base CIKInt range" (api_c_int_in_range CIKInt (z 42));
+  check "Base CIKUChar rejects -1" (not (api_c_int_in_range CIKUChar (z (-1))));
+
+  (* Pillar 1: Variadic (KSA-VAR-04 __int128 crash, KSA-VAR-06 %zd/%tu signedness) *)
+  check "Variadic %zd verified signed long"
+    (api_var_type_int_lm LMz SC_d = Some CIKLong);
+  check "Variadic %zd upstream unsigned long"
+    (api_var_type_int_lm_upstream LMz SC_d = Some CIKULong);
+  check "Variadic %tu verified unsigned long"
+    (api_var_type_int_lm LMt SC_u = Some CIKULong);
+  check "Variadic %tu upstream signed long"
+    (api_var_type_int_lm_upstream LMt SC_u = Some CIKLong);
+  check "Variadic __int128 verified no crash"
+    (match api_var_format_of_ikind CIKInt128 with KErr KErrCrash -> false | _ -> true);
+  check "Variadic __int128 upstream crashes"
+    (api_var_format_of_ikind_upstream CIKInt128 = KErr KErrCrash);
+  check "Variadic #412 printf_s_precond_plan PStar"
+    (api_var_printf_s_precond_plan PStar =
+       VPlanAnd (VPlanOr (VPlanPrecLtZero, VPlanValidReadNStringDyn),
+                 VPlanOr (VPlanPrecGeZero, VPlanValidReadString)));
+  check "Variadic #412 scanf_init_plan %n omits"
+    (api_var_scanf_init_plan true false true (z 0) = (None, z 0));
+  check "Variadic #412 scanf_init_plan guards result"
+    (api_var_scanf_init_plan true false false (z 0) =
+       (Some (VPlanOr (VPlanResLe (z 0), VPlanInitialized)), z 1));
+
+  (* Pillar 2: Analysis (KSA-ANA-02 field faddrof aliasing) *)
+  let lv_field = LVar (z 1, false, OField (z 2, true, true, false, ONoOffset)) in
+  let lv_mem = LMem (z 10, ONoOffset) in
+  check "Analysis verified field faddrof overlaps mem"
+    (api_ana_may_overlap_lval lv_field lv_mem);
+  check "Analysis upstream ignores field faddrof"
+    (not (api_ana_may_overlap_lval_upstream lv_field lv_mem));
+
+  (* Pillar 3: Printing (KSA-PRINT-04 Asm C-escape, KSA-PRINT-05 ghost comment) *)
+  let asm_in = [ z 128; z 65 ] in
+  check "Printing verified C escape roundtrip"
+    (api_decode_c_string (api_encode_c_string asm_in) = KOk asm_in);
+  check "Printing upstream OCaml escape diverges"
+    (api_encode_asm_string_upstream asm_in <> api_encode_c_string asm_in);
+  check "Printing verified ghost unspec_seq emits brace only"
+    (api_unspec_seq_open true true true = bs "{");
+  check "Printing upstream ghost unspec_seq emits comment"
+    (api_unspec_seq_open_upstream true true true = bs "{ /* sequence */");
+
+  (* Pillar 4: Libc Core (KSA-LIBC-CORE-07 isblank('\n'), KSA-LIBC-CORE-08 imaxdiv) *)
+  check "LibcCore verified isblank('\\n') = 0"
+    (BigZ.equal (api_libc_isblank (z 10)) (z 0));
+  check "LibcCore upstream isblank('\\n') <> 0"
+    (not (BigZ.equal (api_libc_isblank_upstream (z 10)) (z 0)));
+  check "LibcCore verified imaxdiv(0, -1) allowed"
+    (api_libc_imaxdiv_pre (z 0) (z (-1)));
+  check "LibcCore upstream imaxdiv(0, -1) rejected"
+    (not (api_libc_imaxdiv_pre_upstream (z 0) (z (-1))));
+
+  (* Pillar 5: Libc Math / Fenv / Atomic (KSA-MATH-05, KSA-FENV-01, KSA-ATOMIC-01) *)
+  let dbl_max_bits = z64 "9218868437227405311" in (* 0x7fefffffffffffff *)
+  check "LibcMath verified __finite(DBL_MAX) = true"
+    (api_math_finite_double dbl_max_bits);
+  check "LibcMath upstream __finite(DBL_MAX) = false"
+    (not (api_math_finite_double_upstream dbl_max_bits));
+  check "LibcMath verified sqrtf(2) half-ulp bracket ok"
+    (api_math_sqrt_rounded_post (z 2) (z 1) (z 11863283) (z 8388608));
+  check "LibcMath verified sqrtf(2)+1ulp rejected"
+    (not (api_math_sqrt_rounded_post (z 2) (z 1) (z 11863284) (z 8388608)));
+  check "LibcFenv verified fetestexcept(hw=7, 0) = 0"
+    (BigZ.equal (api_fenv_fetestexcept (z 7) (z 0)) (z 0));
+  check "LibcFenv upstream fetestexcept(hw=7, 0) <> 0"
+    (not (BigZ.equal (api_fenv_fetestexcept_upstream (z 7) (z 0)) (z 0)));
+  check "LibcAtomic verified store_size uses pointee size"
+    (BigZ.equal (api_atomic_store_size (z 8) (z 1)) (z 1));
+  check "LibcAtomic upstream store_size uses pointer size"
+    (BigZ.equal (api_atomic_store_size_upstream (z 8) (z 1)) (z 8));
+
+  (* Pillar 6: Libc POSIX (KSA-POSIX-01 strftime, KSA-POSIX-03 dup) *)
+  check "LibcPosix verified strftime(max=0, res=0) ok"
+    (api_posix_strftime_post (z 0) (z 0));
+  check "LibcPosix upstream strftime(max=0, res=0) false"
+    (not (api_posix_strftime_post_upstream (z 0) (z 0)));
+  check "LibcPosix verified dup(fildes=5 -> res=3) ok"
+    (api_posix_dup_post (z 3));
+  check "LibcPosix upstream dup(fildes=5 -> res=3) false"
+    (not (api_posix_dup_post_upstream (z 5) (z 3)));
+
+  ignore (bs "ok");
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml KERNEL_STDLIB_AUX_CORE interface + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_buggy_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "live_defects"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "KSA_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v2"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "ksa_build_warning_count",
+  "admitted_count",
+  "section_scoped_declarations",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "zero_rdefinitions_extracted",
+  "zero_classical_extracted",
+  "shim_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "verified_operations_count",
+  "upstream_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extracted_files",
+]
+warning_count_key = "ksa_build_warning_count"
+extracted_files = [
+  "extracted/kernel_stdlib_aux_core_rocq.ml",
+  "extracted/kernel_stdlib_aux_core_rocq.mli",
+  "zarith_shim.ml",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "KsaCompCertBridge.v"
+module = "KsaCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_kernel_stdlib_aux"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Coqlib,Maps,Integers,Floats}, compcert.common.{AST,Values,Memdata,Memory,Events}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}) and Flocq 4.2.2 (Core, IEEE754.Binary, IEEE754.Bits)"

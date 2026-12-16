@@ -1,0 +1,437 @@
+# Declarative Rocq 9.2 verification config for symbolic-locs-verified.
+# Executed by tools/verify/run_verify.py (Python 3 stdlib only).
+
+[stage]
+name = "symbolic-locs-verified"
+rocq_files = [
+  "SymLocTypes.v",
+  "SymLocState.v",
+  "SymLocDomain.v",
+  "SymLocsCexp.v",
+  "SymLocApi.v",
+  "SymLocCompCertBridge.v",
+  "NegativeWitnesses.v",
+  "Extract.v",
+  "ExtractDiff.v",
+]
+write_failure_report = true
+
+[hygiene]
+check_exact_v_files = true
+strip_comments = true
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
+allow_section_scoped = false
+check_cr = true
+check_tab = true
+check_ascii = true
+max_lines = 0
+shims = ["zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c"]
+shim_ref_dir = "../../fval-verified/rocq"
+check_scripts = ["verify.sh"]
+
+[build]
+stage_subdir = "symlocs"
+in_place = false
+jobs = 0
+timeout_seconds = 0
+warning_prefix = "File \"./symlocs/"
+
+[[build.deps]]
+dir = "../../hptmap-verified/rocq"
+subdir = "hptmap"
+env_var = "HPTMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../ival-verified/rocq"
+subdir = "ival"
+env_var = "IVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../fval-verified/rocq"
+subdir = "fval"
+env_var = "FVAL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../offsetmap-verified/rocq"
+subdir = "offsetmap"
+env_var = "OFFSETMAP_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../cvalue-verified/rocq"
+subdir = "cvalue"
+env_var = "CVALUE_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[[build.deps]]
+dir = "../../model-verified/rocq"
+subdir = "model"
+env_var = "MODEL_ROCQ_DIR"
+exclude = ["Extract.v", "ExtractDiff.v"]
+
+[assumptions]
+mode = "three_class"
+include_corollary = false
+audit_all_statements = false
+sort_assumption_lists = false
+count_theorems_unstripped = false
+count_lemmas_unstripped = false
+strict_directive_match = true
+allowed_reals_axioms = [
+  "ClassicalDedekindReals.sig_forall_dec",
+  "ClassicalDedekindReals.sig_not_dec",
+  "Classical_Prop.classic",
+  "FunctionalExtensionality.functional_extensionality_dep",
+]
+upstream_compcert_parameters = ["Events.external_functions_sem", "Events.inline_assembly_sem"]
+core_exempt_modules = ["SymLocCompCertBridge"]
+core_check_mode = "compcert_only"
+
+[assumptions.file_max_class]
+SymLocTypes = "reals"
+SymLocState = "reals"
+SymLocDomain = "reals"
+SymLocsCexp = "reals"
+SymLocApi = "reals"
+NegativeWitnesses = "reals"
+SymLocCompCertBridge = "reals_compcert"
+
+[extraction]
+core_module = "symbolic_locs_core_rocq"
+diff_module = "symbolic_locs_diff_rocq"
+compare_committed = true
+forbid_rdefinitions = false
+forbid_classical = false
+forbid_float_module = false
+check_diff_parity = true
+alpha_rename_diff = false
+split_module_headers = true
+include_all_extraction = false
+ocaml_loc_files = [
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+  "extracted/symbolic_locs_core_rocq.ml",
+  "extracted/symbolic_locs_core_rocq.mli",
+  "extracted/symbolic_locs_diff_rocq.ml",
+  "extracted/symbolic_locs_diff_rocq.mli",
+]
+
+[ocaml]
+compile_commands = [
+  [
+    "gcc",
+    "-std=c99",
+    "-O2",
+    "-fPIC",
+    "-frounding-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "${OCAML_INC}",
+    "-c",
+    "float_shim_stubs.c",
+    "-o",
+    "float_shim_stubs.o",
+  ],
+  [
+    "ocamlfind",
+    "ocamlopt",
+    "-package",
+    "zarith",
+    "-linkpkg",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "symbolic_locs_core_rocq.mli",
+    "symbolic_locs_core_rocq.ml",
+    "symbolic_locs_diff_rocq.mli",
+    "symbolic_locs_diff_rocq.ml",
+    "sig_check.ml",
+    "float_shim_stubs.o",
+    "-cclib",
+    "-lm",
+    "-o",
+    "sig_check",
+  ],
+]
+run_binaries = ["./sig_check"]
+parse_exported_ops = true
+exported_ops_from_parity = "diff_operations"
+smoke_ok_substring = "smoke checks passed"
+mli_module = "symbolic_locs_diff_rocq"
+sig_check_ml = '''
+module type SYMBOLIC_LOCS_CORE = sig
+  open Symbolic_locs_core_rocq
+  val sym_expr_hash : sym_expr -> Zarith_shim.z
+  val aval_eqb : cval -> cval -> bool
+  val zone_eqb : zone -> zone -> bool
+  val klist_eqb : sym_expr list -> sym_expr list -> bool
+  val bkt_eqb : ('a1 -> 'a1 -> bool) -> (sym_expr * 'a1) list -> (sym_expr * 'a1) list -> bool
+  val api_sym_expr_eqb : sym_expr -> sym_expr -> bool
+  val api_zone_bottom : zone
+  val api_top : sl_state
+  val api_empty : sl_state
+  val api_narrow : sl_state -> sl_state -> sl_state
+  val api_entry : sym_expr -> cval -> zone -> val_entry
+  val api_interesting_exp : (sym_expr -> bool) -> (sym_expr -> bool) -> sym_expr -> bool
+  val api_is_included_hc : sl_hc_hooks -> sl_state -> sl_state -> bool
+  val api_update_hc : sl_hc_hooks -> val_entry list -> sl_state -> sl_state
+  val api_assume_hc : sl_hc_hooks -> val_entry list -> sl_state -> sl_state
+  val api_assign_lval_hc :
+    sl_hc_hooks -> val_entry list -> sym_expr option -> zone -> zone -> cval option -> bool -> bool ->
+    bool -> sl_state -> sl_state
+  val api_logic_assign_dispatch_hc :
+    sl_hc_hooks -> bool -> Zarith_shim.z list option -> zone -> sl_state -> sl_state
+  val api_enter_scope_hc : sl_hc_hooks -> Zarith_shim.z list -> sl_state -> sl_state
+  val api_leave_scope_hc : sl_hc_hooks -> Zarith_shim.z list -> sl_state -> sl_state
+  val api_overwrite_hc : sl_hc_hooks -> Zarith_shim.z list -> sl_state -> sl_state
+  val api_start_call_hc :
+    sl_hc_hooks -> val_entry list -> Zarith_shim.z list option -> sl_state -> sl_state
+  val api_finalize_call_hc : sl_hc_hooks -> Zarith_shim.z list option -> sl_state -> sl_state
+  val api_filter_hc : sl_hc_hooks -> Zarith_shim.z list -> sl_state -> sl_state
+  val api_reuse_hc : sl_hc_hooks -> Zarith_shim.z list -> sl_state -> sl_state -> sl_state
+  val api_lower_cexp_tagged : sl_cexp -> (sym_expr * (sym_expr * Zarith_shim.z) list) option
+  val api_lower_cexp : sl_cexp -> sym_expr option
+  val api_lower_clval : sl_clval -> sym_expr option
+  val api_zone_of_bit_entries :
+    (Zarith_shim.z * (Zarith_shim.z * Zarith_shim.z) list option) list -> zone
+  val api_values_sorted : sl_state -> (sym_expr * cval) list
+  val api_join_hc_fast :
+    sl_hc_hooks -> (sl_state -> sl_state -> bool) -> Zarith_shim.z -> sl_state -> sl_state -> sl_state
+  val api_widen_hc_fast :
+    sl_hc_hooks -> (sl_state -> sl_state -> bool) -> Zarith_shim.z -> Zarith_shim.z list -> sl_state ->
+    sl_state -> sl_state
+  val api_expr_fkind : sym_expr -> bool option
+  val api_extract_opt : sym_expr option -> sl_state -> cval option
+  val api_zone_top : zone
+end
+
+(* What Frama-C links: the 34 values of Extract.v. *)
+module Core_check : SYMBOLIC_LOCS_CORE = Symbolic_locs_core_rocq
+
+(* Symbolic_locs_diff_rocq defines its own modules Z, Pos, ...: alias Zarith before
+   opening it. *)
+module BigZ = Z
+
+open Symbolic_locs_diff_rocq
+
+let z = BigZ.of_int
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let () =
+  let ptr = api_ty_ptr in
+  let i32 = api_ty_int (z 32) true in
+  let t = api_elvar (z 3) ptr false in
+  let p = api_elvar (z 4) ptr false in
+  let deref = api_elmem p i32 false in
+  let zt = api_zone_base (z 3) in
+  let z1 = api_zone_base (z 1) in
+  let z4 = api_zone_base (z 4) in
+  let zderef = api_zone_join z1 z4 in
+  let sc = z 8 in
+  let px = api_aval_ptr (z 1) (z 0) in
+  let py = api_aval_ptr (z 2) (z 0) in
+  let seven = api_aval_int (z 7) in
+
+  (* 1. State and lattice *)
+  let s_tx = api_add_key t px zt api_top in
+  check "find after add" (api_find t s_tx = Some px);
+  check "top has no key" (api_find t api_top = None);
+  check "kill removes the key" (api_find t (api_kill zt s_tx) = None);
+  check "kill elsewhere keeps the key" (api_find t (api_kill (api_zone_base (z 9)) s_tx) = Some px);
+  check "volatile key rejected"
+    (BigZ.equal (api_cardinal (api_add_key (api_elvar (z 3) ptr true) seven zt api_top)) BigZ.zero);
+  check "join keeps common keys" (api_find t (api_join sc s_tx s_tx) = Some px);
+  check "join drops one-sided keys" (api_find t (api_join sc s_tx api_top) = None);
+  check "is_included" (api_is_included s_tx api_top && not (api_is_included api_top s_tx));
+  check "narrow is the first argument" (api_find t (api_narrow s_tx api_top) = Some px);
+
+  (* 2. Mem_exec replay: stale key (upstream) and merge abort (upstream) *)
+  let prev = api_filter [ z 1 ] s_tx in
+  check "memexec_stale_reuse: upstream keeps the stale key"
+    (match api_reuse_upstream [ z 1 ] api_top prev with
+     | Some s -> api_find t s = Some px
+     | None -> false);
+  check "memexec_stale_reuse: fixed drops the key" (api_find t (api_reuse [ z 1 ] api_top prev) = None);
+  let cur = api_add_key t py zt api_top in
+  check "memexec_merge_crash: upstream aborts" (api_reuse_upstream [ z 1 ] cur prev = None);
+  check "memexec_merge_crash: fixed keeps the current binding"
+    (api_find t (api_reuse [ z 1 ] cur prev) = Some py);
+
+  (* 3. free *)
+  check "free_dangling: upstream keeps the key" (api_find t (api_free_upstream [ z 1 ] s_tx) = Some px);
+  check "free_dangling: fixed drops the key" (api_find t (api_free [ z 1 ] s_tx) = None);
+
+  (* 4. Recursion and scopes *)
+  let s_d = api_add_key deref seven zderef api_top in
+  let rb = Some [ z 1; z 2 ] in
+  check "recursive_finalize_stale: upstream keeps the key"
+    (api_find deref (api_finalize_call_upstream rb s_d) = Some seven);
+  check "recursive_finalize_stale: fixed drops the key" (api_find deref (api_finalize_call rb s_d) = None);
+  check "recursive_start_stale: upstream keeps the key"
+    (api_find deref (api_start_call_upstream [] rb s_d) = Some seven);
+  check "recursive_start_stale: fixed drops the key" (api_find deref (api_start_call [] rb s_d) = None);
+  check "leave_scope_syntactic: upstream keeps the key"
+    (api_find deref (api_leave_scope_upstream [ z 1 ] s_d) = Some seven);
+  check "leave_scope_syntactic: fixed drops the key" (api_find deref (api_leave_scope [ z 1 ] s_d) = None);
+  check "non-recursive finalize is the identity" (api_find deref (api_finalize_call None s_d) = Some seven);
+
+  (* 5. Assignment *)
+  check "assign_self_reference: not recorded"
+    (api_find deref (api_store_value deref z4 z4 seven false api_top) = None);
+  check "weak assignment recorded" (api_find deref (api_store_value deref z1 z4 seven false api_top) = Some seven);
+  check "exact assignment not recorded" (api_find deref (api_store_value deref z1 z4 seven true api_top) = None);
+  check "volatile assignment only invalidates"
+    (api_find t (api_assign [] t zt api_zone_bottom (Some seven) false true true s_tx) = None);
+  check "update binds the valuation" (api_find t (api_update [ api_entry t px zt ] api_top) = Some px);
+
+  (* 6. Concrete semantics *)
+  check "3-bit unsigned bitfield wraps" (BigZ.equal (api_wrap_int (z 9) (z 3) false) (z 1));
+  check "5-bit signed bitfield wraps" (BigZ.equal (api_wrap_int (z 17) (z 5) true) (z (-15)));
+  let st =
+    api_mem_make [ ((z 4, z 0), api_conc_ptr (z 1) (z 0)); ((z 1, z 0), api_conc_int (z 7)) ] []
+  in
+  check "raw_eval reads through a pointer"
+    (match api_raw_eval st deref with
+     | Some c -> api_conc_view c = (z 0, (z 7, z 0))
+     | None -> false);
+  check "raw_eval fails on a dead base" (api_raw_eval (api_mem_kill [ z 1 ] st) deref = None);
+  check "eval_addr" (api_eval_addr st deref = Some (z 1, z 0));
+  let pz = api_conc_view (api_conc_float BigZ.zero true) in
+  let nz = api_conc_view (api_conc_float (BigZ.shift_left BigZ.one 63) true) in
+  check "binary64 signed zeros are distinct" (pz <> nz);
+  let pz32 = api_conc_view (api_conc_float BigZ.zero false) in
+  let nz32 = api_conc_view (api_conc_float (BigZ.shift_left BigZ.one 31) false) in
+  check "binary32 signed zeros are distinct" (pz32 <> nz32);
+
+  ignore Core_check.api_empty;
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("FRAMA_C_FACING_OPS=" ^ string_of_int 34);
+  print_endline "OCaml SYMBOLIC_LOCS_CORE and SYMBOLIC_LOCS_DIFF interfaces + smoke checks passed."
+'''
+
+[witnesses]
+mode = "witness_tags"
+refute_prefix = "refute_"
+require_no_compcert_params = true
+check_refutation_negation = true
+diff_report_mode = "part_d"
+diff_report_path = "../diff/diff_report.json"
+diff_report_env_var = "SYMBOLIC_LOCS_DIFF_REPORT"
+
+[witnesses.classes]
+bug = "defect confirmed on live Frama-C by the differential probe"
+design = "design assumption or latent defect, proved on the model only, not shown reachable"
+precond = "documented precondition (guard of the source), total answer of the model"
+cand = "rejected candidate"
+
+[report]
+schema = "standard_v1"
+key_order = [
+  "track",
+  "tool",
+  "status",
+  "gates",
+  "gates_passed",
+  "rocq_version",
+  "ocaml_version",
+  "build_time_seconds",
+  "symbolic_locs_build_warning_count",
+  "admitted_count",
+  "zero_custom_axioms",
+  "zero_compcert_parameters_core",
+  "zero_obj_magic",
+  "zero_assert_false",
+  "zero_physical_equality",
+  "zero_mutable_refs",
+  "shims_identical_to_fval",
+  "shim_sha256",
+  "extraction_identical_to_committed",
+  "extracted_sha256",
+  "exported_operations_count",
+  "assumptions_checked",
+  "closed_under_global_context_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "allowed_stdlib_reals_axioms",
+  "upstream_compcert_parameters",
+  "unexpected_axioms",
+  "assumption_file_max_class",
+  "assumption_class_counts_by_file",
+  "closed_under_global_context_theorems",
+  "stdlib_reals_only_theorems",
+  "stdlib_reals_and_compcert_theorems",
+  "theorem_count",
+  "lemma_count",
+  "total_proved_statements",
+  "theorems_by_file",
+  "lemmas_by_file",
+  "rocq_loc_total",
+  "rocq_loc_by_file",
+  "ocaml_loc",
+  "negative_witness_classes",
+  "negative_witness_count",
+  "negative_witness_ids_by_class",
+  "negative_witnesses",
+  "diff_report",
+  "notes",
+  "compcert_bridge",
+  "composition",
+  "ocaml_compile_ok",
+  "signature_check_ok",
+  "smoke_test_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
+  "extracted_files",
+]
+warning_count_key = "symbolic_locs_build_warning_count"
+extracted_files = [
+  "extracted/symbolic_locs_core_rocq.ml",
+  "extracted/symbolic_locs_core_rocq.mli",
+  "extracted/symbolic_locs_diff_rocq.ml",
+  "extracted/symbolic_locs_diff_rocq.mli",
+  "zarith_shim.ml",
+  "float_shim.ml",
+  "float_shim_stubs.c",
+]
+include_composition = true
+composition_include_siblings = true
+
+[[report.bridges]]
+report_key = "compcert_bridge"
+file = "SymLocCompCertBridge.v"
+module = "SymLocCompCertBridge"
+key_order = [
+  "mode",
+  "upstream_reference",
+  "bridge_theorem_count",
+  "bridge_lemma_count",
+  "closed_count",
+  "stdlib_reals_only_count",
+  "stdlib_reals_and_compcert_count",
+  "compcert_parameter_theorems",
+  "theorems_naming_exec_stmt_in_statement",
+  "theorems_naming_eval_expr_in_statement_count",
+  "zero_custom_axioms",
+]
+
+[report.bridges.static_fields]
+mode = "upstream_coq_compcert_3_18_clight_bigstep"
+upstream_reference = "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})"
+theorems_naming_exec_stmt_in_statement = [
+  "SymLocCompCertBridge.bridge_sassign_frame",
+  "SymLocCompCertBridge.bridge_stmt_sassign",
+  "SymLocCompCertBridge.bridge_example1_constant_propagation",
+  "SymLocCompCertBridge.bridge_example2_memory_sassign",
+  "SymLocCompCertBridge.bridge_example3_lookup_after_loop",
+]
+theorems_naming_eval_expr_in_statement_count = 12
