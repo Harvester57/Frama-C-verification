@@ -17,18 +17,29 @@ if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
 import analyze_bench  # noqa: E402
+import train_heuristics  # noqa: E402
 from domain_heuristics import (  # noqa: E402
     CANDIDATE_DOMAINS,
+    CIL_FUNCTION_FEATURE_NAMES,
     DomainEvalRecord,
     analyze_domain_sweep_anomalies,
+    build_feature_dump_command,
+    build_training_dataset,
     canonical_domain_subset,
     classify_domain_anomaly,
     compute_pareto_frontier,
     cost_aware_decremental_search,
     cost_aware_incremental_search,
+    export_training_dataset,
     extract_ocaml_backtrace,
     format_eva_domains_flag,
+    format_eva_domains_function_flag,
+    label_target_per_function,
+    load_training_dataset,
     minimize_failure_subset,
+    parse_eva_alarms_by_function,
+    prioritize_functions_for_labeling,
+    should_accept_domain_activation,
 )
 
 PROBE_REPORT_PATH = BENCH_DIR / "reports" / "domain_heuristics_probe_report.json"
@@ -277,3 +288,297 @@ def test_committed_probe_report_schema_if_present() -> None:
         assert tgt["baseline"]["succeeded"] is True
         assert "decremental" in tgt["searches"]
         assert len(tgt["pareto_frontier"]) >= 1
+
+
+def _make_feature_entry(
+    name: str,
+    *,
+    callees: list[str] | None = None,
+    callers: list[str] | None = None,
+    overrides: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    feats = {k: 0.0 for k in CIL_FUNCTION_FEATURE_NAMES}
+    feats["stmt_count"] = 20.0
+    feats["cyclomatic_complexity"] = 3.0
+    if overrides:
+        feats.update(overrides)
+    return {
+        "name": name,
+        "kf_id": abs(hash(name)) % 10000,
+        "file": f"{name}.c",
+        "line": 10,
+        "is_entry_point": name == "main",
+        "callees": list(callees or []),
+        "callers": list(callers or []),
+        "features": feats,
+        "feature_vector": [feats[k] for k in CIL_FUNCTION_FEATURE_NAMES],
+        "loops": [],
+        "branches": [],
+    }
+
+
+def test_per_function_flag_formatting_and_eva_log_parsing() -> None:
+    flag_v = format_eva_domains_function_flag(
+        {"matrix_sum": ("cvalue", "multidim", "gauges"), "bit_mix": ("bitwise",)},
+        mode="verified",
+    )
+    assert flag_v == "verified-bitwise:bit_mix,verified-gauges:matrix_sum,verified-multidim:matrix_sum"
+    flag_u = format_eva_domains_function_flag({"ptr_fn": ("symbolic-locs",)}, mode="vanilla")
+    assert flag_u == "symbolic-locations:ptr_fn"
+
+    cmd = build_feature_dump_command(["frama-c", "foo.c"], "/tmp/f.json")
+    assert cmd[-4:] == ["-verified-heuristic-mode", "off", "-verified-heuristic-dump-features", "/tmp/f.json"]
+
+    log = (
+        "[eva] computing for function main\n"
+        "[eva] computing for function matrix_sum\n"
+        "[eva:alarm] foo.c:11: Warning: signed overflow.\n"
+        "[eva:alarm] foo.c:12: Warning: out of bounds.\n"
+        "[eva] Done for function matrix_sum\n"
+        "[eva:alarm] foo.c:49: Warning: signed overflow.\n"
+        "[eva] Done for function main\n"
+    )
+    assert parse_eva_alarms_by_function(log) == {"matrix_sum": 2, "main": 1}
+
+
+def test_callgraph_prioritization_orders_alarmed_and_feeding_neighbors() -> None:
+    payload = {
+        "functions": [
+            _make_feature_entry("isolated_big", overrides={"stmt_count": 500.0}),
+            _make_feature_entry("helper_leaf", callers=["mid_fn"], overrides={"stmt_count": 15.0}),
+            _make_feature_entry("mid_fn", callees=["helper_leaf"], callers=["alarmed_fn"]),
+            _make_feature_entry("alarmed_fn", callees=["mid_fn"], callers=["main"]),
+            _make_feature_entry("main", callees=["alarmed_fn"]),
+        ]
+    }
+    ordered = prioritize_functions_for_labeling(
+        payload,
+        {"alarmed_fn": 3},
+        max_callgraph_hops=2,
+    )
+    names = [f["name"] for f in ordered]
+    assert names[0] == "alarmed_fn"
+    assert ordered[0]["callgraph_hop"] == 0
+    assert set(names[1:3]) == {"main", "mid_fn"}
+    assert names[3] == "helper_leaf"
+    assert ordered[3]["callgraph_hop"] == 2
+    assert "isolated_big" not in names
+
+
+def test_section_31_acceptance_objective_and_oracle_coverage_guard() -> None:
+    base = _rec(("cvalue",), wall_s=1.0, alarms=10, stmts=100)
+    cur = base
+
+    # Wall budget violation rejected.
+    slow = _rec(("cvalue", "multidim"), wall_s=12.0, alarms=2, stmts=100)
+    ok, reason, _ = should_accept_domain_activation(base, cur, slow, max_wall_s=10.0)
+    assert not ok and reason == "exceeded_wall_budget"
+
+    # Rate threshold: 2 alarms / 5s = 0.4 < 1.0 rejected; 2 alarms / 1s = 2.0 >= 1.0 accepted.
+    low_rate = _rec(("cvalue", "octagon"), wall_s=6.0, alarms=8, stmts=100)
+    ok, reason, _ = should_accept_domain_activation(base, cur, low_rate, min_alarms_per_second=1.0)
+    assert not ok and reason == "below_min_alarms_per_second"
+    good_rate = _rec(("cvalue", "gauges"), wall_s=2.0, alarms=8, stmts=100)
+    ok, reason, _ = should_accept_domain_activation(base, cur, good_rate, min_alarms_per_second=1.0)
+    assert ok and reason == "accepted_rate_threshold"
+
+    # Coverage drop + alarm drop blocked without oracle or with unconfirmed oracle.
+    cov_drop = _rec(("cvalue", "equality"), wall_s=1.2, alarms=4, stmts=75)
+    ok, reason, _ = should_accept_domain_activation(base, cur, cov_drop, guard_coverage=True)
+    assert not ok and reason == "blocked_by_coverage_drop_guard"
+
+    ok, reason, ov = should_accept_domain_activation(
+        base,
+        cur,
+        cov_drop,
+        guard_coverage=True,
+        concrete_oracle_fn=lambda: {"ub_free_run": True, "dead_path_confirmed": False},
+    )
+    assert not ok and not ov and "oracle_unconfirmed" in reason
+
+    ok, reason, ov = should_accept_domain_activation(
+        base,
+        cur,
+        cov_drop,
+        guard_coverage=True,
+        concrete_oracle_fn=lambda: {"ub_free_run": True, "dead_path_confirmed": True},
+    )
+    assert ok and ov
+
+
+def test_per_function_labeling_and_dataset_export_roundtrip(tmp_path: pathlib.Path) -> None:
+    payload = {
+        "functions": [
+            _make_feature_entry(
+                "matrix_sum",
+                callers=["main"],
+                overrides={"array_subscripts_multid": 4.0, "const_bounded_loops": 2.0, "affine_iv_candidates": 2.0},
+            ),
+            _make_feature_entry(
+                "rec_fn",
+                callers=["main"],
+                callees=["rec_fn"],
+                overrides={"array_subscripts_multid": 2.0, "is_recursive": 1.0},
+            ),
+            _make_feature_entry(
+                "bit_fn", callers=["main"], overrides={"bitwise_op_count": 12.0, "bitwise_density": 0.4}
+            ),
+        ]
+    }
+
+    def _eval_assign(assign: dict[str, tuple[str, ...]] | Any) -> DomainEvalRecord:
+        alarms = 12
+        wall = 1.0
+        stmts = 100
+        if "multidim" in assign.get("matrix_sum", ()):
+            alarms -= 4
+            wall += 0.4
+        if "gauges" in assign.get("matrix_sum", ()):
+            alarms -= 2
+            wall += 0.2
+        if "equality" in assign.get("matrix_sum", ()):
+            # Simulate unsound coverage drop -> must be blocked by guard.
+            alarms -= 3
+            stmts = 70
+            wall += 0.1
+        if "bitwise" in assign.get("bit_fn", ()):
+            alarms -= 3
+            wall += 0.2
+        if "multidim" in assign.get("rec_fn", ()):
+            return _rec(("cvalue", "multidim"), exit_code=1, wall_s=0.5, alarms=0, stmts=None, exc="User_error")
+        doms = ["cvalue"] + [d for ds in assign.values() for d in ds]
+        return _rec(tuple(doms), wall_s=wall, alarms=alarms, stmts=stmts)
+
+    res = label_target_per_function(
+        target_id="t_demo",
+        project_id="proj_demo",
+        feature_payload=payload,
+        baseline_alarms_by_func={"matrix_sum": 6, "bit_fn": 3, "rec_fn": 3},
+        eval_assignment_fn=_eval_assign,
+        cost_weight=0.5,
+        guard_coverage=True,
+    )
+    assert res.selected_assignments["matrix_sum"] == ("gauges", "multidim")
+    assert res.selected_assignments["bit_fn"] == ("bitwise",)
+    assert "rec_fn" not in res.selected_assignments
+    by_fn = {fl.function_name: fl for fl in res.function_labels}
+    assert "equality" in by_fn["matrix_sum"].coverage_guarded_domains
+    assert any(s["reason"] == "skipped_recursive_multidim_gate" for s in by_fn["rec_fn"].steps)
+    assert "verified-multidim:matrix_sum" in res.eva_domains_function_flag
+
+    ds = build_training_dataset({"t_demo": payload}, {"t_demo": res})
+    out_file = export_training_dataset(ds, tmp_path / "dataset.json")
+    assert b"\r\n" not in out_file.read_bytes()
+    loaded = load_training_dataset(out_file)
+    assert loaded["sample_count"] == 3
+    assert len(loaded["samples"][0]["feature_vector"]) == len(CIL_FUNCTION_FEATURE_NAMES)
+
+
+def _synthetic_cross_project_samples() -> list[dict[str, Any]]:
+    samples: list[dict[str, Any]] = []
+    for proj_idx in range(6):
+        proj = f"project_{proj_idx}"
+        for fn_idx in range(6):
+            is_bit = fn_idx % 2 == 0
+            is_md = fn_idx % 3 == 0
+            is_rec = fn_idx == 5
+            feats = {k: 0.0 for k in CIL_FUNCTION_FEATURE_NAMES}
+            feats["stmt_count"] = float(20 + 10 * fn_idx + proj_idx)
+            feats["bitwise_op_count"] = 14.0 if is_bit else 0.0
+            feats["bitwise_density"] = 0.35 if is_bit else 0.01
+            feats["array_subscripts_multid"] = 3.0 if is_md else 0.0
+            feats["const_bounded_loops"] = 2.0 if is_md else 0.0
+            feats["is_recursive"] = 1.0 if is_rec else 0.0
+            feats["affine_iv_candidates"] = 2.0 if is_md else 0.0
+            feats["loop_count"] = 2.0 if is_md else 0.0
+            labels = {d: 0 for d in CANDIDATE_DOMAINS}
+            if is_bit:
+                labels["bitwise"] = 1
+            if is_md and not is_rec:
+                labels["multidim"] = 1
+                labels["gauges"] = 1
+            samples.append(
+                {
+                    "target_id": f"{proj}_t{fn_idx // 3}",
+                    "project_id": proj,
+                    "function_name": f"fn_{proj_idx}_{fn_idx}",
+                    "features": feats,
+                    "feature_vector": [feats[k] for k in CIL_FUNCTION_FEATURE_NAMES],
+                    "labels": labels,
+                }
+            )
+    return samples
+
+
+def test_cross_project_splits_have_zero_project_leakage() -> None:
+    samples = _synthetic_cross_project_samples()
+    train_s, test_s = train_heuristics.cross_project_train_test_split(samples, test_fraction=0.33, seed=7)
+    train_projs = {s["project_id"] for s in train_s}
+    test_projs = {s["project_id"] for s in test_s}
+    assert train_projs and test_projs
+    assert train_projs.isdisjoint(test_projs)
+    assert len(train_s) + len(test_s) == len(samples)
+
+    folds = train_heuristics.cross_project_kfold_splits(samples, n_folds=3, seed=7)
+    assert len(folds) == 3
+    seen_test_projs: set[str] = set()
+    for tr, te in folds:
+        tr_p = {s["project_id"] for s in tr}
+        te_p = {s["project_id"] for s in te}
+        assert tr_p.isdisjoint(te_p)
+        seen_test_projs.update(te_p)
+    assert seen_test_projs == {f"project_{i}" for i in range(6)}
+
+    with pytest.raises(ValueError):
+        train_heuristics.cross_project_train_test_split([samples[0]], test_fraction=0.25)
+
+
+def test_gbdt_training_cv_and_deterministic_ocaml_codegen(tmp_path: pathlib.Path) -> None:
+    samples = _synthetic_cross_project_samples()
+    cv = train_heuristics.evaluate_cross_project(samples, n_folds=3, seed=42, n_estimators=8, max_depth=2)
+    assert cv["gbdt"]["micro_f1"] >= 0.90
+    assert cv["linear_baseline"]["micro_f1"] >= 0.85
+
+    heads_a = train_heuristics.train_gbdt_ensemble(samples, n_estimators=6, max_depth=2)
+    heads_b = train_heuristics.train_gbdt_ensemble(samples, n_estimators=6, max_depth=2)
+    ocaml_a = train_heuristics.emit_ocaml_gbdt_section(heads_a, model_version="test-v1")
+    ocaml_b = train_heuristics.emit_ocaml_gbdt_section(heads_b, model_version="test-v1")
+    assert ocaml_a == ocaml_b
+    assert train_heuristics.BEGIN_MARKER in ocaml_a
+    assert train_heuristics.END_MARKER in ocaml_a
+    assert "head_domain = Bitwise;" in ocaml_a
+    assert "head_domain = Multidim;" in ocaml_a
+
+    # Verify splicing into a copy of heuristic_model.ml preserves surrounding code and LF endings.
+    src_model = REPO_ROOT / "dropin-integration" / "eva_plugins" / "verified_heuristics" / "heuristic_model.ml"
+    dst_model = tmp_path / "heuristic_model.ml"
+    dst_model.write_bytes(src_model.read_bytes())
+    train_heuristics.splice_ocaml_model(dst_model, ocaml_a)
+    raw = dst_model.read_bytes()
+    assert b"\r\n" not in raw
+    text = raw.decode("utf-8")
+    assert 'let tier1_model_version : string = "test-v1"' in text
+    assert "let predict_file" in text
+
+
+def test_ocaml_feature_names_and_notes_hygiene() -> None:
+    vh_dir = REPO_ROOT / "dropin-integration" / "eva_plugins" / "verified_heuristics"
+    cil_ml = (vh_dir / "cil_features.ml").read_text(encoding="utf-8")
+    for fname in CIL_FUNCTION_FEATURE_NAMES:
+        assert f'"{fname}"' in cil_ml, f"feature {fname} missing from cil_features.ml"
+
+    for fname in ("cil_features.ml", "heuristic_model.ml", "verified_heuristics.ml", "NOTES.md"):
+        p = vh_dir / fname
+        assert p.exists(), f"missing {p}"
+        raw = p.read_bytes()
+        assert b"\r\n" not in raw, f"CRLF found in {p}"
+        text = raw.decode("utf-8")
+        assert not EMOJI_RE.search(text), f"emoji found in {p}"
+
+    notes = (vh_dir / "NOTES.md").read_text(encoding="utf-8")
+    for target in MD_LINK_RE.findall(notes):
+        if target.startswith(("http://", "https://", "#")):
+            continue
+        assert target.startswith(("./", "../")), f"non-explicit relative link '{target}' in NOTES.md"
+        resolved = (vh_dir / target.split("#", 1)[0]).resolve()
+        assert resolved.exists(), f"broken relative link '{target}' in NOTES.md -> {resolved}"
