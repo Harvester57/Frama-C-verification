@@ -1,0 +1,4439 @@
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "docker_image": "framac-verker-corpus:local",
+    "source": {
+      "name": "VerKer (Verified Linux Kernel Library Functions)",
+      "url": "https://github.com/evdenis/verker",
+      "commit": "8d2757738390fd5ab66b6d39335cc71466bb9d16",
+      "commit_date": "2026-09-21",
+      "license": "GPL-3.0",
+      "archive_sha256": "6c839d9ce023fd94b9f0704a97e7af8e70ea3489bdab830854e6ac4b19a9975f",
+      "vendored_in_repo": false
+    },
+    "vanilla_version": "35.0~~dev (Bromine)",
+    "verified_version": "35.0~~dev (Bromine)",
+    "vanilla_commit": "9cc2d11373",
+    "verified_commit": "bf6e752019",
+    "vanilla_elapsed_seconds": 415.373,
+    "verified_elapsed_seconds": 98.8
+  },
+  "summary": {
+    "proved_targets_total": 35,
+    "axiom_free_targets": 30,
+    "axiom_bearing_targets": 5,
+    "vanilla_wp_all_proved": 30,
+    "verified_wp_all_proved": 9,
+    "vanilla_wp_goals_proved": 6708,
+    "vanilla_wp_goals_total": 6713,
+    "verified_wp_goals_proved": 869,
+    "verified_wp_goals_total": 869,
+    "vanilla_unsound_diagnostic_targets": 0,
+    "verified_unsound_diagnostic_targets": 0,
+    "vanilla_smoke_passed": 35,
+    "verified_smoke_passed": 9,
+    "vanilla_smoke_failed": 0,
+    "verified_smoke_failed": 0,
+    "wp_wall_ratio_median": 0.054,
+    "wp_hard_fixtures_total": 4,
+    "dummy_main_passed": 35,
+    "vanilla_eacsl_ok": 7,
+    "verified_eacsl_ok": 7,
+    "eva_isolated_targets": 20,
+    "vanilla_eva_ok": 17,
+    "verified_eva_ok": 4,
+    "eva_alarm_delta_targets": [
+      {
+        "id": "strchr",
+        "alarm_delta": -1
+      },
+      {
+        "id": "strchrnul",
+        "alarm_delta": -1
+      },
+      {
+        "id": "strcmp",
+        "alarm_delta": -2
+      },
+      {
+        "id": "strcspn",
+        "alarm_delta": -2
+      },
+      {
+        "id": "strlen",
+        "alarm_delta": -1
+      },
+      {
+        "id": "strnchr",
+        "alarm_delta": -1
+      },
+      {
+        "id": "strncmp",
+        "alarm_delta": -2
+      },
+      {
+        "id": "strnstr",
+        "alarm_delta": -2
+      },
+      {
+        "id": "strpbrk",
+        "alarm_delta": -2
+      },
+      {
+        "id": "strrchr",
+        "alarm_delta": -1
+      },
+      {
+        "id": "strspn",
+        "alarm_delta": -2
+      },
+      {
+        "id": "sysfs_streq",
+        "alarm_delta": -2
+      }
+    ]
+  },
+  "wp_rte_proved": [
+    {
+      "id": "_parse_integer_fixup_radix",
+      "uses_unproved_axioms": true,
+      "vanilla": {
+        "id": "_parse_integer_fixup_radix",
+        "source": "src/_parse_integer_fixup_radix.c",
+        "uses_unproved_axioms": true,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 360,
+        "goals_valid_json": 360,
+        "goals_non_valid_json": 0,
+        "log_proved": 360,
+        "log_total": 360,
+        "provers": {
+          "Qed": 342,
+          "Alt-Ergo 2.6.4": 18
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 15,
+          "smoke_goals_passed": 15,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 9.827
+        },
+        "elapsed_seconds": 5.267
+      },
+      "verified": {
+        "id": "_parse_integer_fixup_radix",
+        "source": "src/_parse_integer_fixup_radix.c",
+        "uses_unproved_axioms": true,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 360,
+        "goals_valid_json": 360,
+        "goals_non_valid_json": 0,
+        "log_proved": 360,
+        "log_total": 360,
+        "provers": {
+          "Qed": 342,
+          "Alt-Ergo 2.6.4": 15,
+          "CVC5 1.1.2": 3
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 15,
+          "smoke_goals_passed": 15,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 8.717
+        },
+        "elapsed_seconds": 7.524
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0,
+      "wall_ratio": 1.4285
+    },
+    {
+      "id": "hex2bin",
+      "uses_unproved_axioms": true,
+      "vanilla": {
+        "id": "hex2bin",
+        "source": "src/hex2bin.c",
+        "uses_unproved_axioms": true,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 168,
+        "goals_valid_json": 168,
+        "goals_non_valid_json": 0,
+        "log_proved": 168,
+        "log_total": 168,
+        "provers": {
+          "Qed": 138,
+          "Alt-Ergo 2.6.4": 28,
+          "CVC5 1.1.2": 2
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 12,
+          "smoke_goals_passed": 12,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 10.732
+        },
+        "elapsed_seconds": 6.961
+      },
+      "verified": {
+        "id": "hex2bin",
+        "source": "src/hex2bin.c",
+        "uses_unproved_axioms": true,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 168,
+        "goals_valid_json": 168,
+        "goals_non_valid_json": 0,
+        "log_proved": 168,
+        "log_total": 168,
+        "provers": {
+          "Qed": 138,
+          "Alt-Ergo 2.6.4": 26,
+          "CVC5 1.1.2": 4
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 12,
+          "smoke_goals_passed": 12,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 7.302
+        },
+        "elapsed_seconds": 10.621
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0,
+      "wall_ratio": 1.5258
+    },
+    {
+      "id": "kstrtobool",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "kstrtobool",
+        "source": "src/kstrtobool.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 77,
+        "goals_valid_json": 77,
+        "goals_non_valid_json": 0,
+        "log_proved": 79,
+        "log_total": 79,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 55,
+          "Alt-Ergo 2.6.4": 22
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 9,
+          "smoke_goals_passed": 9,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 4.514
+        },
+        "elapsed_seconds": 2.687
+      },
+      "verified": {
+        "id": "kstrtobool",
+        "source": "src/kstrtobool.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 77,
+        "goals_valid_json": 77,
+        "goals_non_valid_json": 0,
+        "log_proved": 79,
+        "log_total": 79,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 55,
+          "Alt-Ergo 2.6.4": 21,
+          "CVC5 1.1.2": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 9,
+          "smoke_goals_passed": 9,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 6.024
+        },
+        "elapsed_seconds": 5.436
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0,
+      "wall_ratio": 2.0231
+    },
+    {
+      "id": "match_string",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "match_string",
+        "source": "src/match_string.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 191,
+        "goals_valid_json": 191,
+        "goals_non_valid_json": 0,
+        "log_proved": 193,
+        "log_total": 193,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 113,
+          "Alt-Ergo 2.6.4": 75,
+          "Z3 4.13.3": 3
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 45,
+          "smoke_goals_passed": 45,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 19.087
+        },
+        "elapsed_seconds": 13.771
+      },
+      "verified": {
+        "id": "match_string",
+        "source": "src/match_string.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "src/match_string.h:41: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost valid_str_len(s1); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.828
+        },
+        "elapsed_seconds": 1.128
+      },
+      "goals_proved_delta": -193,
+      "goals_total_delta": -193,
+      "wall_ratio": 0.0819
+    },
+    {
+      "id": "memchr",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "memchr",
+        "source": "src/memchr.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 53,
+        "goals_valid_json": 53,
+        "goals_non_valid_json": 0,
+        "log_proved": 55,
+        "log_total": 55,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 43,
+          "Alt-Ergo 2.6.4": 9,
+          "CVC5 1.1.2": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 7,
+          "smoke_goals_passed": 7,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 9.595
+        },
+        "elapsed_seconds": 7.554
+      },
+      "verified": {
+        "id": "memchr",
+        "source": "src/memchr.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 53,
+        "goals_valid_json": 53,
+        "goals_non_valid_json": 0,
+        "log_proved": 55,
+        "log_total": 55,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 43,
+          "Alt-Ergo 2.6.4": 9,
+          "CVC5 1.1.2": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 7,
+          "smoke_goals_passed": 7,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 5.974
+        },
+        "elapsed_seconds": 3.811
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0,
+      "wall_ratio": 0.5045
+    },
+    {
+      "id": "memcmp",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "memcmp",
+        "source": "src/memcmp.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 39,
+        "goals_valid_json": 39,
+        "goals_non_valid_json": 0,
+        "log_proved": 41,
+        "log_total": 41,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 28,
+          "Alt-Ergo 2.6.4": 9,
+          "Z3 4.13.3": 2
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 7,
+          "smoke_goals_passed": 7,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 8.108
+        },
+        "elapsed_seconds": 8.704
+      },
+      "verified": {
+        "id": "memcmp",
+        "source": "src/memcmp.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 39,
+        "goals_valid_json": 39,
+        "goals_non_valid_json": 0,
+        "log_proved": 41,
+        "log_total": 41,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 28,
+          "Alt-Ergo 2.6.4": 10,
+          "Z3 4.13.3": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 7,
+          "smoke_goals_passed": 7,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 4.904
+        },
+        "elapsed_seconds": 4.971
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0,
+      "wall_ratio": 0.5711
+    },
+    {
+      "id": "memcpy",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "memcpy",
+        "source": "src/memcpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 24,
+        "goals_valid_json": 24,
+        "goals_non_valid_json": 0,
+        "log_proved": 26,
+        "log_total": 26,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 17,
+          "Alt-Ergo 2.6.4": 6,
+          "Z3 4.13.3": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 4,
+          "smoke_goals_passed": 4,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 7.107
+        },
+        "elapsed_seconds": 9.087
+      },
+      "verified": {
+        "id": "memcpy",
+        "source": "src/memcpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 24,
+        "goals_valid_json": 24,
+        "goals_non_valid_json": 0,
+        "log_proved": 26,
+        "log_total": 26,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 17,
+          "Alt-Ergo 2.6.4": 6,
+          "Z3 4.13.3": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 4,
+          "smoke_goals_passed": 4,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 4.607
+        },
+        "elapsed_seconds": 4.631
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0,
+      "wall_ratio": 0.5096
+    },
+    {
+      "id": "memmove",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "memmove",
+        "source": "src/memmove.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 84,
+        "goals_valid_json": 84,
+        "goals_non_valid_json": 0,
+        "log_proved": 86,
+        "log_total": 86,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 64,
+          "Alt-Ergo 2.6.4": 20
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 10,
+          "smoke_goals_passed": 10,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 5.04
+        },
+        "elapsed_seconds": 9.687
+      },
+      "verified": {
+        "id": "memmove",
+        "source": "src/memmove.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 84,
+        "goals_valid_json": 84,
+        "goals_non_valid_json": 0,
+        "log_proved": 86,
+        "log_total": 86,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 64,
+          "Alt-Ergo 2.6.4": 19,
+          "Z3 4.13.3": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 10,
+          "smoke_goals_passed": 10,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 6.6
+        },
+        "elapsed_seconds": 5.976
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0,
+      "wall_ratio": 0.6169
+    },
+    {
+      "id": "memscan",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "memscan",
+        "source": "src/memscan.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 30,
+        "goals_valid_json": 30,
+        "goals_non_valid_json": 0,
+        "log_proved": 32,
+        "log_total": 32,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 22,
+          "Alt-Ergo 2.6.4": 8
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 7,
+          "smoke_goals_passed": 7,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 4.641
+        },
+        "elapsed_seconds": 2.252
+      },
+      "verified": {
+        "id": "memscan",
+        "source": "src/memscan.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 30,
+        "goals_valid_json": 30,
+        "goals_non_valid_json": 0,
+        "log_proved": 32,
+        "log_total": 32,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 22,
+          "Alt-Ergo 2.6.4": 8
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 7,
+          "smoke_goals_passed": 7,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 4.716
+        },
+        "elapsed_seconds": 3.402
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0,
+      "wall_ratio": 1.5107
+    },
+    {
+      "id": "memset",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "memset",
+        "source": "src/memset.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 20,
+        "goals_valid_json": 20,
+        "goals_non_valid_json": 0,
+        "log_proved": 22,
+        "log_total": 22,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 13,
+          "Alt-Ergo 2.6.4": 7
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 4,
+          "smoke_goals_passed": 4,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 4.781
+        },
+        "elapsed_seconds": 1.79
+      },
+      "verified": {
+        "id": "memset",
+        "source": "src/memset.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 20,
+        "goals_valid_json": 20,
+        "goals_non_valid_json": 0,
+        "log_proved": 22,
+        "log_total": 22,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 13,
+          "Alt-Ergo 2.6.4": 7
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 4,
+          "smoke_goals_passed": 4,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 5.625
+        },
+        "elapsed_seconds": 2.809
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0,
+      "wall_ratio": 1.5693
+    },
+    {
+      "id": "skip_spaces",
+      "uses_unproved_axioms": true,
+      "vanilla": {
+        "id": "skip_spaces",
+        "source": "src/skip_spaces.c",
+        "uses_unproved_axioms": true,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 163,
+        "goals_valid_json": 163,
+        "goals_non_valid_json": 0,
+        "log_proved": 167,
+        "log_total": 167,
+        "provers": {
+          "Terminating": 2,
+          "Unreachable": 2,
+          "Qed": 103,
+          "Alt-Ergo 2.6.4": 58,
+          "Z3 4.13.3": 2
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 47,
+          "smoke_goals_passed": 47,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 23.99
+        },
+        "elapsed_seconds": 8.127
+      },
+      "verified": {
+        "id": "skip_spaces",
+        "source": "src/skip_spaces.c",
+        "uses_unproved_axioms": true,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "skip_spaces.h:89: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost skip_spaces_range(str); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.861
+        },
+        "elapsed_seconds": 0.785
+      },
+      "goals_proved_delta": -167,
+      "goals_total_delta": -167,
+      "wall_ratio": 0.0966
+    },
+    {
+      "id": "stpcpy",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "stpcpy",
+        "source": "src/stpcpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 115,
+        "goals_valid_json": 115,
+        "goals_non_valid_json": 0,
+        "log_proved": 117,
+        "log_total": 117,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 77,
+          "Alt-Ergo 2.6.4": 36,
+          "Z3 4.13.3": 2
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 23,
+          "smoke_goals_passed": 23,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 18.358
+        },
+        "elapsed_seconds": 6.106
+      },
+      "verified": {
+        "id": "stpcpy",
+        "source": "src/stpcpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 1.192
+        },
+        "elapsed_seconds": 0.948
+      },
+      "goals_proved_delta": -117,
+      "goals_total_delta": -117,
+      "wall_ratio": 0.1553
+    },
+    {
+      "id": "strcasecmp",
+      "uses_unproved_axioms": true,
+      "vanilla": {
+        "id": "strcasecmp",
+        "source": "src/strcasecmp.c",
+        "uses_unproved_axioms": true,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 250,
+        "goals_valid_json": 250,
+        "goals_non_valid_json": 0,
+        "log_proved": 252,
+        "log_total": 252,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 216,
+          "Alt-Ergo 2.6.4": 30,
+          "CVC5 1.1.2": 2,
+          "Z3 4.13.3": 2
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 32,
+          "smoke_goals_passed": 32,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 21.052
+        },
+        "elapsed_seconds": 20.821
+      },
+      "verified": {
+        "id": "strcasecmp",
+        "source": "src/strcasecmp.c",
+        "uses_unproved_axioms": true,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 1.341
+        },
+        "elapsed_seconds": 1.832
+      },
+      "goals_proved_delta": -252,
+      "goals_total_delta": -252,
+      "wall_ratio": 0.088
+    },
+    {
+      "id": "strcat",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strcat",
+        "source": "src/strcat.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 140,
+        "goals_valid_json": 140,
+        "goals_non_valid_json": 0,
+        "log_proved": 142,
+        "log_total": 142,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 96,
+          "Alt-Ergo 2.6.4": 42,
+          "Z3 4.13.3": 2
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 28,
+          "smoke_goals_passed": 28,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 19.171
+        },
+        "elapsed_seconds": 22.853
+      },
+      "verified": {
+        "id": "strcat",
+        "source": "src/strcat.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 1.173
+        },
+        "elapsed_seconds": 1.233
+      },
+      "goals_proved_delta": -142,
+      "goals_total_delta": -142,
+      "wall_ratio": 0.054
+    },
+    {
+      "id": "strchr",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strchr",
+        "source": "src/strchr.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 181,
+        "goals_valid_json": 181,
+        "goals_non_valid_json": 0,
+        "log_proved": 183,
+        "log_total": 183,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 115,
+          "Alt-Ergo 2.6.4": 60,
+          "CVC5 1.1.2": 2,
+          "Z3 4.13.3": 4
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 48,
+          "smoke_goals_passed": 48,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 20.151
+        },
+        "elapsed_seconds": 19.641
+      },
+      "verified": {
+        "id": "strchr",
+        "source": "src/strchr.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "int)c) {\n          valid_str_shift(str);\n          strchr_skipped(str + 1,c,i - (size_t)1);\n        }\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.842
+        },
+        "elapsed_seconds": 1.035
+      },
+      "goals_proved_delta": -183,
+      "goals_total_delta": -183,
+      "wall_ratio": 0.0527
+    },
+    {
+      "id": "strchrnul",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strchrnul",
+        "source": "src/strchrnul.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 203,
+        "goals_valid_json": 203,
+        "goals_non_valid_json": 0,
+        "log_proved": 205,
+        "log_total": 205,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 132,
+          "Alt-Ergo 2.6.4": 68,
+          "Z3 4.13.3": 3
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 54,
+          "smoke_goals_passed": 54,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 22.538
+        },
+        "elapsed_seconds": 21.393
+      },
+      "verified": {
+        "id": "strchrnul",
+        "source": "src/strchrnul.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": ")c) {\n          valid_str_shift(str);\n          strchrnul_skipped(str + 1,c,i - (size_t)1);\n        }\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.81
+        },
+        "elapsed_seconds": 0.873
+      },
+      "goals_proved_delta": -205,
+      "goals_total_delta": -205,
+      "wall_ratio": 0.0408
+    },
+    {
+      "id": "strcmp",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strcmp",
+        "source": "src/strcmp.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 304,
+        "goals_valid_json": 304,
+        "goals_non_valid_json": 0,
+        "log_proved": 306,
+        "log_total": 306,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 223,
+          "Alt-Ergo 2.6.4": 78,
+          "CVC5 1.1.2": 2,
+          "Z3 4.13.3": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 47,
+          "smoke_goals_passed": 47,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 28.524
+        },
+        "elapsed_seconds": 27.375
+      },
+      "verified": {
+        "id": "strcmp",
+        "source": "src/strcmp.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "defn_greater(cs + 1,ct + 1,n - (size_t)1,\n                                            k - (size_t)1);\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.761
+        },
+        "elapsed_seconds": 0.921
+      },
+      "goals_proved_delta": -306,
+      "goals_total_delta": -306,
+      "wall_ratio": 0.0336
+    },
+    {
+      "id": "strcpy",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strcpy",
+        "source": "src/strcpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 113,
+        "goals_valid_json": 113,
+        "goals_non_valid_json": 0,
+        "log_proved": 115,
+        "log_total": 115,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 77,
+          "Alt-Ergo 2.6.4": 33,
+          "CVC5 1.1.2": 1,
+          "Z3 4.13.3": 2
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 23,
+          "smoke_goals_passed": 23,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 16.575
+        },
+        "elapsed_seconds": 7.886
+      },
+      "verified": {
+        "id": "strcpy",
+        "source": "src/strcpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.751
+        },
+        "elapsed_seconds": 0.834
+      },
+      "goals_proved_delta": -115,
+      "goals_total_delta": -115,
+      "wall_ratio": 0.1058
+    },
+    {
+      "id": "strcspn",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strcspn",
+        "source": "src/strcspn.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 284,
+        "goals_valid_json": 284,
+        "goals_non_valid_json": 0,
+        "log_proved": 288,
+        "log_total": 288,
+        "provers": {
+          "Terminating": 2,
+          "Unreachable": 2,
+          "Qed": 203,
+          "Alt-Ergo 2.6.4": 73,
+          "CVC5 1.1.2": 3,
+          "Z3 4.13.3": 5
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 77,
+          "smoke_goals_passed": 77,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 46.452
+        },
+        "elapsed_seconds": 35.636
+      },
+      "verified": {
+        "id": "strcspn",
+        "source": "src/strcspn.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": " in_array_false(reject,*s);\n      valid_str_shift(s);\n      strcspn_empty_reject(s + 1,reject);\n    }\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.713
+        },
+        "elapsed_seconds": 0.754
+      },
+      "goals_proved_delta": -288,
+      "goals_total_delta": -288,
+      "wall_ratio": 0.0212
+    },
+    {
+      "id": "strim",
+      "uses_unproved_axioms": true,
+      "vanilla": {
+        "id": "strim",
+        "source": "src/strim.c",
+        "uses_unproved_axioms": true,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 267,
+        "goals_valid_json": 267,
+        "goals_non_valid_json": 0,
+        "log_proved": 271,
+        "log_total": 271,
+        "provers": {
+          "Terminating": 2,
+          "Unreachable": 2,
+          "Qed": 174,
+          "Alt-Ergo 2.6.4": 87,
+          "CVC5 1.1.2": 2,
+          "Z3 4.13.3": 4
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 52,
+          "smoke_goals_passed": 52,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 38.755
+        },
+        "elapsed_seconds": 40.928
+      },
+      "verified": {
+        "id": "strim",
+        "source": "src/strim.c",
+        "uses_unproved_axioms": true,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "skip_spaces.h:89: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost skip_spaces_range(str); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.732
+        },
+        "elapsed_seconds": 0.738
+      },
+      "goals_proved_delta": -271,
+      "goals_total_delta": -271,
+      "wall_ratio": 0.018
+    },
+    {
+      "id": "strlcat",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strlcat",
+        "source": "src/strlcat.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 127,
+        "goals_valid_json": 127,
+        "goals_non_valid_json": 0,
+        "log_proved": 129,
+        "log_total": 129,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 67,
+          "Alt-Ergo 2.6.4": 58,
+          "CVC5 1.1.2": 1,
+          "Z3 4.13.3": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 30,
+          "smoke_goals_passed": 30,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 32.883
+        },
+        "elapsed_seconds": 29.436
+      },
+      "verified": {
+        "id": "strlcat",
+        "source": "src/strlcat.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.812
+        },
+        "elapsed_seconds": 0.731
+      },
+      "goals_proved_delta": -129,
+      "goals_total_delta": -129,
+      "wall_ratio": 0.0248
+    },
+    {
+      "id": "strlcpy",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strlcpy",
+        "source": "src/strlcpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 157,
+        "goals_valid_json": 157,
+        "goals_non_valid_json": 0,
+        "log_proved": 159,
+        "log_total": 159,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 111,
+          "Alt-Ergo 2.6.4": 41,
+          "Z3 4.13.3": 5
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 27,
+          "smoke_goals_passed": 27,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 23.096
+        },
+        "elapsed_seconds": 24.988
+      },
+      "verified": {
+        "id": "strlcpy",
+        "source": "src/strlcpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.776
+        },
+        "elapsed_seconds": 0.729
+      },
+      "goals_proved_delta": -159,
+      "goals_total_delta": -159,
+      "wall_ratio": 0.0292
+    },
+    {
+      "id": "strlen",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strlen",
+        "source": "src/strlen.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 86,
+        "goals_valid_json": 86,
+        "goals_non_valid_json": 0,
+        "log_proved": 88,
+        "log_total": 88,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 59,
+          "Alt-Ergo 2.6.4": 25,
+          "CVC5 1.1.2": 1,
+          "Z3 4.13.3": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 23,
+          "smoke_goals_passed": 23,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 7.027
+        },
+        "elapsed_seconds": 11.586
+      },
+      "verified": {
+        "id": "strlen",
+        "source": "src/strlen.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.557
+        },
+        "elapsed_seconds": 0.801
+      },
+      "goals_proved_delta": -88,
+      "goals_total_delta": -88,
+      "wall_ratio": 0.0691
+    },
+    {
+      "id": "strncat",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strncat",
+        "source": "src/strncat.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 307,
+        "goals_valid_json": 306,
+        "goals_non_valid_json": 1,
+        "log_proved": 310,
+        "log_total": 311,
+        "provers": {
+          "Terminating": 2,
+          "Unreachable": 2,
+          "Qed": 201,
+          "Alt-Ergo 2.6.4": 98,
+          "CVC5 1.1.2": 1,
+          "Z3 4.13.3": 6,
+          "Failed": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 66,
+          "smoke_goals_passed": 66,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 39.655
+        },
+        "elapsed_seconds": 42.223
+      },
+      "verified": {
+        "id": "strncat",
+        "source": "src/strncat.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "rc/strnlen.h:168: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost valid_strn_len(s2,cnt); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.559
+        },
+        "elapsed_seconds": 0.803
+      },
+      "goals_proved_delta": -310,
+      "goals_total_delta": -311,
+      "wall_ratio": 0.019
+    },
+    {
+      "id": "strnchr",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strnchr",
+        "source": "src/strnchr.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 298,
+        "goals_valid_json": 297,
+        "goals_non_valid_json": 1,
+        "log_proved": 301,
+        "log_total": 302,
+        "provers": {
+          "Terminating": 2,
+          "Unreachable": 2,
+          "Qed": 211,
+          "Alt-Ergo 2.6.4": 83,
+          "CVC5 1.1.2": 1,
+          "Z3 4.13.3": 2,
+          "Failed": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 63,
+          "smoke_goals_passed": 63,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 36.502
+        },
+        "elapsed_seconds": 12.92
+      },
+      "verified": {
+        "id": "strnchr",
+        "source": "src/strnchr.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "rc/strnlen.h:168: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost valid_strn_len(s2,cnt); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.613
+        },
+        "elapsed_seconds": 0.657
+      },
+      "goals_proved_delta": -301,
+      "goals_total_delta": -302,
+      "wall_ratio": 0.0509
+    },
+    {
+      "id": "strncmp",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strncmp",
+        "source": "src/strncmp.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 367,
+        "goals_valid_json": 366,
+        "goals_non_valid_json": 1,
+        "log_proved": 372,
+        "log_total": 373,
+        "provers": {
+          "Terminating": 3,
+          "Unreachable": 3,
+          "Qed": 267,
+          "Alt-Ergo 2.6.4": 91,
+          "CVC5 1.1.2": 6,
+          "Z3 4.13.3": 2,
+          "Failed": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 73,
+          "smoke_goals_passed": 73,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 51.291
+        },
+        "elapsed_seconds": 24.614
+      },
+      "verified": {
+        "id": "strncmp",
+        "source": "src/strncmp.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "  if (n > (size_t)0) \n      if ((int)*(s1 + 0) != '\\000') strncmp_equal(s1 + 1,s2 + 1,n - (size_t)1);\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.698
+        },
+        "elapsed_seconds": 0.555
+      },
+      "goals_proved_delta": -372,
+      "goals_total_delta": -373,
+      "wall_ratio": 0.0225
+    },
+    {
+      "id": "strncpy",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strncpy",
+        "source": "src/strncpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 260,
+        "goals_valid_json": 259,
+        "goals_non_valid_json": 1,
+        "log_proved": 263,
+        "log_total": 264,
+        "provers": {
+          "Terminating": 2,
+          "Unreachable": 2,
+          "Qed": 162,
+          "Alt-Ergo 2.6.4": 92,
+          "CVC5 1.1.2": 2,
+          "Z3 4.13.3": 3,
+          "Failed": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 62,
+          "smoke_goals_passed": 62,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 44.481
+        },
+        "elapsed_seconds": 20.277
+      },
+      "verified": {
+        "id": "strncpy",
+        "source": "src/strncpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "rc/strnlen.h:168: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost valid_strn_len(s2,cnt); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.688
+        },
+        "elapsed_seconds": 0.686
+      },
+      "goals_proved_delta": -263,
+      "goals_total_delta": -264,
+      "wall_ratio": 0.0338
+    },
+    {
+      "id": "strnlen",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strnlen",
+        "source": "src/strnlen.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 248,
+        "goals_valid_json": 247,
+        "goals_non_valid_json": 1,
+        "log_proved": 251,
+        "log_total": 252,
+        "provers": {
+          "Terminating": 2,
+          "Unreachable": 2,
+          "Qed": 167,
+          "Alt-Ergo 2.6.4": 74,
+          "CVC5 1.1.2": 2,
+          "Z3 4.13.3": 4,
+          "Failed": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 60,
+          "smoke_goals_passed": 60,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 27.701
+        },
+        "elapsed_seconds": 30.751
+      },
+      "verified": {
+        "id": "strnlen",
+        "source": "src/strnlen.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "rc/strnlen.h:168: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost valid_strn_len(s2,cnt); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.622
+        },
+        "elapsed_seconds": 0.674
+      },
+      "goals_proved_delta": -251,
+      "goals_total_delta": -252,
+      "wall_ratio": 0.0219
+    },
+    {
+      "id": "strnstr",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strnstr",
+        "source": "src/strnstr.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 140,
+        "goals_valid_json": 140,
+        "goals_non_valid_json": 0,
+        "log_proved": 142,
+        "log_total": 142,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 105,
+          "Alt-Ergo 2.6.4": 31,
+          "CVC5 1.1.2": 1,
+          "Z3 4.13.3": 3
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 26,
+          "smoke_goals_passed": 26,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 15.827
+        },
+        "elapsed_seconds": 9.726
+      },
+      "verified": {
+        "id": "strnstr",
+        "source": "src/strnstr.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.796
+        },
+        "elapsed_seconds": 0.696
+      },
+      "goals_proved_delta": -142,
+      "goals_total_delta": -142,
+      "wall_ratio": 0.0716
+    },
+    {
+      "id": "strpbrk",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strpbrk",
+        "source": "src/strpbrk.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 326,
+        "goals_valid_json": 326,
+        "goals_non_valid_json": 0,
+        "log_proved": 330,
+        "log_total": 330,
+        "provers": {
+          "Terminating": 2,
+          "Unreachable": 2,
+          "Qed": 242,
+          "Alt-Ergo 2.6.4": 81,
+          "CVC5 1.1.2": 1,
+          "Z3 4.13.3": 2
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 79,
+          "smoke_goals_passed": 79,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 39.454
+        },
+        "elapsed_seconds": 30.67
+      },
+      "verified": {
+        "id": "strpbrk",
+        "source": "src/strpbrk.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "00') {\n      in_array_false(ct,*s);\n      valid_str_shift(s);\n      strpbrk_empty_ct(s + 1,ct);\n    }\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 1.063
+        },
+        "elapsed_seconds": 0.656
+      },
+      "goals_proved_delta": -330,
+      "goals_total_delta": -330,
+      "wall_ratio": 0.0214
+    },
+    {
+      "id": "strrchr",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strrchr",
+        "source": "src/strrchr.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 468,
+        "goals_valid_json": 468,
+        "goals_non_valid_json": 0,
+        "log_proved": 470,
+        "log_total": 470,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 429,
+          "Alt-Ergo 2.6.4": 34,
+          "CVC5 1.1.2": 2,
+          "Z3 4.13.3": 3
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 27,
+          "smoke_goals_passed": 27,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 18.164
+        },
+        "elapsed_seconds": 25.477
+      },
+      "verified": {
+        "id": "strrchr",
+        "source": "src/strrchr.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 1.009
+        },
+        "elapsed_seconds": 1.056
+      },
+      "goals_proved_delta": -470,
+      "goals_total_delta": -470,
+      "wall_ratio": 0.0414
+    },
+    {
+      "id": "strreplace",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strreplace",
+        "source": "src/strreplace.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 116,
+        "goals_valid_json": 116,
+        "goals_non_valid_json": 0,
+        "log_proved": 118,
+        "log_total": 118,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 67,
+          "Alt-Ergo 2.6.4": 47,
+          "CVC5 1.1.2": 1,
+          "Z3 4.13.3": 1
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 24,
+          "smoke_goals_passed": 24,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 18.463
+        },
+        "elapsed_seconds": 12.392
+      },
+      "verified": {
+        "id": "strreplace",
+        "source": "src/strreplace.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.977
+        },
+        "elapsed_seconds": 0.945
+      },
+      "goals_proved_delta": -118,
+      "goals_total_delta": -118,
+      "wall_ratio": 0.0763
+    },
+    {
+      "id": "strsep",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strsep",
+        "source": "src/strsep.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 244,
+        "goals_valid_json": 244,
+        "goals_non_valid_json": 0,
+        "log_proved": 248,
+        "log_total": 248,
+        "provers": {
+          "Terminating": 2,
+          "Unreachable": 2,
+          "Qed": 184,
+          "Alt-Ergo 2.6.4": 53,
+          "CVC5 1.1.2": 5,
+          "Z3 4.13.3": 2
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 64,
+          "smoke_goals_passed": 64,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 28.479
+        },
+        "elapsed_seconds": 26.234
+      },
+      "verified": {
+        "id": "strsep",
+        "source": "src/strsep.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "00') {\n      in_array_false(ct,*s);\n      valid_str_shift(s);\n      strpbrk_empty_ct(s + 1,ct);\n    }\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.825
+        },
+        "elapsed_seconds": 1.017
+      },
+      "goals_proved_delta": -248,
+      "goals_total_delta": -248,
+      "wall_ratio": 0.0388
+    },
+    {
+      "id": "strspn",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "strspn",
+        "source": "src/strspn.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 249,
+        "goals_valid_json": 249,
+        "goals_non_valid_json": 0,
+        "log_proved": 253,
+        "log_total": 253,
+        "provers": {
+          "Terminating": 2,
+          "Unreachable": 2,
+          "Qed": 181,
+          "Alt-Ergo 2.6.4": 62,
+          "CVC5 1.1.2": 2,
+          "Z3 4.13.3": 4
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 63,
+          "smoke_goals_passed": 63,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 16.694
+        },
+        "elapsed_seconds": 34.049
+      },
+      "verified": {
+        "id": "strspn",
+        "source": "src/strspn.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": " ghost\n    if ((int)*s != '\\000') {\n      valid_str_shift(s);\n      strspn_range(s + 1,accept);\n    }\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.67
+        },
+        "elapsed_seconds": 0.988
+      },
+      "goals_proved_delta": -253,
+      "goals_total_delta": -253,
+      "wall_ratio": 0.029
+    },
+    {
+      "id": "sysfs_streq",
+      "uses_unproved_axioms": false,
+      "vanilla": {
+        "id": "sysfs_streq",
+        "source": "src/sysfs_streq.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": true,
+        "goals_total_json": 164,
+        "goals_valid_json": 164,
+        "goals_non_valid_json": 0,
+        "log_proved": 166,
+        "log_total": 166,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 125,
+          "Alt-Ergo 2.6.4": 24,
+          "CVC5 1.1.2": 4,
+          "Z3 4.13.3": 11
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "passed",
+          "smoke_goals_total": 25,
+          "smoke_goals_passed": 25,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 0,
+          "elapsed_seconds": 12.205
+        },
+        "elapsed_seconds": 18.321
+      },
+      "verified": {
+        "id": "sysfs_streq",
+        "source": "src/sysfs_streq.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 1,
+        "all_proved": false,
+        "goals_total_json": 0,
+        "goals_valid_json": 0,
+        "goals_non_valid_json": 0,
+        "log_proved": null,
+        "log_total": null,
+        "provers": {},
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "trlen.h:94: User Error: \n  Ghost code breaks CFG starting at:\n  /*@ ghost size_t n = elim_valid_str(s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input.",
+        "smoke_tests": {
+          "status": "no_goals",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": [],
+          "exit_code": 1,
+          "elapsed_seconds": 0.62
+        },
+        "elapsed_seconds": 0.707
+      },
+      "goals_proved_delta": -166,
+      "goals_total_delta": -166,
+      "wall_ratio": 0.0386
+    }
+  ],
+  "wp_hard_fixtures": [
+    {
+      "id": "bsearch",
+      "obstacle": "indirect function pointer call (Unknown callee without calls clause)",
+      "vanilla": {
+        "id": "bsearch",
+        "source": "src/bsearch.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 22,
+        "goals_valid_json": 17,
+        "goals_non_valid_json": 5,
+        "log_proved": 20,
+        "log_total": 25,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 2,
+          "Qed": 15,
+          "Alt-Ergo 2.6.4": 1,
+          "Z3 4.13.3": 1,
+          "Timeout": 5
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "skipped",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": []
+        },
+        "elapsed_seconds": 15.023,
+        "obstacle": "indirect function pointer call (Unknown callee without calls clause)"
+      },
+      "verified": {
+        "id": "bsearch",
+        "source": "src/bsearch.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 25,
+        "goals_valid_json": 17,
+        "goals_non_valid_json": 8,
+        "log_proved": 19,
+        "log_total": 27,
+        "provers": {
+          "Terminating": 1,
+          "Unreachable": 1,
+          "Qed": 15,
+          "Alt-Ergo 2.6.4": 1,
+          "Z3 4.13.3": 1,
+          "Timeout": 8
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "skipped",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": []
+        },
+        "elapsed_seconds": 16.057,
+        "obstacle": "indirect function pointer call (Unknown callee without calls clause)"
+      },
+      "goals_proved_delta": -1,
+      "goals_total_delta": 2
+    },
+    {
+      "id": "ctype",
+      "obstacle": "256-entry _ctype table case analysis and intentional (unsigned char) downcast",
+      "vanilla": {
+        "id": "ctype",
+        "source": "src/ctype.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 85,
+        "goals_valid_json": 78,
+        "goals_non_valid_json": 7,
+        "log_proved": 108,
+        "log_total": 115,
+        "provers": {
+          "Terminating": 15,
+          "Unreachable": 15,
+          "Qed": 65,
+          "Alt-Ergo 2.6.4": 6,
+          "CVC5 1.1.2": 5,
+          "Z3 4.13.3": 2,
+          "Timeout": 7
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "skipped",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": []
+        },
+        "elapsed_seconds": 30.302,
+        "obstacle": "256-entry _ctype table case analysis and intentional (unsigned char) downcast"
+      },
+      "verified": {
+        "id": "ctype",
+        "source": "src/ctype.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 85,
+        "goals_valid_json": 78,
+        "goals_non_valid_json": 7,
+        "log_proved": 108,
+        "log_total": 115,
+        "provers": {
+          "Terminating": 15,
+          "Unreachable": 15,
+          "Qed": 65,
+          "Alt-Ergo 2.6.4": 8,
+          "CVC5 1.1.2": 3,
+          "Z3 4.13.3": 2,
+          "Timeout": 7
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "skipped",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": []
+        },
+        "elapsed_seconds": 27.985,
+        "obstacle": "256-entry _ctype table case analysis and intentional (unsigned char) downcast"
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0
+    },
+    {
+      "id": "memchr_inv",
+      "obstacle": "word-at-a-time reads plus (unsigned long)start % 8 pointer-to-integer arithmetic",
+      "vanilla": {
+        "id": "memchr_inv",
+        "source": "src/memchr_inv.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 20,
+        "goals_valid_json": 10,
+        "goals_non_valid_json": 10,
+        "log_proved": 10,
+        "log_total": 20,
+        "provers": {
+          "Qed": 7,
+          "Alt-Ergo 2.6.4": 3,
+          "Timeout": 10
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "skipped",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": []
+        },
+        "elapsed_seconds": 17.29,
+        "obstacle": "word-at-a-time reads plus (unsigned long)start % 8 pointer-to-integer arithmetic"
+      },
+      "verified": {
+        "id": "memchr_inv",
+        "source": "src/memchr_inv.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 20,
+        "goals_valid_json": 10,
+        "goals_non_valid_json": 10,
+        "log_proved": 10,
+        "log_total": 20,
+        "provers": {
+          "Qed": 7,
+          "Alt-Ergo 2.6.4": 3,
+          "Timeout": 10
+        },
+        "unsound_diagnostic_count": 0,
+        "unsound_diagnostics": [],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "skipped",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": []
+        },
+        "elapsed_seconds": 20.892,
+        "obstacle": "word-at-a-time reads plus (unsigned long)start % 8 pointer-to-integer arithmetic"
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0
+    },
+    {
+      "id": "strscpy",
+      "obstacle": "word-at-a-time *(unsigned long *)(src + res) byte/word reinterpretation rejected by WP Typed memory model",
+      "vanilla": {
+        "id": "strscpy",
+        "source": "src/strscpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 39,
+        "goals_valid_json": 8,
+        "goals_non_valid_json": 31,
+        "log_proved": 8,
+        "log_total": 39,
+        "provers": {
+          "Qed": 8,
+          "Timeout": 31
+        },
+        "unsound_diagnostic_count": 4,
+        "unsound_diagnostics": [
+          "[kernel:annot:missing-spec] src/kernel_definitions.h:120: Warning:",
+          "[kernel:annot:missing-spec] src/kernel_definitions.h:121: Warning:",
+          "[kernel:annot:missing-spec] src/kernel_definitions.h:122: Warning:",
+          "[kernel:annot:missing-spec] src/kernel_definitions.h:123: Warning:"
+        ],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "skipped",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": []
+        },
+        "elapsed_seconds": 42.497,
+        "obstacle": "word-at-a-time *(unsigned long *)(src + res) byte/word reinterpretation rejected by WP Typed memory model"
+      },
+      "verified": {
+        "id": "strscpy",
+        "source": "src/strscpy.c",
+        "uses_unproved_axioms": false,
+        "exit_code": 0,
+        "all_proved": false,
+        "goals_total_json": 39,
+        "goals_valid_json": 8,
+        "goals_non_valid_json": 31,
+        "log_proved": 8,
+        "log_total": 39,
+        "provers": {
+          "Qed": 8,
+          "Timeout": 31
+        },
+        "unsound_diagnostic_count": 4,
+        "unsound_diagnostics": [
+          "[kernel:annot:missing-spec] src/kernel_definitions.h:120: Warning:",
+          "[kernel:annot:missing-spec] src/kernel_definitions.h:121: Warning:",
+          "[kernel:annot:missing-spec] src/kernel_definitions.h:122: Warning:",
+          "[kernel:annot:missing-spec] src/kernel_definitions.h:123: Warning:"
+        ],
+        "error_tail": "",
+        "smoke_tests": {
+          "status": "skipped",
+          "smoke_goals_total": 0,
+          "smoke_goals_passed": 0,
+          "smoke_goals_failed": 0,
+          "failed_goals": []
+        },
+        "elapsed_seconds": 42.161,
+        "obstacle": "word-at-a-time *(unsigned long *)(src + res) byte/word reinterpretation rejected by WP Typed memory model"
+      },
+      "goals_proved_delta": 0,
+      "goals_total_delta": 0
+    }
+  ],
+  "eacsl_and_eva_isolated": [
+    {
+      "id": "_parse_integer_fixup_radix",
+      "vanilla": {
+        "id": "_parse_integer_fixup_radix",
+        "source": "src/_parse_integer_fixup_radix.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.004,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.611,
+          "error_tail": ": Failure: \n  unbound logic predicate isdigit. Ignoring specification of function isdigit\n[kernel] User Error: warning annot-error treated as fatal error.\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.745,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "verified": {
+        "id": "_parse_integer_fixup_radix",
+        "source": "src/_parse_integer_fixup_radix.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.503,
+          "error_tail": ": Failure: \n  unbound logic predicate isdigit. Ignoring specification of function isdigit\n[kernel] User Error: warning annot-error treated as fatal error.\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.493,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": 0
+    },
+    {
+      "id": "hex2bin",
+      "vanilla": {
+        "id": "hex2bin",
+        "source": "src/hex2bin.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.696,
+          "error_tail": "definition\n  659 | #define ULLONG_MAX (~0ULL)\n      |         ^~~~~~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "hex2bin",
+        "source": "src/hex2bin.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.524,
+          "error_tail": "the previous definition\n  655 | #define EINVAL 22\n      |         ^~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "kstrtobool",
+      "vanilla": {
+        "id": "kstrtobool",
+        "source": "src/kstrtobool.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 112641,
+          "elapsed_seconds": 4.152,
+          "error_tail": ""
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.538,
+          "functions_analyzed": 2,
+          "functions_total": 2,
+          "statements_reached": 34,
+          "statements_total": 34,
+          "alarms": 1
+        }
+      },
+      "verified": {
+        "id": "kstrtobool",
+        "source": "src/kstrtobool.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 112512,
+          "elapsed_seconds": 2.559,
+          "error_tail": ""
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.815,
+          "functions_analyzed": 2,
+          "functions_total": 2,
+          "statements_reached": 34,
+          "statements_total": 34,
+          "alarms": 1
+        }
+      },
+      "eva_alarm_delta": 0
+    },
+    {
+      "id": "match_string",
+      "vanilla": {
+        "id": "match_string",
+        "source": "src/match_string.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.589,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "match_string",
+        "source": "src/match_string.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.542,
+          "error_tail": "1); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "memchr",
+      "vanilla": {
+        "id": "memchr",
+        "source": "src/memchr.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 67485,
+          "elapsed_seconds": 2.929,
+          "error_tail": ""
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.614,
+          "functions_analyzed": 2,
+          "functions_total": 2,
+          "statements_reached": 24,
+          "statements_total": 24,
+          "alarms": 2
+        }
+      },
+      "verified": {
+        "id": "memchr",
+        "source": "src/memchr.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 64712,
+          "elapsed_seconds": 1.675,
+          "error_tail": ""
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.478,
+          "functions_analyzed": 2,
+          "functions_total": 2,
+          "statements_reached": 24,
+          "statements_total": 24,
+          "alarms": 2
+        }
+      },
+      "eva_alarm_delta": 0
+    },
+    {
+      "id": "memcmp",
+      "vanilla": {
+        "id": "memcmp",
+        "source": "src/memcmp.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 109848,
+          "elapsed_seconds": 3.41,
+          "error_tail": ""
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.339,
+          "functions_analyzed": 2,
+          "functions_total": 2,
+          "statements_reached": 17,
+          "statements_total": 17,
+          "alarms": 2
+        }
+      },
+      "verified": {
+        "id": "memcmp",
+        "source": "src/memcmp.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 141509,
+          "elapsed_seconds": 3.066,
+          "error_tail": ""
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.857,
+          "functions_analyzed": 2,
+          "functions_total": 2,
+          "statements_reached": 17,
+          "statements_total": 17,
+          "alarms": 2
+        }
+      },
+      "eva_alarm_delta": 0
+    },
+    {
+      "id": "memcpy",
+      "vanilla": {
+        "id": "memcpy",
+        "source": "src/memcpy.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 119849,
+          "elapsed_seconds": 3.233,
+          "error_tail": ""
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "memcpy",
+        "source": "src/memcpy.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 119350,
+          "elapsed_seconds": 2.829,
+          "error_tail": ""
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "memmove",
+      "vanilla": {
+        "id": "memmove",
+        "source": "src/memmove.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 125787,
+          "elapsed_seconds": 2.151,
+          "error_tail": ""
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "memmove",
+        "source": "src/memmove.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.011,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 125812,
+          "elapsed_seconds": 5.291,
+          "error_tail": ""
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "memscan",
+      "vanilla": {
+        "id": "memscan",
+        "source": "src/memscan.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 64599,
+          "elapsed_seconds": 1.494,
+          "error_tail": ""
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.347,
+          "functions_analyzed": 2,
+          "functions_total": 2,
+          "statements_reached": 17,
+          "statements_total": 17,
+          "alarms": 2
+        }
+      },
+      "verified": {
+        "id": "memscan",
+        "source": "src/memscan.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.003,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 80690,
+          "elapsed_seconds": 3.549,
+          "error_tail": ""
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 1.079,
+          "functions_analyzed": 2,
+          "functions_total": 2,
+          "statements_reached": 17,
+          "statements_total": 17,
+          "alarms": 2
+        }
+      },
+      "eva_alarm_delta": 0
+    },
+    {
+      "id": "memset",
+      "vanilla": {
+        "id": "memset",
+        "source": "src/memset.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 71326,
+          "elapsed_seconds": 1.17,
+          "error_tail": ""
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "memset",
+        "source": "src/memset.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.004,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 0,
+          "generated": true,
+          "generated_bytes": 71199,
+          "elapsed_seconds": 2.74,
+          "error_tail": ""
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "skip_spaces",
+      "vanilla": {
+        "id": "skip_spaces",
+        "source": "src/skip_spaces.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.336,
+          "error_tail": ": Failure: \n  unbound logic predicate isdigit. Ignoring specification of function isdigit\n[kernel] User Error: warning annot-error treated as fatal error.\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.299,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "verified": {
+        "id": "skip_spaces",
+        "source": "src/skip_spaces.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.012,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.79,
+          "error_tail": ": Failure: \n  unbound logic predicate isdigit. Ignoring specification of function isdigit\n[kernel] User Error: warning annot-error treated as fatal error.\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.763,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": 0
+    },
+    {
+      "id": "stpcpy",
+      "vanilla": {
+        "id": "stpcpy",
+        "source": "src/stpcpy.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.376,
+          "error_tail": "definition\n  660 | #define ULLONG_MAX (~0ULL)\n      |         ^~~~~~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "stpcpy",
+        "source": "src/stpcpy.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.84,
+          "error_tail": "the previous definition\n  656 | #define EINVAL 22\n      |         ^~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "strcasecmp",
+      "vanilla": {
+        "id": "strcasecmp",
+        "source": "src/strcasecmp.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.327,
+          "error_tail": ": Failure: \n  unbound logic predicate isdigit. Ignoring specification of function isdigit\n[kernel] User Error: warning annot-error treated as fatal error.\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.309,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "verified": {
+        "id": "strcasecmp",
+        "source": "src/strcasecmp.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.099,
+          "error_tail": ": Failure: \n  unbound logic predicate isdigit. Ignoring specification of function isdigit\n[kernel] User Error: warning annot-error treated as fatal error.\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.971,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": 0
+    },
+    {
+      "id": "strcat",
+      "vanilla": {
+        "id": "strcat",
+        "source": "src/strcat.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.36,
+          "error_tail": "definition\n  660 | #define ULLONG_MAX (~0ULL)\n      |         ^~~~~~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "strcat",
+        "source": "src/strcat.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.972,
+          "error_tail": "the previous definition\n  656 | #define EINVAL 22\n      |         ^~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "strchr",
+      "vanilla": {
+        "id": "strchr",
+        "source": "src/strchr.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.625,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.343,
+          "functions_analyzed": 2,
+          "functions_total": 10,
+          "statements_reached": 5,
+          "statements_total": 22,
+          "alarms": 1
+        }
+      },
+      "verified": {
+        "id": "strchr",
+        "source": "src/strchr.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.005,
+          "error_tail": "}\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 1.631,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -1
+    },
+    {
+      "id": "strchrnul",
+      "vanilla": {
+        "id": "strchrnul",
+        "source": "src/strchrnul.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.686,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.325,
+          "functions_analyzed": 2,
+          "functions_total": 11,
+          "statements_reached": 5,
+          "statements_total": 21,
+          "alarms": 1
+        }
+      },
+      "verified": {
+        "id": "strchrnul",
+        "source": "src/strchrnul.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.004,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.129,
+          "error_tail": "}\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 1.39,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -1
+    },
+    {
+      "id": "strcmp",
+      "vanilla": {
+        "id": "strcmp",
+        "source": "src/strcmp.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.675,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.324,
+          "functions_analyzed": 2,
+          "functions_total": 10,
+          "statements_reached": 7,
+          "statements_total": 40,
+          "alarms": 2
+        }
+      },
+      "verified": {
+        "id": "strcmp",
+        "source": "src/strcmp.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.006,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.007,
+          "error_tail": ";\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 1.431,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -2
+    },
+    {
+      "id": "strcpy",
+      "vanilla": {
+        "id": "strcpy",
+        "source": "src/strcpy.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.31,
+          "error_tail": "definition\n  660 | #define ULLONG_MAX (~0ULL)\n      |         ^~~~~~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "strcpy",
+        "source": "src/strcpy.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.004,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.137,
+          "error_tail": "the previous definition\n  656 | #define EINVAL 22\n      |         ^~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "strcspn",
+      "vanilla": {
+        "id": "strcspn",
+        "source": "src/strcspn.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.669,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.333,
+          "functions_analyzed": 2,
+          "functions_total": 15,
+          "statements_reached": 7,
+          "statements_total": 42,
+          "alarms": 2
+        }
+      },
+      "verified": {
+        "id": "strcspn",
+        "source": "src/strcspn.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.005,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.05,
+          "error_tail": "}\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 1.072,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -2
+    },
+    {
+      "id": "strim",
+      "vanilla": {
+        "id": "strim",
+        "source": "src/strim.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.295,
+          "error_tail": ": Failure: \n  unbound logic predicate isdigit. Ignoring specification of function isdigit\n[kernel] User Error: warning annot-error treated as fatal error.\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "strim",
+        "source": "src/strim.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.004,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.154,
+          "error_tail": ": Failure: \n  unbound logic predicate isdigit. Ignoring specification of function isdigit\n[kernel] User Error: warning annot-error treated as fatal error.\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "strlcat",
+      "vanilla": {
+        "id": "strlcat",
+        "source": "src/strlcat.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.312,
+          "error_tail": "definition\n  659 | #define ULLONG_MAX (~0ULL)\n      |         ^~~~~~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "strlcat",
+        "source": "src/strlcat.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.004,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.122,
+          "error_tail": "the previous definition\n  655 | #define EINVAL 22\n      |         ^~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "strlcpy",
+      "vanilla": {
+        "id": "strlcpy",
+        "source": "src/strlcpy.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.35,
+          "error_tail": "definition\n  659 | #define ULLONG_MAX (~0ULL)\n      |         ^~~~~~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "strlcpy",
+        "source": "src/strlcpy.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.052,
+          "error_tail": "the previous definition\n  655 | #define EINVAL 22\n      |         ^~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "strlen",
+      "vanilla": {
+        "id": "strlen",
+        "source": "src/strlen.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.733,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.36,
+          "functions_analyzed": 2,
+          "functions_total": 6,
+          "statements_reached": 5,
+          "statements_total": 16,
+          "alarms": 1
+        }
+      },
+      "verified": {
+        "id": "strlen",
+        "source": "src/strlen.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.975,
+          "error_tail": "s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 1.012,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -1
+    },
+    {
+      "id": "strncat",
+      "vanilla": {
+        "id": "strncat",
+        "source": "src/strncat.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.327,
+          "error_tail": "definition\n  659 | #define ULLONG_MAX (~0ULL)\n      |         ^~~~~~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "strncat",
+        "source": "src/strncat.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.004,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.882,
+          "error_tail": "the previous definition\n  655 | #define EINVAL 22\n      |         ^~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "strnchr",
+      "vanilla": {
+        "id": "strnchr",
+        "source": "src/strnchr.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.359,
+          "error_tail": "definition\n  659 | #define ULLONG_MAX (~0ULL)\n      |         ^~~~~~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.357,
+          "functions_analyzed": 2,
+          "functions_total": 14,
+          "statements_reached": 4,
+          "statements_total": 29,
+          "alarms": 1
+        }
+      },
+      "verified": {
+        "id": "strnchr",
+        "source": "src/strnchr.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.016,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.895,
+          "error_tail": "the previous definition\n  655 | #define EINVAL 22\n      |         ^~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.995,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -1
+    },
+    {
+      "id": "strncmp",
+      "vanilla": {
+        "id": "strncmp",
+        "source": "src/strncmp.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.39,
+          "error_tail": "definition\n  659 | #define ULLONG_MAX (~0ULL)\n      |         ^~~~~~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.408,
+          "functions_analyzed": 2,
+          "functions_total": 16,
+          "statements_reached": 7,
+          "statements_total": 47,
+          "alarms": 2
+        }
+      },
+      "verified": {
+        "id": "strncmp",
+        "source": "src/strncmp.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.003,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.941,
+          "error_tail": "the previous definition\n  655 | #define EINVAL 22\n      |         ^~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.94,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -2
+    },
+    {
+      "id": "strncpy",
+      "vanilla": {
+        "id": "strncpy",
+        "source": "src/strncpy.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.381,
+          "error_tail": "definition\n  659 | #define ULLONG_MAX (~0ULL)\n      |         ^~~~~~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "strncpy",
+        "source": "src/strncpy.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.004,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.965,
+          "error_tail": "the previous definition\n  655 | #define EINVAL 22\n      |         ^~~~~~\ncc1: note: unrecognized command-line option \u2018-Wno-unknown-warning-option\u2019 may have been intended to silence earlier diagnostics"
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "strnlen",
+      "vanilla": {
+        "id": "strnlen",
+        "source": "src/strnlen.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.767,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.371,
+          "functions_analyzed": 2,
+          "functions_total": 14,
+          "statements_reached": 1,
+          "statements_total": 23,
+          "alarms": 0
+        }
+      },
+      "verified": {
+        "id": "strnlen",
+        "source": "src/strnlen.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.005,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.979,
+          "error_tail": "t); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.973,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": 0
+    },
+    {
+      "id": "strnstr",
+      "vanilla": {
+        "id": "strnstr",
+        "source": "src/strnstr.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.93,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.562,
+          "functions_analyzed": 2,
+          "functions_total": 8,
+          "statements_reached": 7,
+          "statements_total": 31,
+          "alarms": 2
+        }
+      },
+      "verified": {
+        "id": "strnstr",
+        "source": "src/strnstr.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.007,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.286,
+          "error_tail": "s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 1.152,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -2
+    },
+    {
+      "id": "strpbrk",
+      "vanilla": {
+        "id": "strpbrk",
+        "source": "src/strpbrk.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.726,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.407,
+          "functions_analyzed": 2,
+          "functions_total": 15,
+          "statements_reached": 7,
+          "statements_total": 40,
+          "alarms": 2
+        }
+      },
+      "verified": {
+        "id": "strpbrk",
+        "source": "src/strpbrk.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.004,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.006,
+          "error_tail": "}\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 1.002,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -2
+    },
+    {
+      "id": "strrchr",
+      "vanilla": {
+        "id": "strrchr",
+        "source": "src/strrchr.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.733,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.4,
+          "functions_analyzed": 2,
+          "functions_total": 6,
+          "statements_reached": 5,
+          "statements_total": 27,
+          "alarms": 1
+        }
+      },
+      "verified": {
+        "id": "strrchr",
+        "source": "src/strrchr.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.014,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.07,
+          "error_tail": "s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.893,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -1
+    },
+    {
+      "id": "strreplace",
+      "vanilla": {
+        "id": "strreplace",
+        "source": "src/strreplace.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.801,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "strreplace",
+        "source": "src/strreplace.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.003,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.123,
+          "error_tail": "s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "strsep",
+      "vanilla": {
+        "id": "strsep",
+        "source": "src/strsep.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.752,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": null
+      },
+      "verified": {
+        "id": "strsep",
+        "source": "src/strsep.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.059,
+          "error_tail": "}\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": null
+      },
+      "eva_alarm_delta": null
+    },
+    {
+      "id": "strspn",
+      "vanilla": {
+        "id": "strspn",
+        "source": "src/strspn.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.736,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.381,
+          "functions_analyzed": 2,
+          "functions_total": 13,
+          "statements_reached": 7,
+          "statements_total": 45,
+          "alarms": 2
+        }
+      },
+      "verified": {
+        "id": "strspn",
+        "source": "src/strspn.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.002,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.032,
+          "error_tail": "}\n  */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.969,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -2
+    },
+    {
+      "id": "sysfs_streq",
+      "vanilla": {
+        "id": "sysfs_streq",
+        "source": "src/sysfs_streq.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.001,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 4,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 0.749,
+          "error_tail": "and a backtrace alone often do not contain enough\n  information to understand the bug. Guidelines for reporting bugs are at:\n  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+        },
+        "eva_isolated": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.343,
+          "functions_analyzed": 2,
+          "functions_total": 6,
+          "statements_reached": 7,
+          "statements_total": 39,
+          "alarms": 2
+        }
+      },
+      "verified": {
+        "id": "sysfs_streq",
+        "source": "src/sysfs_streq.c",
+        "dummy_main": {
+          "compiled": true,
+          "exit_code": 0,
+          "elapsed_seconds": 0.006,
+          "error": ""
+        },
+        "eacsl": {
+          "exit_code": 1,
+          "generated": false,
+          "generated_bytes": 0,
+          "elapsed_seconds": 1.076,
+          "error_tail": "s); */\n[kernel] Deferred error: warning as error ghost:bad-use:\n  src/strlen.h:47: Ghost code breaks CFG starting at:\n  /*@ ghost size_t i = (size_t)0; */\n[kernel] Frama-C aborted: invalid user input."
+        },
+        "eva_isolated": {
+          "exit_code": 1,
+          "elapsed_seconds": 0.979,
+          "functions_analyzed": 0,
+          "functions_total": 0,
+          "statements_reached": 0,
+          "statements_total": 0,
+          "alarms": 0
+        }
+      },
+      "eva_alarm_delta": -2
+    }
+  ]
+}

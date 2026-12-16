@@ -110,6 +110,34 @@ STRENGTH_RANK: dict[str, int] = {
 
 LOC_BUCKETS = ("<5k", "5k-15k", "15k-30k", "30k-50k+")
 
+# Fail-closed WP diagnostic patterns adapted from evdenis/verker:
+# Frama-C exits 0 even when WP skips obligations or falls back to weaker
+# memory/assigns assumptions. Any match in WP output flags a soundness-tier warning.
+WP_UNSOUND_PATTERNS: tuple[str, ...] = (
+    r"might be unsound",
+    r"not yet supported \(skipped\)",
+    r"Missing RTE guards",
+    r"annot:missing-spec",
+    r"interpreted as reads nothing",
+    r"using unguarded behavior assigns",
+    r"using complete behaviors assigns",
+    r"Memory model hypotheses for function",
+)
+_WP_UNSOUND_RE = re.compile("|".join(WP_UNSOUND_PATTERNS))
+
+
+def scan_wp_unsound_diagnostics(log_text: str) -> list[str]:
+    """Return unique lines in Frama-C WP output matching soundness-degrading diagnostics."""
+    hits: list[str] = []
+    seen: set[str] = set()
+    for line in log_text.splitlines():
+        if _WP_UNSOUND_RE.search(line):
+            stripped = line.strip()
+            if stripped not in seen:
+                seen.add(stripped)
+                hits.append(stripped)
+    return hits
+
 
 def subst_work_dir(value: str, work_dir: str) -> str:
     return value.replace("{WORK_DIR}", work_dir)
@@ -339,6 +367,8 @@ def parse_eva_and_wp_stdout(stdout: str) -> dict[str, Any]:
         "wp_goals_alt_ergo": 0,
         "wp_goals_timeout": 0,
         "wp_goals_unknown": 0,
+        "wp_unsound_diagnostics": [],
+        "wp_unsound_count": 0,
         "pdg_computed": False,
         "sparecode_ok": False,
     }
@@ -389,6 +419,9 @@ def parse_eva_and_wp_stdout(stdout: str) -> dict[str, Any]:
     m_un = re.search(r"Unknown:\s+(\d+)", stdout)
     if m_un:
         info["wp_goals_unknown"] = int(m_un.group(1))
+    wp_unsound = scan_wp_unsound_diagnostics(stdout)
+    info["wp_unsound_diagnostics"] = wp_unsound
+    info["wp_unsound_count"] = len(wp_unsound)
 
     if "[pdg]" in stdout:
         info["pdg_computed"] = True

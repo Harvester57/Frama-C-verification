@@ -1,0 +1,18 @@
+FROM framac-dropin-src:local
+
+ARG VERKER_COMMIT=8d2757738390fd5ab66b6d39335cc71466bb9d16
+ARG VERKER_SHA256=6c839d9ce023fd94b9f0704a97e7af8e70ea3489bdab830854e6ac4b19a9975f
+
+RUN set -eu \
+ && mkdir -p /home/opam/corpus/archives /home/opam/corpus/verker \
+ && curl -fsSL --retry 3 \
+      "https://github.com/evdenis/verker/archive/${VERKER_COMMIT}.tar.gz" \
+      -o /home/opam/corpus/archives/verker.tar.gz \
+ && printf '%s  /home/opam/corpus/archives/verker.tar.gz\n' "${VERKER_SHA256}" \
+      > /home/opam/corpus/VERKER_SHA256SUMS \
+ && sha256sum -c /home/opam/corpus/VERKER_SHA256SUMS \
+ && tar -xzf /home/opam/corpus/archives/verker.tar.gz --strip-components=1 -C /home/opam/corpus/verker \
+ && rm -rf /home/opam/corpus/archives
+
+LABEL org.opencontainers.image.title="framac-verker-corpus" \
+      org.opencontainers.image.description="Pinned evdenis/verker (GPL-3.0) Linux kernel ACSL/WP corpus on top of Frama-C 35.0~~dev"
