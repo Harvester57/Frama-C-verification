@@ -1,0 +1,8 @@
+# syntax=docker/dockerfile:1
+# Thin stage shim over the unified Track B base image (see docker/track-b-base/Dockerfile).
+ARG TRACK_B_BASE=ghcr.io/harvester57/frama-c-verification-track-b:latest
+FROM ${TRACK_B_BASE}
+
+LABEL description="Track B Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 + OCaml 5.5 + Zarith verification image for GaugesTerm_core"
+
+WORKDIR /work
