@@ -87,7 +87,7 @@
      },
      "class": "B",
      "reason": "hand_written_beside",
-     "why": "applications flagged: constant_arguments (1); 1 of 1 calling values have a result not derived from it"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_term_extract_iter_bound": {
      "calls": {

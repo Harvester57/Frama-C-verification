@@ -1,7 +1,7 @@
 {
  "fork_checkout": {
-  "commit": "f7bc386044c47322935410713d708a55139738bc",
-  "origin_verified_main": "f7bc386044c47322935410713d708a55139738bc",
+  "commit": "a9c34e740ba4926878b79ab665186d211db4eb13",
+  "origin_verified_main": "a9c34e740ba4926878b79ab665186d211db4eb13",
   "tracked_changes": 0
  },
  "functions": [
@@ -9946,27 +9946,25 @@
    "references": 1
   },
   {
-   "call_sites": 4,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Gauges_term_core_rocq.api_term_eval_function",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-     "references": 4,
+     "references": 1,
      "results_core": 0,
      "results_native": 1,
-     "sites": 4,
+     "sites": 1,
      "value": "run_termination_pass"
     }
    ],
    "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
-   "flagged": {
-    "constant_arguments": 1
-   },
+   "flagged": {},
    "function": "api_term_eval_function",
    "module": "Gauges_term_core_rocq",
-   "not_live_applications": 1,
-   "references": 4
+   "not_live_applications": 0,
+   "references": 1
   },
   {
    "call_sites": 3,
@@ -24362,7 +24360,7 @@
   "typed_trees_read": 1033,
   "unreadable": []
  },
- "manifest_digest": "9f31cf40ddfa2975717fd51f301d9885c4852ac8b706d361004be94f2b6e4e35",
+ "manifest_digest": "b092cf95afa55a95438cdb748151b650f1363dfc5d40bb8d2993c45caaf2a3f2",
  "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
  "rules": {
   "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -24380,33 +24378,15 @@
   "unit_argument": "a call to an extracted function whose only argument is `()`"
  },
  "schema": 1,
- "sites": [
-  {
-   "applications": [
-    {
-     "callee": "Frama_c_verified_eva_cores.Gauges_term_core_rocq.api_term_eval_function",
-     "column": 10,
-     "line": 1130
-    }
-   ],
-   "callee": "Frama_c_verified_eva_cores.Gauges_term_core_rocq.api_term_eval_function",
-   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-   "inside": "run_termination_pass",
-   "line": 1130,
-   "on_a_line_the_fork_added": true,
-   "origin": "added",
-   "rule": "constant_arguments",
-   "text": "T.api_term_eval_function false [] []"
-  }
- ],
+ "sites": [],
  "taken_on": "2026-12-16",
  "totals": {
-  "call_sites": 1240,
+  "call_sites": 1237,
   "extracted_functions_applied": 1008,
   "extracted_values_named": 1111,
-  "flagged_sites": 1,
+  "flagged_sites": 0,
   "flagged_sites_by_rule": {
-   "constant_arguments": 1,
+   "constant_arguments": 0,
    "constant_probe": 0,
    "dummy_identifier": 0,
    "identical_arms": 0,
@@ -24420,9 +24400,9 @@
    "synthetic_arguments": 0,
    "unit_argument": 0
   },
-  "functions_with_a_flagged_site": 1,
+  "functions_with_a_flagged_site": 0,
   "functions_with_every_site_flagged_not_live": 0,
-  "references": 1419,
+  "references": 1416,
   "values_calling_an_extracted_function": 922,
   "values_returning_only_core_results": 533,
   "values_with_a_native_result": 389
@@ -29259,7 +29239,7 @@
    "value": "compute_callgraph_info"
   },
   {
-   "core_calls": 16,
+   "core_calls": 13,
    "file": "plugins/verified_eva_domains/src/verified_termination.ml",
    "has_try": false,
    "line": 959,

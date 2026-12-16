@@ -212,7 +212,7 @@ def test_unified_track_b_base_and_thin_shims() -> None:
     ):
         assert pinned in base_df, f"missing pinned Track B package {pinned} in docker/track-b-base/Dockerfile"
     shims = sorted(root.glob("*/docker/Dockerfile.rocq"))
-    assert len(shims) == 52
+    assert len(shims) == 53
     prefixes: set[bytes] = set()
     for shim in shims:
         raw = shim.read_bytes()
@@ -222,7 +222,7 @@ def test_unified_track_b_base_and_thin_shims() -> None:
         assert "FROM ${TRACK_B_BASE}" in text
         assert "opam install" not in text, f"{shim} should be a thin FROM shim, not an inline opam build"
         prefixes.add(raw.split(b"LABEL", 1)[0])
-    assert len(prefixes) == 1, "all 52 Dockerfile.rocq shims must share a byte-identical pre-LABEL prefix"
+    assert len(prefixes) == 1, "all 53 Dockerfile.rocq shims must share a byte-identical pre-LABEL prefix"
 
 
 @pytest.mark.unit
@@ -230,9 +230,9 @@ def test_scheduled_recompute_sharding_partitions_all_50_stages() -> None:
     root = ledgerlib.REPO_ROOT
     proof_stages = scheduled_recompute.stages_for_kind(root, "proof")
     diff_stages = scheduled_recompute.stages_for_kind(root, "differential")
-    assert len(proof_stages) == 50
-    # hptmap-verified runs proof+diff in its combined verify.sh, so diff_stages has 49 entries.
-    assert len(diff_stages) == 49
+    assert len(proof_stages) == 51
+    # hptmap-verified runs proof+diff in its combined verify.sh, so diff_stages has 50 entries.
+    assert len(diff_stages) == 50
     for kind_stages in (proof_stages, diff_stages):
         shards = [scheduled_recompute.shard_slice(kind_stages, idx, 5) for idx in range(5)]
         flat = [s for sh in shards for s in sh]

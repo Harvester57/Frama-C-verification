@@ -427,7 +427,7 @@ def test_gate_detects_a_stale_ledger(monkeypatch: pytest.MonkeyPatch) -> None:
 
     def with_one_more_root(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
         files = real(root)
-        files["ledger/summary.json"]["stages"] = 51
+        files["ledger/summary.json"]["stages"] += 1
         return files
 
     monkeypatch.setattr(ledgerlib, "build_all", with_one_more_root)

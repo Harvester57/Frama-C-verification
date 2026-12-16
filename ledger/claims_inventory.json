@@ -2,14 +2,14 @@
  "external_surfaces": {
   "fork_readme": {
    "branch": "verified-main",
-   "commit": "3031ed1c685507c277b12f3d65d3a18272d78bee",
+   "commit": "f7bc386044c47322935410713d708a55139738bc",
    "figures": 0,
    "file": "README.md",
    "flagged_wording": {},
    "lines": 216,
    "note": "its figures sit in blocks generated from the fork's manifest and assessment lists by `verified/scripts/render_readme.py`, which the fork CI checks; the text outside them carries no figure",
    "repository": "Harvester57/Frama-C-verified-fork",
-   "sha256": "7d6d97ca0a92d2733fdc7f9e28f6ba7bc47b44a6563564e49f7bca76a45ab8ad",
+   "sha256": "3bbf39b13bcdad87d0e411003b3c4a103849fbac67ea4fedb63e874d854a0ead",
    "status": "generated blocks only",
    "uncommitted_changes": false
   },
@@ -6578,7 +6578,7 @@
    "formula": "`fork_checkout.commit`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "f7bc386044"
+   "value": "a9c34e740b"
   },
   "liveness.coverage.frama_c": {
    "formula": "`frama_c` field",
@@ -6602,7 +6602,7 @@
    "formula": "first 12 digits of `manifest_digest`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "9f31cf40ddfa"
+   "value": "b092cf95afa5"
   },
   "liveness.coverage.modules": {
    "formula": "extracted interfaces listed by the manifest of the fork",
@@ -6615,6 +6615,18 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": 12
+  },
+  "liveness.coverage.second_run.call_counts_differing": {
+   "formula": "functions whose raw call counts differ between the two runs",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": 52
+  },
+  "liveness.coverage.second_run.functions_compared": {
+   "formula": "functions compared between the two runs",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": 12332
   },
   "liveness.coverage.sections_identical": {
    "formula": "sections of the fork assessment whose tallies equal those of the uninstrumented build",
@@ -6686,7 +6698,7 @@
    "formula": "`fork_checkout.commit`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "f7bc386044"
+   "value": "a9c34e740b"
   },
   "liveness.reason.C.absent": {
    "formula": "operations of the stages of which the fork holds no module",
@@ -7568,7 +7580,7 @@
    "formula": "applications of an extracted function",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 1240
+   "value": 1237
   },
   "liveness.wiring.callers": {
    "formula": "functions that call an extracted function",
@@ -7580,7 +7592,7 @@
    "formula": "sites flagged by a rule",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 1
+   "value": 0
   },
   "liveness.wiring.native": {
    "formula": "calling functions with a result that derives from no extracted call",
