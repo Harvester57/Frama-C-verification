@@ -13158,8 +13158,8 @@
    }
   },
   "realworld-benchmark/**/*.md": {
-   "figures": 723,
-   "files": 3,
+   "figures": 799,
+   "files": 4,
    "flagged_wording": {
     "100%": 6,
     "eliminate": 1,
