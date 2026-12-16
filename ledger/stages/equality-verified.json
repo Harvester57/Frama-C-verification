@@ -237,7 +237,7 @@
     "api_mk_eq_hc_hooks": {
      "calls": {
       "analysis_default": 844,
-      "analysis_verified_domain": 215
+      "analysis_verified_domain": 217
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -258,7 +258,7 @@
     },
     "api_zone_eqb": {
      "calls": {
-      "analysis_verified_domain": 2132
+      "analysis_verified_domain": 2135
      },
      "class": "B",
      "reason": "hand_written_beside",

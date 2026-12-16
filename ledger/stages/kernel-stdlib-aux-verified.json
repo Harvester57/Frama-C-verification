@@ -600,7 +600,7 @@
      "calls": {
       "analysis_default": 35180,
       "analysis_test_module": 21639,
-      "analysis_verified_domain": 4124
+      "analysis_verified_domain": 4130
      },
      "class": "B",
      "reason": "hand_written_beside",

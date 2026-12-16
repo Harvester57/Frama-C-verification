@@ -82,7 +82,7 @@
      "calls": {
       "analysis_default": 4163,
       "analysis_test_module": 1223,
-      "analysis_verified_domain": 128
+      "analysis_verified_domain": 157
      },
      "class": "A1",
      "reason": "default",
@@ -92,7 +92,7 @@
      "calls": {
       "analysis_default": 2752692,
       "analysis_test_module": 2912229,
-      "analysis_verified_domain": 6606
+      "analysis_verified_domain": 7576
      },
      "class": "A1",
      "reason": "default",
@@ -102,7 +102,7 @@
      "calls": {
       "analysis_default": 32724,
       "analysis_test_module": 225325,
-      "analysis_verified_domain": 364
+      "analysis_verified_domain": 370
      },
      "class": "A1",
      "reason": "default",
