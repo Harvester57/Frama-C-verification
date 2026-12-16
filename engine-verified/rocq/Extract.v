@@ -426,41 +426,11 @@ Extract Inlined Constant BinPos.Pos.size =>
    [verify.sh], which rejects any float pruning stub, [Stdlib.ldexp], or
    [Q.to_float]). *)
 
+(* The operations Frama-C calls (dropin-integration/eva_core_v7_patch:
+   plugins/eva/src/alarmset.ml). The differential harness links
+   engine_diff_rocq.ml, extracted by ExtractDiff.v under the same directives,
+   which adds the standalone mini-AST engine and query helpers. *)
 Extraction "engine_core_rocq.ml"
-  (* mini-AST translators *)
-  EngineApi.mini_type_to_clight
-  EngineApi.mini_expr_to_clight
-  EngineApi.mini_stmt_to_clight
-  (* 65 api values *)
-  EngineApi.api_menv
-  EngineApi.api_actx
-  EngineApi.api_sanitize
-  EngineApi.api_cv_range
-  EngineApi.api_init_temps
-  EngineApi.api_init_mem
-  EngineApi.api_init_state
-  EngineApi.api_state_bottom
-  EngineApi.api_state_top
-  EngineApi.api_transfer_stmt
-  EngineApi.api_analyze
-  EngineApi.api_transfer_set
-  EngineApi.api_transfer_assign
-  EngineApi.api_transfer_if
-  EngineApi.api_transfer_seq
-  EngineApi.api_transfer_loop
-  EngineApi.api_transfer_return
-  EngineApi.api_fixpoint_loop
-  EngineApi.api_st_join
-  EngineApi.api_st_widen
-  EngineApi.api_st_narrow
-  EngineApi.api_st_is_included
-  EngineApi.api_out_join
-  EngineApi.api_out_bottom
-  EngineApi.api_out_top
-  EngineApi.api_eval_expr
-  EngineApi.api_eval_lvalue
-  EngineApi.api_eval_cast
-  EngineApi.api_reduce_by_cond
   EngineApi.api_as_none
   EngineApi.api_as_all
   EngineApi.api_as_is_empty
@@ -470,30 +440,5 @@ Extraction "engine_core_rocq.ml"
   EngineApi.api_as_union
   EngineApi.api_as_inter
   EngineApi.api_as_combine
-  EngineApi.api_as_is_included
-  EngineApi.api_as_status_join
   EngineApi.api_as_status_narrow
-  EngineApi.api_as_status_narrow_total
-  EngineApi.api_as_status_is_included
-  EngineApi.api_as_find
-  EngineApi.api_alarm_key
-  EngineApi.api_out_normal
-  EngineApi.api_out_break
-  EngineApi.api_out_continue
-  EngineApi.api_out_return
-  EngineApi.api_out_alarms
-  EngineApi.api_state_is_bottom
-  EngineApi.api_state_temp
-  EngineApi.api_state_alarms
-  EngineApi.api_state_mem_find
-  EngineApi.api_obs_cval
-  EngineApi.api_obs_temp
-  EngineApi.api_obs_cell
-  EngineApi.api_alarm_list
-  EngineApi.api_alarm_is_all_but
-  EngineApi.api_alarm_key_site
-  EngineApi.api_alarm_key_kind
-  EngineApi.api_state_is_top
-  EngineApi.api_mem_is_bottom
-  EngineApi.api_mem_is_top
-  EngineApi.api_exported_ops.
+  EngineApi.api_as_find.

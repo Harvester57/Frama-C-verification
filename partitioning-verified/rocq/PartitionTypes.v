@@ -56,8 +56,8 @@ Definition key_exceed_rationing (k : part_key) : bool :=
 
 (** Key manipulation helpers. *)
 
-Fixpoint take_n {A : Type} (n : nat) (xs : list A) : list A :=
-  match n, xs with
+Fixpoint take_n {A : Type} (cnt : nat) (xs : list A) : list A :=
+  match cnt, xs with
   | O, _ => []
   | S k, [] => []
   | S k, x :: r => x :: take_n k r

@@ -13,8 +13,8 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 147.176,
-  "partitioning_build_warning_count": 13,
+  "build_time_seconds": 77.861,
+  "partitioning_build_warning_count": 14,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -24,8 +24,10 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/partitioning_core_rocq.ml": "6d0048ba8a0610108cbf61ad3f2e2bfc407123878587f1efbba5d194a6142d30",
-    "extracted/partitioning_core_rocq.mli": "b1500f237fca6f89a6b9cff1b9de2760ee047859b293df52427fc95a3ae96183"
+    "extracted/partitioning_core_rocq.ml": "5f6647a3ea04b18a73f784c073300c04d9af85e605da9d7e3a199f9fb261d0c6",
+    "extracted/partitioning_core_rocq.mli": "9cef48a6f9c898302997d67bb494adc207a1fd7b1d99b87c5af0bb2278d4e587",
+    "extracted/partitioning_diff_rocq.ml": "f0bd9fe02742cafa2b89f74d2f816575cdb17b047880d58f4ce21f4d1b4726c4",
+    "extracted/partitioning_diff_rocq.mli": "a047f5d1443cba8bfa309e06ca82af4ac8711d2be60337bbfa84f1f052dbe394"
   },
   "exported_operations_count": 60,
   "assumptions_checked": 162,
@@ -268,7 +270,8 @@
     "PartitionApi.v": 15,
     "PartitionCompCertBridge.v": 35,
     "NegativeWitnesses.v": 12,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "PartitionTypes.v": 18,
@@ -278,25 +281,29 @@
     "PartitionApi.v": 1,
     "PartitionCompCertBridge.v": 22,
     "NegativeWitnesses.v": 0,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 6980,
+  "rocq_loc_total": 7241,
   "rocq_loc_by_file": {
     "PartitionTypes.v": 744,
     "PartitionStore.v": 1629,
     "WtoIterator.v": 695,
     "LoopUnroll.v": 691,
-    "PartitionApi.v": 881,
+    "PartitionApi.v": 884,
     "PartitionCompCertBridge.v": 1556,
     "NegativeWitnesses.v": 315,
-    "Extract.v": 469
+    "Extract.v": 422,
+    "ExtractDiff.v": 305
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/partitioning_core_rocq.ml": 14592,
-    "extracted/partitioning_core_rocq.mli": 3393
+    "extracted/partitioning_core_rocq.ml": 381,
+    "extracted/partitioning_core_rocq.mli": 95,
+    "extracted/partitioning_diff_rocq.ml": 14554,
+    "extracted/partitioning_diff_rocq.mli": 3385
   },
   "negative_witnesses": {
     "bug_hierarchical_convergence_stale_index": "refuted",
@@ -395,9 +402,23 @@
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
   "smoke_test_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 156,
+  "core_blocks_in_diff_module": {
+    "ml": 65,
+    "mli": 40
+  },
+  "core_blocks_alpha_renamed": {
+    "ml": 5,
+    "mli": 0
+  },
+  "frama_c_facing_operations": 6,
+  "diff_harness_operations": 66,
   "extracted_files": [
     "extracted/partitioning_core_rocq.ml",
     "extracted/partitioning_core_rocq.mli",
+    "extracted/partitioning_diff_rocq.ml",
+    "extracted/partitioning_diff_rocq.mli",
     "zarith_shim.ml",
     "float_shim.ml",
     "float_shim_stubs.c"

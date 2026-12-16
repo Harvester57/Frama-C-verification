@@ -142,7 +142,7 @@ Definition auto_loop_unroll (spec : loop_bound_spec) (limit : nat)
   if safe_unroll_precond_b spec then
     match compute_trip_count spec with
     | Some k =>
-        if Nat.leb k limit &&
+        if Nat.eqb (k - limit) 0%nat &&
            no_wraparound_b (lbs_bits spec) (lbs_signed spec)
              (lbs_init spec) (lbs_step spec) k
         then UDUnroll k
@@ -348,7 +348,7 @@ Proof.
   intros spec limit k H. unfold auto_loop_unroll in H.
   destruct (safe_unroll_precond_b spec) eqn:Ep; [| discriminate].
   destruct (compute_trip_count spec) as [k' |] eqn:Ec; [| discriminate].
-  destruct (Nat.leb k' limit &&
+  destruct (Nat.eqb (k' - limit) 0%nat &&
             no_wraparound_b (lbs_bits spec) (lbs_signed spec)
               (lbs_init spec) (lbs_step spec) k') eqn:Ew; [| discriminate].
   inversion H; subst k'.
@@ -356,9 +356,9 @@ Proof.
   rewrite !andb_true_iff in Ep. destruct Ep as ((((Hv & Ha) & Hi) & _) & _).
   apply negb_true_iff in Hv. apply negb_true_iff in Ha. apply negb_true_iff in Hi.
   apply andb_true_iff in Ew. destruct Ew as [Hlim Hnw].
-  apply Nat.leb_le in Hlim.
+  apply Nat.eqb_eq in Hlim. assert (Hle : (k <= limit)%nat) by lia.
   destruct (trip_count_exact spec k Ec) as [Hlt Hexit].
-  split; [exact Hlim |].
+  split; [exact Hle |].
   split; [exact Hv |].
   split; [exact Ha |].
   split; [exact Hi |].

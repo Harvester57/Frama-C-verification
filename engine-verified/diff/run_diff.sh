@@ -21,8 +21,8 @@ ROCQ_ZARITH_SHIM_ML="${ROOT_DIR}/rocq/zarith_shim.ml"
 ROCQ_FLOAT_SHIM_ML="${ROOT_DIR}/rocq/float_shim.ml"
 ROCQ_FLOAT_STUBS_C="${ROOT_DIR}/rocq/float_shim_stubs.c"
 ROCQ_EXTRACTED_DIR="${ENGINE_EXTRACTED_DIR:-${ROOT_DIR}/rocq/extracted}"
-ROCQ_ML="${ROCQ_EXTRACTED_DIR}/engine_core_rocq.ml"
-ROCQ_MLI="${ROCQ_EXTRACTED_DIR}/engine_core_rocq.mli"
+ROCQ_ML="${ROCQ_EXTRACTED_DIR}/engine_diff_rocq.ml"
+ROCQ_MLI="${ROCQ_EXTRACTED_DIR}/engine_diff_rocq.mli"
 DIFF_PROBE_ML="${SCRIPT_DIR}/diff_probe.ml"
 C99_ORACLE_C="${SCRIPT_DIR}/c99_engine_oracle.c"
 
@@ -70,8 +70,8 @@ export C99_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt"
 cp "${ROCQ_ZARITH_SHIM_ML}" "${BUILD_DIR}/zarith_shim.ml"
 cp "${ROCQ_FLOAT_SHIM_ML}" "${BUILD_DIR}/float_shim.ml"
 cp "${ROCQ_FLOAT_STUBS_C}" "${BUILD_DIR}/float_shim_stubs.c"
-cp "${ROCQ_ML}" "${BUILD_DIR}/engine_core_rocq.ml"
-cp "${ROCQ_MLI}" "${BUILD_DIR}/engine_core_rocq.mli"
+cp "${ROCQ_ML}" "${BUILD_DIR}/engine_diff_rocq.ml"
+cp "${ROCQ_MLI}" "${BUILD_DIR}/engine_diff_rocq.mli"
 cp "${DIFF_PROBE_ML}" "${BUILD_DIR}/diff_probe.ml"
 cp "${C99_ORACLE_C}" "${BUILD_DIR}/c99_engine_oracle.c"
 
@@ -86,11 +86,11 @@ PKGS="frama-c.kernel,frama-c-eva.core,zarith,unix"
 gcc -O2 -fPIC -frounding-math -Wall -Wextra -Werror -I "$(ocamlfind ocamlc -where)" -c float_shim_stubs.c -o float_shim_stubs.o
 ocamlfind ocamlopt -package zarith -c zarith_shim.ml
 ocamlfind ocamlopt -package zarith -c float_shim.ml
-ocamlfind ocamlopt -package zarith -c engine_core_rocq.mli
-ocamlfind ocamlopt -package zarith -w -a -c engine_core_rocq.ml
+ocamlfind ocamlopt -package zarith -c engine_diff_rocq.mli
+ocamlfind ocamlopt -package zarith -w -a -c engine_diff_rocq.ml
 ocamlfind ocamlopt -package "${PKGS}" -w +a-4-9-40-41-42-44-45-70 -alert -deprecated -c diff_probe.ml
 ocamlfind ocamlopt -package "${PKGS}" -shared \
-  zarith_shim.cmx float_shim.cmx engine_core_rocq.cmx diff_probe.cmx float_shim_stubs.o \
+  zarith_shim.cmx float_shim.cmx engine_diff_rocq.cmx diff_probe.cmx float_shim_stubs.o \
   -o diff_probe.cmxs
 
 printf 'int engine_diff_dummy(void) { return 0; }\n' > dummy.c

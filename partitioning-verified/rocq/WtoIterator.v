@@ -36,22 +36,22 @@ Proof. intros wc. unfold effective_period. lia. Qed.
 (** Widening fires at iteration [iter] iff [iter >= wc_delay] and
     [(iter - wc_delay) mod effective_period = 0]. *)
 Definition should_widen (wc : widen_config) (iter : nat) : bool :=
-  Nat.leb (wc_delay wc) iter &&
+  Nat.eqb (wc_delay wc - iter) 0%nat &&
   Nat.eqb (Nat.modulo (iter - wc_delay wc) (effective_period wc)) 0%nat.
 
 Theorem should_widen_before_delay : forall wc iter,
   (iter < wc_delay wc)%nat -> should_widen wc iter = false.
 Proof.
   intros wc iter Hlt. unfold should_widen.
-  destruct (Nat.leb (wc_delay wc) iter) eqn:E; [| reflexivity].
-  apply Nat.leb_le in E. lia.
+  destruct (Nat.eqb (wc_delay wc - iter) 0%nat) eqn:E; [| reflexivity].
+  apply Nat.eqb_eq in E. lia.
 Qed.
 
 Theorem should_widen_at_delay : forall wc,
   should_widen wc (wc_delay wc) = true.
 Proof.
   intros wc. unfold should_widen.
-  rewrite Nat.leb_refl, Nat.sub_diag.
+  rewrite Nat.sub_diag.
   pose proof (effective_period_pos wc) as Hp.
   rewrite Nat.Div0.mod_0_l. reflexivity.
 Qed.
@@ -60,8 +60,8 @@ Theorem should_widen_periodic : forall wc k,
   should_widen wc (wc_delay wc + k * effective_period wc)%nat = true.
 Proof.
   intros wc k. unfold should_widen.
-  assert (Hle : (wc_delay wc <= wc_delay wc + k * effective_period wc)%nat) by lia.
-  apply Nat.leb_le in Hle. rewrite Hle. simpl.
+  assert (Hle : (wc_delay wc - (wc_delay wc + k * effective_period wc) = 0)%nat) by lia.
+  rewrite Hle. simpl.
   replace (wc_delay wc + k * effective_period wc - wc_delay wc)%nat
     with (k * effective_period wc)%nat by lia.
   pose proof (effective_period_pos wc) as Hp.

@@ -25,6 +25,98 @@ index af3bdba..1fb9950 100644
        then reset_component (v :: Wto.flatten w)
        else Partitioning.reset_widening_counter (get_vertex_widening v);
        (* Iterate until convergence *)
+diff --git a/plugins/eva/src/partitioning/auto_loop_unroll.ml b/plugins/eva/src/partitioning/auto_loop_unroll.ml
+index 2c53a99..14f73fc 100644
+--- a/plugins/eva/src/partitioning/auto_loop_unroll.ml
++++ b/plugins/eva/src/partitioning/auto_loop_unroll.ml
+@@ -484,6 +484,7 @@ module Make (Abstract: Engine_abstractions_sig.S) = struct
+       (* If [lval] is only assigned to the value of another lvalue, uses it
+          instead. This is especially useful to deal with temporary variables
+          introduced by the Frama-C normalization. *)
++      let orig_lval = lval in
+       let lval = cross_equality loop lval in
+       (* Evaluates the initial value [v_init] of [lval] in the loop entry state. *)
+       evaluate_lvalue state lval >>: fun v_init ->
+@@ -491,6 +492,79 @@ module Make (Abstract: Engine_abstractions_sig.S) = struct
+          in one iteration of the loop. *)
+       compute_delta context lval loop >>: fun v_incr ->
+       let typ = lval.typ in
++      let affine_spec =
++        match v_incr.value, v_incr.delta, Val.get Main_values.CVal.key,
++              Eval_typ.classify_as_scalar typ with
++        | `Bottom, `Value v_delta, Some get_cvalue, Some (Eval_typ.TSInt ik) ->
++          begin match lval.Eva_ast.node with
++            | Var vi, NoOffset ->
++              begin try
++                let iv_init = Cvalue.V.project_ival (get_cvalue v_init) in
++                let iv_delta = Cvalue.V.project_ival (get_cvalue v_delta) in
++                let iv_exit = Cvalue.V.project_ival (get_cvalue v_exit) in
++                let init = Ival.project_int iv_init in
++                let step = Ival.project_int iv_delta in
++                if Z.equal step Z.zero then None
++                else
++                  let bits = ik.Eval_typ.i_bits in
++                  let signed = ik.Eval_typ.i_signed in
++                  let ty_min =
++                    if signed then Z.neg (Z.shift_left Z.one (bits - 1))
++                    else Z.zero
++                  in
++                  let ty_max =
++                    if signed then Z.pred (Z.shift_left Z.one (bits - 1))
++                    else Z.pred (Z.shift_left Z.one bits)
++                  in
++                  let cmp_bound =
++                    match Ival.min_and_max iv_exit with
++                    | Some lo, Some hi when Z.equal lo hi -> Some (`Ne, lo)
++                    | Some lo, Some hi
++                      when Z.gt step Z.zero && Z.equal hi ty_max && Z.gt lo ty_min
++                           && Ival.is_included (Ival.inject_range (Some lo) (Some hi)) iv_exit ->
++                      Some (`Lt, lo)
++                    | Some lo, Some hi
++                      when Z.lt step Z.zero && Z.equal lo ty_min && Z.lt hi ty_max
++                           && Ival.is_included (Ival.inject_range (Some lo) (Some hi)) iv_exit ->
++                      Some (`Gt, hi)
++                    | _ -> None
++                  in
++                  match cmp_bound with
++                  | None -> None
++                  | Some (cmp, bound) ->
++                    let dist = Z.abs (Z.sub bound init) in
++                    let abs_step = Z.abs step in
++                    let est = Z.div (Z.add dist abs_step) abs_step in
++                    if Z.geq est (Z.of_int (1 lsl 30)) then None
++                    else
++                      let spec =
++                        Eva_ext_partitioning.mk_loop_bound_spec
++                          ~counter_id:vi.Cil_types.vid
++                          ~is_temp:(not (Eva_ast.Lval.equal orig_lval lval))
++                          ~init ~bound ~step ~cmp ~bits ~signed
++                          ~is_volatile:(Ast_types.C.is_volatile typ)
++                          ~may_alias:vi.Cil_types.vaddrof
++                          ~inner_modified:loop_effect.assembly
++                      in
++                      Some (spec, bits, signed, init, step)
++              with
++              | Cvalue.V.Not_based_on_null
++              | Ival.Not_Singleton_Int
++              | Abstract_interp.Error_Bottom -> None
++              end
++            | _ -> None
++          end
++        | _ -> None
++      in
++      match affine_spec with
++      | Some (spec, bits, signed, init, step) ->
++        begin match Eva_ext_partitioning.compute_trip_count ~spec with
++          | Some steps
++            when Eva_ext_partitioning.no_wraparound ~bits ~signed ~init ~step ~steps ->
++            Option.is_some (Eva_ext_partitioning.auto_loop_unroll ~spec ~limit)
++          | _ -> false
++        end
++      | None ->
+       let forward_binop op v1 v2 = Val.forward_binop context typ op v1 v2 in
+       let binop op v1 v2 = Bottom.non_bottom (forward_binop op v1 v2) in
+       (* Computes the possible values of [lval] after n loop iterations. *)
 diff --git a/plugins/eva/src/partitioning/partitioning_parameters.ml b/plugins/eva/src/partitioning/partitioning_parameters.ml
 index eb6e2a5..e6df0ef 100644
 --- a/plugins/eva/src/partitioning/partitioning_parameters.ml
@@ -153,10 +245,10 @@ index 729e668..2740a34 100644
            in
 diff --git a/plugins/eva/src/utils/eva_ext_partitioning.ml b/plugins/eva/src/utils/eva_ext_partitioning.ml
 new file mode 100644
-index 0000000..1e77ac0
+index 0000000..41a4c61
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_partitioning.ml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,70 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -167,14 +259,72 @@ index 0000000..1e77ac0
 +
 +module PC = Frama_c_verified_eva_ext_cores.Partitioning_core_rocq
 +
++type cmp_dir = [ `Lt | `Le | `Gt | `Ge | `Ne ]
++
++type loop_bound_spec = PC.loop_bound_spec
++
++let pc_cmp_of = function
++  | `Lt -> PC.CmpLt
++  | `Le -> PC.CmpLe
++  | `Gt -> PC.CmpGt
++  | `Ge -> PC.CmpGe
++  | `Ne -> PC.CmpNe
++
++let mk_loop_bound_spec
++    ~counter_id ~is_temp ~init ~bound ~step ~cmp ~bits ~signed
++    ~is_volatile ~may_alias ~inner_modified =
++  let lbs_counter =
++    if is_temp then PC.CKTemp (Z.of_int counter_id)
++    else PC.CKVar (Z.of_int counter_id)
++  in
++  { PC.lbs_counter;
++    lbs_init = init;
++    lbs_bound = bound;
++    lbs_step = step;
++    lbs_cmp = pc_cmp_of cmp;
++    lbs_bits = Z.of_int bits;
++    lbs_signed = signed;
++    lbs_is_volatile = is_volatile;
++    lbs_may_alias = may_alias;
++    lbs_inner_modified = inner_modified }
++
 +let should_widen ~delay ~period ~step =
 +  PC.api_p_should_widen (Z.of_int delay) (Z.of_int period) (Z.of_int step)
++
++let of_unroll_decision = function
++  | PC.UDNoUnroll -> None
++  | PC.UDUnroll k -> Some k
++
++let auto_loop_unroll ~spec ~limit =
++  of_unroll_decision (PC.api_p_auto_loop_unroll spec (Z.of_int limit))
++
++let compute_trip_count ~spec =
++  PC.api_p_compute_trip_count spec
++
++let no_wraparound ~bits ~signed ~init ~step ~steps =
++  PC.api_p_no_wraparound (Z.of_int bits) signed init step steps
++
++let compare_loop_unrolling ~loop1 ~cur1 ~lim1 ~loop2 ~cur2 ~lim2 =
++  let m1 =
++    { PC.lm_loop = Z.of_int loop1;
++      lm_current = Z.of_int cur1;
++      lm_limit = Z.of_int lim1 }
++  in
++  let m2 =
++    { PC.lm_loop = Z.of_int loop2;
++      lm_current = Z.of_int cur2;
++      lm_limit = Z.of_int lim2 }
++  in
++  PC.loop_marker_compare m1 m2
++
++let take_n n xs =
++  PC.take_n (max 0 n) xs
 diff --git a/plugins/eva/src/utils/eva_ext_partitioning.mli b/plugins/eva/src/utils/eva_ext_partitioning.mli
 new file mode 100644
-index 0000000..b02dda9
+index 0000000..ed0e8ed
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_partitioning.mli
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,56 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -183,12 +333,54 @@ index 0000000..b02dda9
 +(*                                                                        *)
 +(**************************************************************************)
 +
-+(** Audited hooks delegating Eva Bourdoncle WTO widening schedule decisions
-+    to Rocq-verified Partitioning_core. *)
++(** Audited hooks delegating Eva partitioning decisions (WTO widening schedule,
++    affine automatic loop unrolling, loop marker ordering, and branch-history
++    truncation) to Rocq-verified Partitioning_core. *)
++
++type cmp_dir = [ `Lt | `Le | `Gt | `Ge | `Ne ]
++
++type loop_bound_spec =
++  Frama_c_verified_eva_ext_cores.Partitioning_core_rocq.loop_bound_spec
++
++val mk_loop_bound_spec :
++  counter_id:int ->
++  is_temp:bool ->
++  init:Z.t ->
++  bound:Z.t ->
++  step:Z.t ->
++  cmp:cmp_dir ->
++  bits:int ->
++  signed:bool ->
++  is_volatile:bool ->
++  may_alias:bool ->
++  inner_modified:bool ->
++  loop_bound_spec
 +
 +(** Partitioning_core: verified widening schedule predicate
 +    [api_p_should_widen delay period step]. *)
 +val should_widen : delay:int -> period:int -> step:int -> bool
++
++(** Partitioning_core: verified affine automatic loop unroll decision
++    [api_p_auto_loop_unroll spec limit]. *)
++val auto_loop_unroll : spec:loop_bound_spec -> limit:int -> int option
++
++(** Partitioning_core: verified exact affine trip-count inference
++    [api_p_compute_trip_count spec]. *)
++val compute_trip_count : spec:loop_bound_spec -> Z.t option
++
++(** Partitioning_core: verified wraparound-free iteration check
++    [api_p_no_wraparound bits signed init step steps]. *)
++val no_wraparound :
++  bits:int -> signed:bool -> init:Z.t -> step:Z.t -> steps:Z.t -> bool
++
++(** Partitioning_core: verified lexicographic loop-unrolling marker order
++    [loop_marker_compare m1 m2]. *)
++val compare_loop_unrolling :
++  loop1:int -> cur1:int -> lim1:int ->
++  loop2:int -> cur2:int -> lim2:int -> int
++
++(** Partitioning_core: verified prefix truncation [take_n n xs]. *)
++val take_n : int -> 'a list -> 'a list
 diff --git a/plugins/eva/src/utils/widen_hints_ext.ml b/plugins/eva/src/utils/widen_hints_ext.ml
 index 26f6ca1..6bb79e2 100644
 --- a/plugins/eva/src/utils/widen_hints_ext.ml

@@ -28,6 +28,16 @@ PARTITIONING_V_FILES: tuple[str, ...] = (
     "PartitionCompCertBridge.v",
     "NegativeWitnesses.v",
     "Extract.v",
+    "ExtractDiff.v",
+)
+
+FRAMAC_FACING_PARTITIONING_OPS: tuple[str, ...] = (
+    "api_p_auto_loop_unroll",
+    "api_p_compute_trip_count",
+    "api_p_no_wraparound",
+    "api_p_should_widen",
+    "loop_marker_compare",
+    "take_n",
 )
 
 SIBLING_DOMAINS: tuple[str, ...] = (
@@ -186,6 +196,7 @@ ALLOWED_REALS_AXIOMS: tuple[str, ...] = (
 # The float conversions are those of Engine_core: bit patterns through Stdlib.Int32 / Stdlib.Int64.
 ALLOWED_DIRECT_RUNTIME_REFS: frozenset[str] = frozenset(
     {
+        "Stdlib.max",
         "Stdlib.succ",
         "Stdlib.Int32.shift_left",
         "Stdlib.Int32.logor",
@@ -282,9 +293,9 @@ def _decode_extracted_positive(expr: str) -> int:
 
 
 def _extracted_api_p_exported_ops() -> int:
-    ml = (ROCQ_DIR / "extracted" / "partitioning_core_rocq.ml").read_text(encoding="utf-8")
+    ml = (ROCQ_DIR / "extracted" / "partitioning_diff_rocq.ml").read_text(encoding="utf-8")
     m = re.search(r"^let api_p_exported_ops\s*=(.*?)(?=^let |\Z)", ml, re.M | re.S)
-    assert m, "partitioning_core_rocq.ml does not define api_p_exported_ops"
+    assert m, "partitioning_diff_rocq.ml does not define api_p_exported_ops"
     return _decode_extracted_positive(m.group(1))
 
 
@@ -449,7 +460,13 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     assert composition["sibling_theories"] == list(SIBLING_THEORIES)
     assert composition["external_libraries"] == ["Stdlib", "Flocq", "compcert"]
     assert sorted(rdata["extracted_files"]) == sorted(
-        ["extracted/partitioning_core_rocq.ml", "extracted/partitioning_core_rocq.mli", *SHARED_SHIM_FILES]
+        [
+            "extracted/partitioning_core_rocq.ml",
+            "extracted/partitioning_core_rocq.mli",
+            "extracted/partitioning_diff_rocq.ml",
+            "extracted/partitioning_diff_rocq.mli",
+            *SHARED_SHIM_FILES,
+        ]
     )
 
 
@@ -541,6 +558,8 @@ def test_prototype_layout_and_required_files() -> None:
         *(f"rocq/{name}" for name in SHARED_SHIM_FILES),
         "rocq/extracted/partitioning_core_rocq.ml",
         "rocq/extracted/partitioning_core_rocq.mli",
+        "rocq/extracted/partitioning_diff_rocq.ml",
+        "rocq/extracted/partitioning_diff_rocq.mli",
         "rocq/verify.sh",
         "rocq/rocq_report.json",
         "diff/c99_partitioning_oracle.c",
@@ -702,9 +721,11 @@ def test_every_theorem_is_under_print_assumptions() -> None:
 
 @pytest.mark.unit
 def test_extracted_ocaml_hygiene() -> None:
-    extracted_ml = ROCQ_DIR / "extracted" / "partitioning_core_rocq.ml"
-    extracted_mli = ROCQ_DIR / "extracted" / "partitioning_core_rocq.mli"
-    for path in (extracted_ml, extracted_mli):
+    core_ml = ROCQ_DIR / "extracted" / "partitioning_core_rocq.ml"
+    core_mli = ROCQ_DIR / "extracted" / "partitioning_core_rocq.mli"
+    diff_ml = ROCQ_DIR / "extracted" / "partitioning_diff_rocq.ml"
+    diff_mli = ROCQ_DIR / "extracted" / "partitioning_diff_rocq.mli"
+    for path in (core_ml, core_mli, diff_ml, diff_mli):
         code = _strip_comments(path.read_text(encoding="utf-8"))
         assert "Obj.magic" not in code, f"{path.name} must not contain Obj.magic"
         assert "assert false" not in code, f"{path.name} must not contain assert false"
@@ -712,10 +733,12 @@ def test_extracted_ocaml_hygiene() -> None:
         assert ":=" not in code, f"{path.name} must not use mutable assignment (:=)"
         assert not re.search(r"\bref\b", code), f"{path.name} must not use mutable refs"
         assert not re.search(r"\bmutable\b", code), f"{path.name} must not declare mutable fields"
-    ml_code = _strip_comments(extracted_ml.read_text(encoding="utf-8"))
-    unsafe = sorted(set(re.findall(r"\b(Obj|Unix|Sys|Marshal|Printf|Format|Hashtbl|Array|Bytes)\.", ml_code)))
-    assert not unsafe, f"Extracted code references runtime modules outside the pure core: {unsafe}"
-    assert "Zarith_shim." in ml_code
+    for ml_path in (core_ml, diff_ml):
+        ml_code = _strip_comments(ml_path.read_text(encoding="utf-8"))
+        unsafe = sorted(set(re.findall(r"\b(Obj|Unix|Sys|Marshal|Printf|Format|Hashtbl|Array|Bytes)\.", ml_code)))
+        assert not unsafe, f"{ml_path.name} references runtime modules outside the pure core: {unsafe}"
+        assert "Zarith_shim." in ml_code
+    ml_code = _strip_comments(diff_ml.read_text(encoding="utf-8"))
     assert "Float_shim." in ml_code
     direct = set(re.findall(r"\b(?:Stdlib|Q)\.[A-Za-z0-9_.]+", ml_code))
     assert direct == ALLOWED_DIRECT_RUNTIME_REFS, f"Unexpected direct runtime references: {sorted(direct)}"
@@ -727,11 +750,15 @@ def test_extracted_ocaml_hygiene() -> None:
 def test_api_surface_is_counted_consistently() -> None:
     assert len(REQUIRED_PARTITIONING_OPS) == 60
     assert len(set(REQUIRED_PARTITIONING_OPS)) == len(REQUIRED_PARTITIONING_OPS)
-    mli = (ROCQ_DIR / "extracted" / "partitioning_core_rocq.mli").read_text(encoding="utf-8")
+    mli = (ROCQ_DIR / "extracted" / "partitioning_diff_rocq.mli").read_text(encoding="utf-8")
     mli_ops = sorted(
         op for op in re.findall(r"^val (api_p_[A-Za-z0-9_]+)\s*:", mli, re.M) if op != "api_p_exported_ops"
     )
     assert mli_ops == sorted(REQUIRED_PARTITIONING_OPS)
+
+    core_mli = (ROCQ_DIR / "extracted" / "partitioning_core_rocq.mli").read_text(encoding="utf-8")
+    for op in FRAMAC_FACING_PARTITIONING_OPS:
+        assert re.search(rf"^val {op}\s*:", core_mli, re.M), f"missing {op} in partitioning_core_rocq.mli"
 
     exported = _extracted_api_p_exported_ops()
     assert exported == len(REQUIRED_PARTITIONING_OPS)
@@ -739,7 +766,13 @@ def test_api_surface_is_counted_consistently() -> None:
     extract_src = _rocq_source("Extract.v")
     extraction = re.search(r'Extraction "partitioning_core_rocq\.ml"(.*?)\.\s*\Z', extract_src, re.S)
     assert extraction, "Extract.v has no Extraction command for partitioning_core_rocq.ml"
-    listed = re.findall(r"\bPartitionApi\.(api_p_[A-Za-z0-9_]+)", extraction.group(1))
+    listed_core = re.findall(r"\b(?:PartitionApi|PartitionTypes)\.([A-Za-z0-9_]+)", extraction.group(1))
+    assert sorted(listed_core) == sorted(FRAMAC_FACING_PARTITIONING_OPS)
+
+    extract_diff_src = _rocq_source("ExtractDiff.v")
+    extraction_diff = re.search(r'Extraction "partitioning_diff_rocq\.ml"(.*?)\.\s*\Z', extract_diff_src, re.S)
+    assert extraction_diff, "ExtractDiff.v has no Extraction command for partitioning_diff_rocq.ml"
+    listed = re.findall(r"\bPartitionApi\.(api_p_[A-Za-z0-9_]+)", extraction_diff.group(1))
     assert sorted(listed) == sorted((*REQUIRED_PARTITIONING_OPS, "api_p_exported_ops"))
 
     api_src = _rocq_source("PartitionApi.v")
