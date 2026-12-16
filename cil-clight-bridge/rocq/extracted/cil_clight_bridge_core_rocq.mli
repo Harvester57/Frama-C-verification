@@ -17,11 +17,18 @@ val app : __ -> 'a1 list -> 'a1 list -> 'a1 list
 
 val eqb : bool -> bool -> bool
 
+module Nat :
+ sig
+  val eqb : int -> int -> bool
+ end
+
 module Pos :
  sig
   val add_carry : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
 
   val pred_double : Zarith_shim.z -> Zarith_shim.z
+
+  val pred_N : Zarith_shim.z -> Zarith_shim.z
 
   type mask =
   | IsNul
@@ -46,11 +53,25 @@ module Pos :
 
   val compare_cont : int -> Zarith_shim.z -> Zarith_shim.z -> int
 
+  val coq_Nsucc_double : Zarith_shim.z -> Zarith_shim.z
+
+  val coq_Ndouble : Zarith_shim.z -> Zarith_shim.z
+
+  val coq_lor : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
+
+  val coq_land : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
+
+  val ldiff : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
+
+  val coq_lxor : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
+
   val of_succ_nat : int -> Zarith_shim.z
  end
 
 module Coq_Pos :
  sig
+  val succ : Zarith_shim.z -> Zarith_shim.z
+
   val pred_double : Zarith_shim.z -> Zarith_shim.z
 
   type mask = Pos.mask =
@@ -78,6 +99,8 @@ module Coq_Pos :
 
   val size_nat : Zarith_shim.z -> int
 
+  val size : Zarith_shim.z -> Zarith_shim.z
+
   val gcdn : int -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
 
   val gcd : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
@@ -89,6 +112,8 @@ module N :
 
   val double : Zarith_shim.z -> Zarith_shim.z
 
+  val succ_pos : Zarith_shim.z -> Zarith_shim.z
+
   val sub : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
 
   val compare : Zarith_shim.z -> Zarith_shim.z -> int
@@ -97,6 +122,12 @@ module N :
 
   val pos_div_eucl :
     Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z * Zarith_shim.z
+
+  val coq_land : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
+
+  val ldiff : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
+
+  val coq_lxor : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
  end
 
 module Z :
@@ -742,6 +773,8 @@ type tu_unit =
 | Mk_tu_unit of Zarith_shim.z * cil_program * clight_program * sym_sig list
    * sym_sig list
 
+val tu_id : tu_unit -> Zarith_shim.z
+
 val tu_cil : tu_unit -> cil_program
 
 val tu_clight : tu_unit -> clight_program
@@ -905,6 +938,91 @@ val validate_multi_tu_checked :
   id_binding list -> id_binding list -> id_binding list list -> id_binding
   list list -> extern_spec_entry list -> tu_unit list -> unit
   validation_result
+
+val is_nonvol_scalar_btype0 : btype -> bool
+
+val z_in_int_btype : Zarith_shim.z -> btype -> bool
+
+val f64_neg_bits : Zarith_shim.z -> Zarith_shim.z
+
+val f32_neg_bits : Zarith_shim.z -> Zarith_shim.z
+
+val z_to_f64_bits : Zarith_shim.z -> Zarith_shim.z
+
+val z_to_f32_bits : Zarith_shim.z -> Zarith_shim.z
+
+val binop_uses_uac : bbinop -> bool
+
+val uac_btype : btype -> btype -> btype option
+
+val ptr_target_of_btype : btype -> btype option
+
+val param_tys_of_fn_btype : btype -> btype list option
+
+val is_int_const_cil : cil_expr -> bool
+
+val is_null_zero_cil : cil_expr -> bool
+
+val is_void_ptr_null_cil : cil_expr -> cil_expr option
+
+val retarget_null_cil : btype -> cil_expr -> cil_expr
+
+val strip_implicit_cast_cil : btype -> cil_expr -> cil_expr
+
+val norm_unop_cil : bunop -> cil_expr -> btype -> cil_expr
+
+val norm_cast_cil : cil_expr -> btype -> cil_expr
+
+val strip_uac_lhs_cil : cil_expr -> cil_expr -> cil_expr
+
+val strip_uac_rhs_cil : cil_expr -> cil_expr -> cil_expr
+
+val norm_binop_cil : bbinop -> cil_expr -> cil_expr -> btype -> cil_expr
+
+val norm_expr_cil : cil_expr -> cil_expr
+
+val norm_lval_cil : cil_lval -> cil_lval
+
+val norm_call_args_cil : btype list -> cil_expr list -> cil_expr list
+
+val norm_expr_cil_stmt : btype -> cil_stmt -> cil_stmt
+
+val is_int_const_clight : clight_expr -> bool
+
+val is_null_zero_clight : clight_expr -> bool
+
+val is_void_ptr_null_clight : clight_expr -> clight_expr option
+
+val retarget_null_clight : btype -> clight_expr -> clight_expr
+
+val strip_implicit_cast_clight : btype -> clight_expr -> clight_expr
+
+val norm_unop_clight : bunop -> clight_expr -> btype -> clight_expr
+
+val norm_cast_clight : clight_expr -> btype -> clight_expr
+
+val strip_uac_lhs_clight : clight_expr -> clight_expr -> clight_expr
+
+val strip_uac_rhs_clight : clight_expr -> clight_expr -> clight_expr
+
+val norm_binop_clight :
+  bbinop -> clight_expr -> clight_expr -> btype -> clight_expr
+
+val norm_expr_clight : clight_expr -> clight_expr
+
+val norm_call_args_clight : btype list -> clight_expr list -> clight_expr list
+
+val norm_expr_clight_stmt : btype -> clight_stmt -> clight_stmt
+
+val norm_cil_function_expr : cil_function -> cil_function
+
+val norm_clight_function_expr : clight_function -> clight_function
+
+val norm_cil_program_expr : cil_program -> cil_program
+
+val norm_clight_program_expr : clight_program -> clight_program
+
+val norm_tu_unit_expr : tu_unit -> tu_unit
 
 val f_scale_exp : Zarith_shim.z
 
