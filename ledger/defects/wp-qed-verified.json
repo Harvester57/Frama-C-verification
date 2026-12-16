@@ -21,7 +21,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -184,7 +184,7 @@
     },
     {
      "case": "row-157-wp-qed-arith_pow_neg_zero",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -192,7 +192,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -211,12 +211,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_arith_pow_neg_zero.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_arith_pow_neg_zero.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Qed proves \\pow(0.0,0.0)==1.0 && \\pow(-1.0,1.0)==-1.0 without a > 0.",
    "upstream": {
     "github_labels": [
@@ -257,7 +280,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -465,7 +488,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -484,10 +507,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": null,
@@ -533,7 +556,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -741,7 +764,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -760,10 +783,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": null,
@@ -823,7 +846,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -842,10 +865,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "OCaml Qed/WP internal API-only (non-CLI)",
@@ -888,7 +911,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1096,7 +1119,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1115,10 +1138,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1163,7 +1186,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1326,7 +1349,7 @@
     },
     {
      "case": "row-160-wp-qed-bug_cint_lsl_cst_unconstrained_shift",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1335,7 +1358,7 @@
     },
     {
      "case": "row-160-wp-qed-bw_lsl_cst_neg_shift",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1343,7 +1366,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1362,10 +1385,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1407,7 +1430,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1572,7 +1595,7 @@
     },
     {
      "case": "row-161-wp-qed-bug_cint_shift_overflow_crash",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1581,7 +1604,7 @@
     },
     {
      "case": "row-161-wp-qed-bw_shift_overflow_crash",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1589,7 +1612,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1608,10 +1631,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1654,7 +1677,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1829,7 +1852,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1848,10 +1871,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1911,7 +1934,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1930,10 +1953,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "OCaml Qed/WP internal API-only (non-CLI)",
@@ -1990,7 +2013,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2009,10 +2032,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "OCaml Qed/WP internal API-only (non-CLI)",
@@ -2069,7 +2092,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2088,10 +2111,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "OCaml Qed/WP internal API-only (non-CLI)",
@@ -2134,7 +2157,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2342,7 +2365,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2361,10 +2384,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "Qed proves ((1|x) << 1) <= ((1|x) << 2), false at x = -2 (-2 > -4).",
@@ -2409,7 +2432,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2572,7 +2595,7 @@
     },
     {
      "case": "row-160-wp-qed-bug_cint_lsl_cst_unconstrained_shift",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2581,7 +2604,7 @@
     },
     {
      "case": "row-160-wp-qed-bw_lsl_cst_neg_shift",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2589,7 +2612,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2608,10 +2631,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "Qed proves \\forall k; (1 << k) != 0 without k >= 0 guard.",
@@ -2653,7 +2676,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2818,7 +2841,7 @@
     },
     {
      "case": "row-161-wp-qed-bug_cint_shift_overflow_crash",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2827,7 +2850,7 @@
     },
     {
      "case": "row-161-wp-qed-bw_shift_overflow_crash",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2835,7 +2858,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2854,10 +2877,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "smp_shift raises uncaught Z.Overflow (exit code 125) on 1 << 2^62.",
@@ -2898,7 +2921,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3074,7 +3097,7 @@
     },
     {
      "case": "row-167-wp-qed-flt_bool_if_why3_error",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3082,7 +3105,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3101,12 +3124,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_flt_bool_if_why3_error.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_flt_bool_if_why3_error.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "if(x) on float emits ill-typed Why3 (Type mismatch between ieee_float.Float32.t and int).",
    "upstream": {
     "github_labels": [
@@ -3149,7 +3195,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3375,7 +3421,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3394,12 +3440,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_flt_cfloat_mlw_nan_false.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_flt_cfloat_mlw_nan_false.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "cfloat.mlw total conversion axioms prove !\\is_NaN((double)x) when \\is_NaN(x).",
    "upstream": {
     "github_labels": [
@@ -3445,7 +3514,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3671,7 +3740,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3690,12 +3759,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_flt_cfloat_mlw_neg0_false.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_flt_cfloat_mlw_neg0_false.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "cfloat.mlw f32_to_f64 equates -0.0f and +0.0f via real 0.0, proving \\false.",
    "upstream": {
     "github_labels": [
@@ -3741,7 +3833,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3967,7 +4059,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3986,12 +4078,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_flt_cfloat_mlw_overflow_false.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_flt_cfloat_mlw_overflow_false.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "cfloat.mlw to_f32_plus_infinity contradicts f64_to_f32 on 0x1.fffffe8p127, proving \\false.",
    "upstream": {
     "github_labels": [
@@ -4035,7 +4150,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4243,7 +4358,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4262,12 +4377,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_flt_cfloat_mlw_sign_nan_false.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_flt_cfloat_mlw_sign_nan_false.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "cfloat.mlw 2-constructor sign axiom proves \\false on NaN.",
    "upstream": {
     "github_labels": [
@@ -4311,7 +4449,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4519,7 +4657,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4538,10 +4676,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "WP proves 1.0f / (-0.0f) == +inf (IEEE-754 ground truth is -inf).",
@@ -4587,7 +4725,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4795,7 +4933,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4814,12 +4952,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_flt_neg_zero_mul.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_flt_neg_zero_mul.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "WP proves 1.0f / ((-1.0f) * 0.0f) == +inf (IEEE-754 ground truth is -inf).",
    "upstream": {
     "github_labels": [
@@ -4863,7 +5024,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -5071,7 +5232,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5090,12 +5251,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_flt_round_rtz_overflow.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_flt_round_rtz_overflow.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "cfloat.mlw proves \\is_plus_infinity(\\round_float(\\ToZero, 2^128)) (should be FLT_MAX).",
    "upstream": {
     "github_labels": [
@@ -5139,7 +5323,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -5347,7 +5531,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5366,12 +5550,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_2d_array_reversal.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_2d_array_reversal.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "getmatrix reverses 2D indices for MemLoader, proving s.a[0][1] == 2 instead of 1.",
    "upstream": {
     "github_labels": [
@@ -5415,7 +5622,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -5623,7 +5830,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5642,12 +5849,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_addr_range_drop_offset.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_addr_range_drop_offset.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "MemAddr.range drops +5 offset on semi-infinite range, proving !\\separated(a+2,(a+5)+(0..)).",
    "upstream": {
     "github_labels": [
@@ -5691,7 +5921,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -5899,7 +6129,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5918,12 +6148,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_array_oob_framed_false.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_array_oob_framed_false.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Unconditional MemLoader Array_get contradicts Array_framed on OOB index, proving \\false.",
    "upstream": {
     "github_labels": [
@@ -5967,7 +6220,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6155,7 +6408,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6174,12 +6427,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_chunk_rank_u128_f32.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_chunk_rank_u128_f32.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "MemTyped Chunk.rank maps UInt128 and M_f32 to rank 9, causing Why3 Float32.t vs int error.",
    "upstream": {
     "github_labels": [
@@ -6212,7 +6488,7 @@
    },
    "classification": null,
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6411,7 +6687,7 @@
      "status": "ran"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6430,12 +6706,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_layout_fits_ptr_ptr.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_layout_fits_ptr_ptr.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Default Typed Layout.fits conflates int** and char**, proving x == 1 after **qq = 0.",
    "upstream": {
     "github_labels": [
@@ -6479,7 +6778,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6687,7 +6986,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6706,12 +7005,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_layout_fits_tail_pad.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_layout_fits_tail_pad.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Default Typed Layout.fits ignores struct tail padding, proving o1.c == 4 (actual 7).",
    "upstream": {
     "github_labels": [
@@ -6755,7 +7077,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6967,7 +7289,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6986,12 +7308,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_ref_always_init_false.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_ref_always_init_false.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Typed+ref assumes CREF pointee always initialized, proving \\false from !\\initialized(p).",
    "upstream": {
     "github_labels": [
@@ -7033,7 +7378,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -7237,7 +7582,7 @@
     },
     {
      "case": "row-178-wp-qed-mem_typed_cast_type_pun",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7245,7 +7590,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7264,12 +7609,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_typed_cast_type_pun.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_typed_cast_type_pun.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Typed+cast splits unsigned/signed int heaps, proving x == 1 after *(unsigned*)&x = 2.",
    "upstream": {
     "github_labels": [
@@ -7310,7 +7678,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -7518,7 +7886,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7537,12 +7905,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_typed_obj_drops_len.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_typed_obj_drops_len.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "MemTyped s_valid OBJ drops range length, proving \\object_pointer(p+(0..1000)) from \\valid(p).",
    "upstream": {
     "github_labels": [
@@ -7586,7 +7977,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -7794,7 +8185,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7813,12 +8204,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_var_2d_range_check.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_var_2d_range_check.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "MemVar range_check passes outer dim 3 into inner check, proving OOB \\valid(a[2]+(0..11)).",
    "upstream": {
     "github_labels": [
@@ -7862,7 +8276,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -8070,7 +8484,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8089,12 +8503,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_var_const_local_valid.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_var_const_local_valid.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "MemVar valid_base omits const check on local var, proving both \\valid(&x) and !\\valid(p).",
    "upstream": {
     "github_labels": [
@@ -8138,7 +8575,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -8346,7 +8783,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8365,12 +8802,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctrl_mem_var_loc_compare_lt.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_mem_var_loc_compare_lt.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "MemVar loc_compare proves &x < &y && &y < &x for distinct globals.",
    "upstream": {
     "github_labels": [
@@ -8394,23 +8854,27 @@
  "note": "Generated by tools/ledger/build_ledger.py from wp-qed-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "wp-qed-verified",
  "stage_script": {
-  "calls_given_to_a_row": 0,
-  "calls_given_to_no_row": {},
+  "calls_given_to_a_row": 40,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 44,
+   "names no source file": 2,
+   "names source files of more than one row": 8
+  },
   "calls_on_a_source_file": 92,
   "calls_recorded": 94,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": false,
+  "current": true,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": null,
+  "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-16",
+  "taken_on": "2026-12-17",
   "verdicts_computed_by_the_run": null
  }
 }

@@ -340,7 +340,7 @@
     },
     {
      "case": "row-432-eva-gap-bug_convert_abs_adjacent_oob",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -585,7 +585,7 @@
     },
     {
      "case": "row-438-eva-gap-bug_domain_mode_missing_pretty_crash",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1030,7 +1030,7 @@
     },
     {
      "case": "row-431-eva-gap-bug_final_empty_struct_nested_and_union",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1291,7 +1291,7 @@
     },
     {
      "case": "row-436-eva-gap-bug_inout_domain_volatile_and_overwrite",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1808,7 +1808,7 @@
     },
     {
      "case": "row-434-eva-gap-bug_mthread_trylock_and_join",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2432,7 +2432,7 @@
     },
     {
      "case": "row-435-eva-gap-bug_recursion_check_spec_skips_unknown_requires",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],

@@ -109,7 +109,7 @@
             "frama-c",
             "-rte",
             "-no-unicode",
-            "repro_f2i_real_arith_pred_wp.c",
+            "wp/repro_f2i_real_arith_pred_wp.c",
             "-print",
             "-then",
             "-wp",
@@ -142,7 +142,7 @@
             "frama-c",
             "-rte",
             "-no-unicode",
-            "ctrl_f2i_real_arith_pred_wp.c",
+            "wp/ctrl_f2i_real_arith_pred_wp.c",
             "-print",
             "-then",
             "-wp",
@@ -170,7 +170,7 @@
       ],
       "exec": [
         {
-          "file": "exec_f2i_real_arith_pred.c",
+          "file": "wp/exec_f2i_real_arith_pred.c",
           "checks": [
             {
               "kind": "exit_zero"

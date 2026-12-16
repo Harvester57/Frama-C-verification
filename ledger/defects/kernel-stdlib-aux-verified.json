@@ -24,7 +24,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -209,7 +209,7 @@
     },
     {
      "case": "row-390-kernel-stdlib-aux-KSA_ANA_01",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -217,7 +217,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -236,12 +236,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_ana01_destructor_switch.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_ana01_destructor_switch.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -284,7 +307,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -485,7 +508,7 @@
     },
     {
      "case": "row-391-kernel-stdlib-aux-KSA_ANA_02",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -493,7 +516,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -512,12 +535,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_ana02_undef_seq_faddrof.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_ana02_undef_seq_faddrof.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -561,7 +607,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -746,7 +792,7 @@
     },
     {
      "case": "row-392-kernel-stdlib-aux-KSA_ANA_03",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -754,7 +800,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -773,12 +819,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_ana03_bitutils_volatile.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_ana03_bitutils_volatile.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -823,7 +892,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1022,7 +1091,7 @@
     },
     {
      "case": "row-393-kernel-stdlib-aux-KSA_ANA_04",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1030,7 +1099,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1049,12 +1118,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      4
+     ],
+     "files": [
+      "bug_ana04_service_graph.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_ana04_service_graph.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1229,7 +1321,7 @@
      "status": "ran"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1248,10 +1340,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": null,
@@ -1294,7 +1386,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1523,7 +1615,7 @@
     },
     {
      "case": "row-395-kernel-stdlib-aux-KSA_ANA_06",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1531,7 +1623,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1550,12 +1642,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_ana06_logic_deps_slice.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_ana06_logic_deps_slice.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1599,7 +1714,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1793,7 +1908,7 @@
     },
     {
      "case": "row-384-kernel-stdlib-aux-KSA_ATOMIC_01",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1801,7 +1916,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1820,12 +1935,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_atomic01_stdatomic.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_atomic01_stdatomic.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1870,7 +2008,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2056,7 +2194,7 @@
     },
     {
      "case": "row-383-kernel-stdlib-aux-KSA_FENV_01",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2064,7 +2202,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2083,12 +2221,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_fenv01_dfl_env.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_fenv01_dfl_env.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -2133,7 +2294,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2326,7 +2487,7 @@
     },
     {
      "case": "row-396-kernel-stdlib-aux-KSA_LIBC_CORE_01",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2334,7 +2495,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2353,12 +2514,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_core01_memset_memchr.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_core01_memset_memchr.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -2403,7 +2587,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2588,7 +2772,7 @@
     },
     {
      "case": "row-397-kernel-stdlib-aux-KSA_LIBC_CORE_02",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2596,7 +2780,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2615,12 +2799,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_core02_stdio_ftell_ungetc.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_core02_stdio_ftell_ungetc.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -2665,7 +2872,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2858,7 +3065,7 @@
     },
     {
      "case": "row-398-kernel-stdlib-aux-KSA_LIBC_CORE_03",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2866,7 +3073,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2885,12 +3092,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_core03_stpncpy_strncat.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_core03_stpncpy_strncat.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -2935,7 +3165,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3121,7 +3351,7 @@
     },
     {
      "case": "row-399-kernel-stdlib-aux-KSA_LIBC_CORE_04",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3129,7 +3359,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3148,12 +3378,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_core04_strtod_strtol.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_core04_strtod_strtol.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -3198,7 +3451,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3383,7 +3636,7 @@
     },
     {
      "case": "row-401-kernel-stdlib-aux-KSA_LIBC_CORE_05",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3391,7 +3644,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3410,12 +3663,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_core05_stdlib_assigns.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_core05_stdlib_assigns.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -3460,7 +3736,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3645,7 +3921,7 @@
     },
     {
      "case": "row-403-kernel-stdlib-aux-KSA_LIBC_CORE_06",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3653,7 +3929,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3672,12 +3948,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_core06_wchar_argz.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_core06_wchar_argz.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -3722,7 +4021,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3916,7 +4215,7 @@
     },
     {
      "case": "row-405-kernel-stdlib-aux-KSA_LIBC_CORE_07",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3924,7 +4223,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3943,12 +4242,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_core07_c_stubs.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_core07_c_stubs.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -3989,7 +4311,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4174,7 +4496,7 @@
     },
     {
      "case": "row-407-kernel-stdlib-aux-KSA_LIBC_CORE_08",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4182,7 +4504,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4201,12 +4523,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_core08_imaxdiv_precond.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_core08_imaxdiv_precond.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -4250,7 +4595,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4436,7 +4781,7 @@
     },
     {
      "case": "row-378-kernel-stdlib-aux-KSA_MATH_01",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4444,7 +4789,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4463,12 +4808,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_math01_frexp_sign.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_math01_frexp_sign.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -4513,7 +4881,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4711,7 +5079,7 @@
     },
     {
      "case": "row-379-kernel-stdlib-aux-KSA_MATH_02",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4719,7 +5087,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4738,12 +5106,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_math02_fmod_overlap.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_math02_fmod_overlap.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -4788,7 +5179,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4982,7 +5373,7 @@
     },
     {
      "case": "row-380-kernel-stdlib-aux-KSA_MATH_03",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4990,7 +5381,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5009,12 +5400,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_math03_sqrt_exact_real.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_math03_sqrt_exact_real.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -5059,7 +5473,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -5245,7 +5659,7 @@
     },
     {
      "case": "row-381-kernel-stdlib-aux-KSA_MATH_04",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5253,7 +5667,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5272,12 +5686,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_math04_atan2_expf_powf.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_math04_atan2_expf_powf.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -5322,7 +5759,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -5517,7 +5954,7 @@
     },
     {
      "case": "row-382-kernel-stdlib-aux-KSA_MATH_05",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5525,7 +5962,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5544,12 +5981,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_math05_finite_float_h.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_math05_finite_float_h.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -5591,7 +6051,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -5784,7 +6244,7 @@
     },
     {
      "case": "row-385-kernel-stdlib-aux-KSA_POSIX_01",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5792,7 +6252,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5811,12 +6271,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_posix01_time_strftime.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_posix01_time_strftime.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -5861,7 +6344,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6046,7 +6529,7 @@
     },
     {
      "case": "row-386-kernel-stdlib-aux-KSA_POSIX_02",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6054,7 +6537,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6073,12 +6556,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_posix02_socket_recv.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_posix02_socket_recv.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -6123,7 +6629,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6316,7 +6822,7 @@
     },
     {
      "case": "row-387-kernel-stdlib-aux-KSA_POSIX_03",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6324,7 +6830,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6343,12 +6849,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_posix03_unistd_dup_getopt.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_posix03_unistd_dup_getopt.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -6393,7 +6922,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6588,7 +7117,7 @@
     },
     {
      "case": "row-388-kernel-stdlib-aux-KSA_POSIX_04",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6596,7 +7125,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6615,12 +7144,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_posix04_pthread.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_posix04_pthread.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -6665,7 +7217,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6850,7 +7402,7 @@
     },
     {
      "case": "row-389-kernel-stdlib-aux-KSA_POSIX_05",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6858,7 +7410,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6877,12 +7429,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_posix05_sys_msgrcv.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_posix05_sys_msgrcv.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -6925,7 +7500,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -7135,7 +7710,7 @@
     },
     {
      "case": "row-400-kernel-stdlib-aux-KSA_PRINT_01",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7143,7 +7718,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7162,12 +7737,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_print01_dangling_else.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_print01_dangling_else.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -7209,7 +7807,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -7395,7 +7993,7 @@
     },
     {
      "case": "row-402-kernel-stdlib-aux-KSA_PRINT_02",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7403,7 +8001,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7422,12 +8020,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_print02_tcast_coerce.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_print02_tcast_coerce.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -7469,7 +8090,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -7677,7 +8298,7 @@
     },
     {
      "case": "row-404-kernel-stdlib-aux-KSA_PRINT_03",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7685,7 +8306,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7704,12 +8325,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_print03_if_goto_annot.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_print03_if_goto_annot.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -7751,7 +8395,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -7934,7 +8578,7 @@
     },
     {
      "case": "row-406-kernel-stdlib-aux-KSA_PRINT_04",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7942,7 +8586,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7961,12 +8605,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_print04_asm_escape.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_print04_asm_escape.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -8008,7 +8675,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -8200,7 +8867,7 @@
     },
     {
      "case": "row-408-kernel-stdlib-aux-KSA_PRINT_05",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8208,7 +8875,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8227,12 +8894,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_print05_ghost_seq.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_print05_ghost_seq.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -8274,7 +8964,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -8475,7 +9165,7 @@
     },
     {
      "case": "row-409-kernel-stdlib-aux-KSA_PRINT_06",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8483,7 +9173,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8502,12 +9192,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_print06_acsl_roundtrip.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_print06_acsl_roundtrip.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -8551,7 +9264,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -8736,7 +9449,7 @@
     },
     {
      "case": "row-410-kernel-stdlib-aux-KSA_VAR_01",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8744,7 +9457,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8763,12 +9476,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_var01_scanf_scanset.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_var01_scanf_scanset.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -8813,7 +9549,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -8998,7 +9734,7 @@
     },
     {
      "case": "row-411-kernel-stdlib-aux-KSA_VAR_02",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9006,7 +9742,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9025,12 +9761,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_var02_static_string_mut.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_var02_static_string_mut.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -9075,7 +9834,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -9306,7 +10065,7 @@
     },
     {
      "case": "row-412-kernel-stdlib-aux-KSA_VAR_03",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9314,7 +10073,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9333,12 +10092,46 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_var03_negprec_alarm.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_var03_negprec_uninit.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_var03_negprec_uninit.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -9383,7 +10176,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -9569,7 +10362,7 @@
     },
     {
      "case": "row-413-kernel-stdlib-aux-KSA_VAR_04",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9577,7 +10370,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9596,12 +10389,33 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [],
+     "files": [
+      "bug_var04_wchar_hang.c"
+     ],
+     "without_an_end": 1
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_var04_wchar_hang.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -9643,7 +10457,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -9828,7 +10642,7 @@
     },
     {
      "case": "row-414-kernel-stdlib-aux-KSA_VAR_05",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9836,7 +10650,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9855,12 +10669,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_var05_vastart_ghost.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_var05_vastart_ghost.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -9905,7 +10742,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -10098,7 +10935,7 @@
     },
     {
      "case": "row-415-kernel-stdlib-aux-KSA_VAR_06",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -10106,7 +10943,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -10125,12 +10962,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "bug_var06_zd_funptr.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "ctl_var06_zd_funptr.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -10155,23 +11015,26 @@
  "note": "Generated by tools/ledger/build_ledger.py from kernel-stdlib-aux-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "kernel-stdlib-aux-verified",
  "stage_script": {
-  "calls_given_to_a_row": 0,
-  "calls_given_to_no_row": {},
+  "calls_given_to_a_row": 75,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 127,
+   "names no source file": 1
+  },
   "calls_on_a_source_file": 202,
-  "calls_recorded": 207,
+  "calls_recorded": 203,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 1,
-  "current": false,
+  "current": true,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": null,
+  "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-15",
+  "taken_on": "2026-12-17",
   "verdicts_computed_by_the_run": null
  }
 }

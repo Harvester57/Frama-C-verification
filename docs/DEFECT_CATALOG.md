@@ -13,7 +13,7 @@ Every column of the tables but the last two is written by hand, in [`../ledger/c
 
 The tables further down are descriptions written by hand; their column headers name the Frama-C version each was written against, and nothing in them is recomputed. This section is generated from [`../ledger/defects/`](../ledger/defects) by [`../tools/ledger/render_docs.py`](../tools/ledger/render_docs.py). It grades the rows that the stages' differential reports list (`<stage>/diff/diff_report.json`) and, for an issue that no report lists, the rows written from a case of the package runs: `491` rows in `49` stages, `2` of them from a case. A report row and a catalog row are the same defect only where the catalog row quotes the row's identifier.
 
-The runs behind this section used stock Frama-C `35.0~~dev (Bromine)` in an offline container, on `2026-12-12, 2026-12-16`. The image keeps a source tree; that its `frama-c` was built from that tree is not something a run shows.
+The runs behind this section used stock Frama-C `35.0~~dev (Bromine)` in an offline container, on `2026-12-12, 2026-12-16, 2026-12-17`. The image keeps a source tree; that its `frama-c` was built from that tree is not something a run shows.
 
 | Tier | What is on record | Rows |
 | :--- | :--- | ---: |
@@ -36,14 +36,14 @@ Two kinds of record are per row, and they are counted apart. A call of the stage
 | Record | Rows |
 | :--- | ---: |
 | A command line run by the ledger on the stock image, its output read against what the stage commits | `356` |
-| A call of `frama-c` made by the stage's own script on a file that only the row names; the ledger saw it run and read nothing | `66` |
-| At least one of the two | `376` |
-| Both | `46` |
-| Neither of the two | `115` |
+| A call of `frama-c` made by the stage's own script on a file that only the row names; the ledger saw it run and read nothing | `328` |
+| At least one of the two | `379` |
+| Both | `305` |
+| Neither of the two | `112` |
 
-The ledger ran `852` command lines of `29` stages: `852` have an output check committed by their stage, `0` have exit checks only and `0` have no committed check. The recorder saw `1,718` calls of `frama-c` in the replays of `25` stages; `231` name a source file that exactly one row names and `1,487` do not. `3` stages made calls and none on a source file; the file in which the script computes the marks was read for `3` of them. `0` calls have no end on record: the limit of time of their caller killed the recorder, and the program with it (`0` of them could have run on behind their caller).
+The ledger ran `852` command lines of `29` stages: `852` have an output check committed by their stage, `0` have exit checks only and `0` have no committed check. The recorder saw `4,519` calls of `frama-c` in the replays of `48` stages; `818` name a source file that exactly one row names and `3,701` do not. `3` stages made calls and none on a source file; the file in which the script computes the marks was read for `3` of them. `5` calls have no end on record: the limit of time of their caller killed the recorder, and the program with it (`0` of them could have run on behind their caller).
 
-A third record is per stage: `156` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
+A third record is per stage: `489` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
 
 ### Issues
 
@@ -66,49 +66,49 @@ A third record is per stage: `156` rows belong to a stage whose script passed a 
 | 4 | `Cvalue_core` | 8 | 2 | 0 | 0 | 8 | 0 | 0 |
 | 5 | `Octagons_core` | 3 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 6 | `Model_core` | 18 | 7 | 0 | 0 | 18 | 0 | 0 |
-| 7 | `Engine_core` | 2 | 1 | 1 | 0 | 1 | 1 | 0 |
+| 7 | `Engine_core` | 2 | 1 | 1 | 0 | 1 | 1 | 1 |
 | 8 | `Gauges_core` | 2 | 2 | 0 | 0 | 2 | 0 | 2 |
 | 9 | `RichEngine_core` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 10 | `Equality_core` | 4 | 4 | 0 | 0 | 4 | 0 | 4 |
-| 11 | `Multidim_core` | 10 | 8 | 10 | 0 | 0 | 10 | 0 |
+| 11 | `Multidim_core` | 10 | 8 | 10 | 0 | 0 | 10 | 10 |
 | 12 | `MemExec_core` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
-| 13 | `MultidimGlue_core` | 10 | 8 | 10 | 0 | 0 | 10 | 0 |
+| 13 | `MultidimGlue_core` | 10 | 8 | 10 | 0 | 0 | 10 | 10 |
 | 14 | `BitwiseOffsm_core` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | 15 | `SubdividedEval_core` | 1 | 1 | 0 | 0 | 1 | 0 | 1 |
-| 16 | `Taint_core` | 8 | 8 | 8 | 0 | 0 | 8 | 0 |
+| 16 | `Taint_core` | 8 | 8 | 8 | 0 | 0 | 8 | 8 |
 | 17 | `BuiltinsMem_core` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
 | 18 | `SymbolicLocs_core` | 5 | 5 | 0 | 0 | 5 | 0 | 5 |
-| 19 | `LogicEval_core` | 13 | 13 | 13 | 0 | 0 | 13 | 0 |
+| 19 | `LogicEval_core` | 13 | 13 | 13 | 0 | 0 | 13 | 13 |
 | 20 | `InitScoping_core` | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
 | 21 | `Partitioning_core` | 4 | 4 | 0 | 0 | 4 | 0 | 4 |
-| 22 | `Traces_core` | 10 | 10 | 6 | 0 | 4 | 6 | 0 |
-| 23 | `Mthread_core` | 9 | 9 | 9 | 0 | 0 | 9 | 0 |
+| 22 | `Traces_core` | 10 | 10 | 6 | 0 | 4 | 6 | 6 |
+| 23 | `Mthread_core` | 9 | 9 | 9 | 0 | 0 | 9 | 9 |
 | 24 | `DomainProduct_core` | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
 | 25 | `BuiltinsFloat_core` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
-| 26 | `EvalTransfer_core` | 3 | 3 | 3 | 0 | 0 | 3 | 0 |
+| 26 | `EvalTransfer_core` | 3 | 3 | 3 | 0 | 0 | 3 | 3 |
 | 27 | `InoutSign_core` | 4 | 4 | 0 | 0 | 4 | 0 | 4 |
 | 28 | `ApronGlue_core` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
-| 29 | `LogicEvalExt_core` | 7 | 7 | 7 | 0 | 0 | 7 | 0 |
+| 29 | `LogicEvalExt_core` | 7 | 7 | 7 | 0 | 0 | 7 | 7 |
 | 30 | `Numerors_core` | 12 | 12 | 12 | 0 | 0 | 12 | 0 |
-| 31 | `EvaInfra_core` | 14 | 14 | 9 | 0 | 5 | 9 | 0 |
-| 32 | `WpQed_core` | 34 | 34 | 30 | 0 | 4 | 30 | 0 |
-| 33 | `Eacsl_core` | 10 | 10 | 8 | 0 | 2 | 8 | 0 |
-| 34 | `Cil_core` | 13 | 13 | 12 | 0 | 1 | 12 | 0 |
-| 35 | `Rte_core` | 6 | 6 | 6 | 0 | 0 | 6 | 0 |
+| 31 | `EvaInfra_core` | 14 | 14 | 9 | 0 | 5 | 9 | 9 |
+| 32 | `WpQed_core` | 34 | 34 | 30 | 0 | 4 | 30 | 20 |
+| 33 | `Eacsl_core` | 10 | 10 | 8 | 0 | 2 | 8 | 8 |
+| 34 | `Cil_core` | 13 | 13 | 12 | 0 | 1 | 12 | 12 |
+| 35 | `Rte_core` | 6 | 6 | 6 | 0 | 0 | 6 | 5 |
 | 36 | `EvaGlue_core` | 8 | 8 | 8 | 0 | 0 | 8 | 0 |
-| 37 | `KernelSpec_core` | 11 | 9 | 10 | 0 | 1 | 10 | 0 |
+| 37 | `KernelSpec_core` | 11 | 9 | 10 | 0 | 1 | 10 | 10 |
 | 38 | `WpVc_core` | 12 | 12 | 12 | 0 | 0 | 12 | 12 |
 | 39 | `WpRegionWhy3_core` | 16 | 16 | 16 | 0 | 0 | 16 | 16 |
 | 40 | `AcslTyping_core` | 7 | 7 | 7 | 0 | 0 | 7 | 7 |
 | 41 | `CilTransform_core` | 11 | 11 | 11 | 0 | 0 | 11 | 0 |
-| 42 | `WpBackend_core` | 12 | 12 | 12 | 0 | 0 | 12 | 0 |
-| 43 | `FromPdgSlicing_core` | 20 | 20 | 17 | 0 | 3 | 17 | 0 |
-| 44 | `EacslExt_core` | 28 | 28 | 20 | 0 | 8 | 20 | 0 |
+| 42 | `WpBackend_core` | 12 | 12 | 12 | 0 | 0 | 12 | 12 |
+| 43 | `FromPdgSlicing_core` | 20 | 20 | 17 | 0 | 3 | 17 | 20 |
+| 44 | `EacslExt_core` | 28 | 28 | 20 | 0 | 8 | 20 | 20 |
 | 45 | `Parser_core` | 11 | 11 | 11 | 0 | 0 | 11 | 11 |
-| 46 | `SpecializedPlugins_core` | 36 | 36 | 34 | 0 | 2 | 34 | 0 |
+| 46 | `SpecializedPlugins_core` | 36 | 36 | 34 | 0 | 2 | 34 | 33 |
 | 47 | `Hptmap_core` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
-| 48 | `KernelStdlibAux_core` | 38 | 38 | 37 | 0 | 1 | 38 | 0 |
-| 49 | `WpGap_core` | 9 | 9 | 9 | 0 | 0 | 9 | 0 |
+| 48 | `KernelStdlibAux_core` | 38 | 38 | 37 | 0 | 1 | 38 | 37 |
+| 49 | `WpGap_core` | 9 | 9 | 9 | 0 | 0 | 9 | 9 |
 | 50 | `EvaGap_core` | 10 | 10 | 7 | 0 | 3 | 7 | 0 |
 | 51 | `GaugesTerm_core` | not read: No live Frama-C upstream defects; negative witnesses W1-W6 refute termination soundness traps on buggy models (stock Loop_analysis defects are already tracked under specialized-plugins-verified). | | | | | | |
 
@@ -793,8 +793,8 @@ A third record is per stage: `156` rows belong to a stage whose script passed a 
 | `FPS-07` | [#317](https://github.com/Harvester57/Frama-C-verification/issues/317) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
 | `FPS-08` | [#318](https://github.com/Harvester57/Frama-C-verification/issues/318) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
 | `FPS-09` | [#319](https://github.com/Harvester57/Frama-C-verification/issues/319) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
-| `FPS-10` | [#320](https://github.com/Harvester57/Frama-C-verification/issues/320) | none | none | names a reproducer that cannot be run as written |
-| `FPS-11` | [#321](https://github.com/Harvester57/Frama-C-verification/issues/321) | none | none | names a reproducer that cannot be run as written |
+| `FPS-10` | [#320](https://github.com/Harvester57/Frama-C-verification/issues/320) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
+| `FPS-11` | [#321](https://github.com/Harvester57/Frama-C-verification/issues/321) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
 | `FPS-12` | [#322](https://github.com/Harvester57/Frama-C-verification/issues/322) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
 | `FPS-13` | [#323](https://github.com/Harvester57/Frama-C-verification/issues/323) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
 | `FPS-14` | [#324](https://github.com/Harvester57/Frama-C-verification/issues/324) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
@@ -803,7 +803,7 @@ A third record is per stage: `156` rows belong to a stage whose script passed a 
 | `FPS-17` | [#327](https://github.com/Harvester57/Frama-C-verification/issues/327) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
 | `FPS-18` | [#328](https://github.com/Harvester57/Frama-C-verification/issues/328) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
 | `FPS-19` | [#329](https://github.com/Harvester57/Frama-C-verification/issues/329) | none | `cli` | reproducer and control run by the ledger; each met an output its stage commits |
-| `FPS-20` | [#330](https://github.com/Harvester57/Frama-C-verification/issues/330) | none | none | names a reproducer that cannot be run as written |
+| `FPS-20` | [#330](https://github.com/Harvester57/Frama-C-verification/issues/330) | none | none | its file was given to `frama-c` by the stage script; no committed expected output |
 
 </details>
 

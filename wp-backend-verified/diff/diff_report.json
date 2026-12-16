@@ -751,15 +751,15 @@
       "github_issue": 309,
       "summary": "a backward goto cycle without loop statement: cfgInfos.ml:542 prematurely records terminates \\true Valid before WP raises NonNaturalLoop User Error (status preserved in .sav.error), while the function never returns",
       "reproducers": [
-        "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c -save spin.sav; frama-c -load $(ls spin.sav.error 2>/dev/null || echo spin.sav) -report"
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c"
       ],
       "controls": [
-        "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c -save c.sav; frama-c -load $(ls c.sav.error 2>/dev/null || echo c.sav) -report"
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c"
       ],
       "observed": {
         "reproducers": [
           {
-            "exit_code": 0,
+            "exit_code": 1,
             "proved_goals": [
               2,
               2
@@ -1023,10 +1023,10 @@
       "reproduced": true,
       "control_passed": true,
       "reproducers": [
-        "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c -save spin.sav; frama-c -load $(ls spin.sav.error 2>/dev/null || echo spin.sav) -report"
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c"
       ],
       "controls": [
-        "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c -save c.sav; frama-c -load $(ls c.sav.error 2>/dev/null || echo c.sav) -report"
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c"
       ]
     },
     {

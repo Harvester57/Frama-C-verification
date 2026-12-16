@@ -36,7 +36,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -55,10 +55,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva API-only (non-CLI)",
@@ -103,7 +103,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -353,7 +353,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -372,12 +372,46 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b153_ctrl.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      4
+     ],
+     "files": [
+      "b153_struct.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b153_uninit.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Frama_C_assert silently reports true with 0 alarms on an uninitialized struct and crashes with internal error on an initialized struct.",
    "upstream": {
     "github_labels": [
@@ -420,7 +454,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -616,7 +650,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -635,12 +669,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b151_clob.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Builtins.process_result drops Locals_scoping.clobbered_set for Result builtins, missing locals-escaping and !\\dangling(&g) alarms.",
    "upstream": {
     "github_labels": [
@@ -680,7 +726,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -905,7 +951,7 @@
     },
     {
      "case": "row-152-eva-infra-builtins_typedef_fn_and_extra_args",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -913,7 +959,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -932,12 +978,36 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "b152_typedef.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0,
+      1
+     ],
+     "files": [
+      "b152_xargs.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Builtins.inconsistent_builtin_typ crashes with Assert_failure on function-type typedefs and Builtins.compute_arguments aborts on extra args via weakly compatible function pointer.",
    "upstream": {
     "github_labels": [
@@ -992,7 +1062,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1011,10 +1081,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva API-only (non-CLI)",
@@ -1057,7 +1127,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1280,7 +1350,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1299,12 +1369,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b147_ctrl.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b147_pad.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Cvalue_queries.backward_location collapses initialized padded struct element a[k] to BOTTOM in Frama_C_domain_show_each.",
    "upstream": {
     "github_labels": [
@@ -1344,7 +1437,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1505,7 +1598,7 @@
     },
     {
      "case": "row-146-eva-infra-eva_annotations_cases_collision",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1513,7 +1606,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1532,12 +1625,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b146_cases.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Eva_annotations collides string literal \"\\\\cases\" with keyword \\cases when pretty-printing split annotations.",
    "upstream": {
     "github_labels": [
@@ -1592,7 +1697,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1611,10 +1716,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva API-only (non-CLI)",
@@ -1655,7 +1760,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1814,7 +1919,7 @@
     },
     {
      "case": "row-144-eva-infra-eval_typ_bitfield_and_funptr_crash",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1822,7 +1927,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1841,12 +1946,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "b144_bf0.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b144_ctrl.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Eval_typ crashes with Invalid_argument(\"Z.shift_left: count argument must be positive\") on FRAMA_C_BITFIELD_SIZE(0).",
    "upstream": {
     "github_labels": [
@@ -1888,7 +2016,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2184,7 +2312,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2203,12 +2331,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b143_align.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b143_invptr.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Eval_typ.need_cast elides pointer-alignment and int-to-pointer casts when -eva-warn-copy-indeterminate=-main is set, suppressing unaligned/invalid pointer alarms.",
    "upstream": {
     "github_labels": [
@@ -2250,7 +2401,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2477,7 +2628,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2496,12 +2647,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b140_ctrl.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b140_nan.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Eva_ast_builder.normalize_condition inverts !(x < 1.0) to x >= 1.0 on floating-point values, dropping NaN and eliminating a reachable branch with assert \\false.",
    "upstream": {
     "github_labels": [
@@ -2542,7 +2716,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2732,7 +2906,7 @@
     },
     {
      "case": "row-150-eva-infra-red_statuses_kglobal_and_at_label",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2740,7 +2914,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2759,12 +2933,35 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b150_ctrl.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "b150_red_at.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Red_statuses omits invalid \\at(x, L) assertions from -eva-report-red-statuses CSV output.",
    "upstream": {
     "github_labels": [
@@ -2819,7 +3016,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2838,10 +3035,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva API-only (non-CLI)",
@@ -2898,7 +3095,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2917,10 +3114,10 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva API-only (non-CLI)",
@@ -2945,23 +3142,26 @@
  "note": "Generated by tools/ledger/build_ledger.py from eva-infra-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "eva-infra-verified",
  "stage_script": {
-  "calls_given_to_a_row": 0,
-  "calls_given_to_no_row": {},
+  "calls_given_to_a_row": 22,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 38,
+   "names no source file": 1
+  },
   "calls_on_a_source_file": 60,
   "calls_recorded": 61,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": false,
+  "current": true,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": null,
+  "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-14",
+  "taken_on": "2026-12-17",
   "verdicts_computed_by_the_run": null
  }
 }

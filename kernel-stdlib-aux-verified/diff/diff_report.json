@@ -981,7 +981,7 @@
       "github_issue": 391,
       "pillar": "analysis",
       "reproducers": [
-        ".: frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access"
+        ".: frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access -print"
       ],
       "controls": [
         ".: frama-c ctl_ana02_undef_seq_faddrof.c -unspecified-access -eva -then -report"
@@ -1338,10 +1338,10 @@
       "github_issue": 405,
       "pillar": "libc-core",
       "reproducers": [
-        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c bug_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+        ".: frama-c bug_core07_c_stubs.c -eva -then -report"
       ],
       "controls": [
-        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c ctl_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+        ".: frama-c ctl_core07_c_stubs.c -eva -then -report"
       ],
       "exec_witnesses": [
         "exec_core07_c_stubs.c"
@@ -1464,10 +1464,10 @@
       "github_issue": 382,
       "pillar": "libc-math",
       "reproducers": [
-        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c bug_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+        ".: frama-c bug_math05_finite_float_h.c -eva -then -report"
       ],
       "controls": [
-        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c ctl_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+        ".: frama-c ctl_math05_finite_float_h.c -eva -then -report"
       ],
       "exec_witnesses": [
         "exec_math05_finite_float_h.c"
@@ -1785,7 +1785,7 @@
       "reproduced": true,
       "control_passed": true,
       "reproducers": [
-        ".: frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access"
+        ".: frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access -print"
       ],
       "controls": [
         ".: frama-c ctl_ana02_undef_seq_faddrof.c -unspecified-access -eva -then -report"
@@ -2006,10 +2006,10 @@
       "reproduced": true,
       "control_passed": true,
       "reproducers": [
-        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c bug_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+        ".: frama-c bug_core07_c_stubs.c -eva -then -report"
       ],
       "controls": [
-        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c ctl_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+        ".: frama-c ctl_core07_c_stubs.c -eva -then -report"
       ]
     },
     {
@@ -2084,10 +2084,10 @@
       "reproduced": true,
       "control_passed": true,
       "reproducers": [
-        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c bug_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+        ".: frama-c bug_math05_finite_float_h.c -eva -then -report"
       ],
       "controls": [
-        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c ctl_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+        ".: frama-c ctl_math05_finite_float_h.c -eva -then -report"
       ]
     },
     {

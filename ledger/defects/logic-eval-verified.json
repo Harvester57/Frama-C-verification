@@ -20,7 +20,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -225,7 +225,7 @@
     },
     {
      "case": "row-88-logic-eval-live_block_length_etype_crash",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -233,7 +233,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -252,12 +252,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "repro_block_length_etype_crash.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "`\\block_length` is evaluated with a pointer type; an integer-only operator applied to it aborts the analyzer.",
    "upstream": {
     "github_labels": [
@@ -298,7 +310,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -498,7 +510,7 @@
     },
     {
      "case": "row-82-logic-eval-live_bnot_unsigned_etype",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -506,7 +518,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -525,12 +537,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_bnot_unsigned_etype.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "`~` on an unsigned C operand hidden behind a logic coercion is evaluated with the 32-bit unsigned complement while ACSL defines it on mathematical integers; a true assertion gets status invalid and the rest of the function is lost.",
    "upstream": {
     "github_labels": [
@@ -571,7 +595,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -762,7 +786,7 @@
     },
     {
      "case": "row-87-logic-eval-live_bool_cast_noop",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -770,7 +794,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -789,12 +813,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_bool_cast_noop.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "A logic cast to `_Bool` from an unsigned type of at most 8 bits is treated as a no-op; `(_Bool)2 == 1` gets status invalid.",
    "upstream": {
     "github_labels": [
@@ -835,7 +871,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1026,7 +1062,7 @@
     },
     {
      "case": "row-94-logic-eval-live_comprehension_under_separated",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1034,7 +1070,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1053,12 +1089,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_comprehension_under_separated.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "A set comprehension keeps the under-approximation of its body although its condition may be false; `\\separated` of the empty set gets status invalid.",
    "upstream": {
     "github_labels": [
@@ -1099,7 +1147,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1290,7 +1338,7 @@
     },
     {
      "case": "row-89-logic-eval-live_float_to_int_cast_range",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1298,7 +1346,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1317,12 +1365,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_float_to_int_cast_range.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "A logic cast of a floating-point value to an integer type keeps the part of the range that fits and reports nothing for the rest; a property that fails on the truncated value gets status valid.",
    "upstream": {
     "github_labels": [
@@ -1364,7 +1424,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1573,7 +1633,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1592,12 +1652,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_inactive_behavior_invalid.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "The postcondition of a behavior whose assumes clause is unknown, and false on every real execution, is recorded as invalid.",
    "upstream": {
     "github_labels": [
@@ -1637,7 +1709,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1842,7 +1914,7 @@
     },
     {
      "case": "row-90-logic-eval-live_integer_var_real_narrow_crash",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1850,7 +1922,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1869,12 +1941,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "repro_integer_var_real_narrow_crash.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Reduction of an `integer` logic variable by an equality with a real constant stores a floating-point value in it; the next integer operation aborts the analyzer.",
    "upstream": {
     "github_labels": [
@@ -1915,7 +1999,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2106,7 +2190,7 @@
     },
     {
      "case": "row-83-logic-eval-live_nexists_positive_reduce",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2114,7 +2198,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2133,12 +2217,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_nexists_positive_reduce.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Reduction by a negated existential assumes the body true instead of false; the state that satisfies the assertion is dropped.",
    "upstream": {
     "github_labels": [
@@ -2179,7 +2275,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2370,7 +2466,7 @@
     },
     {
      "case": "row-84-logic-eval-live_not_aligned_reduce",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2378,7 +2474,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2397,12 +2493,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_not_aligned_reduce.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Reduction by `!\\aligned(p, n)` ignores the polarity and keeps the aligned addresses only.",
    "upstream": {
     "github_labels": [
@@ -2443,7 +2551,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2634,7 +2742,7 @@
     },
     {
      "case": "row-86-logic-eval-live_not_initialized_aggregate",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2642,7 +2750,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2661,12 +2769,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_not_initialized_aggregate.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "Reduction by `!\\initialized(&s)` on an aggregate requires every member to be uninitialized; the state where one member is initialized is dropped.",
    "upstream": {
     "github_labels": [
@@ -2707,7 +2827,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2925,7 +3045,7 @@
     },
     {
      "case": "row-85-logic-eval-live_subset_maybe_empty",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2933,7 +3053,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2952,12 +3072,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_subset_maybe_empty.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "`\\subset` concludes from the over-approximation of a set that may be empty, on either side; a true inclusion gets status invalid.",
    "upstream": {
     "github_labels": [
@@ -2998,7 +3130,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3189,7 +3321,7 @@
     },
     {
      "case": "row-91-logic-eval-live_valid_const_empty",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3197,7 +3329,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3216,12 +3348,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_valid_const_empty.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "`\\valid` on a pointer to a const-qualified type answers false before looking at the range; the empty range `p + (1 .. 0)` gets status invalid.",
    "upstream": {
     "github_labels": [
@@ -3262,7 +3406,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3444,7 +3588,7 @@
     },
     {
      "case": "row-92-logic-eval-live_valid_label_ignored",
-     "date": "2026-12-16",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3452,7 +3596,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-14",
+     "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3471,12 +3615,24 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": false,
+    "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-17"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_valid_label_ignored.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": "`\\valid{L}` is evaluated in the current state; a variable that is not yet in scope at L is reported valid there.",
    "upstream": {
     "github_labels": [
@@ -3499,23 +3655,26 @@
  "note": "Generated by tools/ledger/build_ledger.py from logic-eval-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "logic-eval-verified",
  "stage_script": {
-  "calls_given_to_a_row": 0,
-  "calls_given_to_no_row": {},
+  "calls_given_to_a_row": 13,
+  "calls_given_to_no_row": {
+   "names a source file that no row names": 122,
+   "names no source file": 1
+  },
   "calls_on_a_source_file": 135,
   "calls_recorded": 136,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": false,
+  "current": true,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": null,
+  "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-14",
+  "taken_on": "2026-12-17",
   "verdicts_computed_by_the_run": null
  }
 }

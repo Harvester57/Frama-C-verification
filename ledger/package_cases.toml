@@ -4983,20 +4983,20 @@ dir = "rte-verified/diff/live"
 
 [[case.runs]]
 role = "reproducer"
-argv = ["-rte", "-no-unicode", "repro_f2i_real_arith_pred_wp.c", "-print", "-then", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-cache", "none", "-then", "-report"]
+argv = ["-rte", "-no-unicode", "wp/repro_f2i_real_arith_pred_wp.c", "-print", "-then", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-cache", "none", "-then", "-report"]
 cwd = ""
-files = ["repro_f2i_real_arith_pred_wp.c"]
+files = ["wp/repro_f2i_real_arith_pred_wp.c"]
 checks = [{ kind = "contains", text = "assert rte: float_to_int: a + 64.0f < 2147483648;" }, { kind = "all_proved" }, { kind = "contains", text = "[  Valid  ] Assertion 'rte,float_to_int'" }]
 
 [[case.runs]]
 role = "control"
-argv = ["-rte", "-no-unicode", "ctrl_f2i_real_arith_pred_wp.c", "-print", "-then", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-cache", "none", "-then", "-report"]
+argv = ["-rte", "-no-unicode", "wp/ctrl_f2i_real_arith_pred_wp.c", "-print", "-then", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-cache", "none", "-then", "-report"]
 cwd = ""
-files = ["ctrl_f2i_real_arith_pred_wp.c"]
+files = ["wp/ctrl_f2i_real_arith_pred_wp.c"]
 checks = [{ kind = "contains", text = "assert rte: float_to_int: t < 2147483648;" }, { kind = "not_all_proved" }, { kind = "contains", text = "[    -    ] Assertion 'rte,float_to_int'" }]
 
 [[case.execs]]
-file = "exec_f2i_real_arith_pred.c"
+file = "wp/exec_f2i_real_arith_pred.c"
 defines = []
 flags = []
 checks = [{ kind = "exit_zero" }, { kind = "contains", text = "fin32=1 ovf32=1 ovf64=1" }]

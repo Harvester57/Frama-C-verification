@@ -369,14 +369,7 @@ def test_diff_report_five_parts_passed() -> None:
 
 
 def test_live_reproducer_headers() -> None:
-    companion = {
-        "ctrl_f2i_real_arith_pred_wp.c",
-        "exec_f2i_real_arith_pred.c",
-        "repro_f2i_real_arith_pred_wp.c",
-    }
-    all_files = sorted((DIFF_DIR / "live").glob("*.c"))
-    files = [f for f in all_files if f.name not in companion]
-    assert {f.name for f in all_files if f.name in companion} == companion
+    files = sorted((DIFF_DIR / "live").glob("*.c"))
     assert len(files) == 14
     defects = set()
     for f in files:

@@ -1491,7 +1491,7 @@
      "framac_rc": 0,
      "key_lines": [
       "[wp] [Unknown] typed_main_terminates (Alt-Ergo)",
-      "[wp] [Timeout] typed_main_assert_entry (Qed 1ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_main_assert_entry (Qed 0.87ms) (Alt-Ergo)",
       "[wp] Proved goals:    4 / 6",
       "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
       "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
@@ -1823,8 +1823,8 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_f_assigns (Qed 0.87ms) (Alt-Ergo)",
-      "[wp] [Timeout] typed_f_nan_ensures (Qed 1ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_f_assigns (Qed 0.55ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.76ms) (Alt-Ergo)",
       "[wp] [Timeout] typed_f_nan_assigns (Alt-Ergo)",
       "[wp] Proved goals:    8 / 11",
       "[    -    ] Assigns nothing",
