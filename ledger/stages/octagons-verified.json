@@ -51,7 +51,7 @@
    "operations": {
     "api_bit_ranges_eqb": {
      "calls": {
-      "analysis_verified_domain": 1228
+      "analysis_verified_domain": 1083
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -59,7 +59,7 @@
     },
     "api_diamond_eqb": {
      "calls": {
-      "analysis_verified_domain": 447
+      "analysis_verified_domain": 390
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -118,7 +118,7 @@
     },
     "api_oct_ext_is_included_hc": {
      "calls": {
-      "analysis_verified_domain": 13
+      "analysis_verified_domain": 7
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -126,7 +126,7 @@
     },
     "api_oct_ext_join_fast_hc": {
      "calls": {
-      "analysis_verified_domain": 1652
+      "analysis_verified_domain": 730
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -184,7 +184,7 @@
     },
     "api_oct_ext_widen_fast_hc": {
      "calls": {
-      "analysis_verified_domain": 23
+      "analysis_verified_domain": 12
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -221,7 +221,7 @@
     },
     "api_omz_of_list_hc": {
      "calls": {
-      "analysis_verified_domain": 1637
+      "analysis_verified_domain": 1641
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -237,7 +237,7 @@
     },
     "api_ov_eqb": {
      "calls": {
-      "analysis_verified_domain": 4800
+      "analysis_verified_domain": 3136
      },
      "class": "A2",
      "reason": "opt_in_callers",

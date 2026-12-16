@@ -231,11 +231,8 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
 FRAMA_C_FACING_ROOTS: tuple[str, ...] = (
     "EqTypes.unop_tag",
     "EqTypes.binop_tag",
-    "IntIntervals.insert_itv",
-    "IntIntervals.itv_of_list",
     "MemoryZone.z_bottom",
     "MemoryZone.z_top",
-    "MemoryZone.z_join",
     "EqApi.api_sym_expr_cmp",
     "EqApi.api_sym_expr_eqb",
     "EqApi.api_zone_eqb",
@@ -267,7 +264,15 @@ FRAMA_C_FACING_ROOTS: tuple[str, ...] = (
     "EqApi.api_eqd_assume_eq_hc_opt",
 )
 FRAMA_C_FACING_VALUES: tuple[str, ...] = tuple(root.rsplit(".", 1)[1] for root in FRAMA_C_FACING_ROOTS)
-NON_API_CORE_ROOTS: tuple[str, ...] = tuple(r for r in FRAMA_C_FACING_ROOTS if not r.startswith("EqApi."))
+NON_API_CORE_ROOTS: tuple[str, ...] = (
+    "EqTypes.unop_tag",
+    "EqTypes.binop_tag",
+    "IntIntervals.insert_itv",
+    "IntIntervals.itv_of_list",
+    "MemoryZone.z_bottom",
+    "MemoryZone.z_top",
+    "MemoryZone.z_join",
+)
 
 EXTRACTED_MODULES: tuple[str, ...] = ("equality_core_rocq", "equality_diff_rocq")
 EXTRACTED_FILES: tuple[str, ...] = tuple(f"{m}.{ext}" for m in EXTRACTED_MODULES for ext in ("ml", "mli"))
@@ -613,7 +618,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     # The roots of ExtractDiff.v: the 138 EqApi operations and the 7 other roots of Extract.v.
     assert rdata["exported_operations_count"] == len(REQUIRED_EQUALITY_OPS) + len(NON_API_CORE_ROOTS) == 145
     assert rdata["diff_harness_operations"] == len(REQUIRED_EQUALITY_OPS) + len(NON_API_CORE_ROOTS) == 145
-    assert rdata["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 36
+    assert rdata["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 33
     assert rdata["extraction_directives_identical"] is True
     assert isinstance(rdata["extraction_directive_count"], int) and rdata["extraction_directive_count"] > 0
     blocks = rdata["core_blocks_in_diff_module"]
@@ -1077,7 +1082,7 @@ def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> 
     core = _extraction_roots("Extract.v")
     diff = _extraction_roots("ExtractDiff.v")
     assert core == list(FRAMA_C_FACING_ROOTS)
-    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 36
+    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 33
     assert diff == [*NON_API_CORE_ROOTS, *(f"EqApi.{op}" for op in REQUIRED_EQUALITY_OPS)]
     assert len(diff) == len(set(diff)) == 145
     # Every root of Extract.v is a root of ExtractDiff.v (verify.sh gate 4 checks it on the build too).

@@ -2332,12 +2332,12 @@
    "9"
   ]
  },
- "image": "rte-rocq:local",
- "image_id": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017",
+ "image": "frama-c-verification-track-b:local",
+ "image_id": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45",
  "note": "No difference means no difference on this grid; it is not a proof.",
  "ocaml": "5.5.2",
  "produced_by": "python tools/ledger/realization_probe.py",
- "rocq": "The Rocq Prover, version 9.2",
+ "rocq": "The Rocq Prover, version 9.2.1",
  "schema": 1,
  "signatures": {
   "N.compare": "NN>c",

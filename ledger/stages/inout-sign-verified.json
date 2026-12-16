@@ -250,7 +250,7 @@
     "api_sc_sign_code": {
      "calls": {
       "analysis_default": 1688,
-      "analysis_verified_domain": 63797
+      "analysis_verified_domain": 73102
      },
      "class": "A2",
      "copies": {
@@ -308,7 +308,7 @@
     },
     "api_sm_join_hc": {
      "calls": {
-      "analysis_verified_domain": 1868
+      "analysis_verified_domain": 325
      },
      "class": "A2",
      "copies": {
@@ -383,7 +383,7 @@
     },
     "api_sm_widen_hc": {
      "calls": {
-      "analysis_verified_domain": 25
+      "analysis_verified_domain": 15
      },
      "class": "A2",
      "copies": {

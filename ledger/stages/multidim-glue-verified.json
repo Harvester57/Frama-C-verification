@@ -91,7 +91,7 @@
     },
     "api_glue_cexp_cloc_of_var_raw": {
      "calls": {
-      "analysis_verified_domain": 6204
+      "analysis_verified_domain": 5822
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -189,7 +189,7 @@
     },
     "api_glue_cm_join_fast_hc": {
      "calls": {
-      "analysis_verified_domain": 3512
+      "analysis_verified_domain": 3277
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -274,7 +274,7 @@
     },
     "api_mk_cfg": {
      "calls": {
-      "analysis_verified_domain": 8055
+      "analysis_verified_domain": 7820
      },
      "class": "A2",
      "reason": "opt_in_callers",

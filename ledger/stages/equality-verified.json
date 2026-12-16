@@ -2,7 +2,7 @@
  "audit_document": "equality-verified/TCB_AUDIT.md",
  "core": "Equality_core",
  "differences_from_self_report": [
-  "extraction roots 36 vs self-reported exported_operations_count 145"
+  "extraction roots 33 vs self-reported exported_operations_count 145"
  ],
  "dir": "equality-verified",
  "dropin": {
@@ -28,7 +28,7 @@
    "classes": {
     "A1": 0,
     "A2": 17,
-    "B": 11,
+    "B": 8,
     "C": 4,
     "D": 0,
     "unmeasured": 4
@@ -41,7 +41,7 @@
      "directory": "plugins/verified_eva_domains/cores",
      "files_are_those_measured": true,
      "functions": 217,
-     "functions_called": 28,
+     "functions_called": 25,
      "instrumented": true,
      "library": "frama_c_verified_eva_cores",
      "module": "equality_core_rocq",
@@ -136,7 +136,7 @@
     },
     "api_eqd_is_included_hc": {
      "calls": {
-      "analysis_verified_domain": 150
+      "analysis_verified_domain": 7
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -144,7 +144,7 @@
     },
     "api_eqd_join_fast_hc": {
      "calls": {
-      "analysis_verified_domain": 1734
+      "analysis_verified_domain": 196
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -210,7 +210,7 @@
     },
     "api_eqd_widen_fast_hc": {
      "calls": {
-      "analysis_verified_domain": 23
+      "analysis_verified_domain": 6
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -258,7 +258,7 @@
     },
     "api_zone_eqb": {
      "calls": {
-      "analysis_verified_domain": 2469
+      "analysis_verified_domain": 2140
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -266,23 +266,7 @@
     },
     "binop_tag": {
      "calls": {
-      "analysis_verified_domain": 4640
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "insert_itv": {
-     "calls": {
-      "analysis_verified_domain": 3262
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
-    "itv_of_list": {
-     "calls": {
-      "analysis_verified_domain": 2454
+      "analysis_verified_domain": 13817
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -290,7 +274,7 @@
     },
     "unop_tag": {
      "calls": {
-      "analysis_verified_domain": 8
+      "analysis_verified_domain": 21
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -302,14 +286,6 @@
      "reason": "constant",
      "why": "a constant: nothing calls it"
     },
-    "z_join": {
-     "calls": {
-      "analysis_verified_domain": 2460
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
-    },
     "z_top": {
      "class": "unmeasured",
      "reason": "constant",
@@ -320,7 +296,7 @@
    "stale": false,
    "upstream_models_called": []
   },
-  "roots": 36,
+  "roots": 33,
   "roots_not_in_interface": [],
   "source": [
    "equality-verified/rocq/Extract.v"
@@ -328,11 +304,8 @@
   "stage_operations": [
    "unop_tag",
    "binop_tag",
-   "insert_itv",
-   "itv_of_list",
    "z_bottom",
    "z_top",
-   "z_join",
    "api_sym_expr_cmp",
    "api_sym_expr_eqb",
    "api_zone_eqb",
@@ -398,11 +371,11 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-15"
+   "taken_on": "2026-12-16"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
@@ -492,7 +465,7 @@
    "Qed": 559
   },
   "files": 9,
-  "lines": 14315,
+  "lines": 14312,
   "no_quantifier_or_binder": 28,
   "section_assumptions": {
    "Context": 0,

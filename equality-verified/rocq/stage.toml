@@ -148,13 +148,8 @@ module type EQUALITY_CORE = sig
   open Equality_core_rocq
   val unop_tag : unop -> Zarith_shim.z
   val binop_tag : binop -> Zarith_shim.z
-  val insert_itv :
-    Zarith_shim.z -> Zarith_shim.z -> (Zarith_shim.z * Zarith_shim.z) list ->
-    (Zarith_shim.z * Zarith_shim.z) list
-  val itv_of_list : (Zarith_shim.z * Zarith_shim.z) list -> int_intervals
   val z_bottom : zone
   val z_top : zone
-  val z_join : zone -> zone -> zone
   val api_sym_expr_cmp : sym_expr -> sym_expr -> int
   val api_sym_expr_eqb : sym_expr -> sym_expr -> bool
   val api_zone_eqb : zone -> zone -> bool

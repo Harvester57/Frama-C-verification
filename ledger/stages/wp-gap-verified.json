@@ -349,11 +349,11 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-16"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
@@ -454,7 +454,7 @@
    "Qed": 330
   },
   "files": 14,
-  "lines": 9460,
+  "lines": 9466,
   "no_quantifier_or_binder": 44,
   "section_assumptions": {
    "Context": 0,

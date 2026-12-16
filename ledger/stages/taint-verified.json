@@ -173,7 +173,7 @@
     },
     "api_mt_is_included_hc": {
      "calls": {
-      "analysis_verified_domain": 97
+      "analysis_verified_domain": 6
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -181,7 +181,7 @@
     },
     "api_mt_join_hc": {
      "calls": {
-      "analysis_verified_domain": 2317
+      "analysis_verified_domain": 144
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -247,7 +247,7 @@
     },
     "api_mt_widen_hc": {
      "calls": {
-      "analysis_verified_domain": 25
+      "analysis_verified_domain": 15
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -302,7 +302,7 @@
     },
     "api_tz_add_hc": {
      "calls": {
-      "analysis_verified_domain": 5054
+      "analysis_verified_domain": 2455
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -335,7 +335,7 @@
     },
     "insert_itv": {
      "calls": {
-      "analysis_verified_domain": 6254
+      "analysis_verified_domain": 3655
      },
      "class": "B",
      "reason": "hand_written_beside",

@@ -32,10 +32,10 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/EqApi.v`](./rocq/EqApi.v) | 1,075 | 75 | 0 | Exported non-dependent API (138 `api_*` values) and soundness/equivalence theorems |
 | [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | 1,755 | 42 | 38 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 668 | 17 | 1 | 7 catalogued negative witnesses (5 live bugs, 2 preconditions) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 548 | 0 | 0 | Assumption audit, OCaml extraction directives, extraction of `equality_core_rocq` (the 36 values Frama-C names) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 545 | 0 | 0 | Assumption audit, OCaml extraction directives, extraction of `equality_core_rocq` (the 36 values Frama-C names) |
 | [`./rocq/ExtractDiff.v`](./rocq/ExtractDiff.v) | 313 | 0 | 0 | Extraction of `equality_diff_rocq` (145 roots: the 138 operations of the differential harness and the 7 other roots of `Extract.v`), same directives |
 
-Total: `14,315` lines, `323` Theorems, `236` Lemmas, `559` proved statements, `0` `Admitted`.
+Total: `14,312` lines, `323` Theorems, `236` Lemmas, `559` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 

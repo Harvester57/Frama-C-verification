@@ -93,7 +93,7 @@ Shim files (computed). A stage links the files of this name found in its `rocq/`
 <!-- BEGIN GENERATED: self-reports (python tools/ledger/render_docs.py) -->
 ### Counts stated by the stage reports
 
-The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `45` of the `50` reports state an operation count, and those sum to `3,733` against `3,040` extraction roots. The `29` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
+The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `45` of the `50` reports state an operation count, and those sum to `3,733` against `2,801` extraction roots. The `30` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
 
 | # | Core | Extraction roots (computed) | Report: `exported_operations_count` | `Theorem` statements (computed) | Report: `theorem_count` |
 | :-: | :--- | ---: | ---: | ---: | ---: |
@@ -103,10 +103,10 @@ The operation and statement counts printed in this repository are computed from 
 | 4 | **`Cvalue_core`** | 91 | 165 | 667 | 667 |
 | 5 | **`Octagons_core`** | 40 | 148 | 307 | 307 |
 | 6 | **`Model_core`** | 57 | 166 | 470 | 470 |
-| 7 | **`Engine_core`** | 68 | 64 | 175 | 175 |
+| 7 | **`Engine_core`** | 11 | 64 | 175 | 175 |
 | 8 | **`Gauges_core`** | 35 | 131 | 384 | 384 |
 | 9 | **`RichEngine_core`** | 18 | 12 | 104 | 104 |
-| 10 | **`Equality_core`** | 36 | 145 | 323 | 323 |
+| 10 | **`Equality_core`** | 33 | 145 | 323 | 323 |
 | 12 | **`MemExec_core`** | 35 | 34 | 76 | 76 |
 | 13 | **`MultidimGlue_core`** | 33 | not stated | 194 | not stated |
 | 14 | **`BitwiseOffsm_core`** | 55 | 124 | 170 | 170 |
@@ -115,13 +115,14 @@ The operation and statement counts printed in this repository are computed from 
 | 17 | **`BuiltinsMem_core`** | 49 | 48 | 148 | 148 |
 | 18 | **`SymbolicLocs_core`** | 34 | 131 | 227 | 227 |
 | 20 | **`InitScoping_core`** | 44 | 43 | 109 | 109 |
-| 21 | **`Partitioning_core`** | 64 | 60 | 162 | 162 |
+| 21 | **`Partitioning_core`** | 6 | 60 | 162 | 162 |
 | 24 | **`DomainProduct_core`** | 48 | 47 | 96 | 96 |
 | 25 | **`BuiltinsFloat_core`** | 36 | 35 | 84 | 84 |
 | 26 | **`EvalTransfer_core`** | 29 | 28 | 40 | 40 |
 | 27 | **`InoutSign_core`** | 42 | 127 | 228 | 228 |
 | 28 | **`ApronGlue_core`** | 43 | not stated | 78 | not stated |
 | 30 | **`Numerors_core`** | 51 | 50 | 89 | 89 |
+| 32 | **`WpQed_core`** | 27 | 148 | 353 | 353 |
 | 36 | **`EvaGlue_core`** | 54 | 54 | 93 | 95 |
 | 46 | **`SpecializedPlugins_core`** | 116 | 116 | 193 | 212 |
 | 47 | **`Hptmap_core`** | 32 | not stated | 133 | 133 |
@@ -135,16 +136,12 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
-| Proof script (`rocq/verify.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-15`, `2026-12-16` | `frama-c-verification-track-b:local` (`2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
-| Differential script (`diff/run_diff.sh`) | `50` | `49` | `1` | `0` | `0` | `2026-12-13`, `2026-12-14`, `2026-12-15`, `2026-12-16` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
+| Proof script (`rocq/verify.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-15`, `2026-12-16` | `frama-c-verification-track-b:local` (`2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `ghcr.io/harvester57/frama-c-verification-track-b:latest` (`11c492a07cdb`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
+| Differential script (`diff/run_diff.sh`) | `50` | `50` | `0` | `0` | `0` | `2026-12-13`, `2026-12-14`, `2026-12-15`, `2026-12-16` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 
-Scripts that did not pass:
-
-| Core | Script | Status | Last line of the log |
-| :--- | :--- | :--- | :--- |
-| `Engine_core` | differential | failed | `[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)` |
+No entry of the record has a status other than `passed`.
 <!-- END GENERATED: replay -->
 
 <!-- BEGIN GENERATED: hook-tables (python tools/ledger/render_docs.py) -->
@@ -154,7 +151,7 @@ The audit document of a drop-in layer lists, row by row, which upstream function
 
 | Tables | Rows | Rows naming an extracted function | Functions named | Declared by one extracted interface | Declared by several, attributed to none | Not declared | Stages with an attributed function |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `32` | `293` | `228` | `348` | `322` | `0` | `26` | `31` |
+| `32` | `293` | `228` | `348` | `321` | `0` | `27` | `31` |
 
 Names that no extracted interface of this repository declares (a table that no longer matches the code, a name of hand-written code, or a module extracted elsewhere):
 
@@ -186,49 +183,49 @@ Names that no extracted interface of this repository declares (a table that no l
 | [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `18` | `must_merge` | not declared |
 | [`glue_v10_patch`](../dropin-integration/glue_v10_patch/TCB_AUDIT.md) | `hooks-1` | `18` | `true` | not declared |
 | [`hptmap_kernel_patch`](../dropin-integration/hptmap_kernel_patch/TCB_AUDIT.md) | `hooks-1` | `6` | `Hptmap_core_rocq.pt_prefix` | not declared |
+| [`wp_full_v8_patch`](../dropin-integration/wp_full_v8_patch/TCB_AUDIT.md) | `hooks-1` | `10` | `Wp_qed_core_rocq.cfloat_of_Z_mode` | not declared |
 <!-- END GENERATED: hook-tables -->
 
 <!-- BEGIN GENERATED: liveness (python tools/ledger/render_docs.py) -->
 ### Use of the extracted code inside the verified fork
 
-What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) does with each stage operation was measured on one state of it (manifest content digest `069665e217f7`, image `sha256:4df42b12398b`, Frama-C `35.0~~dev (Bromine)`), in two ways. The records name commit `8fe36f84a0` of the fork with `0` tracked files changed from it, or two different commits: the measured state is not the fork's published branch `verified-main`. `python3 tools/ledger/coverage_instrument.py digest --root TREE` prints the digest of another tree, to compare.
+What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) does with each stage operation was measured on one state of it (manifest content digest `5f4b1fd9f06a`, image `sha256:4df42b12398b`, Frama-C `35.0~~dev (Bromine)`), in two ways. That state is commit `f21e4434d4` of the fork with no tracked file changed, which was the head of `origin/verified-main` in the checkout that was measured; both records name it.
 
-**Calls** ([`../ledger/live_coverage.json`](../ledger/live_coverage.json), taken `2026-12-15` by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every extracted module counted the calls that cross its interface while the fork's assessment and the upstream test suites ran. The `51` extracted interfaces declare `14,198` top-level functions in `14` directories. The fork builds one directory (`verified/fc_certc`) with a script of its own, and neither suite runs its validator: its calls were counted on a workload of its own, the showcase of `cil-clight-bridge` in this repository certified by the fork's copy of fc-certc ([`../tools/ledger/coverage_certc.py`](../tools/ledger/coverage_certc.py)), whose report was the same with and without the wrappers. Its processes are not analyses. The `1,687` values declared in nested modules have no entry. Processes that wrote counts, by distinct command line:
+**Calls** ([`../ledger/live_coverage.json`](../ledger/live_coverage.json), taken `2026-12-16` by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every extracted module counted the calls that cross its interface while the fork's assessment and the upstream test suites ran. The `51` extracted interfaces declare `12,272` top-level functions in `14` directories. `664` of them, in a directory that the fork does not build with dune (`verified/fc_certc`) and that no run instrumented, are not counted. The `1,330` values declared in nested modules have no entry. Processes that wrote counts, by distinct command line:
 
 | Suite | Analyses asking for no verified domain | Analyses asking for a verified domain | Analyses driven by an upstream test module | Processes loading other OCaml code (probes) | Other processes |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| fc-certc on the `cil-clight-bridge` showcase | 0 | 0 | 0 | 0 | 41 |
 | The fork's assessment | 835 | 215 | 0 | 41 | 195 |
 | The upstream test suites | 2,865 | 0 | 492 | 0 | 47 |
 
-Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `12` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `19` sections of the assessment and on each of the `3,317` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `14,198` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `43` functions differed.
+Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `12` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `19` sections of the assessment and on each of the `3,317` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `11,608` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `54` functions differed.
 
-**Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-15` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,028`) were read for what `907` hand-written sources do with extracted functions: `1,203` applications of `976` functions, `0` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `404` of `898` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
+**Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-16` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,031`) were read for what `910` hand-written sources do with extracted functions: `1,205` applications of `988` functions, `0` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `384` of `916` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
 
 The class of a stage operation is computed from both records by [`../tools/ledger/liveness.py`](../tools/ledger/liveness.py). A module that the fork holds in two libraries is measured in each, and the better class is counted.
 
 | Class | Stage operations | Rule |
 | :-: | ---: | :--- |
-| A1 | `246` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
+| A1 | `279` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
 | A2 | `157` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
-| B | `368` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
-| C | `1,616` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
+| B | `350` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
+| C | `1,410` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
 | D | `0` | The same, in a stage that has no differential report. |
-| - | `151` | Not classified: constants, which a call counter cannot see. |
+| - | `140` | Not classified: constants, which a call counter cannot see. |
 
-Of the class C operations, `1,535` are not called by any analysis across their module's interface, `0` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
+Of the class C operations, `1,329` are not called by any analysis across their module's interface, `0` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
 
-Class C says that the stage has a differential report, not that the report tests the operation. Of the `49` stages with class C operations, the differential script of `1` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Engine_core`.
+Class C says that the stage has a differential report, not that the report tests the operation. Of the `47` stages with class C operations, the differential script of `0` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)).
 
 What the classes do not say:
 
 - They describe what the fork's assessment and the upstream test suites exercise, not every program.
 - Only calls that cross the interface of an extracted module are counted. An operation that runs only as a helper of another function of its module reads as not called, and so does one whose work another module's copy of the same definition does at run time.
 - A1 and A2 say that no branch of a calling function bypasses the extracted code. A hand-written function applied to an extracted result still derives from it: they do not say that no hand-written logic surrounds the call.
-- The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `55` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
+- The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `57` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
 - Models of upstream behaviour (extraction roots whose name contains `upstream` or `buggy`) are not classified; `0` of them are called by an analysis.
 
-`28` operations were counted under another name of the same function: extraction defines `api_f` as `f`, and the fork calls `f`. Analyses also call `87` functions of the extracted modules that no `Extraction` command names; they are listed per stage in `ledger/stages/*.json` (`operations.liveness.called_not_exported`) and have no class.
+`28` operations were counted under another name of the same function: extraction defines `api_f` as `f`, and the fork calls `f`. Analyses also call `85` functions of the extracted modules that no `Extraction` command names; they are listed per stage in `ledger/stages/*.json` (`operations.liveness.called_not_exported`) and have no class.
 
 | # | Core | Stage operations | A1 | A2 | B | C | D | Not classified | Same arguments in every call | Called, not exported |
 | :-: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -237,11 +234,11 @@ What the classes do not say:
 | 3 | `Offsetmap_core` | 55 | 33 | 0 | 11 | 8 | 0 | 3 | 0 | 0 |
 | 4 | `Cvalue_core` | 91 | 61 | 0 | 15 | 10 | 0 | 5 | 2 | 0 |
 | 5 | `Octagons_core` | 40 | 0 | 14 | 19 | 2 | 0 | 5 | 2 | 0 |
-| 6 | `Model_core` | 57 | 35 | 0 | 14 | 8 | 0 | 0 | 0 | 0 |
-| 7 | `Engine_core` | 68 | 0 | 0 | 0 | 61 | 0 | 7 | 0 | 0 |
+| 6 | `Model_core` | 57 | 36 | 0 | 15 | 6 | 0 | 0 | 0 | 0 |
+| 7 | `Engine_core` | 11 | 9 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
 | 8 | `Gauges_core` | 35 | 0 | 20 | 1 | 7 | 0 | 7 | 0 | 0 |
 | 9 | `RichEngine_core` (not in the fork) | 18 | 0 | 0 | 0 | 18 | 0 | 0 | 0 | 0 |
-| 10 | `Equality_core` | 36 | 0 | 17 | 11 | 4 | 0 | 4 | 1 | 0 |
+| 10 | `Equality_core` | 33 | 0 | 17 | 8 | 4 | 0 | 4 | 1 | 0 |
 | 11 | `Multidim_core` (not in the fork) | 63 | 0 | 0 | 0 | 63 | 0 | 0 | 0 | 0 |
 | 12 | `MemExec_core` | 32 | 2 | 0 | 1 | 24 | 0 | 5 | 0 | 1 |
 | 13 | `MultidimGlue_core` | 33 | 0 | 24 | 1 | 5 | 0 | 3 | 0 | 0 |
@@ -252,7 +249,7 @@ What the classes do not say:
 | 18 | `SymbolicLocs_core` | 34 | 0 | 20 | 7 | 3 | 0 | 4 | 0 | 0 |
 | 19 | `LogicEval_core` | 50 | 1 | 0 | 12 | 33 | 0 | 4 | 2 | 0 |
 | 20 | `InitScoping_core` | 44 | 3 | 0 | 10 | 25 | 0 | 6 | 8 | 3 |
-| 21 | `Partitioning_core` | 64 | 1 | 0 | 0 | 57 | 0 | 6 | 0 | 0 |
+| 21 | `Partitioning_core` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 22 | `Traces_core` | 95 | 1 | 0 | 4 | 70 | 0 | 20 | 0 | 0 |
 | 23 | `Mthread_core` | 98 | 5 | 0 | 4 | 68 | 0 | 21 | 0 | 0 |
 | 24 | `DomainProduct_core` | 44 | 2 | 0 | 1 | 40 | 0 | 1 | 0 | 0 |
@@ -263,7 +260,7 @@ What the classes do not say:
 | 29 | `LogicEvalExt_core` | 52 | 2 | 0 | 5 | 45 | 0 | 0 | 0 | 0 |
 | 30 | `Numerors_core` | 45 | 3 | 0 | 10 | 30 | 0 | 2 | 3 | 0 |
 | 31 | `EvaInfra_core` | 40 | 0 | 0 | 0 | 32 | 0 | 8 | 0 | 23 |
-| 32 | `WpQed_core` | 111 | 1 | 0 | 16 | 94 | 0 | 0 | 3 | 2 |
+| 32 | `WpQed_core` | 27 | 19 | 0 | 0 | 8 | 0 | 0 | 5 | 0 |
 | 33 | `Eacsl_core` | 54 | 0 | 0 | 2 | 52 | 0 | 0 | 0 | 3 |
 | 34 | `Cil_core` | 36 | 1 | 0 | 6 | 29 | 0 | 0 | 1 | 8 |
 | 35 | `Rte_core` | 35 | 0 | 0 | 7 | 26 | 0 | 2 | 0 | 1 |
@@ -287,7 +284,7 @@ What the classes do not say:
 <!-- BEGIN GENERATED: extraction-realizations (python tools/ledger/render_docs.py) -->
 ### Extraction realizations
 
-An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command replaces a Rocq definition by OCaml text. Rocq does not check that text, so a theorem about the Rocq definition says nothing about extracted code that runs a realization computing something else. [`../tools/ledger/extraction.py`](../tools/ledger/extraction.py) reads the `7,163` directives of the `65` extraction files (the stages and `cil-clight-bridge`) and gives each of the `199` distinct realizations one verdict:
+An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command replaces a Rocq definition by OCaml text. Rocq does not check that text, so a theorem about the Rocq definition says nothing about extracted code that runs a realization computing something else. [`../tools/ledger/extraction.py`](../tools/ledger/extraction.py) reads the `7,581` directives of the `68` extraction files (the stages and `cil-clight-bridge`) and gives each of the `199` distinct realizations one verdict:
 
 | Verdict | Realizations | Meaning |
 | :--- | ---: | :--- |
@@ -297,9 +294,9 @@ An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command
 | `mapping` | `49` | Reviewed by hand: a constructor or the match function of a datatype mapped by `Extract Inductive`. |
 | `placeholder` | `4` | Reviewed by hand: does not compute the Rocq definition. It stands for a definition the extracted code is expected not to use. |
 
-The probe run is recorded in [`../ledger/extraction_probe.json`](../ledger/extraction_probe.json): image `rte-rocq:local`, `The Rocq Prover, version 9.2`, OCaml `5.5.2`, `279` cases. The ledger does not rerun it. The gate fails when a probed directive has no record for the integer shim of its file, so a changed realization or shim needs a new run ([`../tools/ledger/realization_probe.py`](../tools/ledger/realization_probe.py), offline in the proof image).
+The probe run is recorded in [`../ledger/extraction_probe.json`](../ledger/extraction_probe.json): image `frama-c-verification-track-b:local`, `The Rocq Prover, version 9.2.1`, OCaml `5.5.2`, `279` cases. The ledger does not rerun it. The gate fails when a probed directive has no record for the integer shim of its file, so a changed realization or shim needs a new run ([`../tools/ledger/realization_probe.py`](../tools/ledger/realization_probe.py), offline in the proof image).
 
-Directives that are not counted above. The extraction files require `3` extraction libraries of the Rocq distribution: `ExtrOcamlBasic` (required by `65`), `ExtrOcamlNativeString` (required by `1`), `ExtrOcamlString` (required by `2`). Each brings directives of its own (for `bool`, `list`, `prod`, `option`, characters and strings), which the gate does not parse. They are accepted by name, as part of the Rocq distribution, after one reading of the files shipped in the proof image; the reasons are in [`../ledger/extraction_allowlist.toml`](../ledger/extraction_allowlist.toml). A library that is not on that list fails the gate: several libraries of the distribution map `nat` or `Z` to machine integers, which overflow.
+Directives that are not counted above. The extraction files require `3` extraction libraries of the Rocq distribution: `ExtrOcamlBasic` (required by `68`), `ExtrOcamlNativeString` (required by `1`), `ExtrOcamlString` (required by `2`). Each brings directives of its own (for `bool`, `list`, `prod`, `option`, characters and strings), which the gate does not parse. They are accepted by name, as part of the Rocq distribution, after one reading of the files shipped in the proof image; the reasons are in [`../ledger/extraction_allowlist.toml`](../ledger/extraction_allowlist.toml). A library that is not on that list fails the gate: several libraries of the distribution map `nat` or `Z` to machine integers, which overflow.
 
 The `4` realizations that are not accepted (`differs` or `placeholder`). *Declared in* counts extraction files. *Use* reads the committed extracted OCaml of those files: *applied* means the text is applied to an argument and realizes nothing else in that file; *text shared* means the text occurs, but an accepted realization of the same file has the same text, so the OCaml alone does not show which Rocq definition an occurrence stands for; *absent* means the text is never applied or passed as a value.
 
@@ -329,7 +326,7 @@ Formal verification narrows what you have to trust; it does not remove the need 
    - The per-stage `Print Assumptions` figures are in the table of Section 1. They are relayed from each stage's `rocq_report.json`; the ledger checks only whether a report still matches the committed sources.
    - A theorem proved inside a `Section` takes the section's `Hypothesis`, `Variable` and `Context` declarations as premises once the section is closed, and `Print Assumptions` does not list them as axioms. Their counts are in the headline table of the [repository overview](../README.md); they have not been reviewed.
 2. **Proof Assistant, Extraction, and Runtime Toolchain**
-   - We trust the Rocq `9.2.0` kernel and OCaml extractor, Flocq `4.2.2`'s IEEE-754 definitions, upstream `coq-compcert.3.18`'s `compcert.lib` and `compcert.common` C99 semantics definitions, OCaml `5.5.2` (`ocamlopt`), Zarith `1.14` / GMP, GCC `14.2.0` + glibc `libm`, and hardware IEEE-754 compliance (and on Track A, the patched Cameleer translator, Why3 `1.8.2`, and SMT solvers Alt-Ergo/CVC5).
+   - We trust the Rocq `9.2.1` kernel and OCaml extractor, Flocq `4.2.2`'s IEEE-754 definitions, upstream `coq-compcert.3.18`'s `compcert.lib` and `compcert.common` C99 semantics definitions, OCaml `5.5.2` (`ocamlopt`), Zarith `1.14` / GMP, GCC `14.2.0` + glibc `libm`, and hardware IEEE-754 compliance (and on Track A, the patched Cameleer translator, Why3 `1.8.2`, and SMT solvers Alt-Ergo/CVC5).
 3. **Audited Extraction Shims**
    - Every stage links its extracted code with hand-written OCaml, and some stages with C, that is trusted and not proved. The shim table of Section 1 gives the files, their line counts and their digests, and the *Shim lines* column of the stage table gives the total per stage. Copies that share a digest are byte-identical; a digest held by a single stage is that stage's own variant.
    - `zarith_shim.ml` maps the extracted `Z` and `positive` operations to Zarith. Its `z_pow` and shift functions convert the exponent or the shift count with `Z.to_int`. `Ival_core` defines a cap on shift counts in Rocq (`shift_cap` in [`../ival-verified/rocq/IvalBitwise.v`](../ival-verified/rocq/IvalBitwise.v)).

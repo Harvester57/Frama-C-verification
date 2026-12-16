@@ -37,7 +37,7 @@ Two kinds of record are per row, and they are counted apart. A call of the stage
 
 The ledger ran `424` command lines of `13` stages: `351` have an output check committed by their stage, `1` have exit checks only and `72` have no committed check. The recorder saw `4,525` calls of `frama-c` in the replays of `48` stages; `697` name a source file that exactly one row names and `3,828` do not. `3` stages made calls and none on a source file; the file in which the script computes the marks was read for `0` of them. `5` calls have no end on record: the limit of time of their caller killed the recorder, and the program with it (`0` of them could have run on behind their caller).
 
-A third record is per stage: `487` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
+A third record is per stage: `489` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
 
 ### Issues
 

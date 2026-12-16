@@ -11,9 +11,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 148.107,
+  "build_time_seconds": 144.96,
   "equality_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -448,7 +448,7 @@
     "Extract.v": 0,
     "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 14315,
+  "rocq_loc_total": 14312,
   "rocq_loc_by_file": {
     "EqTypes.v": 1778,
     "EqPartition.v": 3958,
@@ -457,7 +457,7 @@
     "EqApi.v": 1075,
     "EqCompCertBridge.v": 1755,
     "NegativeWitnesses.v": 668,
-    "Extract.v": 548,
+    "Extract.v": 545,
     "ExtractDiff.v": 313
   },
   "ocaml_loc": {
@@ -672,7 +672,7 @@
     "ml": 511,
     "mli": 277
   },
-  "frama_c_facing_operations": 36,
+  "frama_c_facing_operations": 33,
   "diff_harness_operations": 145,
   "extracted_files": [
     "extracted/equality_core_rocq.ml",

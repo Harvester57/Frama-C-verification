@@ -512,11 +512,8 @@ Extract Inlined Constant Init.Nat.max => "Stdlib.max".
 Extraction "equality_core_rocq.ml"
   EqTypes.unop_tag
   EqTypes.binop_tag
-  IntIntervals.insert_itv
-  IntIntervals.itv_of_list
   MemoryZone.z_bottom
   MemoryZone.z_top
-  MemoryZone.z_join
   EqApi.api_sym_expr_cmp
   EqApi.api_sym_expr_eqb
   EqApi.api_zone_eqb

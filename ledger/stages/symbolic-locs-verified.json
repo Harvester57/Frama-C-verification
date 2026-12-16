@@ -136,7 +136,7 @@
     },
     "api_join_hc_fast": {
      "calls": {
-      "analysis_verified_domain": 1695
+      "analysis_verified_domain": 38
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -160,7 +160,7 @@
     },
     "api_lower_cexp": {
      "calls": {
-      "analysis_verified_domain": 1810
+      "analysis_verified_domain": 127
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -176,7 +176,7 @@
     },
     "api_lower_clval": {
      "calls": {
-      "analysis_verified_domain": 4428
+      "analysis_verified_domain": 1790
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -236,7 +236,7 @@
     },
     "api_widen_hc_fast": {
      "calls": {
-      "analysis_verified_domain": 23
+      "analysis_verified_domain": 15
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -249,7 +249,7 @@
     },
     "api_zone_of_bit_entries": {
      "calls": {
-      "analysis_verified_domain": 3091
+      "analysis_verified_domain": 1540
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -262,7 +262,7 @@
     },
     "aval_eqb": {
      "calls": {
-      "analysis_verified_domain": 191
+      "analysis_verified_domain": 121
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -270,7 +270,7 @@
     },
     "bkt_eqb": {
      "calls": {
-      "analysis_verified_domain": 363
+      "analysis_verified_domain": 234
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -286,15 +286,15 @@
     },
     "sym_expr_hash": {
      "calls": {
-      "analysis_verified_domain": 3391
+      "analysis_verified_domain": 4728
      },
      "class": "B",
      "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "why": "3 of 3 calling values have a result not derived from it"
     },
     "zone_eqb": {
      "calls": {
-      "analysis_verified_domain": 172
+      "analysis_verified_domain": 113
      },
      "class": "B",
      "reason": "hand_written_beside",

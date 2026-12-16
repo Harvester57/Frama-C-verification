@@ -8,7 +8,7 @@
      "class": "known_bug"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -57,12 +57,12 @@
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "stage-replay",
-     "status": "failed"
+     "status": "passed"
     }
    ],
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "engine-verified/diff/diff_report.json"
    },
    "stage": "engine-verified",
@@ -72,9 +72,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-16"
    },
    "stage_script_calls": [],
@@ -99,7 +98,7 @@
      "class": "known_bug"
     },
     "reproduced": {
-     "reproduced_live": true
+     "reproduced": true
     }
    },
    "classification": null,
@@ -168,12 +167,12 @@
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "stage-replay",
-     "status": "failed"
+     "status": "passed"
     }
    ],
    "runs_dropped_as_stale": 0,
    "source": {
-    "list": "known_bugs",
+    "list": "ledger_defects",
     "path": "engine-verified/diff/diff_report.json"
    },
    "stage": "engine-verified",
@@ -183,9 +182,8 @@
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
-    "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
-    "report_written_by_the_replay": null,
-    "status": "failed",
+    "report_written_by_the_replay": true,
+    "status": "passed",
     "taken_on": "2026-12-16"
    },
    "stage_script_calls": [
@@ -240,7 +238,7 @@
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
   "runs_no_frama_c_on_a_source_file": false,
-  "script_status": "failed",
+  "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-16",
   "verdicts_computed_by_the_run": null

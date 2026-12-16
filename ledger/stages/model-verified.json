@@ -28,10 +28,10 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 35,
+    "A1": 36,
     "A2": 0,
-    "B": 14,
-    "C": 8,
+    "B": 15,
+    "C": 6,
     "D": 0,
     "unmeasured": 0
    },
@@ -43,7 +43,7 @@
      "directory": "src/verified_cores",
      "files_are_those_measured": true,
      "functions": 206,
-     "functions_called": 49,
+     "functions_called": 51,
      "instrumented": true,
      "library": "frama_c_verified_cores",
      "module": "model_core_rocq",
@@ -62,9 +62,9 @@
     },
     "api_bo_add_iset": {
      "calls": {
-      "analysis_default": 811273,
-      "analysis_test_module": 1796,
-      "analysis_verified_domain": 2169
+      "analysis_default": 408583,
+      "analysis_test_module": 2971,
+      "analysis_verified_domain": 1109
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -72,9 +72,9 @@
     },
     "api_bo_create": {
      "calls": {
-      "analysis_default": 619238,
-      "analysis_test_module": 15626,
-      "analysis_verified_domain": 5678
+      "analysis_default": 240431,
+      "analysis_test_module": 13222,
+      "analysis_verified_domain": 4952
      },
      "class": "A1",
      "reason": "default",
@@ -97,8 +97,8 @@
     },
     "api_bo_is_same_value": {
      "calls": {
-      "analysis_default": 517021,
-      "analysis_test_module": 9625,
+      "analysis_default": 517344,
+      "analysis_test_module": 9662,
       "analysis_verified_domain": 3196
      },
      "class": "A1",
@@ -106,14 +106,22 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_bo_is_single_interval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 5755,
+      "analysis_test_module": 1035
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_bo_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 421,
+      "analysis_test_module": 39
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_bo_map": {
      "calls": {
@@ -126,9 +134,9 @@
     },
     "api_bo_single_interval_value": {
      "calls": {
-      "analysis_default": 512823,
-      "analysis_test_module": 11057,
-      "analysis_verified_domain": 3673
+      "analysis_default": 22126,
+      "analysis_test_module": 3233,
+      "analysis_verified_domain": 477
      },
      "class": "A1",
      "reason": "default",
@@ -166,9 +174,9 @@
     },
     "api_lm_decide_is_included_base": {
      "calls": {
-      "analysis_default": 377182,
-      "analysis_test_module": 1483309,
-      "analysis_verified_domain": 3723
+      "analysis_default": 378156,
+      "analysis_test_module": 1478827,
+      "analysis_verified_domain": 3712
      },
      "class": "A1",
      "reason": "default",
@@ -176,9 +184,9 @@
     },
     "api_lm_decide_join_base": {
      "calls": {
-      "analysis_default": 445801,
-      "analysis_test_module": 95166,
-      "analysis_verified_domain": 3416
+      "analysis_default": 446944,
+      "analysis_test_module": 95045,
+      "analysis_verified_domain": 3412
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -337,9 +345,9 @@
     },
     "api_lmb_add_binding_base_step": {
      "calls": {
-      "analysis_default": 489855,
-      "analysis_test_module": 7746,
-      "analysis_verified_domain": 3196
+      "analysis_default": 111792,
+      "analysis_test_module": 5418,
+      "analysis_verified_domain": 2470
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -366,8 +374,8 @@
     },
     "api_lmb_join_base_step": {
      "calls": {
-      "analysis_default": 4375,
-      "analysis_test_module": 899
+      "analysis_default": 3954,
+      "analysis_test_module": 860
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -554,7 +562,7 @@
     },
     "default_offsetmap": {
      "calls": {
-      "analysis_default": 206264,
+      "analysis_default": 206358,
       "analysis_test_module": 226021,
       "analysis_verified_domain": 2882
      },

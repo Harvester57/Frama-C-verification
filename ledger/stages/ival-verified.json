@@ -155,9 +155,9 @@
     },
     "make_or_bottom": {
      "calls": {
-      "analysis_default": 1089342,
-      "analysis_test_module": 2170818,
-      "analysis_verified_domain": 16055
+      "analysis_default": 1088009,
+      "analysis_test_module": 2172104,
+      "analysis_verified_domain": 12561
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -225,7 +225,7 @@
     },
     "wf_bool": {
      "calls": {
-      "analysis_default": 1468307,
+      "analysis_default": 1468309,
       "analysis_test_module": 8770154,
       "analysis_verified_domain": 17540
      },

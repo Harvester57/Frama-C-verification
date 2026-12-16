@@ -1,10 +1,10 @@
 {
- "directives": 7163,
- "extraction_files": 65,
+ "directives": 7581,
+ "extraction_files": 68,
  "findings": [],
  "libraries": [
   {
-   "files": 65,
+   "files": 68,
    "name": "ExtrOcamlBasic",
    "why": "Maps `bool`, `option`, `unit`, `list`, `prod`, `sumbool` and `sumor` to the OCaml types of the same shape, `andb` and `orb` to `(&&)` and `(||)`, and `eq_rew_r_dep` to the identity on its last argument."
   },
@@ -22,10 +22,10 @@
  "probe": {
   "cases": 279,
   "file": "ledger/extraction_probe.json",
-  "image": "rte-rocq:local",
+  "image": "frama-c-verification-track-b:local",
   "note": "No difference means no difference on this grid; it is not a proof.",
   "ocaml": "5.5.2",
-  "rocq": "The Rocq Prover, version 9.2"
+  "rocq": "The Rocq Prover, version 9.2.1"
  },
  "problems": {
   "allowlist_entry_without_directive": [],
@@ -717,7 +717,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 2,
+   "declared_in": 3,
    "detail": "no difference on 64 grid points",
    "names": [
     "Init.Nat.eqb",
@@ -740,7 +740,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 1,
+   "declared_in": 2,
    "detail": "no difference on 64 grid points",
    "names": [
     "Init.Nat.leb"
@@ -762,7 +762,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 6,
+   "declared_in": 7,
    "detail": "no difference on 64 grid points",
    "names": [
     "Init.Nat.ltb",
@@ -808,7 +808,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 1,
+   "declared_in": 2,
    "detail": "no difference on 64 grid points",
    "names": [
     "Init.Nat.min"
@@ -852,7 +852,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 1,
+   "declared_in": 2,
    "detail": "no difference on 64 grid points",
    "names": [
     "Init.Nat.sub",
@@ -1079,7 +1079,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 1,
+   "declared_in": 2,
    "detail": "no difference on 8 grid points",
    "names": [
     "BinPos.Pos.of_succ_nat",

@@ -2,7 +2,7 @@
  "audit_document": "partitioning-verified/TCB_AUDIT.md",
  "core": "Partitioning_core",
  "differences_from_self_report": [
-  "extraction roots 64 vs self-reported exported_operations_count 60"
+  "extraction roots 6 vs self-reported exported_operations_count 60"
  ],
  "dir": "partitioning-verified",
  "dropin": {
@@ -28,12 +28,12 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 1,
+    "A1": 6,
     "A2": 0,
     "B": 0,
-    "C": 57,
+    "C": 0,
     "D": 0,
-    "unmeasured": 6
+    "unmeasured": 0
    },
    "counted_under_another_name": 0,
    "has_differential_report": true,
@@ -42,239 +42,41 @@
     {
      "directory": "src/verified_eva_ext_cores",
      "files_are_those_measured": true,
-     "functions": 889,
-     "functions_called": 1,
+     "functions": 19,
+     "functions_called": 6,
      "instrumented": true,
      "library": "frama_c_verified_eva_ext_cores",
      "module": "partitioning_core_rocq",
-     "values": 52
+     "values": 0
     }
    ],
    "operations": {
-    "api_p_actx": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_alarm_key": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_alarm_list": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_analyze": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_analyze_part": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_as_find": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_as_is_empty": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_as_only_true": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
     "api_p_auto_loop_unroll": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 21,
+      "analysis_test_module": 1
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_p_compute_trip_count": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_exported_ops": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_p_flow_add": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_card": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_collapse": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_empty": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_p_flow_enforce_slevel": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_is_empty": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_is_included": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_merge_after_loop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_merge_all": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_merge_split": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_ration": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_split_branch": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_split_on_expr": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_tag_return": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_to_store": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_top": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_p_flow_union": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_flow_widen": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_init_flow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_init_store": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_key_empty": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
+     "calls": {
+      "analysis_default": 21,
+      "analysis_test_module": 1
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_p_no_wraparound": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_obs_flow_buckets_temp": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_obs_flow_cell": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_obs_flow_temp": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_out_alarms": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_out_break": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_out_continue": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_out_normal": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_out_return": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_policy": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_sanitize_flow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_sanitize_store": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 21,
+      "analysis_test_module": 1
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_p_should_widen": {
      "calls": {
@@ -286,171 +88,43 @@
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
-    "api_p_store_add": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "loop_marker_compare": {
+     "calls": {
+      "analysis_default": 2752692,
+      "analysis_test_module": 2912229,
+      "analysis_verified_domain": 6606
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
-    "api_p_store_card": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_store_collapse": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_store_empty": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_p_store_enforce_slevel": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_store_is_empty": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_store_is_included": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_store_join": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_store_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_store_to_flow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_store_top": {
-     "class": "unmeasured",
-     "reason": "constant",
-     "why": "a constant: nothing calls it"
-    },
-    "api_p_store_widen": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_transfer_stmt": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_wto_eval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "api_p_wto_fixpoint_flow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "mini_expr_to_clight": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "mini_stmt_to_clight": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
-    },
-    "mini_type_to_clight": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+    "take_n": {
+     "calls": {
+      "analysis_default": 32724,
+      "analysis_test_module": 225325,
+      "analysis_verified_domain": 364
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
    "single_input": 0,
    "stale": false,
    "upstream_models_called": []
   },
-  "roots": 64,
+  "roots": 6,
   "roots_not_in_interface": [],
   "source": [
    "partitioning-verified/rocq/Extract.v"
   ],
   "stage_operations": [
-   "mini_type_to_clight",
-   "mini_expr_to_clight",
-   "mini_stmt_to_clight",
-   "api_p_policy",
-   "api_p_actx",
-   "api_p_sanitize_flow",
-   "api_p_sanitize_store",
-   "api_p_init_flow",
-   "api_p_init_store",
-   "api_p_flow_empty",
-   "api_p_flow_top",
-   "api_p_store_empty",
-   "api_p_store_top",
-   "api_p_store_add",
-   "api_p_store_join",
-   "api_p_store_widen",
-   "api_p_store_narrow",
-   "api_p_store_is_included",
-   "api_p_store_collapse",
-   "api_p_store_enforce_slevel",
-   "api_p_store_card",
-   "api_p_store_is_empty",
-   "api_p_flow_add",
-   "api_p_flow_union",
-   "api_p_flow_widen",
-   "api_p_flow_narrow",
-   "api_p_flow_is_included",
-   "api_p_flow_collapse",
-   "api_p_flow_enforce_slevel",
-   "api_p_flow_ration",
-   "api_p_flow_split_branch",
-   "api_p_flow_split_on_expr",
-   "api_p_flow_merge_split",
-   "api_p_flow_merge_all",
-   "api_p_flow_merge_after_loop",
-   "api_p_flow_tag_return",
-   "api_p_flow_card",
-   "api_p_flow_is_empty",
-   "api_p_flow_to_store",
-   "api_p_store_to_flow",
    "api_p_auto_loop_unroll",
    "api_p_compute_trip_count",
    "api_p_no_wraparound",
    "api_p_should_widen",
-   "api_p_wto_fixpoint_flow",
-   "api_p_wto_eval",
-   "api_p_transfer_stmt",
-   "api_p_analyze",
-   "api_p_analyze_part",
-   "api_p_out_normal",
-   "api_p_out_break",
-   "api_p_out_continue",
-   "api_p_out_return",
-   "api_p_out_alarms",
-   "api_p_obs_flow_temp",
-   "api_p_obs_flow_buckets_temp",
-   "api_p_obs_flow_cell",
-   "api_p_key_empty",
-   "api_p_as_is_empty",
-   "api_p_as_only_true",
-   "api_p_as_find",
-   "api_p_alarm_key",
-   "api_p_alarm_list",
-   "api_p_exported_ops"
+   "loop_marker_compare",
+   "take_n"
   ],
   "target": [
    "partitioning_core_rocq.ml"
@@ -491,7 +165,7 @@
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
@@ -521,7 +195,7 @@
    {
     "at": "api_p_wto_eval",
     "file": "rocq/PartitionApi.v",
-    "line": 763,
+    "line": 766,
     "text": "The iterator works on an association list from integer node identifiers to partitioned stores; the transfer function of each node is an argument."
    }
   ],
@@ -598,8 +272,8 @@
   "ended_by": {
    "Qed": 273
   },
-  "files": 8,
-  "lines": 6980,
+  "files": 9,
+  "lines": 7241,
   "no_quantifier_or_binder": 15,
   "section_assumptions": {
    "Context": 0,

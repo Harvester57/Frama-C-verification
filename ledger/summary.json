@@ -713,8 +713,8 @@
     "rows_by_record_of_a_run": {
      "a_call_of_the_stage_script_given_to_the_row": 1,
      "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 1,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 0
+     "none_of_the_three": 0,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 2
     },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 1,
@@ -2575,10 +2575,7 @@
     "row-case": 120,
     "stage-replay": 489
    },
-   "rows_whose_only_record_failed": [
-    "engine-verified:bug_alarmset_combine_noncanonical",
-    "engine-verified:bug_stale_status_after_tuning_revert"
-   ],
+   "rows_whose_only_record_failed": [],
    "rows_without_a_run_record_with_an_image": []
   },
   "schema": "ledger/schema/defect.json",
@@ -2691,8 +2688,8 @@
    "rows_by_record_of_a_run": {
     "a_call_of_the_stage_script_given_to_the_row": 271,
     "a_command_line_run_by_the_ledger": 158,
-    "none_of_the_three": 3,
-    "the_replay_of_the_stage_script_that_wrote_the_report": 487
+    "none_of_the_three": 2,
+    "the_replay_of_the_stage_script_that_wrote_the_report": 489
    },
    "rows_by_tier_and_reproducer_kinds": {
     "None: cli": 31,
@@ -2721,13 +2718,13 @@
   }
  },
  "extraction_realizations": {
-  "directives": 7163,
+  "directives": 7581,
   "distinct": 199,
-  "extraction_files": 65,
+  "extraction_files": 68,
   "findings": 0,
   "gate_problems": 0,
   "libraries": {
-   "ExtrOcamlBasic": 65,
+   "ExtrOcamlBasic": 68,
    "ExtrOcamlNativeString": 1,
    "ExtrOcamlString": 2
   },
@@ -3017,12 +3014,21 @@
     "row": 6,
     "status": "not declared",
     "table": "hooks-1"
+   },
+   {
+    "document": "dropin-integration/wp_full_v8_patch/TCB_AUDIT.md",
+    "module": "Wp_qed_core_rocq",
+    "modules": [],
+    "name": "cfloat_of_Z_mode",
+    "row": 10,
+    "status": "not declared",
+    "table": "hooks-1"
    }
   ],
   "path": "ledger/hooks.json",
   "stages_named": 31,
   "totals": {
-   "declared": 322,
+   "declared": 321,
    "declared_by_several_modules": 0,
    "functions_named": 348,
    "rows": 293,
@@ -3031,13 +3037,12 @@
   }
  },
  "integration": {
-  "dropin_source_files": 109,
+  "dropin_source_files": 112,
   "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",
   "patch_files": 71,
   "patch_layers": 16,
-  "stages_named_by_dropin_sources": 46,
+  "stages_named_by_dropin_sources": 47,
   "stages_not_named_by_dropin_sources": [
-   "Engine_core",
    "Multidim_core",
    "RichEngine_core",
    "SubdividedEval_core"
@@ -3045,14 +3050,14 @@
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "liveness": {
-  "called_not_exported": 87,
+  "called_not_exported": 85,
   "classes": {
-   "A1": 246,
+   "A1": 279,
    "A2": 157,
-   "B": 368,
-   "C": 1616,
+   "B": 350,
+   "C": 1410,
    "D": 0,
-   "unmeasured": 151
+   "unmeasured": 140
   },
   "counted_under_another_name": 28,
   "coverage": {
@@ -3061,43 +3066,7 @@
     "expected_differences": [
      "manifest_audit"
     ],
-    "fc_certc": {
-     "baseline": "the same corpus certified twice by the validator built from the same files without the wrapper",
-     "cases": {
-      "adversarial_bridge_gate_total": 17,
-      "adversarial_cross_arch_gate_total": 2,
-      "adversarial_multitu_gate_total": 6,
-      "adversarial_total": 35,
-      "adversarial_ub_gate_total": 10,
-      "cross_arch_matrix_total": 12,
-      "multitu_total": 2,
-      "realworld_total": 3,
-      "showcase_total": 5
-     },
-     "image": "sha256:adac495f1e88a43c25d21142444e738e17b410731bb2b1a49c6d56b1b8a49bf5",
-     "left_out_as_timings": [
-      "ccomp_median_ms",
-      "ccomp_qemu_median_ms",
-      "ccomp_vs_clang_o2_ratio",
-      "ccomp_vs_gcc_o2_ratio",
-      "clang_o2_median_ms",
-      "cross_gcc_qemu_median_ms",
-      "gcc_o2_median_ms",
-      "median_ms",
-      "pipeline_seconds"
-     ],
-     "reports_identical": true,
-     "status": [
-      "passed",
-      "passed"
-     ],
-     "unstable_between_baselines": [
-      ".cross_arch_matrix[].binary_sha256",
-      ".realworld_modules[].binary_sha256",
-      ".showcase_modules[].binary_sha256"
-     ],
-     "workload": "cil-clight-bridge/showcase/run_showcase.py of Frama-C-Verification, with the fork's verified/fc_certc"
-    },
+    "fc_certc": null,
     "sections_different": [
      "manifest_audit"
     ],
@@ -3121,25 +3090,11 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 43,
-    "functions_compared": 14198,
+    "call_counts_differing": 54,
+    "functions_compared": 11608,
     "taken_on": "2026-12-16"
    },
    "suites": {
-    "fc_certc": {
-     "distinct_command_lines": {
-      "analysis_default": 0,
-      "analysis_test_module": 0,
-      "analysis_verified_domain": 0,
-      "loaded_code": 0,
-      "other": 41
-     },
-     "executables": {
-      "cil_clight_validator.exe": 41
-     },
-     "files": 41,
-     "unreadable_files_or_lines": 0
-    },
     "harness": {
      "distinct_command_lines": {
       "analysis_default": 835,
@@ -3156,7 +3111,7 @@
       "v4_v6_engine_glue_probe.exe": 1,
       "v7_apron_probe.exe": 1
      },
-     "files": 10888,
+     "files": 10962,
      "unreadable_files_or_lines": 0
     },
     "ptests": {
@@ -3173,38 +3128,38 @@
       "remove_attrs_deep.exe": 1,
       "string_literal.exe": 1
      },
-     "files": 21021,
+     "files": 21386,
      "unreadable_files_or_lines": 0
     }
    },
    "totals": {
     "directories": 14,
-    "directories_instrumented": 14,
-    "functions": 14198,
-    "functions_called_in_a_default_analysis": 639,
-    "functions_called_in_an_analysis": 858,
+    "directories_instrumented": 13,
+    "functions": 12272,
+    "functions_called_in_a_default_analysis": 655,
+    "functions_called_in_an_analysis": 871,
     "functions_called_in_an_analysis_only_with_a_test_module": 12,
     "functions_called_in_an_analysis_with_one_input": 64,
-    "functions_called_only_by_loaded_code_or_other": 243,
-    "functions_called_only_with_a_verified_domain": 207,
-    "functions_never_called": 13097,
-    "functions_not_instrumented": 0,
+    "functions_called_only_by_loaded_code_or_other": 76,
+    "functions_called_only_with_a_verified_domain": 204,
+    "functions_never_called": 10661,
+    "functions_not_instrumented": 664,
     "modules": 51,
-    "values": 861,
-    "values_in_nested_modules": 1687
+    "values": 756,
+    "values_in_nested_modules": 1330
    },
    "upstream_test_files_naming_extracted_code": []
   },
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "8fe36f84a024549e3cdb8afac019358d08dad483",
-    "origin_verified_main": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
+    "commit": "f21e4434d4b0d0ded21f8ca36e193683a1e022a7",
+    "origin_verified_main": "f21e4434d4b0d0ded21f8ca36e193683a1e022a7",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "8fe36f84a024549e3cdb8afac019358d08dad483",
-    "origin_verified_main": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
+    "commit": "f21e4434d4b0d0ded21f8ca36e193683a1e022a7",
+    "origin_verified_main": "f21e4434d4b0d0ded21f8ca36e193683a1e022a7",
     "tracked_changes": 0
    }
   },
@@ -3213,49 +3168,49 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "069665e217f765e5c127fa8b45e42445f89d1a3c635d20c7c191c174c2e5ed69",
+  "manifest_digest": "5f4b1fd9f06a7bc5b85208de57049b303a8529313fc116c19b829af9c52c5b9c",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 246
+    "default": 279
    },
    "A2": {
     "opt_in_callers": 157
    },
    "B": {
-    "hand_written_beside": 368
+    "hand_written_beside": 350
    },
    "C": {
     "absent": 81,
-    "not_called": 1535
+    "not_called": 1329
    },
    "unmeasured": {
-    "constant": 151
+    "constant": 140
    }
   },
-  "single_input": 55,
+  "single_input": 57,
   "stages_in_the_fork": 48,
   "stages_stale": [],
   "taken_on": {
-   "coverage": "2026-12-15",
-   "wiring": "2026-12-15"
+   "coverage": "2026-12-16",
+   "wiring": "2026-12-16"
   },
   "upstream_models_called": 0,
   "wiring": {
    "inputs": {
-    "hand_written_sources": 907,
+    "hand_written_sources": 910,
     "manifest_files_by_kind": {
-     "adapter": 10,
+     "adapter": 13,
      "audited_shim": 17,
      "extracted_core": 102,
      "fc_certc_tool": 7
     },
     "sources_by_origin": {
-     "added": 37,
-     "patched": 236,
-     "upstream": 634
+     "added": 40,
+     "patched": 237,
+     "upstream": 633
     },
-    "typed_trees_read": 1028,
+    "typed_trees_read": 1031,
     "unreadable": []
    },
    "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
@@ -3275,9 +3230,9 @@
     "unit_argument": "a call to an extracted function whose only argument is `()`"
    },
    "totals": {
-    "call_sites": 1203,
-    "extracted_functions_applied": 976,
-    "extracted_values_named": 1078,
+    "call_sites": 1205,
+    "extracted_functions_applied": 988,
+    "extracted_values_named": 1090,
     "flagged_sites": 0,
     "flagged_sites_by_rule": {
      "constant_arguments": 0,
@@ -3296,24 +3251,24 @@
     },
     "functions_with_a_flagged_site": 0,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1377,
-    "values_calling_an_extracted_function": 898,
-    "values_returning_only_core_results": 494,
-    "values_with_a_native_result": 404
+    "references": 1379,
+    "values_calling_an_extracted_function": 916,
+    "values_returning_only_core_results": 532,
+    "values_with_a_native_result": 384
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
  },
  "operations": {
   "liveness_class": {
-   "A1": 246,
+   "A1": 279,
    "A2": 157,
-   "B": 368,
-   "C": 1616,
+   "B": 350,
+   "C": 1410,
    "D": 0,
-   "unmeasured": 151
+   "unmeasured": 140
   },
-  "roots": 3040,
+  "roots": 2801,
   "roots_not_in_interface": 0,
   "rule": "identifiers named in each stage's `Extraction \"...\"` command (rocq/Extract.v)",
   "self_reported_exported_operations": {
@@ -3321,7 +3276,7 @@
    "sum": 3733
   },
   "stages_without_extraction_command": [],
-  "upstream_model_roots": 502
+  "upstream_model_roots": 465
  },
  "relayed_audit": {
   "allowed_axioms": {
@@ -3382,15 +3337,9 @@
      ]
     },
     "inputs_changed_since_the_replay": [],
-    "not_passed": [
-     {
-      "last_line": "[diff] Report written to /tmp/work/engine-verified/diff/diff_report.json (probe exit code 1)",
-      "stage": "engine-verified",
-      "status": "failed"
-     }
-    ],
+    "not_passed": [],
     "not_replayed": [],
-    "passed": 49,
+    "passed": 50,
     "stages_with_a_script": 50,
     "stages_without_a_script": []
    },
@@ -3406,6 +3355,9 @@
      ],
      "framac-dropin-src:local": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "ghcr.io/harvester57/frama-c-verification-track-b:latest": [
+      "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
      ],
      "hptmap-rocq:local": [
       "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
@@ -3483,7 +3435,8 @@
   "subdivided-eval-verified",
   "symbolic-locs-verified",
   "taint-verified",
-  "wp-gap-verified"
+  "wp-gap-verified",
+  "wp-qed-verified"
  ],
  "statements": {
   "admitted": 0,
@@ -3499,8 +3452,8 @@
    "Remark": 1,
    "Theorem": 9102
   },
-  "files": 520,
-  "lines": 399268,
+  "files": 523,
+  "lines": 399976,
   "no_quantifier_or_binder": 1754,
   "scope": "tracked .v files under the stage directories",
   "section_assumptions": {

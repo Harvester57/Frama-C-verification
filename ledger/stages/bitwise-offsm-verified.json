@@ -333,7 +333,7 @@
     },
     "bw_cmp_offsm": {
      "calls": {
-      "analysis_verified_domain": 250
+      "analysis_verified_domain": 245
      },
      "class": "A2",
      "copies": {
@@ -381,7 +381,7 @@
     },
     "bw_hash_offsm": {
      "calls": {
-      "analysis_verified_domain": 1277
+      "analysis_verified_domain": 1485
      },
      "class": "A2",
      "copies": {
@@ -402,7 +402,7 @@
     },
     "bw_is_included_hc": {
      "calls": {
-      "analysis_verified_domain": 26
+      "analysis_verified_domain": 15
      },
      "class": "A2",
      "copies": {
@@ -414,7 +414,7 @@
     },
     "bw_join_hc": {
      "calls": {
-      "analysis_verified_domain": 1615
+      "analysis_verified_domain": 88
      },
      "class": "A2",
      "copies": {
@@ -450,7 +450,7 @@
     },
     "bw_widen_hc": {
      "calls": {
-      "analysis_verified_domain": 23
+      "analysis_verified_domain": 13
      },
      "class": "A2",
      "copies": {
