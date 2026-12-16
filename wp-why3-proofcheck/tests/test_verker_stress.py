@@ -14,6 +14,8 @@ PKG_ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(PKG_ROOT) not in sys.path:
     sys.path.insert(0, str(PKG_ROOT))
 
+from smt_cert.sexpr import format_sexpr, parse_sexprs  # noqa: E402
+from smt_cert.smt_proof_checker import _expand_z3_term_iter  # noqa: E402
 from verker_stress import runner, why3_prover_patch  # noqa: E402
 
 REPORT_PATH = PKG_ROOT / "reports" / "verker_stress_report.json"
@@ -86,6 +88,14 @@ def test_why3_z3_5x_patch_idempotent_and_fail_closed(tmp_path: pathlib.Path) -> 
     assert why3_prover_patch.main([str(conf_file), "--check"]) == 1
     assert why3_prover_patch.main([str(conf_file)]) == 0
     assert why3_prover_patch.main([str(conf_file), "--check"]) == 0
+
+
+@pytest.mark.unit
+def test_z3_term_expansion_respects_inner_binders() -> None:
+    term_env = {"a!1": parse_sexprs("(= x y)")[0], "b!2": parse_sexprs("(+ z 1)")[0]}
+    expr = parse_sexprs("(let ((a!1 (+ a!1 b!2))) (forall ((b!2 Int)) (= a!1 b!2)))")[0]
+    expanded = _expand_z3_term_iter(expr, term_env)
+    assert format_sexpr(expanded) == "(let ((a!1 (+ (= x y) (+ z 1)))) (forall ((b!2 Int)) (= a!1 b!2)))"
 
 
 @pytest.mark.unit

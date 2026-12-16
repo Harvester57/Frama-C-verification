@@ -13,24 +13,23 @@ This companion track evaluates vanilla Frama-C `35.0~~dev` against `frama-c-veri
 
 ## Offline Head-to-Head Summary
 
-Results below are recorded verbatim from [`./reports/verker_bench_report.json`](./reports/verker_bench_report.json) (vanilla `35.0~~dev` commit `9cc2d11373` vs. `frama-c-verified` commit `bf6e752019`, `WP_TIMEOUT=15s`, `Alt-Ergo 2.6.4` + `CVC5 1.1.2` + `Z3 4.13.3`):
+Results below are recorded verbatim from [`./reports/verker_bench_report.json`](./reports/verker_bench_report.json) (vanilla `35.0~~dev` commit `9cc2d11373` vs. `frama-c-verified` commit `95bba40702`, `WP_TIMEOUT=15s`, `Alt-Ergo 2.6.4` + `CVC5 1.1.2` + `Z3 4.13.3`):
 
-| Profile / Metric | Vanilla Frama-C (`9cc2d11373`) | `frama-c-verified` (`bf6e752019`) | Notes |
+| Profile / Metric | Vanilla Frama-C (`9cc2d11373`) | `frama-c-verified` (`95bba40702`) | Notes |
 | :--- | ---: | ---: | :--- |
-| `wp-rte-proved` all-proved targets | `30 / 35` | `9 / 35` | `5` vanilla targets had `1` solver timeout each at `15s` (`strncat`, `strnchr`, `strncmp`, `strncpy`, `strnlen`) |
-| `wp-rte-proved` WP goals proved | `6,708 / 6,713` | `869 / 869` | Exact goal-for-goal parity on all `9` targets not including `strlen.h` |
-| `WP_UNSOUND` diagnostic targets | `0 / 35` | `0 / 9` parsed | Checked against VerKer's `WP_UNSOUND` pattern list |
-| Isolated `-wp-smoke-tests` passed | `35 / 35` (`0` failed) | `9 / 9` parsed (`0` failed) | Run separately from canonical WP goal counting |
+| `wp-rte-proved` all-proved targets | `30 / 35` | `30 / 35` | Exact parity; same `5` targets hit `1` solver timeout each at `15s` (`strncat`, `strnchr`, `strncmp`, `strncpy`, `strnlen`) |
+| `wp-rte-proved` WP goals proved | `6,708 / 6,713` | `6,708 / 6,713` | Exact goal-for-goal parity across all `35` targets (`0.9246` median WP wall-time ratio) |
+| `WP_UNSOUND` diagnostic targets | `0 / 35` | `0 / 35` | Checked against VerKer's `WP_UNSOUND` pattern list |
+| Isolated `-wp-smoke-tests` passed | `35 / 35` (`0` failed) | `35 / 35` (`0` failed) | Run separately from canonical WP goal counting |
 | `DUMMY_MAIN` native boundary tests | `35 / 35` | `35 / 35` | Compiled with `gcc -Wall -Werror -fno-builtin` |
 | Isolated `-e-acsl` translation OK | `7 / 35` | `7 / 35` | Identical pass/fail set across both binaries |
-| Isolated `-eva` on `FUZZ_MAIN` OK | `17 / 20` | `4 / 20` | Strictly decoupled from WP (never chained into `-wp`) |
+| Isolated `-eva` on `FUZZ_MAIN` OK | `17 / 20` | `17 / 20` | Strictly decoupled from WP; `0` alarm-count deltas across all `17` passing targets |
 
 ### Key Findings
 
-1. **`frama-c-verified` `ghost:bad-use` regression on VerKer ghost lemma functions (`26 / 35` targets):**
-   - Every target transitively including `strlen.h` (`match_string`, `skip_spaces`, `stpcpy`, `strcasecmp`, `strcat`, `strchr`, `strchrnul`, `strcmp`, `strcpy`, `strcspn`, `strim`, `strlcat`, `strlcpy`, `strlen`, `strncat`, `strnchr`, `strncmp`, `strncpy`, `strnlen`, `strnstr`, `strpbrk`, `strrchr`, `strreplace`, `strsep`, `strspn`, `sysfs_streq`) exited with `rc=1` on `frama-c-verified` (`bf6e752019`) with `[kernel:ghost:bad-use] Ghost code breaks CFG starting at: /*@ ghost size_t i = (size_t)0; */` inside `elim_valid_str` and sibling ghost lemma functions.
-   - The same root cause explains the drop in isolated Eva runs (`17` vanilla vs. `4` verified) on `FUZZ_MAIN` targets that include `strlen.h`.
-   - All `9` non-`strlen.h` targets (`_parse_integer_fixup_radix`, `hex2bin`, `kstrtobool`, `memchr`, `memcmp`, `memcpy`, `memmove`, `memscan`, `memset`) achieved identical WP goal counts (`869 / 869`), `0` unsound diagnostics, and `9 / 9` smoke-test passes on both builds.
+1. **Full parity across all `35` VerKer WP-proved targets (including `26` `strlen.h` ghost-lemma targets):**
+   - Earlier pre-PR-`#457` fork builds (`bf6e752019`) rejected `26 / 35` targets transitively including `strlen.h` with `[kernel:ghost:bad-use]` inside `elim_valid_str` and sibling ghost lemma functions. After PR `#457` upgraded `ghost_cfg.ml` to termination-aware `KernelSpec_core.api_ghost_check_term` (accepting `loop variant`-annotated ghost loops and `decreases` + unconditional `terminates` ghost recursion), all `35 / 35` targets parse, pass `-wp-smoke-tests` (`35 / 35`, `0` failed), emit `0` `WP_UNSOUND` diagnostics, and match vanilla goal-for-goal (`6,708 / 6,713` WP goals proved, `30 / 35` all-proved at `15s` timeout, `0.9246` median wall-time ratio).
+   - Isolated Eva on `FUZZ_MAIN` matches vanilla (`17 / 20` OK on both builds, `0` alarm-delta targets).
 2. **WP-hard regression fixtures (`4` targets):**
    - `ctype` (`108 / 115`), `memchr_inv` (`10 / 20`), and `strscpy` (`8 / 39`, `4` `WP_UNSOUND` diagnostics) produced identical counts on vanilla and verified.
    - `bsearch` emitted `20 / 25` on vanilla vs. `19 / 27` on verified (`+2` generated obligations).

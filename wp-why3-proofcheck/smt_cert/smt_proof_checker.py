@@ -244,7 +244,7 @@ def _subst_sexpr(node: SExpr, env: dict[str, SExpr]) -> SExpr:
     if isinstance(head, SExprAtom) and head.value in ("forall", "exists", "lambda") and len(node) == 3:
         binders = node[1]
         if isinstance(binders, SExprList):
-            bound = {atom_str(b[0]) for b in binders if isinstance(b, SExprList) and len(b) == 2}
+            bound = {b[0].value for b in binders if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom)}
             inner_env = {k: v for k, v in env.items() if k not in bound}
             return SExprList((head, binders, _subst_sexpr(node[2], inner_env)))
 
@@ -252,8 +252,8 @@ def _subst_sexpr(node: SExpr, env: dict[str, SExpr]) -> SExpr:
         new_binds: list[SExpr] = []
         let_bound: set[str] = set()
         for b in node[1]:
-            if isinstance(b, SExprList) and len(b) == 2:
-                bname = atom_str(b[0])
+            if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
+                bname = b[0].value
                 let_bound.add(bname)
                 new_binds.append(SExprList((b[0], _subst_sexpr(b[1], env))))
             else:
@@ -328,8 +328,8 @@ def _canonicalize_formula(
         if h == "let" and len(node) == 3 and isinstance(node[1], SExprList):
             let_map: dict[str, SExpr] = {}
             for b in node[1]:
-                if isinstance(b, SExprList) and len(b) == 2:
-                    bname = atom_str(b[0])
+                if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
+                    bname = b[0].value
                     let_map[bname] = _canonicalize_formula(
                         b[1], defs=defs, fun_defs=fun_defs, alpha_env=a_env, depth=depth
                     )
@@ -776,34 +776,72 @@ def _locate_z3_proof_root(exprs: list[SExpr]) -> SExpr | None:
 
 
 def _expand_z3_term_iter(node: SExpr, term_env: dict[str, SExpr], memo: dict[str, SExpr] | None = None) -> SExpr:
-    """Iteratively expand Z3 ``$xN`` and ``?xN`` let-bindings with DAG memoization."""
+    """Iteratively expand Z3 ``$xN`` and ``?xN`` let-bindings with DAG memoization, respecting inner binders."""
     cache = memo if memo is not None else {}
-    # Stack entries: (expr, visited, cache_key_to_store)
-    stack: list[tuple[SExpr, bool, str | None]] = [(node, False, None)]
+    # Stack ops:
+    # - ("lit", expr) -> push expr verbatim (never expand binder names)
+    # - ("store", key) -> cache[key] = results[-1]
+    # - ("build", k) -> pop k results into an SExprList
+    # - ("expand", expr, shadowed) -> expand expr skipping binder names in shadowed
+    stack: list[tuple[Any, ...]] = [("expand", node, frozenset())]
     results: list[SExpr] = []
     while stack:
-        cur, visited, store_key = stack.pop()
-        if isinstance(cur, SExprAtom):
-            if cur.value in cache:
-                results.append(cache[cur.value])
-            elif cur.value in term_env:
-                stack.append((term_env[cur.value], False, cur.value))
-            else:
-                results.append(cur)
+        op = stack.pop()
+        tag = op[0]
+        if tag == "lit":
+            results.append(op[1])
             continue
-        if not visited:
-            stack.append((cur, True, store_key))
-            for child in reversed(cur.items):
-                stack.append((child, False, None))
-        else:
-            k = len(cur.items)
+        if tag == "store":
+            cache[op[1]] = results[-1]
+            continue
+        if tag == "build":
+            k: int = op[1]
             children = tuple(results[-k:]) if k > 0 else ()
             if k > 0:
                 del results[-k:]
-            built = SExprList(children)
-            if store_key is not None:
-                cache[store_key] = built
-            results.append(built)
+            results.append(SExprList(children))
+            continue
+
+        cur: SExpr = op[1]
+        shadowed: frozenset[str] = op[2]
+        if isinstance(cur, SExprAtom):
+            if cur.value in shadowed:
+                results.append(cur)
+            elif cur.value in cache:
+                results.append(cache[cur.value])
+            elif cur.value in term_env:
+                stack.append(("store", cur.value))
+                stack.append(("expand", term_env[cur.value], frozenset()))
+            else:
+                results.append(cur)
+            continue
+
+        if (
+            len(cur) == 3
+            and isinstance(cur[0], SExprAtom)
+            and cur[0].value in ("let", "forall", "exists", "lambda")
+            and isinstance(cur[1], SExprList)
+        ):
+            bound_names = {
+                b[0].value for b in cur[1] if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom)
+            }
+            inner_shadowed = shadowed | bound_names
+            stack.append(("build", 3))
+            stack.append(("expand", cur[2], inner_shadowed))
+            stack.append(("build", len(cur[1].items)))
+            for b in reversed(cur[1].items):
+                if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
+                    stack.append(("build", 2))
+                    stack.append(("expand", b[1], shadowed))
+                    stack.append(("lit", b[0]))
+                else:
+                    stack.append(("expand", b, shadowed))
+            stack.append(("lit", cur[0]))
+            continue
+
+        stack.append(("build", len(cur.items)))
+        for child in reversed(cur.items):
+            stack.append(("expand", child, shadowed))
     return results[0]
 
 
