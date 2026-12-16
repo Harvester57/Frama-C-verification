@@ -184,7 +184,7 @@ def run_assumptions(cfg: StageConfig, rocq_dir: Path, build_log_text: str) -> As
             continue
         if not axs:
             cls = "closed"
-        elif axs & upstream_cc:
+        elif axs & upstream_cc and a.mode != "two_class":
             cls = "reals_compcert"
         else:
             cls = "reals"

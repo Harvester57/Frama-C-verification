@@ -20,7 +20,7 @@ class OcamlResult:
     exported_operations_count: int | None
     verified_operations_count: int | None
     upstream_operations_count: int | None
-    smoke_checks: int | None
+    smoke_checks: list[str] | None
     sig_stdout: str
 
 
@@ -189,12 +189,11 @@ def run_ocaml_check(
         verified_ops = int(m_ver.group(1))
         upstream_ops = int(m_up.group(1))
 
-    smoke_checks: int | None = None
+    smoke_checks: list[str] | None = None
     if o.parse_smoke_checks:
-        m_sc = re.search(r"^SMOKE_CHECKS=(\d+)$", sig_out, re.M)
-        if not m_sc:
-            raise GateError(f"ERROR: sig_check did not print SMOKE_CHECKS=<N>:\n{sig_out}")
-        smoke_checks = int(m_sc.group(1))
+        smoke_checks = re.findall(r"^SMOKE\s+(\S+)\s+ok$", sig_out, re.M)
+        if not smoke_checks:
+            raise GateError(f"ERROR: sig_check did not print any 'SMOKE <name> ok' lines:\n{sig_out}")
 
     return OcamlResult(
         exported_operations_count=exported_ops,

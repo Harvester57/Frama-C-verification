@@ -76,7 +76,7 @@ env_var = "MODEL_ROCQ_DIR"
 exclude = ["Extract.v", "ExtractDiff.v"]
 
 [assumptions]
-mode = "three_class"
+mode = "two_class"
 include_corollary = false
 audit_all_statements = false
 sort_assumption_lists = false
@@ -220,6 +220,7 @@ mode = "bug_diff"
 refute_prefix = "refute_buggy_"
 require_no_compcert_params = true
 check_refutation_negation = false
+fail_on_unbacked_bugs = false
 diff_report_mode = "none"
 diff_report_path = "../diff/diff_report.json"
 

@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 119.891,
+  "build_time_seconds": 119.524,
   "gauges_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -797,12 +797,12 @@
       "failure_samples": 0
     },
     "framac": {
+      "failures_not_in_control_run": 0,
+      "failures_also_in_control_run": 0,
+      "crashes": 0,
       "catalogued_defects": 2,
       "catalogued_defects_not_reproduced": 0,
-      "crashes": 0,
-      "defined_reproducers_missed_by_gauges_core": 0,
-      "failures_also_in_control_run": 0,
-      "failures_not_in_control_run": 0
+      "defined_reproducers_missed_by_gauges_core": 0
     },
     "top_level_keys": [
       "config",

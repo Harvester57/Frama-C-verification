@@ -296,23 +296,28 @@ def test_extracted_ocaml_hygiene() -> None:
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
+    import tomllib
+
     defs = _api_definitions()
     assert len(defs) == len(set(defs))
     mli_names = re.findall(r"^val\s+(api_\w+)\s*:", _read(EXTRACTED_MLI), re.M)
     assert set(defs) == set(mli_names)
-    verify = _read(ROCQ_DIR / "verify.sh")
-    m = re.search(r'LOGIC_EVAL_EXT_CORE = """(.*?)"""', verify, re.S)
-    assert m is not None
-    assert set(m.group(1).split()) == set(defs)
+    cfg = tomllib.loads(_read(ROCQ_DIR / "stage.toml"))
+    assert set(cfg["ocaml"]["expected_api_ops"]) == set(defs)
     assert _rocq_report()["exported_operations_count"] == len(defs)
 
 
 @pytest.mark.unit
 def test_verify_script_has_six_gates() -> None:
+    import tomllib
+
     verify = _read(ROCQ_DIR / "verify.sh")
+    assert "tools/verify/run_verify.py" in verify
+    runner = _read(REPO_ROOT / "tools" / "verify" / "run_verify.py")
     for i in range(1, 7):
-        assert f"[{i}/6]" in verify
-    assert "refute_buggy_" in verify
+        assert f"[{i}/6]" in runner
+    cfg = tomllib.loads(_read(ROCQ_DIR / "stage.toml"))
+    assert cfg["witnesses"]["refute_prefix"] == "refute_buggy_"
 
 
 # ---------------------------------------------------------------------------

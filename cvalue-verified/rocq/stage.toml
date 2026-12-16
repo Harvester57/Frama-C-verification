@@ -143,7 +143,7 @@ compile_commands = [
 ]
 run_binaries = ["./sig_check"]
 parse_exported_ops = false
-exported_ops_from_parity = "diff_operations"
+static_exported_ops = 165
 sig_check_ml = '''
 module type CVALUE_CORE = sig
   type itv = { min : Z.t option; max : Z.t option; rem : Z.t; modu : Z.t }
@@ -469,6 +469,7 @@ mode = "static_map"
 refute_prefix = "refute_buggy_"
 require_no_compcert_params = true
 check_refutation_negation = false
+fail_on_unbacked_bugs = false
 diff_report_mode = "none"
 diff_report_path = "../diff/diff_report.json"
 

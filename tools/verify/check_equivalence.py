@@ -15,6 +15,7 @@ Follows AGENTS.md Section 2 strictly:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import hashlib
 import json
 import re
@@ -267,33 +268,68 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--image", required=True, help="Track B Rocq Docker image tag (e.g. kernel-spec-rocq:local).")
     parser.add_argument("--timeout", type=int, default=1500, help="Per-pass timeout in seconds (default: 1500).")
+    parser.add_argument("--jobs", type=int, default=1, help="Number of stages to verify in parallel (default: 1).")
+    parser.add_argument("--all", action="store_true", help="Verify all covered stages that have a rocq/stage.toml.")
     parser.add_argument("--root", type=Path, default=_REPO_ROOT, help="Repository root directory.")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional JSON results output path.")
-    parser.add_argument("stages", nargs="+", help="One or more stage directory names to verify.")
+    parser.add_argument("stages", nargs="*", help="One or more stage directory names to verify.")
     args = parser.parse_args(argv)
 
-    results: list[dict[str, Any]] = []
+    root = args.root.resolve()
+    stages = sorted(p.parts[-3] for p in root.glob("*/rocq/stage.toml")) if args.all else list(args.stages)
+    if not stages:
+        parser.error("provide one or more stage names or --all")
+
+    results_by_stage: dict[str, dict[str, Any]] = {}
     all_ok = True
-    for stage in args.stages:
-        print(f"=== Equivalence check: {stage} (image={args.image}) ===", flush=True)
-        res = check_stage_equivalence(args.root.resolve(), stage, args.image, timeout_seconds=args.timeout)
-        results.append(res)
+
+    def _report_one(res: dict[str, Any]) -> None:
+        nonlocal all_ok
+        st = res["stage"]
         if res["passed"]:
-            print(f"  PASS: {stage} -- identical rocq_report.json + extracted/ (volatile: {res['volatile_fields']})")
+            print(
+                f"  PASS: {st} -- identical rocq_report.json + extracted/ (volatile: {res['volatile_fields']})",
+                flush=True,
+            )
         else:
             all_ok = False
-            print(f"  FAIL: {stage} -- orig_rc={res['orig_rc']}, new_rc={res['new_rc']}")
+            print(f"  FAIL: {st} -- orig_rc={res['orig_rc']}, new_rc={res['new_rc']}", flush=True)
             for d in res["report_diffs"]:
-                print(f"    REPORT DIFF: {d}")
+                print(f"    REPORT DIFF: {d}", flush=True)
             for d in res["extracted_diffs"]:
-                print(f"    EXTRACTED DIFF: {d}")
+                print(f"    EXTRACTED DIFF: {d}", flush=True)
             if res["orig_log_tail"]:
-                print("    --- orig log tail ---")
-                print("\n".join("      " + ln for ln in res["orig_log_tail"][-15:]))
+                print("    --- orig log tail ---", flush=True)
+                print("\n".join("      " + ln for ln in res["orig_log_tail"][-15:]), flush=True)
             if res["new_log_tail"]:
-                print("    --- new log tail ---")
-                print("\n".join("      " + ln for ln in res["new_log_tail"][-15:]))
+                print("    --- new log tail ---", flush=True)
+                print("\n".join("      " + ln for ln in res["new_log_tail"][-15:]), flush=True)
 
+    jobs = max(1, int(args.jobs))
+    if jobs == 1:
+        for stage in stages:
+            print(f"=== Equivalence check: {stage} (image={args.image}) ===", flush=True)
+            res = check_stage_equivalence(root, stage, args.image, timeout_seconds=args.timeout)
+            results_by_stage[stage] = res
+            _report_one(res)
+    else:
+        print(f"Running {len(stages)} stages in parallel (jobs={jobs}, image={args.image})...", flush=True)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+            futs = {
+                pool.submit(check_stage_equivalence, root, st, args.image, timeout_seconds=args.timeout): st
+                for st in stages
+            }
+            done_count = 0
+            for fut in concurrent.futures.as_completed(futs):
+                res = fut.result()
+                done_count += 1
+                results_by_stage[res["stage"]] = res
+                print(f"[{done_count}/{len(stages)}] {res['stage']}:", flush=True)
+                _report_one(res)
+
+    results = [results_by_stage[s] for s in stages]
+    passed_cnt = sum(1 for r in results if r["passed"])
+    print(f"SUMMARY: {passed_cnt}/{len(results)} stages passed equivalence.", flush=True)
     if args.json_out is not None:
         args.json_out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8", newline="\n")
     return 0 if all_ok else 1

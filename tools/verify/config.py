@@ -99,6 +99,7 @@ class BuildConfig:
     jobs: int = 0
     timeout_seconds: int = 0
     warning_prefix: str = 'File "./'
+    warning_ignore_substrings: tuple[str, ...] = ()
     check_caches_in_deps: bool = True
 
 
@@ -179,6 +180,7 @@ class WitnessesConfig:
     fixed_suffixes: tuple[str, ...] = ("_satisfies_spec",)
     require_no_compcert_params: bool = True
     check_refutation_negation: bool = True
+    fail_on_unbacked_bugs: bool = False
     diff_report_path: str = "../diff/diff_report.json"
     diff_report_env_var: str = ""
     diff_report_mode: str = "live_defects"
@@ -298,6 +300,7 @@ def load_config(path: Path) -> StageConfig:
         jobs=int(bld_sec.get("jobs", 0)),
         timeout_seconds=int(bld_sec.get("timeout_seconds", 0)),
         warning_prefix=str(bld_sec.get("warning_prefix", 'File "./')),
+        warning_ignore_substrings=_as_str_tuple(bld_sec.get("warning_ignore_substrings"), ()),
         check_caches_in_deps=bool(bld_sec.get("check_caches_in_deps", True)),
     )
 
@@ -371,6 +374,7 @@ def load_config(path: Path) -> StageConfig:
         fixed_suffixes=_as_str_tuple(wit_sec.get("fixed_suffixes"), ("_satisfies_spec",)),
         require_no_compcert_params=bool(wit_sec.get("require_no_compcert_params", True)),
         check_refutation_negation=bool(wit_sec.get("check_refutation_negation", True)),
+        fail_on_unbacked_bugs=bool(wit_sec.get("fail_on_unbacked_bugs", False)),
         diff_report_path=str(wit_sec.get("diff_report_path", "../diff/diff_report.json")),
         diff_report_env_var=str(wit_sec.get("diff_report_env_var", "")),
         diff_report_mode=str(wit_sec.get("diff_report_mode", "live_defects")),

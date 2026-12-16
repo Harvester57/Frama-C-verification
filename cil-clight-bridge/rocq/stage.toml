@@ -418,6 +418,7 @@ mode = "cil_clight"
 refute_prefix = "refute_"
 require_no_compcert_params = true
 check_refutation_negation = false
+fail_on_unbacked_bugs = false
 diff_report_mode = "none"
 diff_report_path = "../diff/diff_report.json"
 

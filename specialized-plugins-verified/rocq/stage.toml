@@ -22,7 +22,7 @@ write_failure_report = true
 [hygiene]
 check_exact_v_files = true
 strip_comments = true
-forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort"]
+forbidden_keywords = ["Admitted", "Axiom", "Axioms", "Parameter", "Parameters", "Conjecture", "Abort", "admit"]
 section_keywords = ["Variable", "Variables", "Hypothesis", "Hypotheses", "Context"]
 allow_section_scoped = true
 check_cr = true
@@ -333,6 +333,7 @@ mode = "witness_tags"
 refute_prefix = "refute_buggy_"
 require_no_compcert_params = true
 check_refutation_negation = true
+fail_on_unbacked_bugs = true
 diff_report_mode = "live_defects"
 diff_report_path = "../diff/diff_report.json"
 diff_report_env_var = "SP_DIFF_REPORT"

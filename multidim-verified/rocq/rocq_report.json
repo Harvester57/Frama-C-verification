@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 36.837,
+  "build_time_seconds": 76.029,
   "multidim_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -551,16 +551,16 @@
       "failure_samples": 0
     },
     "framac": {
-      "catalogued_defects": 10,
-      "catalogued_defects_not_reproduced": 0,
-      "catalogued_defects_where_multidim_core_fails": 0,
+      "failures_not_in_control_run": 779,
+      "failures_attributed_to_known_bugs": 779,
+      "failures_unexplained": 0,
+      "oracle_programs_with_failures": 3,
+      "failures_also_in_control_run": 0,
       "control_run_failures": 0,
       "crashes": 0,
-      "failures_also_in_control_run": 0,
-      "failures_attributed_to_known_bugs": 779,
-      "failures_not_in_control_run": 779,
-      "failures_unexplained": 0,
-      "oracle_programs_with_failures": 3
+      "catalogued_defects": 10,
+      "catalogued_defects_not_reproduced": 0,
+      "catalogued_defects_where_multidim_core_fails": 0
     },
     "top_level_keys": [
       "config",

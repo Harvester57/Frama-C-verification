@@ -14,6 +14,8 @@ dependencies inside Track B Docker images):
 from __future__ import annotations
 
 import argparse
+import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -50,60 +52,60 @@ def run_stage(config_path: Path, *, quiet: bool = False) -> int:
         if not quiet:
             print(msg, flush=True)
 
+    keep_build = os.environ.get("VERIFY_KEEP_BUILD_DIR", "") == "1"
+    tmp_root = Path(tempfile.mkdtemp(prefix=f"verify-{cfg.stage}-"))
     try:
-        with tempfile.TemporaryDirectory(prefix=f"verify-{cfg.stage}-") as tmp_root_s:
-            tmp_root = Path(tmp_root_s)
-            work_dir = tmp_root / "work"
-            build_dir = tmp_root / "build"
-            tmp_compile = tmp_root / "compile"
-            work_dir.mkdir()
-            build_dir.mkdir()
-            tmp_compile.mkdir()
-            build_log = tmp_root / "build.log"
+        work_dir = tmp_root / "work"
+        build_dir = tmp_root / "build"
+        tmp_compile = tmp_root / "compile"
+        work_dir.mkdir()
+        build_dir.mkdir()
+        tmp_compile.mkdir()
+        build_log = tmp_root / "build.log"
 
-            current_gate = 1
-            _log(f"[1/6] Source hygiene ({cfg.stage})...")
-            hygiene_res = run_hygiene(cfg, rocq_dir)
-            _log(f"  OK: {hygiene_res.files_checked} .v files checked, 0 forbidden holes/axioms.")
+        current_gate = 1
+        _log(f"[1/6] Source hygiene ({cfg.stage})...")
+        hygiene_res = run_hygiene(cfg, rocq_dir)
+        _log(f"  OK: {hygiene_res.files_checked} .v files checked, 0 forbidden holes/axioms.")
 
-            current_gate = 2
-            _log(f"[2/6] Clean offline Rocq 9.2 dune build ({cfg.stage})...")
-            build_res = run_build(cfg, rocq_dir, work_dir, build_dir, build_log)
-            _log(
-                f"  OK: dune build succeeded in {build_res.build_time_seconds}s "
-                f"(warnings: {build_res.stage_warning_count})."
-            )
+        current_gate = 2
+        _log(f"[2/6] Clean offline Rocq 9.2 dune build ({cfg.stage})...")
+        build_res = run_build(cfg, rocq_dir, work_dir, build_dir, build_log)
+        _log(
+            f"  OK: dune build succeeded in {build_res.build_time_seconds}s "
+            f"(warnings: {build_res.stage_warning_count})."
+        )
 
-            current_gate = 3
-            _log(f"[3/6] Print Assumptions audit ({cfg.stage})...")
-            assump_res = run_assumptions(cfg, rocq_dir, build_res.build_log_text)
-            _log(
-                f"  OK: {assump_res.assumptions_checked} theorems audited "
-                f"({len(assump_res.closed_theorems)} closed, "
-                f"{len(assump_res.reals_theorems)} reals, "
-                f"{len(assump_res.reals_compcert_theorems)} reals+compcert, 0 unexpected)."
-            )
+        current_gate = 3
+        _log(f"[3/6] Print Assumptions audit ({cfg.stage})...")
+        assump_res = run_assumptions(cfg, rocq_dir, build_res.build_log_text)
+        _log(
+            f"  OK: {assump_res.assumptions_checked} theorems audited "
+            f"({len(assump_res.closed_theorems)} closed, "
+            f"{len(assump_res.reals_theorems)} reals, "
+            f"{len(assump_res.reals_compcert_theorems)} reals+compcert, 0 unexpected)."
+        )
 
-            current_gate = 4
-            _log(f"[4/6] Extraction parity and hygiene ({cfg.stage})...")
-            ext_res = run_extraction(cfg, rocq_dir, build_dir)
-            _log(f"  OK: {len(ext_res.extracted_sha256)} extracted files verified.")
+        current_gate = 4
+        _log(f"[4/6] Extraction parity and hygiene ({cfg.stage})...")
+        ext_res = run_extraction(cfg, rocq_dir, build_dir)
+        _log(f"  OK: {len(ext_res.extracted_sha256)} extracted files verified.")
 
-            current_gate = 5
-            _log(f"[5/6] OCaml compilation, interface check, and smoke test ({cfg.stage})...")
-            ocaml_res = run_ocaml_check(cfg, rocq_dir, ext_res, tmp_compile)
-            _log(f"  OK: OCaml compile + smoke passed (exported_ops={ocaml_res.exported_operations_count}).")
+        current_gate = 5
+        _log(f"[5/6] OCaml compilation, interface check, and smoke test ({cfg.stage})...")
+        ocaml_res = run_ocaml_check(cfg, rocq_dir, ext_res, tmp_compile)
+        _log(f"  OK: OCaml compile + smoke passed (exported_ops={ocaml_res.exported_operations_count}).")
 
-            current_gate = 6
-            _log(f"[6/6] Negative witnesses and rocq_report.json ({cfg.stage})...")
-            wit_res = run_witnesses(cfg, rocq_dir, assump_res)
-            for note in wit_res.notes:
-                _log(f"  NOTE: {note}")
-            report = build_report(cfg, rocq_dir, hygiene_res, build_res, assump_res, ext_res, ocaml_res, wit_res)
-            write_report(report_path, report)
-            _log("  Wrote rocq_report.json successfully.")
-            _log(f"VERIFY PASSED: {len(gate_names)}/{len(gate_names)} gates.")
-            return 0
+        current_gate = 6
+        _log(f"[6/6] Negative witnesses and rocq_report.json ({cfg.stage})...")
+        wit_res = run_witnesses(cfg, rocq_dir, assump_res)
+        for note in wit_res.notes:
+            _log(f"  NOTE: {note}")
+        report = build_report(cfg, rocq_dir, hygiene_res, build_res, assump_res, ext_res, ocaml_res, wit_res)
+        write_report(report_path, report)
+        _log("  Wrote rocq_report.json successfully.")
+        _log(f"VERIFY PASSED: {len(gate_names)}/{len(gate_names)} gates.")
+        return 0
     except (GateError, Exception) as exc:
         gate_name = gate_names[current_gate - 1] if 1 <= current_gate <= len(gate_names) else "setup"
         if cfg.write_failure_report:
@@ -111,6 +113,9 @@ def run_stage(config_path: Path, *, quiet: bool = False) -> int:
         print(str(exc), file=sys.stderr, flush=True)
         print(f"VERIFY FAILED at gate {current_gate}/{len(gate_names)} ({gate_name}).", file=sys.stderr, flush=True)
         return 1
+    finally:
+        if not keep_build:
+            shutil.rmtree(tmp_root, ignore_errors=True)
 
 
 def main(argv: list[str] | None = None) -> int:

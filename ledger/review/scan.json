@@ -17,7 +17,7 @@
   "acsl-typing-verified": {
    "assumed_never_concluded": [],
    "audited_statements_found": 109,
-   "audited_statements_named": 114,
+   "audited_statements_named": 109,
    "closed_statements": 29,
    "core": "AcslTyping_core",
    "default_true_branches": {
@@ -285,7 +285,7 @@
     }
    ],
    "audited_statements_found": 78,
-   "audited_statements_named": 80,
+   "audited_statements_named": 78,
    "closed_statements": 26,
    "core": "ApronGlue_core",
    "default_true_branches": {
@@ -359,7 +359,7 @@
     }
    ],
    "audited_statements_found": 170,
-   "audited_statements_named": 176,
+   "audited_statements_named": 171,
    "closed_statements": 12,
    "core": "BitwiseOffsm_core",
    "default_true_branches": {
@@ -613,7 +613,7 @@
     }
    ],
    "audited_statements_found": 84,
-   "audited_statements_named": 88,
+   "audited_statements_named": 85,
    "closed_statements": 18,
    "core": "BuiltinsFloat_core",
    "default_true_branches": {},
@@ -662,7 +662,7 @@
     }
    ],
    "audited_statements_found": 148,
-   "audited_statements_named": 151,
+   "audited_statements_named": 148,
    "closed_statements": 30,
    "core": "BuiltinsMem_core",
    "default_true_branches": {
@@ -796,7 +796,7 @@
     }
    ],
    "audited_statements_found": 72,
-   "audited_statements_named": 77,
+   "audited_statements_named": 72,
    "closed_statements": 28,
    "core": "CilTransform_core",
    "default_true_branches": {
@@ -1683,7 +1683,7 @@
     }
    ],
    "audited_statements_found": 121,
-   "audited_statements_named": 126,
+   "audited_statements_named": 121,
    "closed_statements": 56,
    "core": "Cil_core",
    "default_true_branches": {
@@ -1758,7 +1758,7 @@
     }
    ],
    "audited_statements_found": 667,
-   "audited_statements_named": 670,
+   "audited_statements_named": 667,
    "closed_statements": 49,
    "core": "Cvalue_core",
    "default_true_branches": {},
@@ -1784,7 +1784,7 @@
     }
    ],
    "audited_statements_found": 96,
-   "audited_statements_named": 101,
+   "audited_statements_named": 96,
    "closed_statements": 21,
    "core": "DomainProduct_core",
    "default_true_branches": {
@@ -1871,7 +1871,7 @@
     }
    ],
    "audited_statements_found": 130,
-   "audited_statements_named": 135,
+   "audited_statements_named": 130,
    "closed_statements": 64,
    "core": "EacslExt_core",
    "default_true_branches": {
@@ -1941,7 +1941,7 @@
     }
    ],
    "audited_statements_found": 168,
-   "audited_statements_named": 173,
+   "audited_statements_named": 168,
    "closed_statements": 44,
    "core": "Eacsl_core",
    "default_true_branches": {
@@ -2060,7 +2060,7 @@
     }
    ],
    "audited_statements_found": 175,
-   "audited_statements_named": 180,
+   "audited_statements_named": 175,
    "closed_statements": 41,
    "core": "Engine_core",
    "default_true_branches": {
@@ -2295,7 +2295,7 @@
     }
    ],
    "audited_statements_found": 323,
-   "audited_statements_named": 328,
+   "audited_statements_named": 323,
    "closed_statements": 28,
    "core": "Equality_core",
    "default_true_branches": {
@@ -2433,7 +2433,7 @@
     }
    ],
    "audited_statements_found": 295,
-   "audited_statements_named": 300,
+   "audited_statements_named": 295,
    "closed_statements": 37,
    "core": "EvaGap_core",
    "default_true_branches": {
@@ -2533,7 +2533,7 @@
     }
    ],
    "audited_statements_found": 95,
-   "audited_statements_named": 100,
+   "audited_statements_named": 95,
    "closed_statements": 36,
    "core": "EvaGlue_core",
    "default_true_branches": {
@@ -3101,7 +3101,7 @@
   "eva-infra-verified": {
    "assumed_never_concluded": [],
    "audited_statements_found": 107,
-   "audited_statements_named": 112,
+   "audited_statements_named": 107,
    "closed_statements": 11,
    "core": "EvaInfra_core",
    "default_true_branches": {},
@@ -3205,7 +3205,7 @@
     }
    ],
    "audited_statements_found": 40,
-   "audited_statements_named": 45,
+   "audited_statements_named": 40,
    "closed_statements": 15,
    "core": "EvalTransfer_core",
    "default_true_branches": {
@@ -3332,7 +3332,7 @@
     }
    ],
    "audited_statements_found": 87,
-   "audited_statements_named": 92,
+   "audited_statements_named": 87,
    "closed_statements": 0,
    "core": "FromPdgSlicing_core",
    "default_true_branches": {
@@ -3424,7 +3424,7 @@
   "fval-verified": {
    "assumed_never_concluded": [],
    "audited_statements_found": 226,
-   "audited_statements_named": 229,
+   "audited_statements_named": 226,
    "closed_statements": 5,
    "core": "Fval_core",
    "default_true_branches": {
@@ -3507,7 +3507,7 @@
     }
    ],
    "audited_statements_found": 384,
-   "audited_statements_named": 389,
+   "audited_statements_named": 384,
    "closed_statements": 59,
    "core": "Gauges_core",
    "default_true_branches": {
@@ -4174,7 +4174,7 @@
     }
    ],
    "audited_statements_found": 109,
-   "audited_statements_named": 114,
+   "audited_statements_named": 109,
    "closed_statements": 24,
    "core": "InitScoping_core",
    "default_true_branches": {
@@ -4352,7 +4352,7 @@
     }
    ],
    "audited_statements_found": 228,
-   "audited_statements_named": 233,
+   "audited_statements_named": 228,
    "closed_statements": 23,
    "core": "InoutSign_core",
    "default_true_branches": {
@@ -4394,7 +4394,7 @@
   "ival-verified": {
    "assumed_never_concluded": [],
    "audited_statements_found": 178,
-   "audited_statements_named": 179,
+   "audited_statements_named": 178,
    "closed_statements": 26,
    "core": "Ival_core",
    "default_true_branches": {
@@ -4478,7 +4478,7 @@
     }
    ],
    "audited_statements_found": 79,
-   "audited_statements_named": 84,
+   "audited_statements_named": 79,
    "closed_statements": 38,
    "core": "KernelSpec_core",
    "default_true_branches": {},
@@ -5078,7 +5078,7 @@
     }
    ],
    "audited_statements_found": 413,
-   "audited_statements_named": 418,
+   "audited_statements_named": 413,
    "closed_statements": 175,
    "core": "KernelStdlibAux_core",
    "default_true_branches": {
@@ -5205,7 +5205,7 @@
     }
    ],
    "audited_statements_found": 84,
-   "audited_statements_named": 90,
+   "audited_statements_named": 85,
    "closed_statements": 40,
    "core": "LogicEvalExt_core",
    "default_true_branches": {
@@ -5310,7 +5310,7 @@
     }
    ],
    "audited_statements_found": 151,
-   "audited_statements_named": 156,
+   "audited_statements_named": 151,
    "closed_statements": 73,
    "core": "LogicEval_core",
    "default_true_branches": {},
@@ -5398,7 +5398,7 @@
     }
    ],
    "audited_statements_found": 76,
-   "audited_statements_named": 81,
+   "audited_statements_named": 76,
    "closed_statements": 16,
    "core": "MemExec_core",
    "default_true_branches": {
@@ -5454,7 +5454,7 @@
   "model-verified": {
    "assumed_never_concluded": [],
    "audited_statements_found": 470,
-   "audited_statements_named": 473,
+   "audited_statements_named": 470,
    "closed_statements": 65,
    "core": "Model_core",
    "default_true_branches": {
@@ -5691,7 +5691,7 @@
     }
    ],
    "audited_statements_found": 164,
-   "audited_statements_named": 169,
+   "audited_statements_named": 164,
    "closed_statements": 5,
    "core": "Mthread_core",
    "default_true_branches": {
@@ -5805,7 +5805,7 @@
     }
    ],
    "audited_statements_found": 194,
-   "audited_statements_named": 196,
+   "audited_statements_named": 194,
    "closed_statements": 25,
    "core": "MultidimGlue_core",
    "default_true_branches": {
@@ -5924,7 +5924,7 @@
     }
    ],
    "audited_statements_found": 124,
-   "audited_statements_named": 129,
+   "audited_statements_named": 124,
    "closed_statements": 35,
    "core": "Multidim_core",
    "default_true_branches": {
@@ -6080,7 +6080,7 @@
     }
    ],
    "audited_statements_found": 89,
-   "audited_statements_named": 93,
+   "audited_statements_named": 90,
    "closed_statements": 51,
    "core": "Numerors_core",
    "default_true_branches": {
@@ -6155,7 +6155,7 @@
     }
    ],
    "audited_statements_found": 307,
-   "audited_statements_named": 310,
+   "audited_statements_named": 307,
    "closed_statements": 20,
    "core": "Octagons_core",
    "default_true_branches": {},
@@ -6304,7 +6304,7 @@
     }
    ],
    "audited_statements_found": 278,
-   "audited_statements_named": 281,
+   "audited_statements_named": 278,
    "closed_statements": 22,
    "core": "Offsetmap_core",
    "default_true_branches": {
@@ -6623,7 +6623,7 @@
   "parser-verified": {
    "assumed_never_concluded": [],
    "audited_statements_found": 213,
-   "audited_statements_named": 218,
+   "audited_statements_named": 213,
    "closed_statements": 69,
    "core": "Parser_core",
    "default_true_branches": {},
@@ -6637,7 +6637,7 @@
   "partitioning-verified": {
    "assumed_never_concluded": [],
    "audited_statements_found": 162,
-   "audited_statements_named": 167,
+   "audited_statements_named": 162,
    "closed_statements": 15,
    "core": "Partitioning_core",
    "default_true_branches": {
@@ -6742,7 +6742,7 @@
     }
    ],
    "audited_statements_found": 104,
-   "audited_statements_named": 109,
+   "audited_statements_named": 104,
    "closed_statements": 8,
    "core": "RichEngine_core",
    "default_true_branches": {
@@ -6957,7 +6957,7 @@
     }
    ],
    "audited_statements_found": 80,
-   "audited_statements_named": 85,
+   "audited_statements_named": 80,
    "closed_statements": 18,
    "core": "Rte_core",
    "default_true_branches": {
@@ -7533,7 +7533,7 @@
     }
    ],
    "audited_statements_found": 212,
-   "audited_statements_named": 217,
+   "audited_statements_named": 212,
    "closed_statements": 25,
    "core": "SpecializedPlugins_core",
    "default_true_branches": {
@@ -7736,7 +7736,7 @@
   "subdivided-eval-verified": {
    "assumed_never_concluded": [],
    "audited_statements_found": 78,
-   "audited_statements_named": 83,
+   "audited_statements_named": 78,
    "closed_statements": 11,
    "core": "SubdividedEval_core",
    "default_true_branches": {},
@@ -7822,7 +7822,7 @@
     }
    ],
    "audited_statements_found": 227,
-   "audited_statements_named": 232,
+   "audited_statements_named": 227,
    "closed_statements": 45,
    "core": "SymbolicLocs_core",
    "default_true_branches": {
@@ -7995,7 +7995,7 @@
     }
    ],
    "audited_statements_found": 296,
-   "audited_statements_named": 299,
+   "audited_statements_named": 296,
    "closed_statements": 31,
    "core": "Taint_core",
    "default_true_branches": {
@@ -8070,7 +8070,7 @@
     }
    ],
    "audited_statements_found": 172,
-   "audited_statements_named": 177,
+   "audited_statements_named": 172,
    "closed_statements": 1,
    "core": "Traces_core",
    "default_true_branches": {
@@ -8147,7 +8147,7 @@
     }
    ],
    "audited_statements_found": 281,
-   "audited_statements_named": 287,
+   "audited_statements_named": 282,
    "closed_statements": 45,
    "core": "WpBackend_core",
    "default_true_branches": {
@@ -8343,7 +8343,7 @@
     }
    ],
    "audited_statements_found": 172,
-   "audited_statements_named": 177,
+   "audited_statements_named": 172,
    "closed_statements": 44,
    "core": "WpGap_core",
    "default_true_branches": {
@@ -8522,7 +8522,7 @@
   "wp-qed-verified": {
    "assumed_never_concluded": [],
    "audited_statements_found": 353,
-   "audited_statements_named": 358,
+   "audited_statements_named": 353,
    "closed_statements": 88,
    "core": "WpQed_core",
    "default_true_branches": {},
@@ -8621,7 +8621,7 @@
     }
    ],
    "audited_statements_found": 147,
-   "audited_statements_named": 152,
+   "audited_statements_named": 147,
    "closed_statements": 62,
    "core": "WpRegionWhy3_core",
    "default_true_branches": {
@@ -8868,7 +8868,7 @@
     }
    ],
    "audited_statements_found": 81,
-   "audited_statements_named": 86,
+   "audited_statements_named": 81,
    "closed_statements": 33,
    "core": "WpVc_core",
    "default_true_branches": {

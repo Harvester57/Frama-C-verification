@@ -35,6 +35,7 @@ in_place = false
 jobs = 0
 timeout_seconds = 0
 warning_prefix = "File \"./init_scoping/"
+warning_ignore_substrings = ["Setting extraction output directory"]
 
 [[build.deps]]
 dir = "../../ival-verified/rocq"
@@ -256,6 +257,7 @@ mode = "engine_style"
 refute_prefix = "refute_buggy_"
 require_no_compcert_params = true
 check_refutation_negation = false
+fail_on_unbacked_bugs = false
 diff_report_mode = "engine_style"
 diff_report_path = "../diff/diff_report.json"
 diff_report_env_var = "INIT_SCOPING_DIFF_REPORT"

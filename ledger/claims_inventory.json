@@ -7716,25 +7716,19 @@
    "formula": "field `taken_on`",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-15"
   },
   "replay.proof.day.1": {
    "formula": "field `taken_on`",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-14"
-  },
-  "replay.proof.day.2": {
-   "formula": "field `taken_on`",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "2026-12-15"
-  },
-  "replay.proof.day.3": {
-   "formula": "field `taken_on`",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
    "value": "2026-12-16"
+  },
+  "replay.proof.image.frama-c-verification-track-b:local.0": {
+   "formula": "image id (first characters)",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2a259cfeb063"
   },
   "replay.proof.image.framac-dropin-src:local.0": {
    "formula": "image id (first characters)",
@@ -7747,12 +7741,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "f70b3d2f110b"
-  },
-  "replay.proof.image.rte-rocq:local.0": {
-   "formula": "image id (first characters)",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "2a259cfeb063"
   },
   "replay.proof.not_passed": {
    "formula": "entries with another status whose inputs are unchanged",
@@ -7824,7 +7812,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.acsl-typing-verified.rocq/AcslLogicConst.v.pred": {
    "formula": "constructors of the declaration `pred`",
@@ -7898,7 +7886,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.apron-glue-verified.rocq/ApronBoxManager.v.box_state": {
    "formula": "constructors of the declaration `box_state`",
@@ -7984,7 +7972,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.bitwise-offsm-verified.rocq/BitwiseTypes.v.bw_binop": {
    "formula": "constructors of the declaration `bw_binop`",
@@ -8058,7 +8046,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.builtins-float-verified.rocq/FloatBuiltinWrapper.v.farg": {
    "formula": "constructors of the declaration `farg`",
@@ -8150,7 +8138,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.builtins-mem-verified.rocq/BuiltinsMemTypes.v.alloc_state": {
    "formula": "fields of the declaration `alloc_state`",
@@ -8224,7 +8212,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.cil-transform-verified.rocq/CtLang.v.pexpr": {
    "formula": "constructors of the declaration `pexpr`",
@@ -8316,7 +8304,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.cil-verified.rocq/CilConstFold.v.expr": {
    "formula": "constructors of the declaration `expr`",
@@ -8408,7 +8396,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.cvalue-verified.rocq/CvalTypes.v.base_set": {
    "formula": "constructors of the declaration `base_set`",
@@ -8488,7 +8476,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.domain-product-verified.rocq/DomainInstances.v.taint_state": {
    "formula": "fields of the declaration `taint_state`",
@@ -8568,7 +8556,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.eacsl-ext-verified.rocq/EacslExtBittree.v.bt_block": {
    "formula": "fields of the declaration `bt_block`",
@@ -8648,7 +8636,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.eacsl-verified.rocq/EacslTranslate.v.cexp": {
    "formula": "constructors of the declaration `cexp`",
@@ -8814,7 +8802,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.equality-verified.rocq/EqTypes.v.eq_domain_state": {
    "formula": "fields of the declaration `eq_domain_state`",
@@ -8974,7 +8962,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.eva-glue-verified.rocq/EvaAlarmset.v.t": {
    "formula": "constructors of the declaration `t`",
@@ -9054,7 +9042,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.eva-infra-verified.rocq/EvaAstSpec.v.ctyp": {
    "formula": "constructors of the declaration `ctyp`",
@@ -9134,7 +9122,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.eval-transfer-verified.rocq/EvalTransferApi.v.stmt": {
    "formula": "constructors of the declaration `stmt`",
@@ -9214,7 +9202,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.from-pdg-slicing-verified.rocq/FpsBase.v.expr": {
    "formula": "constructors of the declaration `expr`",
@@ -9300,7 +9288,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.fval-verified.rocq/FvalFloat.v.fprec": {
    "formula": "constructors of the declaration `fprec`",
@@ -9368,7 +9356,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.gauges-verified.rocq/GaugesTransfer.v.gexp": {
    "formula": "constructors of the declaration `gexp`",
@@ -9614,7 +9602,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.inout-sign-verified.rocq/HcexprsSpec.v.exp": {
    "formula": "constructors of the declaration `exp`",
@@ -9694,7 +9682,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.ival-verified.rocq/IvalSpec.v.itv": {
    "formula": "fields of the declaration `itv`",
@@ -9768,7 +9756,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.kernel-spec-verified.rocq/KernelSpecTypes.v.aloc": {
    "formula": "constructors of the declaration `aloc`",
@@ -9866,7 +9854,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.kernel-stdlib-aux-verified.rocq/KsaAnalysis.v.fc_stmt": {
    "formula": "constructors of the declaration `fc_stmt`",
@@ -9946,7 +9934,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.logic-eval-ext-verified.rocq/ExtCommon.v.status": {
    "formula": "constructors of the declaration `status`",
@@ -10038,7 +10026,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.logic-eval-verified.rocq/LogicTypes.v.pred": {
    "formula": "constructors of the declaration `pred`",
@@ -10124,7 +10112,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.memexec-verified.rocq/InoutRecursion.v.imp_stmt": {
    "formula": "constructors of the declaration `imp_stmt`",
@@ -10198,7 +10186,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.model-verified.rocq/ModelTypes.v.lmap_bitwise": {
    "formula": "constructors of the declaration `lmap_bitwise`",
@@ -10278,7 +10266,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.mthread-verified.rocq/Interferences.v.interf_table": {
    "formula": "fields of the declaration `interf_table`",
@@ -10364,7 +10352,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.multidim-glue-verified.rocq/BoundExp.v.bexp": {
    "formula": "constructors of the declaration `bexp`",
@@ -10420,7 +10408,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-14"
+   "value": "2026-12-16"
   },
   "scope.multidim-verified.rocq/MultidimTypes.v.aoffset": {
    "formula": "constructors of the declaration `aoffset`",
@@ -10506,7 +10494,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.numerors-verified.rocq/FieldInterval.v.itv": {
    "formula": "fields of the declaration `itv`",
@@ -10592,7 +10580,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.octagons-verified.rocq/OctCexp.v.oct_cexp": {
    "formula": "constructors of the declaration `oct_cexp`",
@@ -10672,7 +10660,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.offsetmap-verified.rocq/OffsetmapSpec.v.slice": {
    "formula": "fields of the declaration `slice`",
@@ -10758,7 +10746,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.parser-verified.rocq/ParserTypes.v.acsl_expr": {
    "formula": "constructors of the declaration `acsl_expr`",
@@ -10980,7 +10968,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.rte-verified.rocq/RteStmt.v.stmt": {
    "formula": "constructors of the declaration `stmt`",
@@ -11072,7 +11060,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.specialized-plugins-verified.rocq/SpAorai.v.aorai_automaton": {
    "formula": "fields of the declaration `aorai_automaton`",
@@ -11226,7 +11214,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.symbolic-locs-verified.rocq/SymLocDomain.v.val_entry": {
    "formula": "fields of the declaration `val_entry`",
@@ -11312,7 +11300,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-15"
+   "value": "2026-12-16"
   },
   "scope.taint-verified.rocq/TaintDomain.v.deps": {
    "formula": "fields of the declaration `deps`",
@@ -11392,7 +11380,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.traces-verified.rocq/TracesTypes.v.loops": {
    "formula": "constructors of the declaration `loops`",
@@ -11484,7 +11472,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.wp-backend-verified.rocq/WbSequent.v.form": {
    "formula": "constructors of the declaration `form`",
@@ -11570,7 +11558,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.wp-gap-verified.rocq/WgSequent.v.iterm": {
    "formula": "constructors of the declaration `iterm`",
@@ -11662,7 +11650,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.wp-qed-verified.rocq/QedCore.v.qarr": {
    "formula": "constructors of the declaration `qarr`",
@@ -11754,7 +11742,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.wp-region-why3-verified.rocq/WrwPointsTo.v.pexp": {
    "formula": "constructors of the declaration `pexp`",
@@ -11840,7 +11828,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-12"
+   "value": "2026-12-16"
   },
   "scope.wp-vc-verified.rocq/WpConditions.v.sequent": {
    "formula": "fields of the declaration `sequent`",
@@ -13207,6 +13195,10 @@
   {
    "path": "docs/ALIGNMENT_PLAN.md",
    "reason": "the plan of this alignment work; its figures are dated findings of the assessment"
+  },
+  {
+   "path": "tools/**/*.md",
+   "reason": "developer tooling documentation; not a verification claims surface"
   }
  ],
  "status": "every surface is listed: the Markdown of this repository and the stage map from the tree (stage, companion and drop-in documents by totals only), and the three surfaces outside the repository from the dated snapshot under `external_surfaces`. Listed does not mean supported: a hand-written surface stays unsupported until the ledger computes its figures",

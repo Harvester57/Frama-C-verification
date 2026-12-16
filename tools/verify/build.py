@@ -117,6 +117,8 @@ def run_build(
     if b.warning_prefix:
         for i in range(len(log_lines) - 1):
             if log_lines[i].startswith(b.warning_prefix) and log_lines[i + 1].startswith("Warning:"):
+                if any(sub in log_lines[i + 1] for sub in b.warning_ignore_substrings):
+                    continue
                 stage_warnings += 1
 
     return BuildResult(

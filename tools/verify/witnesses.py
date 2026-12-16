@@ -652,6 +652,8 @@ def run_witnesses(
 
         for u in unbacked:
             notes.append(f"classified as a live defect, not confirmed by diff_report.json: {u}")
+        if w.fail_on_unbacked_bugs and unbacked and diff_path.is_file():
+            raise GateError(f"ERROR: bug witness(es) not confirmed by diff_report.json: {unbacked}")
     else:
         if not nw_thms:
             raise GateError(f"ERROR: {w.file} has no Theorem declarations")
