@@ -260,10 +260,53 @@ def _host_bash() -> str:
     return "bash"
 
 
-def replay_on_host(root: Path, stage: str, script: str, limit: int, logs: Path) -> dict[str, Any]:
+UNIFIED_TRACK_B_IMAGES = (
+    "frama-c-verification-track-b:local",
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest",
+)
+DEFAULT_DIFF_IMAGES = (
+    "framac-dropin-src:local",
+    "ghcr.io/harvester57/frama-c-verified-fork:official",
+)
+
+
+def resolve_default_image(diff: bool = False) -> str:
+    """Resolve the default Docker image: unified Track B base for proof, stock Frama-C for diff."""
+    listed = _run(["docker", "images", "--format", "{{.Repository}}:{{.Tag}}"])
+    available = set(listed.stdout.splitlines()) if listed.returncode == 0 else set()
+    preferred = DEFAULT_DIFF_IMAGES if diff else UNIFIED_TRACK_B_IMAGES
+    for candidate in preferred:
+        if candidate in available:
+            return candidate
+    if not diff:
+        for fallback in ("rte-rocq:local", *sorted(img for img in available if img.endswith("-rocq:local"))):
+            if fallback in available:
+                return fallback
+    return preferred[0]
+
+
+def _host_script_images(root: Path, script: str) -> list[str]:
+    """Images a host-side script uses, respecting standard env overrides."""
+    defaults = replays.images_named(root, script)
+    resolved: list[str] = []
+    for img in defaults:
+        if img.endswith("-rocq:local"):
+            override = os.environ.get("HPTMAP_ROCQ_IMAGE") if "hptmap" in script else os.environ.get("DIFF_ROCQ_IMAGE")
+            resolved.append(override or img)
+        elif "framac" in img:
+            override = os.environ.get("HPTMAP_FRAMAC_IMAGE") if "hptmap" in script else os.environ.get("DIFF_IMAGE")
+            resolved.append(override or img)
+        else:
+            resolved.append(img)
+    return sorted(set(resolved))
+
+
+def replay_on_host(
+    root: Path, stage: str, script: str, limit: int, logs: Path, write_outputs: bool = True
+) -> dict[str, Any]:
     """Run a script that creates its own offline containers. It writes its reports in place."""
     started = time.monotonic()
-    images = replays.images_named(root, script)
+    images = _host_script_images(root, script)
     result: dict[str, Any] = {
         "stage": stage,
         "image": ", ".join(images),
@@ -272,6 +315,11 @@ def replay_on_host(root: Path, stage: str, script: str, limit: int, logs: Path) 
         "host_script": script,
     }
     before = _outputs(root, stage)
+    saved_reports: dict[Path, bytes] = {}
+    if not write_outputs:
+        for p in (root / stage).rglob("*report*.json"):
+            if not _SKIP & set(p.parts) and p.is_file():
+                saved_reports[p] = p.read_bytes()
     text = ""
     try:
         for attempt in range(3):
@@ -292,6 +340,11 @@ def replay_on_host(root: Path, stage: str, script: str, limit: int, logs: Path) 
         result["status"] = "passed" if ran.returncode == 0 else "failed"
     except subprocess.TimeoutExpired:
         result["status"] = "timeout"
+    finally:
+        if not write_outputs:
+            for p, data in saved_reports.items():
+                if not p.is_file() or p.read_bytes() != data:
+                    p.write_bytes(data)
     logs.mkdir(parents=True, exist_ok=True)
     (logs / f"{stage}.host.log").write_bytes(text.encode("utf-8"))
     kept = [line for line in text.strip().split("\n") if line.strip() and not _HOST_SHELL_FAILURE.search(line)]
@@ -305,7 +358,14 @@ def replay_on_host(root: Path, stage: str, script: str, limit: int, logs: Path) 
 
 
 def replay(
-    root: Path, stage: str, image: str, limit: int, refresh: bool, logs: Path, diff: bool = False
+    root: Path,
+    stage: str,
+    image: str,
+    limit: int,
+    refresh: bool,
+    logs: Path,
+    diff: bool = False,
+    write_outputs: bool = True,
 ) -> dict[str, Any]:
     """Run one stage; returns what happened, including the files of the working tree it changed."""
     started = time.monotonic()
@@ -315,7 +375,7 @@ def replay(
     if located is None:
         return dict(result, detail=f"no {script}")
     if replays.drives_docker(root, located):
-        return replay_on_host(root, stage, located, limit, logs)
+        return replay_on_host(root, stage, located, limit, logs, write_outputs=write_outputs)
     theories = theory_directories(root)
     siblings = needed_directories(root, stage, theories)
     whole = mentioned_directories(root, stage) if diff else []
@@ -403,7 +463,7 @@ def replay(
                     stale
                 )
                 return result
-        if code == 0:
+        if code == 0 and write_outputs:
             pairs = [(out / "rocq_report.json", root / stage / "rocq" / "rocq_report.json")]
             if diff:
                 pairs = [(out / "diff_report.json", root / stage / "diff" / "diff_report.json")]
@@ -514,7 +574,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Replay a stage's verify.sh or run_diff.sh in an offline container.")
     parser.add_argument("stages", nargs="*", help="stage directories, for example kernel-spec-verified")
     parser.add_argument("--all", action="store_true", help="every directory with rocq/verify.sh and rocq/Extract.v")
-    parser.add_argument("--image", required=True, help="a Track B image, for example rte-rocq:local")
+    parser.add_argument(
+        "--image",
+        default="",
+        help="Track B image (default: unified frama-c-verification-track-b:local / GHCR image) or stock Frama-C for --diff",
+    )
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--timeout", type=int, default=1500, help="seconds for one run of verify.sh")
     parser.add_argument("--refresh-extracted", action="store_true")
@@ -532,6 +596,8 @@ def main() -> int:
         help=f"write the status of every stage replayed to {replays.RECORD}",
     )
     args = parser.parse_args()
+    if not args.image:
+        args.image = resolve_default_image(args.diff)
     root = ledgerlib.REPO_ROOT
     stages = list(args.stages)
     kind = "differential" if args.diff else "proof"

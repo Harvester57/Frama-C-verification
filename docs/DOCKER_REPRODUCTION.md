@@ -2,59 +2,25 @@
 
 Back to [repository overview](../README.md).
 
-All proof and extraction toolchains are pinned inside reproducible Dockerfiles and executed offline (`--network=none`). All Track B Dockerfiles share identical `RUN` layers before `LABEL`, so Docker reuses the cached Rocq/Flocq/CompCert/OCaml/Zarith layers across stages.
+All proof and extraction toolchains are pinned inside reproducible Dockerfiles and executed offline (`--network=none`). All 52 Track B stage Dockerfiles (`*/docker/Dockerfile.rocq`) are thin `FROM` shims over one canonical unified Track B base image ([`../docker/track-b-base/Dockerfile`](../docker/track-b-base/Dockerfile), published as `ghcr.io/harvester57/frama-c-verification-track-b:latest`).
 
-## 1. Build Verification Images (One-Time)
+## 1. Build or Pull Unified Track B Base Image (One-Time)
 
 ```powershell
-docker build -f ival-verified/docker/Dockerfile.cameleer -t ival-cameleer:local ival-verified
-docker build -f ival-verified/docker/Dockerfile.rocq -t ival-rocq:local ival-verified
-docker build -f fval-verified/docker/Dockerfile.rocq -t fval-rocq:local fval-verified
-docker build -f offsetmap-verified/docker/Dockerfile.rocq -t offsetmap-rocq:local offsetmap-verified
-docker build -f cvalue-verified/docker/Dockerfile.rocq -t cvalue-rocq:local cvalue-verified
-docker build -f octagons-verified/docker/Dockerfile.rocq -t octagons-rocq:local octagons-verified
-docker build -f model-verified/docker/Dockerfile.rocq -t model-rocq:local model-verified
-docker build -f engine-verified/docker/Dockerfile.rocq -t engine-rocq:local engine-verified
+# Pull the prebuilt unified Track B image (~4.9 GB) from GHCR and tag locally:
+docker pull ghcr.io/harvester57/frama-c-verification-track-b:latest
+docker tag ghcr.io/harvester57/frama-c-verification-track-b:latest frama-c-verification-track-b:local
+
+# Or build the unified Track B base image from source once:
+docker build -f docker/track-b-base/Dockerfile -t frama-c-verification-track-b:local docker/track-b-base
+
+# Optional: build a stage-labeled thin shim (<1s) or the Track A Cameleer image:
+docker build --build-arg TRACK_B_BASE=frama-c-verification-track-b:local -f ival-verified/docker/Dockerfile.rocq -t ival-rocq:local ival-verified/docker
 docker build -f gauges-verified/docker/Dockerfile.rocq -t gauges-rocq:local gauges-verified
-docker build -f rich-engine-verified/docker/Dockerfile.rocq -t rich-engine-rocq:local rich-engine-verified
-docker build -f equality-verified/docker/Dockerfile.rocq -t equality-rocq:local equality-verified
-docker build -f multidim-verified/docker/Dockerfile.rocq -t multidim-rocq:local multidim-verified
-docker build -f memexec-verified/docker/Dockerfile.rocq -t memexec-rocq:local memexec-verified
-docker build -f multidim-glue-verified/docker/Dockerfile.rocq -t multidim-glue-rocq:local multidim-glue-verified
-docker build -f bitwise-offsm-verified/docker/Dockerfile.rocq -t bitwise-offsm-rocq:local bitwise-offsm-verified
-docker build -f subdivided-eval-verified/docker/Dockerfile.rocq -t subdivided-eval-rocq:local subdivided-eval-verified
-docker build -f taint-verified/docker/Dockerfile.rocq -t taint-rocq:local taint-verified
-docker build -f builtins-mem-verified/docker/Dockerfile.rocq -t builtins-mem-rocq:local builtins-mem-verified
-docker build -f symbolic-locs-verified/docker/Dockerfile.rocq -t symbolic-locs-rocq:local symbolic-locs-verified
-docker build -f logic-eval-verified/docker/Dockerfile.rocq -t logic-eval-rocq:local logic-eval-verified/docker
-docker build -f init-scoping-verified/docker/Dockerfile.rocq -t init-scoping-rocq:local init-scoping-verified
-docker build -f partitioning-verified/docker/Dockerfile.rocq -t partitioning-rocq:local partitioning-verified
-docker build -f traces-verified/docker/Dockerfile.rocq -t traces-rocq:local traces-verified
-docker build -f mthread-verified/docker/Dockerfile.rocq -t mthread-rocq:local mthread-verified
-docker build -f domain-product-verified/docker/Dockerfile.rocq -t domain-product-rocq:local domain-product-verified
-docker build -f builtins-float-verified/docker/Dockerfile.rocq -t builtins-float-rocq:local builtins-float-verified
-docker build -f eval-transfer-verified/docker/Dockerfile.rocq -t eval-transfer-rocq:local eval-transfer-verified
-docker build -f inout-sign-verified/docker/Dockerfile.rocq -t inout-sign-rocq:local inout-sign-verified
-docker build -f apron-glue-verified/docker/Dockerfile.rocq -t apron-glue-rocq:local apron-glue-verified
-docker build -f logic-eval-ext-verified/docker/Dockerfile.rocq -t logic-eval-ext-rocq:local logic-eval-ext-verified
-docker build -f numerors-verified/docker/Dockerfile.rocq -t numerors-rocq:local numerors-verified
-docker build -f eva-infra-verified/docker/Dockerfile.rocq -t eva-infra-rocq:local eva-infra-verified
-docker build -f wp-qed-verified/docker/Dockerfile.rocq -t wp-qed-rocq:local wp-qed-verified
-docker build -f eacsl-verified/docker/Dockerfile.rocq -t eacsl-rocq:local eacsl-verified
-docker build -f cil-verified/docker/Dockerfile.rocq -t cil-rocq:local cil-verified
-docker build -f rte-verified/docker/Dockerfile.rocq -t rte-rocq:local rte-verified
-docker build -f eva-glue-verified/docker/Dockerfile.rocq -t eva-glue-rocq:local eva-glue-verified
-docker build -f kernel-spec-verified/docker/Dockerfile.rocq -t kernel-spec-rocq:local kernel-spec-verified
-docker build -f wp-vc-verified/docker/Dockerfile.rocq -t wp-vc-rocq:local wp-vc-verified
-docker build -f wp-region-why3-verified/docker/Dockerfile.rocq -t wp-region-why3-rocq:local wp-region-why3-verified/docker
-docker build -f acsl-typing-verified/docker/Dockerfile.rocq -t acsl-typing-rocq:local acsl-typing-verified/docker
-docker build -f cil-transform-verified/docker/Dockerfile.rocq -t cil-transform-rocq:local cil-transform-verified/docker
-docker build -f wp-backend-verified/docker/Dockerfile.rocq -t wp-backend-rocq:local wp-backend-verified/docker
-docker build -f from-pdg-slicing-verified/docker/Dockerfile.rocq -t from-pdg-slicing-rocq:local from-pdg-slicing-verified/docker
-docker build -f eacsl-ext-verified/docker/Dockerfile.rocq -t eacsl-ext-rocq:local eacsl-ext-verified
-docker build -f parser-verified/docker/Dockerfile.rocq -t parser-rocq:local parser-verified/docker
-docker build -f specialized-plugins-verified/docker/Dockerfile.rocq -t specialized-plugins-rocq:local specialized-plugins-verified/docker
+docker build -f ival-verified/docker/Dockerfile.cameleer -t ival-cameleer:local ival-verified
 ```
+
+All proof replays (`python tools/ledger/replay_stage.py ...`), incremental dev containers (`.\tools\rocq_dev.ps1 init <domain>`), and scheduled full recomputations (`python tools/ledger/scheduled_recompute.py local ...`) default to `frama-c-verification-track-b:local` (or `ghcr.io/harvester57/frama-c-verification-track-b:latest`).
 
 ## 2. Re-Run Offline Proofs Directly (No Frama-C Image Required)
 

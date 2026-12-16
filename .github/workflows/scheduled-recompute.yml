@@ -1,0 +1,245 @@
+name: Scheduled Recomputation
+
+# Replays all 50 stages' proof (rocq/verify.sh) and differential (diff/run_diff.sh) scripts
+# offline in containers using the unified Track B base image and the official Frama-C baseline
+# image, then verifies that a from-scratch ledger build and document render reproduce the
+# committed tree identically (docs/ALIGNMENT_PLAN.md, Phase 6).
+
+on:
+  schedule:
+    # Weekly full recomputation on Sundays at 03:00 UTC.
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      proof_image:
+        description: "Unified Track B Docker image for proof replays"
+        type: string
+        default: "ghcr.io/harvester57/frama-c-verification-track-b:latest"
+      diff_image:
+        description: "Stock Frama-C Docker image for differential replays"
+        type: string
+        default: "ghcr.io/harvester57/frama-c-verified-fork:official"
+      run_differential:
+        description: "Also run all differential shards (in addition to proof shards)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: scheduled-recompute-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  proof-shard:
+    name: Proof Replay Shard ${{ matrix.shard }}/5
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Reclaim runner disk space and record budget
+        run: |
+          echo "=== Disk before cleanup ==="
+          df -h /
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/lib/android \
+            /usr/local/share/boost \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL || true
+          echo "=== Disk after cleanup ==="
+          df -h /
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull unified Track B image (and stock Frama-C if shard includes hptmap-verified)
+        env:
+          PROOF_IMAGE: ${{ inputs.proof_image || 'ghcr.io/harvester57/frama-c-verification-track-b:latest' }}
+          DIFF_IMAGE: ${{ inputs.diff_image || 'ghcr.io/harvester57/frama-c-verified-fork:official' }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          docker pull "${PROOF_IMAGE}"
+          if python3 -c "import sys; sys.path.insert(0, 'tools/ledger'); import ledgerlib, scheduled_recompute; stages = scheduled_recompute.shard_slice(scheduled_recompute.stages_for_kind(ledgerlib.REPO_ROOT, 'proof'), int('${SHARD}'), 5); sys.exit(0 if 'hptmap-verified' in stages else 1)"; then
+            docker pull "${DIFF_IMAGE}"
+          fi
+          echo "=== Disk after image pull ==="
+          df -h /
+
+      - name: Run offline proof shard
+        env:
+          PYTHONIOENCODING: utf-8
+          PROOF_IMAGE: ${{ inputs.proof_image || 'ghcr.io/harvester57/frama-c-verification-track-b:latest' }}
+          DIFF_IMAGE: ${{ inputs.diff_image || 'ghcr.io/harvester57/frama-c-verified-fork:official' }}
+        run: |
+          python tools/ledger/scheduled_recompute.py shard \
+            --kind proof \
+            --shard-index "${{ matrix.shard }}" \
+            --shard-count 5 \
+            --image "${PROOF_IMAGE}" \
+            --rocq-image "${PROOF_IMAGE}" \
+            --framac-image "${DIFF_IMAGE}" \
+            --jobs 2 \
+            --timeout 1500 \
+            --out "shard-proof-${{ matrix.shard }}.json"
+
+      - name: Upload proof shard result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recompute-proof-shard-${{ matrix.shard }}
+          path: shard-proof-${{ matrix.shard }}.json
+
+  diff-shard:
+    name: Differential Replay Shard ${{ matrix.shard }}/5
+    if: github.event_name != 'workflow_dispatch' || inputs.run_differential
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Reclaim runner disk space and record budget
+        run: |
+          df -h /
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/lib/android \
+            /usr/local/share/boost \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull stock Frama-C image (and Track B if shard includes cil-transform-verified)
+        env:
+          PROOF_IMAGE: ${{ inputs.proof_image || 'ghcr.io/harvester57/frama-c-verification-track-b:latest' }}
+          DIFF_IMAGE: ${{ inputs.diff_image || 'ghcr.io/harvester57/frama-c-verified-fork:official' }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          docker pull "${DIFF_IMAGE}"
+          if python3 -c "import sys; sys.path.insert(0, 'tools/ledger'); import ledgerlib, scheduled_recompute; stages = scheduled_recompute.shard_slice(scheduled_recompute.stages_for_kind(ledgerlib.REPO_ROOT, 'differential'), int('${SHARD}'), 5); sys.exit(0 if 'cil-transform-verified' in stages else 1)"; then
+            docker pull "${PROOF_IMAGE}"
+          fi
+          df -h /
+
+      - name: Run offline differential shard
+        env:
+          PYTHONIOENCODING: utf-8
+          PROOF_IMAGE: ${{ inputs.proof_image || 'ghcr.io/harvester57/frama-c-verification-track-b:latest' }}
+          DIFF_IMAGE: ${{ inputs.diff_image || 'ghcr.io/harvester57/frama-c-verified-fork:official' }}
+        run: |
+          python tools/ledger/scheduled_recompute.py shard \
+            --kind differential \
+            --shard-index "${{ matrix.shard }}" \
+            --shard-count 5 \
+            --image "${DIFF_IMAGE}" \
+            --rocq-image "${PROOF_IMAGE}" \
+            --framac-image "${DIFF_IMAGE}" \
+            --jobs 2 \
+            --timeout 1500 \
+            --out "shard-diff-${{ matrix.shard }}.json"
+
+      - name: Upload differential shard result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recompute-diff-shard-${{ matrix.shard }}
+          path: shard-diff-${{ matrix.shard }}.json
+
+  aggregate-and-verify:
+    name: From-Scratch Ledger & Docs Reproducibility Gate
+    needs:
+      - proof-shard
+      - diff-shard
+    if: always() && needs.proof-shard.result == 'success' && (needs.diff-shard.result == 'success' || needs.diff-shard.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Download shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: recompute-shards
+
+      - name: Verify from-scratch ledger rebuild equals committed tree
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          set -euo pipefail
+          rm -f ledger/summary.json ledger/issues.json ledger/claims_inventory.json ledger/stages/*.json ledger/defects/*.json
+          python tools/ledger/build_ledger.py
+          python tools/ledger/render_docs.py
+          git diff --stat
+          git diff --exit-code
+
+      - name: Run all host alignment gates
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          set -euo pipefail
+          python tools/ledger/build_ledger.py --check
+          python tools/ledger/render_docs.py --check
+          python tools/ledger/check_extraction.py
+          python tools/ledger/ratchet.py --check
+          python tools/specreview/gate.py --check
+
+      - name: Aggregate shard verdicts
+        if: needs.diff-shard.result == 'success'
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python tools/ledger/scheduled_recompute.py verify-shards \
+            --shards-dir recompute-shards \
+            --out recompute-summary.json
+
+      - name: Upload recomputation summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scheduled-recompute-summary
+          if-no-files-found: ignore
+          path: recompute-summary.json

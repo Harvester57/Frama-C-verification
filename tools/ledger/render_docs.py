@@ -17,6 +17,7 @@ from typing import Any
 
 import claims
 import ledgerlib
+import ratchet
 import render_defects
 import render_liveness
 from ledgerlib import REPO_ROOT, read_text
@@ -67,6 +68,64 @@ EXTERNAL_NOTES = {
 
 
 _TYPE_WORDS = {"inductive": ("inductive type", "constructor"), "record": ("record", "field")}
+
+
+def render_ratchet_row(fig: Figures) -> str:
+    """The Class A ratchet row of the README headline, including any active waivers."""
+    status = ratchet.render_summary(REPO_ROOT)
+    sources = f"[`./{ratchet.BASELINE}`](./{ratchet.BASELINE}), [`./{ratchet.WAIVERS}`](./{ratchet.WAIVERS})"
+    if not status.get("configured"):
+        return f"| **Class A ratchet** | Not configured (`{ratchet.BASELINE}` absent) | {sources} |"
+    curr_a = fig.add(
+        "ratchet.class_a_current",
+        status["current_class_a"],
+        ratchet.BASELINE,
+        "current Class A (`A1` + `A2`) operations compared against the committed ratchet watermark",
+    )
+    base_a = fig.add(
+        "ratchet.class_a_baseline",
+        status["baseline_class_a"],
+        ratchet.BASELINE,
+        "field `class_a_total` of the committed Class A ratchet watermark",
+        kind="recorded",
+    )
+    active_ops = status["active_operation_waivers"]
+    active_cnt = status["active_count_waivers"]
+    n_active = fig.add(
+        "ratchet.active_waivers",
+        len(active_ops) + len(active_cnt),
+        ratchet.WAIVERS,
+        "active reviewed waivers applied by `tools/ledger/ratchet.py`",
+        kind="recorded",
+    )
+    waiver_details: list[str] = []
+    for w in active_ops:
+        waiver_details.append(
+            f"`{w['stage']}::{w['operation']}` (`{w['from_class']}` -> `{w['to_class']}`, "
+            f"approved by `{w['approved_by']}` on `{w['date']}`: {w['reason']})"
+        )
+    for w in active_cnt:
+        drop_fig = fig.add(
+            f"ratchet.waiver.{w['id']}.max_drop",
+            int(w["max_drop"]),
+            ratchet.WAIVERS,
+            f"field `max_drop` of count waiver `{w['id']}`",
+            kind="recorded",
+        )
+        waiver_details.append(
+            f"`{w['id']}` (max drop {drop_fig}, approved by `{w['approved_by']}` on `{w['date']}`: {w['reason']})"
+        )
+    waiver_clause = (
+        f"; active waivers ({n_active}): " + "; ".join(waiver_details)
+        if waiver_details
+        else f"; {n_active} active waivers"
+    )
+    verdict = "passing" if status["passed"] else "failing"
+    return (
+        f"| **Class A ratchet** | Status `{verdict}`: {curr_a} Class A (`A1` + `A2`) operations against watermark "
+        f"{base_a} (zero unwaived `A1`/`A2` -> `B`/`C`/`D` regressions; raw extraction roots are not ratcheted)"
+        f"{waiver_clause} | {sources} |"
+    )
 
 
 def _source_link(path: str) -> str:
@@ -1503,6 +1562,7 @@ def render_blocks() -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
             f"| **Exported operations** | {roots} extraction roots: {own} stage operations + {upstream} models of upstream behaviour (name contains `upstream` or `buggy`). "
             f"The stages' own reports state other counts in {n_self_differ} stages ([list](./docs/TCB_AND_BRIDGES.md#counts-stated-by-the-stage-reports)) | `Extraction` command of each stage's `rocq/Extract.v` |",
             render_liveness.readme_row(live, own, fig),
+            render_ratchet_row(fig),
             f"| **Proved statements** | {total} in the stage directories: {theorems} Theorems + {lemmas} Lemmas + {others} Corollaries, Examples and Remarks. {closed} ({closed_pct}) have no quantifier or binder in their statement; that is a text heuristic, which does not see assumptions taken from an enclosing section. "
             f"Separately, the stages' own reports say they passed {audited_total} statements to `Print Assumptions` (relayed, not recomputed) | Stage `.v` sources; `rocq_report.json` of each stage ([TCB](./docs/TCB_AND_BRIDGES.md)) |",
             f"| **Proof hygiene** | {admitted} `Admitted` and {axioms} `Axiom`/`Parameter`/`Conjecture` commands in {v_lines} lines of `.v`. "

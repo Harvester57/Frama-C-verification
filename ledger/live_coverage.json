@@ -56,13 +56,13 @@
  },
  "distinct_inputs_cap_per_process": 64,
  "fork_checkout": {
-  "commit": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
+  "commit": "8fe36f84a024549e3cdb8afac019358d08dad483",
   "origin_verified_main": "74a15368dd953e5ae5fda5a32d0dda58795585d0",
   "tracked_changes": 0
  },
  "frama_c": "35.0~~dev (Bromine)",
  "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
- "manifest_digest": "268b3eb20d3d91e0d6ae039d1b5a9db93b14cc30e921e29204012bf0b723989b",
+ "manifest_digest": "069665e217f765e5c127fa8b45e42445f89d1a3c635d20c7c191c174c2e5ed69",
  "method": "calls across the interface of each extracted module, counted by generated wrappers (tools/ledger/coverage_instrument.py of Frama-C-Verification). Calls inside a module are not counted, values declared in nested modules are not listed, and a value that is not a function cannot be counted.",
  "modules": [
   {
@@ -4274,7 +4274,7 @@
        "ptests": 34689
       },
       "analysis_test_module": {
-       "ptests": 62584
+       "ptests": 62524
       },
       "analysis_verified_domain": {
        "harness": 776
@@ -4303,10 +4303,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1710004,
-       "ptests": 11985404
+       "ptests": 11985484
       },
       "analysis_test_module": {
-       "ptests": 32946279
+       "ptests": 32946225
       },
       "analysis_verified_domain": {
        "harness": 224410
@@ -4337,10 +4337,10 @@
      "calls": {
       "analysis_default": {
        "harness": 985560,
-       "ptests": 8901776
+       "ptests": 8901890
       },
       "analysis_test_module": {
-       "ptests": 31238801
+       "ptests": 31242702
       },
       "analysis_verified_domain": {
        "harness": 76175
@@ -4372,10 +4372,10 @@
      "calls": {
       "analysis_default": {
        "harness": 568378,
-       "ptests": 3358284
+       "ptests": 3358308
       },
       "analysis_test_module": {
-       "ptests": 10588982
+       "ptests": 10588984
       },
       "analysis_verified_domain": {
        "harness": 70816
@@ -4389,7 +4389,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 150098,
+      "analysis_default": 150100,
       "analysis_test_module": 20845,
       "analysis_verified_domain": 13760,
       "loaded_code": 1764,
@@ -4407,10 +4407,10 @@
      "calls": {
       "analysis_default": {
        "harness": 12590,
-       "ptests": 302116
+       "ptests": 302097
       },
       "analysis_test_module": {
-       "ptests": 2415484
+       "ptests": 2415177
       },
       "analysis_verified_domain": {
        "harness": 10655
@@ -4550,7 +4550,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 39236,
+      "analysis_default": 39237,
       "analysis_test_module": 10452,
       "analysis_verified_domain": 3987,
       "loaded_code": 84,
@@ -4627,10 +4627,10 @@
      "calls": {
       "analysis_default": {
        "harness": 528515,
-       "ptests": 8190888
+       "ptests": 8190910
       },
       "analysis_test_module": {
-       "ptests": 9410131
+       "ptests": 9410132
       },
       "analysis_verified_domain": {
        "harness": 1619815
@@ -4644,7 +4644,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 87635,
+      "analysis_default": 87633,
       "analysis_test_module": 14569,
       "analysis_verified_domain": 12962,
       "loaded_code": 520,
@@ -4678,10 +4678,10 @@
      "calls": {
       "analysis_default": {
        "harness": 3178,
-       "ptests": 56584
+       "ptests": 56571
       },
       "analysis_test_module": {
-       "ptests": 58140
+       "ptests": 58099
       },
       "analysis_verified_domain": {
        "harness": 2500
@@ -4741,10 +4741,10 @@
      "calls": {
       "analysis_default": {
        "harness": 24664,
-       "ptests": 1923707
+       "ptests": 1923701
       },
       "analysis_test_module": {
-       "ptests": 9288136
+       "ptests": 9288070
       },
       "analysis_verified_domain": {
        "harness": 23207
@@ -4759,7 +4759,7 @@
      },
      "distinct_inputs": {
       "analysis_default": 32654,
-      "analysis_test_module": 10508,
+      "analysis_test_module": 10507,
       "analysis_verified_domain": 3213,
       "loaded_code": 95,
       "other": 47
@@ -4775,10 +4775,10 @@
      "calls": {
       "analysis_default": {
        "harness": 803013,
-       "ptests": 18881371
+       "ptests": 18881459
       },
       "analysis_test_module": {
-       "ptests": 59174006
+       "ptests": 59174176
       },
       "analysis_verified_domain": {
        "harness": 326669
@@ -4792,8 +4792,8 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 74750,
-      "analysis_test_module": 14315,
+      "analysis_default": 74751,
+      "analysis_test_module": 14314,
       "analysis_verified_domain": 8576,
       "loaded_code": 453,
       "other": 65
@@ -4809,10 +4809,10 @@
      "calls": {
       "analysis_default": {
        "harness": 106166,
-       "ptests": 791729
+       "ptests": 791714
       },
       "analysis_test_module": {
-       "ptests": 923707
+       "ptests": 924243
       },
       "analysis_verified_domain": {
        "harness": 20193
@@ -4826,7 +4826,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 82326,
+      "analysis_default": 82327,
       "analysis_test_module": 14143,
       "analysis_verified_domain": 11689,
       "loaded_code": 409,
@@ -4946,7 +4946,7 @@
      },
      "distinct_inputs": {
       "analysis_default": 28257,
-      "analysis_test_module": 5848,
+      "analysis_test_module": 5868,
       "analysis_verified_domain": 2405,
       "loaded_code": 247,
       "other": 65
@@ -4965,7 +4965,7 @@
        "ptests": 64878
       },
       "analysis_test_module": {
-       "ptests": 52689
+       "ptests": 52618
       },
       "analysis_verified_domain": {
        "harness": 2363
@@ -4980,7 +4980,7 @@
      },
      "distinct_inputs": {
       "analysis_default": 29419,
-      "analysis_test_module": 8065,
+      "analysis_test_module": 8066,
       "analysis_verified_domain": 2167,
       "loaded_code": 93,
       "other": 18
@@ -5042,7 +5042,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 29663,
+      "analysis_default": 29662,
       "analysis_test_module": 3936,
       "analysis_verified_domain": 1720,
       "loaded_code": 472,
@@ -5102,7 +5102,7 @@
      "distinct_inputs": {
       "analysis_default": 45112,
       "analysis_test_module": 13233,
-      "analysis_verified_domain": 3229,
+      "analysis_verified_domain": 3228,
       "loaded_code": 71,
       "other": 40
      },
@@ -5161,10 +5161,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1123939,
-       "ptests": 7901109
+       "ptests": 7901131
       },
       "analysis_test_module": {
-       "ptests": 20762229
+       "ptests": 20762242
       },
       "analysis_verified_domain": {
        "harness": 143388
@@ -5178,8 +5178,8 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 132942,
-      "analysis_test_module": 18385,
+      "analysis_default": 132941,
+      "analysis_test_module": 18387,
       "analysis_verified_domain": 13760,
       "loaded_code": 1950,
       "other": 2231
@@ -5653,10 +5653,10 @@
      "calls": {
       "analysis_default": {
        "harness": 7048,
-       "ptests": 477193
+       "ptests": 477228
       },
       "analysis_test_module": {
-       "ptests": 1001593
+       "ptests": 1001607
       },
       "analysis_verified_domain": {
        "harness": 7903
@@ -5786,10 +5786,10 @@
      "calls": {
       "analysis_default": {
        "harness": 38344,
-       "ptests": 2990731
+       "ptests": 2990722
       },
       "analysis_test_module": {
-       "ptests": 8907784
+       "ptests": 8907845
       },
       "analysis_verified_domain": {
        "harness": 42427
@@ -6071,10 +6071,10 @@
      "calls": {
       "analysis_default": {
        "harness": 91294,
-       "ptests": 6249552
+       "ptests": 6249543
       },
       "analysis_test_module": {
-       "ptests": 13531985
+       "ptests": 13532046
       },
       "analysis_verified_domain": {
        "harness": 129883
@@ -6102,10 +6102,10 @@
      "calls": {
       "analysis_default": {
        "harness": 60590,
-       "ptests": 4315119
+       "ptests": 4315197
       },
       "analysis_test_module": {
-       "ptests": 12782420
+       "ptests": 12782529
       },
       "analysis_verified_domain": {
        "harness": 60311
@@ -6550,10 +6550,10 @@
      "calls": {
       "analysis_default": {
        "harness": 13029,
-       "ptests": 1585475
+       "ptests": 1585449
       },
       "analysis_test_module": {
-       "ptests": 1557240
+       "ptests": 1558434
       },
       "analysis_verified_domain": {
        "harness": 12074
@@ -7008,10 +7008,10 @@
      "calls": {
       "analysis_default": {
        "harness": 896841,
-       "ptests": 8609227
+       "ptests": 8609252
       },
       "analysis_test_module": {
-       "ptests": 26083271
+       "ptests": 26083197
       },
       "analysis_verified_domain": {
        "harness": 156570
@@ -7225,7 +7225,7 @@
      "calls": {
       "analysis_default": {
        "harness": 50411,
-       "ptests": 2052065
+       "ptests": 2052084
       },
       "analysis_test_module": {
        "ptests": 9623687
@@ -7275,7 +7275,7 @@
        "ptests": 3278735
       },
       "analysis_test_module": {
-       "ptests": 5649384
+       "ptests": 5650590
       },
       "analysis_verified_domain": {
        "harness": 19284
@@ -7305,10 +7305,10 @@
      "calls": {
       "analysis_default": {
        "harness": 4704,
-       "ptests": 147802
+       "ptests": 147798
       },
       "analysis_test_module": {
-       "ptests": 208873
+       "ptests": 208889
       },
       "analysis_verified_domain": {
        "harness": 14518
@@ -7338,10 +7338,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1707,
-       "ptests": 27588
+       "ptests": 27592
       },
       "analysis_test_module": {
-       "ptests": 5078
+       "ptests": 5081
       },
       "analysis_verified_domain": {
        "harness": 1011
@@ -7372,7 +7372,7 @@
        "ptests": 289432
       },
       "analysis_test_module": {
-       "ptests": 1077358
+       "ptests": 1077365
       },
       "analysis_verified_domain": {
        "harness": 1172
@@ -7400,10 +7400,10 @@
      "calls": {
       "analysis_default": {
        "harness": 796352,
-       "ptests": 18240078
+       "ptests": 18240152
       },
       "analysis_test_module": {
-       "ptests": 54847830
+       "ptests": 54847996
       },
       "analysis_verified_domain": {
        "harness": 309412
@@ -8163,7 +8163,7 @@
        "ptests": 1560
       },
       "analysis_test_module": {
-       "ptests": 576
+       "ptests": 523
       },
       "analysis_verified_domain": {
        "harness": 206
@@ -8370,7 +8370,7 @@
        "ptests": 5889
       },
       "analysis_test_module": {
-       "ptests": 827662
+       "ptests": 827660
       },
       "analysis_verified_domain": {
        "harness": 68
@@ -8981,10 +8981,10 @@
      "calls": {
       "analysis_default": {
        "harness": 25774,
-       "ptests": 1063532
+       "ptests": 1063568
       },
       "analysis_test_module": {
-       "ptests": 2170715
+       "ptests": 2170818
       },
       "analysis_verified_domain": {
        "harness": 16055
@@ -9215,7 +9215,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 3749,
+      "analysis_default": 3748,
       "analysis_test_module": 257,
       "analysis_verified_domain": 312,
       "loaded_code": 7
@@ -9342,7 +9342,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 35129,
+      "analysis_default": 35130,
       "analysis_test_module": 12741,
       "analysis_verified_domain": 2949,
       "loaded_code": 110,
@@ -9409,10 +9409,10 @@
      "calls": {
       "analysis_default": {
        "harness": 3968,
-       "ptests": 373215
+       "ptests": 373214
       },
       "analysis_test_module": {
-       "ptests": 1483319
+       "ptests": 1483309
       },
       "analysis_verified_domain": {
        "harness": 3723
@@ -9425,7 +9425,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 14682,
+      "analysis_default": 14681,
       "analysis_test_module": 1761,
       "analysis_verified_domain": 1190,
       "loaded_code": 84,
@@ -9442,10 +9442,10 @@
      "calls": {
       "analysis_default": {
        "harness": 4047,
-       "ptests": 441687
+       "ptests": 441754
       },
       "analysis_test_module": {
-       "ptests": 95095
+       "ptests": 95166
       },
       "analysis_verified_domain": {
        "harness": 3416
@@ -9724,7 +9724,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 46572,
+      "analysis_default": 46573,
       "analysis_test_module": 13364,
       "analysis_verified_domain": 3867,
       "loaded_code": 147,
@@ -9867,7 +9867,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 13757,
+      "analysis_default": 13759,
       "analysis_test_module": 897,
       "analysis_verified_domain": 1442,
       "loaded_code": 33
@@ -10566,7 +10566,7 @@
      "calls": {
       "analysis_default": {
        "harness": 1482,
-       "ptests": 21913
+       "ptests": 21912
       },
       "analysis_test_module": {
        "ptests": 23427
@@ -10607,7 +10607,7 @@
      "calls": {
       "analysis_default": {
        "harness": 242440,
-       "ptests": 2690249
+       "ptests": 2690250
       },
       "analysis_test_module": {
        "ptests": 68280
@@ -10688,7 +10688,7 @@
        "ptests": 968
       },
       "analysis_test_module": {
-       "ptests": 2152
+       "ptests": 2146
       },
       "loaded_code": {
        "harness": 6
@@ -10758,10 +10758,10 @@
      "calls": {
       "analysis_default": {
        "harness": 408,
-       "ptests": 58010
+       "ptests": 58021
       },
       "analysis_test_module": {
-       "ptests": 16648
+       "ptests": 16643
       },
       "analysis_verified_domain": {
        "harness": 5661
@@ -10874,10 +10874,10 @@
      "calls": {
       "analysis_default": {
        "harness": 2961,
-       "ptests": 395684857
+       "ptests": 395691728
       },
       "analysis_test_module": {
-       "ptests": 2937675
+       "ptests": 2937721
       },
       "analysis_verified_domain": {
        "harness": 4074850
@@ -10986,10 +10986,10 @@
      "calls": {
       "analysis_default": {
        "harness": 2780,
-       "ptests": 245084365
+       "ptests": 245088177
       },
       "analysis_test_module": {
-       "ptests": 2231175
+       "ptests": 2231221
       },
       "analysis_verified_domain": {
        "harness": 2412836
@@ -11042,10 +11042,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1456,
-       "ptests": 225043
+       "ptests": 225073
       },
       "analysis_test_module": {
-       "ptests": 6828
+       "ptests": 6861
       },
       "analysis_verified_domain": {
        "harness": 3562
@@ -11074,10 +11074,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1009158,
-       "ptests": 283488828
+       "ptests": 283493165
       },
       "analysis_test_module": {
-       "ptests": 9870689
+       "ptests": 9870751
       },
       "analysis_verified_domain": {
        "harness": 2785266
@@ -11132,7 +11132,7 @@
      "calls": {
       "analysis_default": {
        "harness": 865,
-       "ptests": 473100
+       "ptests": 473093
       },
       "analysis_test_module": {
        "ptests": 463001
@@ -11284,10 +11284,10 @@
      "calls": {
       "analysis_default": {
        "harness": 12370,
-       "ptests": 624340
+       "ptests": 624370
       },
       "analysis_test_module": {
-       "ptests": 1261576
+       "ptests": 1261609
       },
       "analysis_verified_domain": {
        "harness": 11471
@@ -11312,10 +11312,10 @@
      "calls": {
       "analysis_default": {
        "harness": 28547,
-       "ptests": 2686684
+       "ptests": 2686675
       },
       "analysis_test_module": {
-       "ptests": 7628870
+       "ptests": 7628931
       },
       "analysis_verified_domain": {
        "harness": 32659
@@ -11392,10 +11392,10 @@
      "calls": {
       "analysis_default": {
        "harness": 4037,
-       "ptests": 370133
+       "ptests": 370132
       },
       "analysis_test_module": {
-       "ptests": 1512647
+       "ptests": 1512632
       },
       "analysis_verified_domain": {
        "harness": 3881
@@ -11500,10 +11500,10 @@
      "calls": {
       "analysis_default": {
        "harness": 2548,
-       "ptests": 579313
+       "ptests": 579343
       },
       "analysis_test_module": {
-       "ptests": 370117
+       "ptests": 370150
       },
       "analysis_verified_domain": {
        "harness": 6465
@@ -13150,7 +13150,7 @@
     "list_last_Z",
     "int_set_to_itv",
     "iv_is_included",
-    "iv_join",
+    "cv_lat_iv_join",
     "cv_map_is_included",
     "cv_map_merge_opt",
     "cv_is_included",
@@ -13291,8 +13291,8 @@
     "api_cell_singleton_byte"
    ],
    "not_instrumented": [],
-   "sha256_ml": "a6da9eb293a18d517dee6b8e6ebf61d9a93f56222a18954be01a44ef8cd3d9ec",
-   "sha256_mli": "c3a32dc867c73bc1125e56fc3be0437049e19de49d542171e3894862d22686a8",
+   "sha256_ml": "2a512f6c7136e4cf208d117d555624ee75412ac4ab772f45642df3f7134a5e31",
+   "sha256_mli": "f6ad522435cadf5263ed939f33f33f73eb1571cff0808f2c8d5af57926aa47e5",
    "source": "init-scoping-verified/rocq/extracted/init_scoping_core_rocq.ml",
    "stage": "init-scoping-verified",
    "values": [
@@ -15176,7 +15176,7 @@
     "cv_contains_non_zero",
     "cv_topify_with_origin",
     "iv_is_included",
-    "iv_join",
+    "cv_lat_iv_join",
     "iv_narrow",
     "iv_widen",
     "cv_map_is_included",
@@ -15723,8 +15723,8 @@
     "api_p_alarm_list"
    ],
    "not_instrumented": [],
-   "sha256_ml": "dcf39b270252cae1bd585f5af53be1fc4d37329006b2cb82fbae2a2e602f3002",
-   "sha256_mli": "c5203156e0a5f1f15000cae53c5cf66bd18005a5cfa413aace196d081c86c0fc",
+   "sha256_ml": "6d0048ba8a0610108cbf61ad3f2e2bfc407123878587f1efbba5d194a6142d30",
+   "sha256_mli": "b1500f237fca6f89a6b9cff1b9de2760ee047859b293df52427fc95a3ae96183",
    "source": "partitioning-verified/rocq/extracted/partitioning_core_rocq.ml",
    "stage": "partitioning-verified",
    "values": [
@@ -16862,7 +16862,7 @@
     "list_last_Z",
     "int_set_to_itv",
     "iv_is_included",
-    "iv_join",
+    "cv_lat_iv_join",
     "iv_narrow",
     "cv_map_is_included",
     "cv_map_merge_opt",
@@ -17230,8 +17230,8 @@
     "api_rational_of_string_upstream"
    ],
    "not_instrumented": [],
-   "sha256_ml": "9afba3d5a70b667b2358f28184a56ec3e1e7d23f5eb845da186915e1ae9e0cf5",
-   "sha256_mli": "d2f9d334506cd6f527d10cf5e7b28aa6ba7acd677538b14e3547050f52a81f5b",
+   "sha256_ml": "80cb834b96a17ddc4e02cb617009284f9ce33dac0d35865e0d1b5611cb236c63",
+   "sha256_mli": "555ad6bada6c0ce41e225826214c95915742772fa081c126c5aa2a7b97430efc",
    "source": "eva-gap-verified/rocq/extracted/eva_gap_core_rocq.ml",
    "stage": "eva-gap-verified",
    "values": [
@@ -19084,7 +19084,7 @@
     "cv_contains_non_zero",
     "cv_topify_with_origin",
     "iv_is_included",
-    "iv_join",
+    "cv_lat_iv_join",
     "iv_narrow",
     "iv_widen",
     "cv_map_is_included",
@@ -19526,8 +19526,8 @@
     "api_mem_is_top"
    ],
    "not_instrumented": [],
-   "sha256_ml": "0d1c410dfe04c2580c3e655a8af4475b61264e0ac47bad34b7392c07bf687bca",
-   "sha256_mli": "564aba052fb8b66ded6f9d59db7fc82a98b822936d604352e08fe630b24bd2c3",
+   "sha256_ml": "26048b73ec63924ad9ebe586519532814bcabcec7de6422ef0f23883f40f6fa5",
+   "sha256_mli": "1f9a9882771d24447f6884007b6d4fcaabe3a6c8090bd79c98c11d106582847f",
    "source": "engine-verified/rocq/extracted/engine_core_rocq.ml",
    "stage": "engine-verified",
    "values": [
@@ -21235,7 +21235,7 @@
     "cv_contains_non_zero",
     "cv_topify_with_origin",
     "iv_is_included",
-    "iv_join",
+    "cv_lat_iv_join",
     "iv_narrow",
     "cv_map_is_included",
     "cv_map_merge_opt",
@@ -21652,8 +21652,8 @@
     "api_make_state"
    ],
    "not_instrumented": [],
-   "sha256_ml": "d6004492b6f8f027ffc2cfb665b5e84620500dc639c67ab7bce962ab01578e73",
-   "sha256_mli": "0579a83a2b754dc5a17b36dc9e48cd6004dc6cfb359526cc50c402309c2a40b5",
+   "sha256_ml": "6444dbf26f474cc5ed5205b01bd2ea02e6adbcf73e9df7d2f5996bda32f3289d",
+   "sha256_mli": "0ef2871be65a2e416cfd9b53381c2b73ac6a80140c1ed0c5edbdc5b08ededc80",
    "source": "subdivided-eval-verified/rocq/extracted/subdivided_eval_rocq.ml",
    "stage": "subdivided-eval-verified",
    "values": [
@@ -27104,7 +27104,7 @@
     "api_status": {
      "calls": {
       "analysis_default": {
-       "harness": 679,
+       "harness": 682,
        "ptests": 1408
       },
       "loaded_code": {
@@ -32625,9 +32625,9 @@
  },
  "schema": 1,
  "second_run": {
-  "call_counts_differing": 48,
+  "call_counts_differing": 43,
   "functions_compared": 14198,
-  "taken_on": "2026-12-15"
+  "taken_on": "2026-12-16"
  },
  "source": "tools/ledger/coverage_run.py on a checkout of the fork; reduced by tools/ledger/live_coverage.py",
  "suites": {

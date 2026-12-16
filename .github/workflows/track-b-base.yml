@@ -1,0 +1,152 @@
+name: Track B Base Image
+
+# Builds and publishes the unified Track B verification image
+# (Rocq 9.2.0 + rocq-stdlib 9.2.0 + Flocq 4.2.2 + CompCert 3.18 + OCaml 5.5 + Zarith 1.14)
+# to GHCR so scheduled multi-stage proof replays share one image instead of 50 per-stage builds.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docker/track-b-base/**"
+      - ".github/workflows/track-b-base.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docker/track-b-base/**"
+      - ".github/workflows/track-b-base.yml"
+  workflow_dispatch:
+    inputs:
+      push_image:
+        description: "Push the built image to GHCR"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: track-b-base-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-track-b-base:
+    name: Build & Smoke-Test Unified Track B Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      # This repository uses SHA-256 git objects: actions/checkout needs v6.0.3 or later.
+      - uses: actions/checkout@v7
+
+      - name: Reclaim runner disk space and record initial budget
+        run: |
+          echo "=== Disk before cleanup ==="
+          df -h /
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/lib/android \
+            /usr/local/share/boost \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL || true
+          echo "=== Disk after cleanup ==="
+          df -h /
+
+      - name: Compute image metadata
+        id: meta
+        run: |
+          IMAGE_REPO="ghcr.io/$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')-track-b"
+          SHORT_SHA="$(git rev-parse --short=12 HEAD)"
+          echo "image_repo=${IMAGE_REPO}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "[track-b-base] repo=${IMAGE_REPO} sha=${SHORT_SHA}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build unified Track B base image
+        uses: docker/build-push-action@v6
+        with:
+          context: docker/track-b-base
+          file: docker/track-b-base/Dockerfile
+          tags: |
+            ${{ steps.meta.outputs.image_repo }}:latest
+            ${{ steps.meta.outputs.image_repo }}:rocq-9.2.0-compcert-3.18
+            ${{ steps.meta.outputs.image_repo }}:sha-${{ steps.meta.outputs.short_sha }}
+          load: true
+          push: false
+          cache-from: type=gha,scope=track-b-base
+          cache-to: type=gha,mode=max,scope=track-b-base
+
+      - name: Offline smoke-test of unified Track B toolchain
+        env:
+          IMAGE_REPO: ${{ steps.meta.outputs.image_repo }}
+        run: |
+          set -euo pipefail
+          docker run --rm --network=none "${IMAGE_REPO}:latest" bash -lc '
+            set -euo pipefail
+            rocq -v
+            coqc --version
+            ocamlopt -version
+            dune --version
+            ocamlfind query zarith
+            coqc -Q /home/opam/.opam/5.5/lib/coq/user-contrib/Flocq Flocq -Q /home/opam/.opam/5.5/lib/coq/user-contrib/compcert compcert -v
+          '
+          echo "=== Disk after image build ==="
+          df -h /
+
+      - name: Verify thin stage Dockerfile shim builds offline from base
+        env:
+          IMAGE_REPO: ${{ steps.meta.outputs.image_repo }}
+        run: |
+          set -euo pipefail
+          docker build \
+            --build-arg "TRACK_B_BASE=${IMAGE_REPO}:latest" \
+            -f ival-verified/docker/Dockerfile.rocq \
+            -t ival-rocq-shim-smoke:local \
+            ival-verified/docker
+          docker run --rm --network=none ival-rocq-shim-smoke:local ocamlopt -version
+          docker rmi ival-rocq-shim-smoke:local
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.push_image)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push unified Track B base image to GHCR
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.push_image)
+        env:
+          IMAGE_REPO: ${{ steps.meta.outputs.image_repo }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+        run: |
+          set -euo pipefail
+          for tag in "latest" "rocq-9.2.0-compcert-3.18" "sha-${SHORT_SHA}"; do
+            docker push "${IMAGE_REPO}:${tag}"
+          done
+
+      - name: Publish build and budget summary
+        if: always()
+        env:
+          IMAGE_REPO: ${{ steps.meta.outputs.image_repo }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+        run: |
+          SIZE="$(docker image inspect --format='{{.Size}}' "${IMAGE_REPO}:latest" 2>/dev/null | awk '{printf "%.1f MB", $1/1048576}' || echo "n/a")"
+          IMG_ID="$(docker image inspect --format='{{.Id}}' "${IMAGE_REPO}:latest" 2>/dev/null || echo "n/a")"
+          AVAIL="$(df -h / | awk 'NR==2 {print $4}')"
+          {
+            echo "## Unified Track B Base Image"
+            echo ""
+            echo "| Field | Value |"
+            echo "| :--- | :--- |"
+            echo "| Repository | \`${IMAGE_REPO}\` |"
+            echo "| Tags | \`:latest\`, \`:rocq-9.2.0-compcert-3.18\`, \`:sha-${SHORT_SHA}\` |"
+            echo "| Image Size | ${SIZE} |"
+            echo "| Image ID | \`${IMG_ID}\` |"
+            echo "| Remaining Runner Disk | ${AVAIL} |"
+          } >> "$GITHUB_STEP_SUMMARY"
