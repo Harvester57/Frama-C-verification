@@ -1,6 +1,6 @@
 {
   "domain": "wp-qed-verified",
-  "frama_c_version": "35.0~~dev (Bromine)",
+  "frama_c_version": "34.0 (Selenium)",
   "seed": 42,
   "status": "passed",
   "passed": true,

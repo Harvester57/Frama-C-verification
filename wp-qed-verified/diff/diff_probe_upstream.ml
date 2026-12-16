@@ -10,7 +10,7 @@
 
    Writes JSON report to `DIFF_UPSTREAM_OUT`. *)
 
-module E = Wp_qed_core_rocq
+module E = Wp_qed_diff_rocq
 module Lang = Wp.Lang
 module F = Wp.Lang.F
 module Cint = Wp.Cint

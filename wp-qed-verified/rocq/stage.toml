@@ -13,6 +13,7 @@ rocq_files = [
   "WpQedCompCertBridge.v",
   "NegativeWitnesses.v",
   "Extract.v",
+  "ExtractDiff.v",
 ]
 write_failure_report = true
 
@@ -67,13 +68,14 @@ WpQedCompCertBridge = "reals_compcert"
 
 [extraction]
 core_module = "wp_qed_core_rocq"
+diff_module = "wp_qed_diff_rocq"
 compare_committed = true
 forbid_rdefinitions = true
 forbid_classical = true
 forbid_float_module = false
-check_diff_parity = false
-alpha_rename_diff = false
-split_module_headers = false
+check_diff_parity = true
+alpha_rename_diff = true
+split_module_headers = true
 include_all_extraction = false
 ocaml_loc_files = [
   "zarith_shim.ml",
@@ -81,6 +83,8 @@ ocaml_loc_files = [
   "float_shim_stubs.c",
   "extracted/wp_qed_core_rocq.ml",
   "extracted/wp_qed_core_rocq.mli",
+  "extracted/wp_qed_diff_rocq.ml",
+  "extracted/wp_qed_diff_rocq.mli",
 ]
 
 [ocaml]
@@ -111,6 +115,8 @@ compile_commands = [
     "zarith_shim.ml",
     "wp_qed_core_rocq.mli",
     "wp_qed_core_rocq.ml",
+    "wp_qed_diff_rocq.mli",
+    "wp_qed_diff_rocq.ml",
     "sig_check.ml",
     "-o",
     "sig_check",
@@ -119,6 +125,7 @@ compile_commands = [
 run_binaries = ["./sig_check"]
 parse_exported_ops = true
 parse_verified_upstream_ops = true
+mli_module = "wp_qed_diff_rocq"
 smoke_ok_substring = "smoke checks passed"
 expected_api_ops = [
   "api_qed_not",
@@ -274,7 +281,41 @@ api_v_file = "WpQedApi.v"
 sig_check_ml = '''
 
 module BigZ = Z
-open Wp_qed_core_rocq
+
+module type WP_QED_CORE = sig
+  open Wp_qed_core_rocq
+  val sign_gt_zero : sign_val -> bool
+  val sign_lt_zero : sign_val -> bool
+  val ptr_modulus : Zarith_shim.z -> Zarith_shim.z
+  val api_qed_consequence : qbool -> qbool -> qbool
+  val api_qed_eq_acst_aset : qarr -> qint -> qint -> qint -> qbool
+  val api_qed_subst_arr : Zarith_shim.z -> qint -> qarr -> qarr
+  val api_cmath_pow_simp : bool -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option
+  val api_smp_cmp_with_lsl : sign_val -> Zarith_shim.z -> Zarith_shim.z -> bool option
+  val api_smp_bitk_lsr : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option
+  val api_smp_bitk_lsl : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option option
+  val api_smp_bitk_power2 : Zarith_shim.z -> Zarith_shim.z -> bool option
+  val api_smp_eq_with_lsl_cst : sign_val -> Zarith_shim.z -> Zarith_shim.z -> bool option
+  val api_smp_shift_lsl : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option
+  val api_smp_shift_lsr : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option
+  val api_f32_is_neg_zero : Zarith_shim.z -> bool
+  val api_f32_round_of_real : Zarith_shim.z -> Zarith_shim.z option
+  val api_f32_to_bool : Zarith_shim.z -> bool
+  val api_valid_obj : Zarith_shim.z -> wp_addr -> Zarith_shim.z -> bool
+  val api_addr_of_int_trunc : Zarith_shim.z -> Zarith_shim.z -> wp_addr
+  val api_int_of_addr_trunc : Zarith_shim.z -> wp_addr -> Zarith_shim.z
+  val api_chunk_rank : chunk_kind -> Zarith_shim.z
+  val api_layout_fits_typed : Zarith_shim.z -> Zarith_shim.z -> typed_field list -> typed_field list -> bool
+  val api_memvar_range_check_2d : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool
+  val api_memvar_loc_lt : bool -> Zarith_shim.z -> Zarith_shim.z -> cmp_res
+  val api_memvar_cref_init : bool -> bool
+  val api_memvar_valid_base : bool -> bool -> bool -> bool
+  val api_typed_cast_sound : chunk_kind -> chunk_kind -> bool
+end
+
+module _ : WP_QED_CORE = Wp_qed_core_rocq
+
+open Wp_qed_diff_rocq
 
 let z = BigZ.of_int
 let z_str = BigZ.of_string
@@ -573,12 +614,20 @@ key_order = [
   "ocaml_compile_ok",
   "signature_check_ok",
   "smoke_test_ok",
+  "extraction_directives_identical",
+  "extraction_directive_count",
+  "core_blocks_in_diff_module",
+  "core_blocks_alpha_renamed",
+  "frama_c_facing_operations",
+  "diff_harness_operations",
   "extracted_files",
 ]
 warning_count_key = "wp_qed_build_warning_count"
 extracted_files = [
   "extracted/wp_qed_core_rocq.ml",
   "extracted/wp_qed_core_rocq.mli",
+  "extracted/wp_qed_diff_rocq.ml",
+  "extracted/wp_qed_diff_rocq.mli",
   "zarith_shim.ml",
   "float_shim.ml",
   "float_shim_stubs.c",

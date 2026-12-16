@@ -72,11 +72,11 @@ cmp "${BUILD_DIR}/c99_gcc_O2.txt" "${BUILD_DIR}/c99_san.txt" \
 echo "[diff-A] 4-way C99 oracle + ASan/UBSan clean and byte-identical ($(wc -l < "${BUILD_DIR}/c99_gcc_O2.txt") lines)."
 
 # ---------------------------------------------------------------------------
-# Build extracted Wp_qed_core_rocq + zarith_shim for Parts D & E
+# Build extracted Wp_qed_diff_rocq (ExtractDiff.v) + zarith_shim for Parts D & E
 # ---------------------------------------------------------------------------
 cp "${ROCQ_DIR}/zarith_shim.ml" \
-   "${ROCQ_DIR}/extracted/wp_qed_core_rocq.ml" \
-   "${ROCQ_DIR}/extracted/wp_qed_core_rocq.mli" \
+   "${ROCQ_DIR}/extracted/wp_qed_diff_rocq.ml" \
+   "${ROCQ_DIR}/extracted/wp_qed_diff_rocq.mli" \
    "${SCRIPT_DIR}/diff_probe_upstream.ml" \
    "${SCRIPT_DIR}/diff_probe_extracted.ml" \
    "${BUILD_DIR}/"
@@ -85,15 +85,15 @@ cp "${ROCQ_DIR}/zarith_shim.ml" \
   cd "${BUILD_DIR}"
   ocamlfind ocamlopt -package zarith -c zarith_shim.ml \
     || harness_failure "zarith_shim.ml failed to compile"
-  ocamlfind ocamlopt -package zarith -w -a -c wp_qed_core_rocq.mli wp_qed_core_rocq.ml \
-    || harness_failure "wp_qed_core_rocq failed to compile"
+  ocamlfind ocamlopt -package zarith -w -a -c wp_qed_diff_rocq.mli wp_qed_diff_rocq.ml \
+    || harness_failure "wp_qed_diff_rocq failed to compile"
 
   # Part D: Frama-C plugin module linking live qed + frama-c-wp.core
   ocamlfind ocamlopt -package frama-c.kernel,frama-c-wp.core,qed,zarith \
     -w +a-4-9-26-27-32..42-44-45-69-70 -c diff_probe_upstream.ml \
     || harness_failure "diff_probe_upstream.ml failed to compile"
   ocamlfind ocamlopt -package frama-c.kernel,frama-c-wp.core,qed,zarith \
-    -shared zarith_shim.cmx wp_qed_core_rocq.cmx diff_probe_upstream.cmx \
+    -shared zarith_shim.cmx wp_qed_diff_rocq.cmx diff_probe_upstream.cmx \
     -o diff_probe_upstream.cmxs \
     || harness_failure "diff_probe_upstream.cmxs failed to link"
   DIFF_SEED="${SEED}" DIFF_UPSTREAM_OUT="${BUILD_DIR}/probe_d.json" \
@@ -103,7 +103,7 @@ cp "${ROCQ_DIR}/zarith_shim.ml" \
 
   # Part E: Standalone native executable covering all 148 ops + oracle + mutants
   ocamlfind ocamlopt -package zarith -w +a-4-9-26-27-32..42-44-45-69-70 \
-    -linkpkg zarith_shim.cmx wp_qed_core_rocq.cmx diff_probe_extracted.ml \
+    -linkpkg zarith_shim.cmx wp_qed_diff_rocq.cmx diff_probe_extracted.ml \
     -o diff_probe_extracted \
     || harness_failure "diff_probe_extracted failed to build"
   DIFF_SEED="${SEED}" \

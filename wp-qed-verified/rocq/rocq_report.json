@@ -13,8 +13,8 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 62.951,
-  "wp_qed_build_warning_count": 1,
+  "build_time_seconds": 68.536,
+  "wp_qed_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_compcert_parameters_core": true,
@@ -32,8 +32,10 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/wp_qed_core_rocq.ml": "dd4f213e751caaf46f792cf7b35e3436a006bda208e3d75b03ed428739dd6ad6",
-    "extracted/wp_qed_core_rocq.mli": "1a293e145e8944a4eeff6eea249b95e78d3d5fcf27638c34720006b056ec1e38"
+    "extracted/wp_qed_core_rocq.ml": "4f87727a064fe4868e78b3e725908de81974a26ebf8994ba70984e2dd429c7f9",
+    "extracted/wp_qed_core_rocq.mli": "98aadaf888d1a4a8d8aab31f330acbf8849728647c0d8359436504a1c0e55477",
+    "extracted/wp_qed_diff_rocq.ml": "dd4f213e751caaf46f792cf7b35e3436a006bda208e3d75b03ed428739dd6ad6",
+    "extracted/wp_qed_diff_rocq.mli": "1a293e145e8944a4eeff6eea249b95e78d3d5fcf27638c34720006b056ec1e38"
   },
   "exported_operations_count": 148,
   "verified_operations_count": 111,
@@ -476,7 +478,8 @@
     "WpQedApi.v": 5,
     "WpQedCompCertBridge.v": 41,
     "NegativeWitnesses.v": 68,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
   "lemmas_by_file": {
     "QedCore.v": 28,
@@ -487,9 +490,10 @@
     "WpQedApi.v": 0,
     "WpQedCompCertBridge.v": 21,
     "NegativeWitnesses.v": 0,
-    "Extract.v": 0
+    "Extract.v": 0,
+    "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 7124,
+  "rocq_loc_total": 7329,
   "rocq_loc_by_file": {
     "QedCore.v": 892,
     "WpArith.v": 432,
@@ -499,14 +503,17 @@
     "WpQedApi.v": 544,
     "WpQedCompCertBridge.v": 901,
     "NegativeWitnesses.v": 841,
-    "Extract.v": 682
+    "Extract.v": 566,
+    "ExtractDiff.v": 321
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/wp_qed_core_rocq.ml": 4303,
-    "extracted/wp_qed_core_rocq.mli": 1183
+    "extracted/wp_qed_core_rocq.ml": 1354,
+    "extracted/wp_qed_core_rocq.mli": 360,
+    "extracted/wp_qed_diff_rocq.ml": 4303,
+    "extracted/wp_qed_diff_rocq.mli": 1183
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -930,9 +937,23 @@
   "ocaml_compile_ok": true,
   "signature_check_ok": true,
   "smoke_test_ok": true,
+  "extraction_directives_identical": true,
+  "extraction_directive_count": 112,
+  "core_blocks_in_diff_module": {
+    "ml": 247,
+    "mli": 137
+  },
+  "core_blocks_alpha_renamed": {
+    "ml": 6,
+    "mli": 0
+  },
+  "frama_c_facing_operations": 27,
+  "diff_harness_operations": 151,
   "extracted_files": [
     "extracted/wp_qed_core_rocq.ml",
     "extracted/wp_qed_core_rocq.mli",
+    "extracted/wp_qed_diff_rocq.ml",
+    "extracted/wp_qed_diff_rocq.mli",
     "zarith_shim.ml",
     "float_shim.ml",
     "float_shim_stubs.c"
