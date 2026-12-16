@@ -138,6 +138,8 @@
           "cmd": ["frama-c", "bug_wprte_special_float.c", "-warn-special-float", "none", "-rte", "-rte-float-to-int", "-then", "-no-rte", "-warn-special-float", "non-finite", "@WP5", "-wp-rte", "-then", "-print"],
           "checks": [
             {"kind": "exit", "expect": 0},
+            {"kind": "contains", "text": "Proved goals: 2 / 2"},
+            {"kind": "contains", "text": "__retres = x + y;"},
             {"kind": "absent", "text": "is_nan_or_infinite"}
           ]
         },
@@ -145,6 +147,7 @@
           "cmd": ["frama-c", "bug_wprte_special_float.c", "-warn-special-float", "none", "-rte", "-rte-float-to-int", "-then", "-no-rte", "-warn-special-float", "non-finite", "-wp", "-wp-prover", "qed", "-wp-cache", "none"],
           "checks": [
             {"kind": "exit", "expect": 0},
+            {"kind": "contains", "text": "Proved goals: 2 / 2"},
             {"kind": "absent", "text": "Missing RTE guards"}
           ]
         }

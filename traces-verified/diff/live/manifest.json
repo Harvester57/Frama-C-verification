@@ -1,0 +1,413 @@
+{
+  "comment": "Live Frama-C reproducers, controls, and concrete C executions for the 6 CLI-reachable Traces_core defects (#72, #75, #76, #77, #80, #81). Defects #73, #74, #78, #79 are OCaml Eva__Traces_domain.D API-only.",
+  "defects": [
+    {
+      "id": "traces_base_is_included_drops_branch",
+      "github_issue": 72,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "-eva-no-traces-unroll-loop",
+            "-eva-msg-key",
+            "d-traces",
+            "-eva-traces-project",
+            "repro_72_base_is_included.c",
+            "-then-on",
+            "Eva.Traces_domain",
+            "-eva",
+            "-eva-domains",
+            "cvalue"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "g_x IN {0; 1; 2}"
+            },
+            {
+              "kind": "absent",
+              "text": "Assign: x = 3"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "-eva-msg-key",
+            "d-traces",
+            "repro_72_base_is_included.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "Assign: x = 3"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_72_base_is_included.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "stdout_eq",
+              "text": "g_x=3\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "traces_join_not_same_origin_crash",
+      "github_issue": 75,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains-function",
+            "traces:f",
+            "repro_75_not_same_origin.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 125
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error"
+            },
+            {
+              "kind": "contains",
+              "text": "traces_domain.ml"
+            },
+            {
+              "kind": "contains",
+              "text": "Assertion failed"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "repro_75_not_same_origin.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "2 functions analyzed (out of 2): 100% coverage."
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "traces_unify_loop_rec_divergence",
+      "github_issue": 76,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "-eva-unroll-recursive-calls",
+            "2",
+            "-eva-traces-unify-loop",
+            "-eva-widening-delay",
+            "1",
+            "repro_76_unify_loop_rec.c"
+          ],
+          "timeout_sec": 5,
+          "checks": [
+            {
+              "kind": "timeout"
+            },
+            {
+              "kind": "regex",
+              "pattern": "superposing up to|timeout|TIMEOUT"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "-eva-unroll-recursive-calls",
+            "2",
+            "-eva-widening-delay",
+            "1",
+            "repro_76_unify_loop_rec.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "2 functions analyzed (out of 2): 100% coverage."
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "traces_rec_call_scope_shadowing",
+      "github_issue": 77,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "-eva-unroll-recursive-calls",
+            "6",
+            "-eva-traces-project",
+            "repro_77_rec_scope_shadowing.c",
+            "-then-on",
+            "Eva.Traces_domain",
+            "-eva",
+            "-eva-domains",
+            "cvalue"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "assert \\initialized(&n);"
+            },
+            {
+              "kind": "contains",
+              "text": "NON TERMINATING FUNCTION"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "-eva-unroll-recursive-calls",
+            "6",
+            "repro_77_rec_scope_shadowing.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "g_res IN {120}"
+            },
+            {
+              "kind": "contains",
+              "text": "0 alarms generated by the analysis."
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_77_rec_scope_shadowing.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "stdout_eq",
+              "text": "g_res=120\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "traces_post_analysis_bottom_top_crash",
+      "github_issue": 80,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "-eva-traces-dot",
+            "repro_80_bot.dot",
+            "repro_80_post_bottom.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 4
+            },
+            {
+              "kind": "contains",
+              "text": "Plug-in eva aborted: internal error (The trace is Bottom can't generate code)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains-function",
+            "traces:f",
+            "-eva-traces-dot",
+            "repro_80_top.dot",
+            "repro_80_post_top.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 4
+            },
+            {
+              "kind": "contains",
+              "text": "Plug-in eva aborted: internal error (The trace is TOP can't generate code)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "-eva-traces-dot",
+            "ctl_80.dot",
+            "repro_80_post_top.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "2 functions analyzed (out of 2): 100% coverage."
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "traces_backward_epsilon_path",
+      "github_issue": 81,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "-eva-msg-key",
+            "d-traces",
+            "repro_81_backward_epsilon.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "83 -> join -> 80"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "-eva-msg-key",
+            "d-traces",
+            "ctl_81_backward_epsilon.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "1 function analyzed (out of 1): 100% coverage."
+            },
+            {
+              "kind": "absent",
+              "text": "83 -> join -> 80"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    }
+  ]
+}

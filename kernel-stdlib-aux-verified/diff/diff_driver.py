@@ -176,6 +176,10 @@ def check(spec: dict[str, Any], rc: int, out: str) -> bool:
         return rc != 0
     if kind == "exit_code":
         return rc == int(spec["code"])
+    if kind == "timeout":
+        return rc == 124
+    if kind == "regex":
+        return re.search(str(spec["pattern"]), out, flags=re.MULTILINE) is not None
     raise SystemExit(f"unknown check kind {kind}")
 
 
