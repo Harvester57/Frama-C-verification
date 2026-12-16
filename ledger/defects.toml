@@ -34,20 +34,20 @@
 # `diff/diff_driver.py`. Read by
 # tools/ledger/defects.py. A stage with no entry and no conventional list fails the build.
 
-# Read on 2026-12-12, in the three stages whose recorded replay gave no source file to `frama-c`.
+# Read on 2026-12-16, in the three stages whose recorded replay gave no source file to `frama-c`.
 # Each probe is loaded into `frama-c` and calls the kernel's own functions on one input per row.
 [stages.ival-verified.verdicts]
 computed_in = "diff/diff_probe.ml"
-blob = "4353afd5785f4770a7eae7c054fc7b577e8ed3385e5f83d0f279431e94a674ed"
+blob = "4bf8e6ad763e552a652e9a6fcbfcbafd6a43b06f59d595c12b0c3e597ce8af32"
 reading = """
-`check_bug` calls the kernel's `Int_interval` function on one input per row, tests that the result is well
-formed and tests it against a check written in the probe; a call that raises counts as not sound. The
-mark is that the kernel's result fails and that the results of both extracted cores pass, and the script
-passes only when the mark holds for every row."""
+`check_bug` calls the kernel's `Int_interval` or `Ival` function on one input per row, tests that the
+result is well formed and tests it against a check written in the probe; a call that raises counts as not
+sound. The mark is that the kernel's result fails and that the results of both extracted cores pass, and
+the script passes only when the mark holds for every row."""
 
 [stages.fval-verified.verdicts]
 computed_in = "diff/diff_probe.ml"
-blob = "80717780aed63892a67d2107ddf9ed4f44106d4c7200d1556025bdee9c6a0de8"
+blob = "5e07f3187a241bd1ba22b240807d215b1f03dec45ac68455bcb8d621250779aa"
 reading = """
 `check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed
 and tests it against a check written in the probe; a call that raises counts as not sound, and that is
@@ -57,10 +57,11 @@ for every row."""
 
 [stages.offsetmap-verified.verdicts]
 computed_in = "diff/diff_probe.ml"
-blob = "f86fe14c25f2e5e64e6cf5d5477d55aaf583503893026953fb4c9c6817bbcf9c"
+blob = "d084be20555b1b2f1e322206b4f6e7d00b5e0eb2af8cbc8d3d44f7ada666c0aa"
 reading = """
 Each row has a comparison of its own on what the kernel's `Cvalue.V_Offsetmap` or `V_Or_Uninitialized`
 function returns. `bug_paste_slice_bottom` records an exception raised by the kernel function;
+`bug_update_under_overlap` compares the kernel's result against `dst` for equality;
 `bug_v_or_uninit_widen` and `bug_update_itv_isotropic` judge the kernel's result with the inclusion test
 of the stage's own extracted core. The script passes only when the mark holds for every row."""
 
@@ -124,6 +125,36 @@ issue = 7
 reading = """
 #7 names `V_Offsetmap.update_itv_with_rem` at offsetmap.ml:1666 and 1683, skipping topification on
 weak isotropic writes. The row's description names the same function and the same two lines."""
+
+# Read on 2026-12-16, for the remaining probe rows of ival-verified and offsetmap-verified whose
+# reports carry no issue and whose ids do not appear in the issue bodies or catalog rows.
+[stages.ival-verified.issues.bug_complement_under]
+issue = 1
+reading = """
+#1 names `Int_interval.complement_under` (int_interval.ml:387-402) and the witness
+`complement_under 0 255 {-2}`, for which Frama-C returns `[-1..255]` (`-1 < 0`). The row's `op`
+is `complement_under` and its description is the same call on `[0..255] {-2}` returning `[-1..255]`."""
+
+[stages.ival-verified.issues.bug_backward_mult_int_left]
+issue = 3
+reading = """
+#3 names `Ival.backward_mult_int_left` (ival.ml:645) and the witness
+`backward_mult_int_left right=[-10..10] result=[1..10]`, for which Frama-C drops `x = -1`.
+The row's `op` is `backward_mult_int_left` and its description names the same witness and dropped `x = -1`."""
+
+[stages.offsetmap-verified.issues.bug_update_under_overlap]
+issue = 5
+reading = """
+#5 names `V_Offsetmap.update_under` (offsetmap.ml:1795, 1878-1889) on overlapping offsets
+`[0..64]0%4` with size `8`, overwriting `[0..71]` with topified `[--..--]`. The row's `op` is
+`om_update_under` and its description names the same overlapping offsets, size, and overwrite."""
+
+[stages.offsetmap-verified.issues.bug_v_or_uninit_widen]
+issue = 6
+reading = """
+#6 names `V_Or_Uninitialized.widen` (cvalue.ml:714-715) on `(C_uninit_noesc {0}) (C_init_noesc {1})`,
+taking `get_flags t2` alone and dropping `t1`'s uninitialized flag. The row's `op` is `vou_widen`
+and its description names the same call and dropped flag."""
 
 [stages.gauges-term-verified]
 skip = "No live Frama-C upstream defects; negative witnesses W1-W6 refute termination soundness traps on buggy models (stock Loop_analysis defects are already tracked under specialized-plugins-verified)."
