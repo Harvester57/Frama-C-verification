@@ -51,6 +51,108 @@
     "stale_ledger": []
    },
    "taken_on": "2026-12-16T00:46:53Z"
+  },
+  {
+   "commit": "ecd642f01380c6680f0ceb9e53d88ff4f29cfaadb162a3f486bb092d1a0a05d6",
+   "differential": {
+    "expected_failures": [
+     "engine-verified"
+    ],
+    "expected_stages": 49,
+    "extra_stages": [],
+    "kind": "differential",
+    "missing_stages": [],
+    "ok": true,
+    "passed": 48,
+    "replayed_stages": 49,
+    "stale_extractions": [],
+    "unexpected_failures": []
+   },
+   "elapsed_seconds": 1552.5,
+   "images": {
+    "differential": {
+     "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+     "name": "framac-dropin-src:local"
+    },
+    "proof": {
+     "id": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017",
+     "name": "frama-c-verification-track-b:local"
+    }
+   },
+   "mode": "local-offline",
+   "ok": true,
+   "proof": {
+    "expected_failures": [],
+    "expected_stages": 50,
+    "extra_stages": [],
+    "kind": "proof",
+    "missing_stages": [],
+    "ok": true,
+    "passed": 50,
+    "replayed_stages": 50,
+    "stale_extractions": [],
+    "unexpected_failures": []
+   },
+   "reproducibility": {
+    "class_a_total": 403,
+    "extraction_problems": [],
+    "ok": true,
+    "ratchet_passed": true,
+    "stale_docs": [],
+    "stale_ledger": []
+   },
+   "taken_on": "2026-12-16T01:52:08Z"
+  },
+  {
+   "commit": "ecd642f01380c6680f0ceb9e53d88ff4f29cfaadb162a3f486bb092d1a0a05d6",
+   "differential": {
+    "expected_failures": [
+     "engine-verified"
+    ],
+    "expected_stages": 49,
+    "extra_stages": [],
+    "kind": "differential",
+    "missing_stages": [],
+    "ok": true,
+    "passed": 48,
+    "replayed_stages": 49,
+    "stale_extractions": [],
+    "unexpected_failures": []
+   },
+   "elapsed_seconds": 1538.7,
+   "images": {
+    "differential": {
+     "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+     "name": "framac-dropin-src:local"
+    },
+    "proof": {
+     "id": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017",
+     "name": "frama-c-verification-track-b:local"
+    }
+   },
+   "mode": "local-offline",
+   "ok": true,
+   "proof": {
+    "expected_failures": [],
+    "expected_stages": 50,
+    "extra_stages": [],
+    "kind": "proof",
+    "missing_stages": [],
+    "ok": true,
+    "passed": 50,
+    "replayed_stages": 50,
+    "stale_extractions": [],
+    "unexpected_failures": []
+   },
+   "reproducibility": {
+    "class_a_total": 403,
+    "extraction_problems": [],
+    "ok": true,
+    "ratchet_passed": true,
+    "stale_docs": [],
+    "stale_ledger": []
+   },
+   "taken_on": "2026-12-16T02:17:47Z"
   }
  ]
 }
