@@ -27,86 +27,139 @@
    "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 0,
-    "B": 0,
-    "C": 14,
+    "A2": 2,
+    "B": 12,
+    "C": 0,
     "D": 0,
     "unmeasured": 0
    },
    "counted_under_another_name": 0,
    "has_differential_report": true,
-   "in_the_fork": false,
-   "modules": [],
+   "in_the_fork": true,
+   "modules": [
+    {
+     "directory": "plugins/verified_eva_domains/cores",
+     "files_are_those_measured": true,
+     "functions": 60,
+     "functions_called": 14,
+     "instrumented": true,
+     "library": "frama_c_verified_eva_cores",
+     "module": "gauges_term_core_rocq",
+     "values": 0
+    }
+   ],
    "operations": {
     "api_term_cg_is_acyclic": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 2
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_term_cg_recursive_nodes": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 2
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_term_classify_loop": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 12
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_term_emit_loop_variant": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 6
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_term_eval_function": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 8
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: constant_arguments (1); 1 of 1 calling values have a result not derived from it"
     },
     "api_term_extract_iter_bound": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 115
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_term_extract_loop_bound": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 33
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_term_join_verdict": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 7
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_term_merge_bound": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 60
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_term_verdict_bound": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 18
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_term_verdict_is_terminates": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 28
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_term_wto_heads": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 8
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_term_wto_is_well_formed": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 8
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_term_wto_max_steps": {
-     "class": "C",
-     "reason": "absent",
-     "why": "the fork holds no module of this stage"
+     "calls": {
+      "analysis_verified_domain": 4
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     }
    },
    "single_input": 0,

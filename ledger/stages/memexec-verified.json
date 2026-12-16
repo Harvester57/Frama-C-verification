@@ -110,7 +110,7 @@
      "calls": {
       "analysis_default": 5734,
       "analysis_test_module": 536,
-      "analysis_verified_domain": 409
+      "analysis_verified_domain": 416
      },
      "class": "B",
      "reason": "hand_written_beside",

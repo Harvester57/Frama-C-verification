@@ -73,7 +73,7 @@
      "calls": {
       "analysis_default": 11958,
       "analysis_test_module": 1076,
-      "analysis_verified_domain": 797
+      "analysis_verified_domain": 813
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -302,7 +302,7 @@
     },
     "api_tz_add_hc": {
      "calls": {
-      "analysis_verified_domain": 2453
+      "analysis_verified_domain": 2442
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -335,7 +335,7 @@
     },
     "insert_itv": {
      "calls": {
-      "analysis_verified_domain": 3653
+      "analysis_verified_domain": 3443
      },
      "class": "B",
      "reason": "hand_written_beside",

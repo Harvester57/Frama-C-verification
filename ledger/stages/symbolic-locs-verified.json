@@ -249,7 +249,7 @@
     },
     "api_zone_of_bit_entries": {
      "calls": {
-      "analysis_verified_domain": 1537
+      "analysis_verified_domain": 1518
      },
      "class": "A2",
      "reason": "opt_in_callers",

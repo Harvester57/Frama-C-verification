@@ -143,7 +143,7 @@
      "calls": {
       "analysis_default": 3012,
       "analysis_test_module": 364,
-      "analysis_verified_domain": 215
+      "analysis_verified_domain": 217
      },
      "class": "B",
      "reason": "hand_written_beside",

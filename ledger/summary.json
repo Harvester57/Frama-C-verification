@@ -3052,12 +3052,12 @@
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "liveness": {
-  "called_not_exported": 85,
+  "called_not_exported": 91,
   "classes": {
    "A1": 279,
-   "A2": 157,
-   "B": 350,
-   "C": 1424,
+   "A2": 159,
+   "B": 363,
+   "C": 1409,
    "D": 0,
    "unmeasured": 140
   },
@@ -3081,7 +3081,7 @@
       "realworld_total": 3,
       "showcase_total": 5
      },
-     "image": "sha256:adac495f1e88a43c25d21142444e738e17b410731bb2b1a49c6d56b1b8a49bf5",
+     "image": "sha256:c8811dca07bb96138ec171e15e3b64515f5c32e9acf4dbf96e10412437b25464",
      "left_out_as_timings": [
       "ccomp_median_ms",
       "ccomp_qemu_median_ms",
@@ -3127,11 +3127,7 @@
     "loaded_code": "any other frama-c process loading OCaml code from the command line (a probe)",
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
-   "second_run": {
-    "call_counts_differing": 53,
-    "functions_compared": 12272,
-    "taken_on": "2026-12-16"
-   },
+   "second_run": null,
    "suites": {
     "fc_certc": {
      "distinct_command_lines": {
@@ -3151,19 +3147,19 @@
      "distinct_command_lines": {
       "analysis_default": 835,
       "analysis_test_module": 0,
-      "analysis_verified_domain": 215,
+      "analysis_verified_domain": 217,
       "loaded_code": 41,
       "other": 195
      },
      "executables": {
-      "frama-c": 1281,
+      "frama-c": 1283,
       "glue_upgrade_probe.exe": 1,
       "hptmap_kernel_suite.exe": 1,
       "rte_wp_glue_probe.exe": 1,
       "v4_v6_engine_glue_probe.exe": 1,
       "v7_apron_probe.exe": 1
      },
-     "files": 10962,
+     "files": 10982,
      "unreadable_files_or_lines": 0
     },
     "ptests": {
@@ -3187,31 +3183,31 @@
    "totals": {
     "directories": 14,
     "directories_instrumented": 14,
-    "functions": 12272,
+    "functions": 12332,
     "functions_called_in_a_default_analysis": 655,
-    "functions_called_in_an_analysis": 871,
+    "functions_called_in_an_analysis": 892,
     "functions_called_in_an_analysis_only_with_a_test_module": 12,
     "functions_called_in_an_analysis_with_one_input": 64,
     "functions_called_only_by_loaded_code_or_other": 243,
-    "functions_called_only_with_a_verified_domain": 204,
-    "functions_never_called": 11158,
+    "functions_called_only_with_a_verified_domain": 225,
+    "functions_never_called": 11197,
     "functions_not_instrumented": 0,
-    "modules": 51,
+    "modules": 52,
     "values": 756,
-    "values_in_nested_modules": 1330
+    "values_in_nested_modules": 1331
    },
    "upstream_test_files_naming_extracted_code": []
   },
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "f21e4434d4b0d0ded21f8ca36e193683a1e022a7",
-    "origin_verified_main": "f21e4434d4b0d0ded21f8ca36e193683a1e022a7",
+    "commit": "f7bc386044c47322935410713d708a55139738bc",
+    "origin_verified_main": "f7bc386044c47322935410713d708a55139738bc",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "f21e4434d4b0d0ded21f8ca36e193683a1e022a7",
-    "origin_verified_main": "f21e4434d4b0d0ded21f8ca36e193683a1e022a7",
+    "commit": "f7bc386044c47322935410713d708a55139738bc",
+    "origin_verified_main": "f7bc386044c47322935410713d708a55139738bc",
     "tracked_changes": 0
    }
   },
@@ -3220,28 +3216,28 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "5f4b1fd9f06a7bc5b85208de57049b303a8529313fc116c19b829af9c52c5b9c",
+  "manifest_digest": "9f31cf40ddfa2975717fd51f301d9885c4852ac8b706d361004be94f2b6e4e35",
   "measured": true,
   "reasons": {
    "A1": {
     "default": 279
    },
    "A2": {
-    "opt_in_callers": 157
+    "opt_in_callers": 159
    },
    "B": {
-    "hand_written_beside": 350
+    "hand_written_beside": 363
    },
    "C": {
-    "absent": 95,
-    "not_called": 1329
+    "absent": 81,
+    "not_called": 1328
    },
    "unmeasured": {
     "constant": 140
    }
   },
   "single_input": 57,
-  "stages_in_the_fork": 48,
+  "stages_in_the_fork": 49,
   "stages_stale": [],
   "taken_on": {
    "coverage": "2026-12-16",
@@ -3250,19 +3246,19 @@
   "upstream_models_called": 0,
   "wiring": {
    "inputs": {
-    "hand_written_sources": 910,
+    "hand_written_sources": 911,
     "manifest_files_by_kind": {
-     "adapter": 13,
+     "adapter": 14,
      "audited_shim": 17,
-     "extracted_core": 102,
+     "extracted_core": 104,
      "fc_certc_tool": 7
     },
     "sources_by_origin": {
-     "added": 40,
+     "added": 41,
      "patched": 237,
      "upstream": 633
     },
-    "typed_trees_read": 1031,
+    "typed_trees_read": 1033,
     "unreadable": []
    },
    "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
@@ -3282,12 +3278,12 @@
     "unit_argument": "a call to an extracted function whose only argument is `()`"
    },
    "totals": {
-    "call_sites": 1205,
-    "extracted_functions_applied": 988,
-    "extracted_values_named": 1090,
-    "flagged_sites": 0,
+    "call_sites": 1240,
+    "extracted_functions_applied": 1008,
+    "extracted_values_named": 1111,
+    "flagged_sites": 1,
     "flagged_sites_by_rule": {
-     "constant_arguments": 0,
+     "constant_arguments": 1,
      "constant_probe": 0,
      "dummy_identifier": 0,
      "identical_arms": 0,
@@ -3301,12 +3297,12 @@
      "synthetic_arguments": 0,
      "unit_argument": 0
     },
-    "functions_with_a_flagged_site": 0,
+    "functions_with_a_flagged_site": 1,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1379,
-    "values_calling_an_extracted_function": 916,
-    "values_returning_only_core_results": 532,
-    "values_with_a_native_result": 384
+    "references": 1419,
+    "values_calling_an_extracted_function": 922,
+    "values_returning_only_core_results": 533,
+    "values_with_a_native_result": 389
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
@@ -3314,9 +3310,9 @@
  "operations": {
   "liveness_class": {
    "A1": 279,
-   "A2": 157,
-   "B": 350,
-   "C": 1424,
+   "A2": 159,
+   "B": 363,
+   "C": 1409,
    "D": 0,
    "unmeasured": 140
   },
