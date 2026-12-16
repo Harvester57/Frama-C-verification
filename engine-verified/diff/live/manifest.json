@@ -1,0 +1,94 @@
+{
+  "comment": "Live Frama-C reproducer, control, and concrete C execution for Engine_core CLI defect #11. bug_alarmset_combine_noncanonical is OCaml API-only (Eva__Alarmset.combine).",
+  "defects": [
+    {
+      "id": "bug_stale_status_after_tuning_revert",
+      "github_issue": 11,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-main",
+            "m1",
+            "repro_stale_status.c",
+            "-then",
+            "-eva-slevel",
+            "40",
+            "-then",
+            "-eva-slevel",
+            "0",
+            "-then",
+            "-main",
+            "m2",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Dead ] Assertion (\"repro_stale_status.c\", line 15)"
+            },
+            {
+              "kind": "contains",
+              "text": "[Unreachable] Unreachable program point (\"repro_stale_status.c\", line 15)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-main",
+            "m1",
+            "repro_stale_status.c",
+            "-then",
+            "-main",
+            "m2",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ - ] Assertion (\"repro_stale_status.c\", line 15)"
+            },
+            {
+              "kind": "contains",
+              "text": "1 To be validated"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_stale_status.c",
+          "defines": [
+            "REPRO_CONCRETE"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "concrete: assertion i != 3 fails in f for x = 3"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

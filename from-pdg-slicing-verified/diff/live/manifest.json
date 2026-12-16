@@ -786,6 +786,10 @@
               "expect": 0
             },
             {
+              "kind": "stdout_contains",
+              "text": "void main(void)"
+            },
+            {
               "kind": "stdout_not_contains",
               "text": "x = 42;"
             }
@@ -856,6 +860,14 @@
               "expect": 0
             },
             {
+              "kind": "stdout_contains",
+              "text": "[impact] impacted statements of stmt(s) 6 are:"
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "callee();"
+            },
+            {
               "kind": "stdout_not_contains",
               "text": "G = 1;"
             }
@@ -901,6 +913,14 @@
             {
               "kind": "exit",
               "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "[impact] impacted statements of stmt(s) 6 are:"
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "[impact] analysis done"
             },
             {
               "kind": "stdout_not_contains",

@@ -1,0 +1,944 @@
+{
+  "comment": "Live Frama-C reproducers, controls, and concrete C executions for KernelSpec_core CLI defects (10 of 11; bug_false_reachable_dead #215 is OCaml Property_status API-only).",
+  "wp_common": [
+    "-wp-cache",
+    "none"
+  ],
+  "defects": [
+    {
+      "id": "bug_callsite_fptr_proxy",
+      "github_issue": 214,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_callsite_fptr_proxy.c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Pre-condition 'Pos'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "ctrl_callsite_fptr_proxy.c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "tried with Call Preconditions."
+            },
+            {
+              "kind": "absent",
+              "text": "[ Valid ] Pre-condition 'Pos'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_callsite_fptr_proxy.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "f entered with x=-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_classify_invalid_under_hyp",
+      "github_issue": 213,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_classify_invalid_under_hyp.c",
+            "-eva",
+            "-then",
+            "-report",
+            "-then",
+            "-report-classify",
+            "-report-exit"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Alarm ] Assertion 'P'"
+            },
+            {
+              "kind": "contains",
+              "text": "[report] Classification"
+            },
+            {
+              "kind": "absent",
+              "text": "main_assert_P"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "ctrl_classify_invalid_under_hyp.c",
+            "-eva",
+            "-then",
+            "-report",
+            "-then",
+            "-report-classify",
+            "-report-exit"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[REVIEW:unclassified.unknown] main_assert_P"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_classify_invalid_under_hyp.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 5
+            },
+            {
+              "kind": "contains",
+              "text": "x=5 P=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_cycle_memo_order",
+      "github_issue": 212,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_cycle_memo_order.c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'D'"
+            },
+            {
+              "kind": "contains",
+              "text": "[ - ] Assertion 'C'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "ctrl_cycle_memo_order.c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'D'"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'C'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_cycle_memo_order.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "D=1"
+            },
+            {
+              "kind": "contains",
+              "text": "D=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_ghost_builtin_write",
+      "github_issue": 222,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_ghost_builtin_write.c",
+            "-machdep",
+            "gcc_x86_64",
+            "-wp",
+            "-wp-rte",
+            "-wp-prover",
+            "alt-ergo,z3",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-wp-fct",
+            "main",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'X1'"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'rte,division_by_zero'"
+            },
+            {
+              "kind": "absent",
+              "text": "ghost:bad-use"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "ctrl_ghost_builtin_write.c",
+            "-machdep",
+            "gcc_x86_64",
+            "-wp",
+            "-wp-rte",
+            "-wp-prover",
+            "alt-ergo,z3",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-wp-fct",
+            "main",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'X1'"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'rte,division_by_zero'"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_ghost_nonterm_call",
+      "github_issue": 223,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_ghost_nonterm_call.c",
+            "-machdep",
+            "gcc_x86_64",
+            "-eva",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "NON TERMINATING FUNCTION"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Dead ] Assertion 'NZ'"
+            },
+            {
+              "kind": "absent",
+              "text": "division_by_zero"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "ctrl_ghost_nonterm_call.c",
+            "-machdep",
+            "gcc_x86_64",
+            "-eva",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 1
+            },
+            {
+              "kind": "contains",
+              "text": "Ghost code breaks CFG"
+            },
+            {
+              "kind": "contains",
+              "text": "invalid user input"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_reduc_congruence_negative",
+      "github_issue": 226,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_reduc_congruence_negative.c",
+            "-eva",
+            "-reduc",
+            "-then",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-par",
+            "1",
+            "-wp-prop=I1",
+            "-then",
+            "-report",
+            "-then",
+            "-print",
+            "-no-unicode"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "x % 4 == 1;"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Check 'I1'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "ctrl_reduc_congruence_negative.c",
+            "-eva",
+            "-reduc",
+            "-then",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-par",
+            "1",
+            "-wp-prop=P4",
+            "-then",
+            "-report",
+            "-then",
+            "-print",
+            "-no-unicode"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "x % 4 == 1;"
+            },
+            {
+              "kind": "contains",
+              "text": "[ - ] Check 'P4'"
+            },
+            {
+              "kind": "absent",
+              "text": "[ Valid ] Check 'P4'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_reduc_congruence_negative.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 10
+            },
+            {
+              "kind": "contains",
+              "text": "y=-399 y%4=-3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_reduc_float_bound_inward",
+      "github_issue": 225,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_reduc_float_bound_inward.c",
+            "-eva",
+            "-reduc",
+            "-reduc-gen-annot",
+            "all",
+            "-then",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-prop",
+            "B1",
+            "-wp-timeout",
+            "10",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report",
+            "-then",
+            "-print",
+            "-no-unicode"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "x <= 0.333333333333;"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Check 'B1'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_reduc_float_bound_inward_rte.c",
+            "-eva",
+            "-reduc",
+            "-reduc-gen-annot",
+            "all",
+            "-then",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "10",
+            "-wp-par",
+            "1",
+            "-wp-prop=Eva",
+            "-then",
+            "-report",
+            "-then",
+            "-print",
+            "-no-unicode"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "big <= 1e+308;"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'Eva,division_by_zero'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "ctrl_reduc_float_bound_inward.c",
+            "-eva",
+            "-then",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-prop",
+            "B1",
+            "-wp-timeout",
+            "10",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ - ] Check 'B1'"
+            },
+            {
+              "kind": "absent",
+              "text": "[ Valid ] Check 'B1'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_reduc_float_bound_inward.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 10
+            },
+            {
+              "kind": "contains",
+              "text": "(x<=0.333333333333)=0"
+            },
+            {
+              "kind": "contains",
+              "text": "B1=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_reduc_nan_false",
+      "github_issue": 224,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_reduc_nan_false.c",
+            "-warn-special-float",
+            "none",
+            "-eva",
+            "-reduc",
+            "-reduc-gen-annot",
+            "all",
+            "-then",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-wp-prop",
+            "A3",
+            "-then",
+            "-report",
+            "-then",
+            "-print",
+            "-no-unicode"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "assert Reduc: \\false;"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'Reduc' (generated by Reduction)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "ctrl_reduc_nan_false.c",
+            "-warn-special-float",
+            "none",
+            "-eva",
+            "-then",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-wp-prop",
+            "A3",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Alarm ] Assertion 'A3'"
+            },
+            {
+              "kind": "absent",
+              "text": "Assertion 'Reduc'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_reduc_nan_false.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 10
+            },
+            {
+              "kind": "contains",
+              "text": "A3=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design_asm_memory_clobber",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_asm_memory_clobber.c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report",
+            "-then",
+            "-print",
+            "-no-unicode"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "Assuming no side effects beyond those mentioned in operands"
+            },
+            {
+              "kind": "contains",
+              "text": "/*@ assigns \\nothing; */"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Partial ] Assertion 'X0'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "ctrl_asm_memory_clobber.c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report",
+            "-then",
+            "-print",
+            "-no-unicode"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "assigns *(p + (..));"
+            },
+            {
+              "kind": "contains",
+              "text": "[ - ] Assertion 'X0'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_asm_memory_clobber.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "x=5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design_infer_assigns_ptr_to_ptr",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "bug_infer_assigns_ptr_to_ptr.c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report",
+            "-then",
+            "-print",
+            "-no-unicode"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "assigns \\nothing; */ void f_pp(int **pp);"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'A'"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Valid ] Assertion 'G'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "ctrl_infer_assigns_ptr_to_ptr.c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report",
+            "-then",
+            "-print",
+            "-no-unicode"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "assigns *p;"
+            },
+            {
+              "kind": "contains",
+              "text": "[ - ] Assertion 'A'"
+            },
+            {
+              "kind": "absent",
+              "text": "[ Valid ] Assertion 'A'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "bug_infer_assigns_ptr_to_ptr.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "a=2 p_is_&a=0"
+            },
+            {
+              "kind": "contains",
+              "text": "g=2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
