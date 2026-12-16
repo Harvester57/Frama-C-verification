@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Unified Track B base image: Rocq 9.2.0 + rocq-stdlib 9.2.0 + Flocq 4.2.2 + CompCert 3.18 + OCaml 5.5 + Zarith 1.14.
+# Unified Track B base image: Rocq 9.2.1 + rocq-stdlib 9.2.0 + Flocq 4.2.2 + CompCert 3.18 + OCaml 5.5 + Zarith 1.14.
 #
 # Published to GHCR as ghcr.io/harvester57/frama-c-verification-track-b:latest by
 # .github/workflows/track-b-base.yml. All 52 */docker/Dockerfile.rocq files layer
@@ -18,11 +18,14 @@ RUN sudo apt-get update \
         gcc \
     && sudo rm -rf /var/lib/apt/lists/*
 
-RUN opam repo add rocq-released https://rocq-prover.org/opam/released \
+ARG OPAM_REPO_COMMIT=09c2a52c9d3a0e893ae8e4f50c68a41f6cb1896c
+RUN git -C /home/opam/opam-repository fetch --depth=1 origin "${OPAM_REPO_COMMIT}" \
+    && git -C /home/opam/opam-repository checkout -B master "${OPAM_REPO_COMMIT}" \
+    && opam repo add rocq-released https://rocq-prover.org/opam/released \
     && opam update \
     && opam install -y --confirm-level=unsafe-yes -j "$(nproc)" \
-        rocq-core.9.2.0 \
-        coq-core.9.2.0 \
+        rocq-core.9.2.1 \
+        coq-core.9.2.1 \
         rocq-stdlib.9.2.0 \
         coq-flocq.4.2.2 \
         coq-compcert.3.18 \
@@ -35,6 +38,6 @@ ENV OPAM_SWITCH_PREFIX="/home/opam/.opam/5.5" \
     PATH="/home/opam/.opam/5.5/bin:${PATH}"
 
 LABEL org.opencontainers.image.source="https://github.com/Harvester57/Frama-C-verification" \
-      org.opencontainers.image.description="Unified Track B Rocq 9.2.0 + Flocq 4.2.2 + CompCert 3.18 + OCaml 5.5 + Zarith 1.14 base image"
+      org.opencontainers.image.description="Unified Track B Rocq 9.2.1 + Flocq 4.2.2 + CompCert 3.18 + OCaml 5.5 + Zarith 1.14 base image"
 
 WORKDIR /work

@@ -203,8 +203,8 @@ def test_unified_track_b_base_and_thin_shims() -> None:
     base_df = (root / "docker" / "track-b-base" / "Dockerfile").read_text(encoding="utf-8")
     for pinned in (
         "ocaml/opam:debian-13-ocaml-5.5@",
-        "rocq-core.9.2.0",
-        "coq-core.9.2.0",
+        "rocq-core.9.2.1",
+        "coq-core.9.2.1",
         "rocq-stdlib.9.2.0",
         "coq-flocq.4.2.2",
         "coq-compcert.3.18",

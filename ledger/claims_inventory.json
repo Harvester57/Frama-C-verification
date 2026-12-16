@@ -6555,12 +6555,6 @@
    "source": "ledger/live_coverage.json",
    "value": 12272
   },
-  "liveness.coverage.functions_not_instrumented": {
-   "formula": "functions of a directory no run instrumented",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 664
-  },
   "liveness.coverage.image": {
    "formula": "first digits of `image`",
    "kind": "relayed",
@@ -6589,19 +6583,31 @@
    "formula": "functions whose raw call counts differ between the two runs",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 54
+   "value": 53
   },
   "liveness.coverage.second_run.functions_compared": {
    "formula": "functions compared between the two runs",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 11608
+   "value": 12272
   },
   "liveness.coverage.sections_identical": {
    "formula": "sections of the fork assessment whose tallies equal those of the uninstrumented build",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": 19
+  },
+  "liveness.coverage.suite.fc_certc": {
+   "formula": "`suites.<name>.distinct_command_lines`: processes by kind, as the collector reads their command line",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": {
+    "analysis_default": 0,
+    "analysis_test_module": 0,
+    "analysis_verified_domain": 0,
+    "loaded_code": 0,
+    "other": 41
+   }
   },
   "liveness.coverage.suite.harness": {
    "formula": "`suites.<name>.distinct_command_lines`: processes by kind, as the collector reads their command line",

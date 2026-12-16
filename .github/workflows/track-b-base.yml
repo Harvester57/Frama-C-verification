@@ -1,7 +1,7 @@
 name: Track B Base Image
 
 # Builds and publishes the unified Track B verification image
-# (Rocq 9.2.0 + rocq-stdlib 9.2.0 + Flocq 4.2.2 + CompCert 3.18 + OCaml 5.5 + Zarith 1.14)
+# (Rocq 9.2.1 + rocq-stdlib 9.2.0 + Flocq 4.2.2 + CompCert 3.18 + OCaml 5.5 + Zarith 1.14)
 # to GHCR so scheduled multi-stage proof replays share one image instead of 50 per-stage builds.
 
 on:
@@ -74,7 +74,7 @@ jobs:
           file: docker/track-b-base/Dockerfile
           tags: |
             ${{ steps.meta.outputs.image_repo }}:latest
-            ${{ steps.meta.outputs.image_repo }}:rocq-9.2.0-compcert-3.18
+            ${{ steps.meta.outputs.image_repo }}:rocq-9.2.1-compcert-3.18
             ${{ steps.meta.outputs.image_repo }}:sha-${{ steps.meta.outputs.short_sha }}
           load: true
           push: false
@@ -126,7 +126,7 @@ jobs:
           SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
         run: |
           set -euo pipefail
-          for tag in "latest" "rocq-9.2.0-compcert-3.18" "sha-${SHORT_SHA}"; do
+          for tag in "latest" "rocq-9.2.1-compcert-3.18" "sha-${SHORT_SHA}"; do
             docker push "${IMAGE_REPO}:${tag}"
           done
 
@@ -145,7 +145,7 @@ jobs:
             echo "| Field | Value |"
             echo "| :--- | :--- |"
             echo "| Repository | \`${IMAGE_REPO}\` |"
-            echo "| Tags | \`:latest\`, \`:rocq-9.2.0-compcert-3.18\`, \`:sha-${SHORT_SHA}\` |"
+            echo "| Tags | \`:latest\`, \`:rocq-9.2.1-compcert-3.18\`, \`:sha-${SHORT_SHA}\` |"
             echo "| Image Size | ${SIZE} |"
             echo "| Image ID | \`${IMG_ID}\` |"
             echo "| Remaining Runner Disk | ${AVAIL} |"
