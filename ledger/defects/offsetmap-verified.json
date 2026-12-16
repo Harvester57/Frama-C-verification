@@ -10,9 +10,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-15, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_paste_slice_bottom",
    "impact": null,
@@ -92,9 +92,9 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-15, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_update_itv_isotropic",
    "impact": "soundness",
@@ -180,14 +180,14 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-15, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_update_under_overlap",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 5,
+   "issue_source": "adapter",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -231,8 +231,12 @@
    "stage_script_calls": [],
    "title": "update_under on overlapping offsets [0..64]0%4 size=8 topifies and overwrites dst with [--..--] instead of leaving dst unchanged",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "unconfirmed",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -252,14 +256,14 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-15, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_v_or_uninit_widen",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 6,
+   "issue_source": "adapter",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -303,8 +307,12 @@
    "stage_script_calls": [],
    "title": "V_Or_Uninitialized.widen (C_uninit_noesc {0}) (C_init_noesc {1}) takes get_flags t2 only and drops t1's uninitialized flag",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "unconfirmed",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -332,11 +340,15 @@
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
+  "marks": {
+   "computed_in": "offsetmap-verified/diff/diff_probe.ml",
+   "reading": "Each row has a comparison of its own on what the kernel's `Cvalue.V_Offsetmap` or `V_Or_Uninitialized` function returns. `bug_paste_slice_bottom` records an exception raised by the kernel function; `bug_update_under_overlap` compares the kernel's result against `dst` for equality; `bug_v_or_uninit_widen` and `bug_update_itv_isotropic` judge the kernel's result with the inclusion test of the stage's own extracted core. The script passes only when the mark holds for every row."
+  },
   "recorded": true,
   "runs_no_frama_c_on_a_source_file": true,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-15",
-  "verdicts_computed_by_the_run": false
+  "verdicts_computed_by_the_run": true
  }
 }

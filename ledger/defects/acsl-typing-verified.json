@@ -436,7 +436,7 @@
     },
     {
      "case": "row-238-acsl-typing-bug_constfold_div_mod_euclid",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -958,7 +958,7 @@
     },
     {
      "case": "row-241-acsl-typing-bug_inductive_positivity_ite_xor",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1967,7 +1967,7 @@
     },
     {
      "case": "row-236-acsl-typing-bug_numeric_coerce_inexact_literal",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2253,7 +2253,7 @@
     },
     {
      "case": "row-242-acsl-typing-bug_ptr_minus_incompatible",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2807,7 +2807,7 @@
     },
     {
      "case": "row-237-acsl-typing-bug_pxor_true",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3077,7 +3077,7 @@
     },
     {
      "case": "row-239-acsl-typing-bug_same_behavior_allocation",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],

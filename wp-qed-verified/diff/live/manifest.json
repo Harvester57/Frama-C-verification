@@ -1970,6 +1970,38 @@
         }
       ],
       "exec": []
+    },
+    {
+      "id": "bug_qed_acst_aset_eq",
+      "github_issue": 154,
+      "summary": "OCaml Qed/WP internal API-only (non-CLI)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_qed_consequence_or_imply",
+      "github_issue": 155,
+      "summary": "OCaml Qed/WP internal API-only (non-CLI)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_qed_acst_subst_alpha",
+      "github_issue": 156,
+      "summary": "OCaml Qed/WP internal API-only (non-CLI)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_cint_bittest_neg_k",
+      "github_issue": 159,
+      "summary": "OCaml Qed/WP internal API-only (non-CLI)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
     }
   ]
 }

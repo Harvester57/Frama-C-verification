@@ -21,11 +21,76 @@
     ],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "enum E f4(double d) { enum E __retres; __retres = (enum E)d; return __retres; }"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "float_to_int"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "a6478fb9ed97fdbc910c3d8231e8567f92010f070482bd00b25923b4385c341d",
+      "limit_seconds": 300,
+      "output_sha256": "f940548d33229de9f916f37412018d895b7cbd97285356011ef8c583023d4726",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -no-unicode bug_f2i_enum_dst.c -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assert rte: float_to_int: d < 4294967296;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assert rte: float_to_int: -1 < d;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4c17107e7f970ca85b74b001f5033f5881f78c0e0a64bd33d6b4ec49e00b4e02",
+      "limit_seconds": 300,
+      "output_sha256": "420485870f8a9feea40b6c042b3a5ee9309bc4c6599dbfabb0d19545d90e238f",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -no-unicode ctrl_f2i_enum_dst.c -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_f2i_enum_dst",
    "impact": "soundness",
    "issue": 193,
@@ -34,36 +99,66 @@
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "bug_f2i_enum_dst.c",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "enum E f4(double d) { enum E __retres; __retres = (enum E)d; return __retres; }"
+       },
+       {
+        "kind": "absent",
+        "text": "float_to_int"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/bug_f2i_enum_dst.c"
+       "bug_f2i_enum_dst.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "a6478fb9ed97fdbc910c3d8231e8567f92010f070482bd00b25923b4385c341d",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "live/bug_f2i_enum_dst.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode bug_f2i_enum_dst.c -print"
      },
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "ctrl_f2i_enum_dst.c",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "assert rte: float_to_int: d < 4294967296;"
+       },
+       {
+        "kind": "contains",
+        "text": "assert rte: float_to_int: -1 < d;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/ctrl_f2i_enum_dst.c"
+       "ctrl_f2i_enum_dst.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "4c17107e7f970ca85b74b001f5033f5881f78c0e0a64bd33d6b4ec49e00b4e02",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "control",
-      "source": "report",
-      "text": "live/ctrl_f2i_enum_dst.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode ctrl_f2i_enum_dst.c -print"
      }
     ],
     "exec": [],
@@ -78,6 +173,14 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
     {
      "case": "193-enum",
      "date": "2026-12-13",
@@ -107,35 +210,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_f2i_enum_dst.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_f2i_enum_dst.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -166,71 +246,227 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-194-rte-bug_f2i_real_arith_pred"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assert rte: float_to_int: a + 64.0f < 2147483648;"
+       },
+       {
+        "kind": "all_proved",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Assertion 'rte,float_to_int'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "389acab04b7ea9e27276da7a89cdf41c2bb6c6cedff2e2b10753fa8e6a478102",
+      "limit_seconds": 300,
+      "output_sha256": "5d5a8b3fbe4492b5bb76e6cbbf03491a14d890ad104d2fd7c205a7b38bfb0f8f",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __retres = (int)(a + 64.0f);",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -no-unicode repro_f2i_real_arith_pred_wp.c -print -then -wp -wp-prover qed,alt-ergo -wp-cache none -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assert rte: float_to_int: t < 2147483648;"
+       },
+       {
+        "kind": "not_all_proved",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Assertion 'rte,float_to_int'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "7ab41dfc3b6867ded432e756f470ddaa850503a812d378f26320a29d091a5762",
+      "limit_seconds": 300,
+      "output_sha256": "541400baeb5acc0863b2e90a3435152eb8fd809207787050239f4d4f0d541491",
+      "role": "control",
+      "seconds": 2.8,
+      "tail": [
+       "  __retres = (int)t;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -no-unicode ctrl_f2i_real_arith_pred_wp.c -print -then -wp -wp-prover qed,alt-ergo -wp-cache none -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "8ed61a5f874815fd7a40d97e721b82999000a7ab151a62376f0a6166192dd166"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "8ed61a5f874815fd7a40d97e721b82999000a7ab151a62376f0a6166192dd166"
+       }
+      },
+      "file": "exec_f2i_real_arith_pred.c",
+      "inputs_sha256": "8b284e0a8acf1eb07d73b7e083b58c620caec8b2d6690a5c59334ba29fbbe3b6"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_f2i_real_arith_pred",
-   "impact": null,
+   "impact": "soundness",
    "issue": 194,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "repro_f2i_real_arith_pred_wp.c",
+       "-print",
+       "-then",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-cache",
+       "none",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "assert rte: float_to_int: a + 64.0f < 2147483648;"
+       },
+       {
+        "kind": "all_proved"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Assertion 'rte,float_to_int'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/bug_f2i_real_arith_pred.c"
+       "repro_f2i_real_arith_pred_wp.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "389acab04b7ea9e27276da7a89cdf41c2bb6c6cedff2e2b10753fa8e6a478102",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "live/bug_f2i_real_arith_pred.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode repro_f2i_real_arith_pred_wp.c -print -then -wp -wp-prover qed,alt-ergo -wp-cache none -then -report"
      },
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "ctrl_f2i_real_arith_pred_wp.c",
+       "-print",
+       "-then",
+       "-wp",
+       "-wp-prover",
+       "qed,alt-ergo",
+       "-wp-cache",
+       "none",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "assert rte: float_to_int: t < 2147483648;"
+       },
+       {
+        "kind": "not_all_proved"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Assertion 'rte,float_to_int'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/bug_f2i_real_arith_pred_ll.c"
+       "ctrl_f2i_real_arith_pred_wp.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "7ab41dfc3b6867ded432e756f470ddaa850503a812d378f26320a29d091a5762",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
-      "role": "reproducer",
-      "source": "report",
-      "text": "live/bug_f2i_real_arith_pred_ll.c"
-     },
-     {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
-      "env": {},
-      "files": [
-       "live/ctrl_f2i_real_arith_pred.c"
-      ],
-      "kind": "file-only",
-      "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "control",
-      "source": "report",
-      "text": "live/ctrl_f2i_real_arith_pred.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode ctrl_f2i_real_arith_pred_wp.c -print -then -wp -wp-prover qed,alt-ergo -wp-cache none -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "fin32=1 ovf32=1 ovf64=1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_f2i_real_arith_pred.c",
+      "inputs_sha256": "8b284e0a8acf1eb07d73b7e083b58c620caec8b2d6690a5c59334ba29fbbe3b6"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -240,6 +476,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-194-rte-bug_f2i_real_arith_pred",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -260,46 +513,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_f2i_real_arith_pred.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_f2i_real_arith_pred_ll.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_f2i_real_arith_pred.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -341,11 +560,76 @@
     ],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "myint f1(double d) { myint __retres; __retres = (myint)d; return __retres; }"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "float_to_int"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "90ec38eb7270ca36c9ed9e2767b87e7da648ddff5e5a11fa1e3cdc0986b401ab",
+      "limit_seconds": 300,
+      "output_sha256": "4c84e7d7a7ee4a99ea64fa3a4561ed4d389738f477f8ca4a2f3029b4f9d9a6dc",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -no-unicode bug_f2i_typedef_dst.c -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assert rte: float_to_int: d < 2147483648;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assert rte: float_to_int: -2147483649 < d;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "618e9541e7accbe8ddeb36641c12129a22b45c0a7885c7135ec0ab1f64188109",
+      "limit_seconds": 300,
+      "output_sha256": "69be6e7a1be9b8f3181ca47489928adf327721f41e9842d1b6a3842ebf8238d1",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -no-unicode ctrl_f2i_typedef_dst.c -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_f2i_typedef_dst",
    "impact": "soundness",
    "issue": 192,
@@ -354,36 +638,66 @@
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "bug_f2i_typedef_dst.c",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "myint f1(double d) { myint __retres; __retres = (myint)d; return __retres; }"
+       },
+       {
+        "kind": "absent",
+        "text": "float_to_int"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/bug_f2i_typedef_dst.c"
+       "bug_f2i_typedef_dst.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "90ec38eb7270ca36c9ed9e2767b87e7da648ddff5e5a11fa1e3cdc0986b401ab",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "live/bug_f2i_typedef_dst.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode bug_f2i_typedef_dst.c -print"
      },
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "ctrl_f2i_typedef_dst.c",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "assert rte: float_to_int: d < 2147483648;"
+       },
+       {
+        "kind": "contains",
+        "text": "assert rte: float_to_int: -2147483649 < d;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/ctrl_f2i_typedef_dst.c"
+       "ctrl_f2i_typedef_dst.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "618e9541e7accbe8ddeb36641c12129a22b45c0a7885c7135ec0ab1f64188109",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "control",
-      "source": "report",
-      "text": "live/ctrl_f2i_typedef_dst.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode ctrl_f2i_typedef_dst.c -print"
      }
     ],
     "exec": [],
@@ -398,6 +712,14 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
     {
      "case": "192-typedef-f1",
      "date": "2026-12-13",
@@ -445,35 +767,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_f2i_typedef_dst.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_f2i_typedef_dst.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -504,55 +803,199 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-196-rte-bug_shift_trivial_false_invalid"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "guaranteed RTE: assert signed_overflow: 2147483647 << 0 <= 2147483647;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Alarm  ] Assertion 'rte,signed_overflow' (\"bug_shift_trivial_false_invalid.c\", line 8)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "7a31a0a737e55037f03d76d81512e381f45e2ddcf018125f43bcb5ca99ec00b6",
+      "limit_seconds": 300,
+      "output_sha256": "2ef8a1238d2d49ff0d45c2550bf4ff3f1960af5edae126f8e504744f16eecbf9",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -no-unicode bug_shift_trivial_false_invalid.c -print -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "r = 1073741824 << 0;"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "guaranteed RTE"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4d84952c8ed54fa3c93672ec4cf8485b8db2b11c467a81622b1f20de43c5d70f",
+      "limit_seconds": 300,
+      "output_sha256": "04beb4de8b62041c1dba130f55ec83517dd9cc9b519a4a65ab8cade80b2349b7",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -no-unicode ctrl_shift_trivial_false_invalid.c -print -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "b099f80b908d008f3936489c732d9ea152b0dc6e68adf5e3c258258887dc9947"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "b099f80b908d008f3936489c732d9ea152b0dc6e68adf5e3c258258887dc9947"
+       }
+      },
+      "file": "bug_shift_trivial_false_invalid.c",
+      "inputs_sha256": "ef85f382bbf22bdb6b1934e6d61fa5b5b396d70f7a6e720aff027e3439a65776"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_shift_trivial_false_invalid",
    "impact": null,
    "issue": 196,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "bug_shift_trivial_false_invalid.c",
+       "-print",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "guaranteed RTE: assert signed_overflow: 2147483647 << 0 <= 2147483647;"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Alarm  ] Assertion 'rte,signed_overflow' (\"bug_shift_trivial_false_invalid.c\", line 8)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/bug_shift_trivial_false_invalid.c"
+       "bug_shift_trivial_false_invalid.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "7a31a0a737e55037f03d76d81512e381f45e2ddcf018125f43bcb5ca99ec00b6",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "live/bug_shift_trivial_false_invalid.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode bug_shift_trivial_false_invalid.c -print -then -report"
      },
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "ctrl_shift_trivial_false_invalid.c",
+       "-print",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "r = 1073741824 << 0;"
+       },
+       {
+        "kind": "absent",
+        "text": "guaranteed RTE"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/ctrl_shift_trivial_false_invalid.c"
+       "ctrl_shift_trivial_false_invalid.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "4d84952c8ed54fa3c93672ec4cf8485b8db2b11c467a81622b1f20de43c5d70f",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "control",
-      "source": "report",
-      "text": "live/ctrl_shift_trivial_false_invalid.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode ctrl_shift_trivial_false_invalid.c -print -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "2147483647 4294967295"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_shift_trivial_false_invalid.c",
+      "inputs_sha256": "ef85f382bbf22bdb6b1934e6d61fa5b5b396d70f7a6e720aff027e3439a65776"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -562,6 +1005,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-196-rte-bug_shift_trivial_false_invalid",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -582,35 +1042,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_shift_trivial_false_invalid.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_shift_trivial_false_invalid.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -639,66 +1076,213 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-197-rte-bug_shift_trivial_zoverflow_crash"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_nonzero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Unexpected error (Z.Overflow)"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "83cde821d46999a96f0f5f24ffea4a7c859f2400459cfd09da65af90bc9134b4",
+      "limit_seconds": 300,
+      "output_sha256": "5459a80ec033077ead167b372ee7a555ef7f487ce6c0da13eb0895697a1c58b4",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -rte -no-unicode bug_shift_trivial_zoverflow_crash.c -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_nonzero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Unexpected error (Z.Overflow)"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "c7cb8a2e0c7259ae72c45c04010f0655d4d028d1dfa0f64e416a6ceb04c90897",
+      "limit_seconds": 300,
+      "output_sha256": "ae3b4d7bedf60dabef50accbf27de0a2b38d624a55ca206cf27be4c5227723d5",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -rte -no-unicode bug_shift_trivial_zoverflow_crash_int.c -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "guaranteed RTE: assert shift: 0 <= 64 < 32;"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Unexpected error"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "99a71de39637320d0908fe483cefa44c94152facc16b62741290a1e5abc86e84",
+      "limit_seconds": 300,
+      "output_sha256": "672fa8915581d9ef6af8f4067ae88cf1428c10762dcf983dc97e838f030de9b0",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  __retres = 1 << 64;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -no-unicode ctrl_shift_trivial_zoverflow_crash.c -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_shift_trivial_zoverflow_crash",
    "impact": null,
    "issue": 197,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "bug_shift_trivial_zoverflow_crash.c",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_nonzero"
+       },
+       {
+        "kind": "contains",
+        "text": "Unexpected error (Z.Overflow)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/bug_shift_trivial_zoverflow_crash.c"
+       "bug_shift_trivial_zoverflow_crash.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "83cde821d46999a96f0f5f24ffea4a7c859f2400459cfd09da65af90bc9134b4",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "live/bug_shift_trivial_zoverflow_crash.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode bug_shift_trivial_zoverflow_crash.c -print"
      },
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "bug_shift_trivial_zoverflow_crash_int.c",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_nonzero"
+       },
+       {
+        "kind": "contains",
+        "text": "Unexpected error (Z.Overflow)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/bug_shift_trivial_zoverflow_crash_int.c"
+       "bug_shift_trivial_zoverflow_crash_int.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "c7cb8a2e0c7259ae72c45c04010f0655d4d028d1dfa0f64e416a6ceb04c90897",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "live/bug_shift_trivial_zoverflow_crash_int.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode bug_shift_trivial_zoverflow_crash_int.c -print"
      },
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-no-unicode",
+       "ctrl_shift_trivial_zoverflow_crash.c",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "guaranteed RTE: assert shift: 0 <= 64 < 32;"
+       },
+       {
+        "kind": "absent",
+        "text": "Unexpected error"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/ctrl_shift_trivial_zoverflow_crash.c"
+       "ctrl_shift_trivial_zoverflow_crash.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "99a71de39637320d0908fe483cefa44c94152facc16b62741290a1e5abc86e84",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "control",
-      "source": "report",
-      "text": "live/ctrl_shift_trivial_zoverflow_crash.c"
+      "source": "manifest",
+      "text": "frama-c -rte -no-unicode ctrl_shift_trivial_zoverflow_crash.c -print"
      }
     ],
     "exec": [],
@@ -713,6 +1297,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-197-rte-bug_shift_trivial_zoverflow_crash",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -733,46 +1334,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      125
-     ],
-     "files": [
-      "bug_shift_trivial_zoverflow_crash.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      125
-     ],
-     "files": [
-      "bug_shift_trivial_zoverflow_crash_int.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_shift_trivial_zoverflow_crash.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -812,11 +1379,71 @@
     ],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "/*@ assert rte: index_bound: 0 <= i; */ __retres = a[i];"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "mem_access"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c6af08d0516f17d54bbc080c7a96556b7975443048516a9689cbb311339e4401",
+      "limit_seconds": 300,
+      "output_sha256": "04b35569e79a1ea3048bcb486f229dc67bd2ea3e823fb9baec4997b4b28012c5",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  __retres = 0;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -machdep gcc_x86_64 -no-unicode bug_zero_length_var_unguarded.c -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assert rte: mem_access: \\valid_read(&p->a[i]);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "fa65ce3e90c28012767360f6b1cd84c7414493fecc3fd98a8015b43fffc15b22",
+      "limit_seconds": 300,
+      "output_sha256": "b598183506806d9399411884db2bc4c01e7feb7ecd9c0e564bed9c1e0c8f8337",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  __retres = 0;",
+       "  return_label: return __retres;",
+       "}"
+      ],
+      "text": "frama-c -rte -machdep gcc_x86_64 -no-unicode ctrl_zero_length_var_unguarded.c -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_zero_length_var_unguarded",
    "impact": "soundness_outside_iso_c",
    "issue": 195,
@@ -825,36 +1452,66 @@
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-machdep",
+       "gcc_x86_64",
+       "-no-unicode",
+       "bug_zero_length_var_unguarded.c",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "/*@ assert rte: index_bound: 0 <= i; */ __retres = a[i];"
+       },
+       {
+        "kind": "absent",
+        "text": "mem_access"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/bug_zero_length_var_unguarded.c"
+       "bug_zero_length_var_unguarded.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "c6af08d0516f17d54bbc080c7a96556b7975443048516a9689cbb311339e4401",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "live/bug_zero_length_var_unguarded.c"
+      "source": "manifest",
+      "text": "frama-c -rte -machdep gcc_x86_64 -no-unicode bug_zero_length_var_unguarded.c -print"
      },
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-rte",
+       "-machdep",
+       "gcc_x86_64",
+       "-no-unicode",
+       "ctrl_zero_length_var_unguarded.c",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "assert rte: mem_access: \\valid_read(&p->a[i]);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "live/ctrl_zero_length_var_unguarded.c"
+       "ctrl_zero_length_var_unguarded.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "fa65ce3e90c28012767360f6b1cd84c7414493fecc3fd98a8015b43fffc15b22",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "control",
-      "source": "report",
-      "text": "live/ctrl_zero_length_var_unguarded.c"
+      "source": "manifest",
+      "text": "frama-c -rte -machdep gcc_x86_64 -no-unicode ctrl_zero_length_var_unguarded.c -print"
      }
     ],
     "exec": [],
@@ -869,6 +1526,14 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
     {
      "case": "195-zla",
      "date": "2026-12-13",
@@ -898,35 +1563,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_zero_length_var_unguarded.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_zero_length_var_unguarded.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -950,23 +1592,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from rte-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "rte-verified",
  "stage_script": {
-  "calls_given_to_a_row": 14,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 41,
-   "names no source file": 1
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 55,
   "calls_recorded": 56,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-14",

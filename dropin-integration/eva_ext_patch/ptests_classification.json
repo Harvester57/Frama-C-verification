@@ -224,7 +224,7 @@
   },
   "plugins/eva/tests/builtins/strchr.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch",
     "eva_ext_patch",
@@ -234,7 +234,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#243": []
+    "#243": [
+     "soundness"
+    ]
    },
    "issues": [
     243
@@ -467,8 +469,12 @@
    "differs_at_last_step": true,
    "impacts": {
     "#130": [],
-    "#136": [],
-    "#138": []
+    "#136": [
+     "soundness"
+    ],
+    "#138": [
+     "soundness"
+    ]
    },
    "issues": [
     130,
@@ -527,7 +533,7 @@
   },
   "plugins/eva/tests/value/annot_valid.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "eva_ext_patch",
     "eva_core_v7_patch",
@@ -537,7 +543,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#92": []
+    "#92": [
+     "soundness"
+    ]
    },
    "issues": [
     92

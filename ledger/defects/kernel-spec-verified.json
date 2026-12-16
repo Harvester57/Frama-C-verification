@@ -12,34 +12,69 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-214-kernel-spec-bug_callsite_fptr_proxy"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Pre-condition 'Pos'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "7f8190c4a0a12cedf127544fe97e4de7605456e6f22dd7e6513e332cde28a51b",
+      "inputs_sha256": "6d354fe2a7ac120a7f81985556ef88120891d7cf0898d8cca23c6bf3a1b181c1",
       "limit_seconds": 300,
-      "output_sha256": "68729b376c2db5a2b5c0bae6b0620f40cd288afa1fa5083546d779e6c2f61119",
+      "output_sha256": "c2f39a1fb30d032f83ecb9f31d69ef4140a9f3451a223d7f5f21daac200c5521",
       "role": "reproducer",
-      "seconds": 1.0,
+      "seconds": 1.1,
       "tail": [
        "     3 To be validated",
        "     9 Total",
        "--------------------------------------------------------------------------------"
       ],
-      "text": "frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+      "text": "frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report"
      },
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "tried with Call Preconditions."
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "[ Valid ] Pre-condition 'Pos'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "3dbce7d2da608083196e369b0d2d62fc7cbb1f1ce7a0ce02f9ef50d872d7dd59",
+      "inputs_sha256": "3dd5fb0900afcaf69f02f0b2ab727fe65027dadcb3baa083c71dcc8360027af5",
       "limit_seconds": 300,
-      "output_sha256": "083bfb703a6c0d4fb3659b93e05a57781c58ec7d7ed8972348709d37f19ae648",
+      "output_sha256": "e5af8f6ee87b7948a55c8ab536443410362de1faf31bac9313d910817275ad81",
       "role": "control",
       "seconds": 0.9,
       "tail": [
@@ -47,11 +82,31 @@
        "    12 Total",
        "--------------------------------------------------------------------------------"
       ],
-      "text": "frama-c ctrl_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+      "text": "frama-c ctrl_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report"
      }
     ],
-    "date": "2026-12-12",
-    "exec": [],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "c8a9bb7a4873b5da1373eb071ffb6a6913ba95f140c2910d024f173585dab435"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "c8a9bb7a4873b5da1373eb071ffb6a6913ba95f140c2910d024f173585dab435"
+       }
+      },
+      "file": "bug_callsite_fptr_proxy.c",
+      "inputs_sha256": "62c8d3675b80d42bc0e8a4bce0e24ee33f461b8d557951895b7b7055af786fc3"
+     }
+    ],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "source_tree": {
@@ -62,10 +117,10 @@
     "verified": null
    },
    "id": "bug_callsite_fptr_proxy",
-   "impact": null,
+   "impact": "soundness",
    "issue": 214,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -75,6 +130,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
@@ -82,19 +139,27 @@
        "-then",
        "-report"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Pre-condition 'Pos'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "bug_callsite_fptr_proxy.c"
       ],
-      "inputs_sha256": "7f8190c4a0a12cedf127544fe97e4de7605456e6f22dd7e6513e332cde28a51b",
+      "inputs_sha256": "6d354fe2a7ac120a7f81985556ef88120891d7cf0898d8cca23c6bf3a1b181c1",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+      "source": "manifest",
+      "text": "frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report"
      },
      {
       "argv": [
@@ -103,6 +168,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
@@ -110,24 +177,53 @@
        "-then",
        "-report"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "tried with Call Preconditions."
+       },
+       {
+        "kind": "absent",
+        "text": "[ Valid ] Pre-condition 'Pos'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "ctrl_callsite_fptr_proxy.c"
       ],
-      "inputs_sha256": "3dbce7d2da608083196e369b0d2d62fc7cbb1f1ce7a0ce02f9ef50d872d7dd59",
+      "inputs_sha256": "3dd5fb0900afcaf69f02f0b2ab727fe65027dadcb3baa083c71dcc8360027af5",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
-      "source": "report",
-      "text": "frama-c ctrl_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+      "source": "manifest",
+      "text": "frama-c ctrl_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "f entered with x=-1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_callsite_fptr_proxy.c",
+      "inputs_sha256": "62c8d3675b80d42bc0e8a4bce0e24ee33f461b8d557951895b7b7055af786fc3"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -138,12 +234,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-214-kernel-spec-bug_callsite_fptr_proxy",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
     },
     {
      "date": "2026-12-15",
@@ -165,35 +270,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_callsite_fptr_proxy.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_callsite_fptr_proxy.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -224,17 +306,45 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c bug_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-213-kernel-spec-bug_classify_invalid_under_hyp"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Alarm ] Assertion 'P'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[report] Classification"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "main_assert_P"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "97f4cfb8ea9f1ce1959f41e3efc752c97ac6d070d4e2f6f9a0907eb81626f2f8",
+      "inputs_sha256": "56175749aa2998f05051f1f29f535faa1a7f1b50db114e83218e564eb351ae3d",
       "limit_seconds": 300,
       "output_sha256": "bd0f36ecb0d0b1b808b942dcfa0868e2746cd3550ec300d4c7a43e492cfbabb1",
       "role": "reproducer",
@@ -247,9 +357,19 @@
       "text": "frama-c bug_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit"
      },
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[REVIEW:unclassified.unknown] main_assert_P"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "891930ccd0d9852a9f059f4b88e03b76c4d352a8ca320686136afc94db3c9609",
+      "inputs_sha256": "c8cde789b7bf147f397d8943c9150a7768ffd2081687012c0199c09e1417fad9",
       "limit_seconds": 300,
       "output_sha256": "feaec631c8827bc5d031c9eac00806ef9568d1e88181f0558cb2d4e81413e06e",
       "role": "control",
@@ -262,8 +382,28 @@
       "text": "frama-c ctrl_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit"
      }
     ],
-    "date": "2026-12-12",
-    "exec": [],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 5,
+        "stdout_sha256": "d5073f1e7e955b94dc9fca8c848dd5bd45f5aa0e9aa48314ee78063e90f64064"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 5,
+        "sanitizer_clean": true,
+        "stdout_sha256": "d5073f1e7e955b94dc9fca8c848dd5bd45f5aa0e9aa48314ee78063e90f64064"
+       }
+      },
+      "file": "bug_classify_invalid_under_hyp.c",
+      "inputs_sha256": "baaa8967eb8473559512af1789b3318296f2781020df60e017335a1e3a23a7fc"
+     }
+    ],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "source_tree": {
@@ -277,7 +417,7 @@
    "impact": null,
    "issue": 213,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -291,35 +431,35 @@
        "-report-classify",
        "-report-exit"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Alarm ] Assertion 'P'"
+       },
+       {
+        "kind": "contains",
+        "text": "[report] Classification"
+       },
+       {
+        "kind": "absent",
+        "text": "main_assert_P"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "bug_classify_invalid_under_hyp.c"
       ],
-      "inputs_sha256": "97f4cfb8ea9f1ce1959f41e3efc752c97ac6d070d4e2f6f9a0907eb81626f2f8",
+      "inputs_sha256": "56175749aa2998f05051f1f29f535faa1a7f1b50db114e83218e564eb351ae3d",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
+      "source": "manifest",
       "text": "frama-c bug_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit"
-     },
-     {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
-      "env": {},
-      "files": [
-       "bug_classify_invalid_under_hyp.c"
-      ],
-      "kind": "probe",
-      "limit_seconds": null,
-      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
-      "role": "reproducer",
-      "source": "report",
-      "text": "DIFF_PROBE_MODE=script DIFF_QUERY=P DIFF_PROBE_OUT=dump.json frama-c bug_classify_invalid_under_hyp.c -eva -then -load-module diff_probe_upstream.cmxs"
      },
      {
       "argv": [
@@ -332,40 +472,50 @@
        "-report-classify",
        "-report-exit"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[REVIEW:unclassified.unknown] main_assert_P"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "ctrl_classify_invalid_under_hyp.c"
       ],
-      "inputs_sha256": "891930ccd0d9852a9f059f4b88e03b76c4d352a8ca320686136afc94db3c9609",
+      "inputs_sha256": "c8cde789b7bf147f397d8943c9150a7768ffd2081687012c0199c09e1417fad9",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
-      "source": "report",
+      "source": "manifest",
       "text": "frama-c ctrl_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit"
-     },
-     {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
-      "env": {},
-      "files": [
-       "ctrl_classify_invalid_under_hyp.c"
-      ],
-      "kind": "probe",
-      "limit_seconds": null,
-      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
-      "role": "control",
-      "source": "report",
-      "text": "DIFF_PROBE_MODE=script DIFF_QUERY=P DIFF_PROBE_OUT=dump.json frama-c ctrl_classify_invalid_under_hyp.c -eva -then -load-module diff_probe_upstream.cmxs"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 5,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "x=5 P=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_classify_invalid_under_hyp.c",
+      "inputs_sha256": "baaa8967eb8473559512af1789b3318296f2781020df60e017335a1e3a23a7fc"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -376,12 +526,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-213-kernel-spec-bug_classify_invalid_under_hyp",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
     },
     {
      "date": "2026-12-15",
@@ -403,35 +562,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_classify_invalid_under_hyp.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_classify_invalid_under_hyp.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -462,34 +598,74 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -rep",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-212-kernel-spec-bug_cycle_memo_order"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'D'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ - ] Assertion 'C'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "d5094e72732f12a445fcafa960f65c2c6809ca4239512b384ec456d4ee820501",
+      "inputs_sha256": "c47109758337b33a483227bf9bd5529f2cb69e953fe2970c1f601122737b8a80",
       "limit_seconds": 300,
-      "output_sha256": "5b14dada916a6b1d4f3ba637b5f23fe42c8f1f306c7495e3022f4d73fd0f98d3",
+      "output_sha256": "e2908a6af1d16fdcbc1f306b4528793581077097e46a25cda7ad1bc631d98bd3",
       "role": "reproducer",
-      "seconds": 21.2,
+      "seconds": 21.3,
       "tail": [
        "     7 To be validated",
        "    12 Total",
        "--------------------------------------------------------------------------------"
       ],
-      "text": "frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+      "text": "frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report"
      },
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'D'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'C'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "3da2c11bd3dc863be78a3c998edaf6ac4b25764f0a2f61d87b81284e1130203a",
+      "inputs_sha256": "96d237fd5e89dbbb4efc8acfc5e25ada04216b17f2de444567a2db0e04b0d7f6",
       "limit_seconds": 300,
-      "output_sha256": "ba5668cc06e9a1994e391c355b7992078894bb86bc57d3369bd68f039996f060",
+      "output_sha256": "71edc90dea2aeeff002b14d14153b8b3028cfcd2f184cd094d61f99f519f6e91",
       "role": "control",
       "seconds": 0.9,
       "tail": [
@@ -497,11 +673,31 @@
        "     7 Total",
        "--------------------------------------------------------------------------------"
       ],
-      "text": "frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+      "text": "frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report"
      }
     ],
-    "date": "2026-12-12",
-    "exec": [],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "9905b2932af3311ed34e563b528851485f60ed7be97cf64e662e5310296cea62"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "9905b2932af3311ed34e563b528851485f60ed7be97cf64e662e5310296cea62"
+       }
+      },
+      "file": "bug_cycle_memo_order.c",
+      "inputs_sha256": "33c858b03e0f5cdd69f7040da901ed85011c727b07015a07ee5ad9cbf5043639"
+     }
+    ],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "source_tree": {
@@ -512,10 +708,10 @@
     "verified": null
    },
    "id": "bug_cycle_memo_order",
-   "impact": null,
+   "impact": "soundness",
    "issue": 212,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -525,6 +721,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
@@ -532,35 +730,31 @@
        "-then",
        "-report"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'D'"
+       },
+       {
+        "kind": "contains",
+        "text": "[ - ] Assertion 'C'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "bug_cycle_memo_order.c"
       ],
-      "inputs_sha256": "d5094e72732f12a445fcafa960f65c2c6809ca4239512b384ec456d4ee820501",
+      "inputs_sha256": "c47109758337b33a483227bf9bd5529f2cb69e953fe2970c1f601122737b8a80",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
-     },
-     {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
-      "env": {},
-      "files": [
-       "bug_cycle_memo_order.c"
-      ],
-      "kind": "probe",
-      "limit_seconds": null,
-      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
-      "role": "reproducer",
-      "source": "report",
-      "text": "DIFF_PROBE_MODE=script DIFF_QUERY=A,D;D,A DIFF_PROBE_OUT=dump.json frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -load-module diff_probe_upstream.cmxs"
+      "source": "manifest",
+      "text": "frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report"
      },
      {
       "argv": [
@@ -569,6 +763,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
@@ -576,40 +772,57 @@
        "-then",
        "-report"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'D'"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'C'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "ctrl_cycle_memo_order.c"
       ],
-      "inputs_sha256": "3da2c11bd3dc863be78a3c998edaf6ac4b25764f0a2f61d87b81284e1130203a",
+      "inputs_sha256": "96d237fd5e89dbbb4efc8acfc5e25ada04216b17f2de444567a2db0e04b0d7f6",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
-      "source": "report",
-      "text": "frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
-     },
-     {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
-      "env": {},
-      "files": [
-       "ctrl_cycle_memo_order.c"
-      ],
-      "kind": "probe",
-      "limit_seconds": null,
-      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
-      "role": "control",
-      "source": "report",
-      "text": "DIFF_PROBE_MODE=script DIFF_QUERY=A,D;D,A DIFF_PROBE_OUT=dump.json frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -load-module diff_probe_upstream.cmxs"
+      "source": "manifest",
+      "text": "frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "D=1"
+       },
+       {
+        "kind": "contains",
+        "text": "D=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_cycle_memo_order.c",
+      "inputs_sha256": "33c858b03e0f5cdd69f7040da901ed85011c727b07015a07ee5ad9cbf5043639"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -620,12 +833,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-212-kernel-spec-bug_cycle_memo_order",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
     },
     {
      "date": "2026-12-15",
@@ -647,35 +869,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_cycle_memo_order.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_cycle_memo_order.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -708,8 +907,8 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
    "evidence_tier": null,
    "executed_run": null,
    "id": "bug_false_reachable_dead",
@@ -718,40 +917,7 @@
    "issue_source": "report",
    "reachability": null,
    "reproducer": {
-    "commands": [
-     {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
-      "env": {},
-      "files": [
-       "bug_false_reachable_dead.c"
-      ],
-      "kind": "probe",
-      "limit_seconds": null,
-      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
-      "role": "reproducer",
-      "source": "report",
-      "text": "DIFF_PROBE_MODE=script DIFF_EMITS=1:pQ:T:;2:pQ:FAR:;1:pP:T:pU;2:pP:FAR:;1:pU:DK: DIFF_QUERY=pP,pQ,pU DIFF_PROBE_OUT=dump.json frama-c bug_false_reachable_dead.c -load-module diff_probe_upstream.cmxs -then -report"
-     },
-     {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
-      "env": {},
-      "files": [
-       "ctrl_false_reachable_dead.c"
-      ],
-      "kind": "probe",
-      "limit_seconds": null,
-      "not_runnable": "the command line sets a variable or loads a module built by the stage's script",
-      "role": "control",
-      "source": "report",
-      "text": "DIFF_PROBE_MODE=script DIFF_EMITS=1:pP:T:;2:pP:FAR: DIFF_QUERY=pP DIFF_PROBE_OUT=dump.json frama-c ctrl_false_reachable_dead.c -load-module diff_probe_upstream.cmxs -then -report"
-     }
-    ],
+    "commands": [],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -784,36 +950,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_false_reachable_dead.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_false_reachable_dead.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "OCaml Property_status API-only (non-CLI); omitted from CLI manifest runs",
    "upstream": {
     "github_labels": [
      "bug",
@@ -843,19 +986,47 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-222-kernel-spec-bug_ghost_builtin_write"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'X1'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'rte,division_by_zero'"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "ghost:bad-use"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "022a0cf443b3c071724e143f16e105e009a887b39249d8421cc5e14ee899b622",
+      "inputs_sha256": "adfea2b9709fe9f5455adb2e08f02d58260458cae86100064abcac6a91cb9319",
       "limit_seconds": 300,
-      "output_sha256": "656aef61390a16ea49df07611f6d2a101aa99bb2c421f6d8da309e6040f12518",
+      "output_sha256": "f402ce3e2fc005e7bce7b92103d771bcee816678eff29caa3e32df8703eb345e",
       "role": "reproducer",
       "seconds": 0.7,
       "tail": [
@@ -863,25 +1034,40 @@
        "    17 Total",
        "--------------------------------------------------------------------------------"
       ],
-      "text": "frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+      "text": "frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-cache none -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
      },
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'X1'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'rte,division_by_zero'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "e660e3ca2d9a26e7ee42f4c6ab83b6cc39d0d4fe2297d9334719a56976fcf00e",
+      "inputs_sha256": "c86dd9441b5c45bf94843f22055102af8f728f121b768346ab0d8a75a7969a34",
       "limit_seconds": 300,
-      "output_sha256": "4ff2e6d1f55a98fa1654eaa6ce65e8ce67687e2d0eae1faccf96e3062e6d0ce2",
+      "output_sha256": "527357b6e28282d78e1053fc293661345abd55f2faeb17e17d4bff058bc33f9f",
       "role": "control",
-      "seconds": 0.7,
+      "seconds": 0.8,
       "tail": [
        "     3 To be validated",
        "    17 Total",
        "--------------------------------------------------------------------------------"
       ],
-      "text": "frama-c ctrl_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+      "text": "frama-c ctrl_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-cache none -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -896,7 +1082,7 @@
    "impact": null,
    "issue": 222,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -909,6 +1095,8 @@
        "-wp-rte",
        "-wp-prover",
        "alt-ergo,z3",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
@@ -918,19 +1106,35 @@
        "-then",
        "-report"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'X1'"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'rte,division_by_zero'"
+       },
+       {
+        "kind": "absent",
+        "text": "ghost:bad-use"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "bug_ghost_builtin_write.c"
       ],
-      "inputs_sha256": "022a0cf443b3c071724e143f16e105e009a887b39249d8421cc5e14ee899b622",
+      "inputs_sha256": "adfea2b9709fe9f5455adb2e08f02d58260458cae86100064abcac6a91cb9319",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+      "source": "manifest",
+      "text": "frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-cache none -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
      },
      {
       "argv": [
@@ -942,6 +1146,8 @@
        "-wp-rte",
        "-wp-prover",
        "alt-ergo,z3",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
@@ -951,19 +1157,31 @@
        "-then",
        "-report"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'X1'"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'rte,division_by_zero'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "ctrl_ghost_builtin_write.c"
       ],
-      "inputs_sha256": "e660e3ca2d9a26e7ee42f4c6ab83b6cc39d0d4fe2297d9334719a56976fcf00e",
+      "inputs_sha256": "c86dd9441b5c45bf94843f22055102af8f728f121b768346ab0d8a75a7969a34",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
-      "source": "report",
-      "text": "frama-c ctrl_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+      "source": "manifest",
+      "text": "frama-c ctrl_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-cache none -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
      }
     ],
     "exec": [],
@@ -979,12 +1197,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-222-kernel-spec-bug_ghost_builtin_write",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
     },
     {
      "date": "2026-12-15",
@@ -1006,35 +1233,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_ghost_builtin_write.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_ghost_builtin_write.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1065,17 +1269,45 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c bug_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-223-kernel-spec-bug_ghost_nonterm_call"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Dead ] Assertion 'NZ'"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "division_by_zero"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "bf08a81c34332c11e2ab7b62abf6a5cee4fbc9894adb6d770ef05d136802fc8b",
+      "inputs_sha256": "bdd0a23a7571a096c3cbc59e3c113f5ed3cc53014393c44f2d715e17418fe80d",
       "limit_seconds": 300,
       "output_sha256": "82a3c005cdb6bf8bd68362466bd6e6ebca46b78dcc1132bc19482563512efc67",
       "role": "reproducer",
@@ -1088,13 +1320,29 @@
       "text": "frama-c bug_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
      },
      {
-      "checks": [],
+      "checks": [
+       {
+        "expect": 1,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Ghost code breaks CFG"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "invalid user input"
+       }
+      ],
       "exit_code": 1,
-      "inputs_sha256": "f77dd0713d068df5fb72148bb81531af01f176467c200e10066fb33ae8e3cf96",
+      "inputs_sha256": "42be7f5640484f03dab2f1b561eecaa9efddbfde686f1362e5336eb37088410a",
       "limit_seconds": 300,
       "output_sha256": "8ef36bcdaeb0b5ca2b4306c7832a13d70b626b7a191d8f59dda487e8829117f4",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ctrl_ghost_nonterm_call.c:13: Ghost code breaks CFG starting at:",
        "  /*@ ghost while (1) ; */",
@@ -1103,7 +1351,7 @@
       "text": "frama-c ctrl_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -1118,7 +1366,7 @@
    "impact": null,
    "issue": 223,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -1131,18 +1379,34 @@
        "-then",
        "-report"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Dead ] Assertion 'NZ'"
+       },
+       {
+        "kind": "absent",
+        "text": "division_by_zero"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "bug_ghost_nonterm_call.c"
       ],
-      "inputs_sha256": "bf08a81c34332c11e2ab7b62abf6a5cee4fbc9894adb6d770ef05d136802fc8b",
+      "inputs_sha256": "bdd0a23a7571a096c3cbc59e3c113f5ed3cc53014393c44f2d715e17418fe80d",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
+      "source": "manifest",
       "text": "frama-c bug_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
      },
      {
@@ -1155,18 +1419,31 @@
        "-then",
        "-report"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "expect": 1,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Ghost code breaks CFG"
+       },
+       {
+        "kind": "contains",
+        "text": "invalid user input"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "ctrl_ghost_nonterm_call.c"
       ],
-      "inputs_sha256": "f77dd0713d068df5fb72148bb81531af01f176467c200e10066fb33ae8e3cf96",
+      "inputs_sha256": "42be7f5640484f03dab2f1b561eecaa9efddbfde686f1362e5336eb37088410a",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
-      "source": "report",
+      "source": "manifest",
       "text": "frama-c ctrl_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
      }
     ],
@@ -1183,12 +1460,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-223-kernel-spec-bug_ghost_nonterm_call",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
     },
     {
      "date": "2026-12-15",
@@ -1210,35 +1496,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_ghost_nonterm_call.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      1
-     ],
-     "files": [
-      "ctrl_ghost_nonterm_call.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1269,46 +1532,111 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-time",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-226-kernel-spec-bug_reduc_congruence_negative"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "x % 4 == 1;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Check 'I1'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "adffa2ef1a71aea5e20f21636f73bd7d7483ca2410eed21715c675f4ac294157",
+      "inputs_sha256": "18fb56bfa0ee0266958a80026ac12eaa55b04b62313a0f4d836d3592fe0462c9",
       "limit_seconds": 300,
-      "output_sha256": "a86d3b3f57ffe1cbf59589242f5b6fde765607f9de5eef64398b4f15ab6a6619",
+      "output_sha256": "657b172731cf5843409429de84cb1f52fefbba4bf260c1380646117f9b88daf9",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "tail": [
        "  int t = 10 / r;",
        "  return t;",
        "}"
       ],
-      "text": "frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=I1 -then -report -then -print -no-unicode"
+      "text": "frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 10 -wp-par 1 -wp-prop=I1 -then -report -then -print -no-unicode"
      },
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "x % 4 == 1;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ - ] Check 'P4'"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "[ Valid ] Check 'P4'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "9867d7610b49fb3400ca2af6663f5496887179f5f75b85682d37082073950987",
+      "inputs_sha256": "35bfc28b4a89c0f8cf984b43e9091d06a198b69f9b38456903ed545db9a2489a",
       "limit_seconds": 300,
-      "output_sha256": "33714a6db1f2c43e4093ae4dc18c8838465f56207eb7be0402899556e82c671b",
+      "output_sha256": "88ac6893854f1df2b7fec5bea1ee159649d7fa1515269b9079ddc9d4c6542bf7",
       "role": "control",
-      "seconds": 10.7,
+      "seconds": 10.8,
       "tail": [
        "  int t = 10 / r;",
        "  return t;",
        "}"
       ],
-      "text": "frama-c ctrl_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=P4 -then -report -then -print -no-unicode"
+      "text": "frama-c ctrl_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 10 -wp-par 1 -wp-prop=P4 -then -report -then -print -no-unicode"
      }
     ],
-    "date": "2026-12-12",
-    "exec": [],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 10,
+        "stdout_sha256": "5a3a8a59fcf4a26927c140bbb4addda693fd20e546f231258c7c891d8339e4b5"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 10,
+        "sanitizer_clean": true,
+        "stdout_sha256": "5a3a8a59fcf4a26927c140bbb4addda693fd20e546f231258c7c891d8339e4b5"
+       }
+      },
+      "file": "bug_reduc_congruence_negative.c",
+      "inputs_sha256": "3134b97397734167dd2b1536f6b25ce28a5f899b11c5072f6903f1bdba46cb88"
+     }
+    ],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "source_tree": {
@@ -1319,10 +1647,10 @@
     "verified": null
    },
    "id": "bug_reduc_congruence_negative",
-   "impact": null,
+   "impact": "soundness",
    "issue": 226,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -1335,6 +1663,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "10",
        "-wp-par",
@@ -1346,19 +1676,31 @@
        "-print",
        "-no-unicode"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "x % 4 == 1;"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Check 'I1'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "bug_reduc_congruence_negative.c"
       ],
-      "inputs_sha256": "adffa2ef1a71aea5e20f21636f73bd7d7483ca2410eed21715c675f4ac294157",
+      "inputs_sha256": "18fb56bfa0ee0266958a80026ac12eaa55b04b62313a0f4d836d3592fe0462c9",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=I1 -then -report -then -print -no-unicode"
+      "source": "manifest",
+      "text": "frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 10 -wp-par 1 -wp-prop=I1 -then -report -then -print -no-unicode"
      },
      {
       "argv": [
@@ -1370,6 +1712,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "10",
        "-wp-par",
@@ -1381,24 +1725,58 @@
        "-print",
        "-no-unicode"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "x % 4 == 1;"
+       },
+       {
+        "kind": "contains",
+        "text": "[ - ] Check 'P4'"
+       },
+       {
+        "kind": "absent",
+        "text": "[ Valid ] Check 'P4'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "ctrl_reduc_congruence_negative.c"
       ],
-      "inputs_sha256": "9867d7610b49fb3400ca2af6663f5496887179f5f75b85682d37082073950987",
+      "inputs_sha256": "35bfc28b4a89c0f8cf984b43e9091d06a198b69f9b38456903ed545db9a2489a",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
-      "source": "report",
-      "text": "frama-c ctrl_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=P4 -then -report -then -print -no-unicode"
+      "source": "manifest",
+      "text": "frama-c ctrl_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 10 -wp-par 1 -wp-prop=P4 -then -report -then -print -no-unicode"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 10,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "y=-399 y%4=-3"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_reduc_congruence_negative.c",
+      "inputs_sha256": "3134b97397734167dd2b1536f6b25ce28a5f899b11c5072f6903f1bdba46cb88"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -1409,12 +1787,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-226-kernel-spec-bug_reduc_congruence_negative",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
     },
     {
      "date": "2026-12-15",
@@ -1436,35 +1823,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_reduc_congruence_negative.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_reduc_congruence_negative.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1495,34 +1859,74 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prov",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-225-kernel-spec-bug_reduc_float_bound_inward"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "x <= 0.333333333333;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Check 'B1'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "b6a562ca3c5bb6fa1a608a81a249379faa15aada6203262f9a98e9274221e9f4",
+      "inputs_sha256": "625f88dd7d8739bcc886afc48fe7ecb3f2bbf8e2e6a68f1162e85ffed83710a4",
       "limit_seconds": 300,
-      "output_sha256": "49d330eec90ce354b7c00cb4b0380ce44dc981145b1059a9dbc50ef942d1ac02",
+      "output_sha256": "1342bb2cc61b52d3d430c86bb4f2a664428f3e181f00f619d361793a96ade5dd",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "tail": [
        "  int t = 10 / r;",
        "  return t;",
        "}"
       ],
-      "text": "frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report -then -print -no-unicode"
+      "text": "frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-cache none -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report -then -print -no-unicode"
      },
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "big <= 1e+308;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'Eva,division_by_zero'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "1cbc465e10922f638a280c3dd59ef6710ddad0676599961c79a5a8a1bf636d6b",
+      "inputs_sha256": "317976e2a716fcc1b52eb47a9517305b0e0a1659b398d39a69b2e213981661f4",
       "limit_seconds": 300,
-      "output_sha256": "6ce25481de1d7b968aadaca841bcc27bffd8bde656c58a32cecea53d72d3775d",
+      "output_sha256": "68f7cfd4556471d749996c87cbb3a2e63372caf7cea9528ceb3bf2b30e932360",
       "role": "reproducer",
       "seconds": 0.4,
       "tail": [
@@ -1530,14 +1934,29 @@
        "  return __retres;",
        "}"
       ],
-      "text": "frama-c bug_reduc_float_bound_inward_rte.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=Eva -then -report -then -print -no-unicode"
+      "text": "frama-c bug_reduc_float_bound_inward_rte.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 10 -wp-par 1 -wp-prop=Eva -then -report -then -print -no-unicode"
      },
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ - ] Check 'B1'"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "[ Valid ] Check 'B1'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "e47441460b862227680691a089f10c147e7fd2735d84e11b56e5fc2cb8586b39",
+      "inputs_sha256": "bdbb68222b3c56144a0c4e55ff784f5a476bb4db31e795106f03034b759f4277",
       "limit_seconds": 300,
-      "output_sha256": "02eb376f4557335d809c01e9321a4c3f95effb5095f4594d5bd69d3e13424cb4",
+      "output_sha256": "bac3891c3b746c425f7ca4182ced869d9e31b9a9ab86ecad70fc8eef4974da86",
       "role": "control",
       "seconds": 0.7,
       "tail": [
@@ -1545,11 +1964,31 @@
        "     2 Total",
        "--------------------------------------------------------------------------------"
       ],
-      "text": "frama-c ctrl_reduc_float_bound_inward.c -eva -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report"
+      "text": "frama-c ctrl_reduc_float_bound_inward.c -eva -then -wp -wp-prover alt-ergo -wp-cache none -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report"
      }
     ],
-    "date": "2026-12-12",
-    "exec": [],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 10,
+        "stdout_sha256": "f0c4c5e6597ebc4ba3c75ba78d175d4fb8041d9768b3aa2277905f666b33cfaf"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 10,
+        "sanitizer_clean": true,
+        "stdout_sha256": "f0c4c5e6597ebc4ba3c75ba78d175d4fb8041d9768b3aa2277905f666b33cfaf"
+       }
+      },
+      "file": "bug_reduc_float_bound_inward.c",
+      "inputs_sha256": "67201e2f55662441f4cefe14c31eea693d434173f9914a2ea0fd51bb5075b527"
+     }
+    ],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "source_tree": {
@@ -1560,10 +1999,10 @@
     "verified": null
    },
    "id": "bug_reduc_float_bound_inward",
-   "impact": null,
+   "impact": "soundness",
    "issue": 225,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -1578,6 +2017,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-prop",
        "B1",
        "-wp-timeout",
@@ -1590,19 +2031,31 @@
        "-print",
        "-no-unicode"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "x <= 0.333333333333;"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Check 'B1'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "bug_reduc_float_bound_inward.c"
       ],
-      "inputs_sha256": "b6a562ca3c5bb6fa1a608a81a249379faa15aada6203262f9a98e9274221e9f4",
+      "inputs_sha256": "625f88dd7d8739bcc886afc48fe7ecb3f2bbf8e2e6a68f1162e85ffed83710a4",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report -then -print -no-unicode"
+      "source": "manifest",
+      "text": "frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-cache none -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report -then -print -no-unicode"
      },
      {
       "argv": [
@@ -1616,6 +2069,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "10",
        "-wp-par",
@@ -1627,19 +2082,31 @@
        "-print",
        "-no-unicode"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "big <= 1e+308;"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'Eva,division_by_zero'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "bug_reduc_float_bound_inward_rte.c"
       ],
-      "inputs_sha256": "1cbc465e10922f638a280c3dd59ef6710ddad0676599961c79a5a8a1bf636d6b",
+      "inputs_sha256": "317976e2a716fcc1b52eb47a9517305b0e0a1659b398d39a69b2e213981661f4",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c bug_reduc_float_bound_inward_rte.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=Eva -then -report -then -print -no-unicode"
+      "source": "manifest",
+      "text": "frama-c bug_reduc_float_bound_inward_rte.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 10 -wp-par 1 -wp-prop=Eva -then -report -then -print -no-unicode"
      },
      {
       "argv": [
@@ -1650,6 +2117,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-prop",
        "B1",
        "-wp-timeout",
@@ -1659,24 +2128,58 @@
        "-then",
        "-report"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[ - ] Check 'B1'"
+       },
+       {
+        "kind": "absent",
+        "text": "[ Valid ] Check 'B1'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "ctrl_reduc_float_bound_inward.c"
       ],
-      "inputs_sha256": "e47441460b862227680691a089f10c147e7fd2735d84e11b56e5fc2cb8586b39",
+      "inputs_sha256": "bdbb68222b3c56144a0c4e55ff784f5a476bb4db31e795106f03034b759f4277",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
-      "source": "report",
-      "text": "frama-c ctrl_reduc_float_bound_inward.c -eva -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report"
+      "source": "manifest",
+      "text": "frama-c ctrl_reduc_float_bound_inward.c -eva -then -wp -wp-prover alt-ergo -wp-cache none -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 10,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "(x<=0.333333333333)=0"
+       },
+       {
+        "kind": "contains",
+        "text": "B1=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_reduc_float_bound_inward.c",
+      "inputs_sha256": "67201e2f55662441f4cefe14c31eea693d434173f9914a2ea0fd51bb5075b527"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -1687,12 +2190,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-225-kernel-spec-bug_reduc_float_bound_inward",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
     },
     {
      "date": "2026-12-15",
@@ -1714,46 +2226,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_reduc_float_bound_inward.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_reduc_float_bound_inward_rte.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_reduc_float_bound_inward.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1784,17 +2262,120 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: its source files are not found together in the stage's diff folder",
-   "evidence_state": "not-runnable-as-written",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-224-kernel-spec-bug_reduc_nan_false"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assert Reduc: \\false;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'Reduc' (generated by Reduction)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "294f8ac0d9356ea2ff1328fc533152d7e707dafc92be779b1d5c5eb9297cd29e",
+      "limit_seconds": 300,
+      "output_sha256": "ae37e88dc6c8b0901cd731a241094261261e43befdcc18b83e0139e553cfb5b7",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  /*@ assert A3: z == 42.0; */ ;",
+       "  return t;",
+       "}"
+      ],
+      "text": "frama-c bug_reduc_nan_false.c -warn-special-float none -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -wp-prop A3 -then -report -then -print -no-unicode"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Alarm ] Assertion 'A3'"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Assertion 'Reduc'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6539558267a09b00314c4cf5b2bd34fc5ac7d99177aed538659369f03ebab58b",
+      "limit_seconds": 300,
+      "output_sha256": "d554dac1edd58b9f05c41d2ebd76213f7aac274193c4296230d0ae3d280c29a9",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "     1 Alarm emitted",
+       "     2 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctrl_reduc_nan_false.c -warn-special-float none -eva -then -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -wp-prop A3 -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 10,
+        "stdout_sha256": "f1262767b0d56b02d345b18fe6b177c24482e0fca38dd74615fef5b0615e08fd"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 10,
+        "sanitizer_clean": true,
+        "stdout_sha256": "f1262767b0d56b02d345b18fe6b177c24482e0fca38dd74615fef5b0615e08fd"
+       }
+      },
+      "file": "bug_reduc_nan_false.c",
+      "inputs_sha256": "5117dd5333cb23aca364c2aeb590ce9bd9838015e27cef8fd701da6a78e7e186"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_reduc_nan_false",
-   "impact": null,
+   "impact": "soundness",
    "issue": 224,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -1808,53 +2389,48 @@
        "-reduc-gen-annot",
        "all",
        "-then",
-       "-print",
-       "-no-unicode",
-       "-ocode",
-       "out.c"
-      ],
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
-      "env": {},
-      "files": [
-       "bug_reduc_nan_false.c",
-       "out.c"
-      ],
-      "kind": "cli",
-      "limit_seconds": null,
-      "not_runnable": "its source files are not found together in the stage's diff folder",
-      "role": "reproducer",
-      "source": "report",
-      "text": "frama-c bug_reduc_nan_false.c -warn-special-float none -eva -reduc -reduc-gen-annot all -then -print -no-unicode -ocode out.c"
-     },
-     {
-      "argv": [
-       "frama-c",
-       "out.c",
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
        "1",
        "-wp-prop",
-       "A3"
+       "A3",
+       "-then",
+       "-report",
+       "-then",
+       "-print",
+       "-no-unicode"
       ],
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "assert Reduc: \\false;"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'Reduc' (generated by Reduction)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "out.c"
+       "bug_reduc_nan_false.c"
       ],
+      "inputs_sha256": "294f8ac0d9356ea2ff1328fc533152d7e707dafc92be779b1d5c5eb9297cd29e",
       "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "its source files are not found together in the stage's diff folder",
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c out.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -wp-prop A3"
+      "source": "manifest",
+      "text": "frama-c bug_reduc_nan_false.c -warn-special-float none -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -wp-prop A3 -then -report -then -print -no-unicode"
      },
      {
       "argv": [
@@ -1864,58 +2440,68 @@
        "none",
        "-eva",
        "-then",
-       "-print",
-       "-no-unicode",
-       "-ocode",
-       "out.c"
-      ],
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
-      "env": {},
-      "files": [
-       "ctrl_reduc_nan_false.c",
-       "out.c"
-      ],
-      "kind": "cli",
-      "limit_seconds": null,
-      "not_runnable": "its source files are not found together in the stage's diff folder",
-      "role": "control",
-      "source": "report",
-      "text": "frama-c ctrl_reduc_nan_false.c -warn-special-float none -eva -then -print -no-unicode -ocode out.c"
-     },
-     {
-      "argv": [
-       "frama-c",
-       "out.c",
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
        "1",
        "-wp-prop",
-       "A3"
+       "A3",
+       "-then",
+       "-report"
       ],
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Alarm ] Assertion 'A3'"
+       },
+       {
+        "kind": "absent",
+        "text": "Assertion 'Reduc'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "out.c"
+       "ctrl_reduc_nan_false.c"
       ],
+      "inputs_sha256": "6539558267a09b00314c4cf5b2bd34fc5ac7d99177aed538659369f03ebab58b",
       "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "its source files are not found together in the stage's diff folder",
       "role": "control",
-      "source": "report",
-      "text": "frama-c out.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -wp-prop A3"
+      "source": "manifest",
+      "text": "frama-c ctrl_reduc_nan_false.c -warn-special-float none -eva -then -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -wp-prop A3 -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 10,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "A3=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_reduc_nan_false.c",
+      "inputs_sha256": "5117dd5333cb23aca364c2aeb590ce9bd9838015e27cef8fd701da6a78e7e186"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -1925,6 +2511,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-224-kernel-spec-bug_reduc_nan_false",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -1945,7 +2548,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1982,18 +2585,38 @@
     }
    },
    "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -r",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Assuming no side effects beyond those mentioned in operands"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "/*@ assigns \\nothing; */"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Partial ] Assertion 'X0'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "5abfb9764327f57b6ea5e3b5746f696aaea767d7de9b27580d0eb7fd370f1e3c",
+      "inputs_sha256": "bec081fd207f5daf5bc366ee8f7be3e841b2c0f57a40814a2e1c51d5cedc8985",
       "limit_seconds": 300,
-      "output_sha256": "e89ead9bc1174469482206c3da45fa9a6b7257100a31f1f1197a5195d29b69c3",
+      "output_sha256": "731b843aa296a1eae7be1d4bcf1ddd60a072debf16e5afc78c79c41e6c67ee3e",
       "role": "reproducer",
       "seconds": 0.4,
       "tail": [
@@ -2001,26 +2624,61 @@
        "  return __retres;",
        "}"
       ],
-      "text": "frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+      "text": "frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
      },
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assigns *(p + (..));"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ - ] Assertion 'X0'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "4b80f62a046ad20fd48ac0265d61fec08b6505cd4cb48e5ef5f7f640f806d4a1",
+      "inputs_sha256": "095056691a76898576272f5f092c129144d970695162080a297441a26711bb07",
       "limit_seconds": 300,
-      "output_sha256": "5511fa379cc558edd8502faa9ad2366ed7ac4ea8609a69a7e56fe7b847fffb85",
+      "output_sha256": "039e73a9822e0a84b48c3d318b3d85ca22bd021ab19e0dc66134489a2662f0fa",
       "role": "control",
-      "seconds": 20.7,
+      "seconds": 20.8,
       "tail": [
        "  __retres = 0;",
        "  return __retres;",
        "}"
       ],
-      "text": "frama-c ctrl_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+      "text": "frama-c ctrl_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
      }
     ],
-    "date": "2026-12-12",
-    "exec": [],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "7a1208f706e020d5c71d63a64b73ef2f35e6e4b90a64e0f2142e7de602bbcad1"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "7a1208f706e020d5c71d63a64b73ef2f35e6e4b90a64e0f2142e7de602bbcad1"
+       }
+      },
+      "file": "bug_asm_memory_clobber.c",
+      "inputs_sha256": "5fff95309e7094443cf24a15f090c7111758bd670ce277ed216c75c3c14c2168"
+     }
+    ],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "source_tree": {
@@ -2044,6 +2702,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
@@ -2054,19 +2714,35 @@
        "-print",
        "-no-unicode"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "Assuming no side effects beyond those mentioned in operands"
+       },
+       {
+        "kind": "contains",
+        "text": "/*@ assigns \\nothing; */"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Partial ] Assertion 'X0'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "bug_asm_memory_clobber.c"
       ],
-      "inputs_sha256": "5abfb9764327f57b6ea5e3b5746f696aaea767d7de9b27580d0eb7fd370f1e3c",
+      "inputs_sha256": "bec081fd207f5daf5bc366ee8f7be3e841b2c0f57a40814a2e1c51d5cedc8985",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+      "source": "manifest",
+      "text": "frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
      },
      {
       "argv": [
@@ -2075,6 +2751,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
@@ -2085,24 +2763,53 @@
        "-print",
        "-no-unicode"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "assigns *(p + (..));"
+       },
+       {
+        "kind": "contains",
+        "text": "[ - ] Assertion 'X0'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "ctrl_asm_memory_clobber.c"
       ],
-      "inputs_sha256": "4b80f62a046ad20fd48ac0265d61fec08b6505cd4cb48e5ef5f7f640f806d4a1",
+      "inputs_sha256": "095056691a76898576272f5f092c129144d970695162080a297441a26711bb07",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
-      "source": "report",
-      "text": "frama-c ctrl_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+      "source": "manifest",
+      "text": "frama-c ctrl_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "x=5"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_asm_memory_clobber.c",
+      "inputs_sha256": "5fff95309e7094443cf24a15f090c7111758bd670ce277ed216c75c3c14c2168"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -2113,7 +2820,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2140,35 +2847,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_asm_memory_clobber.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_asm_memory_clobber.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -2195,18 +2879,38 @@
     }
    },
    "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -t",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assigns \\nothing; */ void f_pp(int **pp);"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'A'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ Valid ] Assertion 'G'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "f8314b91e95ab47c408fc41ad17b2343bc97a6b3f2873f02c0095736803df183",
+      "inputs_sha256": "72526b8e301bcc1dc8c9d0912412bee383add2a29fd520f125225f8cf6d61c18",
       "limit_seconds": 300,
-      "output_sha256": "aebfb89e4d0410d6afa2ec4b5546937bba4e0a836d6c3ecbe097b1d37e8a6d6b",
+      "output_sha256": "94443f3a4d889d4695b16252dec4a12afc8d7114efcdacc4281fe733db070148",
       "role": "reproducer",
       "seconds": 0.6,
       "tail": [
@@ -2214,26 +2918,66 @@
        "  return __retres;",
        "}"
       ],
-      "text": "frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+      "text": "frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
      },
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assigns *p;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ - ] Assertion 'A'"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "[ Valid ] Assertion 'A'"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "2022f45334dbc34c0c990deb080f62327092697cacc70bdbcb7c4cd81dcaea23",
+      "inputs_sha256": "0036ba619559791f9244ef98e39d68699e5ef6ab16efdeed45d8229cc283c2d6",
       "limit_seconds": 300,
-      "output_sha256": "c256ecb438b524f43f4979c12520eee65e78de09419aafee54e243d8b556e93e",
+      "output_sha256": "5efb0a71f6da5ce5c0baf3025d63d6089972f8575c52c9701d4410f62a7fa4e2",
       "role": "control",
-      "seconds": 20.8,
+      "seconds": 21.2,
       "tail": [
        "  __retres = 0;",
        "  return __retres;",
        "}"
       ],
-      "text": "frama-c ctrl_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+      "text": "frama-c ctrl_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
      }
     ],
-    "date": "2026-12-12",
-    "exec": [],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "0ff0b62705985e7a5e009ebc764deeebdb9915263fc8146899da0d01e38f66e1"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "0ff0b62705985e7a5e009ebc764deeebdb9915263fc8146899da0d01e38f66e1"
+       }
+      },
+      "file": "bug_infer_assigns_ptr_to_ptr.c",
+      "inputs_sha256": "e5e2930a49f20a39d2b4936745fd1a8c1b1c87b120832e146e9deff18ee67a5d"
+     }
+    ],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "source_tree": {
@@ -2257,6 +3001,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
@@ -2267,19 +3013,35 @@
        "-print",
        "-no-unicode"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "assigns \\nothing; */ void f_pp(int **pp);"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'A'"
+       },
+       {
+        "kind": "contains",
+        "text": "[ Valid ] Assertion 'G'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "bug_infer_assigns_ptr_to_ptr.c"
       ],
-      "inputs_sha256": "f8314b91e95ab47c408fc41ad17b2343bc97a6b3f2873f02c0095736803df183",
+      "inputs_sha256": "72526b8e301bcc1dc8c9d0912412bee383add2a29fd520f125225f8cf6d61c18",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+      "source": "manifest",
+      "text": "frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
      },
      {
       "argv": [
@@ -2288,6 +3050,8 @@
        "-wp",
        "-wp-prover",
        "alt-ergo",
+       "-wp-cache",
+       "none",
        "-wp-timeout",
        "20",
        "-wp-par",
@@ -2298,24 +3062,61 @@
        "-print",
        "-no-unicode"
       ],
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "assigns *p;"
+       },
+       {
+        "kind": "contains",
+        "text": "[ - ] Assertion 'A'"
+       },
+       {
+        "kind": "absent",
+        "text": "[ Valid ] Assertion 'A'"
+       }
+      ],
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
       "files": [
        "ctrl_infer_assigns_ptr_to_ptr.c"
       ],
-      "inputs_sha256": "2022f45334dbc34c0c990deb080f62327092697cacc70bdbcb7c4cd81dcaea23",
+      "inputs_sha256": "0036ba619559791f9244ef98e39d68699e5ef6ab16efdeed45d8229cc283c2d6",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
-      "source": "report",
-      "text": "frama-c ctrl_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+      "source": "manifest",
+      "text": "frama-c ctrl_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-cache none -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "a=2 p_is_&a=0"
+       },
+       {
+        "kind": "contains",
+        "text": "g=2"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_infer_assigns_ptr_to_ptr.c",
+      "inputs_sha256": "e5e2930a49f20a39d2b4936745fd1a8c1b1c87b120832e146e9deff18ee67a5d"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -2326,7 +3127,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2353,35 +3154,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_infer_assigns_ptr_to_ptr.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctrl_infer_assigns_ptr_to_ptr.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": null,
@@ -2399,24 +3177,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from kernel-spec-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "kernel-spec-verified",
  "stage_script": {
-  "calls_given_to_a_row": 25,
-  "calls_given_to_no_row": {
-   "names a file run in several directories, from a folder its row does not name": 4,
-   "names a source file that no row names": 237,
-   "names no source file": 1
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 266,
   "calls_recorded": 267,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-15",

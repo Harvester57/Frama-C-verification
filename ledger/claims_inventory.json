@@ -2923,13 +2923,13 @@
    "formula": "distinct `#<number>` references",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 410
+   "value": 443
   },
   "catalog.label.crash_or_undefined_behaviour": {
    "formula": "rows whose failure-class cell starts with this label",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 68
+   "value": 69
   },
   "catalog.label.non_termination": {
    "formula": "rows whose failure-class cell starts with this label",
@@ -2959,31 +2959,31 @@
    "formula": "rows whose failure-class cell starts with this label",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 355
+   "value": 356
   },
   "catalog.rows": {
    "formula": "data rows of the catalog table",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 461
+   "value": 463
   },
   "catalog.rows_citing_an_issue": {
    "formula": "rows containing `#<number>`",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 411
+   "value": 444
   },
   "catalog.rows_citing_no_issue": {
    "formula": "rows containing no `#<number>`",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 50
+   "value": 19
   },
   "catalog.rows_matched_through_their_issue": {
    "formula": "hand-written catalog rows that quote no ledger row and cite one issue that ledger rows carry",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 107
+   "value": 118
   },
   "catalog.rows_quoting_a_ledger_row": {
    "formula": "hand-written catalog rows that quote the identifier of a row of the defect ledger",
@@ -2995,7 +2995,7 @@
    "formula": "hand-written catalog rows whose matched ledger rows all carry the same computed classification",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 104
+   "value": 175
   },
   "companion.aes128-case-study/reports/aes128_case_study_report.json:pillars.compcert_cert.fc_certc_passed": {
    "formula": "field `pillars.compcert_cert.fc_certc_passed`",
@@ -3800,7 +3800,7 @@
    "kind": "computed",
    "source": "ledger/stages/equality-verified.json and ledger/summary.json",
    "value": {
-    "catalog_rows": 4,
+    "catalog_rows": 5,
     "dropin_layers": 1,
     "lemmas": 236,
     "number": 10,
@@ -4384,19 +4384,19 @@
    "formula": "recorded calls naming a source file only one row names",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 697
+   "value": 231
   },
   "defects.calls_given_to_no_row": {
    "formula": "recorded calls given to no row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 3828
+   "value": 1487
   },
   "defects.calls_recorded": {
    "formula": "recorded calls of frama-c by stage scripts",
    "kind": "computed",
    "source": "ledger/frama_c_calls.json",
-   "value": 4525
+   "value": 1718
   },
   "defects.calls_whose_program_may_have_run_on": {
    "formula": "calls with no end whose program was not set to be killed with its recorder",
@@ -4408,31 +4408,31 @@
    "formula": "recorded calls with no line for their end",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 5
+   "value": 0
   },
   "defects.command_lines_exit_only": {
    "formula": "run command lines with exit checks only",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 1
+   "value": 0
   },
   "defects.command_lines_no_check": {
    "formula": "run command lines with no committed check",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 72
+   "value": 0
   },
   "defects.command_lines_run": {
    "formula": "command lines with a current run",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 424
+   "value": 852
   },
   "defects.command_lines_with_expected_output": {
    "formula": "run command lines with a committed output check",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 351
+   "value": 852
   },
   "defects.frama_c": {
    "formula": "version printed by frama-c in the image",
@@ -4450,51 +4450,51 @@
    "formula": "issues of the snapshot named by a row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 430
+   "value": 434
   },
   "defects.issues_reached_by_no_row": {
    "formula": "issues of the snapshot named by no row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 14
+   "value": 10
   },
   "defects.issues_reached_by_no_row.numbers": {
    "formula": "numbers of the issues of the snapshot that no row names",
    "kind": "computed",
    "source": "ledger/summary.json",
    "value": {
-    "numbers": "1 3 5 6 23 93 180 181 298 420 421 441 442 444"
+    "numbers": "23 93 180 181 298 420 421 441 442 444"
    }
   },
   "defects.record.both": {
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 141
+   "value": 46
   },
   "defects.record.either": {
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 288
+   "value": 376
   },
   "defects.record.ledger": {
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 158
+   "value": 356
   },
   "defects.record.neither": {
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 203
+   "value": 115
   },
   "defects.record.stage_script": {
    "formula": "rows with that record",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 271
+   "value": 66
   },
   "defects.rows": {
    "formula": "rows of the defect ledger: the rows of the stages' differential reports and the rows written from a package case",
@@ -4738,7 +4738,7 @@
    "source": "ledger/defects/ival-verified.json",
    "value": {
     "identifiers": "bug_backward_mult_int_left bug_c_rem bug_complement_under",
-    "issues": "2",
+    "issues": "3 2 1",
     "labels": "  "
    }
   },
@@ -4858,7 +4858,7 @@
    "source": "ledger/defects/offsetmap-verified.json",
    "value": {
     "identifiers": "bug_paste_slice_bottom bug_update_itv_isotropic bug_update_under_overlap bug_v_or_uninit_widen",
-    "issues": "7",
+    "issues": "7 5 6",
     "labels": "   "
    }
   },
@@ -4996,7 +4996,7 @@
    "formula": "rows whose impact and reachability come from the package runs of their issue",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 114
+   "value": 193
   },
   "defects.rows_from_a_case": {
    "formula": "rows written from a case of ledger/package_cases.toml, for an issue that no stage report lists",
@@ -5008,25 +5008,25 @@
    "formula": "rows of stages whose script passed a recorded replay of its current inputs and wrote the report in the tree",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 489
+   "value": 156
   },
   "defects.rows_with_an_issue": {
    "formula": "rows whose issue comes from their report, a reviewed adapter entry, the single catalog row or the single issue body that names them, or the case they were written from",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 459
+   "value": 463
   },
   "defects.rows_without_an_issue": {
    "formula": "rows with no issue",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 32
+   "value": 28
   },
   "defects.run_dates": {
    "formula": "days of the runs",
    "kind": "relayed",
    "source": "ledger/reproducer_runs.json",
-   "value": "2026-12-12, 2026-12-14"
+   "value": "2026-12-12, 2026-12-16"
   },
   "defects.stage.acsl-typing-verified": {
    "formula": "counts over the rows of the stage",
@@ -5104,11 +5104,11 @@
    "source": "ledger/defects/cil-transform-verified.json",
    "value": {
     "call_of_the_stage_script": 0,
-    "cli": 0,
-    "none": 11,
+    "cli": 11,
+    "none": 0,
     "probe": 0,
     "rows": 11,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 11,
     "with_an_issue": 11
    }
   },
@@ -5117,12 +5117,12 @@
    "kind": "computed",
    "source": "ledger/defects/cil-verified.json",
    "value": {
-    "call_of_the_stage_script": 12,
-    "cli": 0,
-    "none": 13,
+    "call_of_the_stage_script": 0,
+    "cli": 12,
+    "none": 1,
     "probe": 0,
     "rows": 13,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 12,
     "with_an_issue": 13
    }
   },
@@ -5160,11 +5160,11 @@
    "source": "ledger/defects/eacsl-ext-verified.json",
    "value": {
     "call_of_the_stage_script": 0,
-    "cli": 0,
-    "none": 28,
+    "cli": 20,
+    "none": 8,
     "probe": 0,
     "rows": 28,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 20,
     "with_an_issue": 28
    }
   },
@@ -5173,12 +5173,12 @@
    "kind": "computed",
    "source": "ledger/defects/eacsl-verified.json",
    "value": {
-    "call_of_the_stage_script": 10,
-    "cli": 0,
-    "none": 10,
+    "call_of_the_stage_script": 0,
+    "cli": 8,
+    "none": 2,
     "probe": 0,
     "rows": 10,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 8,
     "with_an_issue": 10
    }
   },
@@ -5187,12 +5187,12 @@
    "kind": "computed",
    "source": "ledger/defects/engine-verified.json",
    "value": {
-    "call_of_the_stage_script": 1,
-    "cli": 0,
-    "none": 2,
+    "call_of_the_stage_script": 0,
+    "cli": 1,
+    "none": 1,
     "probe": 0,
     "rows": 2,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 1,
     "with_an_issue": 1
    }
   },
@@ -5230,11 +5230,11 @@
    "source": "ledger/defects/eva-glue-verified.json",
    "value": {
     "call_of_the_stage_script": 0,
-    "cli": 0,
-    "none": 8,
+    "cli": 8,
+    "none": 0,
     "probe": 0,
     "rows": 8,
-    "run_by_the_ledger": 7,
+    "run_by_the_ledger": 8,
     "with_an_issue": 8
    }
   },
@@ -5244,11 +5244,11 @@
    "source": "ledger/defects/eva-infra-verified.json",
    "value": {
     "call_of_the_stage_script": 0,
-    "cli": 0,
-    "none": 14,
+    "cli": 9,
+    "none": 5,
     "probe": 0,
     "rows": 14,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 9,
     "with_an_issue": 14
    }
   },
@@ -5257,9 +5257,9 @@
    "kind": "computed",
    "source": "ledger/defects/eval-transfer-verified.json",
    "value": {
-    "call_of_the_stage_script": 3,
-    "cli": 0,
-    "none": 3,
+    "call_of_the_stage_script": 0,
+    "cli": 3,
+    "none": 0,
     "probe": 0,
     "rows": 3,
     "run_by_the_ledger": 3,
@@ -5271,9 +5271,9 @@
    "kind": "computed",
    "source": "ledger/defects/from-pdg-slicing-verified.json",
    "value": {
-    "call_of_the_stage_script": 20,
-    "cli": 14,
-    "none": 6,
+    "call_of_the_stage_script": 0,
+    "cli": 17,
+    "none": 3,
     "probe": 0,
     "rows": 20,
     "run_by_the_ledger": 17,
@@ -5287,8 +5287,8 @@
    "value": {
     "call_of_the_stage_script": 0,
     "cli": 0,
-    "none": 4,
-    "probe": 0,
+    "none": 1,
+    "probe": 3,
     "rows": 4,
     "run_by_the_ledger": 0,
     "with_an_issue": 2
@@ -5357,11 +5357,11 @@
    "value": {
     "call_of_the_stage_script": 0,
     "cli": 0,
-    "none": 3,
-    "probe": 0,
+    "none": 0,
+    "probe": 3,
     "rows": 3,
     "run_by_the_ledger": 0,
-    "with_an_issue": 1
+    "with_an_issue": 3
    }
   },
   "defects.stage.kernel-spec-verified": {
@@ -5369,12 +5369,12 @@
    "kind": "computed",
    "source": "ledger/defects/kernel-spec-verified.json",
    "value": {
-    "call_of_the_stage_script": 10,
-    "cli": 0,
-    "none": 11,
+    "call_of_the_stage_script": 0,
+    "cli": 10,
+    "none": 1,
     "probe": 0,
     "rows": 11,
-    "run_by_the_ledger": 9,
+    "run_by_the_ledger": 10,
     "with_an_issue": 9
    }
   },
@@ -5383,9 +5383,9 @@
    "kind": "computed",
    "source": "ledger/defects/kernel-stdlib-aux-verified.json",
    "value": {
-    "call_of_the_stage_script": 35,
-    "cli": 31,
-    "none": 7,
+    "call_of_the_stage_script": 0,
+    "cli": 37,
+    "none": 1,
     "probe": 0,
     "rows": 38,
     "run_by_the_ledger": 38,
@@ -5397,12 +5397,12 @@
    "kind": "computed",
    "source": "ledger/defects/logic-eval-ext-verified.json",
    "value": {
-    "call_of_the_stage_script": 7,
-    "cli": 0,
-    "none": 7,
+    "call_of_the_stage_script": 0,
+    "cli": 7,
+    "none": 0,
     "probe": 0,
     "rows": 7,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 7,
     "with_an_issue": 7
    }
   },
@@ -5411,12 +5411,12 @@
    "kind": "computed",
    "source": "ledger/defects/logic-eval-verified.json",
    "value": {
-    "call_of_the_stage_script": 13,
-    "cli": 0,
-    "none": 13,
+    "call_of_the_stage_script": 0,
+    "cli": 13,
+    "none": 0,
     "probe": 0,
     "rows": 13,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 13,
     "with_an_issue": 13
    }
   },
@@ -5453,12 +5453,12 @@
    "kind": "computed",
    "source": "ledger/defects/mthread-verified.json",
    "value": {
-    "call_of_the_stage_script": 9,
-    "cli": 0,
-    "none": 9,
+    "call_of_the_stage_script": 0,
+    "cli": 9,
+    "none": 0,
     "probe": 0,
     "rows": 9,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 9,
     "with_an_issue": 9
    }
   },
@@ -5467,12 +5467,12 @@
    "kind": "computed",
    "source": "ledger/defects/multidim-glue-verified.json",
    "value": {
-    "call_of_the_stage_script": 10,
-    "cli": 0,
-    "none": 10,
+    "call_of_the_stage_script": 0,
+    "cli": 10,
+    "none": 0,
     "probe": 0,
     "rows": 10,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 10,
     "with_an_issue": 8
    }
   },
@@ -5481,9 +5481,9 @@
    "kind": "computed",
    "source": "ledger/defects/multidim-verified.json",
    "value": {
-    "call_of_the_stage_script": 10,
-    "cli": 0,
-    "none": 10,
+    "call_of_the_stage_script": 0,
+    "cli": 10,
+    "none": 0,
     "probe": 0,
     "rows": 10,
     "run_by_the_ledger": 10,
@@ -5496,11 +5496,11 @@
    "source": "ledger/defects/numerors-verified.json",
    "value": {
     "call_of_the_stage_script": 0,
-    "cli": 0,
-    "none": 12,
+    "cli": 12,
+    "none": 0,
     "probe": 0,
     "rows": 12,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 12,
     "with_an_issue": 12
    }
   },
@@ -5525,11 +5525,11 @@
    "value": {
     "call_of_the_stage_script": 0,
     "cli": 0,
-    "none": 4,
-    "probe": 0,
+    "none": 0,
+    "probe": 4,
     "rows": 4,
     "run_by_the_ledger": 0,
-    "with_an_issue": 1
+    "with_an_issue": 3
    }
   },
   "defects.stage.parser-verified": {
@@ -5579,12 +5579,12 @@
    "kind": "computed",
    "source": "ledger/defects/rte-verified.json",
    "value": {
-    "call_of_the_stage_script": 6,
-    "cli": 0,
-    "none": 6,
+    "call_of_the_stage_script": 0,
+    "cli": 6,
+    "none": 0,
     "probe": 0,
     "rows": 6,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 6,
     "with_an_issue": 6
    }
   },
@@ -5594,11 +5594,11 @@
    "source": "ledger/defects/specialized-plugins-verified.json",
    "value": {
     "call_of_the_stage_script": 0,
-    "cli": 0,
-    "none": 36,
+    "cli": 34,
+    "none": 2,
     "probe": 0,
     "rows": 36,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 34,
     "with_an_issue": 36
    }
   },
@@ -5635,12 +5635,12 @@
    "kind": "computed",
    "source": "ledger/defects/taint-verified.json",
    "value": {
-    "call_of_the_stage_script": 8,
-    "cli": 0,
-    "none": 8,
+    "call_of_the_stage_script": 0,
+    "cli": 8,
+    "none": 0,
     "probe": 0,
     "rows": 8,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 8,
     "with_an_issue": 8
    }
   },
@@ -5649,12 +5649,12 @@
    "kind": "computed",
    "source": "ledger/defects/traces-verified.json",
    "value": {
-    "call_of_the_stage_script": 6,
-    "cli": 0,
-    "none": 10,
+    "call_of_the_stage_script": 0,
+    "cli": 6,
+    "none": 4,
     "probe": 0,
     "rows": 10,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 6,
     "with_an_issue": 10
    }
   },
@@ -5663,9 +5663,9 @@
    "kind": "computed",
    "source": "ledger/defects/wp-backend-verified.json",
    "value": {
-    "call_of_the_stage_script": 12,
-    "cli": 11,
-    "none": 1,
+    "call_of_the_stage_script": 0,
+    "cli": 12,
+    "none": 0,
     "probe": 0,
     "rows": 12,
     "run_by_the_ledger": 12,
@@ -5677,9 +5677,9 @@
    "kind": "computed",
    "source": "ledger/defects/wp-gap-verified.json",
    "value": {
-    "call_of_the_stage_script": 9,
-    "cli": 8,
-    "none": 1,
+    "call_of_the_stage_script": 0,
+    "cli": 9,
+    "none": 0,
     "probe": 0,
     "rows": 9,
     "run_by_the_ledger": 9,
@@ -5691,12 +5691,12 @@
    "kind": "computed",
    "source": "ledger/defects/wp-qed-verified.json",
    "value": {
-    "call_of_the_stage_script": 24,
-    "cli": 0,
-    "none": 34,
+    "call_of_the_stage_script": 0,
+    "cli": 30,
+    "none": 4,
     "probe": 0,
     "rows": 34,
-    "run_by_the_ledger": 0,
+    "run_by_the_ledger": 30,
     "with_an_issue": 34
    }
   },
@@ -5732,7 +5732,7 @@
    "formula": "stages with command lines run by the ledger",
    "kind": "computed",
    "source": "ledger/reproducer_runs.json",
-   "value": 13
+   "value": 29
   },
   "defects.stages_running_no_frama_c_on_a_source_file": {
    "formula": "stages whose recorded replay made calls of frama-c, none of them on a source file",
@@ -5744,13 +5744,13 @@
    "formula": "stages with a `verdicts` entry whose file is unchanged",
    "kind": "computed",
    "source": "ledger/defects.toml",
-   "value": 0
+   "value": 3
   },
   "defects.stages_with_recorded_calls": {
    "formula": "stages with current recorded calls",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 48
+   "value": 25
   },
   "defects.stages_with_rows": {
    "formula": "stages whose report lists at least one row",
@@ -5762,19 +5762,19 @@
    "formula": "rows whose reproducer and control the ledger ran on stock Frama-C, each meeting an output its stage commits",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 117
+   "value": 355
   },
   "defects.tier.none": {
    "formula": "rows with no tier",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 374
+   "value": 126
   },
   "defects.tier.probe": {
    "formula": "rows under a replay of their stage's script that computes their mark",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 0
+   "value": 10
   },
   "extraction.directives": {
    "formula": "`Extract Constant`, `Extract Inlined Constant` and `Extract Inductive` commands outside comments",
@@ -5960,7 +5960,7 @@
    "formula": "snapshot issues whose number appears in no catalog row",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 34
+   "value": 1
   },
   "github.label.soundness": {
    "formula": "issues labelled `soundness`",
@@ -7556,7 +7556,7 @@
    "formula": "of those, stages whose differential script has no passed replay on its current inputs",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": 0
+   "value": 23
   },
   "liveness.taken_on": {
    "formula": "`taken_on` field",
@@ -7682,7 +7682,7 @@
    "formula": "entries whose recorded input digest differs from the digest of the tree",
    "kind": "computed",
    "source": "ledger/replay.json",
-   "value": 0
+   "value": 24
   },
   "replay.differential.day.0": {
    "formula": "field `taken_on`",
@@ -7714,12 +7714,6 @@
    "source": "ledger/replay.json",
    "value": "35.0~~dev (Bromine)"
   },
-  "replay.differential.image.cil-transform-rocq:local.0": {
-   "formula": "image id (first characters)",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "97d8d7044db0"
-  },
   "replay.differential.image.framac-dropin-src:local.0": {
    "formula": "image id (first characters)",
    "kind": "relayed",
@@ -7748,7 +7742,7 @@
    "formula": "entries with status `passed` whose inputs are unchanged since the replay",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": 51
+   "value": 27
   },
   "replay.differential.scripts": {
    "formula": "stages that have a script of this kind",
@@ -8264,12 +8258,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-14"
   },
-  "scope.cil-transform-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.cil-transform-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -8355,12 +8343,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-14"
-  },
-  "scope.cil-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.cil-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -8608,12 +8590,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-15"
   },
-  "scope.eacsl-ext-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.eacsl-ext-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -8688,12 +8664,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-14"
   },
-  "scope.eacsl-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.eacsl-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -8761,12 +8731,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-16"
-  },
-  "scope.engine-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.engine-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -9008,12 +8972,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-14"
   },
-  "scope.eva-glue-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.eva-glue-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -9087,12 +9045,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-14"
-  },
-  "scope.eva-infra-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.eva-infra-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -9168,12 +9120,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-14"
   },
-  "scope.eval-transfer-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.eval-transfer-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -9247,12 +9193,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-14"
-  },
-  "scope.from-pdg-slicing-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.from-pdg-slicing-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -9858,12 +9798,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-15"
   },
-  "scope.kernel-spec-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.kernel-spec-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -9956,12 +9890,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-15"
   },
-  "scope.kernel-stdlib-aux-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.kernel-stdlib-aux-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -10035,12 +9963,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-14"
-  },
-  "scope.logic-eval-ext-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.logic-eval-ext-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -10127,12 +10049,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-14"
-  },
-  "scope.logic-eval-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.logic-eval-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -10368,12 +10284,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-14"
   },
-  "scope.mthread-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.mthread-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -10454,12 +10364,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-15"
   },
-  "scope.multidim-glue-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.multidim-glue-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -10509,12 +10413,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-14"
-  },
-  "scope.multidim-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.multidim-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -10595,12 +10493,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-14"
-  },
-  "scope.numerors-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.numerors-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -11058,12 +10950,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-14"
   },
-  "scope.rte-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.rte-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -11149,12 +11035,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-14"
-  },
-  "scope.specialized-plugins-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.specialized-plugins-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -11390,12 +11270,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-15"
   },
-  "scope.taint-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.taint-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -11469,12 +11343,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-14"
-  },
-  "scope.traces-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.traces-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
@@ -11562,12 +11430,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-14"
   },
-  "scope.wp-backend-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.wp-backend-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -11648,12 +11510,6 @@
    "source": "ledger/replay.json",
    "value": "2026-12-16"
   },
-  "scope.wp-gap-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
-  },
   "scope.wp-gap-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
@@ -11727,12 +11583,6 @@
    "kind": "relayed",
    "source": "ledger/replay.json",
    "value": "2026-12-16"
-  },
-  "scope.wp-qed-verified.replay.differential.frama_c": {
-   "formula": "what `frama-c -version` printed in the image",
-   "kind": "relayed",
-   "source": "ledger/replay.json",
-   "value": "35.0~~dev (Bromine)"
   },
   "scope.wp-qed-verified.replay.proof.day": {
    "formula": "field `taken_on` of the stage's entry",

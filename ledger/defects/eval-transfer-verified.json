@@ -10,19 +10,44 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c -eva repro/bug_asm_written_formal.c",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-112-eval-transfer-bug_asm_written_formal"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_y_after_call: {5}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "y IN {5}"
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "442b13d970e95b9a5fdb3abbbe233158285f9bdb0c322879098353541196a57c",
+      "inputs_sha256": "9cce001a8c5c493e7440d7b530884a0f6cbcec2fe05f1fee2a55aa06eea22358",
       "limit_seconds": 300,
-      "output_sha256": "42f52d722c40ab9e52aa7ac84dff231ba1acfaa5cc6320841bf29b51ccefbc00",
+      "output_sha256": "4a8bef043fa72936be4924b46f3a9b58e6f10f5bb34c7185cea4848400d3357c",
       "role": "reproducer",
       "seconds": 0.3,
       "tail": [
@@ -30,11 +55,61 @@
        "  100% of the logical properties reached have been proven.",
        "  ----------------------------------------------------------------------------"
       ],
-      "text": "frama-c -eva repro/bug_asm_written_formal.c"
+      "text": "frama-c -no-unicode -eva bug_asm_written_formal.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_y_after_call: [0..9]"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "y IN [0..9]"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "61554cb846db8ee3067053938e6b11e7cf7e31495433c199d4acc10eb632e751",
+      "limit_seconds": 300,
+      "output_sha256": "7eb0da2fff011a7afdb7a03853c3e1240c930fe0e4b59b405f01e2f2dbdaa45f",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva control_asm_assign.c"
      }
     ],
-    "date": "2026-12-14",
-    "exec": [],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "2a40b0711c3350b9b970ec6de447aed575c7ca39304ff93ed883fa0b2de3b890"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "2a40b0711c3350b9b970ec6de447aed575c7ca39304ff93ed883fa0b2de3b890"
+       }
+      },
+      "file": "bug_asm_written_formal.c",
+      "inputs_sha256": "ca28e83f8db6a732d0a87f557eaa8f9326f4bc0b3b5cd199a5ec84d6f611ce0b"
+     }
+    ],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "source_tree": {
@@ -45,36 +120,103 @@
     "verified": null
    },
    "id": "bug_asm_written_formal",
-   "impact": null,
+   "impact": "soundness",
    "issue": 112,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
       "argv": [
        "frama-c",
+       "-no-unicode",
        "-eva",
-       "repro/bug_asm_written_formal.c"
+       "bug_asm_written_formal.c"
       ],
-      "checks": [],
-      "copy_root": "diff",
-      "cwd": "diff",
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_y_after_call: {5}"
+       },
+       {
+        "kind": "contains",
+        "text": "y IN {5}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "repro/bug_asm_written_formal.c"
+       "bug_asm_written_formal.c"
       ],
-      "inputs_sha256": "442b13d970e95b9a5fdb3abbbe233158285f9bdb0c322879098353541196a57c",
+      "inputs_sha256": "9cce001a8c5c493e7440d7b530884a0f6cbcec2fe05f1fee2a55aa06eea22358",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c -eva repro/bug_asm_written_formal.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva bug_asm_written_formal.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "control_asm_assign.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_y_after_call: [0..9]"
+       },
+       {
+        "kind": "contains",
+        "text": "y IN [0..9]"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "control_asm_assign.c"
+      ],
+      "inputs_sha256": "61554cb846db8ee3067053938e6b11e7cf7e31495433c199d4acc10eb632e751",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva control_asm_assign.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "y_after_call 0"
+       },
+       {
+        "kind": "contains",
+        "text": "y_after_call 9"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_asm_written_formal.c",
+      "inputs_sha256": "ca28e83f8db6a732d0a87f557eaa8f9326f4bc0b3b5cd199a5ec84d6f611ce0b"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -85,12 +227,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-112-eval-transfer-bug_asm_written_formal",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
     },
     {
      "date": "2026-12-14",
@@ -112,24 +263,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_asm_written_formal.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -158,19 +297,44 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-111-eval-transfer-bug_eq_bitfield_trunc"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_x: {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
       "exit_code": 0,
-      "inputs_sha256": "9ca2f86ae2742f7b4448068e96bb932a5490cd9403cab64d40bd60fe0afb8766",
+      "inputs_sha256": "cc74d8e4e6c531a3d2cd9616e1b9b2216ec1a2a25977f86b316d01c925352fce",
       "limit_seconds": 300,
-      "output_sha256": "55344083a1ec47992237eee551e08443a150b3353cd7900fd04a72e3c9b67d45",
+      "output_sha256": "cd81d6da73c889b69522fb84c519dc9646fe5e943d72c5e4c9eda394b2ccaced",
       "role": "reproducer",
       "seconds": 0.2,
       "tail": [
@@ -178,11 +342,56 @@
        "  100% of the logical properties reached have been proven.",
        "  ----------------------------------------------------------------------------"
       ],
-      "text": "frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c"
+      "text": "frama-c -no-unicode -eva -eva-domains equality bug_eq_bitfield_trunc.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_x: [0..15]"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "d24479af35d75beee9d8b62d1a5c65a93554a6c7afa30df5eaf406d48680ccf4",
+      "limit_seconds": 300,
+      "output_sha256": "6bfe3490176fb4fc4c29256b23772c77763eabe5566541460ef1559402f755cc",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva bug_eq_bitfield_trunc.c"
      }
     ],
-    "date": "2026-12-14",
-    "exec": [],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "f9c121af51cda2a002b39a82f6b13fe99a8b987680e75b46ac0e54ae27874a91"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "f9c121af51cda2a002b39a82f6b13fe99a8b987680e75b46ac0e54ae27874a91"
+       }
+      },
+      "file": "bug_eq_bitfield_trunc.c",
+      "inputs_sha256": "beaf3c3c4993feb20ff91258a5e34b1cadd31534770b0c9692ca998e61fef7cd"
+     }
+    ],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "source_tree": {
@@ -193,38 +402,101 @@
     "verified": null
    },
    "id": "bug_eq_bitfield_trunc",
-   "impact": null,
+   "impact": "soundness",
    "issue": 111,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
       "argv": [
        "frama-c",
+       "-no-unicode",
        "-eva",
        "-eva-domains",
        "equality",
-       "repro/bug_eq_bitfield_trunc.c"
+       "bug_eq_bitfield_trunc.c"
       ],
-      "checks": [],
-      "copy_root": "diff",
-      "cwd": "diff",
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_x: {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "repro/bug_eq_bitfield_trunc.c"
+       "bug_eq_bitfield_trunc.c"
       ],
-      "inputs_sha256": "9ca2f86ae2742f7b4448068e96bb932a5490cd9403cab64d40bd60fe0afb8766",
+      "inputs_sha256": "cc74d8e4e6c531a3d2cd9616e1b9b2216ec1a2a25977f86b316d01c925352fce",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains equality bug_eq_bitfield_trunc.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "bug_eq_bitfield_trunc.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_x: [0..15]"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_eq_bitfield_trunc.c"
+      ],
+      "inputs_sha256": "d24479af35d75beee9d8b62d1a5c65a93554a6c7afa30df5eaf406d48680ccf4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva bug_eq_bitfield_trunc.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "x 1"
+       },
+       {
+        "kind": "contains",
+        "text": "x 9"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_eq_bitfield_trunc.c",
+      "inputs_sha256": "beaf3c3c4993feb20ff91258a5e34b1cadd31534770b0c9692ca998e61fef7cd"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -235,12 +507,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-111-eval-transfer-bug_eq_bitfield_trunc",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
     },
     {
      "date": "2026-12-14",
@@ -262,24 +543,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_eq_bitfield_trunc.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -308,19 +577,38 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-113-eval-transfer-bug_f2u128_overflow"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
-      "checks": [],
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Unexpected error (Z.Overflow)"
+       }
+      ],
       "exit_code": 125,
-      "inputs_sha256": "4d7397561e61920a1bb43c613f61f8eb2c2a6e17d75c219cfb0e56c9a76ba3ed",
+      "inputs_sha256": "137aa29abdd016837875ed7543026ac99dff087b4ec85818fa1d474b5c8e3791",
       "limit_seconds": 300,
-      "output_sha256": "e2a55a4f30ca2d72dcdc5314e1860f825f07e95ab045ae042da6f20eec12be58",
+      "output_sha256": "49e7e8de6d85ddcd41531f2178c4bfd3c8b64f63ad69aed0ee52dfe53f839f32",
       "role": "reproducer",
       "seconds": 0.3,
       "tail": [
@@ -328,11 +616,56 @@
        "  information to understand the bug. Guidelines for reporting bugs are at:",
        "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
       ],
-      "text": "frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c"
+      "text": "frama-c -no-unicode -machdep gcc_x86_64 -eva bug_f2u128_overflow.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "u IN {1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "22ea62aa30750d696e5de0518c2ef2d5c9c2ab501523e3d1bbfed7e969ad8df0",
+      "limit_seconds": 300,
+      "output_sha256": "fb591016693379485befa68265b7c07e6dd6f6974b138bdfda70e437b7240e75",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -machdep gcc_x86_64 -eva ctl_f2u128_overflow.c"
      }
     ],
-    "date": "2026-12-14",
-    "exec": [],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+       }
+      },
+      "file": "bug_f2u128_overflow.c",
+      "inputs_sha256": "a228b92a25242f203c9aa6622f421195945171b7de6f0221b07e3f75d6a56609"
+     }
+    ],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "source_tree": {
@@ -346,35 +679,93 @@
    "impact": null,
    "issue": 113,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
       "argv": [
        "frama-c",
+       "-no-unicode",
        "-machdep",
        "gcc_x86_64",
        "-eva",
-       "repro/bug_f2u128_overflow.c"
+       "bug_f2u128_overflow.c"
       ],
-      "checks": [],
-      "copy_root": "diff",
-      "cwd": "diff",
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Unexpected error (Z.Overflow)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "repro/bug_f2u128_overflow.c"
+       "bug_f2u128_overflow.c"
       ],
-      "inputs_sha256": "4d7397561e61920a1bb43c613f61f8eb2c2a6e17d75c219cfb0e56c9a76ba3ed",
+      "inputs_sha256": "137aa29abdd016837875ed7543026ac99dff087b4ec85818fa1d474b5c8e3791",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
-      "source": "report",
-      "text": "frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -machdep gcc_x86_64 -eva bug_f2u128_overflow.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-machdep",
+       "gcc_x86_64",
+       "-eva",
+       "ctl_f2u128_overflow.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "u IN {1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_f2u128_overflow.c"
+      ],
+      "inputs_sha256": "22ea62aa30750d696e5de0518c2ef2d5c9c2ab501523e3d1bbfed7e969ad8df0",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -machdep gcc_x86_64 -eva ctl_f2u128_overflow.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "bug_f2u128_overflow.c",
+      "inputs_sha256": "a228b92a25242f203c9aa6622f421195945171b7de6f0221b07e3f75d6a56609"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -385,12 +776,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-113-eval-transfer-bug_f2u128_overflow",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
     },
     {
      "date": "2026-12-14",
@@ -412,24 +812,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      125
-     ],
-     "files": [
-      "bug_f2u128_overflow.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -452,23 +840,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from eval-transfer-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "eval-transfer-verified",
  "stage_script": {
-  "calls_given_to_a_row": 4,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 57,
-   "names no source file": 1
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 61,
   "calls_recorded": 62,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-14",

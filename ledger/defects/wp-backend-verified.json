@@ -22,7 +22,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -86,7 +86,7 @@
       "limit_seconds": 300,
       "output_sha256": "10e4465e23a5302b370f47930f83949248a72c2b1666dd06415fc820bfd3a8a6",
       "role": "control",
-      "seconds": 0.6,
+      "seconds": 0.7,
       "tail": [
        "     1 To be validated",
        "     4 Total",
@@ -95,7 +95,7 @@
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ctl_asmgoto.c -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -297,7 +297,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -306,7 +306,7 @@
     },
     {
      "case": "row-308-wp-backend-bug_cfg_asm_goto_edges",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -333,46 +333,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "asmgoto.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "asmgoto2.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_asmgoto.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "code reached only through asm goto is unreachable for WP: assert \\false proved Valid",
    "upstream": {
     "github_labels": [
@@ -403,14 +369,89 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
-   "evidence_state": "not-runnable-as-written",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-309-wp-backend-bug_cfg_goto_cycle_terminates"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
-    "commands": [],
-    "date": "2026-12-12",
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_nonzero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Non-natural loop detected in function 'spin'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Proved goals: 2 / 2"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Terminating: 1"
+       }
+      ],
+      "exit_code": 1,
+      "inputs_sha256": "7474cce3c3a820a65918f7b1945104840a0c8d6985453c8ad5f12cb0a0b34376",
+      "limit_seconds": 300,
+      "output_sha256": "9e93bef4358ad420eb8745b458913cb46382760f3fff39ec6203e07936993aca",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  spin.c:4: Non-natural loop detected in function 'spin'.",
+       "  This case is not supported yet (skipped verification).",
+       "[kernel] Plug-in wp aborted: invalid user input."
+      ],
+      "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[Unknown] typed_spin_terminates"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Proved goals: 1 / 2"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c6db7b7eaf15d00edfa574b3296ce3996fa8861fe8a9257196065ba798c8b9fe",
+      "limit_seconds": 300,
+      "output_sha256": "9afac88008ec7fcebca897b6e6d6ad26a7148b4b1e7c7fa44b5b99706669b0ca",
+      "role": "control",
+      "seconds": 0.7,
+      "tail": [
+       "[wp:pedantic-assigns] ctl_spin.c:2: Warning:",
+       "  No 'assigns' specification for function 'spin'.",
+       "  Callers assumptions might be imprecise."
+      ],
+      "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c"
+     }
+    ],
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -445,54 +486,93 @@
    "impact": null,
    "issue": 309,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
       "argv": [
-       "bash",
-       "-c",
-       "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c -save spin.sav; frama-c -load $(ls spin.sav.error 2>/dev/null || echo spin.sav) -report"
+       "frama-c",
+       "-wp",
+       "-wp-cache",
+       "none",
+       "-wp-timeout",
+       "10",
+       "-wp-prover",
+       "alt-ergo,z3,cvc5",
+       "-wp-fct",
+       "spin",
+       "spin.c"
       ],
       "checks": [
        {
+        "kind": "exit_nonzero"
+       },
+       {
         "kind": "contains",
-        "text": "[ Valid ] Termination-condition (\"spin.c\", line 1)"
+        "text": "Non-natural loop detected in function 'spin'"
+       },
+       {
+        "kind": "contains",
+        "text": "Proved goals: 2 / 2"
+       },
+       {
+        "kind": "contains",
+        "text": "Terminating: 1"
        }
       ],
       "copy_root": "diff/live",
       "cwd": "diff/live/cfg",
       "env": {},
-      "files": [],
-      "kind": "other",
+      "files": [
+       "spin.c"
+      ],
+      "inputs_sha256": "7474cce3c3a820a65918f7b1945104840a0c8d6985453c8ad5f12cb0a0b34376",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "not a frama-c command line",
       "role": "reproducer",
       "source": "manifest",
-      "text": "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c -save spin.sav; frama-c -load $(ls spin.sav.error 2>/dev/null || echo spin.sav) -report"
+      "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c"
      },
      {
       "argv": [
-       "bash",
-       "-c",
-       "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c -save c.sav; frama-c -load $(ls c.sav.error 2>/dev/null || echo c.sav) -report"
+       "frama-c",
+       "-wp",
+       "-wp-cache",
+       "none",
+       "-wp-timeout",
+       "10",
+       "-wp-prover",
+       "alt-ergo,z3,cvc5",
+       "-wp-fct",
+       "spin",
+       "ctl_spin.c"
       ],
       "checks": [
        {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
         "kind": "contains",
-        "text": "[ - ] Termination-condition (\"ctl_spin.c\", line 1)"
+        "text": "[Unknown] typed_spin_terminates"
+       },
+       {
+        "kind": "contains",
+        "text": "Proved goals: 1 / 2"
        }
       ],
       "copy_root": "diff/live",
       "cwd": "diff/live/cfg",
       "env": {},
-      "files": [],
-      "kind": "other",
+      "files": [
+       "ctl_spin.c"
+      ],
+      "inputs_sha256": "c6db7b7eaf15d00edfa574b3296ce3996fa8861fe8a9257196065ba798c8b9fe",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "not a frama-c command line",
       "role": "control",
       "source": "manifest",
-      "text": "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c -save c.sav; frama-c -load $(ls c.sav.error 2>/dev/null || echo c.sav) -report"
+      "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c"
      }
     ],
     "exec": [
@@ -523,12 +603,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-309-wp-backend-bug_cfg_goto_cycle_terminates",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
     },
     {
      "date": "2026-12-14",
@@ -550,24 +639,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      1
-     ],
-     "files": [
-      "spin.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "a backward goto cycle without loop statement: cfgInfos.ml:542 prematurely records terminates \\true Valid before WP raises NonNaturalLoop User Error (status preserved in .sav.error), while the function never returns",
    "upstream": {
     "github_labels": [
@@ -608,7 +685,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -626,7 +703,7 @@
       "limit_seconds": 300,
       "output_sha256": "3e20bbcbf849d8859f14489d90715aeefa55dcbde4d86adb449394aa872e1990",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "tail": [
        "     7 Completely validated",
        "     7 Total",
@@ -647,7 +724,7 @@
       "limit_seconds": 300,
       "output_sha256": "5bba5210902358c4a8741df8ad3b3d232ff6c65de81ee725632753d3584da748",
       "role": "control",
-      "seconds": 10.7,
+      "seconds": 10.9,
       "tail": [
        "     1 To be validated",
        "     7 Total",
@@ -656,7 +733,7 @@
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ctl_ctor.c -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -790,7 +867,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -799,7 +876,7 @@
     },
     {
      "case": "row-310-wp-backend-bug_cfg_init_constructor",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -826,35 +903,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_ctor.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctor.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "main assumes the initializer of a global a constructor overwrites: check proved, run-time value differs",
    "upstream": {
     "github_labels": [
@@ -897,7 +951,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -914,7 +968,7 @@
       "limit_seconds": 300,
       "output_sha256": "240125f0a9850958334656c8e97e1521466f6351615ee740c92517e59a23046b",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "tail": [
        "  Terminating:     1",
        "  Unreachable:     1",
@@ -943,7 +997,7 @@
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-model real -wp-rte -wp-prover alt-ergo,z3 ctl_hexfloat.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -1081,7 +1135,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1117,35 +1171,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_hexfloat.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "hexfloat.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "-wp-model real parses 0x1.8p1f as 0: ensures \\result == 0.0 proved although g() returns 3",
    "upstream": {
     "github_labels": [
@@ -1187,7 +1218,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1202,13 +1233,13 @@
       "exit_code": 0,
       "inputs_sha256": "99becc5ecf404681bab9f5fa36a9d9fde2fa5e435d264e531d2e2a301a5920d5",
       "limit_seconds": 300,
-      "output_sha256": "40c623474593aef3d0d5589c803d155694bf76e16b324363d103d728810ea06b",
+      "output_sha256": "9cc8fe49080627ec5204f0fe14b2982fba9621ec327d0c75ed2cfd76eca18cde",
       "role": "reproducer",
-      "seconds": 0.6,
+      "seconds": 0.7,
       "tail": [
        "  Unreachable:       1",
        "  Qed:               1",
-       "  Alt-Ergo 2.6.4:    1 (6ms)"
+       "  Alt-Ergo 2.6.4:    1 (9ms)"
       ],
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 overload.c"
      },
@@ -1224,7 +1255,7 @@
       "limit_seconds": 300,
       "output_sha256": "30b9ebbcbd085bee4c469fffb78f436bfbdaae5eb4a9af72790d517a0f74107c",
       "role": "reproducer",
-      "seconds": 0.5,
+      "seconds": 0.6,
       "tail": [
        "[wp] Proved goals:    1 / 1",
        "  Qed:               0",
@@ -1244,7 +1275,7 @@
       "limit_seconds": 300,
       "output_sha256": "b72b08d96f856bca7664770133d187f3bdb04af821cb0e5f3f0121a4e9e7948b",
       "role": "control",
-      "seconds": 0.6,
+      "seconds": 0.7,
       "tail": [
        "  Unreachable:     1",
        "  Qed:             1",
@@ -1253,7 +1284,7 @@
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_overload.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -1415,7 +1446,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1424,7 +1455,7 @@
     },
     {
      "case": "row-301-wp-backend-bug_logic_overload_collision",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1451,46 +1482,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_overload.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "overload.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "overload_lemma.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "overloads f(integer), f(real) are exported as f_1_, f_2_ and collide with a user symbol f_1_: a false ensures and a false lemma are proved",
    "upstream": {
     "github_labels": [
@@ -1533,7 +1530,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1555,7 +1552,7 @@
       "limit_seconds": 300,
       "output_sha256": "618d22aca92bb45e86932c04b1354b811f6215cee045b5d664b92a648783ef32",
       "role": "reproducer",
-      "seconds": 10.7,
+      "seconds": 10.8,
       "tail": [
        "     6 Completely validated",
        "     6 Total",
@@ -1580,7 +1577,7 @@
       "limit_seconds": 300,
       "output_sha256": "b9c83049872b1d06565410e25f9e6554b8f4495ccb6b4993a8f4afcd81402dd3",
       "role": "reproducer",
-      "seconds": 10.7,
+      "seconds": 10.8,
       "tail": [
        "     1 To be validated",
        "     7 Total",
@@ -1601,7 +1598,7 @@
       "limit_seconds": 300,
       "output_sha256": "fc4b0623dff1894ad56148c3b06e0c66c058dc7c57d84d7b3260f688ade61fd7",
       "role": "control",
-      "seconds": 10.7,
+      "seconds": 10.8,
       "tail": [
        "     1 To be validated",
        "     7 Total",
@@ -1610,7 +1607,7 @@
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo ctl_bhv.c -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -1787,7 +1784,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1796,7 +1793,7 @@
     },
     {
      "case": "row-306-wp-backend-bug_multi_behavior_shared_proof",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1823,46 +1820,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bhv.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bhv_loop.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_bhv.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "for A,B: assert / loop invariant reported Valid while the goal of behavior B is not proved",
    "upstream": {
     "github_labels": [
@@ -1903,7 +1866,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1925,7 +1888,7 @@
       "limit_seconds": 300,
       "output_sha256": "5e407c0999d5243d0d504430ef1ce7908d1cdcdcd7ebeb8e310f91e82baed694",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "tail": [
        "  Note that a version and a backtrace alone often do not contain enough",
        "  information to understand the bug. Guidelines for reporting bugs are at:",
@@ -1956,7 +1919,7 @@
       "limit_seconds": 300,
       "output_sha256": "51a96b1af41dda12ce450d058d3e47003bad565276b787dceea933c470ca90ff",
       "role": "control",
-      "seconds": 10.8,
+      "seconds": 11.1,
       "tail": [
        "[wp:pedantic-assigns] s.c:1: Warning:",
        "  No 'assigns' specification for function 'f'.",
@@ -1965,7 +1928,7 @@
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session S_ctl s.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -2076,7 +2039,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2085,7 +2048,7 @@
     },
     {
      "case": "row-307-wp-backend-bug_session_script_json_crash",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2112,25 +2075,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0,
-      125
-     ],
-     "files": [
-      "s.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "a malformed session script aborts Frama-C with an uncaught Fclib.Json.Error",
    "upstream": {
     "github_labels": [
@@ -2172,7 +2122,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "4 reproducer and 2 control command lines ran on the image and met the committed checks",
+   "evidence_note": "4 reproducer and 2 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2187,9 +2137,9 @@
       "exit_code": 0,
       "inputs_sha256": "8adfc662be7f59ccafd8f63d522d7407114c2f8b62b44030426deb58d0120697",
       "limit_seconds": 300,
-      "output_sha256": "96f905f2db1c2407680fabaa42d2a4066cc64d5eef8048301483e0a6963fab10",
+      "output_sha256": "e80f4f611f01d583ce48a9cd996f72cb078728388981e6f7ba8b62855e52cff0",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 1.1,
       "tail": [
        "[wp:pedantic-assigns] rw.c:5: Warning:",
        "  No 'assigns' specification for function 'f'.",
@@ -2207,9 +2157,9 @@
       "exit_code": 0,
       "inputs_sha256": "e04d766b49cbf0457c6cb52acb7a8e141a134bd60c4fe5bfe11811390a466430",
       "limit_seconds": 300,
-      "output_sha256": "96f905f2db1c2407680fabaa42d2a4066cc64d5eef8048301483e0a6963fab10",
+      "output_sha256": "e80f4f611f01d583ce48a9cd996f72cb078728388981e6f7ba8b62855e52cff0",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 0.7,
       "tail": [
        "[wp:pedantic-assigns] rw.c:5: Warning:",
        "  No 'assigns' specification for function 'f'.",
@@ -2227,9 +2177,9 @@
       "exit_code": 0,
       "inputs_sha256": "f42cb8d3d559376f947338388e75e176781436a1f86cb9dc7754a1a9540e5134",
       "limit_seconds": 300,
-      "output_sha256": "97642cfc0ee593fcd51f541dc60366939e06e51b822b190a69e418d08d1e6666",
+      "output_sha256": "636ebc5f5dcd3de893db881fc0589fa01e7398470540405dfa8999c2376639d5",
       "role": "reproducer",
-      "seconds": 0.7,
+      "seconds": 1.1,
       "tail": [
        "[wp:pedantic-assigns] ab.c:6: Warning:",
        "  No 'assigns' specification for function 'f'.",
@@ -2247,9 +2197,9 @@
       "exit_code": 0,
       "inputs_sha256": "db2900428e89b347637888e1be3fa5c16b8f89aa39d5ed373628a21cbf9a078c",
       "limit_seconds": 300,
-      "output_sha256": "128935cbe0a539585fa85489cf096988fe4e76e4c00cd2c4f252ba2344888dbd",
+      "output_sha256": "03a54996556175dfe8f639da82185ebac32a0de28a6ab2ac19b6f764836e15fe",
       "role": "reproducer",
-      "seconds": 0.7,
+      "seconds": 1.0,
       "tail": [
        "[wp:pedantic-assigns] ab.c:6: Warning:",
        "  No 'assigns' specification for function 'f'.",
@@ -2267,9 +2217,9 @@
       "exit_code": 0,
       "inputs_sha256": "9b4ac69fa3a17f62d1b4adf801d61d8150c74b2a68bccdc434611f9a6b23d73b",
       "limit_seconds": 300,
-      "output_sha256": "19a92719159b3d3270415c9fa9f405c3fede7412cc2bd93916816c25f867d9bc",
+      "output_sha256": "0e4c760a1a6e2fe54cb31e01cea85fb4ee8d525702c31c45aa0968927d8b6c73",
       "role": "control",
-      "seconds": 10.8,
+      "seconds": 11.5,
       "tail": [
        "[wp:pedantic-assigns] rw.c:5: Warning:",
        "  No 'assigns' specification for function 'f'.",
@@ -2287,9 +2237,9 @@
       "exit_code": 0,
       "inputs_sha256": "a8c2fd88946463421a4c760b81a5b8f026460dd0003684c6b513447f4075d4d5",
       "limit_seconds": 300,
-      "output_sha256": "45f8a7c19ea4e944d2d501329ef2ad03d50183da49431b461e62519933f1a5ec",
+      "output_sha256": "3935c30da008cb14978c0f08941c4a1eaba319daf1c523f46feaf38fd15377fe",
       "role": "control",
-      "seconds": 10.7,
+      "seconds": 11.6,
       "tail": [
        "[wp:pedantic-assigns] ab.c:6: Warning:",
        "  No 'assigns' specification for function 'f'.",
@@ -2298,7 +2248,7 @@
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ab.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -2586,7 +2536,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2595,7 +2545,7 @@
     },
     {
      "case": "row-299-wp-backend-bug_tac_nested_step_global",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2622,35 +2572,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 4,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ab.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 4,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "rw.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Wp.rewrite / Wp.absurd / Wp.contrapose applied by a session script to a hypothesis nested in a branch use it globally: ensures proved although the run-time witness violates it",
    "upstream": {
     "github_labels": [
@@ -2691,7 +2618,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks",
+   "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2718,7 +2645,7 @@
       "limit_seconds": 300,
       "output_sha256": "a6bdc1aa8ee16eb93f051200e0d4d74a004d532f1ab46426f4a10a120e4d6294",
       "role": "reproducer",
-      "seconds": 1.1,
+      "seconds": 1.2,
       "tail": [
        "[wp] Proved goals:    0 / 1",
        "  Qed:             0",
@@ -2748,7 +2675,7 @@
       "limit_seconds": 300,
       "output_sha256": "1e2c071a64882fdb38f9a161a81ce0b35d85a16cf5eb7dabb6e72b7070203ed7",
       "role": "reproducer",
-      "seconds": 1.1,
+      "seconds": 1.2,
       "tail": [
        "[wp] Proved goals:    0 / 1",
        "  Qed:             0",
@@ -2766,13 +2693,13 @@
       "exit_code": 0,
       "inputs_sha256": "bf13c1439375371c957ae29fa52f0a7be3fa8de9740437114085cb98bd0304ea",
       "limit_seconds": 300,
-      "output_sha256": "db8f3066a90811ead73f13b6ceda75cd27a2d50499dd0327d190bb24c18a7f7f",
+      "output_sha256": "0026bb9879be9f7f7d70bd08b74918a1f2c36e2707e06aed1dac516436d7e9c7",
       "role": "control",
       "seconds": 0.7,
       "tail": [
        "[wp] Proved goals:    1 / 1",
        "  Qed:               0",
-       "  Alt-Ergo 2.6.4:    1 (8ms)"
+       "  Alt-Ergo 2.6.4:    1 (7ms)"
       ],
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 n.c"
      },
@@ -2786,18 +2713,18 @@
       "exit_code": 0,
       "inputs_sha256": "699eb7a062889e895d4939efd098582ea67547b2a029df29abf7e4d6642dd68c",
       "limit_seconds": 300,
-      "output_sha256": "7050c886d98d87689e5992a5c966cd5c55f86a20f8944e0f15818101ff1b26e7",
+      "output_sha256": "dd212c247f59f3576cf5af20b6d41dba82f6ac60eece4c12fc33fd68d2b7003f",
       "role": "control",
       "seconds": 0.7,
       "tail": [
        "[wp] Proved goals:    1 / 1",
        "  Qed:               0",
-       "  Alt-Ergo 2.6.4:    1 (8ms)"
+       "  Alt-Ergo 2.6.4:    1 (10ms)"
       ],
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 n2.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -2971,7 +2898,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2980,7 +2907,7 @@
     },
     {
      "case": "row-300-wp-backend-bug_tac_split_forall_if",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3007,35 +2934,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "n.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "n2.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Wp.split on forall x. (c ? p : q) re-binds x with exists: goals the provers prove become unprovable",
    "upstream": {
     "github_labels": [
@@ -3075,7 +2979,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3095,12 +2999,12 @@
       "exit_code": 0,
       "inputs_sha256": "5839a952f6ec0f75b1a20fc573ed222e5ca98ac0632b69bc5865b87402a5ab06",
       "limit_seconds": 300,
-      "output_sha256": "37cdd3e197ea1dd351e18b4dc5668db913fb96e9fad34fc4482881ab120df774",
+      "output_sha256": "070a7933810a7f458aced9e0640fbb7afeb5474b4e9f043dba2c9c79eaa1bd4e",
       "role": "reproducer",
-      "seconds": 0.5,
+      "seconds": 0.6,
       "tail": [
        "  Unreachable:     1",
-       "  Qed:             2 (0.93ms)",
+       "  Qed:             2 (2ms)",
        "  Failed:          1"
       ],
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 minmax.c"
@@ -3120,18 +3024,18 @@
       "exit_code": 0,
       "inputs_sha256": "f01b70449b7a591bdcdeb1ab35899782dd175cd31236bcd712dc048c0b4ae386",
       "limit_seconds": 300,
-      "output_sha256": "a93f3ca4e758b9879d5c2b0234cd7d0347470533d725108da899c94613947f59",
+      "output_sha256": "75fa6d1f60f4d0aff112859031be82830ac875b1ad16a0498d1b9a468638e373",
       "role": "control",
-      "seconds": 0.8,
+      "seconds": 0.9,
       "tail": [
        "  Unreachable:     1",
-       "  Qed:             2 (0.93ms)",
+       "  Qed:             2 (1.00ms)",
        "  Z3 4.13.3:       1 (5ms)"
       ],
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_minmax.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -3233,7 +3137,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3242,7 +3146,7 @@
     },
     {
      "case": "row-302-wp-backend-bug_why3_builtin_theory_clash",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3269,35 +3173,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_minmax.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "minmax.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "\\max on integers and on reals in one goal: Qed.Symbol.use (src/lib/qed/symbol.ml:133-139) opens scope \"use'MinMax\" for both int.MinMax and real.MinMax, causing a Why3 clash",
    "upstream": {
     "github_labels": [
@@ -3337,7 +3218,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3359,7 +3240,7 @@
       "limit_seconds": 300,
       "output_sha256": "5cd2b90e81d060ad0d0941ae5eba095d2d388acd7b6d83ac54e0f5597aa836ad",
       "role": "reproducer",
-      "seconds": 10.7,
+      "seconds": 11.1,
       "tail": [
        "  Qed:             0",
        "  Failed:          1",
@@ -3388,18 +3269,18 @@
       "exit_code": 0,
       "inputs_sha256": "14a346d27b8a7a16394e088c49f70954ecd06158049b397d2c592c8256213fc7",
       "limit_seconds": 300,
-      "output_sha256": "961774c87a17e845fad3d4e9a871dce22ed31894f0292c52cb5712bb01b4cc17",
+      "output_sha256": "af3f272723de79d68c9a87aec63d7004bc1e9dbfbb42c2f0f259c3e62db91611",
       "role": "control",
-      "seconds": 10.8,
+      "seconds": 11.1,
       "tail": [
        "  Qed:               0",
-       "  Alt-Ergo 2.6.4:    1 (10ms)",
+       "  Alt-Ergo 2.6.4:    1 (12ms)",
        "  Timeout:           1"
       ],
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_trigger_set.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -3506,7 +3387,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3515,7 +3396,7 @@
     },
     {
      "case": "row-303-wp-backend-bug_why3_trigger_set_typo",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3542,35 +3423,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_trigger_set.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "trigger_set.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "a trigger on an array update exports the Why3 symbol mapMap.set",
    "upstream": {
     "github_labels": [
@@ -3610,7 +3468,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3632,7 +3490,7 @@
       "limit_seconds": 300,
       "output_sha256": "81d8bd06750271bc6d8e168b7b00ed828c9080c8f5be3f575b532f84af61fe0b",
       "role": "reproducer",
-      "seconds": 0.6,
+      "seconds": 0.7,
       "tail": [
        "  Qed:             0",
        "  Failed:          1",
@@ -3672,7 +3530,7 @@
       "text": "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_trigger_unbound.c"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -3779,7 +3637,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3788,7 +3646,7 @@
     },
     {
      "case": "row-304-wp-backend-bug_why3_trigger_unbound_var",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3815,35 +3673,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_trigger_unbound.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "trigger_unbound.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "a trigger on a variable removed by simplification: Why3 anomaly Unbound variable",
    "upstream": {
     "github_labels": [
@@ -3867,23 +3702,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from wp-backend-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "wp-backend-verified",
  "stage_script": {
-  "calls_given_to_a_row": 43,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 49,
-   "names no source file": 7
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 92,
   "calls_recorded": 99,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-14",

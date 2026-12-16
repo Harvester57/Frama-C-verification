@@ -10,19 +10,171 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-257-eacsl-ext-bug_at_gmp_memo_stale"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[e-acsl] bug_at_gmp_memo_stale.c:10: Warning:"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "__e_acsl_assert("
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "ec2320bf69a6588eaf9b701c1a166607f1f8d63c989a487373452c5e33406ce0",
+      "limit_seconds": 300,
+      "output_sha256": "327954a2c68c1d16207df7045a8e7eeb041518a49f74f5ecd174522591e7dc23",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_at_gmp_memo_stale.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_assert((long)x == __gen_e_acsl_at,& __gen_e_acsl_assert_data);"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_assert((long)x == __gen_e_acsl_at_2, & __gen_e_acsl_assert_data_2);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "0ea9549d4cc5ab8aea1db1b4a3aade0e0a007e9e986897fb67048682bad4f982",
+      "limit_seconds": 300,
+      "output_sha256": "fb0e7543a4b13045616d2a08c585053a2162bfbf14c1167a296c6955f136fc0d",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_at_gmp_memo_stale.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_at_gmp_memo_stale",
    "impact": null,
    "issue": 257,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_at_gmp_memo_stale.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[e-acsl] bug_at_gmp_memo_stale.c:10: Warning:"
+       },
+       {
+        "kind": "absent",
+        "text": "__e_acsl_assert("
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_at_gmp_memo_stale.c"
+      ],
+      "inputs_sha256": "ec2320bf69a6588eaf9b701c1a166607f1f8d63c989a487373452c5e33406ce0",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_at_gmp_memo_stale.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_at_gmp_memo_stale.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_assert((long)x == __gen_e_acsl_at,& __gen_e_acsl_assert_data);"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_assert((long)x == __gen_e_acsl_at_2, & __gen_e_acsl_assert_data_2);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_at_gmp_memo_stale.c"
+      ],
+      "inputs_sha256": "0ea9549d4cc5ab8aea1db1b4a3aade0e0a007e9e986897fb67048682bad4f982",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_at_gmp_memo_stale.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -37,6 +189,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-257-eacsl-ext-bug_at_gmp_memo_stale",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -57,7 +226,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -91,19 +260,162 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-256-eacsl-ext-bug_at_multivar_transpose"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "*(__gen_e_acsl_at + (__gen_e_acsl_i * 3 + __gen_e_acsl_j)) = a[__gen_e_acsl_i][__gen_e_acsl_j];"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "*(__gen_e_acsl_at + (__gen_e_acsl_j_2 * 2 + __gen_e_acsl_i_2)) == __gen_e_acsl_if"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "d17587ca46684cdbe42b321e93ffc0f7c5f6d94da31c1dcd041f6c646646e9ae",
+      "limit_seconds": 300,
+      "output_sha256": "e9360aef80c70e01b9157fc77be9966e0b868e56e828814cfdcc6c124ca34baf",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_at_multivar_transpose.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "*(__gen_e_acsl_at + (__gen_e_acsl_i_2 * 3 + __gen_e_acsl_j_2)) == __gen_e_acsl_if"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4f9c25b055832d7f993aeb03a54e4f0bddc0d3b3d3ae455eab51e90f2934c1b5",
+      "limit_seconds": 300,
+      "output_sha256": "74ae7d99dcc3b42b42345c6e2e3160b209f121c3362542a2358c42d33a01d6ed",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_at_multivar_transpose.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_at_multivar_transpose",
    "impact": null,
    "issue": 256,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_at_multivar_transpose.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "*(__gen_e_acsl_at + (__gen_e_acsl_i * 3 + __gen_e_acsl_j)) = a[__gen_e_acsl_i][__gen_e_acsl_j];"
+       },
+       {
+        "kind": "contains",
+        "text": "*(__gen_e_acsl_at + (__gen_e_acsl_j_2 * 2 + __gen_e_acsl_i_2)) == __gen_e_acsl_if"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_at_multivar_transpose.c"
+      ],
+      "inputs_sha256": "d17587ca46684cdbe42b321e93ffc0f7c5f6d94da31c1dcd041f6c646646e9ae",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_at_multivar_transpose.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_at_multivar_transpose.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "*(__gen_e_acsl_at + (__gen_e_acsl_i_2 * 3 + __gen_e_acsl_j_2)) == __gen_e_acsl_if"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_at_multivar_transpose.c"
+      ],
+      "inputs_sha256": "4f9c25b055832d7f993aeb03a54e4f0bddc0d3b3d3ae455eab51e90f2934c1b5",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_at_multivar_transpose.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -120,6 +432,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-256-eacsl-ext-bug_at_multivar_transpose",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -139,7 +468,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -173,19 +502,162 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-255-eacsl-ext-bug_at_pred_struct_eq"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__gen_e_acsl_at = x == 0;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_assert(! (x == 0),& __gen_e_acsl_assert_data);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "e5e657e4e98196bdec6602e15b58fdd895a2456945142f3f99a262a5391d4d8f",
+      "limit_seconds": 300,
+      "output_sha256": "acf0c64a6cb238d46c0669c970655778c040340919423f2a4fbdc61ed6c3aa26",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_at_pred_struct_eq.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_assert(! __gen_e_acsl_at,& __gen_e_acsl_assert_data);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b7dfff9e7970164b73a794d5adbc0fe59e8c1c5ea28d2ace12c7c2942ba51d5b",
+      "limit_seconds": 300,
+      "output_sha256": "0ee5f52a751fb35ff6df7500ff83ebac9664052d8840e042aab9fb83acd6c838",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_at_pred_struct_eq.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_at_pred_struct_eq",
    "impact": null,
    "issue": 255,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_at_pred_struct_eq.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__gen_e_acsl_at = x == 0;"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_assert(! (x == 0),& __gen_e_acsl_assert_data);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_at_pred_struct_eq.c"
+      ],
+      "inputs_sha256": "e5e657e4e98196bdec6602e15b58fdd895a2456945142f3f99a262a5391d4d8f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_at_pred_struct_eq.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_at_pred_struct_eq.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_assert(! __gen_e_acsl_at,& __gen_e_acsl_assert_data);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_at_pred_struct_eq.c"
+      ],
+      "inputs_sha256": "b7dfff9e7970164b73a794d5adbc0fe59e8c1c5ea28d2ace12c7c2942ba51d5b",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_at_pred_struct_eq.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -200,6 +672,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-255-eacsl-ext-bug_at_pred_struct_eq",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -220,7 +709,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -301,13 +790,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -382,13 +871,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -416,19 +905,153 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-259-eacsl-ext-bug_call_full_init_before"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_full_init((void *)(& x)); x = __gen_e_acsl_foo(& x);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b4fb12aa72c3360700702d020db37cf0876ebe66cf7e3da2758a580b5bb80005",
+      "limit_seconds": 300,
+      "output_sha256": "72b1eb520e3a0e4c4f3c5d7a4a555fdc5da63042b0d558f58f5280d3bf46cde4",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_delete_block((void *)(& p));",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_call_full_init_before.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "int x = __gen_e_acsl_foo(& x); __e_acsl_store_block((void *)(& x),4UL); __e_acsl_full_init((void *)(& x));"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "813ecefd561fa2bc0f56409757e1dc6f6e0e1df40a697ab8734e4718e3c5870d",
+      "limit_seconds": 300,
+      "output_sha256": "569869095216c6b92a90911dc229f6222f70dabb0b8da0084edee6ec3988351b",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_delete_block((void *)(& p));",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_call_full_init_before.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_call_full_init_before",
    "impact": null,
    "issue": 259,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_call_full_init_before.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_full_init((void *)(& x)); x = __gen_e_acsl_foo(& x);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_call_full_init_before.c"
+      ],
+      "inputs_sha256": "b4fb12aa72c3360700702d020db37cf0876ebe66cf7e3da2758a580b5bb80005",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_call_full_init_before.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_call_full_init_before.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "int x = __gen_e_acsl_foo(& x); __e_acsl_store_block((void *)(& x),4UL); __e_acsl_full_init((void *)(& x));"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_call_full_init_before.c"
+      ],
+      "inputs_sha256": "813ecefd561fa2bc0f56409757e1dc6f6e0e1df40a697ab8734e4718e3c5870d",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_call_full_init_before.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -443,6 +1066,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-259-eacsl-ext-bug_call_full_init_before",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -463,7 +1103,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -497,19 +1137,153 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-258-eacsl-ext-bug_continue_switch_leak"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "switch (i) case 1: continue; __e_acsl_delete_block((void *)(& a));"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "261248592b1d59c0ac9c338d30926667b8fa636af86ed212675eb6b332626222",
+      "limit_seconds": 300,
+      "output_sha256": "6e25063956edd4aad0884ba23bfac2647a58afbd43d5e7df453bffebd57f7bca",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_continue_switch_leak.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "if (i == 1) { __e_acsl_delete_block((void *)(& a)); continue; }"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "afca2cb333ae5f3249289b67e62412b20af28499606f70282621ecad03fa6042",
+      "limit_seconds": 300,
+      "output_sha256": "5d73499c2d5114d80d216ad0d9d9946cd84e49e4f657518a38c6bcd99e707666",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_continue_switch_leak.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_continue_switch_leak",
    "impact": null,
    "issue": 258,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_continue_switch_leak.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "switch (i) case 1: continue; __e_acsl_delete_block((void *)(& a));"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_continue_switch_leak.c"
+      ],
+      "inputs_sha256": "261248592b1d59c0ac9c338d30926667b8fa636af86ed212675eb6b332626222",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_continue_switch_leak.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_continue_switch_leak.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "if (i == 1) { __e_acsl_delete_block((void *)(& a)); continue; }"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_continue_switch_leak.c"
+      ],
+      "inputs_sha256": "afca2cb333ae5f3249289b67e62412b20af28499606f70282621ecad03fa6042",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_continue_switch_leak.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -524,6 +1298,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-258-eacsl-ext-bug_continue_switch_leak",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -544,7 +1335,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -625,13 +1416,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -706,13 +1497,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -740,19 +1531,162 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-268-eacsl-ext-bug_global_const_mark_ro"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_mark_readonly((void *)x);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6e05ecc5dcada5958354b8447e4baee1d2d6729648ce682448df6be08d06c1c5",
+      "limit_seconds": 300,
+      "output_sha256": "33b9c6dbf010416659ef1be5519474f7032ec063d1b994be609bcb3e280dc513",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_global_const_mark_ro.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_full_init((void *)(& x));"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "__e_acsl_mark_readonly"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "246887cdbed6430ba9deea6cd0eca54ef2ddb5d7ab6b6e9af7d2be7a63b138ea",
+      "limit_seconds": 300,
+      "output_sha256": "01486d8f974f0323ec46e7aca572577206735e4ece61ed0719166aed0177b8f1",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_global_const_mark_ro.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_global_const_mark_ro",
    "impact": null,
    "issue": 268,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_global_const_mark_ro.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_mark_readonly((void *)x);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_global_const_mark_ro.c"
+      ],
+      "inputs_sha256": "6e05ecc5dcada5958354b8447e4baee1d2d6729648ce682448df6be08d06c1c5",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_global_const_mark_ro.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_global_const_mark_ro.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_full_init((void *)(& x));"
+       },
+       {
+        "kind": "absent",
+        "text": "__e_acsl_mark_readonly"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_global_const_mark_ro.c"
+      ],
+      "inputs_sha256": "246887cdbed6430ba9deea6cd0eca54ef2ddb5d7ab6b6e9af7d2be7a63b138ea",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_global_const_mark_ro.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -767,6 +1701,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-268-eacsl-ext-bug_global_const_mark_ro",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -787,7 +1738,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -821,19 +1772,153 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-261-eacsl-ext-bug_inductive_div_invert"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "if (n * 2 >= 0) __gen_e_acsl_and = (n * 2) % 2 == 1;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "e39d2e19e675a49c59b1036230fe047b1d82ee11d80701945bd5dc52d8d477d2",
+      "limit_seconds": 300,
+      "output_sha256": "7ec78309ac8f43be1ba297cc291bf873588fde2d546c7983c92759249f91a709",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  else __gen_e_acsl_and_2 = 0;",
+       "  return __gen_e_acsl_and_2;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_inductive_div_invert.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "if (n * 2 >= 0) __gen_e_acsl_and = (n * 2) % 2 == 0;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4435f9e8fc08196e7382fa8b043ac63bc36b7af3a0b5bf409c5f93184c37f2f9",
+      "limit_seconds": 300,
+      "output_sha256": "d5788028c7550efdaca8b1e93dad5ce3aaaa7e41b5c85732a9a37157384a5657",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "  else __gen_e_acsl_and_2 = 0;",
+       "  return __gen_e_acsl_and_2;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_inductive_div_invert.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_inductive_div_invert",
    "impact": null,
    "issue": 261,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_inductive_div_invert.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "if (n * 2 >= 0) __gen_e_acsl_and = (n * 2) % 2 == 1;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_inductive_div_invert.c"
+      ],
+      "inputs_sha256": "e39d2e19e675a49c59b1036230fe047b1d82ee11d80701945bd5dc52d8d477d2",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_inductive_div_invert.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_inductive_div_invert.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "if (n * 2 >= 0) __gen_e_acsl_and = (n * 2) % 2 == 0;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_inductive_div_invert.c"
+      ],
+      "inputs_sha256": "4435f9e8fc08196e7382fa8b043ac63bc36b7af3a0b5bf409c5f93184c37f2f9",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_inductive_div_invert.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -849,6 +1934,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-261-eacsl-ext-bug_inductive_div_invert",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -868,7 +1970,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -902,19 +2004,171 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-262-eacsl-ext-bug_inductive_hyp_order"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__gen_e_acsl_P_2 = __gen_e_acsl_P(0,2);"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_assert(x != 0,& __gen_e_acsl_assert_data_2);"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "if (10 / x == 2) __gen_e_acsl_and_2 = tag == 1;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "86b6439259995ba8d956498bf0a0912671fd39747c1576e69cfdebf163fb0cf4",
+      "limit_seconds": 300,
+      "output_sha256": "4a2c85b66bbface6c83a40c8db86a204d044edba74727b497e4cab03993d6658",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  }",
+       "  return __gen_e_acsl_or;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_inductive_hyp_order.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__gen_e_acsl_P_2 = __gen_e_acsl_P(1,2);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "0ddcc0268e9f0ed3b2ba4fa0cd926cd0da8059fba355eb8dd88ad80448965cba",
+      "limit_seconds": 300,
+      "output_sha256": "8651c3f834594aa7eafc428907ac5b88adfdf1e2cf151dd38dc0c95868b930b8",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  }",
+       "  return __gen_e_acsl_or;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_inductive_hyp_order.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_inductive_hyp_order",
    "impact": null,
    "issue": 262,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_inductive_hyp_order.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__gen_e_acsl_P_2 = __gen_e_acsl_P(0,2);"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_assert(x != 0,& __gen_e_acsl_assert_data_2);"
+       },
+       {
+        "kind": "contains",
+        "text": "if (10 / x == 2) __gen_e_acsl_and_2 = tag == 1;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_inductive_hyp_order.c"
+      ],
+      "inputs_sha256": "86b6439259995ba8d956498bf0a0912671fd39747c1576e69cfdebf163fb0cf4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_inductive_hyp_order.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_inductive_hyp_order.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__gen_e_acsl_P_2 = __gen_e_acsl_P(1,2);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_inductive_hyp_order.c"
+      ],
+      "inputs_sha256": "0ddcc0268e9f0ed3b2ba4fa0cd926cd0da8059fba355eb8dd88ad80448965cba",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_inductive_hyp_order.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -930,6 +2184,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-262-eacsl-ext-bug_inductive_hyp_order",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -949,7 +2220,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -983,19 +2254,156 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-265-eacsl-ext-bug_interlang_strip_coerce"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_assert((unsigned int)x == u,& __gen_e_acsl_assert_data);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "a97d97cf8856298c7e389c3c79a5b59c54f4ecc7dc90477b13bd628db029abd4",
+      "limit_seconds": 300,
+      "output_sha256": "29c0974dd5ec6f838fd8a1b9c7742a09a6a50afd49772e3be754d6c332e58685",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-interlang bug_interlang_strip_coerce.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_assert(__gen_e_acsl_if == (long)u,& __gen_e_acsl_assert_data);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "fda96a060741197d512151072aa053ae1561091c79e947265773d4101ea15c38",
+      "limit_seconds": 300,
+      "output_sha256": "0c49006e24e50ae69ec6611799deb3cc6af764e625322f440eb9c29177fac694",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-interlang -e-acsl-O-no-smart-il ctrl_interlang_strip_coerce.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_interlang_strip_coerce",
    "impact": null,
    "issue": 265,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "-e-acsl-interlang",
+       "bug_interlang_strip_coerce.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_assert((unsigned int)x == u,& __gen_e_acsl_assert_data);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_interlang_strip_coerce.c"
+      ],
+      "inputs_sha256": "a97d97cf8856298c7e389c3c79a5b59c54f4ecc7dc90477b13bd628db029abd4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-interlang bug_interlang_strip_coerce.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "-e-acsl-interlang",
+       "-e-acsl-O-no-smart-il",
+       "ctrl_interlang_strip_coerce.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_assert(__gen_e_acsl_if == (long)u,& __gen_e_acsl_assert_data);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_interlang_strip_coerce.c"
+      ],
+      "inputs_sha256": "fda96a060741197d512151072aa053ae1561091c79e947265773d4101ea15c38",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-interlang -e-acsl-O-no-smart-il ctrl_interlang_strip_coerce.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -1011,6 +2419,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-265-eacsl-ext-bug_interlang_strip_coerce",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -1030,7 +2455,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1064,19 +2489,162 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-278-eacsl-ext-bug_libc_memcpy_init"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__retres = memcpy(dest,src,n); __e_acsl_initialize(dest,n);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "38df7eed9fa68574e2cfb58f3a7e768d10455dae70cca30c97b7bff5c1fae8f2",
+      "limit_seconds": 300,
+      "output_sha256": "23dcf3d2eee80e73b0d229a155ec6e51d984ec4eaf235054c25a78fe2951d222",
+      "role": "reproducer",
+      "seconds": 0.6,
+      "tail": [
+       "  else __gen_e_acsl_and_2 = 0;",
+       "  return __gen_e_acsl_and_2;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_libc_memcpy_init.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_initialized((void *)(& s1.b), sizeof(int))"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "__gen_e_acsl_memcpy"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "cfca26a9783783126d479b57c9f3c589fc51d3496a28df9177b3b2fe457779c7",
+      "limit_seconds": 300,
+      "output_sha256": "3e8d8d2b40abb3558d628e384a8194e453257ffb02a7b260d508eead39cbb268",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_libc_memcpy_init.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_libc_memcpy_init",
    "impact": null,
    "issue": 278,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_libc_memcpy_init.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__retres = memcpy(dest,src,n); __e_acsl_initialize(dest,n);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_libc_memcpy_init.c"
+      ],
+      "inputs_sha256": "38df7eed9fa68574e2cfb58f3a7e768d10455dae70cca30c97b7bff5c1fae8f2",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_libc_memcpy_init.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_libc_memcpy_init.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_initialized((void *)(& s1.b), sizeof(int))"
+       },
+       {
+        "kind": "absent",
+        "text": "__gen_e_acsl_memcpy"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_libc_memcpy_init.c"
+      ],
+      "inputs_sha256": "cfca26a9783783126d479b57c9f3c589fc51d3496a28df9177b3b2fe457779c7",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_libc_memcpy_init.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -1092,6 +2660,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-278-eacsl-ext-bug_libc_memcpy_init",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -1111,7 +2696,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1145,19 +2730,162 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-279-eacsl-ext-bug_libc_strncat_non_nul"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__gen_e_acsl_strcat_src_size = __e_acsl_builtin_strlen(src);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f64ed2fce2cbce18e23ea81a38997452244f5919a27147d7b990e19962685d31",
+      "limit_seconds": 300,
+      "output_sha256": "882601e9ae02feb9b5740100f3af9123f8b107782e3277ed2fd965bde68aa754",
+      "role": "reproducer",
+      "seconds": 0.7,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_libc_strncat_non_nul.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "char const __fc_lit_string2[4UL] = \"abc\";"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__gen_e_acsl_strncat(dest,(char const *)(src),(size_t)3);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "2f6b733d1efec4a6ffbfa2969196cae668724e27c691b29e0b5639852c50cd19",
+      "limit_seconds": 300,
+      "output_sha256": "bf6b2a454d0deaa62f6f9478ec3a3bbca4238f96088a4e71e2ebb55da96482aa",
+      "role": "control",
+      "seconds": 0.7,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_libc_strncat_non_nul.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_libc_strncat_non_nul",
    "impact": null,
    "issue": 279,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_libc_strncat_non_nul.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__gen_e_acsl_strcat_src_size = __e_acsl_builtin_strlen(src);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_libc_strncat_non_nul.c"
+      ],
+      "inputs_sha256": "f64ed2fce2cbce18e23ea81a38997452244f5919a27147d7b990e19962685d31",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_libc_strncat_non_nul.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_libc_strncat_non_nul.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "char const __fc_lit_string2[4UL] = \"abc\";"
+       },
+       {
+        "kind": "contains",
+        "text": "__gen_e_acsl_strncat(dest,(char const *)(src),(size_t)3);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_libc_strncat_non_nul.c"
+      ],
+      "inputs_sha256": "2f6b733d1efec4a6ffbfa2969196cae668724e27c691b29e0b5639852c50cd19",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_libc_strncat_non_nul.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -1173,6 +2901,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-279-eacsl-ext-bug_libc_strncat_non_nul",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -1192,7 +2937,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1226,19 +2971,163 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-264-eacsl-ext-bug_logic_array_gmp_only"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__gmpz_cmp((__e_acsl_mpz_struct const *)a[__gen_e_acsl_iter], (__e_acsl_mpz_struct const *)b[__gen_e_acsl_iter])"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c99a6f7392d055defbaf77fef3e216feca648a095465b44b338af7e6cd445ec4",
+      "limit_seconds": 300,
+      "output_sha256": "f962e160febf726bf337f9a016d309ce205a8e4bf0e6b0fe39c57047ec7973ce",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-O-gmp-only bug_logic_array_gmp_only.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "if (a[__gen_e_acsl_iter] != b[__gen_e_acsl_iter])"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "__gmpz_cmp"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "d37428f0845b9d577f888e151b2c0fea9bd86e2214c69d462aa486931b40b2dd",
+      "limit_seconds": 300,
+      "output_sha256": "3a9c0709099b4c8f676e510345c5df543c7b543b5a2a0a51881bab2d57c9d825",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_logic_array_gmp_only.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_logic_array_gmp_only",
    "impact": null,
    "issue": 264,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "-e-acsl-O-gmp-only",
+       "bug_logic_array_gmp_only.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__gmpz_cmp((__e_acsl_mpz_struct const *)a[__gen_e_acsl_iter], (__e_acsl_mpz_struct const *)b[__gen_e_acsl_iter])"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_logic_array_gmp_only.c"
+      ],
+      "inputs_sha256": "c99a6f7392d055defbaf77fef3e216feca648a095465b44b338af7e6cd445ec4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-O-gmp-only bug_logic_array_gmp_only.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_logic_array_gmp_only.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "if (a[__gen_e_acsl_iter] != b[__gen_e_acsl_iter])"
+       },
+       {
+        "kind": "absent",
+        "text": "__gmpz_cmp"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_logic_array_gmp_only.c"
+      ],
+      "inputs_sha256": "d37428f0845b9d577f888e151b2c0fea9bd86e2214c69d462aa486931b40b2dd",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_logic_array_gmp_only.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -1254,6 +3143,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-264-eacsl-ext-bug_logic_array_gmp_only",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -1273,7 +3179,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1307,19 +3213,153 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-260-eacsl-ext-bug_logic_fn_memo_ival"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "int __retres = x + 10U < 100U;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "8cf4b82943b15c08ed142b002e83f51c0afb3ab31d57789f82ea18a69119885b",
+      "limit_seconds": 300,
+      "output_sha256": "e55ba409e668286faf9076cb7ec1c262d652fb7b4a1dd93499c2a91d0ca58f26",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  int __retres = x + 10U < 100U;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_logic_fn_memo_ival.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "int __retres = x + 10UL < 100UL;"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "d3a85e1a5b09e0fce201316b78f70f98b357ace3da5c02a3b21885521ee0062e",
+      "limit_seconds": 300,
+      "output_sha256": "70f9866559431e62689e6f60d0a37b2fad54414c6b8291537b805aa760dc827f",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "  int __retres = x + 10UL < 100UL;",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_logic_fn_memo_ival.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_logic_fn_memo_ival",
    "impact": null,
    "issue": 260,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_logic_fn_memo_ival.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "int __retres = x + 10U < 100U;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_logic_fn_memo_ival.c"
+      ],
+      "inputs_sha256": "8cf4b82943b15c08ed142b002e83f51c0afb3ab31d57789f82ea18a69119885b",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_logic_fn_memo_ival.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_logic_fn_memo_ival.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "int __retres = x + 10UL < 100UL;"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_logic_fn_memo_ival.c"
+      ],
+      "inputs_sha256": "d3a85e1a5b09e0fce201316b78f70f98b357ace3da5c02a3b21885521ee0062e",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_logic_fn_memo_ival.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -1335,6 +3375,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-260-eacsl-ext-bug_logic_fn_memo_ival",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -1354,7 +3411,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1388,19 +3445,171 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-263-eacsl-ext-bug_logic_norm_skip_fun"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_nonzero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Unexpected error"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "translate_terms.ml"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "5dfbd153c3eee6ba1b023fe3dfc10bb8b624030b52a2fe7a21901d51fdc5ec92",
+      "limit_seconds": 300,
+      "output_sha256": "f1eeb6ead87763012b895e859e59fe2a2399955e9616afd37cbdb027a89b65f7",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_logic_norm_skip_fun.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__gen_e_acsl_accumulator = 0;"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Unexpected error"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6152324ca0859e5368da118e98ac26a828e4ecf52d5da7325d4aca92a559adf0",
+      "limit_seconds": 300,
+      "output_sha256": "33419570730a03b924fe99c7aa54fbf43fc61fb5e816016e19997005b016dbae",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_logic_norm_skip_fun.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_logic_norm_skip_fun",
    "impact": null,
    "issue": 263,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_logic_norm_skip_fun.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_nonzero"
+       },
+       {
+        "kind": "contains",
+        "text": "Unexpected error"
+       },
+       {
+        "kind": "contains",
+        "text": "translate_terms.ml"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_logic_norm_skip_fun.c"
+      ],
+      "inputs_sha256": "5dfbd153c3eee6ba1b023fe3dfc10bb8b624030b52a2fe7a21901d51fdc5ec92",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_logic_norm_skip_fun.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_logic_norm_skip_fun.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__gen_e_acsl_accumulator = 0;"
+       },
+       {
+        "kind": "absent",
+        "text": "Unexpected error"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_logic_norm_skip_fun.c"
+      ],
+      "inputs_sha256": "6152324ca0859e5368da118e98ac26a828e4ecf52d5da7325d4aca92a559adf0",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_logic_norm_skip_fun.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -1416,6 +3625,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-263-eacsl-ext-bug_logic_norm_skip_fun",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -1435,7 +3661,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1469,19 +3695,180 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-267-eacsl-ext-bug_mtracking_main_contract"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__retres = __gen_e_acsl_main();"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_valid((void *)(& g),sizeof(int),"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "__e_acsl_globals_init"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "de9d48f9a3d9dbb9c3a2222fb1bd08ea953e337ea51adb0c3f372469266e5c25",
+      "limit_seconds": 300,
+      "output_sha256": "3201cec96e48e8f5d58a6ba8ee4e1950356ff3c51a0c051031068122b4dc5ab6",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "    return __retres;",
+       "  }",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_mtracking_main_contract.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "void __e_acsl_globals_init(void)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_store_block((void *)(& g),4UL);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "8127217b6cdb426a1e795060edac1d9ae612f51d8b1b9c49795e63ec7bfa1ec4",
+      "limit_seconds": 300,
+      "output_sha256": "727f14e2acd7d6d98e4e12078cc37233d51df7f4c5950dba94849052880bdb8f",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return tmp;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_mtracking_main_contract.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_mtracking_main_contract",
    "impact": null,
    "issue": 267,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_mtracking_main_contract.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__retres = __gen_e_acsl_main();"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_valid((void *)(& g),sizeof(int),"
+       },
+       {
+        "kind": "absent",
+        "text": "__e_acsl_globals_init"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_mtracking_main_contract.c"
+      ],
+      "inputs_sha256": "de9d48f9a3d9dbb9c3a2222fb1bd08ea953e337ea51adb0c3f372469266e5c25",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_mtracking_main_contract.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_mtracking_main_contract.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "void __e_acsl_globals_init(void)"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_store_block((void *)(& g),4UL);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_mtracking_main_contract.c"
+      ],
+      "inputs_sha256": "8127217b6cdb426a1e795060edac1d9ae612f51d8b1b9c49795e63ec7bfa1ec4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_mtracking_main_contract.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -1497,6 +3884,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-267-eacsl-ext-bug_mtracking_main_contract",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -1516,7 +3920,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1550,19 +3954,171 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-266-eacsl-ext-bug_mtracking_rec_memo"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "int z = 3; int *p = rot(2,& x,& y,& z);"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "__e_acsl_store_block((void *)(& z)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "9124a01a4b2bf2171305629cbbdf8a065ec611e0e9651038de0002712d02f264",
+      "limit_seconds": 300,
+      "output_sha256": "fed3d711f856b79e5726c995f4b8dd429e5d012e8c61bb309524022a6b6909e4",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_mtracking_rec_memo.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_store_block((void *)(& x),4UL);"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "int *p = rot(0,& x,& y,& z);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c258e7f76a5749f0757c39817fca8430303c06e8a8daa8872b512803856c8ef1",
+      "limit_seconds": 300,
+      "output_sha256": "06f2eed5fd7d5c87029ad7c30dfa9959a802ee501d5606ca915bdfa68893321c",
+      "role": "control",
+      "seconds": 0.6,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_mtracking_rec_memo.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_mtracking_rec_memo",
    "impact": null,
    "issue": 266,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_mtracking_rec_memo.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "int z = 3; int *p = rot(2,& x,& y,& z);"
+       },
+       {
+        "kind": "absent",
+        "text": "__e_acsl_store_block((void *)(& z)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_mtracking_rec_memo.c"
+      ],
+      "inputs_sha256": "9124a01a4b2bf2171305629cbbdf8a065ec611e0e9651038de0002712d02f264",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_mtracking_rec_memo.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_mtracking_rec_memo.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_store_block((void *)(& x),4UL);"
+       },
+       {
+        "kind": "contains",
+        "text": "int *p = rot(0,& x,& y,& z);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_mtracking_rec_memo.c"
+      ],
+      "inputs_sha256": "c258e7f76a5749f0757c39817fca8430303c06e8a8daa8872b512803856c8ef1",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_mtracking_rec_memo.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -1577,6 +4133,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-266-eacsl-ext-bug_mtracking_rec_memo",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -1597,7 +4170,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1679,13 +4252,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -1760,13 +4333,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -1794,19 +4367,171 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-269-eacsl-ext-bug_rte_array_cmp_skip"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "if (a[1 / d][__gen_e_acsl_iter] != b[__gen_e_acsl_iter])"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "division by zero"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "58cc99451dd740abd2372e44dd9192f62367387a7ab75d415470fc4ede7b84c5",
+      "limit_seconds": 300,
+      "output_sha256": "8455c350f679102b85cca24dc5acd309e601c761132829f9d8b903bb55878b3e",
+      "role": "reproducer",
+      "seconds": 0.6,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl bug_rte_array_cmp_skip.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "division by zero"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_assert(d != 0,& __gen_e_acsl_assert_data_2);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "3b1e89e5fd051dde3e27c332af38cea0450e0cb4800ab3e97488eaba39befde7",
+      "limit_seconds": 300,
+      "output_sha256": "7fa5cde1a3c2a63b7c3954d50764fe716bbf3934108e3506a93d1d5601642ef4",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl ctrl_rte_array_cmp_skip.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_rte_array_cmp_skip",
    "impact": null,
    "issue": 269,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "bug_rte_array_cmp_skip.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "if (a[1 / d][__gen_e_acsl_iter] != b[__gen_e_acsl_iter])"
+       },
+       {
+        "kind": "absent",
+        "text": "division by zero"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_rte_array_cmp_skip.c"
+      ],
+      "inputs_sha256": "58cc99451dd740abd2372e44dd9192f62367387a7ab75d415470fc4ede7b84c5",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl bug_rte_array_cmp_skip.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "ctrl_rte_array_cmp_skip.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "division by zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_assert(d != 0,& __gen_e_acsl_assert_data_2);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_rte_array_cmp_skip.c"
+      ],
+      "inputs_sha256": "3b1e89e5fd051dde3e27c332af38cea0450e0cb4800ab3e97488eaba39befde7",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl ctrl_rte_array_cmp_skip.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -1821,6 +4546,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-269-eacsl-ext-bug_rte_array_cmp_skip",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -1841,7 +4583,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1922,13 +4664,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -2003,13 +4745,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -2037,19 +4779,166 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-272-eacsl-ext-bug_temporal_fp_launder"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_temporal_store_nblock((void *)(& tmp_1),(void *)*(& tmp_1)); int *dangling = tmp_1;"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "__e_acsl_temporal_pull_return"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "cf8c5f6c69613b6f7a8f367a67656de0f5f8b3f8f064c9891764fda4b182675c",
+      "limit_seconds": 300,
+      "output_sha256": "c6fc509a245d18c954b003ea6caf88f977bf206bb34dde4d3392d6a2dea5abc3",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity -e-acsl-full-mtracking bug_temporal_fp_launder.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "int *dangling = id(q); __e_acsl_temporal_pull_return((void *)(& dangling));"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4e9e6d7aca202a963afdd4d158fec10f7ffa3aad5035393a358e14ce9abc9c27",
+      "limit_seconds": 300,
+      "output_sha256": "769fbe1029d2d75c0616e523126575534ca4d0b4e1f1a76e45c433b46dd9587f",
+      "role": "control",
+      "seconds": 0.6,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity -e-acsl-full-mtracking ctrl_temporal_fp_launder.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_temporal_fp_launder",
    "impact": null,
    "issue": 272,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "-e-acsl-temporal-validity",
+       "-e-acsl-full-mtracking",
+       "bug_temporal_fp_launder.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_temporal_store_nblock((void *)(& tmp_1),(void *)*(& tmp_1)); int *dangling = tmp_1;"
+       },
+       {
+        "kind": "absent",
+        "text": "__e_acsl_temporal_pull_return"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_temporal_fp_launder.c"
+      ],
+      "inputs_sha256": "cf8c5f6c69613b6f7a8f367a67656de0f5f8b3f8f064c9891764fda4b182675c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity -e-acsl-full-mtracking bug_temporal_fp_launder.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "-e-acsl-temporal-validity",
+       "-e-acsl-full-mtracking",
+       "ctrl_temporal_fp_launder.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "int *dangling = id(q); __e_acsl_temporal_pull_return((void *)(& dangling));"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_temporal_fp_launder.c"
+      ],
+      "inputs_sha256": "4e9e6d7aca202a963afdd4d158fec10f7ffa3aad5035393a358e14ce9abc9c27",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity -e-acsl-full-mtracking ctrl_temporal_fp_launder.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -2065,6 +4954,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-272-eacsl-ext-bug_temporal_fp_launder",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -2084,7 +4990,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -2118,19 +5024,164 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-271-eacsl-ext-bug_temporal_lifo_vla"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_temporal_store_nblock((void *)(& a),(void *)*(& a)); __e_acsl_store_block((void *)a,sizeof(int) * __lengthof_a);"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "264ef9548d279735da99619fe45696d9938efdd5ad29f74a5723c1ba99f95a31",
+      "limit_seconds": 300,
+      "output_sha256": "953863f12dbe45756550c5ad3b05341f02ff01ae126b571d17ef7b244214a5c0",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity bug_temporal_lifo_vla.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_store_block((void *)(a),16UL);"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "__e_acsl_temporal_store_nblock"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "5f522649931569cc91ba41d65edce9e9bd859df8aaa24d5e262a40abc9ff71c0",
+      "limit_seconds": 300,
+      "output_sha256": "71fe3c62a0f4d6e241e5997ef14544903e6d5480962dcfccaba41333c8159e9b",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity ctrl_temporal_lifo_vla.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_temporal_lifo_vla",
    "impact": null,
    "issue": 271,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "-e-acsl-temporal-validity",
+       "bug_temporal_lifo_vla.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_temporal_store_nblock((void *)(& a),(void *)*(& a)); __e_acsl_store_block((void *)a,sizeof(int) * __lengthof_a);"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_temporal_lifo_vla.c"
+      ],
+      "inputs_sha256": "264ef9548d279735da99619fe45696d9938efdd5ad29f74a5723c1ba99f95a31",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity bug_temporal_lifo_vla.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "-e-acsl-temporal-validity",
+       "ctrl_temporal_lifo_vla.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_store_block((void *)(a),16UL);"
+       },
+       {
+        "kind": "absent",
+        "text": "__e_acsl_temporal_store_nblock"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_temporal_lifo_vla.c"
+      ],
+      "inputs_sha256": "5f522649931569cc91ba41d65edce9e9bd859df8aaa24d5e262a40abc9ff71c0",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity ctrl_temporal_lifo_vla.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -2146,6 +5197,23 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-271-eacsl-ext-bug_temporal_lifo_vla",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-15",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -2165,7 +5233,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -2199,19 +5267,155 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-270-eacsl-ext-bug_temporal_one_past_end"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_temporal_store_nblock((void *)(& end),(void *)(& a[4]));"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6159ec7305b7388dfa377e545d084e7cd9777bdc73dbeb55891936cfa53f9ebb",
+      "limit_seconds": 300,
+      "output_sha256": "b73c792b949f855b3c7d6afa76c2fcf052c6a07edc97a24e20910bd309d873af",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity bug_temporal_one_past_end.c -then-last -print"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__e_acsl_temporal_store_nblock((void *)(& end),(void *)(& a[3]));"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "bb7dc3511b7033d305e6e5a6ce191e0eb2b504192b8fee2f1064023df6d18ee4",
+      "limit_seconds": 300,
+      "output_sha256": "a2a66f7209b75145a58b5f76fdec33f11a1400e1e9896fd2971863a1a74bfe1f",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "  __e_acsl_memory_clean();",
+       "  return __retres;",
+       "}"
+      ],
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity ctrl_temporal_one_past_end.c -then-last -print"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_temporal_one_past_end",
    "impact": null,
    "issue": 270,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "-e-acsl-temporal-validity",
+       "bug_temporal_one_past_end.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_temporal_store_nblock((void *)(& end),(void *)(& a[4]));"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "bug_temporal_one_past_end.c"
+      ],
+      "inputs_sha256": "6159ec7305b7388dfa377e545d084e7cd9777bdc73dbeb55891936cfa53f9ebb",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity bug_temporal_one_past_end.c -then-last -print"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-e-acsl",
+       "-e-acsl-temporal-validity",
+       "ctrl_temporal_one_past_end.c",
+       "-then-last",
+       "-print"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__e_acsl_temporal_store_nblock((void *)(& end),(void *)(& a[3]));"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_temporal_one_past_end.c"
+      ],
+      "inputs_sha256": "bb7dc3511b7033d305e6e5a6ce191e0eb2b504192b8fee2f1064023df6d18ee4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -e-acsl -e-acsl-temporal-validity ctrl_temporal_one_past_end.c -then-last -print"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -2226,6 +5430,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-270-eacsl-ext-bug_temporal_one_past_end",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -2246,7 +5467,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -2275,22 +5496,19 @@
  "stage": "eacsl-ext-verified",
  "stage_script": {
   "calls_given_to_a_row": 0,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 96,
-   "names no source file": 194
-  },
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 96,
   "calls_recorded": 290,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-15",

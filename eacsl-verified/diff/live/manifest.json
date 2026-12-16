@@ -532,6 +532,22 @@
         }
       ],
       "exec": []
+    },
+    {
+      "id": "bug_initialized_empty_range",
+      "github_issue": 183,
+      "summary": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_runtime_shadow_misaligned",
+      "github_issue": 190,
+      "summary": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
     }
   ]
 }

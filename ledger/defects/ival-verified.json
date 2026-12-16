@@ -10,14 +10,14 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-15, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_backward_mult_int_left",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 3,
+   "issue_source": "adapter",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -61,8 +61,11 @@
    "stage_script_calls": [],
    "title": "backward_mult_int_left right=[-10..10] result=[1..10]: Frama-C drops negative x=-1",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -92,9 +95,9 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-15, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_c_rem",
    "impact": "soundness",
@@ -180,14 +183,14 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-15, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_complement_under",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 1,
+   "issue_source": "adapter",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -231,8 +234,12 @@
    "stage_script_calls": [],
    "title": "complement_under [0..255] {-2}: Frama-C returns [-1..255] (out of [0..255])",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "unconfirmed",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,
@@ -260,11 +267,15 @@
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
+  "marks": {
+   "computed_in": "ival-verified/diff/diff_probe.ml",
+   "reading": "`check_bug` calls the kernel's `Int_interval` or `Ival` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound. The mark is that the kernel's result fails and that the results of both extracted cores pass, and the script passes only when the mark holds for every row."
+  },
   "recorded": true,
   "runs_no_frama_c_on_a_source_file": true,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-15",
-  "verdicts_computed_by_the_run": false
+  "verdicts_computed_by_the_run": true
  }
 }

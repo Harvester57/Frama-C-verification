@@ -139,7 +139,7 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
 | Proof script (`rocq/verify.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-15`, `2026-12-16` | `frama-c-verification-track-b:local` (`11c492a07cdb`, `2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `ghcr.io/harvester57/frama-c-verification-track-b:latest` (`11c492a07cdb`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
-| Differential script (`diff/run_diff.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-13`, `2026-12-14`, `2026-12-15`, `2026-12-16` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
+| Differential script (`diff/run_diff.sh`) | `51` | `27` | `0` | `24` | `0` | `2026-12-13`, `2026-12-14`, `2026-12-15`, `2026-12-16` | `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 
@@ -218,7 +218,7 @@ The class of a stage operation is computed from both records by [`../tools/ledge
 
 Of the class C operations, `1,329` are not called by any analysis across their module's interface, `0` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `95` belong to the `3` stages of which the fork holds no module.
 
-Class C says that the stage has a differential report, not that the report tests the operation. Of the `48` stages with class C operations, the differential script of `0` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)).
+Class C says that the stage has a differential report, not that the report tests the operation. Of the `48` stages with class C operations, the differential script of `23` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)): `Multidim_core`, `MultidimGlue_core`, `Taint_core`, `LogicEval_core`, `Traces_core`, `Mthread_core`, `EvalTransfer_core`, `LogicEvalExt_core`, `Numerors_core`, `EvaInfra_core`, `WpQed_core`, `Eacsl_core`, `Cil_core`, `Rte_core`, `EvaGlue_core`, `KernelSpec_core`, `CilTransform_core`, `WpBackend_core`, `FromPdgSlicing_core`, `EacslExt_core`, `SpecializedPlugins_core`, `KernelStdlibAux_core`, `WpGap_core`.
 
 What the classes do not say:
 

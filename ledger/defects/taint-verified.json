@@ -10,39 +10,214 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-47-taint-bug_taint_auto_taint_arg_only_first_byte"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'repro_c0'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "902c591f12b0492b07dedb6edce4b935fd95c843e7f4763b8db886b617e9d916",
+      "limit_seconds": 300,
+      "output_sha256": "cc78124438d553bdfed4e574d5d73ecc3b8ca82e2cc9bda899c76e8691e20d4b",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     3 To be validated",
+       "    64 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint -eva-taint-auto repro_7_auto_taint_fgets.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "939f351279e7eb6080cc9406ae7cd85bfb7f304a69395719522d1d85faa9e2a4",
+      "limit_seconds": 300,
+      "output_sha256": "4d45e46991986fd2cb14b0e572d85ec2ad5aa86302832e9f627d8a7b4116d2d5",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "     3 To be validated",
+       "    63 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_7_auto_taint_fgets.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "d0e279dda99218ce1497182ec95a486f75da8333585162bec9ddb7015733d276"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "d0e279dda99218ce1497182ec95a486f75da8333585162bec9ddb7015733d276"
+       }
+      },
+      "file": "exec_7_auto_taint_fgets.c",
+      "inputs_sha256": "7b50afde6af3a383d9aabb3d480c7a0a20c183490446ae3792d37a5e0b7c49bd"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_taint_auto_taint_arg_only_first_byte",
-   "impact": null,
+   "impact": "soundness",
    "issue": 47,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "-eva-taint-auto",
+       "repro_7_auto_taint_fgets.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'repro_c0'"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_7_auto_taint_fgets.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "902c591f12b0492b07dedb6edce4b935fd95c843e7f4763b8db886b617e9d916",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_7_auto_taint_fgets.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint -eva-taint-auto repro_7_auto_taint_fgets.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "ctrl_7_auto_taint_fgets.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_7_auto_taint_fgets.c"
+      ],
+      "inputs_sha256": "939f351279e7eb6080cc9406ae7cd85bfb7f304a69395719522d1d85faa9e2a4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_7_auto_taint_fgets.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "c1_a=65 c1_b=66"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_7_auto_taint_fgets.c",
+      "inputs_sha256": "7b50afde6af3a383d9aabb3d480c7a0a20c183490446ae3792d37a5e0b7c49bd"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -52,6 +227,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-47-taint-bug_taint_auto_taint_arg_only_first_byte",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -72,25 +264,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_7_auto_taint_fgets.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Under -eva-taint-auto, arg_to_zone only taints the first byte of a char* buffer passed to fgets, letting Eva prove !\\tainted(auto:c1) valid.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -117,39 +297,204 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-43-taint-bug_taint_is_included_ignores_assume_stmts"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b1ba0e33513cb11cd70f4bc369d2181b7fb0d9f180f7730dc247c786b534a63a",
+      "limit_seconds": 300,
+      "output_sha256": "64a7e1badd2bbb9c0ff317e45344c5c5e72e63441049c9f347c42ba25c58e9c2",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     1 Completely validated",
+       "     1 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_3_is_included.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b7398a520c09622cfcd172f1e69dfe893ab11425dc124fe7ab2dd885ff283f96",
+      "limit_seconds": 300,
+      "output_sha256": "fa36849a7ed7474d217a7896bb4847449fd77277b368c9c132170b0c465d5cc9",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "     1 To be validated",
+       "     1 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_3_is_included.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "c9ef7f0926e342b97b8a84d4d9690e8c0bb15435a9a3c91704b47f591a4ae5cb"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "c9ef7f0926e342b97b8a84d4d9690e8c0bb15435a9a3c91704b47f591a4ae5cb"
+       }
+      },
+      "file": "exec_3_is_included.c",
+      "inputs_sha256": "3dd3c3450a2125871208c11813c7bf33c7ae0d8e8acba2f2127888a7a3edc6db"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_taint_is_included_ignores_assume_stmts",
-   "impact": null,
+   "impact": "soundness",
    "issue": 43,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "repro_3_is_included.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_3_is_included.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "b1ba0e33513cb11cd70f4bc369d2181b7fb0d9f180f7730dc247c786b534a63a",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_3_is_included.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_3_is_included.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "ctrl_3_is_included.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_3_is_included.c"
+      ],
+      "inputs_sha256": "b7398a520c09622cfcd172f1e69dfe893ab11425dc124fe7ab2dd885ff283f96",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_3_is_included.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "out0=1 out1=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_3_is_included.c",
+      "inputs_sha256": "3dd3c3450a2125871208c11813c7bf33c7ae0d8e8acba2f2127888a7a3edc6db"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -159,6 +504,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-43-taint-bug_taint_is_included_ignores_assume_stmts",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -179,25 +541,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_3_is_included.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "LatticeSingleTaint.is_included ignores assume_stmts/tainted_call in loop fixpoint, letting Eva prove !\\tainted(out) valid.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -224,40 +574,264 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-45-taint-bug_taint_logic_assign_drops_control_and_lhs_taint"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "ce567111c1b1f53ace097a002ac31b2640367f188c01fd4024a62148f4cef916",
+      "limit_seconds": 300,
+      "output_sha256": "0331c3cb7ad4204be3c5e04dcc46fc50276216d9a088a905338efd25853a3897",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     2 Considered valid",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_5a_logic_assign_ctrl.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4324d6f32e5cb7ad18dac9ee13d3ba379eb9a6573c8ec033d77ec884e4a152ab",
+      "limit_seconds": 300,
+      "output_sha256": "0f0e772a860a2407898a733e0bb16e0d4c76e7fa6bd7c67c984d80447a88fc3c",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     2 Considered valid",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_5b_logic_assign_lhs.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "8cba2c9703a1c01c776d423dc3c634c9f6693c0a7e3175cfc074e62e7ab94b5e",
+      "limit_seconds": 300,
+      "output_sha256": "ae747a5d098688dfed6d27d1efdf05ae185ad6497d24db44f19760402eb637f4",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "     1 To be validated",
+       "     1 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_5_logic_assign.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "b0264938f5c0c1b3399b00e6528cd475d23eac8945880173fc7ec9dcbfc57f0f"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "b0264938f5c0c1b3399b00e6528cd475d23eac8945880173fc7ec9dcbfc57f0f"
+       }
+      },
+      "file": "exec_5_logic_assign.c",
+      "inputs_sha256": "813d7c4128632bc9982d0fe7b9707e812ef4095cd45cee54fbf0cf8bbf06a37e"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_taint_logic_assign_drops_control_and_lhs_taint",
-   "impact": null,
+   "impact": "soundness",
    "issue": 45,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "repro_5a_logic_assign_ctrl.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "repro_5a_logic_assign_ctrl.c",
+       "repro_5a_logic_assign_ctrl.c"
+      ],
+      "inputs_sha256": "ce567111c1b1f53ace097a002ac31b2640367f188c01fd4024a62148f4cef916",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_5a_logic_assign_ctrl.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "repro_5b_logic_assign_lhs.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
        "repro_5b_logic_assign_lhs.c"
       ],
-      "kind": "other",
+      "inputs_sha256": "4324d6f32e5cb7ad18dac9ee13d3ba379eb9a6573c8ec033d77ec884e4a152ab",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "not a frama-c command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_5a_logic_assign_ctrl.c + repro_5b_logic_assign_lhs.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_5b_logic_assign_lhs.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "ctrl_5_logic_assign.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_5_logic_assign.c"
+      ],
+      "inputs_sha256": "8cba2c9703a1c01c776d423dc3c634c9f6693c0a7e3175cfc074e62e7ab94b5e",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_5_logic_assign.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "out0=0 out1=1 a1_0=0 a1_1=1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_5_logic_assign.c",
+      "inputs_sha256": "813d7c4128632bc9982d0fe7b9707e812ef4095cd45cee54fbf0cf8bbf06a37e"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -267,6 +841,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-45-taint-bug_taint_logic_assign_drops_control_and_lhs_taint",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -287,36 +878,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_5a_logic_assign_ctrl.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_5b_logic_assign_lhs.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "logic_assign_per_taint drops control taint and tainted LHS index on spec-only calls, letting Eva prove !\\tainted(out) and !\\tainted(a[1]) valid.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -343,39 +911,204 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-46-taint-bug_taint_logic_assign_misclassifies_indirect_as_direct"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c5a552b378e53809b50e231636f92b28e3352de959c332ea99b348313ec6aa7a",
+      "limit_seconds": 300,
+      "output_sha256": "c98038ef74569defb263e42fcc05f5159d5ff9702353bd89e3a26aac6a71e0b6",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     2 Considered valid",
+       "     4 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_6_logic_assign_indirect.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "0333d1c5a7a15a2f14d9a2e40a7337cdf6e54aea232e7ee9c397c228fe5c9ed2",
+      "limit_seconds": 300,
+      "output_sha256": "bcadfa55da6c8a0b926dd1bde15f0155984341332e2e39528c8bdc5a9bf1e98c",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "     1 To be validated",
+       "     1 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_6_logic_assign_indirect.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "66a931bd68d6f7b1320fdb662251b5a0744e191f7d66d6f8b568e37616595439"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "66a931bd68d6f7b1320fdb662251b5a0744e191f7d66d6f8b568e37616595439"
+       }
+      },
+      "file": "exec_6_logic_assign_indirect.c",
+      "inputs_sha256": "3e2ba2256b337401d9f5232a8d24fd2685dd304faa89de74590449d96715f72a"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_taint_logic_assign_misclassifies_indirect_as_direct",
-   "impact": null,
+   "impact": "soundness",
    "issue": 46,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "repro_6_logic_assign_indirect.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_6_logic_assign_indirect.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "c5a552b378e53809b50e231636f92b28e3352de959c332ea99b348313ec6aa7a",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_6_logic_assign_indirect.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_6_logic_assign_indirect.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "ctrl_6_logic_assign_indirect.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_6_logic_assign_indirect.c"
+      ],
+      "inputs_sha256": "0333d1c5a7a15a2f14d9a2e40a7337cdf6e54aea232e7ee9c397c228fe5c9ed2",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_6_logic_assign_indirect.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "out0=0 out1=1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_6_logic_assign_indirect.c",
+      "inputs_sha256": "3e2ba2256b337401d9f5232a8d24fd2685dd304faa89de74590449d96715f72a"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -385,6 +1118,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-46-taint-bug_taint_logic_assign_misclassifies_indirect_as_direct",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -405,25 +1155,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_6_logic_assign_indirect.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "logic_assign_per_taint misclassifies indirect taint as direct taint, letting Eva prove !\\tainted_indirectly(out) valid.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -450,39 +1188,214 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-34-taint-bug_taint_memexec_acsl_taint_dropped"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'repro_call1'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "956bb78a413d4c64e562bb227873a244ff42388fc3b977664b7a91b18f031dab",
+      "limit_seconds": 300,
+      "output_sha256": "3d34f569902183456131d8e8f943cd0f04917a860cec9b9ec31e9ec51d021f40",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     1 To be validated",
+       "     2 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_2_memexec_acsl.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'repro_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f18a00a607dad62dba83e9c6b20260e0fbe8d08e6a3a5ed2fbe56b17de08081d",
+      "limit_seconds": 300,
+      "output_sha256": "1fd2380d505c36e9efa374f7139752fd375fc8d2c56d78cb178af448ee98a40f",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "     2 To be validated",
+       "     2 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint -eva-no-memexec repro_2_memexec_acsl.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "162f80880ef96c56d963b6d1b9e74d006e8984d78ee7e75ddfbab07b38a2998b"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "162f80880ef96c56d963b6d1b9e74d006e8984d78ee7e75ddfbab07b38a2998b"
+       }
+      },
+      "file": "exec_2_memexec_acsl.c",
+      "inputs_sha256": "123544c74e721a09deadf9bf78756965b1aa69b304fc411cfc9b61ac5d3f5ccb"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_taint_memexec_acsl_taint_dropped",
-   "impact": null,
+   "impact": "soundness",
    "issue": 34,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "repro_2_memexec_acsl.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'repro_call1'"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_2_memexec_acsl.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "956bb78a413d4c64e562bb227873a244ff42388fc3b977664b7a91b18f031dab",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_2_memexec_acsl.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_2_memexec_acsl.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "-eva-no-memexec",
+       "repro_2_memexec_acsl.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'repro_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_2_memexec_acsl.c"
+      ],
+      "inputs_sha256": "f18a00a607dad62dba83e9c6b20260e0fbe8d08e6a3a5ed2fbe56b17de08081d",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint -eva-no-memexec repro_2_memexec_acsl.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "g0=0 g1=1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_2_memexec_acsl.c",
+      "inputs_sha256": "123544c74e721a09deadf9bf78756965b1aa69b304fc411cfc9b61ac5d3f5ccb"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -492,6 +1405,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-34-taint-bug_taint_memexec_acsl_taint_dropped",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -512,25 +1442,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_2_memexec_acsl.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Mem_exec + Taint_domain.filter drops ACSL taint on variables outside C inout, letting Eva prove !\\tainted(g) valid on the cached second call.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -558,39 +1476,206 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-33-taint-bug_taint_recursive_unscope_drops_caller_taint"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b1f4fd52e2cda3c7dc1b4b5dcc399ec482e0b83f518405f8b622088de9a19cbc",
+      "limit_seconds": 300,
+      "output_sha256": "b933b09c42f1d4a49ab7efb63566491e5d4086178d7f917bf68065101feda9e6",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     1 Completely validated",
+       "     1 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint -eva-unroll-recursive-calls 2 repro_1_rec_unscope.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "8c6a1a74783a38ae6b4de66ed57b78674e97ee592c183f97cd74d84408ae438a",
+      "limit_seconds": 300,
+      "output_sha256": "d8c6d2248b9f86d2d94540a04dfef962e329f24534b7517dc39a1940b3c7ed87",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "     1 To be validated",
+       "     1 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_1_rec_unscope.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "66a931bd68d6f7b1320fdb662251b5a0744e191f7d66d6f8b568e37616595439"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "66a931bd68d6f7b1320fdb662251b5a0744e191f7d66d6f8b568e37616595439"
+       }
+      },
+      "file": "exec_1_rec_unscope.c",
+      "inputs_sha256": "f4a469fde4756372a2156a713576c073190aaaebf67d084164795cd36ac839b0"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_taint_recursive_unscope_drops_caller_taint",
-   "impact": null,
+   "impact": "soundness",
    "issue": 33,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "-eva-unroll-recursive-calls",
+       "2",
+       "repro_1_rec_unscope.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_1_rec_unscope.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "b1f4fd52e2cda3c7dc1b4b5dcc399ec482e0b83f518405f8b622088de9a19cbc",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_1_rec_unscope.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint -eva-unroll-recursive-calls 2 repro_1_rec_unscope.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "ctrl_1_rec_unscope.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_1_rec_unscope.c"
+      ],
+      "inputs_sha256": "8c6a1a74783a38ae6b4de66ed57b78674e97ee592c183f97cd74d84408ae438a",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_1_rec_unscope.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "out0=0 out1=1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_1_rec_unscope.c",
+      "inputs_sha256": "f4a469fde4756372a2156a713576c073190aaaebf67d084164795cd36ac839b0"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -600,6 +1685,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-33-taint-bug_taint_recursive_unscope_drops_caller_taint",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -620,25 +1722,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_1_rec_unscope.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Recursive leave_scope drops caller local variable taint, letting Eva prove !\\tainted(out) valid.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -666,39 +1756,215 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-48-taint-bug_taint_slevel_one_sided_branch_drops_taint"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'repro_target'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'repro_y'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f476ae8f823e7dd7449157ab1e7a5b0921b6fb119e8d7bba1946ac2cf3512947",
+      "limit_seconds": 300,
+      "output_sha256": "96fc3e2aa383ebaa4a498d3960e97f46dde1ebb8aec98656100e1f277fa7e660",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     1 To be validated",
+       "     2 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint -eva-slevel 2 repro_8_slevel_one_sided.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'repro_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "3d4c7012f7b59a39891d179b976dbce60b86db30f383dccc26a2688775a3384d",
+      "limit_seconds": 300,
+      "output_sha256": "c091bae0d2e442b34ace897099bfa400277b4ed44ec02b4e65ded645ba375173",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "     2 To be validated",
+       "     2 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_8_slevel_one_sided.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "54cbfcad4a8691dbc928b289dd306526338a82d1399767b135128d3234ea12dd"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "54cbfcad4a8691dbc928b289dd306526338a82d1399767b135128d3234ea12dd"
+       }
+      },
+      "file": "exec_8_slevel_one_sided.c",
+      "inputs_sha256": "5d092aef28a81863a9249f9956f06273ab9b834b96140b804bd9693cdc650e5c"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_taint_slevel_one_sided_branch_drops_taint",
-   "impact": null,
+   "impact": "soundness",
    "issue": 48,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "-eva-slevel",
+       "2",
+       "repro_8_slevel_one_sided.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'repro_target'"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'repro_y'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_8_slevel_one_sided.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "f476ae8f823e7dd7449157ab1e7a5b0921b6fb119e8d7bba1946ac2cf3512947",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_8_slevel_one_sided.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint -eva-slevel 2 repro_8_slevel_one_sided.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "repro_8_slevel_one_sided.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'repro_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_8_slevel_one_sided.c"
+      ],
+      "inputs_sha256": "3d4c7012f7b59a39891d179b976dbce60b86db30f383dccc26a2688775a3384d",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_8_slevel_one_sided.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "x0=42 x1=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_8_slevel_one_sided.c",
+      "inputs_sha256": "5d092aef28a81863a9249f9956f06273ab9b834b96140b804bd9693cdc650e5c"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -708,6 +1974,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-48-taint-bug_taint_slevel_one_sided_branch_drops_taint",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -728,25 +2011,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_8_slevel_one_sided.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Under -eva-slevel 2, splitting a one-sided tainted branch drops pointer taint on the untouched branch, letting Eva prove !\\tainted(x) valid.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -773,39 +2044,204 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-44-taint-bug_taint_start_call_ignores_callee_fnptr"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "3e3fd960d1106ab65a4bdbb15ee32a929b3d91f736ffdafa01ccf280ca8b144b",
+      "limit_seconds": 300,
+      "output_sha256": "b85ac00fbe534a37b1e868075f862e103c588986f646259fd3e52ac2829d45a6",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "     1 Completely validated",
+       "     1 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_4_fnptr_call.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "facb375d6e225d06cd60455d91113b7a78042c4bea8c0cd7fd477c8dbf23077c",
+      "limit_seconds": 300,
+      "output_sha256": "461dd53c3c65ab709c3519b4ed6213954d401958049ac2d195afcc9d28803b7e",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "     1 To be validated",
+       "     1 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_4_fnptr_call.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "76f472c6fdc14bdbac59a1aecb599dbaee46e241bd9f58565e7bef5a25aebf6a"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "76f472c6fdc14bdbac59a1aecb599dbaee46e241bd9f58565e7bef5a25aebf6a"
+       }
+      },
+      "file": "exec_4_fnptr_call.c",
+      "inputs_sha256": "637ff69de2ceeedd68fb67b483cd199b319a4b732b5d86723d774a4caf25645a"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_taint_start_call_ignores_callee_fnptr",
-   "impact": null,
+   "impact": "soundness",
    "issue": 44,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "repro_4_fnptr_call.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'repro_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_4_fnptr_call.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "3e3fd960d1106ab65a4bdbb15ee32a929b3d91f736ffdafa01ccf280ca8b144b",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_4_fnptr_call.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_4_fnptr_call.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "ctrl_4_fnptr_call.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'ctrl_target'"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_4_fnptr_call.c"
+      ],
+      "inputs_sha256": "facb375d6e225d06cd60455d91113b7a78042c4bea8c0cd7fd477c8dbf23077c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint ctrl_4_fnptr_call.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "out0=2 out1=1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_4_fnptr_call.c",
+      "inputs_sha256": "637ff69de2ceeedd68fb67b483cd199b319a4b732b5d86723d774a4caf25645a"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -815,6 +2251,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-44-taint-bug_taint_start_call_ignores_callee_fnptr",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -835,25 +2288,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_4_fnptr_call.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "TransferSingleTaint.start_call ignores tainted callee function pointer, letting Eva prove !\\tainted(out) valid.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -874,23 +2315,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from taint-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "taint-verified",
  "stage_script": {
-  "calls_given_to_a_row": 11,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 8,
-   "names no source file": 1
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 19,
   "calls_recorded": 20,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-15",

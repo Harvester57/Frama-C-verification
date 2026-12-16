@@ -10,9 +10,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-15, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_fval_backward_add",
    "impact": null,
@@ -92,9 +92,9 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-15, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_fval_backward_cast",
    "impact": "soundness",
@@ -180,9 +180,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-15, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_fval_backward_sub",
    "impact": null,
@@ -370,11 +370,15 @@
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
+  "marks": {
+   "computed_in": "fval-verified/diff/diff_probe.ml",
+   "reading": "`check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound, and that is what the rows `bug_fval_backward_add` and `bug_fval_backward_sub` record. The mark is that the kernel's result fails and that the extracted core's result passes, and the script passes only when the mark holds for every row."
+  },
   "recorded": true,
   "runs_no_frama_c_on_a_source_file": true,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-15",
-  "verdicts_computed_by_the_run": false
+  "verdicts_computed_by_the_run": true
  }
 }

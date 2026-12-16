@@ -22,7 +22,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -86,7 +86,7 @@
       "text": "frama-c -wp -wp-prover qed,alt-ergo,z3 -wp-timeout 5 -wp-cache none -wp-par 2 -wp-model Caveat -wp-no-rte -wp-check-memory-model ctl_caveat_nullable.c -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -243,7 +243,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -252,7 +252,7 @@
     },
     {
      "case": "row-422-wp-gap-bug_caveat_nullable_missing_sep",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -279,35 +279,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-16"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_caveat_nullable.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_caveat_nullable.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "MemoryContext.main_separation omits non-nullable separation when nullable_args is non-empty: Caveat -wp-check-memory-model proves aliasing call and false postcondition A",
    "upstream": {
     "github_labels": [
@@ -348,7 +325,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -404,7 +381,7 @@
       "limit_seconds": 300,
       "output_sha256": "6d6acd23c5276294bcf46d7a42eac54df4c1b6adf1e95067005946363c19e079",
       "role": "control",
-      "seconds": 0.6,
+      "seconds": 0.7,
       "tail": [
        "     4 Completely validated",
        "     4 Total",
@@ -413,7 +390,7 @@
       "text": "frama-c ctl_drv.c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-driver ctl_drv.driver -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -533,7 +510,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -542,7 +519,7 @@
     },
     {
      "case": "row-429-wp-gap-bug_driver_boolean_kind",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -569,35 +546,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-16"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_drv.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_drv.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "driver.ml:61 maps BOOLEAN to LogicBuiltins.A instead of B, breaking external driver lookup for boolean-typed logic functions",
    "upstream": {
     "github_labels": [
@@ -637,7 +591,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -686,7 +640,7 @@
       "limit_seconds": 300,
       "output_sha256": "9d4a92873528b515849d69b5ae38af43fbed0ba8448f416ca28cab2e1370b4a2",
       "role": "control",
-      "seconds": 11.0,
+      "seconds": 11.3,
       "tail": [
        "     2 To be validated",
        "    13 Total",
@@ -695,7 +649,7 @@
       "text": "frama-c ctl_refusage_param_byaddr.c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 -wp-cache none -wp-par 2 -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -803,7 +757,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -812,7 +766,7 @@
     },
     {
      "case": "row-427-wp-gap-bug_refusage_param_byaddr",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -839,35 +793,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-16"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      1
-     ],
-     "files": [
-      "bug_refusage_param_byaddr.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_refusage_param_byaddr.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "RefUsage.param maps ByAddr to E.bot, dropping caller &x when callee spec mentions &p and aborting WP with Address of logic value",
    "upstream": {
     "github_labels": [
@@ -909,7 +840,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks",
+   "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -931,9 +862,9 @@
       "exit_code": 0,
       "inputs_sha256": "9a3961aecd5404629926e3f7b7058225d109f49e6ee11a58aaf9a0e424eb49f1",
       "limit_seconds": 300,
-      "output_sha256": "783188c82b3290c6dd16167a59ee49bfbdba324e69c986ec0387318938291eb4",
+      "output_sha256": "1c7487f14be8ba04e558a6aded0a0d3df6a6f23dc34940c0f9688df8c80937f6",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "tail": [
        "     4 Completely validated",
        "     4 Total",
@@ -958,9 +889,9 @@
       "exit_code": 0,
       "inputs_sha256": "d922261fe76171ee8cf0ddf3041d29429434ba433f90e5b658a19b9664c06a50",
       "limit_seconds": 300,
-      "output_sha256": "4cdd9d225afc843a3d49aa4dd24a16454a860496f2dea00c9070cf5602f78b23",
+      "output_sha256": "86ad2ce2b47f6470675c2015b3731ed97df2e1aa6b68857ea83b1c1371675b27",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "tail": [
        "     4 Completely validated",
        "     4 Total",
@@ -987,7 +918,7 @@
       "limit_seconds": 300,
       "output_sha256": "7c586d6bb32ce553910549e804db92a485a497d575608b76730c80576fedfb60",
       "role": "control",
-      "seconds": 5.8,
+      "seconds": 5.9,
       "tail": [
        "     2 To be validated",
        "     4 Total",
@@ -1012,9 +943,9 @@
       "exit_code": 0,
       "inputs_sha256": "b8b33e7697ba676870afaf61c7b034412c74ce8113a622aad511300340df0b86",
       "limit_seconds": 300,
-      "output_sha256": "0e62a3ca7b889987a1e6ede2f94ed9fd4fee56427df12b1eb3f8e6de1eb3cd09",
+      "output_sha256": "b75bc065e62c76d2357788a223eeaddfd237c07d51ac2c8920d900cbc0f284d3",
       "role": "control",
-      "seconds": 5.8,
+      "seconds": 5.9,
       "tail": [
        "     2 To be validated",
        "     4 Total",
@@ -1023,7 +954,7 @@
       "text": "frama-c -wp ctl_bitrange_neg.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5 -wp-cache none -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -1277,7 +1208,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1286,7 +1217,7 @@
     },
     {
      "case": "row-425-wp-gap-bug_tac_bitrange_land_any",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1313,57 +1244,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-16"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_bitrange_neg.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_bitrange_zero.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_bitrange_neg.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_bitrange_zero.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "TacBitrange.land_leq (~positive:false) uses F.p_any instead of F.p_all, proving (-1 & 1) <= 0 and (-6 & 0) <= -5 Valid via Wp.bitrange script",
    "upstream": {
     "github_labels": [
@@ -1404,7 +1290,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1453,7 +1339,7 @@
       "limit_seconds": 300,
       "output_sha256": "05af99870bcc8825d6f8e11492136b30e83dd72374b1c6f3f1821782e486dfa8",
       "role": "control",
-      "seconds": 0.5,
+      "seconds": 0.6,
       "tail": [
        "     4 Completely validated",
        "     4 Total",
@@ -1462,7 +1348,7 @@
       "text": "frama-c ctl_why3import.c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-library . -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -1574,7 +1460,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1583,7 +1469,7 @@
     },
     {
      "case": "row-428-wp-gap-bug_why3import_recursive_ddata",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1610,35 +1496,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-16"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      1
-     ],
-     "files": [
-      "bug_why3import_rec.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_why3import.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Why3Import.lt_of_ts registers env.tenv after cli_of_constr, duplicating recursive Ddata types and aborting Frama-C",
    "upstream": {
     "github_labels": [
@@ -1681,7 +1544,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1705,7 +1568,7 @@
       "limit_seconds": 300,
       "output_sha256": "7f6d097180a69adbde95451f7cbd7ac03d4c84936b7153a8e931b9ef374a97a9",
       "role": "reproducer",
-      "seconds": 0.6,
+      "seconds": 0.7,
       "tail": [
        "     2 To be validated",
        "    12 Total",
@@ -1730,9 +1593,9 @@
       "exit_code": 0,
       "inputs_sha256": "328aef82804e1a0e67558a7a13cc69c4c4ba935e9ea7cf42ac00e9731a6aaae6",
       "limit_seconds": 300,
-      "output_sha256": "3e7a5b0567ee72f6c914db9504142354b70225c94479b096f426b761fc4e159a",
+      "output_sha256": "1c4062adf8503dd3ada7a7dec59edfbfa9e961410044cbe9c0c13de40922696c",
       "role": "control",
-      "seconds": 10.9,
+      "seconds": 11.1,
       "tail": [
        "     3 To be validated",
        "    12 Total",
@@ -1741,7 +1604,7 @@
       "text": "frama-c ctl_wp_from_nothing_typed.c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 -wp-cache none -wp-par 2 -wp-model Typed+raw -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -1889,7 +1752,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1898,7 +1761,7 @@
     },
     {
      "case": "row-288-wp-gap-bug_wp_from_nothing_typed",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1907,7 +1770,7 @@
     },
     {
      "case": "row-288-wp-region-why3-bug_wp_from_nothing",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1934,35 +1797,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-16"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_wp_from_nothing_typed.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_wp_from_nothing_typed.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Typed root cause of #288: RefUsage/MemVar keeps x in private scalar chunk SVAR x under default Typed, proving assert A: x == 1 Valid; Typed+raw control leaves A unproved",
    "upstream": {
     "github_labels": [
@@ -2005,7 +1845,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2033,9 +1873,9 @@
       "exit_code": 0,
       "inputs_sha256": "95243c5384370d1188647d71d31271baf0b06661f88c1348983ac397ffca8a2a",
       "limit_seconds": 300,
-      "output_sha256": "0f46c19294e3023a8672fe553fc324428126feb89c71a7645a9276256bdf392e",
+      "output_sha256": "92270d1c72a6ee66d394d069f7e419afce8747b8f17b8433392f76d248039148",
       "role": "reproducer",
-      "seconds": 0.6,
+      "seconds": 0.7,
       "tail": [
        "     8 Completely validated",
        "     8 Total",
@@ -2062,7 +1902,7 @@
       "limit_seconds": 300,
       "output_sha256": "aed6cf72672d0d2792bbf0fdb18c8efc7597e4091821c88336674e4ca13fc0ac",
       "role": "control",
-      "seconds": 0.6,
+      "seconds": 0.7,
       "tail": [
        "     2 To be validated",
        "     4 Total",
@@ -2071,7 +1911,7 @@
       "text": "frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 ctl_ptr_comparable.c -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -2222,7 +2062,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2231,7 +2071,7 @@
     },
     {
      "case": "row-424-wp-gap-bug_wp_pointer_comparable",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2258,35 +2098,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-16"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_ptr_comparable.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_ptr_comparable.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "LogicSemantics compiles \\pointer_comparable(a,b) solely as base(a)==base(b), proving \\false from (&x, NULL) and validating OOB (&a[0]+10, &a[0])",
    "upstream": {
     "github_labels": [
@@ -2327,7 +2144,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2351,7 +2168,7 @@
       "limit_seconds": 300,
       "output_sha256": "3cc650f116f1e986373902d2cf29d08d68295f653aa13d5f3cb7549ec58f91f2",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "tail": [
        "     4 Completely validated",
        "     4 Total",
@@ -2378,7 +2195,7 @@
       "limit_seconds": 300,
       "output_sha256": "2e21f4c704263ba50566018b09a36f76ff5b4d299b78b7b533326de116301f82",
       "role": "control",
-      "seconds": 0.6,
+      "seconds": 0.7,
       "tail": [
        "     2 To be validated",
        "     4 Total",
@@ -2387,7 +2204,7 @@
       "text": "frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 ctl_subset_union.c -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -2499,7 +2316,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2508,7 +2325,7 @@
     },
     {
      "case": "row-423-wp-gap-bug_wp_subset_union",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2535,35 +2352,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-16"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_subset_union.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_subset_union.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Cvalues.subset encodes pointer-set union inclusion as exists-branch inclusion, proving ensures F: \\false Valid by Qed",
    "upstream": {
     "github_labels": [
@@ -2597,15 +2391,17 @@
     "cases": [
      "row-426-wp-gap-bug_wprte_special_float_status"
     ],
-    "control_passed": false,
+    "control_passed": true,
     "evidence": "cli",
-    "impacts": [],
+    "impacts": [
+     "soundness"
+    ],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_wprte_special_float.c -warn-special-float none -rte -rte-float-to-int -then -n",
-   "evidence_state": "met-only-by-absence",
-   "evidence_tier": null,
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
@@ -2616,13 +2412,23 @@
         "met": true
        },
        {
+        "kind": "contains",
+        "met": true,
+        "text": "Proved goals: 2 / 2"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__retres = x + y;"
+       },
+       {
         "kind": "absent",
         "met": true,
         "text": "is_nan_or_infinite"
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "2ff1ea786cfd6567ca2a88be7b776a68e69dca3a287c445a70963456d2ccb842",
+      "inputs_sha256": "1f7053155d6d417461690aaa432007522f1bbf08a15fccd76a752a15b5392c35",
       "limit_seconds": 300,
       "output_sha256": "96ca53db60fbef9a9fdd61bb903131b243ccf6720d8051604150b11dbbca6cb3",
       "role": "reproducer",
@@ -2642,13 +2448,18 @@
         "met": true
        },
        {
+        "kind": "contains",
+        "met": true,
+        "text": "Proved goals: 2 / 2"
+       },
+       {
         "kind": "absent",
         "met": true,
         "text": "Missing RTE guards"
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "e9c38f932b3336cbeb6d8b55fda08ceed957266a3b396d75f073d0ed43e09e0f",
+      "inputs_sha256": "e9ac87102ebfd0e560c669f51ecc5712c04decb4c9b02e1ab57dffb64b808af3",
       "limit_seconds": 300,
       "output_sha256": "7d2b235d65ecb352c368c7bf54fcfb0aa6fefb03ba26c42d6498bb250e4e89a4",
       "role": "reproducer",
@@ -2678,7 +2489,7 @@
       "limit_seconds": 300,
       "output_sha256": "bba9118894c00179510451b842866ec1e03dd4f67683215ebded551fbb339db0",
       "role": "control",
-      "seconds": 5.7,
+      "seconds": 5.9,
       "tail": [
        "  __retres = x + y;",
        "  return __retres;",
@@ -2687,7 +2498,7 @@
       "text": "frama-c ctl_wprte_special_float.c -warn-special-float non-finite -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-cache none -wp-par 2 -wp-rte -then -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -2719,7 +2530,7 @@
     "verified": null
    },
    "id": "bug_wprte_special_float_status",
-   "impact": null,
+   "impact": "soundness",
    "issue": 426,
    "issue_source": "report",
    "reachability": "non-default",
@@ -2756,6 +2567,14 @@
         "kind": "exit"
        },
        {
+        "kind": "contains",
+        "text": "Proved goals: 2 / 2"
+       },
+       {
+        "kind": "contains",
+        "text": "__retres = x + y;"
+       },
+       {
         "kind": "absent",
         "text": "is_nan_or_infinite"
        }
@@ -2766,7 +2585,7 @@
       "files": [
        "bug_wprte_special_float.c"
       ],
-      "inputs_sha256": "2ff1ea786cfd6567ca2a88be7b776a68e69dca3a287c445a70963456d2ccb842",
+      "inputs_sha256": "1f7053155d6d417461690aaa432007522f1bbf08a15fccd76a752a15b5392c35",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -2797,6 +2616,10 @@
         "kind": "exit"
        },
        {
+        "kind": "contains",
+        "text": "Proved goals: 2 / 2"
+       },
+       {
         "kind": "absent",
         "text": "Missing RTE guards"
        }
@@ -2807,7 +2630,7 @@
       "files": [
        "bug_wprte_special_float.c"
       ],
-      "inputs_sha256": "e9c38f932b3336cbeb6d8b55fda08ceed957266a3b396d75f073d0ed43e09e0f",
+      "inputs_sha256": "e9ac87102ebfd0e560c669f51ecc5712c04decb4c9b02e1ab57dffb64b808af3",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -2884,7 +2707,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2893,12 +2716,12 @@
     },
     {
      "case": "row-426-wp-gap-bug_wprte_special_float_status",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "row-case",
-     "status": "not-met"
+     "status": "met"
     },
     {
      "date": "2026-12-16",
@@ -2920,35 +2743,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-16"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_wprte_special_float.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_wprte_special_float.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "wpRTE.ml:97 checks RteGen.Generator.Float_to_int.is_computed for special float, silently skipping is_finite RTE guards and Missing RTE guards warnings",
    "upstream": {
     "github_labels": [
@@ -2972,23 +2772,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from wp-gap-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "wp-gap-verified",
  "stage_script": {
-  "calls_given_to_a_row": 21,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 40,
-   "names no source file": 1
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 61,
   "calls_recorded": 62,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-16",

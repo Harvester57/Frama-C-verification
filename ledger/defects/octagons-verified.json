@@ -89,7 +89,7 @@
    "id": "bug_octagon_minuspp_unscaled",
    "impact": null,
    "issue": 10,
-   "issue_source": "issue-body",
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -166,7 +166,7 @@
    "id": "bug_octagon_self_indirect_sub_delta",
    "impact": null,
    "issue": 9,
-   "issue_source": "issue-body",
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],

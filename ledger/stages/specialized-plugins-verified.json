@@ -579,7 +579,7 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs_unchanged_since": true,
+   "inputs_unchanged_since": false,
    "report_written_by_the_replay": true,
    "status": "passed",
    "taken_on": "2026-12-14"

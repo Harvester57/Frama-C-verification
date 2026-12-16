@@ -100,7 +100,7 @@
   },
   "tests/spec/loop_labels_unroll.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "cil_acsl_full_v8_patch",
     "eva_gap_v9_patch",
@@ -108,8 +108,12 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#246": [],
-    "#250": []
+    "#246": [
+     "soundness"
+    ],
+    "#250": [
+     "soundness"
+    ]
    },
    "issues": [
     246,
@@ -123,7 +127,7 @@
   },
   "tests/syntax/built.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "rejects-valid-code",
    "credited_in": [
     "cil_acsl_full_v8_patch",
     "eva_gap_v9_patch",
@@ -131,7 +135,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#208": []
+    "#208": [
+     "rejects-valid-code"
+    ]
    },
    "issues": [
     208

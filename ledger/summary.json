@@ -4,20 +4,20 @@
  },
  "catalog": {
   "cited_issues_missing_from_snapshot": [],
-  "distinct_issues_cited": 410,
+  "distinct_issues_cited": 443,
   "other_labels_sample": [
    "Printed code",
    "x) << 1) <= ((1"
   ],
   "path": "ledger/catalog_rows.md",
-  "rows": 461,
+  "rows": 463,
   "rows_by_catalog_label": {
-   "crash_or_undefined_behaviour": 68,
+   "crash_or_undefined_behaviour": 69,
    "non_termination": 7,
    "other_label": 3,
    "precision_or_functional": 24,
    "rejects_valid_code": 4,
-   "soundness": 355
+   "soundness": 356
   },
   "rows_by_core": {
    "AcslTyping_core": 8,
@@ -32,7 +32,7 @@
    "EacslExt_core": 28,
    "Eacsl_core": 10,
    "Engine_core": 2,
-   "Equality_core": 4,
+   "Equality_core": 5,
    "EvaGap_core": 10,
    "EvaGlue_core": 4,
    "EvaInfra_core": 14,
@@ -69,10 +69,10 @@
    "WpRegionWhy3_core": 16,
    "WpVc_core": 12
   },
-  "rows_citing_an_issue": 411,
-  "rows_citing_no_issue": 50,
-  "rows_outside_stage_cores": 3,
-  "snapshot_issues_cited_by_no_row": 34
+  "rows_citing_an_issue": 444,
+  "rows_citing_no_issue": 19,
+  "rows_outside_stage_cores": 4,
+  "snapshot_issues_cited_by_no_row": 1
  },
  "companions": {
   "aes128-case-study": {
@@ -428,91 +428,99 @@
      "printed code": 2,
      "soundness": 9
     },
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 24
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 24,
+    "command_lines_that_can_be_run_as_written": 24,
+    "command_lines_with_a_current_run": 24,
+    "confirmed": 11,
     "evidence_state": {
-     "not-runnable-as-written": 11
+     "met": 11
     },
     "evidence_tier": {
-     "None": 11
+     "cli": 11
     },
-    "impact_computed": 0,
+    "impact_computed": 9,
     "issue_taken_from": {
      "report": 11
     },
     "reproducer_entries_by_kind": {
-     "file-only": 11
+     "cli": 12
     },
     "rows": 11,
     "rows_by_record_of_a_run": {
      "a_call_of_the_stage_script_given_to_the_row": 0,
-     "a_command_line_run_by_the_ledger": 0,
+     "a_command_line_run_by_the_ledger": 11,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 11
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: file-only": 11
+     "cli: cli": 11
     },
     "rows_claimed_reproduced_by_the_stage_script": 11,
-    "rows_classified_by_the_package_runs": 0,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
+    "rows_classified_by_the_package_runs": 9,
+    "rows_whose_cases_compute_no_impact": 2,
+    "rows_with_a_concrete_execution": 10,
     "rows_with_a_reproducer_entry": 11,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 11,
+    "rows_with_an_executed_run": 11,
     "rows_with_an_issue": 11,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 10
+    }
    },
    "cil-verified": {
     "claimed_labels": {},
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 29
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 29,
+    "command_lines_that_can_be_run_as_written": 29,
+    "command_lines_with_a_current_run": 29,
+    "confirmed": 12,
     "evidence_state": {
-     "not-run": 1,
-     "run-by-the-stage-script": 12
+     "met": 12,
+     "not-run": 1
     },
     "evidence_tier": {
-     "None": 13
+     "None": 1,
+     "cli": 12
     },
-    "impact_computed": 10,
+    "impact_computed": 13,
     "issue_taken_from": {
      "package-case": 1,
      "report": 12
     },
     "reproducer_entries_by_kind": {
-     "cli": 1,
-     "file-only": 12
+     "cli": 13
     },
     "rows": 13,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 12,
-     "a_command_line_run_by_the_ledger": 0,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 12,
      "none_of_the_three": 1,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 12
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 1,
-     "None: file-only": 12
+     "cli: cli": 12
     },
     "rows_claimed_reproduced_by_the_stage_script": 12,
-    "rows_classified_by_the_package_runs": 10,
+    "rows_classified_by_the_package_runs": 13,
     "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
+    "rows_with_a_concrete_execution": 10,
     "rows_with_a_reproducer_entry": 13,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 12,
+    "rows_with_an_executed_run": 12,
     "rows_with_an_issue": 13,
     "rows_written_from_a_package_case": 1,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 10
+    }
    },
    "cvalue-verified": {
     "claimed_labels": {
@@ -602,39 +610,46 @@
    },
    "eacsl-ext-verified": {
     "claimed_labels": {},
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 40
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 40,
+    "command_lines_that_can_be_run_as_written": 40,
+    "command_lines_with_a_current_run": 40,
+    "confirmed": 20,
     "evidence_state": {
-     "no-reproducer-entry": 28
+     "met": 20,
+     "no-reproducer-entry": 8
     },
     "evidence_tier": {
-     "None": 28
+     "None": 8,
+     "cli": 20
     },
     "impact_computed": 0,
     "issue_taken_from": {
      "report": 28
     },
-    "reproducer_entries_by_kind": {},
+    "reproducer_entries_by_kind": {
+     "cli": 20
+    },
     "rows": 28,
     "rows_by_record_of_a_run": {
      "a_call_of_the_stage_script_given_to_the_row": 0,
-     "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 28
+     "a_command_line_run_by_the_ledger": 20,
+     "none_of_the_three": 8,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: none": 28
+     "None: none": 8,
+     "cli: cli": 20
     },
     "rows_claimed_reproduced_by_the_stage_script": 28,
     "rows_classified_by_the_package_runs": 0,
-    "rows_whose_cases_compute_no_impact": 0,
+    "rows_whose_cases_compute_no_impact": 20,
     "rows_with_a_concrete_execution": 0,
-    "rows_with_a_reproducer_entry": 0,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_reproducer_entry": 20,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 20,
+    "rows_with_an_executed_run": 20,
     "rows_with_an_issue": 28,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
@@ -642,41 +657,46 @@
    },
    "eacsl-verified": {
     "claimed_labels": {},
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 21
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 21,
+    "command_lines_that_can_be_run_as_written": 21,
+    "command_lines_with_a_current_run": 21,
+    "confirmed": 8,
     "evidence_state": {
-     "run-by-the-stage-script": 10
+     "met": 8,
+     "no-reproducer-entry": 2
     },
     "evidence_tier": {
-     "None": 10
+     "None": 2,
+     "cli": 8
     },
-    "impact_computed": 2,
+    "impact_computed": 4,
     "issue_taken_from": {
      "report": 10
     },
     "reproducer_entries_by_kind": {
-     "file-only": 18
+     "cli": 13
     },
     "rows": 10,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 10,
-     "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 10
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 8,
+     "none_of_the_three": 2,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: file-only": 10
+     "None: none": 2,
+     "cli: cli": 8
     },
     "rows_claimed_reproduced_by_the_stage_script": 10,
-    "rows_classified_by_the_package_runs": 2,
-    "rows_whose_cases_compute_no_impact": 0,
+    "rows_classified_by_the_package_runs": 4,
+    "rows_whose_cases_compute_no_impact": 4,
     "rows_with_a_concrete_execution": 0,
-    "rows_with_a_reproducer_entry": 10,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_reproducer_entry": 8,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 8,
+    "rows_with_an_executed_run": 8,
     "rows_with_an_issue": 10,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
@@ -688,49 +708,53 @@
      "precision_defect": 1,
      "soundness": 1
     },
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 2
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 2,
+    "command_lines_that_can_be_run_as_written": 2,
+    "command_lines_with_a_current_run": 2,
+    "confirmed": 1,
     "evidence_state": {
-     "not-runnable-as-written": 1,
-     "run-by-the-stage-script": 1
+     "met": 1,
+     "no-reproducer-entry": 1
     },
     "evidence_tier": {
-     "None": 2
+     "None": 1,
+     "cli": 1
     },
-    "impact_computed": 0,
+    "impact_computed": 1,
     "issue_taken_from": {
      "None": 1,
-     "issue-body": 1
+     "catalog": 1
     },
     "reproducer_entries_by_kind": {
-     "cli": 1,
-     "other": 1
+     "cli": 1
     },
     "rows": 2,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 1,
-     "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 2
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 1,
+     "none_of_the_three": 1,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: cli": 1,
-     "None: other": 1
+     "None: none": 1,
+     "cli: cli": 1
     },
     "rows_claimed_reproduced_by_the_stage_script": 2,
-    "rows_classified_by_the_package_runs": 0,
+    "rows_classified_by_the_package_runs": 1,
     "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
-    "rows_with_a_reproducer_entry": 2,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_concrete_execution": 1,
+    "rows_with_a_reproducer_entry": 1,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 1,
+    "rows_with_an_executed_run": 1,
     "rows_with_an_issue": 1,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 1
+    }
    },
    "equality-verified": {
     "claimed_labels": {},
@@ -828,45 +852,42 @@
    "eva-glue-verified": {
     "claimed_labels": {},
     "command_lines_run_by_what_the_stage_commits": {
-     "no_committed_check": 30
+     "expected_output": 30
     },
-    "command_lines_run_that_met_a_committed_expected_output": 0,
+    "command_lines_run_that_met_a_committed_expected_output": 30,
     "command_lines_that_can_be_run_as_written": 30,
     "command_lines_with_a_current_run": 30,
-    "confirmed": 0,
+    "confirmed": 8,
     "evidence_state": {
-     "no-committed-expected-output": 7,
-     "not-runnable-as-written": 1
+     "met": 8
     },
     "evidence_tier": {
-     "None": 8
+     "cli": 8
     },
     "impact_computed": 0,
     "issue_taken_from": {
      "report": 8
     },
     "reproducer_entries_by_kind": {
-     "cli": 15,
-     "other": 2
+     "cli": 15
     },
     "rows": 8,
     "rows_by_record_of_a_run": {
      "a_call_of_the_stage_script_given_to_the_row": 0,
-     "a_command_line_run_by_the_ledger": 7,
+     "a_command_line_run_by_the_ledger": 8,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 8
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: cli": 7,
-     "None: other": 1
+     "cli: cli": 8
     },
     "rows_claimed_reproduced_by_the_stage_script": 8,
     "rows_classified_by_the_package_runs": 0,
-    "rows_whose_cases_compute_no_impact": 0,
+    "rows_whose_cases_compute_no_impact": 8,
     "rows_with_a_concrete_execution": 0,
     "rows_with_a_reproducer_entry": 8,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 7,
-    "rows_with_an_executed_run": 7,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 8,
+    "rows_with_an_executed_run": 8,
     "rows_with_an_issue": 8,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
@@ -874,43 +895,52 @@
    },
    "eva-infra-verified": {
     "claimed_labels": {},
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 22
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 22,
+    "command_lines_that_can_be_run_as_written": 22,
+    "command_lines_with_a_current_run": 22,
+    "confirmed": 9,
     "evidence_state": {
-     "no-reproducer-entry": 14
+     "met": 9,
+     "no-reproducer-entry": 5
     },
     "evidence_tier": {
-     "None": 14
+     "None": 5,
+     "cli": 9
     },
     "impact_computed": 4,
     "issue_taken_from": {
      "report": 14
     },
-    "reproducer_entries_by_kind": {},
+    "reproducer_entries_by_kind": {
+     "cli": 12
+    },
     "rows": 14,
     "rows_by_record_of_a_run": {
      "a_call_of_the_stage_script_given_to_the_row": 0,
-     "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 14
+     "a_command_line_run_by_the_ledger": 9,
+     "none_of_the_three": 5,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: none": 14
+     "None: none": 5,
+     "cli: cli": 9
     },
     "rows_claimed_reproduced_by_the_stage_script": 14,
     "rows_classified_by_the_package_runs": 5,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
-    "rows_with_a_reproducer_entry": 0,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_whose_cases_compute_no_impact": 4,
+    "rows_with_a_concrete_execution": 2,
+    "rows_with_a_reproducer_entry": 9,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 9,
+    "rows_with_an_executed_run": 9,
     "rows_with_an_issue": 14,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 2
+    }
    },
    "eval-transfer-verified": {
     "claimed_labels": {
@@ -918,19 +948,19 @@
      "soundness": 2
     },
     "command_lines_run_by_what_the_stage_commits": {
-     "no_committed_check": 3
+     "expected_output": 6
     },
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 3,
-    "command_lines_with_a_current_run": 3,
-    "confirmed": 0,
+    "command_lines_run_that_met_a_committed_expected_output": 6,
+    "command_lines_that_can_be_run_as_written": 6,
+    "command_lines_with_a_current_run": 6,
+    "confirmed": 3,
     "evidence_state": {
-     "no-committed-expected-output": 3
+     "met": 3
     },
     "evidence_tier": {
-     "None": 3
+     "cli": 3
     },
-    "impact_computed": 0,
+    "impact_computed": 2,
     "issue_taken_from": {
      "report": 3
     },
@@ -939,25 +969,27 @@
     },
     "rows": 3,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 3,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
      "a_command_line_run_by_the_ledger": 3,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 3
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: cli": 3
+     "cli: cli": 3
     },
     "rows_claimed_reproduced_by_the_stage_script": 3,
-    "rows_classified_by_the_package_runs": 0,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
+    "rows_classified_by_the_package_runs": 2,
+    "rows_whose_cases_compute_no_impact": 1,
+    "rows_with_a_concrete_execution": 3,
     "rows_with_a_reproducer_entry": 3,
     "rows_with_a_reproducer_that_can_be_run_as_written": 3,
     "rows_with_an_executed_run": 3,
     "rows_with_an_issue": 3,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 3
+    }
    },
    "from-pdg-slicing-verified": {
     "claimed_labels": {},
@@ -967,15 +999,14 @@
     "command_lines_run_that_met_a_committed_expected_output": 35,
     "command_lines_that_can_be_run_as_written": 35,
     "command_lines_with_a_current_run": 35,
-    "confirmed": 14,
+    "confirmed": 17,
     "evidence_state": {
-     "met": 14,
-     "met-only-by-absence": 3,
-     "run-by-the-stage-script": 3
+     "met": 17,
+     "not-runnable-as-written": 3
     },
     "evidence_tier": {
-     "None": 6,
-     "cli": 14
+     "None": 3,
+     "cli": 17
     },
     "impact_computed": 0,
     "issue_taken_from": {
@@ -987,16 +1018,15 @@
     },
     "rows": 20,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 20,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
      "a_command_line_run_by_the_ledger": 17,
-     "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 20
+     "none_of_the_three": 3,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: cli": 2,
-     "None: cli+probe": 1,
      "None: probe": 3,
-     "cli: cli": 14
+     "cli: cli": 16,
+     "cli: cli+probe": 1
     },
     "rows_claimed_reproduced_by_the_stage_script": 20,
     "rows_classified_by_the_package_runs": 0,
@@ -1020,11 +1050,12 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "no-reproducer-entry": 3,
-     "not-run": 1
+     "not-run": 1,
+     "stage-replay": 3
     },
     "evidence_tier": {
-     "None": 4
+     "None": 1,
+     "probe": 3
     },
     "impact_computed": 2,
     "issue_taken_from": {
@@ -1044,7 +1075,7 @@
     },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 1,
-     "None: none": 3
+     "probe: none": 3
     },
     "rows_claimed_reproduced_by_the_stage_script": 3,
     "rows_classified_by_the_package_runs": 2,
@@ -1077,7 +1108,7 @@
     },
     "impact_computed": 0,
     "issue_taken_from": {
-     "issue-body": 2
+     "catalog": 2
     },
     "reproducer_entries_by_kind": {
      "cli": 2,
@@ -1238,15 +1269,14 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "no-reproducer-entry": 3
+     "stage-replay": 3
     },
     "evidence_tier": {
-     "None": 3
+     "probe": 3
     },
     "impact_computed": 1,
     "issue_taken_from": {
-     "None": 2,
-     "adapter": 1
+     "adapter": 3
     },
     "reproducer_entries_by_kind": {},
     "rows": 3,
@@ -1257,7 +1287,7 @@
      "the_replay_of_the_stage_script_that_wrote_the_report": 3
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: none": 3
+     "probe: none": 3
     },
     "rows_claimed_reproduced_by_the_stage_script": 3,
     "rows_classified_by_the_package_runs": 1,
@@ -1266,7 +1296,7 @@
     "rows_with_a_reproducer_entry": 0,
     "rows_with_a_reproducer_that_can_be_run_as_written": 0,
     "rows_with_an_executed_run": 0,
-    "rows_with_an_issue": 1,
+    "rows_with_an_issue": 3,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
     "ub_clean": {}
@@ -1277,100 +1307,96 @@
      "design": 2
     },
     "command_lines_run_by_what_the_stage_commits": {
-     "no_committed_check": 19
+     "expected_output": 21
     },
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 19,
-    "command_lines_with_a_current_run": 19,
-    "confirmed": 0,
+    "command_lines_run_that_met_a_committed_expected_output": 21,
+    "command_lines_that_can_be_run_as_written": 21,
+    "command_lines_with_a_current_run": 21,
+    "confirmed": 10,
     "evidence_state": {
-     "no-committed-expected-output": 9,
-     "not-runnable-as-written": 1,
-     "run-by-the-stage-script": 1
+     "met": 10,
+     "no-reproducer-entry": 1
     },
     "evidence_tier": {
-     "None": 11
+     "None": 1,
+     "cli": 10
     },
-    "impact_computed": 0,
+    "impact_computed": 5,
     "issue_taken_from": {
      "None": 2,
      "report": 9
     },
     "reproducer_entries_by_kind": {
-     "cli": 12,
-     "probe": 3
+     "cli": 11
     },
     "rows": 11,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 10,
-     "a_command_line_run_by_the_ledger": 9,
-     "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 11
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 10,
+     "none_of_the_three": 1,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: cli": 8,
-     "None: cli+probe": 2,
-     "None: probe": 1
+     "None: none": 1,
+     "cli: cli": 10
     },
     "rows_claimed_reproduced_by_the_stage_script": 11,
-    "rows_classified_by_the_package_runs": 0,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
-    "rows_with_a_reproducer_entry": 11,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 9,
-    "rows_with_an_executed_run": 9,
+    "rows_classified_by_the_package_runs": 5,
+    "rows_whose_cases_compute_no_impact": 3,
+    "rows_with_a_concrete_execution": 8,
+    "rows_with_a_reproducer_entry": 10,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 10,
+    "rows_with_an_executed_run": 10,
     "rows_with_an_issue": 9,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 8
+    }
    },
    "kernel-stdlib-aux-verified": {
     "claimed_labels": {},
     "command_lines_run_by_what_the_stage_commits": {
-     "exit_code_only": 1,
-     "expected_output": 70
+     "expected_output": 75
     },
-    "command_lines_run_that_met_a_committed_expected_output": 70,
-    "command_lines_that_can_be_run_as_written": 71,
-    "command_lines_with_a_current_run": 71,
-    "confirmed": 31,
+    "command_lines_run_that_met_a_committed_expected_output": 75,
+    "command_lines_that_can_be_run_as_written": 75,
+    "command_lines_with_a_current_run": 75,
+    "confirmed": 37,
     "evidence_state": {
-     "met": 31,
-     "met-only-by-absence": 3,
-     "no-committed-expected-output": 1,
-     "not-runnable-as-written": 3
+     "met": 37,
+     "not-runnable-as-written": 1
     },
     "evidence_tier": {
-     "None": 7,
-     "cli": 31
+     "None": 1,
+     "cli": 37
     },
-    "impact_computed": 25,
+    "impact_computed": 28,
     "issue_taken_from": {
      "report": 38
     },
     "reproducer_entries_by_kind": {
-     "cli": 36,
-     "other": 3
+     "cli": 38,
+     "other": 1
     },
     "rows": 38,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 35,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
      "a_command_line_run_by_the_ledger": 38,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 38
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: cli": 4,
-     "None: other": 3,
-     "cli: cli": 31
+     "None: other": 1,
+     "cli: cli": 37
     },
     "rows_claimed_reproduced_by_the_stage_script": 38,
-    "rows_classified_by_the_package_runs": 25,
+    "rows_classified_by_the_package_runs": 28,
     "rows_whose_cases_compute_no_impact": 9,
     "rows_with_a_concrete_execution": 38,
     "rows_with_a_reproducer_entry": 38,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 35,
-    "rows_with_an_executed_run": 35,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 37,
+    "rows_with_an_executed_run": 37,
     "rows_with_an_issue": 38,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
@@ -1383,90 +1409,98 @@
      "crash": 1,
      "soundness": 6
     },
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 19
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 19,
+    "command_lines_that_can_be_run_as_written": 19,
+    "command_lines_with_a_current_run": 19,
+    "confirmed": 7,
     "evidence_state": {
-     "run-by-the-stage-script": 7
+     "met": 7
     },
     "evidence_tier": {
-     "None": 7
+     "cli": 7
     },
     "impact_computed": 6,
     "issue_taken_from": {
      "report": 7
     },
     "reproducer_entries_by_kind": {
-     "file-only": 7
+     "cli": 11
     },
     "rows": 7,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 7,
-     "a_command_line_run_by_the_ledger": 0,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 7,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 7
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: file-only": 7
+     "cli: cli": 7
     },
     "rows_claimed_reproduced_by_the_stage_script": 7,
     "rows_classified_by_the_package_runs": 6,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
+    "rows_whose_cases_compute_no_impact": 1,
+    "rows_with_a_concrete_execution": 7,
     "rows_with_a_reproducer_entry": 7,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 7,
+    "rows_with_an_executed_run": 7,
     "rows_with_an_issue": 7,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 7
+    }
    },
    "logic-eval-verified": {
     "claimed_labels": {
      "crash": 2,
      "soundness": 11
     },
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 26
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 26,
+    "command_lines_that_can_be_run_as_written": 26,
+    "command_lines_with_a_current_run": 26,
+    "confirmed": 13,
     "evidence_state": {
-     "run-by-the-stage-script": 13
+     "met": 13
     },
     "evidence_tier": {
-     "None": 13
+     "cli": 13
     },
-    "impact_computed": 1,
+    "impact_computed": 11,
     "issue_taken_from": {
      "report": 13
     },
     "reproducer_entries_by_kind": {
-     "file-only": 13
+     "cli": 13
     },
     "rows": 13,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 13,
-     "a_command_line_run_by_the_ledger": 0,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 13,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 13
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: file-only": 13
+     "cli: cli": 13
     },
     "rows_claimed_reproduced_by_the_stage_script": 13,
-    "rows_classified_by_the_package_runs": 1,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
+    "rows_classified_by_the_package_runs": 11,
+    "rows_whose_cases_compute_no_impact": 2,
+    "rows_with_a_concrete_execution": 13,
     "rows_with_a_reproducer_entry": 13,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 13,
+    "rows_with_an_executed_run": 13,
     "rows_with_an_issue": 13,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 13
+    }
    },
    "memexec-verified": {
     "claimed_labels": {},
@@ -1530,8 +1564,7 @@
     "impact_computed": 0,
     "issue_taken_from": {
      "None": 11,
-     "catalog": 1,
-     "issue-body": 6
+     "catalog": 7
     },
     "reproducer_entries_by_kind": {},
     "rows": 18,
@@ -1558,91 +1591,99 @@
    },
    "mthread-verified": {
     "claimed_labels": {},
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 18
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 18,
+    "command_lines_that_can_be_run_as_written": 18,
+    "command_lines_with_a_current_run": 18,
+    "confirmed": 9,
     "evidence_state": {
-     "run-by-the-stage-script": 9
+     "met": 9
     },
     "evidence_tier": {
-     "None": 9
+     "cli": 9
     },
-    "impact_computed": 0,
+    "impact_computed": 1,
     "issue_taken_from": {
      "report": 9
     },
     "reproducer_entries_by_kind": {
-     "file-only": 9
+     "cli": 9
     },
     "rows": 9,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 9,
-     "a_command_line_run_by_the_ledger": 0,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 9,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 9
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: file-only": 9
+     "cli: cli": 9
     },
     "rows_claimed_reproduced_by_the_stage_script": 9,
-    "rows_classified_by_the_package_runs": 0,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
+    "rows_classified_by_the_package_runs": 1,
+    "rows_whose_cases_compute_no_impact": 8,
+    "rows_with_a_concrete_execution": 9,
     "rows_with_a_reproducer_entry": 9,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 9,
+    "rows_with_an_executed_run": 9,
     "rows_with_an_issue": 9,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 9
+    }
    },
    "multidim-glue-verified": {
     "claimed_labels": {
      "crash": 2,
      "soundness": 8
     },
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 20
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 20,
+    "command_lines_that_can_be_run_as_written": 20,
+    "command_lines_with_a_current_run": 20,
+    "confirmed": 10,
     "evidence_state": {
-     "run-by-the-stage-script": 10
+     "met": 10
     },
     "evidence_tier": {
-     "None": 10
+     "cli": 10
     },
-    "impact_computed": 0,
+    "impact_computed": 8,
     "issue_taken_from": {
      "None": 2,
-     "issue-body": 8
+     "catalog": 8
     },
     "reproducer_entries_by_kind": {
-     "file-only": 10
+     "cli": 10
     },
     "rows": 10,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 10,
-     "a_command_line_run_by_the_ledger": 0,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 10,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 10
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: file-only": 10
+     "cli: cli": 10
     },
     "rows_claimed_reproduced_by_the_stage_script": 10,
-    "rows_classified_by_the_package_runs": 0,
+    "rows_classified_by_the_package_runs": 8,
     "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
+    "rows_with_a_concrete_execution": 8,
     "rows_with_a_reproducer_entry": 10,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 10,
+    "rows_with_an_executed_run": 10,
     "rows_with_an_issue": 8,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 8
+    }
    },
    "multidim-verified": {
     "claimed_labels": {
@@ -1651,88 +1692,95 @@
      "soundness": 8
     },
     "command_lines_run_by_what_the_stage_commits": {
-     "no_committed_check": 20
+     "expected_output": 20
     },
-    "command_lines_run_that_met_a_committed_expected_output": 0,
+    "command_lines_run_that_met_a_committed_expected_output": 20,
     "command_lines_that_can_be_run_as_written": 20,
     "command_lines_with_a_current_run": 20,
-    "confirmed": 0,
+    "confirmed": 10,
     "evidence_state": {
-     "no-committed-expected-output": 10
+     "met": 10
     },
     "evidence_tier": {
-     "None": 10
+     "cli": 10
     },
-    "impact_computed": 0,
+    "impact_computed": 8,
     "issue_taken_from": {
      "None": 2,
-     "issue-body": 8
+     "catalog": 8
     },
     "reproducer_entries_by_kind": {
-     "cli": 10,
-     "other": 10
+     "cli": 10
     },
     "rows": 10,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 10,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
      "a_command_line_run_by_the_ledger": 10,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 10
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: cli+other": 10
+     "cli: cli": 10
     },
     "rows_claimed_reproduced_by_the_stage_script": 10,
-    "rows_classified_by_the_package_runs": 0,
+    "rows_classified_by_the_package_runs": 8,
     "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
+    "rows_with_a_concrete_execution": 10,
     "rows_with_a_reproducer_entry": 10,
     "rows_with_a_reproducer_that_can_be_run_as_written": 10,
     "rows_with_an_executed_run": 10,
     "rows_with_an_issue": 8,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 10
+    }
    },
    "numerors-verified": {
     "claimed_labels": {},
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 24
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 24,
+    "command_lines_that_can_be_run_as_written": 24,
+    "command_lines_with_a_current_run": 24,
+    "confirmed": 12,
     "evidence_state": {
-     "no-reproducer-entry": 12
+     "met": 12
     },
     "evidence_tier": {
-     "None": 12
+     "cli": 12
     },
-    "impact_computed": 0,
+    "impact_computed": 9,
     "issue_taken_from": {
      "report": 12
     },
-    "reproducer_entries_by_kind": {},
+    "reproducer_entries_by_kind": {
+     "cli": 12
+    },
     "rows": 12,
     "rows_by_record_of_a_run": {
      "a_call_of_the_stage_script_given_to_the_row": 0,
-     "a_command_line_run_by_the_ledger": 0,
+     "a_command_line_run_by_the_ledger": 12,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 12
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: none": 12
+     "cli: cli": 12
     },
     "rows_claimed_reproduced_by_the_stage_script": 12,
-    "rows_classified_by_the_package_runs": 0,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
-    "rows_with_a_reproducer_entry": 0,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_classified_by_the_package_runs": 9,
+    "rows_whose_cases_compute_no_impact": 3,
+    "rows_with_a_concrete_execution": 9,
+    "rows_with_a_reproducer_entry": 12,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 12,
+    "rows_with_an_executed_run": 12,
     "rows_with_an_issue": 12,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 9
+    }
    },
    "octagons-verified": {
     "claimed_labels": {},
@@ -1750,7 +1798,7 @@
     "impact_computed": 0,
     "issue_taken_from": {
      "None": 1,
-     "issue-body": 2
+     "catalog": 2
     },
     "reproducer_entries_by_kind": {},
     "rows": 3,
@@ -1783,15 +1831,15 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "no-reproducer-entry": 4
+     "stage-replay": 4
     },
     "evidence_tier": {
-     "None": 4
+     "probe": 4
     },
     "impact_computed": 1,
     "issue_taken_from": {
-     "None": 3,
-     "adapter": 1
+     "None": 1,
+     "adapter": 3
     },
     "reproducer_entries_by_kind": {},
     "rows": 4,
@@ -1802,7 +1850,7 @@
      "the_replay_of_the_stage_script_that_wrote_the_report": 4
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: none": 4
+     "probe: none": 4
     },
     "rows_claimed_reproduced_by_the_stage_script": 4,
     "rows_classified_by_the_package_runs": 1,
@@ -1811,7 +1859,7 @@
     "rows_with_a_reproducer_entry": 0,
     "rows_with_a_reproducer_that_can_be_run_as_written": 0,
     "rows_with_an_executed_run": 0,
-    "rows_with_an_issue": 1,
+    "rows_with_an_issue": 3,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
     "ub_clean": {}
@@ -1945,45 +1993,49 @@
    },
    "rte-verified": {
     "claimed_labels": {},
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 13
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 13,
+    "command_lines_that_can_be_run_as_written": 13,
+    "command_lines_with_a_current_run": 13,
+    "confirmed": 6,
     "evidence_state": {
-     "run-by-the-stage-script": 6
+     "met": 6
     },
     "evidence_tier": {
-     "None": 6
+     "cli": 6
     },
-    "impact_computed": 3,
+    "impact_computed": 4,
     "issue_taken_from": {
      "report": 6
     },
     "reproducer_entries_by_kind": {
-     "file-only": 8
+     "cli": 7
     },
     "rows": 6,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 6,
-     "a_command_line_run_by_the_ledger": 0,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 6,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 6
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: file-only": 6
+     "cli: cli": 6
     },
     "rows_claimed_reproduced_by_the_stage_script": 6,
-    "rows_classified_by_the_package_runs": 3,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
+    "rows_classified_by_the_package_runs": 4,
+    "rows_whose_cases_compute_no_impact": 2,
+    "rows_with_a_concrete_execution": 2,
     "rows_with_a_reproducer_entry": 6,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 6,
+    "rows_with_an_executed_run": 6,
     "rows_with_an_issue": 6,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 2
+    }
    },
    "specialized-plugins-verified": {
     "claimed_labels": {
@@ -1993,43 +2045,52 @@
      "soundness / crash": 6,
      "soundness / spec": 2
     },
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 69
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 69,
+    "command_lines_that_can_be_run_as_written": 69,
+    "command_lines_with_a_current_run": 69,
+    "confirmed": 34,
     "evidence_state": {
-     "no-reproducer-entry": 36
+     "met": 34,
+     "no-reproducer-entry": 2
     },
     "evidence_tier": {
-     "None": 36
+     "None": 2,
+     "cli": 34
     },
-    "impact_computed": 1,
+    "impact_computed": 6,
     "issue_taken_from": {
      "report": 36
     },
-    "reproducer_entries_by_kind": {},
+    "reproducer_entries_by_kind": {
+     "cli": 35
+    },
     "rows": 36,
     "rows_by_record_of_a_run": {
      "a_call_of_the_stage_script_given_to_the_row": 0,
-     "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 36
+     "a_command_line_run_by_the_ledger": 34,
+     "none_of_the_three": 2,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: none": 36
+     "None: none": 2,
+     "cli: cli": 34
     },
     "rows_claimed_reproduced_by_the_stage_script": 36,
-    "rows_classified_by_the_package_runs": 1,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
-    "rows_with_a_reproducer_entry": 0,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_classified_by_the_package_runs": 6,
+    "rows_whose_cases_compute_no_impact": 28,
+    "rows_with_a_concrete_execution": 9,
+    "rows_with_a_reproducer_entry": 34,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 34,
+    "rows_with_an_executed_run": 34,
     "rows_with_an_issue": 36,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 9
+    }
    },
    "subdivided-eval-verified": {
     "claimed_labels": {
@@ -2120,136 +2181,138 @@
    },
    "taint-verified": {
     "claimed_labels": {},
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 17
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 17,
+    "command_lines_that_can_be_run_as_written": 17,
+    "command_lines_with_a_current_run": 17,
+    "confirmed": 8,
     "evidence_state": {
-     "run-by-the-stage-script": 8
+     "met": 8
     },
     "evidence_tier": {
-     "None": 8
+     "cli": 8
     },
-    "impact_computed": 0,
+    "impact_computed": 8,
     "issue_taken_from": {
      "report": 8
     },
     "reproducer_entries_by_kind": {
-     "file-only": 7,
-     "other": 1
+     "cli": 9
     },
     "rows": 8,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 8,
-     "a_command_line_run_by_the_ledger": 0,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 8,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 8
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: file-only": 7,
-     "None: other": 1
+     "cli: cli": 8
     },
     "rows_claimed_reproduced_by_the_stage_script": 8,
-    "rows_classified_by_the_package_runs": 0,
+    "rows_classified_by_the_package_runs": 8,
     "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
+    "rows_with_a_concrete_execution": 8,
     "rows_with_a_reproducer_entry": 8,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 8,
+    "rows_with_an_executed_run": 8,
     "rows_with_an_issue": 8,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 8
+    }
    },
    "traces-verified": {
     "claimed_labels": {},
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 13
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 13,
+    "command_lines_that_can_be_run_as_written": 13,
+    "command_lines_with_a_current_run": 13,
+    "confirmed": 6,
     "evidence_state": {
-     "not-runnable-as-written": 4,
-     "run-by-the-stage-script": 6
+     "met": 6,
+     "no-reproducer-entry": 4
     },
     "evidence_tier": {
-     "None": 10
+     "None": 4,
+     "cli": 6
     },
-    "impact_computed": 0,
+    "impact_computed": 3,
     "issue_taken_from": {
      "report": 10
     },
     "reproducer_entries_by_kind": {
-     "file-only": 5,
-     "other": 5
+     "cli": 7
     },
     "rows": 10,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 6,
-     "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 10
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 6,
+     "none_of_the_three": 4,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: file-only": 5,
-     "None: other": 5
+     "None: none": 4,
+     "cli: cli": 6
     },
     "rows_claimed_reproduced_by_the_stage_script": 10,
-    "rows_classified_by_the_package_runs": 0,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
-    "rows_with_a_reproducer_entry": 10,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_classified_by_the_package_runs": 3,
+    "rows_whose_cases_compute_no_impact": 3,
+    "rows_with_a_concrete_execution": 2,
+    "rows_with_a_reproducer_entry": 6,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 6,
+    "rows_with_an_executed_run": 6,
     "rows_with_an_issue": 10,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 2
+    }
    },
    "wp-backend-verified": {
     "claimed_labels": {},
     "command_lines_run_by_what_the_stage_commits": {
-     "expected_output": 31
+     "expected_output": 33
     },
-    "command_lines_run_that_met_a_committed_expected_output": 31,
-    "command_lines_that_can_be_run_as_written": 31,
-    "command_lines_with_a_current_run": 31,
-    "confirmed": 11,
+    "command_lines_run_that_met_a_committed_expected_output": 33,
+    "command_lines_that_can_be_run_as_written": 33,
+    "command_lines_with_a_current_run": 33,
+    "confirmed": 12,
     "evidence_state": {
-     "met": 11,
-     "not-runnable-as-written": 1
+     "met": 12
     },
     "evidence_tier": {
-     "None": 1,
-     "cli": 11
+     "cli": 12
     },
     "impact_computed": 6,
     "issue_taken_from": {
      "report": 12
     },
     "reproducer_entries_by_kind": {
-     "cli": 18,
-     "other": 1
+     "cli": 19
     },
     "rows": 12,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 12,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
      "a_command_line_run_by_the_ledger": 12,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 12
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: other": 1,
-     "cli: cli": 11
+     "cli: cli": 12
     },
     "rows_claimed_reproduced_by_the_stage_script": 12,
     "rows_classified_by_the_package_runs": 6,
-    "rows_whose_cases_compute_no_impact": 5,
+    "rows_whose_cases_compute_no_impact": 6,
     "rows_with_a_concrete_execution": 7,
     "rows_with_a_reproducer_entry": 12,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 11,
-    "rows_with_an_executed_run": 11,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 12,
+    "rows_with_an_executed_run": 12,
     "rows_with_an_issue": 12,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
@@ -2265,16 +2328,14 @@
     "command_lines_run_that_met_a_committed_expected_output": 21,
     "command_lines_that_can_be_run_as_written": 21,
     "command_lines_with_a_current_run": 21,
-    "confirmed": 8,
+    "confirmed": 9,
     "evidence_state": {
-     "met": 8,
-     "met-only-by-absence": 1
+     "met": 9
     },
     "evidence_tier": {
-     "None": 1,
-     "cli": 8
+     "cli": 9
     },
-    "impact_computed": 4,
+    "impact_computed": 5,
     "issue_taken_from": {
      "report": 9
     },
@@ -2283,18 +2344,17 @@
     },
     "rows": 9,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 9,
+     "a_call_of_the_stage_script_given_to_the_row": 0,
      "a_command_line_run_by_the_ledger": 9,
      "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 9
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: cli": 1,
-     "cli: cli": 8
+     "cli: cli": 9
     },
     "rows_claimed_reproduced_by_the_stage_script": 9,
-    "rows_classified_by_the_package_runs": 4,
-    "rows_whose_cases_compute_no_impact": 5,
+    "rows_classified_by_the_package_runs": 5,
+    "rows_whose_cases_compute_no_impact": 4,
     "rows_with_a_concrete_execution": 5,
     "rows_with_a_reproducer_entry": 9,
     "rows_with_a_reproducer_that_can_be_run_as_written": 9,
@@ -2312,17 +2372,20 @@
      "soundness": 30,
      "why3_type_error": 2
     },
-    "command_lines_run_by_what_the_stage_commits": {},
-    "command_lines_run_that_met_a_committed_expected_output": 0,
-    "command_lines_that_can_be_run_as_written": 0,
-    "command_lines_with_a_current_run": 0,
-    "confirmed": 0,
+    "command_lines_run_by_what_the_stage_commits": {
+     "expected_output": 60
+    },
+    "command_lines_run_that_met_a_committed_expected_output": 60,
+    "command_lines_that_can_be_run_as_written": 60,
+    "command_lines_with_a_current_run": 60,
+    "confirmed": 30,
     "evidence_state": {
-     "no-reproducer-entry": 10,
-     "run-by-the-stage-script": 24
+     "met": 30,
+     "no-reproducer-entry": 4
     },
     "evidence_tier": {
-     "None": 34
+     "None": 4,
+     "cli": 30
     },
     "impact_computed": 22,
     "issue_taken_from": {
@@ -2330,30 +2393,32 @@
      "issue-body": 24
     },
     "reproducer_entries_by_kind": {
-     "file-only": 24
+     "cli": 30
     },
     "rows": 34,
     "rows_by_record_of_a_run": {
-     "a_call_of_the_stage_script_given_to_the_row": 24,
-     "a_command_line_run_by_the_ledger": 0,
-     "none_of_the_three": 0,
-     "the_replay_of_the_stage_script_that_wrote_the_report": 34
+     "a_call_of_the_stage_script_given_to_the_row": 0,
+     "a_command_line_run_by_the_ledger": 30,
+     "none_of_the_three": 4,
+     "the_replay_of_the_stage_script_that_wrote_the_report": 0
     },
     "rows_by_tier_and_reproducer_kinds": {
-     "None: file-only": 24,
-     "None: none": 10
+     "None: none": 4,
+     "cli: cli": 30
     },
     "rows_claimed_reproduced_by_the_stage_script": 34,
     "rows_classified_by_the_package_runs": 22,
-    "rows_whose_cases_compute_no_impact": 0,
-    "rows_with_a_concrete_execution": 0,
-    "rows_with_a_reproducer_entry": 24,
-    "rows_with_a_reproducer_that_can_be_run_as_written": 0,
-    "rows_with_an_executed_run": 0,
+    "rows_whose_cases_compute_no_impact": 7,
+    "rows_with_a_concrete_execution": 22,
+    "rows_with_a_reproducer_entry": 30,
+    "rows_with_a_reproducer_that_can_be_run_as_written": 30,
+    "rows_with_an_executed_run": 30,
     "rows_with_an_issue": 34,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
-    "ub_clean": {}
+    "ub_clean": {
+     "True": 22
+    }
    },
    "wp-region-why3-verified": {
     "claimed_labels": {},
@@ -2450,29 +2515,95 @@
   },
   "issue_classes": {
    "by_source": {
-    "None": 62,
-    "case": 171,
-    "proof": 211
+    "None": 38,
+    "case": 330,
+    "probe": 4,
+    "proof": 72
    },
    "carrying_it_and_computed_soundness": 92,
    "carrying_it_by_class": {
     "soundness": 92
    },
    "carrying_the_soundness_label": 92,
-   "computed_soundness_not_carrying_it": [],
-   "confirmed": 107,
-   "impact_soundness": 92,
+   "computed_soundness_not_carrying_it": [
+    11,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    33,
+    34,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    89,
+    91,
+    92,
+    94,
+    102,
+    111,
+    112,
+    131,
+    132,
+    133,
+    135,
+    136,
+    137,
+    138,
+    139,
+    194,
+    212,
+    214,
+    224,
+    225,
+    226,
+    243,
+    244,
+    245,
+    246,
+    247,
+    249,
+    250,
+    253,
+    351,
+    352,
+    353,
+    355,
+    356,
+    382,
+    405,
+    426
+   ],
+   "confirmed": 177,
+   "impact_soundness": 152,
    "issues": 444,
    "labels": {
-    "evidence:cli": 171,
-    "evidence:proof": 211,
-    "impact:api-invariant": 1,
-    "impact:crash": 3,
-    "impact:soundness": 92,
-    "impact:soundness_outside_iso_c": 5,
+    "evidence:cli": 330,
+    "evidence:probe": 4,
+    "evidence:proof": 72,
+    "impact:api-invariant": 5,
+    "impact:crash": 6,
+    "impact:hang": 2,
+    "impact:rejects-valid-code": 3,
+    "impact:soundness": 152,
+    "impact:soundness_outside_iso_c": 7,
     "impact:spec-disagreement": 7,
-    "reach:default": 99,
-    "reach:non-default": 72
+    "reach:api-only": 4,
+    "reach:default": 152,
+    "reach:non-default": 178
    },
    "path": "ledger/issues.json"
   },
@@ -2480,10 +2611,6 @@
    "in_the_snapshot": 444,
    "named_by_a_row_and_absent_from_the_snapshot": [],
    "of_the_snapshot_reached_by_no_row": [
-    1,
-    3,
-    5,
-    6,
     23,
     93,
     180,
@@ -2495,7 +2622,7 @@
     442,
     444
    ],
-   "reached_by_a_row": 430,
+   "reached_by_a_row": 434,
    "rows_without_an_issue": [
     "cvalue-verified:bug_cvalue_backward_binop_float",
     "cvalue-verified:bug_cvalue_cast_int_to_float_inverse_int",
@@ -2506,8 +2633,6 @@
     "engine-verified:bug_alarmset_combine_noncanonical",
     "fval-verified:bug_fval_backward_add",
     "fval-verified:bug_fval_backward_sub",
-    "ival-verified:bug_backward_mult_int_left",
-    "ival-verified:bug_complement_under",
     "kernel-spec-verified:design_asm_memory_clobber",
     "kernel-spec-verified:design_infer_assigns_ptr_to_ptr",
     "model-verified:bug_base_offset_for_validity_bitfield_false",
@@ -2526,17 +2651,17 @@
     "multidim-verified:bug_multidim_oracle_addrof_crash",
     "multidim-verified:bug_multidim_partition_empty_crash",
     "octagons-verified:bug_octagon_eval_ne_missing",
-    "offsetmap-verified:bug_paste_slice_bottom",
-    "offsetmap-verified:bug_update_under_overlap",
-    "offsetmap-verified:bug_v_or_uninit_widen"
+    "offsetmap-verified:bug_paste_slice_bottom"
    ]
   },
   "package_runs": {
-   "issues_classified": 171,
+   "issues_classified": 330,
    "issues_classified_with_no_row": [],
    "path": "ledger/package_runs.json",
-   "rows_classified": 178,
+   "rows_classified": 353,
    "rows_of_a_classified_issue_its_cases_do_not_name": [
+    "memexec-verified:live_taint_memexec_acsl",
+    "memexec-verified:live_taint_rec_unscope",
     "wp-qed-verified:mem_layout_fits_ptr_ptr"
    ],
    "rows_written_from_a_case": [
@@ -2548,7 +2673,7 @@
   "reproducer_runs": {
    "dates": [
     "2026-12-12",
-    "2026-12-14"
+    "2026-12-16"
    ],
    "frama_c": [
     "35.0~~dev (Bromine)"
@@ -2565,14 +2690,14 @@
    "source_trees": [
     "/home/opam/frama-c at 438c6df4c2ad8f2de022cf866ed56a30e685117a, 0 tracked files modified"
    ],
-   "stages_run": 13
+   "stages_run": 29
   },
   "rows_marked_not_reproduced_by_the_stage_script": [],
   "run_records": {
    "rows_by_kind": {
-    "ledger-reproducer": 158,
+    "ledger-reproducer": 356,
     "package-case": 58,
-    "row-case": 120,
+    "row-case": 295,
     "stage-replay": 489
    },
    "rows_whose_only_record_failed": [],
@@ -2580,41 +2705,75 @@
   },
   "schema": "ledger/schema/defect.json",
   "stage_scripts": {
-   "calls_given_to_a_row": 697,
+   "calls_given_to_a_row": 231,
    "calls_given_to_no_row": {
-    "names a file run in several directories, from a folder its row does not name": 4,
-    "names a source file that no row names": 3430,
-    "names no source file": 394
+    "names a source file that no row names": 1462,
+    "names no source file": 25
    },
-   "calls_on_a_source_file": 4131,
-   "calls_recorded": 4525,
+   "calls_on_a_source_file": 1693,
+   "calls_recorded": 1718,
    "calls_whose_program_may_have_run_on": 0,
-   "calls_without_an_end": 5,
-   "how_the_marks_are_computed_as_read": {},
+   "calls_without_an_end": 0,
+   "how_the_marks_are_computed_as_read": {
+    "fval-verified": {
+     "computed_in": "fval-verified/diff/diff_probe.ml",
+     "reading": "`check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound, and that is what the rows `bug_fval_backward_add` and `bug_fval_backward_sub` record. The mark is that the kernel's result fails and that the extracted core's result passes, and the script passes only when the mark holds for every row."
+    },
+    "ival-verified": {
+     "computed_in": "ival-verified/diff/diff_probe.ml",
+     "reading": "`check_bug` calls the kernel's `Int_interval` or `Ival` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound. The mark is that the kernel's result fails and that the results of both extracted cores pass, and the script passes only when the mark holds for every row."
+    },
+    "offsetmap-verified": {
+     "computed_in": "offsetmap-verified/diff/diff_probe.ml",
+     "reading": "Each row has a comparison of its own on what the kernel's `Cvalue.V_Offsetmap` or `V_Or_Uninitialized` function returns. `bug_paste_slice_bottom` records an exception raised by the kernel function; `bug_update_under_overlap` compares the kernel's result against `dst` for equality; `bug_v_or_uninit_widen` and `bug_update_itv_isotropic` judge the kernel's result with the inclusion test of the stage's own extracted core. The script passes only when the mark holds for every row."
+    }
+   },
    "path": "ledger/frama_c_calls.json",
    "stages_seen_to_run_no_frama_c_on_a_source_file": [
     "fval-verified",
     "ival-verified",
     "offsetmap-verified"
    ],
-   "stages_whose_file_of_marks_changed_since_it_was_read": [
+   "stages_whose_file_of_marks_changed_since_it_was_read": [],
+   "stages_whose_marks_are_computed_by_the_run_as_read": [
     "fval-verified",
     "ival-verified",
     "offsetmap-verified"
    ],
-   "stages_whose_marks_are_computed_by_the_run_as_read": [],
    "stages_whose_script_can_go_round_the_recorder": [
     "eva-gap-verified",
     "eva-glue-verified"
    ],
    "stages_with_no_recorded_call": [
-    "eva-gap-verified",
-    "eva-glue-verified"
+    "eva-gap-verified"
    ],
-   "stages_with_recorded_calls": 48,
+   "stages_with_recorded_calls": 25,
    "stages_without_current_recorded_calls": [
     "cil-transform-verified",
-    "hptmap-verified"
+    "cil-verified",
+    "eacsl-ext-verified",
+    "eacsl-verified",
+    "engine-verified",
+    "eva-glue-verified",
+    "eva-infra-verified",
+    "eval-transfer-verified",
+    "from-pdg-slicing-verified",
+    "hptmap-verified",
+    "kernel-spec-verified",
+    "kernel-stdlib-aux-verified",
+    "logic-eval-ext-verified",
+    "logic-eval-verified",
+    "mthread-verified",
+    "multidim-glue-verified",
+    "multidim-verified",
+    "numerors-verified",
+    "rte-verified",
+    "specialized-plugins-verified",
+    "taint-verified",
+    "traces-verified",
+    "wp-backend-verified",
+    "wp-gap-verified",
+    "wp-qed-verified"
    ]
   },
   "stages_read": 50,
@@ -2649,73 +2808,71 @@
     "why3_type_error": 2
    },
    "command_lines_run_by_what_the_stage_commits": {
-    "exit_code_only": 1,
-    "expected_output": 351,
-    "no_committed_check": 72
+    "expected_output": 852
    },
-   "command_lines_run_that_met_a_committed_expected_output": 351,
-   "command_lines_that_can_be_run_as_written": 424,
-   "command_lines_with_a_current_run": 424,
-   "confirmed": 117,
-   "distinct_issues": 430,
+   "command_lines_run_that_met_a_committed_expected_output": 852,
+   "command_lines_that_can_be_run_as_written": 852,
+   "command_lines_with_a_current_run": 852,
+   "confirmed": 355,
+   "distinct_issues": 434,
    "evidence_state": {
-    "met": 117,
-    "met-only-by-absence": 7,
-    "no-committed-expected-output": 30,
-    "no-reproducer-entry": 180,
+    "met": 355,
+    "no-reproducer-entry": 97,
     "not-run": 2,
-    "not-runnable-as-written": 25,
-    "run-by-the-stage-script": 130
+    "not-runnable-as-written": 7,
+    "run-by-the-stage-script": 20,
+    "stage-replay": 10
    },
    "evidence_tier": {
-    "None": 374,
-    "cli": 117
+    "None": 126,
+    "cli": 355,
+    "probe": 10
    },
-   "impact_computed": 113,
+   "impact_computed": 192,
    "issue_taken_from": {
-    "None": 32,
-    "adapter": 3,
-    "catalog": 12,
-    "issue-body": 66,
+    "None": 28,
+    "adapter": 7,
+    "catalog": 39,
+    "issue-body": 39,
     "package-case": 2,
     "report": 376
    },
    "reproducer_entries_by_kind": {
-    "cli": 237,
-    "file-only": 137,
-    "other": 27,
-    "probe": 12
+    "cli": 451,
+    "file-only": 13,
+    "other": 5,
+    "probe": 9
    },
    "rows": 491,
    "rows_by_record_of_a_run": {
-    "a_call_of_the_stage_script_given_to_the_row": 271,
-    "a_command_line_run_by_the_ledger": 158,
-    "none_of_the_three": 2,
-    "the_replay_of_the_stage_script_that_wrote_the_report": 489
+    "a_call_of_the_stage_script_given_to_the_row": 66,
+    "a_command_line_run_by_the_ledger": 356,
+    "none_of_the_three": 32,
+    "the_replay_of_the_stage_script_that_wrote_the_report": 156
    },
    "rows_by_tier_and_reproducer_kinds": {
-    "None: cli": 31,
-    "None: cli+other": 12,
-    "None: cli+probe": 3,
-    "None: file-only": 127,
-    "None: none": 180,
-    "None: other": 14,
-    "None: probe": 7,
-    "cli: cli": 116,
-    "cli: cli+probe": 1
+    "None: cli": 5,
+    "None: cli+other": 2,
+    "None: file-only": 13,
+    "None: none": 97,
+    "None: other": 3,
+    "None: probe": 6,
+    "cli: cli": 353,
+    "cli: cli+probe": 2,
+    "probe: none": 10
    },
    "rows_claimed_reproduced_by_the_stage_script": 489,
-   "rows_classified_by_the_package_runs": 114,
-   "rows_whose_cases_compute_no_impact": 64,
-   "rows_with_a_concrete_execution": 87,
-   "rows_with_a_reproducer_entry": 311,
-   "rows_with_a_reproducer_that_can_be_run_as_written": 154,
-   "rows_with_an_executed_run": 154,
-   "rows_with_an_issue": 459,
+   "rows_classified_by_the_package_runs": 193,
+   "rows_whose_cases_compute_no_impact": 160,
+   "rows_with_a_concrete_execution": 220,
+   "rows_with_a_reproducer_entry": 384,
+   "rows_with_a_reproducer_that_can_be_run_as_written": 355,
+   "rows_with_an_executed_run": 355,
+   "rows_with_an_issue": 463,
    "rows_written_from_a_package_case": 2,
    "runs_dropped_as_stale": 0,
    "ub_clean": {
-    "True": 87
+    "True": 220
    }
   }
  },
@@ -3378,9 +3535,6 @@
      "35.0~~dev (Bromine)"
     ],
     "images": {
-     "cil-transform-rocq:local": [
-      "sha256:97d8d7044db0b29b98b5705a56f66fd7dfe8dd6cc14b9cf849c559fc9c4329f5"
-     ],
      "framac-dropin-src:local": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3388,10 +3542,35 @@
       "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
      ]
     },
-    "inputs_changed_since_the_replay": [],
+    "inputs_changed_since_the_replay": [
+     "engine-verified",
+     "multidim-verified",
+     "multidim-glue-verified",
+     "taint-verified",
+     "logic-eval-verified",
+     "traces-verified",
+     "mthread-verified",
+     "eval-transfer-verified",
+     "logic-eval-ext-verified",
+     "numerors-verified",
+     "eva-infra-verified",
+     "wp-qed-verified",
+     "eacsl-verified",
+     "cil-verified",
+     "rte-verified",
+     "eva-glue-verified",
+     "kernel-spec-verified",
+     "cil-transform-verified",
+     "wp-backend-verified",
+     "from-pdg-slicing-verified",
+     "eacsl-ext-verified",
+     "specialized-plugins-verified",
+     "kernel-stdlib-aux-verified",
+     "wp-gap-verified"
+    ],
     "not_passed": [],
     "not_replayed": [],
-    "passed": 51,
+    "passed": 27,
     "stages_with_a_script": 51,
     "stages_without_a_script": []
    },

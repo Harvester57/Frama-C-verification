@@ -56,8 +56,12 @@
    "differs_at_last_step": true,
    "impacts": {
     "#130": [],
-    "#136": [],
-    "#138": []
+    "#136": [
+     "soundness"
+    ],
+    "#138": [
+     "soundness"
+    ]
    },
    "issues": [
     130,

@@ -25,14 +25,16 @@
   },
   "plugins/rte/tests/basic/float_to_int.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "non_eva_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#194": []
+    "#194": [
+     "soundness"
+    ]
    },
    "issues": [
     194

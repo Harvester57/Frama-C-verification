@@ -800,8 +800,12 @@
    "differs_at_last_step": true,
    "impacts": {
     "#130": [],
-    "#136": [],
-    "#138": []
+    "#136": [
+     "soundness"
+    ],
+    "#138": [
+     "soundness"
+    ]
    },
    "issues": [
     130,
@@ -886,7 +890,7 @@
   },
   "plugins/eva/tests/value/overflow_cast_float_int.0": {
    "attribution": "another layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "eva_ext_patch",
     "eva_core_v7_patch",
@@ -896,7 +900,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#194": []
+    "#194": [
+     "soundness"
+    ]
    },
    "issues": [
     194
@@ -933,14 +939,16 @@
   },
   "plugins/rte/tests/basic/float_to_int.0": {
    "attribution": "another layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "non_eva_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#194": []
+    "#194": [
+     "soundness"
+    ]
    },
    "issues": [
     194
@@ -959,7 +967,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#194": [],
+    "#194": [
+     "soundness"
+    ],
     "#402": []
    },
    "issues": [
@@ -976,14 +986,16 @@
   },
   "plugins/rte/tests/manual/float.0": {
    "attribution": "another layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "non_eva_patch",
     "glue_v10_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#194": []
+    "#194": [
+     "soundness"
+    ]
    },
    "issues": [
     194
@@ -1944,13 +1956,15 @@
   },
   "tests/libc/vscanf.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#405": []
+    "#405": [
+     "soundness"
+    ]
    },
    "issues": [
     405
@@ -1963,13 +1977,15 @@
   },
   "tests/libc/vwscanf.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v6_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#405": []
+    "#405": [
+     "soundness"
+    ]
    },
    "issues": [
     405

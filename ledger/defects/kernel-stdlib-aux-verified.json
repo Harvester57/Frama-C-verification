@@ -24,7 +24,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -38,7 +38,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "19828caa5429ae24ab886f0d802cc7f4aeb57871cb6eb67ef5cec37afef36e58",
+      "inputs_sha256": "6a6d7397889758c9e26b561fe65413eb4665c88449de3cdcf868695a639cc729",
       "limit_seconds": 120,
       "output_sha256": "a98dcddbd1ea961c60708b8679af5cc50bae030ef01ea0dea96be0db21de72b7",
       "role": "reproducer",
@@ -59,7 +59,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "f455017882e60c080e3fa15002d03332f927426191f004c6162ff745b188a076",
+      "inputs_sha256": "5bad4642da53397bd07ad0369e3206da8692dc3477624732f3740047c60209fc",
       "limit_seconds": 120,
       "output_sha256": "59416ee14268b54acda2757e97b3f47982cde9a7751a58a51afc763851e1051d",
       "role": "control",
@@ -72,7 +72,7 @@
       "text": "frama-c ctl_ana01_destructor_switch.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -91,7 +91,7 @@
        }
       },
       "file": "exec_ana01_destructor_switch.c",
-      "inputs_sha256": "c9d4f097005810df652a7d392e8b763db8eab8db7a41c660bff77d372769a975"
+      "inputs_sha256": "b459a17ca045bfbf8790188e88891d55ca5662a6093351ebd23420133aeb654e"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -130,7 +130,7 @@
       "files": [
        "bug_ana01_destructor_switch.c"
       ],
-      "inputs_sha256": "19828caa5429ae24ab886f0d802cc7f4aeb57871cb6eb67ef5cec37afef36e58",
+      "inputs_sha256": "6a6d7397889758c9e26b561fe65413eb4665c88449de3cdcf868695a639cc729",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -157,7 +157,7 @@
       "files": [
        "ctl_ana01_destructor_switch.c"
       ],
-      "inputs_sha256": "f455017882e60c080e3fa15002d03332f927426191f004c6162ff745b188a076",
+      "inputs_sha256": "5bad4642da53397bd07ad0369e3206da8692dc3477624732f3740047c60209fc",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -185,7 +185,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_ana01_destructor_switch.c",
-      "inputs_sha256": "c9d4f097005810df652a7d392e8b763db8eab8db7a41c660bff77d372769a975"
+      "inputs_sha256": "b459a17ca045bfbf8790188e88891d55ca5662a6093351ebd23420133aeb654e"
      }
     ],
     "oracle": null,
@@ -200,7 +200,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -209,7 +209,7 @@
     },
     {
      "case": "row-390-kernel-stdlib-aux-KSA_ANA_01",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -236,35 +236,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_ana01_destructor_switch.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_ana01_destructor_switch.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -306,14 +283,23 @@
     "impacts": [],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access",
-   "evidence_state": "met-only-by-absence",
-   "evidence_tier": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
       "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "s.x = 1;"
+       },
        {
         "kind": "absent",
         "met": true,
@@ -321,15 +307,17 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "b3619c5e5375340f047d8ec4191c4373c1958c95f86c52bbfde29670943b20fc",
+      "inputs_sha256": "dbb10e071557b38c41c69237520635abf458320aae306e0d47ec146aa384b0fe",
       "limit_seconds": 120,
-      "output_sha256": "2d3a93edb0cd4e4cec822435222c6a08174e8798249747cf06c68169d8fe7577",
+      "output_sha256": "f4e2b31373fc2ce0ac0b472f9830e507ea4cdb730c177b65d140b33365a4613e",
       "role": "reproducer",
       "seconds": 0.2,
       "tail": [
-       "[kernel] Parsing bug_ana02_undef_seq_faddrof.c (with preprocessing)"
+       "  __retres = s.x + tmp;",
+       "  return __retres;",
+       "}"
       ],
-      "text": "frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access"
+      "text": "frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access -print"
      },
      {
       "checks": [
@@ -340,7 +328,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "4ee8f7009a766b4da525ea53d5f8a9a38d96f351b647d4933068cfa7afdfe672",
+      "inputs_sha256": "0a6fd27b02f683736da0741de3f77bbc69eb13a59d4ac95a5171b5c3ab699a6e",
       "limit_seconds": 120,
       "output_sha256": "ecfdf65cfd0fef664c72bd2154497543b4e0e743c467887f40e41b1cad438237",
       "role": "control",
@@ -353,7 +341,7 @@
       "text": "frama-c ctl_ana02_undef_seq_faddrof.c -unspecified-access -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -372,7 +360,7 @@
        }
       },
       "file": "exec_ana02_undef_seq_faddrof.c",
-      "inputs_sha256": "998522e22d79a3707213d9ec094c9b14fd90b27055f5a2067ac57e8703033640"
+      "inputs_sha256": "35dd207f20f54894b9e2101ecd30f45f91eeffb03d0621bae4cf26f0abb05096"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -395,9 +383,17 @@
       "argv": [
        "frama-c",
        "bug_ana02_undef_seq_faddrof.c",
-       "-unspecified-access"
+       "-unspecified-access",
+       "-print"
       ],
       "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "s.x = 1;"
+       },
        {
         "kind": "absent",
         "text": "Unspecified sequence"
@@ -409,12 +405,12 @@
       "files": [
        "bug_ana02_undef_seq_faddrof.c"
       ],
-      "inputs_sha256": "b3619c5e5375340f047d8ec4191c4373c1958c95f86c52bbfde29670943b20fc",
+      "inputs_sha256": "dbb10e071557b38c41c69237520635abf458320aae306e0d47ec146aa384b0fe",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
       "source": "manifest",
-      "text": "frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access"
+      "text": "frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access -print"
      },
      {
       "argv": [
@@ -437,7 +433,7 @@
       "files": [
        "ctl_ana02_undef_seq_faddrof.c"
       ],
-      "inputs_sha256": "4ee8f7009a766b4da525ea53d5f8a9a38d96f351b647d4933068cfa7afdfe672",
+      "inputs_sha256": "0a6fd27b02f683736da0741de3f77bbc69eb13a59d4ac95a5171b5c3ab699a6e",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -465,7 +461,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_ana02_undef_seq_faddrof.c",
-      "inputs_sha256": "998522e22d79a3707213d9ec094c9b14fd90b27055f5a2067ac57e8703033640"
+      "inputs_sha256": "35dd207f20f54894b9e2101ecd30f45f91eeffb03d0621bae4cf26f0abb05096"
      }
     ],
     "oracle": null,
@@ -480,7 +476,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -489,7 +485,7 @@
     },
     {
      "case": "row-391-kernel-stdlib-aux-KSA_ANA_02",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -516,35 +512,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_ana02_undef_seq_faddrof.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_ana02_undef_seq_faddrof.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -588,7 +561,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -602,7 +575,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "0a354b0340d489252801326312aa832586d703f8d4ad2e385a2826d9b6e67d14",
+      "inputs_sha256": "b7d3f707f7c86b67e411dceb599cf0fa3ef4913d3bd64317524042e0ac1c5092",
       "limit_seconds": 120,
       "output_sha256": "84eae6db3843b8bdec2b3cd656fae5133c0be2c71a8bb61afc824d1f36c5e767",
       "role": "reproducer",
@@ -623,7 +596,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "5b244bedd7c4ef8cb3732e95654a2185beecf89aabf9c73fbad8d191a5477295",
+      "inputs_sha256": "4950fa0d8d3ebb7c189a84735ce3aeb82ab55b9b4f86e6d02f2d775fb14d4150",
       "limit_seconds": 120,
       "output_sha256": "2398819aefb6f4aa2594858820f536837f3c41fe6fe3a52f82aba3dbc052e908",
       "role": "control",
@@ -636,7 +609,7 @@
       "text": "frama-c ctl_ana03_bitutils_volatile.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -655,7 +628,7 @@
        }
       },
       "file": "exec_ana03_bitutils_volatile.c",
-      "inputs_sha256": "2999d2632b6d21ef467d5f7eefe322e70a2761fcf324444b259fdfd08a34a683"
+      "inputs_sha256": "5c22bc2728fe70b6ffafc67cb248dffee62439954e65a886522679d678c4f119"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -694,7 +667,7 @@
       "files": [
        "bug_ana03_bitutils_volatile.c"
       ],
-      "inputs_sha256": "0a354b0340d489252801326312aa832586d703f8d4ad2e385a2826d9b6e67d14",
+      "inputs_sha256": "b7d3f707f7c86b67e411dceb599cf0fa3ef4913d3bd64317524042e0ac1c5092",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -721,7 +694,7 @@
       "files": [
        "ctl_ana03_bitutils_volatile.c"
       ],
-      "inputs_sha256": "5b244bedd7c4ef8cb3732e95654a2185beecf89aabf9c73fbad8d191a5477295",
+      "inputs_sha256": "4950fa0d8d3ebb7c189a84735ce3aeb82ab55b9b4f86e6d02f2d775fb14d4150",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -749,7 +722,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_ana03_bitutils_volatile.c",
-      "inputs_sha256": "2999d2632b6d21ef467d5f7eefe322e70a2761fcf324444b259fdfd08a34a683"
+      "inputs_sha256": "5c22bc2728fe70b6ffafc67cb248dffee62439954e65a886522679d678c4f119"
      }
     ],
     "oracle": null,
@@ -764,7 +737,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -773,7 +746,7 @@
     },
     {
      "case": "row-392-kernel-stdlib-aux-KSA_ANA_03",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -800,35 +773,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_ana03_bitutils_volatile.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_ana03_bitutils_volatile.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -873,7 +823,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -892,7 +842,7 @@
        }
       ],
       "exit_code": 4,
-      "inputs_sha256": "3f3e9aab1e7de8c26386d6f09c6d7327cf451f6573779347444a5587a44b2545",
+      "inputs_sha256": "35991a34a396d4e4dadfbc215d27a445a2b5e28334647fd160a2e95a3ee79dcc",
       "limit_seconds": 120,
       "output_sha256": "cca43cc47d3eaddd55fc6cb61d7e843b1c9f5fe45b9fef9890601f24a417d5ef",
       "role": "reproducer",
@@ -917,7 +867,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "79e9085377b361c1af5b27f7d8058a828c66057645d63ca7579de731ddb762f0",
+      "inputs_sha256": "6582b97b4bab07fb8ae17946c11fc40dd15ab83d0c45a715e3ba5f2914f56fe2",
       "limit_seconds": 120,
       "output_sha256": "1869f54fc22ab413f58fa491ceb3bcaeca230c46fd7db435b71831d50f117048",
       "role": "control",
@@ -928,7 +878,7 @@
       "text": "frama-c ctl_ana04_service_graph.c -cg-services -cg /tmp/ksa_ana04_ctl.dot"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -947,7 +897,7 @@
        }
       },
       "file": "exec_ana04_service_graph.c",
-      "inputs_sha256": "1f6bb22604e262617d2e7b54fee771fd0cc598df6bece995e5c819b4e9afa2d9"
+      "inputs_sha256": "d0e55216b0bd7de3bdb48cdf43faaefcd800f48f0bda33c6b8e9374f35f88ec1"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -990,7 +940,7 @@
       "files": [
        "bug_ana04_service_graph.c"
       ],
-      "inputs_sha256": "3f3e9aab1e7de8c26386d6f09c6d7327cf451f6573779347444a5587a44b2545",
+      "inputs_sha256": "35991a34a396d4e4dadfbc215d27a445a2b5e28334647fd160a2e95a3ee79dcc",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -1020,7 +970,7 @@
       "files": [
        "ctl_ana04_service_graph.c"
       ],
-      "inputs_sha256": "79e9085377b361c1af5b27f7d8058a828c66057645d63ca7579de731ddb762f0",
+      "inputs_sha256": "6582b97b4bab07fb8ae17946c11fc40dd15ab83d0c45a715e3ba5f2914f56fe2",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -1048,7 +998,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_ana04_service_graph.c",
-      "inputs_sha256": "1f6bb22604e262617d2e7b54fee771fd0cc598df6bece995e5c819b4e9afa2d9"
+      "inputs_sha256": "d0e55216b0bd7de3bdb48cdf43faaefcd800f48f0bda33c6b8e9374f35f88ec1"
      }
     ],
     "oracle": null,
@@ -1063,7 +1013,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1072,7 +1022,7 @@
     },
     {
      "case": "row-393-kernel-stdlib-aux-KSA_ANA_04",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1099,35 +1049,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      4
-     ],
-     "files": [
-      "bug_ana04_service_graph.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_ana04_service_graph.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1166,7 +1093,7 @@
    "evidence_tier": null,
    "executed_run": {
     "commands": [],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -1185,7 +1112,7 @@
        }
       },
       "file": "exec_ana05_exn_flow.c",
-      "inputs_sha256": "60b11395f2284a5ed448a7324351833e95b8bd18c36b39df650b67dd86cceb5d"
+      "inputs_sha256": "615d75eb485ede7f5538d9bcc876b16154395a432504349c4860d9c6928e5418"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -1279,7 +1206,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_ana05_exn_flow.c",
-      "inputs_sha256": "60b11395f2284a5ed448a7324351833e95b8bd18c36b39df650b67dd86cceb5d"
+      "inputs_sha256": "615d75eb485ede7f5538d9bcc876b16154395a432504349c4860d9c6928e5418"
      }
     ],
     "oracle": null,
@@ -1294,7 +1221,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1321,7 +1248,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -1366,14 +1293,28 @@
     "impacts": [],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_ana06_logic_deps_slice.c -slice-assert main -then-on Slicing export -print -ev",
-   "evidence_state": "met-only-by-absence",
-   "evidence_tier": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
       "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "void main(void)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Assertion 'bug_tapp_g'"
+       },
        {
         "kind": "absent",
         "met": true,
@@ -1381,11 +1322,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "e3c13cd9d30d873707258a610b6af2c8f689b1d63b2a7c4540956dbddc605e92",
+      "inputs_sha256": "2c17c524c1a51cd77355893fc739d8f6596e292d7c3743421f9770851703925a",
       "limit_seconds": 120,
       "output_sha256": "3442f8b1d58a8fed593b894af670f4faf52136b669ca59858f95db70aa7970dc",
       "role": "reproducer",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "     1 Completely validated",
        "     1 Total",
@@ -1407,11 +1348,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "bde28308508000a36dee409c026b33d2a6a27a1f6dcb69f230efabe3a582d906",
+      "inputs_sha256": "f050fcec4abf96606098598b0bab6ee7399d48afe823ee102a54643e20b8b344",
       "limit_seconds": 120,
       "output_sha256": "edb5951622accfcd1831d2c598ba804e56928cdb2589f5d18581a93cfd9bb39f",
       "role": "control",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "     1 Completely validated",
        "     1 Total",
@@ -1420,7 +1361,7 @@
       "text": "frama-c ctl_ana06_logic_deps_slice.c -slice-assert main -then-on Slicing export -print -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -1439,7 +1380,7 @@
        }
       },
       "file": "exec_ana06_logic_deps_slice.c",
-      "inputs_sha256": "9d7c17191d62855dadcc7c4417df93e85fbb49b14748a6dc0f1c330c7a6f477e"
+      "inputs_sha256": "83464b14f4b8565e5ae5cce6d606f34bf74e37e3d368cdce7f8630492b91fbd6"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -1473,6 +1414,17 @@
       ],
       "checks": [
        {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "void main(void)"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Assertion 'bug_tapp_g'"
+       },
+       {
         "kind": "absent",
         "text": "g = 42;"
        }
@@ -1483,7 +1435,7 @@
       "files": [
        "bug_ana06_logic_deps_slice.c"
       ],
-      "inputs_sha256": "e3c13cd9d30d873707258a610b6af2c8f689b1d63b2a7c4540956dbddc605e92",
+      "inputs_sha256": "2c17c524c1a51cd77355893fc739d8f6596e292d7c3743421f9770851703925a",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -1519,7 +1471,7 @@
       "files": [
        "ctl_ana06_logic_deps_slice.c"
       ],
-      "inputs_sha256": "bde28308508000a36dee409c026b33d2a6a27a1f6dcb69f230efabe3a582d906",
+      "inputs_sha256": "f050fcec4abf96606098598b0bab6ee7399d48afe823ee102a54643e20b8b344",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -1547,7 +1499,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_ana06_logic_deps_slice.c",
-      "inputs_sha256": "9d7c17191d62855dadcc7c4417df93e85fbb49b14748a6dc0f1c330c7a6f477e"
+      "inputs_sha256": "83464b14f4b8565e5ae5cce6d606f34bf74e37e3d368cdce7f8630492b91fbd6"
      }
     ],
     "oracle": null,
@@ -1562,7 +1514,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1571,7 +1523,7 @@
     },
     {
      "case": "row-395-kernel-stdlib-aux-KSA_ANA_06",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1598,35 +1550,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_ana06_logic_deps_slice.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_ana06_logic_deps_slice.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1670,7 +1599,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1689,7 +1618,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "7e7a6c410f0a83b80f336830b004e9bc9d9cf00bf5e8903ca26bf9103a5376ef",
+      "inputs_sha256": "12949d000b29d29c2920b59056c8da54e0bca136ebe75aca788d29ac94bace34",
       "limit_seconds": 120,
       "output_sha256": "fa9f02cb7978bd814475b40fd6c837de7882d5016f17281783524b8fd1236874",
       "role": "reproducer",
@@ -1710,7 +1639,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "77df62a064e8fce60ef60d82be767b56fb5be3195c2822d1736a3c3cf8e27484",
+      "inputs_sha256": "5661b1365e7ed559a5254f0993e1da72a42b63ad44d7eb449bfe15a4e97b60a4",
       "limit_seconds": 120,
       "output_sha256": "6f946b5a65ff7d0c3d19afe5c7e7922f711e087b20912bbaad945efd94695aa2",
       "role": "control",
@@ -1723,7 +1652,7 @@
       "text": "frama-c ctl_atomic01_stdatomic.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -1742,7 +1671,7 @@
        }
       },
       "file": "exec_atomic01_stdatomic.c",
-      "inputs_sha256": "4ad2ff95299decfa594df5677d38dba161fd6ccaf8a6c98119b44091c6d251b1"
+      "inputs_sha256": "f29242c22fb6a1408e23fe51669dbbd5f088300d5a2d252f3b959351252d8a19"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -1785,7 +1714,7 @@
       "files": [
        "bug_atomic01_stdatomic.c"
       ],
-      "inputs_sha256": "7e7a6c410f0a83b80f336830b004e9bc9d9cf00bf5e8903ca26bf9103a5376ef",
+      "inputs_sha256": "12949d000b29d29c2920b59056c8da54e0bca136ebe75aca788d29ac94bace34",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -1812,7 +1741,7 @@
       "files": [
        "ctl_atomic01_stdatomic.c"
       ],
-      "inputs_sha256": "77df62a064e8fce60ef60d82be767b56fb5be3195c2822d1736a3c3cf8e27484",
+      "inputs_sha256": "5661b1365e7ed559a5254f0993e1da72a42b63ad44d7eb449bfe15a4e97b60a4",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -1840,7 +1769,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_atomic01_stdatomic.c",
-      "inputs_sha256": "4ad2ff95299decfa594df5677d38dba161fd6ccaf8a6c98119b44091c6d251b1"
+      "inputs_sha256": "f29242c22fb6a1408e23fe51669dbbd5f088300d5a2d252f3b959351252d8a19"
      }
     ],
     "oracle": null,
@@ -1855,7 +1784,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1864,7 +1793,7 @@
     },
     {
      "case": "row-384-kernel-stdlib-aux-KSA_ATOMIC_01",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1891,35 +1820,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_atomic01_stdatomic.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_atomic01_stdatomic.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -1964,7 +1870,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1978,11 +1884,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "ad61d2c1513925782024c70d6ced4619ff438ce8c12e7ff2ba9e895a779e0e56",
+      "inputs_sha256": "f491244a1b99413f319e05d8e4b3ae1fc6ee6b421978721a5b4c71b47a8edcbe",
       "limit_seconds": 120,
       "output_sha256": "913ceeab980582b1364385ae410c1824b4078ef45b505721fd7f5ea28ac9dd26",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "     1 Alarm emitted",
        "     9 Total",
@@ -1999,7 +1905,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "06ec49333be4148d49367a35fdf04d64ff9b18e67fe1bec1103023a3303d2675",
+      "inputs_sha256": "1992e5bfb1b3d3eb1cd439a31aec30dc86d5a555035b278813907631aaf40d7a",
       "limit_seconds": 120,
       "output_sha256": "4aed39efb8afeb6c3a1b3d152f56aa9dd1b9ef188536a2b40137b84cbd3f7c9b",
       "role": "control",
@@ -2012,7 +1918,7 @@
       "text": "frama-c ctl_fenv01_dfl_env.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -2031,7 +1937,7 @@
        }
       },
       "file": "exec_fenv01_dfl_env.c",
-      "inputs_sha256": "af08a9f3dd522601d767fc31cf065ee9ebfb25dff509a1352d4a26b06def7d46"
+      "inputs_sha256": "a64cee82abc87ec26f39bc30030a7cf3c02b3d4da1fa744ad05e61e40d315be1"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -2070,7 +1976,7 @@
       "files": [
        "bug_fenv01_dfl_env.c"
       ],
-      "inputs_sha256": "ad61d2c1513925782024c70d6ced4619ff438ce8c12e7ff2ba9e895a779e0e56",
+      "inputs_sha256": "f491244a1b99413f319e05d8e4b3ae1fc6ee6b421978721a5b4c71b47a8edcbe",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -2097,7 +2003,7 @@
       "files": [
        "ctl_fenv01_dfl_env.c"
       ],
-      "inputs_sha256": "06ec49333be4148d49367a35fdf04d64ff9b18e67fe1bec1103023a3303d2675",
+      "inputs_sha256": "1992e5bfb1b3d3eb1cd439a31aec30dc86d5a555035b278813907631aaf40d7a",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -2126,7 +2032,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_fenv01_dfl_env.c",
-      "inputs_sha256": "af08a9f3dd522601d767fc31cf065ee9ebfb25dff509a1352d4a26b06def7d46"
+      "inputs_sha256": "a64cee82abc87ec26f39bc30030a7cf3c02b3d4da1fa744ad05e61e40d315be1"
      }
     ],
     "oracle": null,
@@ -2141,7 +2047,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2150,7 +2056,7 @@
     },
     {
      "case": "row-383-kernel-stdlib-aux-KSA_FENV_01",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2177,35 +2083,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fenv01_dfl_env.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fenv01_dfl_env.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -2250,7 +2133,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2264,9 +2147,9 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "1b42a714f34df57a45aa38dfec217c09fb0876cb3ce7fdb6256a663193b6da6f",
+      "inputs_sha256": "ee8edbaf77abd5ce9299cef5fc28fa96ba6ecfd270df5bcf796d4505baaf9a79",
       "limit_seconds": 120,
-      "output_sha256": "2201a0f3fab7fa34e302d0a4a47da45e312194b1af984b110f8b981a30695ea5",
+      "output_sha256": "5021f39b69689c5a84721b7b02870885b0ba2fc52e5a252ce621be6d10bc5406",
       "role": "reproducer",
       "seconds": 2.8,
       "tail": [
@@ -2285,11 +2168,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "61b2c35453e7543968f5d0a319ee0bf74a8726da4b880eb4f5fe37b9b7207f8d",
+      "inputs_sha256": "95a7ce7277e1e26b4f7b01790e93e8a8de9b8bd0af453fe69242b4b7856f54fa",
       "limit_seconds": 120,
-      "output_sha256": "5a805d8ca1279c253713f8eb04ced19cdd739e5e401e92e710122cf0db5e0660",
+      "output_sha256": "dbd4af4d5c6628d5a25b1fb28c548ea7888362e6bb78121ea3908bef819ed479",
       "role": "control",
-      "seconds": 2.7,
+      "seconds": 2.8,
       "tail": [
        "     3 To be validated",
        "    62 Total",
@@ -2298,7 +2181,7 @@
       "text": "frama-c ctl_core01_memset_memchr.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -2317,7 +2200,7 @@
        }
       },
       "file": "exec_core01_memset_memchr.c",
-      "inputs_sha256": "c173877086315979a8f8648519b832740c25bcce6cc31b06fba4f7e1a7db265b"
+      "inputs_sha256": "0be8b8c802d80afd090a2e06aaea072f6c8c77b15c398ac310043a984c01e088"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -2360,7 +2243,7 @@
       "files": [
        "bug_core01_memset_memchr.c"
       ],
-      "inputs_sha256": "1b42a714f34df57a45aa38dfec217c09fb0876cb3ce7fdb6256a663193b6da6f",
+      "inputs_sha256": "ee8edbaf77abd5ce9299cef5fc28fa96ba6ecfd270df5bcf796d4505baaf9a79",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -2391,7 +2274,7 @@
       "files": [
        "ctl_core01_memset_memchr.c"
       ],
-      "inputs_sha256": "61b2c35453e7543968f5d0a319ee0bf74a8726da4b880eb4f5fe37b9b7207f8d",
+      "inputs_sha256": "95a7ce7277e1e26b4f7b01790e93e8a8de9b8bd0af453fe69242b4b7856f54fa",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -2419,7 +2302,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_core01_memset_memchr.c",
-      "inputs_sha256": "c173877086315979a8f8648519b832740c25bcce6cc31b06fba4f7e1a7db265b"
+      "inputs_sha256": "0be8b8c802d80afd090a2e06aaea072f6c8c77b15c398ac310043a984c01e088"
      }
     ],
     "oracle": null,
@@ -2434,7 +2317,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2443,7 +2326,7 @@
     },
     {
      "case": "row-396-kernel-stdlib-aux-KSA_LIBC_CORE_01",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2470,35 +2353,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_core01_memset_memchr.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_core01_memset_memchr.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -2543,7 +2403,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2557,11 +2417,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "465b03ce966e39dc2175bb4bd8e0610602baed4d2ddb76542c1294694b441380",
+      "inputs_sha256": "06934e370bcdb29a68b20bc584e2e81fd2aefe3eaff483023c20b5ec9dbd16bf",
       "limit_seconds": 120,
       "output_sha256": "49e3fb7a226f059f75bd3f6ccec3208beb7669e170d8b317ccb0933df7d19231",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    50 Considered valid",
        "    78 Total",
@@ -2578,7 +2438,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "591debff4d7caa24563df1c3f80aac545075ae17b6fe903ab481d22c5f45d6bb",
+      "inputs_sha256": "56f2dcc1eb69fc87b88b1a10e294428dbbe53ef518672f16ca1f527f28f4db15",
       "limit_seconds": 120,
       "output_sha256": "7d915d259764b02e769ff4cc94513010e9d7d353208cef2b297c6de6d1649af5",
       "role": "control",
@@ -2591,7 +2451,7 @@
       "text": "frama-c ctl_core02_stdio_ftell_ungetc.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -2610,7 +2470,7 @@
        }
       },
       "file": "exec_core02_stdio_ftell_ungetc.c",
-      "inputs_sha256": "2db8a22b0a4c155da7082f85415b4158b2da437a33bc642fe66fb141a39a7aec"
+      "inputs_sha256": "650197656347ae502d617d35f5779645091762b4a8b6346901d9c15b079b08a1"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -2649,7 +2509,7 @@
       "files": [
        "bug_core02_stdio_ftell_ungetc.c"
       ],
-      "inputs_sha256": "465b03ce966e39dc2175bb4bd8e0610602baed4d2ddb76542c1294694b441380",
+      "inputs_sha256": "06934e370bcdb29a68b20bc584e2e81fd2aefe3eaff483023c20b5ec9dbd16bf",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -2676,7 +2536,7 @@
       "files": [
        "ctl_core02_stdio_ftell_ungetc.c"
       ],
-      "inputs_sha256": "591debff4d7caa24563df1c3f80aac545075ae17b6fe903ab481d22c5f45d6bb",
+      "inputs_sha256": "56f2dcc1eb69fc87b88b1a10e294428dbbe53ef518672f16ca1f527f28f4db15",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -2704,7 +2564,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_core02_stdio_ftell_ungetc.c",
-      "inputs_sha256": "2db8a22b0a4c155da7082f85415b4158b2da437a33bc642fe66fb141a39a7aec"
+      "inputs_sha256": "650197656347ae502d617d35f5779645091762b4a8b6346901d9c15b079b08a1"
      }
     ],
     "oracle": null,
@@ -2719,7 +2579,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2728,7 +2588,7 @@
     },
     {
      "case": "row-397-kernel-stdlib-aux-KSA_LIBC_CORE_02",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2755,35 +2615,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_core02_stdio_ftell_ungetc.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_core02_stdio_ftell_ungetc.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -2828,7 +2665,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2842,9 +2679,9 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "b686433a18f0a467ef6ce1a52dc32cfce6a371a189904f83bb1650729cd73d6c",
+      "inputs_sha256": "768e6ddd50b2ca6f3f451a7609b0bde5d96f6fd91e1ffea6f208bd2d9e41c4ca",
       "limit_seconds": 120,
-      "output_sha256": "a04a91300f2b01e54d42a94be5f3839fcb9a75d25579cb563a43a3e2bc4dfe88",
+      "output_sha256": "eed33edef3e930ed3fa102aa10fc885978b890dded21233a2b398e9aaae1cb69",
       "role": "reproducer",
       "seconds": 1.0,
       "tail": [
@@ -2863,9 +2700,9 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "cdc29f5868de2db9e937a9c48576b62ad0d5ee2b21d1ee779f6e4072a967e1cd",
+      "inputs_sha256": "a5d837e2ef74304624b9334575f8c92e1dcf0af47f07db4affaa850cecf6c76f",
       "limit_seconds": 120,
-      "output_sha256": "c31ea892f999338a6c6b156fc0e6d90f605e8e1aeba23c87ddd13ac60dcbceb0",
+      "output_sha256": "4254f793b360ce4a81acdf00530fc62a5a6ae6fc9599031028fda9ebff988a75",
       "role": "control",
       "seconds": 2.9,
       "tail": [
@@ -2876,7 +2713,7 @@
       "text": "frama-c ctl_core03_stpncpy_strncat.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -2895,7 +2732,7 @@
        }
       },
       "file": "exec_core03_stpncpy_strncat.c",
-      "inputs_sha256": "af7801cbcae1b9347a4731fdfade366958b7cb578808797d0e1b90dea17026ef"
+      "inputs_sha256": "f4980b12ceb91257c79a8fb8374b3e6ee6be96de6abb7f305523abb9bd6a23e7"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -2938,7 +2775,7 @@
       "files": [
        "bug_core03_stpncpy_strncat.c"
       ],
-      "inputs_sha256": "b686433a18f0a467ef6ce1a52dc32cfce6a371a189904f83bb1650729cd73d6c",
+      "inputs_sha256": "768e6ddd50b2ca6f3f451a7609b0bde5d96f6fd91e1ffea6f208bd2d9e41c4ca",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -2969,7 +2806,7 @@
       "files": [
        "ctl_core03_stpncpy_strncat.c"
       ],
-      "inputs_sha256": "cdc29f5868de2db9e937a9c48576b62ad0d5ee2b21d1ee779f6e4072a967e1cd",
+      "inputs_sha256": "a5d837e2ef74304624b9334575f8c92e1dcf0af47f07db4affaa850cecf6c76f",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -2997,7 +2834,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_core03_stpncpy_strncat.c",
-      "inputs_sha256": "af7801cbcae1b9347a4731fdfade366958b7cb578808797d0e1b90dea17026ef"
+      "inputs_sha256": "f4980b12ceb91257c79a8fb8374b3e6ee6be96de6abb7f305523abb9bd6a23e7"
      }
     ],
     "oracle": null,
@@ -3012,7 +2849,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3021,7 +2858,7 @@
     },
     {
      "case": "row-398-kernel-stdlib-aux-KSA_LIBC_CORE_03",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3048,35 +2885,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_core03_stpncpy_strncat.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_core03_stpncpy_strncat.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -3121,7 +2935,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3135,11 +2949,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "5a43b9cafb78516cbe2f47635a7bc399ceac481f3a4485da43cb545923b5b36f",
+      "inputs_sha256": "ca83b953c05f39ec5531c039edbbe356d0a10620fcadad72bdeaffa4300ec40f",
       "limit_seconds": 120,
       "output_sha256": "2b1e8ce184b911aaccae7a6194893afc4d50dee0bf11ae5f5e27f48b5320ef55",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "     1 To be validated",
        "    73 Total",
@@ -3156,7 +2970,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "060064b9a517a7e0391ccf2a129c2eb3176245ac54d80cd4d14e748e46716cb9",
+      "inputs_sha256": "bda83feae8b5a37dabb5a9c3056d17917b36546351380bbb49b9a20188dd7807",
       "limit_seconds": 120,
       "output_sha256": "aba98a45c7fdbed10525dc6d0c304d2527f39968b552a3036d7a8e9c512fdd57",
       "role": "control",
@@ -3169,7 +2983,7 @@
       "text": "frama-c ctl_core04_strtod_strtol.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -3188,7 +3002,7 @@
        }
       },
       "file": "exec_core04_strtod_strtol.c",
-      "inputs_sha256": "a0b1fa11a96bea74d249eb766593eadc94d67557d6e3d8d7de0979e07322129d"
+      "inputs_sha256": "10fb34334aaa36f078700a0ce80cb9dd8928f5cf2b24e410fa4917573f9cb7a0"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -3227,7 +3041,7 @@
       "files": [
        "bug_core04_strtod_strtol.c"
       ],
-      "inputs_sha256": "5a43b9cafb78516cbe2f47635a7bc399ceac481f3a4485da43cb545923b5b36f",
+      "inputs_sha256": "ca83b953c05f39ec5531c039edbbe356d0a10620fcadad72bdeaffa4300ec40f",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -3254,7 +3068,7 @@
       "files": [
        "ctl_core04_strtod_strtol.c"
       ],
-      "inputs_sha256": "060064b9a517a7e0391ccf2a129c2eb3176245ac54d80cd4d14e748e46716cb9",
+      "inputs_sha256": "bda83feae8b5a37dabb5a9c3056d17917b36546351380bbb49b9a20188dd7807",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -3283,7 +3097,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_core04_strtod_strtol.c",
-      "inputs_sha256": "a0b1fa11a96bea74d249eb766593eadc94d67557d6e3d8d7de0979e07322129d"
+      "inputs_sha256": "10fb34334aaa36f078700a0ce80cb9dd8928f5cf2b24e410fa4917573f9cb7a0"
      }
     ],
     "oracle": null,
@@ -3298,7 +3112,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3307,7 +3121,7 @@
     },
     {
      "case": "row-399-kernel-stdlib-aux-KSA_LIBC_CORE_04",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3334,35 +3148,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_core04_strtod_strtol.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_core04_strtod_strtol.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -3407,7 +3198,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3421,11 +3212,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "cd208ec32b3913514a32dd4152709225476400869ff733500282e19dba94a981",
+      "inputs_sha256": "a703b566d455463ba26fa5dbb26c67d186a0a38673ac29b5a1f48bd2aceb9281",
       "limit_seconds": 120,
       "output_sha256": "31ac57c570c78daae82bc18dceaa38b475dbc7ce8f3514061656a9244442b98d",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    41 Considered valid",
        "    61 Total",
@@ -3442,7 +3233,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "0e69a0d506233c1438317fb263c8c54d78d4de2010a0412fc05abb2fb9847eca",
+      "inputs_sha256": "2c5be62d8b064566c2c4eb0ad9da42e88c142df1e5014a170a4254bc3915744e",
       "limit_seconds": 120,
       "output_sha256": "f096d3f27c826a90fd7780bfa5c94ea87f3fe271eb93ac77d0203af463dcac21",
       "role": "control",
@@ -3455,7 +3246,7 @@
       "text": "frama-c ctl_core05_stdlib_assigns.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -3474,7 +3265,7 @@
        }
       },
       "file": "exec_core05_stdlib_assigns.c",
-      "inputs_sha256": "d8d87b37def01749f95f00a251fbded5c7503dd62314460673040258d4aa9e9f"
+      "inputs_sha256": "29f886bb95072564a3ccbfc7efd3bfded7df449af24262fd02f3ed9717e5ef42"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -3513,7 +3304,7 @@
       "files": [
        "bug_core05_stdlib_assigns.c"
       ],
-      "inputs_sha256": "cd208ec32b3913514a32dd4152709225476400869ff733500282e19dba94a981",
+      "inputs_sha256": "a703b566d455463ba26fa5dbb26c67d186a0a38673ac29b5a1f48bd2aceb9281",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -3540,7 +3331,7 @@
       "files": [
        "ctl_core05_stdlib_assigns.c"
       ],
-      "inputs_sha256": "0e69a0d506233c1438317fb263c8c54d78d4de2010a0412fc05abb2fb9847eca",
+      "inputs_sha256": "2c5be62d8b064566c2c4eb0ad9da42e88c142df1e5014a170a4254bc3915744e",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -3568,7 +3359,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_core05_stdlib_assigns.c",
-      "inputs_sha256": "d8d87b37def01749f95f00a251fbded5c7503dd62314460673040258d4aa9e9f"
+      "inputs_sha256": "29f886bb95072564a3ccbfc7efd3bfded7df449af24262fd02f3ed9717e5ef42"
      }
     ],
     "oracle": null,
@@ -3583,7 +3374,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3592,7 +3383,7 @@
     },
     {
      "case": "row-401-kernel-stdlib-aux-KSA_LIBC_CORE_05",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3619,35 +3410,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_core05_stdlib_assigns.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_core05_stdlib_assigns.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -3692,7 +3460,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3706,7 +3474,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "698844ccf63ef0ce571fb263c1510cf880ecd02f95d7d0c525f821ca0ca50c33",
+      "inputs_sha256": "7214c553f6f23bbdf9ca32d206038611fb72fff99769f465990e33aacd6a3e66",
       "limit_seconds": 120,
       "output_sha256": "f4a9bf8326c135e40c4927b19c17060d04dfce76be0771e2701308e99459831c",
       "role": "reproducer",
@@ -3727,7 +3495,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "6ce29f5cd68cd38be15492a941254572c288fd807418be18c7ceba64cc0468e8",
+      "inputs_sha256": "91eb3fe048f3d5a8494c4142735958086d8f94ea8756f896147b28aab54d9359",
       "limit_seconds": 120,
       "output_sha256": "11407e9cf9aa89c55108671bbe6e439ad01e363604d6cf1cdc8666fe7d242382",
       "role": "control",
@@ -3740,7 +3508,7 @@
       "text": "frama-c ctl_core06_wchar_argz.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -3759,7 +3527,7 @@
        }
       },
       "file": "exec_core06_wchar_argz.c",
-      "inputs_sha256": "b4d481b5bb407f8d0820374e07cfbf4fc5a0828654cc3ad78b9a97837847990e"
+      "inputs_sha256": "925fff6d05eb4df2a2970b3b51a701aff85def94160d2e3cff7cf8b5d07dae8d"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -3798,7 +3566,7 @@
       "files": [
        "bug_core06_wchar_argz.c"
       ],
-      "inputs_sha256": "698844ccf63ef0ce571fb263c1510cf880ecd02f95d7d0c525f821ca0ca50c33",
+      "inputs_sha256": "7214c553f6f23bbdf9ca32d206038611fb72fff99769f465990e33aacd6a3e66",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -3825,7 +3593,7 @@
       "files": [
        "ctl_core06_wchar_argz.c"
       ],
-      "inputs_sha256": "6ce29f5cd68cd38be15492a941254572c288fd807418be18c7ceba64cc0468e8",
+      "inputs_sha256": "91eb3fe048f3d5a8494c4142735958086d8f94ea8756f896147b28aab54d9359",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -3853,7 +3621,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_core06_wchar_argz.c",
-      "inputs_sha256": "b4d481b5bb407f8d0820374e07cfbf4fc5a0828654cc3ad78b9a97837847990e"
+      "inputs_sha256": "925fff6d05eb4df2a2970b3b51a701aff85def94160d2e3cff7cf8b5d07dae8d"
      }
     ],
     "oracle": null,
@@ -3868,7 +3636,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3877,7 +3645,7 @@
     },
     {
      "case": "row-403-kernel-stdlib-aux-KSA_LIBC_CORE_06",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3904,35 +3672,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_core06_wchar_argz.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_core06_wchar_argz.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -3965,14 +3710,72 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
-   "evidence_state": "not-runnable-as-written",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-405-kernel-stdlib-aux-KSA_LIBC_CORE_07"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
-    "commands": [],
-    "date": "2026-12-12",
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Assertion 'bug_strcasecmp_inverted'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Assertion 'bug_isblank_nl'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "faf9f7bd8fe7156b9f3f0694978b28c59314860f1475f3f413d6cbbc1a7488f7",
+      "limit_seconds": 120,
+      "output_sha256": "461a869eaaf6ccc917e051a2b32b5f2cf3dbd9a41e40d4a2b518e6211bbc9988",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "    16 Unreachable",
+       "   133 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c bug_core07_c_stubs.c -eva -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Assertion 'ctl_strcmp_order'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "269f81a7edf8551ce1ca1c6688415b87ba6bd38f98c60091bf40e63b61553ef4",
+      "limit_seconds": 120,
+      "output_sha256": "e74018f160a68c32e3c6cbf1d0fa14c154d1acbc58c3e0ddc7699be16197e42a",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "    16 Unreachable",
+       "   132 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctl_core07_c_stubs.c -eva -then -report"
+     }
+    ],
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -3991,7 +3794,7 @@
        }
       },
       "file": "exec_core07_c_stubs.c",
-      "inputs_sha256": "63ac37fcca02b7269e5a1e8573c5c1cce30e1b894a38308a393bef9750c5c348"
+      "inputs_sha256": "8f30529f229c9864657fbe83d3c93560dbb03af15a2e82313375b825cdee1017"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -4004,17 +3807,19 @@
     "verified": null
    },
    "id": "KSA_LIBC_CORE_07",
-   "impact": null,
+   "impact": "soundness",
    "issue": 405,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
       "argv": [
-       "bash",
-       "-c",
-       "S=\"$(frama-c -print-share-path)\" && frama-c bug_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+       "frama-c",
+       "bug_core07_c_stubs.c",
+       "-eva",
+       "-then",
+       "-report"
       ],
       "checks": [
        {
@@ -4029,19 +3834,23 @@
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
-      "files": [],
-      "kind": "other",
+      "files": [
+       "bug_core07_c_stubs.c"
+      ],
+      "inputs_sha256": "faf9f7bd8fe7156b9f3f0694978b28c59314860f1475f3f413d6cbbc1a7488f7",
+      "kind": "cli",
       "limit_seconds": 120,
-      "not_runnable": "not a frama-c command line",
       "role": "reproducer",
       "source": "manifest",
-      "text": "bash -c S=\"$(frama-c -print-share-path)\" && frama-c bug_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+      "text": "frama-c bug_core07_c_stubs.c -eva -then -report"
      },
      {
       "argv": [
-       "bash",
-       "-c",
-       "S=\"$(frama-c -print-share-path)\" && frama-c ctl_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+       "frama-c",
+       "ctl_core07_c_stubs.c",
+       "-eva",
+       "-then",
+       "-report"
       ],
       "checks": [
        {
@@ -4052,13 +3861,15 @@
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
-      "files": [],
-      "kind": "other",
+      "files": [
+       "ctl_core07_c_stubs.c"
+      ],
+      "inputs_sha256": "269f81a7edf8551ce1ca1c6688415b87ba6bd38f98c60091bf40e63b61553ef4",
+      "kind": "cli",
       "limit_seconds": 120,
-      "not_runnable": "not a frama-c command line",
       "role": "control",
       "source": "manifest",
-      "text": "bash -c S=\"$(frama-c -print-share-path)\" && frama-c ctl_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+      "text": "frama-c ctl_core07_c_stubs.c -eva -then -report"
      }
     ],
     "exec": [
@@ -4081,7 +3892,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_core07_c_stubs.c",
-      "inputs_sha256": "63ac37fcca02b7269e5a1e8573c5c1cce30e1b894a38308a393bef9750c5c348"
+      "inputs_sha256": "8f30529f229c9864657fbe83d3c93560dbb03af15a2e82313375b825cdee1017"
      }
     ],
     "oracle": null,
@@ -4096,12 +3907,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-405-kernel-stdlib-aux-KSA_LIBC_CORE_07",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
     },
     {
      "date": "2026-12-15",
@@ -4123,7 +3943,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -4169,7 +3989,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4183,11 +4003,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "483c06de3c9ea4a27b0e1ccb43e0b50e58b7171a02ae89ecba98535ef57e724c",
+      "inputs_sha256": "43d0e5decca506a49fff01ebbbbc2d858d692cadf929288a39ddf9d7705efa7c",
       "limit_seconds": 120,
       "output_sha256": "6579728d7510ababafaada8a04989cb543771a311fc94472b1b9d152023f7368",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "     2 Alarms emitted",
        "    58 Total",
@@ -4204,11 +4024,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "78f2c16bad0159495ceb042673a25d46133b26ddb8eb8931ab233ca230d45ca7",
+      "inputs_sha256": "2dd9fe543d783870e8cc2bf731a29854dca7e2cb9b2275470f36cd0a29215b19",
       "limit_seconds": 120,
       "output_sha256": "09f5a8458dc7d25dcb526a54cedc8867558a0cfa35fb4068b06fa94c1671ff27",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    40 Considered valid",
        "    59 Total",
@@ -4217,7 +4037,7 @@
       "text": "frama-c ctl_core08_imaxdiv_precond.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -4236,7 +4056,7 @@
        }
       },
       "file": "exec_core08_imaxdiv_precond.c",
-      "inputs_sha256": "63c070a075fcef6b0d237951dc63cf9b241f2234302f07d349c4595db2a9056a"
+      "inputs_sha256": "db099b0eb86f259354da44cf18049ee774265fb679eb01ab02eb5b15682a7dab"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -4275,7 +4095,7 @@
       "files": [
        "bug_core08_imaxdiv_precond.c"
       ],
-      "inputs_sha256": "483c06de3c9ea4a27b0e1ccb43e0b50e58b7171a02ae89ecba98535ef57e724c",
+      "inputs_sha256": "43d0e5decca506a49fff01ebbbbc2d858d692cadf929288a39ddf9d7705efa7c",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -4302,7 +4122,7 @@
       "files": [
        "ctl_core08_imaxdiv_precond.c"
       ],
-      "inputs_sha256": "78f2c16bad0159495ceb042673a25d46133b26ddb8eb8931ab233ca230d45ca7",
+      "inputs_sha256": "2dd9fe543d783870e8cc2bf731a29854dca7e2cb9b2275470f36cd0a29215b19",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -4330,7 +4150,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_core08_imaxdiv_precond.c",
-      "inputs_sha256": "63c070a075fcef6b0d237951dc63cf9b241f2234302f07d349c4595db2a9056a"
+      "inputs_sha256": "db099b0eb86f259354da44cf18049ee774265fb679eb01ab02eb5b15682a7dab"
      }
     ],
     "oracle": null,
@@ -4345,7 +4165,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4354,7 +4174,7 @@
     },
     {
      "case": "row-407-kernel-stdlib-aux-KSA_LIBC_CORE_08",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4381,35 +4201,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_core08_imaxdiv_precond.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_core08_imaxdiv_precond.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -4453,7 +4250,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4467,7 +4264,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "9920cae16186951313cbaea3539e43d220dc428860f11a25fafa924c4232deae",
+      "inputs_sha256": "25eba40531dca2d237bc297353b7e76a3885963cbeaa6b441d651ceeabe2789d",
       "limit_seconds": 120,
       "output_sha256": "f9707e7dd2a64acf696f3c544c9a313114964ddceaddf75b772fba7cea34fd49",
       "role": "reproducer",
@@ -4488,7 +4285,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "e165e3e04dd545cc5fbdb82ab82ef90186656c82e8782cfc6cff151f70a539f2",
+      "inputs_sha256": "1e94927f2f0812256f90b7762e16d32c3df8ca3475d649bf3fe43770391ef090",
       "limit_seconds": 120,
       "output_sha256": "5d9577a78fec249e70fee60eab6c26ca11927dacf9aeeb2ab300ff16703b4c77",
       "role": "control",
@@ -4501,7 +4298,7 @@
       "text": "frama-c ctl_math01_frexp_sign.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -4520,7 +4317,7 @@
        }
       },
       "file": "exec_math01_frexp_sign.c",
-      "inputs_sha256": "4f2797ed1be99b1ad06a4afdbaa1c10bffcec77cba381d82ab0b577d13b929a3"
+      "inputs_sha256": "348310c109a2daae4509c86a26f3cb25b684bfd5c82aee39aea756bfa84c3ccc"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -4559,7 +4356,7 @@
       "files": [
        "bug_math01_frexp_sign.c"
       ],
-      "inputs_sha256": "9920cae16186951313cbaea3539e43d220dc428860f11a25fafa924c4232deae",
+      "inputs_sha256": "25eba40531dca2d237bc297353b7e76a3885963cbeaa6b441d651ceeabe2789d",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -4586,7 +4383,7 @@
       "files": [
        "ctl_math01_frexp_sign.c"
       ],
-      "inputs_sha256": "e165e3e04dd545cc5fbdb82ab82ef90186656c82e8782cfc6cff151f70a539f2",
+      "inputs_sha256": "1e94927f2f0812256f90b7762e16d32c3df8ca3475d649bf3fe43770391ef090",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -4615,7 +4412,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_math01_frexp_sign.c",
-      "inputs_sha256": "4f2797ed1be99b1ad06a4afdbaa1c10bffcec77cba381d82ab0b577d13b929a3"
+      "inputs_sha256": "348310c109a2daae4509c86a26f3cb25b684bfd5c82aee39aea756bfa84c3ccc"
      }
     ],
     "oracle": null,
@@ -4630,7 +4427,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4639,7 +4436,7 @@
     },
     {
      "case": "row-378-kernel-stdlib-aux-KSA_MATH_01",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4666,35 +4463,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_math01_frexp_sign.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_math01_frexp_sign.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -4739,7 +4513,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4753,7 +4527,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "b30eb6678bf34846194db14afb87c3077dbece54830e1d29374ef95f5b244ed1",
+      "inputs_sha256": "68d80c0df58b647266b3885a19928e9c6bc3d4a188ae347655cc2b8c9cb9aac3",
       "limit_seconds": 120,
       "output_sha256": "3dba28f2d10070e38e17fe1a96e5b5598ca5aaea3e49b0ca7a438d52239148f8",
       "role": "reproducer",
@@ -4774,11 +4548,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "386d3c31210cb09ad927edec867cbbfc333695cffa5a9e92123e4e158418318e",
+      "inputs_sha256": "a54e9015b752d5a7df7763286ca65858c7841c7c4b59ed86c2f191c976e3d3a0",
       "limit_seconds": 120,
-      "output_sha256": "d34cb101c2907588ae440218a3639bb873c504c17a456505c545c058a913dcfe",
+      "output_sha256": "0ca2c70fd26d6947e9d949332792f6122aa7a6da88e8b18f8c037ef685518675",
       "role": "control",
-      "seconds": 0.8,
+      "seconds": 0.9,
       "tail": [
        "     2 To be validated",
        "    72 Total",
@@ -4787,7 +4561,7 @@
       "text": "frama-c ctl_math02_fmod_overlap.c -wp -warn-special-float none -wp-cache none -wp-prover alt-ergo,z3 -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -4806,7 +4580,7 @@
        }
       },
       "file": "exec_math02_fmod_overlap.c",
-      "inputs_sha256": "6d1abfde223bbba593610163c0316e3022ac5412d495fb63278a9b8969572686"
+      "inputs_sha256": "41261349b2357efbdc3b1152602212c69859864e2cb46465f9cdc96e2af98a3b"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -4851,7 +4625,7 @@
       "files": [
        "bug_math02_fmod_overlap.c"
       ],
-      "inputs_sha256": "b30eb6678bf34846194db14afb87c3077dbece54830e1d29374ef95f5b244ed1",
+      "inputs_sha256": "68d80c0df58b647266b3885a19928e9c6bc3d4a188ae347655cc2b8c9cb9aac3",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -4884,7 +4658,7 @@
       "files": [
        "ctl_math02_fmod_overlap.c"
       ],
-      "inputs_sha256": "386d3c31210cb09ad927edec867cbbfc333695cffa5a9e92123e4e158418318e",
+      "inputs_sha256": "a54e9015b752d5a7df7763286ca65858c7841c7c4b59ed86c2f191c976e3d3a0",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -4913,7 +4687,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_math02_fmod_overlap.c",
-      "inputs_sha256": "6d1abfde223bbba593610163c0316e3022ac5412d495fb63278a9b8969572686"
+      "inputs_sha256": "41261349b2357efbdc3b1152602212c69859864e2cb46465f9cdc96e2af98a3b"
      }
     ],
     "oracle": null,
@@ -4928,7 +4702,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4937,7 +4711,7 @@
     },
     {
      "case": "row-379-kernel-stdlib-aux-KSA_MATH_02",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4964,35 +4738,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_math02_fmod_overlap.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_math02_fmod_overlap.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -5037,7 +4788,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -5051,11 +4802,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "10022dc401f34b7fce46e050cabf2c64560bbc9a13466a3877668da755fc1155",
+      "inputs_sha256": "b56f9c06cdeabdd694bee52a57843b2fec38099337dd2f8fa99d96c70d7b37a4",
       "limit_seconds": 120,
-      "output_sha256": "c7a16948106437b25d5c3fe45cf50c213cd812612a566e7f8ad006e2433e86ae",
+      "output_sha256": "ee5e3610f99d720448b51f65a089d097282e9be4e6f791a744ea174da75b19a8",
       "role": "reproducer",
-      "seconds": 0.9,
+      "seconds": 1.0,
       "tail": [
        "     2 To be validated",
        "    63 Total",
@@ -5072,11 +4823,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "6903fe04bf93f5023968589244048f7d3d7a7b6e979640c6aa9730b6f2767b5e",
+      "inputs_sha256": "457d7674b92d827825ce6aa00e6afacc095bb354f157305f74af9918c2824970",
       "limit_seconds": 120,
-      "output_sha256": "770858b76462af3cb49b4a6da992bea9b899761056be1a549ba86ee5632b2623",
+      "output_sha256": "b4b36075135d8a0277168fb34a147443f4fd9da98df5c0de074db4804595a62f",
       "role": "control",
-      "seconds": 0.9,
+      "seconds": 1.0,
       "tail": [
        "     2 To be validated",
        "    63 Total",
@@ -5085,7 +4836,7 @@
       "text": "frama-c ctl_math03_sqrt_exact_real.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -5104,7 +4855,7 @@
        }
       },
       "file": "exec_math03_sqrt_exact_real.c",
-      "inputs_sha256": "b5944ea2690904ef46aaea648687530cce90448d82726638eb4c146b4a372832"
+      "inputs_sha256": "7364bf5a66e071b10e835f9230c8d4d2c41abaf04c1bd1b5d0a572b59637902e"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -5147,7 +4898,7 @@
       "files": [
        "bug_math03_sqrt_exact_real.c"
       ],
-      "inputs_sha256": "10022dc401f34b7fce46e050cabf2c64560bbc9a13466a3877668da755fc1155",
+      "inputs_sha256": "b56f9c06cdeabdd694bee52a57843b2fec38099337dd2f8fa99d96c70d7b37a4",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -5178,7 +4929,7 @@
       "files": [
        "ctl_math03_sqrt_exact_real.c"
       ],
-      "inputs_sha256": "6903fe04bf93f5023968589244048f7d3d7a7b6e979640c6aa9730b6f2767b5e",
+      "inputs_sha256": "457d7674b92d827825ce6aa00e6afacc095bb354f157305f74af9918c2824970",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -5207,7 +4958,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_math03_sqrt_exact_real.c",
-      "inputs_sha256": "b5944ea2690904ef46aaea648687530cce90448d82726638eb4c146b4a372832"
+      "inputs_sha256": "7364bf5a66e071b10e835f9230c8d4d2c41abaf04c1bd1b5d0a572b59637902e"
      }
     ],
     "oracle": null,
@@ -5222,7 +4973,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5231,7 +4982,7 @@
     },
     {
      "case": "row-380-kernel-stdlib-aux-KSA_MATH_03",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5258,35 +5009,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_math03_sqrt_exact_real.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_math03_sqrt_exact_real.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -5331,7 +5059,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -5345,11 +5073,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "a80c9566fe6d5d6b06ceadedd92f44d3356e34bf66f3b65e168248ff83a18e3f",
+      "inputs_sha256": "cae7549300d9ed5636498874f3473131fdcaf9ada6f88a2650c6dab35a8f3f9a",
       "limit_seconds": 120,
       "output_sha256": "4a696b308bf9a369d2f9a06bb6ccf3a4cdb75c1083c054bd8f3086c643844c3b",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    54 Considered valid",
        "    81 Total",
@@ -5366,11 +5094,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "8f39c441df8529ff285b27abf62b3a6e0aebdd32d70b628a8ec31133c3233849",
+      "inputs_sha256": "35d1d2ba1c89dc9886364559471d5a108460bedd3d305998d108f1e35c82f9a7",
       "limit_seconds": 120,
       "output_sha256": "88817071a08ce011d669e1b54d13a104f0d7ba18e31b059a032e77108ed1a50a",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    51 Considered valid",
        "    74 Total",
@@ -5379,7 +5107,7 @@
       "text": "frama-c ctl_math04_atan2_expf_powf.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -5398,7 +5126,7 @@
        }
       },
       "file": "exec_math04_atan2_expf_powf.c",
-      "inputs_sha256": "76ca6be97116fc2ff04ea4ad22181213d41fb721db30d9463e1e84b60ab66f70"
+      "inputs_sha256": "ac7b9afa48593e9fa217412642b61f1a00ce5951d19229c4263f53278eba6c01"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -5437,7 +5165,7 @@
       "files": [
        "bug_math04_atan2_expf_powf.c"
       ],
-      "inputs_sha256": "a80c9566fe6d5d6b06ceadedd92f44d3356e34bf66f3b65e168248ff83a18e3f",
+      "inputs_sha256": "cae7549300d9ed5636498874f3473131fdcaf9ada6f88a2650c6dab35a8f3f9a",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -5464,7 +5192,7 @@
       "files": [
        "ctl_math04_atan2_expf_powf.c"
       ],
-      "inputs_sha256": "8f39c441df8529ff285b27abf62b3a6e0aebdd32d70b628a8ec31133c3233849",
+      "inputs_sha256": "35d1d2ba1c89dc9886364559471d5a108460bedd3d305998d108f1e35c82f9a7",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -5493,7 +5221,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_math04_atan2_expf_powf.c",
-      "inputs_sha256": "76ca6be97116fc2ff04ea4ad22181213d41fb721db30d9463e1e84b60ab66f70"
+      "inputs_sha256": "ac7b9afa48593e9fa217412642b61f1a00ce5951d19229c4263f53278eba6c01"
      }
     ],
     "oracle": null,
@@ -5508,7 +5236,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5517,7 +5245,7 @@
     },
     {
      "case": "row-381-kernel-stdlib-aux-KSA_MATH_04",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5544,35 +5272,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_math04_atan2_expf_powf.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_math04_atan2_expf_powf.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -5605,14 +5310,72 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "no reproducer of the row can be run as written: not a frama-c command line",
-   "evidence_state": "not-runnable-as-written",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-382-kernel-stdlib-aux-KSA_MATH_05"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
-    "commands": [],
-    "date": "2026-12-12",
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Assertion 'bug_finite_dbl_max'"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Assertion 'bug_flt_max_sz8'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "8f698d8429c1c518b1e831455b9515b87dd4863ecabed269d1d170351388190f",
+      "limit_seconds": 120,
+      "output_sha256": "ea74b6a615d1cd16ea3084f6f07e14e3b8477bdf551cefa1fac0490773288475",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    34 Considered valid",
+       "    48 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c bug_math05_finite_float_h.c -eva -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Assertion 'ctl_finite_one'"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "3c981da3e7d45c89b2aa1251278541993d1a487ba5d893b8ccaaf879068d6fad",
+      "limit_seconds": 120,
+      "output_sha256": "ad5f02f127c90de3d40dcd0bf380abcb7479eaaa695ff916689b563b12dbc63f",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    34 Considered valid",
+       "    47 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c ctl_math05_finite_float_h.c -eva -then -report"
+     }
+    ],
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -5631,7 +5394,7 @@
        }
       },
       "file": "exec_math05_finite_float_h.c",
-      "inputs_sha256": "abf4e92a415b5fec65f1e9ec95fbe2b65206febc81ba127c821ff65c71e30194"
+      "inputs_sha256": "e82cc0366cfdead067921dfa7de95997efbc332c0d0a65da6813d41612b665a7"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -5644,17 +5407,19 @@
     "verified": null
    },
    "id": "KSA_MATH_05",
-   "impact": null,
+   "impact": "soundness",
    "issue": 382,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
       "argv": [
-       "bash",
-       "-c",
-       "S=\"$(frama-c -print-share-path)\" && frama-c bug_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+       "frama-c",
+       "bug_math05_finite_float_h.c",
+       "-eva",
+       "-then",
+       "-report"
       ],
       "checks": [
        {
@@ -5669,19 +5434,23 @@
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
-      "files": [],
-      "kind": "other",
+      "files": [
+       "bug_math05_finite_float_h.c"
+      ],
+      "inputs_sha256": "8f698d8429c1c518b1e831455b9515b87dd4863ecabed269d1d170351388190f",
+      "kind": "cli",
       "limit_seconds": 120,
-      "not_runnable": "not a frama-c command line",
       "role": "reproducer",
       "source": "manifest",
-      "text": "bash -c S=\"$(frama-c -print-share-path)\" && frama-c bug_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+      "text": "frama-c bug_math05_finite_float_h.c -eva -then -report"
      },
      {
       "argv": [
-       "bash",
-       "-c",
-       "S=\"$(frama-c -print-share-path)\" && frama-c ctl_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+       "frama-c",
+       "ctl_math05_finite_float_h.c",
+       "-eva",
+       "-then",
+       "-report"
       ],
       "checks": [
        {
@@ -5692,13 +5461,15 @@
       "copy_root": "diff/live",
       "cwd": "diff/live",
       "env": {},
-      "files": [],
-      "kind": "other",
+      "files": [
+       "ctl_math05_finite_float_h.c"
+      ],
+      "inputs_sha256": "3c981da3e7d45c89b2aa1251278541993d1a487ba5d893b8ccaaf879068d6fad",
+      "kind": "cli",
       "limit_seconds": 120,
-      "not_runnable": "not a frama-c command line",
       "role": "control",
       "source": "manifest",
-      "text": "bash -c S=\"$(frama-c -print-share-path)\" && frama-c ctl_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+      "text": "frama-c ctl_math05_finite_float_h.c -eva -then -report"
      }
     ],
     "exec": [
@@ -5722,7 +5493,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_math05_finite_float_h.c",
-      "inputs_sha256": "abf4e92a415b5fec65f1e9ec95fbe2b65206febc81ba127c821ff65c71e30194"
+      "inputs_sha256": "e82cc0366cfdead067921dfa7de95997efbc332c0d0a65da6813d41612b665a7"
      }
     ],
     "oracle": null,
@@ -5737,12 +5508,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-382-kernel-stdlib-aux-KSA_MATH_05",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
     },
     {
      "date": "2026-12-15",
@@ -5764,7 +5544,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
@@ -5811,7 +5591,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -5825,9 +5605,9 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "d9170a092bb9a40a8d991b876bf574f4eb1e9574dc88027d3e44e8ac85db91c4",
+      "inputs_sha256": "6f9ad30658fa0c9ff6c03eb570837ca8a484adc445d682d6ea152a6c32fce304",
       "limit_seconds": 120,
-      "output_sha256": "4da9da76aba0a15d5167b9c651d43642bd0407ce26138913d86334fa4fb65581",
+      "output_sha256": "941a35735d6833c44eaceb100284f6fb496cde05ac2a80cc3f7c9038014927a4",
       "role": "reproducer",
       "seconds": 0.7,
       "tail": [
@@ -5846,11 +5626,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "04711008f93da070b5eaf768586a322007f1f78f75306c9164069b3a798049f8",
+      "inputs_sha256": "30a28929b550c9687900f61347e0fa1e9c856d16db687d412dbd67846bc67df9",
       "limit_seconds": 120,
-      "output_sha256": "49f544a6cc72a80d68f7cf484b8806818939b884a7a6f501f19403c8631355a7",
+      "output_sha256": "c0750a8850ac418b6b1fd22db955437c9102baafb46d3c4eaae6b740df56b409",
       "role": "control",
-      "seconds": 0.7,
+      "seconds": 0.8,
       "tail": [
        "     2 To be validated",
        "    66 Total",
@@ -5859,7 +5639,7 @@
       "text": "frama-c ctl_posix01_time_strftime.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -5878,7 +5658,7 @@
        }
       },
       "file": "exec_posix01_time_strftime.c",
-      "inputs_sha256": "2a0d1473b330ec836b1a7fab090f84ff74d544bcac6469ab4e4253675118a88e"
+      "inputs_sha256": "c5fd95ab97e2863f66c470d02fcf1a1b728c56f6329f9e908b0541a3abb82a73"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -5921,7 +5701,7 @@
       "files": [
        "bug_posix01_time_strftime.c"
       ],
-      "inputs_sha256": "d9170a092bb9a40a8d991b876bf574f4eb1e9574dc88027d3e44e8ac85db91c4",
+      "inputs_sha256": "6f9ad30658fa0c9ff6c03eb570837ca8a484adc445d682d6ea152a6c32fce304",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -5952,7 +5732,7 @@
       "files": [
        "ctl_posix01_time_strftime.c"
       ],
-      "inputs_sha256": "04711008f93da070b5eaf768586a322007f1f78f75306c9164069b3a798049f8",
+      "inputs_sha256": "30a28929b550c9687900f61347e0fa1e9c856d16db687d412dbd67846bc67df9",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -5980,7 +5760,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_posix01_time_strftime.c",
-      "inputs_sha256": "2a0d1473b330ec836b1a7fab090f84ff74d544bcac6469ab4e4253675118a88e"
+      "inputs_sha256": "c5fd95ab97e2863f66c470d02fcf1a1b728c56f6329f9e908b0541a3abb82a73"
      }
     ],
     "oracle": null,
@@ -5995,7 +5775,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6004,7 +5784,7 @@
     },
     {
      "case": "row-385-kernel-stdlib-aux-KSA_POSIX_01",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6031,35 +5811,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_posix01_time_strftime.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_posix01_time_strftime.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -6104,7 +5861,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6118,11 +5875,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "73fe67de6ee2a6872dc038bdd6ec970f554a805a555e153cc3bb4875bf095cc8",
+      "inputs_sha256": "dfb9021936b52e4a4f1c0791eaec37a6f931af2bf3ce3be57e8376dbf3fb9184",
       "limit_seconds": 120,
       "output_sha256": "8acbba19ccc4fb4c5885ad300a386a9f7c3fb66de778191f6b75ca889c7d3323",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    14 Considered valid",
        "    23 Total",
@@ -6139,11 +5896,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "431634e47550e35bcf1355a4a69393cb4e2aa8d621722804b6eeeb82e9260386",
+      "inputs_sha256": "e2ea27bb9719d9f044e811a517a382c8cf06a465e4a94411ad00df4e69ceea99",
       "limit_seconds": 120,
       "output_sha256": "5fcb305cb815f83bda697b509d9f6c2f59ddb1e109d09ed0a99cc43438f9863f",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    14 Considered valid",
        "    23 Total",
@@ -6152,7 +5909,7 @@
       "text": "frama-c ctl_posix02_socket_recv.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -6171,7 +5928,7 @@
        }
       },
       "file": "exec_posix02_socket_recv.c",
-      "inputs_sha256": "9dfba3d353370857524d3aca8b6f2cc6c197404c4ea7bc2213d35360d3ed870c"
+      "inputs_sha256": "8e95ce5b0bf525cf13c18eeeab99915e160b75941c8d52b898ad1d11c4f261be"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -6210,7 +5967,7 @@
       "files": [
        "bug_posix02_socket_recv.c"
       ],
-      "inputs_sha256": "73fe67de6ee2a6872dc038bdd6ec970f554a805a555e153cc3bb4875bf095cc8",
+      "inputs_sha256": "dfb9021936b52e4a4f1c0791eaec37a6f931af2bf3ce3be57e8376dbf3fb9184",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -6237,7 +5994,7 @@
       "files": [
        "ctl_posix02_socket_recv.c"
       ],
-      "inputs_sha256": "431634e47550e35bcf1355a4a69393cb4e2aa8d621722804b6eeeb82e9260386",
+      "inputs_sha256": "e2ea27bb9719d9f044e811a517a382c8cf06a465e4a94411ad00df4e69ceea99",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -6265,7 +6022,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_posix02_socket_recv.c",
-      "inputs_sha256": "9dfba3d353370857524d3aca8b6f2cc6c197404c4ea7bc2213d35360d3ed870c"
+      "inputs_sha256": "8e95ce5b0bf525cf13c18eeeab99915e160b75941c8d52b898ad1d11c4f261be"
      }
     ],
     "oracle": null,
@@ -6280,7 +6037,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6289,7 +6046,7 @@
     },
     {
      "case": "row-386-kernel-stdlib-aux-KSA_POSIX_02",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6316,35 +6073,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_posix02_socket_recv.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_posix02_socket_recv.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -6389,7 +6123,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6403,11 +6137,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "368df6075a46612d299dc41a2fe846f6bbc074ad59ab3f95c415fad91f9dea8e",
+      "inputs_sha256": "b6f2b7d241de4bbf6ae237242f0dcca22cbbc3b23558d91fcac039c2711e4c36",
       "limit_seconds": 120,
-      "output_sha256": "fa6ae1eddce035a38c7ea56c9492f5c45ba6173967a30310a721d1472c8ee7d8",
+      "output_sha256": "f1b003d6e61f9565073bc1346036840ba0fe09a88f8a1ba95da3bc3f2743f1ee",
       "role": "reproducer",
-      "seconds": 0.7,
+      "seconds": 0.8,
       "tail": [
        "     6 To be validated",
        "    82 Total",
@@ -6424,11 +6158,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "838e9ab143f22182ba8794a097574ebf87060856b1f69f2980e0eee9b22b3405",
+      "inputs_sha256": "a6acdf15a994ff8e2d8cea60b7d53680458651baa8762a1ecd089ff316ddb675",
       "limit_seconds": 120,
-      "output_sha256": "6ad153e9cdc0386e3879ee8fc3e2ba38f73803b52656da06e630f60f6783b541",
+      "output_sha256": "afa25bf4e5647947347739ac02fad5f71f16ce88b0bd5f8c086839d209616820",
       "role": "control",
-      "seconds": 0.7,
+      "seconds": 0.8,
       "tail": [
        "     6 To be validated",
        "    82 Total",
@@ -6437,7 +6171,7 @@
       "text": "frama-c ctl_posix03_unistd_dup_getopt.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -6456,7 +6190,7 @@
        }
       },
       "file": "exec_posix03_unistd_dup_getopt.c",
-      "inputs_sha256": "70fc0013cbcd9f113cd776d74ca272c9a5c8c541a83b1e7401bbe90917ba0818"
+      "inputs_sha256": "e86ddcb7a47889a0d2fc9fc8cfe71debe3277948ed4333b24ef89a20741c8f53"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -6499,7 +6233,7 @@
       "files": [
        "bug_posix03_unistd_dup_getopt.c"
       ],
-      "inputs_sha256": "368df6075a46612d299dc41a2fe846f6bbc074ad59ab3f95c415fad91f9dea8e",
+      "inputs_sha256": "b6f2b7d241de4bbf6ae237242f0dcca22cbbc3b23558d91fcac039c2711e4c36",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -6530,7 +6264,7 @@
       "files": [
        "ctl_posix03_unistd_dup_getopt.c"
       ],
-      "inputs_sha256": "838e9ab143f22182ba8794a097574ebf87060856b1f69f2980e0eee9b22b3405",
+      "inputs_sha256": "a6acdf15a994ff8e2d8cea60b7d53680458651baa8762a1ecd089ff316ddb675",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -6558,7 +6292,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_posix03_unistd_dup_getopt.c",
-      "inputs_sha256": "70fc0013cbcd9f113cd776d74ca272c9a5c8c541a83b1e7401bbe90917ba0818"
+      "inputs_sha256": "e86ddcb7a47889a0d2fc9fc8cfe71debe3277948ed4333b24ef89a20741c8f53"
      }
     ],
     "oracle": null,
@@ -6573,7 +6307,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6582,7 +6316,7 @@
     },
     {
      "case": "row-387-kernel-stdlib-aux-KSA_POSIX_03",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6609,35 +6343,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_posix03_unistd_dup_getopt.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_posix03_unistd_dup_getopt.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -6682,7 +6393,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6701,7 +6412,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "23d2f7abf8c14e95220ac0d8ba76e7efdc9c2830565645784a87341e9605f094",
+      "inputs_sha256": "6303ad8b2cb5af657908f341976fb032911a8ebed3ddd8762986d8dd0814b383",
       "limit_seconds": 120,
       "output_sha256": "06f865e103442cb29bb14081d5e6a81393a19d89575cd3265e7dd48c7ebc4409",
       "role": "reproducer",
@@ -6722,11 +6433,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "135d7124b7a65f1efdd4fb9913f229d5a798c78c6d317ee7ee44794dfe164775",
+      "inputs_sha256": "d2a7d103f1f959c05ab1b2e01ef5ce25c428b82cfe1c7c82d686a0ba62113d92",
       "limit_seconds": 120,
       "output_sha256": "aaa75c4881ca9be3c16ed150586fb2a83813465711fc5e9adfd6e671ac68eb13",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    38 Considered valid",
        "    57 Total",
@@ -6735,7 +6446,7 @@
       "text": "frama-c ctl_posix04_pthread.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -6754,7 +6465,7 @@
        }
       },
       "file": "exec_posix04_pthread.c",
-      "inputs_sha256": "a82ce67a60745bb1f74c12605bf4efa76c9b9d09a92ed4f70e0048cc4a4a0601"
+      "inputs_sha256": "1b3940c402ddfb7fc2ac903b74c305fb398dc3528a7e2b39b7a01d6e7bc10639"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -6797,7 +6508,7 @@
       "files": [
        "bug_posix04_pthread.c"
       ],
-      "inputs_sha256": "23d2f7abf8c14e95220ac0d8ba76e7efdc9c2830565645784a87341e9605f094",
+      "inputs_sha256": "6303ad8b2cb5af657908f341976fb032911a8ebed3ddd8762986d8dd0814b383",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -6824,7 +6535,7 @@
       "files": [
        "ctl_posix04_pthread.c"
       ],
-      "inputs_sha256": "135d7124b7a65f1efdd4fb9913f229d5a798c78c6d317ee7ee44794dfe164775",
+      "inputs_sha256": "d2a7d103f1f959c05ab1b2e01ef5ce25c428b82cfe1c7c82d686a0ba62113d92",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -6853,7 +6564,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_posix04_pthread.c",
-      "inputs_sha256": "a82ce67a60745bb1f74c12605bf4efa76c9b9d09a92ed4f70e0048cc4a4a0601"
+      "inputs_sha256": "1b3940c402ddfb7fc2ac903b74c305fb398dc3528a7e2b39b7a01d6e7bc10639"
      }
     ],
     "oracle": null,
@@ -6868,7 +6579,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6877,7 +6588,7 @@
     },
     {
      "case": "row-388-kernel-stdlib-aux-KSA_POSIX_04",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -6904,35 +6615,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_posix04_pthread.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_posix04_pthread.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -6977,7 +6665,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -6991,7 +6679,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "6c28be47d95ee1c7e49975ab6db816d0f0d116fab6a72921452ff486b4c464c5",
+      "inputs_sha256": "06e2d15502ecfc3557a7b7729b632cf4d217da8d0bd60a723553277e459b9023",
       "limit_seconds": 120,
       "output_sha256": "689038327f099a88f0062fe8ea72088d1129e34e859e1b5e9faeb52e1778eb1f",
       "role": "reproducer",
@@ -7012,7 +6700,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "fd4491371113d7bedfe8c3b08c6dd20cfdbe1559e69ebb3b4e76010ecb264980",
+      "inputs_sha256": "1d04d2ca504c5acaf712f04ff17476ae8bb6119a1613e603677fc1e7d534426b",
       "limit_seconds": 120,
       "output_sha256": "dc00d6f5e4283bfec349a4f8321f077a288d047e80ac3a2d75201623eae86839",
       "role": "control",
@@ -7025,7 +6713,7 @@
       "text": "frama-c ctl_posix05_sys_msgrcv.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -7044,7 +6732,7 @@
        }
       },
       "file": "exec_posix05_sys_msgrcv.c",
-      "inputs_sha256": "843dba9facba651360c7d7226d00e5bfcef4b34b2623ab453bbf67117e60a604"
+      "inputs_sha256": "b517782e886bfad3987f8bfc384547116e5a0378a3f12bbd808c52339e896b45"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -7083,7 +6771,7 @@
       "files": [
        "bug_posix05_sys_msgrcv.c"
       ],
-      "inputs_sha256": "6c28be47d95ee1c7e49975ab6db816d0f0d116fab6a72921452ff486b4c464c5",
+      "inputs_sha256": "06e2d15502ecfc3557a7b7729b632cf4d217da8d0bd60a723553277e459b9023",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -7110,7 +6798,7 @@
       "files": [
        "ctl_posix05_sys_msgrcv.c"
       ],
-      "inputs_sha256": "fd4491371113d7bedfe8c3b08c6dd20cfdbe1559e69ebb3b4e76010ecb264980",
+      "inputs_sha256": "1d04d2ca504c5acaf712f04ff17476ae8bb6119a1613e603677fc1e7d534426b",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -7138,7 +6826,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_posix05_sys_msgrcv.c",
-      "inputs_sha256": "843dba9facba651360c7d7226d00e5bfcef4b34b2623ab453bbf67117e60a604"
+      "inputs_sha256": "b517782e886bfad3987f8bfc384547116e5a0378a3f12bbd808c52339e896b45"
      }
     ],
     "oracle": null,
@@ -7153,7 +6841,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7162,7 +6850,7 @@
     },
     {
      "case": "row-389-kernel-stdlib-aux-KSA_POSIX_05",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7189,35 +6877,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_posix05_sys_msgrcv.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_posix05_sys_msgrcv.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -7260,7 +6925,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -7284,7 +6949,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "2a99c656ecb7a68c4899ad9cb9dada09f6148a9d02e4ff2cf9437ad7f1d702ff",
+      "inputs_sha256": "aad000a33659c6f6b5c78cb4344bcaf152079077d9420e876b584321934943fe",
       "limit_seconds": 120,
       "output_sha256": "2650ac953416901456f8de03141dd4c6950c1c89980340089c73514e6a5f207f",
       "role": "reproducer",
@@ -7310,7 +6975,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "70eca6517e28febb2341911c32a7dba0546aff6f35f4e61e98f3272c88bb8c9c",
+      "inputs_sha256": "e5e3e6add8a51cca94efc34a28c0dca1bd46b2ba87ca920ed41bf8f012cf367f",
       "limit_seconds": 120,
       "output_sha256": "6c758ef19d44016a7ce6a4cd72c4107f7ff905ec169f48649c4732ef49b55826",
       "role": "control",
@@ -7323,7 +6988,7 @@
       "text": "frama-c ctl_print01_dangling_else.c -no-unicode -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -7342,7 +7007,7 @@
        }
       },
       "file": "exec_print01_dangling_else.c",
-      "inputs_sha256": "86c8652ea959271c6f8bbdd186560b7ecf8124db21d604a3095488040d9c967a"
+      "inputs_sha256": "ee957f17777b6f9fe6378a781aa87298ce2aa40adcf5e0b5fda3a7e3640388ea"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -7388,7 +7053,7 @@
       "files": [
        "bug_print01_dangling_else.c"
       ],
-      "inputs_sha256": "2a99c656ecb7a68c4899ad9cb9dada09f6148a9d02e4ff2cf9437ad7f1d702ff",
+      "inputs_sha256": "aad000a33659c6f6b5c78cb4344bcaf152079077d9420e876b584321934943fe",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -7418,7 +7083,7 @@
       "files": [
        "ctl_print01_dangling_else.c"
       ],
-      "inputs_sha256": "70eca6517e28febb2341911c32a7dba0546aff6f35f4e61e98f3272c88bb8c9c",
+      "inputs_sha256": "e5e3e6add8a51cca94efc34a28c0dca1bd46b2ba87ca920ed41bf8f012cf367f",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -7446,7 +7111,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_print01_dangling_else.c",
-      "inputs_sha256": "86c8652ea959271c6f8bbdd186560b7ecf8124db21d604a3095488040d9c967a"
+      "inputs_sha256": "ee957f17777b6f9fe6378a781aa87298ce2aa40adcf5e0b5fda3a7e3640388ea"
      }
     ],
     "oracle": null,
@@ -7461,7 +7126,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7470,7 +7135,7 @@
     },
     {
      "case": "row-400-kernel-stdlib-aux-KSA_PRINT_01",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7497,35 +7162,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_print01_dangling_else.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_print01_dangling_else.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -7567,7 +7209,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -7581,7 +7223,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "6605572bd354df8a8c448ecd31df308901c784c461a1f2fa707eb8e03c85cb1b",
+      "inputs_sha256": "c89836f9ed49446743ec24c0b6cfb0be502e3bbad46e61e013a64a64e36ca4b3",
       "limit_seconds": 120,
       "output_sha256": "4f6da9bff9b220b53e42ea7fb3b7ef027f7f7773fd313f5514cd1dabc7e8409c",
       "role": "reproducer",
@@ -7601,11 +7243,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "be7fc5da9e4d080ec9bb2f172cb6e946c875c6374160c1e1c21b46af2457c8a2",
+      "inputs_sha256": "d63e5c58ef6ac573501ee105f3eaa8b77b0f2779ead7be152b99fe1609e75980",
       "limit_seconds": 120,
       "output_sha256": "c0396dc26d000aab4ca88f233149accffb289d8a5b6d2f27b2628ce6868dd397",
       "role": "control",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "tail": [
        "    10 Completely validated",
        "    10 Total",
@@ -7614,7 +7256,7 @@
       "text": "frama-c ctl_print02_tcast_coerce.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -7633,7 +7275,7 @@
        }
       },
       "file": "exec_print02_tcast_coerce.c",
-      "inputs_sha256": "35df440f8583a92737bc0996d9a13f9bdad9b560a94ebbc9c78bea99ff4928e5"
+      "inputs_sha256": "1796aeee5a44e0ca2c2445da334824f04c2678076ace16144b1539bf0b0a4fbb"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -7671,7 +7313,7 @@
       "files": [
        "bug_print02_tcast_coerce.c"
       ],
-      "inputs_sha256": "6605572bd354df8a8c448ecd31df308901c784c461a1f2fa707eb8e03c85cb1b",
+      "inputs_sha256": "c89836f9ed49446743ec24c0b6cfb0be502e3bbad46e61e013a64a64e36ca4b3",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -7701,7 +7343,7 @@
       "files": [
        "ctl_print02_tcast_coerce.c"
       ],
-      "inputs_sha256": "be7fc5da9e4d080ec9bb2f172cb6e946c875c6374160c1e1c21b46af2457c8a2",
+      "inputs_sha256": "d63e5c58ef6ac573501ee105f3eaa8b77b0f2779ead7be152b99fe1609e75980",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -7729,7 +7371,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_print02_tcast_coerce.c",
-      "inputs_sha256": "35df440f8583a92737bc0996d9a13f9bdad9b560a94ebbc9c78bea99ff4928e5"
+      "inputs_sha256": "1796aeee5a44e0ca2c2445da334824f04c2678076ace16144b1539bf0b0a4fbb"
      }
     ],
     "oracle": null,
@@ -7744,7 +7386,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7753,7 +7395,7 @@
     },
     {
      "case": "row-402-kernel-stdlib-aux-KSA_PRINT_02",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -7780,35 +7422,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_print02_tcast_coerce.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_print02_tcast_coerce.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -7849,14 +7468,28 @@
     "impacts": [],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_print03_if_goto_annot.c -no-unicode -print",
-   "evidence_state": "met-only-by-absence",
-   "evidence_tier": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
       "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "if (c) x = 1;"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "done: ;"
+       },
        {
         "kind": "absent",
         "met": true,
@@ -7864,7 +7497,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "f8f6d284fdfa0caa816c8d1e6301a73ecb406c32a97abed8748e68b773eb92f5",
+      "inputs_sha256": "ec121085cbee8d9d128baa041ce1530908712f44e15e2540fae32dcaf7937fbb",
       "limit_seconds": 120,
       "output_sha256": "b24d49f50c3cdc3319bac6150d3663db9315e958e1fe8b23a8b54a3a406617f8",
       "role": "reproducer",
@@ -7885,7 +7518,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "8e8c7689fe776456ee693ff5e8f2295397ba780538161104bda0b3fc1b0a095e",
+      "inputs_sha256": "40ec002ca65ab183bbeeb8e672c677b2c8ae5ae7b7f192cf1051d8963a5cf95b",
       "limit_seconds": 120,
       "output_sha256": "757b301550e54314c19a1286f11d1f9c3b5b116e48f8581e2e7600a4cb1cb4a8",
       "role": "control",
@@ -7898,7 +7531,7 @@
       "text": "frama-c ctl_print03_if_goto_annot.c -no-unicode -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -7917,7 +7550,7 @@
        }
       },
       "file": "exec_print03_if_goto_annot.c",
-      "inputs_sha256": "3430fc7445220eb3ed97ded53142164c1a4f563c2d2bdecdf5b6be2f8ca1688d"
+      "inputs_sha256": "6a31751d321a0942f0750a13767d0f0880e0f9a6806700a1324e58e23ceb9bf7"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -7945,6 +7578,17 @@
       ],
       "checks": [
        {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "if (c) x = 1;"
+       },
+       {
+        "kind": "contains",
+        "text": "done: ;"
+       },
+       {
         "kind": "absent",
         "text": "requires \\false;"
        }
@@ -7955,7 +7599,7 @@
       "files": [
        "bug_print03_if_goto_annot.c"
       ],
-      "inputs_sha256": "f8f6d284fdfa0caa816c8d1e6301a73ecb406c32a97abed8748e68b773eb92f5",
+      "inputs_sha256": "ec121085cbee8d9d128baa041ce1530908712f44e15e2540fae32dcaf7937fbb",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -7981,7 +7625,7 @@
       "files": [
        "ctl_print03_if_goto_annot.c"
       ],
-      "inputs_sha256": "8e8c7689fe776456ee693ff5e8f2295397ba780538161104bda0b3fc1b0a095e",
+      "inputs_sha256": "40ec002ca65ab183bbeeb8e672c677b2c8ae5ae7b7f192cf1051d8963a5cf95b",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -8009,7 +7653,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_print03_if_goto_annot.c",
-      "inputs_sha256": "3430fc7445220eb3ed97ded53142164c1a4f563c2d2bdecdf5b6be2f8ca1688d"
+      "inputs_sha256": "6a31751d321a0942f0750a13767d0f0880e0f9a6806700a1324e58e23ceb9bf7"
      }
     ],
     "oracle": null,
@@ -8024,7 +7668,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8033,7 +7677,7 @@
     },
     {
      "case": "row-404-kernel-stdlib-aux-KSA_PRINT_03",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8060,35 +7704,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_print03_if_goto_annot.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_print03_if_goto_annot.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -8130,7 +7751,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -8144,11 +7765,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "5bb0fcc89c306c30e4b98295d14193cfdf4409c95b2b0e1bd9bf370a0a6f713f",
+      "inputs_sha256": "7f0d392756346a9b30b365d1c38c5f509fd8dd22ac7949032a243faa8d37ed1c",
       "limit_seconds": 120,
       "output_sha256": "71e4857b0ecb4999f89b85c4ddbfc5b9630ee30acb03fbdb724a6877c9a1aa2f",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  __retres = 0;",
        "  return __retres;",
@@ -8165,11 +7786,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "03633361f8f21642005bb339b71fe80460bbd93a08b7c7cc0ab8ef6ea2249583",
+      "inputs_sha256": "5a0b28d910dc3ce27fa5d1fb208e4f8b964ad593ce6eb8cbb0d10677f484ba6c",
       "limit_seconds": 120,
       "output_sha256": "a9b846f7ceb5d5cdfa8ded78fe8c2b5fbd76b61779200c34527d43a952365ae0",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  __retres = 0;",
        "  return __retres;",
@@ -8178,7 +7799,7 @@
       "text": "frama-c ctl_print04_asm_escape.c -no-unicode -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -8197,7 +7818,7 @@
        }
       },
       "file": "exec_print04_asm_escape.c",
-      "inputs_sha256": "028ab95aa54507f0b2b2f9648041e5111e508e31789324bc99b6784da65368f3"
+      "inputs_sha256": "35c363355373f1d0a462dad1852e66c762be54824a6a52f6a74e22340f03c86f"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -8235,7 +7856,7 @@
       "files": [
        "bug_print04_asm_escape.c"
       ],
-      "inputs_sha256": "5bb0fcc89c306c30e4b98295d14193cfdf4409c95b2b0e1bd9bf370a0a6f713f",
+      "inputs_sha256": "7f0d392756346a9b30b365d1c38c5f509fd8dd22ac7949032a243faa8d37ed1c",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -8261,7 +7882,7 @@
       "files": [
        "ctl_print04_asm_escape.c"
       ],
-      "inputs_sha256": "03633361f8f21642005bb339b71fe80460bbd93a08b7c7cc0ab8ef6ea2249583",
+      "inputs_sha256": "5a0b28d910dc3ce27fa5d1fb208e4f8b964ad593ce6eb8cbb0d10677f484ba6c",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -8289,7 +7910,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_print04_asm_escape.c",
-      "inputs_sha256": "028ab95aa54507f0b2b2f9648041e5111e508e31789324bc99b6784da65368f3"
+      "inputs_sha256": "35c363355373f1d0a462dad1852e66c762be54824a6a52f6a74e22340f03c86f"
      }
     ],
     "oracle": null,
@@ -8304,7 +7925,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8313,7 +7934,7 @@
     },
     {
      "case": "row-406-kernel-stdlib-aux-KSA_PRINT_04",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8340,35 +7961,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_print04_asm_escape.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_print04_asm_escape.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -8410,7 +8008,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -8424,11 +8022,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "b8f073d7276c9998d4c0b6fa534678c8a8b1a975db7c95efce2a2ca64e19d4d2",
+      "inputs_sha256": "b8e1e27271a3cc61f658d1cbfb948c4af4d10314a9c161d4915f56b21a4585f8",
       "limit_seconds": 120,
       "output_sha256": "8ea8ced1035cc7f000e55cf8ca752f1356bd90e3f93d533b9337164188f2648e",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  */",
        "  return y;",
@@ -8450,11 +8048,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "c493b84c4f70d6a5eed107814c8c1e9373ec6878ff264530d2dcdd14e0db963d",
+      "inputs_sha256": "894edd51c59f6e53ba50506f6ee08f39728ad07e93fb048cac2c8e775846c08d",
       "limit_seconds": 120,
       "output_sha256": "cb6531896ef8765acbbb0aec5d4451f84a7e2dfd3a50a2a40e39db4c3333e7ff",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "            r = g_tmp + g_tmp_0; */",
        "  return y;",
@@ -8463,7 +8061,7 @@
       "text": "frama-c ctl_print05_ghost_seq.c -no-unicode -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -8482,7 +8080,7 @@
        }
       },
       "file": "exec_print05_ghost_seq.c",
-      "inputs_sha256": "b133cf61f6aae1a2e975b443cc4b07925c26d7cb8e0661b79da85febd725e2b9"
+      "inputs_sha256": "f2280b2430a8432abf8ca374a253ffd8b90164eafd3f77fc6b618205d2ffe395"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -8520,7 +8118,7 @@
       "files": [
        "bug_print05_ghost_seq.c"
       ],
-      "inputs_sha256": "b8f073d7276c9998d4c0b6fa534678c8a8b1a975db7c95efce2a2ca64e19d4d2",
+      "inputs_sha256": "b8e1e27271a3cc61f658d1cbfb948c4af4d10314a9c161d4915f56b21a4585f8",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -8550,7 +8148,7 @@
       "files": [
        "ctl_print05_ghost_seq.c"
       ],
-      "inputs_sha256": "c493b84c4f70d6a5eed107814c8c1e9373ec6878ff264530d2dcdd14e0db963d",
+      "inputs_sha256": "894edd51c59f6e53ba50506f6ee08f39728ad07e93fb048cac2c8e775846c08d",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -8578,7 +8176,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_print05_ghost_seq.c",
-      "inputs_sha256": "b133cf61f6aae1a2e975b443cc4b07925c26d7cb8e0661b79da85febd725e2b9"
+      "inputs_sha256": "f2280b2430a8432abf8ca374a253ffd8b90164eafd3f77fc6b618205d2ffe395"
      }
     ],
     "oracle": null,
@@ -8593,7 +8191,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8602,7 +8200,7 @@
     },
     {
      "case": "row-408-kernel-stdlib-aux-KSA_PRINT_05",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8629,35 +8227,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_print05_ghost_seq.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_print05_ghost_seq.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -8699,7 +8274,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -8718,11 +8293,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "93c767a36be69fbb344eec505d113f8a448ea653ed66409941060e03c2fb52d5",
+      "inputs_sha256": "9c9f71194599e50536ef9b5c0f99e0c288334b748a3d6b6f52b4ff21ea6ba777",
       "limit_seconds": 120,
       "output_sha256": "7d8b64d9e567c3753a6a5724b674ac4eda94a0bdf845c8a21efc7c9edd0b3562",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  __retres = 0;",
        "  return __retres;",
@@ -8744,7 +8319,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "1b25902fa2a14858e7c5c360a0a2a74fe5eacb7287ed0d52bbe9896d15b54ede",
+      "inputs_sha256": "da207d1cd42d2854355a4f98a6d81d818f37da15f806dbe1b18215090b76da96",
       "limit_seconds": 120,
       "output_sha256": "ae78427ce5b8ee9db7ed59c4f13ed821cc3fb0a08eff3526dca62b679de38d46",
       "role": "control",
@@ -8757,7 +8332,7 @@
       "text": "frama-c ctl_print06_acsl_roundtrip.c -no-unicode -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -8776,7 +8351,7 @@
        }
       },
       "file": "exec_print06_acsl_roundtrip.c",
-      "inputs_sha256": "7d7f13862279dddf57313a9a51c5ab21da880aa47a74ac531e91413f110fb954"
+      "inputs_sha256": "0c8043e33e484c22220b079fb013181a644225a5980940c3634623973935f4a7"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -8818,7 +8393,7 @@
       "files": [
        "bug_print06_acsl_roundtrip.c"
       ],
-      "inputs_sha256": "93c767a36be69fbb344eec505d113f8a448ea653ed66409941060e03c2fb52d5",
+      "inputs_sha256": "9c9f71194599e50536ef9b5c0f99e0c288334b748a3d6b6f52b4ff21ea6ba777",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -8848,7 +8423,7 @@
       "files": [
        "ctl_print06_acsl_roundtrip.c"
       ],
-      "inputs_sha256": "1b25902fa2a14858e7c5c360a0a2a74fe5eacb7287ed0d52bbe9896d15b54ede",
+      "inputs_sha256": "da207d1cd42d2854355a4f98a6d81d818f37da15f806dbe1b18215090b76da96",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -8876,7 +8451,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_print06_acsl_roundtrip.c",
-      "inputs_sha256": "7d7f13862279dddf57313a9a51c5ab21da880aa47a74ac531e91413f110fb954"
+      "inputs_sha256": "0c8043e33e484c22220b079fb013181a644225a5980940c3634623973935f4a7"
      }
     ],
     "oracle": null,
@@ -8891,7 +8466,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8900,7 +8475,7 @@
     },
     {
      "case": "row-409-kernel-stdlib-aux-KSA_PRINT_06",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -8927,35 +8502,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_print06_acsl_roundtrip.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_print06_acsl_roundtrip.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -8999,7 +8551,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -9013,11 +8565,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "844b6bac3adc4db5b6e1d88e173c5d0cc12d9f212b272a0b48b2655b73aa5434",
+      "inputs_sha256": "3bc49326c26e2f251a8b6b2175724b1fc933f0277eec8bf2d37b6f08932db81e",
       "limit_seconds": 120,
       "output_sha256": "e0833f68765626cf6d086c12fd06aafd239fe6b44292e5a8874c24447e39019f",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    43 Considered valid",
        "    75 Total",
@@ -9034,11 +8586,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "3c8760cf36ad0eee9b109d78eda2331756405085caf4731b00b31dbc8c5a181a",
+      "inputs_sha256": "3b0efedc2c3985cf7daa1c3d2ebffe4156cda3f919c5132224dba224c8281ac7",
       "limit_seconds": 120,
       "output_sha256": "291b8d3f4d413ba468b2d312c0998397136e1e2c651e9329e2c40240e217ecff",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    39 Considered valid",
        "    63 Total",
@@ -9047,7 +8599,7 @@
       "text": "frama-c ctl_var01_scanf_scanset.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -9066,7 +8618,7 @@
        }
       },
       "file": "exec_var01_scanf_scanset.c",
-      "inputs_sha256": "470de0e1174cdcce7994916ab613c3b6964494d99159f29b865a5df4d666e1f4"
+      "inputs_sha256": "46e74659d6b70cb7ffb883feb92f5d4989a76e01e2523e1635a581dbe5892d52"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -9105,7 +8657,7 @@
       "files": [
        "bug_var01_scanf_scanset.c"
       ],
-      "inputs_sha256": "844b6bac3adc4db5b6e1d88e173c5d0cc12d9f212b272a0b48b2655b73aa5434",
+      "inputs_sha256": "3bc49326c26e2f251a8b6b2175724b1fc933f0277eec8bf2d37b6f08932db81e",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -9132,7 +8684,7 @@
       "files": [
        "ctl_var01_scanf_scanset.c"
       ],
-      "inputs_sha256": "3c8760cf36ad0eee9b109d78eda2331756405085caf4731b00b31dbc8c5a181a",
+      "inputs_sha256": "3b0efedc2c3985cf7daa1c3d2ebffe4156cda3f919c5132224dba224c8281ac7",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -9160,7 +8712,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_var01_scanf_scanset.c",
-      "inputs_sha256": "470de0e1174cdcce7994916ab613c3b6964494d99159f29b865a5df4d666e1f4"
+      "inputs_sha256": "46e74659d6b70cb7ffb883feb92f5d4989a76e01e2523e1635a581dbe5892d52"
      }
     ],
     "oracle": null,
@@ -9175,7 +8727,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9184,7 +8736,7 @@
     },
     {
      "case": "row-410-kernel-stdlib-aux-KSA_VAR_01",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9211,35 +8763,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_var01_scanf_scanset.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_var01_scanf_scanset.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -9284,7 +8813,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -9298,11 +8827,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "188e0dab0cf0e09552fb039c9a7fcf57fe45f3f26376536c529e4f7b5441e0bd",
+      "inputs_sha256": "de25e9539671efed2d9ff2e804adb3d05e1a649bff0103e3b37a3226ee7343e4",
       "limit_seconds": 120,
       "output_sha256": "695882b622efdddf8258c5d8bbcfc959084655d876287a396c6243f9888103db",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    40 Considered valid",
        "    66 Total",
@@ -9319,11 +8848,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "16d5639ad9dae79a3e4de405c08be4de53b23073f368cd6ddf2bd242708f1763",
+      "inputs_sha256": "393aa6ec2a8412e1baac71276fec6688c4494e7e6a8d19e304081e06639695b6",
       "limit_seconds": 120,
       "output_sha256": "1b638bcce3df985e4f398d3729fb0b0d2a5a0aaa0c7b06065d80b32074e64eec",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    37 Considered valid",
        "    59 Total",
@@ -9332,7 +8861,7 @@
       "text": "frama-c ctl_var02_static_string_mut.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -9351,7 +8880,7 @@
        }
       },
       "file": "exec_var02_static_string_mut.c",
-      "inputs_sha256": "4700427e75de03c3c823fca9b50fe51f875500007ed45797fd512dbb69d1d8ff"
+      "inputs_sha256": "763ed5b77333e9413c5490202d5326046f586c3c093ed9692628adaafb94a262"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -9390,7 +8919,7 @@
       "files": [
        "bug_var02_static_string_mut.c"
       ],
-      "inputs_sha256": "188e0dab0cf0e09552fb039c9a7fcf57fe45f3f26376536c529e4f7b5441e0bd",
+      "inputs_sha256": "de25e9539671efed2d9ff2e804adb3d05e1a649bff0103e3b37a3226ee7343e4",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -9417,7 +8946,7 @@
       "files": [
        "ctl_var02_static_string_mut.c"
       ],
-      "inputs_sha256": "16d5639ad9dae79a3e4de405c08be4de53b23073f368cd6ddf2bd242708f1763",
+      "inputs_sha256": "393aa6ec2a8412e1baac71276fec6688c4494e7e6a8d19e304081e06639695b6",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -9445,7 +8974,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_var02_static_string_mut.c",
-      "inputs_sha256": "4700427e75de03c3c823fca9b50fe51f875500007ed45797fd512dbb69d1d8ff"
+      "inputs_sha256": "763ed5b77333e9413c5490202d5326046f586c3c093ed9692628adaafb94a262"
      }
     ],
     "oracle": null,
@@ -9460,7 +8989,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9469,7 +8998,7 @@
     },
     {
      "case": "row-411-kernel-stdlib-aux-KSA_VAR_02",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9496,35 +9025,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_var02_static_string_mut.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_var02_static_string_mut.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -9569,7 +9075,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -9583,11 +9089,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "075d4cc8832df6ccad7969c82903a8a20a0232d92ef7d2f707055e0094862c1a",
+      "inputs_sha256": "68c4927fc519e987f5791079601071661f2e288ed8ae406a49b58666d568fa16",
       "limit_seconds": 120,
       "output_sha256": "cbd4e49c4ecb5dedb4bea4efced02ff4110658dd45eb64d9418165255dabeaa6",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    39 Considered valid",
        "    63 Total",
@@ -9604,7 +9110,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "57b14db8855cf8f27e2b3402eda9b0df81c602df1283f7d38d3565f89b3815e0",
+      "inputs_sha256": "1986a01472fed8a8e564950172f35bf66f02359adca3b36b421cbdae873f3349",
       "limit_seconds": 120,
       "output_sha256": "eafe45db7089b21bd66b4b48dbf6989af88e5083a50937c94ced818901b3cabd",
       "role": "reproducer",
@@ -9625,11 +9131,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "6f9153bf96e5c4b036510cdaafe602ec3b534f6bafe541135548edd254c13e3e",
+      "inputs_sha256": "8f42709aa4d5f1d2c320f4ebc428e62e02df320a71552e5c6d5d6f504abf5be2",
       "limit_seconds": 120,
       "output_sha256": "01f2c76f7adc4090a46163a21e3e485051bcc774d18ab4d96d989374a7778044",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    42 Considered valid",
        "    71 Total",
@@ -9638,7 +9144,7 @@
       "text": "frama-c ctl_var03_negprec_uninit.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -9657,7 +9163,7 @@
        }
       },
       "file": "exec_var03_negprec_uninit.c",
-      "inputs_sha256": "4ff9e25c046d1d0723ddbf3ad5fa59644feb573951adc0a75e38a21e34b8e457"
+      "inputs_sha256": "8288c11ecc828750a905a7f4d4dc0e6d809e2c1d15eeaab43070405b2e894fdf"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -9696,7 +9202,7 @@
       "files": [
        "bug_var03_negprec_uninit.c"
       ],
-      "inputs_sha256": "075d4cc8832df6ccad7969c82903a8a20a0232d92ef7d2f707055e0094862c1a",
+      "inputs_sha256": "68c4927fc519e987f5791079601071661f2e288ed8ae406a49b58666d568fa16",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -9721,7 +9227,7 @@
       "files": [
        "bug_var03_negprec_alarm.c"
       ],
-      "inputs_sha256": "57b14db8855cf8f27e2b3402eda9b0df81c602df1283f7d38d3565f89b3815e0",
+      "inputs_sha256": "1986a01472fed8a8e564950172f35bf66f02359adca3b36b421cbdae873f3349",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -9748,7 +9254,7 @@
       "files": [
        "ctl_var03_negprec_uninit.c"
       ],
-      "inputs_sha256": "6f9153bf96e5c4b036510cdaafe602ec3b534f6bafe541135548edd254c13e3e",
+      "inputs_sha256": "8f42709aa4d5f1d2c320f4ebc428e62e02df320a71552e5c6d5d6f504abf5be2",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -9776,7 +9282,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_var03_negprec_uninit.c",
-      "inputs_sha256": "4ff9e25c046d1d0723ddbf3ad5fa59644feb573951adc0a75e38a21e34b8e457"
+      "inputs_sha256": "8288c11ecc828750a905a7f4d4dc0e6d809e2c1d15eeaab43070405b2e894fdf"
      }
     ],
     "oracle": null,
@@ -9791,7 +9297,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9800,7 +9306,7 @@
     },
     {
      "case": "row-412-kernel-stdlib-aux-KSA_VAR_03",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -9827,46 +9333,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_var03_negprec_alarm.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_var03_negprec_uninit.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_var03_negprec_uninit.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -9899,23 +9371,37 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row commits no expected output for: frama-c bug_var04_wchar_hang.c -print",
-   "evidence_state": "no-committed-expected-output",
-   "evidence_tier": null,
+   "classification": {
+    "cases": [
+     "row-413-kernel-stdlib-aux-KSA_VAR_04"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [
+     "hang"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
       "checks": [
        {
-        "code": 124,
-        "kind": "exit_code",
+        "kind": "timeout",
         "met": true
+       },
+       {
+        "kind": "regex",
+        "met": true,
+        "pattern": "Parsing bug_var04_wchar_hang\\.c|timeout|TIMEOUT"
        }
       ],
       "exit_code": 124,
-      "inputs_sha256": "4bc6689e5bed40385e24155a8ccb67e4df2760181741abb8d77f7072346a0fae",
+      "inputs_sha256": "60dfc38e4c6c8fe80793c24892de64a8e9695e2e11e5377b987b4cd9c76a8418",
       "limit_seconds": 3,
       "output_sha256": "e26b21bf6d6c3c0cd4b503aed03f7f974772cf4c6a142cdc909faadf625a1aa9",
       "role": "reproducer",
@@ -9934,7 +9420,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "328b5869f216de0bf66d61386b934d3531874e6d6f31ac62b88ced871c713c8c",
+      "inputs_sha256": "83e5c3948e1267c85bb8cf3d259d569fe45a4a518852422086f8bc6f70de6f34",
       "limit_seconds": 120,
       "output_sha256": "fc53dbed56ab56554333e32b46fef34ce4daef5485a11fdcdc51a46eb76a3efb",
       "role": "control",
@@ -9947,7 +9433,7 @@
       "text": "frama-c ctl_var04_wchar_hang.c -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -9966,7 +9452,7 @@
        }
       },
       "file": "exec_var04_wchar_hang.c",
-      "inputs_sha256": "ab877853ca335e25f4d4f1a90b944b6a79e9c873e2d1e1fd28d42f620a52841b"
+      "inputs_sha256": "97f0d3e0a9785b82fc9372677423a7bd782c3fc10dfd7285ab00ef90ced56a90"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -9979,10 +9465,10 @@
     "verified": null
    },
    "id": "KSA_VAR_04",
-   "impact": null,
+   "impact": "hang",
    "issue": 413,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
@@ -9993,8 +9479,11 @@
       ],
       "checks": [
        {
-        "code": 124,
-        "kind": "exit_code"
+        "kind": "timeout"
+       },
+       {
+        "kind": "regex",
+        "pattern": "Parsing bug_var04_wchar_hang\\.c|timeout|TIMEOUT"
        }
       ],
       "copy_root": "diff/live",
@@ -10003,7 +9492,7 @@
       "files": [
        "bug_var04_wchar_hang.c"
       ],
-      "inputs_sha256": "4bc6689e5bed40385e24155a8ccb67e4df2760181741abb8d77f7072346a0fae",
+      "inputs_sha256": "60dfc38e4c6c8fe80793c24892de64a8e9695e2e11e5377b987b4cd9c76a8418",
       "kind": "cli",
       "limit_seconds": 3,
       "role": "reproducer",
@@ -10028,7 +9517,7 @@
       "files": [
        "ctl_var04_wchar_hang.c"
       ],
-      "inputs_sha256": "328b5869f216de0bf66d61386b934d3531874e6d6f31ac62b88ced871c713c8c",
+      "inputs_sha256": "83e5c3948e1267c85bb8cf3d259d569fe45a4a518852422086f8bc6f70de6f34",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -10056,7 +9545,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_var04_wchar_hang.c",
-      "inputs_sha256": "ab877853ca335e25f4d4f1a90b944b6a79e9c873e2d1e1fd28d42f620a52841b"
+      "inputs_sha256": "97f0d3e0a9785b82fc9372677423a7bd782c3fc10dfd7285ab00ef90ced56a90"
      }
     ],
     "oracle": null,
@@ -10071,12 +9560,21 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "ledger-reproducer",
      "status": "ran"
+    },
+    {
+     "case": "row-413-kernel-stdlib-aux-KSA_VAR_04",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
     },
     {
      "date": "2026-12-15",
@@ -10098,33 +9596,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [],
-     "files": [
-      "bug_var04_wchar_hang.c"
-     ],
-     "without_an_end": 1
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_var04_wchar_hang.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -10166,7 +9643,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -10180,7 +9657,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "a5644ea72ab2e627b5705f38100f12ef677eb08a922a541dacc397b59d8a6e7e",
+      "inputs_sha256": "67d6cefe2d387d54f4d9840190e69f77a1c251b89afc58391d40954d2494fedb",
       "limit_seconds": 120,
       "output_sha256": "05407db0358f1af53d707666be71d3e79b049fe5746a97fce889deb50a5b979d",
       "role": "reproducer",
@@ -10201,11 +9678,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "a908834a2e4899a02efb50845cdf9859cb298d137efd748daed3ab41d332b3aa",
+      "inputs_sha256": "605b41add0330deb47d8b545294a17afeb48f704f6812621b05352aa76839368",
       "limit_seconds": 120,
       "output_sha256": "02a92a3821ec0dff17c894c822309e9d4c3b08810fe2b5e649fa73328a6bcc61",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "     1 Completely validated",
        "     1 Total",
@@ -10214,7 +9691,7 @@
       "text": "frama-c ctl_var05_vastart_ghost.c -eva -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -10233,7 +9710,7 @@
        }
       },
       "file": "exec_var05_vastart_ghost.c",
-      "inputs_sha256": "54b8d51522b7f1cd282e8750eaeade27fc932abca3acf35a1b6fa0abd72e2f73"
+      "inputs_sha256": "179c271c5d56381596411132f01ca4270915948fdff77abbeb5e474d1dd78f40"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -10272,7 +9749,7 @@
       "files": [
        "bug_var05_vastart_ghost.c"
       ],
-      "inputs_sha256": "a5644ea72ab2e627b5705f38100f12ef677eb08a922a541dacc397b59d8a6e7e",
+      "inputs_sha256": "67d6cefe2d387d54f4d9840190e69f77a1c251b89afc58391d40954d2494fedb",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -10299,7 +9776,7 @@
       "files": [
        "ctl_var05_vastart_ghost.c"
       ],
-      "inputs_sha256": "a908834a2e4899a02efb50845cdf9859cb298d137efd748daed3ab41d332b3aa",
+      "inputs_sha256": "605b41add0330deb47d8b545294a17afeb48f704f6812621b05352aa76839368",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -10327,7 +9804,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_var05_vastart_ghost.c",
-      "inputs_sha256": "54b8d51522b7f1cd282e8750eaeade27fc932abca3acf35a1b6fa0abd72e2f73"
+      "inputs_sha256": "179c271c5d56381596411132f01ca4270915948fdff77abbeb5e474d1dd78f40"
      }
     ],
     "oracle": null,
@@ -10342,7 +9819,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -10351,7 +9828,7 @@
     },
     {
      "case": "row-414-kernel-stdlib-aux-KSA_VAR_05",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -10378,35 +9855,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_var05_vastart_ghost.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_var05_vastart_ghost.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -10451,7 +9905,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -10465,11 +9919,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "64d6689ba4f7a89ab586c176bf48f5f1aadf7dbf85b110d718dfcd70f4ffaaed",
+      "inputs_sha256": "97be6ea6b56ff7cce76e3f221f4cf1a2e7181a4e32d83197e18927b104011cf5",
       "limit_seconds": 120,
-      "output_sha256": "90ae6c6158246095264af9960b7121d31ae807b9543f6d4958f20c7ac8989179",
+      "output_sha256": "1775399a529a024b731e8513479d689878a17afa7b47ccd8cb0fc5088e0e1a3f",
       "role": "reproducer",
-      "seconds": 2.7,
+      "seconds": 2.8,
       "tail": [
        "     4 To be validated",
        "    68 Total",
@@ -10486,11 +9940,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "de75b4ce3b70f30cc1bf75fd4d98f703c3a4f72c78578be73925cb1eac68e082",
+      "inputs_sha256": "1b7f2edd878b93d3355edb7ac0b279213e2fe5b0bce1c9e8652cfec8b3828523",
       "limit_seconds": 120,
-      "output_sha256": "0ac7f13aa8e6cb4d876e8b27f04f40dacb193cbb8ca3358dad90cc0f1c7bb052",
+      "output_sha256": "a2feb233571d16dc29d5e8def9c5e78bf35d4ee755e09b4269ffd82415a4e1c5",
       "role": "control",
-      "seconds": 2.7,
+      "seconds": 2.8,
       "tail": [
        "     3 To be validated",
        "    68 Total",
@@ -10499,7 +9953,7 @@
       "text": "frama-c ctl_var06_zd_funptr.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -10518,7 +9972,7 @@
        }
       },
       "file": "exec_var06_zd_funptr.c",
-      "inputs_sha256": "2430446e922fe6dad3b72e4eaf67e3db3f1e18f02ef265d14742f31d82d77ac6"
+      "inputs_sha256": "670da387d7d54e3713dae4e0047769f5633527ec10857fbe8cf7cf5b2ecd2b53"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -10561,7 +10015,7 @@
       "files": [
        "bug_var06_zd_funptr.c"
       ],
-      "inputs_sha256": "64d6689ba4f7a89ab586c176bf48f5f1aadf7dbf85b110d718dfcd70f4ffaaed",
+      "inputs_sha256": "97be6ea6b56ff7cce76e3f221f4cf1a2e7181a4e32d83197e18927b104011cf5",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "reproducer",
@@ -10592,7 +10046,7 @@
       "files": [
        "ctl_var06_zd_funptr.c"
       ],
-      "inputs_sha256": "de75b4ce3b70f30cc1bf75fd4d98f703c3a4f72c78578be73925cb1eac68e082",
+      "inputs_sha256": "1b7f2edd878b93d3355edb7ac0b279213e2fe5b0bce1c9e8652cfec8b3828523",
       "kind": "cli",
       "limit_seconds": 120,
       "role": "control",
@@ -10620,7 +10074,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_var06_zd_funptr.c",
-      "inputs_sha256": "2430446e922fe6dad3b72e4eaf67e3db3f1e18f02ef265d14742f31d82d77ac6"
+      "inputs_sha256": "670da387d7d54e3713dae4e0047769f5633527ec10857fbe8cf7cf5b2ecd2b53"
      }
     ],
     "oracle": null,
@@ -10635,7 +10089,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -10644,7 +10098,7 @@
     },
     {
      "case": "row-415-kernel-stdlib-aux-KSA_VAR_06",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -10671,35 +10125,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_var06_zd_funptr.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_var06_zd_funptr.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -10724,23 +10155,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from kernel-stdlib-aux-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "kernel-stdlib-aux-verified",
  "stage_script": {
-  "calls_given_to_a_row": 71,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 131,
-   "names no source file": 5
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 202,
   "calls_recorded": 207,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 1,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-15",

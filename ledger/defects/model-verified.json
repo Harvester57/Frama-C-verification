@@ -93,7 +93,7 @@
    "id": "bug_lmap_add_binding_exact_multibase",
    "impact": null,
    "issue": 14,
-   "issue_source": "issue-body",
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -172,7 +172,7 @@
    "id": "bug_lmap_bitwise_add_binding_loc_exact_imprecise",
    "impact": null,
    "issue": 15,
-   "issue_source": "issue-body",
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -325,7 +325,7 @@
    "id": "bug_lmap_bitwise_is_included_fast_path",
    "impact": null,
    "issue": 13,
-   "issue_source": "issue-body",
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -404,7 +404,7 @@
    "id": "bug_lmap_merge_into_top",
    "impact": null,
    "issue": 16,
-   "issue_source": "issue-body",
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -562,7 +562,7 @@
    "id": "bug_lmap_paste_size0_garbled_dst",
    "impact": null,
    "issue": 17,
-   "issue_source": "issue-body",
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -715,7 +715,7 @@
    "id": "bug_locations_overlaps_partial_prefix",
    "impact": null,
    "issue": 12,
-   "issue_source": "issue-body",
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],

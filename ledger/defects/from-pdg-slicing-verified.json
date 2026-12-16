@@ -18,7 +18,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -76,7 +76,7 @@
       "text": "frama-c ctl_fps01.c -main f -deps"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -206,7 +206,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -215,7 +215,7 @@
     },
     {
      "case": "row-311-from-pdg-slicing-FPS-01",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -242,35 +242,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps01.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps01.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "From local array CompoundInit overwrites explicit initializers with Deps.bottom (\\result FROM \\nothing)",
    "upstream": {
     "github_labels": [
@@ -308,7 +285,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -371,7 +348,7 @@
       "text": "frama-c ctl_fps02.c -deps"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -467,7 +444,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -476,7 +453,7 @@
     },
     {
      "case": "row-312-from-pdg-slicing-FPS-02",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -503,35 +480,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps02.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps02.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "From prototype assigns clobbers overlapping clauses via sequential strong updates (drops a)",
    "upstream": {
     "github_labels": [
@@ -569,7 +523,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -632,7 +586,7 @@
       "text": "frama-c ctl_fps03.c -deps"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -730,7 +684,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -739,7 +693,7 @@
     },
     {
      "case": "row-313-from-pdg-slicing-FPS-03",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -766,35 +720,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps03.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps03.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "From -deps drops recursive dependency y on 0-alarm unrolled recursion",
    "upstream": {
     "github_labels": [
@@ -832,7 +763,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -890,7 +821,7 @@
       "text": "frama-c ctl_fps04.c -deps"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -982,7 +913,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -991,7 +922,7 @@
     },
     {
      "case": "row-314-from-pdg-slicing-FPS-04",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1018,35 +949,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps04.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps04.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "From ignores volatile on strong update (\\result FROM \\nothing)",
    "upstream": {
     "github_labels": [
@@ -1084,7 +992,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1152,7 +1060,7 @@
       "text": "frama-c ctl_fps05.c -calldeps"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -1252,7 +1160,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1261,7 +1169,7 @@
     },
     {
      "case": "row-315-from-pdg-slicing-FPS-05",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1288,35 +1196,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps05.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps05.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "From -calldeps merges indirect calls per callsite, leaking dead callee formals p1 and q2",
    "upstream": {
     "github_labels": [
@@ -1354,7 +1239,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1382,7 +1267,7 @@
       "limit_seconds": 300,
       "output_sha256": "15916a5cf6c87c5bb60d72a01b63927d53e74946efedac6dbc236ace605fdc7a",
       "role": "reproducer",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  if (! cond) y = 1;",
        "  return y;",
@@ -1417,7 +1302,7 @@
       "text": "frama-c ctl_fps06.c -main f -slice-return f -then-on Slicing export -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -1559,7 +1444,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1568,7 +1453,7 @@
     },
     {
      "case": "row-316-from-pdg-slicing-FPS-06",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1595,35 +1480,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps06.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps06.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "PDG PdgPostdom.preds drops outer-loop entry on nested loops; -slice-return deletes if(cond) and returns 1 instead of 0",
    "upstream": {
     "github_labels": [
@@ -1661,7 +1523,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -1689,7 +1551,7 @@
       "limit_seconds": 300,
       "output_sha256": "560576e74369e907ff74d16cc688517b066b40785f5d09b58516feb8768af050",
       "role": "reproducer",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  __retres = a[1];",
        "  return __retres;",
@@ -1715,7 +1577,7 @@
       "limit_seconds": 300,
       "output_sha256": "52e26ca97b7b2ea8562abed2189953719349440104eab0b29cddff1b72066a63",
       "role": "control",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  __retres = a[1];",
        "  return __retres;",
@@ -1724,7 +1586,7 @@
       "text": "frama-c ctl_fps07.c -slice-return main -then-on Slicing export -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -1862,7 +1724,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1871,7 +1733,7 @@
     },
     {
      "case": "row-317-from-pdg-slicing-FPS-07",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1898,35 +1760,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps07.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps07.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "PDG process_init ignores implicit zero-init in partial array CompoundInit; -slice-return drops initializer (UB)",
    "upstream": {
     "github_labels": [
@@ -1964,7 +1803,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2018,7 +1857,7 @@
       "limit_seconds": 300,
       "output_sha256": "edd1874e59897c1dd101482bc06ef85bf55a1116ca24de084130fd0b48d21260",
       "role": "control",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  if (c) f_slice_1();",
        "  return;",
@@ -2027,7 +1866,7 @@
       "text": "frama-c ctl_fps08.c -main caller -slice-assert f -then-on Slicing export -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -2135,7 +1974,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2144,7 +1983,7 @@
     },
     {
      "case": "row-318-from-pdg-slicing-FPS-08",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2171,35 +2010,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps08.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps08.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "PDG indirect-call CallCtrl drops func_dpds and VarDecl; -slice-assert emits (*p)() with undeclared p",
    "upstream": {
     "github_labels": [
@@ -2237,7 +2053,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2300,7 +2116,7 @@
       "text": "frama-c ctl_fps09.c -pdg -fct-pdg ext"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -2400,7 +2216,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2409,7 +2225,7 @@
     },
     {
      "case": "row-319-from-pdg-slicing-FPS-09",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2436,35 +2252,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps09.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps09.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "PDG finalize_pdg for spec-only functions resolves \\result in post-assigns state, dropping In(g)",
    "upstream": {
     "github_labels": [
@@ -2494,8 +2287,8 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "FPS-10",
@@ -2604,35 +2397,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps10.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps10.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "PDG Sets.find_location_nodes_at_stmt ~before:false reads entry stmt.succs on Block, missing writes inside block",
    "upstream": {
     "github_labels": [
@@ -2661,8 +2431,8 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "FPS-11",
@@ -2767,35 +2537,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps11.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps11.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "PdgIndex.Signature.merge crashes (Assert_failure) when implicit_inputs <> [] in merge_slices",
    "upstream": {
     "github_labels": [
@@ -2832,7 +2579,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -2855,7 +2602,7 @@
       "limit_seconds": 300,
       "output_sha256": "0468748bf196654234bc2d1571df4d2118474e621af2289eeaf5963145fc74a7",
       "role": "reproducer",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  tmp_0 = (*fp)(10,y);",
        "  return tmp_0;",
@@ -2881,7 +2628,7 @@
       "limit_seconds": 300,
       "output_sha256": "e54400378fa74bf17df6da5e921b1602e2aee551ff4d7bdd6a8f0bcbe433444a",
       "role": "control",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  tmp_0 = (*fp)(10,y);",
        "  return tmp_0;",
@@ -2890,7 +2637,7 @@
       "text": "frama-c ctl_fps12.c -sparecode-analysis -then-last -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -2986,7 +2733,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2995,7 +2742,7 @@
     },
     {
      "case": "row-322-from-pdg-slicing-FPS-12",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3022,35 +2769,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps12.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps12.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Sparecode mutates signature of address-taken function f(int a, int b) to f(int a)",
    "upstream": {
     "github_labels": [
@@ -3088,7 +2812,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3116,7 +2840,7 @@
       "limit_seconds": 300,
       "output_sha256": "c6eb475ef3c17ab5de45c466718582289a3782f0c1d90b43ec151d12cd1adbcf",
       "role": "reproducer",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  x = 0;",
        "  return x;",
@@ -3147,7 +2871,7 @@
       "limit_seconds": 300,
       "output_sha256": "eaec88f1c62be64fb87e42e3c24c819b5a7363555d9fdb294b23dd75cfa9afbf",
       "role": "control",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  x = 0;",
        "  return x;",
@@ -3156,7 +2880,7 @@
       "text": "frama-c ctl_fps13.c -no-unicode -sparecode-analysis -then-last -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -3263,7 +2987,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3272,7 +2996,7 @@
     },
     {
      "case": "row-323-from-pdg-slicing-FPS-13",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3299,35 +3023,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps13.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps13.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Sparecode ignores -sparecode-no-annot: deletes x = 5 while keeping assert x == 5",
    "upstream": {
     "github_labels": [
@@ -3365,7 +3066,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -3393,7 +3094,7 @@
       "limit_seconds": 300,
       "output_sha256": "579bc93ddf2b7af666811e8e52cac67e5c86a0194307c349be9a2a0e1e6f853f",
       "role": "reproducer",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  int r = f_slice_1();",
        "  return r;",
@@ -3433,7 +3134,7 @@
       "text": "frama-c ctl_fps14.c -no-unicode -no-slice-callers -slice-return main -slice-assert f -then-on Slicing export -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -3549,7 +3250,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3558,7 +3259,7 @@
     },
     {
      "case": "row-324-from-pdg-slicing-FPS-14",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3585,35 +3286,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps14.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps14.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Slicing apply_change_call filters InImpl via C-only Inout, deleting g = 42 while keeping assert g == 42",
    "upstream": {
     "github_labels": [
@@ -3650,10 +3328,10 @@
     "impacts": [],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_fps15.c -slice-rd x -then-on Slicing export -print",
-   "evidence_state": "met-only-by-absence",
-   "evidence_tier": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; 1 other reproducer of the row was not run; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
@@ -3664,17 +3342,22 @@
         "met": true
        },
        {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "void main(void)"
+       },
+       {
         "kind": "stdout_not_contains",
         "met": true,
         "text": "x = 42;"
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "f0a562ae2e11435451124139e218ee9d8165ef2274f428c6bddb03f49fc450bd",
+      "inputs_sha256": "d2237aab67b6c1bfcdfe1b201974ef103286689f9f09d1f1d4028124a51e2408",
       "limit_seconds": 300,
       "output_sha256": "b907e27442bd6313c5545ee83c79b1b4339d1fc0add59dc12b2611361d177dda",
       "role": "reproducer",
-      "seconds": 0.4,
+      "seconds": 0.3,
       "tail": [
        "{",
        "  return;",
@@ -3700,7 +3383,7 @@
       "limit_seconds": 300,
       "output_sha256": "e0d8a84e900e4cc37ce930a5a54e284670cc2ccd58b19f238ba23a3a548328df",
       "role": "control",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  int y = x;",
        "  return;",
@@ -3709,7 +3392,7 @@
       "text": "frama-c ctl_fps15.c -slice-rd x -then-on Slicing export -print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -3743,6 +3426,10 @@
         "kind": "exit"
        },
        {
+        "kind": "stdout_contains",
+        "text": "void main(void)"
+       },
+       {
         "kind": "stdout_not_contains",
         "text": "x = 42;"
        }
@@ -3753,7 +3440,7 @@
       "files": [
        "bug_fps15.c"
       ],
-      "inputs_sha256": "f0a562ae2e11435451124139e218ee9d8165ef2274f428c6bddb03f49fc450bd",
+      "inputs_sha256": "d2237aab67b6c1bfcdfe1b201974ef103286689f9f09d1f1d4028124a51e2408",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -3841,7 +3528,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3850,7 +3537,7 @@
     },
     {
      "case": "row-325-from-pdg-slicing-FPS-15",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3877,35 +3564,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 2,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps15.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps15.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Slicing -slice-rd misses return x and Slicing.Api.Mark.is_data/is_addr are swapped",
    "upstream": {
     "github_labels": [
@@ -3942,10 +3606,10 @@
     "impacts": [],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_fps16.c -impact-annot main -impact-print",
-   "evidence_state": "met-only-by-absence",
-   "evidence_tier": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
@@ -3956,13 +3620,23 @@
         "met": true
        },
        {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "[impact] impacted statements of stmt(s) 6 are:"
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "callee();"
+       },
+       {
         "kind": "stdout_not_contains",
         "met": true,
         "text": "G = 1;"
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "4a506d9117319d7bef19bb4256049fb842b87930888150813ea55ee9a8fcc8c1",
+      "inputs_sha256": "542da993e10f84cd5b53b0408d810984c7f37490aef06849604dfa77b89514ab",
       "limit_seconds": 300,
       "output_sha256": "c065b9e3bff15dc7d543096f6f25697020e0f1da87d82d8130ef7766142eabce",
       "role": "reproducer",
@@ -4001,7 +3675,7 @@
       "text": "frama-c ctl_fps16.c -impact-annot main -impact-print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -4033,6 +3707,14 @@
         "kind": "exit"
        },
        {
+        "kind": "stdout_contains",
+        "text": "[impact] impacted statements of stmt(s) 6 are:"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "callee();"
+       },
+       {
         "kind": "stdout_not_contains",
         "text": "G = 1;"
        }
@@ -4043,7 +3725,7 @@
       "files": [
        "bug_fps16.c"
       ],
-      "inputs_sha256": "4a506d9117319d7bef19bb4256049fb842b87930888150813ea55ee9a8fcc8c1",
+      "inputs_sha256": "542da993e10f84cd5b53b0408d810984c7f37490aef06849604dfa77b89514ab",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -4097,7 +3779,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4106,7 +3788,7 @@
     },
     {
      "case": "row-326-from-pdg-slicing-FPS-16",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4133,35 +3815,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps16.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps16.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Impact filter unconditionally drops callee InCtrl entry node, missing G = 1 inside if(x) callee()",
    "upstream": {
     "github_labels": [
@@ -4198,10 +3857,10 @@
     "impacts": [],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "the checks its reproducer commits are all on what the output must not contain, and an output that says nothing meets them too: frama-c bug_fps17.c -impact-annot main -impact-print",
-   "evidence_state": "met-only-by-absence",
-   "evidence_tier": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
    "executed_run": {
     "commands": [
      {
@@ -4212,13 +3871,23 @@
         "met": true
        },
        {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "[impact] impacted statements of stmt(s) 6 are:"
+       },
+       {
+        "kind": "stdout_contains",
+        "met": true,
+        "text": "[impact] analysis done"
+       },
+       {
         "kind": "stdout_not_contains",
         "met": true,
         "text": "x = G;"
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "7670f985d2cbd080e51b1926095d2865e690726c95bf887dc912fd9ca287384f",
+      "inputs_sha256": "2cdfa49a476e282fb93526c3a0947460fdffd557159355a0270469f492d38906",
       "limit_seconds": 300,
       "output_sha256": "0b43b7757f5d47869940360ae5387e681cc5530cbd0dd09334076dc5766157f5",
       "role": "reproducer",
@@ -4257,7 +3926,7 @@
       "text": "frama-c ctl_fps17.c -impact-annot main -impact-print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -4289,6 +3958,14 @@
         "kind": "exit"
        },
        {
+        "kind": "stdout_contains",
+        "text": "[impact] impacted statements of stmt(s) 6 are:"
+       },
+       {
+        "kind": "stdout_contains",
+        "text": "[impact] analysis done"
+       },
+       {
         "kind": "stdout_not_contains",
         "text": "x = G;"
        }
@@ -4299,7 +3976,7 @@
       "files": [
        "bug_fps17.c"
       ],
-      "inputs_sha256": "7670f985d2cbd080e51b1926095d2865e690726c95bf887dc912fd9ca287384f",
+      "inputs_sha256": "2cdfa49a476e282fb93526c3a0947460fdffd557159355a0270469f492d38906",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -4353,7 +4030,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4362,7 +4039,7 @@
     },
     {
      "case": "row-327-from-pdg-slicing-FPS-17",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4389,35 +4066,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps17.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps17.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Impact misses downward InImpl propagation when no SigCallKey is impacted",
    "upstream": {
     "github_labels": [
@@ -4455,7 +4109,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4518,7 +4172,7 @@
       "text": "frama-c ctl_fps18.c -impact-annot leaf -impact-print"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -4618,7 +4272,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4627,7 +4281,7 @@
     },
     {
      "case": "row-328-from-pdg-slicing-FPS-18",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4654,35 +4308,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps18.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps18.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Impact add_to_do_aux overwrites cur.zone on indirect callsite, dropping ua = s.a",
    "upstream": {
     "github_labels": [
@@ -4720,7 +4351,7 @@
     "record": "ledger/package_runs.json"
    },
    "confirmed": true,
-   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
    "evidence_state": "met",
    "evidence_tier": "cli",
    "executed_run": {
@@ -4819,7 +4450,7 @@
       "text": "frama-c ctl_fps19.c -eva -eva-remove-redundant-alarms -report"
      }
     ],
-    "date": "2026-12-12",
+    "date": "2026-12-16",
     "exec": [
      {
       "configs": {
@@ -4994,7 +4625,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5003,7 +4634,7 @@
     },
     {
      "case": "row-329-from-pdg-slicing-FPS-19",
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5030,46 +4661,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps19.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps19_asm.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps19.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Scope Datascope (-eva-remove-redundant-alarms) ignores AAssert behavior guards and inline asm outputs, marking FALSE assertions Valid",
    "upstream": {
     "github_labels": [
@@ -5099,8 +4696,8 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
+   "evidence_note": "no reproducer of the row can be run as written: the command line loads a module built by the stage's script",
+   "evidence_state": "not-runnable-as-written",
    "evidence_tier": null,
    "executed_run": null,
    "id": "FPS-20",
@@ -5241,46 +4838,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps20.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "bug_fps20_bw.c"
-     ],
-     "without_an_end": 0
-    },
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "ctl_fps20.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Scope Zones drops CompoundInit defs and BackwardScope swallows Modif on non-Instr",
    "upstream": {
     "github_labels": [
@@ -5303,23 +4866,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from from-pdg-slicing-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "from-pdg-slicing-verified",
  "stage_script": {
-  "calls_given_to_a_row": 43,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 160,
-   "names no source file": 1
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 203,
   "calls_recorded": 204,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-14",

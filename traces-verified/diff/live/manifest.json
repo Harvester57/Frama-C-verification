@@ -408,6 +408,38 @@
         }
       ],
       "exec": []
+    },
+    {
+      "id": "traces_is_included_top_false",
+      "github_issue": 73,
+      "summary": "OCaml Eva__Traces_domain.D API-only (non-CLI)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "traces_unroll_open_join_corrupts_trace",
+      "github_issue": 74,
+      "summary": "OCaml Eva__Traces_domain.D API-only (non-CLI)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "traces_copy_edges_empty_exit_not_found",
+      "github_issue": 78,
+      "summary": "OCaml Eva__Traces_domain.D API-only (non-CLI)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "traces_top_loop_ops_crash",
+      "github_issue": 79,
+      "summary": "OCaml Eva__Traces_domain.D API-only (non-CLI)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
     }
   ]
 }

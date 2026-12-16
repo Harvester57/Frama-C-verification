@@ -102,6 +102,68 @@ manifest = "diff/live/manifest.json"
 manifest = "diff/live/manifest.json"
 common_flags = "eva"
 
+[stages.multidim-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.kernel-spec-verified]
+manifest = "diff/live/manifest.json"
+wp_common = "append"
+
+[stages.eva-glue-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.cil-transform-verified]
+manifest = "diff/live/manifest.json"
+wp_common = "append"
+
+[stages.traces-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.eval-transfer-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.engine-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.specialized-plugins-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.cil-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.multidim-glue-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.mthread-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.taint-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.eva-infra-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.numerors-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.wp-qed-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.eacsl-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.eacsl-ext-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.logic-eval-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.logic-eval-ext-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.rte-verified]
+manifest = "diff/live/manifest.json"
+
 # Read on 2026-12-13. The probe row of fval-verified carries no issue, no catalog row names it with
 # one, and no issue body names its id.
 [stages.fval-verified.issues.bug_fval_backward_cast]

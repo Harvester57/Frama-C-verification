@@ -10,39 +10,221 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-25-multidim-glue-bug_multidim_copy_loses_referers",
+     "row-25-multidim-bug_multidim_copy_loses_referers"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f9d5db08ffb18c607d34c70c267e2f73954bc916ebffce141ec4ee51b419a946",
+      "limit_seconds": 300,
+      "output_sha256": "d36ad83ddae0864a597d2f8781e6e67f98d583cd474aa0dc899f0d01c91c598d",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains multidim copy_loses_referers.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f3cb8b0d5a2fe8868c88c9685a6caec06cee36c270c0bac15d49d84b10c28ce8",
+      "limit_seconds": 300,
+      "output_sha256": "00575222d8c3bfe7d523c37b9d24f4ed30bb233b0cbedcd8edc267446ae53418",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva copy_loses_referers.c"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "9895a9fb4f39933528df9c908f175f34d18dee89cac24b6499ac63c2dc274ed8"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "9895a9fb4f39933528df9c908f175f34d18dee89cac24b6499ac63c2dc274ed8"
+       }
+      },
+      "file": "copy_loses_referers.c",
+      "inputs_sha256": "91af499c4a8f6cc943f60d05f1c4196f70d60e0fea8a3d1cf347cc9c2cb8cbf7"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_multidim_copy_loses_referers",
-   "impact": null,
+   "impact": "soundness",
    "issue": 25,
-   "issue_source": "issue-body",
-   "reachability": null,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "multidim",
+       "copy_loses_referers.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "./live/copy_loses_referers.c"
+       "copy_loses_referers.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "f9d5db08ffb18c607d34c70c267e2f73954bc916ebffce141ec4ee51b419a946",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "./live/copy_loses_referers.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains multidim copy_loses_referers.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "copy_loses_referers.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "copy_loses_referers.c"
+      ],
+      "inputs_sha256": "f3cb8b0d5a2fe8868c88c9685a6caec06cee36c270c0bac15d49d84b10c28ce8",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva copy_loses_referers.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "hit reached"
+       },
+       {
+        "kind": "contains",
+        "text": "end reached"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "copy_loses_referers.c",
+      "inputs_sha256": "91af499c4a8f6cc943f60d05f1c4196f70d60e0fea8a3d1cf347cc9c2cb8cbf7"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -52,6 +234,32 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-25-multidim-glue-bug_multidim_copy_loses_referers",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "case": "row-25-multidim-bug_multidim_copy_loses_referers",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -72,25 +280,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "copy_loses_referers.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Multidim copy drops referer links from copied array bounds, falsely marking t.a[3] == 7 and main as NON TERMINATING.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -118,39 +314,221 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-30-multidim-glue-bug_multidim_linearity_addrof",
+     "row-30-multidim-bug_multidim_linearity_addrof"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Frama_C_show_each_after"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "354c5b3d27ef59ad850a8a54f807f1ba899b86e6aac5e8447d2b0740ff36d11b",
+      "limit_seconds": 300,
+      "output_sha256": "9d8dd600f714286982e1abbaafef3a47191ed708071cbd2006c8c06167ebe143",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains multidim linearity_addrof.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_after: {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_x: {0}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "01e2d68813f0ef4f93d073fd2457205da8769eb407f1f38c417c4d641be8520d",
+      "limit_seconds": 300,
+      "output_sha256": "891d77bcf1a265af0df65205a92696fbf3b3c27dafa7b7b6856afbf951a05ad8",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva linearity_addrof.c"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "c8d063853930caa92f777290e7f66607e556e199e4dfda07b42c2550e5eacd48"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "c8d063853930caa92f777290e7f66607e556e199e4dfda07b42c2550e5eacd48"
+       }
+      },
+      "file": "linearity_addrof.c",
+      "inputs_sha256": "a2c5a4bdfa20790ef36d00c2e3c1731dc7f7229f4b09467e522bf63b00fa73a2"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_multidim_linearity_addrof",
-   "impact": null,
+   "impact": "soundness",
    "issue": 30,
-   "issue_source": "issue-body",
-   "reachability": null,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "multidim",
+       "linearity_addrof.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "text": "Frama_C_show_each_after"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "./live/linearity_addrof.c"
+       "linearity_addrof.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "354c5b3d27ef59ad850a8a54f807f1ba899b86e6aac5e8447d2b0740ff36d11b",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "./live/linearity_addrof.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains multidim linearity_addrof.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "linearity_addrof.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_after: {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_x: {0}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "linearity_addrof.c"
+      ],
+      "inputs_sha256": "01e2d68813f0ef4f93d073fd2457205da8769eb407f1f38c417c4d641be8520d",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva linearity_addrof.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "after reached"
+       },
+       {
+        "kind": "contains",
+        "text": "x 0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "linearity_addrof.c",
+      "inputs_sha256": "a2c5a4bdfa20790ef36d00c2e3c1731dc7f7229f4b09467e522bf63b00fa73a2"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -160,6 +538,32 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-30-multidim-glue-bug_multidim_linearity_addrof",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "case": "row-30-multidim-bug_multidim_linearity_addrof",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -180,25 +584,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "linearity_addrof.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Multidim linearity analysis misses index dependence inside &b[j] - &b[0], reducing main to bottom without alarms.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -226,39 +618,230 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-31-multidim-glue-bug_multidim_memexec_stale_bounds",
+     "row-31-multidim-bug_multidim_memexec_stale_bounds"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "13 statements reached (out of 15)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "bfbb19858dab16fc699a572d8dedb8e4ffe472b5626240840cd14a731c8f230a",
+      "limit_seconds": 300,
+      "output_sha256": "a562ff7ca2b2edf8623c9b8c1d06106ec22e9ca881e1258cb0654f7c2dab10db",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains multidim memexec_stale_bounds.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "15 statements reached (out of 15)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b06c3de9788570958226ee2433c3164c6f15fb327ad3b14fc3821a87f3a86634",
+      "limit_seconds": 300,
+      "output_sha256": "33ebd64c1c500e01894b2ba8124506f998e46b9647bb5778f41237f178d3687f",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva memexec_stale_bounds.c"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "4df0f47dc4f6273cd2d8b43784854fdb7abac79a1af6e17800a223e975366809"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "4df0f47dc4f6273cd2d8b43784854fdb7abac79a1af6e17800a223e975366809"
+       }
+      },
+      "file": "memexec_stale_bounds.c",
+      "inputs_sha256": "68f5f70d36305bb5909441adf9fb0bf70c4d7aee2a3ece903b63d5eac36ca818"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_multidim_memexec_stale_bounds",
-   "impact": null,
+   "impact": "soundness",
    "issue": 31,
-   "issue_source": "issue-body",
-   "reachability": null,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "multidim",
+       "memexec_stale_bounds.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "13 statements reached (out of 15)"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis"
+       },
+       {
+        "kind": "absent",
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "./live/memexec_stale_bounds.c"
+       "memexec_stale_bounds.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "bfbb19858dab16fc699a572d8dedb8e4ffe472b5626240840cd14a731c8f230a",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "./live/memexec_stale_bounds.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains multidim memexec_stale_bounds.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "memexec_stale_bounds.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "15 statements reached (out of 15)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "memexec_stale_bounds.c"
+      ],
+      "inputs_sha256": "b06c3de9788570958226ee2433c3164c6f15fb327ad3b14fc3821a87f3a86634",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva memexec_stale_bounds.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "hit reached"
+       },
+       {
+        "kind": "contains",
+        "text": "end reached"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "memexec_stale_bounds.c",
+      "inputs_sha256": "68f5f70d36305bb5909441adf9fb0bf70c4d7aee2a3ece903b63d5eac36ca818"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -268,6 +851,32 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-31-multidim-glue-bug_multidim_memexec_stale_bounds",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "case": "row-31-multidim-bug_multidim_memexec_stale_bounds",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -288,25 +897,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "memexec_stale_bounds.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Multidim memexec cache replays stale array bounds after inc() modifies g, falsely marking a[3] == 7 unreachable.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -335,11 +932,81 @@
     }
    },
    "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 4,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "This type of array index expression is not supported"
+       }
+      ],
+      "exit_code": 4,
+      "inputs_sha256": "a54d99fbe25ce68cd5b932d2654d926673504c52b17037b171f56f1fe05935a2",
+      "limit_seconds": 300,
+      "output_sha256": "37e8302401478c9fbcc28bdc944453ad49f374fd599c19072cd1e071544396bd",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains multidim oracle_addrof_crash.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "415616742dbe3c1ac3c2511c891fb27c3657fe4ff5999315b6071cf9a977c7ad",
+      "limit_seconds": 300,
+      "output_sha256": "59b435534e76dc096819de2839b1e826435c42b88f195e16e529da0f85f70e4a",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva oracle_addrof_crash.c"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_multidim_oracle_addrof_crash",
    "impact": null,
    "issue": null,
@@ -348,20 +1015,70 @@
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "multidim",
+       "oracle_addrof_crash.c"
+      ],
+      "checks": [
+       {
+        "expect": 4,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "This type of array index expression is not supported"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "./live/oracle_addrof_crash.c"
+       "oracle_addrof_crash.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "a54d99fbe25ce68cd5b932d2654d926673504c52b17037b171f56f1fe05935a2",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "./live/oracle_addrof_crash.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains multidim oracle_addrof_crash.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "oracle_addrof_crash.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "oracle_addrof_crash.c"
+      ],
+      "inputs_sha256": "415616742dbe3c1ac3c2511c891fb27c3657fe4ff5999315b6071cf9a977c7ad",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva oracle_addrof_crash.c"
      }
     ],
     "exec": [],
@@ -376,6 +1093,14 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -396,26 +1121,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0,
-      4
-     ],
-     "files": [
-      "oracle_addrof_crash.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Multidim oracle aborts with internal error on pointer-difference array index i + (p - b).",
    "upstream": {
     "github_labels": null,
     "tracking_label": null
@@ -439,11 +1151,81 @@
     }
    },
    "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "segmentation.ml"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Assertion failed"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "bfc07e7f393ac1a32af0b848a54ca9a76c16bdd96c8d75b12436b90d1a0c20d1",
+      "limit_seconds": 300,
+      "output_sha256": "53e9abb8c4dc9ef6608dafcf7e4b22dffb0a82cf1a1bd48a4a0459060926bb38",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains multidim partition_empty_crash.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "484ec4b79e9f83ad6668c7be37121ea41c18da9156ef39802ce910b281165e23",
+      "limit_seconds": 300,
+      "output_sha256": "e239edad7c556767e5efdfb91641d6febd5450317e4f33abdfa465b45afb8cc0",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva partition_empty_crash.c"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_multidim_partition_empty_crash",
    "impact": null,
    "issue": null,
@@ -452,20 +1234,70 @@
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "multidim",
+       "partition_empty_crash.c"
+      ],
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "segmentation.ml"
+       },
+       {
+        "kind": "contains",
+        "text": "Assertion failed"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "./live/partition_empty_crash.c"
+       "partition_empty_crash.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "bfc07e7f393ac1a32af0b848a54ca9a76c16bdd96c8d75b12436b90d1a0c20d1",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "./live/partition_empty_crash.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains multidim partition_empty_crash.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "partition_empty_crash.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "partition_empty_crash.c"
+      ],
+      "inputs_sha256": "484ec4b79e9f83ad6668c7be37121ea41c18da9156ef39802ce910b281165e23",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva partition_empty_crash.c"
      }
     ],
     "exec": [],
@@ -480,6 +1312,14 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -500,26 +1340,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0,
-      125
-     ],
-     "files": [
-      "partition_empty_crash.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Multidim segmentation aborts with Assertion failed on empty array_partition annotation.",
    "upstream": {
     "github_labels": null,
     "tracking_label": null
@@ -542,39 +1369,221 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-29-multidim-glue-bug_multidim_pointer_index_range",
+     "row-29-multidim-bug_multidim_pointer_index_range"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b93af5cd7a68054d6d2182fe6770310d06ea471d02e29f48f974c81d40f8b853",
+      "limit_seconds": 300,
+      "output_sha256": "38e30bdb0c24d9f565ca79bb2e0650979e24ff736df372e038102902e99454d6",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains multidim pointer_index_range.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "3371e3fb3b916e32c83d21b50e65c3bc691517649f7cbffeb5dd54e8bb6737ac",
+      "limit_seconds": 300,
+      "output_sha256": "881851b9ef7656c5ce4568fdcb29eba58541c6b9040c8b2ba8ffd45b13913ff7",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva pointer_index_range.c"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "9895a9fb4f39933528df9c908f175f34d18dee89cac24b6499ac63c2dc274ed8"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "9895a9fb4f39933528df9c908f175f34d18dee89cac24b6499ac63c2dc274ed8"
+       }
+      },
+      "file": "pointer_index_range.c",
+      "inputs_sha256": "de00156d344a9b91b95688b4534ed4178bfeecc4e2c156c74080d2eb18414b1b"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_multidim_pointer_index_range",
-   "impact": null,
+   "impact": "soundness",
    "issue": 29,
-   "issue_source": "issue-body",
-   "reachability": null,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "multidim",
+       "pointer_index_range.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "./live/pointer_index_range.c"
+       "pointer_index_range.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "b93af5cd7a68054d6d2182fe6770310d06ea471d02e29f48f974c81d40f8b853",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "./live/pointer_index_range.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains multidim pointer_index_range.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "pointer_index_range.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "pointer_index_range.c"
+      ],
+      "inputs_sha256": "3371e3fb3b916e32c83d21b50e65c3bc691517649f7cbffeb5dd54e8bb6737ac",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva pointer_index_range.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "hit reached"
+       },
+       {
+        "kind": "contains",
+        "text": "end reached"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "pointer_index_range.c",
+      "inputs_sha256": "de00156d344a9b91b95688b4534ed4178bfeecc4e2c156c74080d2eb18414b1b"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -584,6 +1593,32 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-29-multidim-glue-bug_multidim_pointer_index_range",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "case": "row-29-multidim-bug_multidim_pointer_index_range",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -604,25 +1639,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "pointer_index_range.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Multidim miscomputes byte-pointer write p[5] = 7 into 2D array m[2][4], falsely marking m[1][1] == 7 and main as NON TERMINATING.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -650,39 +1673,221 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-28-multidim-glue-bug_multidim_scope_drops_referers",
+     "row-28-multidim-bug_multidim_scope_drops_referers"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "57f169866afbe88ed1d783958d6fe7339bc102b0082747b6ee5be4aea7e16b1d",
+      "limit_seconds": 300,
+      "output_sha256": "8e0155cee8537cf7aae994ba21ad074e45c02942cffc0bd83e72f76bb7d500fc",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains multidim scope_drops_referers.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "7829a3441f476cf882f3a87ce4d48ac5592f3da492c4cbc825ab1bae2a4ef8b8",
+      "limit_seconds": 300,
+      "output_sha256": "d7ca0a39af7eb1ce5ab522fc2f176eda9eed3329599eade21a2e329ba7edecae",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva scope_drops_referers.c"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "9895a9fb4f39933528df9c908f175f34d18dee89cac24b6499ac63c2dc274ed8"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "9895a9fb4f39933528df9c908f175f34d18dee89cac24b6499ac63c2dc274ed8"
+       }
+      },
+      "file": "scope_drops_referers.c",
+      "inputs_sha256": "c31f9f87f1afa21833b685f5b33c76e5c381b23a1c0d907a7d513663883c2819"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_multidim_scope_drops_referers",
-   "impact": null,
+   "impact": "soundness",
    "issue": 28,
-   "issue_source": "issue-body",
-   "reachability": null,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "multidim",
+       "scope_drops_referers.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "./live/scope_drops_referers.c"
+       "scope_drops_referers.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "57f169866afbe88ed1d783958d6fe7339bc102b0082747b6ee5be4aea7e16b1d",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "./live/scope_drops_referers.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains multidim scope_drops_referers.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "scope_drops_referers.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "scope_drops_referers.c"
+      ],
+      "inputs_sha256": "7829a3441f476cf882f3a87ce4d48ac5592f3da492c4cbc825ab1bae2a4ef8b8",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva scope_drops_referers.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "hit reached"
+       },
+       {
+        "kind": "contains",
+        "text": "end reached"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "scope_drops_referers.c",
+      "inputs_sha256": "c31f9f87f1afa21833b685f5b33c76e5c381b23a1c0d907a7d513663883c2819"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -692,6 +1897,32 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-28-multidim-glue-bug_multidim_scope_drops_referers",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "case": "row-28-multidim-bug_multidim_scope_drops_referers",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -712,25 +1943,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "scope_drops_referers.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Multidim eva_domain_scope drops referer links, falsely marking a[3] == 7 and main as NON TERMINATING.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -758,39 +1977,230 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-24-multidim-glue-bug_multidim_union_padding",
+     "row-24-multidim-bug_multidim_union_padding"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "led to bottom without alarms"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Frama_C_show_each_after"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "2dc2e09cc419c01a272a4c56f1e314d2c8dc9e8632457f67bb86da17a9078a89",
+      "limit_seconds": 300,
+      "output_sha256": "110687267dff5c76c7e26da97ec4b04ad759376c9b9c9949f86adc2b03fdd21c",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains multidim union_padding.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_after: {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "13 statements reached (out of 13)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "21e94a3cae360fad3a5f64efbc5115c36d8c8e718fe78de1f7084006e7d0fd02",
+      "limit_seconds": 300,
+      "output_sha256": "5890fed6785c3a7fec61d95b5e9d8df7088b775e8c7cfc54f117720577d858b0",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva union_padding.c"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "5e5da56d58c29db639560ca5a5b51a8ce1a16eac35b712abed559c717061ff16"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "5e5da56d58c29db639560ca5a5b51a8ce1a16eac35b712abed559c717061ff16"
+       }
+      },
+      "file": "exec_union_padding.c",
+      "inputs_sha256": "e751fa85bb4ce130a5d5ba4c8d9d7e746ebb4eb3a02e1c225bd95496ec1f2a0c"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_multidim_union_padding",
-   "impact": null,
+   "impact": "soundness",
    "issue": 24,
-   "issue_source": "issue-body",
-   "reachability": null,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "multidim",
+       "union_padding.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "led to bottom without alarms"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis"
+       },
+       {
+        "kind": "absent",
+        "text": "Frama_C_show_each_after"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "./live/union_padding.c"
+       "union_padding.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "2dc2e09cc419c01a272a4c56f1e314d2c8dc9e8632457f67bb86da17a9078a89",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "./live/union_padding.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains multidim union_padding.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "union_padding.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_after: {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "13 statements reached (out of 13)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "union_padding.c"
+      ],
+      "inputs_sha256": "21e94a3cae360fad3a5f64efbc5115c36d8c8e718fe78de1f7084006e7d0fd02",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva union_padding.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "after reached"
+       },
+       {
+        "kind": "contains",
+        "text": "x 16909056"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_union_padding.c",
+      "inputs_sha256": "e751fa85bb4ce130a5d5ba4c8d9d7e746ebb4eb3a02e1c225bd95496ec1f2a0c"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -800,6 +2210,32 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-24-multidim-glue-bug_multidim_union_padding",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "case": "row-24-multidim-bug_multidim_union_padding",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -820,25 +2256,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "union_padding.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Multidim domain falsely proves u.c == 0 unreachable after writing u.i, reducing to bottom without alarms.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -866,39 +2290,221 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-26-multidim-glue-bug_multidim_unsigned_wrap_bound",
+     "row-26-multidim-bug_multidim_unsigned_wrap_bound"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "36adc9bc8327e2d67bb031f33dfa5ec0e97c42f62b007f98a52d11d6ae8c628c",
+      "limit_seconds": 300,
+      "output_sha256": "067e063c759b4b330cc5bb1818d648a059fd68c5b672a50fc238f1474645f638",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains multidim unsigned_wrap_bound.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "5f7a48c9cc2c858e74b1982a284664e55d94ae52d82cd8dc8314053799f4eb07",
+      "limit_seconds": 300,
+      "output_sha256": "17d1ff283982433bc0e00c26669045b1eef69ea0333963a5ee8ceb1d908da80a",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva unsigned_wrap_bound.c"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "9895a9fb4f39933528df9c908f175f34d18dee89cac24b6499ac63c2dc274ed8"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "9895a9fb4f39933528df9c908f175f34d18dee89cac24b6499ac63c2dc274ed8"
+       }
+      },
+      "file": "unsigned_wrap_bound.c",
+      "inputs_sha256": "847522b48357c3d14b8a925c0bad1a171a41819c283d549ac7bebfabeab04d07"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_multidim_unsigned_wrap_bound",
-   "impact": null,
+   "impact": "soundness",
    "issue": 26,
-   "issue_source": "issue-body",
-   "reachability": null,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "multidim",
+       "unsigned_wrap_bound.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "./live/unsigned_wrap_bound.c"
+       "unsigned_wrap_bound.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "36adc9bc8327e2d67bb031f33dfa5ec0e97c42f62b007f98a52d11d6ae8c628c",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "./live/unsigned_wrap_bound.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains multidim unsigned_wrap_bound.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "unsigned_wrap_bound.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "unsigned_wrap_bound.c"
+      ],
+      "inputs_sha256": "5f7a48c9cc2c858e74b1982a284664e55d94ae52d82cd8dc8314053799f4eb07",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva unsigned_wrap_bound.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "hit reached"
+       },
+       {
+        "kind": "contains",
+        "text": "end reached"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "unsigned_wrap_bound.c",
+      "inputs_sha256": "847522b48357c3d14b8a925c0bad1a171a41819c283d549ac7bebfabeab04d07"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -908,6 +2514,32 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-26-multidim-glue-bug_multidim_unsigned_wrap_bound",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "case": "row-26-multidim-bug_multidim_unsigned_wrap_bound",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -928,25 +2560,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "unsigned_wrap_bound.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Multidim ignores unsigned wraparound in index bound i + 4294967295u, falsely marking a[0] == 7 and main as NON TERMINATING.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -974,39 +2594,221 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "3 calls of frama-c by the stage's script, in its replay of 2026-12-15, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-27-multidim-glue-bug_multidim_unsigned_wrap_incr",
+     "row-27-multidim-bug_multidim_unsigned_wrap_incr"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "5c4f1b848083e7eda698c9b49306388dfe0e04bea7f80adac087176ca558eb37",
+      "limit_seconds": 300,
+      "output_sha256": "642c9775d3bbd8edd413047320c0d888a91d7b1da1df2a005219009df69ea8c1",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains multidim unsigned_wrap_incr.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6133de0466a8a4e63781e9c05200c7462b4b29bdcc067e225f30273307e01e10",
+      "limit_seconds": 300,
+      "output_sha256": "84a9c433784838267b27c4818e4430b3220f55a839f4788b7f18cec1b3a34d89",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva unsigned_wrap_incr.c"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "9895a9fb4f39933528df9c908f175f34d18dee89cac24b6499ac63c2dc274ed8"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "9895a9fb4f39933528df9c908f175f34d18dee89cac24b6499ac63c2dc274ed8"
+       }
+      },
+      "file": "unsigned_wrap_incr.c",
+      "inputs_sha256": "b53c9068754d6896940b1916aefa40c8419a5f7aa55d62e1cbc13d993cb9826b"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_multidim_unsigned_wrap_incr",
-   "impact": null,
+   "impact": "soundness",
    "issue": 27,
-   "issue_source": "issue-body",
-   "reachability": null,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "multidim",
+       "unsigned_wrap_incr.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "absent",
+        "text": "Frama_C_show_each_hit"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
-       "./live/unsigned_wrap_incr.c"
+       "unsigned_wrap_incr.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "5c4f1b848083e7eda698c9b49306388dfe0e04bea7f80adac087176ca558eb37",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "./live/unsigned_wrap_incr.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains multidim unsigned_wrap_incr.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "unsigned_wrap_incr.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_hit: {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_end: {1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "unsigned_wrap_incr.c"
+      ],
+      "inputs_sha256": "6133de0466a8a4e63781e9c05200c7462b4b29bdcc067e225f30273307e01e10",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva unsigned_wrap_incr.c"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "hit reached"
+       },
+       {
+        "kind": "contains",
+        "text": "end reached"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "unsigned_wrap_incr.c",
+      "inputs_sha256": "b53c9068754d6896940b1916aefa40c8419a5f7aa55d62e1cbc13d993cb9826b"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -1016,6 +2818,32 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-27-multidim-glue-bug_multidim_unsigned_wrap_incr",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "case": "row-27-multidim-bug_multidim_unsigned_wrap_incr",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-15",
      "images": [
@@ -1036,25 +2864,13 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-15"
    },
-   "stage_script_calls": [
-    {
-     "calls": 3,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "unsigned_wrap_incr.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
-   "title": null,
+   "stage_script_calls": [],
+   "title": "Multidim ignores unsigned decrement wraparound on i--, falsely marking a[0] == 7 and main as NON TERMINATING.",
    "upstream": {
     "github_labels": [
      "bug",
@@ -1076,23 +2892,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from multidim-glue-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "multidim-glue-verified",
  "stage_script": {
-  "calls_given_to_a_row": 30,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 10,
-   "names no source file": 2
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 40,
   "calls_recorded": 42,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-15",

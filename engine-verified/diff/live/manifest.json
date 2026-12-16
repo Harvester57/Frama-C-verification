@@ -89,6 +89,13 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bug_alarmset_combine_noncanonical",
+      "summary": "OCaml Alarmset API-only (non-CLI)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
     }
   ]
 }

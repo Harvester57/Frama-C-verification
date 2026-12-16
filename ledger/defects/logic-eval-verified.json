@@ -10,39 +10,202 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-88-logic-eval-live_block_length_etype_crash"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_nonzero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Unexpected error"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "eval_terms.ml"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "db6f878d1a7e9c71f8e148711bf24291fffea84dcb484b95174bf1da9db39940",
+      "limit_seconds": 300,
+      "output_sha256": "bde94d80111abf74c7473620539b4d4513f1fe42a434a511815cd32c3b04b7df",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva repro_block_length_etype_crash.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c' (\"ctrl_block_length_etype_crash.c\", line 5)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "e167ff6fe0a8926b9eec6e44a70b679ba01165659fbc84b9156dde0341a0a85c",
+      "limit_seconds": 300,
+      "output_sha256": "64d11163750980390241baf7667638d00c5267be78098bbc9d94b352bfd76bed",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    38 Considered valid",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_block_length_etype_crash.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "1c8c4d68c3f172a15268351e28c35c312b74d1120b413f1c3cd1faa107db8569"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "1c8c4d68c3f172a15268351e28c35c312b74d1120b413f1c3cd1faa107db8569"
+       }
+      },
+      "file": "repro_block_length_etype_crash.c",
+      "inputs_sha256": "feebe6b8f261e8bf418db63fd233ba3cc89653e92e1a9286bdf9cbec9d457c2b"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_block_length_etype_crash",
    "impact": null,
    "issue": 88,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_block_length_etype_crash.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "exit_nonzero"
+       },
+       {
+        "kind": "contains",
+        "text": "Unexpected error"
+       },
+       {
+        "kind": "contains",
+        "text": "eval_terms.ml"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_block_length_etype_crash.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "db6f878d1a7e9c71f8e148711bf24291fffea84dcb484b95174bf1da9db39940",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_block_length_etype_crash.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_block_length_etype_crash.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_block_length_etype_crash.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c' (\"ctrl_block_length_etype_crash.c\", line 5)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_block_length_etype_crash.c"
+      ],
+      "inputs_sha256": "e167ff6fe0a8926b9eec6e44a70b679ba01165659fbc84b9156dde0341a0a85c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_block_length_etype_crash.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "rem=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_block_length_etype_crash.c",
+      "inputs_sha256": "feebe6b8f261e8bf418db63fd233ba3cc89653e92e1a9286bdf9cbec9d457c2b"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -52,6 +215,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-88-logic-eval-live_block_length_etype_crash",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -72,24 +252,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      125
-     ],
-     "files": [
-      "repro_block_length_etype_crash.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "`\\block_length` is evaluated with a pointer type; an integer-only operator applied to it aborts the analyzer.",
    "upstream": {
     "github_labels": [
@@ -118,39 +286,199 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-82-logic-eval-live_bnot_unsigned_etype"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assertion 'neg' got status invalid"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c7bc19e963c003409da91badba53d1af971473fab9d6ca1d913d939f997dd196",
+      "limit_seconds": 300,
+      "output_sha256": "4b0c89220377d788055e8c2960ab72a38f3964b9d7404d532fa64b0821aa16b8",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     1 Unreachable",
+       "    60 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_bnot_unsigned_etype.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Assertion 'neg' (\"ctrl_bnot_unsigned_etype.c\", line 7)"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "NON TERMINATING"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "02050c1a8b1796e5c553e7d031fa73565c075b8054ff406db9352d2264be47e5",
+      "limit_seconds": 300,
+      "output_sha256": "da02b7f2ff7adbc15530eeaa20409f78cd0cc0bd21ac152b535f74b8802f337e",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    38 Considered valid",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_bnot_unsigned_etype.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "440a40faf9687b4509318ccce01d1a0c19cb5f48b714759fae786b9a46b8c7e5"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "440a40faf9687b4509318ccce01d1a0c19cb5f48b714759fae786b9a46b8c7e5"
+       }
+      },
+      "file": "repro_bnot_unsigned_etype.c",
+      "inputs_sha256": "f7131fa031a0d7a080be5942e162bbddefa7b99b9a91f4cb4762f9d4571ff9d9"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_bnot_unsigned_etype",
-   "impact": null,
+   "impact": "soundness",
    "issue": 82,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_bnot_unsigned_etype.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "assertion 'neg' got status invalid"
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_bnot_unsigned_etype.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "c7bc19e963c003409da91badba53d1af971473fab9d6ca1d913d939f997dd196",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_bnot_unsigned_etype.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_bnot_unsigned_etype.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_bnot_unsigned_etype.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Assertion 'neg' (\"ctrl_bnot_unsigned_etype.c\", line 7)"
+       },
+       {
+        "kind": "absent",
+        "text": "NON TERMINATING"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_bnot_unsigned_etype.c"
+      ],
+      "inputs_sha256": "02050c1a8b1796e5c553e7d031fa73565c075b8054ff406db9352d2264be47e5",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_bnot_unsigned_etype.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "neg=1 reached=1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_bnot_unsigned_etype.c",
+      "inputs_sha256": "f7131fa031a0d7a080be5942e162bbddefa7b99b9a91f4cb4762f9d4571ff9d9"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -160,6 +488,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-82-logic-eval-live_bnot_unsigned_etype",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -180,24 +525,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_bnot_unsigned_etype.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "`~` on an unsigned C operand hidden behind a logic coercion is evaluated with the 32-bit unsigned complement while ACSL defines it on mathematical integers; a true assertion gets status invalid and the rest of the function is lost.",
    "upstream": {
     "github_labels": [
@@ -226,39 +559,190 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-87-logic-eval-live_bool_cast_noop"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Alarm  ] Check 'c1' (\"repro_bool_cast_noop.c\", line 4)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'wrong' (\"repro_bool_cast_noop.c\", line 5)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "3a4382492ffead848170cb8b87cd199e6769aaf6d38d57ff57ba52e25ee6769f",
+      "limit_seconds": 300,
+      "output_sha256": "b9ea0a15a456bb01c61fbb43c7a19fbcee724184e35473dde25b3909078ec061",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     1 Alarm emitted",
+       "    59 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_bool_cast_noop.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c1' (\"ctrl_bool_cast_noop.c\", line 4)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c2ea2c48d773b2b3e00d30f3967559e5bd17339d126d87c1bd57c3d63f8635cc",
+      "limit_seconds": 300,
+      "output_sha256": "27b979d119151f8ce8109265a04378feef1be5c061d730f1e595a6dd5ac9d684",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    38 Considered valid",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_bool_cast_noop.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "aaeccd02a5fd88bc01f12496841093267032b9a6c72576de04aa3c9727399137"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "aaeccd02a5fd88bc01f12496841093267032b9a6c72576de04aa3c9727399137"
+       }
+      },
+      "file": "repro_bool_cast_noop.c",
+      "inputs_sha256": "3b8cb40cec5e3980d8d07da3452aaef2fe84b994b204cd67be35a4fb8bfbfb7d"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_bool_cast_noop",
-   "impact": null,
+   "impact": "soundness",
    "issue": 87,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_bool_cast_noop.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Alarm  ] Check 'c1' (\"repro_bool_cast_noop.c\", line 4)"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'wrong' (\"repro_bool_cast_noop.c\", line 5)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_bool_cast_noop.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "3a4382492ffead848170cb8b87cd199e6769aaf6d38d57ff57ba52e25ee6769f",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_bool_cast_noop.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_bool_cast_noop.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_bool_cast_noop.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c1' (\"ctrl_bool_cast_noop.c\", line 4)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_bool_cast_noop.c"
+      ],
+      "inputs_sha256": "c2ea2c48d773b2b3e00d30f3967559e5bd17339d126d87c1bd57c3d63f8635cc",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_bool_cast_noop.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "b=1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_bool_cast_noop.c",
+      "inputs_sha256": "3b8cb40cec5e3980d8d07da3452aaef2fe84b994b204cd67be35a4fb8bfbfb7d"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -268,6 +752,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-87-logic-eval-live_bool_cast_noop",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -288,24 +789,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_bool_cast_noop.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "A logic cast to `_Bool` from an unsigned type of at most 8 bits is treated as a no-op; `(_Bool)2 == 1` gets status invalid.",
    "upstream": {
     "github_labels": [
@@ -334,39 +823,190 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-94-logic-eval-live_comprehension_under_separated"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Alarm  ] Check 'c' (\"repro_comprehension_under_separated.c\", line 6)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'wrong' (\"repro_comprehension_under_separated.c\", line 7)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f42bdd8db88a2ee9d160f2714bf26c23be9c13976e0dda73a055fe95d68869b1",
+      "limit_seconds": 300,
+      "output_sha256": "21c8bf062df4a641f2d0d89c56264c08bf518f29dc521fe2efc263285fdacdef",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     1 Alarm emitted",
+       "    59 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_comprehension_under_separated.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c' (\"ctrl_comprehension_under_separated.c\", line 6)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "0f18eb458b69bb9f42f2fb1bbbc6dcf15b97ef1a316d2e6fcf6728117dfcafc0",
+      "limit_seconds": 300,
+      "output_sha256": "49e33cced3e4b9510977b11a4f099fac3f906c8b0ba8d889c01b2cc6210471a0",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "    38 Considered valid",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_comprehension_under_separated.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "557c9d7cfe421fecfb87a0573c6cffb32fb26cc8821e595703ac0cea69196d4f"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "557c9d7cfe421fecfb87a0573c6cffb32fb26cc8821e595703ac0cea69196d4f"
+       }
+      },
+      "file": "repro_comprehension_under_separated.c",
+      "inputs_sha256": "b7fc5b082d0d74f5e9e495f6fe77bded2829d70a236aa55894d8d805459b2fcf"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_comprehension_under_separated",
-   "impact": null,
+   "impact": "soundness",
    "issue": 94,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_comprehension_under_separated.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Alarm  ] Check 'c' (\"repro_comprehension_under_separated.c\", line 6)"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'wrong' (\"repro_comprehension_under_separated.c\", line 7)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_comprehension_under_separated.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "f42bdd8db88a2ee9d160f2714bf26c23be9c13976e0dda73a055fe95d68869b1",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_comprehension_under_separated.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_comprehension_under_separated.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_comprehension_under_separated.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c' (\"ctrl_comprehension_under_separated.c\", line 6)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_comprehension_under_separated.c"
+      ],
+      "inputs_sha256": "0f18eb458b69bb9f42f2fb1bbbc6dcf15b97ef1a316d2e6fcf6728117dfcafc0",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_comprehension_under_separated.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "c=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_comprehension_under_separated.c",
+      "inputs_sha256": "b7fc5b082d0d74f5e9e495f6fe77bded2829d70a236aa55894d8d805459b2fcf"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -376,6 +1016,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-94-logic-eval-live_comprehension_under_separated",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -396,24 +1053,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_comprehension_under_separated.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "A set comprehension keeps the under-approximation of its body although its condition may be false; `\\separated` of the empty set gets status invalid.",
    "upstream": {
     "github_labels": [
@@ -442,39 +1087,190 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-89-logic-eval-live_float_to_int_cast_range"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c' (\"repro_float_to_int_cast_range.c\", line 7)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "7c8ec116909c36f5894a179870abe21f77b44f82f2db3dbf8e626daaded52585",
+      "limit_seconds": 300,
+      "output_sha256": "602c1329810817baf6f0eafec378f5a8b1039ca8f6c14d8543e539b5fe2ea35c",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    38 Considered valid",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_float_to_int_cast_range.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Check 'c' (\"ctrl_float_to_int_cast_range.c\", line 5)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "2f2de0d01d4e34a5753bef9f20cf3ef9ebf504a1440c44b5de845a46cb2273ee",
+      "limit_seconds": 300,
+      "output_sha256": "31ee0c541312b9c9034a9d6b376b74db778367decd2d5ee16b2ef03ed5610623",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "     1 To be validated",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_float_to_int_cast_range.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "441affb4f92bb8eaa97b7bc2ad7bf88d590e689077f40aa8bf02ce88b1fef52e"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "441affb4f92bb8eaa97b7bc2ad7bf88d590e689077f40aa8bf02ce88b1fef52e"
+       }
+      },
+      "file": "repro_float_to_int_cast_range.c",
+      "inputs_sha256": "16d04332d37f7660db5bed0bb967ca30acbb292a1290d75a514220d4d44c3f40"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_float_to_int_cast_range",
-   "impact": null,
+   "impact": "soundness",
    "issue": 89,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_float_to_int_cast_range.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c' (\"repro_float_to_int_cast_range.c\", line 7)"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_float_to_int_cast_range.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "7c8ec116909c36f5894a179870abe21f77b44f82f2db3dbf8e626daaded52585",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_float_to_int_cast_range.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_float_to_int_cast_range.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_float_to_int_cast_range.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[    -    ] Check 'c' (\"ctrl_float_to_int_cast_range.c\", line 5)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_float_to_int_cast_range.c"
+      ],
+      "inputs_sha256": "2f2de0d01d4e34a5753bef9f20cf3ef9ebf504a1440c44b5de845a46cb2273ee",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_float_to_int_cast_range.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "trunc=3000000000 wrapped=-1294967296"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_float_to_int_cast_range.c",
+      "inputs_sha256": "16d04332d37f7660db5bed0bb967ca30acbb292a1290d75a514220d4d44c3f40"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -484,6 +1280,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-89-logic-eval-live_float_to_int_cast_range",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -504,24 +1317,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_float_to_int_cast_range.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "A logic cast of a floating-point value to an integer type keeps the part of the range that fits and reports nothing for the rest; a property that fails on the truncated value gets status valid.",
    "upstream": {
     "github_labels": [
@@ -562,11 +1363,91 @@
     ],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "postcondition got status invalid"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Alarm  ] Post-condition for 'never' (\"repro_inactive_behavior_invalid.c\", line 6)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "be3904c576a4f301a3d81db28e5173ccf6500b8a833b81a6929daffe68f711d6",
+      "limit_seconds": 300,
+      "output_sha256": "f8eeaa716e7313fea4a8d47c7e76c29b17fa08f1062ecb1c271c5766965a5573",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     2 Alarms emitted",
+       "    59 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_inactive_behavior_invalid.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Post-condition for 'never' (\"ctrl_inactive_behavior_invalid.c\", line 5)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "053f31b9dfe18832c49589f498ee41c137c6caea7e55d5ab16612dd49933536a",
+      "limit_seconds": 300,
+      "output_sha256": "b6856432f7d8202cef6936407edd279a2a590ccf8372103df598c78cefc4df9c",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "     1 To be validated",
+       "    59 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_inactive_behavior_invalid.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "14b79684708097e1f5846b3c0adc9eab49e5b4de52bb5e5eda90e35cde852145"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "14b79684708097e1f5846b3c0adc9eab49e5b4de52bb5e5eda90e35cde852145"
+       }
+      },
+      "file": "repro_inactive_behavior_invalid.c",
+      "inputs_sha256": "9c60a955cb7595230f90beb4c2935eb61404c3b01988e42b517d9459b2bba06b"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_inactive_behavior_invalid",
    "impact": "spec-disagreement",
    "issue": 125,
@@ -576,25 +1457,86 @@
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_inactive_behavior_invalid.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "postcondition got status invalid"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Alarm  ] Post-condition for 'never' (\"repro_inactive_behavior_invalid.c\", line 6)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_inactive_behavior_invalid.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "be3904c576a4f301a3d81db28e5173ccf6500b8a833b81a6929daffe68f711d6",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_inactive_behavior_invalid.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_inactive_behavior_invalid.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_inactive_behavior_invalid.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Post-condition for 'never' (\"ctrl_inactive_behavior_invalid.c\", line 5)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_inactive_behavior_invalid.c"
+      ],
+      "inputs_sha256": "053f31b9dfe18832c49589f498ee41c137c6caea7e55d5ab16612dd49933536a",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_inactive_behavior_invalid.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "r=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_inactive_behavior_invalid.c",
+      "inputs_sha256": "9c60a955cb7595230f90beb4c2935eb61404c3b01988e42b517d9459b2bba06b"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -604,6 +1546,14 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
     {
      "case": "125-perbhv",
      "date": "2026-12-13",
@@ -642,24 +1592,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_inactive_behavior_invalid.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "The postcondition of a behavior whose assumes clause is unknown, and false on every real execution, is recorded as invalid.",
    "upstream": {
     "github_labels": [
@@ -689,39 +1627,202 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-90-logic-eval-live_integer_var_real_narrow_crash"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_nonzero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Unexpected error"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "ival.ml"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "4af4872143fb07f1290e22da0f7abca71f43a22fb8d97d7bbca25c3697cf4b04",
+      "limit_seconds": 300,
+      "output_sha256": "3c180c3db4d12f0b54431f3635698ac1928ec2d0d52104411035e8f690227490",
+      "role": "reproducer",
+      "seconds": 0.2,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva repro_integer_var_real_narrow_crash.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c' (\"ctrl_integer_var_real_narrow_crash.c\", line 3)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "8177d421e7101d73c413fbee1012e965c2772bfdc75915456c4680b139e6a8ba",
+      "limit_seconds": 300,
+      "output_sha256": "4790082a9cd1f972e2f15e802645f602f6a1730b6344424de8c60329b5675db1",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    38 Considered valid",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_integer_var_real_narrow_crash.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+       }
+      },
+      "file": "repro_integer_var_real_narrow_crash.c",
+      "inputs_sha256": "55f6ffe5f3bb7fabc86144321950899eee3bda80f838caace2d0f0d54c494266"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_integer_var_real_narrow_crash",
    "impact": null,
    "issue": 90,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_integer_var_real_narrow_crash.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "exit_nonzero"
+       },
+       {
+        "kind": "contains",
+        "text": "Unexpected error"
+       },
+       {
+        "kind": "contains",
+        "text": "ival.ml"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_integer_var_real_narrow_crash.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "4af4872143fb07f1290e22da0f7abca71f43a22fb8d97d7bbca25c3697cf4b04",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_integer_var_real_narrow_crash.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_integer_var_real_narrow_crash.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_integer_var_real_narrow_crash.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c' (\"ctrl_integer_var_real_narrow_crash.c\", line 3)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_integer_var_real_narrow_crash.c"
+      ],
+      "inputs_sha256": "8177d421e7101d73c413fbee1012e965c2772bfdc75915456c4680b139e6a8ba",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_integer_var_real_narrow_crash.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "ok"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_integer_var_real_narrow_crash.c",
+      "inputs_sha256": "55f6ffe5f3bb7fabc86144321950899eee3bda80f838caace2d0f0d54c494266"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -731,6 +1832,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-90-logic-eval-live_integer_var_real_narrow_crash",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -751,24 +1869,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      125
-     ],
-     "files": [
-      "repro_integer_var_real_narrow_crash.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Reduction of an `integer` logic variable by an equality with a real constant stores a floating-point value in it; the next integer operation aborts the analyzer.",
    "upstream": {
     "github_labels": [
@@ -797,39 +1903,190 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-83-logic-eval-live_nexists_positive_reduce"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "check 'c' got status invalid"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'wrong' (\"repro_nexists_positive_reduce.c\", line 7)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "a239c647ae371779a7f73e6e1bed8f83cb05bdf171f6195b94b4f14e24aa8e53",
+      "limit_seconds": 300,
+      "output_sha256": "b186a9b879c1f2f46713872fa2b1f5365a09ac5790cc2806c21c0dc6b294cdd6",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     1 Alarm emitted",
+       "    60 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_nexists_positive_reduce.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c' (\"ctrl_nexists_positive_reduce.c\", line 6)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "262bf1da4aa899c89aaadb478a0f46079dcb0b383159c7661e9b0bee7f228003",
+      "limit_seconds": 300,
+      "output_sha256": "e2f7adbb4ce1fca6584964a0999939fee247062924a9bc180ca3ad6cac40b272",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "     1 To be validated",
+       "    59 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_nexists_positive_reduce.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "37e0c6923c2fb45631ba624c41d47367574b3040d10904a03194a503bbc51e8f"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "37e0c6923c2fb45631ba624c41d47367574b3040d10904a03194a503bbc51e8f"
+       }
+      },
+      "file": "repro_nexists_positive_reduce.c",
+      "inputs_sha256": "4397ec49e5d38ff2c224cdc7484e36b2ffb35c52e567f163fc2df882fbf46de0"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_nexists_positive_reduce",
-   "impact": null,
+   "impact": "soundness",
    "issue": 83,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_nexists_positive_reduce.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "check 'c' got status invalid"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'wrong' (\"repro_nexists_positive_reduce.c\", line 7)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_nexists_positive_reduce.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "a239c647ae371779a7f73e6e1bed8f83cb05bdf171f6195b94b4f14e24aa8e53",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_nexists_positive_reduce.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_nexists_positive_reduce.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_nexists_positive_reduce.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c' (\"ctrl_nexists_positive_reduce.c\", line 6)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_nexists_positive_reduce.c"
+      ],
+      "inputs_sha256": "262bf1da4aa899c89aaadb478a0f46079dcb0b383159c7661e9b0bee7f228003",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_nexists_positive_reduce.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "x=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_nexists_positive_reduce.c",
+      "inputs_sha256": "4397ec49e5d38ff2c224cdc7484e36b2ffb35c52e567f163fc2df882fbf46de0"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -839,6 +2096,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-83-logic-eval-live_nexists_positive_reduce",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -859,24 +2133,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_nexists_positive_reduce.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Reduction by a negated existential assumes the body true instead of false; the state that satisfies the assertion is dropped.",
    "upstream": {
     "github_labels": [
@@ -905,39 +2167,190 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-84-logic-eval-live_not_aligned_reduce"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "check 'c' got status invalid"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'wrong' (\"repro_not_aligned_reduce.c\", line 8)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "3b5c9cdaea9a052e6bae035a1220fceff6ef5ef7d6ca828118f73c70f1392ee0",
+      "limit_seconds": 300,
+      "output_sha256": "e379a7f01d46a3f55f33c3729408e69cca631ead91146b863ea9ee7a8904f06e",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     1 Alarm emitted",
+       "    60 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_not_aligned_reduce.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c' (\"ctrl_not_aligned_reduce.c\", line 7)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "62e9e7880a9244b0c26af5914e3a301e69cf1da69059aebd233d3cae0e421f8a",
+      "limit_seconds": 300,
+      "output_sha256": "fe4c4952d73e5ff39352e0b0a02d7526daff37786b4554ef1d5e4c690b2d21f4",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "     1 To be validated",
+       "    59 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_not_aligned_reduce.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "f21ac7aa7f8ef11f790f5f745b9baafb894bc57e412de58a09dcfaf2c7b8be98"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "f21ac7aa7f8ef11f790f5f745b9baafb894bc57e412de58a09dcfaf2c7b8be98"
+       }
+      },
+      "file": "repro_not_aligned_reduce.c",
+      "inputs_sha256": "f047f75cd961165568c53564986f61d695e58b5d159579d3f43fea1729c2feb9"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_not_aligned_reduce",
-   "impact": null,
+   "impact": "soundness",
    "issue": 84,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_not_aligned_reduce.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "check 'c' got status invalid"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'wrong' (\"repro_not_aligned_reduce.c\", line 8)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_not_aligned_reduce.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "3b5c9cdaea9a052e6bae035a1220fceff6ef5ef7d6ca828118f73c70f1392ee0",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_not_aligned_reduce.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_not_aligned_reduce.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_not_aligned_reduce.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c' (\"ctrl_not_aligned_reduce.c\", line 7)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_not_aligned_reduce.c"
+      ],
+      "inputs_sha256": "62e9e7880a9244b0c26af5914e3a301e69cf1da69059aebd233d3cae0e421f8a",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_not_aligned_reduce.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "off=1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_not_aligned_reduce.c",
+      "inputs_sha256": "f047f75cd961165568c53564986f61d695e58b5d159579d3f43fea1729c2feb9"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -947,6 +2360,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-84-logic-eval-live_not_aligned_reduce",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -967,24 +2397,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_not_aligned_reduce.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Reduction by `!\\aligned(p, n)` ignores the polarity and keeps the aligned addresses only.",
    "upstream": {
     "github_labels": [
@@ -1013,39 +2431,190 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-86-logic-eval-live_not_initialized_aggregate"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "d626b0fb674ecc53d34b3c2b99b1bc05888461444d6ff3563822f7e90513e911",
+      "limit_seconds": 300,
+      "output_sha256": "a1e8f56084e719e64da237f04fd3e49ce547a2efa9c9abff4ec93ee41e7f9375",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     1 Unreachable",
+       "    59 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_not_initialized_aggregate.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[    -    ] Assertion 'a' (\"ctrl_not_initialized_aggregate.c\", line 7)"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "NON TERMINATING"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "2e5e8062a83895cc5dae6f70c302ac87cdd605044c53cbae110d903cd4cdbd83",
+      "limit_seconds": 300,
+      "output_sha256": "3b4b4510d596fb233d597258eaf76d4e819ef8a9083fbc67d137ae3bacd3b9cf",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "     1 To be validated",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_not_initialized_aggregate.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "317f3c3105bcbe816f3ecd0e8c23d4161301eb4ce6b2fc0d9edcb214e3a1064b"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "317f3c3105bcbe816f3ecd0e8c23d4161301eb4ce6b2fc0d9edcb214e3a1064b"
+       }
+      },
+      "file": "repro_not_initialized_aggregate.c",
+      "inputs_sha256": "0dcd89884ae3f61969e1bb68caba5072f13ec3e792cd740a1c5975bf496c6879"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_not_initialized_aggregate",
-   "impact": null,
+   "impact": "soundness",
    "issue": 86,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_not_initialized_aggregate.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_not_initialized_aggregate.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "d626b0fb674ecc53d34b3c2b99b1bc05888461444d6ff3563822f7e90513e911",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_not_initialized_aggregate.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_not_initialized_aggregate.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_not_initialized_aggregate.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[    -    ] Assertion 'a' (\"ctrl_not_initialized_aggregate.c\", line 7)"
+       },
+       {
+        "kind": "absent",
+        "text": "NON TERMINATING"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_not_initialized_aggregate.c"
+      ],
+      "inputs_sha256": "2e5e8062a83895cc5dae6f70c302ac87cdd605044c53cbae110d903cd4cdbd83",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_not_initialized_aggregate.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "reached=1 a=1"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_not_initialized_aggregate.c",
+      "inputs_sha256": "0dcd89884ae3f61969e1bb68caba5072f13ec3e792cd740a1c5975bf496c6879"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -1055,6 +2624,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-86-logic-eval-live_not_initialized_aggregate",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -1075,24 +2661,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_not_initialized_aggregate.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "Reduction by `!\\initialized(&s)` on an aggregate requires every member to be uninitialized; the state where one member is initialized is dropped.",
    "upstream": {
     "github_labels": [
@@ -1121,39 +2695,217 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-85-logic-eval-live_subset_maybe_empty"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Alarm  ] Check 'c1' (\"repro_subset_maybe_empty.c\", line 7)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Alarm  ] Check 'c2' (\"repro_subset_maybe_empty.c\", line 8)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'wrong1' (\"repro_subset_maybe_empty.c\", line 9)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'wrong2' (\"repro_subset_maybe_empty.c\", line 10)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "939bc269f46d107f22767f2fb90a9452c4518efe34e07e6817bdfeb25e1b94e6",
+      "limit_seconds": 300,
+      "output_sha256": "5e03ae759cd4acbd62ce17c5b26330fea11117f623aa2e50dd758d8b713dd515",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     2 Alarms emitted",
+       "    61 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_subset_maybe_empty.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c1' (\"ctrl_subset_maybe_empty.c\", line 6)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c2' (\"ctrl_subset_maybe_empty.c\", line 7)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "a0c66aa4ca44daeb865970463fd2b1472b39819c3e5723891702bfe4f70811f3",
+      "limit_seconds": 300,
+      "output_sha256": "03a10a346b32c7f6232ccb35a133d6dbda33739261f5a22b4960d4478ad7eeb0",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    38 Considered valid",
+       "    59 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_subset_maybe_empty.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "90d7592efd857edede1c31f81bc0c8495039cfa3b237863d6dcf44cb38008614"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "90d7592efd857edede1c31f81bc0c8495039cfa3b237863d6dcf44cb38008614"
+       }
+      },
+      "file": "repro_subset_maybe_empty.c",
+      "inputs_sha256": "36787afa8d73804e7662f3b42a8e3c23c02ec46356b34468178859b9809b7e32"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_subset_maybe_empty",
-   "impact": null,
+   "impact": "soundness",
    "issue": 85,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_subset_maybe_empty.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Alarm  ] Check 'c1' (\"repro_subset_maybe_empty.c\", line 7)"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Alarm  ] Check 'c2' (\"repro_subset_maybe_empty.c\", line 8)"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'wrong1' (\"repro_subset_maybe_empty.c\", line 9)"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'wrong2' (\"repro_subset_maybe_empty.c\", line 10)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_subset_maybe_empty.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "939bc269f46d107f22767f2fb90a9452c4518efe34e07e6817bdfeb25e1b94e6",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_subset_maybe_empty.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_subset_maybe_empty.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_subset_maybe_empty.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c1' (\"ctrl_subset_maybe_empty.c\", line 6)"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c2' (\"ctrl_subset_maybe_empty.c\", line 7)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_subset_maybe_empty.c"
+      ],
+      "inputs_sha256": "a0c66aa4ca44daeb865970463fd2b1472b39819c3e5723891702bfe4f70811f3",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_subset_maybe_empty.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "n=5 m=-1 x=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_subset_maybe_empty.c",
+      "inputs_sha256": "36787afa8d73804e7662f3b42a8e3c23c02ec46356b34468178859b9809b7e32"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -1163,6 +2915,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-85-logic-eval-live_subset_maybe_empty",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -1183,24 +2952,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_subset_maybe_empty.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "`\\subset` concludes from the over-approximation of a set that may be empty, on either side; a true inclusion gets status invalid.",
    "upstream": {
     "github_labels": [
@@ -1229,39 +2986,190 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-91-logic-eval-live_valid_const_empty"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Alarm  ] Check 'c1' (\"repro_valid_const_empty.c\", line 5)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'wrong' (\"repro_valid_const_empty.c\", line 6)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f7dd6fc90c22e57948991400aa6b18ad637e548a05888f7a68199acc971c7a9e",
+      "limit_seconds": 300,
+      "output_sha256": "cd732ae11db827dc6526eeb41417cd0178d4e76afad4880129c0479644738c47",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     1 Alarm emitted",
+       "    59 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_valid_const_empty.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c1' (\"ctrl_valid_const_empty.c\", line 5)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "8aa6b9b9ee2b56bd2f9eff77a07cc98129d0f543dc4648a9ad7c66fb8ab1aac4",
+      "limit_seconds": 300,
+      "output_sha256": "b8b31b41204c499439ef60dcc61389b8d396be847c5b2072150e186c7251b194",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    38 Considered valid",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_valid_const_empty.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "37e0c6923c2fb45631ba624c41d47367574b3040d10904a03194a503bbc51e8f"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "37e0c6923c2fb45631ba624c41d47367574b3040d10904a03194a503bbc51e8f"
+       }
+      },
+      "file": "repro_valid_const_empty.c",
+      "inputs_sha256": "2d87ac3b7ea0aac679d8cdf5ebe1f7243dbe31c0e93ef5ede74e982d7ba6766a"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_valid_const_empty",
-   "impact": null,
+   "impact": "soundness",
    "issue": 91,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_valid_const_empty.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Alarm  ] Check 'c1' (\"repro_valid_const_empty.c\", line 5)"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'wrong' (\"repro_valid_const_empty.c\", line 6)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_valid_const_empty.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "f7dd6fc90c22e57948991400aa6b18ad637e548a05888f7a68199acc971c7a9e",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_valid_const_empty.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_valid_const_empty.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_valid_const_empty.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c1' (\"ctrl_valid_const_empty.c\", line 5)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_valid_const_empty.c"
+      ],
+      "inputs_sha256": "8aa6b9b9ee2b56bd2f9eff77a07cc98129d0f543dc4648a9ad7c66fb8ab1aac4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_valid_const_empty.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "x=0"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_valid_const_empty.c",
+      "inputs_sha256": "2d87ac3b7ea0aac679d8cdf5ebe1f7243dbe31c0e93ef5ede74e982d7ba6766a"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -1271,6 +3179,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-91-logic-eval-live_valid_const_empty",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -1291,24 +3216,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_valid_const_empty.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "`\\valid` on a pointer to a const-qualified type answers false before looking at the range; the empty range `p + (1 .. 0)` gets status invalid.",
    "upstream": {
     "github_labels": [
@@ -1337,39 +3250,181 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-14, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-92-logic-eval-live_valid_label_ignored"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks; the stage's own differential script has no passed replay of its current inputs",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c' (\"repro_valid_label_ignored.c\", line 10)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f8fb3cbc573b790cba25241c0494492ff0ef564d13909ad1338d631c49cd55c6",
+      "limit_seconds": 300,
+      "output_sha256": "7d1c7f0a9768bad253394eafe3c604e0ef0c51144a8995b9751e8967f0123b0d",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "    38 Considered valid",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_valid_label_ignored.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check 'c' (\"ctrl_valid_label_ignored.c\", line 7)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f635aa59dce9089e6a77d3e47d69ac6cab6d2bae19065951db5a48e2798123ca",
+      "limit_seconds": 300,
+      "output_sha256": "9339bb41c88908f7446f3a019ab5cb30a8b31e7a620666e7242ce248c2614dfe",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    38 Considered valid",
+       "    58 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva ctrl_valid_label_ignored.c -then -report"
+     }
+    ],
+    "date": "2026-12-16",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "65d8328d82846753a8694ec88d6fbfcc7405968b5c50b2ec86fe86dc08ec90a5"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "65d8328d82846753a8694ec88d6fbfcc7405968b5c50b2ec86fe86dc08ec90a5"
+       }
+      },
+      "file": "repro_valid_label_ignored.c",
+      "inputs_sha256": "cbc62369a932c8814055a039ef4118983458498c53ae80c5f4a2ecb9c1c9b383"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_valid_label_ignored",
-   "impact": null,
+   "impact": "soundness",
    "issue": 92,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_valid_label_ignored.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c' (\"repro_valid_label_ignored.c\", line 10)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_valid_label_ignored.c"
       ],
-      "kind": "file-only",
+      "inputs_sha256": "f8fb3cbc573b790cba25241c0494492ff0ef564d13909ad1338d631c49cd55c6",
+      "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "the row gives a file and no command line",
       "role": "reproducer",
-      "source": "report",
-      "text": "repro_valid_label_ignored.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_valid_label_ignored.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "ctrl_valid_label_ignored.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check 'c' (\"ctrl_valid_label_ignored.c\", line 7)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctrl_valid_label_ignored.c"
+      ],
+      "inputs_sha256": "f635aa59dce9089e6a77d3e47d69ac6cab6d2bae19065951db5a48e2798123ca",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva ctrl_valid_label_ignored.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "r=2"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_valid_label_ignored.c",
+      "inputs_sha256": "cbc62369a932c8814055a039ef4118983458498c53ae80c5f4a2ecb9c1c9b383"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -1379,6 +3434,23 @@
    },
    "root_cause_group": null,
    "run_records": [
+    {
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-92-logic-eval-live_valid_label_ignored",
+     "date": "2026-12-16",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
     {
      "date": "2026-12-14",
      "images": [
@@ -1399,24 +3471,12 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-14"
    },
-   "stage_script_calls": [
-    {
-     "calls": 1,
-     "ended_by_a_signal": 0,
-     "exit_codes": [
-      0
-     ],
-     "files": [
-      "repro_valid_label_ignored.c"
-     ],
-     "without_an_end": 0
-    }
-   ],
+   "stage_script_calls": [],
    "title": "`\\valid{L}` is evaluated in the current state; a variable that is not yet in scope at L is reported valid there.",
    "upstream": {
     "github_labels": [
@@ -1439,23 +3499,20 @@
  "note": "Generated by tools/ledger/build_ledger.py from logic-eval-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "logic-eval-verified",
  "stage_script": {
-  "calls_given_to_a_row": 13,
-  "calls_given_to_no_row": {
-   "names a source file that no row names": 122,
-   "names no source file": 1
-  },
+  "calls_given_to_a_row": 0,
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 135,
   "calls_recorded": 136,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-14",

@@ -1076,6 +1076,70 @@
         }
       ],
       "exec": []
+    },
+    {
+      "id": "bug_contract_partial_count",
+      "github_issue": 254,
+      "summary": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_freeable_safeloc",
+      "github_issue": 273,
+      "summary": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_patricia_lookup_uninit",
+      "github_issue": 274,
+      "summary": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_bittree_init_no_bounds",
+      "github_issue": 275,
+      "summary": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_bittree_safeloc_missing",
+      "github_issue": 276,
+      "summary": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_object_pointer_spec",
+      "github_issue": 277,
+      "summary": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_stdio_zero_flag_argno",
+      "github_issue": 280,
+      "summary": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_string_memcmp_overlap",
+      "github_issue": 281,
+      "summary": "E-ACSL C-runtime library defect (requires e-acsl-gcc.sh runtime linking)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
     }
   ]
 }

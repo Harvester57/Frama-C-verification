@@ -250,7 +250,9 @@
     "#182": [
      "soundness"
     ],
-    "#186": []
+    "#186": [
+     "crash"
+    ]
    },
    "issues": [
     182,
@@ -1062,7 +1064,9 @@
    "differs_at_last_step": true,
    "impacts": {
     "#185": [],
-    "#186": []
+    "#186": [
+     "crash"
+    ]
    },
    "issues": [
     185,
@@ -1304,13 +1308,15 @@
   },
   "plugins/instantiate/tests/string/memmove.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v5_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#351": []
+    "#351": [
+     "soundness"
+    ]
    },
    "issues": [
     351
@@ -1323,13 +1329,15 @@
   },
   "plugins/instantiate/tests/string/memset_0.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v5_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#352": []
+    "#352": [
+     "soundness"
+    ]
    },
    "issues": [
     352
@@ -1342,13 +1350,15 @@
   },
   "plugins/instantiate/tests/string/memset_FF.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v5_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#352": []
+    "#352": [
+     "soundness"
+    ]
    },
    "issues": [
     352
@@ -1361,13 +1371,15 @@
   },
   "plugins/instantiate/tests/string/memset_value.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v5_patch"
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#352": []
+    "#352": [
+     "soundness"
+    ]
    },
    "issues": [
     352

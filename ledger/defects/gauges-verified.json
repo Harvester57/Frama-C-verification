@@ -20,7 +20,7 @@
    "id": "bug_gauges_absolute_pointer_wrap",
    "impact": null,
    "issue": 19,
-   "issue_source": "issue-body",
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [
@@ -175,7 +175,7 @@
    "id": "bug_gauges_pointer_narrow_cast",
    "impact": null,
    "issue": 18,
-   "issue_source": "issue-body",
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [

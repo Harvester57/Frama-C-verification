@@ -1158,7 +1158,8 @@ def test_prototype_layout_and_required_files() -> None:
     extracted = sorted(p.name for p in (ROCQ_DIR / "extracted").iterdir())
     assert extracted == ["multidim_core_rocq.ml", "multidim_core_rocq.mli"], f"Unexpected extracted/: {extracted}"
     live = sorted(p.name for p in LIVE_DIR.iterdir())
-    assert live == sorted(BUG_REPRODUCERS.values()), f"Unexpected files in diff/live/: {live}"
+    expected_live = sorted([*BUG_REPRODUCERS.values(), "exec_union_padding.c", "manifest.json"])
+    assert live == expected_live, f"Unexpected files in diff/live/: {live}"
 
     dune_src = (ROCQ_DIR / "dune").read_text(encoding="utf-8")
     assert "(name MultidimVerified)" in dune_src
@@ -1260,7 +1261,7 @@ def test_source_and_script_files_use_lf_and_zero_emojis() -> None:
     paths.append(PLAN_DOC)
     assert any(p.name == "Dockerfile.rocq" for p in paths)
     assert any(p.name == "dune" for p in paths)
-    assert sum(1 for p in paths if p.parent == LIVE_DIR) == len(CONFIRMED_BUG_IDS)
+    assert sum(1 for p in paths if p.parent == LIVE_DIR) == len(CONFIRMED_BUG_IDS) + 2
     crlf_files: list[str] = []
     emoji_files: list[str] = []
     non_ascii_files: list[str] = []
