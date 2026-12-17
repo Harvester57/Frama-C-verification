@@ -79,6 +79,7 @@ LAYERS = [
     ("s1_abstract_interp_v13_patch", []),
     ("s2_eva_domains_v14_patch", []),
     ("s3_kernel_non_eva_v15_patch", []),
+    ("s4_eva_ext_gap_v16_patch", []),
     ("eva_domains", ["eva_domains"]),
 ]
 COMPARE_RULES = """\
