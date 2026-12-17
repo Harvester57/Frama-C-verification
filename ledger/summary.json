@@ -3161,17 +3161,17 @@
     "fc_certc": {
      "baseline": "the same corpus certified twice by the validator built from the same files without the wrapper",
      "cases": {
-      "adversarial_bridge_gate_total": 17,
+      "adversarial_bridge_gate_total": 22,
       "adversarial_cross_arch_gate_total": 2,
       "adversarial_multitu_gate_total": 6,
-      "adversarial_total": 35,
+      "adversarial_total": 40,
       "adversarial_ub_gate_total": 10,
       "cross_arch_matrix_total": 12,
       "multitu_total": 2,
       "realworld_total": 3,
       "showcase_total": 5
      },
-     "image": "sha256:c8811dca07bb96138ec171e15e3b64515f5c32e9acf4dbf96e10412437b25464",
+     "image": "sha256:f618a56099e068ad7196e908dd879c4265dfa7ad4e11eebcf29ac4e483b73a40",
      "left_out_as_timings": [
       "ccomp_median_ms",
       "ccomp_qemu_median_ms",
@@ -3200,8 +3200,8 @@
     ],
     "sections_identical": 19,
     "upstream_suites": {
-     "classified_precision_diffs": 147,
-     "classified_soundness_fixes": 95,
+     "classified_precision_diffs": 113,
+     "classified_soundness_fixes": 129,
      "identical_cases": 3045,
      "total_cases": 3317,
      "unexpected_diffs": 0
@@ -3219,8 +3219,8 @@
    },
    "second_run": {
     "call_counts_differing": 52,
-    "functions_compared": 12332,
-    "taken_on": "2026-12-16"
+    "functions_compared": 12481,
+    "taken_on": "2026-12-17"
    },
    "suites": {
     "fc_certc": {
@@ -3229,12 +3229,12 @@
       "analysis_test_module": 0,
       "analysis_verified_domain": 0,
       "loaded_code": 0,
-      "other": 41
+      "other": 45
      },
      "executables": {
-      "cil_clight_validator.exe": 41
+      "cil_clight_validator.exe": 45
      },
-     "files": 41,
+     "files": 45,
      "unreadable_files_or_lines": 0
     },
     "harness": {
@@ -3243,17 +3243,17 @@
       "analysis_test_module": 0,
       "analysis_verified_domain": 217,
       "loaded_code": 41,
-      "other": 195
+      "other": 194
      },
      "executables": {
-      "frama-c": 1283,
+      "frama-c": 1282,
       "glue_upgrade_probe.exe": 1,
       "hptmap_kernel_suite.exe": 1,
       "rte_wp_glue_probe.exe": 1,
       "v4_v6_engine_glue_probe.exe": 1,
       "v7_apron_probe.exe": 1
      },
-     "files": 10982,
+     "files": 10974,
      "unreadable_files_or_lines": 0
     },
     "ptests": {
@@ -3277,31 +3277,31 @@
    "totals": {
     "directories": 14,
     "directories_instrumented": 14,
-    "functions": 12332,
+    "functions": 12481,
     "functions_called_in_a_default_analysis": 655,
     "functions_called_in_an_analysis": 892,
     "functions_called_in_an_analysis_only_with_a_test_module": 12,
     "functions_called_in_an_analysis_with_one_input": 64,
-    "functions_called_only_by_loaded_code_or_other": 243,
+    "functions_called_only_by_loaded_code_or_other": 249,
     "functions_called_only_with_a_verified_domain": 225,
-    "functions_never_called": 11197,
+    "functions_never_called": 11340,
     "functions_not_instrumented": 0,
     "modules": 52,
     "values": 756,
-    "values_in_nested_modules": 1331
+    "values_in_nested_modules": 1345
    },
    "upstream_test_files_naming_extracted_code": []
   },
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "a9c34e740ba4926878b79ab665186d211db4eb13",
-    "origin_verified_main": "a9c34e740ba4926878b79ab665186d211db4eb13",
+    "commit": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
+    "origin_verified_main": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "a9c34e740ba4926878b79ab665186d211db4eb13",
-    "origin_verified_main": "a9c34e740ba4926878b79ab665186d211db4eb13",
+    "commit": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
+    "origin_verified_main": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
     "tracked_changes": 0
    }
   },
@@ -3310,7 +3310,7 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "b092cf95afa55a95438cdb748151b650f1363dfc5d40bb8d2993c45caaf2a3f2",
+  "manifest_digest": "1fc2dbabe8ceb856792c54a40490c51c2ad027c7ab7d96f10e5d658c5189a5b8",
   "measured": true,
   "reasons": {
    "A1": {
@@ -3334,8 +3334,8 @@
   "stages_in_the_fork": 49,
   "stages_stale": [],
   "taken_on": {
-   "coverage": "2026-12-16",
-   "wiring": "2026-12-16"
+   "coverage": "2026-12-17",
+   "wiring": "2026-12-17"
   },
   "upstream_models_called": 0,
   "wiring": {

@@ -1,7 +1,7 @@
 {
  "fork_checkout": {
-  "commit": "a9c34e740ba4926878b79ab665186d211db4eb13",
-  "origin_verified_main": "a9c34e740ba4926878b79ab665186d211db4eb13",
+  "commit": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
+  "origin_verified_main": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
   "tracked_changes": 0
  },
  "functions": [
@@ -24360,7 +24360,7 @@
   "typed_trees_read": 1033,
   "unreadable": []
  },
- "manifest_digest": "b092cf95afa55a95438cdb748151b650f1363dfc5d40bb8d2993c45caaf2a3f2",
+ "manifest_digest": "1fc2dbabe8ceb856792c54a40490c51c2ad027c7ab7d96f10e5d658c5189a5b8",
  "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
  "rules": {
   "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -24379,7 +24379,7 @@
  },
  "schema": 1,
  "sites": [],
- "taken_on": "2026-12-16",
+ "taken_on": "2026-12-17",
  "totals": {
   "call_sites": 1237,
   "extracted_functions_applied": 1008,

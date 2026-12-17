@@ -174,8 +174,8 @@
     },
     "api_lm_decide_is_included_base": {
      "calls": {
-      "analysis_default": 378110,
-      "analysis_test_module": 1478811,
+      "analysis_default": 378205,
+      "analysis_test_module": 1477679,
       "analysis_verified_domain": 4380
      },
      "class": "A1",
@@ -184,8 +184,8 @@
     },
     "api_lm_decide_join_base": {
      "calls": {
-      "analysis_default": 447015,
-      "analysis_test_module": 95046,
+      "analysis_default": 447105,
+      "analysis_test_module": 94907,
       "analysis_verified_domain": 3649
      },
      "class": "B",

@@ -613,7 +613,7 @@
     },
     "api_unspec_seq_open": {
      "calls": {
-      "analysis_default": 536,
+      "analysis_default": 537,
       "analysis_test_module": 118
      },
      "class": "A1",

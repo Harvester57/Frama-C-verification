@@ -258,7 +258,7 @@
     },
     "api_zone_eqb": {
      "calls": {
-      "analysis_verified_domain": 2151
+      "analysis_verified_domain": 2147
      },
      "class": "B",
      "reason": "hand_written_beside",

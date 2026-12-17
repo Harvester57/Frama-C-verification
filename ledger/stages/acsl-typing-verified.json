@@ -144,7 +144,7 @@
     },
     "api_is_same_behavior": {
      "calls": {
-      "analysis_default": 10222,
+      "analysis_default": 9141,
       "analysis_test_module": 226
      },
      "class": "A1",
@@ -173,7 +173,7 @@
     },
     "api_numeric_coerce": {
      "calls": {
-      "analysis_default": 615,
+      "analysis_default": 607,
       "analysis_test_module": 47,
       "analysis_verified_domain": 8
      },
