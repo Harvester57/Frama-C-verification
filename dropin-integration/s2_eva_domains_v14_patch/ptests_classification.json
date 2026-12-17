@@ -1,0 +1,25 @@
+{
+ "classifications": {},
+ "former_entries_without_a_change_here": {},
+ "generated_by": "tools/ledger/attribution.py (python tools/ledger/render_docs.py)",
+ "layer": "s2_eva_domains_v14_patch",
+ "outputs_with_no_case": [],
+ "rules": "Written by tools/ledger/attribution.py from ledger/ablation.json (Tier 1) and ledger/ablation_tier2.json\n(Tier 2); run python tools/ledger/render_docs.py, do not edit.\n- classifications: one entry per case (or cram test) with an output that changes at this layer's Tier 1 step\n  (none for a layer with no step of its own, whose stack ends at tier1.stack_ends_at):\n  its result logs (\"log\"), a generated output whose case it is (by name), or the cram test's output (\"cram\").\n  differs_at_last_step: whether one of those outputs still differs from the upstream base with every layer\n  applied.\n- attribution: \"this layer\" when this layer's former list (the file at the Tier 1 record's source commit)\n  names the case; \"another layer\" when only the former lists of credited_in name it; \"issue revert\" when no\n  former list names it and every output of the entry goes back to the upstream base's when the hunks of one\n  issue are reverted in Tier 2 (collateral_back of that issue); \"none\" otherwise. issues: the issue numbers\n  (#N) of those entries, or the reverted issue.\n- tier2: for each of those issues that Tier 2 selected, its status; for an issue it ran, the case's result:\n  back (every output of the case equals the upstream base's), kept (every output equals the last step's) or\n  other, or \"not a credited case\" when the case is not among the cases Tier 2 ran for the issue.\n- category: \"unattributed\" when attribution is \"none\"; otherwise the ledger's computed impact\n  (ledger/defects/, from ledger/package_cases.toml) when every issue named has exactly the same one, else\n  \"not computed\". impacts lists each named issue's computed impacts.\n- former_entries_without_a_change_here: the keys of this layer's former list with no output that changes at\n  this step, and the steps where one does (changed_at).\n- outputs_with_no_case: generated outputs changed at this step whose name gives no case of the run.",
+ "tier1": {
+  "former_list": false,
+  "image": {
+   "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "record": "ledger/ablation.json",
+  "source_commit": "4215c74c58a01ba902e132fc1829e653b84f41699bbf04f42881a420a5dd16ad",
+  "stack_ends_at": "kernel_v11_patch",
+  "step": null,
+  "target_commit": "88bc8c268cf67f17519ca435a74bef9c63ce5958",
+  "upstream_base": "861727a35658592cf297e731a8f58af522c839fd"
+ },
+ "tier2": {
+  "record": "ledger/ablation_tier2.json"
+ }
+}

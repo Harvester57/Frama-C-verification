@@ -1,0 +1,25 @@
+--- a/verified_taint.ml
++++ b/verified_taint.ml
+@@ -406,9 +406,10 @@
+ 
+ (* Engine drop-in overlay (#48): the sids of the active tainted assume
+    statements of each namespace, queried by the patched trace partitioning. *)
+-let () =
+-  Eva__Engine_taint_hooks.register_assume_probe Domain.key (fun s ->
+-    List.map (List.map Z.to_int) (C.api_mt_all_assumes s))
++let all_assumes_ints s =
++  List.map (List.map Z.to_int) (C.api_mt_all_assumes s)
++
++let () = Eva__Engine_taint_hooks.register_assume_probe Domain.key all_assumes_ints
+ 
+ (* ACSL: \tainted*, security_status, and "taint"/"taints" extensions *)
+ 
+@@ -472,7 +473,7 @@
+       (* Engine drop-in overlay (#34): Mem_exec must know the bases written. *)
+       Eva__Engine_taint_hooks.record_logic_written (Memory_zone.get_bases over_mz);
+       let ns = List.map ns_of_string (term_taint_namespaces term) in
+-      C.api_mt_acsl_taint_hc hc ns C.ATDirect (over over_mz) state
++      acsl_taint_direct ns (over over_mz) state
+   in
+   List.fold_left taint_term state terms
+ 
