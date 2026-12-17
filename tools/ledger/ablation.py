@@ -78,6 +78,7 @@ LAYERS = [
     ("wp_rte_ks_v12_patch", []),
     ("s1_abstract_interp_v13_patch", []),
     ("s2_eva_domains_v14_patch", []),
+    ("s3_kernel_non_eva_v15_patch", []),
     ("eva_domains", ["eva_domains"]),
 ]
 COMPARE_RULES = """\

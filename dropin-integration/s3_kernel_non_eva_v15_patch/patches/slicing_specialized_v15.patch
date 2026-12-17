@@ -1,0 +1,580 @@
+diff --git a/plugins/from/src/from_compute.ml b/plugins/from/src/from_compute.ml
+--- a/plugins/from/src/from_compute.ml
++++ b/plugins/from/src/from_compute.ml
+@@ -28,11 +28,14 @@
+   | Memory_zone.Map _ ->
+     Memory_zone.filter_base (fun b -> not (base_is_volatile b)) z
+ 
+-let rocq_eff_exact exact is_vol =
+-  match Fps_rocq.api_from_bind (fun _ -> is_vol) exact
+-          (Fps_rocq.FM_Map []) [Z.zero] Fps_rocq.deps_bot with
++let is_assigned_from = function
+   | Fps_rocq.FM_Map ((_, Fps_rocq.AssignedFrom _) :: _) -> true
+   | _ -> false
++
++let rocq_eff_exact exact is_vol =
++  is_assigned_from
++    (Fps_rocq.api_from_bind (fun _ -> is_vol) exact
++       (Fps_rocq.FM_Map []) [Z.zero] Fps_rocq.deps_bot)
+ 
+ let rocq_proto_is_sure ~in_under ~is_vol ~self_dep =
+   let loc0 = Z.zero in
+@@ -42,9 +45,13 @@
+     ac_under = if in_under then [loc0] else [];
+     ac_from = if self_dep then [loc0] else [loc1];
+   } in
+-  match Fps_rocq.api_from_prototype (fun _ -> is_vol) [clause] with
+-  | Fps_rocq.FM_Map ((_, Fps_rocq.AssignedFrom _) :: _) -> true
+-  | _ -> false
++  is_assigned_from (Fps_rocq.api_from_prototype (fun _ -> is_vol) [clause])
++
++let fps_callwise_return ret_reachable mem ret =
++  Fps_rocq.api_callwise_return ret_reachable mem ret
++
++let fps_from_recursive is_rec fs =
++  Fps_rocq.api_from_recursive is_rec fs
+ 
+ exception Call_did_not_take_place
+ 
+@@ -676,7 +683,7 @@
+             try
+               let ret_reachable = is_stmt_reachable ret_id in
+               let rocq_ret =
+-                Fps_rocq.api_callwise_return ret_reachable
++                fps_callwise_return ret_reachable
+                   (Fps_rocq.FM_Map []) Fps_rocq.deps_bot
+               in
+               match rocq_ret.Fps_rocq.fs_mem with
+@@ -704,7 +711,7 @@
+               next_sum
+             end else if iter <= 0 then begin
+               let rocq_fb =
+-                Fps_rocq.api_from_recursive true
++                fps_from_recursive true
+                   Fps_rocq.{ fs_mem = FM_Map []; fs_ret = deps_bot }
+               in
+               match rocq_fb.Fps_rocq.fs_mem with
+@@ -730,7 +737,7 @@
+                    returning Memory.bottom would falsely report NON TERMINATING - NO EFFECTS.
+                    Fall back to Eva.Assigns.top via Fps_rocq.api_from_recursive. *)
+                 let rocq_fb =
+-                  Fps_rocq.api_from_recursive true
++                  fps_from_recursive true
+                     Fps_rocq.{ fs_mem = FM_Map []; fs_ret = deps_bot }
+                 in
+                 let fallback_sum =
+diff --git a/plugins/impact/src/compute_impact.ml b/plugins/impact/src/compute_impact.ml
+--- a/plugins/impact/src/compute_impact.ml
++++ b/plugins/impact/src/compute_impact.ml
+@@ -166,6 +166,9 @@
+       (Memory_zone.diff z skip)
+   | _ -> false
+ 
++let fps_impact_filter kind z =
++  Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_impact_filter kind z
++
+ (** Auxiliary function, used to refuse some nodes that should not go in
+     the results *)
+ let filter wl (n, z) =
+@@ -173,12 +176,12 @@
+   let z_rocq = if Memory_zone.is_bottom z then [] else [Z.zero] in
+   match Pdg.Api.node_key n with
+   | Key.SigKey (Signature.In Signature.InCtrl) ->
+-    Fps_rocq.api_impact_filter (Fps_rocq.INK_InCtrl Z.zero) z_rocq
++    fps_impact_filter (Fps_rocq.INK_InCtrl Z.zero) z_rocq
+   | Key.VarDecl _ -> false
+   (* do not consider variable declarations. This is probably impossible
+      in a forward analysis anyway. *)
+   | _ ->
+-    Fps_rocq.api_impact_filter (Fps_rocq.INK_Stmt Z.zero) z_rocq &&
++    fps_impact_filter (Fps_rocq.INK_Stmt Z.zero) z_rocq &&
+     if node_to_skip wl.skip n then (
+       Options.debug ~once:true ~level:2 "skipping node %a as required"
+         PdgTypes.Node.pretty n;
+@@ -194,6 +197,9 @@
+       Pdg_aux.pretty_node nsrc;
+     wl.reason <- reason
+ ;;
++
++let fps_impact_add_todo tm id init z =
++  Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_impact_add_todo tm id init z
+ 
+ (** Add some nodes to the [todo] field of the worklist, while enforcing some
+     invariants. Some kind of pdg nodes must not appear in it, plus the nodes
+@@ -220,7 +226,7 @@
+         else [Z.one]
+       in
+       let tm0 = [(Z.zero, Fps_rocq.{ te_init = cur.init; te_zone = cur_z })] in
+-      let tm1 = Fps_rocq.api_impact_add_todo tm0 Z.zero init new_z in
++      let tm1 = fps_impact_add_todo tm0 Z.zero init new_z in
+       let merged_init =
+         match Fps_rocq.todo_find tm1 Z.zero with
+         | Some e -> e.Fps_rocq.te_init
+diff --git a/plugins/impact/src/pdg_aux.ml b/plugins/impact/src/pdg_aux.ml
+--- a/plugins/impact/src/pdg_aux.ml
++++ b/plugins/impact/src/pdg_aux.ml
+@@ -149,8 +149,10 @@
+     in
+     nodes
+ 
++let fps_impact_downward_inimpl z_in target =
++  Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_impact_downward_inimpl z_in target
++
+ let all_call_input_nodes ~caller:pdg_caller ~callee:(kf_callee, pdg_callee) call_stmt =
+-  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+   let real_inputs =
+     let inout = Inout.get_precise_inout ~stmt:call_stmt kf_callee in
+     inout.Inout_type.over_inputs
+@@ -165,7 +167,7 @@
+     | Signature.InCtrl | Signature.InNum _ -> default ()
+     | Signature.InImpl z ->
+       let z_in = if Memory_zone.intersects z real_inputs then [Z.zero] else [] in
+-      if Fps_rocq.api_impact_downward_inimpl z_in [Z.zero] <> []
++      if fps_impact_downward_inimpl z_in [Z.zero] <> []
+       then default ~z:real_inputs ()
+       else acc
+   in
+diff --git a/plugins/pdg/src/build.ml b/plugins/pdg/src/build.ml
+--- a/plugins/pdg/src/build.ml
++++ b/plugins/pdg/src/build.ml
+@@ -700,6 +700,9 @@
+         ~l_loc ~exact ~l_dpds ~l_decl
+         ~r_dpds fct_dpds
+ 
++let fps_pdg_call_ctrl_edges call_id dpds decls =
++  Fps_rocq.api_pdg_call_ctrl_edges call_id dpds decls
++
+ (** process call : {v lvaloption = func (argl); v}
+     Use the state at ki (before the call)
+     and returns the new state (after the call).
+@@ -718,7 +721,7 @@
+   let has_func_decl = not (Varinfo.Set.is_empty func_decl) in
+   if has_func_dpds || has_func_decl then begin
+     let rocq_edges =
+-      Fps_rocq.api_pdg_call_ctrl_edges Z.zero
++      fps_pdg_call_ctrl_edges Z.zero
+         (if has_func_dpds then [Z.one] else [])
+         (if has_func_decl then [Z.of_int 2] else [])
+     in
+@@ -850,6 +853,9 @@
+   if Eva.Results.is_reachable stmt then
+     Pdg_state.store_last_state pdg.states last_state
+ 
++let fps_pdg_write_range is_weak nid base len st =
++  Fps_rocq.api_pdg_write_range is_weak nid base len st
++
+ module Computer
+     (Initial:sig val initial: (stmt * PdgTypes.data_state) list end)
+     (Fenv:Dataflows.FUNCTION_ENV)
+@@ -890,7 +896,7 @@
+          a partial initializer when only an implicitly zeroed element is read. *)
+       let (l_loc, exact, l_dpds, l_decl) = get_lval_infos lv stmt in
+       let rocq_range =
+-        Fps_rocq.api_pdg_write_range (fun _ -> not exact) Z.one Z.zero 1
++        fps_pdg_write_range (fun _ -> not exact) Z.one Z.zero 1
+           (Fps_rocq.PS_State ([], []))
+       in
+       let state =
+diff --git a/plugins/pdg/src/ctrlDpds.ml b/plugins/pdg/src/ctrlDpds.ml
+--- a/plugins/pdg/src/ctrlDpds.ml
++++ b/plugins/pdg/src/ctrlDpds.ml
+@@ -212,6 +212,9 @@
+         if is_in_stmts List.iter stmt entry then head::acc else s::acc
+       | _ -> s::acc
+     in List.fold_left modif [] stmt.succs
++
++  let fps_cfg_preds cfg node =
++    Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_cfg_preds cfg node
+ 
+   (** Compute exact transpose predecessor table from [succs] using the
+       Rocq-verified [From_pdg_slicing_core_rocq.api_cfg_preds] for all function
+@@ -241,7 +244,7 @@
+       } in
+       List.iter
+         (fun s ->
+-           let ps = Fps_rocq.api_cfg_preds cfg (Z.of_int s.sid) in
++           let ps = fps_cfg_preds cfg (Z.of_int s.sid) in
+            let p_stmts =
+              List.filter_map (fun z -> Hashtbl.find_opt sid_map (Z.to_int z)) ps
+            in
+@@ -268,7 +271,7 @@
+              cfg_exit;
+              cfg_edges = local_edges;
+            } in
+-           let ps = Fps_rocq.api_cfg_preds local_cfg zs in
++           let ps = fps_cfg_preds local_cfg zs in
+            let p_stmts =
+              List.filter_map (fun z -> Hashtbl.find_opt sid_map (Z.to_int z)) ps
+            in
+diff --git a/plugins/pdg/src/sets.ml b/plugins/pdg/src/sets.ml
+--- a/plugins/pdg/src/sets.ml
++++ b/plugins/pdg/src/sets.ml
+@@ -134,6 +134,10 @@
+   in
+   Cil_datatype.Stmt.Hptset.elements exits, !has_return
+ 
++let fps_pdg_nodes_at_stmt before st_before st_afters loc =
++  Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_pdg_nodes_at_stmt
++    before st_before st_afters loc
++
+ let find_location_nodes_at_stmt pdg stmt ~before loc =
+   let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+   let get_nodes state = find_loc_nodes pdg state loc in
+@@ -150,7 +154,7 @@
+     in List.fold_left add ([], None) stmts
+   in
+   let rocq_pick =
+-    Fps_rocq.api_pdg_nodes_at_stmt before
++    fps_pdg_nodes_at_stmt before
+       (Fps_rocq.PS_State ([(Z.zero, [Z.one])], []))
+       [Fps_rocq.PS_State ([(Z.zero, [Z.of_int 2])], [])]
+       Z.zero
+diff --git a/plugins/scope/src/datascope.ml b/plugins/scope/src/datascope.ml
+--- a/plugins/scope/src/datascope.ml
++++ b/plugins/scope/src/datascope.ml
+@@ -484,6 +484,10 @@
+   else
+     CA_Map.add ca (stmt_ca, ca_because, stmt_because) acc, true
+ 
++let fps_datascope_rm_asserts is_vol stmt b1 l1 z1 b2 l2 z2 =
++  Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_datascope_rm_asserts
++    is_vol stmt b1 l1 z1 b2 l2 z2
++
+ let beh_list_implies beh_src beh_dst =
+   let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+   let ids = Hashtbl.create 7 in
+@@ -499,10 +503,10 @@
+   in
+   match beh_src, beh_dst with
+   | [], _ ->
+-    Fps_rocq.api_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
++    fps_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
+       None Z.zero Z.zero None Z.zero Z.zero
+   | _ :: _, [] ->
+-    Fps_rocq.api_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
++    fps_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
+       (Some Z.zero) Z.zero Z.zero None Z.zero Z.zero
+   | src_l, dst_l ->
+     let src_ids = List.map id_of src_l in
+@@ -511,7 +515,7 @@
+       (fun bd ->
+          List.exists
+            (fun bs ->
+-              Fps_rocq.api_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
++              fps_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
+                 (Some bs) Z.zero Z.zero (Some bd) Z.zero Z.zero)
+            src_ids)
+       dst_ids
+diff --git a/plugins/scope/src/zones.ml b/plugins/scope/src/zones.ml
+--- a/plugins/scope/src/zones.ml
++++ b/plugins/scope/src/zones.ml
+@@ -208,6 +208,9 @@
+     used, data
+   end
+ 
++let fps_zones_combine r_old r_new =
++  Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_zones_combine r_old r_new
++
+ module Computer (Param:sig val states : Ctx.t end) = struct
+ 
+   let name = "Zones"
+@@ -233,12 +236,11 @@
+   end
+ 
+   let combineStmtStartData _stmt ~old new_ =
+-    let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+     let r_old = if Memory_zone.is_bottom old then [] else [Z.zero] in
+     let r_new =
+       if Memory_zone.is_included new_ old then r_old else [Z.zero; Z.one]
+     in
+-    match Fps_rocq.api_zones_combine r_old r_new with
++    match fps_zones_combine r_old r_new with
+     | None -> None
+     | Some _ -> Some (Data.merge old new_)
+ 
+diff --git a/plugins/slicing/src/fct_slice.ml b/plugins/slicing/src/fct_slice.ml
+--- a/plugins/slicing/src/fct_slice.ml
++++ b/plugins/slicing/src/fct_slice.ml
+@@ -385,6 +385,10 @@
+       ?(to_prop=PropMark.empty_to_prop) to_select  =
+     PropMark.mark_and_propagate fct_marks ~to_prop to_select
+ 
++  let fps_slicing_propagate_inimpl c_flag acsl_flag =
++    Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_slicing_propagate_inimpl
++      c_flag acsl_flag
++
+   (** compute the marks to propagate in [pdg_caller] when the called function
+    * have the [to_prop] marks.
+    * @param fi_to_call is used to compute [more_inputs] only :
+@@ -400,7 +404,6 @@
+       in
+       let old_m = get_mark old_marks key in
+       let add_mark =
+-        let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+         let kf = fi_to_call.SlicingInternals.fi_kf in
+         let op_inputs =
+           Inout.get_precise_inout ~stmt:call kf in
+@@ -417,7 +420,7 @@
+           in
+           let c_flag = if Memory_zone.intersects z_call z' then [Z.zero] else [] in
+           let acsl_flag = if not (Memory_zone.is_bottom z_acsl_only) then [Z.one] else [] in
+-          Fps_rocq.api_slicing_propagate_inimpl c_flag acsl_flag <> []
++          fps_slicing_propagate_inimpl c_flag acsl_flag <> []
+       in
+       if add_mark then
+         let new_m = SlicingMarks.missing_input_mark ~call:old_m ~called:m in
+diff --git a/plugins/slicing/src/slicingCmds.ml b/plugins/slicing/src/slicingCmds.ml
+--- a/plugins/slicing/src/slicingCmds.ml
++++ b/plugins/slicing/src/slicingCmds.ml
+@@ -58,6 +58,9 @@
+   let iter_from_func f kf =
+     let definition = Kernel_function.get_definition kf in
+     List.iter f definition.sallstmts
++
++  let fps_slice_rd_zone rw =
++    Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_slice_rd_zone rw
+ 
+   (** Get directly read/written [Memory_zone.t] by the statement.
+     * i.e. directly means when [ki] is a call,
+@@ -117,7 +120,7 @@
+       let rd = Eva.Results.(before stmt |> expr_deps exp) in
+       let has_rd = not (Memory_zone.is_bottom rd) in
+       let rocq_rd =
+-        Fps_rocq.api_slice_rd_zone
++        fps_slice_rd_zone
+           (Fps_rocq.RW_Return (if has_rd then Some [Z.zero] else None))
+       in
+       (if rocq_rd <> [] then rd else Memory_zone.bottom), Memory_zone.bottom
+diff --git a/plugins/aorai/src/aorai_utils.ml b/plugins/aorai/src/aorai_utils.ml
+--- a/plugins/aorai/src/aorai_utils.ml
++++ b/plugins/aorai/src/aorai_utils.ml
+@@ -2117,6 +2117,10 @@
+     normalize_condition loc exp1 block1 block2
+ 
+ 
++let sp_aorai_sync_step auto_m spec_off hist cur ev eval =
++  Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_aorai_sync_step
++    auto_m spec_off hist cur ev eval
++
+ let mk_deterministic_stmt
+     generated_kf loc auto f fst status ret state
+     (other_stmts, other_funcs, other_vars, trans_stmts as res) =
+@@ -2128,7 +2132,7 @@
+                    aa_history_locs = [];
+                    aa_bhv_reads = [];
+                    aa_trans = [ { SP.tr_src = Z.zero; tr_dst = Z.one; tr_guard = SP.ACTrue; tr_actions = [] } ] } in
+-    let sr = SP.api_aorai_sync_step auto_m (not (Aorai_option.Axiomatization.get ())) [] Z.zero (SP.EvCall (Z.zero, [])) (fun _ -> Z.zero) in
++    let sr = sp_aorai_sync_step auto_m (not (Aorai_option.Axiomatization.get ())) [] Z.zero (SP.EvCall (Z.zero, [])) (fun _ -> Z.zero) in
+     Z.equal sr.SP.sr_state Z.one
+   in
+   if (not (Aorai_option.Axiomatization.get ()) && spec_off_all_reachable)
+diff --git a/plugins/aorai/src/data_for_aorai.ml b/plugins/aorai/src/data_for_aorai.ml
+--- a/plugins/aorai/src/data_for_aorai.ml
++++ b/plugins/aorai/src/data_for_aorai.ml
+@@ -1877,6 +1877,9 @@
+ 
+ let tlval lv = Logic_const.term (TLval lv) (Cil.typeOfTermLval lv)
+ 
++let sp_aorai_included_range r1 r2 =
++  Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_aorai_included_range r1 r2
++
+ let included_range range1 range2 =
+   match range1, range2 with
+   | Fixed c1, Fixed c2 -> Datatype.Int.equal c1 c2
+@@ -1894,10 +1897,10 @@
+     Datatype.Int.compare l1 l2 >= 0 && Cil_datatype.Term.equal h1 h2
+   | Bounded(l1,_), Unbounded l2 ->
+     let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+-    SP.api_aorai_included_range (SP.RUnbounded (Z.of_int l1)) (SP.RUnbounded (Z.of_int l2))
++    sp_aorai_included_range (SP.RUnbounded (Z.of_int l1)) (SP.RUnbounded (Z.of_int l2))
+   | Unbounded l1, Unbounded l2 ->
+     let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+-    SP.api_aorai_included_range (SP.RUnbounded (Z.of_int l1)) (SP.RUnbounded (Z.of_int l2))
++    sp_aorai_included_range (SP.RUnbounded (Z.of_int l1)) (SP.RUnbounded (Z.of_int l2))
+   | Unbounded _, (Fixed _ | Interval _ | Bounded _) -> false
+   | _, Unknown -> true
+   | Unknown, _ -> false
+diff --git a/plugins/constant_propagation/src/api.ml b/plugins/constant_propagation/src/api.ml
+--- a/plugins/constant_propagation/src/api.ml
++++ b/plugins/constant_propagation/src/api.ml
+@@ -19,6 +19,9 @@
+     p
+   else
+     Cil.mkBinOp_exn ~loc PlusPI p (Cil.kinteger64 ~loc i)
++
++let sp_cp_format_float bits finite =
++  Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_cp_format_float bits finite
+ 
+ (** This visitor also performs a deep copy. *)
+ class propagate project fnames ~cast_intro = object(self)
+@@ -291,7 +294,7 @@
+               let f = Fval.(F.to_float (project_float f)) in
+               let bits = Z.of_int64 (Int64.bits_of_float f) in
+               let finite = Float.is_finite f in
+-              match SP.api_cp_format_float bits finite with
++              match sp_cp_format_float bits finite with
+               | None | Some SP.CFLInvalidInf -> raise Cannot_expand
+               | Some (SP.CFLHexExact _) ->
+                 let dec = Printf.sprintf "%.12g" f in
+diff --git a/plugins/instantiate/src/stdlib/basic_alloc.ml b/plugins/instantiate/src/stdlib/basic_alloc.ml
+--- a/plugins/instantiate/src/stdlib/basic_alloc.ml
++++ b/plugins/instantiate/src/stdlib/basic_alloc.ml
+@@ -53,6 +53,9 @@
+     l_body = LBreads [new_identified_term (heap_status())];
+   }
+ 
++let sp_inst_never_allocable idx max_val =
++  Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_inst_never_allocable idx max_val
++
+ let make_axiomatic_is_allocable loc () =
+   let is_allocable = make_is_allocable () in
+   let lv_i = Cil_const.make_logic_var_quant "i" Linteger in
+@@ -61,10 +64,7 @@
+   let max_value = Cil.max_unsigned_number (Cil.bitsSizeOf (size_t ())) in
+   let max = term ~loc (TConst (Integer (max_value, None))) Linteger in
+   let label = FormalLabel("L") in
+-  let use_or =
+-    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+-    SP.api_inst_never_allocable Z.minus_one max_value
+-  in
++  let use_or = sp_inst_never_allocable Z.minus_one max_value in
+   let cond =
+     if use_or then por (prel (Rlt, t_i, zero), prel (Rgt, t_i, max))
+     else pand (prel (Rlt, t_i, zero), prel (Rgt, t_i, max))
+diff --git a/plugins/instantiate/src/string/memcmp.ml b/plugins/instantiate/src/string/memcmp.ml
+--- a/plugins/instantiate/src/string/memcmp.ml
++++ b/plugins/instantiate/src/string/memcmp.ml
+@@ -61,6 +61,9 @@
+       ("s2" , CPtr,Strip) ;
+       ("len", Data (size_t ()) ,Id)
+     ]
++  let sp_inst_memcmp_iff ct =
++    Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_inst_memcmp_iff ct
++
+   let rec to_sp_ctype t =
+     let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+     match (Ast_types.C.unroll t).tnode with
+@@ -69,14 +72,14 @@
+     | TInt IBool -> SP.CTBool
+     | TInt _ | TEnum _ | TPtr _ -> SP.CTInt
+     | TArray (et, _) ->
+-      if not (SP.api_inst_memcmp_iff (to_sp_ctype et)) then SP.CTFloat
++      if not (sp_inst_memcmp_iff (to_sp_ctype et)) then SP.CTFloat
+       else SP.CTInt
+     | TComp ci ->
+       let sz = try Cil.bytesSizeOf t with Cil.SizeOfError _ -> 0 in
+       if not ci.cstruct then SP.CTUnion (Z.of_int sz)
+       else
+         let fields = Option.value ~default:[] ci.cfields in
+-        let has_float = List.exists (fun fi -> not (SP.api_inst_memcmp_iff (to_sp_ctype fi.ftype))) fields in
++        let has_float = List.exists (fun fi -> not (sp_inst_memcmp_iff (to_sp_ctype fi.ftype))) fields in
+         let sum_fields = List.fold_left (fun acc fi -> acc + (try Cil.bytesSizeOf fi.ftype with Cil.SizeOfError _ -> 0)) 0 fields in
+         let has_pad = has_float || sum_fields <> sz in
+         SP.CTStruct (Z.of_int sz, has_pad, Cil.has_flexible_array_member t)
+@@ -85,10 +88,9 @@
+     | _ -> SP.CTVoid
+ 
+   let well_typed ret args =
+-    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+     Mem_utils.mem2s_typing ret args &&
+     match args with
+-    | s1 :: _ -> SP.api_inst_memcmp_iff (to_sp_ctype s1)
++    | s1 :: _ -> sp_inst_memcmp_iff (to_sp_ctype s1)
+     | [] -> false
+ end
+ module Memcmp_base = Mem_utils.Make(Function)
+diff --git a/plugins/instantiate/src/string/memset.ml b/plugins/instantiate/src/string/memset.ml
+--- a/plugins/instantiate/src/string/memset.ml
++++ b/plugins/instantiate/src/string/memset.ml
+@@ -90,6 +90,9 @@
+     (fun len -> punfold_all_elems_pred ?loc ptr len all_bits_to_one)
+ 
+ 
++let sp_inst_memset_aligned ct sz =
++  Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_inst_memset_aligned ct sz
++
+ let generate_requires loc ptr value len =
+   let open Cil in
+   let bounds = match value with
+@@ -119,7 +122,7 @@
+       in
+       let needs_align =
+         let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+-        elem_sz > 1 && not (SP.api_inst_memset_aligned (SP.CTArray (Z.one, Some (Z.of_int elem_sz))) (Z.of_int (elem_sz + 1)))
++        elem_sz > 1 && not (sp_inst_memset_aligned (SP.CTArray (Z.one, Some (Z.of_int elem_sz))) (Z.of_int (elem_sz + 1)))
+       in
+       (if needs_align then
+          [ { (pcorrect_len_bytes ~loc ptr.term_type len)
+diff --git a/plugins/instantiate/src/transform.ml b/plugins/instantiate/src/transform.ml
+--- a/plugins/instantiate/src/transform.ml
++++ b/plugins/instantiate/src/transform.ml
+@@ -32,6 +32,9 @@
+   Hashtbl.iter clear base
+ 
+ module VISet = Cil_datatype.Varinfo.Hptset
++
++let sp_inst_can_specialize callee =
++  Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_inst_can_specialize callee
+ 
+ class transformer = object(self)
+   inherit Visitor.frama_c_inplace
+@@ -73,7 +76,7 @@
+     let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+     let has_body = fct.vdefined || (try Kernel_function.is_definition (Globals.Functions.get fct) with Not_found -> false) in
+     let callee = { SP.sc_op = SP.OpMemcpy; sc_has_body = has_body; sc_key_arg = SP.ArgValueOf SP.CTInt } in
+-    if not (SP.api_inst_can_specialize callee) then raise Not_found ;
++    if not (sp_inst_can_specialize callee) then raise Not_found ;
+     let instantiator = Hashtbl.find base fct.vname in
+     let module I = (val instantiator: Instantiator) in
+     if not (I.Enabled.get ()) then raise Not_found ;
+diff --git a/plugins/loop_analysis/src/region_analysis.ml b/plugins/loop_analysis/src/region_analysis.ml
+--- a/plugins/loop_analysis/src/region_analysis.ml
++++ b/plugins/loop_analysis/src/region_analysis.ml
+@@ -142,6 +142,14 @@
+     (N.abstract_value -> N.abstract_value) option N.Dict.t =
+     N.Dict.create graph_size None;;
+ 
++  let sp_region_compile_preds dg headers is_back node =
++    Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_region_compile_preds
++      dg headers is_back node
++
++  let sp_region_compile_fuel preds_fn fuel node =
++    Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_region_compile_fuel
++      preds_fn fuel node
++
+   (* Given an entire region, returns a function computing the "after"
+      state given an abstract value input of the header node. *)
+   let compile_region_after loop_transfer_functions header tset =
+@@ -159,8 +167,8 @@
+     let check_pred =
+       let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+       let dg = { SP.dg_nodes = [ Z.zero; Z.one ]; dg_edges = [ (Z.zero, Z.one) ] } in
+-      SP.api_region_compile_preds dg [ Z.one ] (fun _ _ -> false) Z.one = []
+-      && Option.is_some (SP.api_region_compile_fuel (fun _ -> []) 4 Z.one)
++      sp_region_compile_preds dg [ Z.one ] (fun _ _ -> false) Z.one = []
++      && Option.is_some (sp_region_compile_fuel (fun _ -> []) 4 Z.one)
+     in
+     let rec do_node n =
+       if N.Set.mem n !visited || N.Set.mem n !visiting then ()
+diff --git a/plugins/nonterm/src/nonterm_run.ml b/plugins/nonterm/src/nonterm_run.ml
+--- a/plugins/nonterm/src/nonterm_run.ml
++++ b/plugins/nonterm/src/nonterm_run.ml
+@@ -262,6 +262,9 @@
+      | Pfalse -> true
+      | _ -> false)
+   | None -> false
++
++let sp_nonterm_call_status a b c d e f =
++  Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_nonterm_call_status a b c d e f
+ 
+ let collect_nonterminating_statements fd nonterm_stacks =
+   let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+@@ -318,7 +321,7 @@
+                 with Not_found -> false
+               in
+               if is_tf then begin
+-                if SP.api_nonterm_call_status is_tf false false false false false = SP.NTCNonTerm then
++                if sp_nonterm_call_status is_tf false false false false false = SP.NTCNonTerm then
+                   add_stack stmt cs
+               end
+             | _ -> ()

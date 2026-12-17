@@ -1,0 +1,257 @@
+diff --git a/src/kernel/internals/typing/cabs2cil.ml b/src/kernel/internals/typing/cabs2cil.ml
+--- a/src/kernel/internals/typing/cabs2cil.ml
++++ b/src/kernel/internals/typing/cabs2cil.ml
+@@ -2829,6 +2829,15 @@
+   | SinglePre _, _ -> this
+   | _, Index _ -> NoInitPre
+ 
++let cc_initialize utype inits =
++  Frama_c_verified_non_eva_cores.Cil_core_rocq.initialize utype inits
++
++let cc_sizeof_array elem_bytes is_vla n_probe =
++  Frama_c_verified_non_eva_cores.Cil_core_rocq.sizeof_array elem_bytes is_vla n_probe
++
++let cc_get_at ot v path =
++  Frama_c_verified_non_eva_cores.Cil_core_rocq.get_at ot v path
++
+ (* Set an initializer *)
+ let rec setOneInit this o preinit =
+   let open Current_loc.Operators in
+@@ -2913,7 +2922,7 @@
+                   (List.length (Option.value ~default:[] comp.cfields))
+               in
+               let utype = CC.OUnion (List.init nfields (fun _ -> CC.OScalar)) in
+-              (match CC.initialize utype
++              (match cc_initialize utype
+                        [([prev_idx], CC.IExpr Z.one);
+                         ([idx], CC.IExpr (Z.of_int 2))] with
+                | Some (CC.VUnion (Some active, _)) when active = idx ->
+@@ -5880,7 +5889,6 @@
+                 try Z.of_int (Cil.bytesSizeOf elem_typ)
+                 with Cil.SizeOfError _ -> Z.one
+               in
+-              let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
+               let size_t = Machine.sizeof_type () in
+               let size_kind = Machine.sizeof_kind () in
+               let init_exp = Cil.new_exp ~loc (SizeOf elem_typ) in
+@@ -5894,7 +5902,7 @@
+                      let is_vla = isNotEmpty se || not (Cil.isConstant e') in
+                      let n_opt = Cil.constFoldToInt e' in
+                      let n_probe = Option.value ~default:Z.one n_opt in
+-                     match CC.sizeof_array elem_bytes is_vla n_probe with
++                     match cc_sizeof_array elem_bytes is_vla n_probe with
+                      | None ->
+                        Errorloc.abort_context "Invalid VLA sizeof expression"
+                      | Some (prod_bytes, eval_cnt) ->
+@@ -8466,7 +8474,7 @@
+                in
+                (match CC.elab true false ot prior (CC.IBrace []) with
+                 | Some res ->
+-                  (match CC.get_at ot res [pop_idx] with
++                  (match cc_get_at ot res [pop_idx] with
+                    | Some (CC.VScalar v) when Z.equal v Z.zero ->
+                      setOneInit preinit so'.curOff NoInitPre
+                    | _ -> preinit)
+@@ -8565,7 +8573,7 @@
+                (match CC.elab true false ot prior (CC.IBrace []) with
+                 | Some res ->
+                   let cleared =
+-                    match CC.get_at ot res [pop_idx] with
++                    match cc_get_at ot res [pop_idx] with
+                     | Some (CC.VScalar v) -> Z.equal v Z.zero
+                     | None when not comp.cstruct -> true
+                     | _ -> false
+diff --git a/src/kernel/internals/typing/unfold_loops.ml b/src/kernel/internals/typing/unfold_loops.ml
+--- a/src/kernel/internals/typing/unfold_loops.ml
++++ b/src/kernel/internals/typing/unfold_loops.ml
+@@ -105,6 +105,9 @@
+   in
+   Globals.Vars.fold (fun v _ a -> add_name v.vname a) acc
+ 
++let ct_copy_name_fixed scope base proposed =
++  Frama_c_verified_non_eva_cores.Cil_transform_core_rocq.copy_name_fixed scope base proposed
++
+ let copy_var =
+   let counter = ref (-1) in
+   (* [VP] I fail too see the purpose of this argument instead of changing
+@@ -116,10 +119,9 @@
+     decr counter;
+     let proposed = - !counter in
+     fun vi ->
+-      let module CT = Frama_c_verified_non_eva_cores.Cil_transform_core_rocq in
+       let vi' = Cil_const.copy_with_new_vid vi in
+       let scope = collect_unfold_scope fundec vi.vname in
+-      let (_, suffix_opt) = CT.copy_name_fixed scope Z.zero (Z.of_int proposed) in
++      let (_, suffix_opt) = ct_copy_name_fixed scope Z.zero (Z.of_int proposed) in
+       let suffix = Option.value ~default:(Z.of_int proposed) suffix_opt in
+       let name = vi.vname ^ "_unfold_" ^ Z.to_string suffix in
+       Cil_const.change_varinfo_name vi' name;
+@@ -569,6 +571,9 @@
+   update_gotos labelled_stmt_tbl new_block, !new_switch_cases, !copied_gotos
+ 
+ let ast_has_changed = ref false
++
++let ct_retarget_fixed ls old_sid new_sid copied =
++  Frama_c_verified_non_eva_cores.Cil_transform_core_rocq.retarget_fixed ls old_sid new_sid copied
+ 
+ (* Update to take into account annotations*)
+ class do_it global_find_init ((force:bool),(times:int)) = object(self)
+@@ -790,7 +795,7 @@
+                     ls_gotos = List.map target_of gotos }
+                 in
+                 let ls' =
+-                  CT.retarget_fixed ls (Z.of_int sloop.sid) (Z.of_int snew.sid)
++                  ct_retarget_fixed ls (Z.of_int sloop.sid) (Z.of_int snew.sid)
+                     (List.map target_of copied_list)
+                 in
+                 List.iter2
+diff --git a/src/kernel/services/ast_queries/cil.ml b/src/kernel/services/ast_queries/cil.ml
+--- a/src/kernel/services/ast_queries/cil.ml
++++ b/src/kernel/services/ast_queries/cil.ml
+@@ -3169,6 +3169,12 @@
+     | Some v when Z.equal Z.zero v -> None
+     | Some v -> Some (Z.to_int v)
+ 
++let cc_conv_ik signed width i =
++  Frama_c_verified_non_eva_cores.Cil_core_rocq.api_conv_ik signed width i
++
++let cc_long_to_single_bits i =
++  Frama_c_verified_non_eva_cores.Cil_core_rocq.api_long_to_single_bits i
++
+ (* Get the minimum alignment in bytes for a given type *)
+ let rec bytesAlignOf ~standard_or_gcc t =
+   let open Machine in
+@@ -3793,7 +3799,7 @@
+           let i' =
+             match nk with
+             | IBool ->
+-              Frama_c_verified_non_eva_cores.Cil_core_rocq.api_conv_ik Z.one Z.zero i
++              cc_conv_ik Z.one Z.zero i
+             | _ -> i
+           in
+           kinteger64 ~loc ~kind:nk i'
+@@ -3818,7 +3824,7 @@
+            Cil_core_rocq.api_long_to_single_bits for signed 64-bit ints. *)
+         let f =
+           if Z.fits_int64 i then
+-            let bits = Frama_c_verified_non_eva_cores.Cil_core_rocq.api_long_to_single_bits i in
++            let bits = cc_long_to_single_bits i in
+             let mask = Z.pred (Z.shift_left Z.one 32) in
+             let u = Z.logand bits mask in
+             let s32 = if Z.geq u (Z.shift_left Z.one 31) then Z.sub u (Z.shift_left Z.one 32) else u in
+diff --git a/src/kernel/services/ast_queries/logic_typing.ml b/src/kernel/services/ast_queries/logic_typing.ml
+--- a/src/kernel/services/ast_queries/logic_typing.ml
++++ b/src/kernel/services/ast_queries/logic_typing.ml
+@@ -819,6 +819,9 @@
+     string list ->
+     varinfo -> (varinfo list) option -> typ -> Logic_ptree.spec -> funspec
+ end
++
++let at_type_ptr_sub t1 t2 =
++  Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.type_ptr_sub t1 t2
+ 
+ module Make
+     (C:
+@@ -3028,7 +3031,7 @@
+           let ptr_sub_ok =
+             match unwrap_c_type t1.term_type, unwrap_c_type t2.term_type with
+             | Some ct1, Some ct2 ->
+-              Option.is_some (AT.type_ptr_sub (ctype_to_at ct1) (ctype_to_at ct2))
++              Option.is_some (at_type_ptr_sub (ctype_to_at ct1) (ctype_to_at ct2))
+             | _ -> false
+           in
+           if not ptr_sub_ok then
+diff --git a/src/kernel/services/ast_queries/logic_utils.ml b/src/kernel/services/ast_queries/logic_utils.ml
+--- a/src/kernel/services/ast_queries/logic_utils.ml
++++ b/src/kernel/services/ast_queries/logic_utils.ml
+@@ -443,6 +443,9 @@
+           else Some (apply_sign (AT.dec_value m (Z.of_int dec_exp)))
+     end
+ 
++let at_numeric_coerce target term =
++  Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_numeric_coerce target term
++
+ let rocq_can_strip_float_cast (fk : Cil_types.fkind) (r : Cil_types.logic_real) : bool =
+   let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
+   let rfk =
+@@ -472,7 +475,7 @@
+     let lr : AT.lreal =
+       { r_lit; r_suffixed; r_lower; r_nearest; r_upper; r_finite = true }
+     in
+-    (match AT.api_numeric_coerce AT.ToReal (AT.CTCastF (rfk, lr)) with
++    (match at_numeric_coerce AT.ToReal (AT.CTCastF (rfk, lr)) with
+      | AT.CTReal _ -> true
+      | _ -> false)
+   | _ -> false
+@@ -2657,6 +2660,9 @@
+ let is_min_function li = is_min_max_function "\\min" li
+ 
+ 
++let at_fold expr =
++  Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_fold expr
++
+ let rec constFoldTermToInt ?(machdep=true) (e: term) : Z.t option =
+   match e.term_node with
+   | TBinOp(bop, e1, e2) -> constFoldBinOpToInt ~machdep bop e1 e2
+@@ -2752,10 +2758,10 @@
+         (* Verified drop-in (AcslTyping_core, issue #238): C truncating div,
+            total on zero divisor via Acsl_typing_core_rocq.api_fold. *)
+         let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
+-        AT.api_fold (AT.FBin (AT.FDiv, AT.FK i1, AT.FK i2))
++        at_fold (AT.FBin (AT.FDiv, AT.FK i1, AT.FK i2))
+       | Mod ->
+         let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
+-        AT.api_fold (AT.FBin (AT.FMod, AT.FK i1, AT.FK i2))
++        at_fold (AT.FBin (AT.FMod, AT.FK i1, AT.FK i2))
+       | BAnd -> Some (Z.logand i1 i2)
+       | BOr -> Some (Z.logor i1 i2)
+       | BXor -> Some (Z.logxor i1 i2)
+diff --git a/src/kernel/services/ast_transformations/contract_special_float.ml b/src/kernel/services/ast_transformations/contract_special_float.ml
+--- a/src/kernel/services/ast_transformations/contract_special_float.ml
++++ b/src/kernel/services/ast_transformations/contract_special_float.ml
+@@ -140,6 +140,9 @@
+     | Some f', Some al' -> Some (FreeAlloc (f', al'))
+     | _ -> None
+ 
++let ct_sf_fixed ctr =
++  Frama_c_verified_non_eva_cores.Cil_transform_core_rocq.sf_fixed ctr
++
+ let update_spec spec =
+   let module CT = Frama_c_verified_non_eva_cores.Cil_transform_core_rocq in
+   let default, behaviors = find_behavior Cil.default_behavior_name spec in
+@@ -168,11 +171,11 @@
+         c_bhvs = List.mapi mk_rocq_bhv behaviors;
+         c_cd = cd }
+     in
+-    let rocq_res = CT.sf_fixed rocq_ctr in
++    let rocq_res = ct_sf_fixed rocq_ctr in
+     let do_non_merge () =
+       (* Check on the live disabled behaviors whether sf_fixed forbids calling a
+          disabled behavior even when its requires fails (only_assumes = true). *)
+-      let rocq_nonmerge = CT.sf_fixed { rocq_ctr with c_cd = false } in
++      let rocq_nonmerge = ct_sf_fixed { rocq_ctr with c_cd = false } in
+       let only_assumes =
+         let disabled_indices =
+           List.filter_map
+diff --git a/src/lib/floating_point/typed_float.ml b/src/lib/floating_point/typed_float.ml
+--- a/src/lib/floating_point/typed_float.ml
++++ b/src/lib/floating_point/typed_float.ml
+@@ -421,6 +421,9 @@
+ let is_hexadecimal s =
+   Stdlib.(String.length s >= 2 && s.[0] = '0' && (s.[1] = 'X' || s.[1] = 'x'))
+ 
++let cc_hex_single_bits mant bin_exp =
++  Frama_c_verified_non_eva_cores.Cil_core_rocq.api_hex_single_bits mant bin_exp
++
+ let parse_hex_single_verified (s : string) : float option =
+   (* Verified drop-in (Cil_core, issue #202): parse single-precision hex float
+      directly via Cil_core_rocq.api_hex_single_bits without binary64 double rounding. *)
+@@ -477,7 +480,7 @@
+           else if Z.equal !m_acc Z.zero then Some (if neg then -0.0 else 0.0)
+           else
+             let bin_exp = Z.of_int (exp_val - 4 * !frac_digits) in
+-            let bits = Frama_c_verified_non_eva_cores.Cil_core_rocq.api_hex_single_bits !m_acc bin_exp in
++            let bits = cc_hex_single_bits !m_acc bin_exp in
+             let mask = Z.pred (Z.shift_left Z.one 32) in
+             let u = Z.logand bits mask in
+             let s32 = if Z.geq u (Z.shift_left Z.one 31) then Z.sub u (Z.shift_left Z.one 32) else u in
