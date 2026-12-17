@@ -188,10 +188,18 @@ let () =
   let seg a b c = ((z a, z b), z c) in
   check "#423 fixed" (api_ptr_subset [ seg 1 0 1 ] [ seg 1 0 0; seg 1 1 1 ]);
   check "#423 upstream" (not (api_ptr_subset_upstream [ seg 1 0 1 ] [ seg 1 0 0; seg 1 1 1 ]));
-  let al = [ (z 1, z 8) ] in
-  check "#424 fixed null" (api_ptr_comparable al (z 1) (z 0) (z 0) (z 0));
+  check "#424 fixed null"
+    (api_ptr_comparable (Some false) (Some true) (Some true) (Some false) (Some false) = PCTrue);
   check "#424 upstream null" (not (api_ptr_comparable_upstream (z 1) (z 0) (z 0) (z 0)));
-  check "#424 fixed oob" (not (api_ptr_comparable al (z 1) (z 40) (z 1) (z 0)));
+  check "#424 fixed oob"
+    (api_ptr_comparable (Some false) (Some false) (Some false) (Some true) (Some true) = PCFalse);
+  check "#424 fixed sym distinct"
+    (api_ptr_comparable (Some false) None (Some false) None (Some false) = PCFalse);
+  check "#424 fixed sym full"
+    (api_ptr_comparable None None None None None
+     = PCAnd (PCOr (PCAtom PCNullA, PCAtom PCValidA),
+              PCAnd (PCOr (PCAtom PCNullB, PCAtom PCValidB),
+                     PCOr (PCAtom PCNullA, PCOr (PCAtom PCNullB, PCAtom PCSameBase)))));
   check "#424 upstream oob" (api_ptr_comparable_upstream (z 1) (z 40) (z 1) (z 0));
   check "#426 fixed" (api_wprte_missing_sf true true false);
   check "#426 upstream" (not (api_wprte_missing_sf_upstream true true false));
@@ -202,9 +210,12 @@ let () =
   check "vset fixed" (not (api_vset_descr_is_empty [ (z 0, true) ]));
   check "vset upstream" (api_vset_descr_is_empty_upstream [ (z 0, true) ]);
   (* Area 3: #425 TacBitrange, TacBitwised, TacRange, TacSequence, ProofScript *)
-  check "#425 fixed zero" (not (api_bitrange_land_leq_cond false [ z (-1); z 1 ] (z 0)));
+  check "#425 fixed zero" (api_bitrange_land_leq_cond false [ Some (z (-1)); Some (z 1) ] (z 0) = LAndFalse);
   check "#425 upstream zero" (api_bitrange_land_leq_cond_upstream false [ z (-1); z 1 ] (z 0));
-  check "#425 fixed neg" (not (api_bitrange_land_leq_cond false [ z (-6); z 0 ] (z (-5))));
+  check "#425 fixed neg" (api_bitrange_land_leq_cond false [ Some (z (-6)); Some (z 0) ] (z (-5)) = LAndFalse);
+  check "#425 fixed sym zero" (api_bitrange_land_leq_cond false [ None; None ] (z 0) = LAndAnyInRangeOrAllNeg (z 0));
+  check "#425 fixed sym neg" (api_bitrange_land_leq_cond false [ None; None ] (z (-5)) = LAndAllNegAndAnyLeq (z (-5)));
+  check "#425 fixed pos neg" (api_bitrange_land_leq_cond true [ None; None ] (z (-5)) = LAndNotFound);
   check "#425 upstream neg" (api_bitrange_land_leq_cond_upstream false [ z (-6); z 0 ] (z (-5)));
   check "bitwised mask" (BigZ.gt (api_bitwised_mask (z 63)) BigZ.zero);
   check "bitwised mask upstream" (BigZ.equal (api_bitwised_mask_upstream (z 63)) BigZ.zero && BigZ.lt (api_bitwised_mask_upstream (z 62)) BigZ.zero);

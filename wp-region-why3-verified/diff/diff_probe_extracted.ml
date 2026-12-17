@@ -99,7 +99,7 @@ let alias_lval_vertex_upstream tys lv =
 let alias_inst_summary gs sv cv v = tick "api_alias_inst_summary"; W.api_alias_inst_summary gs sv cv v
 let alias_inst_summary_upstream gs sv cv v =
   tick "api_alias_inst_summary_upstream"; W.api_alias_inst_summary_upstream gs sv cv v
-let alias_incl vars maxd s s' = tick "api_alias_incl"; W.api_alias_incl vars maxd s s'
+let alias_incl s s' = tick "api_alias_incl"; W.api_alias_incl s s'
 let alias_incl_upstream vars maxd s s' = tick "api_alias_incl_upstream"; W.api_alias_incl_upstream vars maxd s s'
 let region_node i = tick "api_region_node"; W.api_region_node i
 let region_node_upstream i = tick "api_region_node_upstream"; W.api_region_node_upstream i
@@ -619,8 +619,9 @@ let sweep_alias_inst_summary op =
   done;
   st
 
-(* Alias loop fixpoint inclusion sweep (#296). *)
-let sweep_alias_incl op =
+(* Alias loop fixpoint inclusion sweep (#296): upstream depth-table model
+   and full labeled-graph homomorphism model (Pointer + Field + cycles). *)
+let sweep_alias_incl_upstream op =
   Random.init (seed + 17);
   let st = new_stat () in
   let vars = [ 0; 1; 2 ] in
@@ -650,6 +651,125 @@ let sweep_alias_incl op =
       if !bad then st.refuted <- st.refuted + 1
     end
     else st.skipped <- st.skipped + 1
+  done;
+  st
+
+let ref_graph_incl (g : W.alias_graph) (g' : W.alias_graph) =
+  let exception No in
+  let vmap_of gr v = match List.assoc_opt v gr.W.ag_vmap with Some xs -> xs | None -> [] in
+  let edges_of gr v = match List.assoc_opt v gr.W.ag_edges with Some es -> es | None -> [] in
+  let phi = Hashtbl.create 16 in
+  let visited = Hashtbl.create 16 in
+  let rec dfs v v' =
+    (match Hashtbl.find_opt phi v with
+    | Some prev when prev <> v' -> raise No
+    | _ -> Hashtbl.replace phi v v');
+    if not (Hashtbl.mem visited (v, v')) then begin
+      Hashtbl.add visited (v, v') ();
+      let vs' = vmap_of g' v' in
+      if not (List.for_all (fun x -> List.mem x vs') (vmap_of g v)) then raise No;
+      let es' = edges_of g' v' in
+      List.iter
+        (fun (lbl, dst) ->
+          match List.find_opt (fun (lbl', _) -> lbl = lbl') es' with
+          | Some (_, dst') -> dfs dst dst'
+          | None -> raise No)
+        (edges_of g v)
+    end
+  in
+  try
+    List.iter
+      (fun (var, v) ->
+        match List.assoc_opt var g'.W.ag_varmap with
+        | Some v' -> dfs v v'
+        | None -> raise No)
+      g.W.ag_varmap;
+    true
+  with No -> false
+
+let gen_alias_graph () =
+  let nv = 3 + Random.int 4 in
+  let nvars = 2 + Random.int 2 in
+  let varmap = List.init nvars (fun var -> (var, Random.int nv)) in
+  let vmap =
+    List.init nv (fun v ->
+        let vs = List.filter_map (fun (var, vv) -> if vv = v then Some var else None) varmap in
+        (v, vs))
+  in
+  let labels = [ W.ELPtr; W.ELField 0; W.ELField 1 ] in
+  let edges =
+    List.init nv (fun v ->
+        let es =
+          List.filter_map
+            (fun lbl -> if Random.int 3 = 0 then Some (lbl, Random.int nv) else None)
+            labels
+        in
+        (v, es))
+  in
+  { W.ag_varmap = varmap; ag_vmap = vmap; ag_edges = edges }
+
+let quotient_graph (g : W.alias_graph) (f : int -> int) =
+  let varmap = List.map (fun (var, v) -> (var, f v)) g.W.ag_varmap in
+  let vs = List.sort_uniq compare (List.map (fun (v, _) -> f v) g.W.ag_vmap) in
+  let vmap =
+    List.map
+      (fun v' ->
+        let vars =
+          List.concat_map (fun (v, xs) -> if f v = v' then xs else []) g.W.ag_vmap
+          |> List.sort_uniq compare
+        in
+        (v', vars))
+      vs
+  in
+  let edges =
+    List.map
+      (fun v' ->
+        let raw =
+          List.concat_map
+            (fun (v, es) -> if f v = v' then List.map (fun (l, d) -> (l, f d)) es else [])
+            g.W.ag_edges
+        in
+        let dedup =
+          List.fold_left
+            (fun acc (l, d) -> if List.exists (fun (l', _) -> l' = l) acc then acc else (l, d) :: acc)
+            [] raw
+        in
+        (v', List.rev dedup))
+      vs
+  in
+  { W.ag_varmap = varmap; ag_vmap = vmap; ag_edges = edges }
+
+let sweep_alias_graph_incl op =
+  Random.init (seed + 20);
+  let st = new_stat () in
+  let g_depth2_merged =
+    { W.ag_varmap = [ (0, 0); (1, 1) ];
+      ag_vmap = [ (0, [ 0 ]); (1, [ 1 ]); (2, []); (3, []); (4, []) ];
+      ag_edges = [ (0, [ (W.ELPtr, 2) ]); (2, [ (W.ELPtr, 4) ]);
+                   (1, [ (W.ELPtr, 3) ]); (3, [ (W.ELPtr, 4) ]) ] }
+  in
+  let g_depth2_split =
+    { W.ag_varmap = [ (0, 0); (1, 1) ];
+      ag_vmap = [ (0, [ 0 ]); (1, [ 1 ]); (2, []); (3, []); (4, []); (5, []) ];
+      ag_edges = [ (0, [ (W.ELPtr, 2) ]); (2, [ (W.ELPtr, 4) ]);
+                   (1, [ (W.ELPtr, 3) ]); (3, [ (W.ELPtr, 5) ]) ] }
+  in
+  for i = 1 to 400 do
+    let g_use, g' =
+      if i mod 3 = 0 then
+        let g = gen_alias_graph () in
+        let m = 2 + Random.int 3 in
+        (g, quotient_graph g (fun v -> v mod m))
+      else if i mod 3 = 1 then
+        (gen_alias_graph (), gen_alias_graph ())
+      else
+        (g_depth2_merged, g_depth2_split)
+    in
+    let ans = op g_use g' in
+    let expect = ref_graph_incl g_use g' in
+    st.checks <- st.checks + 1;
+    st.applied <- st.applied + 1;
+    if ans <> expect then st.refuted <- st.refuted + 1
   done;
   st
 
@@ -844,8 +964,22 @@ let do_witnesses () =
     && alias_inst_summary_upstream [ 0 ] [ (0, 5) ] [ (0, 2) ] 5 <> 2);
   (* #296: loop fixpoint inclusion: extracted api_alias_incl vs api_alias_incl_upstream. *)
   let s_body = [ ((0, 2), 7); ((1, 2), 7) ] in
+  let g_body =
+    { W.ag_varmap = [ (0, 10); (1, 20) ];
+      ag_vmap = [ (10, [ 0 ]); (20, [ 1 ]); (11, []); (21, []); (7, []) ];
+      ag_edges = [ (10, [ (W.ELPtr, 11) ]); (11, [ (W.ELPtr, 7) ]);
+                   (20, [ (W.ELPtr, 21) ]); (21, [ (W.ELPtr, 7) ]) ] }
+  in
+  let g_head =
+    { W.ag_varmap = [ (0, 10); (1, 20) ];
+      ag_vmap = [ (10, [ 0 ]); (20, [ 1 ]); (11, []); (21, []); (12, []); (22, []) ];
+      ag_edges = [ (10, [ (W.ELPtr, 11) ]); (11, [ (W.ELPtr, 12) ]);
+                   (20, [ (W.ELPtr, 21) ]); (21, [ (W.ELPtr, 22) ]) ] }
+  in
   witness "bug_alias_loop_fixpoint" "api_alias_incl vs api_alias_incl_upstream"
-    (alias_incl_upstream [ 0; 1 ] 2 s_body [] && not (alias_incl [ 0; 1 ] 2 s_body []));
+    (alias_incl_upstream [ 0; 1 ] 2 s_body []
+    && not (alias_incl g_body g_head)
+    && alias_incl g_head g_body);
   (* #297: first-member struct cast: extracted api_alias_lval_vertex vs _upstream. *)
   let lv_cast = { W.lbase = 1; lview = Some ty_i; lfields = [ 1 ] } in
   let lv_path = { W.lbase = 1; lview = None; lfields = [ 0; 1 ] } in
@@ -901,8 +1035,13 @@ let do_mutants oracle =
   let _, dis_div, _ = replay ~quiet:true ~div:floor_div oracle in
   mutant "cdiv_floor_rounding" (dis_div > 0 && (sweep_int ~div:floor_div ()).refuted > 0);
   (* 5 additional mutants for Alias & MemVal models *)
+  let alias_incl_depth1 (g : W.alias_graph) (g' : W.alias_graph) =
+    let roots = List.map snd g.W.ag_varmap in
+    let shallow_edges = List.filter (fun (v, _) -> List.mem v roots) g.W.ag_edges in
+    W.api_alias_incl { g with W.ag_edges = shallow_edges } g'
+  in
   mutant "alias_loop_depth_capped"
-    ((sweep_alias_incl (fun vars _ s s' -> W.api_alias_incl vars 1 s s')).refuted > 0);
+    ((sweep_alias_graph_incl alias_incl_depth1).refuted > 0);
   mutant "alias_lval_const_collapse"
     ((sweep_alias_lval_vertex (fun _ _ -> Some (0, 0))).refuted > 0);
   mutant "alias_summary_drops_global"
@@ -951,8 +1090,8 @@ let () =
   record "alias_lval_vertex_upstream" (sweep_alias_lval_vertex alias_lval_vertex_upstream);
   record "alias_inst_summary" (sweep_alias_inst_summary alias_inst_summary);
   record "alias_inst_summary_upstream" (sweep_alias_inst_summary alias_inst_summary_upstream);
-  record "alias_incl" (sweep_alias_incl alias_incl);
-  record "alias_incl_upstream" (sweep_alias_incl alias_incl_upstream);
+  record "alias_incl" (sweep_alias_graph_incl alias_incl);
+  record "alias_incl_upstream" (sweep_alias_incl_upstream alias_incl_upstream);
   record "region_node" (sweep_region_node region_node);
   record "region_node_upstream" (sweep_region_node region_node_upstream);
   record "obj_path" (sweep_obj_path obj_path);

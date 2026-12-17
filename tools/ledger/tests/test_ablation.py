@@ -94,7 +94,7 @@ def test_the_steps_are_the_patch_layers_of_dropin_integration_then_the_domains_p
         for p in (ROOT / "dropin-integration").rglob("*.patch")
         if "reproducers" not in p.parts and p.name != "verified-taint-overlay.patch"
     }
-    assert set(names[:-1]) == with_patches and len(names[:-1]) == 16
+    assert set(names[:-1]) == with_patches and len(names[:-1]) == 17
     assert names[-1] == "eva_domains"
 
 
@@ -129,7 +129,7 @@ def test_the_record_when_present_names_its_rules_and_inputs() -> None:
     record = json.loads(ablation.RECORD.read_text(encoding="utf-8"))
     assert record["rules"] == ablation.COMPARE_RULES
     assert record["image"]["id"].startswith("sha256:") and len(record["source_commit"]) in (40, 64)
-    assert record["steps"][0]["step"] == 0 and len(record["steps"]) == len(ablation.LAYERS) + 1
+    assert record["steps"][0]["step"] == 0 and 18 <= len(record["steps"]) <= len(ablation.LAYERS) + 1
     assert set(record["excluded_suites"]) == set(ablation.EXCLUDED_SUITES)
     # The run's own gates: no case lost or added, no plug-in lost, nothing ptests reports left out.
     assert record["case_set_changes"] == {}

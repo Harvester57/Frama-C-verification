@@ -29,7 +29,11 @@ let eval_case = function
       let up = W.api_ptr_subset_upstream ra rb in
       (ver, up)
   | Partc_corpus.CA3Bitrange (x, y, bound) ->
-      let ver = W.api_bitrange_land_leq_cond false [ z x; z y ] (z bound) in
+      let ver =
+        match W.api_bitrange_land_leq_cond false [ Some (z x); Some (z y) ] (z bound) with
+        | W.LAndTrue -> true
+        | _ -> false
+      in
       let up = W.api_bitrange_land_leq_cond_upstream false [ z x; z y ] (z bound) in
       (ver, up)
   | Partc_corpus.CA3Array (widx, wval, qidx, exp) ->

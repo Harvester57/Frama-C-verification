@@ -11,9 +11,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 18.367,
+  "build_time_seconds": 15.345,
   "wp_region_why3_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 4,
@@ -31,14 +31,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/wp_region_why3_core_rocq.ml": "f0ba6f08565fb561c36465f881441a4ed08aa8f26e7ac8f9b7c4281216a5f555",
-    "extracted/wp_region_why3_core_rocq.mli": "989c87c94daf6c52a9f8d46b845e3d0fd682d006c3f5525abc766a37ee1950f9"
+    "extracted/wp_region_why3_core_rocq.ml": "768292e5d9a510152d1c89ec294062de719c5d2f2cdaef2d602df557a407ed1f",
+    "extracted/wp_region_why3_core_rocq.mli": "b2d1aa9ccf8b1c3f256dd5f6d9b9f347f097c5ea8266e41fee511e3755f3db6a"
   },
   "exported_operations_count": 55,
   "verified_operations_count": 37,
   "upstream_operations_count": 18,
-  "assumptions_checked": 147,
-  "closed_under_global_context_count": 142,
+  "assumptions_checked": 153,
+  "closed_under_global_context_count": 148,
   "stdlib_reals_only_count": 5,
   "stdlib_reals_and_compcert_count": 0,
   "allowed_stdlib_reals_axioms": [
@@ -90,7 +90,7 @@
       "reals_compcert": 0
     },
     "WrwAlias.v": {
-      "closed": 8,
+      "closed": 12,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -100,7 +100,7 @@
       "reals_compcert": 0
     },
     "WrwApi.v": {
-      "closed": 9,
+      "closed": 11,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -176,6 +176,10 @@
     "WrwAlias.bind_targets_fixed_spec",
     "WrwAlias.fsucc_opt_fixed_spec",
     "WrwAlias.lhost_mem_fixed_spec",
+    "WrwAlias.graph_incl_sound",
+    "WrwAlias.graph_incl_complete",
+    "WrwAlias.graph_incl_iff",
+    "WrwAlias.graph_incl_preserves_paths",
     "NegativeWitnesses.fixed_membytes_memcpy_length_satisfies_spec",
     "NegativeWitnesses.refute_buggy_membytes_memcpy_length",
     "NegativeWitnesses.refute_buggy_membytes_memcpy_length_copy_sep",
@@ -236,6 +240,8 @@
     "WrwApi.api_alias_lval_vertex_sound",
     "WrwApi.api_alias_inst_summary_sound",
     "WrwApi.api_alias_incl_sound",
+    "WrwApi.api_alias_incl_complete",
+    "WrwApi.api_alias_incl_preserves_paths",
     "WrwCompCertBridge.bridge_cdiv",
     "WrwCompCertBridge.bridge_cdiv_signed",
     "WrwCompCertBridge.bridge_cdiv64",
@@ -262,18 +268,18 @@
     "WrwCompCertBridge.bridge_alias_sound_compcert"
   ],
   "stdlib_reals_and_compcert_theorems": [],
-  "theorem_count": 147,
-  "lemma_count": 43,
-  "total_proved_statements": 190,
+  "theorem_count": 153,
+  "lemma_count": 62,
+  "total_proved_statements": 215,
   "theorems_by_file": {
     "WrwWhy3Int.v": 25,
     "WrwWhy3Mem.v": 10,
     "WrwWhy3Coll.v": 7,
     "WrwPointsTo.v": 6,
     "WrwRegion.v": 10,
-    "WrwAlias.v": 8,
+    "WrwAlias.v": 12,
     "NegativeWitnesses.v": 51,
-    "WrwApi.v": 9,
+    "WrwApi.v": 11,
     "WrwCompCertBridge.v": 21,
     "Extract.v": 0
   },
@@ -283,29 +289,29 @@
     "WrwWhy3Coll.v": 2,
     "WrwPointsTo.v": 5,
     "WrwRegion.v": 6,
-    "WrwAlias.v": 4,
+    "WrwAlias.v": 23,
     "NegativeWitnesses.v": 0,
     "WrwApi.v": 0,
     "WrwCompCertBridge.v": 5,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3622,
+  "rocq_loc_total": 4189,
   "rocq_loc_by_file": {
     "WrwWhy3Int.v": 463,
     "WrwWhy3Mem.v": 376,
     "WrwWhy3Coll.v": 248,
     "WrwPointsTo.v": 334,
     "WrwRegion.v": 406,
-    "WrwAlias.v": 358,
+    "WrwAlias.v": 898,
     "NegativeWitnesses.v": 433,
-    "WrwApi.v": 260,
+    "WrwApi.v": 280,
     "WrwCompCertBridge.v": 383,
-    "Extract.v": 361
+    "Extract.v": 368
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/wp_region_why3_core_rocq.ml": 2094,
-    "extracted/wp_region_why3_core_rocq.mli": 541
+    "extracted/wp_region_why3_core_rocq.ml": 2185,
+    "extracted/wp_region_why3_core_rocq.mli": 568
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

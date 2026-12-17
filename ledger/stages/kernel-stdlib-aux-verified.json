@@ -54,9 +54,7 @@
    "kernel-stdlib-aux-verified/rocq/extracted/kernel_stdlib_aux_core_rocq.mli"
   ],
   "liveness": {
-   "called_not_exported": [
-    "service_graph_compute_verified"
-   ],
+   "called_not_exported": [],
    "classes": {
     "A1": 5,
     "A2": 0,
@@ -73,7 +71,7 @@
      "directory": "src/verified_v6_cores",
      "files_are_those_measured": true,
      "functions": 592,
-     "functions_called": 26,
+     "functions_called": 25,
      "instrumented": true,
      "library": "frama_c_verified_v6_cores",
      "module": "kernel_stdlib_aux_core_rocq",
@@ -106,7 +104,7 @@
     },
     "api_ana_find_offset": {
      "calls": {
-      "analysis_default": 1090,
+      "analysis_default": 1041,
       "analysis_test_module": 4,
       "analysis_verified_domain": 6
      },
@@ -121,7 +119,7 @@
     },
     "api_ana_logic_deps_pred": {
      "calls": {
-      "analysis_default": 776,
+      "analysis_default": 772,
       "analysis_verified_domain": 1
      },
      "class": "B",
@@ -139,7 +137,7 @@
     },
     "api_ana_may_overlap_lval": {
      "calls": {
-      "analysis_default": 124
+      "analysis_default": 120
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -207,7 +205,7 @@
     },
     "api_elide_if_goto": {
      "calls": {
-      "analysis_default": 10
+      "analysis_default": 8
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -215,7 +213,7 @@
     },
     "api_encode_c_string": {
      "calls": {
-      "analysis_default": 201,
+      "analysis_default": 198,
       "analysis_test_module": 3
      },
      "class": "A1",
@@ -244,7 +242,7 @@
     },
     "api_fold_pand_chain": {
      "calls": {
-      "analysis_default": 1604,
+      "analysis_default": 1602,
       "analysis_test_module": 2540,
       "analysis_verified_domain": 791
      },
@@ -405,7 +403,7 @@
     },
     "api_needs_lexpr_inner_parens": {
      "calls": {
-      "analysis_default": 363,
+      "analysis_default": 360,
       "analysis_test_module": 24
      },
      "class": "B",
@@ -564,7 +562,7 @@
     },
     "api_print_acsl_label": {
      "calls": {
-      "analysis_default": 21119,
+      "analysis_default": 21104,
       "analysis_test_module": 6180,
       "analysis_verified_domain": 1517
      },
@@ -589,7 +587,7 @@
     },
     "api_print_c_stmt": {
      "calls": {
-      "analysis_default": 1758,
+      "analysis_default": 1740,
       "analysis_test_module": 6202
      },
      "class": "B",
@@ -598,7 +596,7 @@
     },
     "api_print_lterm": {
      "calls": {
-      "analysis_default": 35180,
+      "analysis_default": 35111,
       "analysis_test_module": 21639,
       "analysis_verified_domain": 4130
      },
@@ -613,7 +611,7 @@
     },
     "api_unspec_seq_open": {
      "calls": {
-      "analysis_default": 537,
+      "analysis_default": 533,
       "analysis_test_module": 118
      },
      "class": "A1",
@@ -622,7 +620,7 @@
     },
     "api_var_buffer_get": {
      "calls": {
-      "analysis_default": 8268,
+      "analysis_default": 8234,
       "analysis_test_module": 921,
       "analysis_verified_domain": 368
      },
@@ -695,7 +693,7 @@
     },
     "api_var_printf_s_precond_plan": {
      "calls": {
-      "analysis_default": 1640,
+      "analysis_default": 1631,
       "analysis_test_module": 60,
       "analysis_verified_domain": 34
      },
@@ -705,7 +703,7 @@
     },
     "api_var_scanf_arg_dir": {
      "calls": {
-      "analysis_default": 737,
+      "analysis_default": 729,
       "analysis_verified_domain": 12
      },
      "class": "B",
@@ -719,7 +717,7 @@
     },
     "api_var_scanf_init_plan": {
      "calls": {
-      "analysis_default": 725,
+      "analysis_default": 717,
       "analysis_verified_domain": 6
      },
      "class": "B",
@@ -728,7 +726,7 @@
     },
     "api_var_static_string": {
      "calls": {
-      "analysis_default": 1554,
+      "analysis_default": 1549,
       "analysis_test_module": 38,
       "analysis_verified_domain": 34
      },
@@ -738,7 +736,7 @@
     },
     "api_var_type_int_lm": {
      "calls": {
-      "analysis_default": 3011,
+      "analysis_default": 2995,
       "analysis_test_module": 38,
       "analysis_verified_domain": 72
      },
@@ -753,7 +751,7 @@
     },
     "api_var_va_start_find_vpar": {
      "calls": {
-      "analysis_default": 44,
+      "analysis_default": 42,
       "analysis_test_module": 4
      },
      "class": "B",

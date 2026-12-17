@@ -1,0 +1,12 @@
+{
+ "classifications": {},
+ "former_entries_without_a_change_here": {},
+ "generated_by": "dropin-integration/wp_rte_ks_v12_patch (0 new ptests oracle diffs)",
+ "layer": "wp_rte_ks_v12_patch",
+ "outputs_with_no_case": [],
+ "tier1": {
+  "former_list": false,
+  "stack_ends_at": "kernel_v11_patch",
+  "step": null
+ }
+}

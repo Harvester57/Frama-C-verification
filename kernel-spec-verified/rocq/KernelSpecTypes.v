@@ -273,13 +273,17 @@ Inductive cval : Type :=
   | VZ (z : Z)
   | VF (bits : Z).
 
-(** Abstract values ([Ival]): small sets, intervals with congruence
+(** Abstract values ([Ival]): small sets, bounded intervals with congruence
     [rem mod modu] ([modu = 1]: no congruence), float intervals (bounds as
-    64-bit patterns) with a NaN flag. *)
+    64-bit patterns) with a NaN flag, optionally-bounded integer intervals
+    with congruence, empty/NaN-only float sets, and the empty integer set. *)
 Inductive ival : Type :=
   | ISmall (l : list Z)
   | IItv (lo hi : Z) (rem modu : Z)
-  | IFloat (lo hi : Z) (nan : bool).
+  | IFloat (lo hi : Z) (nan : bool)
+  | IItvOpt (lo hi : option Z) (rem modu : Z)
+  | IFloatEmpty (nan : bool)
+  | IEmpty.
 
 (** ACSL predicates over one C term [t] (the annotated lvalue). Bounds are
     exact rationals (the value of the real literal as read by WP). *)

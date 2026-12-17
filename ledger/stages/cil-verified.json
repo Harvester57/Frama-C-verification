@@ -159,7 +159,7 @@
     },
     "api_hex_single_bits": {
      "calls": {
-      "analysis_default": 235,
+      "analysis_default": 192,
       "analysis_test_module": 41,
       "analysis_verified_domain": 8
      },

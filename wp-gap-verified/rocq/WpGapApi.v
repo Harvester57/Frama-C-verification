@@ -100,14 +100,54 @@ Definition api_ptr_subset (ra rb : list (Z * Z * Z)) : bool :=
 Definition api_ptr_subset_upstream (ra rb : list (Z * Z * Z)) : bool :=
   wg_ptr_subset_upstream (map seg_of_triple ra) (map seg_of_triple rb).
 
-Fixpoint alloc_of_alist (al : list (Z * Z)) (b : Z) : Z :=
-  match al with
-  | [] => 0
-  | (b0, sz) :: rest => if Z.eqb b b0 then sz else alloc_of_alist rest b
+Inductive ptr_comp_atom : Type :=
+  | PCNullA
+  | PCValidA
+  | PCNullB
+  | PCValidB
+  | PCSameBase.
+
+Inductive ptr_comp_form : Type :=
+  | PCTrue
+  | PCFalse
+  | PCAtom (a : ptr_comp_atom)
+  | PCNot (f : ptr_comp_form)
+  | PCAnd (f1 f2 : ptr_comp_form)
+  | PCOr (f1 f2 : ptr_comp_form).
+
+Definition pc_of_opt (a : ptr_comp_atom) (v : option bool) : ptr_comp_form :=
+  match v with
+  | Some true => PCTrue
+  | Some false => PCFalse
+  | None => PCAtom a
   end.
 
-Definition api_ptr_comparable (alloc_list : list (Z * Z)) (ba oa bb ob : Z) : bool :=
-  wg_ptr_comparable_fixed (alloc_of_alist alloc_list) ba oa bb ob.
+Definition pc_and (f1 f2 : ptr_comp_form) : ptr_comp_form :=
+  match f1, f2 with
+  | PCFalse, _ | _, PCFalse => PCFalse
+  | PCTrue, f | f, PCTrue => f
+  | _, _ => PCAnd f1 f2
+  end.
+
+Definition pc_or (f1 f2 : ptr_comp_form) : ptr_comp_form :=
+  match f1, f2 with
+  | PCTrue, _ | _, PCTrue => PCTrue
+  | PCFalse, f | f, PCFalse => f
+  | _, _ => PCOr f1 f2
+  end.
+
+(** Symbolic/3-valued C99/ACSL pointer comparability formula constructor
+    (#424, [LogicSemantics.Ppointer_comparable]): accepts optional truth
+    values for [(null_a, valid_a, null_b, valid_b, same_base)] and returns a
+    verified simplified formula AST over those five atoms. *)
+Definition api_ptr_comparable
+    (null_a valid_a null_b valid_b same_base : option bool) : ptr_comp_form :=
+  let na := pc_of_opt PCNullA null_a in
+  let va := pc_of_opt PCValidA valid_a in
+  let nb := pc_of_opt PCNullB null_b in
+  let vb := pc_of_opt PCValidB valid_b in
+  let sb := pc_of_opt PCSameBase same_base in
+  pc_and (pc_or na va) (pc_and (pc_or nb vb) (pc_or na (pc_or nb sb))).
 
 Definition api_ptr_comparable_upstream (ba oa bb ob : Z) : bool :=
   wg_ptr_comparable_upstream ba oa bb ob.
@@ -164,14 +204,66 @@ Definition api_vset_descr_is_empty_upstream (entries : list (Z * bool)) : bool :
 (* Area 3: #425 TacBitrange, TacBitwised, TacRange, TacSequence, ProofScript *)
 (* ========================================================================= *)
 
-(** Concrete evaluator of the verified [TacBitrange.land_leq] sufficient
-    condition on values [xs] and bound [n]. *)
-Definition api_bitrange_land_leq_cond (positive : bool) (xs : list Z) (n : Z) : bool :=
-  if Z.leb 0 n then
-    let case1 := existsb (fun v => Z.leb 0 v && Z.leb v n) xs in
-    if positive then case1 else case1 || forallb (fun v => Z.ltb v 0) xs
-  else if positive then false
-  else forallb (fun v => Z.ltb v 0) xs && existsb (fun v => Z.leb v n) xs.
+(** Symbolic sufficient-condition AST returned by [api_bitrange_land_leq_cond]
+    for [TacBitrange.land_leq] (#425): accepts [positive], concrete-or-symbolic
+    operands [xs : list (option Z)], and bound [n : Z]. *)
+Inductive land_leq_cond : Type :=
+  | LAndTrue
+  | LAndFalse
+  | LAndNotFound
+  | LAndAllNeg
+  | LAndAnyInRange (bound : Z)
+  | LAndAnyInRangeOrAllNeg (bound : Z)
+  | LAndAllNegAndAnyLeq (bound : Z).
+
+Definition opt_is_some {A : Type} (o : option A) : bool :=
+  match o with Some _ => true | None => false end.
+
+Definition opt_in_range (n : Z) (o : option Z) : bool :=
+  match o with
+  | Some v => Z.leb 0 v && Z.leb v n
+  | None => false
+  end.
+
+Definition opt_is_neg (o : option Z) : bool :=
+  match o with
+  | Some v => Z.ltb v 0
+  | None => false
+  end.
+
+Definition opt_is_nonneg (o : option Z) : bool :=
+  match o with
+  | Some v => Z.leb 0 v
+  | None => false
+  end.
+
+Definition opt_is_le (n : Z) (o : option Z) : bool :=
+  match o with
+  | Some v => Z.leb v n
+  | None => false
+  end.
+
+Definition api_bitrange_land_leq_cond
+    (positive : bool) (xs : list (option Z)) (n : Z) : land_leq_cond :=
+  match xs with
+  | [] => LAndNotFound
+  | _ :: _ =>
+      if Z.leb 0 n then
+        if existsb (opt_in_range n) xs then LAndTrue
+        else if forallb opt_is_some xs then
+          if positive then LAndFalse
+          else if forallb opt_is_neg xs then LAndTrue
+          else LAndFalse
+        else if positive then LAndAnyInRange n
+        else if existsb opt_is_nonneg xs then LAndAnyInRange n
+        else LAndAnyInRangeOrAllNeg n
+      else if positive then LAndNotFound
+      else if existsb opt_is_nonneg xs then LAndFalse
+      else if forallb opt_is_some xs then
+        if existsb (opt_is_le n) xs then LAndTrue else LAndFalse
+      else if existsb (opt_is_le n) xs then LAndAllNeg
+      else LAndAllNegAndAnyLeq n
+  end.
 
 (** Faithful upstream [TacBitrange.ml:55,61,65] using [existsb] ([F.p_any])
     instead of [forallb] ([F.p_all]) for negative operands. *)
@@ -306,34 +398,229 @@ Proof.
     apply H1. unfold is_uint. rewrite Z2Nat.id by lia. exact Hv.
 Qed.
 
-Theorem api_bitrange_land_leq_cond_sound : forall pos x y n,
-  api_bitrange_land_leq_cond pos [x; y] n = true ->
-  Z.land x y <= n.
+Definition opt_bool_matches (o : option bool) (b : bool) : Prop :=
+  match o with
+  | Some v => b = v
+  | None => True
+  end.
+
+Fixpoint eval_ptr_comp_form (na va nb vb sb : bool) (f : ptr_comp_form) : bool :=
+  match f with
+  | PCTrue => true
+  | PCFalse => false
+  | PCAtom PCNullA => na
+  | PCAtom PCValidA => va
+  | PCAtom PCNullB => nb
+  | PCAtom PCValidB => vb
+  | PCAtom PCSameBase => sb
+  | PCNot g => negb (eval_ptr_comp_form na va nb vb sb g)
+  | PCAnd f1 f2 =>
+      eval_ptr_comp_form na va nb vb sb f1 && eval_ptr_comp_form na va nb vb sb f2
+  | PCOr f1 f2 =>
+      eval_ptr_comp_form na va nb vb sb f1 || eval_ptr_comp_form na va nb vb sb f2
+  end.
+
+Lemma eval_pc_and : forall na va nb vb sb f1 f2,
+  eval_ptr_comp_form na va nb vb sb (pc_and f1 f2) =
+  eval_ptr_comp_form na va nb vb sb f1 && eval_ptr_comp_form na va nb vb sb f2.
 Proof.
-  intros pos x y n H. unfold api_bitrange_land_leq_cond in H.
+  intros na va nb vb sb f1 f2.
+  destruct f1, f2; simpl; rewrite ?andb_true_r, ?andb_false_r; reflexivity.
+Qed.
+
+Lemma eval_pc_or : forall na va nb vb sb f1 f2,
+  eval_ptr_comp_form na va nb vb sb (pc_or f1 f2) =
+  eval_ptr_comp_form na va nb vb sb f1 || eval_ptr_comp_form na va nb vb sb f2.
+Proof.
+  intros na va nb vb sb f1 f2.
+  destruct f1, f2; simpl; rewrite ?orb_true_r, ?orb_false_r; reflexivity.
+Qed.
+
+Lemma eval_pc_of_opt : forall na va nb vb sb a o,
+  opt_bool_matches o (eval_ptr_comp_form na va nb vb sb (PCAtom a)) ->
+  eval_ptr_comp_form na va nb vb sb (pc_of_opt a o) =
+  eval_ptr_comp_form na va nb vb sb (PCAtom a).
+Proof.
+  intros na va nb vb sb a [v|] Hm; [|reflexivity].
+  destruct v; simpl in *; congruence.
+Qed.
+
+Theorem api_ptr_comparable_sound : forall alloc ba oa bb ob ona ova onb ovb osb,
+  let na := Z.eqb ba 0 in
+  let va := (0 <=? oa) && (oa <=? alloc ba) && (0 <? alloc ba) in
+  let nb := Z.eqb bb 0 in
+  let vb := (0 <=? ob) && (ob <=? alloc bb) && (0 <? alloc bb) in
+  let sb := Z.eqb ba bb in
+  opt_bool_matches ona na ->
+  opt_bool_matches ova va ->
+  opt_bool_matches onb nb ->
+  opt_bool_matches ovb vb ->
+  opt_bool_matches osb sb ->
+  eval_ptr_comp_form na va nb vb sb (api_ptr_comparable ona ova onb ovb osb) =
+  wg_ptr_comparable_fixed alloc ba oa bb ob.
+Proof.
+  intros alloc ba oa bb ob ona ova onb ovb osb na va nb vb sb Hna Hva Hnb Hvb Hsb.
+  unfold api_ptr_comparable, wg_ptr_comparable_fixed, wg_valid_obj_or_null.
+  rewrite !eval_pc_and, !eval_pc_or.
+  rewrite (eval_pc_of_opt na va nb vb sb PCNullA ona Hna).
+  rewrite (eval_pc_of_opt na va nb vb sb PCValidA ova Hva).
+  rewrite (eval_pc_of_opt na va nb vb sb PCNullB onb Hnb).
+  rewrite (eval_pc_of_opt na va nb vb sb PCValidB ovb Hvb).
+  rewrite (eval_pc_of_opt na va nb vb sb PCSameBase osb Hsb).
+  simpl. unfold na, va, nb, vb, sb.
+  rewrite !andb_assoc, !orb_assoc. reflexivity.
+Qed.
+
+Fixpoint z_land_fold (v0 : Z) (vs : list Z) : Z :=
+  match vs with
+  | [] => v0
+  | v1 :: rest => Z.land v0 (z_land_fold v1 rest)
+  end.
+
+Definition opt_z_matches (o : option Z) (v : Z) : Prop :=
+  match o with
+  | Some z => v = z
+  | None => True
+  end.
+
+Definition eval_land_leq_cond (vs : list Z) (c : land_leq_cond) : Prop :=
+  match c with
+  | LAndTrue => True
+  | LAndFalse => False
+  | LAndNotFound => False
+  | LAndAllNeg => Forall (fun v => v < 0) vs
+  | LAndAnyInRange b => Exists (fun v => 0 <= v <= b) vs
+  | LAndAnyInRangeOrAllNeg b =>
+      Exists (fun v => 0 <= v <= b) vs \/ Forall (fun v => v < 0) vs
+  | LAndAllNegAndAnyLeq b =>
+      Forall (fun v => v < 0) vs /\ Exists (fun v => v <= b) vs
+  end.
+
+Lemma z_land_fold_any_in_range : forall n v0 vs,
+  Exists (fun v => 0 <= v <= n) (v0 :: vs) ->
+  0 <= z_land_fold v0 vs <= n.
+Proof.
+  intros n v0 vs. revert v0. induction vs as [|v1 rest IH]; intros v0 Hex.
+  - inversion Hex as [x l Hx | x l Hx]; subst; [exact Hx | inversion Hx].
+  - simpl. inversion Hex as [x l Hx | x l Hx]; subst.
+    + pose proof (z_land_le_l v0 (z_land_fold v1 rest) (proj1 Hx)). lia.
+    + pose proof (IH v1 Hx) as Hr.
+      pose proof (z_land_le_r v0 (z_land_fold v1 rest) (proj1 Hr)). lia.
+Qed.
+
+Lemma z_land_fold_all_neg : forall v0 vs,
+  Forall (fun v => v < 0) (v0 :: vs) ->
+  z_land_fold v0 vs < 0 /\
+  Forall (fun v => z_land_fold v0 vs <= v) (v0 :: vs).
+Proof.
+  intros v0 vs. revert v0. induction vs as [|v1 rest IH]; intros v0 Hall.
+  - simpl. inversion Hall as [|x l Hx _]; subst.
+    split; [exact Hx | constructor; [lia | constructor]].
+  - simpl. inversion Hall as [|x l Hv0 Hrest]; subst.
+    destruct (IH v1 Hrest) as [Hrn Hrle].
+    pose proof (z_land_neg_le v0 (z_land_fold v1 rest) Hv0 Hrn) as (Hn & Hl1 & Hl2).
+    split; [exact Hn|]. constructor; [exact Hl1|].
+    eapply Forall_impl; [intros v Hv; exact (Z.le_trans _ _ _ Hl2 Hv) | exact Hrle].
+Qed.
+
+Lemma forall2_existsb_opt : forall (f : Z -> bool) os vs,
+  Forall2 opt_z_matches os vs ->
+  existsb (fun o => match o with Some z => f z | None => false end) os = true ->
+  Exists (fun v => f v = true) vs.
+Proof.
+  intros f os vs Hm. induction Hm as [|o v os' vs' Ho Hrest IH]; simpl; intros Hex.
+  - discriminate.
+  - apply orb_true_iff in Hex. destruct Hex as [Hhd | Htl].
+    + destruct o as [z|]; [|discriminate]. simpl in Ho. subst v. left. exact Hhd.
+    + right. apply IH. exact Htl.
+Qed.
+
+Lemma forall2_forallb_opt : forall (f : Z -> bool) os vs,
+  Forall2 opt_z_matches os vs ->
+  forallb (fun o => match o with Some z => f z | None => false end) os = true ->
+  Forall (fun v => f v = true) vs.
+Proof.
+  intros f os vs Hm. induction Hm as [|o v os' vs' Ho Hrest IH]; simpl; intros Hall.
+  - constructor.
+  - apply andb_true_iff in Hall. destruct Hall as [Hhd Htl].
+    constructor.
+    + destruct o as [z|]; [|discriminate]. simpl in Ho. subst v. exact Hhd.
+    + apply IH. exact Htl.
+Qed.
+
+Lemma all_some_no_nonneg_implies_all_neg : forall os,
+  forallb opt_is_some os = true ->
+  existsb opt_is_nonneg os = false ->
+  forallb opt_is_neg os = true.
+Proof.
+  induction os as [|o tl IH]; simpl; intros Hs Hnn; [reflexivity|].
+  apply andb_true_iff in Hs. destruct Hs as [Ho Htl].
+  apply orb_false_iff in Hnn. destruct Hnn as [Hno Hntl].
+  apply andb_true_iff. split; [|apply IH; assumption].
+  destruct o as [v|]; [|discriminate].
+  unfold opt_is_nonneg in Hno. unfold opt_is_neg.
+  apply Z.leb_gt in Hno. apply Z.ltb_lt. lia.
+Qed.
+
+Lemma forall_le_exists_le : forall (u n : Z) vs,
+  Forall (fun v => u <= v) vs ->
+  Exists (fun v => v <= n) vs ->
+  u <= n.
+Proof.
+  intros u n vs Hall Hex. induction Hex as [v l Hv | v l _ IH].
+  - inversion Hall; subst; lia.
+  - inversion Hall; subst; apply IH; assumption.
+Qed.
+
+Theorem api_bitrange_land_leq_cond_sound : forall pos o0 os v0 vs n,
+  Forall2 opt_z_matches (o0 :: os) (v0 :: vs) ->
+  eval_land_leq_cond (v0 :: vs) (api_bitrange_land_leq_cond pos (o0 :: os) n) ->
+  z_land_fold v0 vs <= n.
+Proof.
+  intros pos o0 os v0 vs n Hm Hev.
+  unfold api_bitrange_land_leq_cond in Hev.
   destruct (Z.leb 0 n) eqn:En.
-  - apply Z.leb_le in En. destruct pos; simpl in H.
-    + rewrite orb_false_r in H. apply orb_true_iff in H. destruct H as [Hx | Hy];
-        apply andb_true_iff in Hx || apply andb_true_iff in Hy.
-      * destruct Hx as [H1 H2]; apply Z.leb_le in H1; apply Z.leb_le in H2.
-        pose proof (z_land_le_l x y H1). lia.
-      * destruct Hy as [H1 H2]; apply Z.leb_le in H1; apply Z.leb_le in H2.
-        pose proof (z_land_le_r x y H1). lia.
-    + rewrite orb_false_r, andb_true_r in H.
-      apply orb_true_iff in H. destruct H as [Hc1 | Hc2].
-      * apply orb_true_iff in Hc1. destruct Hc1 as [Hx | Hy].
-        -- apply andb_true_iff in Hx; destruct Hx as [H1 H2]; apply Z.leb_le in H1; apply Z.leb_le in H2.
-           pose proof (z_land_le_l x y H1). lia.
-        -- apply andb_true_iff in Hy; destruct Hy as [H1 H2]; apply Z.leb_le in H1; apply Z.leb_le in H2.
-           pose proof (z_land_le_r x y H1). lia.
-      * apply andb_true_iff in Hc2; destruct Hc2 as [Hx Hy]; apply Z.ltb_lt in Hx; apply Z.ltb_lt in Hy.
-        pose proof (z_land_neg_le x y Hx Hy). lia.
-  - destruct pos; [discriminate|]. simpl in H.
-    rewrite andb_true_r, orb_false_r in H.
-    apply andb_true_iff in H; destruct H as [Hneg Hle].
-    apply andb_true_iff in Hneg; destruct Hneg as [Hx Hy]; apply Z.ltb_lt in Hx; apply Z.ltb_lt in Hy.
-    pose proof (z_land_neg_le x y Hx Hy) as (_ & Hl1 & Hl2).
-    apply orb_true_iff in Hle; destruct Hle as [H1 | H2]; apply Z.leb_le in H1 || apply Z.leb_le in H2; lia.
+  - apply Z.leb_le in En.
+    destruct (existsb (opt_in_range n) (o0 :: os)) eqn:Einr.
+    + assert (Hex : Exists (fun v => 0 <= v <= n) (v0 :: vs)).
+      { pose proof (forall2_existsb_opt (fun v => Z.leb 0 v && Z.leb v n) _ _ Hm Einr) as Hx.
+        eapply Exists_impl; [|exact Hx]. intros v Hv.
+        apply andb_true_iff in Hv. destruct Hv as [H1 H2].
+        apply Z.leb_le in H1; apply Z.leb_le in H2; lia. }
+      exact (proj2 (z_land_fold_any_in_range n v0 vs Hex)).
+    + destruct (forallb opt_is_some (o0 :: os)) eqn:Esome.
+      * destruct pos; [contradiction|].
+        destruct (forallb opt_is_neg (o0 :: os)) eqn:Eneg; [|contradiction].
+        assert (Hall : Forall (fun v => v < 0) (v0 :: vs)).
+        { pose proof (forall2_forallb_opt (fun v => Z.ltb v 0) _ _ Hm Eneg) as Ha.
+          eapply Forall_impl; [|exact Ha]. intros v Hv. apply Z.ltb_lt in Hv; exact Hv. }
+        pose proof (proj1 (z_land_fold_all_neg v0 vs Hall)). lia.
+      * destruct pos.
+        -- exact (proj2 (z_land_fold_any_in_range n v0 vs Hev)).
+        -- destruct (existsb opt_is_nonneg (o0 :: os)) eqn:Enn.
+           ++ exact (proj2 (z_land_fold_any_in_range n v0 vs Hev)).
+           ++ destruct Hev as [Hex | Hall].
+              ** exact (proj2 (z_land_fold_any_in_range n v0 vs Hex)).
+              ** pose proof (proj1 (z_land_fold_all_neg v0 vs Hall)). lia.
+  - destruct pos; [contradiction|].
+    destruct (existsb opt_is_nonneg (o0 :: os)) eqn:Enn; [contradiction|].
+    destruct (forallb opt_is_some (o0 :: os)) eqn:Esome.
+    + destruct (existsb (opt_is_le n) (o0 :: os)) eqn:Ele; [|contradiction].
+      pose proof (all_some_no_nonneg_implies_all_neg _ Esome Enn) as Eneg.
+      assert (Hall : Forall (fun v => v < 0) (v0 :: vs)).
+      { pose proof (forall2_forallb_opt (fun v => Z.ltb v 0) _ _ Hm Eneg) as Ha.
+        eapply Forall_impl; [|exact Ha]. intros v Hv. apply Z.ltb_lt in Hv; exact Hv. }
+      assert (Hex : Exists (fun v => v <= n) (v0 :: vs)).
+      { pose proof (forall2_existsb_opt (fun v => Z.leb v n) _ _ Hm Ele) as Hx.
+        eapply Exists_impl; [|exact Hx]. intros v Hv. apply Z.leb_le in Hv; exact Hv. }
+      eapply forall_le_exists_le; [exact (proj2 (z_land_fold_all_neg v0 vs Hall)) | exact Hex].
+    + destruct (existsb (opt_is_le n) (o0 :: os)) eqn:Ele.
+      * assert (Hex : Exists (fun v => v <= n) (v0 :: vs)).
+        { pose proof (forall2_existsb_opt (fun v => Z.leb v n) _ _ Hm Ele) as Hx.
+          eapply Exists_impl; [|exact Hx]. intros v Hv. apply Z.leb_le in Hv; exact Hv. }
+        eapply forall_le_exists_le; [exact (proj2 (z_land_fold_all_neg v0 vs Hev)) | exact Hex].
+      * destruct Hev as [Hall Hex].
+        eapply forall_le_exists_le; [exact (proj2 (z_land_fold_all_neg v0 vs Hall)) | exact Hex].
 Qed.
 
 Theorem api_bitwised_eq_sound : forall nbits x y,

@@ -37,6 +37,9 @@ Print Assumptions SpecPopulate.asm_no_clobber_agree.
 Print Assumptions ReducValue2Acsl.b2q_exact.
 Print Assumptions ReducValue2Acsl.congruence_pred_sound.
 Print Assumptions ReducValue2Acsl.value2acsl_sound.
+Print Assumptions ReducValue2Acsl.value2acsl_itv_opt_bounded.
+Print Assumptions ReducValue2Acsl.value2acsl_top_and_empty_trivial.
+Print Assumptions ReducValue2Acsl.value2acsl_float_empty_nan.
 Print Assumptions ReducValue2Acsl.float_bound_exact.
 Print Assumptions ReducValue2Acsl.value2acsl_agree_small.
 Print Assumptions ReducValue2Acsl.value2acsl_agree_itv.

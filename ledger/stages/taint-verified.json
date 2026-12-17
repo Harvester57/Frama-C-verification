@@ -71,7 +71,7 @@
     },
     "api_memexec_extend_bases": {
      "calls": {
-      "analysis_default": 11958,
+      "analysis_default": 11856,
       "analysis_test_module": 1076,
       "analysis_verified_domain": 813
      },
@@ -302,7 +302,7 @@
     },
     "api_tz_add_hc": {
      "calls": {
-      "analysis_verified_domain": 2447
+      "analysis_verified_domain": 2443
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -335,7 +335,7 @@
     },
     "insert_itv": {
      "calls": {
-      "analysis_verified_domain": 3448
+      "analysis_verified_domain": 2847
      },
      "class": "B",
      "reason": "hand_written_beside",

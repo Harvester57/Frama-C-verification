@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 20.503,
+  "build_time_seconds": 20.305,
   "wp_gap_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 2,
@@ -31,14 +31,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/wp_gap_core_rocq.ml": "096240a206f82d5797cb2f1a265e9ca0a84caac9f130b87e8fcd577c1346b2d4",
-    "extracted/wp_gap_core_rocq.mli": "f2db981d1896ba0985a189cd07bc64ae121a1aea403c48c6ad69147860832a9f"
+    "extracted/wp_gap_core_rocq.ml": "a6d65e29623aca49d5c8d8a2666c1c1e5739de37d3adf580574f396e42f50bf3",
+    "extracted/wp_gap_core_rocq.mli": "8b0425919ec143a2a0c4c22de6b5338e250110ec60ac9e4483a299f1ec9cdae3"
   },
   "exported_operations_count": 48,
   "verified_operations_count": 33,
   "upstream_operations_count": 15,
-  "assumptions_checked": 172,
-  "closed_under_global_context_count": 159,
+  "assumptions_checked": 173,
+  "closed_under_global_context_count": 160,
   "stdlib_reals_only_count": 13,
   "stdlib_reals_and_compcert_count": 0,
   "allowed_stdlib_reals_axioms": [
@@ -124,7 +124,7 @@
       "reals_compcert": 0
     },
     "WpGapApi.v": {
-      "closed": 5,
+      "closed": 6,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -275,6 +275,7 @@
     "NegativeWitnesses.fixed_region_add_field_range_strict_satisfies_spec",
     "NegativeWitnesses.refute_buggy_region_add_field_range_strict",
     "WpGapApi.api_encode_decode_uint_spec",
+    "WpGapApi.api_ptr_comparable_sound",
     "WpGapApi.api_bitrange_land_leq_cond_sound",
     "WpGapApi.api_bitwised_eq_sound",
     "WpGapApi.api_heap_malloc_free_roundtrip_sound",
@@ -311,9 +312,9 @@
     "WpGapCompCertBridge.bridge_free_compcert_free"
   ],
   "stdlib_reals_and_compcert_theorems": [],
-  "theorem_count": 172,
-  "lemma_count": 158,
-  "total_proved_statements": 330,
+  "theorem_count": 173,
+  "lemma_count": 167,
+  "total_proved_statements": 340,
   "theorems_by_file": {
     "WgWhy3Math.v": 12,
     "WgWhy3MemBytes.v": 17,
@@ -326,7 +327,7 @@
     "WgMemFrontier.v": 16,
     "WgCfgFrontier.v": 6,
     "NegativeWitnesses.v": 31,
-    "WpGapApi.v": 5,
+    "WpGapApi.v": 6,
     "WpGapCompCertBridge.v": 18,
     "Extract.v": 0
   },
@@ -342,11 +343,11 @@
     "WgMemFrontier.v": 4,
     "WgCfgFrontier.v": 9,
     "NegativeWitnesses.v": 0,
-    "WpGapApi.v": 0,
+    "WpGapApi.v": 9,
     "WpGapCompCertBridge.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 9466,
+  "rocq_loc_total": 9754,
   "rocq_loc_by_file": {
     "WgWhy3Math.v": 281,
     "WgWhy3MemBytes.v": 890,
@@ -359,14 +360,14 @@
     "WgMemFrontier.v": 712,
     "WgCfgFrontier.v": 575,
     "NegativeWitnesses.v": 395,
-    "WpGapApi.v": 381,
+    "WpGapApi.v": 668,
     "WpGapCompCertBridge.v": 304,
-    "Extract.v": 386
+    "Extract.v": 387
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/wp_gap_core_rocq.ml": 1953,
-    "extracted/wp_gap_core_rocq.mli": 535
+    "extracted/wp_gap_core_rocq.ml": 2023,
+    "extracted/wp_gap_core_rocq.mli": 565
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

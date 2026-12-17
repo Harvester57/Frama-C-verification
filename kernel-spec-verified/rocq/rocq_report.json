@@ -11,9 +11,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 19.535,
+  "build_time_seconds": 16.804,
   "kernel_spec_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 18,
@@ -31,15 +31,15 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/kernel_spec_core_rocq.ml": "8b7de150c68a035367e246f267ba464faf0e1e572b393bd06a309119fff1ba6b",
-    "extracted/kernel_spec_core_rocq.mli": "bc13ca125010b15a4d9a24e75da45d44fb7e330a4580f55226e38fa2edd4a1ad"
+    "extracted/kernel_spec_core_rocq.ml": "132e324c0f3f29b1ebbf0cbc97258ac8a5fa2bdc8a2f32c283baf0512dcdbbc8",
+    "extracted/kernel_spec_core_rocq.mli": "fea53be93dc4ee1062cc719a2b84095614281404ecc070632fb51fc9fb8d8468"
   },
   "exported_operations_count": 35,
   "verified_operations_count": 25,
   "upstream_operations_count": 10,
-  "assumptions_checked": 79,
+  "assumptions_checked": 82,
   "closed_under_global_context_count": 53,
-  "stdlib_reals_only_count": 24,
+  "stdlib_reals_only_count": 27,
   "stdlib_reals_and_compcert_count": 2,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -80,7 +80,7 @@
     },
     "ReducValue2Acsl.v": {
       "closed": 1,
-      "reals": 7,
+      "reals": 10,
       "reals_compcert": 0
     },
     "NegativeWitnesses.v": {
@@ -153,6 +153,9 @@
     "ReducValue2Acsl.b2q_exact",
     "ReducValue2Acsl.congruence_pred_sound",
     "ReducValue2Acsl.value2acsl_sound",
+    "ReducValue2Acsl.value2acsl_itv_opt_bounded",
+    "ReducValue2Acsl.value2acsl_top_and_empty_trivial",
+    "ReducValue2Acsl.value2acsl_float_empty_nan",
     "ReducValue2Acsl.float_bound_exact",
     "ReducValue2Acsl.value2acsl_agree_small",
     "ReducValue2Acsl.value2acsl_agree_itv",
@@ -179,15 +182,15 @@
     "KernelSpecCompCertBridge.bridge_ghost_erasure_sound",
     "KernelSpecCompCertBridge.bridge_consolidation_clight"
   ],
-  "theorem_count": 79,
+  "theorem_count": 82,
   "lemma_count": 92,
-  "total_proved_statements": 171,
+  "total_proved_statements": 174,
   "theorems_by_file": {
     "KernelSpecTypes.v": 0,
     "PropertyConsolidation.v": 10,
     "GhostNonInterference.v": 8,
     "SpecPopulate.v": 5,
-    "ReducValue2Acsl.v": 8,
+    "ReducValue2Acsl.v": 11,
     "KernelSpecApi.v": 0,
     "NegativeWitnesses.v": 36,
     "KernelSpecCompCertBridge.v": 12,
@@ -204,22 +207,22 @@
     "KernelSpecCompCertBridge.v": 7,
     "Extract.v": 0
   },
-  "rocq_loc_total": 4107,
+  "rocq_loc_total": 4181,
   "rocq_loc_by_file": {
-    "KernelSpecTypes.v": 298,
+    "KernelSpecTypes.v": 302,
     "PropertyConsolidation.v": 772,
     "GhostNonInterference.v": 1418,
     "SpecPopulate.v": 250,
-    "ReducValue2Acsl.v": 307,
+    "ReducValue2Acsl.v": 374,
     "KernelSpecApi.v": 65,
     "NegativeWitnesses.v": 428,
     "KernelSpecCompCertBridge.v": 291,
-    "Extract.v": 278
+    "Extract.v": 281
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/kernel_spec_core_rocq.ml": 2226,
-    "extracted/kernel_spec_core_rocq.mli": 625
+    "extracted/kernel_spec_core_rocq.ml": 2285,
+    "extracted/kernel_spec_core_rocq.mli": 637
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

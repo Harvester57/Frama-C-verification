@@ -99,7 +99,7 @@
     },
     "api_atan2": {
      "calls": {
-      "analysis_default": 29,
+      "analysis_default": 28,
       "analysis_test_module": 12100
      },
      "class": "B",

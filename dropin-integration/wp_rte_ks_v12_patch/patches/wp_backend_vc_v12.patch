@@ -1,0 +1,832 @@
+diff --git a/plugins/wp/src/ExportWhy3.ml b/plugins/wp/src/ExportWhy3.ml
+--- a/plugins/wp/src/ExportWhy3.ml
++++ b/plugins/wp/src/ExportWhy3.ml
+@@ -174,6 +174,10 @@
+ (* Verified drop-in (WpBackend_core, issues #303 & #304): validate trigger
+    variable binding via Wp_backend_core_rocq.api_export_triggers and use
+    Wp_backend_core_rocq.{get_symbol,set_symbol_fixed} (map.Map.set). *)
++let is_single_trigger = function
++  | Some [_] -> true
++  | _ -> false
++
+ let full_trigger env tg =
+   let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+   let next_id = ref 1 in
+@@ -181,14 +185,15 @@
+   let bound = ref [0] in
+   let id_of v =
+     let ev = Lang.F.e_var v in
+-    match (try Some (Lang.F.Tmap.find ev !vmap) with Not_found -> None) with
+-    | Some i -> i
+-    | None ->
++    if Lang.F.Tmap.mem ev !vmap then
++      Lang.F.Tmap.find ev !vmap
++    else begin
+       let i = !next_id in
+       incr next_id ;
+       vmap := Lang.F.Tmap.add ev i !vmap ;
+       if Lang.F.Tmap.mem ev env.locals then bound := i :: !bound ;
+       i
++    end
+   in
+   let rec enc = function
+     | Qed.Engine.TgAny -> WB.TgAny
+@@ -202,9 +207,7 @@
+     | Qed.Engine.TgFun (_, x :: xs) | Qed.Engine.TgProp (_, x :: xs) ->
+       WB.TgFun ("_f", List.fold_left (fun acc y -> WB.TgGet (acc, enc y)) (enc x) xs)
+   in
+-  match WB.api_export_triggers ["_f"] !bound [enc tg] with
+-  | Some [_] -> true
+-  | _ -> false
++  is_single_trigger (WB.api_export_triggers ["_f"] !bound [enc tg])
+ 
+ let rec full_triggers env = function
+   | [] -> []
+diff --git a/plugins/wp/src/Cfloat.ml b/plugins/wp/src/Cfloat.ml
+--- a/plugins/wp/src/Cfloat.ml
++++ b/plugins/wp/src/Cfloat.ml
+@@ -132,16 +132,21 @@
+ 
+ let re_float = Str.regexp ".*[fldFLD]$"
+ 
++(* Verified drop-in (WpBackend_core, issue #305): parse both C99
++   hexadecimal and decimal floating constants exactly via
++   Wp_backend_core_rocq.api_parse_literal. *)
++let decode_rat_opt = function
++  | Some (num, den) -> Q.make num den
++  | None -> raise Not_found
++
++let parse_real_literal r =
++  decode_rat_opt
++    (Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_parse_literal r)
++
+ let parse_literal ~model v r =
+   try
+     if model = Float && Str.string_match re_float r 0 then Q.of_float v
+-    else
+-      (* Verified drop-in (WpBackend_core, issue #305): parse both C99
+-         hexadecimal and decimal floating constants exactly via
+-         Wp_backend_core_rocq.api_parse_literal. *)
+-      match Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_parse_literal r with
+-      | Some (num, den) -> Q.make num den
+-      | None -> raise Not_found
++    else parse_real_literal r
+   with Failure _ | Not_found | Invalid_argument _ ->
+     Warning.error "Unexpected constant literal %S" r
+ 
+diff --git a/plugins/wp/src/LogicUsage.ml b/plugins/wp/src/LogicUsage.ml
+--- a/plugins/wp/src/LogicUsage.ml
++++ b/plugins/wp/src/LogicUsage.ml
+@@ -134,6 +134,13 @@
+ 
+ let basename x = trim x.vorig_name
+ 
++(* Verified drop-in (WpBackend_core, issue #301): format logic symbol names
++   via Wp_backend_core_rocq.api_why3_name (base for unique symbols, base'k
++   for overloaded symbols) so they cannot collide with user ACSL identifiers
++   such as base_1_. *)
++let compute_uncached_logicname db base uid =
++  Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_why3_name db base uid
++
+ let compute_logicname l =
+   let d = Database.get () in
+   try LMap.find l d.names
+@@ -143,24 +150,18 @@
+       try SMap.find base d.clash
+       with Not_found -> LSet.empty (*TODO: Undetected usage -> overloading issue *)
+     in
+-    match LSet.elements over with
+-    | [] | [_] -> d.names <- LMap.add l base d.names ; base
+-    | symbols ->
+-      (* Verified drop-in (WpBackend_core, issue #301): format overloaded logic
+-         names via Wp_backend_core_rocq.api_why3_name (base'k) so they cannot
+-         collide with user ACSL identifiers such as base_1_. *)
+-      let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+-      let db = List.map (fun s -> (base, s.l_var_info.lv_id)) symbols in
+-      List.iter (fun s ->
+-        let name = WB.api_why3_name db base s.l_var_info.lv_id in
+-        d.names <- LMap.add s name d.names
+-      ) symbols ;
+-      match LMap.find_opt l d.names with
+-      | Some name -> name
+-      | None ->
+-        let name = WB.api_why3_name db base l.l_var_info.lv_id in
+-        d.names <- LMap.add l name d.names ;
+-        name
++    let symbols = LSet.elements over in
++    let db = List.map (fun s -> (base, s.l_var_info.lv_id)) symbols in
++    List.iter (fun s ->
++      let name = compute_uncached_logicname db base s.l_var_info.lv_id in
++      d.names <- LMap.add s name d.names
++    ) symbols ;
++    match LMap.find_opt l d.names with
++    | Some name -> name
++    | None ->
++      let name = compute_uncached_logicname db base l.l_var_info.lv_id in
++      d.names <- LMap.add l name d.names ;
++      name
+ 
+ let is_overloaded l =
+   let d = Database.get () in
+diff --git a/plugins/wp/src/cfgInfos.ml b/plugins/wp/src/cfgInfos.ml
+--- a/plugins/wp/src/cfgInfos.ml
++++ b/plugins/wp/src/cfgInfos.ml
+@@ -16,12 +16,10 @@
+ (* --- Compute Kernel-Function & CFG Infos for WP                         --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
+-module CheckPath = Graph.Path.Check(Cfg.G)
+ module Vhash = Cfg.Vertex.Hashtbl
+ 
+ type wb_cfg_data = {
+   wb_nodes : (Frama_c_verified_v4_cores.Wp_backend_core_rocq.nkind * int list) list ;
+-  wb_has_asm_goto : bool ;
+   wb_v_to_idx : int Vhash.t ;
+   wb_entry_idx : int ;
+   wb_loop_indices : int list ;
+@@ -30,7 +28,6 @@
+ 
+ type t = {
+   body : Cfg.automaton option ;
+-  checkpath : CheckPath.path_checker option ;
+   wb_cfg : wb_cfg_data option ;
+   reachability : WpReached.reachability option ;
+   mutable annots : bool; (* has goals to prove *)
+@@ -66,7 +63,6 @@
+   let n = List.length verts in
+   let v_to_idx = Vhash.create (max 16 n) in
+   List.iteri (fun i v -> Vhash.add v_to_idx v i) verts ;
+-  let has_asm_goto = ref false in
+   let loop_indices = ref [] in
+   let nodes =
+     List.mapi (fun i v ->
+@@ -87,10 +83,9 @@
+         ) edges
+       in
+       let nk =
+-        if asm_targets <> [] then begin
+-          has_asm_goto := true ;
++        if asm_targets <> [] then
+           WB.KAsmGoto asm_targets
+-        end else match v.Cfg.vertex_control with
++        else match v.Cfg.vertex_control with
+           | Cfg.Loop _ ->
+             loop_indices := i :: !loop_indices ;
+             WB.KLoop
+@@ -103,7 +98,7 @@
+   in
+   let entry_idx = Option.value ~default:0 (Vhash.find_opt v_to_idx cfg.entry_point) in
+   let wb_reachable =
+-    if !has_asm_goto && n > 64 then
++    if n > 64 then
+       let wcfg = WB.cfg_of nodes in
+       let arr = Array.make n false in
+       (match WB.closure (WB.succ_fixed wcfg) (n + 1) [entry_idx] with
+@@ -114,59 +109,58 @@
+   in
+   {
+     wb_nodes = nodes ;
+-    wb_has_asm_goto = !has_asm_goto ;
+     wb_v_to_idx = v_to_idx ;
+     wb_entry_idx = entry_idx ;
+     wb_loop_indices = !loop_indices ;
+     wb_reachable ;
+   }
+ 
++let wb_vertex_unreachable wd idx =
++  Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_dead
++    wd.wb_nodes wd.wb_entry_idx idx
++
+ let unreachable infos v =
+   match infos.wb_cfg with
+-  | Some wd when wd.wb_has_asm_goto ->
+-    (match Vhash.find_opt wd.wb_v_to_idx v with
+-     | None -> true
+-     | Some idx ->
+-       match wd.wb_reachable with
+-       | Some arr -> not arr.(idx)
+-       | None ->
+-         Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_dead
+-           wd.wb_nodes wd.wb_entry_idx idx)
+-  | _ ->
+-    match infos.body, infos.checkpath with
+-    | Some cfg , Some checkpath ->
+-      not @@ CheckPath.check_path checkpath cfg.entry_point v
+-    | _ -> true
++  | None -> true
++  | Some wd ->
++    match Vhash.find_opt wd.wb_v_to_idx v with
++    | None -> true
++    | Some idx ->
++      match wd.wb_reachable with
++      | Some arr -> not arr.(idx)
++      | None -> wb_vertex_unreachable wd idx
+ 
+ let cfg_acyclic_for_termination infos =
+   let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+   match infos.wb_cfg with
+-  | None -> true
+-  | Some wd ->
+-    if wd.wb_loop_indices = [] then
+-      WB.api_terminates wd.wb_nodes wd.wb_entry_idx
+-    else begin
+-      (* All reachable syntactic Loop statements have variants (checked by
+-         infos.no_variant_loops = Sset.empty). Redirect edges entering any
+-         Loop header to a fresh sink node so api_terminates rejects every
+-         reachable non-natural goto cycle (outside or inside any loop body)
+-         while preserving natural variant-checked loops. *)
+-      let n = List.length wd.wb_nodes in
+-      let is_loop = Array.make n false in
+-      List.iter (fun i -> if 0 <= i && i < n then is_loop.(i) <- true) wd.wb_loop_indices ;
+-      let redirect t = if 0 <= t && t < n && is_loop.(t) then n else t in
+-      let cut_nodes =
+-        List.map (fun (nk, succs) ->
+-          let nk' = match nk with
+-            | WB.KAsmGoto ts -> WB.KAsmGoto (List.map redirect ts)
+-            | other -> other
+-          in
+-          (nk', List.map redirect succs)
+-        ) wd.wb_nodes @ [(WB.KReturn, [])]
+-      in
+-      WB.api_terminates cut_nodes wd.wb_entry_idx &&
+-      List.for_all (fun lv -> WB.api_terminates cut_nodes lv) wd.wb_loop_indices
+-    end
++  | Some wd when wd.wb_loop_indices <> [] ->
++    (* All reachable syntactic Loop statements have variants (checked by
++       infos.no_variant_loops = Sset.empty). Redirect edges entering any
++       Loop header to a fresh sink node so api_terminates rejects every
++       reachable non-natural goto cycle (outside or inside any loop body)
++       while preserving natural variant-checked loops. *)
++    let n = List.length wd.wb_nodes in
++    let is_loop = Array.make n false in
++    List.iter (fun i -> if 0 <= i && i < n then is_loop.(i) <- true) wd.wb_loop_indices ;
++    let redirect t = if 0 <= t && t < n && is_loop.(t) then n else t in
++    let cut_nodes =
++      List.map (fun (nk, succs) ->
++        let nk' = match nk with
++          | WB.KAsmGoto ts -> WB.KAsmGoto (List.map redirect ts)
++          | other -> other
++        in
++        (nk', List.map redirect succs)
++      ) wd.wb_nodes @ [(WB.KReturn, [])]
++    in
++    WB.api_terminates cut_nodes wd.wb_entry_idx &&
++    List.for_all (fun lv -> WB.api_terminates cut_nodes lv) wd.wb_loop_indices
++  | cfg_opt ->
++    let nodes, entry =
++      match cfg_opt with
++      | Some wd -> wd.wb_nodes, wd.wb_entry_idx
++      | None -> [], 0
++    in
++    WB.api_terminates nodes entry
+ 
+ let terminates_deps infos = infos.terminates_deps
+ 
+@@ -543,20 +537,25 @@
+     List.fold_right add_assigns invs.loop_assigns []
+   | _ -> []
+ 
++(* Verified drop-in (WpVc_core, issue #220): compute dead_exit via
++   Wp_vc_core_rocq.api_dead_exit so unannotated indirect calls do not
++   discharge exits clauses as Unreachable. *)
++let compute_dead_exit call_kinds =
++  Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_dead_exit call_kinds
++
+ let compile Key.{ kf ; smoking ; bhv ; prop } =
+   let open Current_loc.Operators in
+   let<> UpdatedCurrentLoc = Kernel_function.get_location kf in
+-  let body, checkpath, wb_cfg, reachability =
++  let body, wb_cfg, reachability =
+     if Kernel_function.has_definition kf then
+       let cfg = Cfg.get_automaton kf in
+       Some cfg,
+-      Some (CheckPath.create cfg.graph),
+       Some (build_wb_cfg cfg),
+       if smoking then Some (WpReached.reachability kf) else None
+-    else None, None, None, None
++    else None, None, None
+   in
+   let infos = {
+-    body ; checkpath ; wb_cfg ; reachability ;
++    body ; wb_cfg ; reachability ;
+     annots = false ;
+     doomed = Bag.empty ;
+     calls = Fset.empty ;
+@@ -623,7 +622,7 @@
+       (* Dead Post Conditions — Verified drop-in (WpVc_core, issue #220):
+          compute dead_exit via Wp_vc_core_rocq.api_dead_exit so unannotated
+          indirect calls do not discharge exits clauses as Unreachable. *)
+-      let dead_exit = WV.api_dead_exit !call_kinds in
++      let dead_exit = compute_dead_exit !call_kinds in
+       infos.dead_exit_flag <- dead_exit ;
+       let dead_post = unreachable infos cfg.return_point in
+       let bhvs =
+diff --git a/plugins/wp/src/ProverScript.ml b/plugins/wp/src/ProverScript.ml
+--- a/plugins/wp/src/ProverScript.ml
++++ b/plugins/wp/src/ProverScript.ml
+@@ -48,39 +48,31 @@
+ (* Verified drop-in (WpBackend_core, issue #299): reject applying global-lifting
+    tactics (Wp.TacRewrite.Left/Right, Wp.absurd, Wp.contrapose) to hypotheses
+    nested inside Branch/Either steps, routed via Wp_backend_core_rocq. *)
+-let wb_step_allowed_in_sequent (tactic_id : string) (selection : Tactical.selection)
+-    (sequent : Conditions.sequent) : bool =
+-  let step_id_opt =
+-    match selection with
+-    | Tactical.Clause (Tactical.Step s) | Tactical.Inside (Tactical.Step s, _) ->
+-      Some s.Conditions.id
+-    | _ -> None
++let wb_sequent_of (sequent : Conditions.sequent) =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let rec of_seq s =
++    List.fold_right (fun st acc -> WB.SCons (of_step st, acc))
++      (Conditions.list s) WB.SNil
++  and of_step st =
++    match st.Conditions.condition with
++    | Conditions.Branch (_, a, b) -> WB.SBranch (WB.FTrue, of_seq a, of_seq b)
++    | Conditions.Either cs ->
++      WB.SEither (List.fold_right (fun c acc -> WB.CCons (of_seq c, acc)) cs WB.CNil)
++    | _ -> WB.SHave (WB.FEq (WB.TVar 0, WB.TVar 1))
+   in
+-  match tactic_id, step_id_opt with
+-  | ("Wp.TacRewrite.Left" | "Wp.TacRewrite.Right" | "Wp.absurd" | "Wp.contrapose"),
+-    Some k ->
+-    let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+-    let rec of_seq s =
+-      List.fold_right (fun st acc -> WB.SCons (of_step st, acc))
+-        (Conditions.list s) WB.SNil
+-    and of_step st =
+-      match st.Conditions.condition with
+-      | Conditions.Branch (_, a, b) -> WB.SBranch (WB.FTrue, of_seq a, of_seq b)
+-      | Conditions.Either cs ->
+-        WB.SEither (List.fold_right (fun c acc -> WB.CCons (of_seq c, acc)) cs WB.CNil)
+-      | _ -> WB.SHave (WB.FEq (WB.TVar 0, WB.TVar 1))
+-    in
+-    let wsq = (of_seq (fst sequent), WB.FFalse) in
+-    let res =
+-      match tactic_id with
+-      | "Wp.TacRewrite.Left" -> WB.api_tac_rewrite true k wsq
+-      | "Wp.TacRewrite.Right" -> WB.api_tac_rewrite false k wsq
+-      | "Wp.absurd" -> WB.api_tac_absurd k wsq
+-      | "Wp.contrapose" -> WB.api_tac_contrapose k wsq
+-      | _ -> None
+-    in
+-    Option.is_some res
+-  | _ -> true
++  (of_seq (fst sequent), WB.FFalse)
++
++let wb_absurd_allowed k wsq =
++  Option.is_some
++    (Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_absurd k wsq)
++
++let wb_contrapose_allowed k wsq =
++  Option.is_some
++    (Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_contrapose k wsq)
++
++let wb_rewrite_allowed dir k wsq =
++  Option.is_some
++    (Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_rewrite dir k wsq)
+ 
+ let jconfigure (console : #Tactical.feedback) jtactic goal =
+   let _ , sequent = Wpo.compute goal in
+@@ -88,7 +80,20 @@
+   | None -> None
+   | Some(tactical,selection) ->
+     console#set_title "%s" tactical#title ;
+-    if not (wb_step_allowed_in_sequent tactical#id selection sequent) then
++    let step_allowed =
++      match selection with
++      | Tactical.Clause (Tactical.Step s) | Tactical.Inside (Tactical.Step s, _) ->
++        let k = s.Conditions.id in
++        begin match tactical#id with
++        | "Wp.TacRewrite.Left" -> wb_rewrite_allowed true k (wb_sequent_of sequent)
++        | "Wp.TacRewrite.Right" -> wb_rewrite_allowed false k (wb_sequent_of sequent)
++        | "Wp.absurd" -> wb_absurd_allowed k (wb_sequent_of sequent)
++        | "Wp.contrapose" -> wb_contrapose_allowed k (wb_sequent_of sequent)
++        | _ -> true
++        end
++      | _ -> true
++    in
++    if not step_allowed then
+       None
+     else
+     let goal_lemma =
+diff --git a/plugins/wp/src/cfgCalculus.ml b/plugins/wp/src/cfgCalculus.ml
+--- a/plugins/wp/src/cfgCalculus.ml
++++ b/plugins/wp/src/cfgCalculus.ml
+@@ -154,6 +154,24 @@
+      through Wp_vc_core_rocq.api_frame so behavior-guarded or assumes-guarded
+      assigns never restrict havoc on inactive paths; fall back to AssignsAny
+      when no active unguarded clause applies. *)
++  let decode_active_assigns ~fallback indexed =
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    function
++    | None -> [ fallback () ]
++    | Some active_locs ->
++      if List.exists (function WV.AAll _ -> true | _ -> false) active_locs then
++        List.map snd indexed
++      else
++        let active_ids =
++          List.filter_map (function WV.ALoc (i, _) -> Some i | _ -> None) active_locs
++        in
++        let kept =
++          List.filter_map (fun (i, a) ->
++            if List.mem i active_ids then Some a else None
++          ) indexed
++        in
++        if kept = [] then [ fallback () ] else kept
++
+   let filter_active_assigns ~fallback env assigns =
+     let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+     let clause_is_active = function
+@@ -169,32 +187,19 @@
+         | _ -> is_active_mode ~mode:env.mode ~goal:false pi
+         end
+     in
+-    let has_any =
+-      List.exists (function WpPropId.AssignsAny _ -> true | _ -> false) assigns
+-    in
+-    if has_any then assigns
+-    else begin
+-      let indexed = List.mapi (fun i a -> (i, a)) assigns in
+-      let bclauses =
+-        List.map (fun (i, a) ->
+-          let active = clause_is_active a in
+-          { WV.b_guard = (if active then None else Some (0, Z.one));
+-            WV.b_locs = [ WV.ALoc (i, Z.zero) ] }
+-        ) indexed
+-      in
+-      match WV.api_frame WV.mem0 bclauses with
+-      | None -> [ fallback () ]
+-      | Some active_locs ->
+-        let active_ids =
+-          List.filter_map (function WV.ALoc (i, _) -> Some i | _ -> None) active_locs
++    let indexed = List.mapi (fun i a -> (i, a)) assigns in
++    let bclauses =
++      List.map (fun (i, a) ->
++        let active = clause_is_active a in
++        let loc = match a with
++          | WpPropId.AssignsAny _ -> WV.AAll i
++          | _ -> WV.ALoc (i, Z.zero)
+         in
+-        let kept =
+-          List.filter_map (fun (i, a) ->
+-            if List.mem i active_ids then Some a else None
+-          ) indexed
+-        in
+-        if kept = [] then [ fallback () ] else kept
+-    end
++        { WV.b_guard = (if active then None else Some (0, Z.one));
++          WV.b_locs = [ loc ] }
++      ) indexed
++    in
++    decode_active_assigns ~fallback indexed (WV.api_frame WV.mem0 bclauses)
+ 
+   let use_assigns env (a : WpPropId.assigns_full_info) w =
+     match a with
+diff --git a/plugins/wp/src/TacSplit.ml b/plugins/wp/src/TacSplit.ml
+--- a/plugins/wp/src/TacSplit.ml
++++ b/plugins/wp/src/TacSplit.ml
+@@ -148,6 +148,52 @@
+ (* --- Split Tactical                                                     --- *)
+ (* -------------------------------------------------------------------------- *)
+ let bind qq ~vars p = F.Vars.fold (F.e_bind qq) vars p
++
++(* Verified drop-in (WpVc_core, issue #232): delegate XOR goal split
++   subgoal construction and order directly to Wp_vc_core_rocq.api_tac_split. *)
++let decode_xor_split_cases id_x x y ax =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let rec decode_form = function
++    | WV.FTrue -> F.e_true
++    | WV.FFalse -> F.e_false
++    | WV.FCmp (WV.RNe, WV.LVar idx, _) -> if idx = id_x then x else y
++    | WV.FNot a -> F.e_not (decode_form a)
++    | WV.FOr (a, b) -> F.e_or [decode_form a; decode_form b]
++    | WV.FAnd (a, b) -> F.e_and [decode_form a; decode_form b]
++    | WV.FImp (a, b) -> F.e_imply [decode_form a] (decode_form b)
++    | WV.FXor (a, b) -> F.e_neq (decode_form a) (decode_form b)
++    | _ -> F.e_false
++  in
++  function
++  | Some subs ->
++    Some (
++      List.map
++        (fun sub ->
++           let label =
++             match sub.WV.goal with
++             | WV.FOr _ -> "Or"
++             | WV.FImp (lhs, _) ->
++               if Stdlib.(=) lhs ax then "Necessity" else "Sufficiency"
++             | _ -> "Case"
++           in
++           label, F.p_bool (decode_form sub.WV.goal))
++        subs)
++  | None -> None
++
++let split_xor_via_core x y =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let id_x = F.hash x land 3 in
++  let id_y = id_x + 1 in
++  let encode_prop idx t =
++    match Lang.F.repr t with
++    | Qed.Logic.True -> WV.FTrue
++    | Qed.Logic.False -> WV.FFalse
++    | _ -> WV.FCmp (WV.RNe, WV.LVar idx, WV.LCst Z.zero)
++  in
++  let ax = encode_prop id_x x in
++  let ay = encode_prop id_y y in
++  let sq = { WV.hyps = WV.SNil; WV.goal = WV.FXor (ax, ay) } in
++  decode_xor_split_cases id_x x y ax (WV.api_tac_split sq)
+ 
+ class split =
+   object
+@@ -272,48 +318,10 @@
+             let cases = [ "Necessity" , p ; "Sufficiency" , q ] in
+             Applicable (Tactical.split cases)
+           | Neq(x,y) when (F.is_prop x) && (F.is_prop y) ->
+-            (* Verified drop-in (WpVc_core, issue #232): delegate XOR goal split
+-               subgoal construction and order directly to Wp_vc_core_rocq.api_tac_split. *)
+-            let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-            let id_x = F.hash x land 3 in
+-            let id_y = id_x + 1 in
+-            let encode_prop idx t =
+-              match Lang.F.repr t with
+-              | True -> WV.FTrue
+-              | False -> WV.FFalse
+-              | _ -> WV.FCmp (WV.RNe, WV.LVar idx, WV.LCst Z.zero)
+-            in
+-            let ax = encode_prop id_x x in
+-            let ay = encode_prop id_y y in
+-            let rec decode_form = function
+-              | WV.FTrue -> F.e_true
+-              | WV.FFalse -> F.e_false
+-              | WV.FCmp (WV.RNe, WV.LVar idx, _) -> if idx = id_x then x else y
+-              | WV.FNot a -> F.e_not (decode_form a)
+-              | WV.FOr (a, b) -> F.e_or [decode_form a; decode_form b]
+-              | WV.FAnd (a, b) -> F.e_and [decode_form a; decode_form b]
+-              | WV.FImp (a, b) -> F.e_imply [decode_form a] (decode_form b)
+-              | WV.FXor (a, b) -> F.e_neq (decode_form a) (decode_form b)
+-              | _ -> F.e_false
+-            in
+-            let sq = { WV.hyps = WV.SNil; WV.goal = WV.FXor (ax, ay) } in
+-            (match WV.api_tac_split sq with
+-             | Some subs ->
++            (match split_xor_via_core x y with
++             | Some cases ->
+                feedback#set_title "Split (xor)" ;
+                feedback#set_descr "Turn dis-equivalence into implications" ;
+-               let cases =
+-                 List.map
+-                   (fun sub ->
+-                      let label =
+-                        match sub.WV.goal with
+-                        | WV.FOr _ -> "Or"
+-                        | WV.FImp (lhs, _) ->
+-                          if Stdlib.(=) lhs ax then "Necessity" else "Sufficiency"
+-                        | _ -> "Case"
+-                      in
+-                      label, F.p_bool (decode_form sub.WV.goal))
+-                   subs
+-               in
+                Applicable (Tactical.split cases)
+              | None -> Not_applicable)
+           | If(c,p,q) -> (* Split + intro *)
+diff --git a/plugins/wp/src/TacCompute.ml b/plugins/wp/src/TacCompute.ml
+--- a/plugins/wp/src/TacCompute.ml
++++ b/plugins/wp/src/TacCompute.ml
+@@ -23,6 +23,48 @@
+     | Fun(f,es) -> raise (Unfold(e,f,TacUnfold.unfold f es))
+     | _ -> ()
+ 
++(* Verified drop-in (WpVc_core, issue #231): delegate Split(c,a,b) ITE
++   case-split guard and branch rewrite construction directly to
++   Wp_vc_core_rocq.api_tac_compute_ite. *)
++let decode_compute_ite_cases id_c id_a id_b e c a b =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let resolve_slot = function
++    | WV.LVar idx when idx = id_c -> c
++    | WV.LVar idx when idx = id_a -> a
++    | WV.LVar idx when idx = id_b -> b
++    | _ -> e
++  in
++  let decode_branch sub =
++    match sub.WV.hyps, sub.WV.goal with
++    | WV.SCons (WV.Have (WV.FCmp (WV.RNe, cond_t, _)), _),
++      WV.FCmp (WV.REq, repl_t, _) ->
++      Some ("If-Then", F.p_bool (resolve_slot cond_t), e, resolve_slot repl_t)
++    | WV.SCons (WV.Have (WV.FCmp (WV.REq, cond_t, _)), _),
++      WV.FCmp (WV.REq, repl_t, _) ->
++      Some ("If-Else", F.p_not (F.p_bool (resolve_slot cond_t)), e, resolve_slot repl_t)
++    | _ -> None
++  in
++  function
++  | Some subs -> List.filter_map decode_branch subs
++  | None -> []
++
++let compute_ite_split_cases e c a b =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let id_c = F.hash c land 3 in
++  let id_a = id_c + 1 in
++  let id_b = id_c + 2 in
++  let id_g = id_c + 3 in
++  let mk_lt idx t = if F.lc_closed t then WV.LVar idx else WV.LBnd idx in
++  let tc = mk_lt id_c c in
++  let ta = mk_lt id_a a in
++  let tb = mk_lt id_b b in
++  let sq =
++    { WV.hyps = WV.SNil;
++      WV.goal = WV.FCmp (WV.REq, WV.LIte (tc, ta, tb), WV.LVar id_g) }
++  in
++  decode_compute_ite_cases id_c id_a id_b e c a b
++    (WV.api_tac_compute_ite tc ta tb sq)
++
+ let process (fd : Tactical.feedback) ?at e =
+   try
+     let q = Queue.create () in
+@@ -39,48 +81,13 @@
+     done ;
+     Not_applicable
+   with
+-  (* Verified drop-in (WpVc_core, issue #231): delegate Split(c,a,b) ITE
+-     case-split guard and branch rewrite construction directly to
+-     Wp_vc_core_rocq.api_tac_compute_ite. *)
+   | Split(c,a,b) ->
+-    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-    let id_c = F.hash c land 3 in
+-    let id_a = id_c + 1 in
+-    let id_b = id_c + 2 in
+-    let id_g = id_c + 3 in
+-    let mk_lt idx t = if F.lc_closed t then WV.LVar idx else WV.LBnd idx in
+-    let tc = mk_lt id_c c in
+-    let ta = mk_lt id_a a in
+-    let tb = mk_lt id_b b in
+-    let sq =
+-      { WV.hyps = WV.SNil;
+-        WV.goal = WV.FCmp (WV.REq, WV.LIte (tc, ta, tb), WV.LVar id_g) }
+-    in
+-    let resolve_slot = function
+-      | WV.LVar idx when idx = id_c -> c
+-      | WV.LVar idx when idx = id_a -> a
+-      | WV.LVar idx when idx = id_b -> b
+-      | _ -> e
+-    in
+-    let decode_branch sub =
+-      match sub.WV.hyps, sub.WV.goal with
+-      | WV.SCons (WV.Have (WV.FCmp (WV.RNe, cond_t, _)), _),
+-        WV.FCmp (WV.REq, repl_t, _) ->
+-        Some ("If-Then", F.p_bool (resolve_slot cond_t), e, resolve_slot repl_t)
+-      | WV.SCons (WV.Have (WV.FCmp (WV.REq, cond_t, _)), _),
+-        WV.FCmp (WV.REq, repl_t, _) ->
+-        Some ("If-Else", F.p_not (F.p_bool (resolve_slot cond_t)), e, resolve_slot repl_t)
+-      | _ -> None
+-    in
+-    (match WV.api_tac_compute_ite tc ta tb sq with
+-     | Some subs ->
+-       (match List.filter_map decode_branch subs with
+-        | [] -> Not_applicable
+-        | cases ->
+-          fd#set_title "Compute (split)" ;
+-          fd#set_descr "Split on if-then-else condition." ;
+-          Applicable (Tactical.rewrite ?at cases))
+-     | None -> Not_applicable)
++    (match compute_ite_split_cases e c a b with
++     | [] -> Not_applicable
++     | cases ->
++       fd#set_title "Compute (split)" ;
++       fd#set_descr "Split on if-then-else condition." ;
++       Applicable (Tactical.rewrite ?at cases))
+   | Unfold(e,f,d) ->
+     fd#set_title "Compute (def)" ;
+     fd#set_descr "Unfold definition of '%s'." (Lang.Fun.fullname f) ;
+diff --git a/plugins/wp/src/TacHavoc.ml b/plugins/wp/src/TacHavoc.ml
+--- a/plugins/wp/src/TacHavoc.ml
++++ b/plugins/wp/src/TacHavoc.ml
+@@ -57,59 +57,79 @@
+ (* --- Separated                                                          --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
++(* Verified drop-in (WpVc_core, issue #234): decode all six separated
++   case-split subgoals directly from Wp_vc_core_rocq.api_tac_separated so
++   empty ranges (n <= 0, m <= 0) are included and OverLap is guarded by
++   ~(empty_p \/ empty_q \/ L \/ R). *)
++let decode_separated_cases base_p ofs_p n base_q ofs_q m pattern =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let rec decode_term = function
++    | WV.LCst z -> F.e_zint z
++    | WV.LVar 0 -> ofs_p
++    | WV.LVar 1 -> n
++    | WV.LVar 2 -> ofs_q
++    | WV.LVar 3 -> m
++    | WV.LOp (WV.OAdd, a, b) -> F.e_add (decode_term a) (decode_term b)
++    | _ -> F.e_zero
++  in
++  let decode_cmp = function
++    | WV.FCmp (WV.RLe, a, b) -> F.p_leq (decode_term a) (decode_term b)
++    | WV.FCmp (WV.RLt, a, b) -> F.p_lt (decode_term a) (decode_term b)
++    | WV.FCmp (WV.REq, a, b) -> F.p_equal (decode_term a) (decode_term b)
++    | WV.FCmp (WV.RNe, a, b) -> F.p_neq (decode_term a) (decode_term b)
++    | _ -> F.p_false
++  in
++  let negate_empty = function
++    | WV.FCmp (WV.RLe, a, b) -> F.p_lt (decode_term b) (decode_term a)
++    | f -> F.p_not (decode_cmp f)
++  in
++  let eq_base = F.p_equal base_p base_q in
++  function
++  | Some [ { WV.hyps = WV.SCons (WV.Have (
++      WV.FOr (c_empty_p, WV.FOr (c_empty_q, WV.FOr (c_left, c_right)))), _); _ } ] ->
++    let empty_p = decode_cmp c_empty_p in
++    let empty_q = decode_cmp c_empty_q in
++    let on_left = decode_cmp c_left in
++    let on_right = decode_cmp c_right in
++    let overlap =
++      F.p_conj [ negate_empty c_empty_p ; negate_empty c_empty_q ;
++                 F.p_not on_left ; F.p_not on_right ]
++    in
++    Some [
++      "WrongBase" , F.p_neq base_p base_q , pattern , F.e_true ;
++      "EmptyLeft" , F.p_and eq_base empty_p , pattern , F.e_true ;
++      "EmptyRight" , F.p_and eq_base empty_q , pattern , F.e_true ;
++      "OnLeft" , F.p_and eq_base on_left , pattern , F.e_true ;
++      "OnRight" , F.p_and eq_base on_right , pattern , F.e_true ;
++      "OverLap" , F.p_and eq_base overlap , pattern , F.e_false ;
++    ]
++  | _ -> None
++
++let separated_cases_via_core p n q m pattern =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let base_p = MemAddr.base p in
++  let ofs_p = MemAddr.offset p in
++  let base_q = MemAddr.base q in
++  let ofs_q = MemAddr.offset q in
++  let lterm_of idx t =
++    match F.repr t with
++    | L.Kint z -> WV.LCst z
++    | _ -> WV.LVar idx
++  in
++  let rp = lterm_of 0 ofs_p and rn = lterm_of 1 n
++  and rq = lterm_of 2 ofs_q and rm = lterm_of 3 m in
++  let sep_seq : WV.sequent =
++    { WV.hyps = WV.SNil; WV.goal = WV.FNot (WV.FSep (rp, rn, rq, rm)) }
++  in
++  decode_separated_cases base_p ofs_p n base_q ofs_q m pattern
++    (WV.api_tac_separated sep_seq)
++
+ let separated ?at property =
+   match F.e_expr property with
+   | L.Fun( f , [p;n;q;m] ) when f == !@MemAddr.p_separated ->
+-    (* Verified drop-in (WpVc_core, issue #234): derive separated case split
+-       from Wp_vc_core_rocq.api_tac_separated so empty ranges (n <= 0, m <= 0)
+-       are included and OverLap is guarded by ~(empty_p \/ empty_q \/ L \/ R). *)
+-    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-    let base_p = MemAddr.base p in
+-    let ofs_p = MemAddr.offset p in
+-    let base_q = MemAddr.base q in
+-    let ofs_q = MemAddr.offset q in
+-    let lterm_of idx t =
+-      match F.repr t with
+-      | L.Kint z -> WV.LCst z
+-      | _ -> WV.LVar idx
+-    in
+-    let rp = lterm_of 0 ofs_p and rn = lterm_of 1 n
+-    and rq = lterm_of 2 ofs_q and rm = lterm_of 3 m in
+-    let eq_base = F.p_equal base_p base_q in
+-    let empty_p = F.p_leq n F.e_zero in
+-    let empty_q = F.p_leq m F.e_zero in
+-    let on_left = F.p_leq (F.e_add ofs_p n) ofs_q in
+-    let on_right = F.p_leq (F.e_add ofs_q m) ofs_p in
+-    let pattern = F.e_prop property in
+-    let sep_seq : WV.sequent =
+-      { WV.hyps = WV.SNil; WV.goal = WV.FNot (WV.FSep (rp, rn, rq, rm)) }
+-    in
+-    let has_empty_cases =
+-      match WV.api_tac_separated sep_seq with
+-      | Some [ { WV.hyps = WV.SCons (WV.Have (WV.FOr (WV.FCmp (WV.RLe, _, _), WV.FOr (WV.FCmp (WV.RLe, _, _), _))), _); _ } ] ->
+-        true
+-      | _ -> false
+-    in
+-    let cases =
+-      if has_empty_cases then
+-        let overlap =
+-          F.p_conj [ F.p_lt F.e_zero n ; F.p_lt F.e_zero m ;
+-                     F.p_not on_left ; F.p_not on_right ]
+-        in
+-        [ "WrongBase" , F.p_neq base_p base_q , pattern , F.e_true ;
+-          "EmptyLeft" , F.p_and eq_base empty_p , pattern , F.e_true ;
+-          "EmptyRight" , F.p_and eq_base empty_q , pattern , F.e_true ;
+-          "OnLeft" , F.p_and eq_base on_left , pattern , F.e_true ;
+-          "OnRight" , F.p_and eq_base on_right , pattern , F.e_true ;
+-          "OverLap" , F.p_and eq_base overlap , pattern , F.e_false ]
+-      else
+-        let overlap = F.p_not (F.p_or on_left on_right) in
+-        [ "WrongBase" , F.p_neq base_p base_q , pattern , F.e_true ;
+-          "OnLeft" , F.p_and eq_base on_left , pattern , F.e_true ;
+-          "OnRight" , F.p_and eq_base on_right , pattern , F.e_true ;
+-          "OverLap" , F.p_and eq_base overlap , pattern , F.e_false ]
+-    in
+-    Applicable (Tactical.rewrite ?at cases)
++    (match separated_cases_via_core p n q m (F.e_prop property) with
++     | Some cases -> Applicable (Tactical.rewrite ?at cases)
++     | None -> Not_applicable)
+   | _ -> Not_applicable
+ 
+ class separated =

@@ -56,7 +56,7 @@
     },
     "api_as_combine": {
      "calls": {
-      "analysis_default": 9425174,
+      "analysis_default": 9413717,
       "analysis_test_module": 13145492,
       "analysis_verified_domain": 113312
      },
@@ -66,7 +66,7 @@
     },
     "api_as_find": {
      "calls": {
-      "analysis_default": 945412,
+      "analysis_default": 943750,
       "analysis_test_module": 2588858,
       "analysis_verified_domain": 12002
      },
@@ -76,7 +76,7 @@
     },
     "api_as_inter": {
      "calls": {
-      "analysis_default": 628634,
+      "analysis_default": 628300,
       "analysis_test_module": 679493,
       "analysis_verified_domain": 43259
      },
@@ -86,7 +86,7 @@
     },
     "api_as_is_empty": {
      "calls": {
-      "analysis_default": 1040328,
+      "analysis_default": 1039097,
       "analysis_test_module": 2217472,
       "analysis_verified_domain": 20461
      },
@@ -101,7 +101,7 @@
     },
     "api_as_only_true": {
      "calls": {
-      "analysis_default": 687511,
+      "analysis_default": 686683,
       "analysis_test_module": 1748388,
       "analysis_verified_domain": 7084
      },
@@ -111,7 +111,7 @@
     },
     "api_as_set": {
      "calls": {
-      "analysis_default": 819254,
+      "analysis_default": 818075,
       "analysis_test_module": 1661261,
       "analysis_verified_domain": 13144
      },
@@ -121,7 +121,7 @@
     },
     "api_as_singleton": {
      "calls": {
-      "analysis_default": 60810,
+      "analysis_default": 60754,
       "analysis_test_module": 3173,
       "analysis_verified_domain": 541
      },

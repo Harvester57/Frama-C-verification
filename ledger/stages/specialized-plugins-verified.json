@@ -300,7 +300,7 @@
     },
     "api_inst_memmove_post": {
      "calls": {
-      "analysis_default": 862,
+      "analysis_default": 781,
       "analysis_test_module": 2,
       "analysis_verified_domain": 217
      },

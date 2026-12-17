@@ -163,6 +163,7 @@ Print Assumptions NegativeWitnesses.refute_buggy_wpreached_por_const.
 Print Assumptions NegativeWitnesses.fixed_region_add_field_range_strict_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_region_add_field_range_strict.
 Print Assumptions WpGapApi.api_encode_decode_uint_spec.
+Print Assumptions WpGapApi.api_ptr_comparable_sound.
 Print Assumptions WpGapApi.api_bitrange_land_leq_cond_sound.
 Print Assumptions WpGapApi.api_bitwised_eq_sound.
 Print Assumptions WpGapApi.api_heap_malloc_free_roundtrip_sound.
