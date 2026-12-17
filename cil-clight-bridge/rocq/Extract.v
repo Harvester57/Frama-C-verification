@@ -5,7 +5,7 @@ From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From CilClightBridge Require
   CilBridgeTypes MachdepLockstep ClightEmbedding CilClightShortCircuit CilClightPostInc
   CilClightNormalize CilClightValidator ValidatorTierASoundness ValidatorSoundness
-  MultiTuIdExtern MultiTuLink CilClightExprNorm
+  MultiTuIdExtern MultiTuLink CilClightExprNorm CilClightStmtNorm
   CertifiedEvaArithAux CertifiedEvaFloat CertifiedEvaDomain CertifiedEvaFloatCast
   CertifiedEvaBinopSound CertifiedEvaShiftSound CertifiedEvaExprSound
   CertifiedEvaMemSound CertifiedEvaAllocSound CertifiedEvaChecker CertifiedEvaFlowChecker
@@ -18,12 +18,12 @@ From CilClightBridge Require
   NegativeWitnesses CilClightBridgeApi.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of CilClightBridge_core (329 theorems).
+(** Axiom audit: every top-level Theorem of CilClightBridge_core (343 theorems).
     CilBridgeTypes (19), MachdepLockstep (25), ClightEmbedding (6),
     CilClightShortCircuit (2), CilClightPostInc (1), CilClightNormalize (8),
     CilClightValidator (15), ValidatorTierASoundness (21),
     ValidatorSoundness (10), MultiTuIdExtern (11), MultiTuLink (9),
-    CilClightExprNorm (12),
+    CilClightExprNorm (12), CilClightStmtNorm (14),
     CertifiedEvaFloat (22), CertifiedEvaDomain (2),
     CertifiedEvaFloatCast (2), CertifiedEvaBinopSound (4),
     CertifiedEvaShiftSound (3), CertifiedEvaExprSound (1),
@@ -200,6 +200,22 @@ Print Assumptions CilClightExprNorm.norm_expr_cil_stmt_sound.
 Print Assumptions CilClightExprNorm.norm_cil_function_expr_sound.
 Print Assumptions CilClightExprNorm.norm_clight_function_expr_sound.
 Print Assumptions CilClightExprNorm.bridge_17_const_cast_preserved.
+
+(* CilClightStmtNorm (14 theorems) *)
+Print Assumptions CilClightStmtNorm.norm_expr_w26_clight_sound.
+Print Assumptions CilClightStmtNorm.norm_expr_w26_cil_sound.
+Print Assumptions CilClightStmtNorm.norm_stmt_expr_w26_clight_sound.
+Print Assumptions CilClightStmtNorm.norm_stmt_expr_w26_cil_sound.
+Print Assumptions CilClightStmtNorm.norm_dead_after_exit_cil_sound.
+Print Assumptions CilClightStmtNorm.norm_dead_after_exit_clight_sound.
+Print Assumptions CilClightStmtNorm.norm_forced_id_cast_clight_sound.
+Print Assumptions CilClightStmtNorm.norm_chained_assign_clight_sound.
+Print Assumptions CilClightStmtNorm.norm_chained_assign_cil_sound.
+Print Assumptions CilClightStmtNorm.norm_store_load_const_cil_sound.
+Print Assumptions CilClightStmtNorm.norm_dead_unused_temp_cil_sound.
+Print Assumptions CilClightStmtNorm.norm_cil_function_stmt_sound.
+Print Assumptions CilClightStmtNorm.norm_clight_function_stmt_sound.
+Print Assumptions CilClightStmtNorm.bridge_17_const_cast_preserved_w26.
 
 (* CertifiedEvaFloat (22 theorems) *)
 Print Assumptions CertifiedEvaFloat.f64_fin_binop_sound.

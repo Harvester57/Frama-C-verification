@@ -6,7 +6,7 @@
 From Stdlib Require Import ZArith Bool List.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator
-  MultiTuIdExtern MultiTuLink CilClightExprNorm CertifiedEvaDomain CertifiedEvaMemSound
+  MultiTuIdExtern MultiTuLink CilClightExprNorm CilClightStmtNorm CertifiedEvaDomain CertifiedEvaMemSound
   CertifiedEvaChecker CertifiedEvaFlowChecker
   CertifiedEvaRelState CertifiedEvaRelTransfer
   CertifiedEvaListPool CertifiedEvaListTransfer
@@ -63,26 +63,26 @@ Definition api_validate_lval (tm : temp_map) (lv : cil_lval) (ke : clight_expr)
 
 Definition api_validate_expr (tm : temp_map) (ce : cil_expr) (ke : clight_expr)
   : validation_result unit :=
-  validate_expr tm (norm_expr_cil ce) (norm_expr_clight ke).
+  validate_expr tm (norm_cil_expr_full ce) (norm_clight_expr_full ke).
 
 Definition api_validate_stmt (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
   : validation_result temp_map :=
-  validate_stmt tm (norm_expr_cil_stmt BTvoid cs) (norm_expr_clight_stmt BTvoid ks).
+  validate_stmt tm (norm_cil_stmt_w26 BTvoid cs) (norm_clight_stmt_w26 BTvoid ks).
 
 Definition api_validate_global (g1 g2 : global_var_desc) : validation_result unit :=
   validate_global g1 g2.
 
 Definition api_validate_function (cf : cil_function) (kf : clight_function)
   : validation_result unit :=
-  validate_function (norm_cil_function_expr cf) (norm_clight_function_expr kf).
+  validate_function (norm_cil_function_stmt cf) (norm_clight_function_stmt kf).
 
 Definition api_validate_program (cp : cil_program) (kp : clight_program)
   : validation_result unit :=
-  validate_program (norm_cil_program_expr cp) (norm_clight_program_expr kp).
+  validate_program (norm_cil_program_stmt cp) (norm_clight_program_stmt kp).
 
 Definition api_validate_multi_tu (whitelist : list sym_sig) (tus : list tu_unit)
   : validation_result unit :=
-  validate_multi_tu whitelist (map norm_tu_unit_expr tus).
+  validate_multi_tu whitelist (map norm_tu_unit_stmt tus).
 
 Definition api_check_id_bijection (err_ctor : Z -> bridge_error)
   (tbl : list id_binding) : validation_result unit :=
@@ -106,10 +106,10 @@ Definition api_validate_multi_tu_checked
   (extern_specs : list extern_spec_entry)
   (tus : list tu_unit) : validation_result unit :=
   validate_multi_tu_checked global_syms global_comps tu_sym_tbls tu_comp_tbls extern_specs
-    (map norm_tu_unit_expr tus).
+    (map norm_tu_unit_stmt tus).
 
 Definition api_norm_cil_body (ret_ty : btype) (s : cil_stmt) : cil_stmt :=
-  norm_expr_cil_stmt ret_ty (norm_cil_body ret_ty s).
+  norm_cil_stmt_w26 ret_ty (norm_cil_body ret_ty s).
 
 Definition api_norm_clight_body (s : clight_stmt) : clight_stmt :=
   norm_clight_body s.
@@ -216,8 +216,8 @@ Theorem api_validate_multi_tu_checks_each_tu : forall wl tus u,
   api_validate_program (tu_cil u) (tu_clight u) = VOk tt.
 Proof.
   intros wl tus u Hchk Hin.
-  exact (validate_multi_tu_checks_each_tu wl (map norm_tu_unit_expr tus)
-           (norm_tu_unit_expr u) Hchk (in_map norm_tu_unit_expr tus u Hin)).
+  exact (validate_multi_tu_checks_each_tu wl (map norm_tu_unit_stmt tus)
+           (norm_tu_unit_stmt u) Hchk (in_map norm_tu_unit_stmt tus u Hin)).
 Qed.
 
 Theorem api_validate_type_sound : forall t1 t2,
@@ -230,8 +230,8 @@ Theorem api_validate_program_checks_machdep : forall cp kp,
   api_validate_program cp kp = VOk tt ->
   check_machdep (cp_machdep cp) (kp_target kp) = VOk tt.
 Proof.
-  intros cp kp H. unfold api_validate_program, norm_cil_program_expr,
-    norm_clight_program_expr, validate_program in H; simpl in H.
+  intros cp kp H. unfold api_validate_program, norm_cil_program_stmt,
+    norm_clight_program_stmt, validate_program in H; simpl in H.
   destruct (check_machdep (cp_machdep cp) (kp_target kp)) as [[]|]; [reflexivity | discriminate].
 Qed.
 
@@ -253,12 +253,12 @@ Proof.
   unfold api_validate_multi_tu_checked, validate_multi_tu_checked, vbind in Hchk.
   destruct (check_id_bijection CrossTuInterfaceMismatch gsyms) as [[]|]; [|discriminate].
   destruct (check_id_bijection CrossTuCompositeMismatch gcomps) as [[]|]; [|discriminate].
-  destruct (check_tu_id_tables CrossTuInterfaceMismatch gsyms tsyms (map norm_tu_unit_expr tus)) as [[]|]; [|discriminate].
-  destruct (check_tu_id_tables CrossTuCompositeMismatch gcomps tcomps (map norm_tu_unit_expr tus)) as [[]|]; [|discriminate].
-  destruct (check_tu_ids_covered gsyms gcomps (map norm_tu_unit_expr tus)) as [[]|]; [|discriminate].
+  destruct (check_tu_id_tables CrossTuInterfaceMismatch gsyms tsyms (map norm_tu_unit_stmt tus)) as [[]|]; [|discriminate].
+  destruct (check_tu_id_tables CrossTuCompositeMismatch gcomps tcomps (map norm_tu_unit_stmt tus)) as [[]|]; [|discriminate].
+  destruct (check_tu_ids_covered gsyms gcomps (map norm_tu_unit_stmt tus)) as [[]|]; [|discriminate].
   destruct (validate_extern_spec_table gsyms especs) as [wl|]; [|discriminate].
-  exact (validate_multi_tu_checks_each_tu wl (map norm_tu_unit_expr tus)
-           (norm_tu_unit_expr u) Hchk (in_map norm_tu_unit_expr tus u Hin)).
+  exact (validate_multi_tu_checks_each_tu wl (map norm_tu_unit_stmt tus)
+           (norm_tu_unit_stmt u) Hchk (in_map norm_tu_unit_stmt tus u Hin)).
 Qed.
 
 Theorem api_check_cfg_module_rel_checks_each : forall entries e,

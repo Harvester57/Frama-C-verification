@@ -16,6 +16,7 @@ rocq_files = [
   "MultiTuIdExtern.v",
   "MultiTuLink.v",
   "CilClightExprNorm.v",
+  "CilClightStmtNorm.v",
   "CertifiedEvaArithAux.v",
   "CertifiedEvaFloat.v",
   "CertifiedEvaDomain.v",
@@ -92,6 +93,7 @@ core_exempt_modules = [
   "ValidatorSoundness",
   "MultiTuLink",
   "CilClightExprNorm",
+  "CilClightStmtNorm",
   "CertifiedEvaChecker",
   "CertifiedEvaFlowChecker",
   "CertifiedEvaRelCheckerSound",
@@ -114,6 +116,7 @@ ValidatorSoundness = "reals_compcert"
 MultiTuIdExtern = "closed"
 MultiTuLink = "reals_compcert"
 CilClightExprNorm = "reals_compcert"
+CilClightStmtNorm = "reals_compcert"
 CertifiedEvaArithAux = "closed"
 CertifiedEvaFloat = "reals"
 CertifiedEvaDomain = "reals"
@@ -495,6 +498,51 @@ let () =
        (CSAssign (CLVar (z 1, t_u8), CEConstInt (z 44, t_u8)))
        (KSAssign (KEVar (z 1, t_u8), KECast (KEConstInt (z 300, t_i32s), t_u8))) with
      | VErr (ImplicitCastMismatch _) -> true | _ -> false);
+  (* 9. Wave 2.6 statement & expression normalization smoke tests *)
+  let t_i64s = BTlong (BSigned, false) in
+  let t_u8v = BTint (BI8, BUnsigned, true) in
+  check "w26 id cast (double)(-y) vs -y"
+    (api_validate_expr []
+       (CEUnop (BNeg, CEVar (z 1, t_f64), t_f64))
+       (KECast (KEUnop (BNeg, KEVar (z 1, t_f64), t_f64), t_f64)) = VOk ());
+  check "w26 uac const u32 + 1U vs u32 + 1"
+    (api_validate_expr []
+       (CEBinop (BAdd, CEVar (z 1, t_i32u), CEConstInt (z 1, t_i32u), t_i32u))
+       (KEBinop (BAdd, KEVar (z 1, t_i32u), KEConstInt (z 1, t_i32s), t_i32u)) = VOk ());
+  check "w26 uac const f64 / 4.0 vs f64 / 4"
+    (api_validate_expr []
+       (CEBinop (BDiv, CEVar (z 1, t_f64), CEConstFloat64 (BigZ.of_string "4616189618054758400", t_f64), t_f64))
+       (KEBinop (BDiv, KEVar (z 1, t_f64), KEConstInt (z 4, t_i32s), t_f64)) = VOk ());
+  check "w26 return const promotion 0U vs 0"
+    (let cf_r = Mk_cil_function (z 4, t_i32u, [], [], CSReturn (Some (CEConstInt (z 0, t_i32u)))) in
+     let kf_r = Mk_clight_function (z 4, t_i32u, [], [], [], KSReturn (Some (KEConstInt (z 0, t_i32s)))) in
+     api_validate_function cf_r kf_r = VOk ());
+  check "w26 volatile store cast strip"
+    (match api_validate_stmt []
+       (CSVolatileStore (CEVar (z 1, BTpointer (t_u8v, false)), CECast (CEVar (z 2, t_i32s), t_u8), t_u8v))
+       (KSVolatileStore (KEVar (z 1, BTpointer (t_u8v, false)), KEVar (z 2, t_i32s), t_u8v)) with
+     | VOk _ -> true | VErr _ -> false);
+  check "w26 dead trailing return after exhaustive if/else"
+    (let cf_d = Mk_cil_function (z 5, t_i32s, [(z 1, t_i32s)], [(z 2, t_i32s)],
+       CSSeq (CSIf (CEVar (z 1, t_i32s), CSReturn (Some (CEConstInt (z 1, t_i32s))), CSReturn (Some (CEConstInt (z 2, t_i32s)))),
+              CSReturn (Some (CEVar (z 2, t_i32s))))) in
+     let kf_d = Mk_clight_function (z 5, t_i32s, [(z 1, t_i32s)], [(z 2, t_i32s)], [],
+       KSIf (KEVar (z 1, t_i32s), KSReturn (Some (KEConstInt (z 1, t_i32s))), KSReturn (Some (KEConstInt (z 2, t_i32s))))) in
+     api_validate_function cf_d kf_d = VOk ());
+  check "w26 chained assign + store-load const forward"
+    (let cf_c = Mk_cil_function (z 6, BTvoid, [], [(z 1, t_i64s); (z 2, t_i64s)],
+       CSSeq (CSAssign (CLVar (z 1, t_i64s), CEConstLong (z 1, t_i64s)),
+              CSAssign (CLVar (z 2, t_i64s), CEVar (z 1, t_i64s)))) in
+     let kf_c = Mk_clight_function (z 6, BTvoid, [], [(z 1, t_i64s); (z 2, t_i64s)], [(z 10, t_i64s)],
+       KSSeq (KSSet (z 10, KECast (KEConstInt (z 1, t_i32s), t_i64s)),
+         KSSeq (KSAssign (KEVar (z 1, t_i64s), KETemp (z 10, t_i64s)),
+                KSAssign (KEVar (z 2, t_i64s), KETemp (z 10, t_i64s))))) in
+     api_validate_function cf_c kf_c = VOk ());
+  check "w26 dead unused CIL temp drop"
+    (let cf_t = Mk_cil_function (z 7, BTvoid, [(z 1, t_i32s)], [],
+       CSSetTemp (z 10, CEVar (z 1, t_i32s))) in
+     let kf_t = Mk_clight_function (z 7, BTvoid, [(z 1, t_i32s)], [], [], KSSkip) in
+     api_validate_function cf_t kf_t = VOk ());
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml CIL_CLIGHT_BRIDGE_CORE interface + smoke checks passed."
 '''
