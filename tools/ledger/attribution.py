@@ -31,7 +31,10 @@ DEFECTS = "ledger/defects"
 DOCUMENT = "docs/TEST_ORACLE_ATTRIBUTION.md"
 # A layer with a former list and no Tier 1 step of its own -> the layer whose step ends its stack (its patch is
 # the union of the patches of the layers up to that one).
-NO_STEP = {"unified_patch": "v4_patch"}
+NO_STEP = {
+    "unified_patch": "v4_patch",
+    "wp_rte_ks_v12_patch": "kernel_v11_patch",
+}
 
 RULES = """\
 Written by tools/ledger/attribution.py from ledger/ablation.json (Tier 1) and ledger/ablation_tier2.json
@@ -98,7 +101,7 @@ def compute(t1: dict[str, Any], t2: dict[str, Any], impacts: dict[int, list[str]
     the indexes the document needs."""
     order = [layer["layer"] for layer in t1["layers"]]
     file_issues: dict[str, dict[str, list[int]]] = dict(t1["file_issues"])
-    file_issues.update({name: t1["unified_patch_issues"] for name in NO_STEP})
+    file_issues.update({name: t1["unified_patch_issues"] for name in NO_STEP if name == "unified_patch"})
     credited_in: dict[str, list[str]] = {}
     for name in order:
         for key in file_issues.get(name, {}):
@@ -181,7 +184,7 @@ def compute(t1: dict[str, Any], t2: dict[str, Any], impacts: dict[int, list[str]
     layers: dict[str, dict[str, Any]] = {}
     steps = {layer["layer"]: layer for layer in t1["layers"]}
     for name in order + list(NO_STEP):
-        if name not in file_issues and name not in changes:
+        if name not in file_issues and name not in changes and name not in NO_STEP:
             continue
         here = changes.get(name, {})
         not_cases = set(steps.get(name, {}).get("not_cases_of_this_run", []))

@@ -9,9 +9,10 @@
   "extracted_modules": [
    "Wp_gap_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 4,
   "layers": [
-   "wp_gap_v9_patch"
+   "wp_gap_v9_patch",
+   "wp_rte_ks_v12_patch"
   ]
  },
  "hook_tables": {

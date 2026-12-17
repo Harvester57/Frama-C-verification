@@ -7,11 +7,12 @@
   "extracted_modules": [
    "Wp_vc_core_rocq"
   ],
-  "files_naming_a_module": 4,
+  "files_naming_a_module": 5,
   "layers": [
    "glue_v10_patch",
    "non_eva_patch",
-   "wp_full_v8_patch"
+   "wp_full_v8_patch",
+   "wp_rte_ks_v12_patch"
   ]
  },
  "hook_tables": {

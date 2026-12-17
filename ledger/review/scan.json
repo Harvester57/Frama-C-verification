@@ -4571,8 +4571,8 @@
      "name": "term_obligations"
     }
    ],
-   "audited_statements_found": 79,
-   "audited_statements_named": 79,
+   "audited_statements_found": 82,
+   "audited_statements_named": 82,
    "closed_statements": 38,
    "core": "KernelSpec_core",
    "default_true_branches": {},
@@ -5119,7 +5119,7 @@
      "statements": 2
     }
    ],
-   "statements": 171,
+   "statements": 174,
    "tautological_clauses": []
   },
   "kernel-stdlib-aux-verified": {
@@ -8358,6 +8358,17 @@
     {
      "about_the_conclusion": false,
      "audited_statements_assuming": 1,
+     "defined_by": "Definition",
+     "file": "rocq/WpGapApi.v",
+     "first": [
+      "WpGapApi.api_bitrange_land_leq_cond_sound"
+     ],
+     "line": 486,
+     "name": "eval_land_leq_cond"
+    },
+    {
+     "about_the_conclusion": false,
+     "audited_statements_assuming": 1,
      "defined_by": "Inductive",
      "file": "rocq/WgCfgFrontier.v",
      "first": [
@@ -8412,6 +8423,17 @@
     },
     {
      "about_the_conclusion": false,
+     "audited_statements_assuming": 1,
+     "defined_by": "Definition",
+     "file": "rocq/WpGapApi.v",
+     "first": [
+      "WpGapApi.api_ptr_comparable_sound"
+     ],
+     "line": 401,
+     "name": "opt_bool_matches"
+    },
+    {
+     "about_the_conclusion": false,
      "audited_statements_assuming": 2,
      "defined_by": "Definition",
      "file": "rocq/WgWhy3MemBytes.v",
@@ -8436,15 +8458,16 @@
      "name": "zone_in_loc"
     }
    ],
-   "audited_statements_found": 172,
-   "audited_statements_named": 172,
+   "audited_statements_found": 173,
+   "audited_statements_named": 173,
    "closed_statements": 44,
    "core": "WpGap_core",
    "default_true_branches": {
     "concluded:base": 3,
     "concluded:constructor": 4,
+    "not_concluded:absent": 2,
     "not_concluded:base": 1,
-    "not_concluded:constructor": 1
+    "not_concluded:constructor": 2
    },
    "default_true_branches_cleared_by_rule": [
     {
@@ -8491,6 +8514,33 @@
      "name": "wseq_eval",
      "pattern": "[]",
      "pattern_class": "base"
+    },
+    {
+     "branches": 1,
+     "cleared_as": "not_concluded",
+     "file": "rocq/WpGapApi.v",
+     "line": 401,
+     "name": "opt_bool_matches",
+     "pattern": "None",
+     "pattern_class": "absent"
+    },
+    {
+     "branches": 1,
+     "cleared_as": "not_concluded",
+     "file": "rocq/WpGapApi.v",
+     "line": 480,
+     "name": "opt_z_matches",
+     "pattern": "None",
+     "pattern_class": "absent"
+    },
+    {
+     "branches": 1,
+     "cleared_as": "not_concluded",
+     "file": "rocq/WpGapApi.v",
+     "line": 486,
+     "name": "eval_land_leq_cond",
+     "pattern": "LAndTrue",
+     "pattern_class": "constructor"
     }
    ],
    "hits": [
@@ -8610,7 +8660,7 @@
      "statements": 6
     }
    ],
-   "statements": 330,
+   "statements": 340,
    "tautological_clauses": []
   },
   "wp-qed-verified": {
@@ -8714,8 +8764,8 @@
      "name": "sat_stmt"
     }
    ],
-   "audited_statements_found": 147,
-   "audited_statements_named": 147,
+   "audited_statements_found": 153,
+   "audited_statements_named": 153,
    "closed_statements": 62,
    "core": "WpRegionWhy3_core",
    "default_true_branches": {
@@ -8875,7 +8925,7 @@
      "statements": 1
     }
    ],
-   "statements": 190,
+   "statements": 215,
    "tautological_clauses": []
   },
   "wp-vc-verified": {
@@ -9165,7 +9215,7 @@
   }
  },
  "totals": {
-  "assumed_never_concluded": 207,
+  "assumed_never_concluded": 209,
   "closed_statements": 1776,
   "decided": {
    "default_true_branch": 103,
@@ -9190,9 +9240,9 @@
    "concluded:constructor": 73,
    "concluded:top": 44,
    "concluded:wildcard": 12,
-   "not_concluded:absent": 3,
+   "not_concluded:absent": 5,
    "not_concluded:base": 8,
-   "not_concluded:constructor": 30,
+   "not_concluded:constructor": 31,
    "not_concluded:top": 7,
    "not_concluded:wildcard": 12
   },
@@ -9210,7 +9260,7 @@
   "sections_with_assumptions": 36,
   "stages": 51,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16507,
+  "statements": 16545,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
    "default_true_branch": 2,

@@ -7,9 +7,10 @@
   "extracted_modules": [
    "Wp_backend_core_rocq"
   ],
-  "files_naming_a_module": 1,
+  "files_naming_a_module": 2,
   "layers": [
-   "v4_patch"
+   "v4_patch",
+   "wp_rte_ks_v12_patch"
   ]
  },
  "hook_tables": {

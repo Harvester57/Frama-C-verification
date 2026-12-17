@@ -4285,7 +4285,7 @@
    "source": "ledger/stages/rte-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 6,
-    "dropin_layers": 2,
+    "dropin_layers": 3,
     "lemmas": 192,
     "number": 35,
     "other_kinds": 1,
@@ -4375,7 +4375,7 @@
    "source": "ledger/stages/wp-backend-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 12,
-    "dropin_layers": 1,
+    "dropin_layers": 2,
     "lemmas": 143,
     "number": 42,
     "other_kinds": 0,
@@ -4390,7 +4390,7 @@
    "source": "ledger/stages/wp-gap-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 8,
-    "dropin_layers": 1,
+    "dropin_layers": 2,
     "lemmas": 167,
     "number": 49,
     "other_kinds": 1,
@@ -4420,7 +4420,7 @@
    "source": "ledger/stages/wp-region-why3-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 16,
-    "dropin_layers": 1,
+    "dropin_layers": 2,
     "lemmas": 62,
     "number": 39,
     "other_kinds": 0,
@@ -4435,7 +4435,7 @@
    "source": "ledger/stages/wp-vc-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 12,
-    "dropin_layers": 3,
+    "dropin_layers": 4,
     "lemmas": 110,
     "number": 38,
     "other_kinds": 0,
@@ -6564,13 +6564,13 @@
    "formula": "tracked .patch files",
    "kind": "computed",
    "source": "dropin-integration/",
-   "value": 71
+   "value": 76
   },
   "integration.patch_layers": {
    "formula": "directories holding at least one tracked .patch file",
    "kind": "computed",
    "source": "dropin-integration/",
-   "value": 16
+   "value": 17
   },
   "integration.stages_named_by_dropin_sources": {
    "formula": "stages with an extracted module named in an added patch line or in a tracked .ml/.mli file, tests excluded",
@@ -13335,14 +13335,14 @@
    "recorded": "none"
   },
   "dropin-integration/**/*.md": {
-   "figures": 3712,
-   "files": 54,
+   "figures": 3775,
+   "files": 56,
    "flagged_wording": {
     "100%": 22,
     "confirmed": 3,
     "eliminate": 3,
     "eliminated": 12,
-    "eliminates": 12,
+    "eliminates": 13,
     "eliminating": 28,
     "elimination": 1
    },

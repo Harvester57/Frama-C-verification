@@ -7,10 +7,11 @@
   "extracted_modules": [
    "Rte_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 4,
   "layers": [
    "glue_v10_patch",
-   "non_eva_patch"
+   "non_eva_patch",
+   "wp_rte_ks_v12_patch"
   ]
  },
  "hook_tables": {

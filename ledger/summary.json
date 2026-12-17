@@ -3129,10 +3129,10 @@
   }
  },
  "integration": {
-  "dropin_source_files": 113,
+  "dropin_source_files": 118,
   "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",
-  "patch_files": 71,
-  "patch_layers": 16,
+  "patch_files": 76,
+  "patch_layers": 17,
   "stages_named_by_dropin_sources": 48,
   "stages_not_named_by_dropin_sources": [
    "Multidim_core",

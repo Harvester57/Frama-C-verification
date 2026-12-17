@@ -7,9 +7,10 @@
   "extracted_modules": [
    "Wp_region_why3_core_rocq"
   ],
-  "files_naming_a_module": 2,
+  "files_naming_a_module": 3,
   "layers": [
-   "wp_full_v8_patch"
+   "wp_full_v8_patch",
+   "wp_rte_ks_v12_patch"
   ]
  },
  "hook_tables": {
