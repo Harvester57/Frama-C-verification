@@ -75,7 +75,7 @@
     },
     "api_cfg_preds": {
      "calls": {
-      "analysis_default": 5193,
+      "analysis_default": 5181,
       "analysis_test_module": 696
      },
      "class": "B",
@@ -89,7 +89,7 @@
     },
     "api_datascope_rm_asserts": {
      "calls": {
-      "analysis_default": 14111,
+      "analysis_default": 14103,
       "analysis_test_module": 125,
       "analysis_verified_domain": 62
      },
@@ -99,7 +99,7 @@
     },
     "api_datascope_transfer": {
      "calls": {
-      "analysis_default": 549141,
+      "analysis_default": 548786,
       "analysis_test_module": 5922,
       "analysis_verified_domain": 2397
      },
@@ -258,7 +258,7 @@
     },
     "api_pdg_nodes_at_stmt": {
      "calls": {
-      "analysis_default": 545,
+      "analysis_default": 541,
       "analysis_test_module": 289
      },
      "class": "B",

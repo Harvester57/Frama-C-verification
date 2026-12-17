@@ -820,7 +820,7 @@ let fl_le a b = match api_ext_bits a, api_ext_bits b with
   | XFin x, XFin y -> K.qle_bool x y | _ -> false
 
 let rand_ival_member () =
-  match rint 3 with
+  match rint 5 with
   | 0 ->
     let l = List.init (1 + rint 4) (fun _ -> z (rint 41 - 20)) in
     (ISmall l, VZ (pick l))
@@ -831,6 +831,15 @@ let rand_ival_member () =
     let hi = Z.add lo (z (rint 200)) in
     let x = Z.add lo (z (rint (1 + Z.to_int (Z.sub hi lo)))) in
     (IItv (lo, hi, r, m), VZ x)
+  | 2 ->
+    let m = z (1 + rint 8) in
+    let r = Z.of_int (rint (Z.to_int m)) in
+    let lo = if rint 2 = 0 then Some (z (rint 200 - 150)) else None in
+    let hi = if rint 2 = 0 then Some (z (rint 200 - 50)) else None in
+    let x = z (rint 400 - 200) in
+    (IItvOpt (lo, hi, r, m), VZ x)
+  | 3 ->
+    (IFloatEmpty true, VF bits_nan)
   | _ ->
     let a = rand_bits () and b = rand_bits () in
     let lo, hi = if fl_le a b then a, b else b, a in

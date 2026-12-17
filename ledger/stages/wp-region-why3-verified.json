@@ -41,10 +41,10 @@
     "vset_of_validity_fixed"
    ],
    "classes": {
-    "A1": 1,
+    "A1": 5,
     "A2": 0,
-    "B": 8,
-    "C": 28,
+    "B": 3,
+    "C": 29,
     "D": 0,
     "unmeasured": 0
    },
@@ -55,8 +55,8 @@
     {
      "directory": "src/verified_non_eva_cores",
      "files_are_those_measured": true,
-     "functions": 169,
-     "functions_called": 11,
+     "functions": 180,
+     "functions_called": 10,
      "instrumented": true,
      "library": "frama_c_verified_non_eva_cores",
      "module": "wp_region_why3_core_rocq",
@@ -74,19 +74,19 @@
     },
     "api_alias_incl": {
      "calls": {
-      "analysis_default": 38
+      "analysis_default": 176
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_alias_inst_summary": {
      "calls": {
-      "analysis_default": 7488
+      "analysis_default": 7706
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_alias_lhost_mem": {
      "calls": {
@@ -105,9 +105,9 @@
      "calls": {
       "analysis_default": 125
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_bit_test": {
      "class": "C",
@@ -204,12 +204,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_memval_init": {
-     "calls": {
-      "analysis_default": 13
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_memval_valid_base": {
      "class": "C",
@@ -238,9 +235,9 @@
      "calls": {
       "analysis_default": 401
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "3 of 3 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_region_separated": {
      "class": "C",
@@ -358,17 +355,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 147,
+  "audited": 153,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 142,
+  "closed": 148,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "wp-region-why3-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 0,
   "stdlib_reals_only": 5,
-  "theorems_reported": 147,
+  "theorems_reported": 153,
   "unexpected": 0
  },
  "replay": {
@@ -380,15 +377,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-17"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-17"
   }
  },
  "scope": {
@@ -452,13 +449,13 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 142,
+  "closed_under_global_context_count": 148,
   "exported_operations_count": 55,
-  "lemma_count": 43,
+  "lemma_count": 62,
   "path": "wp-region-why3-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 0,
   "stdlib_reals_only_count": 5,
-  "theorem_count": 147,
+  "theorem_count": 153,
   "upstream_operations_count": 18,
   "verified_operations_count": 37
  },
@@ -477,20 +474,20 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 43,
-   "Theorem": 147
+   "Lemma": 62,
+   "Theorem": 153
   },
   "ended_by": {
-   "Qed": 190
+   "Qed": 215
   },
   "files": 10,
-  "lines": 3622,
+  "lines": 4189,
   "no_quantifier_or_binder": 62,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 4
   },
-  "total": 190
+  "total": 215
  }
 }

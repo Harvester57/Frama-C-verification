@@ -7,8 +7,8 @@
  "seed": 42,
  "jobs": 4,
  "extracted_sha256": {
-  "extracted/kernel_spec_core_rocq.ml": "8b7de150c68a035367e246f267ba464faf0e1e572b393bd06a309119fff1ba6b",
-  "extracted/kernel_spec_core_rocq.mli": "bc13ca125010b15a4d9a24e75da45d44fb7e330a4580f55226e38fa2edd4a1ad",
+  "extracted/kernel_spec_core_rocq.ml": "132e324c0f3f29b1ebbf0cbc97258ac8a5fa2bdc8a2f32c283baf0512dcdbbc8",
+  "extracted/kernel_spec_core_rocq.mli": "fea53be93dc4ee1062cc719a2b84095614281404ecc070632fb51fc9fb8d8468",
   "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
  },
  "status": "passed",
@@ -1581,12 +1581,12 @@
     "api_asm_assigns": 12614,
     "api_asm_assigns_upstream": 6337,
     "api_asm_covers": 18832,
-    "api_value2acsl": 50535,
-    "api_value2acsl_upstream": 14445,
-    "api_eval_pred": 72381,
+    "api_value2acsl": 49820,
+    "api_value2acsl_upstream": 13597,
+    "api_eval_pred": 68141,
     "api_in_gamma": 20394,
-    "api_ext_bits": 14606,
-    "api_q12": 12048
+    "api_ext_bits": 9296,
+    "api_q12": 7793
    },
    "checks": 6788,
    "failures": [],
@@ -1615,9 +1615,9 @@
     "asm_statements": 1500,
     "asm_verified_missed": 0,
     "asm_upstream_missed": 2809,
-    "gamma_members": 14318,
+    "gamma_members": 13470,
     "value2acsl_verified_unsound": 0,
-    "value2acsl_upstream_unsound": 3798
+    "value2acsl_upstream_unsound": 6670
    },
    "mutants": [
     {

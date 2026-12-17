@@ -296,8 +296,8 @@
         },
         "alias_incl": {
           "checks": 400,
-          "applied": 138,
-          "skipped": 262,
+          "applied": 400,
+          "skipped": 0,
           "refuted": 0
         },
         "alias_incl_upstream": {
@@ -429,7 +429,7 @@
         "api_alias_lval_vertex_upstream": 844,
         "api_alias_inst_summary": 401,
         "api_alias_inst_summary_upstream": 401,
-        "api_alias_incl": 401,
+        "api_alias_incl": 402,
         "api_alias_incl_upstream": 401,
         "api_region_node": 403,
         "api_region_node_upstream": 403,

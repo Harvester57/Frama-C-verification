@@ -23,12 +23,15 @@
   ],
   "liveness": {
    "called_not_exported": [
+    "cfg_of",
+    "closure",
+    "succ_fixed",
     "use_qualified"
    ],
    "classes": {
-    "A1": 2,
+    "A1": 10,
     "A2": 0,
-    "B": 10,
+    "B": 2,
     "C": 20,
     "D": 0,
     "unmeasured": 0
@@ -41,7 +44,7 @@
      "directory": "src/verified_v4_cores",
      "files_are_those_measured": true,
      "functions": 242,
-     "functions_called": 13,
+     "functions_called": 16,
      "instrumented": true,
      "library": "frama_c_verified_v4_cores",
      "module": "wp_backend_core_rocq",
@@ -61,11 +64,12 @@
     },
     "api_dead": {
      "calls": {
-      "analysis_default": 16
+      "analysis_default": 7093,
+      "analysis_test_module": 18
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_defs": {
      "class": "C",
@@ -86,9 +90,9 @@
      "calls": {
       "analysis_default": 12
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_import": {
      "class": "C",
@@ -97,7 +101,7 @@
     },
     "api_init_hyp": {
      "calls": {
-      "analysis_default": 104,
+      "analysis_default": 97,
       "analysis_test_module": 1
      },
      "class": "A1",
@@ -125,11 +129,11 @@
     },
     "api_parse_literal": {
      "calls": {
-      "analysis_default": 268
+      "analysis_default": 241
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_refutes": {
      "class": "C",
@@ -143,7 +147,7 @@
     },
     "api_status": {
      "calls": {
-      "analysis_default": 2088
+      "analysis_default": 2003
      },
      "class": "A1",
      "reason": "default",
@@ -153,10 +157,10 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_tac_absurd_goal": {
      "class": "C",
@@ -192,10 +196,10 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_tac_cut": {
      "class": "C",
@@ -211,9 +215,9 @@
      "calls": {
       "analysis_default": 2
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_tac_shift": {
      "class": "C",
@@ -235,19 +239,20 @@
     },
     "api_terminates": {
      "calls": {
-      "analysis_default": 942
+      "analysis_default": 941
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_why3_name": {
      "calls": {
-      "analysis_default": 126
+      "analysis_default": 623,
+      "analysis_test_module": 10
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
    "single_input": 3,

@@ -173,7 +173,7 @@
     },
     "api_numeric_coerce": {
      "calls": {
-      "analysis_default": 607,
+      "analysis_default": 561,
       "analysis_test_module": 47,
       "analysis_verified_domain": 8
      },

@@ -3,7 +3,7 @@
 <!-- BEGIN GENERATED: scope (python tools/ledger/render_docs.py) -->
 > **Scope of the Rocq model.** A property database of entries (identifier, kind, emissions) with a consolidation function returning a consolidated status and report categories; a ghost-tagged statement language over an integer memory with a ghost check, a termination-aware ghost check over ghost functions that records their loop-variant and decreases annotations, and an erasure function. Also inference of assigns location classes from a prototype or an inline-assembly operand list, and a translation of abstract values (small sets, intervals with congruence, float intervals) into predicates over one term.
 >
-> **Central types:** `cstatus` (inductive type, `11` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)); `gstmt` (inductive type, `7` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)); `aloc` (inductive type, `7` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)); `ival` (inductive type, `3` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)).
+> **Central types:** `cstatus` (inductive type, `11` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)); `gstmt` (inductive type, `7` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)); `aloc` (inductive type, `7` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)); `ival` (inductive type, `6` constructors, [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v)).
 >
 > **Limits of the model:**
 >
@@ -13,9 +13,9 @@
 > - Prototype parameter types are int, char, void, pointer and struct, a struct being described only by whether it has a pointer field. (`cty` in [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v))
 > - Abstract values are small integer sets, integer intervals with congruence and float intervals; pointer values are not constructors. (`ival` in [`KernelSpecTypes.v`](./rocq/KernelSpecTypes.v))
 >
-> **Operations:** `25` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `10` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `1` class A1, `8` class B, `16` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `2` of the operations that analyses call received the same arguments in every counted call. Analyses also call `2` functions of the extracted module that the `Extraction` command does not name.
+> **Operations:** `25` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `10` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `9` class A1, `16` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `2` functions of the extracted module that the `Extraction` command does not name.
 >
-> **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-17` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-17`. The differential script passed on `2026-12-17` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->

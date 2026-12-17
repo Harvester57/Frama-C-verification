@@ -1,5 +1,5 @@
 {
- "directives": 7805,
+ "directives": 7806,
  "extraction_files": 70,
  "findings": [],
  "libraries": [
@@ -717,7 +717,7 @@
   },
   {
    "basis": "probe",
-   "declared_in": 3,
+   "declared_in": 4,
    "detail": "no difference on 64 grid points",
    "names": [
     "Init.Nat.eqb",

@@ -75,6 +75,7 @@ LAYERS = [
     ("eva_tail_v10_patch", ["eva_tail_v10"]),
     ("glue_v10_patch", []),
     ("kernel_v11_patch", []),
+    ("wp_rte_ks_v12_patch", []),
     ("eva_domains", ["eva_domains"]),
 ]
 COMPARE_RULES = """\

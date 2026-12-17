@@ -249,7 +249,26 @@ let () =
   check "summary fixed" (api_alias_inst_summary [ 0 ] [ (0, 5) ] [ (0, 2) ] 5 = 2);
   check "summary upstream" (api_alias_inst_summary_upstream [ 0 ] [ (0, 5) ] [ (0, 2) ] 5 <> 2);
   let sb = [ ((0, 2), 7); ((1, 2), 7) ] in
-  check "loop_incl fixed" (not (api_alias_incl [ 0; 1 ] 2 sb []));
+  let g_body =
+    { ag_varmap = [ (0, 10); (1, 20) ];
+      ag_vmap = [ (10, [ 0 ]); (20, [ 1 ]); (11, []); (21, []); (7, []) ];
+      ag_edges = [ (10, [ (ELPtr, 11) ]); (11, [ (ELPtr, 7) ]);
+                   (20, [ (ELPtr, 21) ]); (21, [ (ELPtr, 7) ]) ] }
+  in
+  let g_head =
+    { ag_varmap = [ (0, 10); (1, 20) ];
+      ag_vmap = [ (10, [ 0 ]); (20, [ 1 ]); (11, []); (21, []); (12, []); (22, []) ];
+      ag_edges = [ (10, [ (ELPtr, 11) ]); (11, [ (ELPtr, 12) ]);
+                   (20, [ (ELPtr, 21) ]); (21, [ (ELPtr, 22) ]) ] }
+  in
+  let g_cyc =
+    { ag_varmap = [ (0, 0) ];
+      ag_vmap = [ (0, [ 0 ]); (1, []) ];
+      ag_edges = [ (0, [ (ELField 3, 1) ]); (1, [ (ELPtr, 0) ]) ] }
+  in
+  check "loop_incl fixed depth2" (not (api_alias_incl g_body g_head));
+  check "loop_incl fixed subset" (api_alias_incl g_head g_body);
+  check "loop_incl fixed cycle" (api_alias_incl g_cyc g_cyc);
   check "loop_incl upstream" (api_alias_incl_upstream [ 0; 1 ] 2 sb []);
   (* 9. crash models #290, #291, #292 (all sub-crashes) *)
   check "region node int2ptr upstream" (api_region_node_upstream RIntToPtr = None);

@@ -159,7 +159,7 @@
           "checks": 800,
           "applied": 800,
           "skipped": 0,
-          "refuted": 303
+          "refuted": 311
         },
         "wprte_missing_sf": {
           "checks": 400,
@@ -171,7 +171,7 @@
           "checks": 400,
           "applied": 400,
           "skipped": 0,
-          "refuted": 102
+          "refuted": 80
         },
         "rec_ddata": {
           "checks": 200,
@@ -187,15 +187,15 @@
         },
         "bitrange_land_leq": {
           "checks": 2000,
-          "applied": 553,
-          "skipped": 1447,
+          "applied": 576,
+          "skipped": 1424,
           "refuted": 0
         },
         "bitrange_land_leq_upstream": {
           "checks": 2000,
-          "applied": 904,
-          "skipped": 1096,
-          "refuted": 294
+          "applied": 870,
+          "skipped": 1130,
+          "refuted": 225
         },
         "bitwised_64bit": {
           "checks": 400,
@@ -207,7 +207,7 @@
           "checks": 400,
           "applied": 400,
           "skipped": 0,
-          "refuted": 239
+          "refuted": 220
         },
         "caveat_main_sep": {
           "checks": 600,
@@ -219,7 +219,7 @@
           "checks": 600,
           "applied": 600,
           "skipped": 0,
-          "refuted": 292
+          "refuted": 325
         },
         "vset_descr": {
           "checks": 400,
@@ -231,7 +231,7 @@
           "checks": 400,
           "applied": 400,
           "skipped": 0,
-          "refuted": 84
+          "refuted": 81
         },
         "region_strict": {
           "checks": 200,

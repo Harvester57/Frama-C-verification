@@ -68,7 +68,8 @@ let refusage_param_byaddr_ok_upstream b =
   tick "api_refusage_param_byaddr_ok_upstream"; W.api_refusage_param_byaddr_ok_upstream b
 let ptr_subset ra rb = tick "api_ptr_subset"; W.api_ptr_subset ra rb
 let ptr_subset_upstream ra rb = tick "api_ptr_subset_upstream"; W.api_ptr_subset_upstream ra rb
-let ptr_comparable al ba oa bb ob = tick "api_ptr_comparable"; W.api_ptr_comparable al ba oa bb ob
+let ptr_comparable na va nb vb sb =
+  tick "api_ptr_comparable"; W.api_ptr_comparable na va nb vb sb
 let ptr_comparable_upstream ba oa bb ob =
   tick "api_ptr_comparable_upstream"; W.api_ptr_comparable_upstream ba oa bb ob
 let wprte_missing_sf a b c = tick "api_wprte_missing_sf"; W.api_wprte_missing_sf a b c
@@ -82,7 +83,8 @@ let driver_lookup_bool_upstream b = tick "api_driver_lookup_bool_upstream"; W.ap
 let vset_descr_is_empty es = tick "api_vset_descr_is_empty"; W.api_vset_descr_is_empty es
 let vset_descr_is_empty_upstream es =
   tick "api_vset_descr_is_empty_upstream"; W.api_vset_descr_is_empty_upstream es
-let bitrange_land_leq_cond p xs n = tick "api_bitrange_land_leq_cond"; W.api_bitrange_land_leq_cond p xs n
+let bitrange_land_leq_cond p xs n =
+  tick "api_bitrange_land_leq_cond"; W.api_bitrange_land_leq_cond p xs n
 let bitrange_land_leq_cond_upstream p xs n =
   tick "api_bitrange_land_leq_cond_upstream"; W.api_bitrange_land_leq_cond_upstream p xs n
 let bitwised_mask k = tick "api_bitwised_mask"; W.api_bitwised_mask k
@@ -198,7 +200,7 @@ let replay_oracle ?(quiet = false) ?(enc_fn = encode_uint) ?(dec_fn = decode_uin
             let smax = BigZ.pred (BigZ.shift_left BigZ.one (w - 1)) in
             (BigZ.geq v BigZ.zero && BigZ.leq v umax) = in_u
             && (BigZ.geq v smin && BigZ.leq v smax) = in_s
-            && (if in_u then bitrange_land_leq_cond true [ v; v ] umax else true)
+            && (if in_u then bitrange_land_leq_cond true [ Some v; Some v ] umax = W.LAndTrue else true)
         | [ "BITWISE"; a; b; aa; oo; xx; nn ] ->
             let a = zs a and b = zs b and aa = zs aa and oo = zs oo and xx = zs xx and nn = zs nn in
             let m32 = BigZ.pred (BigZ.shift_left BigZ.one 32) in
@@ -249,16 +251,15 @@ let run_witnesses () =
     ptr_subset ra rb && not (ptr_subset_upstream ra rb)
   in
   let w_424 =
-    let al = [ (z 1, z 8) ] in
-    ptr_comparable al (z 1) (z 0) (z 0) (z 0)
+    ptr_comparable (Some false) (Some true) (Some true) (Some false) (Some false) = W.PCTrue
     && not (ptr_comparable_upstream (z 1) (z 0) (z 0) (z 0))
-    && not (ptr_comparable al (z 1) (z 40) (z 1) (z 0))
+    && ptr_comparable (Some false) (Some false) (Some false) (Some true) (Some true) = W.PCFalse
     && ptr_comparable_upstream (z 1) (z 40) (z 1) (z 0)
   in
   let w_425 =
-    (not (bitrange_land_leq_cond false [ z (-1); z 1 ] (z 0)))
+    bitrange_land_leq_cond false [ Some (z (-1)); Some (z 1) ] (z 0) = W.LAndFalse
     && bitrange_land_leq_cond_upstream false [ z (-1); z 1 ] (z 0)
-    && (not (bitrange_land_leq_cond false [ z (-6); z 0 ] (z (-5))))
+    && bitrange_land_leq_cond false [ Some (z (-6)); Some (z 0) ] (z (-5)) = W.LAndFalse
     && bitrange_land_leq_cond_upstream false [ z (-6); z 0 ] (z (-5))
   in
   let w_426 =
@@ -370,17 +371,33 @@ let run_sweeps () =
   sweep "ptr_subset" 400 (check_subset ptr_subset);
   sweep "ptr_subset_upstream" 400 (check_subset ptr_subset_upstream);
 
-  (* 5. Pointer comparable (#424): verified vs upstream *)
+  (* 5. Pointer comparable (#424): verified (concrete + symbolic AST) vs upstream *)
+  let rec eval_pc na va nb vb sb = function
+    | W.PCTrue -> true
+    | W.PCFalse -> false
+    | W.PCAtom W.PCNullA -> na
+    | W.PCAtom W.PCValidA -> va
+    | W.PCAtom W.PCNullB -> nb
+    | W.PCAtom W.PCValidB -> vb
+    | W.PCAtom W.PCSameBase -> sb
+    | W.PCNot f -> not (eval_pc na va nb vb sb f)
+    | W.PCAnd (f1, f2) -> eval_pc na va nb vb sb f1 && eval_pc na va nb vb sb f2
+    | W.PCOr (f1, f2) -> eval_pc na va nb vb sb f1 || eval_pc na va nb vb sb f2
+  in
   let check_ptr_cmp is_up _ =
     let sz = 4 + Random.int 16 in
-    let al = [ (z 1, z sz); (z 2, z sz) ] in
     let ba = Random.int 3 and bb = Random.int 3 in
     let oa = Random.int (sz + 10) - 2 and ob = Random.int (sz + 10) - 2 in
-    let valid b o = b = 0 || (0 <= o && o <= sz) in
-    let spec = valid ba oa && valid bb ob && (ba = 0 || bb = 0 || ba = bb) in
+    let na = ba = 0 and va = ba <> 0 && 0 <= oa && oa <= sz in
+    let nb = bb = 0 and vb = bb <> 0 && 0 <= ob && ob <= sz in
+    let sb = ba = bb in
+    let spec = (na || va) && (nb || vb) && (na || nb || sb) in
     let got =
       if is_up then ptr_comparable_upstream (z ba) (z oa) (z bb) (z ob)
-      else ptr_comparable al (z ba) (z oa) (z bb) (z ob)
+      else
+        let opt b = if Random.bool () then Some b else None in
+        let form = ptr_comparable (opt na) (opt va) (opt nb) (opt vb) (opt sb) in
+        eval_pc na va nb vb sb form
     in
     if got = spec then `Pass else `Refute
   in
@@ -406,17 +423,35 @@ let run_sweeps () =
   sweep "rec_ddata" 200 (check_ddata rec_ddata_count);
   sweep "rec_ddata_upstream" 200 (check_ddata rec_ddata_count_upstream);
 
-  (* 8. TacBitrange land_leq (#425): verified vs upstream *)
-  let check_bitrange fn _ =
+  (* 8. TacBitrange land_leq (#425): verified (concrete + symbolic AST) vs upstream *)
+  let eval_land_cond vs = function
+    | W.LAndTrue -> true
+    | W.LAndFalse | W.LAndNotFound -> false
+    | W.LAndAllNeg -> List.for_all (fun v -> BigZ.lt v BigZ.zero) vs
+    | W.LAndAnyInRange b -> List.exists (fun v -> BigZ.leq BigZ.zero v && BigZ.leq v b) vs
+    | W.LAndAnyInRangeOrAllNeg b ->
+        List.exists (fun v -> BigZ.leq BigZ.zero v && BigZ.leq v b) vs
+        || List.for_all (fun v -> BigZ.lt v BigZ.zero) vs
+    | W.LAndAllNegAndAnyLeq b ->
+        List.for_all (fun v -> BigZ.lt v BigZ.zero) vs
+        && List.exists (fun v -> BigZ.leq v b) vs
+  in
+  let check_bitrange is_up _ =
     let pos = Random.bool () in
     let x = Random.int 33 - 16 and y = Random.int 33 - 16 and n = Random.int 21 - 10 in
-    let cond = fn pos [ z x; z y ] (z n) in
+    let cond =
+      if is_up then bitrange_land_leq_cond_upstream pos [ z x; z y ] (z n)
+      else
+        let ox = if Random.bool () then Some (z x) else None in
+        let oy = if Random.bool () then Some (z y) else None in
+        eval_land_cond [ z x; z y ] (bitrange_land_leq_cond pos [ ox; oy ] (z n))
+    in
     if not cond then `Skip
     else if BigZ.leq (BigZ.logand (z x) (z y)) (z n) then `Pass
     else `Refute
   in
-  sweep "bitrange_land_leq" 2000 (check_bitrange bitrange_land_leq_cond);
-  sweep "bitrange_land_leq_upstream" 2000 (check_bitrange bitrange_land_leq_cond_upstream);
+  sweep "bitrange_land_leq" 2000 (check_bitrange false);
+  sweep "bitrange_land_leq_upstream" 2000 (check_bitrange true);
 
   (* 9. TacBitwised 64-bit mask & equality: verified vs upstream *)
   let check_bitwised fn mask_fn _ =

@@ -120,7 +120,7 @@
     },
     "inject_range": {
      "calls": {
-      "analysis_default": 7416,
+      "analysis_default": 7254,
       "analysis_test_module": 984,
       "analysis_verified_domain": 434
      },
@@ -155,8 +155,8 @@
     },
     "make_or_bottom": {
      "calls": {
-      "analysis_default": 1088017,
-      "analysis_test_module": 2171957,
+      "analysis_default": 1085712,
+      "analysis_test_module": 2172021,
       "analysis_verified_domain": 13214
      },
      "class": "B",
@@ -225,7 +225,7 @@
     },
     "wf_bool": {
      "calls": {
-      "analysis_default": 1468309,
+      "analysis_default": 1462423,
       "analysis_test_module": 8770154,
       "analysis_verified_domain": 19553
      },

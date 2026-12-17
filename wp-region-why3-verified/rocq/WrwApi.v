@@ -150,9 +150,9 @@ Definition api_alias_inst_summary (globals : list nat) (sv cv : list (nat * nat)
 Definition api_alias_inst_summary_upstream (_ : list nat) (sv cv : list (nat * nat)) (v : nat) : nat :=
   inst_upstream (map_of_list sv) (map_of_list cv) v.
 
-(** Alias loop fixpoint inclusion test (#296). *)
-Definition api_alias_incl (vars : list nat) (maxd : nat) (s s' : list ((nat * nat) * nat)) : bool :=
-  incl_fixed vars maxd (astate_of_list s) (astate_of_list s').
+(** Alias loop fixpoint full labeled-graph inclusion test (#296). *)
+Definition api_alias_incl (s s' : alias_graph) : bool :=
+  graph_incl s s'.
 
 Definition api_alias_incl_upstream (vars : list nat) (maxd : nat) (s s' : list ((nat * nat) * nat)) : bool :=
   incl_upstream vars maxd (astate_of_list s) (astate_of_list s').
@@ -250,11 +250,31 @@ Proof.
   intros globals sv cv g Hin Hinj. apply inst_fixed_on_spec; assumption.
 Qed.
 
-Theorem api_alias_incl_sound : forall vars maxd s s',
-  api_alias_incl vars maxd s s' = true ->
-  forall v1 v2 d, In v1 vars -> In v2 vars -> (d <= maxd)%nat ->
-    astate_of_list s v1 d = astate_of_list s v2 d ->
-    astate_of_list s' v1 d = astate_of_list s' v2 d.
+Theorem api_alias_incl_sound : forall s s',
+  api_alias_incl s s' = true ->
+  exists phi, is_graph_hom s s' phi.
 Proof.
-  intros vars maxd s s' H. apply incl_fixed_spec. exact H.
+  intros s s' H. apply graph_incl_sound. exact H.
+Qed.
+
+Theorem api_alias_incl_complete : forall s s',
+  (exists phi, is_graph_hom s s' phi) ->
+  api_alias_incl s s' = true.
+Proof.
+  intros s s' H. apply graph_incl_complete. exact H.
+Qed.
+
+Theorem api_alias_incl_preserves_paths : forall s s' var1 v1 p1 var2 v2 p2 u,
+  api_alias_incl s s' = true ->
+  In (var1, v1) (ag_varmap s) ->
+  In (var2, v2) (ag_varmap s) ->
+  follow_path s v1 p1 = Some u ->
+  follow_path s v2 p2 = Some u ->
+  exists v1' v2' u',
+    assoc_nat var1 (ag_varmap s') = Some v1' /\
+    assoc_nat var2 (ag_varmap s') = Some v2' /\
+    follow_path s' v1' p1 = Some u' /\
+    follow_path s' v2' p2 = Some u'.
+Proof.
+  intros s s' var1 v1 p1 var2 v2 p2 u. apply graph_incl_preserves_paths.
 Qed.

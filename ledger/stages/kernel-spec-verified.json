@@ -28,9 +28,9 @@
     "hconj_v"
    ],
    "classes": {
-    "A1": 1,
+    "A1": 9,
     "A2": 0,
-    "B": 8,
+    "B": 0,
     "C": 16,
     "D": 0,
     "unmeasured": 0
@@ -42,7 +42,7 @@
     {
      "directory": "src/verified_v4_cores",
      "files_are_those_measured": true,
-     "functions": 168,
+     "functions": 172,
      "functions_called": 11,
      "instrumented": true,
      "library": "frama_c_verified_v4_cores",
@@ -65,17 +65,17 @@
      "calls": {
       "analysis_default": 37
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_consolidate": {
      "calls": {
       "analysis_default": 79
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_covers": {
      "class": "C",
@@ -94,12 +94,11 @@
     },
     "api_ext_bits": {
      "calls": {
-      "analysis_default": 4
+      "analysis_default": 108
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_ghost_agree_on": {
      "class": "C",
@@ -116,12 +115,12 @@
     },
     "api_ghost_check_term": {
      "calls": {
-      "analysis_default": 19,
+      "analysis_default": 15,
       "analysis_test_module": 180
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_ghost_erase": {
      "class": "C",
@@ -155,12 +154,13 @@
     },
     "api_merge": {
      "calls": {
-      "analysis_test_module": 39
+      "analysis_default": 3246,
+      "analysis_test_module": 1158,
+      "analysis_verified_domain": 2768
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_populate_allocates": {
      "class": "C",
@@ -174,13 +174,13 @@
     },
     "api_proxy": {
      "calls": {
-      "analysis_default": 2431,
+      "analysis_default": 2322,
       "analysis_test_module": 3166,
       "analysis_verified_domain": 105
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_q12": {
      "class": "C",
@@ -189,13 +189,13 @@
     },
     "api_reduce": {
      "calls": {
-      "analysis_default": 6692,
+      "analysis_default": 4356,
       "analysis_test_module": 804,
       "analysis_verified_domain": 6621
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_rsev": {
      "class": "C",
@@ -204,14 +204,14 @@
     },
     "api_value2acsl": {
      "calls": {
-      "analysis_default": 126
+      "analysis_default": 130
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "3 of 3 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
-   "single_input": 2,
+   "single_input": 0,
    "stale": false,
    "upstream_models_called": []
   },
@@ -271,7 +271,7 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 79,
+  "audited": 82,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
   "closed": 53,
@@ -280,8 +280,8 @@
   "layout": "counts",
   "path": "kernel-spec-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 2,
-  "stdlib_reals_only": 24,
-  "theorems_reported": 79,
+  "stdlib_reals_only": 27,
+  "theorems_reported": 82,
   "unexpected": 0
  },
  "replay": {
@@ -297,11 +297,11 @@
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-17"
   }
  },
  "scope": {
@@ -333,7 +333,7 @@
    {
     "at": "ival",
     "file": "rocq/KernelSpecTypes.v",
-    "line": 279,
+    "line": 280,
     "text": "Abstract values are small integer sets, integer intervals with congruence and float intervals; pointer values are not constructors."
    }
   ],
@@ -361,10 +361,10 @@
     "name": "aloc"
    },
    {
-    "count": 3,
+    "count": 6,
     "file": "rocq/KernelSpecTypes.v",
     "kind": "inductive",
-    "line": 279,
+    "line": 280,
     "name": "ival"
    }
   ]
@@ -376,8 +376,8 @@
   "lemma_count": 92,
   "path": "kernel-spec-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 2,
-  "stdlib_reals_only_count": 24,
-  "theorem_count": 79,
+  "stdlib_reals_only_count": 27,
+  "theorem_count": 82,
   "upstream_operations_count": 10,
   "verified_operations_count": 25
  },
@@ -397,19 +397,19 @@
   },
   "by_kind": {
    "Lemma": 92,
-   "Theorem": 79
+   "Theorem": 82
   },
   "ended_by": {
-   "Qed": 171
+   "Qed": 174
   },
   "files": 9,
-  "lines": 4107,
+  "lines": 4181,
   "no_quantifier_or_binder": 38,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 4,
    "Variable": 14
   },
-  "total": 171
+  "total": 174
  }
 }

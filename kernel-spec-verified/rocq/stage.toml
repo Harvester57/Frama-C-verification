@@ -239,6 +239,13 @@ let () =
   let ac = IItv (z (-399), z 397, z 1, z 4) in
   check "cong upstream" (not (api_eval_pred (api_value2acsl_upstream ac) (VZ (z (-399)))));
   check "cong verified" (api_eval_pred (api_value2acsl ac) (VZ (z (-399))));
+  check "itv_opt half-bounded"
+    (api_eval_pred (api_value2acsl (IItvOpt (Some (z (-10)), None, z 1, z 4))) (VZ (z (-7))));
+  check "itv_opt top"
+    (api_value2acsl (IItvOpt (None, None, z 0, z 1)) = PAnd (PTrue, PAnd (PTrue, PTrue)));
+  check "float_empty nan"
+    (api_value2acsl (IFloatEmpty true) = PIsNaN && api_value2acsl (IFloatEmpty false) = PTrue);
+  check "empty ival" (api_value2acsl IEmpty = PTrue);
   (match api_ext_bits third with
    | XFin q ->
      let r = api_q12 q in

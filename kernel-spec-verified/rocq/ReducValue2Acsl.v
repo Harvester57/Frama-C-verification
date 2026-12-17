@@ -127,6 +127,12 @@ Definition ext_le (a b : ext) : bool :=
   | XFin x, XFin y => Qle_bool x y
   end.
 
+Definition opt_lo_ok (lo : option Z) (z : Z) : bool :=
+  match lo with Some k => Z.leb k z | None => true end.
+
+Definition opt_hi_ok (hi : option Z) (z : Z) : bool :=
+  match hi with Some k => Z.leb z k | None => true end.
+
 Definition in_gamma (a : ival) (v : cval) : bool :=
   match a, v with
   | ISmall l, VZ z => existsb (Z.eqb z) l
@@ -137,6 +143,14 @@ Definition in_gamma (a : ival) (v : cval) : bool :=
     | XNaN => nan
     | x => ext_le (ext_bits lo) x && ext_le x (ext_bits hi)
     end
+  | IItvOpt lo hi r m, VZ z =>
+    opt_lo_ok lo z && opt_hi_ok hi z && (Z.leb m 1 || Z.eqb (Z.modulo (z - r) m) 0)
+  | IFloatEmpty nan, VF b =>
+    match ext_bits b with
+    | XNaN => nan
+    | _ => false
+    end
+  | IEmpty, _ => false
   | _, _ => false
   end.
 
@@ -171,6 +185,12 @@ Definition lo_pred (round : Q -> Q) (lo : Z) : apred :=
 Definition hi_pred (round : Q -> Q) (hi : Z) : apred :=
   match ext_bits hi with XFin q => PLeQ (round q) | _ => PTrue end.
 
+Definition opt_lo_pred (lo : option Z) : apred :=
+  match lo with Some k => PGeZ k | None => PTrue end.
+
+Definition opt_hi_pred (hi : option Z) : apred :=
+  match hi with Some k => PLeZ k | None => PTrue end.
+
 Definition value2acsl_up (a : ival) : apred :=
   match a with
   | ISmall l => small_pred l
@@ -178,6 +198,11 @@ Definition value2acsl_up (a : ival) : apred :=
     PAnd (PGeZ lo) (PAnd (PLeZ hi) (if Z.leb m 1 then PTrue else PTruncModEq m r))
   | IFloat lo hi nan =>
     if nan then PFalse else PAnd (lo_pred q12 lo) (hi_pred q12 hi)
+  | IItvOpt lo hi r m =>
+    PAnd (opt_lo_pred lo) (PAnd (opt_hi_pred hi) (if Z.leb m 1 then PTrue else PTruncModEq m r))
+  | IFloatEmpty nan =>
+    if nan then PFalse else PTrue
+  | IEmpty => PTrue
   end.
 
 Definition value2acsl_v (a : ival) : apred :=
@@ -188,6 +213,11 @@ Definition value2acsl_v (a : ival) : apred :=
   | IFloat lo hi nan =>
     let range := PAnd (lo_pred (fun q => q) lo) (hi_pred (fun q => q) hi) in
     if nan then POr PIsNaN range else range
+  | IItvOpt lo hi r m =>
+    PAnd (opt_lo_pred lo) (PAnd (opt_hi_pred hi) (if Z.leb m 1 then PTrue else PFloorModEq m r))
+  | IFloatEmpty nan =>
+    if nan then PIsNaN else PTrue
+  | IEmpty => PTrue
   end.
 
 (* ========================================================================= *)
@@ -211,7 +241,7 @@ Qed.
 
 Theorem value2acsl_sound : forall a v, in_gamma a v = true -> eval_pred (value2acsl_v a) v = true.
 Proof.
-  intros [l|lo hi r m|lo hi nan] [z|b] H; try (simpl in H; discriminate).
+  intros [l|lo hi r m|lo hi nan|lo hi r m|nan|] [z|b] H; try (simpl in H; discriminate).
   - apply small_pred_sound; exact H.
   - simpl in H |- *.
     apply andb_true_iff in H; destruct H as [H C]; apply andb_true_iff in H; destruct H as [L U].
@@ -234,6 +264,43 @@ Proof.
       destruct nan; [cbn [eval_pred]; rewrite Eb; cbn [orb]|]; apply R; auto.
     + apply andb_true_iff in H; destruct H as [L U].
       destruct nan; [cbn [eval_pred]; rewrite Eb; cbn [orb]|]; apply R; auto.
+  - simpl in H |- *.
+    apply andb_true_iff in H; destruct H as [H C]; apply andb_true_iff in H; destruct H as [L U].
+    assert (HL : eval_pred (opt_lo_pred lo) (VZ z) = true) by (destruct lo; simpl in *; assumption).
+    assert (HU : eval_pred (opt_hi_pred hi) (VZ z) = true) by (destruct hi; simpl in *; assumption).
+    rewrite HL, HU; simpl.
+    destruct (Z.leb m 1) eqn:M; simpl; auto.
+    apply Z.leb_gt in M; simpl in C.
+    apply Z.eqb_eq in C; apply Z.eqb_eq, Z.rem_mod_eq_0; [lia|exact C].
+  - unfold in_gamma in H; unfold value2acsl_v.
+    destruct (ext_bits b) eqn:Eb; try discriminate.
+    destruct nan; [|discriminate]; cbn [eval_pred]; rewrite Eb; reflexivity.
+Qed.
+
+(** Bounded [IItvOpt] agrees identically with [IItv]. *)
+Theorem value2acsl_itv_opt_bounded : forall lo hi r m,
+  value2acsl_v (IItvOpt (Some lo) (Some hi) r m) = value2acsl_v (IItv lo hi r m).
+Proof. reflexivity. Qed.
+
+(** Unbounded [IItvOpt] with trivial modulus ([m <= 1]) simplifies to
+    conjoined [PTrue], and [IEmpty] / [IFloatEmpty false] emit [PTrue]. *)
+Theorem value2acsl_top_and_empty_trivial : forall r m, m <= 1 ->
+  value2acsl_v (IItvOpt None None r m) = PAnd PTrue (PAnd PTrue PTrue) /\
+  value2acsl_v (IFloatEmpty false) = PTrue /\
+  value2acsl_v IEmpty = PTrue.
+Proof.
+  intros r m Hm; simpl.
+  replace (Z.leb m 1) with true by (symmetry; apply Z.leb_le; lia).
+  repeat split.
+Qed.
+
+(** NaN-only float sets emit [PIsNaN], satisfied by every NaN bit pattern. *)
+Theorem value2acsl_float_empty_nan : forall b,
+  ext_bits b = XNaN ->
+  value2acsl_v (IFloatEmpty true) = PIsNaN /\
+  eval_pred (value2acsl_v (IFloatEmpty true)) (VF b) = true.
+Proof.
+  intros b Hb; split; [reflexivity|cbn [value2acsl_v eval_pred]; rewrite Hb; reflexivity].
 Qed.
 
 (** Exactness of the verified float bounds: the literal of a finite bound

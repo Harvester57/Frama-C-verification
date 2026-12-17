@@ -78,6 +78,10 @@ Print Assumptions WrwAlias.incl_fixed_spec.
 Print Assumptions WrwAlias.bind_targets_fixed_spec.
 Print Assumptions WrwAlias.fsucc_opt_fixed_spec.
 Print Assumptions WrwAlias.lhost_mem_fixed_spec.
+Print Assumptions WrwAlias.graph_incl_sound.
+Print Assumptions WrwAlias.graph_incl_complete.
+Print Assumptions WrwAlias.graph_incl_iff.
+Print Assumptions WrwAlias.graph_incl_preserves_paths.
 Print Assumptions NegativeWitnesses.fixed_membytes_memcpy_length_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_membytes_memcpy_length.
 Print Assumptions NegativeWitnesses.refute_buggy_membytes_memcpy_length_copy_sep.
@@ -138,6 +142,8 @@ Print Assumptions WrwApi.api_codec_spec.
 Print Assumptions WrwApi.api_alias_lval_vertex_sound.
 Print Assumptions WrwApi.api_alias_inst_summary_sound.
 Print Assumptions WrwApi.api_alias_incl_sound.
+Print Assumptions WrwApi.api_alias_incl_complete.
+Print Assumptions WrwApi.api_alias_incl_preserves_paths.
 Print Assumptions WrwCompCertBridge.bridge_cdiv.
 Print Assumptions WrwCompCertBridge.bridge_cdiv_signed.
 Print Assumptions WrwCompCertBridge.bridge_cdiv64.
@@ -301,6 +307,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
+Extract Inlined Constant Nat.eqb => "(=)".
 
 (* WP_REGION_WHY3_CORE: 55 operations (37 verified + 18 _upstream). *)
 Extraction "wp_region_why3_core_rocq.ml"

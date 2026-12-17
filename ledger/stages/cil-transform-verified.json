@@ -210,7 +210,7 @@
     },
     "api_sf": {
      "calls": {
-      "analysis_default": 2840,
+      "analysis_default": 2296,
       "analysis_test_module": 476
      },
      "class": "B",

@@ -1,0 +1,166 @@
+{
+  "layer": 17,
+  "name": "wp_rte_ks_v12_patch",
+  "status": "PASS",
+  "subpatches": {
+    "kernelspec_v12": [
+      "plugins/reduc/src/value2acsl.ml",
+      "plugins/report/src/classify.ml",
+      "src/kernel/internals/typing/ghost_cfg.ml",
+      "src/kernel/services/ast_data/property_status.ml",
+      "src/kernel/services/ast_data/statuses_by_call.ml"
+    ],
+    "rte_v12": [
+      "plugins/rte/src/rte.ml",
+      "plugins/rte/src/visit.ml",
+      "src/kernel/services/ast_data/alarms.ml"
+    ],
+    "wp_backend_vc_v12": [
+      "plugins/wp/src/Cfloat.ml",
+      "plugins/wp/src/ExportWhy3.ml",
+      "plugins/wp/src/LogicUsage.ml",
+      "plugins/wp/src/ProverScript.ml",
+      "plugins/wp/src/TacCompute.ml",
+      "plugins/wp/src/TacHavoc.ml",
+      "plugins/wp/src/TacSplit.ml",
+      "plugins/wp/src/cfgCalculus.ml",
+      "plugins/wp/src/cfgInfos.ml"
+    ],
+    "wp_region_alias_v12": [
+      "plugins/alias/src/abstract_state.ml",
+      "plugins/region/src/memory.ml",
+      "plugins/region/src/ranges.ml",
+      "plugins/wp/src/MemVal.ml"
+    ],
+    "wp_gap_v12": [
+      "plugins/wp/src/LogicSemantics.ml",
+      "plugins/wp/src/TacBitrange.ml"
+    ]
+  },
+  "target_file_count": 23,
+  "phase0_perf_and_parity": {
+    "ks_merge_consolidate": {
+      "suites": [
+        "tests/spec",
+        "tests/misc",
+        "plugins/report/tests/report"
+      ],
+      "baseline_s": 18.95,
+      "patched_s": 16.22,
+      "wall_ratio": 0.8559,
+      "total_cases": 406,
+      "identical_cases": 391,
+      "known_diffs": 15,
+      "unexpected_diffs": 0,
+      "passed": true
+    },
+    "wp_dead_hybrid_and_why3_alias": {
+      "suites_count": 20,
+      "baseline_s": 33.2,
+      "patched_s": 29.89,
+      "wall_ratio": 0.9003,
+      "total_cases": 500,
+      "identical_cases": 471,
+      "known_diffs": 29,
+      "unexpected_diffs": 0,
+      "passed": true
+    },
+    "rte_edge_cases": {
+      "suites": [
+        "plugins/rte/tests/basic",
+        "plugins/rte/tests/manual"
+      ],
+      "baseline_s": 9.48,
+      "patched_s": 8.56,
+      "wall_ratio": 0.903,
+      "total_cases": 87,
+      "identical_cases": 81,
+      "known_diffs": 6,
+      "unexpected_diffs": 0,
+      "passed": true
+    }
+  },
+  "fork_assessment": {
+    "image": "framac-dropin-src:local",
+    "network": "none",
+    "manifest_digest": "e90776137f3165cd073560a815e41defb38daf1db1cd42d4198aae0ce679ffd5",
+    "upstream_base_commit": "861727a356",
+    "patched_upstream_files": 364,
+    "ptests_suites": 72,
+    "ptests_total_cases": 3317,
+    "ptests_identical_cases": 3045,
+    "ptests_soundness_fixes": 129,
+    "ptests_precision_diffs": 113,
+    "ptests_known_unattributed": 30,
+    "ptests_unexpected_diffs": 0,
+    "ptests_elapsed_s": 146.0,
+    "passed": true
+  },
+  "liveness_results": {
+    "manifest_digest": "e90776137f3165cd073560a815e41defb38daf1db1cd42d4198aae0ce679ffd5",
+    "wiring_audit_fixtures_passed": true,
+    "wiring_audit_implementations_read": 1033,
+    "blocking_flags_on_promoted_ops": 0,
+    "ratchet_regressions": 0,
+    "repo_class_a": 472,
+    "repo_class_a1": 313,
+    "repo_class_a2": 159,
+    "seven_stage_subtotal": {
+      "A1": 57,
+      "B": 9,
+      "C": 172,
+      "D": 0
+    },
+    "stages": {
+      "wp-qed-verified": {
+        "A1": 19,
+        "A2": 0,
+        "B": 0,
+        "C": 8,
+        "D": 0
+      },
+      "kernel-spec-verified": {
+        "A1": 9,
+        "A2": 0,
+        "B": 0,
+        "C": 16,
+        "D": 0
+      },
+      "rte-verified": {
+        "A1": 7,
+        "A2": 0,
+        "B": 0,
+        "C": 26,
+        "D": 0
+      },
+      "wp-backend-verified": {
+        "A1": 10,
+        "A2": 0,
+        "B": 2,
+        "C": 20,
+        "D": 0
+      },
+      "wp-vc-verified": {
+        "A1": 5,
+        "A2": 0,
+        "B": 2,
+        "C": 45,
+        "D": 0
+      },
+      "wp-region-why3-verified": {
+        "A1": 5,
+        "A2": 0,
+        "B": 3,
+        "C": 29,
+        "D": 0
+      },
+      "wp-gap-verified": {
+        "A1": 2,
+        "A2": 0,
+        "B": 2,
+        "C": 28,
+        "D": 0
+      }
+    }
+  }
+}

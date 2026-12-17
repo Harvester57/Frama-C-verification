@@ -2,7 +2,7 @@
  "fork_checkout": {
   "commit": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
   "origin_verified_main": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
-  "tracked_changes": 0
+  "tracked_changes": 33
  },
  "functions": [
   {
@@ -19661,13 +19661,13 @@
     {
      "file": "plugins/rte/src/visit.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 25,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "generate"
+     "value": "cast_float_to_int_required"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_cast_node",
@@ -19682,13 +19682,13 @@
     {
      "file": "src/kernel/services/ast_data/alarms.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "create_predicate"
+     "value": "create_float_to_int_predicate"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_create_pred",
@@ -19704,12 +19704,12 @@
      "file": "plugins/rte/src/rte.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "float_to_int_assertion"
+     "value": "compute_float_to_int_alarms"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_f2i",
@@ -19732,13 +19732,13 @@
     {
      "file": "src/kernel/services/ast_data/alarms.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "create_predicate"
+     "value": "rocq_f32_of_float"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_f32_of_bits",
@@ -19761,13 +19761,13 @@
     {
      "file": "src/kernel/services/ast_data/alarms.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "create_predicate"
+     "value": "rocq_f64_of_float"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_f64_of_bits",
@@ -19783,28 +19783,28 @@
      "file": "plugins/rte/src/rte.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 0,
-     "value": "float_to_int_assertion"
+     "value": "compute_float_to_int_alarms"
     },
     {
      "file": "plugins/rte/src/rte.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 0,
-     "value": "lval_assertion"
+     "value": "lval_needs_mem_access"
     },
     {
      "file": "plugins/rte/src/visit.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 25,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 0,
-     "value": "generate"
+     "value": "cast_float_to_int_required"
     }
    ],
-   "callers_with_a_native_result": 3,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_flags_default",
@@ -19819,13 +19819,13 @@
     {
      "file": "plugins/rte/src/rte.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "lval_assertion"
+     "value": "lval_needs_mem_access"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_lval_assertion",
@@ -19840,13 +19840,13 @@
     {
      "file": "plugins/rte/src/rte.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 3,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "shift_overflow_assertion"
+     "value": "const_shl_overflows"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_shl_exceeds",
@@ -20479,12 +20479,12 @@
      "file": "plugins/alias/src/abstract_state.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "is_included"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_alias_incl",
@@ -20499,13 +20499,13 @@
     {
      "file": "plugins/alias/src/abstract_state.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "call"
+     "value": "remap_summary_vertex"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_alias_inst_summary",
@@ -20541,13 +20541,13 @@
     {
      "file": "plugins/alias/src/abstract_state.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "call"
+     "value": "is_arity_compatible"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_bind_targets",
@@ -20599,27 +20599,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_memval_init",
-   "callers": [
-    {
-     "file": "plugins/wp/src/MemVal.ml",
-     "references": 1,
-     "results_core": 0,
-     "results_native": 2,
-     "sites": 1,
-     "value": "initialized"
-    }
-   ],
-   "callers_with_a_native_result": 1,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_memval_init",
-   "module": "Wp_region_why3_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_obj_path",
    "callers": [
     {
@@ -20640,41 +20619,33 @@
    "references": 1
   },
   {
-   "call_sites": 3,
+   "call_sites": 2,
    "callee": "Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_region_node",
    "callers": [
     {
      "file": "plugins/region/src/memory.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "add_field"
-    },
-    {
-     "file": "plugins/region/src/memory.ml",
-     "references": 1,
-     "results_core": 0,
-     "results_native": 2,
-     "sites": 1,
-     "value": "add_field_range"
+     "value": "classify_field_layout"
     },
     {
      "file": "plugins/region/src/ranges.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "singleton"
     }
    ],
-   "callers_with_a_native_result": 3,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_region_node",
    "module": "Wp_region_why3_core_rocq",
    "not_live_applications": 0,
-   "references": 3
+   "references": 2
   },
   {
    "call_sites": 1,
@@ -20746,13 +20717,13 @@
     {
      "file": "plugins/wp/src/cfgInfos.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "compile"
+     "value": "compute_dead_exit"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_dead_exit",
@@ -20767,13 +20738,13 @@
     {
      "file": "plugins/wp/src/cfgCalculus.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "filter_active_assigns"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_frame",
@@ -20810,12 +20781,12 @@
      "file": "plugins/wp/src/TacCompute.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 4,
+     "results_native": 0,
      "sites": 1,
-     "value": "process"
+     "value": "compute_ite_split_cases"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_compute_ite",
@@ -20851,13 +20822,13 @@
     {
      "file": "plugins/wp/src/TacHavoc.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "separated"
+     "value": "separated_cases_via_core"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_separated",
@@ -20872,8 +20843,10 @@
     {
      "file": "plugins/wp/src/TacSplit.ml",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "<module>"
+     "value": "split_xor_via_core"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -20912,13 +20885,13 @@
     {
      "file": "plugins/wp/src/cfgCalculus.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 0,
      "value": "filter_active_assigns"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "mem0",
@@ -21587,13 +21560,13 @@
     {
      "file": "plugins/report/src/classify.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 6,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "status"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_classify",
@@ -21609,12 +21582,12 @@
      "file": "src/kernel/services/ast_data/property_status.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "ks_consolidate_small"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_consolidate",
@@ -21630,12 +21603,12 @@
      "file": "plugins/reduc/src/value2acsl.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 3,
+     "results_native": 0,
      "sites": 1,
-     "value": "fval_to_predicate_opt"
+     "value": "ks_ext_of_float"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ext_bits",
@@ -21671,13 +21644,13 @@
     {
      "file": "src/kernel/internals/typing/ghost_cfg.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "check_ghost_function_termination"
+     "value": "ks_ghost_fun_terminates"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ghost_check_term",
@@ -21692,13 +21665,13 @@
     {
      "file": "src/kernel/services/ast_data/property_status.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 15,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "merge_hypotheses_and_local_status"
+     "value": "ks_merge_status"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_merge",
@@ -21713,13 +21686,13 @@
     {
      "file": "src/kernel/services/ast_data/statuses_by_call.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "emit_proxy"
+     "value": "ks_proxy_status"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_proxy",
@@ -21734,13 +21707,13 @@
     {
      "file": "src/kernel/services/ast_data/property_status.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 6,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "reduce_hypothesis_status"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_reduce",
@@ -21749,41 +21722,33 @@
    "references": 1
   },
   {
-   "call_sites": 4,
+   "call_sites": 2,
    "callee": "Frama_c_verified_v4_cores.Kernel_spec_core_rocq.api_value2acsl",
    "callers": [
     {
      "file": "plugins/reduc/src/value2acsl.ml",
      "references": 1,
-     "results_core": 2,
-     "results_native": 1,
-     "sites": 1,
-     "value": "congruence_to_predicate_opt"
-    },
-    {
-     "file": "plugins/reduc/src/value2acsl.ml",
-     "references": 1,
      "results_core": 1,
-     "results_native": 3,
+     "results_native": 0,
      "sites": 1,
      "value": "fval_to_predicate_opt"
     },
     {
      "file": "plugins/reduc/src/value2acsl.ml",
-     "references": 2,
-     "results_core": 2,
-     "results_native": 4,
-     "sites": 2,
-     "value": "ival_to_predicate_opt"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "int_ival_to_predicate_opt"
     }
    ],
-   "callers_with_a_native_result": 3,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_value2acsl",
    "module": "Kernel_spec_core_rocq",
    "not_live_applications": 0,
-   "references": 4
+   "references": 2
   },
   {
    "call_sites": 1,
@@ -22581,12 +22546,12 @@
      "file": "plugins/wp/src/cfgInfos.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 4,
+     "results_native": 0,
      "sites": 1,
-     "value": "unreachable"
+     "value": "wb_vertex_unreachable"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_dead",
@@ -22601,13 +22566,13 @@
     {
      "file": "plugins/wp/src/ExportWhy3.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "full_trigger"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_export_triggers",
@@ -22665,12 +22630,12 @@
      "file": "plugins/wp/src/Cfloat.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 2,
+     "results_native": 0,
      "sites": 1,
-     "value": "parse_literal"
+     "value": "parse_real_literal"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_parse_literal",
@@ -22707,12 +22672,12 @@
      "file": "plugins/wp/src/ProverScript.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "wb_step_allowed_in_sequent"
+     "value": "wb_absurd_allowed"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_absurd",
@@ -22728,12 +22693,12 @@
      "file": "plugins/wp/src/ProverScript.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "wb_step_allowed_in_sequent"
+     "value": "wb_contrapose_allowed"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_contrapose",
@@ -22742,25 +22707,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_rewrite",
    "callers": [
     {
      "file": "plugins/wp/src/ProverScript.ml",
-     "references": 2,
+     "references": 1,
      "results_core": 1,
-     "results_native": 1,
-     "sites": 2,
-     "value": "wb_step_allowed_in_sequent"
+     "results_native": 0,
+     "sites": 1,
+     "value": "wb_rewrite_allowed"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_rewrite",
    "module": "Wp_backend_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -22791,12 +22756,12 @@
      "file": "plugins/wp/src/cfgInfos.ml",
      "references": 3,
      "results_core": 2,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 3,
      "value": "cfg_acyclic_for_termination"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_terminates",
@@ -22805,25 +22770,25 @@
    "references": 3
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_why3_name",
    "callers": [
     {
      "file": "plugins/wp/src/LogicUsage.ml",
-     "references": 2,
+     "references": 1,
      "results_core": 1,
-     "results_native": 3,
-     "sites": 2,
-     "value": "compute_logicname"
+     "results_native": 0,
+     "sites": 1,
+     "value": "compute_uncached_logicname"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_why3_name",
    "module": "Wp_backend_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -24062,25 +24027,25 @@
    "references": 1
   },
   {
-   "call_sites": 4,
+   "call_sites": 1,
    "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_bitrange_land_leq_cond",
    "callers": [
     {
      "file": "plugins/wp/src/TacBitrange.ml",
-     "references": 4,
-     "results_core": 0,
-     "results_native": 7,
-     "sites": 4,
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
      "value": "land_leq"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_bitrange_land_leq_cond",
    "module": "Wp_gap_core_rocq",
    "not_live_applications": 0,
-   "references": 4
+   "references": 1
   },
   {
    "call_sites": 2,
@@ -24110,13 +24075,13 @@
     {
      "file": "plugins/wp/src/LogicSemantics.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 32,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "predicate"
+     "value": "pointer_comparable_pred"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ptr_comparable",
@@ -24360,7 +24325,7 @@
   "typed_trees_read": 1033,
   "unreadable": []
  },
- "manifest_digest": "1fc2dbabe8ceb856792c54a40490c51c2ad027c7ab7d96f10e5d658c5189a5b8",
+ "manifest_digest": "e90776137f3165cd073560a815e41defb38daf1db1cd42d4198aae0ce679ffd5",
  "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
  "rules": {
   "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -24381,9 +24346,9 @@
  "sites": [],
  "taken_on": "2026-12-17",
  "totals": {
-  "call_sites": 1237,
-  "extracted_functions_applied": 1008,
-  "extracted_values_named": 1111,
+  "call_sites": 1228,
+  "extracted_functions_applied": 1007,
+  "extracted_values_named": 1110,
   "flagged_sites": 0,
   "flagged_sites_by_rule": {
    "constant_arguments": 0,
@@ -24402,10 +24367,10 @@
   },
   "functions_with_a_flagged_site": 0,
   "functions_with_every_site_flagged_not_live": 0,
-  "references": 1416,
-  "values_calling_an_extracted_function": 922,
-  "values_returning_only_core_results": 533,
-  "values_with_a_native_result": 389
+  "references": 1407,
+  "values_calling_an_extracted_function": 926,
+  "values_returning_only_core_results": 569,
+  "values_with_a_native_result": 357
  },
  "upstream_base_commit": "861727a35658592cf297e731a8f58af522c839fd",
  "values_calling_a_core": [
@@ -24413,7 +24378,7 @@
    "core_calls": 1,
    "file": "plugins/alias/src/abstract_state.ml",
    "has_try": false,
-   "line": 45,
+   "line": 44,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -24424,7 +24389,7 @@
    "core_calls": 1,
    "file": "plugins/alias/src/abstract_state.ml",
    "has_try": false,
-   "line": 495,
+   "line": 494,
    "origin": "patched",
    "results_core": 0,
    "results_native": 1,
@@ -24434,24 +24399,35 @@
   {
    "core_calls": 1,
    "file": "plugins/alias/src/abstract_state.ml",
-   "has_try": true,
-   "line": 807,
+   "has_try": false,
+   "line": 837,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "is_included"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/alias/src/abstract_state.ml",
-   "has_try": true,
-   "line": 1009,
+   "has_try": false,
+   "line": 1014,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "call"
+   "value": "is_arity_compatible"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/alias/src/abstract_state.ml",
+   "has_try": false,
+   "line": 1024,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "remap_summary_vertex"
   },
   {
    "core_calls": 2,
@@ -26558,34 +26534,34 @@
    "core_calls": 1,
    "file": "plugins/reduc/src/value2acsl.ml",
    "has_try": false,
-   "line": 148,
-   "origin": "patched",
-   "results_core": 2,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "congruence_to_predicate_opt"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/reduc/src/value2acsl.ml",
-   "has_try": false,
-   "line": 156,
+   "line": 133,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 3,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ks_ext_of_float"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/reduc/src/value2acsl.ml",
+   "has_try": false,
+   "line": 154,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "fval_to_predicate_opt"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/reduc/src/value2acsl.ml",
    "has_try": false,
-   "line": 173,
+   "line": 167,
    "origin": "patched",
-   "results_core": 2,
-   "results_native": 4,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "ival_to_predicate_opt"
+   "value": "int_ival_to_predicate_opt"
   },
   {
    "core_calls": 1,
@@ -26602,29 +26578,18 @@
    "core_calls": 1,
    "file": "plugins/region/src/memory.ml",
    "has_try": false,
-   "line": 486,
+   "line": 498,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 4,
-   "results_neutral": 1,
-   "value": "add_field"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/region/src/memory.ml",
-   "has_try": false,
-   "line": 510,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
-   "results_neutral": 1,
-   "value": "add_field_range"
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "classify_field_layout"
   },
   {
    "core_calls": 1,
    "file": "plugins/region/src/memory.ml",
    "has_try": true,
-   "line": 705,
+   "line": 720,
    "origin": "patched",
    "results_core": 0,
    "results_native": 2,
@@ -26635,21 +26600,21 @@
    "core_calls": 1,
    "file": "plugins/region/src/ranges.ml",
    "has_try": false,
-   "line": 32,
+   "line": 39,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
-   "results_neutral": 1,
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
    "value": "singleton"
   },
   {
    "core_calls": 1,
    "file": "plugins/report/src/classify.ml",
    "has_try": false,
-   "line": 392,
+   "line": 403,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 6,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "status"
   },
@@ -26690,34 +26655,34 @@
    "core_calls": 1,
    "file": "plugins/rte/src/rte.ml",
    "has_try": false,
-   "line": 181,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
-   "results_neutral": 0,
-   "value": "lval_assertion"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/rte/src/rte.ml",
-   "has_try": false,
-   "line": 414,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 3,
-   "results_neutral": 0,
-   "value": "shift_overflow_assertion"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/rte/src/rte.ml",
-   "has_try": false,
-   "line": 488,
+   "line": 180,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "float_to_int_assertion"
+   "value": "lval_needs_mem_access"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/rte/src/rte.ml",
+   "has_try": false,
+   "line": 416,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "const_shl_overflows"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/rte/src/rte.ml",
+   "has_try": false,
+   "line": 492,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "compute_float_to_int_alarms"
   },
   {
    "core_calls": 1,
@@ -26734,12 +26699,12 @@
    "core_calls": 1,
    "file": "plugins/rte/src/visit.ml",
    "has_try": false,
-   "line": 280,
+   "line": 71,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 25,
-   "results_neutral": 1,
-   "value": "generate"
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "cast_float_to_int_required"
   },
   {
    "core_calls": 1,
@@ -29252,19 +29217,19 @@
   {
    "core_calls": 1,
    "file": "plugins/wp/src/Cfloat.ml",
-   "has_try": true,
-   "line": 135,
+   "has_try": false,
+   "line": 142,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 2,
-   "results_neutral": 1,
-   "value": "parse_literal"
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "parse_real_literal"
   },
   {
    "core_calls": 1,
    "file": "plugins/wp/src/Cfloat.ml",
    "has_try": false,
-   "line": 289,
+   "line": 294,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29275,7 +29240,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/Cfloat.ml",
    "has_try": false,
-   "line": 319,
+   "line": 324,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29428,11 +29393,11 @@
   {
    "core_calls": 1,
    "file": "plugins/wp/src/ExportWhy3.ml",
-   "has_try": true,
-   "line": 177,
+   "has_try": false,
+   "line": 181,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "full_trigger"
   },
@@ -29451,23 +29416,23 @@
    "core_calls": 1,
    "file": "plugins/wp/src/LogicSemantics.ml",
    "has_try": false,
-   "line": 836,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 32,
-   "results_neutral": 0,
-   "value": "predicate"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/wp/src/LogicUsage.ml",
-   "has_try": true,
-   "line": 137,
+   "line": 857,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 3,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "compute_logicname"
+   "value": "pointer_comparable_pred"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/LogicUsage.ml",
+   "has_try": false,
+   "line": 141,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "compute_uncached_logicname"
   },
   {
    "core_calls": 2,
@@ -29570,17 +29535,6 @@
   },
   {
    "core_calls": 1,
-   "file": "plugins/wp/src/MemVal.ml",
-   "has_try": false,
-   "line": 718,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
-   "results_neutral": 0,
-   "value": "initialized"
-  },
-  {
-   "core_calls": 1,
    "file": "plugins/wp/src/MemVar.ml",
    "has_try": false,
    "line": 384,
@@ -29668,15 +29622,37 @@
    "value": "load"
   },
   {
-   "core_calls": 4,
+   "core_calls": 1,
    "file": "plugins/wp/src/ProverScript.ml",
    "has_try": false,
-   "line": 51,
+   "line": 65,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "wb_step_allowed_in_sequent"
+   "value": "wb_absurd_allowed"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/ProverScript.ml",
+   "has_try": false,
+   "line": 69,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "wb_contrapose_allowed"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/ProverScript.ml",
+   "has_try": false,
+   "line": 73,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "wb_rewrite_allowed"
   },
   {
    "core_calls": 4,
@@ -29701,26 +29677,26 @@
    "value": "get_verified"
   },
   {
-   "core_calls": 4,
+   "core_calls": 1,
    "file": "plugins/wp/src/TacBitrange.ml",
    "has_try": false,
-   "line": 46,
+   "line": 64,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 7,
-   "results_neutral": 2,
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
    "value": "land_leq"
   },
   {
    "core_calls": 1,
    "file": "plugins/wp/src/TacCompute.ml",
-   "has_try": true,
-   "line": 26,
+   "has_try": false,
+   "line": 51,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 4,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "process"
+   "value": "compute_ite_split_cases"
   },
   {
    "core_calls": 2,
@@ -29737,18 +29713,29 @@
    "core_calls": 1,
    "file": "plugins/wp/src/TacHavoc.ml",
    "has_try": false,
-   "line": 60,
+   "line": 108,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "separated"
+   "value": "separated_cases_via_core"
   },
   {
    "core_calls": 1,
    "file": "plugins/wp/src/TacSplit.ml",
    "has_try": false,
-   "line": 367,
+   "line": 183,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "split_xor_via_core"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/TacSplit.ml",
+   "has_try": false,
+   "line": 375,
    "origin": "patched",
    "results_core": 0,
    "results_native": 2,
@@ -29770,10 +29757,10 @@
    "core_calls": 1,
    "file": "plugins/wp/src/cfgCalculus.ml",
    "has_try": false,
-   "line": 157,
+   "line": 175,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 4,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "filter_active_assigns"
   },
@@ -29781,7 +29768,7 @@
    "core_calls": 3,
    "file": "plugins/wp/src/cfgInfos.ml",
    "has_try": false,
-   "line": 63,
+   "line": 60,
    "origin": "patched",
    "results_core": 0,
    "results_native": 1,
@@ -29792,21 +29779,21 @@
    "core_calls": 1,
    "file": "plugins/wp/src/cfgInfos.ml",
    "has_try": false,
-   "line": 124,
+   "line": 118,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 4,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "unreachable"
+   "value": "wb_vertex_unreachable"
   },
   {
    "core_calls": 3,
    "file": "plugins/wp/src/cfgInfos.ml",
    "has_try": false,
-   "line": 141,
+   "line": 133,
    "origin": "patched",
    "results_core": 2,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "cfg_acyclic_for_termination"
   },
@@ -29814,12 +29801,12 @@
    "core_calls": 1,
    "file": "plugins/wp/src/cfgInfos.ml",
    "has_try": false,
-   "line": 546,
+   "line": 543,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "compile"
+   "value": "compute_dead_exit"
   },
   {
    "core_calls": 1,
@@ -30333,10 +30320,10 @@
    "has_try": false,
    "line": 294,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "check_ghost_function_termination"
+   "value": "ks_ghost_fun_terminates"
   },
   {
    "core_calls": 1,
@@ -33606,24 +33593,46 @@
    "value": "check_sequences"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
    "file": "src/kernel/services/ast_data/alarms.ml",
    "has_try": false,
-   "line": 471,
+   "line": 508,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "create_predicate"
+   "value": "rocq_f64_of_float"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_data/alarms.ml",
+   "has_try": false,
+   "line": 514,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "rocq_f32_of_float"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_data/alarms.ml",
+   "has_try": false,
+   "line": 578,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "create_float_to_int_predicate"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_data/property_status.ml",
    "has_try": false,
-   "line": 852,
+   "line": 865,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 6,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "reduce_hypothesis_status"
   },
@@ -33631,7 +33640,7 @@
    "core_calls": 2,
    "file": "src/kernel/services/ast_data/property_status.ml",
    "has_try": false,
-   "line": 873,
+   "line": 875,
    "origin": "patched",
    "results_core": 0,
    "results_native": 3,
@@ -33642,21 +33651,21 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_data/property_status.ml",
    "has_try": false,
-   "line": 991,
+   "line": 999,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 15,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "merge_hypotheses_and_local_status"
+   "value": "ks_merge_status"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_data/property_status.ml",
    "has_try": false,
-   "line": 1138,
+   "line": 1159,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "ks_consolidate_small"
   },
@@ -33664,12 +33673,12 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_data/statuses_by_call.ml",
    "has_try": false,
-   "line": 167,
+   "line": 71,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "emit_proxy"
+   "value": "ks_proxy_status"
   },
   {
    "core_calls": 1,

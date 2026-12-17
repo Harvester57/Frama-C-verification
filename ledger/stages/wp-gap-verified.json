@@ -2,7 +2,7 @@
  "audit_document": "wp-gap-verified/TCB_AUDIT.md",
  "core": "WpGap_core",
  "differences_from_self_report": [
-  "Theorem statements 171 vs self-reported theorem_count 172"
+  "Theorem statements 172 vs self-reported theorem_count 173"
  ],
  "dir": "wp-gap-verified",
  "dropin": {
@@ -50,9 +50,9 @@
     "wprte_missing_fixed"
    ],
    "classes": {
-    "A1": 0,
+    "A1": 2,
     "A2": 0,
-    "B": 4,
+    "B": 2,
     "C": 28,
     "D": 0,
     "unmeasured": 1
@@ -64,7 +64,7 @@
     {
      "directory": "src/verified_wp_gap_cores",
      "files_are_those_measured": true,
-     "functions": 144,
+     "functions": 149,
      "functions_called": 13,
      "instrumented": true,
      "library": "frama_c_verified_wp_gap_cores",
@@ -80,11 +80,11 @@
     },
     "api_bitrange_land_leq_cond": {
      "calls": {
-      "analysis_default": 3
+      "analysis_default": 2
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_bitwised_eq": {
      "class": "C",
@@ -103,7 +103,7 @@
     },
     "api_caveat_main_sep": {
      "calls": {
-      "analysis_default": 1045,
+      "analysis_default": 999,
       "analysis_test_module": 4
      },
      "class": "B",
@@ -177,11 +177,11 @@
     },
     "api_ptr_comparable": {
      "calls": {
-      "analysis_default": 3
+      "analysis_default": 15
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_ptr_subset": {
      "calls": {
@@ -325,10 +325,10 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 172,
+  "audited": 173,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 159,
+  "closed": 160,
   "differences_sample": [
    "WgWhy3MemBytes.v: 17 Theorem reported, 16 in sources"
   ],
@@ -337,7 +337,7 @@
   "path": "wp-gap-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 0,
   "stdlib_reals_only": 13,
-  "theorems_reported": 172,
+  "theorems_reported": 173,
   "unexpected": 0
  },
  "replay": {
@@ -353,11 +353,11 @@
   },
   "proof": {
    "images": {
-    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-17"
   }
  },
  "scope": {
@@ -421,13 +421,13 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 159,
+  "closed_under_global_context_count": 160,
   "exported_operations_count": 48,
-  "lemma_count": 158,
+  "lemma_count": 167,
   "path": "wp-gap-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 0,
   "stdlib_reals_only_count": 13,
-  "theorem_count": 172,
+  "theorem_count": 173,
   "upstream_operations_count": 15,
   "verified_operations_count": 33
  },
@@ -447,20 +447,20 @@
   },
   "by_kind": {
    "Corollary": 1,
-   "Lemma": 158,
-   "Theorem": 171
+   "Lemma": 167,
+   "Theorem": 172
   },
   "ended_by": {
-   "Qed": 330
+   "Qed": 340
   },
   "files": 14,
-  "lines": 9466,
+  "lines": 9754,
   "no_quantifier_or_binder": 44,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 2
   },
-  "total": 330
+  "total": 340
  }
 }

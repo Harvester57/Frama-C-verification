@@ -282,8 +282,8 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "d01befd71ca76b82072bc45e3cb25159591c71eddf7f5a2c641c5e1433739c24",
-   "report": "6577af8be10e1c56a305ea9869095c02076f5b29ade6285e1c6ce643389e1cb4",
+   "inputs": "492980940bfc22ac3f264c0d1330e3c8573aca7498b21884c3eb2c00df1589fe",
+   "report": "0ccb417c232ef139e1860c99703a02a13f9b17c8857339ec6320aac01372bf9c",
    "script": "kernel-spec-verified/diff/run_diff.sh",
    "status": "passed",
    "taken_on": "2026-12-17"
@@ -524,8 +524,8 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "672eea2443b0ee59165a15ee26d3bf8dc15ffad58f9ba3fca64d3be841644208",
-   "report": "4fe4e7cc1c0233bfd275469dce754e53b2e9fa94ec1457729bc522c9ae4936f4",
+   "inputs": "a1015a044c449521be14e0316d55d23847f6becb8e96d75534e4b806b33fe390",
+   "report": "f33024c4025358012b76dad7df8ec8f7f0ce81f1f921f22102a183901d3b9ab5",
    "script": "wp-gap-verified/diff/run_diff.sh",
    "status": "passed",
    "taken_on": "2026-12-17"
@@ -546,11 +546,11 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "c11fbc0be8be2c3cbe3511a18d65c8b6bbe37773d3b3b4cbfd986107e59d3943",
-   "report": "f9455f5ad6ddcf8d990e288a0675a21d8c3c3dfb0c10e858533b437b0f088cdc",
+   "inputs": "d81b9d042e7359c2f2f29b4959f8f4d51ad17bc07a969aa5320d97cc4effa7fe",
+   "report": "65735a1137bbb24b2e7ce05b1155c570ec728abe49ef1566959898b612892c67",
    "script": "wp-region-why3-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-17"
   },
   "wp-vc-verified": {
    "frama_c": "35.0~~dev (Bromine)",
@@ -794,12 +794,12 @@
   },
   "kernel-spec-verified": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
-   "inputs": "591b1c97ad7127894df9176957feff803ee099b11bfb484397af140a189e41d0",
+   "inputs": "df7f8b135a010650f235588c247dcd4df1035ce9c41a3c19ac3da2d2536077b6",
    "script": "kernel-spec-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-17"
   },
   "kernel-stdlib-aux-verified": {
    "images": {
@@ -992,12 +992,12 @@
   },
   "wp-gap-verified": {
    "images": {
-    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
-   "inputs": "030bc7a71662291168083c56df1d6b17b0be4daab9534a9cd1a6addb320d066f",
+   "inputs": "06134cb50aa6f24083b652792bddab85e6d120269a5873033c914cf2d773987b",
    "script": "wp-gap-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-17"
   },
   "wp-qed-verified": {
    "images": {
@@ -1010,12 +1010,12 @@
   },
   "wp-region-why3-verified": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
-   "inputs": "9aa7751023c7d495065a82aa33d4fd47f6c626d327da77cc928f39efa3aba802",
+   "inputs": "ef27bd570aa9c4106be95da35f300dd0f230163322bb802cad6a099af48c1735",
    "script": "wp-region-why3-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-17"
   },
   "wp-vc-verified": {
    "images": {
