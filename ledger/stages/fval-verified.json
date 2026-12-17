@@ -203,9 +203,9 @@
     },
     "contains_pos_zero": {
      "calls": {
-      "analysis_default": 1744,
-      "analysis_test_module": 494,
-      "analysis_verified_domain": 208
+      "analysis_default": 1746,
+      "analysis_test_module": 461,
+      "analysis_verified_domain": 210
      },
      "class": "A1",
      "reason": "default",
@@ -283,7 +283,7 @@
     },
     "inject": {
      "calls": {
-      "analysis_default": 161754,
+      "analysis_default": 161752,
       "analysis_test_module": 1005033,
       "analysis_verified_domain": 2327
      },
@@ -303,7 +303,7 @@
     },
     "is_included": {
      "calls": {
-      "analysis_default": 5959,
+      "analysis_default": 5958,
       "analysis_test_module": 827657,
       "analysis_verified_domain": 68
      },

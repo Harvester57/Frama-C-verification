@@ -40,9 +40,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 3,
+    "A1": 13,
     "A2": 0,
-    "B": 10,
+    "B": 0,
     "C": 30,
     "D": 0,
     "unmeasured": 2
@@ -105,9 +105,9 @@
      "calls": {
       "analysis_default": 343
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_itv_add": {
      "class": "C",
@@ -194,20 +194,20 @@
      "calls": {
       "analysis_default": 73
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "normal_range"
      ],
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_pow2_of": {
      "calls": {
       "analysis_default": 303
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_qlog2_floor": {
      "class": "C",
@@ -233,47 +233,47 @@
      "calls": {
       "analysis_default": 2
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "backward_eq_v"
      ],
-     "reason": "hand_written_beside",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_value_backward_le": {
      "calls": {
       "analysis_default": 17
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "backward_le_v"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_value_cast": {
      "calls": {
       "analysis_default": 1
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "cast_v"
      ],
-     "reason": "hand_written_beside",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_value_constant": {
      "calls": {
       "analysis_default": 4
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "constant_v"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_value_div": {
      "class": "C",
@@ -284,23 +284,23 @@
      "calls": {
       "analysis_default": 77
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "double_interval_v"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_value_int_cast": {
      "calls": {
       "analysis_default": 36
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "int_cast_v"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_value_is_included": {
      "class": "C",
@@ -336,13 +336,13 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "sqrt_v"
      ],
-     "reason": "hand_written_beside",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_value_sub": {
      "class": "C",
