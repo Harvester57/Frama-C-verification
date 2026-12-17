@@ -1,7 +1,7 @@
 {
  "fork_checkout": {
-  "commit": "2adc0e49c91bc04c3790cbe1c9f3ca81af486f2b",
-  "origin_verified_main": "ae602b1b289e6985542e48c0c4dc2e0b7ab755b0",
+  "commit": "ba0ddbf23b037905dde9bff98fcccf25a2e0cc5f",
+  "origin_verified_main": "2adc0e49c91bc04c3790cbe1c9f3ca81af486f2b",
   "tracked_changes": 0
  },
  "functions": [
@@ -18779,25 +18779,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_fold",
    "callers": [
     {
      "file": "src/kernel/services/ast_queries/logic_utils.ml",
-     "references": 2,
-     "results_core": 2,
-     "results_native": 19,
-     "sites": 2,
-     "value": "constFoldBinOpToInt"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "at_fold"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_fold",
    "module": "Acsl_typing_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -18827,13 +18827,13 @@
     {
      "file": "src/kernel/services/ast_queries/logic_utils.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 3,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "rocq_can_strip_float_cast"
+     "value": "at_numeric_coerce"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_numeric_coerce",
@@ -18990,13 +18990,13 @@
     {
      "file": "src/kernel/services/ast_queries/logic_typing.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 81,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "term_node"
+     "value": "at_type_ptr_sub"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "type_ptr_sub",
@@ -19011,13 +19011,13 @@
     {
      "file": "src/kernel/services/ast_queries/cil.ml",
      "references": 1,
-     "results_core": 3,
-     "results_native": 33,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "constFold"
+     "value": "cc_conv_ik"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_conv_ik",
@@ -19033,12 +19033,12 @@
      "file": "src/lib/floating_point/typed_float.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 6,
+     "results_native": 0,
      "sites": 1,
-     "value": "parse_hex_single_verified"
+     "value": "cc_hex_single_bits"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_hex_single_bits",
@@ -19053,13 +19053,13 @@
     {
      "file": "src/kernel/services/ast_queries/cil.ml",
      "references": 1,
-     "results_core": 3,
-     "results_native": 33,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "constFold"
+     "value": "cc_long_to_single_bits"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_long_to_single_bits",
@@ -19158,8 +19158,8 @@
     {
      "file": "src/kernel/services/ast_queries/cil.ml",
      "references": 1,
-     "results_core": 3,
-     "results_native": 33,
+     "results_core": 1,
+     "results_native": 35,
      "sites": 1,
      "value": "constFold"
     }
@@ -19215,25 +19215,25 @@
    "references": 3
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_non_eva_cores.Cil_core_rocq.get_at",
    "callers": [
     {
      "file": "src/kernel/internals/typing/cabs2cil.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 17,
-     "sites": 2,
-     "value": "doInit"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "cc_get_at"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "get_at",
    "module": "Cil_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -19242,13 +19242,13 @@
     {
      "file": "src/kernel/internals/typing/cabs2cil.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "setOneInit"
+     "value": "cc_initialize"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "initialize",
@@ -19305,13 +19305,13 @@
     {
      "file": "src/kernel/internals/typing/cabs2cil.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "doExp"
+     "value": "cc_sizeof_array"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "sizeof_array",
@@ -19368,13 +19368,13 @@
     {
      "file": "src/kernel/internals/typing/unfold_loops.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "copy_var"
+     "value": "ct_copy_name_fixed"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "copy_name_fixed",
@@ -19523,13 +19523,13 @@
     {
      "file": "src/kernel/internals/typing/unfold_loops.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "f"
+     "value": "ct_retarget_fixed"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "retarget_fixed",
@@ -19538,25 +19538,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_non_eva_cores.Cil_transform_core_rocq.sf_fixed",
    "callers": [
     {
      "file": "src/kernel/services/ast_transformations/contract_special_float.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 4,
-     "sites": 2,
-     "value": "update_spec"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "ct_sf_fixed"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "sf_fixed",
    "module": "Cil_transform_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 2,
@@ -20466,13 +20466,13 @@
     {
      "file": "plugins/alias/src/abstract_state.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "find_or_create_lval_vertex"
+     "value": "wr_alias_lhost_mem"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_alias_lhost_mem",
@@ -20508,13 +20508,13 @@
     {
      "file": "plugins/region/src/annot.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 3,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "add_points_to"
+     "value": "wr_contract_may_alias"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_contract_may_alias",
@@ -20550,13 +20550,13 @@
     {
      "file": "plugins/wp/src/MemZeroAlias.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 6,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "object_of_rpath"
+     "value": "wr_obj_path"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_obj_path",
@@ -20705,13 +20705,13 @@
     {
      "file": "plugins/wp/src/LogicCompiler.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "compile_rec"
+     "value": "wv_sig"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_sig",
@@ -20741,25 +20741,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_congruence",
    "callers": [
     {
      "file": "plugins/wp/src/TacCongruence.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 16,
-     "sites": 2,
-     "value": "compare"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "wv_tac_congruence"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_congruence",
    "module": "Wp_vc_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -20873,13 +20873,13 @@
     {
      "file": "plugins/from/src/from_compute.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "compute_using_cfg"
+     "value": "fps_callwise_return"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_callwise_return",
@@ -20888,46 +20888,46 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_cfg_preds",
    "callers": [
     {
      "file": "plugins/pdg/src/ctrlDpds.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 1,
-     "sites": 2,
-     "value": "build_preds_tbl"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "fps_cfg_preds"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_cfg_preds",
    "module": "From_pdg_slicing_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
-   "call_sites": 3,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_datascope_rm_asserts",
    "callers": [
     {
      "file": "plugins/scope/src/datascope.ml",
-     "references": 3,
-     "results_core": 2,
-     "results_native": 1,
-     "sites": 3,
-     "value": "beh_list_implies"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "fps_datascope_rm_asserts"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_datascope_rm_asserts",
    "module": "From_pdg_slicing_core_rocq",
    "not_live_applications": 0,
-   "references": 3
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -20957,13 +20957,13 @@
     {
      "file": "plugins/from/src/from_compute.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "rocq_eff_exact"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_from_bind",
@@ -20978,13 +20978,13 @@
     {
      "file": "plugins/from/src/from_compute.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "rocq_proto_is_sure"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_from_prototype",
@@ -20993,25 +20993,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_from_recursive",
    "callers": [
     {
      "file": "plugins/from/src/from_compute.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 4,
-     "sites": 2,
-     "value": "compute_using_cfg"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "fps_from_recursive"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_from_recursive",
    "module": "From_pdg_slicing_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -21021,12 +21021,12 @@
      "file": "plugins/impact/src/compute_impact.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 2,
+     "results_native": 0,
      "sites": 1,
-     "value": "add_to_do_aux"
+     "value": "fps_impact_add_todo"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_impact_add_todo",
@@ -21041,13 +21041,13 @@
     {
      "file": "plugins/impact/src/pdg_aux.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "all_call_input_nodes"
+     "value": "fps_impact_downward_inimpl"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_impact_downward_inimpl",
@@ -21056,25 +21056,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_impact_filter",
    "callers": [
     {
      "file": "plugins/impact/src/compute_impact.ml",
-     "references": 2,
-     "results_core": 2,
-     "results_native": 1,
-     "sites": 2,
-     "value": "filter"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "fps_impact_filter"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_impact_filter",
    "module": "From_pdg_slicing_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -21146,13 +21146,13 @@
     {
      "file": "plugins/pdg/src/build.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "process_call"
+     "value": "fps_pdg_call_ctrl_edges"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_pdg_call_ctrl_edges",
@@ -21167,13 +21167,13 @@
     {
      "file": "plugins/pdg/src/sets.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "find_location_nodes_at_stmt"
+     "value": "fps_pdg_nodes_at_stmt"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_pdg_nodes_at_stmt",
@@ -21188,13 +21188,13 @@
     {
      "file": "plugins/pdg/src/build.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "process_init"
+     "value": "fps_pdg_write_range"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_pdg_write_range",
@@ -21230,13 +21230,13 @@
     {
      "file": "plugins/slicing/src/slicingCmds.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 7,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "get_rw_zone"
+     "value": "fps_slice_rd_zone"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_slice_rd_zone",
@@ -21251,13 +21251,13 @@
     {
      "file": "plugins/slicing/src/fct_slice.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "marks_for_caller_inputs"
+     "value": "fps_slicing_propagate_inimpl"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_slicing_propagate_inimpl",
@@ -21293,13 +21293,13 @@
     {
      "file": "plugins/scope/src/zones.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "combineStmtStartData"
+     "value": "fps_zones_combine"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_zones_combine",
@@ -21364,21 +21364,19 @@
     {
      "file": "plugins/from/src/from_compute.ml",
      "references": 3,
-     "results_core": 0,
-     "results_native": 4,
      "sites": 0,
      "value": "compute_using_cfg"
     },
     {
      "file": "plugins/from/src/from_compute.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 0,
      "value": "rocq_eff_exact"
     }
    ],
-   "callers_with_a_native_result": 2,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "deps_bot",
@@ -21745,8 +21743,10 @@
     {
      "file": "src/kernel/internals/parsing/logic_lexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_token_rec"
+     "value": "pc_acsl_char_list_value"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -21764,8 +21764,10 @@
     {
      "file": "src/kernel/internals/parsing/cparser.mly",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "_menhir_action_302"
+     "value": "pc_attach_ghost_spec"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -21784,12 +21786,12 @@
      "file": "src/kernel/internals/parsing/logic_parser.mly",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "concat_loop_assigns_allocation"
+     "value": "pc_concat_loop_assigns_alloc"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_concat_loop_assigns_alloc",
@@ -21805,12 +21807,12 @@
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
      "results_core": 1,
-     "results_native": 3,
+     "results_native": 0,
      "sites": 1,
-     "value": "scan_hex_escape"
+     "value": "pc_decode_c_hex_escape"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_decode_c_hex_escape",
@@ -21819,26 +21821,24 @@
    "references": 1
   },
   {
-   "call_sites": 3,
+   "call_sites": 2,
    "callee": "Frama_c_verified_v4_cores.Parser_core_rocq.api_decode_utf8_codepoints",
    "callers": [
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_wchr_rec"
-    },
-    {
-     "file": "src/kernel/internals/parsing/clexer.mll",
-     "references": 1,
-     "sites": 1,
-     "value": "__ocaml_lex_wstr_rec"
+     "value": "pc_decode_utf8_codepoints"
     },
     {
      "file": "src/kernel/internals/parsing/logic_lexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_chr_vals_rec"
+     "value": "pc_decode_utf8_codepoints"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -21847,7 +21847,7 @@
    "function": "api_decode_utf8_codepoints",
    "module": "Parser_core_rocq",
    "not_live_applications": 0,
-   "references": 3
+   "references": 2
   },
   {
    "call_sites": 1,
@@ -21877,8 +21877,10 @@
     {
      "file": "src/kernel/internals/parsing/logic_lexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_chr_vals_rec"
+     "value": "pc_lex_acsl_hex_escape"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -21896,8 +21898,10 @@
     {
      "file": "src/kernel/internals/parsing/logic_lexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_chr_vals_rec"
+     "value": "pc_lex_acsl_oct_escape"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -21915,8 +21919,10 @@
     {
      "file": "src/kernel/internals/parsing/logic_lexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_chr_vals_rec"
+     "value": "pc_lex_acsl_simple_escape"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -21935,12 +21941,12 @@
      "file": "src/kernel/internals/parsing/logic_lexer.mll",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "unicode_char"
+     "value": "pc_lex_acsl_ucn"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_lex_acsl_ucn",
@@ -21955,8 +21961,10 @@
     {
      "file": "src/kernel/internals/parsing/logic_lexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_token_rec"
+     "value": "pc_lex_utf8_step"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -21974,13 +21982,13 @@
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "add_identifier"
+     "value": "pc_lh_add_ident"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_lh_add_ident",
@@ -21995,21 +22003,21 @@
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "add_type"
+     "value": "pc_lh_add_type"
     },
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "init_lexicon"
+     "value": "pc_lh_init_builtin"
     }
    ],
-   "callers_with_a_native_result": 2,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_lh_add_type",
@@ -22024,13 +22032,13 @@
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
-     "results_core": 0,
-     "results_native": 3,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "scan_ident"
+     "value": "pc_lh_classify"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_lh_classify",
@@ -22045,19 +22053,19 @@
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
      "sites": 0,
-     "value": "init_lexicon"
+     "value": "lh_env_ref"
     },
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 0,
-     "value": "lh_env_ref"
+     "value": "pc_lh_init_builtin"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_lh_empty",
@@ -22101,10 +22109,10 @@
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "pop_context"
+     "value": "pc_lh_pop_and_exit"
     },
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
@@ -22115,7 +22123,7 @@
      "value": "reset_typedef"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_lh_exit_typedef",
@@ -22151,13 +22159,13 @@
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "pop_context"
+     "value": "pc_lh_pop_and_exit"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_lh_pop",
@@ -22193,8 +22201,10 @@
     {
      "file": "src/kernel/internals/parsing/logic_parser.mly",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "_menhir_action_519"
+     "value": "pc_parse_inductive_cases"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -22227,20 +22237,16 @@
    "references": 1
   },
   {
-   "call_sites": 3,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.Parser_core_rocq.api_pp_close_annot_comment",
    "callers": [
     {
      "file": "src/kernel/internals/parsing/logic_preprocess.mll",
-     "references": 2,
-     "sites": 2,
-     "value": "__ocaml_lex_annot_comment_rec"
-    },
-    {
-     "file": "src/kernel/internals/parsing/logic_preprocess.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_oneline_annot_comment_rec"
+     "value": "pc_pp_close_annot_comment"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -22249,7 +22255,7 @@
    "function": "api_pp_close_annot_comment",
    "module": "Parser_core_rocq",
    "not_live_applications": 0,
-   "references": 3
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -22259,12 +22265,12 @@
      "file": "src/kernel/internals/parsing/logic_preprocess.mll",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "decode_utf8"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_pp_decode_utf8",
@@ -22279,13 +22285,13 @@
     {
      "file": "src/kernel/internals/parsing/logic_preprocess.mll",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "output_result"
+     "value": "pc_pp_emit_oneline"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_pp_emit_oneline",
@@ -22322,12 +22328,12 @@
      "file": "src/kernel/internals/parsing/logic_preprocess.mll",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "next_preprocessed"
+     "value": "pc_pp_strip_line_directive"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_pp_strip_line_directive",
@@ -22342,8 +22348,10 @@
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_initial_rec"
+     "value": "pc_scan_comment_or_annot"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -22355,20 +22363,16 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.Parser_core_rocq.api_scan_ghost_else",
    "callers": [
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_annot_first_token_rec"
-    },
-    {
-     "file": "src/kernel/internals/parsing/clexer.mll",
-     "references": 1,
-     "sites": 1,
-     "value": "__ocaml_lex_annot_one_line_rec"
+     "value": "pc_scan_ghost_else"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -22377,7 +22381,7 @@
    "function": "api_scan_ghost_else",
    "module": "Parser_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -22386,13 +22390,13 @@
     {
      "file": "src/kernel/internals/parsing/parse_env.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "scan_source_for_references"
+     "value": "pc_scan_line_ref"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_scan_line_ref",
@@ -22407,14 +22411,18 @@
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_file_rec"
+     "value": "pc_scan_linedir_filename"
     },
     {
      "file": "src/kernel/internals/parsing/logic_lexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_file_rec"
+     "value": "pc_scan_linedir_filename"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -22432,8 +22440,10 @@
     {
      "file": "src/kernel/internals/parsing/clexer.mll",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "__ocaml_lex_annot_one_line_logic_rec"
+     "value": "pc_step_oneline_ghost"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -22554,13 +22564,13 @@
     {
      "file": "plugins/wp/src/ProofSession.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 6,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "load"
+     "value": "wb_load_script"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_load_script",
@@ -22680,13 +22690,13 @@
     {
      "file": "plugins/wp/src/TacSplit.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "q_binder"
+     "value": "wb_tac_split_forall_if"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_split_forall_if",
@@ -22866,20 +22876,20 @@
      "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 2,
+     "results_native": 0,
      "sites": 1,
-     "value": "verified_kfloat"
+     "value": "eacsl_c_feq"
     },
     {
      "file": "plugins/e-acsl/src/interlang/interlang_trans.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "compile_context_insensitive"
+     "value": "eacsl_c_feq"
     }
    ],
-   "callers_with_a_native_result": 2,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_c_feq",
@@ -22895,20 +22905,20 @@
      "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 2,
+     "results_native": 0,
      "sites": 1,
-     "value": "verified_kfloat"
+     "value": "eacsl_emit_literal"
     },
     {
      "file": "plugins/e-acsl/src/interlang/interlang_trans.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "compile_context_insensitive"
+     "value": "eacsl_emit_literal"
     }
    ],
-   "callers_with_a_native_result": 2,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_emit_literal",
@@ -23007,13 +23017,13 @@
     {
      "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "get"
+     "value": "eacsl_back_iter_rot"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "back_iter",
@@ -23028,13 +23038,13 @@
     {
      "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "doStmt"
+     "value": "eacsl_mtrack_seed_contract"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "mtrack_seed_contract_verified",
@@ -23049,13 +23059,13 @@
     {
      "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 0,
-     "value": "get"
+     "value": "eacsl_back_iter_rot"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "rot_edges",
@@ -23064,25 +23074,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_aorai_included_range",
    "callers": [
     {
      "file": "plugins/aorai/src/data_for_aorai.ml",
-     "references": 2,
-     "results_core": 2,
-     "results_native": 12,
-     "sites": 2,
-     "value": "included_range"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "sp_aorai_included_range"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_aorai_included_range",
    "module": "Specialized_plugins_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -23091,13 +23101,13 @@
     {
      "file": "plugins/aorai/src/aorai_utils.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "mk_deterministic_stmt"
+     "value": "sp_aorai_sync_step"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_aorai_sync_step",
@@ -23133,13 +23143,13 @@
     {
      "file": "plugins/constant_propagation/src/api.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 3,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "change_to"
+     "value": "sp_cp_format_float"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_cp_format_float",
@@ -23154,8 +23164,10 @@
     {
      "file": "plugins/instantiate/src/transform.ml",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "<module>"
+     "value": "sp_inst_can_specialize"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -23167,33 +23179,25 @@
    "references": 1
   },
   {
-   "call_sites": 3,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_inst_memcmp_iff",
    "callers": [
-    {
-     "file": "plugins/instantiate/src/string/memcmp.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 11,
-     "sites": 2,
-     "value": "to_sp_ctype"
-    },
     {
      "file": "plugins/instantiate/src/string/memcmp.ml",
      "references": 1,
      "results_core": 1,
      "results_native": 0,
      "sites": 1,
-     "value": "well_typed"
+     "value": "sp_inst_memcmp_iff"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_inst_memcmp_iff",
    "module": "Specialized_plugins_core_rocq",
    "not_live_applications": 0,
-   "references": 3
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -23223,13 +23227,13 @@
     {
      "file": "plugins/instantiate/src/string/memset.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "generate_requires"
+     "value": "sp_inst_memset_aligned"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_inst_memset_aligned",
@@ -23244,13 +23248,13 @@
     {
      "file": "plugins/instantiate/src/stdlib/basic_alloc.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "make_axiomatic_is_allocable"
+     "value": "sp_inst_never_allocable"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_inst_never_allocable",
@@ -23265,13 +23269,13 @@
     {
      "file": "plugins/nonterm/src/nonterm_run.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "collect_nonterminating_statements"
+     "value": "sp_nonterm_call_status"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_nonterm_call_status",
@@ -23286,13 +23290,13 @@
     {
      "file": "plugins/loop_analysis/src/region_analysis.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "compile_region_after"
+     "value": "sp_region_compile_fuel"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_region_compile_fuel",
@@ -23307,13 +23311,13 @@
     {
      "file": "plugins/loop_analysis/src/region_analysis.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "compile_region_after"
+     "value": "sp_region_compile_preds"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_region_compile_preds",
@@ -23343,54 +23347,46 @@
    "references": 1
   },
   {
-   "call_sites": 3,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq.api_ana_exn_dispatch",
    "callers": [
     {
      "file": "src/kernel/services/analysis/exn_flow.ml",
-     "references": 2,
+     "references": 1,
      "results_core": 1,
      "results_native": 0,
-     "sites": 2,
-     "value": "lbl"
-    },
-    {
-     "file": "src/kernel/services/analysis/exn_flow.ml",
-     "references": 1,
-     "results_core": 0,
-     "results_native": 1,
      "sites": 1,
-     "value": "targets"
+     "value": "ksa_exn_dispatch"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ana_exn_dispatch",
    "module": "Kernel_stdlib_aux_core_rocq",
    "not_live_applications": 0,
-   "references": 3
+   "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq.api_ana_find_offset",
    "callers": [
     {
      "file": "src/kernel/services/analysis/bit_utils.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 5,
-     "sites": 2,
-     "value": "find_offset"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "ksa_find_offset"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ana_find_offset",
    "module": "Kernel_stdlib_aux_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -23399,13 +23395,13 @@
     {
      "file": "src/kernel/services/analysis/logic_deps.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "populate_zone"
+     "value": "ksa_logic_deps_pred"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ana_logic_deps_pred",
@@ -23420,13 +23416,13 @@
     {
      "file": "src/kernel/services/analysis/logic_deps.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "loop_annot_target"
+     "value": "ksa_loop_annot_target"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ana_loop_annot_target",
@@ -23441,13 +23437,13 @@
     {
      "file": "src/kernel/services/analysis/undefined_sequence.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "check_sequences"
+     "value": "ksa_may_overlap_lval"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ana_may_overlap_lval",
@@ -23477,14 +23473,16 @@
    "references": 3
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq.api_elide_if_goto",
    "callers": [
     {
      "file": "src/kernel/services/ast_printing/cil_printer.ml",
-     "references": 2,
-     "sites": 2,
-     "value": "<module>"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "ksa_elide_if_goto"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -23493,7 +23491,7 @@
    "function": "api_elide_if_goto",
    "module": "Kernel_stdlib_aux_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -23523,13 +23521,13 @@
     {
      "file": "src/kernel/services/ast_printing/cil_printer.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "can_chain"
+     "value": "ksa_fold_pand_chain"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_fold_pand_chain",
@@ -23544,8 +23542,10 @@
     {
      "file": "src/kernel/services/ast_printing/cil_printer.ml",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "<module>"
+     "value": "ksa_needs_lexpr_inner_parens"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -23605,8 +23605,10 @@
     {
      "file": "src/kernel/services/ast_printing/cil_printer.ml",
      "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "<module>"
+     "value": "ksa_print_c_stmt"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -23624,13 +23626,13 @@
     {
      "file": "src/kernel/services/ast_printing/cil_printer.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "ksa_should_print_coerce"
+     "value": "ksa_print_lterm"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_print_lterm",
@@ -23688,12 +23690,12 @@
      "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "format_of_ikind"
+     "value": "ksa_var_format_of_ikind"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_var_format_of_ikind",
@@ -23708,13 +23710,13 @@
     {
      "file": "src/kernel/services/ast_transformations/variadic/translate.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "translate_variadics"
+     "value": "ksa_var_funptr_compat"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_var_funptr_compat",
@@ -23729,13 +23731,13 @@
     {
      "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "infer_format_from_args"
+     "value": "ksa_var_infer_scanf_spec"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_var_infer_scanf_spec",
@@ -23751,12 +23753,12 @@
      "file": "src/kernel/services/ast_transformations/variadic/format_parser.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "parse_precision"
+     "value": "ksa_var_parse_precision_literal"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_var_parse_precision_literal",
@@ -23792,13 +23794,13 @@
     {
      "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "build_specialized_fun"
+     "value": "ksa_var_printf_s_precond_plan"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_var_printf_s_precond_plan",
@@ -23813,13 +23815,13 @@
     {
      "file": "src/kernel/services/ast_transformations/variadic/format_typer.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "type_s_format"
+     "value": "ksa_var_scanf_arg_dir"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_var_scanf_arg_dir",
@@ -23834,13 +23836,13 @@
     {
      "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "build_specialized_fun"
+     "value": "ksa_var_scanf_init_plan"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_var_scanf_init_plan",
@@ -23849,25 +23851,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq.api_var_static_string",
    "callers": [
     {
      "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 8,
-     "sites": 2,
-     "value": "static_string"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "ksa_var_static_string"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_var_static_string",
    "module": "Kernel_stdlib_aux_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -23877,12 +23879,12 @@
      "file": "src/kernel/services/ast_transformations/variadic/format_typer.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 5,
+     "results_native": 0,
      "sites": 1,
-     "value": "type_int_specifier"
+     "value": "ksa_var_type_int_lm"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_var_type_int_lm",
@@ -23897,13 +23899,13 @@
     {
      "file": "src/kernel/services/ast_transformations/variadic/generic.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "translate_va_builtin"
+     "value": "ksa_var_va_start_find_vpar"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_var_va_start_find_vpar",
@@ -23958,13 +23960,11 @@
     {
      "file": "src/kernel/services/ast_transformations/variadic/generic.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
      "sites": 0,
      "value": "translate_va_builtin"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "vPAR_ID",
@@ -23994,25 +23994,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_caveat_main_sep",
    "callers": [
     {
      "file": "plugins/wp/src/MemoryContext.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 3,
-     "sites": 2,
-     "value": "main_separation"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "wg_caveat_main_sep"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_caveat_main_sep",
    "module": "Wp_gap_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -24042,13 +24042,13 @@
     {
      "file": "plugins/wp/src/Cvalues.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 6,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "subset"
+     "value": "wg_ptr_subset"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ptr_subset",
@@ -24271,7 +24271,7 @@
   "typed_trees_read": 1033,
   "unreadable": []
  },
- "manifest_digest": "23c6b5bd8920d34dfabdd1c9af11c7344c27fc08704420d66b05100b616b9e66",
+ "manifest_digest": "4914e282ef48a84849a430e061e6fe8db7b82b4ecde68cd77fc2e1d926ce0db4",
  "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
  "rules": {
   "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -24292,7 +24292,7 @@
  "sites": [],
  "taken_on": "2026-12-17",
  "totals": {
-  "call_sites": 1216,
+  "call_sites": 1194,
   "extracted_functions_applied": 1026,
   "extracted_values_named": 1110,
   "flagged_sites": 0,
@@ -24313,10 +24313,10 @@
   },
   "functions_with_a_flagged_site": 0,
   "functions_with_every_site_flagged_not_live": 0,
-  "references": 1372,
-  "values_calling_an_extracted_function": 969,
-  "values_returning_only_core_results": 718,
-  "values_with_a_native_result": 251
+  "references": 1350,
+  "values_calling_an_extracted_function": 984,
+  "values_returning_only_core_results": 814,
+  "values_with_a_native_result": 170
  },
  "upstream_base_commit": "861727a35658592cf297e731a8f58af522c839fd",
  "values_calling_a_core": [
@@ -24337,16 +24337,16 @@
    "has_try": false,
    "line": 494,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "find_or_create_lval_vertex"
+   "value": "wr_alias_lhost_mem"
   },
   {
    "core_calls": 1,
    "file": "plugins/alias/src/abstract_state.ml",
    "has_try": false,
-   "line": 837,
+   "line": 841,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -24357,7 +24357,7 @@
    "core_calls": 1,
    "file": "plugins/alias/src/abstract_state.ml",
    "has_try": false,
-   "line": 1014,
+   "line": 1018,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -24368,7 +24368,7 @@
    "core_calls": 1,
    "file": "plugins/alias/src/abstract_state.ml",
    "has_try": false,
-   "line": 1024,
+   "line": 1028,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -24392,32 +24392,32 @@
    "has_try": false,
    "line": 2120,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "mk_deterministic_stmt"
+   "value": "sp_aorai_sync_step"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/aorai/src/data_for_aorai.ml",
    "has_try": false,
    "line": 1880,
    "origin": "patched",
-   "results_core": 2,
-   "results_native": 12,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "included_range"
+   "value": "sp_aorai_included_range"
   },
   {
    "core_calls": 1,
    "file": "plugins/constant_propagation/src/api.ml",
-   "has_try": true,
-   "line": 203,
+   "has_try": false,
+   "line": 23,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 3,
-   "results_neutral": 2,
-   "value": "change_to"
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "sp_cp_format_float"
   },
   {
    "core_calls": 2,
@@ -24434,23 +24434,23 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
    "has_try": false,
-   "line": 538,
+   "line": 218,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "doStmt"
+   "value": "eacsl_mtrack_seed_contract"
   },
   {
    "core_calls": 1,
    "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
-   "has_try": true,
-   "line": 796,
+   "has_try": false,
+   "line": 222,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 4,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "get"
+   "value": "eacsl_back_iter_rot"
   },
   {
    "core_calls": 1,
@@ -24475,26 +24475,48 @@
    "value": "comparison_to_exp"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
    "has_try": false,
    "line": 77,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 2,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "verified_kfloat"
+   "value": "eacsl_emit_literal"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
+   "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
+   "has_try": false,
+   "line": 80,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "eacsl_c_feq"
+  },
+  {
+   "core_calls": 1,
    "file": "plugins/e-acsl/src/interlang/interlang_trans.ml",
    "has_try": false,
-   "line": 185,
+   "line": 77,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "compile_context_insensitive"
+   "value": "eacsl_emit_literal"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/e-acsl/src/interlang/interlang_trans.ml",
+   "has_try": false,
+   "line": 80,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "eacsl_c_feq"
   },
   {
    "core_calls": 1,
@@ -26293,10 +26315,10 @@
    "core_calls": 1,
    "file": "plugins/from/src/from_compute.ml",
    "has_try": false,
-   "line": 31,
+   "line": 35,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "rocq_eff_exact"
   },
@@ -26304,40 +26326,62 @@
    "core_calls": 1,
    "file": "plugins/from/src/from_compute.ml",
    "has_try": false,
-   "line": 37,
+   "line": 40,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "rocq_proto_is_sure"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
    "file": "plugins/from/src/from_compute.ml",
-   "has_try": true,
-   "line": 623,
+   "has_try": false,
+   "line": 50,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 4,
-   "results_neutral": 1,
-   "value": "compute_using_cfg"
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "fps_callwise_return"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
+   "file": "plugins/from/src/from_compute.ml",
+   "has_try": false,
+   "line": 53,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "fps_from_recursive"
+  },
+  {
+   "core_calls": 1,
    "file": "plugins/impact/src/compute_impact.ml",
    "has_try": false,
-   "line": 171,
+   "line": 169,
    "origin": "patched",
-   "results_core": 2,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "filter"
+   "value": "fps_impact_filter"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
+   "file": "plugins/impact/src/compute_impact.ml",
+   "has_try": false,
+   "line": 201,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "fps_impact_add_todo"
+  },
+  {
+   "core_calls": 1,
    "file": "plugins/impact/src/compute_impact.ml",
    "has_try": true,
-   "line": 201,
+   "line": 207,
    "origin": "patched",
    "results_core": 1,
    "results_native": 2,
@@ -26347,13 +26391,13 @@
   {
    "core_calls": 1,
    "file": "plugins/impact/src/pdg_aux.ml",
-   "has_try": true,
+   "has_try": false,
    "line": 152,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "all_call_input_nodes"
+   "value": "fps_impact_downward_inimpl"
   },
   {
    "core_calls": 1,
@@ -26361,32 +26405,21 @@
    "has_try": false,
    "line": 56,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "make_axiomatic_is_allocable"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/instantiate/src/string/memcmp.ml",
-   "has_try": true,
-   "line": 64,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 11,
-   "results_neutral": 0,
-   "value": "to_sp_ctype"
+   "value": "sp_inst_never_allocable"
   },
   {
    "core_calls": 1,
    "file": "plugins/instantiate/src/string/memcmp.ml",
    "has_try": false,
-   "line": 87,
+   "line": 64,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "well_typed"
+   "value": "sp_inst_memcmp_iff"
   },
   {
    "core_calls": 1,
@@ -26402,35 +26435,57 @@
   {
    "core_calls": 1,
    "file": "plugins/instantiate/src/string/memset.ml",
-   "has_try": true,
+   "has_try": false,
    "line": 93,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "generate_requires"
+   "value": "sp_inst_memset_aligned"
   },
   {
-   "core_calls": 2,
-   "file": "plugins/loop_analysis/src/region_analysis.ml",
-   "has_try": true,
-   "line": 147,
+   "core_calls": 1,
+   "file": "plugins/instantiate/src/transform.ml",
+   "has_try": false,
+   "line": 36,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "compile_region_after"
+   "value": "sp_inst_can_specialize"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/loop_analysis/src/region_analysis.ml",
+   "has_try": false,
+   "line": 145,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "sp_region_compile_preds"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/loop_analysis/src/region_analysis.ml",
+   "has_try": false,
+   "line": 149,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "sp_region_compile_fuel"
   },
   {
    "core_calls": 1,
    "file": "plugins/nonterm/src/nonterm_run.ml",
-   "has_try": true,
+   "has_try": false,
    "line": 266,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "collect_nonterminating_statements"
+   "value": "sp_nonterm_call_status"
   },
   {
    "core_calls": 1,
@@ -26446,35 +26501,35 @@
   {
    "core_calls": 1,
    "file": "plugins/pdg/src/build.ml",
-   "has_try": true,
-   "line": 707,
+   "has_try": false,
+   "line": 703,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "process_call"
+   "value": "fps_pdg_call_ctrl_edges"
   },
   {
    "core_calls": 1,
    "file": "plugins/pdg/src/build.ml",
    "has_try": false,
-   "line": 885,
+   "line": 856,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "process_init"
+   "value": "fps_pdg_write_range"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/pdg/src/ctrlDpds.ml",
    "has_try": false,
-   "line": 221,
+   "line": 216,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "build_preds_tbl"
+   "value": "fps_cfg_preds"
   },
   {
    "core_calls": 1,
@@ -26493,10 +26548,10 @@
    "has_try": false,
    "line": 137,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "find_location_nodes_at_stmt"
+   "value": "fps_pdg_nodes_at_stmt"
   },
   {
    "core_calls": 1,
@@ -26537,10 +26592,10 @@
    "has_try": false,
    "line": 50,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 3,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "add_points_to"
+   "value": "wr_contract_may_alias"
   },
   {
    "core_calls": 1,
@@ -26686,15 +26741,15 @@
    "value": "transfer"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
    "file": "plugins/scope/src/datascope.ml",
    "has_try": false,
    "line": 487,
    "origin": "patched",
-   "results_core": 2,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "beh_list_implies"
+   "value": "fps_datascope_rm_asserts"
   },
   {
    "core_calls": 3,
@@ -26722,12 +26777,12 @@
    "core_calls": 1,
    "file": "plugins/scope/src/zones.ml",
    "has_try": false,
-   "line": 235,
+   "line": 211,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "combineStmtStartData"
+   "value": "fps_zones_combine"
   },
   {
    "core_calls": 1,
@@ -26766,23 +26821,23 @@
    "core_calls": 1,
    "file": "plugins/slicing/src/fct_slice.ml",
    "has_try": false,
-   "line": 393,
+   "line": 388,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "marks_for_caller_inputs"
+   "value": "fps_slicing_propagate_inimpl"
   },
   {
    "core_calls": 1,
    "file": "plugins/slicing/src/slicingCmds.ml",
    "has_try": false,
-   "line": 65,
+   "line": 62,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 7,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "get_rw_zone"
+   "value": "fps_slice_rd_zone"
   },
   {
    "core_calls": 1,
@@ -29625,13 +29680,13 @@
   {
    "core_calls": 1,
    "file": "plugins/wp/src/Cvalues.ml",
-   "has_try": true,
-   "line": 969,
+   "has_try": false,
+   "line": 633,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 6,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "subset"
+   "value": "wg_ptr_subset"
   },
   {
    "core_calls": 1,
@@ -29648,12 +29703,12 @@
    "core_calls": 1,
    "file": "plugins/wp/src/LogicCompiler.ml",
    "has_try": false,
-   "line": 610,
+   "line": 29,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "compile_rec"
+   "value": "wv_sig"
   },
   {
    "core_calls": 1,
@@ -29837,32 +29892,32 @@
    "has_try": false,
    "line": 70,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 6,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "object_of_rpath"
+   "value": "wr_obj_path"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/wp/src/MemoryContext.ml",
-   "has_try": true,
-   "line": 255,
+   "has_try": false,
+   "line": 254,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 3,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "main_separation"
+   "value": "wg_caveat_main_sep"
   },
   {
    "core_calls": 1,
    "file": "plugins/wp/src/ProofSession.ml",
-   "has_try": true,
+   "has_try": false,
    "line": 62,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 6,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "load"
+   "value": "wb_load_script"
   },
   {
    "core_calls": 1,
@@ -29942,15 +29997,15 @@
    "value": "compute_ite_split_cases"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/wp/src/TacCongruence.ml",
    "has_try": false,
    "line": 82,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 16,
-   "results_neutral": 3,
-   "value": "compare"
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "wv_tac_congruence"
   },
   {
    "core_calls": 1,
@@ -29978,12 +30033,12 @@
    "core_calls": 1,
    "file": "plugins/wp/src/TacSplit.ml",
    "has_try": false,
-   "line": 375,
+   "line": 198,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "q_binder"
+   "value": "wb_tac_split_forall_if"
   },
   {
    "core_calls": 2,
@@ -30108,108 +30163,31 @@
   },
   {
    "core_calls": 1,
-   "file": "src/kernel/internals/parsing/clexer.ml",
-   "has_try": false,
-   "line": 2160,
-   "origin": "generated",
-   "results_core": 0,
-   "results_native": 94,
-   "results_neutral": 0,
-   "value": "__ocaml_lex_initial_rec"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/parsing/clexer.ml",
-   "has_try": false,
-   "line": 2881,
-   "origin": "generated",
-   "results_core": 1,
-   "results_native": 6,
-   "results_neutral": 0,
-   "value": "__ocaml_lex_file_rec"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/parsing/clexer.ml",
-   "has_try": false,
-   "line": 3038,
-   "origin": "generated",
-   "results_core": 1,
-   "results_native": 7,
-   "results_neutral": 0,
-   "value": "__ocaml_lex_wstr_rec"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/parsing/clexer.ml",
-   "has_try": false,
-   "line": 3089,
-   "origin": "generated",
-   "results_core": 1,
-   "results_native": 7,
-   "results_neutral": 0,
-   "value": "__ocaml_lex_wchr_rec"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/parsing/clexer.ml",
-   "has_try": false,
-   "line": 3140,
-   "origin": "generated",
-   "results_core": 0,
-   "results_native": 9,
-   "results_neutral": 0,
-   "value": "__ocaml_lex_annot_first_token_rec"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/parsing/clexer.ml",
-   "has_try": false,
-   "line": 3289,
-   "origin": "generated",
-   "results_core": 0,
-   "results_native": 8,
-   "results_neutral": 0,
-   "value": "__ocaml_lex_annot_one_line_rec"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/parsing/clexer.ml",
-   "has_try": false,
-   "line": 3364,
-   "origin": "generated",
-   "results_core": 0,
-   "results_native": 5,
-   "results_neutral": 0,
-   "value": "__ocaml_lex_annot_one_line_logic_rec"
-  },
-  {
-   "core_calls": 1,
    "file": "src/kernel/internals/parsing/clexer.mll",
-   "has_try": true,
-   "line": 102,
+   "has_try": false,
+   "line": 101,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 3,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "scan_ident"
+   "value": "pc_lh_classify"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/internals/parsing/clexer.mll",
    "has_try": false,
-   "line": 140,
+   "line": 143,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "init_lexicon"
+   "value": "pc_lh_init_builtin"
   },
   {
    "core_calls": 2,
    "file": "src/kernel/internals/parsing/clexer.mll",
    "has_try": false,
-   "line": 253,
+   "line": 259,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -30220,56 +30198,23 @@
    "core_calls": 2,
    "file": "src/kernel/internals/parsing/clexer.mll",
    "has_try": false,
-   "line": 257,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
-   "results_neutral": 0,
-   "value": "pop_context"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/parsing/clexer.mll",
-   "has_try": false,
-   "line": 267,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
-   "results_neutral": 0,
-   "value": "add_type"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/parsing/clexer.mll",
-   "has_try": false,
-   "line": 277,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
-   "results_neutral": 0,
-   "value": "add_identifier"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/parsing/clexer.mll",
-   "has_try": false,
-   "line": 285,
+   "line": 263,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "is_typedef"
+   "value": "pc_lh_pop_and_exit"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/internals/parsing/clexer.mll",
    "has_try": false,
-   "line": 286,
+   "line": 274,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "set_typedef"
+   "value": "pc_lh_add_type"
   },
   {
    "core_calls": 1,
@@ -30280,13 +30225,46 @@
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
+   "value": "pc_lh_add_ident"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/clexer.mll",
+   "has_try": false,
+   "line": 300,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "is_typedef"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/clexer.mll",
+   "has_try": false,
+   "line": 301,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "set_typedef"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/clexer.mll",
+   "has_try": false,
+   "line": 302,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
    "value": "reset_typedef"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/internals/parsing/clexer.mll",
    "has_try": false,
-   "line": 289,
+   "line": 304,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -30297,56 +30275,89 @@
    "core_calls": 1,
    "file": "src/kernel/internals/parsing/clexer.mll",
    "has_try": false,
-   "line": 329,
+   "line": 344,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 3,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "scan_hex_escape"
+   "value": "pc_decode_c_hex_escape"
   },
   {
    "core_calls": 1,
-   "file": "src/kernel/internals/parsing/cparser.ml",
+   "file": "src/kernel/internals/parsing/clexer.mll",
    "has_try": false,
-   "line": 6358,
-   "origin": "generated",
-   "results_core": 0,
-   "results_native": 4,
+   "line": 478,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "_menhir_action_302"
+   "value": "pc_scan_comment_or_annot"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/clexer.mll",
+   "has_try": false,
+   "line": 481,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_scan_linedir_filename"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/clexer.mll",
+   "has_try": false,
+   "line": 484,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_decode_utf8_codepoints"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/clexer.mll",
+   "has_try": false,
+   "line": 487,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_scan_ghost_else"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/clexer.mll",
+   "has_try": false,
+   "line": 490,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_step_oneline_ghost"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/cparser.mly",
+   "has_try": false,
+   "line": 340,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_attach_ghost_spec"
+  },
+  {
+   "core_calls": 1,
    "file": "src/kernel/internals/parsing/logic_lexer.ml",
    "has_try": false,
-   "line": 1307,
+   "line": 1331,
    "origin": "generated",
-   "results_core": 2,
-   "results_native": 91,
+   "results_core": 0,
+   "results_native": 93,
    "results_neutral": 0,
    "value": "__ocaml_lex_token_rec"
-  },
-  {
-   "core_calls": 4,
-   "file": "src/kernel/internals/parsing/logic_lexer.ml",
-   "has_try": false,
-   "line": 1908,
-   "origin": "generated",
-   "results_core": 4,
-   "results_native": 10,
-   "results_neutral": 0,
-   "value": "__ocaml_lex_chr_vals_rec"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/parsing/logic_lexer.ml",
-   "has_try": false,
-   "line": 2035,
-   "origin": "generated",
-   "results_core": 0,
-   "results_native": 5,
-   "results_neutral": 0,
-   "value": "__ocaml_lex_file_rec"
   },
   {
    "core_calls": 1,
@@ -30363,23 +30374,89 @@
    "core_calls": 1,
    "file": "src/kernel/internals/parsing/logic_lexer.mll",
    "has_try": false,
-   "line": 138,
+   "line": 137,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "unicode_char"
+   "value": "pc_lex_acsl_ucn"
   },
   {
    "core_calls": 1,
-   "file": "src/kernel/internals/parsing/logic_parser.ml",
+   "file": "src/kernel/internals/parsing/logic_lexer.mll",
    "has_try": false,
-   "line": 8830,
-   "origin": "generated",
-   "results_core": 0,
-   "results_native": 1,
+   "line": 419,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "_menhir_action_519"
+   "value": "pc_acsl_char_list_value"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/logic_lexer.mll",
+   "has_try": false,
+   "line": 422,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_lex_utf8_step"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/logic_lexer.mll",
+   "has_try": false,
+   "line": 425,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_lex_acsl_hex_escape"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/logic_lexer.mll",
+   "has_try": false,
+   "line": 428,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_lex_acsl_oct_escape"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/logic_lexer.mll",
+   "has_try": false,
+   "line": 431,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_lex_acsl_simple_escape"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/logic_lexer.mll",
+   "has_try": false,
+   "line": 434,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_decode_utf8_codepoints"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/logic_lexer.mll",
+   "has_try": false,
+   "line": 437,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_scan_linedir_filename"
   },
   {
    "core_calls": 1,
@@ -30388,15 +30465,15 @@
    "line": 226,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "concat_loop_assigns_allocation"
+   "value": "pc_concat_loop_assigns_alloc"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/internals/parsing/logic_parser.mly",
    "has_try": false,
-   "line": 323,
+   "line": 326,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -30404,26 +30481,15 @@
    "value": "escape"
   },
   {
-   "core_calls": 2,
-   "file": "src/kernel/internals/parsing/logic_preprocess.ml",
-   "has_try": false,
-   "line": 1447,
-   "origin": "generated",
-   "results_core": 0,
-   "results_native": 6,
-   "results_neutral": 0,
-   "value": "__ocaml_lex_annot_comment_rec"
-  },
-  {
    "core_calls": 1,
-   "file": "src/kernel/internals/parsing/logic_preprocess.ml",
+   "file": "src/kernel/internals/parsing/logic_parser.mly",
    "has_try": false,
-   "line": 1738,
-   "origin": "generated",
-   "results_core": 0,
-   "results_native": 4,
+   "line": 350,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "__ocaml_lex_oneline_annot_comment_rec"
+   "value": "pc_parse_inductive_cases"
   },
   {
    "core_calls": 1,
@@ -30440,34 +30506,45 @@
    "core_calls": 1,
    "file": "src/kernel/internals/parsing/logic_preprocess.mll",
    "has_try": false,
-   "line": 71,
+   "line": 75,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "decode_utf8"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/internals/parsing/logic_preprocess.mll",
-   "has_try": true,
-   "line": 99,
+   "has_try": false,
+   "line": 101,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "next_preprocessed"
+   "value": "pc_pp_strip_line_directive"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/internals/parsing/logic_preprocess.mll",
    "has_try": false,
-   "line": 132,
+   "line": 137,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "output_result"
+   "value": "pc_pp_emit_oneline"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/parsing/logic_preprocess.mll",
+   "has_try": false,
+   "line": 212,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "pc_pp_close_annot_comment"
   },
   {
    "core_calls": 1,
@@ -30475,27 +30552,49 @@
    "has_try": false,
    "line": 67,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "scan_source_for_references"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/internals/typing/cabs2cil.ml",
-   "has_try": true,
-   "line": 2833,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "setOneInit"
+   "value": "pc_scan_line_ref"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/internals/typing/cabs2cil.ml",
    "has_try": false,
-   "line": 3421,
+   "line": 2832,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "cc_initialize"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/typing/cabs2cil.ml",
+   "has_try": false,
+   "line": 2835,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "cc_sizeof_array"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/typing/cabs2cil.ml",
+   "has_try": false,
+   "line": 2838,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "cc_get_at"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/internals/typing/cabs2cil.ml",
+   "has_try": false,
+   "line": 3430,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -30503,21 +30602,10 @@
    "value": "allow_return_collapse"
   },
   {
-   "core_calls": 1,
-   "file": "src/kernel/internals/typing/cabs2cil.ml",
-   "has_try": true,
-   "line": 5494,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "doExp"
-  },
-  {
    "core_calls": 2,
    "file": "src/kernel/internals/typing/cabs2cil.ml",
    "has_try": false,
-   "line": 7833,
+   "line": 7841,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -30525,10 +30613,10 @@
    "value": "doCondExp"
   },
   {
-   "core_calls": 4,
+   "core_calls": 2,
    "file": "src/kernel/internals/typing/cabs2cil.ml",
    "has_try": true,
-   "line": 8169,
+   "line": 8177,
    "origin": "patched",
    "results_core": 0,
    "results_native": 17,
@@ -30585,16 +30673,16 @@
    "has_try": false,
    "line": 108,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "copy_var"
+   "value": "ct_copy_name_fixed"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/internals/typing/unfold_loops.ml",
    "has_try": false,
-   "line": 300,
+   "line": 302,
    "origin": "patched",
    "results_core": 0,
    "results_native": 1,
@@ -30602,10 +30690,21 @@
    "value": "update_loop_entry"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
    "file": "src/kernel/internals/typing/unfold_loops.ml",
    "has_try": false,
-   "line": 657,
+   "line": 575,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ct_retarget_fixed"
+  },
+  {
+   "core_calls": 2,
+   "file": "src/kernel/internals/typing/unfold_loops.ml",
+   "has_try": false,
+   "line": 662,
    "origin": "patched",
    "results_core": 0,
    "results_native": 1,
@@ -33913,54 +34012,43 @@
    "value": "map"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "src/kernel/services/analysis/bit_utils.ml",
-   "has_try": true,
+   "has_try": false,
    "line": 499,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 5,
-   "results_neutral": 3,
-   "value": "find_offset"
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ksa_find_offset"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/analysis/exn_flow.ml",
    "has_try": false,
-   "line": 570,
+   "line": 12,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "lbl"
+   "value": "ksa_exn_dispatch"
   },
   {
    "core_calls": 1,
-   "file": "src/kernel/services/analysis/exn_flow.ml",
+   "file": "src/kernel/services/analysis/logic_deps.ml",
    "has_try": false,
-   "line": 577,
+   "line": 191,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "lbl"
+   "value": "ksa_logic_deps_pred"
   },
   {
-   "core_calls": 1,
-   "file": "src/kernel/services/analysis/exn_flow.ml",
-   "has_try": false,
-   "line": 581,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "targets"
-  },
-  {
-   "core_calls": 4,
+   "core_calls": 3,
    "file": "src/kernel/services/analysis/logic_deps.ml",
    "has_try": true,
-   "line": 191,
+   "line": 194,
    "origin": "patched",
    "results_core": 0,
    "results_native": 2,
@@ -33971,12 +34059,12 @@
    "core_calls": 1,
    "file": "src/kernel/services/analysis/logic_deps.ml",
    "has_try": false,
-   "line": 662,
+   "line": 665,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 4,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "loop_annot_target"
+   "value": "ksa_loop_annot_target"
   },
   {
    "core_calls": 1,
@@ -33995,10 +34083,10 @@
    "has_try": false,
    "line": 15,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "check_sequences"
+   "value": "ksa_may_overlap_lval"
   },
   {
    "core_calls": 1,
@@ -34105,16 +34193,60 @@
    "has_try": false,
    "line": 63,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 4,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "ksa_should_print_coerce"
+   "value": "ksa_print_lterm"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_printing/cil_printer.ml",
    "has_try": false,
-   "line": 1583,
+   "line": 558,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ksa_print_c_stmt"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_printing/cil_printer.ml",
+   "has_try": false,
+   "line": 561,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ksa_elide_if_goto"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_printing/cil_printer.ml",
+   "has_try": false,
+   "line": 564,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ksa_needs_lexpr_inner_parens"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_printing/cil_printer.ml",
+   "has_try": false,
+   "line": 567,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ksa_fold_pand_chain"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_printing/cil_printer.ml",
+   "has_try": false,
+   "line": 1598,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34125,7 +34257,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_printing/cil_printer.ml",
    "has_try": false,
-   "line": 2464,
+   "line": 2479,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34136,7 +34268,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_printing/cil_printer.ml",
    "has_try": false,
-   "line": 2601,
+   "line": 2616,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34145,20 +34277,31 @@
   },
   {
    "core_calls": 1,
-   "file": "src/kernel/services/ast_printing/cil_printer.ml",
+   "file": "src/kernel/services/ast_queries/cil.ml",
    "has_try": false,
-   "line": 2967,
+   "line": 3172,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "can_chain"
+   "value": "cc_conv_ik"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_queries/cil.ml",
    "has_try": false,
-   "line": 3352,
+   "line": 3175,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "cc_long_to_single_bits"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_queries/cil.ml",
+   "has_try": false,
+   "line": 3358,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34166,13 +34309,13 @@
    "value": "offsetOfFieldAcc_GCC"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
    "file": "src/kernel/services/ast_queries/cil.ml",
    "has_try": true,
-   "line": 3672,
+   "line": 3678,
    "origin": "patched",
-   "results_core": 3,
-   "results_native": 33,
+   "results_core": 1,
+   "results_native": 35,
    "results_neutral": 0,
    "value": "constFold"
   },
@@ -34180,7 +34323,7 @@
    "core_calls": 12,
    "file": "src/kernel/services/ast_queries/cil.ml",
    "has_try": true,
-   "line": 3853,
+   "line": 3859,
    "origin": "patched",
    "results_core": 1,
    "results_native": 6,
@@ -34188,10 +34331,21 @@
    "value": "constFoldBinOp"
   },
   {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_queries/logic_typing.ml",
+   "has_try": false,
+   "line": 823,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "at_type_ptr_sub"
+  },
+  {
    "core_calls": 2,
    "file": "src/kernel/services/ast_queries/logic_typing.ml",
    "has_try": true,
-   "line": 1663,
+   "line": 1666,
    "origin": "patched",
    "results_core": 0,
    "results_native": 22,
@@ -34201,19 +34355,8 @@
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_queries/logic_typing.ml",
-   "has_try": true,
-   "line": 2675,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 81,
-   "results_neutral": 3,
-   "value": "term_node"
-  },
-  {
-   "core_calls": 1,
-   "file": "src/kernel/services/ast_queries/logic_typing.ml",
    "has_try": false,
-   "line": 4655,
+   "line": 4658,
    "origin": "patched",
    "results_core": 0,
    "results_native": 21,
@@ -34224,7 +34367,7 @@
    "core_calls": 2,
    "file": "src/kernel/services/ast_queries/logic_typing.ml",
    "has_try": false,
-   "line": 4711,
+   "line": 4714,
    "origin": "patched",
    "results_core": 0,
    "results_native": 15,
@@ -34235,7 +34378,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_queries/logic_typing.ml",
    "has_try": false,
-   "line": 4793,
+   "line": 4796,
    "origin": "patched",
    "results_core": 0,
    "results_native": 10,
@@ -34270,16 +34413,16 @@
    "has_try": false,
    "line": 446,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 3,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "rocq_can_strip_float_cast"
+   "value": "at_numeric_coerce"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_queries/logic_utils.ml",
    "has_try": false,
-   "line": 480,
+   "line": 483,
    "origin": "patched",
    "results_core": 0,
    "results_native": 17,
@@ -34290,7 +34433,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_queries/logic_utils.ml",
    "has_try": false,
-   "line": 1395,
+   "line": 1398,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34298,15 +34441,15 @@
    "value": "is_same_behavior"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "src/kernel/services/ast_queries/logic_utils.ml",
    "has_try": false,
-   "line": 2738,
+   "line": 2663,
    "origin": "patched",
-   "results_core": 2,
-   "results_native": 19,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "constFoldBinOpToInt"
+   "value": "at_fold"
   },
   {
    "core_calls": 1,
@@ -34331,10 +34474,21 @@
    "value": "intersect_alloc_lists"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
    "file": "src/kernel/services/ast_transformations/contract_special_float.ml",
    "has_try": false,
    "line": 143,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ct_sf_fixed"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_transformations/contract_special_float.ml",
+   "has_try": false,
+   "line": 146,
    "origin": "patched",
    "results_core": 0,
    "results_native": 4,
@@ -34370,15 +34524,15 @@
    "line": 228,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "parse_precision"
+   "value": "ksa_var_parse_precision_literal"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_transformations/variadic/format_parser.ml",
    "has_try": false,
-   "line": 257,
+   "line": 260,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34392,20 +34546,20 @@
    "line": 114,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 5,
-   "results_neutral": 1,
-   "value": "type_int_specifier"
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ksa_var_type_int_lm"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_transformations/variadic/format_typer.ml",
    "has_try": false,
-   "line": 183,
+   "line": 186,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "type_s_format"
+   "value": "ksa_var_scanf_arg_dir"
   },
   {
    "core_calls": 1,
@@ -34413,65 +34567,76 @@
    "has_try": false,
    "line": 58,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 4,
-   "results_neutral": 1,
-   "value": "translate_va_builtin"
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ksa_var_va_start_find_vpar"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
    "has_try": false,
    "line": 389,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 8,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "static_string"
-  },
-  {
-   "core_calls": 2,
-   "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
-   "has_try": true,
-   "line": 493,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "build_specialized_fun"
+   "value": "ksa_var_static_string"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
    "has_try": false,
-   "line": 771,
+   "line": 496,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
-   "results_neutral": 1,
-   "value": "format_of_ikind"
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ksa_var_printf_s_precond_plan"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
    "has_try": false,
-   "line": 826,
+   "line": 499,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "infer_format_from_args"
+   "value": "ksa_var_scanf_init_plan"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
+   "has_try": false,
+   "line": 780,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ksa_var_format_of_ikind"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
+   "has_try": false,
+   "line": 838,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ksa_var_infer_scanf_spec"
   },
   {
    "core_calls": 1,
    "file": "src/kernel/services/ast_transformations/variadic/translate.ml",
-   "has_try": true,
+   "has_try": false,
    "line": 16,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "translate_variadics"
+   "value": "ksa_var_funptr_compat"
   },
   {
    "core_calls": 1,
@@ -34491,9 +34656,9 @@
    "line": 424,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 6,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "parse_hex_single_verified"
+   "value": "cc_hex_single_bits"
   },
   {
    "core_calls": 2,

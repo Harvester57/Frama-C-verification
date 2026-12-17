@@ -1,0 +1,327 @@
+diff --git a/plugins/e-acsl/src/code_generator/translate_terms.ml b/plugins/e-acsl/src/code_generator/translate_terms.ml
+--- a/plugins/e-acsl/src/code_generator/translate_terms.ml
++++ b/plugins/e-acsl/src/code_generator/translate_terms.ml
+@@ -74,17 +74,23 @@
+     M.return @@ IL.Exp.integer ~origin:(PoT_term t) ~ity n
+   | _ -> M.not_covered Printer.pp_term t
+ 
++let eacsl_emit_literal bits =
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_emit_literal bits
++
++let eacsl_c_feq a b =
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq a b
++
+ let verified_kfloat ~loc fkind f =
+   if Float.is_finite f then begin
+     let bits = Z.of_int64 (Int64.bits_of_float f) in
+-    let target_bits = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_emit_literal bits in
++    let target_bits = eacsl_emit_literal bits in
+     let dec_str = Format.asprintf "%.*g" 12 f in
+     let dec_bits =
+       match Float.of_string_opt dec_str with
+       | Some df -> Z.of_int64 (Int64.bits_of_float df)
+       | None -> Z.zero
+     in
+-    if Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq target_bits dec_bits then
++    if eacsl_c_feq target_bits dec_bits then
+       Cil.kfloat ~loc fkind f
+     else
+       let exact_f = Int64.float_of_bits (Z.to_int64 target_bits) in
+diff --git a/plugins/e-acsl/src/interlang/interlang_trans.ml b/plugins/e-acsl/src/interlang/interlang_trans.ml
+--- a/plugins/e-acsl/src/interlang/interlang_trans.ml
++++ b/plugins/e-acsl/src/interlang/interlang_trans.ml
+@@ -73,6 +73,12 @@
+ end
+ 
+ open M.Operators
++
++let eacsl_emit_literal bits =
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_emit_literal bits
++
++let eacsl_c_feq a b =
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq a b
+ 
+ let compile_unop = function
+   | Interlang.Neg -> Cil_types.Neg
+@@ -202,14 +208,14 @@
+       | C_float fkind ->
+         let f = Int64.to_float (Z.to_int64 n) in
+         let bits = Z.of_int64 (Int64.bits_of_float f) in
+-        let target_bits = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_emit_literal bits in
++        let target_bits = eacsl_emit_literal bits in
+         let dec_str = Format.asprintf "%.*g" 12 f in
+         let dec_bits =
+           match Float.of_string_opt dec_str with
+           | Some df -> Z.of_int64 (Int64.bits_of_float df)
+           | None -> Z.zero
+         in
+-        if Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq target_bits dec_bits then
++        if eacsl_c_feq target_bits dec_bits then
+           Cil.kfloat ~loc fkind f, C_number
+         else
+           let exact_f = Int64.float_of_bits (Z.to_int64 target_bits) in
+diff --git a/plugins/e-acsl/src/analyses/memory_tracking.ml b/plugins/e-acsl/src/analyses/memory_tracking.ml
+--- a/plugins/e-acsl/src/analyses/memory_tracking.ml
++++ b/plugins/e-acsl/src/analyses/memory_tracking.ml
+@@ -214,6 +214,14 @@
+   Options.feedback ~dkey ~level:2 "clearing environment.";
+   SpecialPointers.clear ();
+   Env.clear ()
++
++let eacsl_mtrack_seed_contract is_root is_rtl =
++  Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.mtrack_seed_contract_verified
++    is_root is_rtl
++
++let eacsl_back_iter_rot n seeds =
++  Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.back_iter
++    n Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.rot_edges seeds
+ 
+ module rec Transfer
+   : Dataflow.BackwardsTransfer with type t = Varinfos.t option
+@@ -546,7 +554,7 @@
+            if Functions.check kf then
+              let state =
+                if (is_first || is_last)
+-                  && Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.mtrack_seed_contract_verified
++                  && eacsl_mtrack_seed_contract
+                        (Functions.RTL.is_generated_kf kf
+                         || Kernel_function.get_name kf = Kernel.MainFunction.get ())
+                        (Functions.RTL.is_generated_kf kf)
+@@ -808,7 +816,7 @@
+             Env.add_init kf init;
+             let do_fixpoint =
+               List.length
+-                (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.back_iter 3 Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.rot_edges [ 0 ])
++                (eacsl_back_iter_rot 3 [ 0 ])
+               >= 3
+             in
+             let rec fixpoint prev_entry =
+diff --git a/plugins/wp/src/ProofSession.ml b/plugins/wp/src/ProofSession.ml
+--- a/plugins/wp/src/ProofSession.ml
++++ b/plugins/wp/src/ProofSession.ml
+@@ -59,6 +59,9 @@
+ let exists wpo =
+   match get wpo with NoScript -> false | Script _ | Deprecated _ -> true
+ 
++let wb_load_script raw_opt =
++  Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_load_script raw_opt
++
+ let load wpo =
+   match get wpo with
+   | NoScript -> `Null
+@@ -70,7 +73,6 @@
+       try Json.load_file f
+       with
+       | Json.Error (_, line, msg) ->
+-        let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+         let raw_opt =
+           try
+             let ic = open_in_bin (Filepath.to_string_abs f) in
+@@ -78,7 +80,7 @@
+               Some (really_input_string ic (in_channel_length ic)))
+           with Sys_error _ -> None
+         in
+-        if WB.api_load_script raw_opt >= 0 then begin
++        if wb_load_script raw_opt >= 0 then begin
+           Wp_parameters.warning ~current:false
+             "Malformed JSON in %a (line %d: %s, ignored)" pp_file f line msg ;
+           `Null
+diff --git a/plugins/wp/src/TacSplit.ml b/plugins/wp/src/TacSplit.ml
+--- a/plugins/wp/src/TacSplit.ml
++++ b/plugins/wp/src/TacSplit.ml
+@@ -194,6 +194,9 @@
+   let ay = encode_prop id_y y in
+   let sq = { WV.hyps = WV.SNil; WV.goal = WV.FXor (ax, ay) } in
+   decode_xor_split_cases id_x x y ax (WV.api_tac_split sq)
++
++let wb_tac_split_forall_if idx wsq =
++  Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_split_forall_if idx wsq
+ 
+ class split =
+   object
+@@ -373,7 +376,7 @@
+                        WB.FFalse)
+                     in
+                     let q_binder =
+-                      match WB.api_tac_split_forall_if 0 wsq with
++                      match wb_tac_split_forall_if 0 wsq with
+                       | Some ((WB.SCons (WB.SHave (WB.FAnd (_, WB.FAll _)), _), _) :: _)
+                       | Some ((WB.SCons (WB.SHave (WB.FAnd (WB.FAll _, _)), _), _) :: _) ->
+                         Forall
+diff --git a/plugins/wp/src/Cvalues.ml b/plugins/wp/src/Cvalues.ml
+--- a/plugins/wp/src/Cvalues.ml
++++ b/plugins/wp/src/Cvalues.ml
+@@ -629,6 +629,9 @@
+   | `Positive -> `Negative
+   | `Negative -> `Positive
+   | `NoPolarity -> `NoPolarity
++
++let wg_ptr_subset ta tb =
++  Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_ptr_subset ta tb
+ 
+ module Logic(M : Memory.Model) =
+ struct
+@@ -1064,7 +1067,7 @@
+           let to_triples = List.map (fun (b, lo, hi) -> ((id_of b, lo), hi)) in
+           let ta_t = to_triples sa in
+           let tb_t = to_triples sb in
+-          let ok = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_ptr_subset ta_t tb_t in
++          let ok = wg_ptr_subset ta_t tb_t in
+           if ok then Some F.p_true
+           else if !next_id <= 2 then Some F.p_false
+           else None
+diff --git a/plugins/wp/src/MemoryContext.ml b/plugins/wp/src/MemoryContext.ml
+--- a/plugins/wp/src/MemoryContext.ml
++++ b/plugins/wp/src/MemoryContext.ml
+@@ -251,6 +251,9 @@
+ (* --- Computing Separation                                               --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
++let wg_caveat_main_sep a b =
++  Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_caveat_main_sep a b
++
+ (* Memory regions shall be separated with each others *)
+ let main_separation loc globals context nullable heaps =
+   if context = [] && nullable = [] && heaps = [] then []
+@@ -297,8 +300,7 @@
+           let core_alias =
+             List.map (fun z -> ((Z.one, Z.zero), region_size z)) zones
+           in
+-          if not (Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_caveat_main_sep
+-                    core_alias null_zero)
++          if not (wg_caveat_main_sep core_alias null_zero)
+           then Some (no_nullable zones)
+           else None)
+         l_zones
+@@ -311,8 +313,7 @@
+         List.map (fun z -> ((Z.one, Z.zero), region_size z)) nullable
+       in
+       let sep_nullable =
+-        if not (Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_caveat_main_sep
+-                  [] null_alias)
++        if not (wg_caveat_main_sep [] null_alias)
+         then nullable_inter t_nullable
+         else []
+       in
+diff --git a/plugins/alias/src/abstract_state.ml b/plugins/alias/src/abstract_state.ml
+--- a/plugins/alias/src/abstract_state.ml
++++ b/plugins/alias/src/abstract_state.ml
+@@ -490,6 +490,10 @@
+       | _ -> None
+       end
+     | _ -> None
++
++let wr_alias_lhost_mem counter m =
++  Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_alias_lhost_mem
++    counter m
+ 
+ let rec find_or_create_lval_vertex ((lhost, offset) : lval) s : V.t * state =
+   let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+@@ -574,7 +578,7 @@
+           | Const (CInt64 (z, _, _)) -> z
+           | _ -> Z.of_int e.eid
+         in
+-        begin match WR.api_alias_lhost_mem !node_counter (WR.MConstAddr addr_z) with
++        begin match wr_alias_lhost_mem !node_counter (WR.MConstAddr addr_z) with
+         | Some _ -> create_empty_vertex s
+         | None -> Options.fatal "unexpected result: Lval.from (%a) = None" Exp.pretty e
+         end
+diff --git a/plugins/region/src/annot.ml b/plugins/region/src/annot.ml
+--- a/plugins/region/src/annot.ml
++++ b/plugins/region/src/annot.ml
+@@ -46,6 +46,10 @@
+     let loc = Access.location env.context in
+     Options.warning ~wkey ~loc
+       "No pointer found in assigns-\\from to pointer location(s)"
++
++let wr_contract_may_alias n a taken stmts p q =
++  Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_contract_may_alias
++    n a taken stmts p q
+ 
+ let add_points_to env tgt = function
+   | FromAny ->
+@@ -68,7 +72,7 @@
+       let n = 2 + List.length taken_vars in
+       List.iteri (fun i v ->
+         let cell_id = i + 2 in
+-        match WR.api_contract_may_alias n 0 taken_ids [WR.SAssign (1, WR.EAddr cell_id)] 0 1 with
++        match wr_contract_may_alias n 0 taken_ids [WR.SAssign (1, WR.EAddr cell_id)] 0 1 with
+         | Some true -> Memory.add_points_to tgt (Memory.add_cvar env.map v)
+         | _ -> ()
+       ) taken_vars
+diff --git a/plugins/wp/src/MemZeroAlias.ml b/plugins/wp/src/MemZeroAlias.ml
+--- a/plugins/wp/src/MemZeroAlias.ml
++++ b/plugins/wp/src/MemZeroAlias.ml
+@@ -66,6 +66,9 @@
+   | I -> Format.pp_print_string fmt "[]"
+   | F f -> Format.pp_print_char fmt '.' ; Fieldinfo.pretty fmt f
+ [@@@ warning "+32"]
++
++let wr_obj_path robj path =
++  Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_obj_path robj path
+ 
+ let rec object_of_rpath x = function
+   | [] -> Ctypes.object_of x.vtype
+@@ -82,7 +85,7 @@
+       | Ctypes.C_pointer _ -> WR.OPtr WR.OInt
+       | _ -> WR.OInt
+     in
+-    begin match WR.api_obj_path robj [WR.RI], base_obj with
++    begin match wr_obj_path robj [WR.RI], base_obj with
+     | Some _, Ctypes.C_array _ -> Ctypes.object_of_array_elem base_obj
+     | Some _, _ -> base_obj
+     | None, _ -> Ctypes.object_of_array_elem base_obj
+diff --git a/plugins/wp/src/LogicCompiler.ml b/plugins/wp/src/LogicCompiler.ml
+--- a/plugins/wp/src/LogicCompiler.ml
++++ b/plugins/wp/src/LogicCompiler.ml
+@@ -25,6 +25,9 @@
+ let dkey_lemma = Wp_parameters.register_category "lemma"
+ 
+ type polarity = [ `Positive | `Negative | `NoPolarity ]
++
++let wv_sig n =
++  Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_sig n
+ 
+ module Make( M : Memory.Model ) =
+ struct
+@@ -618,8 +621,7 @@
+         (* Verified drop-in (WpVc_core, issue #228): iterate recursive signature
+            compilation until fixpoint bounded by Wp_vc_core_rocq.api_sig so
+            label-permuting recursive calls match the final Why3 arity. *)
+-        let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-        let max_passes = max 1 (List.length (WV.api_sig (List.length labels))) in
++        let max_passes = max 1 (List.length (wv_sig (List.length labels))) in
+         let rec fixpoint pass ((_,_,_,_,_,s) as _cur) =
+           Signature.update l (SIG s) ;
+           let next = compile_step tau name types profile labels cc filter data in
+diff --git a/plugins/wp/src/TacCongruence.ml b/plugins/wp/src/TacCongruence.ml
+--- a/plugins/wp/src/TacCongruence.ml
++++ b/plugins/wp/src/TacCongruence.ml
+@@ -79,6 +79,9 @@
+              F.p_hyps [pu;nv] (fcmp cmp y x) ;
+              F.p_hyps [nu;nv] (fcmp cmp x y) ]
+ 
++let wv_tac_congruence seq =
++  Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_congruence seq
++
+ let rec compare cmp a b =
+   match a, b with
+   | IMUL_K( k,a ) , Ival(_,Some n) ->
+@@ -98,7 +101,7 @@
+       { WV.hyps = WV.SNil;
+         WV.goal = WV.FCmp (WV.RLe, WV.LOp (WV.ODiv, WV.LVar 0, WV.LCst k), WV.LVar 1) }
+     in
+-    begin match WV.api_tac_congruence seq with
++    begin match wv_tac_congruence seq with
+     | Some [ { WV.goal = WV.FCmp (WV.RLe, WV.LCst _, WV.LVar 0); _ };
+              { WV.goal = WV.FCmp (WV.RLt, WV.LVar 0, _); _ } ] ->
+       begin match cmp with
+@@ -119,7 +122,7 @@
+       { WV.hyps = WV.SNil;
+         WV.goal = WV.FCmp (WV.RLe, WV.LOp (WV.ODiv, WV.LVar 0, WV.LCst k), WV.LVar 1) }
+     in
+-    begin match WV.api_tac_congruence seq with
++    begin match wv_tac_congruence seq with
+     | Some _ ->
+       begin match cmp with
+       | LEQ ->

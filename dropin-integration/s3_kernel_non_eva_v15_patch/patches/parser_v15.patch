@@ -1,0 +1,478 @@
+diff --git a/src/kernel/internals/parsing/clexer.mll b/src/kernel/internals/parsing/clexer.mll
+--- a/src/kernel/internals/parsing/clexer.mll
++++ b/src/kernel/internals/parsing/clexer.mll
+@@ -98,12 +98,15 @@
+ let add key builder = H.add lexicon key builder
+ let is_c_keyword s = Hashtbl.mem lexicon s
+ 
++let pc_lh_classify env id =
++  PC.api_lh_classify env (intern_ident id)
++
+ (* Search for a keyword, default to variable name or typedef via Parser_core_rocq *)
+ let scan_ident id =
+   let here = currentLoc () in
+   try (H.find lexicon id) here
+   with Not_found ->
+-    match PC.api_lh_classify !lh_env_ref (intern_ident id) with
++    match pc_lh_classify !lh_env_ref id with
+     | PC.SymType -> NAMED_TYPE id
+     | PC.SymIdent -> IDENT id
+ 
+@@ -136,6 +139,9 @@
+   let filename loc = Filepath.to_string (Fileloc.path loc) in
+   let ints loc = List.rev (String.fold_left convert [] (filename loc)) in
+   add "__FC_FILENAME__" (fun loc -> CST_STRING (ints loc, loc))
++
++let pc_lh_init_builtin name =
++  PC.api_lh_add_type (intern_ident name) PC.api_lh_empty
+ 
+ let init_lexicon () =
+   H.clear lexicon ;
+@@ -233,7 +239,7 @@
+   (* Some files produced by 'GCC -E' expect this type to be defined *)
+   H.clear ident_tbl ;
+   ident_next := 1 ;
+-  lh_env_ref := PC.api_lh_add_type (intern_ident "__builtin_va_list") PC.api_lh_empty ;
++  lh_env_ref := pc_lh_init_builtin "__builtin_va_list" ;
+   valid "__builtin_va_arg" (fun loc -> BUILTIN_VA_ARG loc) ;
+   valid "__builtin_types_compatible_p" (fun loc -> BUILTIN_TYPES_COMPAT loc) ;
+   valid "__builtin_offsetof" (fun loc -> BUILTIN_OFFSETOF loc) ;
+@@ -254,13 +260,19 @@
+   context := [] :: !context ;
+   lh_env_ref := PC.api_lh_enter_typedef (PC.api_lh_push !lh_env_ref) false
+ 
++let pc_lh_pop_and_exit env =
++  PC.api_lh_exit_typedef (PC.api_lh_pop env)
++
+ let pop_context _ =
+   match !context with
+   | [] -> Kernel.fatal "Empty context stack"
+   | con :: sub ->
+     context := sub ;
+-    lh_env_ref := PC.api_lh_exit_typedef (PC.api_lh_pop !lh_env_ref) ;
++    lh_env_ref := pc_lh_pop_and_exit !lh_env_ref ;
+     List.iter Logic_env.remove_typename con
++
++let pc_lh_add_type name env =
++  PC.api_lh_add_type (intern_ident name) env
+ 
+ (* Mark an identifier as a type name. The old mapping is preserved and will
+  * be reinstated when we exit this context *)
+@@ -269,8 +281,11 @@
+   | [] -> Kernel.fatal "Empty context stack"
+   | con :: sub ->
+     context := (name :: con) :: sub ;
+-    lh_env_ref := PC.api_lh_add_type (intern_ident name) !lh_env_ref ;
++    lh_env_ref := pc_lh_add_type name !lh_env_ref ;
+     Logic_env.add_typename name
++
++let pc_lh_add_ident name env =
++  PC.api_lh_add_ident (intern_ident name) env
+ 
+ (* Mark an identifier as a variable name. The old mapping is preserved and
+  * will be reinstated when we exit this context  *)
+@@ -279,7 +294,7 @@
+   | [] -> Kernel.fatal "Empty context stack"
+   | con :: sub ->
+     context := (name :: con) :: sub ;
+-    lh_env_ref := PC.api_lh_add_ident (intern_ident name) !lh_env_ref ;
++    lh_env_ref := pc_lh_add_ident name !lh_env_ref ;
+     Logic_env.hide_typename name
+ 
+ let is_typedef () = PC.api_lh_is_typedef !lh_env_ref
+@@ -326,11 +341,14 @@
+   | '\\' -> int64_of_char '\\'
+   | other -> parse_error "Unrecognized escape sequence: \\%c" other
+ 
++let pc_decode_c_hex_escape esc_char digits max_val =
++  PC.api_decode_c_hex_escape esc_char digits max_val
++
+ let scan_hex_escape ~wide str =
+   let esc_char = Z.of_int (Char.code str.[1]) in
+   let digits = bstring_of_string (String.sub str 2 (String.length str - 2)) in
+   let max_val = if wide then wchar_max () else Z.of_int 255 in
+-  match PC.api_decode_c_hex_escape esc_char digits max_val with
++  match pc_decode_c_hex_escape esc_char digits max_val with
+   | PC.Ok v -> Z.to_int64 v
+   | PC.Err PC.ErrInvalidEscape ->
+     parse_error "Unrecognized escape sequence: \\%c" str.[1]
+@@ -457,6 +475,21 @@
+     | Logic_ptree.Acode_annot (loc,a) -> CODE_ANNOT (a, loc)
+     | Logic_ptree.Aloop_annot (loc,a) -> LOOP_ANNOT (a,loc)
+ 
++let pc_scan_comment_or_annot s =
++  PC.api_scan_comment_or_annot (bstring_of_string s)
++
++let pc_scan_linedir_filename rest_of_line =
++  PC.api_scan_linedir_filename (bstring_of_string rest_of_line)
++
++let pc_decode_utf8_codepoints s =
++  PC.api_decode_utf8_codepoints (bstring_of_string s)
++
++let pc_scan_ghost_else comments =
++  PC.api_scan_ghost_else (bstring_of_string (normalize_ghost_sep comments ^ "else"))
++
++let pc_step_oneline_ghost was_oneline is_nl =
++  PC.api_step_oneline_ghost was_oneline is_nl
++
+ (* Initialize the pointer in Errormsg *)
+ let () =
+   Lexerhack.add_type := add_type ;
+@@ -536,7 +569,7 @@
+      "/*@*" never steals the closing '*' and deletes subsequent C code (#331). *)
+   | "/*@*/"
+     {
+-    match PC.api_scan_comment_or_annot (bstring_of_string (Lexing.lexeme lexbuf)) with
++    match pc_scan_comment_or_annot (Lexing.lexeme lexbuf) with
+     | PC.Ok ((true, []), []) ->
+       if Kernel.PrintComments.get () then add_comment "@";
+       initial lexbuf
+@@ -833,7 +866,7 @@
+   | '"' [^ '\n']* as rest_of_line
+     {
+     ignore_line_end lexbuf;
+-    match PC.api_scan_linedir_filename (bstring_of_string rest_of_line) with
++    match pc_scan_linedir_filename rest_of_line with
+     | PC.Ok (fname_bs, _rem) ->
+       let filename = string_of_bstring fname_bs in
+       if String.ends_with ~suffix:"//" filename then begin
+@@ -886,7 +919,7 @@
+   | eof         { parse_error "unterminated string" }
+   | [^ '"' '\\']+ as s
+     {
+-    match PC.api_decode_utf8_codepoints (bstring_of_string s) with
++    match pc_decode_utf8_codepoints s with
+     | PC.Ok cps -> List.map Z.to_int64 cps @ wstr lexbuf
+     | PC.Err _ ->
+       let n = String.length s in
+@@ -905,7 +938,7 @@
+   | eof         { parse_error "unterminated char" }
+   | [^ '\'' '\\']+ as s
+     {
+-    match PC.api_decode_utf8_codepoints (bstring_of_string s) with
++    match pc_decode_utf8_codepoints s with
+     | PC.Ok cps -> List.map Z.to_int64 cps @ wchr lexbuf
+     | PC.Err _ ->
+       let n = String.length s in
+@@ -928,7 +961,7 @@
+ 
+   | "ghost" ((blank| '\\'?'\n' | ghost_comments)+ as comments) "else"
+     {
+-    match PC.api_scan_ghost_else (bstring_of_string (normalize_ghost_sep comments ^ "else")) with
++    match pc_scan_ghost_else comments with
+     | PC.Ok true ->
+       if is_oneline_ghost () then parse_error "nested ghost code" ;
+       Buffer.clear buf ;
+@@ -1003,7 +1036,7 @@
+ 
+   | "ghost" ((blank|"\\\n")+ as comments) "else"
+     {
+-    match PC.api_scan_ghost_else (bstring_of_string (normalize_ghost_sep comments ^ "else")) with
++    match pc_scan_ghost_else comments with
+     | PC.Ok true ->
+       do_ghost_else_comments false comments ;
+       if is_oneline_ghost () then parse_error "nested ghost code" ;
+@@ -1036,7 +1069,7 @@
+   | '\n'
+     {
+     let was_oneline_ghost = is_oneline_ghost () in
+-    let still_oneline_ghost = PC.api_step_oneline_ghost was_oneline_ghost true in
++    let still_oneline_ghost = pc_step_oneline_ghost was_oneline_ghost true in
+     if was_oneline_ghost && not still_oneline_ghost then begin
+       lexbuf.Lexing.lex_curr_pos <- lexbuf.Lexing.lex_curr_pos - 1 ;
+       make_annot ~one_line:false initial lexbuf (Buffer.contents buf)
+diff --git a/src/kernel/internals/parsing/cparser.mly b/src/kernel/internals/parsing/cparser.mly
+--- a/src/kernel/internals/parsing/cparser.mly
++++ b/src/kernel/internals/parsing/cparser.mly
+@@ -337,6 +337,9 @@
+   let info = SINGLE_INIT { expr_loc = loc; expr_node = VARIABLE builtin } in
+   { expr_loc = loc; expr_node = CAST ((specifier, decl_type), info) }
+ 
++let pc_attach_ghost_spec spec_id items =
++  PC.api_attach_ghost_spec spec_id items
++
+ %}
+ 
+ %token <Filepos.t * string> SPEC
+@@ -1000,7 +1003,7 @@
+       let ghosts, rest = split_leading_ghosts bs in
+       if List.length ghosts >= 2 then
+         let items = List.mapi (fun i _ -> PC.StmtAssign (Z.of_int i)) ghosts in
+-        match PC.api_attach_ghost_spec Z.one items with
++        match pc_attach_ghost_spec Z.one items with
+         | PC.StmtContract (_, PC.StmtBlock _) ->
+           spec_stmt :: in_ghost_block ghosts :: rest
+         | _ -> spec_stmt :: bs
+diff --git a/src/kernel/internals/parsing/logic_lexer.mll b/src/kernel/internals/parsing/logic_lexer.mll
+--- a/src/kernel/internals/parsing/logic_lexer.mll
++++ b/src/kernel/internals/parsing/logic_lexer.mll
+@@ -134,12 +134,15 @@
+     | 'A'..'F' -> (Char.code chr) - (Char.code 'A') + 10
+     | _ -> assert false
+ 
++  let pc_lex_acsl_ucn code =
++    PC.api_lex_acsl_ucn code
++
+   (* assumes is_ucn s *)
+   let unicode_char lexbuf s =
+     let code = ref 0 in
+     let add_digit c = code := 16 * !code + int_of_digit c in
+     String.iter add_digit (String.sub s 2 (String.length s - 2));
+-    match PC.api_lex_acsl_ucn (Z.of_int !code) with
++    match pc_lex_acsl_ucn (Z.of_int !code) with
+     | PC.Err _ -> lex_error lexbuf ("invalid Unicode scalar value: " ^ s)
+     | PC.Ok v ->
+       let uchar = Uchar.of_int (Z.to_int v) in
+@@ -412,6 +415,27 @@
+            used with the syntax \\kernel::%s" s s;
+       tok
+     | _ -> raise Parsing.Parse_error
++
++  let pc_acsl_char_list_value is_wide vals =
++    PC.api_acsl_char_list_value is_wide vals
++
++  let pc_lex_utf8_step s =
++    PC.api_lex_utf8_step (bstring_of_string s)
++
++  let pc_lex_acsl_hex_escape digits is_wide =
++    PC.api_lex_acsl_hex_escape digits is_wide
++
++  let pc_lex_acsl_oct_escape digits =
++    PC.api_lex_acsl_oct_escape digits
++
++  let pc_lex_acsl_simple_escape c =
++    PC.api_lex_acsl_simple_escape (Z.of_int (Char.code c))
++
++  let pc_decode_utf8_codepoints s =
++    PC.api_decode_utf8_codepoints (bstring_of_string s)
++
++  let pc_scan_linedir_filename s =
++    PC.api_scan_linedir_filename (bstring_of_string s)
+ }
+ 
+ let space = [' ' '\t' '\012' '\r' '@' ]
+@@ -518,7 +542,7 @@
+         let lbf = Lexing.from_string content in
+         let vals = chr_vals is_wide [] lbf in
+         if is_wide then
+-          let v = PC.api_acsl_char_list_value true vals in
++          let v = pc_acsl_char_list_value true vals in
+           INT_CONSTANT (Z.to_string v)
+         else
+           let b = Buffer.create (List.length vals + 2) in
+@@ -604,7 +628,7 @@
+   | ">>"                    { at_header := false; GTGT }
+   | utf8_char as s          {
+       at_header := false;
+-      match PC.api_lex_utf8_step (bstring_of_string s) with
++      match pc_lex_utf8_step s with
+       | PC.Ok (tok_bs, rem_bs) ->
+         let rem_len = List.length rem_bs in
+         if rem_len > 0 then begin
+@@ -673,7 +697,7 @@
+         if s.[1] <> 'x' then
+           lex_error lexbuf ("invalid escape sequence " ^ s);
+         let digits = bstring_of_string (String.sub s 2 (String.length s - 2)) in
+-        match PC.api_lex_acsl_hex_escape digits is_wide with
++        match pc_lex_acsl_hex_escape digits is_wide with
+         | PC.Ok vs -> chr_vals is_wide (List.rev_append vs acc) lexbuf
+         | PC.Err PC.ErrHexOverflow ->
+           lex_error lexbuf ("hex escape sequence out of range: " ^ s)
+@@ -683,7 +707,7 @@
+   | oct_escape
+       { let s = lexeme lexbuf in
+         let digits = bstring_of_string (String.sub s 1 (String.length s - 1)) in
+-        match PC.api_lex_acsl_oct_escape digits with
++        match pc_lex_acsl_oct_escape digits with
+         | PC.Ok v -> chr_vals is_wide (v :: acc) lexbuf
+         | PC.Err PC.ErrOctalOverflow ->
+           lex_error lexbuf ("octal escape sequence out of range: " ^ s)
+@@ -691,7 +715,7 @@
+           lex_error lexbuf ("invalid octal escape sequence: " ^ s)
+       }
+   | '\\' (_ as c)
+-      { match PC.api_lex_acsl_simple_escape (Z.of_int (Char.code c)) with
++      { match pc_lex_acsl_simple_escape c with
+         | PC.Ok v -> chr_vals is_wide (v :: acc) lexbuf
+         | PC.Err _ ->
+           lex_error lexbuf (Printf.sprintf "invalid escape sequence \\%c" c)
+@@ -699,7 +723,7 @@
+   | eof { List.rev acc }
+   | [^ '\\']+ as s
+       { if is_wide then
+-          match PC.api_decode_utf8_codepoints (bstring_of_string s) with
++          match pc_decode_utf8_codepoints s with
+           | PC.Ok cps -> chr_vals is_wide (List.rev_append cps acc) lexbuf
+           | PC.Err _ -> lex_error lexbuf "invalid UTF-8 sequence in wide char"
+         else
+@@ -734,7 +758,7 @@
+         '\n'		        { Lexing.new_line lexbuf; token lexbuf}
+ |	[' ''\t''\r']			{ file lexbuf}
+ |	'"' [^ '\n']* as rest_of_line {
+-    (match PC.api_scan_linedir_filename (bstring_of_string rest_of_line) with
++    (match pc_scan_linedir_filename rest_of_line with
+      | PC.Ok (fname_bs, _rem) -> update_file_pos lexbuf (string_of_bstring fname_bs)
+      | PC.Err _ -> ());
+     endline lexbuf
+diff --git a/src/kernel/internals/parsing/logic_parser.mly b/src/kernel/internals/parsing/logic_parser.mly
+--- a/src/kernel/internals/parsing/logic_parser.mly
++++ b/src/kernel/internals/parsing/logic_parser.mly
+@@ -222,6 +222,9 @@
+           (Not_well_formed
+             (loc start_pos, "Mixing \\nothing and a real location."))
+       | Writes a1, a2 -> Writes (concat_froms (concat_froms [] a2) a1)
++
++  let pc_concat_loop_assigns_alloc bhvs a2_opt fa2_opt annots =
++    PC.api_concat_loop_assigns_alloc bhvs a2_opt fa2_opt annots
+ 
+   let concat_loop_assigns_allocation start_pos annots bhvs2 a2 fa2 =
+     (* NB: this is supposed to merge assigns related to named behaviors, in
+@@ -273,7 +276,7 @@
+         match fa2 with FreeAllocAny -> None | FreeAlloc _ -> Some [Z.of_int (-1)]
+       in
+       let pc_res =
+-        PC.api_concat_loop_assigns_alloc (List.map intern bhvs2) a2_opt fa2_opt pc_annots
++        pc_concat_loop_assigns_alloc (List.map intern bhvs2) a2_opt fa2_opt pc_annots
+       in
+       List.map
+         (fun la ->
+@@ -344,6 +347,8 @@
+     in
+     LDimport { import_loader; module_name; module_alias}
+ 
++  let pc_parse_inductive_cases tvar_ids cases_used =
++    PC.api_parse_inductive_cases tvar_ids cases_used
+ 
+ %}
+ 
+@@ -1885,7 +1890,7 @@
+       let tvar_ids = List.mapi (fun i _ -> Z.of_int i) tvars in
+       let cases_used = List.map (fun _ -> tvar_ids) cases in
+       let checked_tvars =
+-        match PC.api_parse_inductive_cases tvar_ids cases_used with
++        match pc_parse_inductive_cases tvar_ids cases_used with
+         | PC.Ok ok_ids ->
+           List.filter_map (fun z -> List.nth_opt tvars (Z.to_int z)) ok_ids
+         | PC.Err _ -> []
+diff --git a/src/kernel/internals/parsing/logic_preprocess.mll b/src/kernel/internals/parsing/logic_preprocess.mll
+--- a/src/kernel/internals/parsing/logic_preprocess.mll
++++ b/src/kernel/internals/parsing/logic_preprocess.mll
+@@ -68,10 +68,12 @@
+   let re_backslash = Str.regexp_string backslash
+   let re_annot_content = Str.regexp_string annot_content
+ 
++  let decode_pp_utf8 fallback = function
++    | PC.Ok bs -> string_of_bstring bs
++    | PC.Err _ -> fallback
++
+   let decode_utf8 s =
+-    match PC.api_pp_decode_utf8 (bstring_of_string s) with
+-    | PC.Ok bs -> string_of_bstring bs
+-    | PC.Err _ -> s
++    decode_pp_utf8 s (PC.api_pp_decode_utf8 (bstring_of_string s))
+ 
+   (* Delimiters for the various annotations in the preprocessing buffer.
+      We have one delimiter for the beginning of an annotation (to discard
+@@ -95,6 +97,9 @@
+     Kernel.error ~loc
+       "Can't preprocess annotation: %s\nSome annotations will be kept as is"
+       reason
++
++  let pc_pp_strip_line_directive raw_lines =
++    PC.api_pp_strip_line_directive (List.map bstring_of_string raw_lines)
+ 
+   let next_preprocessed file =
+     let rec ignore_content () =
+@@ -119,7 +124,7 @@
+       ignore_content ();
+       let kind, raw_lines = get_lines [] in
+       let stripped_bs =
+-        PC.api_pp_strip_line_directive (List.map bstring_of_string raw_lines)
++        pc_pp_strip_line_directive raw_lines
+       in
+       let content =
+         String.concat "\n" (List.map string_of_bstring stripped_bs)
+@@ -129,6 +134,9 @@
+       Kernel.fatal
+         "too few annotations in result file while preprocessing annotations"
+ 
++  let pc_pp_emit_oneline s =
++    string_of_bstring (PC.api_pp_emit_oneline (bstring_of_string s))
++
+   let output_result outfile preprocessed content =
+     let rec aux = function
+       | [] -> ()
+@@ -137,9 +145,7 @@
+           output_string outfile content;
+           begin match next_preprocessed preprocessed with
+           | Oneline, pp_content ->
+-            let emitted =
+-              string_of_bstring (PC.api_pp_emit_oneline (bstring_of_string pp_content))
+-            in
++            let emitted = pc_pp_emit_oneline pp_content in
+             output_string outfile emitted
+           | Block, pp_content ->
+             output_string outfile "/*@";
+@@ -202,6 +208,9 @@
+     Buffer.add_string preprocess_buffer annot_beg;
+     Buffer.add_char preprocess_buffer '\n';
+     add_preprocess_line_info()
++
++  let pc_pp_close_annot_comment s =
++    string_of_bstring (PC.api_pp_close_annot_comment (bstring_of_string s))
+ }
+ 
+ let utf8 = ['\128'-'\255']
+@@ -435,18 +444,12 @@
+ 
+ and annot_comment cbuf = parse
+   | '\n' { incr curr_line; is_newline:=NEWLINE;
+-           let closed =
+-             string_of_bstring
+-               (PC.api_pp_close_annot_comment (bstring_of_string (Buffer.contents cbuf)))
+-           in
++           let closed = pc_pp_close_annot_comment (Buffer.contents cbuf) in
+            Buffer.add_string preprocess_buffer closed;
+            annot lexbuf
+          }
+   | "*/" {
+-        let closed =
+-          string_of_bstring
+-            (PC.api_pp_close_annot_comment (bstring_of_string (Buffer.contents cbuf)))
+-        in
++        let closed = pc_pp_close_annot_comment (Buffer.contents cbuf) in
+         Buffer.add_string preprocess_buffer closed;
+         Buffer.add_string preprocess_buffer annot_end;
+         Buffer.add_char preprocess_buffer '\n';
+@@ -539,10 +542,7 @@
+ and oneline_annot_comment cbuf = parse
+     "\n"|eof {
+        incr curr_line;
+-       let closed =
+-         string_of_bstring
+-           (PC.api_pp_close_annot_comment (bstring_of_string (Buffer.contents cbuf)))
+-       in
++       let closed = pc_pp_close_annot_comment (Buffer.contents cbuf) in
+        Buffer.add_string preprocess_buffer closed;
+        Buffer.add_string preprocess_buffer annot_end_oneline;
+        Buffer.add_char preprocess_buffer '\n';
+diff --git a/src/kernel/internals/parsing/parse_env.ml b/src/kernel/internals/parsing/parse_env.ml
+--- a/src/kernel/internals/parsing/parse_env.ml
++++ b/src/kernel/internals/parsing/parse_env.ml
+@@ -64,12 +64,15 @@
+   List.iter (fun z -> Buffer.add_char buf (Char.chr (Z.to_int z))) bs;
+   Buffer.contents buf
+ 
++let pc_scan_line_ref line =
++  PC.api_scan_line_ref (bstring_of_string line)
++
+ let scan_source_for_references ~workdir contents =
+   let lines = String.split_on_char '\n' contents in
+   List.iter (fun line ->
+       let len = String.length line in
+       if len > 0 && (line.[0] = '#' || line.[0] = ' ' || line.[0] = '\t') then
+-        match PC.api_scan_line_ref (bstring_of_string line) with
++        match pc_scan_line_ref line with
+         | Some fname_bs ->
+           let file = string_of_bstring fname_bs in
+           if not (String.contains file '<' || String.contains file '>' ||

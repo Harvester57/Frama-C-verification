@@ -7,11 +7,12 @@
   "extracted_modules": [
    "Acsl_typing_core_rocq"
   ],
-  "files_naming_a_module": 4,
+  "files_naming_a_module": 5,
   "layers": [
    "cil_acsl_full_v8_patch",
    "glue_v10_patch",
-   "non_eva_patch"
+   "non_eva_patch",
+   "s3_kernel_non_eva_v15_patch"
   ]
  },
  "hook_tables": {
@@ -41,9 +42,9 @@
     "q_of_mant_exp"
    ],
    "classes": {
-    "A1": 1,
+    "A1": 4,
     "A2": 0,
-    "B": 3,
+    "B": 0,
     "C": 35,
     "D": 0,
     "unmeasured": 0
@@ -108,9 +109,9 @@
      "calls": {
       "analysis_default": 20
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_fsem": {
      "class": "C",
@@ -177,9 +178,9 @@
       "analysis_test_module": 47,
       "analysis_verified_domain": 8
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_pand": {
      "class": "C",
@@ -261,12 +262,12 @@
       "analysis_default": 40,
       "analysis_test_module": 1
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "type_ptr_sub"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_unify": {
      "class": "C",

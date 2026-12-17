@@ -7,11 +7,12 @@
   "extracted_modules": [
    "Cil_core_rocq"
   ],
-  "files_naming_a_module": 4,
+  "files_naming_a_module": 5,
   "layers": [
    "cil_acsl_full_v8_patch",
    "glue_v10_patch",
-   "non_eva_patch"
+   "non_eva_patch",
+   "s3_kernel_non_eva_v15_patch"
   ]
  },
  "hook_tables": {
@@ -49,9 +50,9 @@
     "subst"
    ],
    "classes": {
-    "A1": 1,
+    "A1": 7,
     "A2": 0,
-    "B": 6,
+    "B": 0,
     "C": 29,
     "D": 0,
     "unmeasured": 0
@@ -107,9 +108,9 @@
      "calls": {
       "analysis_test_module": 10
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_double_to_int": {
      "class": "C",
@@ -145,12 +146,12 @@
      "calls": {
       "analysis_default": 12
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "get_at"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_hex_double_bits": {
      "class": "C",
@@ -163,9 +164,9 @@
       "analysis_test_module": 41,
       "analysis_verified_domain": 8
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_ik_align": {
      "class": "C",
@@ -201,12 +202,12 @@
      "calls": {
       "analysis_default": 6
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "initialize"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_integer_promotion": {
      "class": "C",
@@ -227,9 +228,9 @@
      "calls": {
       "analysis_default": 8
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_need_cast": {
      "class": "C",
@@ -250,13 +251,13 @@
      "calls": {
       "analysis_default": 3
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "sizeof_array"
      ],
-     "reason": "hand_written_beside",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_struct_align": {
      "class": "C",
