@@ -35,6 +35,7 @@ NO_STEP = {
     "unified_patch": "v4_patch",
     "wp_rte_ks_v12_patch": "kernel_v11_patch",
     "s1_abstract_interp_v13_patch": "kernel_v11_patch",
+    "s2_eva_domains_v14_patch": "kernel_v11_patch",
 }
 
 RULES = """\

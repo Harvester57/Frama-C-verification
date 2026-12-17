@@ -36,9 +36,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 6,
+    "A1": 8,
     "A2": 26,
-    "B": 2,
+    "B": 0,
     "C": 4,
     "D": 0,
     "unmeasured": 4
@@ -454,25 +454,25 @@
      "calls": {
       "analysis_default": 231
      },
-     "class": "B",
+     "class": "A1",
      "copies": {
       "frama_c_verified_eva_cores": "C",
-      "frama_c_verified_eva_v10_cores": "B"
+      "frama_c_verified_eva_v10_cores": "A1"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "itv_of_list": {
      "calls": {
       "analysis_default": 231
      },
-     "class": "B",
+     "class": "A1",
      "copies": {
       "frama_c_verified_eva_cores": "C",
-      "frama_c_verified_eva_v10_cores": "B"
+      "frama_c_verified_eva_v10_cores": "A1"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "rewrap_integer": {
      "calls": {

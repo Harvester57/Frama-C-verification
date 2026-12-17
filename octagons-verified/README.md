@@ -12,7 +12,7 @@
 > - Float bounds are double-precision intervals; there is no single-precision case. (`oct_val` in [`OctTypes.v`](./rocq/OctTypes.v))
 > - Each expression node carries an optional abstract value supplied by the caller. (`oct_cexp` in [`OctCexp.v`](./rocq/OctCexp.v))
 >
-> **Operations:** `40` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `14` class A2, `19` class B, `2` class C; `5` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `2` of the operations that analyses call received the same arguments in every counted call.
+> **Operations:** `40` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `33` class A2, `2` class C; `5` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `2` of the operations that analyses call received the same arguments in every counted call.
 >
 > **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

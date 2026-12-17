@@ -30,9 +30,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 1,
-    "A2": 16,
-    "B": 8,
+    "A1": 2,
+    "A2": 23,
+    "B": 0,
     "C": 11,
     "D": 0,
     "unmeasured": 6
@@ -57,17 +57,17 @@
      "calls": {
       "analysis_verified_domain": 302
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_join_auto_target": {
      "calls": {
       "analysis_verified_domain": 12
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_memexec_extend_bases": {
      "calls": {
@@ -75,25 +75,25 @@
       "analysis_test_module": 1076,
       "analysis_verified_domain": 813
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_mt_acsl_taint_hc": {
      "calls": {
       "analysis_verified_domain": 104
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mt_all_assumes": {
      "calls": {
       "analysis_verified_domain": 3347
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mt_apply_auto_taint_hc": {
      "calls": {
@@ -266,9 +266,9 @@
      "calls": {
       "analysis_verified_domain": 107
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ss_elements": {
      "class": "C",
@@ -302,11 +302,11 @@
     },
     "api_tz_add_hc": {
      "calls": {
-      "analysis_verified_domain": 2462
+      "analysis_verified_domain": 2446
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_tz_to_list": {
      "class": "C",
@@ -335,11 +335,11 @@
     },
     "insert_itv": {
      "calls": {
-      "analysis_verified_domain": 3463
+      "analysis_verified_domain": 3447
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     }
    },
    "single_input": 0,

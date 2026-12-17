@@ -25,6 +25,15 @@ Layer 19 consists of:
 
 See [`./TCB_AUDIT.md`](./TCB_AUDIT.md) for provenance, hygiene guarantees, refactored adapter helpers, and explicit remaining adapter boundaries.
 
+## Validation Summary
+
+- **Offline Fork Sync, Manifest Audit, Assessment, Ptests, Saveload, Wiring Audit, Live Coverage, and Ratchet** (recorded in [`./s2_eva_domains_v14_report.json`](./s2_eva_domains_v14_report.json)):
+  - Offline fork sync (`wire/s2-eva-domains-v14` at `2adc0e49c9`) and `audit_manifest.py`: `PASS` (`49` cores, `142` SHA-256 checksums, `364/364` patched upstream files, `0` hygiene/CRLF issues, `render_readme.py --check` current).
+  - Verified Eva domain harnesses: `8/8` built-in domains registered, Track 1 `90/90` + Engine `32/32`, simultaneous 8-domain full-stack `109/109` (`0` crashes), Drop-In v10 Native Eva Tail `12/12` defects + `12/12` controls + `1/1` smoke (`0` crashes).
+  - Upstream `ptests` (`72` suites, `3,317` cases): `PASS` (`3,045` identical, `129` soundness fixes, `113` precision diffs, `30` known unattributed, `0` unexpected; `143.1s`).
+  - `tests/saveload` marshaling gate: `23/23` identical (`0` unexpected).
+  - `wiring_audit.py fixtures` + `wiring_audit.py fork` + `coverage_run.py` + `live_coverage.py --import` + `build_ledger.py` + `ratchet.py --check --base-ref main`: `PASS` (`0` flagged sites, `0` blocking flags, `0` regressions, `0` Class D, `0` stale stages; S2 subtotal `18 A1 / 224 A2 / 0 B / 45 C`; repository Class A `550 -> 624` = `400 A1 + 224 A2`).
+
 ## Usage
 
 Apply both upstream sub-patches on top of a Layer 1..18 Frama-C tree:

@@ -27,8 +27,8 @@
    "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 20,
-    "B": 7,
+    "A2": 27,
+    "B": 0,
     "C": 3,
     "D": 0,
     "unmeasured": 4
@@ -82,9 +82,9 @@
      "calls": {
       "analysis_verified_domain": 56
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_expr_fkind": {
      "calls": {
@@ -122,9 +122,9 @@
      "calls": {
       "analysis_verified_domain": 2378
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_is_included_hc": {
      "calls": {
@@ -170,9 +170,9 @@
      "calls": {
       "analysis_verified_domain": 2587
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_lower_clval": {
      "calls": {
@@ -212,9 +212,9 @@
      "calls": {
       "analysis_verified_domain": 2050
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_top": {
      "class": "unmeasured",
@@ -249,7 +249,7 @@
     },
     "api_zone_of_bit_entries": {
      "calls": {
-      "analysis_verified_domain": 1517
+      "analysis_verified_domain": 1520
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -264,9 +264,9 @@
      "calls": {
       "analysis_verified_domain": 121
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bkt_eqb": {
      "calls": {
@@ -288,17 +288,17 @@
      "calls": {
       "analysis_verified_domain": 4728
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "3 of 3 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "zone_eqb": {
      "calls": {
       "analysis_verified_domain": 113
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     }
    },
    "single_input": 0,

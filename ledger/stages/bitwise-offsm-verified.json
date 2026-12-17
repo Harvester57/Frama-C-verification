@@ -37,9 +37,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 2,
-    "A2": 20,
-    "B": 15,
+    "A1": 8,
+    "A2": 29,
+    "B": 0,
     "C": 10,
     "D": 0,
     "unmeasured": 8
@@ -134,13 +134,13 @@
      "calls": {
       "analysis_default": 224
      },
-     "class": "B",
+     "class": "A1",
      "copies": {
       "frama_c_verified_eva_cores": "C",
-      "frama_c_verified_eva_v10_cores": "B"
+      "frama_c_verified_eva_v10_cores": "A1"
      },
-     "reason": "hand_written_beside",
-     "why": "2 of 3 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_is_included": {
      "calls": {
@@ -182,13 +182,13 @@
      "calls": {
       "analysis_default": 224
      },
-     "class": "B",
+     "class": "A1",
      "copies": {
       "frama_c_verified_eva_cores": "C",
-      "frama_c_verified_eva_v10_cores": "B"
+      "frama_c_verified_eva_v10_cores": "A1"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_top": {
      "class": "unmeasured",
@@ -263,61 +263,61 @@
      "calls": {
       "analysis_verified_domain": 80
      },
-     "class": "B",
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cexp_reduced_binop_prep": {
      "calls": {
       "analysis_verified_domain": 80
      },
-     "class": "B",
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cexp_reduced_cast_finish": {
      "calls": {
       "analysis_verified_domain": 153
      },
-     "class": "B",
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cexp_reduced_unop_plan": {
      "calls": {
       "analysis_verified_domain": 7
      },
-     "class": "B",
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cexp_rewrap_integer": {
      "calls": {
       "analysis_verified_domain": 769
      },
-     "class": "B",
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_cexp_store_loc_hc": {
      "calls": {
@@ -333,7 +333,7 @@
     },
     "bw_cmp_offsm": {
      "calls": {
-      "analysis_verified_domain": 254
+      "analysis_verified_domain": 253
      },
      "class": "A2",
      "copies": {
@@ -347,13 +347,13 @@
      "calls": {
       "analysis_verified_domain": 4968
      },
-     "class": "B",
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "bw_enter_scope_hc": {
      "calls": {
@@ -464,13 +464,13 @@
      "calls": {
       "analysis_verified_domain": 14
      },
-     "class": "B",
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "flt32_to_bits": {
      "class": "C",
@@ -485,13 +485,13 @@
      "calls": {
       "analysis_verified_domain": 14
      },
-     "class": "B",
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "flt64_to_bits": {
      "class": "C",
@@ -506,13 +506,13 @@
      "calls": {
       "analysis_default": 54
      },
-     "class": "B",
+     "class": "A1",
      "copies": {
       "frama_c_verified_eva_cores": "C",
-      "frama_c_verified_eva_v10_cores": "B"
+      "frama_c_verified_eva_v10_cores": "A1"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "mk_v_int": {
      "calls": {
@@ -539,25 +539,25 @@
      "calls": {
       "analysis_default": 4
      },
-     "class": "B",
+     "class": "A1",
      "copies": {
       "frama_c_verified_eva_cores": "C",
-      "frama_c_verified_eva_v10_cores": "B"
+      "frama_c_verified_eva_v10_cores": "A1"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "ov_map2": {
      "calls": {
       "analysis_default": 4
      },
-     "class": "B",
+     "class": "A1",
      "copies": {
       "frama_c_verified_eva_cores": "C",
-      "frama_c_verified_eva_v10_cores": "B"
+      "frama_c_verified_eva_v10_cores": "A1"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "ov_sign_bit": {
      "class": "C",
@@ -581,13 +581,13 @@
      "calls": {
       "analysis_verified_domain": 1583
      },
-     "class": "B",
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "B",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "ps_empty": {
      "class": "unmeasured",
@@ -659,13 +659,13 @@
      "calls": {
       "analysis_default": 28
      },
-     "class": "B",
+     "class": "A1",
      "copies": {
       "frama_c_verified_eva_cores": "C",
-      "frama_c_verified_eva_v10_cores": "B"
+      "frama_c_verified_eva_v10_cores": "A1"
      },
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "vou_top": {
      "class": "unmeasured",
