@@ -303,7 +303,27 @@ let export_assign_or_vstore (lv : lval) (rhs_j : J.t) : J.t list =
         ("rhs", rhs_j); ("type", export_type lv_ty);
       ] ]
   else
-    [ `Assoc [ ("kind", str "assign"); ("lhs", lval_j); ("rhs", rhs_j) ] ]
+    match lv with
+    | (Var vi, NoOffset) when is_cil_temp vi ->
+      [ `Assoc [ ("kind", str "set_temp"); ("dst", str vi.vname); ("dst_vid", int_j vi.vid); ("rhs", rhs_j) ] ]
+    | _ ->
+      [ `Assoc [ ("kind", str "assign"); ("lhs", lval_j); ("rhs", rhs_j) ] ]
+
+let export_set_lval (lv : lval) (e : exp) : J.t list =
+  if lval_is_volatile lv then export_assign_or_vstore lv (export_exp e)
+  else
+    match lv with
+    | (Var vi, NoOffset) when is_cil_temp vi ->
+      (match e.enode with
+       | Lval rlv when lval_is_volatile rlv ->
+         let rty = Cil.typeOfLval rlv in
+         [ `Assoc [
+             ("kind", str "volatile_load"); ("dst", str vi.vname); ("dst_vid", int_j vi.vid);
+             ("addr", mk_addrof_json (export_lval_as_expr rlv) rty); ("type", export_type rty);
+           ] ]
+       | _ ->
+         [ `Assoc [ ("kind", str "set_temp"); ("dst", str vi.vname); ("dst_vid", int_j vi.vid); ("rhs", export_exp e) ] ])
+    | _ -> export_assign_or_vstore lv (export_exp e)
 
 let mk_call_json ret_j fn_j args =
   [ `Assoc [ ("kind", str "call"); ("ret", ret_j); ("fn", fn_j); ("args", `List (List.map export_exp args)) ] ]
@@ -331,7 +351,7 @@ let zero_expr_of_scalar_type (ty : typ) : J.t option =
   | _ -> None
 
 let rec export_local_init (vi : varinfo) (off : offset) = function
-  | SingleInit e -> export_assign_or_vstore (Var vi, off) (export_exp e)
+  | SingleInit e -> export_set_lval (Var vi, off) e
   | CompoundInit (cty, items) ->
     (match (Ast_types.C.unroll cty).tnode with
      | TArray (et, Some len_e) ->
@@ -371,22 +391,7 @@ let rec export_local_init (vi : varinfo) (off : offset) = function
        ) items)
 
 let export_instr = function
-  | Set (lv, e, _) ->
-    let rhs_j = export_exp e in
-    if lval_is_volatile lv then export_assign_or_vstore lv rhs_j
-    else
-      (match lv with
-       | (Var vi, NoOffset) when is_cil_temp vi ->
-         (match e.enode with
-          | Lval rlv when lval_is_volatile rlv ->
-            let rty = Cil.typeOfLval rlv in
-            [ `Assoc [
-                ("kind", str "volatile_load"); ("dst", str vi.vname); ("dst_vid", int_j vi.vid);
-                ("addr", mk_addrof_json (export_lval_as_expr rlv) rty); ("type", export_type rty);
-              ] ]
-          | _ ->
-            [ `Assoc [ ("kind", str "set_temp"); ("dst", str vi.vname); ("dst_vid", int_j vi.vid); ("rhs", rhs_j) ] ])
-       | _ -> export_assign_or_vstore lv rhs_j)
+  | Set (lv, e, _) -> export_set_lval lv e
   | Call (ret_opt, fn_host, args, _) ->
     let ret_j =
       match ret_opt with
@@ -410,26 +415,56 @@ let stmt_is_effectful_call (s : stmt) : bool =
   | Instr (Local_init (_, ConsInit (fn_vi, _, _), _)) -> not (Hashtbl.mem pure_fns fn_vi.vname)
   | _ -> false
 
-let rec offset_field_tag = function
-  | NoOffset -> ""
-  | Field (fi, rest) -> "." ^ fi.fname ^ offset_field_tag rest
-  | Index (_, rest) -> "[]" ^ offset_field_tag rest
+type off_seg =
+  | FStruct of int * string
+  | FUnion of int
+  | IConst of Z.t
+  | IAny
 
-let non_temp_lvals (lvs : lval list) : string list =
-  List.filter_map (function
-    | (Var vi, off) when not (is_cil_temp vi) ->
-      (match off with
-       | Field (fi, _) -> Some (vi.vname ^ "." ^ fi.fname)
-       | _ -> Some vi.vname)
-    | (Mem _, Field (fi, rest)) -> Some ("<mem>." ^ fi.fname ^ offset_field_tag rest)
-    | (Mem _, _) -> Some "<mem>"
-    | _ -> None
+type lval_tag =
+  | LVVar of int * off_seg list
+  | LVMem of int option * off_seg list
+
+let rec offset_segs = function
+  | NoOffset -> []
+  | Field (fi, rest) ->
+    let seg = if fi.fcomp.cstruct then FStruct (fi.fcomp.ckey, fi.fname) else FUnion fi.fcomp.ckey in
+    seg :: offset_segs rest
+  | Index (e, rest) ->
+    let seg = match Cil.constFoldToInt e with Some k -> IConst k | None -> IAny in
+    seg :: offset_segs rest
+
+let rec segs_disjoint (a : off_seg list) (b : off_seg list) : bool =
+  match a, b with
+  | FStruct (c1, f1) :: _, FStruct (c2, f2) :: _ when c1 = c2 && f1 <> f2 -> true
+  | IConst k1 :: _, IConst k2 :: _ when not (Z.equal k1 k2) -> true
+  | x :: xs, y :: ys when x = y -> segs_disjoint xs ys
+  | _ -> false
+
+let non_temp_lvals ?(skip_array_addr = false) (lvs : lval list) : lval_tag list =
+  List.filter_map (fun lv ->
+    if skip_array_addr &&
+       (match (Ast_types.C.unroll (Cil.typeOfLval lv)).tnode with TArray _ -> true | _ -> false)
+    then None
+    else
+      match lv with
+      | (Var vi, off) when not (is_cil_temp vi) -> Some (LVVar (vi.vid, offset_segs off))
+      | (Mem e, off) ->
+        let base_vid =
+          match e.enode with
+          | Lval (Var p, NoOffset) -> Some p.vid
+          | _ -> None
+        in
+        Some (LVMem (base_vid, offset_segs off))
+      | _ -> None
   ) lvs
 
-let lval_tag_conflicts (a : string) (b : string) : bool =
-  a = b ||
-  (a = "<mem>" && String.starts_with ~prefix:"<mem>" b) ||
-  (b = "<mem>" && String.starts_with ~prefix:"<mem>" a)
+let lval_tag_conflicts (a : lval_tag) (b : lval_tag) : bool =
+  match a, b with
+  | LVVar (v1, p1), LVVar (v2, p2) -> v1 = v2 && not (segs_disjoint p1 p2)
+  | LVMem (Some b1, p1), LVMem (Some b2, p2) when b1 = b2 -> not (segs_disjoint p1 p2)
+  | LVMem _, LVMem _ -> true
+  | LVVar _, LVMem _ | LVMem _, LVVar _ -> false
 
 let rec exp_temp_names (e : exp) : string list =
   match e.enode with
@@ -469,7 +504,7 @@ let has_unsequenced_conflict items : bool =
   else
     (* C99 6.5p2 / CIL UnspecifiedSequence conflict check (write-write or non-dependent write-read). *)
     let indexed = List.mapi (fun idx (st, _, writes, reads, _) ->
-      (idx, st, non_temp_lvals writes, non_temp_lvals reads,
+      (idx, st, non_temp_lvals writes, non_temp_lvals ~skip_array_addr:true reads,
        stmt_produced_temps st, stmt_read_temps st)
     ) items in
     List.exists (fun (i, _, wi, _, _, tri) ->
@@ -1300,29 +1335,51 @@ let export_all (out_path : string) =
   and mark_exp (e : exp) =
     match e.enode with
     | Lval (h, off) | AddrOf (h, off) | StartOf (h, off) ->
-      (match h with Mem e1 -> mark_exp e1 | Var _ -> ());
+      (match h with
+       | Mem e1 ->
+         mark_exp e1;
+         (match (Ast_types.C.unroll (Cil.typeOf e1)).tnode with
+          | TPtr pt | TArray (pt, _) -> mark_value_type pt
+          | _ -> ())
+       | Var vi -> mark_value_type vi.vtype);
       mark_offset off
-    | UnOp (_, e1, _) | CastE (_, e1) -> mark_exp e1
+    | UnOp (_, e1, _) -> mark_exp e1
+    | CastE (t, e1) -> mark_value_type t; mark_exp e1
     | BinOp (_, e1, e2, _) -> mark_exp e1; mark_exp e2
     | SizeOf t | AlignOf (t, _) -> mark_value_type t
     | SizeOfE e1 | AlignOfE (e1, _) -> mark_value_type (Cil.typeOf e1)
     | _ -> ()
   in
+  let rec mark_init = function
+    | SingleInit e -> mark_exp e
+    | CompoundInit (_, xs) -> List.iter (fun (o, si) -> mark_offset o; mark_init si) xs
+  in
   let rec mark_stmt (s : stmt) =
     match s.skind with
     | Instr (Set ((h, off), e, _)) ->
-      (match h with Mem e1 -> mark_exp e1 | Var _ -> ());
+      (match h with
+       | Mem e1 ->
+         mark_exp e1;
+         (match (Ast_types.C.unroll (Cil.typeOf e1)).tnode with
+          | TPtr pt | TArray (pt, _) -> mark_value_type pt
+          | _ -> ())
+       | Var vi -> mark_value_type vi.vtype);
       mark_offset off; mark_exp e
     | Instr (Call (ret_opt, h, args, _)) ->
-      (match ret_opt with Some (Mem e1, off) -> mark_exp e1; mark_offset off | Some (_, off) -> mark_offset off | None -> ());
+      (match ret_opt with
+       | Some (Mem e1, off) ->
+         mark_exp e1;
+         (match (Ast_types.C.unroll (Cil.typeOf e1)).tnode with
+          | TPtr pt | TArray (pt, _) -> mark_value_type pt
+          | _ -> ());
+         mark_offset off
+       | Some (Var vi, off) -> mark_value_type vi.vtype; mark_offset off
+       | None -> ());
       (match h with Mem e1 -> mark_exp e1 | Var _ -> ());
       List.iter mark_exp args
     | Instr (Local_init (vi, AssignInit init, _)) ->
       mark_value_type vi.vtype;
-      let rec mi = function
-        | SingleInit e -> mark_exp e
-        | CompoundInit (_, xs) -> List.iter (fun (o, si) -> mark_offset o; mi si) xs
-      in mi init
+      mark_init init
     | Instr (Local_init (vi, ConsInit (_, args, _), _)) ->
       mark_value_type vi.vtype; List.iter mark_exp args
     | Return (Some e, _) -> mark_exp e
@@ -1333,15 +1390,19 @@ let export_all (out_path : string) =
     | _ -> ()
   in
   List.iter (function
-    | GCompTag (ci, loc) when is_user_loc loc -> mark_value_type (mk_typ (TComp ci))
-    | GVar (vi, _, loc) when is_user_loc loc -> mark_value_type vi.vtype
+    | GVar (vi, init_info, loc) when is_user_loc loc ->
+      mark_value_type vi.vtype;
+      (match init_info.init with Some (CInit ci) -> mark_init ci | _ -> ())
     | GFun (fd, loc) when is_user_loc loc ->
+      (match (Ast_types.C.unroll fd.svar.vtype).tnode with
+       | TFun (rt, _, _) -> mark_value_type rt
+       | _ -> ());
       List.iter (fun vi -> mark_value_type vi.vtype) (fd.sformals @ fd.slocals);
       List.iter mark_stmt fd.sbody.bstmts
     | _ -> ()
   ) file.globals;
   List.iter (function
-    | GCompTag (ci, loc) when is_user_loc loc || Hashtbl.mem referenced_ckeys ci.ckey ->
+    | GCompTag (ci, _) when Hashtbl.mem referenced_ckeys ci.ckey ->
       check_no_abi_attrs ("composite " ^ ci.cname) ci.cattr;
       let comp_ty = mk_typ (TComp ci) in
       let fields =

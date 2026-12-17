@@ -2016,10 +2016,61 @@ let parse_file ?(ptr64 = true) ?(char_signed = true) (src : string) : cl_prog =
       else (Hashtbl.replace seen_ext ex.ce_name (); true)
     ) (List.rev !(st.extern_list))
   in
+  let referenced_comps : (string, unit) Hashtbl.t = Hashtbl.create 16 in
+  let rec mark_cl_value_type = function
+    | TStruct (nm, _) | TUnion (nm, _) ->
+      if not (Hashtbl.mem referenced_comps nm) then begin
+        Hashtbl.replace referenced_comps nm ();
+        match Hashtbl.find_opt st.comps nm with
+        | Some comp -> List.iter (fun f -> mark_cl_value_type f.cf_type) comp.cc_fields
+        | None -> ()
+      end
+    | TArray (et, _, _) -> mark_cl_value_type et
+    | _ -> ()
+  in
+  let rec mark_cl_expr = function
+    | EConstInt (_, t) | EConstLong (_, t) | EConstFloat32 (_, t) | EConstFloat64 (_, t)
+    | EVar (_, t) | ETemp (_, t) -> mark_cl_value_type t
+    | EDeref (e1, t) -> mark_cl_expr e1; mark_cl_value_type t
+    | EAddrof (e1, t) -> mark_cl_expr e1; mark_cl_value_type t
+    | EUnop (_, e1, t) -> mark_cl_expr e1; mark_cl_value_type t
+    | EBinop (_, e1, e2, t) -> mark_cl_expr e1; mark_cl_expr e2; mark_cl_value_type t
+    | ECast (e1, t) -> mark_cl_expr e1; mark_cl_value_type t
+    | EField (base, _, t) ->
+      mark_cl_expr base;
+      mark_cl_value_type t
+    | ESizeof (a, t) | EAlignof (a, t) -> mark_cl_value_type a; mark_cl_value_type t
+  in
+  let rec mark_cl_stmt = function
+    | SSkip | SBreak | SContinue | SReturn None | SAsm _ | SGoto _ -> ()
+    | SAssign (l, r) -> mark_cl_expr l; mark_cl_expr r
+    | SSet (_, r) -> mark_cl_expr r
+    | SCall (_, fn, args) -> mark_cl_expr fn; List.iter mark_cl_expr args
+    | SVolatileLoad (_, a, t) -> mark_cl_expr a; mark_cl_value_type t
+    | SVolatileStore (a, r, t) -> mark_cl_expr a; mark_cl_expr r; mark_cl_value_type t
+    | SSeq (a, b) -> mark_cl_stmt a; mark_cl_stmt b
+    | SIf (c, t, e) -> mark_cl_expr c; mark_cl_stmt t; mark_cl_stmt e
+    | SLoop (b, inc) -> mark_cl_stmt b; mark_cl_stmt inc
+    | SSwitch (e, cs) -> mark_cl_expr e; List.iter (fun (_, b) -> mark_cl_stmt b) cs
+    | SReturn (Some e) -> mark_cl_expr e
+  in
+  let globals_rev = List.rev !(st.global_list) in
+  let fns_rev = List.rev !(st.fn_list) in
+  List.iter (fun g -> mark_cl_value_type g.cg_type) globals_rev;
+  List.iter (fun f ->
+    mark_cl_value_type f.fn_return;
+    List.iter (fun (_, ty) -> mark_cl_value_type ty) f.fn_params;
+    List.iter (fun (_, ty) -> mark_cl_value_type ty) f.fn_vars;
+    List.iter (fun (_, ty) -> mark_cl_value_type ty) f.fn_temps;
+    mark_cl_stmt f.fn_body
+  ) fns_rev;
+  let comps_used =
+    List.filter (fun c -> Hashtbl.mem referenced_comps c.cc_name) (List.rev !(st.comp_order))
+  in
   let prog = {
-    pr_composites = List.rev !(st.comp_order);
-    pr_globals = List.rev !(st.global_list);
-    pr_functions = List.rev !(st.fn_list);
+    pr_composites = comps_used;
+    pr_globals = globals_rev;
+    pr_functions = fns_rev;
     pr_externs = externs;
   } in
   verify_prog_completeness st prog;

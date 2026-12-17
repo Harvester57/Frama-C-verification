@@ -554,6 +554,22 @@ def parse_validator_verdict(
     return verdict
 
 
+_ANALYSIS_ONLY_FRAMAC_FLAGS: frozenset[str] = frozenset({"-from-verify-assigns", "-deps", "-calldeps"})
+
+
+def _framac_enum_flags(framac_extra: list[str]) -> list[str]:
+    """Align Frama-C enum representation with CompCert 3.18 int enums unless overridden."""
+    for tok in framac_extra:
+        if tok == "-enums" or tok.startswith("-enums="):
+            return []
+    return ["-enums", "int"]
+
+
+def _framac_parse_only_extra(framac_extra: list[str]) -> list[str]:
+    """Drop analysis-only flags (e.g. -from-verify-assigns) during per-TU parse-only export."""
+    return [tok for tok in framac_extra if tok not in _ANALYSIS_ONLY_FRAMAC_FLAGS]
+
+
 def run_framac_ub_gate(
     *,
     framac_bin: str,
@@ -570,6 +586,7 @@ def run_framac_ub_gate(
         framac_bin,
         "-machdep",
         machdep,
+        *_framac_enum_flags(args.framac_extra),
         "-rte",
         "-eva",
         "-eva-slevel",
@@ -639,6 +656,7 @@ def run_framac_parse_only_gate(
         framac_bin,
         "-machdep",
         machdep,
+        *_framac_enum_flags(args.framac_extra),
         *args.framac_extra,
         "-load-module",
         str(exporter_cmxs),
@@ -975,7 +993,16 @@ def main(argv: list[str] | None = None) -> int:
                 fc_env = os.environ.copy()
                 fc_env["FC_CERTC_EXPORT_JSON"] = str(tu_cil_json)
                 fc_tu_res = run_cmd(
-                    [framac_bin, "-machdep", machdep, *args.framac_extra, "-load-module", str(exporter_cmxs), str(ip)],
+                    [
+                        framac_bin,
+                        "-machdep",
+                        machdep,
+                        *_framac_enum_flags(args.framac_extra),
+                        *_framac_parse_only_extra(args.framac_extra),
+                        "-load-module",
+                        str(exporter_cmxs),
+                        str(ip),
+                    ],
                     cwd=tu_dir,
                     env=fc_env,
                     timeout=args.timeout,

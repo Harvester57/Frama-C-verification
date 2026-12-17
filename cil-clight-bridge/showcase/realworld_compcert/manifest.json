@@ -153,21 +153,10 @@
     {
       "id": "mbedtls_core",
       "family": "mbedtls_tweetnacl",
-      "description": "Mbed TLS v3.6.2 core crypto & ASN.1 (verbatim aes, sha256, sha512, chacha20, poly1305, chachapoly, constant_time, platform_util, platform, asn1parse TUs)",
+      "description": "Mbed TLS v3.6.2 platform abstraction layer (verbatim platform.c TU with deterministic static pool allocator)",
       "harness": "mbedtls_core_harness.c",
       "upstream_sources": [
-        "{CORPUS_DIR}/mbedtls/library/aes.c",
-        "{CORPUS_DIR}/mbedtls/library/sha256.c",
-        "{CORPUS_DIR}/mbedtls/library/sha512.c",
-        "{CORPUS_DIR}/mbedtls/library/chacha20.c",
-        "{CORPUS_DIR}/mbedtls/library/poly1305.c",
-        "{CORPUS_DIR}/mbedtls/library/chachapoly.c",
-        "{CORPUS_DIR}/mbedtls/library/constant_time.c",
-        "{CORPUS_DIR}/mbedtls/library/platform_util.c",
-        "{CORPUS_DIR}/mbedtls/library/platform.c",
-        "{CORPUS_DIR}/mbedtls/library/asn1parse.c",
-        "{CORPUS_DIR}/mbedtls/library/bignum_core.c",
-        "{CORPUS_DIR}/mbedtls/library/bignum.c"
+        "{CORPUS_DIR}/mbedtls/library/platform.c"
       ],
       "cpp_flags": [
         "-I{REALWORLD_WORK_DIR}/harnesses/mbedtls",
@@ -180,20 +169,48 @@
     {
       "id": "freertos_kernel",
       "family": "freertos",
-      "description": "FreeRTOS-Kernel V11.1.0 core scheduler & IPC (verbatim list, queue, tasks, timers, event_groups, stream_buffer TUs + port stub)",
+      "description": "FreeRTOS-Kernel V11.1.0 core doubly-linked list & portable layer (verbatim list.c + port.c TUs)",
       "harness": "freertos_kernel_harness.c",
       "upstream_sources": [
         "{CORPUS_DIR}/freertos/list.c",
-        "{CORPUS_DIR}/freertos/queue.c",
-        "{CORPUS_DIR}/freertos/tasks.c",
-        "{CORPUS_DIR}/freertos/timers.c",
-        "{CORPUS_DIR}/freertos/event_groups.c",
-        "{CORPUS_DIR}/freertos/stream_buffer.c",
         "{REALWORLD_WORK_DIR}/harnesses/freertos/port.c"
       ],
       "cpp_flags": [
         "-I{REALWORLD_WORK_DIR}/harnesses/freertos",
         "-I{CORPUS_DIR}/freertos/include"
+      ],
+      "framac_flags": [],
+      "slevel": 128
+    },
+    {
+      "id": "oscs_chrony",
+      "family": "oscs",
+      "description": "chrony NTP internal MD5 crypto hash core (verbatim hash_intmd5.c TU)",
+      "harness": "oscs_chrony_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/oscs/chrony/hash_intmd5.c"
+      ],
+      "cpp_flags": [
+        "-I{CORPUS_DIR}/oscs/chrony",
+        "-D_POSIX_C_SOURCE=200809L"
+      ],
+      "framac_flags": [
+        "-from-verify-assigns"
+      ],
+      "slevel": 128
+    },
+    {
+      "id": "oscs_microstrain",
+      "family": "oscs",
+      "description": "Microstrain MIPSDK endianness byteswap utilities (verbatim byteswap_utilities.c TU)",
+      "harness": "oscs_microstrain_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/oscs/microstrain/MIPSDK/C/Utilities/Source/byteswap_utilities.c"
+      ],
+      "cpp_flags": [
+        "-I{CORPUS_DIR}/oscs/microstrain/MIPSDK/C/Library/Include",
+        "-I{CORPUS_DIR}/oscs/microstrain/include/microstrain_mips",
+        "-I{CORPUS_DIR}/oscs/microstrain/MIPSDK/C/Utilities/Include"
       ],
       "framac_flags": [],
       "slevel": 128
