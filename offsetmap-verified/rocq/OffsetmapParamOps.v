@@ -807,12 +807,35 @@ Theorem om_update_under_approx_exact_iff : forall plevel iv size val,
 Proof.
   intros plevel iv size val Hwf.
   pose proof (trim_by_validity_ext_wf iv size val Hwf) as Hwtr.
-  unfold om_update_under_approx, om_trim_by_validity_ext, om_tr_offset_approximates.
-  destruct (is_weak_validity val); [reflexivity | simpl].
-  destruct (trim_by_validity_ext iv size val) as [| l | lo hi modu | lo hi]; try reflexivity.
-  destruct Hwtr as (Hsz & Hsm & _).
-  replace (modu <=? 0) with false by (symmetry; apply Z.leb_gt; lia).
-  destruct (((hi - lo) / modu + 1 <=? plevel) || (modu =? size)); reflexivity.
+  unfold om_update_under_approx, om_tr_offset_approximates.
+  destruct (is_weak_validity val) eqn:Hw; [reflexivity | simpl].
+  destruct (Z.eqb size 0) eqn:Hz0.
+  - apply Z.eqb_eq in Hz0; subst size.
+    unfold om_trim_by_validity_ext, trim_by_validity_ext.
+    destruct val; reflexivity.
+  - destruct val as [| | lo_v hi_v | lo_v kh_v mh_v | w_v ma_v mxa_v] eqn:Eval.
+    + unfold om_trim_by_validity_ext, trim_by_validity_ext.
+      destruct (size <=? 0); reflexivity.
+    + unfold om_trim_by_validity_ext, trim_by_validity_ext.
+      destruct (size <=? 0); reflexivity.
+    + rewrite om_trim_by_validity_ext_nonzero by (try discriminate; exact Hz0).
+      destruct (trim_by_validity_ext iv size (VKnown lo_v hi_v)) as [| l | lo hi modu | lo hi]; try reflexivity.
+      destruct Hwtr as (Hsz & Hsm & _).
+      replace (modu <=? 0) with false by (symmetry; apply Z.leb_gt; lia).
+      cbv zeta.
+      destruct (((hi - lo) / modu + 1 <=? plevel) || (modu =? size)); reflexivity.
+    + rewrite om_trim_by_validity_ext_nonzero by (try discriminate; exact Hz0).
+      destruct (trim_by_validity_ext iv size (VUnknown lo_v kh_v mh_v)) as [| l | lo hi modu | lo hi]; try reflexivity.
+      destruct Hwtr as (Hsz & Hsm & _).
+      replace (modu <=? 0) with false by (symmetry; apply Z.leb_gt; lia).
+      cbv zeta.
+      destruct (((hi - lo) / modu + 1 <=? plevel) || (modu =? size)); reflexivity.
+    + rewrite om_trim_by_validity_ext_nonzero by (try discriminate; exact Hz0).
+      destruct (trim_by_validity_ext iv size (VVariable w_v ma_v mxa_v)) as [| l | lo hi modu | lo hi]; try reflexivity.
+      destruct Hwtr as (Hsz & Hsm & _).
+      replace (modu <=? 0) with false by (symmetry; apply Z.leb_gt; lia).
+      cbv zeta.
+      destruct (((hi - lo) / modu + 1 <=? plevel) || (modu =? size)); reflexivity.
 Qed.
 
 Theorem om_update_under_approx_false_exact : forall plevel iv size val o,
@@ -826,12 +849,18 @@ Proof.
   unfold om_update_under_approx in Hna.
   apply orb_false_iff in Hna; destruct Hna as [Hnw Hplan_na].
   split; [exact Hnw |].
-  unfold om_trim_by_validity_ext in Hplan_na, Hcov.
+  assert (Hne : val <> VEmpty) by (intro E; subst; simpl in Hcov; contradiction).
+  assert (Hni : val <> VInvalid) by (intro E; subst; simpl in Hcov; contradiction).
+  assert (Hz0 : Z.eqb size 0 = false).
+  { destruct (Z.eqb size 0) eqn:E; [| reflexivity].
+    destruct val; try contradiction; unfold om_trim_by_validity_ext in Hcov; rewrite E in Hcov; simpl in Hcov; contradiction. }
+  rewrite om_trim_by_validity_ext_nonzero in Hplan_na, Hcov by assumption.
   destruct (trim_by_validity_ext iv size val) as [| l | lo hi modu | lo hi] eqn:Etr;
     try discriminate; try contradiction.
   - apply (trim_by_validity_ext_non_overlap_complete iv size val o Hwf);
       rewrite Etr; [exact I | exact Hcov].
-  - destruct (((hi - lo) / modu + 1 <=? plevel) || (modu =? size)) eqn:Eex; [| discriminate].
+  - cbv zeta in Hplan_na, Hcov.
+    destruct (((hi - lo) / modu + 1 <=? plevel) || (modu =? size)) eqn:Eex; [| discriminate].
     apply (trim_by_validity_ext_non_overlap_complete iv size val o Hwf);
       rewrite Etr; [exact I | exact Hcov].
 Qed.

@@ -157,6 +157,16 @@ Definition iv_is_zero (v : ival) : bool :=
   | _ => false
   end.
 
+Definition iv_is_top (v : ival) : bool :=
+  match v with
+  | ITop t =>
+      match t.(IvalSpec.min), t.(IvalSpec.max) with
+      | None, None => Z.eqb t.(IvalSpec.rem) 0 && Z.eqb t.(IvalSpec.modu) 1
+      | _, _ => false
+      end
+  | _ => false
+  end.
+
 Definition iv_is_int (v : ival) : bool :=
   match v with
   | ISet _ | ITop _ => true
@@ -2204,69 +2214,142 @@ Proof.
     intros v1 Heq1; inversion Heq1; subst; exact Hw1.
 Qed.
 
-Definition iv_reinterpret_as_float (p : fprec) (iv : ival) : ival :=
-  match p with
-  | Single =>
-      match iv with
-      | IFloat32 _ => iv
-      | IFloat64 _ | ISet [] => iv_bottom
-      | ISet s =>
-          match join_fval_list (fun z => flt32_of_bits (IvalSpec.z_cast 32 false z)) s with
-          | Some fv => IFloat32 fv
-          | None => iv_bottom
-          end
-      | ITop t =>
-          let tu := IvalArith.cast 32 false t in
-          match tu.(IvalSpec.min), tu.(IvalSpec.max) with
-          | Some lo, Some hi =>
-              match reinterpret_range_f32 lo hi with
-              | Some fv => IFloat32 fv
-              | None => IFloat32 (FvalSpec.top 24 128)
-              end
-          | _, _ => IFloat32 (FvalSpec.top 24 128)
-          end
+Definition reinterpret_itv_f32 (u : IvalSpec.itv) : FvalSpec.fval 24 128 :=
+  let tu := IvalArith.cast 32 false u in
+  match tu.(IvalSpec.min), tu.(IvalSpec.max) with
+  | Some lo, Some hi =>
+      match reinterpret_range_f32 lo hi with
+      | Some fv => fv
+      | None => FvalSpec.top 24 128
       end
-  | Double =>
-      match iv with
-      | IFloat64 _ => iv
-      | IFloat32 _ | ISet [] => iv_bottom
-      | ISet s =>
-          match join_fval_list (fun z => flt64_of_bits (IvalSpec.z_cast 64 false z)) s with
-          | Some fv => IFloat64 fv
-          | None => iv_bottom
-          end
-      | ITop t =>
-          let tu := IvalArith.cast 64 false t in
-          match tu.(IvalSpec.min), tu.(IvalSpec.max) with
-          | Some lo, Some hi =>
-              match reinterpret_range_f64 lo hi with
-              | Some fv => IFloat64 fv
-              | None => IFloat64 (FvalSpec.top 53 1024)
-              end
-          | _, _ => IFloat64 (FvalSpec.top 53 1024)
-          end
-      end
+  | _, _ => FvalSpec.top 24 128
   end.
 
-Theorem iv_reinterpret_as_float_wf : forall sc p iv,
-  0 <= sc -> wf_ival sc iv -> wf_ival sc (iv_reinterpret_as_float p iv).
+Definition reinterpret_itv_f64 (u : IvalSpec.itv) : FvalSpec.fval 53 1024 :=
+  let tu := IvalArith.cast 64 false u in
+  match tu.(IvalSpec.min), tu.(IvalSpec.max) with
+  | Some lo, Some hi =>
+      match reinterpret_range_f64 lo hi with
+      | Some fv => fv
+      | None => FvalSpec.top 53 1024
+      end
+  | _, _ => FvalSpec.top 53 1024
+  end.
+
+Definition iv_reinterpret_as_float (fk : fkind_ext) (iv : ival) : ival :=
+  match iv with
+  | ISet [] => iv_bottom
+  | IFloat32 _ | IFloat64 _ => iv
+  | ISet s =>
+      if iv_is_zero (ISet s) then ISet s
+      else
+        match fk with
+        | FKSingle =>
+            match join_fval_list (fun z => flt32_of_bits (IvalSpec.z_cast 32 false z)) s with
+            | Some fv => IFloat32 fv
+            | None => iv_bottom
+            end
+        | FKDouble =>
+            match join_fval_list (fun z => flt64_of_bits (IvalSpec.z_cast 64 false z)) s with
+            | Some fv => IFloat64 fv
+            | None => iv_bottom
+            end
+        | FKLongDouble | FKReal => IFloat64 (FvalSpec.top 53 1024)
+        end
+  | ITop t =>
+      if iv_is_zero (ITop t) then ITop t
+      else
+        match fk with
+        | FKSingle =>
+            let ts := IvalArith.cast 32 true t in
+            let f_neg :=
+              match IvalLattice.narrow ts (IvalSpec.inject_range None (Some (-1))) with
+              | IvalSpec.Bottom => None
+              | IvalSpec.Value u => Some (reinterpret_itv_f32 u)
+              end in
+            let f_pos :=
+              match IvalLattice.narrow ts (IvalSpec.inject_range (Some 0) None) with
+              | IvalSpec.Bottom => None
+              | IvalSpec.Value u => Some (reinterpret_itv_f32 u)
+              end in
+            match opt_fval_join f_neg f_pos with
+            | Some fv => IFloat32 fv
+            | None => iv_bottom
+            end
+        | FKDouble =>
+            let ts := IvalArith.cast 64 true t in
+            let f_neg :=
+              match IvalLattice.narrow ts (IvalSpec.inject_range None (Some (-1))) with
+              | IvalSpec.Bottom => None
+              | IvalSpec.Value u => Some (reinterpret_itv_f64 u)
+              end in
+            let f_pos :=
+              match IvalLattice.narrow ts (IvalSpec.inject_range (Some 0) None) with
+              | IvalSpec.Bottom => None
+              | IvalSpec.Value u => Some (reinterpret_itv_f64 u)
+              end in
+            match opt_fval_join f_neg f_pos with
+            | Some fv => IFloat64 fv
+            | None => iv_bottom
+            end
+        | FKLongDouble | FKReal => IFloat64 (FvalSpec.top 53 1024)
+        end
+  end.
+
+Lemma reinterpret_itv_f32_wf : forall u,
+  FvalSpec.wf (reinterpret_itv_f32 u).
 Proof.
-  intros sc [] iv Hsc Hwf; destruct iv as [[| x xs] | fv | fv | t]; cbn [iv_reinterpret_as_float];
+  intro u. unfold reinterpret_itv_f32.
+  destruct (IvalSpec.min (IvalArith.cast 32 false u)) as [lo|],
+           (IvalSpec.max (IvalArith.cast 32 false u)) as [hi|];
+    try (apply FvalSpec.top_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]).
+  destruct (reinterpret_range_f32 lo hi) as [fv|] eqn:Hr;
+    [eapply reinterpret_range_f32_wf; exact Hr
+    | apply FvalSpec.top_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]].
+Qed.
+
+Lemma reinterpret_itv_f64_wf : forall u,
+  FvalSpec.wf (reinterpret_itv_f64 u).
+Proof.
+  intro u. unfold reinterpret_itv_f64.
+  destruct (IvalSpec.min (IvalArith.cast 64 false u)) as [lo|],
+           (IvalSpec.max (IvalArith.cast 64 false u)) as [hi|];
+    try (apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]).
+  destruct (reinterpret_range_f64 lo hi) as [fv|] eqn:Hr;
+    [eapply reinterpret_range_f64_wf; exact Hr
+    | apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]].
+Qed.
+
+Theorem iv_reinterpret_as_float_wf : forall sc fk iv,
+  0 <= sc -> wf_ival sc iv -> wf_ival sc (iv_reinterpret_as_float fk iv).
+Proof.
+  intros sc fk iv Hsc Hwf.
+  destruct iv as [[| x xs] | fv | fv | t]; cbn [iv_reinterpret_as_float];
     try (apply iv_bottom_wf; exact Hsc); try exact Hwf.
-  - destruct (@join_fval_list 24 128 _ (x :: xs)) as [fv|] eqn:Hj;
-      [eapply join_fval_list_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax | exact Hj] | apply iv_bottom_wf; exact Hsc].
-  - destruct (IvalSpec.min (IvalArith.cast 32 false t)) as [lo|],
-             (IvalSpec.max (IvalArith.cast 32 false t)) as [hi|];
-      try (apply FvalSpec.top_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]).
-    destruct (reinterpret_range_f32 lo hi) as [fv|] eqn:Hr;
-      [eapply reinterpret_range_f32_wf; exact Hr | apply FvalSpec.top_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]].
-  - destruct (@join_fval_list 53 1024 _ (x :: xs)) as [fv|] eqn:Hj;
-      [eapply join_fval_list_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | exact Hj] | apply iv_bottom_wf; exact Hsc].
-  - destruct (IvalSpec.min (IvalArith.cast 64 false t)) as [lo|],
-             (IvalSpec.max (IvalArith.cast 64 false t)) as [hi|];
-      try (apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]).
-    destruct (reinterpret_range_f64 lo hi) as [fv|] eqn:Hr;
-      [eapply reinterpret_range_f64_wf; exact Hr | apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]].
+  - destruct (iv_is_zero (ISet (x :: xs))); [exact Hwf |].
+    destruct fk.
+    + destruct (@join_fval_list 24 128 _ (x :: xs)) as [fv|] eqn:Hj;
+        [eapply join_fval_list_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax | exact Hj]
+        | apply iv_bottom_wf; exact Hsc].
+    + destruct (@join_fval_list 53 1024 _ (x :: xs)) as [fv|] eqn:Hj;
+        [eapply join_fval_list_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | exact Hj]
+        | apply iv_bottom_wf; exact Hsc].
+    + apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax].
+    + apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax].
+  - destruct (iv_is_zero (ITop t)); [exact Hwf |].
+    destruct fk.
+    + destruct (opt_fval_join _ _) as [fv|] eqn:Hj; [| apply iv_bottom_wf; exact Hsc].
+      eapply opt_fval_join_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax | | | exact Hj];
+        (intros v Hv;
+         destruct (IvalLattice.narrow _ _) as [| u] in Hv; try discriminate;
+         inversion Hv; subst; apply reinterpret_itv_f32_wf).
+    + destruct (opt_fval_join _ _) as [fv|] eqn:Hj; [| apply iv_bottom_wf; exact Hsc].
+      eapply opt_fval_join_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | | | exact Hj];
+        (intros v Hv;
+         destruct (IvalLattice.narrow _ _) as [| u] in Hv; try discriminate;
+         inversion Hv; subst; apply reinterpret_itv_f64_wf).
+    + apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax].
+    + apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax].
 Qed.
 
 Lemma cast_unsigned_bounds : forall size t lo hi,
@@ -2325,50 +2408,168 @@ Proof.
     unfold r, m in *. lia.
 Qed.
 
+Lemma z_cast_unsigned_signed : forall size z,
+  1 <= size ->
+  IvalSpec.z_cast size false (IvalSpec.z_cast size true z) = IvalSpec.z_cast size false z.
+Proof.
+  intros size z Hsz. unfold IvalSpec.z_cast.
+  rewrite Zminus_mod_idemp_l. f_equal. lia.
+Qed.
+
+Lemma reinterpret_itv_f32_sound : forall u z,
+  IvalSpec.wf u -> IvalSpec.gamma u z ->
+  FvalSpec.gamma (reinterpret_itv_f32 u) (flt32_of_bits (IvalSpec.z_cast 32 false z)).
+Proof.
+  intros u z Hwf Hz. unfold reinterpret_itv_f32.
+  pose proof (IvalArith.cast_sound 32 false u ltac:(lia) Hwf z Hz) as Hcast.
+  set (tu := IvalArith.cast 32 false u) in *.
+  destruct (IvalSpec.min tu) as [lo|] eqn:Hmn, (IvalSpec.max tu) as [hi|] eqn:Hmx;
+    try (apply FvalSpec.top_sound; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]).
+  pose proof (cast_unsigned_bounds 32 u lo hi ltac:(lia) Hwf Hmn Hmx) as [Hlo Hhi].
+  destruct Hcast as [Hzlo [Hzhi _]]. unfold IvalSpec.bound_le, IvalSpec.bound_ge in *.
+  rewrite Hmn in Hzlo. rewrite Hmx in Hzhi.
+  destruct (reinterpret_range_f32_sound lo hi (IvalSpec.z_cast 32 false z) Hlo Hhi (conj Hzlo Hzhi))
+    as [fv [Hfv Hgf]].
+  rewrite Hfv. exact Hgf.
+Qed.
+
+Lemma reinterpret_itv_f64_sound : forall u z,
+  IvalSpec.wf u -> IvalSpec.gamma u z ->
+  FvalSpec.gamma (reinterpret_itv_f64 u) (flt64_of_bits (IvalSpec.z_cast 64 false z)).
+Proof.
+  intros u z Hwf Hz. unfold reinterpret_itv_f64.
+  pose proof (IvalArith.cast_sound 64 false u ltac:(lia) Hwf z Hz) as Hcast.
+  set (tu := IvalArith.cast 64 false u) in *.
+  destruct (IvalSpec.min tu) as [lo|] eqn:Hmn, (IvalSpec.max tu) as [hi|] eqn:Hmx;
+    try (apply FvalSpec.top_sound; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]).
+  pose proof (cast_unsigned_bounds 64 u lo hi ltac:(lia) Hwf Hmn Hmx) as [Hlo Hhi].
+  destruct Hcast as [Hzlo [Hzhi _]]. unfold IvalSpec.bound_le, IvalSpec.bound_ge in *.
+  rewrite Hmn in Hzlo. rewrite Hmx in Hzhi.
+  destruct (reinterpret_range_f64_sound lo hi (IvalSpec.z_cast 64 false z) Hlo Hhi (conj Hzlo Hzhi))
+    as [fv [Hfv Hgf]].
+  rewrite Hfv. exact Hgf.
+Qed.
+
 Theorem iv_reinterpret_as_float32_sound : forall sc iv z,
   wf_ival sc iv -> gamma_ival_int iv z ->
-  gamma_ival_f32 (iv_reinterpret_as_float Single iv) (flt32_of_bits (IvalSpec.z_cast 32 false z)).
+  gamma_ival_f32 (iv_reinterpret_as_float FKSingle iv) (flt32_of_bits (IvalSpec.z_cast 32 false z)).
 Proof.
   intros sc iv z Hwf Hz.
   destruct iv as [[| a xs] | fv | fv | t]; unfold gamma_ival_int, gamma_ival in Hz; try contradiction.
   - cbn [iv_reinterpret_as_float].
-    destruct (join_fval_list_sound 24 128 (fun w => flt32_of_bits (IvalSpec.z_cast 32 false w)) (a :: xs) z
-                f32_prec_gt_1 f32_prec_lt_emax Hz) as [fv [Hfv Hgf]].
-    rewrite Hfv. exact Hgf.
-  - simpl.
-    pose proof (IvalArith.cast_sound 32 false t ltac:(lia) Hwf z Hz) as Hcast.
-    set (tu := IvalArith.cast 32 false t) in *.
-    destruct (IvalSpec.min tu) as [lo|] eqn:Hmn, (IvalSpec.max tu) as [hi|] eqn:Hmx;
-      try (apply FvalSpec.top_sound; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]).
-    pose proof (cast_unsigned_bounds 32 t lo hi ltac:(lia) Hwf Hmn Hmx) as [Hlo Hhi].
-    destruct Hcast as [Hzlo [Hzhi _]]. unfold IvalSpec.bound_le, IvalSpec.bound_ge in *.
-    rewrite Hmn in Hzlo. rewrite Hmx in Hzhi.
-    destruct (reinterpret_range_f32_sound lo hi (IvalSpec.z_cast 32 false z) Hlo Hhi (conj Hzlo Hzhi))
-      as [fv [Hfv Hgf]].
-    rewrite Hfv. exact Hgf.
+    destruct (iv_is_zero (ISet (a :: xs))) eqn:Ez.
+    + pose proof (iv_is_zero_sound (ISet (a :: xs)) z Ez Hz) as ->.
+      split; [exact Hz | change (IvalSpec.z_cast 32 false 0) with 0; rewrite <- flt32_pos_zero_bits; apply flt32_of_to_bits].
+    + destruct (join_fval_list_sound 24 128 (fun w => flt32_of_bits (IvalSpec.z_cast 32 false w)) (a :: xs) z
+                  f32_prec_gt_1 f32_prec_lt_emax Hz) as [fv [Hfv Hgf]].
+      rewrite Hfv. exact Hgf.
+  - cbn [iv_reinterpret_as_float].
+    destruct (iv_is_zero (ITop t)) eqn:Ez.
+    + pose proof (iv_is_zero_sound (ITop t) z Ez Hz) as ->.
+      split; [exact Hz | change (IvalSpec.z_cast 32 false 0) with 0; rewrite <- flt32_pos_zero_bits; apply flt32_of_to_bits].
+    + set (ts := IvalArith.cast 32 true t).
+      assert (Hwts : IvalSpec.wf ts) by (apply IvalArith.cast_wf; [lia | exact Hwf]).
+      set (zs := IvalSpec.z_cast 32 true z).
+      assert (Hzs : IvalSpec.gamma ts zs) by (apply IvalArith.cast_sound; [lia | exact Hwf | exact Hz]).
+      assert (Hbits : IvalSpec.z_cast 32 false zs = IvalSpec.z_cast 32 false z)
+        by (apply z_cast_unsigned_signed; lia).
+      set (neg_r := IvalSpec.inject_range None (Some (-1))).
+      set (pos_r := IvalSpec.inject_range (Some 0) None).
+      assert (Hwneg : IvalSpec.wf neg_r) by (apply IvalSpec.inject_range_wf; exact I).
+      assert (Hwpos : IvalSpec.wf pos_r) by (apply IvalSpec.inject_range_wf; exact I).
+      set (f_neg := match IvalLattice.narrow ts neg_r with IvalSpec.Bottom => None | IvalSpec.Value u => Some (reinterpret_itv_f32 u) end).
+      set (f_pos := match IvalLattice.narrow ts pos_r with IvalSpec.Bottom => None | IvalSpec.Value u => Some (reinterpret_itv_f32 u) end).
+      assert (Hfneg_wf : forall v, f_neg = Some v -> FvalSpec.wf v).
+      { intros v Hv. unfold f_neg in Hv. destruct (IvalLattice.narrow ts neg_r); [discriminate | inversion Hv; subst; apply reinterpret_itv_f32_wf]. }
+      assert (Hfpos_wf : forall v, f_pos = Some v -> FvalSpec.wf v).
+      { intros v Hv. unfold f_pos in Hv. destruct (IvalLattice.narrow ts pos_r); [discriminate | inversion Hv; subst; apply reinterpret_itv_f32_wf]. }
+      destruct (Z_lt_ge_dec zs 0) as [Hneg | Hpos].
+      * assert (Hg_neg : IvalSpec.gamma neg_r zs) by (apply IvalSpec.inject_range_sound; simpl; lia).
+        destruct (IvalLattice.narrow_sound ts neg_r Hwts Hwneg zs Hzs Hg_neg) as [u [Hu Hgu]].
+        assert (Hwu : IvalSpec.wf u) by (eapply IvalLattice.narrow_wf; [exact Hwts | exact Hwneg | exact Hu]).
+        assert (Hfn : f_neg = Some (reinterpret_itv_f32 u)) by (unfold f_neg; rewrite Hu; reflexivity).
+        destruct (opt_fval_join f_neg f_pos) as [fv|] eqn:Hj; [| rewrite Hfn in Hj; destruct f_pos; discriminate].
+        rewrite <- Hbits.
+        eapply opt_fval_join_sound_l; [apply f32_prec_gt_1 | apply f32_prec_lt_emax | exact (Hfneg_wf _ Hfn) | exact Hfpos_wf | exact Hfn | exact Hj |].
+        apply reinterpret_itv_f32_sound; assumption.
+      * assert (Hg_pos : IvalSpec.gamma pos_r zs) by (apply IvalSpec.inject_range_sound; simpl; lia).
+        destruct (IvalLattice.narrow_sound ts pos_r Hwts Hwpos zs Hzs Hg_pos) as [u [Hu Hgu]].
+        assert (Hwu : IvalSpec.wf u) by (eapply IvalLattice.narrow_wf; [exact Hwts | exact Hwpos | exact Hu]).
+        assert (Hfp : f_pos = Some (reinterpret_itv_f32 u)) by (unfold f_pos; rewrite Hu; reflexivity).
+        destruct (opt_fval_join f_neg f_pos) as [fv|] eqn:Hj; [| rewrite Hfp in Hj; destruct f_neg; discriminate].
+        rewrite <- Hbits.
+        eapply opt_fval_join_sound_r; [apply f32_prec_gt_1 | apply f32_prec_lt_emax | exact Hfneg_wf | exact (Hfpos_wf _ Hfp) | exact Hfp | exact Hj |].
+        apply reinterpret_itv_f32_sound; assumption.
 Qed.
 
 Theorem iv_reinterpret_as_float64_sound : forall sc iv z,
   wf_ival sc iv -> gamma_ival_int iv z ->
-  gamma_ival_f64 (iv_reinterpret_as_float Double iv) (flt64_of_bits (IvalSpec.z_cast 64 false z)).
+  gamma_ival_f64 (iv_reinterpret_as_float FKDouble iv) (flt64_of_bits (IvalSpec.z_cast 64 false z)).
 Proof.
   intros sc iv z Hwf Hz.
   destruct iv as [[| a xs] | fv | fv | t]; unfold gamma_ival_int, gamma_ival in Hz; try contradiction.
   - cbn [iv_reinterpret_as_float].
-    destruct (join_fval_list_sound 53 1024 (fun w => flt64_of_bits (IvalSpec.z_cast 64 false w)) (a :: xs) z
-                f64_prec_gt_1 f64_prec_lt_emax Hz) as [fv [Hfv Hgf]].
-    rewrite Hfv. exact Hgf.
-  - simpl.
-    pose proof (IvalArith.cast_sound 64 false t ltac:(lia) Hwf z Hz) as Hcast.
-    set (tu := IvalArith.cast 64 false t) in *.
-    destruct (IvalSpec.min tu) as [lo|] eqn:Hmn, (IvalSpec.max tu) as [hi|] eqn:Hmx;
-      try (apply FvalSpec.top_sound; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]).
-    pose proof (cast_unsigned_bounds 64 t lo hi ltac:(lia) Hwf Hmn Hmx) as [Hlo Hhi].
-    destruct Hcast as [Hzlo [Hzhi _]]. unfold IvalSpec.bound_le, IvalSpec.bound_ge in *.
-    rewrite Hmn in Hzlo. rewrite Hmx in Hzhi.
-    destruct (reinterpret_range_f64_sound lo hi (IvalSpec.z_cast 64 false z) Hlo Hhi (conj Hzlo Hzhi))
-      as [fv [Hfv Hgf]].
-    rewrite Hfv. exact Hgf.
+    destruct (iv_is_zero (ISet (a :: xs))) eqn:Ez.
+    + pose proof (iv_is_zero_sound (ISet (a :: xs)) z Ez Hz) as ->.
+      split; [exact Hz | change (IvalSpec.z_cast 64 false 0) with 0; rewrite <- flt64_pos_zero_bits; apply flt64_of_to_bits].
+    + destruct (join_fval_list_sound 53 1024 (fun w => flt64_of_bits (IvalSpec.z_cast 64 false w)) (a :: xs) z
+                  f64_prec_gt_1 f64_prec_lt_emax Hz) as [fv [Hfv Hgf]].
+      rewrite Hfv. exact Hgf.
+  - cbn [iv_reinterpret_as_float].
+    destruct (iv_is_zero (ITop t)) eqn:Ez.
+    + pose proof (iv_is_zero_sound (ITop t) z Ez Hz) as ->.
+      split; [exact Hz | change (IvalSpec.z_cast 64 false 0) with 0; rewrite <- flt64_pos_zero_bits; apply flt64_of_to_bits].
+    + set (ts := IvalArith.cast 64 true t).
+      assert (Hwts : IvalSpec.wf ts) by (apply IvalArith.cast_wf; [lia | exact Hwf]).
+      set (zs := IvalSpec.z_cast 64 true z).
+      assert (Hzs : IvalSpec.gamma ts zs) by (apply IvalArith.cast_sound; [lia | exact Hwf | exact Hz]).
+      assert (Hbits : IvalSpec.z_cast 64 false zs = IvalSpec.z_cast 64 false z)
+        by (apply z_cast_unsigned_signed; lia).
+      set (neg_r := IvalSpec.inject_range None (Some (-1))).
+      set (pos_r := IvalSpec.inject_range (Some 0) None).
+      assert (Hwneg : IvalSpec.wf neg_r) by (apply IvalSpec.inject_range_wf; exact I).
+      assert (Hwpos : IvalSpec.wf pos_r) by (apply IvalSpec.inject_range_wf; exact I).
+      set (f_neg := match IvalLattice.narrow ts neg_r with IvalSpec.Bottom => None | IvalSpec.Value u => Some (reinterpret_itv_f64 u) end).
+      set (f_pos := match IvalLattice.narrow ts pos_r with IvalSpec.Bottom => None | IvalSpec.Value u => Some (reinterpret_itv_f64 u) end).
+      assert (Hfneg_wf : forall v, f_neg = Some v -> FvalSpec.wf v).
+      { intros v Hv. unfold f_neg in Hv. destruct (IvalLattice.narrow ts neg_r); [discriminate | inversion Hv; subst; apply reinterpret_itv_f64_wf]. }
+      assert (Hfpos_wf : forall v, f_pos = Some v -> FvalSpec.wf v).
+      { intros v Hv. unfold f_pos in Hv. destruct (IvalLattice.narrow ts pos_r); [discriminate | inversion Hv; subst; apply reinterpret_itv_f64_wf]. }
+      destruct (Z_lt_ge_dec zs 0) as [Hneg | Hpos].
+      * assert (Hg_neg : IvalSpec.gamma neg_r zs) by (apply IvalSpec.inject_range_sound; simpl; lia).
+        destruct (IvalLattice.narrow_sound ts neg_r Hwts Hwneg zs Hzs Hg_neg) as [u [Hu Hgu]].
+        assert (Hwu : IvalSpec.wf u) by (eapply IvalLattice.narrow_wf; [exact Hwts | exact Hwneg | exact Hu]).
+        assert (Hfn : f_neg = Some (reinterpret_itv_f64 u)) by (unfold f_neg; rewrite Hu; reflexivity).
+        destruct (opt_fval_join f_neg f_pos) as [fv|] eqn:Hj; [| rewrite Hfn in Hj; destruct f_pos; discriminate].
+        rewrite <- Hbits.
+        eapply opt_fval_join_sound_l; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | exact (Hfneg_wf _ Hfn) | exact Hfpos_wf | exact Hfn | exact Hj |].
+        apply reinterpret_itv_f64_sound; assumption.
+      * assert (Hg_pos : IvalSpec.gamma pos_r zs) by (apply IvalSpec.inject_range_sound; simpl; lia).
+        destruct (IvalLattice.narrow_sound ts pos_r Hwts Hwpos zs Hzs Hg_pos) as [u [Hu Hgu]].
+        assert (Hwu : IvalSpec.wf u) by (eapply IvalLattice.narrow_wf; [exact Hwts | exact Hwpos | exact Hu]).
+        assert (Hfp : f_pos = Some (reinterpret_itv_f64 u)) by (unfold f_pos; rewrite Hu; reflexivity).
+        destruct (opt_fval_join f_neg f_pos) as [fv|] eqn:Hj; [| rewrite Hfp in Hj; destruct f_neg; discriminate].
+        rewrite <- Hbits.
+        eapply opt_fval_join_sound_r; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | exact Hfneg_wf | exact (Hfpos_wf _ Hfp) | exact Hfp | exact Hj |].
+        apply reinterpret_itv_f64_sound; assumption.
+Qed.
+
+Theorem iv_reinterpret_as_float_inexact_sound : forall sc fk iv z,
+  (fk = FKLongDouble \/ fk = FKReal) ->
+  wf_ival sc iv -> gamma_ival_int iv z ->
+  gamma_ival_f64 (iv_reinterpret_as_float fk iv) (flt64_of_bits (IvalSpec.z_cast 64 false z)).
+Proof.
+  intros sc fk iv z [-> | ->] Hwf Hz;
+    destruct iv as [[| a xs] | fv | fv | t]; unfold gamma_ival_int, gamma_ival in Hz; try contradiction;
+    cbn [iv_reinterpret_as_float];
+    try (destruct (iv_is_zero (ISet (a :: xs))) eqn:Ez;
+         [pose proof (iv_is_zero_sound (ISet (a :: xs)) z Ez Hz) as ->;
+          split; [exact Hz | change (IvalSpec.z_cast 64 false 0) with 0; rewrite <- flt64_pos_zero_bits; apply flt64_of_to_bits]
+         | apply FvalSpec.top_sound; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]]);
+    try (destruct (iv_is_zero (ITop t)) eqn:Ez;
+         [pose proof (iv_is_zero_sound (ITop t) z Ez Hz) as ->;
+          split; [exact Hz | change (IvalSpec.z_cast 64 false 0) with 0; rewrite <- flt64_pos_zero_bits; apply flt64_of_to_bits]
+         | apply FvalSpec.top_sound; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]]).
 Qed.
 
 (** [iv_reinterpret_as_int]: float bit patterns -> unsigned range -> integer cast. *)
@@ -2751,7 +2952,11 @@ Definition iv_cast_float_to_int (sc : Z) (signed : bool) (size : Z) (iv : ival) 
       | FvalSpec.Bottom => iv_bottom
       | FvalSpec.Value (lo, hi) => iv_inject_range sc (Some lo) (Some hi)
       end
-  | ISet _ | ITop _ =>
+  | ITop _ =>
+      if iv_is_top iv then iv_top
+      else if iv_contains_zero iv && Z.ltb 0 size then iv_inject_singleton sc 0
+      else iv_bottom
+  | ISet _ =>
       if iv_contains_zero iv && Z.ltb 0 size then iv_inject_singleton sc 0
       else iv_bottom
   end.
@@ -2766,7 +2971,8 @@ Proof.
       [apply iv_bottom_wf | apply iv_inject_range_wf]; exact Hsc.
   - destruct (FvalCast.cast_float_to_int 53 1024 signed size fv) as [| [lo hi]];
       [apply iv_bottom_wf | apply iv_inject_range_wf]; exact Hsc.
-  - destruct (IvalSpec.mem 0 t && (0 <? size)); [apply iv_inject_singleton_wf | apply iv_bottom_wf; exact Hsc].
+  - destruct (iv_is_top (ITop t)); [apply iv_top_wf |].
+    destruct (IvalSpec.mem 0 t && (0 <? size)); [apply iv_inject_singleton_wf | apply iv_bottom_wf; exact Hsc].
 Qed.
 
 Theorem iv_cast_float_to_int_sound_f32 : forall sc signed size iv f z,
@@ -2787,7 +2993,10 @@ Proof.
                 f32_prec_gt_1 f32_prec_lt_emax Hsz Hwf Hgf Htz Hrg) as [lo [hi [Heq Hlohi]]].
     rewrite Heq. apply iv_inject_range_sound; unfold IvalSpec.bound_le, IvalSpec.bound_ge; lia.
   - destruct Hgf as [H0 ->]. simpl in Htz. inversion Htz; subst z.
-    simpl. rewrite (proj2 (IvalSpec.mem_iff 0 t) H0), (proj2 (Z.ltb_lt 0 size) Hsz). simpl.
+    cbn [iv_cast_float_to_int].
+    destruct (iv_is_top (ITop t)); [apply iv_top_sound_int |].
+    cbn [iv_contains_zero].
+    rewrite (proj2 (IvalSpec.mem_iff 0 t) H0), (proj2 (Z.ltb_lt 0 size) Hsz). simpl.
     apply iv_inject_singleton_sound. reflexivity.
 Qed.
 
@@ -2809,47 +3018,276 @@ Proof.
                 f64_prec_gt_1 f64_prec_lt_emax Hsz Hwf Hgf Htz Hrg) as [lo [hi [Heq Hlohi]]].
     rewrite Heq. apply iv_inject_range_sound; unfold IvalSpec.bound_le, IvalSpec.bound_ge; lia.
   - destruct Hgf as [H0 ->]. simpl in Htz. inversion Htz; subst z.
-    simpl. rewrite (proj2 (IvalSpec.mem_iff 0 t) H0), (proj2 (Z.ltb_lt 0 size) Hsz). simpl.
+    cbn [iv_cast_float_to_int].
+    destruct (iv_is_top (ITop t)); [apply iv_top_sound_int |].
+    cbn [iv_contains_zero].
+    rewrite (proj2 (IvalSpec.mem_iff 0 t) H0), (proj2 (Z.ltb_lt 0 size) Hsz). simpl.
     apply iv_inject_singleton_sound. reflexivity.
 Qed.
 
-(** 5B. Forward int-to-float cast (IEEE-754 round-to-nearest-even). *)
+(** 5B. Forward int-to-float cast (IEEE-754 round-to-nearest-even for exact
+    precisions Single/Double, directed binary64 enclosure [DN, UP] for inexact
+    precisions Long_Double/Real). *)
 
-Definition iv_cast_int_to_float (p : fprec) (iv : ival) : ival :=
-  match iv_to_itv_opt iv with
+Lemma round_dn_le_mode : forall prec emax (Hprec : 1 < prec) (Hmax : prec < emax) m r,
+  (round radix2 (SpecFloat.fexp prec emax) (round_mode mode_DN) r <=
+   round radix2 (SpecFloat.fexp prec emax) (round_mode m) r)%R.
+Proof.
+  intros prec emax Hprec Hmax m r.
+  pose proof (valid_exp_fexp prec emax Hprec Hmax) as Hve.
+  pose proof (valid_rnd_round_mode m) as Hvr.
+  change (round_mode mode_DN) with Zfloor.
+  destruct (round_DN_or_UP radix2 (SpecFloat.fexp prec emax) (round_mode m) r) as [Heq | Heq];
+    rewrite Heq; [lra |].
+  pose proof (proj1 (proj2 (round_DN_pt radix2 (SpecFloat.fexp prec emax) r))) as Hdn.
+  pose proof (proj1 (proj2 (round_UP_pt radix2 (SpecFloat.fexp prec emax) r))) as Hup.
+  lra.
+Qed.
+
+Lemma round_mode_le_up : forall prec emax (Hprec : 1 < prec) (Hmax : prec < emax) m r,
+  (round radix2 (SpecFloat.fexp prec emax) (round_mode m) r <=
+   round radix2 (SpecFloat.fexp prec emax) (round_mode mode_UP) r)%R.
+Proof.
+  intros prec emax Hprec Hmax m r.
+  pose proof (valid_exp_fexp prec emax Hprec Hmax) as Hve.
+  pose proof (valid_rnd_round_mode m) as Hvr.
+  change (round_mode mode_UP) with Zceil.
+  destruct (round_DN_or_UP radix2 (SpecFloat.fexp prec emax) (round_mode m) r) as [Heq | Heq];
+    rewrite Heq; [| lra].
+  pose proof (proj1 (proj2 (round_DN_pt radix2 (SpecFloat.fexp prec emax) r))) as Hdn.
+  pose proof (proj1 (proj2 (round_UP_pt radix2 (SpecFloat.fexp prec emax) r))) as Hup.
+  lra.
+Qed.
+
+Lemma flt_of_Z_dn_le_mode : forall prec emax Hprec Hmax m z,
+  flt_le (flt_of_Z prec emax Hprec Hmax mode_DN z) (flt_of_Z prec emax Hprec Hmax m z).
+Proof.
+  intros prec emax Hprec Hmax m z.
+  pose proof (flt_of_Z_is_flocq_rounded prec emax Hprec Hmax mode_DN z) as H1.
+  pose proof (flt_of_Z_is_flocq_rounded prec emax Hprec Hmax m z) as H2.
+  unfold is_flocq_rounded in H1, H2.
+  set (r1 := round radix2 (SpecFloat.fexp prec emax) (round_mode mode_DN) (IZR z)) in *.
+  set (r2 := round radix2 (SpecFloat.fexp prec emax) (round_mode m) (IZR z)) in *.
+  pose proof (round_dn_le_mode prec emax Hprec Hmax m (IZR z)) as Hr12.
+  fold r1 r2 in Hr12.
+  destruct (Rlt_bool_spec (Rabs r1) (bpow radix2 emax)) as [Hb1 | Hb1];
+  destruct (Rlt_bool_spec (Rabs r2) (bpow radix2 emax)) as [Hb2 | Hb2].
+  - destruct H1 as [Hr1 [Hf1 Hs1]], H2 as [Hr2 [Hf2 Hs2]].
+    apply B2R_le_flt_le; try assumption; [rewrite Hr1, Hr2; exact Hr12 |].
+    intros Hz1 Hsign1.
+    destruct (Rle_lt_or_eq_dec _ _ Hr12) as [Hlt | Heq].
+    + apply B2R_sign_pos; [exact Hf2 | rewrite Hr2; rewrite Hr1 in Hz1; unfold r1, r2 in *; lra].
+    + rewrite Hs2; [reflexivity | rewrite Hr1 in Hz1; unfold r1, r2 in *; lra].
+  - destruct H1 as [Hr1 [Hf1 _]].
+    assert (Hz_pos : (0 <= IZR z)%R).
+    { destruct (Rle_lt_dec 0 (IZR z)) as [Hge | Hlt]; [exact Hge |].
+      pose proof (valid_exp_fexp prec emax Hprec Hmax) as Hve.
+      assert (Hr2_le0 : (r2 <= 0)%R).
+      { unfold r2. rewrite <- (round_0 radix2 (SpecFloat.fexp prec emax) (round_mode m)).
+        apply round_le; [exact Hve | apply valid_rnd_round_mode | lra]. }
+      unfold Rabs in Hb1, Hb2. destruct (Rcase_abs r1), (Rcase_abs r2); lra. }
+    rewrite Rlt_bool_false in H2 by exact Hz_pos.
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+    rewrite H2. destruct (overflow_to_inf m false).
+    + apply flt_le_pos_inf; try assumption. apply flt_is_finite_spec in Hf1; tauto.
+    + apply flt_finite_bounds with (Hprec := Hprec) (Hmax := Hmax) in Hf1; tauto.
+  - destruct H2 as [Hr2 [Hf2 _]].
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+    rewrite H1. destruct (Rlt_bool_spec (IZR z) 0) as [Hneg | Hpos].
+    + simpl. apply flt_neg_inf_le; try assumption. apply flt_is_finite_spec in Hf2; tauto.
+    + exfalso.
+      pose proof (valid_exp_fexp prec emax Hprec Hmax) as Hve.
+      assert (Hr1_ge0 : (0 <= r1)%R).
+      { unfold r1. rewrite <- (round_0 radix2 (SpecFloat.fexp prec emax) (round_mode mode_DN)).
+        apply round_le; [exact Hve | apply valid_rnd_round_mode | lra]. }
+      unfold Rabs in Hb1, Hb2. destruct (Rcase_abs r1), (Rcase_abs r2); lra.
+  - apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+    rewrite H1, H2. destruct (Rlt_bool (IZR z) 0).
+    + simpl. apply flt_neg_inf_le; try assumption.
+      destruct (overflow_to_inf m true); reflexivity.
+    + simpl. destruct (overflow_to_inf m false).
+      * apply flt_le_pos_inf; try assumption. reflexivity.
+      * apply flt_le_refl; try assumption. reflexivity.
+Qed.
+
+Lemma flt_of_Z_mode_le_up : forall prec emax Hprec Hmax m z,
+  flt_le (flt_of_Z prec emax Hprec Hmax m z) (flt_of_Z prec emax Hprec Hmax mode_UP z).
+Proof.
+  intros prec emax Hprec Hmax m z.
+  pose proof (flt_of_Z_is_flocq_rounded prec emax Hprec Hmax m z) as H1.
+  pose proof (flt_of_Z_is_flocq_rounded prec emax Hprec Hmax mode_UP z) as H2.
+  unfold is_flocq_rounded in H1, H2.
+  set (r1 := round radix2 (SpecFloat.fexp prec emax) (round_mode m) (IZR z)) in *.
+  set (r2 := round radix2 (SpecFloat.fexp prec emax) (round_mode mode_UP) (IZR z)) in *.
+  pose proof (round_mode_le_up prec emax Hprec Hmax m (IZR z)) as Hr12.
+  fold r1 r2 in Hr12.
+  destruct (Rlt_bool_spec (Rabs r1) (bpow radix2 emax)) as [Hb1 | Hb1];
+  destruct (Rlt_bool_spec (Rabs r2) (bpow radix2 emax)) as [Hb2 | Hb2].
+  - destruct H1 as [Hr1 [Hf1 Hs1]], H2 as [Hr2 [Hf2 Hs2]].
+    apply B2R_le_flt_le; try assumption; [rewrite Hr1, Hr2; exact Hr12 |].
+    intros Hz1 Hsign1.
+    destruct (Rle_lt_or_eq_dec _ _ Hr12) as [Hlt | Heq].
+    + apply B2R_sign_pos; [exact Hf2 | rewrite Hr2; rewrite Hr1 in Hz1; unfold r1, r2 in *; lra].
+    + rewrite Hs2; [reflexivity | rewrite Hr1 in Hz1; unfold r1, r2 in *; lra].
+  - destruct H1 as [Hr1 [Hf1 _]].
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+    rewrite H2. destruct (Rlt_bool_spec (IZR z) 0) as [Hneg | Hpos].
+    + exfalso.
+      pose proof (valid_exp_fexp prec emax Hprec Hmax) as Hve.
+      assert (Hr2_le0 : (r2 <= 0)%R).
+      { unfold r2. rewrite <- (round_0 radix2 (SpecFloat.fexp prec emax) (round_mode mode_UP)).
+        apply round_le; [exact Hve | apply valid_rnd_round_mode | lra]. }
+      unfold Rabs in Hb1, Hb2. destruct (Rcase_abs r1), (Rcase_abs r2); lra.
+    + simpl. apply flt_le_pos_inf; try assumption. apply flt_is_finite_spec in Hf1; tauto.
+  - destruct H2 as [Hr2 [Hf2 _]].
+    assert (Hz_neg : (IZR z < 0)%R).
+    { destruct (Rlt_le_dec (IZR z) 0) as [Hlt | Hge]; [exact Hlt |].
+      pose proof (valid_exp_fexp prec emax Hprec Hmax) as Hve.
+      assert (Hr1_ge0 : (0 <= r1)%R).
+      { unfold r1. rewrite <- (round_0 radix2 (SpecFloat.fexp prec emax) (round_mode m)).
+        apply round_le; [exact Hve | apply valid_rnd_round_mode | lra]. }
+      unfold Rabs in Hb1, Hb2. destruct (Rcase_abs r1), (Rcase_abs r2); lra. }
+    rewrite Rlt_bool_true in H1 by exact Hz_neg.
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+    rewrite H1. destruct (overflow_to_inf m true).
+    + apply flt_neg_inf_le; try assumption. apply flt_is_finite_spec in Hf2; tauto.
+    + apply flt_finite_bounds with (Hprec := Hprec) (Hmax := Hmax) in Hf2; tauto.
+  - apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+    rewrite H1, H2. destruct (Rlt_bool (IZR z) 0).
+    + simpl. destruct (overflow_to_inf m true).
+      * apply flt_neg_inf_le; try assumption. reflexivity.
+      * apply flt_le_refl; try assumption. reflexivity.
+    + simpl. apply flt_le_pos_inf; try assumption.
+      destruct (overflow_to_inf m false); reflexivity.
+Qed.
+
+Definition cast_int_to_float_inexact_f64 (lo_opt hi_opt : option Z)
+  : FvalSpec.fval 53 1024 :=
+  let lo :=
+    match lo_opt with
+    | None => flt_neg_inf 53 1024
+    | Some z => flt_of_Z 53 1024 f64_prec_gt_1 f64_prec_lt_emax mode_DN z
+    end in
+  let hi :=
+    match hi_opt with
+    | None => flt_pos_inf 53 1024
+    | Some z => flt_of_Z 53 1024 f64_prec_gt_1 f64_prec_lt_emax mode_UP z
+    end in
+  FItv lo hi false.
+
+Lemma cast_int_to_float_inexact_f64_wf : forall lo_opt hi_opt,
+  (match lo_opt, hi_opt with
+   | Some lo, Some hi => lo <= hi
+   | _, _ => Logic.True
+   end) ->
+  FvalSpec.wf (cast_int_to_float_inexact_f64 lo_opt hi_opt).
+Proof.
+  intros [lo|] [hi|] Hle; unfold cast_int_to_float_inexact_f64, FvalSpec.wf.
+  - eapply flt_le_trans; [apply f64_prec_gt_1 | apply f64_prec_lt_emax |
+      apply flt_of_Z_mono; exact Hle |
+      apply flt_of_Z_dn_le_mode].
+  - apply flt_le_pos_inf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | apply flt_of_Z_is_not_nan].
+  - apply flt_neg_inf_le; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | apply flt_of_Z_is_not_nan].
+  - apply flt_neg_inf_le; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | reflexivity].
+Qed.
+
+Lemma cast_int_to_float_inexact_f64_sound : forall lo_opt hi_opt m z,
+  (match lo_opt with None => Logic.True | Some lo => lo <= z end) ->
+  (match hi_opt with None => Logic.True | Some hi => z <= hi end) ->
+  FvalSpec.gamma (cast_int_to_float_inexact_f64 lo_opt hi_opt)
+                 (flt_of_Z 53 1024 f64_prec_gt_1 f64_prec_lt_emax m z).
+Proof.
+  intros lo_opt hi_opt m z Hlo Hhi.
+  unfold cast_int_to_float_inexact_f64, FvalSpec.gamma.
+  rewrite flt_of_Z_is_not_nan. split.
+  - destruct lo_opt as [lo|].
+    + eapply flt_le_trans; [apply f64_prec_gt_1 | apply f64_prec_lt_emax |
+        apply flt_of_Z_mono; exact Hlo | apply flt_of_Z_dn_le_mode].
+    + apply flt_neg_inf_le; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | apply flt_of_Z_is_not_nan].
+  - destruct hi_opt as [hi|].
+    + eapply flt_le_trans; [apply f64_prec_gt_1 | apply f64_prec_lt_emax |
+        apply flt_of_Z_mode_le_up | apply flt_of_Z_mono; exact Hhi].
+    + apply flt_le_pos_inf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | apply flt_of_Z_is_not_nan].
+Qed.
+
+Definition iv_cast_int_to_float (fk : fkind_ext) (iv : ival) : ival :=
+  let bounds :=
+    match iv with
+    | ISet [] => None
+    | ISet _ | ITop _ =>
+        match iv_to_itv_opt iv with
+        | None => None
+        | Some t => Some (t.(IvalSpec.min), t.(IvalSpec.max))
+        end
+    | IFloat32 _ | IFloat64 _ => Some (None, None)
+    end in
+  match bounds with
   | None => iv_bottom
-  | Some t =>
-      match p with
-      | Single => IFloat32 (FvalCast.cast_int_to_float 24 128 f32_prec_gt_1 f32_prec_lt_emax t.(IvalSpec.min) t.(IvalSpec.max))
-      | Double => IFloat64 (FvalCast.cast_int_to_float 53 1024 f64_prec_gt_1 f64_prec_lt_emax t.(IvalSpec.min) t.(IvalSpec.max))
+  | Some (lo_opt, hi_opt) =>
+      match fk with
+      | FKSingle =>
+          IFloat32 (FvalCast.cast_int_to_float 24 128 f32_prec_gt_1 f32_prec_lt_emax lo_opt hi_opt)
+      | FKDouble =>
+          IFloat64 (FvalCast.cast_int_to_float 53 1024 f64_prec_gt_1 f64_prec_lt_emax lo_opt hi_opt)
+      | FKLongDouble | FKReal =>
+          IFloat64 (cast_int_to_float_inexact_f64 lo_opt hi_opt)
       end
   end.
 
-Theorem iv_cast_int_to_float_wf : forall sc p iv,
-  0 <= sc -> wf_ival sc iv -> wf_ival sc (iv_cast_int_to_float p iv).
+Theorem iv_cast_int_to_float_wf : forall sc fk iv,
+  0 <= sc -> wf_ival sc iv -> wf_ival sc (iv_cast_int_to_float fk iv).
 Proof.
-  intros sc p iv Hsc Hwf. unfold iv_cast_int_to_float.
-  destruct (iv_to_itv_opt iv) as [t|] eqn:Ht; [| apply iv_bottom_wf; exact Hsc].
-  pose proof (iv_to_itv_opt_wf sc iv t Hwf Ht) as [_ [_ [_ [_ Hord]]]].
-  destruct p; apply FvalCast.cast_int_to_float_wf; exact Hord.
+  intros sc fk iv Hsc Hwf. unfold iv_cast_int_to_float.
+  destruct iv as [[| x xs] | fv | fv | t].
+  - apply iv_bottom_wf; exact Hsc.
+  - destruct (iv_to_itv_opt (ISet (x :: xs))) as [u|] eqn:Ht; [| apply iv_bottom_wf; exact Hsc].
+    pose proof (iv_to_itv_opt_wf sc (ISet (x :: xs)) u Hwf Ht) as [_ [_ [_ [_ Hord]]]].
+    destruct fk; [apply FvalCast.cast_int_to_float_wf | apply FvalCast.cast_int_to_float_wf |
+      apply cast_int_to_float_inexact_f64_wf | apply cast_int_to_float_inexact_f64_wf]; exact Hord.
+  - destruct fk; [apply FvalCast.cast_int_to_float_wf | apply FvalCast.cast_int_to_float_wf |
+      apply cast_int_to_float_inexact_f64_wf | apply cast_int_to_float_inexact_f64_wf]; exact I.
+  - destruct fk; [apply FvalCast.cast_int_to_float_wf | apply FvalCast.cast_int_to_float_wf |
+      apply cast_int_to_float_inexact_f64_wf | apply cast_int_to_float_inexact_f64_wf]; exact I.
+  - destruct (iv_to_itv_opt (ITop t)) as [u|] eqn:Ht; [| apply iv_bottom_wf; exact Hsc].
+    pose proof (iv_to_itv_opt_wf sc (ITop t) u Hwf Ht) as [_ [_ [_ [_ Hord]]]].
+    destruct fk; [apply FvalCast.cast_int_to_float_wf | apply FvalCast.cast_int_to_float_wf |
+      apply cast_int_to_float_inexact_f64_wf | apply cast_int_to_float_inexact_f64_wf]; exact Hord.
 Qed.
 
 Theorem iv_cast_int_to_float_sound_f32 : forall sc iv z,
   wf_ival sc iv -> gamma_ival_int iv z ->
-  gamma_ival_f32 (iv_cast_int_to_float Single iv) (flt_of_Z 24 128 f32_prec_gt_1 f32_prec_lt_emax mode_NE z).
+  gamma_ival_f32 (iv_cast_int_to_float FKSingle iv) (flt_of_Z 24 128 f32_prec_gt_1 f32_prec_lt_emax mode_NE z).
 Proof.
-  intros sc iv z Hwf Hz. unfold iv_cast_int_to_float.
+  intros sc iv z Hwf Hz.
   destruct (iv_to_itv_opt_sound sc iv z Hwf Hz) as [t [Ht [Hlo [Hhi _]]]].
-  rewrite Ht. apply FvalCast.cast_int_to_float_sound; assumption.
+  destruct iv as [[| x xs] | fv | fv | u]; unfold gamma_ival_int, gamma_ival in Hz; try contradiction;
+    unfold iv_cast_int_to_float; rewrite Ht;
+    apply FvalCast.cast_int_to_float_sound; assumption.
 Qed.
 
 Theorem iv_cast_int_to_float_sound_f64 : forall sc iv z,
   wf_ival sc iv -> gamma_ival_int iv z ->
-  gamma_ival_f64 (iv_cast_int_to_float Double iv) (flt_of_Z 53 1024 f64_prec_gt_1 f64_prec_lt_emax mode_NE z).
+  gamma_ival_f64 (iv_cast_int_to_float FKDouble iv) (flt_of_Z 53 1024 f64_prec_gt_1 f64_prec_lt_emax mode_NE z).
 Proof.
-  intros sc iv z Hwf Hz. unfold iv_cast_int_to_float.
+  intros sc iv z Hwf Hz.
   destruct (iv_to_itv_opt_sound sc iv z Hwf Hz) as [t [Ht [Hlo [Hhi _]]]].
-  rewrite Ht. apply FvalCast.cast_int_to_float_sound; assumption.
+  destruct iv as [[| x xs] | fv | fv | u]; unfold gamma_ival_int, gamma_ival in Hz; try contradiction;
+    unfold iv_cast_int_to_float; rewrite Ht;
+    apply FvalCast.cast_int_to_float_sound; assumption.
+Qed.
+
+Theorem iv_cast_int_to_float_sound_inexact : forall sc fk iv m z,
+  (fk = FKLongDouble \/ fk = FKReal) ->
+  wf_ival sc iv -> gamma_ival_int iv z ->
+  gamma_ival_f64 (iv_cast_int_to_float fk iv) (flt_of_Z 53 1024 f64_prec_gt_1 f64_prec_lt_emax m z).
+Proof.
+  intros sc fk iv m z [-> | ->] Hwf Hz;
+    destruct (iv_to_itv_opt_sound sc iv z Hwf Hz) as [t [Ht [Hlo [Hhi _]]]];
+    destruct iv as [[| x xs] | fv | fv | u]; unfold gamma_ival_int, gamma_ival in Hz; try contradiction;
+    unfold iv_cast_int_to_float; rewrite Ht;
+    apply cast_int_to_float_inexact_f64_sound; assumption.
 Qed.
 
 (** 5C. Inverse of float-to-int cast (pre-image under C99 truncation toward zero).
@@ -2895,19 +3333,41 @@ Definition trunc_preimage_fval (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec <
   if flt_leb prec emax lo hi then Some (FItv lo hi false) else None.
 
 Definition iv_cast_float_to_int_inverse (p : fprec) (iv : ival) : option ival :=
-  match iv_to_itv_opt iv with
-  | None => None
-  | Some t =>
+  match iv with
+  | ISet [] => None
+  | IFloat32 _ | IFloat64 _ =>
       match p with
-      | Single =>
-          match trunc_preimage_fval 24 128 f32_prec_gt_1 f32_prec_lt_emax t.(IvalSpec.min) t.(IvalSpec.max) with
-          | Some fv => Some (IFloat32 fv)
-          | None => None
-          end
-      | Double =>
-          match trunc_preimage_fval 53 1024 f64_prec_gt_1 f64_prec_lt_emax t.(IvalSpec.min) t.(IvalSpec.max) with
-          | Some fv => Some (IFloat64 fv)
-          | None => None
+      | Single => Some (IFloat32 (FvalSpec.top 24 128))
+      | Double | Long_Double | Real => Some (IFloat64 (FvalSpec.top 53 1024))
+      end
+  | ISet _ | ITop _ =>
+      match iv_to_itv_opt iv with
+      | None => None
+      | Some t =>
+          match p with
+          | Single =>
+              match t.(IvalSpec.min), t.(IvalSpec.max) with
+              | Some mn, Some mx =>
+                  if Z.ltb (- Z.pow 2 24) mn && Z.ltb mx (Z.pow 2 24) then
+                    match trunc_preimage_fval 24 128 f32_prec_gt_1 f32_prec_lt_emax (Some mn) (Some mx) with
+                    | Some fv => Some (IFloat32 fv)
+                    | None => Some (IFloat32 (FvalSpec.top 24 128))
+                    end
+                  else Some (IFloat32 (FvalSpec.top 24 128))
+              | _, _ => Some (IFloat32 (FvalSpec.top 24 128))
+              end
+          | Double =>
+              match t.(IvalSpec.min), t.(IvalSpec.max) with
+              | Some mn, Some mx =>
+                  if Z.ltb (- Z.pow 2 53) mn && Z.ltb mx (Z.pow 2 53) then
+                    match trunc_preimage_fval 53 1024 f64_prec_gt_1 f64_prec_lt_emax (Some mn) (Some mx) with
+                    | Some fv => Some (IFloat64 fv)
+                    | None => Some (IFloat64 (FvalSpec.top 53 1024))
+                    end
+                  else Some (IFloat64 (FvalSpec.top 53 1024))
+              | _, _ => Some (IFloat64 (FvalSpec.top 53 1024))
+              end
+          | Long_Double | Real => Some (IFloat64 (FvalSpec.top 53 1024))
           end
       end
   end.
@@ -2993,18 +3453,84 @@ Proof.
     lia.
 Qed.
 
+Lemma trunc_preimage_fval_wf : forall prec emax Hprec Hmax mn mx fv,
+  trunc_preimage_fval prec emax Hprec Hmax mn mx = Some fv ->
+  FvalSpec.wf fv.
+Proof.
+  intros prec emax Hprec Hmax mn mx fv Heq. unfold trunc_preimage_fval in Heq.
+  destruct (flt_leb prec emax _ _) eqn:Hle; [| discriminate].
+  inversion Heq; subst.
+  apply flt_leb_le;
+    [exact Hprec | exact Hmax | apply trunc_preimage_lo_not_nan | apply trunc_preimage_hi_not_nan | exact Hle].
+Qed.
+
 Theorem iv_cast_float_to_int_inverse_wf : forall sc p iv res,
   iv_cast_float_to_int_inverse p iv = Some res -> wf_ival sc res.
 Proof.
   intros sc p iv res Heq. unfold iv_cast_float_to_int_inverse in Heq.
-  destruct (iv_to_itv_opt iv) as [t|]; [| discriminate].
-  destruct p; unfold trunc_preimage_fval in Heq.
-  - destruct (flt_leb 24 128 _ _) eqn:Hle; [| discriminate].
-    inversion Heq; subst; clear Heq.
-    apply flt_leb_le; [apply f32_prec_gt_1 | apply f32_prec_lt_emax | apply trunc_preimage_lo_not_nan | apply trunc_preimage_hi_not_nan | exact Hle].
-  - destruct (flt_leb 53 1024 _ _) eqn:Hle; [| discriminate].
-    inversion Heq; subst; clear Heq.
-    apply flt_leb_le; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | apply trunc_preimage_lo_not_nan | apply trunc_preimage_hi_not_nan | exact Hle].
+  destruct iv as [[| x xs] | fv | fv | t]; try discriminate.
+  - destruct (iv_to_itv_opt (ISet (x :: xs))) as [u|]; [| discriminate].
+    destruct p; try (inversion Heq; subst; apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]);
+    destruct (IvalSpec.min u) as [mn|], (IvalSpec.max u) as [mx|];
+      try (inversion Heq; subst; apply FvalSpec.top_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]);
+      try (inversion Heq; subst; apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]).
+    + destruct ((- Z.pow 2 24 <? mn) && (mx <? Z.pow 2 24));
+        [destruct (trunc_preimage_fval 24 128 f32_prec_gt_1 f32_prec_lt_emax (Some mn) (Some mx)) as [fv'|] eqn:Htp;
+         inversion Heq; subst;
+         [eapply trunc_preimage_fval_wf; exact Htp
+         | apply FvalSpec.top_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]]
+        | inversion Heq; subst; apply FvalSpec.top_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]].
+    + destruct ((- Z.pow 2 53 <? mn) && (mx <? Z.pow 2 53));
+        [destruct (trunc_preimage_fval 53 1024 f64_prec_gt_1 f64_prec_lt_emax (Some mn) (Some mx)) as [fv'|] eqn:Htp;
+         inversion Heq; subst;
+         [eapply trunc_preimage_fval_wf; exact Htp
+         | apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]]
+        | inversion Heq; subst; apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]].
+  - destruct p; inversion Heq; subst; apply FvalSpec.top_wf;
+      try (apply f32_prec_gt_1); try (apply f32_prec_lt_emax);
+      try (apply f64_prec_gt_1); try (apply f64_prec_lt_emax).
+  - destruct p; inversion Heq; subst; apply FvalSpec.top_wf;
+      try (apply f32_prec_gt_1); try (apply f32_prec_lt_emax);
+      try (apply f64_prec_gt_1); try (apply f64_prec_lt_emax).
+  - destruct (iv_to_itv_opt (ITop t)) as [u|]; [| discriminate].
+    destruct p; try (inversion Heq; subst; apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]);
+    destruct (IvalSpec.min u) as [mn|], (IvalSpec.max u) as [mx|];
+      try (inversion Heq; subst; apply FvalSpec.top_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]);
+      try (inversion Heq; subst; apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]).
+    + destruct ((- Z.pow 2 24 <? mn) && (mx <? Z.pow 2 24));
+        [destruct (trunc_preimage_fval 24 128 f32_prec_gt_1 f32_prec_lt_emax (Some mn) (Some mx)) as [fv'|] eqn:Htp;
+         inversion Heq; subst;
+         [eapply trunc_preimage_fval_wf; exact Htp
+         | apply FvalSpec.top_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]]
+        | inversion Heq; subst; apply FvalSpec.top_wf; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]].
+    + destruct ((- Z.pow 2 53 <? mn) && (mx <? Z.pow 2 53));
+        [destruct (trunc_preimage_fval 53 1024 f64_prec_gt_1 f64_prec_lt_emax (Some mn) (Some mx)) as [fv'|] eqn:Htp;
+         inversion Heq; subst;
+         [eapply trunc_preimage_fval_wf; exact Htp
+         | apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]]
+        | inversion Heq; subst; apply FvalSpec.top_wf; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]].
+Qed.
+
+Lemma trunc_preimage_fval_sound : forall prec emax Hprec Hmax mn mx (f : flt prec emax) z,
+  flt_trunc_to_Z prec emax f = Some z ->
+  IvalSpec.bound_le mn z ->
+  IvalSpec.bound_ge mx z ->
+  exists fv, trunc_preimage_fval prec emax Hprec Hmax mn mx = Some fv /\ FvalSpec.gamma fv f.
+Proof.
+  intros prec emax Hprec Hmax mn mx f z Htf Hlo Hhi.
+  unfold trunc_preimage_fval.
+  pose proof (trunc_preimage_lo_sound prec emax Hprec Hmax mn f z Htf Hlo) as H1.
+  pose proof (trunc_preimage_hi_sound prec emax Hprec Hmax mx f z Htf Hhi) as H2.
+  pose proof (flt_le_trans prec emax _ _ _ Hprec Hmax H1 H2) as H12.
+  assert (Hleb : flt_leb prec emax (trunc_preimage_lo prec emax Hprec Hmax mn)
+                                   (trunc_preimage_hi prec emax Hprec Hmax mx) = true).
+  { apply flt_leb_le;
+      [exact Hprec | exact Hmax | apply trunc_preimage_lo_not_nan | apply trunc_preimage_hi_not_nan | exact H12]. }
+  rewrite Hleb. eexists. split; [reflexivity |].
+  assert (Hnf : flt_is_nan prec emax f = false).
+  { assert (Hff : flt_is_finite prec emax f = true) by (apply flt_trunc_to_Z_finite_iff; exists z; exact Htf).
+    apply flt_is_finite_spec in Hff. tauto. }
+  unfold FvalSpec.gamma. rewrite Hnf. split; assumption.
 Qed.
 
 Theorem iv_cast_float_to_int_inverse_sound_f32 : forall sc iv f z,
@@ -3014,20 +3540,16 @@ Theorem iv_cast_float_to_int_inverse_sound_f32 : forall sc iv f z,
   exists res, iv_cast_float_to_int_inverse Single iv = Some res /\ gamma_ival_f32 res f.
 Proof.
   intros sc iv f z Hwf Htf Hz.
-  unfold iv_cast_float_to_int_inverse.
   destruct (iv_to_itv_opt_sound sc iv z Hwf Hz) as [t [Ht [Hlo [Hhi _]]]].
-  rewrite Ht. unfold trunc_preimage_fval.
-  pose proof (trunc_preimage_lo_sound 24 128 f32_prec_gt_1 f32_prec_lt_emax (IvalSpec.min t) f z Htf Hlo) as H1.
-  pose proof (trunc_preimage_hi_sound 24 128 f32_prec_gt_1 f32_prec_lt_emax (IvalSpec.max t) f z Htf Hhi) as H2.
-  pose proof (flt_le_trans 24 128 _ _ _ f32_prec_gt_1 f32_prec_lt_emax H1 H2) as H12.
-  assert (Hleb : flt_leb 24 128 (trunc_preimage_lo 24 128 f32_prec_gt_1 f32_prec_lt_emax (IvalSpec.min t))
-                                (trunc_preimage_hi 24 128 f32_prec_gt_1 f32_prec_lt_emax (IvalSpec.max t)) = true).
-  { apply flt_leb_le; [apply f32_prec_gt_1 | apply f32_prec_lt_emax | apply trunc_preimage_lo_not_nan | apply trunc_preimage_hi_not_nan | exact H12]. }
-  rewrite Hleb. eexists. split; [reflexivity |].
-  assert (Hnf : flt_is_nan 24 128 f = false).
-  { assert (Hff : flt_is_finite 24 128 f = true) by (apply flt_trunc_to_Z_finite_iff; exists z; exact Htf).
-    apply flt_is_finite_spec in Hff. tauto. }
-  unfold gamma_ival_f32, gamma_ival, FvalSpec.gamma. rewrite Hnf. split; assumption.
+  destruct iv as [[| x xs] | fv | fv | u]; unfold gamma_ival_int, gamma_ival in Hz; try contradiction;
+    unfold iv_cast_float_to_int_inverse; rewrite Ht;
+    destruct (IvalSpec.min t) as [mn|] eqn:Hmn, (IvalSpec.max t) as [mx|] eqn:Hmx;
+      try (eexists; split; [reflexivity | apply FvalSpec.top_sound; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]]);
+      destruct ((- Z.pow 2 24 <? mn) && (mx <? Z.pow 2 24));
+      try (eexists; split; [reflexivity | apply FvalSpec.top_sound; [apply f32_prec_gt_1 | apply f32_prec_lt_emax]]);
+      (destruct (trunc_preimage_fval_sound 24 128 f32_prec_gt_1 f32_prec_lt_emax
+                   (Some mn) (Some mx) f z Htf Hlo Hhi) as [fv' [Htp Hgf]];
+       rewrite Htp; eexists; split; [reflexivity | exact Hgf]).
 Qed.
 
 Theorem iv_cast_float_to_int_inverse_sound_f64 : forall sc iv f z,
@@ -3037,20 +3559,16 @@ Theorem iv_cast_float_to_int_inverse_sound_f64 : forall sc iv f z,
   exists res, iv_cast_float_to_int_inverse Double iv = Some res /\ gamma_ival_f64 res f.
 Proof.
   intros sc iv f z Hwf Htf Hz.
-  unfold iv_cast_float_to_int_inverse.
   destruct (iv_to_itv_opt_sound sc iv z Hwf Hz) as [t [Ht [Hlo [Hhi _]]]].
-  rewrite Ht. unfold trunc_preimage_fval.
-  pose proof (trunc_preimage_lo_sound 53 1024 f64_prec_gt_1 f64_prec_lt_emax (IvalSpec.min t) f z Htf Hlo) as H1.
-  pose proof (trunc_preimage_hi_sound 53 1024 f64_prec_gt_1 f64_prec_lt_emax (IvalSpec.max t) f z Htf Hhi) as H2.
-  pose proof (flt_le_trans 53 1024 _ _ _ f64_prec_gt_1 f64_prec_lt_emax H1 H2) as H12.
-  assert (Hleb : flt_leb 53 1024 (trunc_preimage_lo 53 1024 f64_prec_gt_1 f64_prec_lt_emax (IvalSpec.min t))
-                                 (trunc_preimage_hi 53 1024 f64_prec_gt_1 f64_prec_lt_emax (IvalSpec.max t)) = true).
-  { apply flt_leb_le; [apply f64_prec_gt_1 | apply f64_prec_lt_emax | apply trunc_preimage_lo_not_nan | apply trunc_preimage_hi_not_nan | exact H12]. }
-  rewrite Hleb. eexists. split; [reflexivity |].
-  assert (Hnf : flt_is_nan 53 1024 f = false).
-  { assert (Hff : flt_is_finite 53 1024 f = true) by (apply flt_trunc_to_Z_finite_iff; exists z; exact Htf).
-    apply flt_is_finite_spec in Hff. tauto. }
-  unfold gamma_ival_f64, gamma_ival, FvalSpec.gamma. rewrite Hnf. split; assumption.
+  destruct iv as [[| x xs] | fv | fv | u]; unfold gamma_ival_int, gamma_ival in Hz; try contradiction;
+    unfold iv_cast_float_to_int_inverse; rewrite Ht;
+    destruct (IvalSpec.min t) as [mn|] eqn:Hmn, (IvalSpec.max t) as [mx|] eqn:Hmx;
+      try (eexists; split; [reflexivity | apply FvalSpec.top_sound; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]]);
+      destruct ((- Z.pow 2 53 <? mn) && (mx <? Z.pow 2 53));
+      try (eexists; split; [reflexivity | apply FvalSpec.top_sound; [apply f64_prec_gt_1 | apply f64_prec_lt_emax]]);
+      (destruct (trunc_preimage_fval_sound 53 1024 f64_prec_gt_1 f64_prec_lt_emax
+                   (Some mn) (Some mx) f z Htf Hlo Hhi) as [fv' [Htp Hgf]];
+       rewrite Htp; eexists; split; [reflexivity | exact Hgf]).
 Qed.
 
 (** 5D. Inverse of int-to-float cast (exact rounding-boundary pre-image under mode_NE,
@@ -3139,13 +3657,17 @@ Definition int_of_fval_preimage (sc : Z) (prec emax : Z) (Hprec : 1 < prec) (Hma
   match fv with
   | FNaN => None
   | FItv lo hi _ =>
-      let mn := int_of_flt_preimage_lo prec emax Hprec Hmax lo in
-      let mx := int_of_flt_preimage_hi prec emax Hprec Hmax hi in
-      match mn, mx with
-      | Some a, Some b =>
-          if Z.ltb b a then None else Some (iv_inject_range sc mn mx)
-      | _, _ => Some (iv_inject_range sc mn mx)
-      end
+      let exact_min := flt_of_Z prec emax Hprec Hmax mode_NE (- Z.pow 2 prec) in
+      let exact_max := flt_of_Z prec emax Hprec Hmax mode_NE (Z.pow 2 prec) in
+      if flt_ltb prec emax exact_min lo && flt_ltb prec emax hi exact_max then
+        let mn := int_of_flt_preimage_lo prec emax Hprec Hmax lo in
+        let mx := int_of_flt_preimage_hi prec emax Hprec Hmax hi in
+        match mn, mx with
+        | Some a, Some b =>
+            if Z.ltb b a then None else Some (iv_inject_range sc mn mx)
+        | _, _ => Some (iv_inject_range sc mn mx)
+        end
+      else Some iv_top
   end.
 
 Definition iv_cast_int_to_float_inverse (sc : Z) (p : fprec) (iv : ival) : option ival :=
@@ -3233,27 +3755,28 @@ Theorem iv_cast_int_to_float_inverse_wf : forall sc p iv res,
   wf_ival sc res.
 Proof.
   intros sc p iv res Hsc Heq.
-  destruct p, iv as [s | fv | fv | t]; cbn [iv_cast_int_to_float_inverse iv_contains_zero] in Heq; try discriminate.
-  - destruct (is_mem 0 s); [inversion Heq; subst; apply iv_inject_singleton_wf | discriminate].
+  destruct p, iv as [s | fv | fv | t]; cbn [iv_cast_int_to_float_inverse iv_contains_zero] in Heq;
+    try discriminate;
+    try (destruct (is_mem 0 s); [inversion Heq; subst; apply iv_inject_singleton_wf | discriminate]);
+    try (destruct (IvalSpec.mem 0 t); [inversion Heq; subst; apply iv_inject_singleton_wf | discriminate]).
   - destruct fv as [| lo hi hn]; [discriminate |].
     unfold int_of_fval_preimage in Heq.
+    destruct (flt_ltb 24 128 _ lo && flt_ltb 24 128 hi _); [| inversion Heq; subst; apply iv_top_wf].
     destruct (int_of_flt_preimage_lo 24 128 f32_prec_gt_1 f32_prec_lt_emax lo) as [a|],
              (int_of_flt_preimage_hi 24 128 f32_prec_gt_1 f32_prec_lt_emax hi) as [b|].
     + destruct (b <? a); [discriminate | inversion Heq; subst; exact (iv_inject_range_wf sc (Some a) (Some b) Hsc)].
     + inversion Heq; subst; exact (iv_inject_range_wf sc (Some a) None Hsc).
     + inversion Heq; subst; exact (iv_inject_range_wf sc None (Some b) Hsc).
     + inversion Heq; subst; exact (iv_inject_range_wf sc None None Hsc).
-  - destruct (IvalSpec.mem 0 t); [inversion Heq; subst; apply iv_inject_singleton_wf | discriminate].
-  - destruct (is_mem 0 s); [inversion Heq; subst; apply iv_inject_singleton_wf | discriminate].
   - destruct fv as [| lo hi hn]; [discriminate |].
     unfold int_of_fval_preimage in Heq.
+    destruct (flt_ltb 53 1024 _ lo && flt_ltb 53 1024 hi _); [| inversion Heq; subst; apply iv_top_wf].
     destruct (int_of_flt_preimage_lo 53 1024 f64_prec_gt_1 f64_prec_lt_emax lo) as [a|],
              (int_of_flt_preimage_hi 53 1024 f64_prec_gt_1 f64_prec_lt_emax hi) as [b|].
     + destruct (b <? a); [discriminate | inversion Heq; subst; exact (iv_inject_range_wf sc (Some a) (Some b) Hsc)].
     + inversion Heq; subst; exact (iv_inject_range_wf sc (Some a) None Hsc).
     + inversion Heq; subst; exact (iv_inject_range_wf sc None (Some b) Hsc).
     + inversion Heq; subst; exact (iv_inject_range_wf sc None None Hsc).
-  - destruct (IvalSpec.mem 0 t); [inversion Heq; subst; apply iv_inject_singleton_wf | discriminate].
 Qed.
 
 Lemma flt_of_Z_eq_pos_zero : forall prec emax Hprec Hmax z,
@@ -3322,6 +3845,8 @@ Proof.
       pose proof (int_of_flt_preimage_lo_sound 24 128 f32_prec_gt_1 f32_prec_lt_emax lo z Hnlo Hlo) as Hzlo.
       pose proof (int_of_flt_preimage_hi_sound 24 128 f32_prec_gt_1 f32_prec_lt_emax hi z Hnhi Hhi) as Hzhi.
       cbn [iv_cast_int_to_float_inverse]. unfold int_of_fval_preimage.
+      destruct (flt_ltb 24 128 _ lo && flt_ltb 24 128 hi _);
+        [| eexists; split; [reflexivity | apply iv_top_sound_int]].
       set (mn := int_of_flt_preimage_lo 24 128 f32_prec_gt_1 f32_prec_lt_emax lo) in *.
       set (mx := int_of_flt_preimage_hi 24 128 f32_prec_gt_1 f32_prec_lt_emax hi) in *.
       destruct mn as [a|], mx as [b|]; simpl in Hzlo, Hzhi.
@@ -3355,6 +3880,8 @@ Proof.
       pose proof (int_of_flt_preimage_lo_sound 53 1024 f64_prec_gt_1 f64_prec_lt_emax lo z Hnlo Hlo) as Hzlo.
       pose proof (int_of_flt_preimage_hi_sound 53 1024 f64_prec_gt_1 f64_prec_lt_emax hi z Hnhi Hhi) as Hzhi.
       cbn [iv_cast_int_to_float_inverse]. unfold int_of_fval_preimage.
+      destruct (flt_ltb 53 1024 _ lo && flt_ltb 53 1024 hi _);
+        [| eexists; split; [reflexivity | apply iv_top_sound_int]].
       set (mn := int_of_flt_preimage_lo 53 1024 f64_prec_gt_1 f64_prec_lt_emax lo) in *.
       set (mx := int_of_flt_preimage_hi 53 1024 f64_prec_gt_1 f64_prec_lt_emax hi) in *.
       destruct mn as [a|], mx as [b|]; simpl in Hzlo, Hzhi.

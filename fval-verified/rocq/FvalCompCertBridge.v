@@ -1140,7 +1140,7 @@ Theorem compcert_float32_subdivide_exact : forall v v1 v2 (f : float32),
   (gamma_cc32 v f <-> (gamma_cc32 v1 f \/ gamma_cc32 v2 f)).
 Proof.
   intros v v1 v2 f Hwf Hsub.
-  unfold gamma_cc32, FvalApi.subdivide in *.
+  unfold gamma_cc32, FvalApi.subdivide in *. simpl in Hsub.
   eapply FvalExt.fval_subdivide_sound; eassumption.
 Qed.
 
@@ -1150,6 +1150,6 @@ Theorem compcert_float_subdivide_exact : forall v v1 v2 (f : float),
   (gamma_cc64 v f <-> (gamma_cc64 v1 f \/ gamma_cc64 v2 f)).
 Proof.
   intros v v1 v2 f Hwf Hsub.
-  unfold gamma_cc64, FvalApi.subdivide in *.
+  unfold gamma_cc64, FvalApi.subdivide in *. simpl in Hsub.
   eapply FvalExt.fval_subdivide_sound; eassumption.
 Qed.

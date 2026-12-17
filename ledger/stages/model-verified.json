@@ -9,11 +9,12 @@
   "extracted_modules": [
    "Model_core_rocq"
   ],
-  "files_naming_a_module": 5,
+  "files_naming_a_module": 6,
   "layers": [
    "eva_gap_v9_patch",
    "kernel_patch",
-   "kernel_v11_patch"
+   "kernel_v11_patch",
+   "s1_abstract_interp_v13_patch"
   ]
  },
  "hook_tables": {
@@ -28,9 +29,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 36,
+    "A1": 51,
     "A2": 0,
-    "B": 15,
+    "B": 0,
     "C": 6,
     "D": 0,
     "unmeasured": 0
@@ -42,7 +43,7 @@
     {
      "directory": "src/verified_cores",
      "files_are_those_measured": true,
-     "functions": 206,
+     "functions": 211,
      "functions_called": 51,
      "instrumented": true,
      "library": "frama_c_verified_cores",
@@ -66,9 +67,9 @@
       "analysis_test_module": 2971,
       "analysis_verified_domain": 1111
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_bo_create": {
      "calls": {
@@ -98,7 +99,7 @@
     "api_bo_is_same_value": {
      "calls": {
       "analysis_default": 517071,
-      "analysis_test_module": 9662,
+      "analysis_test_module": 9664,
       "analysis_verified_domain": 3201
      },
      "class": "A1",
@@ -107,7 +108,7 @@
     },
     "api_bo_is_single_interval": {
      "calls": {
-      "analysis_default": 5755,
+      "analysis_default": 5756,
       "analysis_test_module": 1035
      },
      "class": "A1",
@@ -116,12 +117,12 @@
     },
     "api_bo_join": {
      "calls": {
-      "analysis_default": 421,
+      "analysis_default": 422,
       "analysis_test_module": 39
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_bo_map": {
      "calls": {
@@ -158,9 +159,9 @@
       "analysis_test_module": 1008554,
       "analysis_verified_domain": 6792
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lm_copy_offsetmap_step": {
      "calls": {
@@ -168,14 +169,14 @@
       "analysis_test_module": 294321,
       "analysis_verified_domain": 341
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lm_decide_is_included_base": {
      "calls": {
-      "analysis_default": 378369,
-      "analysis_test_module": 1478438,
+      "analysis_default": 377283,
+      "analysis_test_module": 1477372,
       "analysis_verified_domain": 4380
      },
      "class": "A1",
@@ -184,21 +185,21 @@
     },
     "api_lm_decide_join_base": {
      "calls": {
-      "analysis_default": 446713,
-      "analysis_test_module": 94976,
-      "analysis_verified_domain": 3649
+      "analysis_default": 447974,
+      "analysis_test_module": 92655,
+      "analysis_verified_domain": 3657
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lm_decide_narrow_base": {
      "calls": {
       "analysis_default": 156
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lm_decide_widen_base": {
      "calls": {
@@ -206,9 +207,9 @@
       "analysis_test_module": 307,
       "analysis_verified_domain": 22
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lm_filter_base_step": {
      "calls": {
@@ -226,9 +227,9 @@
       "analysis_test_module": 1046912,
       "analysis_verified_domain": 6827
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lm_find_base_or_default": {
      "calls": {
@@ -246,9 +247,9 @@
       "analysis_test_module": 3903343,
       "analysis_verified_domain": 10041
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lm_is_empty_map": {
      "class": "C",
@@ -319,9 +320,9 @@
       "analysis_test_module": 39791,
       "analysis_verified_domain": 107
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lm_remove_base_step": {
      "calls": {
@@ -349,9 +350,9 @@
       "analysis_test_module": 5418,
       "analysis_verified_domain": 2473
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lmb_find_base_step": {
      "calls": {
@@ -359,36 +360,36 @@
       "analysis_test_module": 437,
       "analysis_verified_domain": 479
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lmb_is_included_base_step": {
      "calls": {
       "analysis_default": 4232,
       "analysis_test_module": 880
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lmb_join_base_step": {
      "calls": {
       "analysis_default": 3954,
       "analysis_test_module": 860
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lmb_loc_exact": {
      "calls": {
       "analysis_default": 19074,
       "analysis_test_module": 963
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lmb_top_bot_add_base": {
      "class": "C",
@@ -562,7 +563,7 @@
     },
     "default_offsetmap": {
      "calls": {
-      "analysis_default": 205945,
+      "analysis_default": 205854,
       "analysis_test_module": 226021,
       "analysis_verified_domain": 2905
      },
@@ -652,17 +653,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 470,
+  "audited": 473,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 463,
+  "closed": 466,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "model-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": null,
   "stdlib_reals_only": 7,
-  "theorems_reported": 470,
+  "theorems_reported": 473,
   "unexpected": 0
  },
  "replay": {
@@ -674,15 +675,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-15"
+   "taken_on": "2026-12-17"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-17"
   }
  },
  "scope": {
@@ -746,12 +747,12 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 463,
+  "closed_under_global_context_count": 466,
   "exported_operations_count": 166,
-  "lemma_count": 403,
+  "lemma_count": 404,
   "path": "model-verified/rocq/rocq_report.json",
   "stdlib_reals_only_count": 7,
-  "theorem_count": 470
+  "theorem_count": 473
  },
  "shims": [
   {
@@ -768,20 +769,20 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 403,
-   "Theorem": 470
+   "Lemma": 404,
+   "Theorem": 473
   },
   "ended_by": {
-   "Qed": 873
+   "Qed": 877
   },
   "files": 13,
-  "lines": 15694,
+  "lines": 15816,
   "no_quantifier_or_binder": 65,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 873
+  "total": 877
  }
 }

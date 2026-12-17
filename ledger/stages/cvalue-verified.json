@@ -9,11 +9,12 @@
   "extracted_modules": [
    "Cvalue_core_rocq"
   ],
-  "files_naming_a_module": 6,
+  "files_naming_a_module": 7,
   "layers": [
    "eva_tail_v10_patch",
    "kernel_patch",
-   "kernel_v11_patch"
+   "kernel_v11_patch",
+   "s1_abstract_interp_v13_patch"
   ]
  },
  "hook_tables": {
@@ -31,9 +32,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 61,
+    "A1": 76,
     "A2": 0,
-    "B": 15,
+    "B": 0,
     "C": 10,
     "D": 0,
     "unmeasured": 5
@@ -45,7 +46,7 @@
     {
      "directory": "src/verified_cores",
      "files_are_those_measured": true,
-     "functions": 503,
+     "functions": 507,
      "functions_called": 78,
      "instrumented": true,
      "library": "frama_c_verified_cores",
@@ -95,9 +96,9 @@
     },
     "api_cv_anisotropic_cast_v2": {
      "calls": {
-      "analysis_default": 484113,
-      "analysis_test_module": 1002225,
-      "analysis_verified_domain": 8108
+      "analysis_default": 485233,
+      "analysis_test_module": 1001379,
+      "analysis_verified_domain": 8110
      },
      "class": "A1",
      "reason": "default",
@@ -105,13 +106,13 @@
     },
     "api_cv_backward_comp_int_left_v2": {
      "calls": {
-      "analysis_default": 54630,
-      "analysis_test_module": 93594,
-      "analysis_verified_domain": 1588
+      "analysis_default": 63237,
+      "analysis_test_module": 101705,
+      "analysis_verified_domain": 1831
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cv_bitwise_and_v2": {
      "calls": {
@@ -150,9 +151,9 @@
     },
     "api_cv_cardinal_zero_or_one_v2": {
      "calls": {
-      "analysis_default": 3023811,
-      "analysis_test_module": 8908593,
-      "analysis_verified_domain": 44228
+      "analysis_default": 2990154,
+      "analysis_test_module": 8815016,
+      "analysis_verified_domain": 43182
      },
      "class": "A1",
      "reason": "default",
@@ -205,13 +206,13 @@
     },
     "api_cv_forward_comp_int_v2": {
      "calls": {
-      "analysis_default": 177622,
-      "analysis_test_module": 539542,
-      "analysis_verified_domain": 3362
+      "analysis_default": 180484,
+      "analysis_test_module": 539987,
+      "analysis_verified_domain": 3488
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cv_inject_float64": {
      "calls": {
@@ -254,9 +255,9 @@
     },
     "api_cv_is_bottom": {
      "calls": {
-      "analysis_default": 6332934,
-      "analysis_test_module": 13532789,
-      "analysis_verified_domain": 131878
+      "analysis_default": 6334467,
+      "analysis_test_module": 13531657,
+      "analysis_verified_domain": 131884
      },
      "class": "A1",
      "reason": "default",
@@ -264,9 +265,9 @@
     },
     "api_cv_is_isotropic": {
      "calls": {
-      "analysis_default": 4372671,
-      "analysis_test_module": 12783485,
-      "analysis_verified_domain": 62866
+      "analysis_default": 4377766,
+      "analysis_test_module": 12781103,
+      "analysis_verified_domain": 62880
      },
      "class": "A1",
      "reason": "default",
@@ -483,17 +484,17 @@
     },
     "api_iv_join_v2": {
      "calls": {
-      "analysis_default": 1597491,
-      "analysis_test_module": 1558135,
-      "analysis_verified_domain": 13967
+      "analysis_default": 1843925,
+      "analysis_test_module": 1623179,
+      "analysis_verified_domain": 14305
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_iv_link": {
      "calls": {
-      "analysis_default": 93,
+      "analysis_default": 91,
       "analysis_test_module": 5
      },
      "class": "A1",
@@ -583,12 +584,12 @@
     "api_iv_sub_int_v2": {
      "calls": {
       "analysis_default": 43286,
-      "analysis_test_module": 2435,
+      "analysis_test_module": 2449,
       "analysis_verified_domain": 18
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_iv_subdivide": {
      "calls": {
@@ -604,9 +605,9 @@
       "analysis_test_module": 389,
       "analysis_verified_domain": 43
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_ival_cardinal": {
      "class": "C",
@@ -615,13 +616,13 @@
     },
     "api_ival_cardinal_zero_or_one": {
      "calls": {
-      "analysis_default": 172204,
+      "analysis_default": 172116,
       "analysis_test_module": 4899,
-      "analysis_verified_domain": 1955
+      "analysis_verified_domain": 1938
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_ival_extract_bits_v2": {
      "class": "C",
@@ -635,12 +636,13 @@
     },
     "api_ival_narrow_full": {
      "calls": {
-      "analysis_default": 4,
-      "analysis_verified_domain": 17
+      "analysis_default": 1432932,
+      "analysis_test_module": 8639287,
+      "analysis_verified_domain": 18978
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_ival_reinterpret_as_int_v2": {
      "calls": {
@@ -654,9 +656,9 @@
      "calls": {
       "analysis_default": 1938
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "base_null": {
      "class": "unmeasured",
@@ -685,9 +687,9 @@
     },
     "iv_cardinal_zero_or_one": {
      "calls": {
-      "analysis_default": 9485776,
-      "analysis_test_module": 26082753,
-      "analysis_verified_domain": 162808
+      "analysis_default": 9494975,
+      "analysis_test_module": 26089679,
+      "analysis_verified_domain": 162917
      },
      "class": "A1",
      "reason": "default",
@@ -698,41 +700,41 @@
       "analysis_default": 807,
       "analysis_test_module": 7
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "iv_cast_float_to_int_inverse": {
      "calls": {
-      "analysis_default": 82
+      "analysis_default": 114
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "iv_cast_int_to_float": {
      "calls": {
-      "analysis_default": 1584,
-      "analysis_test_module": 2,
-      "analysis_verified_domain": 16
+      "analysis_default": 2065,
+      "analysis_test_module": 70,
+      "analysis_verified_domain": 24
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "iv_cast_int_to_float_inverse": {
      "calls": {
-      "analysis_default": 16
+      "analysis_default": 21
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "iv_cast_int_to_int": {
      "calls": {
-      "analysis_default": 145699,
-      "analysis_test_module": 115186,
-      "analysis_verified_domain": 311
+      "analysis_default": 141481,
+      "analysis_test_module": 114954,
+      "analysis_verified_domain": 294
      },
      "class": "A1",
      "reason": "default",
@@ -771,9 +773,9 @@
     },
     "iv_inject_interval": {
      "calls": {
-      "analysis_default": 2093970,
-      "analysis_test_module": 9624181,
-      "analysis_verified_domain": 31126
+      "analysis_default": 2127722,
+      "analysis_test_module": 9642587,
+      "analysis_verified_domain": 31457
      },
      "class": "A1",
      "reason": "default",
@@ -789,9 +791,9 @@
     },
     "iv_inject_singleton": {
      "calls": {
-      "analysis_default": 3317202,
-      "analysis_test_module": 5649679,
-      "analysis_verified_domain": 19694
+      "analysis_default": 3727364,
+      "analysis_test_module": 6465104,
+      "analysis_verified_domain": 20299
      },
      "class": "A1",
      "reason": "default",
@@ -799,9 +801,9 @@
     },
     "iv_is_included": {
      "calls": {
-      "analysis_default": 152142,
-      "analysis_test_module": 210053,
-      "analysis_verified_domain": 4989
+      "analysis_default": 152051,
+      "analysis_test_module": 214951,
+      "analysis_verified_domain": 4979
      },
      "class": "A1",
      "reason": "default",
@@ -809,9 +811,9 @@
     },
     "iv_is_zero": {
      "calls": {
-      "analysis_default": 28824,
-      "analysis_test_module": 5362,
-      "analysis_verified_domain": 1064
+      "analysis_default": 29202,
+      "analysis_test_module": 5753,
+      "analysis_verified_domain": 1071
      },
      "class": "A1",
      "reason": "default",
@@ -819,19 +821,18 @@
     },
     "iv_narrow": {
      "calls": {
-      "analysis_default": 295314,
-      "analysis_test_module": 1077403,
-      "analysis_verified_domain": 1217
+      "analysis_default": 55,
+      "analysis_test_module": 1865
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "iv_project_small_set": {
      "calls": {
-      "analysis_default": 19000804,
-      "analysis_test_module": 54851426,
-      "analysis_verified_domain": 322638
+      "analysis_default": 21862827,
+      "analysis_test_module": 72047830,
+      "analysis_verified_domain": 360288
      },
      "class": "A1",
      "reason": "default",
@@ -839,13 +840,13 @@
     },
     "iv_reinterpret_as_float": {
      "calls": {
-      "analysis_default": 8368,
-      "analysis_test_module": 406,
-      "analysis_verified_domain": 34
+      "analysis_default": 59542,
+      "analysis_test_module": 751,
+      "analysis_verified_domain": 310
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "iv_top": {
      "class": "unmeasured",
@@ -856,10 +857,10 @@
      "calls": {
       "analysis_default": 20
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
    "single_input": 2,
@@ -977,7 +978,7 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 667,
+  "audited": 669,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
   "closed": 576,
@@ -986,8 +987,8 @@
   "layout": "counts",
   "path": "cvalue-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": null,
-  "stdlib_reals_only": 91,
-  "theorems_reported": 667,
+  "stdlib_reals_only": 93,
+  "theorems_reported": 669,
   "unexpected": 0
  },
  "replay": {
@@ -999,15 +1000,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-15"
+   "taken_on": "2026-12-17"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-17"
   }
  },
  "scope": {
@@ -1067,10 +1068,10 @@
   "admitted_count": 0,
   "closed_under_global_context_count": 576,
   "exported_operations_count": 165,
-  "lemma_count": 310,
+  "lemma_count": 323,
   "path": "cvalue-verified/rocq/rocq_report.json",
-  "stdlib_reals_only_count": 91,
-  "theorem_count": 667
+  "stdlib_reals_only_count": 93,
+  "theorem_count": 669
  },
  "shims": [
   {
@@ -1098,20 +1099,20 @@
   },
   "by_kind": {
    "Example": 7,
-   "Lemma": 310,
-   "Theorem": 667
+   "Lemma": 323,
+   "Theorem": 669
   },
   "ended_by": {
-   "Qed": 984
+   "Qed": 999
   },
   "files": 18,
-  "lines": 26282,
+  "lines": 26831,
   "no_quantifier_or_binder": 49,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 984
+  "total": 999
  }
 }

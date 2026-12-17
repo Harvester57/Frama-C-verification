@@ -27,9 +27,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 2,
+    "A1": 4,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 29,
     "D": 0,
     "unmeasured": 1
@@ -155,13 +155,13 @@
     },
     "make_or_bottom": {
      "calls": {
-      "analysis_default": 1085712,
-      "analysis_test_module": 2172021,
-      "analysis_verified_domain": 13214
+      "analysis_default": 1081676,
+      "analysis_test_module": 2179966,
+      "analysis_verified_domain": 13146
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "mem": {
      "class": "C",
@@ -225,13 +225,13 @@
     },
     "wf_bool": {
      "calls": {
-      "analysis_default": 1462423,
-      "analysis_test_module": 8770154,
-      "analysis_verified_domain": 19553
+      "analysis_default": 1495655,
+      "analysis_test_module": 8789040,
+      "analysis_verified_domain": 19868
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "widen": {
      "class": "C",

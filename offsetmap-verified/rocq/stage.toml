@@ -527,6 +527,9 @@ let () =
   assert (Z.equal no (zi 24) && Z.equal wm (zi 39) && Z.equal nr (zi 0) && Z.equal nm (zi 1));
   assert (nv.Check.vou_val = Check.VTop);
   assert (Check.om_update_under_approx (Check.VKnown (zi 0, zi 71)) (Check.TrPlanOverlap (zi 0, zi 71)) = true);
+  assert (Check.om_trim_by_validity_ext (zi 200) (Check.IExtSet [zi 0]) (zi 8) Check.VEmpty = Check.TrPlanExactSet []);
+  assert (Check.om_trim_by_validity_ext (zi 200) (Check.IExtSet [zi 0]) (zi 0) Check.VInvalid = Check.TrPlanInvalid);
+  assert (Check.om_trim_by_validity_ext (zi 200) (Check.IExtSet [zi 0]) (zi 0) (Check.VKnown (zi 0, zi 31)) = Check.TrPlanExactSet []);
   assert (Check.om_paste_slice_plan (zi 200) (Check.VKnown (zi 0, zi 31)) true false (zi 8) Check.IExtBot = Check.PasteBottom);
   assert (Check.om_paste_slice_plan (zi 200) Check.VInvalid true false (zi 0) (Check.IExtSet [zi 0]) = Check.PasteBottom);
 

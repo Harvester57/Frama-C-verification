@@ -12,9 +12,9 @@
 > - In the parametric part the map type and the offsetmap type are type parameters, not defined by the model. (`lmap_state` in [`LmapParam.v`](./rocq/LmapParam.v))
 > - Concrete memory is one bit-indexed block per base identifier plus a liveness flag per base. (`cstate` in [`ModelTypes.v`](./rocq/ModelTypes.v))
 >
-> **Operations:** `57` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `36` class A1, `15` class B, `6` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
+> **Operations:** `57` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `51` class A1, `6` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
-> **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-17`. The differential script passed on `2026-12-17` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->

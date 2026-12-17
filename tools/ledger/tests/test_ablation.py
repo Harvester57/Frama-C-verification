@@ -94,7 +94,7 @@ def test_the_steps_are_the_patch_layers_of_dropin_integration_then_the_domains_p
         for p in (ROOT / "dropin-integration").rglob("*.patch")
         if "reproducers" not in p.parts and p.name != "verified-taint-overlay.patch"
     }
-    assert set(names[:-1]) == with_patches and len(names[:-1]) == 17
+    assert set(names[:-1]) == with_patches and len(names[:-1]) == 18
     assert names[-1] == "eva_domains"
 
 

@@ -564,6 +564,132 @@ Theorem backward_cast_id_sound : forall p e (v : fval p e) x,
   gamma v x -> exists v', backward_cast_id v = Value v' /\ gamma v' x.
 Proof. intros p e v x Hx. exists v. split; [reflexivity | exact Hx]. Qed.
 
+(** Inexact-source backward casts for [Long_Double] / [Real]:
+    - [backward_cast_inexact_s]: [(Long_Double | Real) -> Single]
+      omits the final binary64 [next]/[prev] tightening (matching
+      [Fc_float.next_float Long_Double = id], [float_interval.ml:1099-1110]).
+    - [backward_cast_inexact_d]: [(Long_Double | Real) -> Double]
+      widens by one binary64 ulp on each finite bound. *)
+
+Definition backward_cast_inexact_s (v : fval (prec_of Single) (emax_of Single))
+  : or_bottom (fval (prec_of Double) (emax_of Double)) :=
+  match v with
+  | FNaN => Value FNaN
+  | FItv lo hi hn =>
+      let lo' :=
+        if flt_eqb (prec_of Single) (emax_of Single) lo (flt_neg_inf (prec_of Single) (emax_of Single))
+        then flt_neg_inf (prec_of Double) (emax_of Double)
+        else flt_conv (prec_of Single) (emax_of Single) (prec_of Double) (emax_of Double)
+               (prec_of_gt_1 Double) (prec_of_lt_emax Double) mode_NE
+               (flt_prev (prec_of Single) (emax_of Single) (prec_of_gt_1 Single) (prec_of_lt_emax Single) lo)
+      in
+      let hi' :=
+        if flt_eqb (prec_of Single) (emax_of Single) hi (flt_pos_inf (prec_of Single) (emax_of Single))
+        then flt_pos_inf (prec_of Double) (emax_of Double)
+        else flt_conv (prec_of Single) (emax_of Single) (prec_of Double) (emax_of Double)
+               (prec_of_gt_1 Double) (prec_of_lt_emax Double) mode_NE
+               (flt_next (prec_of Single) (emax_of Single) (prec_of_gt_1 Single) (prec_of_lt_emax Single) hi)
+      in
+      Value (FItv lo' hi' hn)
+  end.
+
+Theorem backward_cast_inexact_s_wf : forall v v',
+  wf v -> backward_cast_inexact_s v = Value v' -> wf v'.
+Proof.
+  intros [| lo hi hn] v' Hwf Heq; unfold backward_cast_inexact_s in Heq;
+    inversion Heq; subst; clear Heq; [exact I |].
+  pose proof Hwf as [Hnlo [Hnhi _]].
+  unfold prec_of, emax_of in *.
+  destruct (flt_eqb 24 128 lo (flt_neg_inf 24 128)) eqn:Elo;
+  destruct (flt_eqb 24 128 hi (flt_pos_inf 24 128)) eqn:Ehi.
+  - apply flt_neg_inf_le; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | reflexivity].
+  - apply flt_neg_inf_le; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) |].
+    rewrite flt_conv_is_nan. apply (proj1 (flt_next_rank _ _ _ _ _ Hnhi)).
+  - apply flt_le_pos_inf; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) |].
+    rewrite flt_conv_is_nan. apply (proj1 (flt_prev_rank _ _ _ _ _ Hnlo)).
+  - apply flt_conv_mono; [apply (prec_of_gt_1 Single) | apply (prec_of_lt_emax Single) |].
+    eapply flt_le_trans; [apply (prec_of_gt_1 Single) | apply (prec_of_lt_emax Single) | apply flt_prev_le; exact Hnlo |].
+    eapply flt_le_trans; [apply (prec_of_gt_1 Single) | apply (prec_of_lt_emax Single) | exact Hwf | apply flt_next_ge; exact Hnhi].
+Qed.
+
+Theorem backward_cast_inexact_s_sound : forall v x,
+  wf v ->
+  gamma v (flt_conv (prec_of Double) (emax_of Double) (prec_of Single) (emax_of Single)
+                    (prec_of_gt_1 Single) (prec_of_lt_emax Single) mode_NE x) ->
+  exists v', backward_cast_inexact_s v = Value v' /\ gamma v' x.
+Proof.
+  intros [| lo hi hn] x Hwf Hy.
+  - exists FNaN. split; [reflexivity |]. unfold gamma in *. rewrite flt_conv_is_nan in Hy. exact Hy.
+  - pose proof (backward_cast_d2s_sound (FItv lo hi hn) x Hwf Hy) as [v_d [Hd Hgd]].
+    unfold backward_cast_d2s, backward_cast_widen_gen in Hd. inversion Hd; subst; clear Hd.
+    eexists. split; [reflexivity |].
+    unfold gamma in Hgd |- *.
+    destruct (flt_is_nan (prec_of Double) (emax_of Double) x) eqn:Hnx; [exact Hgd |].
+    destruct Hgd as [Hlo_x Hx_hi]. pose proof Hwf as [Hnlo [Hnhi _]].
+    unfold prec_of, emax_of in *.
+    split.
+    + destruct (flt_eqb 24 128 lo (flt_neg_inf 24 128)); [exact Hlo_x |].
+      eapply flt_le_trans; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | | exact Hlo_x].
+      apply flt_next_ge. rewrite flt_conv_is_nan. apply (proj1 (flt_prev_rank _ _ _ _ _ Hnlo)).
+    + destruct (flt_eqb 24 128 hi (flt_pos_inf 24 128)); [exact Hx_hi |].
+      eapply flt_le_trans; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | exact Hx_hi |].
+      apply flt_prev_le. rewrite flt_conv_is_nan. apply (proj1 (flt_next_rank _ _ _ _ _ Hnhi)).
+Qed.
+
+Definition backward_cast_inexact_d (v : fval (prec_of Double) (emax_of Double))
+  : or_bottom (fval (prec_of Double) (emax_of Double)) :=
+  match v with
+  | FNaN => Value FNaN
+  | FItv lo hi hn =>
+      let lo' :=
+        if flt_eqb (prec_of Double) (emax_of Double) lo (flt_neg_inf (prec_of Double) (emax_of Double))
+        then flt_neg_inf (prec_of Double) (emax_of Double)
+        else flt_prev (prec_of Double) (emax_of Double) (prec_of_gt_1 Double) (prec_of_lt_emax Double) lo
+      in
+      let hi' :=
+        if flt_eqb (prec_of Double) (emax_of Double) hi (flt_pos_inf (prec_of Double) (emax_of Double))
+        then flt_pos_inf (prec_of Double) (emax_of Double)
+        else flt_next (prec_of Double) (emax_of Double) (prec_of_gt_1 Double) (prec_of_lt_emax Double) hi
+      in
+      Value (FItv lo' hi' hn)
+  end.
+
+Theorem backward_cast_inexact_d_wf : forall v v',
+  wf v -> backward_cast_inexact_d v = Value v' -> wf v'.
+Proof.
+  intros [| lo hi hn] v' Hwf Heq; unfold backward_cast_inexact_d in Heq;
+    inversion Heq; subst; clear Heq; [exact I |].
+  pose proof Hwf as [Hnlo [Hnhi _]].
+  unfold prec_of, emax_of in *.
+  destruct (flt_eqb 53 1024 lo (flt_neg_inf 53 1024));
+  destruct (flt_eqb 53 1024 hi (flt_pos_inf 53 1024)).
+  - apply flt_neg_inf_le; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | reflexivity].
+  - apply flt_neg_inf_le; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | apply (proj1 (flt_next_rank _ _ _ _ _ Hnhi))].
+  - apply flt_le_pos_inf; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | apply (proj1 (flt_prev_rank _ _ _ _ _ Hnlo))].
+  - eapply flt_le_trans; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | apply flt_prev_le; exact Hnlo |].
+    eapply flt_le_trans; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | exact Hwf | apply flt_next_ge; exact Hnhi].
+Qed.
+
+Theorem backward_cast_inexact_d_sound : forall v x,
+  wf v -> gamma v x ->
+  exists v', backward_cast_inexact_d v = Value v' /\ gamma v' x.
+Proof.
+  intros [| lo hi hn] x Hwf Hx.
+  - exists FNaN. split; [reflexivity | exact Hx].
+  - eexists. split; [reflexivity |].
+    unfold gamma in Hx |- *.
+    destruct (flt_is_nan (prec_of Double) (emax_of Double) x) eqn:Hnx; [exact Hx |].
+    destruct Hx as [Hlo Hhi]. pose proof Hwf as [Hnlo [Hnhi _]].
+    unfold prec_of, emax_of in *.
+    split.
+    + destruct (flt_eqb 53 1024 lo (flt_neg_inf 53 1024));
+        [apply flt_neg_inf_le; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | exact Hnx] |].
+      eapply flt_le_trans; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | apply flt_prev_le; exact Hnlo | exact Hlo].
+    + destruct (flt_eqb 53 1024 hi (flt_pos_inf 53 1024));
+        [apply flt_le_pos_inf; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | exact Hnx] |].
+      eapply flt_le_trans; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | exact Hhi | apply flt_next_ge; exact Hnhi].
+Qed.
+
 (** ========================================================================= *)
 (** Part 4: Integer-to-float cast                                             *)
 (** ========================================================================= *)
@@ -611,6 +737,56 @@ Proof.
     + apply flt_neg_inf_le; try assumption. apply flt_of_Z_is_not_nan.
   - destruct hi_opt as [hi|].
     + apply flt_of_Z_mono. exact Hhi.
+    + apply flt_le_pos_inf; try assumption. apply flt_of_Z_is_not_nan.
+Qed.
+
+(** Outward-rounded integer-to-float cast for [Long_Double] and [Real]
+    (matching [float_interval.ml:1114-1127]: [mode_DN] for lower bound,
+    [mode_UP] for upper bound). Sound for every rounding mode [m]. *)
+
+Definition cast_int_to_float_outward (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
+  (lo_opt hi_opt : option Z) : fval prec emax :=
+  let lo :=
+    match lo_opt with
+    | None => flt_neg_inf prec emax
+    | Some z => flt_of_Z prec emax Hprec Hmax mode_DN z
+    end in
+  let hi :=
+    match hi_opt with
+    | None => flt_pos_inf prec emax
+    | Some z => flt_of_Z prec emax Hprec Hmax mode_UP z
+    end in
+  FItv lo hi false.
+
+Theorem cast_int_to_float_outward_wf : forall prec emax Hprec Hmax (lo_opt hi_opt : option Z),
+  (match lo_opt, hi_opt with
+   | Some lo, Some hi => lo <= hi
+   | _, _ => Logic.True
+   end) ->
+  wf (cast_int_to_float_outward prec emax Hprec Hmax lo_opt hi_opt).
+Proof.
+  intros prec emax Hprec Hmax [lo|] [hi|] Hle; unfold cast_int_to_float_outward, wf.
+  - apply flt_of_Z_mode_le; [left; reflexivity | exact Hle].
+  - apply flt_le_pos_inf; try assumption. apply flt_of_Z_is_not_nan.
+  - apply flt_neg_inf_le; try assumption. apply flt_of_Z_is_not_nan.
+  - apply flt_neg_inf_le; try assumption. reflexivity.
+Qed.
+
+Theorem cast_int_to_float_outward_sound : forall prec emax Hprec Hmax m (lo_opt hi_opt : option Z) (z : Z),
+  (match lo_opt with None => Logic.True | Some lo => lo <= z end) ->
+  (match hi_opt with None => Logic.True | Some hi => z <= hi end) ->
+  gamma (cast_int_to_float_outward prec emax Hprec Hmax lo_opt hi_opt)
+        (flt_of_Z prec emax Hprec Hmax m z).
+Proof.
+  intros prec emax Hprec Hmax m lo_opt hi_opt z Hlo Hhi.
+  unfold cast_int_to_float_outward, gamma.
+  rewrite flt_of_Z_is_not_nan.
+  split.
+  - destruct lo_opt as [lo|].
+    + apply flt_of_Z_mode_le; [left; reflexivity | exact Hlo].
+    + apply flt_neg_inf_le; try assumption. apply flt_of_Z_is_not_nan.
+  - destruct hi_opt as [hi|].
+    + apply flt_of_Z_mode_le; [right; reflexivity | exact Hhi].
     + apply flt_le_pos_inf; try assumption. apply flt_of_Z_is_not_nan.
 Qed.
 

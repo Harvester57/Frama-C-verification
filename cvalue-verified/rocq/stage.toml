@@ -147,7 +147,7 @@ static_exported_ops = 165
 sig_check_ml = '''
 module type CVALUE_CORE = sig
   type itv = { min : Z.t option; max : Z.t option; rem : Z.t; modu : Z.t }
-  type fprec = Single | Double
+  type fprec = Single | Double | Long_Double | Real
   type flt = float
   type fval = FNaN | FItv of flt * flt * bool
   type base_validity =
@@ -342,9 +342,9 @@ module type CVALUE_CORE = sig
   val api_cv_contains_zero_v2 : (base_id -> ival -> bool) -> cval -> bool
   val api_cv_cardinal_zero_or_one_v2 : cval -> bool
   val api_cv_intersects_v2 : cval -> cval -> bool
-  val api_cv_forward_comp_int_v2 : bool -> crel -> cval -> cval -> ctruth
+  val api_cv_forward_comp_int_v2 : bool -> bool -> bool -> crel -> cval -> cval -> ctruth
   val api_cv_diff_if_one : Z.t -> cval -> cval -> cval
-  val api_cv_backward_comp_int_left_v2 : Z.t -> crel -> cval -> cval -> cval
+  val api_cv_backward_comp_int_left_v2 : Z.t -> bool -> bool -> crel -> cval -> cval -> cval
   val api_cv_cast_int_to_int_v2 : Z.t -> origin -> Z.t -> Z.t -> bool -> cval -> cval
   val api_cv_reinterpret_as_int_v2 : Z.t -> origin -> Z.t -> Z.t -> bool -> cval -> cval
   val api_cv_add_untyped_v2 : Z.t -> origin -> Z.t -> cval -> cval -> cval
@@ -460,6 +460,33 @@ let () =
   assert (Check.api_cv_all_values_v2 sc (zi 0) Check.api_cv_bottom);
   let m_nc = Check.api_cv_merge_distinct_bits_v2 sc (zi 7) false Check.api_cv_bottom ptr_b1 in
   assert (m_nc = Check.CVTop (Check.BSFin [zi 1], zi 7));
+
+  (* 17. Phase 4 S1 Class A1: iv_cast_float_to_int top parity, full cast/reinterpret, weak-base guards *)
+  assert (Cvalue_core_rocq.iv_cast_float_to_int sc true (zi 32) Cvalue_core_rocq.iv_top
+          = Cvalue_core_rocq.iv_top);
+  (match Cvalue_core_rocq.iv_cast_float_to_int_inverse Cvalue_core_rocq.Single Cvalue_core_rocq.iv_top with
+   | Some (Cvalue_core_rocq.IFloat32 (Cvalue_core_rocq.FItv (lo, hi, true))) ->
+       assert (lo = neg_infinity && hi = infinity)
+   | _ -> assert false);
+  assert (Cvalue_core_rocq.iv_cast_float_to_int_inverse Cvalue_core_rocq.Single Cvalue_core_rocq.api_iv_bottom = None);
+  (match Cvalue_core_rocq.iv_cast_int_to_float_inverse sc Cvalue_core_rocq.Single
+           (Cvalue_core_rocq.IFloat32 (Cvalue_core_rocq.FItv (neg_infinity, infinity, true))) with
+   | Some iv -> assert (iv = Cvalue_core_rocq.iv_top)
+   | None -> assert false);
+  (match Cvalue_core_rocq.iv_cast_int_to_float Cvalue_core_rocq.FKLongDouble (Cvalue_core_rocq.ISet [zi 1]) with
+   | Cvalue_core_rocq.IFloat64 (Cvalue_core_rocq.FItv (lo, hi, false)) ->
+       assert (lo = 1.0 && hi = 1.0)
+   | _ -> assert false);
+  (match Cvalue_core_rocq.iv_reinterpret_as_float Cvalue_core_rocq.FKLongDouble (Cvalue_core_rocq.ISet [zi 1]) with
+   | Cvalue_core_rocq.IFloat64 (Cvalue_core_rocq.FItv (lo, hi, true)) ->
+       assert (lo = neg_infinity && hi = infinity)
+   | _ -> assert false);
+  assert (Cvalue_core_rocq.iv_reinterpret_as_float Cvalue_core_rocq.FKLongDouble (Cvalue_core_rocq.ISet [zi 0])
+          = Cvalue_core_rocq.ISet [zi 0]);
+  assert (Check.api_cv_forward_comp_int_v2 true true false Check.CEq ptr_b1 ptr_b1 = Check.CTUnknown);
+  assert (Check.api_cv_forward_comp_int_v2 true true false Check.CLt ptr_b1 ptr_b1 = Check.CTUnknown);
+  assert (Check.api_cv_backward_comp_int_left_v2 sc false true Check.CNe ptr_b1 ptr_b1 = ptr_b1);
+  assert (Check.api_cv_backward_comp_int_left_v2 sc true false Check.CLt ptr_b1 ptr_b1 = ptr_b1);
 
   print_endline "OCaml CVALUE_CORE + CVALUE_DIFF signature + smoke check passed."
 '''

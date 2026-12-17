@@ -7,18 +7,26 @@ Open Scope Z_scope.
 
 Inductive fprec : Type :=
 | Single : fprec
-| Double : fprec.
+| Double : fprec
+| Long_Double : fprec
+| Real : fprec.
 
 Definition prec_of (p : fprec) : Z :=
   match p with
   | Single => 24
-  | Double => 53
+  | Double | Long_Double | Real => 53
   end.
 
 Definition emax_of (p : fprec) : Z :=
   match p with
   | Single => 128
-  | Double => 1024
+  | Double | Long_Double | Real => 1024
+  end.
+
+Definition is_exact_prec (p : fprec) : bool :=
+  match p with
+  | Single | Double => true
+  | Long_Double | Real => false
   end.
 
 Lemma prec_of_gt_1 : forall p, 1 < prec_of p.
@@ -2818,6 +2826,690 @@ Proof.
     + exfalso. pose proof (flt_le_antisym p1 e1 _ _ Hprec1 Hmax1 (flt_le_pos_inf p1 e1 _ Hprec1 Hmax1 Hny) Hxy) as Heq.
       unfold flt_pos_inf, flt_inf in Heq; discriminate.
     + apply flt_le_refl; try assumption; reflexivity.
+Qed.
+
+(** ========================================================================= *)
+(** Part 3: Outward directed-rounding mode inequalities & negation symmetries *)
+(**   Supports [Long_Double] and [Real] outward-rounded binary64 intervals.   *)
+(** ========================================================================= *)
+
+Definition opp_mode (m : mode) : mode :=
+  match m with
+  | mode_NE => mode_NE
+  | mode_ZR => mode_ZR
+  | mode_DN => mode_UP
+  | mode_UP => mode_DN
+  | mode_NA => mode_NA
+  end.
+
+Lemma opp_mode_invol : forall m, opp_mode (opp_mode m) = m.
+Proof. intros []; reflexivity. Qed.
+
+Lemma round_mode_DN_le : forall prec emax (Hprec : 1 < prec) (Hmax : prec < emax) m r,
+  (round radix2 (SpecFloat.fexp prec emax) (round_mode mode_DN) r <=
+   round radix2 (SpecFloat.fexp prec emax) (round_mode m) r)%R.
+Proof.
+  intros prec emax Hprec Hmax m r.
+  pose proof (valid_exp_fexp prec emax Hprec Hmax) as Hve.
+  pose proof (valid_rnd_round_mode m) as Hvr.
+  cbn [round_mode].
+  destruct (round_DN_pt radix2 (SpecFloat.fexp prec emax) r) as [Hdn_f [Hdn_le _]].
+  rewrite <- (round_generic radix2 (SpecFloat.fexp prec emax) (round_mode m)
+                (round radix2 (SpecFloat.fexp prec emax) Zfloor r) Hdn_f).
+  apply round_le; assumption.
+Qed.
+
+Lemma round_mode_le_UP : forall prec emax (Hprec : 1 < prec) (Hmax : prec < emax) m r,
+  (round radix2 (SpecFloat.fexp prec emax) (round_mode m) r <=
+   round radix2 (SpecFloat.fexp prec emax) (round_mode mode_UP) r)%R.
+Proof.
+  intros prec emax Hprec Hmax m r.
+  pose proof (valid_exp_fexp prec emax Hprec Hmax) as Hve.
+  pose proof (valid_rnd_round_mode m) as Hvr.
+  cbn [round_mode].
+  destruct (round_UP_pt radix2 (SpecFloat.fexp prec emax) r) as [Hup_f [Hup_ge _]].
+  rewrite <- (round_generic radix2 (SpecFloat.fexp prec emax) (round_mode m)
+                (round radix2 (SpecFloat.fexp prec emax) Zceil r) Hup_f).
+  apply round_le; assumption.
+Qed.
+
+Lemma round_opp_mode : forall prec emax m r,
+  round radix2 (SpecFloat.fexp prec emax) (round_mode m) (- r) =
+  (- round radix2 (SpecFloat.fexp prec emax) (round_mode (opp_mode m)) r)%R.
+Proof.
+  intros prec emax [] r; simpl.
+  - apply Round_NE.round_NE_opp.
+  - apply round_ZR_opp.
+  - apply round_DN_opp.
+  - apply round_UP_opp.
+  - apply round_NA_opp.
+Qed.
+
+Lemma flocq_round_result_mode_le : forall prec emax (Hprec : 1 < prec) (Hmax : prec < emax)
+  m1 m2 r1 r2 sz1 sz2 (x1 x2 : flt prec emax),
+  (m1 = mode_DN \/ m2 = mode_UP) ->
+  is_flocq_rounded prec emax m1 r1 sz1 x1 ->
+  is_flocq_rounded prec emax m2 r2 sz2 x2 ->
+  (r1 <= r2)%R ->
+  (round radix2 (SpecFloat.fexp prec emax) (round_mode m1) r1 = 0%R ->
+   round radix2 (SpecFloat.fexp prec emax) (round_mode m2) r2 = 0%R ->
+   sz1 = false -> sz2 = false) ->
+  flt_le x1 x2.
+Proof.
+  intros prec emax Hprec Hmax m1 m2 r1 r2 sz1 sz2 x1 x2 Hmode H1 H2 Hr12 Hsz.
+  unfold is_flocq_rounded in H1, H2.
+  set (rnd1 := round radix2 (SpecFloat.fexp prec emax) (round_mode m1) r1) in *.
+  set (rnd2 := round radix2 (SpecFloat.fexp prec emax) (round_mode m2) r2) in *.
+  pose proof (valid_exp_fexp prec emax Hprec Hmax) as Hve.
+  pose proof (valid_rnd_round_mode m1) as Hvr1.
+  pose proof (valid_rnd_round_mode m2) as Hvr2.
+  assert (Hrnd12 : (rnd1 <= rnd2)%R).
+  { destruct Hmode as [-> | ->].
+    - eapply Rle_trans; [apply round_mode_DN_le; assumption | apply round_le; assumption].
+    - eapply Rle_trans; [apply round_le; [exact Hve | exact Hvr1 | exact Hr12] |
+                         apply round_mode_le_UP; assumption]. }
+  assert (Hrnd1_0 : round radix2 (SpecFloat.fexp prec emax) (round_mode m1) 0 = 0%R)
+    by (apply round_0; exact Hvr1).
+  assert (Hrnd2_0 : round radix2 (SpecFloat.fexp prec emax) (round_mode m2) 0 = 0%R)
+    by (apply round_0; exact Hvr2).
+  destruct (Rlt_bool_spec (Rabs rnd1) (bpow radix2 emax)) as [Hb1 | Hb1];
+  destruct (Rlt_bool_spec (Rabs rnd2) (bpow radix2 emax)) as [Hb2 | Hb2].
+  - destruct H1 as [Hr1 [Hf1 Hs1]], H2 as [Hr2 [Hf2 Hs2]].
+    apply B2R_le_flt_le; try assumption; [lra |].
+    intros Hz1 Hsign1.
+    assert (Hrz1 : rnd1 = 0%R) by lra.
+    destruct (Rle_lt_or_eq_dec _ _ Hrnd12) as [Hlt | Heq].
+    + apply B2R_sign_pos; [exact Hf2 | lra].
+    + assert (Hrz2 : rnd2 = 0%R) by lra.
+      rewrite Hs1 in Hsign1 by exact Hrz1.
+      rewrite Hs2 by exact Hrz2.
+      apply Hsz; assumption.
+  - destruct H1 as [Hr1 [Hf1 _]].
+    assert (Hr2_pos : (0 <= r2)%R).
+    { destruct (Rle_lt_dec 0 r2) as [Hge | Hlt]; [exact Hge |].
+      assert (Hrnd2_le0 : (rnd2 <= 0)%R) by (rewrite <- Hrnd2_0; apply round_le; try assumption; lra).
+      unfold Rabs in Hb1, Hb2. destruct (Rcase_abs rnd1), (Rcase_abs rnd2); lra. }
+    rewrite Rlt_bool_false in H2 by exact Hr2_pos.
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+    subst x2.
+    destruct (overflow_to_inf m2 false).
+    + apply flt_le_pos_inf; try assumption. apply flt_is_finite_spec in Hf1; tauto.
+    + apply flt_finite_bounds with (Hprec := Hprec) (Hmax := Hmax) in Hf1; tauto.
+  - destruct H2 as [Hr2 [Hf2 _]].
+    assert (Hr1_neg : (r1 < 0)%R).
+    { destruct (Rlt_le_dec r1 0) as [Hlt | Hge]; [exact Hlt |].
+      assert (Hrnd1_ge0 : (0 <= rnd1)%R) by (rewrite <- Hrnd1_0; apply round_le; try assumption; lra).
+      unfold Rabs in Hb1, Hb2. destruct (Rcase_abs rnd1), (Rcase_abs rnd2); lra. }
+    rewrite Rlt_bool_true in H1 by exact Hr1_neg.
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+    subst x1.
+    destruct (overflow_to_inf m1 true).
+    + apply flt_neg_inf_le; try assumption. apply flt_is_finite_spec in Hf2; tauto.
+    + apply flt_finite_bounds with (Hprec := Hprec) (Hmax := Hmax) in Hf2; tauto.
+  - destruct (Rlt_bool_spec r1 0) as [Hr1n | Hr1p];
+    destruct (Rlt_bool_spec r2 0) as [Hr2n | Hr2p].
+    + apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+      apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+      subst x1 x2.
+      destruct Hmode as [-> | ->]; simpl.
+      * apply flt_neg_inf_le; try assumption. destruct (overflow_to_inf m2 true); reflexivity.
+      * destruct (overflow_to_inf m1 true);
+          [apply flt_neg_inf_le; try assumption; reflexivity |
+           apply flt_le_refl; try assumption; reflexivity].
+    + apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+      apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+      subst x1 x2.
+      eapply flt_le_trans; [exact Hprec | exact Hmax | |].
+      * apply flt_sign_le_neg_zero; try assumption; destruct (overflow_to_inf m1 true); reflexivity.
+      * eapply flt_le_trans; [exact Hprec | exact Hmax |
+          apply flt_lt_le_weak; [exact Hprec | exact Hmax | apply flt_neg_zero_lt_pos_zero; assumption] |].
+        apply flt_sign_ge_pos_zero; try assumption; destruct (overflow_to_inf m2 false); reflexivity.
+    + lra.
+    + apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+      apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+      subst x1 x2.
+      destruct Hmode as [-> | ->]; simpl.
+      * destruct (overflow_to_inf m2 false);
+          [apply flt_le_pos_inf; try assumption; reflexivity |
+           apply flt_le_refl; try assumption; reflexivity].
+      * apply flt_le_pos_inf; try assumption. destruct (overflow_to_inf m1 false); reflexivity.
+Qed.
+
+Theorem flt_add_mode_le : forall prec emax Hprec Hmax m1 m2 (x1 x2 y1 y2 : flt prec emax),
+  (m1 = mode_DN \/ m2 = mode_UP) ->
+  flt_le x1 x2 -> flt_le y1 y2 ->
+  flt_is_nan prec emax (flt_add prec emax Hprec Hmax m1 x1 y1) = false ->
+  flt_is_nan prec emax (flt_add prec emax Hprec Hmax m2 x2 y2) = false ->
+  flt_le (flt_add prec emax Hprec Hmax m1 x1 y1) (flt_add prec emax Hprec Hmax m2 x2 y2).
+Proof.
+  intros prec emax Hprec Hmax m1 m2 x1 x2 y1 y2 Hmode Hx Hy Hn1 Hn2.
+  destruct (flt_is_finite prec emax x1) eqn:Hfx1;
+  destruct (flt_is_finite prec emax y1) eqn:Hfy1;
+  destruct (flt_is_finite prec emax x2) eqn:Hfx2;
+  destruct (flt_is_finite prec emax y2) eqn:Hfy2.
+  { pose proof (Bplus_is_flocq_rounded prec emax Hprec Hmax m1 x1 y1 Hfx1 Hfy1) as Hr1.
+    pose proof (Bplus_is_flocq_rounded prec emax Hprec Hmax m2 x2 y2 Hfx2 Hfy2) as Hr2.
+    pose proof (flt_le_B2R prec emax x1 x2 Hprec Hmax Hfx1 Hfx2 Hx) as Hrx.
+    pose proof (flt_le_B2R prec emax y1 y2 Hprec Hmax Hfy1 Hfy2 Hy) as Hry.
+    eapply flocq_round_result_mode_le;
+      [exact Hprec | exact Hmax | exact Hmode | exact Hr1 | exact Hr2 | lra |].
+    intros _ _ Hsz1.
+    destruct (Rcompare_spec (B2R x1 + B2R y1) 0) as [Hlt1 | Heq1 | Hgt1];
+    destruct (Rcompare_spec (B2R x2 + B2R y2) 0) as [Hlt2 | Heq2 | Hgt2];
+      try discriminate; try reflexivity; try lra.
+    assert (Hsx : flt_sign prec emax x1 = false -> flt_sign prec emax x2 = false).
+    { intro Hsx1. pose proof Hx as [Ex1 [Ex2 _]].
+      apply flt_sign_ge_pos_zero; try assumption.
+      eapply flt_le_trans; [exact Hprec | exact Hmax | | exact Hx].
+      apply flt_sign_ge_pos_zero; assumption. }
+    assert (Hsy : flt_sign prec emax y1 = false -> flt_sign prec emax y2 = false).
+    { intro Hsy1. pose proof Hy as [Ey1 [Ey2 _]].
+      apply flt_sign_ge_pos_zero; try assumption.
+      eapply flt_le_trans; [exact Hprec | exact Hmax | | exact Hy].
+      apply flt_sign_ge_pos_zero; assumption. }
+    destruct Hmode as [-> | ->]; [destruct m2 | destruct m1];
+      destruct (flt_sign prec emax x1) eqn:E1; destruct (flt_sign prec emax y1) eqn:E2;
+      simpl in Hsz1; try discriminate;
+      try (rewrite (Hsx eq_refl); rewrite ?andb_false_l);
+      try (rewrite (Hsy eq_refl); rewrite ?andb_false_r);
+      reflexivity. }
+  all: pose proof Hx as [Hnx1 [Hnx2 _]]; pose proof Hy as [Hny1 [Hny2 _]];
+       destruct x1 as [sx1 | [] | |]; try discriminate;
+       destruct y1 as [sy1 | [] | |]; try discriminate;
+       destruct x2 as [sx2 | [] | |]; try discriminate;
+       destruct y2 as [sy2 | [] | |]; try discriminate;
+       cbn [flt_is_finite is_finite flt_add Bplus] in *;
+       try (cbn [flt_is_nan] in Hnx1, Hnx2, Hny1, Hny2, Hn1, Hn2; discriminate);
+       change (@B754_infinity prec emax true) with (flt_neg_inf prec emax) in *;
+       change (@B754_infinity prec emax false) with (flt_pos_inf prec emax) in *;
+       try (apply flt_neg_inf_le; try assumption; exact Hn2);
+       try (apply flt_le_pos_inf; try assumption; exact Hn1);
+       try (exfalso; pose proof (flt_le_antisym prec emax _ _ Hprec Hmax (flt_le_pos_inf prec emax _ Hprec Hmax Hnx2) Hx) as Heq; unfold flt_pos_inf, flt_neg_inf, flt_inf in Heq; discriminate);
+       try (exfalso; pose proof (flt_le_antisym prec emax _ _ Hprec Hmax (flt_le_pos_inf prec emax _ Hprec Hmax Hny2) Hy) as Heq; unfold flt_pos_inf, flt_neg_inf, flt_inf in Heq; discriminate);
+       try (exfalso; pose proof (flt_le_antisym prec emax _ _ Hprec Hmax Hx (flt_neg_inf_le prec emax _ Hprec Hmax Hnx1)) as Heq; unfold flt_pos_inf, flt_neg_inf, flt_inf in Heq; discriminate);
+       try (exfalso; pose proof (flt_le_antisym prec emax _ _ Hprec Hmax Hy (flt_neg_inf_le prec emax _ Hprec Hmax Hny1)) as Heq; unfold flt_pos_inf, flt_neg_inf, flt_inf in Heq; discriminate).
+Qed.
+
+Lemma flt_mul_neg_l_mode : forall prec emax Hprec Hmax m (x y : flt prec emax),
+  flt_mul prec emax Hprec Hmax m (flt_neg prec emax x) y =
+  flt_neg prec emax (flt_mul prec emax Hprec Hmax (opp_mode m) x y).
+Proof.
+  intros prec emax Hprec Hmax m x y.
+  unfold flt_mul, flt_neg.
+  destruct x as [sx | sx | | sx mx ex Hx], y as [sy | sy | | sy my ey Hy];
+    try (destruct sx, sy; reflexivity);
+    try (destruct sx; reflexivity);
+    try (destruct sy; reflexivity);
+    try reflexivity.
+  pose proof (Bmult_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                (prec_lt_emax_of_lt prec emax Hmax) (opp_mode m)
+                (B754_finite sx mx ex Hx) (B754_finite sy my ey Hy)) as H1.
+  pose proof (Bmult_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                (prec_lt_emax_of_lt prec emax Hmax) m
+                (Bopp (B754_finite sx mx ex Hx)) (B754_finite sy my ey Hy)) as H2.
+  rewrite B2R_Bopp, <- Ropp_mult_distr_l, round_opp_mode, Rabs_Ropp in H2.
+  rewrite !Bsign_Bopp in H2 by reflexivity. cbn [Bsign] in H2.
+  assert (Hxorb : xorb (negb sx) sy = negb (xorb sx sy)) by (destruct sx, sy; reflexivity).
+  rewrite Hxorb in H2.
+  destruct (Rlt_bool (Rabs (round radix2 (SpecFloat.fexp prec emax) (round_mode (opp_mode m))
+               (B2R (B754_finite sx mx ex Hx) * B2R (B754_finite sy my ey Hy))))
+             (bpow radix2 emax)).
+  - destruct H1 as [Hr1 [Hf1 Hs1]], H2 as [Hr2 [Hf2 Hs2]].
+    cbn [is_finite andb] in Hf1, Hf2.
+    set (r1 := @Bmult prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax)
+                 (opp_mode m) (B754_finite sx mx ex Hx) (B754_finite sy my ey Hy)) in *.
+    set (r2 := @Bmult prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax)
+                 m (Bopp (B754_finite sx mx ex Hx)) (B754_finite sy my ey Hy)) in *.
+    assert (Hn1 : is_nan r1 = false) by (destruct r1; simpl in *; congruence).
+    assert (Hn2 : is_nan r2 = false) by (destruct r2; simpl in *; congruence).
+    specialize (Hs1 Hn1). specialize (Hs2 Hn2). cbn [Bsign] in Hs1.
+    apply flt_le_antisym; try assumption;
+      apply B2R_le_flt_le; try assumption;
+      unfold flt_is_finite; rewrite ?is_finite_Bopp, ?B2R_Bopp, ?Hr1, ?Hr2; try exact Hf1; try exact Hf2; try lra;
+      intros _ Hsign; unfold flt_sign in *; rewrite ?Bsign_Bopp in *; rewrite ?Hs1, ?Hs2 in *;
+      destruct (xorb sx sy); simpl in *; congruence.
+  - apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+    cbn [Bsign] in H1. rewrite H1, H2. destruct m, (xorb sx sy); reflexivity.
+Qed.
+
+Lemma flt_mul_neg_r_mode : forall prec emax Hprec Hmax m (x y : flt prec emax),
+  flt_mul prec emax Hprec Hmax m x (flt_neg prec emax y) =
+  flt_neg prec emax (flt_mul prec emax Hprec Hmax (opp_mode m) x y).
+Proof.
+  intros prec emax Hprec Hmax m x y.
+  unfold flt_mul, flt_neg.
+  destruct x as [sx | sx | | sx mx ex Hx], y as [sy | sy | | sy my ey Hy];
+    try (destruct sx, sy; reflexivity);
+    try (destruct sx; reflexivity);
+    try (destruct sy; reflexivity);
+    try reflexivity.
+  pose proof (Bmult_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                (prec_lt_emax_of_lt prec emax Hmax) (opp_mode m)
+                (B754_finite sx mx ex Hx) (B754_finite sy my ey Hy)) as H1.
+  pose proof (Bmult_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                (prec_lt_emax_of_lt prec emax Hmax) m
+                (B754_finite sx mx ex Hx) (Bopp (B754_finite sy my ey Hy))) as H2.
+  rewrite B2R_Bopp, <- Ropp_mult_distr_r, round_opp_mode, Rabs_Ropp in H2.
+  rewrite !Bsign_Bopp in H2 by reflexivity. cbn [Bsign] in H2.
+  assert (Hxorb : xorb sx (negb sy) = negb (xorb sx sy)) by (destruct sx, sy; reflexivity).
+  rewrite Hxorb in H2.
+  destruct (Rlt_bool (Rabs (round radix2 (SpecFloat.fexp prec emax) (round_mode (opp_mode m))
+               (B2R (B754_finite sx mx ex Hx) * B2R (B754_finite sy my ey Hy))))
+             (bpow radix2 emax)).
+  - destruct H1 as [Hr1 [Hf1 Hs1]], H2 as [Hr2 [Hf2 Hs2]].
+    cbn [is_finite andb] in Hf1, Hf2.
+    set (r1 := @Bmult prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax)
+                 (opp_mode m) (B754_finite sx mx ex Hx) (B754_finite sy my ey Hy)) in *.
+    set (r2 := @Bmult prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax)
+                 m (B754_finite sx mx ex Hx) (Bopp (B754_finite sy my ey Hy))) in *.
+    assert (Hn1 : is_nan r1 = false) by (destruct r1; simpl in *; congruence).
+    assert (Hn2 : is_nan r2 = false) by (destruct r2; simpl in *; congruence).
+    specialize (Hs1 Hn1). specialize (Hs2 Hn2). cbn [Bsign] in Hs1.
+    apply flt_le_antisym; try assumption;
+      apply B2R_le_flt_le; try assumption;
+      unfold flt_is_finite; rewrite ?is_finite_Bopp, ?B2R_Bopp, ?Hr1, ?Hr2; try exact Hf1; try exact Hf2; try lra;
+      intros _ Hsign; unfold flt_sign in *; rewrite ?Bsign_Bopp in *; rewrite ?Hs1, ?Hs2 in *;
+      destruct (xorb sx sy); simpl in *; congruence.
+  - apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+    cbn [Bsign] in H1. rewrite H1, H2. destruct m, (xorb sx sy); reflexivity.
+Qed.
+
+Lemma flt_div_neg_l_mode : forall prec emax Hprec Hmax m (x y : flt prec emax),
+  flt_div prec emax Hprec Hmax m (flt_neg prec emax x) y =
+  flt_neg prec emax (flt_div prec emax Hprec Hmax (opp_mode m) x y).
+Proof.
+  intros prec emax Hprec Hmax m x y.
+  unfold flt_div, flt_neg.
+  destruct x as [sx | sx | | sx mx ex Hx], y as [sy | sy | | sy my ey Hy];
+    try (destruct sx, sy; reflexivity);
+    try (destruct sx; reflexivity);
+    try (destruct sy; reflexivity);
+    try reflexivity.
+  assert (Hy_nz : B2R (B754_finite sy my ey Hy) <> 0%R).
+  { intro H0. apply B2R_zero_iff in H0; [destruct H0; discriminate | reflexivity]. }
+  pose proof (Bdiv_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                (prec_lt_emax_of_lt prec emax Hmax) (opp_mode m)
+                (B754_finite sx mx ex Hx) (B754_finite sy my ey Hy) Hy_nz) as H1.
+  pose proof (Bdiv_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                (prec_lt_emax_of_lt prec emax Hmax) m
+                (Bopp (B754_finite sx mx ex Hx)) (B754_finite sy my ey Hy) Hy_nz) as H2.
+  rewrite B2R_Bopp in H2.
+  replace (- B2R (B754_finite sx mx ex Hx) / B2R (B754_finite sy my ey Hy))%R
+    with (- (B2R (B754_finite sx mx ex Hx) / B2R (B754_finite sy my ey Hy)))%R in H2 by lra.
+  rewrite round_opp_mode, Rabs_Ropp in H2.
+  rewrite !Bsign_Bopp in H2 by reflexivity. cbn [Bsign] in H2.
+  assert (Hxorb : xorb (negb sx) sy = negb (xorb sx sy)) by (destruct sx, sy; reflexivity).
+  rewrite Hxorb in H2.
+  destruct (Rlt_bool (Rabs (round radix2 (SpecFloat.fexp prec emax) (round_mode (opp_mode m))
+               (B2R (B754_finite sx mx ex Hx) / B2R (B754_finite sy my ey Hy))))
+             (bpow radix2 emax)).
+  - destruct H1 as [Hr1 [Hf1 Hs1]], H2 as [Hr2 [Hf2 Hs2]].
+    cbn [is_finite] in Hf1, Hf2.
+    set (r1 := @Bdiv prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax)
+                 (opp_mode m) (B754_finite sx mx ex Hx) (B754_finite sy my ey Hy)) in *.
+    set (r2 := @Bdiv prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax)
+                 m (Bopp (B754_finite sx mx ex Hx)) (B754_finite sy my ey Hy)) in *.
+    assert (Hn1 : is_nan r1 = false) by (destruct r1; simpl in *; congruence).
+    assert (Hn2 : is_nan r2 = false) by (destruct r2; simpl in *; congruence).
+    specialize (Hs1 Hn1). specialize (Hs2 Hn2). cbn [Bsign] in Hs1.
+    apply flt_le_antisym; try assumption;
+      apply B2R_le_flt_le; try assumption;
+      unfold flt_is_finite; rewrite ?is_finite_Bopp, ?B2R_Bopp, ?Hr1, ?Hr2; try exact Hf1; try exact Hf2; try lra;
+      intros _ Hsign; unfold flt_sign in *; rewrite ?Bsign_Bopp in *; rewrite ?Hs1, ?Hs2 in *;
+      destruct (xorb sx sy); simpl in *; congruence.
+  - apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+    cbn [Bsign] in H1. rewrite H1, H2. destruct m, (xorb sx sy); reflexivity.
+Qed.
+
+Lemma flt_div_neg_r_mode : forall prec emax Hprec Hmax m (x y : flt prec emax),
+  flt_div prec emax Hprec Hmax m x (flt_neg prec emax y) =
+  flt_neg prec emax (flt_div prec emax Hprec Hmax (opp_mode m) x y).
+Proof.
+  intros prec emax Hprec Hmax m x y.
+  unfold flt_div, flt_neg.
+  destruct x as [sx | sx | | sx mx ex Hx], y as [sy | sy | | sy my ey Hy];
+    try (destruct sx, sy; reflexivity);
+    try (destruct sx; reflexivity);
+    try (destruct sy; reflexivity);
+    try reflexivity.
+  assert (Hy_nz : B2R (B754_finite sy my ey Hy) <> 0%R).
+  { intro H0. apply B2R_zero_iff in H0; [destruct H0; discriminate | reflexivity]. }
+  assert (Hny_nz : B2R (Bopp (B754_finite sy my ey Hy)) <> 0%R).
+  { rewrite B2R_Bopp. lra. }
+  pose proof (Bdiv_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                (prec_lt_emax_of_lt prec emax Hmax) (opp_mode m)
+                (B754_finite sx mx ex Hx) (B754_finite sy my ey Hy) Hy_nz) as H1.
+  pose proof (Bdiv_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                (prec_lt_emax_of_lt prec emax Hmax) m
+                (B754_finite sx mx ex Hx) (Bopp (B754_finite sy my ey Hy)) Hny_nz) as H2.
+  rewrite B2R_Bopp in H2.
+  replace (B2R (B754_finite sx mx ex Hx) / - B2R (B754_finite sy my ey Hy))%R
+    with (- (B2R (B754_finite sx mx ex Hx) / B2R (B754_finite sy my ey Hy)))%R in H2
+    by (field; exact Hy_nz).
+  rewrite round_opp_mode, Rabs_Ropp in H2.
+  rewrite !Bsign_Bopp in H2 by reflexivity. cbn [Bsign] in H2.
+  assert (Hxorb : xorb sx (negb sy) = negb (xorb sx sy)) by (destruct sx, sy; reflexivity).
+  rewrite Hxorb in H2.
+  destruct (Rlt_bool (Rabs (round radix2 (SpecFloat.fexp prec emax) (round_mode (opp_mode m))
+               (B2R (B754_finite sx mx ex Hx) / B2R (B754_finite sy my ey Hy))))
+             (bpow radix2 emax)).
+  - destruct H1 as [Hr1 [Hf1 Hs1]], H2 as [Hr2 [Hf2 Hs2]].
+    cbn [is_finite] in Hf1, Hf2.
+    set (r1 := @Bdiv prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax)
+                 (opp_mode m) (B754_finite sx mx ex Hx) (B754_finite sy my ey Hy)) in *.
+    set (r2 := @Bdiv prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax)
+                 m (B754_finite sx mx ex Hx) (Bopp (B754_finite sy my ey Hy))) in *.
+    assert (Hn1 : is_nan r1 = false) by (destruct r1; simpl in *; congruence).
+    assert (Hn2 : is_nan r2 = false) by (destruct r2; simpl in *; congruence).
+    specialize (Hs1 Hn1). specialize (Hs2 Hn2). cbn [Bsign] in Hs1.
+    apply flt_le_antisym; try assumption;
+      apply B2R_le_flt_le; try assumption;
+      unfold flt_is_finite; rewrite ?is_finite_Bopp, ?B2R_Bopp, ?Hr1, ?Hr2; try exact Hf1; try exact Hf2; try lra;
+      intros _ Hsign; unfold flt_sign in *; rewrite ?Bsign_Bopp in *; rewrite ?Hs1, ?Hs2 in *;
+      destruct (xorb sx sy); simpl in *; congruence.
+  - apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H1.
+    apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in H2.
+    cbn [Bsign] in H1. rewrite H1, H2. destruct m, (xorb sx sy); reflexivity.
+Qed.
+
+Theorem flt_mul_pos_mode_le : forall prec emax Hprec Hmax m1 m2 (x1 x2 y1 y2 : flt prec emax),
+  (m1 = mode_DN \/ m2 = mode_UP) ->
+  flt_le (flt_pos_zero prec emax) x1 -> flt_le x1 x2 ->
+  flt_le (flt_pos_zero prec emax) y1 -> flt_le y1 y2 ->
+  flt_is_nan prec emax (flt_mul prec emax Hprec Hmax m1 x1 y1) = false ->
+  flt_is_nan prec emax (flt_mul prec emax Hprec Hmax m2 x2 y2) = false ->
+  flt_le (flt_mul prec emax Hprec Hmax m1 x1 y1) (flt_mul prec emax Hprec Hmax m2 x2 y2).
+Proof.
+  intros prec emax Hprec Hmax m1 m2 x1 x2 y1 y2 Hmode Hpx1 Hx Hpy1 Hy Hn1 Hn2.
+  assert (Hpx2 : flt_le (flt_pos_zero prec emax) x2) by (eapply flt_le_trans; [exact Hprec | exact Hmax | exact Hpx1 | exact Hx]).
+  assert (Hpy2 : flt_le (flt_pos_zero prec emax) y2) by (eapply flt_le_trans; [exact Hprec | exact Hmax | exact Hpy1 | exact Hy]).
+  pose proof Hx as [Hnx1 [Hnx2 _]]. pose proof Hy as [Hny1 [Hny2 _]].
+  assert (Hsx1 : flt_sign prec emax x1 = false) by (apply flt_sign_ge_pos_zero; assumption).
+  assert (Hsx2 : flt_sign prec emax x2 = false) by (apply flt_sign_ge_pos_zero; assumption).
+  assert (Hsy1 : flt_sign prec emax y1 = false) by (apply flt_sign_ge_pos_zero; assumption).
+  assert (Hsy2 : flt_sign prec emax y2 = false) by (apply flt_sign_ge_pos_zero; assumption).
+  assert (Hpos_fin : forall m a b,
+    flt_is_finite prec emax a = true -> flt_is_finite prec emax b = true ->
+    flt_sign prec emax a = false -> flt_sign prec emax b = false ->
+    is_flocq_rounded prec emax m (B2R a * B2R b)%R false (flt_mul prec emax Hprec Hmax m a b)).
+  { intros m a b Hfa Hfb Hsa Hsb.
+    unfold is_flocq_rounded, flt_mul.
+    pose proof (Bmult_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                  (prec_lt_emax_of_lt prec emax Hmax) m a b) as Hc.
+    assert (Hra : (0 <= B2R a)%R).
+    { destruct a as [[] | | | [] ma ea Ha]; simpl in *; try discriminate; try lra.
+      pose proof (F2R_gt_0 radix2 (Float radix2 (Z.pos ma) ea) ltac:(simpl; lia)). lra. }
+    assert (Hrb : (0 <= B2R b)%R).
+    { destruct b as [[] | | | [] mb eb Hb]; simpl in *; try discriminate; try lra.
+      pose proof (F2R_gt_0 radix2 (Float radix2 (Z.pos mb) eb) ltac:(simpl; lia)). lra. }
+    unfold flt_sign in Hsa, Hsb. rewrite Hsa, Hsb in Hc. simpl in Hc.
+    destruct (Rlt_bool (Rabs (round radix2 (SpecFloat.fexp prec emax) (round_mode m) (B2R a * B2R b)))
+                       (bpow radix2 emax)).
+    - destruct Hc as [Hr [Hf Hs]].
+      unfold flt_is_finite in Hfa, Hfb. rewrite Hfa, Hfb in Hf. simpl in Hf.
+      repeat split; try assumption. intros _.
+      apply Hs.
+      set (r := @Bmult prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax) m a b) in *.
+      destruct r; simpl in *; congruence.
+    - rewrite Rlt_bool_false by nra. exact Hc. }
+  assert (Hmul_sign_false : forall m a b,
+    flt_sign prec emax a = false -> flt_sign prec emax b = false ->
+    flt_is_nan prec emax (flt_mul prec emax Hprec Hmax m a b) = false ->
+    flt_le (flt_pos_zero prec emax) (flt_mul prec emax Hprec Hmax m a b)).
+  { intros m a b Hsa Hsb Hnab.
+    apply flt_sign_ge_pos_zero; try assumption.
+    destruct a as [[] | [] | | [] ma ea Ha]; destruct b as [[] | [] | | [] mb eb Hb];
+      cbn [flt_sign flt_mul] in *;
+      try (cbn [Bsign Bmult] in *; discriminate);
+      try (cbn [Bsign Bmult]; reflexivity).
+    pose proof (Bmult_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                  (prec_lt_emax_of_lt prec emax Hmax) m
+                  (B754_finite false ma ea Ha) (B754_finite false mb eb Hb)) as Hc.
+    cbn [Bsign xorb] in Hc.
+    destruct (Rlt_bool (Rabs (round radix2 (SpecFloat.fexp prec emax) (round_mode m)
+                 (B2R (B754_finite false ma ea Ha) * B2R (B754_finite false mb eb Hb))))
+               (bpow radix2 emax)).
+    - destruct Hc as [_ [Hf Hs]]. apply Hs.
+      set (r := @Bmult prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax) m
+                  (B754_finite false ma ea Ha) (B754_finite false mb eb Hb)) in *.
+      destruct r; simpl in *; congruence.
+    - apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in Hc.
+      unfold flt_sign, flt_mul. rewrite Hc. destruct (overflow_to_inf m false); reflexivity. }
+  destruct (flt_is_finite prec emax x1) eqn:Hfx1;
+  destruct (flt_is_finite prec emax y1) eqn:Hfy1;
+  destruct (flt_is_finite prec emax x2) eqn:Hfx2;
+  destruct (flt_is_finite prec emax y2) eqn:Hfy2.
+  { pose proof (Hpos_fin m1 x1 y1 Hfx1 Hfy1 Hsx1 Hsy1) as Hr1.
+    pose proof (Hpos_fin m2 x2 y2 Hfx2 Hfy2 Hsx2 Hsy2) as Hr2.
+    pose proof (flt_le_B2R prec emax x1 x2 Hprec Hmax Hfx1 Hfx2 Hx) as Hrx.
+    pose proof (flt_le_B2R prec emax y1 y2 Hprec Hmax Hfy1 Hfy2 Hy) as Hry.
+    assert (Hrx1 : (0 <= B2R x1)%R) by (pose proof (flt_le_B2R prec emax (flt_pos_zero prec emax) x1 Hprec Hmax eq_refl Hfx1 Hpx1); simpl in *; lra).
+    assert (Hry1 : (0 <= B2R y1)%R) by (pose proof (flt_le_B2R prec emax (flt_pos_zero prec emax) y1 Hprec Hmax eq_refl Hfy1 Hpy1); simpl in *; lra).
+    eapply flocq_round_result_mode_le; [exact Hprec | exact Hmax | exact Hmode | exact Hr1 | exact Hr2 | nra |].
+    intros _ _ _. reflexivity. }
+  all: destruct x1 as [[] | [] | | []]; try discriminate;
+       destruct y1 as [[] | [] | | []]; try discriminate;
+       destruct x2 as [[] | [] | | []]; try discriminate;
+       destruct y2 as [[] | [] | | []]; try discriminate;
+       cbn [flt_is_finite is_finite flt_mul Bmult] in *;
+       try (cbn [flt_is_nan] in Hn1, Hn2; discriminate);
+       change (@B754_infinity prec emax false) with (flt_pos_inf prec emax) in *;
+       change (@B754_zero prec emax false) with (flt_pos_zero prec emax) in *;
+       try (apply flt_le_pos_inf; try assumption; exact Hn1);
+       try (apply flt_le_refl; try assumption; reflexivity);
+       try (apply Hmul_sign_false; assumption);
+       try (exfalso; pose proof (flt_le_antisym prec emax _ _ Hprec Hmax (flt_le_pos_inf prec emax _ Hprec Hmax Hnx2) Hx) as Heq; unfold flt_pos_inf, flt_inf in Heq; discriminate);
+       try (exfalso; pose proof (flt_le_antisym prec emax _ _ Hprec Hmax (flt_le_pos_inf prec emax _ Hprec Hmax Hny2) Hy) as Heq; unfold flt_pos_inf, flt_inf in Heq; discriminate).
+Qed.
+
+Theorem flt_div_pos_mode_le : forall prec emax Hprec Hmax m1 m2 (x1 x2 y1 y2 : flt prec emax),
+  (m1 = mode_DN \/ m2 = mode_UP) ->
+  flt_le (flt_pos_zero prec emax) x1 -> flt_le x1 x2 ->
+  flt_le (flt_pos_zero prec emax) y2 -> flt_le y2 y1 ->
+  flt_is_nan prec emax (flt_div prec emax Hprec Hmax m1 x1 y1) = false ->
+  flt_is_nan prec emax (flt_div prec emax Hprec Hmax m2 x2 y2) = false ->
+  flt_le (flt_div prec emax Hprec Hmax m1 x1 y1) (flt_div prec emax Hprec Hmax m2 x2 y2).
+Proof.
+  intros prec emax Hprec Hmax m1 m2 x1 x2 y1 y2 Hmode Hpx1 Hx Hpy2 Hy Hn1 Hn2.
+  assert (Hpx2 : flt_le (flt_pos_zero prec emax) x2) by (eapply flt_le_trans; [exact Hprec | exact Hmax | exact Hpx1 | exact Hx]).
+  assert (Hpy1 : flt_le (flt_pos_zero prec emax) y1) by (eapply flt_le_trans; [exact Hprec | exact Hmax | exact Hpy2 | exact Hy]).
+  pose proof Hx as [Hnx1 [Hnx2 _]]. pose proof Hy as [Hny2 [Hny1 _]].
+  assert (Hsx1 : flt_sign prec emax x1 = false) by (apply flt_sign_ge_pos_zero; assumption).
+  assert (Hsx2 : flt_sign prec emax x2 = false) by (apply flt_sign_ge_pos_zero; assumption).
+  assert (Hsy1 : flt_sign prec emax y1 = false) by (apply flt_sign_ge_pos_zero; assumption).
+  assert (Hsy2 : flt_sign prec emax y2 = false) by (apply flt_sign_ge_pos_zero; assumption).
+  assert (Hdiv_sign_false : forall m a b,
+    flt_sign prec emax a = false -> flt_sign prec emax b = false ->
+    flt_is_nan prec emax (flt_div prec emax Hprec Hmax m a b) = false ->
+    flt_le (flt_pos_zero prec emax) (flt_div prec emax Hprec Hmax m a b)).
+  { intros m a b Hsa Hsb Hnab.
+    apply flt_sign_ge_pos_zero; try assumption.
+    destruct a as [[] | [] | | [] ma ea Ha]; destruct b as [[] | [] | | [] mb eb Hb];
+      cbn [flt_sign flt_div] in *;
+      try (cbn [Bsign Bdiv] in *; discriminate);
+      try (cbn [Bsign Bdiv]; reflexivity).
+    assert (Hb_nz : B2R (B754_finite false mb eb Hb) <> 0%R).
+    { intro H0. apply B2R_zero_iff in H0; [destruct H0; discriminate | reflexivity]. }
+    pose proof (Bdiv_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                  (prec_lt_emax_of_lt prec emax Hmax) m
+                  (B754_finite false ma ea Ha) (B754_finite false mb eb Hb) Hb_nz) as Hc.
+    cbn [Bsign xorb] in Hc.
+    destruct (Rlt_bool (Rabs (round radix2 (SpecFloat.fexp prec emax) (round_mode m)
+                 (B2R (B754_finite false ma ea Ha) / B2R (B754_finite false mb eb Hb))))
+               (bpow radix2 emax)).
+    - destruct Hc as [_ [Hf Hs]]. apply Hs.
+      set (r := @Bdiv prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax) m
+                  (B754_finite false ma ea Ha) (B754_finite false mb eb Hb)) in *.
+      destruct r; simpl in *; congruence.
+    - apply binary_overflow_eq with (Hprec := Hprec) (Hmax := Hmax) in Hc.
+      unfold flt_sign, flt_div. rewrite Hc. destruct (overflow_to_inf m false); reflexivity. }
+  destruct x1 as [[] | [] | | [] mx1 ex1 Hx1]; try discriminate;
+  destruct y1 as [[] | [] | | [] my1 ey1 Hy1]; try discriminate;
+  destruct x2 as [[] | [] | | [] mx2 ex2 Hx2]; try discriminate;
+  destruct y2 as [[] | [] | | [] my2 ey2 Hy2]; try discriminate;
+    try (cbn [flt_div Bdiv flt_is_nan] in Hn1; discriminate);
+    try (cbn [flt_div Bdiv flt_is_nan] in Hn2; discriminate);
+    try (apply flt_le_refl; try assumption; exact Hn1);
+    try (match goal with |- flt_le _ ?rhs =>
+           assert (HrhsI : rhs = flt_pos_inf prec emax) by reflexivity;
+           rewrite HrhsI; apply flt_le_pos_inf; try assumption; exact Hn1
+         end);
+    try (match goal with |- flt_le ?lhs _ =>
+           assert (Hlhs0 : lhs = flt_pos_zero prec emax) by reflexivity;
+           rewrite Hlhs0; apply Hdiv_sign_false; assumption
+         end);
+    try (exfalso; pose proof (flt_le_antisym prec emax _ _ Hprec Hmax (flt_le_pos_inf prec emax _ Hprec Hmax Hnx2) Hx) as Heq; unfold flt_pos_inf, flt_inf in Heq; discriminate);
+    try (exfalso; pose proof (flt_le_antisym prec emax _ _ Hprec Hmax (flt_le_pos_inf prec emax _ Hprec Hmax Hny1) Hy) as Heq; unfold flt_pos_inf, flt_inf in Heq; discriminate);
+    try (exfalso; pose proof (flt_le_antisym prec emax _ _ Hprec Hmax Hx Hpx1) as Heq; unfold flt_pos_zero, flt_zero in Heq; discriminate);
+    try (exfalso; pose proof (flt_le_antisym prec emax _ _ Hprec Hmax Hy Hpy2) as Heq; unfold flt_pos_zero, flt_zero in Heq; discriminate).
+  assert (Hy1_pos : (0 < B2R (B754_finite false my1 ey1 Hy1))%R)
+    by (simpl; apply F2R_gt_0; simpl; lia).
+  assert (Hy2_pos : (0 < B2R (B754_finite false my2 ey2 Hy2))%R)
+    by (simpl; apply F2R_gt_0; simpl; lia).
+  assert (Hx1_pos : (0 <= B2R (B754_finite false mx1 ex1 Hx1))%R)
+    by (simpl; pose proof (F2R_gt_0 radix2 (Float radix2 (Z.pos mx1) ex1) ltac:(simpl; lia)); lra).
+  assert (Hrx : (B2R (B754_finite false mx1 ex1 Hx1) <= B2R (B754_finite false mx2 ex2 Hx2))%R)
+    by (apply flt_le_B2R with (prec := prec) (emax := emax); try assumption; reflexivity).
+  assert (Hry : (B2R (B754_finite false my2 ey2 Hy2) <= B2R (B754_finite false my1 ey1 Hy1))%R)
+    by (apply flt_le_B2R with (prec := prec) (emax := emax); try assumption; reflexivity).
+  assert (Hdiv_le : (B2R (B754_finite false mx1 ex1 Hx1) / B2R (B754_finite false my1 ey1 Hy1) <=
+                     B2R (B754_finite false mx2 ex2 Hx2) / B2R (B754_finite false my2 ey2 Hy2))%R).
+  { unfold Rdiv. apply Rmult_le_compat; try lra.
+    - left. apply Rinv_0_lt_compat. exact Hy1_pos.
+    - apply Rinv_le_contravar; assumption. }
+  assert (Hdiv_fin : forall m (a b : flt prec emax),
+    flt_is_finite prec emax a = true -> flt_is_finite prec emax b = true ->
+    flt_sign prec emax a = false -> flt_sign prec emax b = false ->
+    (0 <= B2R a)%R -> (0 < B2R b)%R ->
+    is_flocq_rounded prec emax m (B2R a / B2R b)%R false (flt_div prec emax Hprec Hmax m a b)).
+  { intros m a b Hfa Hfb Hsa Hsb Hra Hrb.
+    unfold is_flocq_rounded, flt_div.
+    pose proof (Bdiv_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                  (prec_lt_emax_of_lt prec emax Hmax) m a b ltac:(lra)) as Hc.
+    unfold flt_sign in Hsa, Hsb. rewrite Hsa, Hsb in Hc. simpl in Hc.
+    destruct (Rlt_bool (Rabs (round radix2 (SpecFloat.fexp prec emax) (round_mode m) (B2R a / B2R b)))
+                       (bpow radix2 emax)).
+    - destruct Hc as [Hr [Hf Hs]].
+      unfold flt_is_finite in Hfa. rewrite Hfa in Hf.
+      repeat split; try assumption. intros _.
+      apply Hs.
+      set (r := @Bdiv prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax) m a b) in *.
+      destruct r; simpl in *; congruence.
+    - rewrite Rlt_bool_false.
+      + exact Hc.
+      + unfold Rdiv. apply Rmult_le_pos; [exact Hra | left; apply Rinv_0_lt_compat; exact Hrb]. }
+  pose proof (Hdiv_fin m1 (B754_finite false mx1 ex1 Hx1) (B754_finite false my1 ey1 Hy1) eq_refl eq_refl eq_refl eq_refl Hx1_pos Hy1_pos) as Hr1.
+  pose proof (Hdiv_fin m2 (B754_finite false mx2 ex2 Hx2) (B754_finite false my2 ey2 Hy2) eq_refl eq_refl eq_refl eq_refl ltac:(lra) Hy2_pos) as Hr2.
+  eapply flocq_round_result_mode_le; [exact Hprec | exact Hmax | exact Hmode | exact Hr1 | exact Hr2 | exact Hdiv_le |].
+  intros _ _ _. reflexivity.
+Qed.
+
+Theorem flt_sqrt_mode_le : forall prec emax Hprec Hmax m1 m2 (x y : flt prec emax),
+  (m1 = mode_DN \/ m2 = mode_UP) ->
+  flt_le (flt_neg_zero prec emax) x -> flt_le x y ->
+  flt_le (flt_sqrt prec emax Hprec Hmax m1 x) (flt_sqrt prec emax Hprec Hmax m2 y).
+Proof.
+  intros prec emax Hprec Hmax m1 m2 x y Hmode Hzx Hxy.
+  assert (Hzy : flt_le (flt_neg_zero prec emax) y) by (eapply flt_le_trans; [exact Hprec | exact Hmax | exact Hzx | exact Hxy]).
+  pose proof (valid_exp_fexp prec emax Hprec Hmax) as Hve.
+  pose proof (valid_rnd_round_mode m1) as Hvr1.
+  pose proof (valid_rnd_round_mode m2) as Hvr2.
+  destruct x as [[] | [] | | [] mx ex Hx];
+    try (exfalso; destruct (proj1 (flt_le_rank_iff _ _ _ _ Hprec Hmax) Hzx) as [_ [_ Hr]];
+         cbn [flt_neg_zero flt_zero flt_rank] in Hr;
+         try (pose proof (flt_max_mag_ge_1 prec emax Hprec Hmax));
+         try (pose proof (mag_rank_bounds prec emax mx ex Hprec Hmax Hx));
+         lia);
+    try (destruct Hzx as [_ [Hnx _]]; discriminate);
+  destruct y as [[] | [] | | [] my ey Hy];
+    try (exfalso; destruct (proj1 (flt_le_rank_iff _ _ _ _ Hprec Hmax) Hzy) as [_ [_ Hr]];
+         cbn [flt_neg_zero flt_zero flt_rank] in Hr;
+         try (pose proof (flt_max_mag_ge_1 prec emax Hprec Hmax));
+         try (pose proof (mag_rank_bounds prec emax my ey Hprec Hmax Hy));
+         lia);
+    try (destruct Hzy as [_ [Hny _]]; discriminate);
+    try (exfalso; destruct (proj1 (flt_le_rank_iff _ _ _ _ Hprec Hmax) Hxy) as [_ [_ Hr]];
+         cbn [flt_rank] in Hr;
+         try (pose proof (flt_max_mag_ge_1 prec emax Hprec Hmax));
+         try (pose proof (mag_rank_bounds prec emax mx ex Hprec Hmax Hx));
+         try (pose proof (mag_rank_bounds prec emax my ey Hprec Hmax Hy));
+         lia).
+  - apply flt_le_refl; try assumption; reflexivity.
+  - apply flt_lt_le_weak; [exact Hprec | exact Hmax | apply flt_neg_zero_lt_pos_zero; assumption].
+  - apply flt_le_pos_inf; try assumption; reflexivity.
+  - pose proof (Bsqrt_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                  (prec_lt_emax_of_lt prec emax Hmax) m2 (B754_finite false my ey Hy)) as [Hr [Hf Hs]].
+    set (r := @Bsqrt prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax) m2 (B754_finite false my ey Hy)) in *.
+    assert (Hn : is_nan r = false) by (destruct r; simpl in *; congruence).
+    specialize (Hs Hn).
+    eapply flt_le_trans; [exact Hprec | exact Hmax |
+      apply flt_lt_le_weak; [exact Hprec | exact Hmax | apply flt_neg_zero_lt_pos_zero; assumption] |].
+    apply flt_sign_ge_pos_zero; [exact Hprec | exact Hmax | apply flt_is_finite_spec; exact Hf | exact Hs].
+  - apply flt_le_refl; try assumption; reflexivity.
+  - apply flt_le_pos_inf; try assumption; reflexivity.
+  - pose proof (Bsqrt_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                  (prec_lt_emax_of_lt prec emax Hmax) m2 (B754_finite false my ey Hy)) as [Hr [Hf Hs]].
+    set (r := @Bsqrt prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax) m2 (B754_finite false my ey Hy)) in *.
+    assert (Hn : is_nan r = false) by (destruct r; simpl in *; congruence).
+    specialize (Hs Hn).
+    apply flt_sign_ge_pos_zero; [exact Hprec | exact Hmax | apply flt_is_finite_spec; exact Hf | exact Hs].
+  - apply flt_le_refl; try assumption; reflexivity.
+  - pose proof (Bsqrt_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                  (prec_lt_emax_of_lt prec emax Hmax) m1 (B754_finite false mx ex Hx)) as [_ [Hf _]].
+    apply flt_le_pos_inf; try assumption. apply flt_is_finite_spec; exact Hf.
+  - pose proof (Bsqrt_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                  (prec_lt_emax_of_lt prec emax Hmax) m1 (B754_finite false mx ex Hx)) as [Hr1 [Hf1 Hs1]].
+    pose proof (Bsqrt_correct prec emax (prec_gt_0_of_gt_1 prec Hprec)
+                  (prec_lt_emax_of_lt prec emax Hmax) m2 (B754_finite false my ey Hy)) as [Hr2 [Hf2 Hs2]].
+    set (r2 := @Bsqrt prec emax (prec_gt_0_of_gt_1 prec Hprec) (prec_lt_emax_of_lt prec emax Hmax) m2 (B754_finite false my ey Hy)) in *.
+    assert (Hn2 : is_nan r2 = false) by (destruct r2; simpl in *; congruence).
+    specialize (Hs2 Hn2).
+    pose proof (flt_le_B2R prec emax (B754_finite false mx ex Hx) (B754_finite false my ey Hy) Hprec Hmax eq_refl eq_refl Hxy) as Hle.
+    apply B2R_le_flt_le; [exact Hprec | exact Hmax | exact Hf1 | exact Hf2 | |].
+    + unfold flt_sqrt. fold r2. rewrite Hr1, Hr2.
+      destruct Hmode as [-> | ->].
+      * eapply Rle_trans; [apply round_mode_DN_le; assumption |
+                           apply round_le; [exact Hve | exact Hvr2 | apply sqrt_le_1_alt; exact Hle]].
+      * eapply Rle_trans; [apply round_le; [exact Hve | exact Hvr1 | apply sqrt_le_1_alt; exact Hle] |
+                           apply round_mode_le_UP; assumption].
+    + intros _ _. exact Hs2.
+Qed.
+
+Theorem flt_of_Z_mode_le : forall prec emax Hprec Hmax m1 m2 z1 z2,
+  (m1 = mode_DN \/ m2 = mode_UP) ->
+  z1 <= z2 ->
+  flt_le (flt_of_Z prec emax Hprec Hmax m1 z1) (flt_of_Z prec emax Hprec Hmax m2 z2).
+Proof.
+  intros prec emax Hprec Hmax m1 m2 z1 z2 Hmode Hle.
+  eapply flocq_round_result_mode_le;
+    [exact Hprec | exact Hmax | exact Hmode
+    | apply flt_of_Z_is_flocq_rounded
+    | apply flt_of_Z_is_flocq_rounded
+    | apply IZR_le; exact Hle
+    | intros _ _ _; reflexivity].
+Qed.
+
+Lemma flt_prev_le : forall prec emax Hprec Hmax (x : flt prec emax),
+  flt_is_nan prec emax x = false ->
+  flt_le (flt_prev prec emax Hprec Hmax x) x.
+Proof.
+  intros prec emax Hprec Hmax x Hnx.
+  pose proof (flt_prev_rank prec emax Hprec Hmax x Hnx) as [Hnp Hr].
+  pose proof (flt_rank_bounds prec emax x Hprec Hmax Hnx) as [Hlo _].
+  apply flt_le_rank_iff; try assumption. repeat split; try assumption; lia.
+Qed.
+
+Lemma flt_next_ge : forall prec emax Hprec Hmax (x : flt prec emax),
+  flt_is_nan prec emax x = false ->
+  flt_le x (flt_next prec emax Hprec Hmax x).
+Proof.
+  intros prec emax Hprec Hmax x Hnx.
+  pose proof (flt_next_rank prec emax Hprec Hmax x Hnx) as [Hnn Hr].
+  pose proof (flt_rank_bounds prec emax x Hprec Hmax Hnx) as [_ Hhi].
+  apply flt_le_rank_iff; try assumption. repeat split; try assumption; lia.
 Qed.
 
 

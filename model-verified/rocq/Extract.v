@@ -157,6 +157,9 @@ Print Assumptions LmapBitwise.bo_find_iset_sound.
 Print Assumptions LmapBitwise.itvs_memb_spec.
 Print Assumptions LmapBitwise.bo_add_iset_wf.
 Print Assumptions LmapBitwise.bo_get_add_iset.
+Print Assumptions LmapBitwise.bo_add_iset_valid_invalid.
+Print Assumptions LmapBitwise.bo_add_iset_valid_wf.
+Print Assumptions LmapBitwise.bo_add_iset_valid_sound.
 Print Assumptions LmapBitwise.bo_join_wf.
 Print Assumptions LmapBitwise.bo_get_join.
 Print Assumptions LmapBitwise.bo_is_included_sound.

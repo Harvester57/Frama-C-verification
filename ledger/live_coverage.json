@@ -20,13 +20,13 @@
  },
  "distinct_inputs_cap_per_process": 64,
  "fork_checkout": {
-  "commit": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
-  "origin_verified_main": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
-  "tracked_changes": 33
+  "commit": "fa71451b08c1d36cac286d6db3ee22bc1e15e74b",
+  "origin_verified_main": "637f011b42d168e50cd15733525d1e9f6ebe0358",
+  "tracked_changes": 0
  },
  "frama_c": "35.0~~dev (Bromine)",
  "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
- "manifest_digest": "e90776137f3165cd073560a815e41defb38daf1db1cd42d4198aae0ce679ffd5",
+ "manifest_digest": "0541079aee6bad0674f214a12b97c69a21d259a34501ae0cdf13b44577ddfed2",
  "method": "calls across the interface of each extracted module, counted by generated wrappers (tools/ledger/coverage_instrument.py of Frama-C-Verification). Calls inside a module are not counted, values declared in nested modules are not listed, and a value that is not a function cannot be counted.",
  "modules": [
   {
@@ -1029,11 +1029,11 @@
     "api_zone_eqb": {
      "calls": {
       "analysis_verified_domain": {
-       "harness": 2139
+       "harness": 2153
       }
      },
      "distinct_inputs": {
-      "analysis_verified_domain": 372
+      "analysis_verified_domain": 368
      },
      "lower_bound": []
     },
@@ -3235,11 +3235,11 @@
     "api_bit_ranges_eqb": {
      "calls": {
       "analysis_verified_domain": {
-       "harness": 1081
+       "harness": 1077
       }
      },
      "distinct_inputs": {
-      "analysis_verified_domain": 113
+      "analysis_verified_domain": 114
      },
      "lower_bound": []
     },
@@ -3446,7 +3446,7 @@
     "api_omz_of_list_hc": {
      "calls": {
       "analysis_verified_domain": {
-       "harness": 1637
+       "harness": 1632
       }
      },
      "distinct_inputs": {
@@ -4152,7 +4152,7 @@
     "api_zone_of_bit_entries": {
      "calls": {
       "analysis_verified_domain": {
-       "harness": 1524
+       "harness": 1517
       }
      },
      "distinct_inputs": {
@@ -4480,7 +4480,7 @@
     "decide_fast_inclusion": {
      "calls": {
       "analysis_default": {
-       "ptests": 1671
+       "ptests": 954
       }
      },
      "distinct_inputs": {
@@ -4494,10 +4494,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1565,
-       "ptests": 34696
+       "ptests": 34586
       },
       "analysis_test_module": {
-       "ptests": 62595
+       "ptests": 61761
       },
       "analysis_verified_domain": {
        "harness": 780
@@ -4525,17 +4525,17 @@
     "encode_key": {
      "calls": {
       "analysis_default": {
-       "harness": 1677375,
-       "ptests": 11987664
+       "harness": 1677581,
+       "ptests": 11988120
       },
       "analysis_test_module": {
-       "ptests": 32946116
+       "ptests": 32951329
       },
       "analysis_verified_domain": {
-       "harness": 229913
+       "harness": 229918
       },
       "loaded_code": {
-       "harness": 8326
+       "harness": 8330
       },
       "other": {
        "harness": 963629,
@@ -4559,14 +4559,14 @@
     "match_prefix": {
      "calls": {
       "analysis_default": {
-       "harness": 846842,
-       "ptests": 8802254
+       "harness": 842366,
+       "ptests": 8802697
       },
       "analysis_test_module": {
-       "ptests": 31172189
+       "ptests": 31183438
       },
       "analysis_verified_domain": {
-       "harness": 74623
+       "harness": 74632
       },
       "loaded_code": {
        "harness": 3837
@@ -4577,7 +4577,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 9025,
+      "analysis_default": 9017,
       "analysis_test_module": 6698,
       "analysis_verified_domain": 1054,
       "loaded_code": 118,
@@ -4595,10 +4595,10 @@
      "calls": {
       "analysis_default": {
        "harness": 555489,
-       "ptests": 3357986
+       "ptests": 3357539
       },
       "analysis_test_module": {
-       "ptests": 10588972
+       "ptests": 10588978
       },
       "analysis_verified_domain": {
        "harness": 72284
@@ -4613,8 +4613,8 @@
      },
      "distinct_inputs": {
       "analysis_default": 146505,
-      "analysis_test_module": 20844,
-      "analysis_verified_domain": 13887,
+      "analysis_test_module": 20845,
+      "analysis_verified_domain": 13888,
       "loaded_code": 1740,
       "other": 237
      },
@@ -4629,17 +4629,17 @@
     "pt_binary_predicate": {
      "calls": {
       "analysis_default": {
-       "harness": 11873,
-       "ptests": 302073
+       "harness": 11939,
+       "ptests": 301424
       },
       "analysis_test_module": {
-       "ptests": 2409585
+       "ptests": 2427707
       },
       "analysis_verified_domain": {
-       "harness": 11227
+       "harness": 11237
       },
       "loaded_code": {
-       "harness": 688
+       "harness": 665
       },
       "other": {
        "harness": 17,
@@ -4647,7 +4647,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 55329,
+      "analysis_default": 55328,
       "analysis_test_module": 12641,
       "analysis_verified_domain": 6900,
       "loaded_code": 257,
@@ -4711,8 +4711,8 @@
     "pt_compare": {
      "calls": {
       "analysis_default": {
-       "harness": 438,
-       "ptests": 79213
+       "harness": 436,
+       "ptests": 78932
       },
       "analysis_test_module": {
        "ptests": 144672
@@ -4728,7 +4728,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 1345,
+      "analysis_default": 1354,
       "analysis_test_module": 215,
       "analysis_verified_domain": 34,
       "loaded_code": 10,
@@ -4748,7 +4748,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 72,
+      "analysis_default": 73,
       "other": 1
      },
      "lower_bound": []
@@ -4773,9 +4773,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 37646,
-      "analysis_test_module": 9786,
-      "analysis_verified_domain": 4012,
+      "analysis_default": 37644,
+      "analysis_test_module": 9777,
+      "analysis_verified_domain": 4011,
       "loaded_code": 83,
       "other": 28
      },
@@ -4801,7 +4801,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 13408,
+      "analysis_default": 13409,
       "analysis_test_module": 10195,
       "analysis_verified_domain": 1222,
       "loaded_code": 15
@@ -4832,9 +4832,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 55339,
-      "analysis_test_module": 12691,
-      "analysis_verified_domain": 5490,
+      "analysis_default": 55374,
+      "analysis_test_module": 12666,
+      "analysis_verified_domain": 5477,
       "loaded_code": 325,
       "other": 137
      },
@@ -4849,14 +4849,14 @@
     "pt_fold": {
      "calls": {
       "analysis_default": {
-       "harness": 519601,
-       "ptests": 4780008
+       "harness": 519612,
+       "ptests": 4780249
       },
       "analysis_test_module": {
-       "ptests": 9404512
+       "ptests": 9404568
       },
       "analysis_verified_domain": {
-       "harness": 70359
+       "harness": 70402
       },
       "loaded_code": {
        "harness": 1378
@@ -4867,9 +4867,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 85590,
-      "analysis_test_module": 14554,
-      "analysis_verified_domain": 13059,
+      "analysis_default": 85607,
+      "analysis_test_module": 14557,
+      "analysis_verified_domain": 13056,
       "loaded_code": 510,
       "other": 196
      },
@@ -4900,14 +4900,14 @@
     "pt_inter_hc": {
      "calls": {
       "analysis_default": {
-       "harness": 2985,
-       "ptests": 53660
+       "harness": 2961,
+       "ptests": 52839
       },
       "analysis_test_module": {
-       "ptests": 48935
+       "ptests": 53505
       },
       "analysis_verified_domain": {
-       "harness": 2447
+       "harness": 2453
       },
       "loaded_code": {
        "harness": 72
@@ -4918,7 +4918,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 14990,
+      "analysis_default": 14991,
       "analysis_test_module": 5641,
       "analysis_verified_domain": 965,
       "loaded_code": 38,
@@ -4933,10 +4933,10 @@
      "calls": {
       "analysis_default": {
        "harness": 1703,
-       "ptests": 28905
+       "ptests": 28912
       },
       "analysis_test_module": {
-       "ptests": 9029
+       "ptests": 9206
       },
       "analysis_verified_domain": {
        "harness": 1236
@@ -4963,11 +4963,11 @@
     "pt_is_empty": {
      "calls": {
       "analysis_default": {
-       "harness": 22694,
-       "ptests": 1930128
+       "harness": 22717,
+       "ptests": 1924081
       },
       "analysis_test_module": {
-       "ptests": 9262032
+       "ptests": 9245042
       },
       "analysis_verified_domain": {
        "harness": 25553
@@ -4981,8 +4981,8 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 32383,
-      "analysis_test_module": 10433,
+      "analysis_default": 32469,
+      "analysis_test_module": 10453,
       "analysis_verified_domain": 3343,
       "loaded_code": 94,
       "other": 47
@@ -4997,17 +4997,17 @@
     "pt_is_singleton": {
      "calls": {
       "analysis_default": {
-       "harness": 765236,
-       "ptests": 18884085
+       "harness": 764780,
+       "ptests": 18882589
       },
       "analysis_test_module": {
-       "ptests": 59177729
+       "ptests": 59096857
       },
       "analysis_verified_domain": {
-       "harness": 339530
+       "harness": 339244
       },
       "loaded_code": {
-       "harness": 8512
+       "harness": 8492
       },
       "other": {
        "harness": 1,
@@ -5015,10 +5015,10 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 73091,
-      "analysis_test_module": 14303,
-      "analysis_verified_domain": 8711,
-      "loaded_code": 446,
+      "analysis_default": 73168,
+      "analysis_test_module": 14307,
+      "analysis_verified_domain": 8721,
+      "loaded_code": 447,
       "other": 63
      },
      "lower_bound": [
@@ -5031,17 +5031,17 @@
     "pt_join_hc": {
      "calls": {
       "analysis_default": {
-       "harness": 99605,
-       "ptests": 793899
+       "harness": 99518,
+       "ptests": 798211
       },
       "analysis_test_module": {
-       "ptests": 920872
+       "ptests": 905563
       },
       "analysis_verified_domain": {
-       "harness": 20635
+       "harness": 20597
       },
       "loaded_code": {
-       "harness": 1144
+       "harness": 1154
       },
       "other": {
        "harness": 7157,
@@ -5049,9 +5049,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 80607,
+      "analysis_default": 80600,
       "analysis_test_module": 14156,
-      "analysis_verified_domain": 11811,
+      "analysis_verified_domain": 11809,
       "loaded_code": 409,
       "other": 91
      },
@@ -5080,7 +5080,7 @@
      },
      "distinct_inputs": {
       "analysis_default": 115,
-      "analysis_test_module": 478,
+      "analysis_test_module": 474,
       "analysis_verified_domain": 73,
       "other": 3
      },
@@ -5137,8 +5137,8 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 153,
-      "analysis_test_module": 380,
+      "analysis_default": 155,
+      "analysis_test_module": 377,
       "analysis_verified_domain": 106,
       "other": 4
      },
@@ -5151,7 +5151,7 @@
      "calls": {
       "analysis_default": {
        "harness": 385097,
-       "ptests": 1276397
+       "ptests": 1276399
       },
       "analysis_test_module": {
        "ptests": 738301
@@ -5168,9 +5168,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 29500,
-      "analysis_test_module": 6032,
-      "analysis_verified_domain": 3118,
+      "analysis_default": 29514,
+      "analysis_test_module": 5958,
+      "analysis_verified_domain": 3108,
       "loaded_code": 273,
       "other": 65
      },
@@ -5184,14 +5184,14 @@
     "pt_merge_hc": {
      "calls": {
       "analysis_default": {
-       "harness": 3105,
-       "ptests": 64889
+       "harness": 3104,
+       "ptests": 64824
       },
       "analysis_test_module": {
-       "ptests": 41883
+       "ptests": 38700
       },
       "analysis_verified_domain": {
-       "harness": 2393
+       "harness": 2394
       },
       "loaded_code": {
        "harness": 96
@@ -5233,9 +5233,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 4622,
-      "analysis_test_module": 3222,
-      "analysis_verified_domain": 97,
+      "analysis_default": 4633,
+      "analysis_test_module": 3218,
+      "analysis_verified_domain": 99,
       "loaded_code": 2,
       "other": 1
      },
@@ -5323,9 +5323,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 44523,
-      "analysis_test_module": 13251,
-      "analysis_verified_domain": 3296,
+      "analysis_default": 44543,
+      "analysis_test_module": 13267,
+      "analysis_verified_domain": 3292,
       "loaded_code": 71,
       "other": 40
      },
@@ -5383,17 +5383,17 @@
     "pt_singleton_hc": {
      "calls": {
       "analysis_default": {
-       "harness": 1106119,
-       "ptests": 7901296
+       "harness": 1106374,
+       "ptests": 7910845
       },
       "analysis_test_module": {
-       "ptests": 20762853
+       "ptests": 20770118
       },
       "analysis_verified_domain": {
-       "harness": 147207
+       "harness": 147469
       },
       "loaded_code": {
-       "harness": 4982
+       "harness": 4990
       },
       "other": {
        "harness": 1882,
@@ -5401,7 +5401,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 129908,
+      "analysis_default": 129911,
       "analysis_test_module": 18387,
       "analysis_verified_domain": 13888,
       "loaded_code": 1922,
@@ -5449,11 +5449,11 @@
     "api_acos": {
      "calls": {
       "analysis_default": {
-       "ptests": 8
+       "ptests": 12
       }
      },
      "distinct_inputs": {
-      "analysis_default": 8
+      "analysis_default": 12
      },
      "lower_bound": []
     },
@@ -5472,22 +5472,22 @@
     "api_asin": {
      "calls": {
       "analysis_default": {
-       "ptests": 7
+       "ptests": 11
       }
      },
      "distinct_inputs": {
-      "analysis_default": 7
+      "analysis_default": 11
      },
      "lower_bound": []
     },
     "api_atan": {
      "calls": {
       "analysis_default": {
-       "ptests": 36
+       "ptests": 69
       }
      },
      "distinct_inputs": {
-      "analysis_default": 33
+      "analysis_default": 63
      },
      "lower_bound": []
     },
@@ -5498,7 +5498,7 @@
        "ptests": 27
       },
       "analysis_test_module": {
-       "ptests": 12100
+       "ptests": 24200
       }
      },
      "distinct_inputs": {
@@ -5527,7 +5527,7 @@
        "ptests": 29
       },
       "analysis_test_module": {
-       "ptests": 110
+       "ptests": 220
       }
      },
      "distinct_inputs": {
@@ -5541,14 +5541,15 @@
     "api_exp": {
      "calls": {
       "analysis_default": {
-       "ptests": 10
+       "harness": 1,
+       "ptests": 15
       },
       "analysis_test_module": {
-       "ptests": 110
+       "ptests": 330
       }
      },
      "distinct_inputs": {
-      "analysis_default": 9,
+      "analysis_default": 14,
       "analysis_test_module": 64
      },
      "lower_bound": [
@@ -5562,7 +5563,7 @@
        "ptests": 34
       },
       "analysis_test_module": {
-       "ptests": 12100
+       "ptests": 24200
       }
      },
      "distinct_inputs": {
@@ -5576,14 +5577,14 @@
     "api_log": {
      "calls": {
       "analysis_default": {
-       "ptests": 8
+       "ptests": 10
       },
       "analysis_test_module": {
-       "ptests": 110
+       "ptests": 330
       }
      },
      "distinct_inputs": {
-      "analysis_default": 8,
+      "analysis_default": 10,
       "analysis_test_module": 64
      },
      "lower_bound": [
@@ -5593,14 +5594,14 @@
     "api_log10": {
      "calls": {
       "analysis_default": {
-       "ptests": 7
+       "ptests": 9
       },
       "analysis_test_module": {
-       "ptests": 110
+       "ptests": 330
       }
      },
      "distinct_inputs": {
-      "analysis_default": 7,
+      "analysis_default": 9,
       "analysis_test_module": 64
      },
      "lower_bound": [
@@ -5610,11 +5611,11 @@
     "api_pow": {
      "calls": {
       "analysis_default": {
-       "harness": 8,
-       "ptests": 951
+       "harness": 9,
+       "ptests": 990
       },
       "analysis_test_module": {
-       "ptests": 12100
+       "ptests": 24200
       },
       "analysis_verified_domain": {
        "harness": 7
@@ -5624,12 +5625,13 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 68,
+      "analysis_default": 81,
       "analysis_test_module": 64,
       "analysis_verified_domain": 1,
       "loaded_code": 1
      },
      "lower_bound": [
+      "analysis_default",
       "analysis_test_module"
      ]
     },
@@ -5639,7 +5641,7 @@
        "ptests": 35
       },
       "analysis_test_module": {
-       "ptests": 110
+       "ptests": 220
       }
      },
      "distinct_inputs": {
@@ -5664,6 +5666,7 @@
     "map",
     "prec_of",
     "emax_of",
+    "is_exact_prec",
     "flt_pos_zero",
     "flt_neg_zero",
     "flt_pos_inf",
@@ -5675,6 +5678,7 @@
     "flt_min",
     "flt_max",
     "neg",
+    "sqrt_outward",
     "f_one",
     "f_minus_one",
     "is_zero_flt",
@@ -5713,9 +5717,9 @@
     "pow",
     "fmod_max_i",
     "fmod_continuous",
-    "positive_fmod",
-    "fmod_part",
-    "fmod",
+    "positive_fmod_gen",
+    "fmod_part_gen",
+    "fmod_gen",
     "cv_map_bases_list",
     "cv_map_bases",
     "cv_topify_with_origin",
@@ -5768,8 +5772,8 @@
     "api_float_interval_contract"
    ],
    "not_instrumented": [],
-   "sha256_ml": "c1f96e0d94d8bd81ce8e2d9bf746eb21bb664fc5c653f3eb6661ac5976842134",
-   "sha256_mli": "4eca5d4c63bd508b405509166838a55f2b7ef7f494726b855d6e8f0fb14eb330",
+   "sha256_ml": "af067e71fe8417e0084511a1cfec8ebf4f7ee19702e140cab57096038c7c806b",
+   "sha256_mli": "93bf963ec8b0a99371f89acad00407beef1176fd7c0081f9577588bf24157590",
    "source": "builtins-float-verified/rocq/extracted/builtins_float_core_rocq.ml",
    "stage": "builtins-float-verified",
    "values": [
@@ -5876,13 +5880,13 @@
      "calls": {
       "analysis_default": {
        "harness": 6597,
-       "ptests": 477516
+       "ptests": 478636
       },
       "analysis_test_module": {
-       "ptests": 1002225
+       "ptests": 1001379
       },
       "analysis_verified_domain": {
-       "harness": 8108
+       "harness": 8110
       },
       "loaded_code": {
        "harness": 183
@@ -5906,27 +5910,27 @@
     "api_cv_backward_comp_int_left_v2": {
      "calls": {
       "analysis_default": {
-       "harness": 1587,
-       "ptests": 53043
+       "harness": 1850,
+       "ptests": 61387
       },
       "analysis_test_module": {
-       "ptests": 93594
+       "ptests": 101705
       },
       "analysis_verified_domain": {
-       "harness": 1588
+       "harness": 1831
       },
       "loaded_code": {
-       "harness": 72
+       "harness": 80
       },
       "other": {
        "ptests": 16
       }
      },
      "distinct_inputs": {
-      "analysis_default": 4512,
-      "analysis_test_module": 2110,
-      "analysis_verified_domain": 286,
-      "loaded_code": 41,
+      "analysis_default": 4853,
+      "analysis_test_module": 2138,
+      "analysis_verified_domain": 304,
+      "loaded_code": 42,
       "other": 8
      },
      "lower_bound": [
@@ -6008,25 +6012,25 @@
     "api_cv_cardinal_zero_or_one_v2": {
      "calls": {
       "analysis_default": {
-       "harness": 32625,
-       "ptests": 2991186
+       "harness": 31513,
+       "ptests": 2958641
       },
       "analysis_test_module": {
-       "ptests": 8908593
+       "ptests": 8815016
       },
       "analysis_verified_domain": {
-       "harness": 44228
+       "harness": 43182
       },
       "loaded_code": {
-       "harness": 854
+       "harness": 818
       },
       "other": {
        "ptests": 174
       }
      },
      "distinct_inputs": {
-      "analysis_default": 4178,
-      "analysis_test_module": 420,
+      "analysis_default": 4179,
+      "analysis_test_module": 422,
       "analysis_verified_domain": 341,
       "loaded_code": 48,
       "other": 12
@@ -6155,14 +6159,14 @@
     "api_cv_forward_comp_int_v2": {
      "calls": {
       "analysis_default": {
-       "harness": 3673,
-       "ptests": 173949
+       "harness": 3735,
+       "ptests": 176749
       },
       "analysis_test_module": {
-       "ptests": 539542
+       "ptests": 539987
       },
       "analysis_verified_domain": {
-       "harness": 3362
+       "harness": 3488
       },
       "loaded_code": {
        "harness": 142
@@ -6172,9 +6176,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 7961,
-      "analysis_test_module": 2537,
-      "analysis_verified_domain": 446,
+      "analysis_default": 8001,
+      "analysis_test_module": 2541,
+      "analysis_verified_domain": 448,
       "loaded_code": 65,
       "other": 8
      },
@@ -6296,13 +6300,13 @@
      "calls": {
       "analysis_default": {
        "harness": 83035,
-       "ptests": 6249899
+       "ptests": 6251432
       },
       "analysis_test_module": {
-       "ptests": 13532789
+       "ptests": 13531657
       },
       "analysis_verified_domain": {
-       "harness": 131878
+       "harness": 131884
       },
       "loaded_code": {
        "harness": 2728
@@ -6326,14 +6330,14 @@
     "api_cv_is_isotropic": {
      "calls": {
       "analysis_default": {
-       "harness": 54630,
-       "ptests": 4318041
+       "harness": 54640,
+       "ptests": 4323126
       },
       "analysis_test_module": {
-       "ptests": 12783485
+       "ptests": 12781103
       },
       "analysis_verified_domain": {
-       "harness": 62866
+       "harness": 62880
       },
       "loaded_code": {
        "harness": 1877
@@ -6778,26 +6782,26 @@
     "api_iv_join_v2": {
      "calls": {
       "analysis_default": {
-       "harness": 11522,
-       "ptests": 1585969
+       "harness": 12389,
+       "ptests": 1831536
       },
       "analysis_test_module": {
-       "ptests": 1558135
+       "ptests": 1623179
       },
       "analysis_verified_domain": {
-       "harness": 13967
+       "harness": 14305
       },
       "loaded_code": {
-       "harness": 423
+       "harness": 425
       },
       "other": {
-       "ptests": 378
+       "ptests": 392
       }
      },
      "distinct_inputs": {
-      "analysis_default": 8451,
+      "analysis_default": 8406,
       "analysis_test_module": 2425,
-      "analysis_verified_domain": 605,
+      "analysis_verified_domain": 608,
       "loaded_code": 70,
       "other": 64
      },
@@ -6812,7 +6816,7 @@
      "calls": {
       "analysis_default": {
        "harness": 4,
-       "ptests": 89
+       "ptests": 87
       },
       "analysis_test_module": {
        "ptests": 5
@@ -7035,7 +7039,7 @@
        "ptests": 43111
       },
       "analysis_test_module": {
-       "ptests": 2435
+       "ptests": 2449
       },
       "analysis_verified_domain": {
        "harness": 18
@@ -7046,7 +7050,7 @@
      },
      "distinct_inputs": {
       "analysis_default": 717,
-      "analysis_test_module": 212,
+      "analysis_test_module": 214,
       "analysis_verified_domain": 7,
       "other": 8
      },
@@ -7097,14 +7101,14 @@
     "api_ival_cardinal_zero_or_one": {
      "calls": {
       "analysis_default": {
-       "harness": 7666,
-       "ptests": 164538
+       "harness": 7664,
+       "ptests": 164452
       },
       "analysis_test_module": {
        "ptests": 4899
       },
       "analysis_verified_domain": {
-       "harness": 1955
+       "harness": 1938
       },
       "loaded_code": {
        "harness": 361
@@ -7139,22 +7143,33 @@
     "api_ival_narrow_full": {
      "calls": {
       "analysis_default": {
-       "harness": 1,
-       "ptests": 3
+       "harness": 29218,
+       "ptests": 1403714
+      },
+      "analysis_test_module": {
+       "ptests": 8639287
       },
       "analysis_verified_domain": {
-       "harness": 17
+       "harness": 18978
       },
       "loaded_code": {
-       "harness": 2
+       "harness": 467
+      },
+      "other": {
+       "ptests": 50
       }
      },
      "distinct_inputs": {
-      "analysis_default": 2,
-      "analysis_verified_domain": 13,
-      "loaded_code": 2
+      "analysis_default": 5515,
+      "analysis_test_module": 1096,
+      "analysis_verified_domain": 304,
+      "loaded_code": 55,
+      "other": 13
      },
-     "lower_bound": []
+     "lower_bound": [
+      "analysis_default",
+      "analysis_test_module"
+     ]
     },
     "api_ival_reinterpret_as_int_v2": {
      "calls": {
@@ -7236,17 +7251,17 @@
     "iv_cardinal_zero_or_one": {
      "calls": {
       "analysis_default": {
-       "harness": 876960,
-       "ptests": 8608816
+       "harness": 877192,
+       "ptests": 8617783
       },
       "analysis_test_module": {
-       "ptests": 26082753
+       "ptests": 26089679
       },
       "analysis_verified_domain": {
-       "harness": 162808
+       "harness": 162917
       },
       "loaded_code": {
-       "harness": 4781
+       "harness": 4789
       },
       "other": {
        "harness": 1720,
@@ -7280,7 +7295,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 157,
+      "analysis_default": 158,
       "analysis_test_module": 4,
       "loaded_code": 1
      },
@@ -7291,45 +7306,45 @@
     "iv_cast_float_to_int_inverse": {
      "calls": {
       "analysis_default": {
-       "ptests": 82
+       "ptests": 114
       }
      },
      "distinct_inputs": {
-      "analysis_default": 34
+      "analysis_default": 37
      },
      "lower_bound": []
     },
     "iv_cast_int_to_float": {
      "calls": {
       "analysis_default": {
-       "harness": 12,
-       "ptests": 1572
+       "harness": 33,
+       "ptests": 2032
       },
       "analysis_test_module": {
-       "ptests": 2
+       "ptests": 70
       },
       "analysis_verified_domain": {
-       "harness": 16
+       "harness": 24
       }
      },
      "distinct_inputs": {
-      "analysis_default": 88,
-      "analysis_test_module": 2,
-      "analysis_verified_domain": 1
+      "analysis_default": 108,
+      "analysis_test_module": 12,
+      "analysis_verified_domain": 2
      },
      "lower_bound": []
     },
     "iv_cast_int_to_float_inverse": {
      "calls": {
       "analysis_default": {
-       "ptests": 16
+       "ptests": 21
       },
       "loaded_code": {
        "harness": 1
       }
      },
      "distinct_inputs": {
-      "analysis_default": 16,
+      "analysis_default": 21,
       "loaded_code": 1
      },
      "lower_bound": []
@@ -7337,24 +7352,24 @@
     "iv_cast_int_to_int": {
      "calls": {
       "analysis_default": {
-       "harness": 702,
-       "ptests": 144997
+       "harness": 623,
+       "ptests": 140858
       },
       "analysis_test_module": {
-       "ptests": 115186
+       "ptests": 114954
       },
       "analysis_verified_domain": {
-       "harness": 311
+       "harness": 294
       },
       "loaded_code": {
-       "harness": 2
+       "harness": 1
       }
      },
      "distinct_inputs": {
-      "analysis_default": 474,
-      "analysis_test_module": 218,
-      "analysis_verified_domain": 26,
-      "loaded_code": 2
+      "analysis_default": 445,
+      "analysis_test_module": 154,
+      "analysis_verified_domain": 25,
+      "loaded_code": 1
      },
      "lower_bound": [
       "analysis_default",
@@ -7453,27 +7468,27 @@
     "iv_inject_interval": {
      "calls": {
       "analysis_default": {
-       "harness": 43278,
-       "ptests": 2050692
+       "harness": 44328,
+       "ptests": 2083394
       },
       "analysis_test_module": {
-       "ptests": 9624181
+       "ptests": 9642587
       },
       "analysis_verified_domain": {
-       "harness": 31126
+       "harness": 31457
       },
       "loaded_code": {
-       "harness": 835
+       "harness": 843
       },
       "other": {
        "harness": 6,
-       "ptests": 113
+       "ptests": 125
       }
      },
      "distinct_inputs": {
-      "analysis_default": 3897,
-      "analysis_test_module": 850,
-      "analysis_verified_domain": 337,
+      "analysis_default": 3997,
+      "analysis_test_module": 908,
+      "analysis_verified_domain": 340,
       "loaded_code": 70,
       "other": 15
      },
@@ -7500,29 +7515,29 @@
     "iv_inject_singleton": {
      "calls": {
       "analysis_default": {
-       "harness": 38092,
-       "ptests": 3279110
+       "harness": 39560,
+       "ptests": 3687804
       },
       "analysis_test_module": {
-       "ptests": 5649679
+       "ptests": 6465104
       },
       "analysis_verified_domain": {
-       "harness": 19694
+       "harness": 20299
       },
       "loaded_code": {
-       "harness": 2447
+       "harness": 2452
       },
       "other": {
        "harness": 6272,
-       "ptests": 1931
+       "ptests": 1951
       }
      },
      "distinct_inputs": {
-      "analysis_default": 1321,
+      "analysis_default": 1355,
       "analysis_test_module": 311,
       "analysis_verified_domain": 128,
       "loaded_code": 77,
-      "other": 53
+      "other": 55
      },
      "lower_bound": [
       "analysis_default",
@@ -7533,17 +7548,17 @@
     "iv_is_included": {
      "calls": {
       "analysis_default": {
-       "harness": 4400,
-       "ptests": 147742
+       "harness": 4438,
+       "ptests": 147613
       },
       "analysis_test_module": {
-       "ptests": 210053
+       "ptests": 214951
       },
       "analysis_verified_domain": {
-       "harness": 4989
+       "harness": 4979
       },
       "loaded_code": {
-       "harness": 192
+       "harness": 171
       },
       "other": {
        "ptests": 58
@@ -7566,17 +7581,17 @@
     "iv_is_zero": {
      "calls": {
       "analysis_default": {
-       "harness": 1582,
-       "ptests": 27242
+       "harness": 1583,
+       "ptests": 27619
       },
       "analysis_test_module": {
-       "ptests": 5362
+       "ptests": 5753
       },
       "analysis_verified_domain": {
-       "harness": 1064
+       "harness": 1071
       },
       "loaded_code": {
-       "harness": 53
+       "harness": 50
       },
       "other": {
        "ptests": 14
@@ -7586,7 +7601,7 @@
       "analysis_default": 1865,
       "analysis_test_module": 403,
       "analysis_verified_domain": 147,
-      "loaded_code": 22,
+      "loaded_code": 21,
       "other": 5
      },
      "lower_bound": [
@@ -7597,59 +7612,46 @@
     "iv_narrow": {
      "calls": {
       "analysis_default": {
-       "harness": 5865,
-       "ptests": 289449
+       "harness": 43,
+       "ptests": 12
       },
       "analysis_test_module": {
-       "ptests": 1077403
-      },
-      "analysis_verified_domain": {
-       "harness": 1217
-      },
-      "loaded_code": {
-       "harness": 275
-      },
-      "other": {
-       "ptests": 20
+       "ptests": 1865
       }
      },
      "distinct_inputs": {
-      "analysis_default": 5246,
-      "analysis_test_module": 1365,
-      "analysis_verified_domain": 281,
-      "loaded_code": 54,
-      "other": 9
+      "analysis_default": 31,
+      "analysis_test_module": 272
      },
      "lower_bound": [
-      "analysis_default",
       "analysis_test_module"
      ]
     },
     "iv_project_small_set": {
      "calls": {
       "analysis_default": {
-       "harness": 760933,
-       "ptests": 18239871
+       "harness": 818867,
+       "ptests": 21043960
       },
       "analysis_test_module": {
-       "ptests": 54851426
+       "ptests": 72047830
       },
       "analysis_verified_domain": {
-       "harness": 322638
+       "harness": 360288
       },
       "loaded_code": {
-       "harness": 8585
+       "harness": 9497
       },
       "other": {
-       "ptests": 1165
+       "ptests": 1265
       }
      },
      "distinct_inputs": {
-      "analysis_default": 4298,
-      "analysis_test_module": 573,
-      "analysis_verified_domain": 437,
-      "loaded_code": 115,
-      "other": 15
+      "analysis_default": 4401,
+      "analysis_test_module": 589,
+      "analysis_verified_domain": 470,
+      "loaded_code": 117,
+      "other": 16
      },
      "lower_bound": [
       "analysis_default",
@@ -7661,26 +7663,29 @@
     "iv_reinterpret_as_float": {
      "calls": {
       "analysis_default": {
-       "harness": 158,
-       "ptests": 8210
+       "harness": 1593,
+       "ptests": 57949
       },
       "analysis_test_module": {
-       "ptests": 406
+       "ptests": 751
       },
       "analysis_verified_domain": {
-       "harness": 34
+       "harness": 310
       },
       "loaded_code": {
-       "harness": 2
+       "harness": 7
       }
      },
      "distinct_inputs": {
-      "analysis_default": 27,
-      "analysis_test_module": 60,
-      "analysis_verified_domain": 2,
-      "loaded_code": 2
+      "analysis_default": 900,
+      "analysis_test_module": 109,
+      "analysis_verified_domain": 23,
+      "loaded_code": 4
      },
-     "lower_bound": []
+     "lower_bound": [
+      "analysis_default",
+      "analysis_test_module"
+     ]
     },
     "map_lookup": {
      "calls": {
@@ -7874,6 +7879,7 @@
     "iv_of_itv_or_bottom",
     "iv_inject_set",
     "iv_is_bottom",
+    "iv_is_top",
     "iv_is_int",
     "fval_is_pos_zero_only",
     "iv_backward_comp_int_left",
@@ -7881,6 +7887,9 @@
     "reinterpret_range_f32",
     "reinterpret_range_f64",
     "join_fval_list",
+    "reinterpret_itv_f32",
+    "reinterpret_itv_f64",
+    "cast_int_to_float_inexact_f64",
     "trunc_preimage_lo",
     "trunc_preimage_hi",
     "trunc_preimage_fval",
@@ -8077,7 +8086,7 @@
     "iv_bitwise_and_precise",
     "iv_bitwise_or_precise",
     "iv_bitwise_xor_precise",
-    "iv_is_top",
+    "iv_is_top0",
     "ival_narrow_full",
     "fval_intersects",
     "ival_intersects_v2",
@@ -8131,8 +8140,8 @@
     "api_cv_all_values_v2"
    ],
    "not_instrumented": [],
-   "sha256_ml": "99f21e5c7fc3984eda2e2544953126fe713e57fd8a919cd0c23c4818674439b5",
-   "sha256_mli": "23d5dac36ed89417ac485d874813400cb7f71f086f70d042ea3d3bbf7bfac20d",
+   "sha256_ml": "467eaa2d02b2aba45f3b99b16c935dc9cd86c5ed53aefedc199b3850e3efa128",
+   "sha256_mli": "69bc7a74a9eb77594957282c431788434cecb7e92bc3b32bb656aed3f15bc610",
    "source": "cvalue-verified/rocq/extracted/cvalue_core_rocq.ml",
    "stage": "cvalue-verified",
    "values": [
@@ -8176,6 +8185,18 @@
   },
   {
    "called": {
+    "abs": {
+     "calls": {
+      "analysis_default": {
+       "harness": 8,
+       "ptests": 922
+      }
+     },
+     "distinct_inputs": {
+      "analysis_default": 17
+     },
+     "lower_bound": []
+    },
     "add": {
      "calls": {
       "analysis_default": {
@@ -8183,7 +8204,7 @@
        "ptests": 3726
       },
       "analysis_test_module": {
-       "ptests": 24208
+       "ptests": 36321
       },
       "loaded_code": {
        "harness": 4
@@ -8191,7 +8212,7 @@
      },
      "distinct_inputs": {
       "analysis_default": 469,
-      "analysis_test_module": 69,
+      "analysis_test_module": 74,
       "loaded_code": 2
      },
      "lower_bound": [
@@ -8214,7 +8235,7 @@
      "calls": {
       "analysis_default": {
        "harness": 2,
-       "ptests": 64
+       "ptests": 72
       },
       "analysis_test_module": {
        "ptests": 1
@@ -8227,7 +8248,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 42,
+      "analysis_default": 48,
       "analysis_test_module": 1,
       "analysis_verified_domain": 2,
       "loaded_code": 1
@@ -8238,14 +8259,18 @@
      "calls": {
       "analysis_default": {
        "harness": 41,
-       "ptests": 1648
+       "ptests": 1800
+      },
+      "analysis_test_module": {
+       "ptests": 2
       },
       "analysis_verified_domain": {
        "harness": 14
       }
      },
      "distinct_inputs": {
-      "analysis_default": 385,
+      "analysis_default": 415,
+      "analysis_test_module": 2,
       "analysis_verified_domain": 8
      },
      "lower_bound": []
@@ -8253,19 +8278,19 @@
     "backward_comp_left_true": {
      "calls": {
       "analysis_default": {
-       "harness": 77,
-       "ptests": 2412
+       "harness": 93,
+       "ptests": 2420
       },
       "analysis_test_module": {
-       "ptests": 3
+       "ptests": 12
       },
       "analysis_verified_domain": {
        "harness": 19
       }
      },
      "distinct_inputs": {
-      "analysis_default": 465,
-      "analysis_test_module": 3,
+      "analysis_default": 471,
+      "analysis_test_module": 9,
       "analysis_verified_domain": 8
      },
      "lower_bound": [
@@ -8276,18 +8301,18 @@
      "calls": {
       "analysis_default": {
        "harness": 59,
-       "ptests": 2457
+       "ptests": 2646
       },
       "analysis_test_module": {
-       "ptests": 15
+       "ptests": 18
       },
       "analysis_verified_domain": {
        "harness": 11
       }
      },
      "distinct_inputs": {
-      "analysis_default": 125,
-      "analysis_test_module": 3,
+      "analysis_default": 129,
+      "analysis_test_module": 4,
       "analysis_verified_domain": 2
      },
      "lower_bound": []
@@ -8296,11 +8321,11 @@
      "calls": {
       "analysis_default": {
        "harness": 1,
-       "ptests": 77
+       "ptests": 87
       }
      },
      "distinct_inputs": {
-      "analysis_default": 8
+      "analysis_default": 10
      },
      "lower_bound": []
     },
@@ -8389,17 +8414,17 @@
     "contains_pos_zero": {
      "calls": {
       "analysis_default": {
-       "harness": 246,
-       "ptests": 1497
+       "harness": 250,
+       "ptests": 1496
       },
       "analysis_test_module": {
-       "ptests": 383
+       "ptests": 455
       },
       "analysis_verified_domain": {
-       "harness": 211
+       "harness": 210
       },
       "loaded_code": {
-       "harness": 7
+       "harness": 6
       },
       "other": {
        "ptests": 4
@@ -8417,19 +8442,19 @@
     "div": {
      "calls": {
       "analysis_default": {
-       "harness": 12,
-       "ptests": 2689
+       "harness": 18,
+       "ptests": 2698
       },
       "analysis_test_module": {
-       "ptests": 24203
+       "ptests": 36316
       },
       "analysis_verified_domain": {
        "harness": 4
       }
      },
      "distinct_inputs": {
-      "analysis_default": 195,
-      "analysis_test_module": 67,
+      "analysis_default": 200,
+      "analysis_test_module": 70,
       "analysis_verified_domain": 1
      },
      "lower_bound": [
@@ -8538,17 +8563,17 @@
     "inject": {
      "calls": {
       "analysis_default": {
-       "harness": 7793,
-       "ptests": 105599
+       "harness": 9052,
+       "ptests": 152702
       },
       "analysis_test_module": {
-       "ptests": 1004649
+       "ptests": 1005033
       },
       "analysis_verified_domain": {
-       "harness": 2063
+       "harness": 2327
       },
       "loaded_code": {
-       "harness": 498
+       "harness": 502
       },
       "other": {
        "harness": 956,
@@ -8556,9 +8581,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 1079,
-      "analysis_test_module": 130,
-      "analysis_verified_domain": 27,
+      "analysis_default": 1138,
+      "analysis_test_module": 133,
+      "analysis_verified_domain": 26,
       "loaded_code": 15,
       "other": 4
      },
@@ -8597,10 +8622,10 @@
      "calls": {
       "analysis_default": {
        "harness": 158,
-       "ptests": 5863
+       "ptests": 5801
       },
       "analysis_test_module": {
-       "ptests": 827656
+       "ptests": 827660
       },
       "analysis_verified_domain": {
        "harness": 68
@@ -8684,24 +8709,20 @@
     "join": {
      "calls": {
       "analysis_default": {
-       "harness": 112,
-       "ptests": 11294
+       "harness": 33,
+       "ptests": 7239
       },
       "analysis_test_module": {
-       "ptests": 287467
+       "ptests": 287293
       },
       "analysis_verified_domain": {
-       "harness": 45
-      },
-      "loaded_code": {
-       "harness": 1
+       "harness": 28
       }
      },
      "distinct_inputs": {
-      "analysis_default": 1133,
-      "analysis_test_module": 69,
-      "analysis_verified_domain": 13,
-      "loaded_code": 1
+      "analysis_default": 1138,
+      "analysis_test_module": 68,
+      "analysis_verified_domain": 12
      },
      "lower_bound": [
       "analysis_default",
@@ -8712,18 +8733,18 @@
      "calls": {
       "analysis_default": {
        "harness": 43,
-       "ptests": 4417
+       "ptests": 5225
       },
       "analysis_test_module": {
-       "ptests": 24203
+       "ptests": 36307
       },
       "analysis_verified_domain": {
        "harness": 12
       }
      },
      "distinct_inputs": {
-      "analysis_default": 382,
-      "analysis_test_module": 67,
+      "analysis_default": 442,
+      "analysis_test_module": 71,
       "analysis_verified_domain": 2
      },
      "lower_bound": [
@@ -8734,20 +8755,12 @@
     "narrow": {
      "calls": {
       "analysis_default": {
-       "harness": 25,
-       "ptests": 613
-      },
-      "analysis_test_module": {
-       "ptests": 1
-      },
-      "analysis_verified_domain": {
-       "harness": 18
+       "harness": 2,
+       "ptests": 156
       }
      },
      "distinct_inputs": {
-      "analysis_default": 364,
-      "analysis_test_module": 1,
-      "analysis_verified_domain": 11
+      "analysis_default": 18
      },
      "lower_bound": []
     },
@@ -8782,11 +8795,11 @@
      "calls": {
       "analysis_default": {
        "harness": 7,
-       "ptests": 380
+       "ptests": 386
       }
      },
      "distinct_inputs": {
-      "analysis_default": 2
+      "analysis_default": 3
      },
      "lower_bound": []
     },
@@ -8823,14 +8836,14 @@
      "calls": {
       "analysis_default": {
        "harness": 10,
-       "ptests": 444
+       "ptests": 470
       },
       "analysis_verified_domain": {
        "harness": 4
       }
      },
      "distinct_inputs": {
-      "analysis_default": 2,
+      "analysis_default": 3,
       "analysis_verified_domain": 1
      },
      "lower_bound": []
@@ -8839,7 +8852,7 @@
      "calls": {
       "analysis_default": {
        "harness": 4,
-       "ptests": 763
+       "ptests": 764
       },
       "analysis_test_module": {
        "ptests": 3
@@ -8849,7 +8862,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 7,
+      "analysis_default": 8,
       "analysis_test_module": 3,
       "loaded_code": 3
      },
@@ -8877,7 +8890,7 @@
        "ptests": 22
       },
       "analysis_test_module": {
-       "ptests": 220
+       "ptests": 330
       }
      },
      "distinct_inputs": {
@@ -8895,12 +8908,12 @@
        "ptests": 3904
       },
       "analysis_test_module": {
-       "ptests": 24204
+       "ptests": 36316
       }
      },
      "distinct_inputs": {
       "analysis_default": 292,
-      "analysis_test_module": 66
+      "analysis_test_module": 71
      },
      "lower_bound": [
       "analysis_default",
@@ -8918,18 +8931,47 @@
      },
      "lower_bound": []
     },
+    "top": {
+     "calls": {
+      "analysis_default": {
+       "harness": 762,
+       "ptests": 2865
+      },
+      "analysis_test_module": {
+       "ptests": 492
+      },
+      "analysis_verified_domain": {
+       "harness": 217
+      },
+      "loaded_code": {
+       "harness": 57
+      },
+      "other": {
+       "harness": 190,
+       "ptests": 53
+      }
+     },
+     "distinct_inputs": {
+      "analysis_default": 1,
+      "analysis_test_module": 1,
+      "analysis_verified_domain": 1,
+      "loaded_code": 1,
+      "other": 1
+     },
+     "lower_bound": []
+    },
     "top_finite": {
      "calls": {
       "analysis_default": {
        "harness": 2,
-       "ptests": 402
+       "ptests": 420
       },
       "analysis_test_module": {
        "ptests": 588
       }
      },
      "distinct_inputs": {
-      "analysis_default": 2,
+      "analysis_default": 3,
       "analysis_test_module": 2
      },
      "lower_bound": []
@@ -8974,6 +9016,7 @@
     "negb",
     "prec_of",
     "emax_of",
+    "is_exact_prec",
     "flt_pos_zero",
     "flt_neg_zero",
     "flt_pos_inf",
@@ -9001,6 +9044,13 @@
     "combine_quadrants",
     "mul_pp",
     "div_pp",
+    "sqrt_outward",
+    "add_outward",
+    "sub_outward",
+    "mul_pp_outward",
+    "mul_outward",
+    "div_pp_outward",
+    "div_outward",
     "flt_ieee_ltb",
     "flt_ieee_leb",
     "flt_ieee_eqb",
@@ -9023,6 +9073,16 @@
     "backward_comp_with_nan",
     "contains_infinity",
     "backward_add_one",
+    "backward_lt_inexact",
+    "backward_gt_inexact",
+    "backward_comp_left_true_finite_inexact",
+    "backward_comp_left_true_inexact",
+    "backward_comp_left_false_inexact",
+    "backward_is_finite_inexact",
+    "backward_is_infinite_inexact",
+    "backward_add_one_inexact",
+    "backward_add_inexact",
+    "backward_sub_inexact",
     "forward_cast_gen",
     "forward_cast_id",
     "backward_cast_narrow_gen",
@@ -9030,6 +9090,9 @@
     "backward_cast_widen_gen",
     "backward_cast_d2s",
     "backward_cast_id",
+    "backward_cast_inexact_s",
+    "backward_cast_inexact_d",
+    "cast_int_to_float_outward",
     "widen_down_bound_d2s",
     "widen_up_bound_d2s",
     "widen_hints_single",
@@ -9041,18 +9104,16 @@
     "fb_split_by_sign",
     "fb_prepend_opt",
     "singleton",
-    "top",
     "contains_a_zero",
     "contains_neg_zero",
     "contains_non_zero",
     "contains_pos_infinity",
     "contains_neg_infinity",
-    "contains_nan",
-    "abs"
+    "contains_nan"
    ],
    "not_instrumented": [],
-   "sha256_ml": "3d206e60e70ba05cf41c953927464fa6f91b62f6a86096456172d7a664fa3949",
-   "sha256_mli": "3cb6c7ff3543f4243e4ccf6b84a79f725a254a7b0433766cc92edbe10b31b9c2",
+   "sha256_ml": "ff85091e5e63a569d5ff753ebd7e0e293358cf14ca858d43a063d59bc20b382b",
+   "sha256_mli": "6d7a661c9f2d6b1ae39a3e8ab17331982812decf8e0ab7cf1e4f263fd7d85df1",
    "source": "fval-verified/rocq/extracted/fval_core_rocq.ml",
    "stage": "fval-verified",
    "values": [
@@ -9210,28 +9271,28 @@
     "make_or_bottom": {
      "calls": {
       "analysis_default": {
-       "harness": 23306,
-       "ptests": 1062406
+       "harness": 23003,
+       "ptests": 1058673
       },
       "analysis_test_module": {
-       "ptests": 2172021
+       "ptests": 2179966
       },
       "analysis_verified_domain": {
-       "harness": 13214
+       "harness": 13146
       },
       "loaded_code": {
-       "harness": 707
+       "harness": 702
       },
       "other": {
        "harness": 196,
-       "ptests": 209
+       "ptests": 215
       }
      },
      "distinct_inputs": {
       "analysis_default": 4195,
-      "analysis_test_module": 926,
-      "analysis_verified_domain": 253,
-      "loaded_code": 67,
+      "analysis_test_module": 930,
+      "analysis_verified_domain": 250,
+      "loaded_code": 66,
       "other": 10
      },
      "lower_bound": [
@@ -9297,29 +9358,29 @@
     "wf_bool": {
      "calls": {
       "analysis_default": {
-       "harness": 31420,
-       "ptests": 1431003
+       "harness": 32469,
+       "ptests": 1463186
       },
       "analysis_test_module": {
-       "ptests": 8770154
+       "ptests": 8789040
       },
       "analysis_verified_domain": {
-       "harness": 19553
+       "harness": 19868
       },
       "loaded_code": {
-       "harness": 636
+       "harness": 644
       },
       "other": {
        "harness": 6,
-       "ptests": 83
+       "ptests": 95
       }
      },
      "distinct_inputs": {
-      "analysis_default": 932,
-      "analysis_test_module": 384,
-      "analysis_verified_domain": 18,
-      "loaded_code": 46,
-      "other": 8
+      "analysis_default": 2000,
+      "analysis_test_module": 611,
+      "analysis_verified_domain": 82,
+      "loaded_code": 51,
+      "other": 9
      },
      "lower_bound": [
       "analysis_default",
@@ -9445,10 +9506,10 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 7809,
-      "analysis_test_module": 515,
-      "analysis_verified_domain": 568,
-      "loaded_code": 18
+      "analysis_default": 8182,
+      "analysis_test_module": 552,
+      "analysis_verified_domain": 578,
+      "loaded_code": 21
      },
      "lower_bound": [
       "analysis_default",
@@ -9474,7 +9535,7 @@
      "distinct_inputs": {
       "analysis_default": 11096,
       "analysis_test_module": 655,
-      "analysis_verified_domain": 738,
+      "analysis_verified_domain": 744,
       "loaded_code": 38
      },
      "lower_bound": [
@@ -9489,7 +9550,7 @@
        "ptests": 278841
       },
       "analysis_test_module": {
-       "ptests": 9662
+       "ptests": 9664
       },
       "analysis_verified_domain": {
        "harness": 3201
@@ -9512,7 +9573,7 @@
      "calls": {
       "analysis_default": {
        "harness": 104,
-       "ptests": 5651
+       "ptests": 5652
       },
       "analysis_test_module": {
        "ptests": 1035
@@ -9534,7 +9595,7 @@
     "api_bo_join": {
      "calls": {
       "analysis_default": {
-       "ptests": 421
+       "ptests": 422
       },
       "analysis_test_module": {
        "ptests": 39
@@ -9581,9 +9642,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 4606,
+      "analysis_default": 4607,
       "analysis_test_module": 239,
-      "analysis_verified_domain": 244,
+      "analysis_verified_domain": 245,
       "loaded_code": 8
      },
      "lower_bound": [
@@ -9611,10 +9672,10 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 34765,
-      "analysis_test_module": 12737,
-      "analysis_verified_domain": 3002,
-      "loaded_code": 112,
+      "analysis_default": 34748,
+      "analysis_test_module": 12739,
+      "analysis_verified_domain": 3005,
+      "loaded_code": 111,
       "other": 34
      },
      "lower_bound": [
@@ -9677,11 +9738,11 @@
     "api_lm_decide_is_included_base": {
      "calls": {
       "analysis_default": {
-       "harness": 3940,
-       "ptests": 374429
+       "harness": 3950,
+       "ptests": 373333
       },
       "analysis_test_module": {
-       "ptests": 1478438
+       "ptests": 1477372
       },
       "analysis_verified_domain": {
        "harness": 4380
@@ -9710,14 +9771,14 @@
     "api_lm_decide_join_base": {
      "calls": {
       "analysis_default": {
-       "harness": 3937,
-       "ptests": 442776
+       "harness": 3938,
+       "ptests": 444036
       },
       "analysis_test_module": {
-       "ptests": 94976
+       "ptests": 92655
       },
       "analysis_verified_domain": {
-       "harness": 3649
+       "harness": 3657
       },
       "loaded_code": {
        "harness": 127
@@ -9786,7 +9847,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 2946,
+      "analysis_default": 2949,
       "analysis_test_module": 248,
       "analysis_verified_domain": 217,
       "loaded_code": 20,
@@ -9816,9 +9877,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 40089,
-      "analysis_test_module": 12656,
-      "analysis_verified_domain": 3724,
+      "analysis_default": 40095,
+      "analysis_test_module": 12633,
+      "analysis_verified_domain": 3717,
       "loaded_code": 145,
       "other": 22
      },
@@ -9932,9 +9993,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 39181,
-      "analysis_test_module": 12485,
-      "analysis_verified_domain": 3124,
+      "analysis_default": 39186,
+      "analysis_test_module": 12457,
+      "analysis_verified_domain": 3095,
       "loaded_code": 116,
       "other": 19
      },
@@ -9964,9 +10025,9 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 4062,
+      "analysis_default": 4057,
       "analysis_test_module": 49,
-      "analysis_verified_domain": 274,
+      "analysis_verified_domain": 270,
       "loaded_code": 2,
       "other": 3
      },
@@ -9994,7 +10055,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 46179,
+      "analysis_default": 46178,
       "analysis_test_module": 13364,
       "analysis_verified_domain": 3978,
       "loaded_code": 147,
@@ -10024,7 +10085,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 1430,
+      "analysis_default": 1428,
       "analysis_test_module": 671,
       "analysis_verified_domain": 105,
       "loaded_code": 1
@@ -10086,8 +10147,8 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 23194,
-      "analysis_test_module": 11174,
+      "analysis_default": 23196,
+      "analysis_test_module": 11176,
       "analysis_verified_domain": 1117,
       "loaded_code": 6
      },
@@ -10264,7 +10325,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 12006,
+      "analysis_default": 12033,
       "analysis_test_module": 731,
       "loaded_code": 27
      },
@@ -10303,7 +10364,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 14440,
+      "analysis_default": 14438,
       "analysis_test_module": 1284,
       "loaded_code": 21
      },
@@ -10326,7 +10387,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 12300,
+      "analysis_default": 12299,
       "analysis_test_module": 1044,
       "loaded_code": 1
      },
@@ -10363,7 +10424,7 @@
      },
      "distinct_inputs": {
       "analysis_default": 1068,
-      "analysis_test_module": 14
+      "analysis_test_module": 17
      },
      "lower_bound": [
       "analysis_default"
@@ -10469,7 +10530,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 38974,
+      "analysis_default": 38973,
       "analysis_test_module": 13058,
       "analysis_verified_domain": 4326,
       "loaded_code": 95,
@@ -10535,7 +10596,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 44765,
+      "analysis_default": 44764,
       "analysis_test_module": 13780,
       "analysis_verified_domain": 4047,
       "loaded_code": 130,
@@ -10625,7 +10686,7 @@
      "calls": {
       "analysis_default": {
        "harness": 3875,
-       "ptests": 202070
+       "ptests": 201979
       },
       "analysis_test_module": {
        "ptests": 226021
@@ -10676,6 +10737,10 @@
     "inject_list_aux",
     "itv_of_list",
     "itv_inject_list",
+    "itv_list_union",
+    "intersect_one",
+    "itv_list_inter",
+    "itv_narrow",
     "enum_strided",
     "is_weak_validity",
     "size_from_validity",
@@ -10758,6 +10823,7 @@
     "bo_find_iset",
     "bo_add_list",
     "bo_add_iset",
+    "bo_add_iset_valid",
     "bo_join_aux",
     "bo_join",
     "seg_overlap",
@@ -10815,8 +10881,8 @@
     "api_lmb_top_bot_add_base"
    ],
    "not_instrumented": [],
-   "sha256_ml": "b0bf403aa6708d0d3d5cfba785079b8ebdc9c57030b9e08e8b2d3046a1b5ba96",
-   "sha256_mli": "55efafb52cbaa9222eaa9c88a598d58bfa926a957b4c78e6e983dd0f420bd8ed",
+   "sha256_ml": "3cff254b0b4a8e091b5938325e0cf4354683ff28cb7415b970719af8ca2f467a",
+   "sha256_mli": "224fdcdba1586b8bfee17d531ea582048d18bd1e8d1a4d53148892fdfdc4e6f5",
    "source": "model-verified/rocq/extracted/model_core_rocq.ml",
    "stage": "model-verified",
    "values": [
@@ -10833,11 +10899,11 @@
     "itv_diff": {
      "calls": {
       "analysis_default": {
-       "harness": 1330,
-       "ptests": 21982
+       "harness": 1329,
+       "ptests": 21643
       },
       "analysis_test_module": {
-       "ptests": 21903
+       "ptests": 20127
       },
       "analysis_verified_domain": {
        "harness": 1117
@@ -10874,21 +10940,21 @@
     "itv_inject_bounds": {
      "calls": {
       "analysis_default": {
-       "harness": 241849,
-       "ptests": 363121
+       "harness": 6750,
+       "ptests": 189700
       },
       "analysis_test_module": {
-       "ptests": 64968
+       "ptests": 61997
       },
       "analysis_verified_domain": {
-       "harness": 7818
+       "harness": 6724
       },
       "loaded_code": {
-       "harness": 157
+       "harness": 126
       }
      },
      "distinct_inputs": {
-      "analysis_default": 881,
+      "analysis_default": 880,
       "analysis_test_module": 61,
       "analysis_verified_domain": 94,
       "loaded_code": 4
@@ -10953,10 +11019,10 @@
      "calls": {
       "analysis_default": {
        "harness": 29,
-       "ptests": 971
+       "ptests": 982
       },
       "analysis_test_module": {
-       "ptests": 2076
+       "ptests": 1973
       },
       "loaded_code": {
        "harness": 6
@@ -10976,7 +11042,7 @@
      "calls": {
       "analysis_default": {
        "harness": 1,
-       "ptests": 368
+       "ptests": 674
       },
       "analysis_test_module": {
        "ptests": 13
@@ -11002,7 +11068,7 @@
        "ptests": 8342
       },
       "analysis_verified_domain": {
-       "harness": 11644
+       "harness": 11674
       },
       "loaded_code": {
        "harness": 102
@@ -11023,22 +11089,22 @@
     "itv_join": {
      "calls": {
       "analysis_default": {
-       "harness": 383,
-       "ptests": 60430
+       "harness": 380,
+       "ptests": 59577
       },
       "analysis_test_module": {
-       "ptests": 16671
+       "ptests": 15367
       },
       "analysis_verified_domain": {
-       "harness": 4045
+       "harness": 4062
       },
       "loaded_code": {
        "harness": 4
       }
      },
      "distinct_inputs": {
-      "analysis_default": 3264,
-      "analysis_test_module": 561,
+      "analysis_default": 3271,
+      "analysis_test_module": 563,
       "analysis_verified_domain": 138,
       "loaded_code": 2
      },
@@ -11055,7 +11121,7 @@
        "ptests": 9001
       },
       "analysis_test_module": {
-       "ptests": 98
+       "ptests": 104
       },
       "analysis_verified_domain": {
        "harness": 126
@@ -11078,7 +11144,7 @@
      "calls": {
       "analysis_default": {
        "harness": 1,
-       "ptests": 119
+       "ptests": 121
       },
       "analysis_test_module": {
        "ptests": 4
@@ -11093,24 +11159,24 @@
     "itv_narrow": {
      "calls": {
       "analysis_default": {
-       "harness": 238231,
-       "ptests": 283125
+       "harness": 3132,
+       "ptests": 109666
       },
       "analysis_test_module": {
-       "ptests": 8797
+       "ptests": 5802
       },
       "analysis_verified_domain": {
-       "harness": 3584
+       "harness": 2473
       },
       "loaded_code": {
-       "harness": 81
+       "harness": 50
       }
      },
      "distinct_inputs": {
-      "analysis_default": 1491,
-      "analysis_test_module": 103,
-      "analysis_verified_domain": 33,
-      "loaded_code": 6
+      "analysis_default": 689,
+      "analysis_test_module": 88,
+      "analysis_verified_domain": 16,
+      "loaded_code": 5
      },
      "lower_bound": [
       "analysis_default",
@@ -11139,13 +11205,13 @@
      "calls": {
       "analysis_default": {
        "harness": 2380,
-       "ptests": 20495114
+       "ptests": 20346706
       },
       "analysis_test_module": {
-       "ptests": 2928345
+       "ptests": 2928958
       },
       "analysis_verified_domain": {
-       "harness": 1267512
+       "harness": 1255824
       },
       "loaded_code": {
        "harness": 227
@@ -11155,7 +11221,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 21833,
+      "analysis_default": 21836,
       "analysis_test_module": 12016,
       "analysis_verified_domain": 1404,
       "loaded_code": 84,
@@ -11251,13 +11317,13 @@
      "calls": {
       "analysis_default": {
        "harness": 2214,
-       "ptests": 12805503
+       "ptests": 12720128
       },
       "analysis_test_module": {
-       "ptests": 2223885
+       "ptests": 2224214
       },
       "analysis_verified_domain": {
-       "harness": 729659
+       "harness": 723021
       },
       "loaded_code": {
        "harness": 190
@@ -11284,10 +11350,10 @@
      "calls": {
       "analysis_default": {
        "harness": 77,
-       "ptests": 138105
+       "ptests": 138162
       },
       "analysis_test_module": {
-       "ptests": 21461
+       "ptests": 21380
       },
       "analysis_verified_domain": {
        "harness": 388
@@ -11307,13 +11373,13 @@
      "calls": {
       "analysis_default": {
        "harness": 1395,
-       "ptests": 225348
+       "ptests": 226498
       },
       "analysis_test_module": {
-       "ptests": 7565
+       "ptests": 6562
       },
       "analysis_verified_domain": {
-       "harness": 3657
+       "harness": 3660
       },
       "loaded_code": {
        "harness": 61
@@ -11323,7 +11389,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 10774,
+      "analysis_default": 10775,
       "analysis_test_module": 785,
       "analysis_verified_domain": 662,
       "loaded_code": 7,
@@ -11338,26 +11404,26 @@
     "om_normalize_rem_modu": {
      "calls": {
       "analysis_default": {
-       "harness": 998751,
-       "ptests": 17655381
+       "harness": 528553,
+       "ptests": 17211116
       },
       "analysis_test_module": {
-       "ptests": 9851133
+       "ptests": 9844598
       },
       "analysis_verified_domain": {
-       "harness": 890237
+       "harness": 880624
       },
       "loaded_code": {
-       "harness": 1361
+       "harness": 1299
       },
       "other": {
        "ptests": 207
       }
      },
      "distinct_inputs": {
-      "analysis_default": 52783,
+      "analysis_default": 52776,
       "analysis_test_module": 13950,
-      "analysis_verified_domain": 5270,
+      "analysis_verified_domain": 5269,
       "loaded_code": 241,
       "other": 34
      },
@@ -11397,13 +11463,13 @@
      "calls": {
       "analysis_default": {
        "harness": 666,
-       "ptests": 290194
+       "ptests": 290461
       },
       "analysis_test_module": {
-       "ptests": 462856
+       "ptests": 462852
       },
       "analysis_verified_domain": {
-       "harness": 1923
+       "harness": 1924
       },
       "loaded_code": {
        "harness": 55
@@ -11428,11 +11494,11 @@
     "om_trim_by_validity_ext": {
      "calls": {
       "analysis_default": {
-       "harness": 9232,
-       "ptests": 370598
+       "harness": 9240,
+       "ptests": 370690
       },
       "analysis_test_module": {
-       "ptests": 1046752
+       "ptests": 1046754
       },
       "analysis_verified_domain": {
        "harness": 6863
@@ -11445,7 +11511,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 4275,
+      "analysis_default": 4278,
       "analysis_test_module": 2119,
       "analysis_verified_domain": 129,
       "loaded_code": 34,
@@ -11549,13 +11615,13 @@
      "calls": {
       "analysis_default": {
        "harness": 11304,
-       "ptests": 624644
+       "ptests": 625794
       },
       "analysis_test_module": {
-       "ptests": 1262313
+       "ptests": 1261310
       },
       "analysis_verified_domain": {
-       "harness": 11708
+       "harness": 11711
       },
       "loaded_code": {
        "harness": 285
@@ -11577,13 +11643,13 @@
      "calls": {
       "analysis_default": {
        "harness": 24673,
-       "ptests": 2687139
+       "ptests": 2688672
       },
       "analysis_test_module": {
-       "ptests": 7629679
+       "ptests": 7628547
       },
       "analysis_verified_domain": {
-       "harness": 33527
+       "harness": 33533
       },
       "loaded_code": {
        "harness": 748
@@ -11656,11 +11722,11 @@
     "vou_flags_is_included": {
      "calls": {
       "analysis_default": {
-       "harness": 4009,
-       "ptests": 371212
+       "harness": 4019,
+       "ptests": 370148
       },
       "analysis_test_module": {
-       "ptests": 1508114
+       "ptests": 1507268
       },
       "analysis_verified_domain": {
        "harness": 4547
@@ -11765,13 +11831,13 @@
      "calls": {
       "analysis_default": {
        "harness": 2339,
-       "ptests": 579618
+       "ptests": 580768
       },
       "analysis_test_module": {
-       "ptests": 370854
+       "ptests": 369851
       },
       "analysis_verified_domain": {
-       "harness": 6560
+       "harness": 6563
       },
       "loaded_code": {
        "harness": 74
@@ -11817,7 +11883,7 @@
      "calls": {
       "analysis_default": {
        "harness": 8427,
-       "ptests": 466234
+       "ptests": 466143
       },
       "analysis_test_module": {
        "ptests": 800742
@@ -12022,7 +12088,7 @@
     "ival_ext_size_ok"
    ],
    "not_instrumented": [],
-   "sha256_ml": "7f17fd5e6dc7f1877d28a5aa860db105bf06db1d29e1a6072977f667acf05e82",
+   "sha256_ml": "a5956f436e8275df94b50c3360228bfa6998c7106a479ca460d87400e382c87f",
    "sha256_mli": "d1652c60a85ea7a032a175d3d7a0cc1dc147d210a73f86e31e617df95bbd6725",
    "source": "offsetmap-verified/rocq/extracted/offsetmap_core_rocq.ml",
    "stage": "offsetmap-verified",
@@ -12347,7 +12413,7 @@
     "api_tz_add_hc": {
      "calls": {
       "analysis_verified_domain": {
-       "harness": 2443
+       "harness": 2462
       }
      },
      "distinct_inputs": {
@@ -12380,7 +12446,7 @@
     "insert_itv": {
      "calls": {
       "analysis_verified_domain": {
-       "harness": 2847
+       "harness": 3463
       }
      },
      "distinct_inputs": {
@@ -18463,7 +18529,7 @@
       }
      },
      "distinct_inputs": {
-      "analysis_default": 73,
+      "analysis_default": 71,
       "other": 2
      },
      "lower_bound": []
@@ -29620,8 +29686,8 @@
  },
  "schema": 1,
  "second_run": {
-  "call_counts_differing": 57,
-  "functions_compared": 11688,
+  "call_counts_differing": 61,
+  "functions_compared": 11720,
   "taken_on": "2026-12-17"
  },
  "source": "tools/ledger/coverage_run.py on a checkout of the fork; reduced by tools/ledger/live_coverage.py",
@@ -29667,14 +29733,14 @@
  "totals": {
   "directories": 14,
   "directories_instrumented": 13,
-  "functions": 12501,
-  "functions_called_in_a_default_analysis": 657,
-  "functions_called_in_an_analysis": 893,
+  "functions": 12533,
+  "functions_called_in_a_default_analysis": 659,
+  "functions_called_in_an_analysis": 895,
   "functions_called_in_an_analysis_only_with_a_test_module": 11,
-  "functions_called_in_an_analysis_with_one_input": 62,
+  "functions_called_in_an_analysis_with_one_input": 63,
   "functions_called_only_by_loaded_code_or_other": 76,
   "functions_called_only_with_a_verified_domain": 225,
-  "functions_never_called": 10719,
+  "functions_never_called": 10749,
   "functions_not_instrumented": 813,
   "modules": 52,
   "values": 756,

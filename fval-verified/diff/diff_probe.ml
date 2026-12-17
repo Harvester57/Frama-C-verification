@@ -25,7 +25,7 @@
    succeeding on `Fval_core`. *)
 
 module type FVAL_CORE = sig
-  type fprec = Single | Double
+  type fprec = Single | Double | Long_Double | Real
   type fval = FNaN | FItv of float * float * bool
   type 'a or_bottom = Bottom | Value of 'a
   type relation = Lt | Le | Gt | Ge | Eq | Ne

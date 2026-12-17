@@ -1328,7 +1328,7 @@ Definition cv_reinterpret_as_float (p : fprec) (v : cval) : cval :=
   match v with
   | CVMap [(b, iv)] =>
       if Z.eqb b base_null then
-        cv_inject_ival (iv_reinterpret_as_float p iv)
+        cv_inject_ival (iv_reinterpret_as_float (fkind_of_fprec p) iv)
       else cv_top
   | CVMap [] => cv_bottom
   | _ => cv_top
@@ -1546,7 +1546,7 @@ Definition cv_cast_int_to_float (p : fprec) (v : cval) : cval :=
   match v with
   | CVMap [(b, iv)] =>
       if Z.eqb b base_null then
-        cv_inject_ival (iv_cast_int_to_float p iv)
+        cv_inject_ival (iv_cast_int_to_float (fkind_of_fprec p) iv)
       else cv_top
   | CVMap [] => cv_bottom
   | _ => cv_top

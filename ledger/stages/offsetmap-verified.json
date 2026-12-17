@@ -9,10 +9,11 @@
   "extracted_modules": [
    "Offsetmap_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 4,
   "layers": [
    "kernel_patch",
-   "kernel_v11_patch"
+   "kernel_v11_patch",
+   "s1_abstract_interp_v13_patch"
   ]
  },
  "hook_tables": {
@@ -27,9 +28,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 33,
+    "A1": 44,
     "A2": 0,
-    "B": 11,
+    "B": 0,
     "C": 8,
     "D": 0,
     "unmeasured": 3
@@ -52,8 +53,8 @@
    "operations": {
     "itv_diff": {
      "calls": {
-      "analysis_default": 23312,
-      "analysis_test_module": 21903,
+      "analysis_default": 22972,
+      "analysis_test_module": 20127,
       "analysis_verified_domain": 1117
      },
      "class": "A1",
@@ -72,9 +73,9 @@
     },
     "itv_inject_bounds": {
      "calls": {
-      "analysis_default": 604970,
-      "analysis_test_module": 64968,
-      "analysis_verified_domain": 7818
+      "analysis_default": 196450,
+      "analysis_test_module": 61997,
+      "analysis_verified_domain": 6724
      },
      "class": "A1",
      "reason": "default",
@@ -102,8 +103,8 @@
     },
     "itv_intersects": {
      "calls": {
-      "analysis_default": 1000,
-      "analysis_test_module": 2076
+      "analysis_default": 1011,
+      "analysis_test_module": 1973
      },
      "class": "A1",
      "reason": "default",
@@ -111,7 +112,7 @@
     },
     "itv_is_included": {
      "calls": {
-      "analysis_default": 369,
+      "analysis_default": 675,
       "analysis_test_module": 13
      },
      "class": "A1",
@@ -122,7 +123,7 @@
      "calls": {
       "analysis_default": 145685,
       "analysis_test_module": 8342,
-      "analysis_verified_domain": 11644
+      "analysis_verified_domain": 11674
      },
      "class": "A1",
      "reason": "default",
@@ -130,49 +131,49 @@
     },
     "itv_join": {
      "calls": {
-      "analysis_default": 60813,
-      "analysis_test_module": 16671,
-      "analysis_verified_domain": 4045
+      "analysis_default": 59957,
+      "analysis_test_module": 15367,
+      "analysis_verified_domain": 4062
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "itv_link": {
      "calls": {
-      "analysis_default": 69882,
-      "analysis_test_module": 16769,
-      "analysis_verified_domain": 4171
+      "analysis_default": 69026,
+      "analysis_test_module": 15471,
+      "analysis_verified_domain": 4188
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "itv_join"
      ],
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "itv_meet": {
      "calls": {
-      "analysis_default": 521476,
-      "analysis_test_module": 8801,
-      "analysis_verified_domain": 3584
+      "analysis_default": 112920,
+      "analysis_test_module": 5806,
+      "analysis_verified_domain": 2473
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "itv_narrow"
      ],
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "itv_narrow": {
      "calls": {
-      "analysis_default": 521356,
-      "analysis_test_module": 8797,
-      "analysis_verified_domain": 3584
+      "analysis_default": 112798,
+      "analysis_test_module": 5802,
+      "analysis_verified_domain": 2473
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "itv_project_singleton": {
      "calls": {
@@ -185,9 +186,9 @@
     },
     "om_are_mergeable_nodes": {
      "calls": {
-      "analysis_default": 20497494,
-      "analysis_test_module": 2928345,
-      "analysis_verified_domain": 1267512
+      "analysis_default": 20349086,
+      "analysis_test_module": 2928958,
+      "analysis_verified_domain": 1255824
      },
      "class": "A1",
      "reason": "default",
@@ -209,9 +210,9 @@
       "analysis_test_module": 292891,
       "analysis_verified_domain": 307
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "om_extract_and_stitch": {
      "calls": {
@@ -230,9 +231,9 @@
     },
     "om_is_above": {
      "calls": {
-      "analysis_default": 12807717,
-      "analysis_test_module": 2223885,
-      "analysis_verified_domain": 729659
+      "analysis_default": 12722342,
+      "analysis_test_module": 2224214,
+      "analysis_verified_domain": 723021
      },
      "class": "A1",
      "reason": "default",
@@ -240,8 +241,8 @@
     },
     "om_is_included_node_step": {
      "calls": {
-      "analysis_default": 138182,
-      "analysis_test_module": 21461,
+      "analysis_default": 138239,
+      "analysis_test_module": 21380,
       "analysis_verified_domain": 388
      },
      "class": "A1",
@@ -255,9 +256,9 @@
     },
     "om_merge_node_decision": {
      "calls": {
-      "analysis_default": 226743,
-      "analysis_test_module": 7565,
-      "analysis_verified_domain": 3657
+      "analysis_default": 227893,
+      "analysis_test_module": 6562,
+      "analysis_verified_domain": 3660
      },
      "class": "A1",
      "reason": "default",
@@ -265,9 +266,9 @@
     },
     "om_normalize_rem_modu": {
      "calls": {
-      "analysis_default": 18654132,
-      "analysis_test_module": 9851133,
-      "analysis_verified_domain": 890237
+      "analysis_default": 17739669,
+      "analysis_test_module": 9844598,
+      "analysis_verified_domain": 880624
      },
      "class": "A1",
      "reason": "default",
@@ -279,15 +280,15 @@
       "analysis_test_module": 39792,
       "analysis_verified_domain": 107
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "om_realign": {
      "calls": {
-      "analysis_default": 290860,
-      "analysis_test_module": 462856,
-      "analysis_verified_domain": 1923
+      "analysis_default": 291127,
+      "analysis_test_module": 462852,
+      "analysis_verified_domain": 1924
      },
      "class": "A1",
      "reason": "default",
@@ -300,13 +301,13 @@
     },
     "om_trim_by_validity_ext": {
      "calls": {
-      "analysis_default": 379830,
-      "analysis_test_module": 1046752,
+      "analysis_default": 379930,
+      "analysis_test_module": 1046754,
       "analysis_verified_domain": 6863
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "om_update_under_approx": {
      "class": "C",
@@ -319,9 +320,9 @@
       "analysis_test_module": 241769,
       "analysis_verified_domain": 2048
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "om_widen_node_step": {
      "calls": {
@@ -329,9 +330,9 @@
       "analysis_test_module": 738,
       "analysis_verified_domain": 49
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "size_from_validity": {
      "calls": {
@@ -339,15 +340,15 @@
       "analysis_test_module": 15699,
       "analysis_verified_domain": 5570
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "vou_flags_anisotropic_cast": {
      "calls": {
-      "analysis_default": 635948,
-      "analysis_test_module": 1262313,
-      "analysis_verified_domain": 11708
+      "analysis_default": 637098,
+      "analysis_test_module": 1261310,
+      "analysis_verified_domain": 11711
      },
      "class": "A1",
      "reason": "default",
@@ -360,9 +361,9 @@
     },
     "vou_flags_cardinal_zero_or_one": {
      "calls": {
-      "analysis_default": 2711812,
-      "analysis_test_module": 7629679,
-      "analysis_verified_domain": 33527
+      "analysis_default": 2713345,
+      "analysis_test_module": 7628547,
+      "analysis_verified_domain": 33533
      },
      "class": "A1",
      "reason": "default",
@@ -390,8 +391,8 @@
     },
     "vou_flags_is_included": {
      "calls": {
-      "analysis_default": 375221,
-      "analysis_test_module": 1508114,
+      "analysis_default": 374167,
+      "analysis_test_module": 1507268,
       "analysis_verified_domain": 4547
      },
      "class": "A1",
@@ -430,9 +431,9 @@
     },
     "vou_flags_join": {
      "calls": {
-      "analysis_default": 581957,
-      "analysis_test_module": 370854,
-      "analysis_verified_domain": 6560
+      "analysis_default": 583107,
+      "analysis_test_module": 369851,
+      "analysis_verified_domain": 6563
      },
      "class": "A1",
      "reason": "default",
@@ -450,7 +451,7 @@
     },
     "vou_flags_make": {
      "calls": {
-      "analysis_default": 474661,
+      "analysis_default": 474570,
       "analysis_test_module": 800742,
       "analysis_verified_domain": 6703
      },
@@ -530,9 +531,9 @@
       "analysis_test_module": 404863,
       "analysis_verified_domain": 138
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "vou_flags_widen": {
      "calls": {
@@ -646,15 +647,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-15"
+   "taken_on": "2026-12-17"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-17"
   }
  },
  "scope": {
@@ -719,7 +720,7 @@
   "admitted_count": 0,
   "closed_under_global_context_count": 271,
   "exported_operations_count": 117,
-  "lemma_count": 323,
+  "lemma_count": 324,
   "path": "offsetmap-verified/rocq/rocq_report.json",
   "stdlib_reals_only_count": 7,
   "theorem_count": 278
@@ -739,20 +740,20 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 323,
+   "Lemma": 324,
    "Theorem": 278
   },
   "ended_by": {
-   "Qed": 601
+   "Qed": 602
   },
   "files": 19,
-  "lines": 17510,
+  "lines": 17577,
   "no_quantifier_or_binder": 22,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 601
+  "total": 602
  }
 }

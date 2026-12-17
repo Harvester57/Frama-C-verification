@@ -1,9 +1,9 @@
 {
   "track": "B",
   "tool": "rocq",
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 277.309,
+  "build_time_seconds": 136.208,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -12,9 +12,9 @@
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
   "exported_operations_count": 165,
-  "assumptions_checked": 667,
+  "assumptions_checked": 669,
   "closed_under_global_context_count": 576,
-  "stdlib_reals_only_count": 91,
+  "stdlib_reals_only_count": 93,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
     "ClassicalDedekindReals.sig_not_dec",
@@ -22,13 +22,13 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 667,
-  "lemma_count": 310,
-  "total_proved_statements": 977,
+  "theorem_count": 669,
+  "lemma_count": 323,
+  "total_proved_statements": 992,
   "theorems_by_file": {
     "CvalTypes.v": 0,
     "IntSet.v": 35,
-    "IvalUnified.v": 96,
+    "IvalUnified.v": 98,
     "CvalSpec.v": 55,
     "CvalLattice.v": 22,
     "CvalPointerArith.v": 42,
@@ -48,7 +48,7 @@
   "lemmas_by_file": {
     "CvalTypes.v": 5,
     "IntSet.v": 17,
-    "IvalUnified.v": 36,
+    "IvalUnified.v": 49,
     "CvalSpec.v": 33,
     "CvalLattice.v": 25,
     "CvalPointerArith.v": 13,
@@ -65,35 +65,35 @@
     "Extract.v": 0,
     "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 26282,
+  "rocq_loc_total": 26831,
   "rocq_loc_by_file": {
-    "CvalTypes.v": 392,
+    "CvalTypes.v": 407,
     "IntSet.v": 856,
-    "IvalUnified.v": 3370,
+    "IvalUnified.v": 3897,
     "CvalSpec.v": 1655,
     "CvalLattice.v": 1647,
     "CvalPointerArith.v": 1307,
-    "CvalForwardBackward.v": 3637,
+    "CvalForwardBackward.v": 3613,
     "CvalApi.v": 317,
     "CvalCompCertBridge.v": 1960,
     "CvalOffsetmapBridge.v": 826,
     "IntValExt.v": 2559,
     "IntValBitwise.v": 1859,
     "IvalExt.v": 845,
-    "CvalExt.v": 2139,
-    "CvalApiExt.v": 630,
+    "CvalExt.v": 2166,
+    "CvalApiExt.v": 632,
     "NegativeWitnesses.v": 831,
-    "Extract.v": 1028,
+    "Extract.v": 1030,
     "ExtractDiff.v": 424
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/cvalue_core_rocq.ml": 10329,
-    "extracted/cvalue_core_rocq.mli": 1475,
-    "extracted/cvalue_diff_rocq.ml": 13496,
-    "extracted/cvalue_diff_rocq.mli": 1943
+    "extracted/cvalue_core_rocq.ml": 10781,
+    "extracted/cvalue_core_rocq.mli": 1494,
+    "extracted/cvalue_diff_rocq.ml": 14000,
+    "extracted/cvalue_diff_rocq.mli": 1964
   },
   "negative_witnesses": {
     "refute_buggy_int_val_forward_comp": "refuted",
@@ -135,8 +135,8 @@
   "extraction_directives_identical": true,
   "extraction_directive_count": 151,
   "core_blocks_in_diff_module": {
-    "ml": 1178,
-    "mli": 613
+    "ml": 1187,
+    "mli": 618
   },
   "core_blocks_alpha_renamed": {
     "ml": 0,

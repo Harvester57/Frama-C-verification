@@ -390,3 +390,18 @@ Inductive ctype : Type :=
 | CTInt (ik : ikind)
 | CTFloat (p : fprec)
 | CTPtr (pointee_size : Z).
+
+(** Extended float precision kind covering all four Frama-C Fval.kind values. *)
+Inductive fkind_ext : Type :=
+| FKSingle
+| FKDouble
+| FKLongDouble
+| FKReal.
+
+Definition fkind_of_fprec (p : fprec) : fkind_ext :=
+  match p with
+  | Single => FKSingle
+  | Double => FKDouble
+  | Long_Double => FKLongDouble
+  | Real => FKReal
+  end.

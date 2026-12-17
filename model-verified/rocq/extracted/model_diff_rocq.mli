@@ -820,6 +820,10 @@ val bo_add_iset :
   'a1 lat_ops -> bool -> int_intervals -> 'a1 -> 'a1 bit_offsetmap -> 'a1
   bit_offsetmap
 
+val bo_add_iset_valid :
+  'a1 lat_ops -> bool -> base_validity -> int_intervals -> 'a1 -> 'a1
+  bit_offsetmap -> 'a1 bit_offsetmap or_bottom
+
 val bo_join_aux :
   'a1 lat_ops -> 'a1 bit_offsetmap -> 'a1 bit_offsetmap -> 'a1 bit_offsetmap
 
@@ -1494,8 +1498,8 @@ val api_bo_find_iset :
   'a1 lat_ops -> int_intervals -> 'a1 bit_offsetmap -> 'a1 option
 
 val api_bo_add_iset :
-  'a1 lat_ops -> bool -> int_intervals -> 'a1 -> 'a1 bit_offsetmap -> 'a1
-  bit_offsetmap
+  'a1 lat_ops -> bool -> base_validity -> int_intervals -> 'a1 -> 'a1
+  bit_offsetmap -> 'a1 bit_offsetmap or_bottom
 
 val api_bo_join :
   'a1 lat_ops -> 'a1 bit_offsetmap -> 'a1 bit_offsetmap -> 'a1 bit_offsetmap

@@ -1060,12 +1060,11 @@
     "command_lines_with_a_current_run": 0,
     "confirmed": 0,
     "evidence_state": {
-     "not-run": 1,
-     "stage-replay": 3
+     "no-reproducer-entry": 3,
+     "not-run": 1
     },
     "evidence_tier": {
-     "None": 1,
-     "probe": 3
+     "None": 4
     },
     "impact_computed": 2,
     "issue_taken_from": {
@@ -1085,7 +1084,7 @@
     },
     "rows_by_tier_and_reproducer_kinds": {
      "None: cli": 1,
-     "probe: none": 3
+     "None: none": 3
     },
     "rows_claimed_reproduced_by_the_stage_script": 3,
     "rows_classified_by_the_package_runs": 2,
@@ -2666,10 +2665,6 @@
    "calls_whose_program_may_have_run_on": 0,
    "calls_without_an_end": 5,
    "how_the_marks_are_computed_as_read": {
-    "fval-verified": {
-     "computed_in": "fval-verified/diff/diff_probe.ml",
-     "reading": "`check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound, and that is what the rows `bug_fval_backward_add` and `bug_fval_backward_sub` record. The mark is that the kernel's result fails and that the extracted core's result passes, and the script passes only when the mark holds for every row."
-    },
     "ival-verified": {
      "computed_in": "ival-verified/diff/diff_probe.ml",
      "reading": "`check_bug` calls the kernel's `Int_interval` or `Ival` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound. The mark is that the kernel's result fails and that the results of both extracted cores pass, and the script passes only when the mark holds for every row."
@@ -2685,9 +2680,10 @@
     "ival-verified",
     "offsetmap-verified"
    ],
-   "stages_whose_file_of_marks_changed_since_it_was_read": [],
+   "stages_whose_file_of_marks_changed_since_it_was_read": [
+    "fval-verified"
+   ],
    "stages_whose_marks_are_computed_by_the_run_as_read": [
-    "fval-verified",
     "ival-verified",
     "offsetmap-verified"
    ],
@@ -2746,16 +2742,16 @@
    "distinct_issues": 434,
    "evidence_state": {
     "met": 355,
-    "no-reproducer-entry": 97,
+    "no-reproducer-entry": 100,
     "not-run": 2,
     "not-runnable-as-written": 4,
     "run-by-the-stage-script": 23,
-    "stage-replay": 10
+    "stage-replay": 7
    },
    "evidence_tier": {
-    "None": 126,
+    "None": 129,
     "cli": 355,
-    "probe": 10
+    "probe": 7
    },
    "impact_computed": 192,
    "issue_taken_from": {
@@ -2783,12 +2779,12 @@
     "None: cli": 5,
     "None: cli+other": 2,
     "None: file-only": 13,
-    "None: none": 97,
+    "None: none": 100,
     "None: other": 3,
     "None: probe": 6,
     "cli: cli": 353,
     "cli: cli+probe": 2,
-    "probe: none": 10
+    "probe: none": 7
    },
    "rows_claimed_reproduced_by_the_stage_script": 489,
    "rows_classified_by_the_package_runs": 193,
@@ -2806,7 +2802,7 @@
   }
  },
  "extraction_realizations": {
-  "directives": 7806,
+  "directives": 7808,
   "distinct": 199,
   "extraction_files": 70,
   "findings": 0,
@@ -3129,10 +3125,10 @@
   }
  },
  "integration": {
-  "dropin_source_files": 118,
+  "dropin_source_files": 123,
   "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",
-  "patch_files": 76,
-  "patch_layers": 17,
+  "patch_files": 81,
+  "patch_layers": 18,
   "stages_named_by_dropin_sources": 48,
   "stages_not_named_by_dropin_sources": [
    "Multidim_core",
@@ -3144,10 +3140,10 @@
  "liveness": {
   "called_not_exported": 93,
   "classes": {
-   "A1": 313,
+   "A1": 391,
    "A2": 159,
-   "B": 328,
-   "C": 1410,
+   "B": 252,
+   "C": 1408,
    "D": 0,
    "unmeasured": 140
   },
@@ -3182,8 +3178,8 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 57,
-    "functions_compared": 11688,
+    "call_counts_differing": 61,
+    "functions_compared": 11720,
     "taken_on": "2026-12-17"
    },
    "suites": {
@@ -3227,14 +3223,14 @@
    "totals": {
     "directories": 14,
     "directories_instrumented": 13,
-    "functions": 12501,
-    "functions_called_in_a_default_analysis": 657,
-    "functions_called_in_an_analysis": 893,
+    "functions": 12533,
+    "functions_called_in_a_default_analysis": 659,
+    "functions_called_in_an_analysis": 895,
     "functions_called_in_an_analysis_only_with_a_test_module": 11,
-    "functions_called_in_an_analysis_with_one_input": 62,
+    "functions_called_in_an_analysis_with_one_input": 63,
     "functions_called_only_by_loaded_code_or_other": 76,
     "functions_called_only_with_a_verified_domain": 225,
-    "functions_never_called": 10719,
+    "functions_never_called": 10749,
     "functions_not_instrumented": 813,
     "modules": 52,
     "values": 756,
@@ -3245,14 +3241,14 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
-    "origin_verified_main": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
-    "tracked_changes": 33
+    "commit": "fa71451b08c1d36cac286d6db3ee22bc1e15e74b",
+    "origin_verified_main": "637f011b42d168e50cd15733525d1e9f6ebe0358",
+    "tracked_changes": 0
    },
    "wiring": {
-    "commit": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
-    "origin_verified_main": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
-    "tracked_changes": 33
+    "commit": "fa71451b08c1d36cac286d6db3ee22bc1e15e74b",
+    "origin_verified_main": "637f011b42d168e50cd15733525d1e9f6ebe0358",
+    "tracked_changes": 0
    }
   },
   "frama_c": "35.0~~dev (Bromine)",
@@ -3260,27 +3256,27 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "e90776137f3165cd073560a815e41defb38daf1db1cd42d4198aae0ce679ffd5",
+  "manifest_digest": "0541079aee6bad0674f214a12b97c69a21d259a34501ae0cdf13b44577ddfed2",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 313
+    "default": 391
    },
    "A2": {
     "opt_in_callers": 159
    },
    "B": {
-    "hand_written_beside": 328
+    "hand_written_beside": 252
    },
    "C": {
     "absent": 81,
-    "not_called": 1329
+    "not_called": 1327
    },
    "unmeasured": {
     "constant": 140
    }
   },
-  "single_input": 55,
+  "single_input": 56,
   "stages_in_the_fork": 49,
   "stages_stale": [],
   "taken_on": {
@@ -3322,8 +3318,8 @@
     "unit_argument": "a call to an extracted function whose only argument is `()`"
    },
    "totals": {
-    "call_sites": 1228,
-    "extracted_functions_applied": 1007,
+    "call_sites": 1231,
+    "extracted_functions_applied": 1022,
     "extracted_values_named": 1110,
     "flagged_sites": 0,
     "flagged_sites_by_rule": {
@@ -3343,20 +3339,20 @@
     },
     "functions_with_a_flagged_site": 0,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1407,
-    "values_calling_an_extracted_function": 926,
-    "values_returning_only_core_results": 569,
-    "values_with_a_native_result": 357
+    "references": 1395,
+    "values_calling_an_extracted_function": 942,
+    "values_returning_only_core_results": 650,
+    "values_with_a_native_result": 292
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
  },
  "operations": {
   "liveness_class": {
-   "A1": 313,
+   "A1": 391,
    "A2": 159,
-   "B": 328,
-   "C": 1410,
+   "B": 252,
+   "C": 1408,
    "D": 0,
    "unmeasured": 140
   },
@@ -3378,8 +3374,8 @@
    "FunctionalExtensionality.functional_extensionality_dep": 46,
    "ProofIrrelevance.proof_irrelevance": 2
   },
-  "audited": 9443,
-  "closed": 7964,
+  "audited": 9495,
+  "closed": 7983,
   "kind": "relayed from each stage's rocq_report.json; the ledger does not run Rocq",
   "stages_auditing_fewer_theorems_than_reported": [
    "fval-verified"
@@ -3401,15 +3397,14 @@
    "wp-gap-verified"
   ],
   "stdlib_reals_and_compcert": 203,
-  "stdlib_reals_only": 1276,
-  "theorems_reported": 9244,
+  "stdlib_reals_only": 1309,
+  "theorems_reported": 9301,
   "unexpected": 0
  },
  "replay": {
   "kinds": {
    "differential": {
     "days": [
-     "2026-12-13",
      "2026-12-14",
      "2026-12-15",
      "2026-12-16",
@@ -3544,12 +3539,12 @@
   "by_kind": {
    "Corollary": 35,
    "Example": 19,
-   "Lemma": 7268,
+   "Lemma": 7312,
    "Remark": 1,
-   "Theorem": 9222
+   "Theorem": 9279
   },
   "files": 530,
-  "lines": 404852,
+  "lines": 408618,
   "no_quantifier_or_binder": 1776,
   "scope": "tracked .v files under the stage directories",
   "section_assumptions": {
@@ -3557,6 +3552,6 @@
    "Hypothesis": 21,
    "Variable": 69
   },
-  "total": 16545
+  "total": 16646
  }
 }

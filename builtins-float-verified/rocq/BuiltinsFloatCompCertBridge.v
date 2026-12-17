@@ -41,14 +41,14 @@ Theorem compcert_fabs64_sound : forall (v : fv Double) (x : float),
   wf v -> gamma_cc64 v x -> gamma_cc64 (api_fabs Double v) (Float.abs x).
 Proof.
   intros v x Hw Hx. unfold gamma_cc64 in *. rewrite Float_abs_B2BSN.
-  apply FvalArith.abs_sound; [apply prec_of_gt_1 | apply prec_of_lt_emax | exact Hw | exact Hx].
+  apply FvalArith.abs_sound; [apply (prec_of_gt_1 Double) | apply (prec_of_lt_emax Double) | exact Hw | exact Hx].
 Qed.
 
 Theorem compcert_fabs32_sound : forall (v : fv Single) (x : float32),
   wf v -> gamma_cc32 v x -> gamma_cc32 (api_fabs Single v) (Float32.abs x).
 Proof.
   intros v x Hw Hx. unfold gamma_cc32 in *. rewrite Float32_abs_B2BSN.
-  apply FvalArith.abs_sound; [apply prec_of_gt_1 | apply prec_of_lt_emax | exact Hw | exact Hx].
+  apply FvalArith.abs_sound; [apply (prec_of_gt_1 Single) | apply (prec_of_lt_emax Single) | exact Hw | exact Hx].
 Qed.
 
 Theorem compcert_sqrt64_sound : forall (v : fv Double) (x : float),

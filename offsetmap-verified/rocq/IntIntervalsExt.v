@@ -457,6 +457,30 @@ Definition tr_plan_covers (size : Z) (plan : tr_offset_plan) (o : Z) : Prop :=
 
 Definition om_trim_by_validity_ext (plevel : Z) (iv : ival_in_ext) (size : Z) (val : base_validity)
   : tr_offset_plan :=
+  match val with
+  | VEmpty => TrPlanExactSet []
+  | VInvalid => TrPlanInvalid
+  | _ =>
+      if Z.eqb size 0 then TrPlanExactSet []
+      else
+        match trim_by_validity_ext iv size val with
+        | TrInvalid => TrPlanInvalid
+        | TrSet l => TrPlanExactSet l
+        | TrOverlap lo hi => TrPlanOverlap lo hi
+        | TrInterval lo hi modu =>
+            let number := (hi - lo) / modu + 1 in
+            if (number <=? plevel) || (Z.eqb modu size) then
+              TrPlanExactInterval lo hi modu
+            else
+              TrPlanImpreciseInterval lo (hi + size - 1) size modu (negb (Z.eqb (modu mod size) 0))
+        end
+  end.
+
+Lemma om_trim_by_validity_ext_nonzero : forall plevel iv size val,
+  val <> VEmpty ->
+  val <> VInvalid ->
+  Z.eqb size 0 = false ->
+  om_trim_by_validity_ext plevel iv size val =
   match trim_by_validity_ext iv size val with
   | TrInvalid => TrPlanInvalid
   | TrSet l => TrPlanExactSet l
@@ -468,6 +492,10 @@ Definition om_trim_by_validity_ext (plevel : Z) (iv : ival_in_ext) (size : Z) (v
       else
         TrPlanImpreciseInterval lo (hi + size - 1) size modu (negb (Z.eqb (modu mod size) 0))
   end.
+Proof.
+  intros plevel iv size [| | lo hi | lo kh mh | w ma mxa] Hne Hni Hz0;
+    try contradiction; unfold om_trim_by_validity_ext; rewrite Hz0; reflexivity.
+Qed.
 
 Theorem om_trim_by_validity_ext_sound : forall plevel iv size val o,
   wf_ival_in_ext iv ->
@@ -477,9 +505,13 @@ Theorem om_trim_by_validity_ext_sound : forall plevel iv size val o,
 Proof.
   intros plevel iv size val o Hwf Hgo Hva.
   pose proof (trim_by_validity_ext_sound iv size val o Hwf Hgo Hva) as Hcov.
-  unfold om_trim_by_validity_ext.
+  assert (Hne : val <> VEmpty) by (intro E; subst; destruct Hva as [_ H]; contradiction).
+  assert (Hni : val <> VInvalid) by (intro E; subst; destruct Hva as [_ H]; contradiction).
+  assert (Hz0 : Z.eqb size 0 = false) by (apply Z.eqb_neq; destruct Hva; lia).
+  rewrite om_trim_by_validity_ext_nonzero by assumption.
   destruct (trim_by_validity_ext iv size val) as [| l | lo hi modu | lo hi]; simpl in *;
     try exact Hcov.
+  cbv zeta.
   destruct (((hi - lo) / modu + 1 <=? plevel) || (modu =? size)); simpl.
   - exact Hcov.
   - destruct Hcov as [Hlohi Hmod]. repeat split; try lia; exact Hmod.
@@ -493,13 +525,19 @@ Theorem om_trim_by_validity_ext_imprecise_align : forall plevel iv size val lo a
 Proof.
   intros plevel iv size val lo abs_max sz modu o Hwf Hplan Hcov.
   pose proof (trim_by_validity_ext_wf iv size val Hwf) as Hwtr.
-  unfold om_trim_by_validity_ext in Hplan.
+  assert (Hne : val <> VEmpty) by (intro E; subst; discriminate Hplan).
+  assert (Hni : val <> VInvalid) by (intro E; subst; discriminate Hplan).
+  assert (Hz0 : Z.eqb size 0 = false).
+  { destruct (Z.eqb size 0) eqn:E; [| reflexivity].
+    destruct val; try contradiction; unfold om_trim_by_validity_ext in Hplan; rewrite E in Hplan; discriminate. }
+  rewrite om_trim_by_validity_ext_nonzero in Hplan by assumption.
   destruct (trim_by_validity_ext iv size val) as [| l | lo0 hi0 m0 | lo0 hi0]; try discriminate.
+  cbv zeta in Hplan.
   destruct (((hi0 - lo0) / m0 + 1 <=? plevel) || (m0 =? size)); try discriminate.
-  inversion Hplan; subst; clear Hplan.
+  injection Hplan as Hlo Habs Hsz0 Hm0 Hneg; subst.
   destruct Hwtr as (Hsz & Hsm & _).
   destruct Hcov as (_ & _ & Hmod).
-  apply negb_false_iff in H4. apply Z.eqb_eq in H4.
+  apply negb_false_iff in Hneg. apply Z.eqb_eq in Hneg.
   repeat split; [exact Hsz |].
   assert (Hm0_eq : modu = (modu / sz) * sz).
   { pose proof (Z.div_mod modu sz (ltac:(lia))). lia. }

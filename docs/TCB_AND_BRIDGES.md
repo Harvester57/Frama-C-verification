@@ -10,11 +10,11 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | # | Core | Audit document | Relayed: theorems | Relayed: audited | Relayed: closed | Relayed: `Stdlib.Reals` axioms only | Relayed: `Stdlib.Reals` + CompCert `Events` | Relayed: unexpected axioms | Report vs sources | Shim lines |
 | :-: | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
 | 1 | **`Ival_core`** | [`../ival-verified/COMPARISON.md`](../ival-verified/COMPARISON.md) | 176 | 178 | 178 | n/r | n/r | 0 | same | 121 (own `zarith_shim.ml`) |
-| 2 | **`Fval_core`** | [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md) | 265 | 226 | 135 | 91 | n/r | 0 | same | 607 |
+| 2 | **`Fval_core`** | [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md) | 312 | 268 | 151 | 117 | n/r | 0 | same | 607 |
 | 3 | **`Offsetmap_core`** | [`../offsetmap-verified/TCB_AUDIT.md`](../offsetmap-verified/TCB_AUDIT.md) | 278 | 278 | 271 | 7 | n/r | 0 | same | 121 (own `zarith_shim.ml`) |
-| 4 | **`Cvalue_core`** | [`../cvalue-verified/TCB_AUDIT.md`](../cvalue-verified/TCB_AUDIT.md) | 667 | 667 | 576 | 91 | n/r | 0 | same | 607 |
+| 4 | **`Cvalue_core`** | [`../cvalue-verified/TCB_AUDIT.md`](../cvalue-verified/TCB_AUDIT.md) | 669 | 669 | 576 | 93 | n/r | 0 | same | 607 |
 | 5 | **`Octagons_core`** | [`../octagons-verified/TCB_AUDIT.md`](../octagons-verified/TCB_AUDIT.md) | 307 | 307 | 103 | 204 | n/r | 0 | same | 607 |
-| 6 | **`Model_core`** | [`../model-verified/TCB_AUDIT.md`](../model-verified/TCB_AUDIT.md) | 470 | 470 | 463 | 7 | n/r | 0 | same | 121 |
+| 6 | **`Model_core`** | [`../model-verified/TCB_AUDIT.md`](../model-verified/TCB_AUDIT.md) | 473 | 473 | 466 | 7 | n/r | 0 | same | 121 |
 | 7 | **`Engine_core`** | [`../engine-verified/TCB_AUDIT.md`](../engine-verified/TCB_AUDIT.md) | 175 | 175 | 111 | 50 | 14 | 0 | same | 607 |
 | 8 | **`Gauges_core`** | [`../gauges-verified/TCB_AUDIT.md`](../gauges-verified/TCB_AUDIT.md) | 384 | 384 | 357 | 10 | 17 | 0 | same | 121 |
 | 9 | **`RichEngine_core`** | [`../rich-engine-verified/TCB_AUDIT.md`](../rich-engine-verified/TCB_AUDIT.md) | 104 | 104 | 34 | 58 | 12 | 0 | same | 607 |
@@ -33,7 +33,7 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 22 | **`Traces_core`** | [`../traces-verified/TCB_AUDIT.md`](../traces-verified/TCB_AUDIT.md) | 172 | 172 | 142 | 0 | 30 | 0 | same | 121 |
 | 23 | **`Mthread_core`** | [`../mthread-verified/TCB_AUDIT.md`](../mthread-verified/TCB_AUDIT.md) | 164 | 164 | 147 | 11 | 6 | 0 | same | 121 |
 | 24 | **`DomainProduct_core`** | [`../domain-product-verified/TCB_AUDIT.md`](../domain-product-verified/TCB_AUDIT.md) | 96 | 96 | 89 | 3 | 4 | 0 | same | 121 |
-| 25 | **`BuiltinsFloat_core`** | [`../builtins-float-verified/TCB_AUDIT.md`](../builtins-float-verified/TCB_AUDIT.md) | 84 | 84 | 52 | 32 | n/r | 0 | same | 607 |
+| 25 | **`BuiltinsFloat_core`** | [`../builtins-float-verified/TCB_AUDIT.md`](../builtins-float-verified/TCB_AUDIT.md) | 89 | 89 | 52 | 37 | n/r | 0 | same | 607 |
 | 26 | **`EvalTransfer_core`** | [`../eval-transfer-verified/TCB_AUDIT.md`](../eval-transfer-verified/TCB_AUDIT.md) | 40 | 40 | 30 | 10 | 0 | 0 | same | 607 |
 | 27 | **`InoutSign_core`** | [`../inout-sign-verified/TCB_AUDIT.md`](../inout-sign-verified/TCB_AUDIT.md) | 228 | 228 | 197 | 25 | 6 | 0 | same | 121 |
 | 28 | **`ApronGlue_core`** | [`../apron-glue-verified/TCB_AUDIT.md`](../apron-glue-verified/TCB_AUDIT.md) | 78 | 78 | 72 | 3 | 3 | 0 | same | 121 |
@@ -60,7 +60,7 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 49 | **`WpGap_core`** | [`../wp-gap-verified/TCB_AUDIT.md`](../wp-gap-verified/TCB_AUDIT.md) | 173 | 173 | 160 | 13 | 0 | 0 | differs in 1 file | 121 |
 | 50 | **`EvaGap_core`** | [`../eva-gap-verified/TCB_AUDIT.md`](../eva-gap-verified/TCB_AUDIT.md) | 295 | 295 | 291 | 4 | 0 | 0 | same | 121 |
 | 51 | **`GaugesTerm_core`** | [`../gauges-term-verified/TCB_AUDIT.md`](../gauges-term-verified/TCB_AUDIT.md) | 110 | 203 | 192 | 1 | 10 | 0 | same | 121 |
-| | **Sum** | | `9,244` | `9,443` | `7,964` | `1,276` | `203` | `0` | `3` reports differ | |
+| | **Sum** | | `9,301` | `9,495` | `7,983` | `1,309` | `203` | `0` | `3` reports differ | |
 
 How to read the relayed columns:
 
@@ -99,11 +99,11 @@ The operation and statement counts printed in this repository are computed from 
 | # | Core | Extraction roots (computed) | Report: `exported_operations_count` | `Theorem` statements (computed) | Report: `theorem_count` |
 | :-: | :--- | ---: | ---: | ---: | ---: |
 | 1 | **`Ival_core`** | 34 | not stated | 176 | 176 |
-| 2 | **`Fval_core`** | 55 | not stated | 265 | 265 |
+| 2 | **`Fval_core`** | 55 | not stated | 312 | 312 |
 | 3 | **`Offsetmap_core`** | 55 | 117 | 278 | 278 |
-| 4 | **`Cvalue_core`** | 91 | 165 | 667 | 667 |
+| 4 | **`Cvalue_core`** | 91 | 165 | 669 | 669 |
 | 5 | **`Octagons_core`** | 40 | 148 | 307 | 307 |
-| 6 | **`Model_core`** | 57 | 166 | 470 | 470 |
+| 6 | **`Model_core`** | 57 | 166 | 473 | 473 |
 | 7 | **`Engine_core`** | 11 | 64 | 175 | 175 |
 | 8 | **`Gauges_core`** | 35 | 131 | 384 | 384 |
 | 9 | **`RichEngine_core`** | 18 | 12 | 104 | 104 |
@@ -118,7 +118,7 @@ The operation and statement counts printed in this repository are computed from 
 | 20 | **`InitScoping_core`** | 44 | 43 | 109 | 109 |
 | 21 | **`Partitioning_core`** | 6 | 60 | 162 | 162 |
 | 24 | **`DomainProduct_core`** | 48 | 47 | 96 | 96 |
-| 25 | **`BuiltinsFloat_core`** | 36 | 35 | 84 | 84 |
+| 25 | **`BuiltinsFloat_core`** | 36 | 35 | 89 | 89 |
 | 26 | **`EvalTransfer_core`** | 29 | 28 | 40 | 40 |
 | 27 | **`InoutSign_core`** | 42 | 127 | 228 | 228 |
 | 28 | **`ApronGlue_core`** | 43 | not stated | 78 | not stated |
@@ -139,7 +139,7 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
 | Proof script (`rocq/verify.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-15`, `2026-12-16`, `2026-12-17` | `frama-c-verification-track-b:local` (`11c492a07cdb`, `2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `ghcr.io/harvester57/frama-c-verification-track-b:latest` (`11c492a07cdb`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
-| Differential script (`diff/run_diff.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-13`, `2026-12-14`, `2026-12-15`, `2026-12-16`, `2026-12-17` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
+| Differential script (`diff/run_diff.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-14`, `2026-12-15`, `2026-12-16`, `2026-12-17` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 
@@ -191,31 +191,31 @@ Names that no extracted interface of this repository declares (a table that no l
 <!-- BEGIN GENERATED: liveness (python tools/ledger/render_docs.py) -->
 ### Use of the extracted code inside the verified fork
 
-What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) does with each stage operation was measured on one state of it (manifest content digest `e90776137f31`, image `sha256:4df42b12398b`, Frama-C `35.0~~dev (Bromine)`), in two ways. The records name commit `b528c611dd` of the fork with `33` tracked files changed from it, or two different commits: the measured state is not the fork's published branch `verified-main`. `python3 tools/ledger/coverage_instrument.py digest --root TREE` prints the digest of another tree, to compare.
+What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) does with each stage operation was measured on one state of it (manifest content digest `0541079aee6b`, image `sha256:4df42b12398b`, Frama-C `35.0~~dev (Bromine)`), in two ways. The records name commit `fa71451b08` of the fork with `0` tracked files changed from it, or two different commits: the measured state is not the fork's published branch `verified-main`. `python3 tools/ledger/coverage_instrument.py digest --root TREE` prints the digest of another tree, to compare.
 
-**Calls** ([`../ledger/live_coverage.json`](../ledger/live_coverage.json), taken `2026-12-17` by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every extracted module counted the calls that cross its interface while the fork's assessment and the upstream test suites ran. The `52` extracted interfaces declare `12,501` top-level functions in `14` directories. `813` of them, in a directory that the fork does not build with dune (`verified/fc_certc`) and that no run instrumented, are not counted. The `1,344` values declared in nested modules have no entry. Processes that wrote counts, by distinct command line:
+**Calls** ([`../ledger/live_coverage.json`](../ledger/live_coverage.json), taken `2026-12-17` by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every extracted module counted the calls that cross its interface while the fork's assessment and the upstream test suites ran. The `52` extracted interfaces declare `12,533` top-level functions in `14` directories. `813` of them, in a directory that the fork does not build with dune (`verified/fc_certc`) and that no run instrumented, are not counted. The `1,344` values declared in nested modules have no entry. Processes that wrote counts, by distinct command line:
 
 | Suite | Analyses asking for no verified domain | Analyses asking for a verified domain | Analyses driven by an upstream test module | Processes loading other OCaml code (probes) | Other processes |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | The fork's assessment | 754 | 217 | 0 | 39 | 194 |
 | The upstream test suites | 2,865 | 0 | 492 | 0 | 47 |
 
-Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `11` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `19` sections of the assessment and on each of the `3,317` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `11,688` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `57` functions differed.
+Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `11` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `19` sections of the assessment and on each of the `3,317` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `11,720` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `61` functions differed.
 
-**Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-17` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,033`) were read for what `911` hand-written sources do with extracted functions: `1,228` applications of `1,007` functions, `0` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `357` of `926` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
+**Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-17` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,033`) were read for what `911` hand-written sources do with extracted functions: `1,231` applications of `1,022` functions, `0` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `292` of `942` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
 
 The class of a stage operation is computed from both records by [`../tools/ledger/liveness.py`](../tools/ledger/liveness.py). A module that the fork holds in two libraries is measured in each, and the better class is counted.
 
 | Class | Stage operations | Rule |
 | :-: | ---: | :--- |
-| A1 | `313` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
+| A1 | `391` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
 | A2 | `159` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
-| B | `328` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
-| C | `1,410` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
+| B | `252` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
+| C | `1,408` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
 | D | `0` | The same, in a stage that has no differential report. |
 | - | `140` | Not classified: constants, which a call counter cannot see. |
 
-Of the class C operations, `1,329` are not called by any analysis across their module's interface, `0` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
+Of the class C operations, `1,327` are not called by any analysis across their module's interface, `0` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
 
 Class C says that the stage has a differential report, not that the report tests the operation. Of the `47` stages with class C operations, the differential script of `0` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)).
 
@@ -224,19 +224,19 @@ What the classes do not say:
 - They describe what the fork's assessment and the upstream test suites exercise, not every program.
 - Only calls that cross the interface of an extracted module are counted. An operation that runs only as a helper of another function of its module reads as not called, and so does one whose work another module's copy of the same definition does at run time.
 - A1 and A2 say that no branch of a calling function bypasses the extracted code. A hand-written function applied to an extracted result still derives from it: they do not say that no hand-written logic surrounds the call.
-- The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `55` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
+- The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `56` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
 - Models of upstream behaviour (extraction roots whose name contains `upstream` or `buggy`) are not classified; `0` of them are called by an analysis.
 
 `28` operations were counted under another name of the same function: extraction defines `api_f` as `f`, and the fork calls `f`. Analyses also call `93` functions of the extracted modules that no `Extraction` command names; they are listed per stage in `ledger/stages/*.json` (`operations.liveness.called_not_exported`) and have no class.
 
 | # | Core | Stage operations | A1 | A2 | B | C | D | Not classified | Same arguments in every call | Called, not exported |
 | :-: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | `Ival_core` | 34 | 2 | 0 | 2 | 29 | 0 | 1 | 0 | 0 |
-| 2 | `Fval_core` | 55 | 20 | 0 | 20 | 12 | 0 | 3 | 0 | 0 |
-| 3 | `Offsetmap_core` | 55 | 33 | 0 | 11 | 8 | 0 | 3 | 0 | 0 |
-| 4 | `Cvalue_core` | 91 | 61 | 0 | 15 | 10 | 0 | 5 | 2 | 0 |
+| 1 | `Ival_core` | 34 | 4 | 0 | 0 | 29 | 0 | 1 | 0 | 0 |
+| 2 | `Fval_core` | 55 | 42 | 0 | 0 | 10 | 0 | 3 | 1 | 0 |
+| 3 | `Offsetmap_core` | 55 | 44 | 0 | 0 | 8 | 0 | 3 | 0 | 0 |
+| 4 | `Cvalue_core` | 91 | 76 | 0 | 0 | 10 | 0 | 5 | 2 | 0 |
 | 5 | `Octagons_core` | 40 | 0 | 14 | 19 | 2 | 0 | 5 | 2 | 0 |
-| 6 | `Model_core` | 57 | 36 | 0 | 15 | 6 | 0 | 0 | 0 | 0 |
+| 6 | `Model_core` | 57 | 51 | 0 | 0 | 6 | 0 | 0 | 0 | 0 |
 | 7 | `Engine_core` | 11 | 9 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
 | 8 | `Gauges_core` | 35 | 0 | 20 | 2 | 6 | 0 | 7 | 0 | 6 |
 | 9 | `RichEngine_core` (not in the fork) | 18 | 0 | 0 | 0 | 18 | 0 | 0 | 0 | 0 |
@@ -255,7 +255,7 @@ What the classes do not say:
 | 22 | `Traces_core` | 95 | 1 | 0 | 4 | 70 | 0 | 20 | 0 | 0 |
 | 23 | `Mthread_core` | 98 | 5 | 0 | 4 | 68 | 0 | 21 | 0 | 0 |
 | 24 | `DomainProduct_core` | 44 | 2 | 0 | 1 | 40 | 0 | 1 | 0 | 0 |
-| 25 | `BuiltinsFloat_core` | 33 | 0 | 0 | 13 | 19 | 0 | 1 | 0 | 0 |
+| 25 | `BuiltinsFloat_core` | 33 | 12 | 0 | 1 | 19 | 0 | 1 | 0 | 0 |
 | 26 | `EvalTransfer_core` | 29 | 0 | 0 | 0 | 27 | 0 | 2 | 0 | 3 |
 | 27 | `InoutSign_core` | 42 | 6 | 26 | 2 | 4 | 0 | 4 | 2 | 0 |
 | 28 | `ApronGlue_core` | 43 | 0 | 0 | 0 | 41 | 0 | 2 | 0 | 0 |
@@ -277,7 +277,7 @@ What the classes do not say:
 | 44 | `EacslExt_core` | 43 | 0 | 0 | 2 | 41 | 0 | 0 | 1 | 1 |
 | 45 | `Parser_core` | 56 | 6 | 0 | 25 | 24 | 0 | 1 | 3 | 2 |
 | 46 | `SpecializedPlugins_core` | 64 | 1 | 0 | 10 | 53 | 0 | 0 | 2 | 1 |
-| 47 | `Hptmap_core` | 32 | 31 | 0 | 1 | 0 | 0 | 0 | 1 | 1 |
+| 47 | `Hptmap_core` | 32 | 32 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | 48 | `KernelStdlibAux_core` | 116 | 5 | 0 | 20 | 89 | 0 | 2 | 3 | 0 |
 | 49 | `WpGap_core` | 33 | 2 | 0 | 2 | 28 | 0 | 1 | 0 | 9 |
 | 50 | `EvaGap_core` | 135 | 5 | 0 | 31 | 99 | 0 | 0 | 8 | 0 |
@@ -287,7 +287,7 @@ What the classes do not say:
 <!-- BEGIN GENERATED: extraction-realizations (python tools/ledger/render_docs.py) -->
 ### Extraction realizations
 
-An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command replaces a Rocq definition by OCaml text. Rocq does not check that text, so a theorem about the Rocq definition says nothing about extracted code that runs a realization computing something else. [`../tools/ledger/extraction.py`](../tools/ledger/extraction.py) reads the `7,806` directives of the `70` extraction files (the stages and `cil-clight-bridge`) and gives each of the `199` distinct realizations one verdict:
+An `Extract Constant`, `Extract Inlined Constant` or `Extract Inductive` command replaces a Rocq definition by OCaml text. Rocq does not check that text, so a theorem about the Rocq definition says nothing about extracted code that runs a realization computing something else. [`../tools/ledger/extraction.py`](../tools/ledger/extraction.py) reads the `7,808` directives of the `70` extraction files (the stages and `cil-clight-bridge`) and gives each of the `199` distinct realizations one verdict:
 
 | Verdict | Realizations | Meaning |
 | :--- | ---: | :--- |
