@@ -24,3 +24,51 @@ report = "equality-verified/SPEC_DIGEST.md"
 logged = "2026-12-16"
 why = "Post-freeze Track 2 optimization replaced quadratic C.insert_itv/C.itv_of_list/C.z_join calls in verified_equality.ml with O(N) sorted-interval construction and dropped those 3 unused roots from equality-verified/rocq/Extract.v (548 -> 545 lines); claim C15 cites Extract.v:501-548."
 until = "re-review equality-verified/SPEC_DIGEST.md with C15 updated to 33 Frama-C-facing roots at equality-verified/rocq/Extract.v:501-545."
+
+[[stale]]
+report = "ledger/review/mutation/fval-verified.json"
+logged = "2026-12-17"
+why = "Layer 18 (s1_abstract_interp_v13_patch) extended FvalFloat.fprec to Single | Double | Long_Double | Real with outward-rounded binary64 semantics and proofs across fval-verified/rocq/."
+until = "rerun python tools/specreview/mutate.py fval-verified."
+
+[[stale]]
+report = "ledger/review/mutation/offsetmap-verified.json"
+logged = "2026-12-17"
+why = "Layer 18 (s1_abstract_interp_v13_patch) updated om_trim_by_validity_ext in offsetmap-verified/rocq/IntIntervalsExt.v for VEmpty and size = 0 parity with Frama-C."
+until = "rerun python tools/specreview/mutate.py offsetmap-verified."
+
+[[stale]]
+report = "ledger/review/mutation/cvalue-verified.json"
+logged = "2026-12-17"
+why = "Layer 18 (s1_abstract_interp_v13_patch) extended Cvalue_core casts, signed float reinterpretation split, weak-base comparison guards, and 4-constructor fprec handling in cvalue-verified/rocq/."
+until = "rerun python tools/specreview/mutate.py cvalue-verified."
+
+[[stale]]
+report = "ledger/review/mutation/model-verified.json"
+logged = "2026-12-17"
+why = "Layer 18 (s1_abstract_interp_v13_patch) extended api_bo_add_iset in model-verified/rocq/{LmapBitwise.v,ModelApi.v} to take base_validity and return or_bottom."
+until = "rerun python tools/specreview/mutate.py model-verified."
+
+[[stale]]
+report = "ledger/review/positive/fval-verified.json"
+logged = "2026-12-17"
+why = "Layer 18 (s1_abstract_interp_v13_patch) extended FvalFloat.fprec to Single | Double | Long_Double | Real across fval-verified/rocq/."
+until = "rerun python tools/specreview/positive.py fval-verified."
+
+[[stale]]
+report = "ledger/review/positive/offsetmap-verified.json"
+logged = "2026-12-17"
+why = "Layer 18 (s1_abstract_interp_v13_patch) updated om_trim_by_validity_ext in offsetmap-verified/rocq/IntIntervalsExt.v."
+until = "rerun python tools/specreview/positive.py offsetmap-verified."
+
+[[stale]]
+report = "ledger/review/positive/cvalue-verified.json"
+logged = "2026-12-17"
+why = "Layer 18 (s1_abstract_interp_v13_patch) extended Cvalue_core casts, reinterpret split, weak-base guards, and 4-constructor fprec handling in cvalue-verified/rocq/."
+until = "rerun python tools/specreview/positive.py cvalue-verified."
+
+[[stale]]
+report = "ledger/review/positive/model-verified.json"
+logged = "2026-12-17"
+why = "Layer 18 (s1_abstract_interp_v13_patch) extended api_bo_add_iset in model-verified/rocq/{LmapBitwise.v,ModelApi.v}."
+until = "rerun python tools/specreview/positive.py model-verified."

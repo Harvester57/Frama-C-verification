@@ -398,72 +398,80 @@
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 1,
+     "audited_statements_assuming": 3,
      "defined_by": "Definition",
      "file": "rocq/FloatFmod.v",
      "first": [
+      "BuiltinsFloatApi.api_fmod_sound",
+      "FloatFmod.fmod_gen_sound",
       "FloatFmod.fmod_sound"
      ],
-     "line": 236,
+     "line": 254,
      "name": "fmod_abs_spec"
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 2,
+     "audited_statements_assuming": 5,
      "defined_by": "Definition",
      "file": "rocq/FloatFmod.v",
      "first": [
-      "FloatFmod.fmod_sound",
-      "FloatFmod.positive_fmod_sound"
+      "BuiltinsFloatApi.api_fmod_sound",
+      "FloatFmod.fmod_gen_sound",
+      "FloatFmod.fmod_sound"
      ],
-     "line": 239,
+     "line": 257,
      "name": "fmod_bound_spec"
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 2,
+     "audited_statements_assuming": 5,
      "defined_by": "Definition",
      "file": "rocq/FloatFmod.v",
      "first": [
-      "FloatFmod.fmod_sound",
-      "FloatFmod.positive_fmod_sound"
+      "BuiltinsFloatApi.api_fmod_sound",
+      "FloatFmod.fmod_gen_sound",
+      "FloatFmod.fmod_sound"
      ],
-     "line": 259,
+     "line": 277,
      "name": "fmod_exact_spec"
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 2,
+     "audited_statements_assuming": 5,
      "defined_by": "Definition",
      "file": "rocq/FloatFmod.v",
      "first": [
-      "FloatFmod.fmod_sound",
-      "FloatFmod.positive_fmod_sound"
+      "BuiltinsFloatApi.api_fmod_sound",
+      "FloatFmod.fmod_gen_sound",
+      "FloatFmod.fmod_sound"
      ],
-     "line": 231,
+     "line": 249,
      "name": "fmod_nan_spec"
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 1,
+     "audited_statements_assuming": 3,
      "defined_by": "Definition",
      "file": "rocq/FloatFmod.v",
      "first": [
+      "BuiltinsFloatApi.api_fmod_sound",
+      "FloatFmod.fmod_gen_sound",
       "FloatFmod.fmod_sound"
      ],
-     "line": 250,
+     "line": 268,
      "name": "fmod_neg_spec"
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 2,
+     "audited_statements_assuming": 5,
      "defined_by": "Definition",
      "file": "rocq/FloatFmod.v",
      "first": [
-      "FloatFmod.fmod_sound",
-      "FloatFmod.positive_fmod_sound"
+      "BuiltinsFloatApi.api_fmod_sound",
+      "FloatFmod.fmod_gen_sound",
+      "FloatFmod.fmod_sound"
      ],
-     "line": 254,
+     "line": 272,
      "name": "fmod_small_spec"
     },
     {
@@ -612,8 +620,8 @@
      "name": "pow_zero_spec"
     }
    ],
-   "audited_statements_found": 84,
-   "audited_statements_named": 85,
+   "audited_statements_found": 89,
+   "audited_statements_named": 90,
    "closed_statements": 18,
    "core": "BuiltinsFloat_core",
    "default_true_branches": {},
@@ -621,7 +629,7 @@
    "hits": [],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 271,
+   "statements": 277,
    "tautological_clauses": []
   },
   "builtins-mem-verified": {
@@ -1753,12 +1761,12 @@
       "CvalApi.api_forward_binop_int_sound",
       "CvalForwardBackward.forward_binop_int_sound_int"
      ],
-     "line": 1795,
+     "line": 1802,
      "name": "eval_binop_int_cond"
     }
    ],
-   "audited_statements_found": 667,
-   "audited_statements_named": 667,
+   "audited_statements_found": 669,
+   "audited_statements_named": 669,
    "closed_statements": 49,
    "core": "Cvalue_core",
    "default_true_branches": {},
@@ -1766,7 +1774,7 @@
    "hits": [],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 984,
+   "statements": 999,
    "tautological_clauses": []
   },
   "domain-product-verified": {
@@ -3423,8 +3431,8 @@
   },
   "fval-verified": {
    "assumed_never_concluded": [],
-   "audited_statements_found": 226,
-   "audited_statements_named": 226,
+   "audited_statements_found": 268,
+   "audited_statements_named": 268,
    "closed_statements": 5,
    "core": "Fval_core",
    "default_true_branches": {
@@ -3463,7 +3471,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 514,
+   "statements": 589,
    "tautological_clauses": []
   },
   "gauges-term-verified": {
@@ -5546,9 +5554,21 @@
    "tautological_clauses": []
   },
   "model-verified": {
-   "assumed_never_concluded": [],
-   "audited_statements_found": 470,
-   "audited_statements_named": 470,
+   "assumed_never_concluded": [
+    {
+     "about_the_conclusion": false,
+     "audited_statements_assuming": 1,
+     "defined_by": "Definition",
+     "file": "rocq/LmapBitwise.v",
+     "first": [
+      "LmapBitwise.bo_add_iset_valid_sound"
+     ],
+     "line": 530,
+     "name": "valid_bit_val"
+    }
+   ],
+   "audited_statements_found": 473,
+   "audited_statements_named": 473,
    "closed_statements": 65,
    "core": "Model_core",
    "default_true_branches": {
@@ -5562,7 +5582,7 @@
      "branches": 1,
      "cleared_as": "top",
      "file": "rocq/LmapBitwise.v",
-     "line": 672,
+     "line": 788,
      "name": "gamma_lmb",
      "pattern": "LMBTop",
      "pattern_class": "top"
@@ -5571,7 +5591,7 @@
      "branches": 1,
      "cleared_as": "top",
      "file": "rocq/LmapBitwise.v",
-     "line": 687,
+     "line": 803,
      "name": "wf_lmb",
      "pattern": "LMBTop",
      "pattern_class": "top"
@@ -5719,7 +5739,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 873,
+   "statements": 877,
    "tautological_clauses": []
   },
   "mthread-verified": {
@@ -6711,7 +6731,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 601,
+   "statements": 602,
    "tautological_clauses": []
   },
   "parser-verified": {
@@ -9215,7 +9235,7 @@
   }
  },
  "totals": {
-  "assumed_never_concluded": 209,
+  "assumed_never_concluded": 210,
   "closed_statements": 1776,
   "decided": {
    "default_true_branch": 103,
@@ -9260,7 +9280,7 @@
   "sections_with_assumptions": 36,
   "stages": 51,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16545,
+  "statements": 16646,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
    "default_true_branch": 2,
