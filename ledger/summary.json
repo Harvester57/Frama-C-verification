@@ -3125,10 +3125,10 @@
   }
  },
  "integration": {
-  "dropin_source_files": 123,
+  "dropin_source_files": 126,
   "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",
-  "patch_files": 81,
-  "patch_layers": 18,
+  "patch_files": 84,
+  "patch_layers": 19,
   "stages_named_by_dropin_sources": 48,
   "stages_not_named_by_dropin_sources": [
    "Multidim_core",
@@ -3140,9 +3140,9 @@
  "liveness": {
   "called_not_exported": 93,
   "classes": {
-   "A1": 391,
-   "A2": 159,
-   "B": 252,
+   "A1": 400,
+   "A2": 224,
+   "B": 178,
    "C": 1408,
    "D": 0,
    "unmeasured": 140
@@ -3178,7 +3178,7 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 61,
+    "call_counts_differing": 57,
     "functions_compared": 11720,
     "taken_on": "2026-12-17"
    },
@@ -3241,13 +3241,13 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "fa71451b08c1d36cac286d6db3ee22bc1e15e74b",
-    "origin_verified_main": "637f011b42d168e50cd15733525d1e9f6ebe0358",
+    "commit": "2adc0e49c91bc04c3790cbe1c9f3ca81af486f2b",
+    "origin_verified_main": "ae602b1b289e6985542e48c0c4dc2e0b7ab755b0",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "fa71451b08c1d36cac286d6db3ee22bc1e15e74b",
-    "origin_verified_main": "637f011b42d168e50cd15733525d1e9f6ebe0358",
+    "commit": "2adc0e49c91bc04c3790cbe1c9f3ca81af486f2b",
+    "origin_verified_main": "ae602b1b289e6985542e48c0c4dc2e0b7ab755b0",
     "tracked_changes": 0
    }
   },
@@ -3256,17 +3256,17 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "0541079aee6bad0674f214a12b97c69a21d259a34501ae0cdf13b44577ddfed2",
+  "manifest_digest": "23c6b5bd8920d34dfabdd1c9af11c7344c27fc08704420d66b05100b616b9e66",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 391
+    "default": 400
    },
    "A2": {
-    "opt_in_callers": 159
+    "opt_in_callers": 224
    },
    "B": {
-    "hand_written_beside": 252
+    "hand_written_beside": 178
    },
    "C": {
     "absent": 81,
@@ -3318,8 +3318,8 @@
     "unit_argument": "a call to an extracted function whose only argument is `()`"
    },
    "totals": {
-    "call_sites": 1231,
-    "extracted_functions_applied": 1022,
+    "call_sites": 1216,
+    "extracted_functions_applied": 1026,
     "extracted_values_named": 1110,
     "flagged_sites": 0,
     "flagged_sites_by_rule": {
@@ -3339,19 +3339,19 @@
     },
     "functions_with_a_flagged_site": 0,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1395,
-    "values_calling_an_extracted_function": 942,
-    "values_returning_only_core_results": 650,
-    "values_with_a_native_result": 292
+    "references": 1372,
+    "values_calling_an_extracted_function": 969,
+    "values_returning_only_core_results": 718,
+    "values_with_a_native_result": 251
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
  },
  "operations": {
   "liveness_class": {
-   "A1": 391,
-   "A2": 159,
-   "B": 252,
+   "A1": 400,
+   "A2": 224,
+   "B": 178,
    "C": 1408,
    "D": 0,
    "unmeasured": 140

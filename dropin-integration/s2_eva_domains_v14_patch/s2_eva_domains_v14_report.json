@@ -1,0 +1,315 @@
+{
+  "layer": 19,
+  "name": "s2_eva_domains_v14_patch",
+  "status": "PASS",
+  "stages": [
+    "octagons-verified",
+    "bitwise-offsm-verified",
+    "inout-sign-verified",
+    "gauges-verified",
+    "gauges-term-verified",
+    "equality-verified",
+    "symbolic-locs-verified",
+    "taint-verified",
+    "multidim-glue-verified"
+  ],
+  "subpatches": {
+    "offsm_inout_v14": [
+      "plugins/eva/src/domains/inout_domain.ml",
+      "plugins/eva/src/values/offsm_value.ml"
+    ],
+    "taint_hooks_v14": [
+      "plugins/eva/src/utils/engine_taint_hooks.ml"
+    ]
+  },
+  "adapter_overlay": {
+    "name": "verified_taint_overlay_v14",
+    "targets": [
+      "verified_taint.ml"
+    ]
+  },
+  "eva_adapters": [
+    "dropin-integration/eva_plugins/verified_octagon/verified_octagon.ml",
+    "dropin-integration/eva_plugins/verified_bitwise/verified_bitwise.ml",
+    "dropin-integration/eva_plugins/verified_gauges/verified_gauges.ml",
+    "dropin-integration/eva_plugins/verified_termination/verified_termination.ml",
+    "dropin-integration/eva_plugins/verified_equality/verified_equality.ml",
+    "dropin-integration/eva_plugins/verified_symbolic_locs/verified_symbolic_locs.ml",
+    "dropin-integration/eva_plugins/verified_taint/verified_taint.ml",
+    "dropin-integration/eva_plugins/verified_multidim/verified_multidim.ml"
+  ],
+  "target_file_count": 3,
+  "composition": {
+    "layer": 19,
+    "name": "s2_eva_domains_v14_patch",
+    "passed": true,
+    "subpatch_count": 2,
+    "target_file_count": 3,
+    "overlay_patch": "verified_taint_overlay_v14",
+    "overlay_targets": [
+      "verified_taint.ml"
+    ],
+    "overlay_passed": true,
+    "adapter_count": 8,
+    "stages": [
+      "octagons-verified",
+      "bitwise-offsm-verified",
+      "inout-sign-verified",
+      "gauges-verified",
+      "gauges-term-verified",
+      "equality-verified",
+      "symbolic-locs-verified",
+      "taint-verified",
+      "multidim-glue-verified"
+    ],
+    "subpatches": {
+      "offsm_inout_v14": [
+        "plugins/eva/src/domains/inout_domain.ml",
+        "plugins/eva/src/values/offsm_value.ml"
+      ],
+      "taint_hooks_v14": [
+        "plugins/eva/src/utils/engine_taint_hooks.ml"
+      ]
+    },
+    "vendored_files": [],
+    "banned_added_hits": [],
+    "adapter_hygiene": {
+      "dropin-integration/eva_plugins/verified_octagon/verified_octagon.ml": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "dummy_identifier": 0
+      },
+      "dropin-integration/eva_plugins/verified_bitwise/verified_bitwise.ml": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "dummy_identifier": 0
+      },
+      "dropin-integration/eva_plugins/verified_gauges/verified_gauges.ml": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "dummy_identifier": 0
+      },
+      "dropin-integration/eva_plugins/verified_termination/verified_termination.ml": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "dummy_identifier": 0
+      },
+      "dropin-integration/eva_plugins/verified_equality/verified_equality.ml": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "dummy_identifier": 0
+      },
+      "dropin-integration/eva_plugins/verified_symbolic_locs/verified_symbolic_locs.ml": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "dummy_identifier": 0
+      },
+      "dropin-integration/eva_plugins/verified_taint/verified_taint.ml": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "dummy_identifier": 0
+      },
+      "dropin-integration/eva_plugins/verified_multidim/verified_multidim.ml": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "dummy_identifier": 0
+      }
+    },
+    "core_hygiene": {
+      "Octagons_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Bitwise_offsm_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Inout_sign_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Gauges_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Gauges_term_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Equality_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Symbolic_locs_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Taint_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Multidim_glue_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      }
+    },
+    "errors": []
+  },
+  "saveload_check": {
+    "passed": true,
+    "suite": "tests/saveload",
+    "total": 23,
+    "identical": 23,
+    "soundness_fix": 0,
+    "precision": 0,
+    "known_unattributed": 0,
+    "unexpected": 0
+  },
+  "benchmark_metadata": null,
+  "fork_assessment": {
+    "passed": true,
+    "fork_branch": "wire/s2-eva-domains-v14",
+    "fork_commit": "2adc0e49c9",
+    "source_commit": "1434a3c",
+    "manifest_digest": "23c6b5bd8920d34dfabdd1c9af11c7344c27fc08704420d66b05100b616b9e66",
+    "builtin_domains_registered": "8/8",
+    "eva_domains_and_engine": {
+      "track1": "90/90",
+      "passed": true
+    },
+    "simultaneous_fullstack": {
+      "passed": true,
+      "crashes": 0
+    },
+    "eva_tail_v10": {
+      "passed": true,
+      "crashes": 0
+    },
+    "upstream_ptests": {
+      "suites": 72,
+      "total_cases": 3317,
+      "identical_cases": 3045,
+      "classified_soundness_fixes": 129,
+      "classified_precision_diffs": 113,
+      "known_unattributed_diffs": 30,
+      "unexpected_diffs": 0,
+      "seconds": 143.1
+    },
+    "ptests_unexpected_diffs": 0,
+    "note": "All 72 upstream ptests suites (3,317 cases) and all verified-* Eva domain harnesses pass with 0 crashes and 0 unexpected diffs; pre-existing Layer 17 commit 637f011b42 omitted timeout/regex check kinds in verified/tests/v6/check_v6_ksa.py."
+  },
+  "liveness_results": {
+    "wiring_audit_fixtures_passed": true,
+    "blocking_flags_on_promoted_ops": 0,
+    "flagged_sites_total": 0,
+    "ratchet_regressions": 0,
+    "ratchet_waived": 0,
+    "stages_stale": [],
+    "s2_promoted_ops": 74,
+    "s2_promoted_a1": 9,
+    "s2_promoted_a2": 65,
+    "s2_remaining_class_b": 0,
+    "tier3_kept_in_class_b": [],
+    "repo_classes": {
+      "A1": 400,
+      "A2": 224,
+      "B": 178,
+      "C": 1408,
+      "D": 0,
+      "unmeasured": 140
+    },
+    "repo_class_a_total": 624,
+    "per_stage": {
+      "octagons-verified": {
+        "A1": 0,
+        "A2": 33,
+        "B": 0,
+        "C": 2,
+        "D": 0,
+        "unmeasured": 5
+      },
+      "bitwise-offsm-verified": {
+        "A1": 8,
+        "A2": 29,
+        "B": 0,
+        "C": 10,
+        "D": 0,
+        "unmeasured": 8
+      },
+      "inout-sign-verified": {
+        "A1": 8,
+        "A2": 26,
+        "B": 0,
+        "C": 4,
+        "D": 0,
+        "unmeasured": 4
+      },
+      "gauges-verified": {
+        "A1": 0,
+        "A2": 22,
+        "B": 0,
+        "C": 6,
+        "D": 0,
+        "unmeasured": 7
+      },
+      "gauges-term-verified": {
+        "A1": 0,
+        "A2": 14,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "equality-verified": {
+        "A1": 0,
+        "A2": 25,
+        "B": 0,
+        "C": 4,
+        "D": 0,
+        "unmeasured": 4
+      },
+      "symbolic-locs-verified": {
+        "A1": 0,
+        "A2": 27,
+        "B": 0,
+        "C": 3,
+        "D": 0,
+        "unmeasured": 4
+      },
+      "taint-verified": {
+        "A1": 2,
+        "A2": 23,
+        "B": 0,
+        "C": 11,
+        "D": 0,
+        "unmeasured": 6
+      },
+      "multidim-glue-verified": {
+        "A1": 0,
+        "A2": 25,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "unmeasured": 3
+      }
+    }
+  }
+}

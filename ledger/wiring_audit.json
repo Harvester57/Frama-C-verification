@@ -1,7 +1,7 @@
 {
  "fork_checkout": {
-  "commit": "fa71451b08c1d36cac286d6db3ee22bc1e15e74b",
-  "origin_verified_main": "637f011b42d168e50cd15733525d1e9f6ebe0358",
+  "commit": "2adc0e49c91bc04c3790cbe1c9f3ca81af486f2b",
+  "origin_verified_main": "ae602b1b289e6985542e48c0c4dc2e0b7ab755b0",
   "tracked_changes": 0
  },
  "functions": [
@@ -6536,13 +6536,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_taint.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "interpret_taint_logic"
+     "value": "eval_taint_pred"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_eval_taint_pred_hc",
@@ -6551,14 +6551,16 @@
    "references": 1
   },
   {
-   "call_sites": 0,
+   "call_sites": 1,
    "callee": "Frama_c_verified_engine_cores.Taint_core_rocq.api_join_auto_target",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_taint.ml",
      "references": 1,
-     "sites": 0,
-     "value": "auto_taint_target"
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "join_auto_target"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -6576,13 +6578,13 @@
     {
      "file": "plugins/eva/src/utils/engine_taint_hooks.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "extend_bases"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_memexec_extend_bases",
@@ -6597,13 +6599,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_taint.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "interpret_taint_extension"
+     "value": "acsl_taint_direct"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_mt_acsl_taint_hc",
@@ -6618,13 +6620,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_taint.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "_"
+     "value": "all_assumes_ints"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_mt_all_assumes",
@@ -7132,13 +7134,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_taint.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "interpret_taint_logic"
+     "value": "reduce_taint_pred"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_reduce_taint_pred_hc",
@@ -7195,13 +7197,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_taint.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "zone_of_mz"
+     "value": "tz_add_entry"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tz_add_hc",
@@ -7255,13 +7257,11 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_taint.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
      "sites": 0,
      "value": "zone_of_mz"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_z_bottom",
@@ -7302,13 +7302,11 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_taint.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
      "sites": 0,
      "value": "zone_of_mz"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_z_top",
@@ -7323,13 +7321,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_taint.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 3,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "itvs_of"
+     "value": "add_itv"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "insert_itv",
@@ -7666,13 +7664,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "_"
+     "value": "reduced_binop_finish"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "bw_cexp_reduced_binop_finish",
@@ -7687,13 +7685,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "_"
+     "value": "reduced_binop_prep"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "bw_cexp_reduced_binop_prep",
@@ -7708,13 +7706,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "_"
+     "value": "reduced_cast_plan"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "bw_cexp_reduced_cast_finish",
@@ -7729,13 +7727,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "_"
+     "value": "reduced_unop_plan"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "bw_cexp_reduced_unop_plan",
@@ -7750,13 +7748,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "_"
+     "value": "reduced_rewrap_plan"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "bw_cexp_rewrap_integer",
@@ -7807,13 +7805,15 @@
    "references": 1
   },
   {
-   "call_sites": 1,
+   "call_sites": 2,
    "callee": "Frama_c_verified_eva_cores.Bitwise_offsm_rocq.bw_cmp_offsm_or_top",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
      "references": 1,
-     "sites": 0,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
      "value": "compare"
     },
     {
@@ -8030,12 +8030,12 @@
      "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
      "references": 2,
      "results_core": 2,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 2,
-     "value": "fval_to_core"
+     "value": "fval_itv_to_core"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "flt32_of_bits",
@@ -8072,12 +8072,12 @@
      "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
      "references": 2,
      "results_core": 2,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 2,
-     "value": "fval_to_core"
+     "value": "fval_itv_to_core"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "flt64_of_bits",
@@ -8107,13 +8107,15 @@
    "references": 2
   },
   {
-   "call_sites": 0,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Bitwise_offsm_rocq.ps_add",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
      "references": 1,
-     "sites": 0,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
      "value": "add"
     }
    ],
@@ -8192,12 +8194,12 @@
      "file": "plugins/verified_eva_domains/src/verified_equality.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "encode_exp"
+     "value": "encode_cexp_core"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_eq_encode_cexp",
@@ -8213,12 +8215,12 @@
      "file": "plugins/verified_eva_domains/src/verified_equality.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "encode_lval"
+     "value": "encode_clval_core"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_eq_encode_clval",
@@ -8241,13 +8243,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_equality.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "formals_of"
+     "value": "register_deps"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_eq_register_deps_hc",
@@ -8401,33 +8403,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Equality_core_rocq.api_eqd_find_equivalents",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_equality.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "coop_eval"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 2,
-     "sites": 1,
-     "value": "reduce_further"
+     "value": "equivalent_exps"
     }
    ],
-   "callers_with_a_native_result": 2,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_eqd_find_equivalents",
    "module": "Equality_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -8725,57 +8719,25 @@
    "references": 1
   },
   {
-   "call_sites": 5,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Equality_core_rocq.api_eqs_is_empty",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_equality.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
-     "sites": 1,
-     "value": "extract_expr"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-     "references": 1,
-     "results_core": 0,
-     "results_native": 2,
-     "sites": 1,
-     "value": "extract_lval"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-     "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "pretty_state"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 2,
-     "sites": 1,
-     "value": "reduce_further"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-     "references": 1,
-     "results_core": 0,
-     "results_native": 1,
-     "sites": 1,
-     "value": "show_expr"
+     "value": "eqs_is_empty"
     }
    ],
-   "callers_with_a_native_result": 5,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_eqs_is_empty",
    "module": "Equality_core_rocq",
    "not_live_applications": 0,
-   "references": 5
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -8839,25 +8801,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Equality_core_rocq.api_zone_eqb",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 1,
-     "sites": 2,
-     "value": "equal"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "zone_fast_eq"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_zone_eqb",
    "module": "Equality_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -8866,13 +8828,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_equality.ml",
      "references": 1,
-     "results_core": 2,
-     "results_native": 6,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "hash_sym"
+     "value": "hash_binop"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "binop_tag",
@@ -8887,13 +8849,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_equality.ml",
      "references": 1,
-     "results_core": 2,
-     "results_native": 6,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "hash_sym"
+     "value": "hash_unop"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "unop_tag",
@@ -9207,12 +9169,12 @@
      "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "gval_of_v"
+     "value": "make_gval_checked"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_gauges_gv_make_checked",
@@ -9613,57 +9575,33 @@
    "references": 1
   },
   {
-   "call_sites": 6,
+   "call_sites": 2,
    "callee": "Frama_c_verified_eva_cores.Gauges_core_rocq.api_state_loops",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "pp_state"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-     "references": 2,
-     "results_core": 1,
-     "results_native": 1,
-     "sites": 2,
-     "value": "observe_assign_reduction"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-     "references": 1,
-     "results_core": 0,
-     "results_native": 1,
-     "sites": 1,
-     "value": "observe_back_edge"
+     "value": "state_loops_of"
     },
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 3,
+     "results_native": 0,
      "sites": 1,
-     "value": "record_var_aff"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 1,
-     "sites": 1,
-     "value": "term_gstate_ext_of"
+     "value": "gauges_state_loops"
     }
    ],
-   "callers_with_a_native_result": 5,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_state_loops",
    "module": "Gauges_core_rocq",
    "not_live_applications": 0,
-   "references": 6
+   "references": 2
   },
   {
    "call_sites": 1,
@@ -9932,13 +9870,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
      "references": 2,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 2,
-     "value": "run_termination_pass"
+     "value": "classify_and_join_loop"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_classify_loop",
@@ -9953,13 +9891,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "run_termination_pass"
+     "value": "emit_loop_variant"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_emit_loop_variant",
@@ -9974,13 +9912,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "run_termination_pass"
+     "value": "eval_function_verdict"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_eval_function",
@@ -9989,33 +9927,25 @@
    "references": 1
   },
   {
-   "call_sites": 3,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Gauges_term_core_rocq.api_term_extract_iter_bound",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-     "references": 2,
-     "results_core": 1,
-     "results_native": 1,
-     "sites": 2,
-     "value": "observe_assign_reduction"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_termination.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "observe_back_edge"
+     "value": "extract_iter_bound"
     }
    ],
-   "callers_with_a_native_result": 2,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_extract_iter_bound",
    "module": "Gauges_term_core_rocq",
    "not_live_applications": 0,
-   "references": 3
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -10024,13 +9954,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "observe_back_edge"
+     "value": "extract_loop_bound"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_extract_loop_bound",
@@ -10039,19 +9969,27 @@
    "references": 1
   },
   {
-   "call_sites": 1,
+   "call_sites": 2,
    "callee": "Frama_c_verified_eva_cores.Gauges_term_core_rocq.api_term_join_verdict",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 1,
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "run_termination_pass"
+     "value": "classify_and_join_loop"
+    },
+    {
+     "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "join_verdict"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_join_verdict",
@@ -10060,67 +9998,67 @@
    "references": 2
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Gauges_term_core_rocq.api_term_merge_bound",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 1,
-     "sites": 2,
-     "value": "observe_back_edge"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "merge_term_bound"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_merge_bound",
    "module": "Gauges_term_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Gauges_term_core_rocq.api_term_verdict_bound",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-     "references": 3,
-     "results_core": 0,
-     "results_native": 1,
-     "sites": 2,
-     "value": "run_termination_pass"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "verdict_bound"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_verdict_bound",
    "module": "Gauges_term_core_rocq",
    "not_live_applications": 0,
-   "references": 3
+   "references": 1
   },
   {
-   "call_sites": 3,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Gauges_term_core_rocq.api_term_verdict_is_terminates",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-     "references": 4,
-     "results_core": 0,
-     "results_native": 1,
-     "sites": 3,
-     "value": "run_termination_pass"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "verdict_is_terminates"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_verdict_is_terminates",
    "module": "Gauges_term_core_rocq",
    "not_live_applications": 0,
-   "references": 4
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -10129,13 +10067,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "run_termination_pass"
+     "value": "analyze_term_wto"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_wto_heads",
@@ -10150,13 +10088,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "run_termination_pass"
+     "value": "analyze_term_wto"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_wto_is_well_formed",
@@ -10171,13 +10109,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_termination.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "run_termination_pass"
+     "value": "compute_wto_max_steps"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_term_wto_max_steps",
@@ -11288,10 +11226,10 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_multidim.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "_"
+     "value": "join"
     },
     {
      "file": "plugins/verified_eva_domains/src/verified_multidim.ml",
@@ -11299,10 +11237,10 @@
      "results_core": 1,
      "results_native": 0,
      "sites": 1,
-     "value": "join"
+     "value": "join_states_with_oracles"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_glue_cm_join_fast_hc",
@@ -11359,8 +11297,6 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_multidim.ml",
      "references": 2,
-     "results_core": 0,
-     "results_native": 1,
      "sites": 0,
      "value": "_"
     },
@@ -11383,7 +11319,7 @@
      "value": "top"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_glue_cm_top",
@@ -11741,12 +11677,12 @@
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 6,
+     "results_native": 0,
      "sites": 1,
-     "value": "extract_expr"
+     "value": "eval_oct_cexp"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_oct_eval_cexp",
@@ -11761,13 +11697,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "update"
+     "value": "add_oct_constraint"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_oct_ext_add_rel_hc",
@@ -11983,13 +11919,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "update"
+     "value": "set_lval_interval"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_oct_ext_set_interval_hc",
@@ -12071,13 +12007,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "update"
+     "value": "add_binop_octagons"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_oct_make_octagons",
@@ -12093,12 +12029,12 @@
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 4,
+     "results_native": 0,
      "sites": 1,
-     "value": "reduce_further"
+     "value": "related_diamonds"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_oct_related_diamonds",
@@ -12126,25 +12062,25 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Octagons_core_rocq.api_omz_of_list_hc",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
-     "references": 2,
-     "results_core": 0,
-     "results_native": 1,
-     "sites": 2,
-     "value": "mzone_of"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "omz_of_entries"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_omz_of_list_hc",
    "module": "Octagons_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 2,
@@ -12152,14 +12088,22 @@
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
-     "references": 2,
-     "results_core": 2,
-     "results_native": 3,
-     "sites": 2,
-     "value": "offset_to_coeff"
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "ov_add_byte_offset"
+    },
+    {
+     "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "ov_add_scaled_offset"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_add",
@@ -12189,33 +12133,33 @@
    "references": 1
   },
   {
-   "call_sites": 5,
+   "call_sites": 3,
    "callee": "Frama_c_verified_eva_cores.Octagons_core_rocq.api_ov_is_top",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
-     "references": 2,
+     "references": 1,
      "results_core": 1,
-     "results_native": 1,
-     "sites": 2,
-     "value": "pp_state"
+     "results_native": 0,
+     "sites": 1,
+     "value": "is_non_top_ov"
     },
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
-     "references": 3,
+     "references": 2,
      "results_core": 1,
-     "results_native": 4,
-     "sites": 3,
-     "value": "reduce_further"
+     "results_native": 0,
+     "sites": 2,
+     "value": "reduce_diamond"
     }
    ],
-   "callers_with_a_native_result": 2,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_is_top",
    "module": "Octagons_core_rocq",
    "not_live_applications": 0,
-   "references": 5
+   "references": 3
   },
   {
    "call_sites": 1,
@@ -12225,12 +12169,12 @@
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 4,
+     "results_native": 0,
      "sites": 1,
-     "value": "reduce_further"
+     "value": "reduce_diamond"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_narrow",
@@ -12245,13 +12189,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 2,
-     "results_native": 3,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "offset_to_coeff"
+     "value": "ov_add_scaled_offset"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_scale_int",
@@ -12266,21 +12210,21 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 3,
-     "results_native": 5,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "oct_val_of_ival"
+     "value": "ov_add_byte_offset"
     },
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
      "results_core": 2,
-     "results_native": 3,
+     "results_native": 0,
      "sites": 1,
-     "value": "offset_to_coeff"
+     "value": "ov_of_int_bounds"
     }
    ],
-   "callers_with_a_native_result": 2,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_singleton_int",
@@ -12296,12 +12240,12 @@
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 2,
      "results_core": 1,
-     "results_native": 4,
+     "results_native": 0,
      "sites": 2,
-     "value": "reduce_further"
+     "value": "reduce_diamond"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_sub",
@@ -12317,12 +12261,12 @@
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 2,
      "results_core": 1,
-     "results_native": 4,
+     "results_native": 0,
      "sites": 2,
-     "value": "reduce_further"
+     "value": "reduce_diamond"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_top",
@@ -12337,13 +12281,11 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 3,
-     "results_native": 5,
      "sites": 0,
      "value": "oct_val_of_ival"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_top_int",
@@ -12364,13 +12306,11 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 2,
-     "results_native": 3,
      "sites": 0,
      "value": "offset_to_coeff"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_zero_int",
@@ -12386,12 +12326,12 @@
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "base_set_of_core"
+     "value": "base_set_of_pset"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ps_elements",
@@ -12406,13 +12346,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "pset_of_bases"
+     "value": "pset_of_bases_uncached"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ps_of_list_hc",
@@ -12427,13 +12367,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 2,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 2,
-     "value": "update"
+     "value": "add_oct_constraint"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_vdeps_list_find",
@@ -12448,13 +12388,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 3,
-     "results_native": 5,
+     "results_core": 2,
+     "results_native": 0,
      "sites": 1,
-     "value": "oct_val_of_ival"
+     "value": "ov_of_int_bounds"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "make_or_bottom",
@@ -12469,13 +12409,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "update"
+     "value": "cexp_var_kind"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "oct_cexp_typ",
@@ -12490,21 +12430,21 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "proj_cexp"
+     "value": "cexp_var_kind"
     },
     {
      "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "update"
+     "value": "project_ov_of_ctyp"
     }
    ],
-   "callers_with_a_native_result": 2,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "oct_ctyp_kind",
@@ -12601,13 +12541,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "entries"
+     "value": "make_val_entry"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_entry",
@@ -12706,13 +12646,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "entries"
+     "value": "is_interesting_exp"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_interesting_exp",
@@ -12832,13 +12772,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "entries"
+     "value": "lower_cexp_tagged"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_lower_cexp_tagged",
@@ -12966,13 +12906,13 @@
     {
      "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "entries"
+     "value": "sym_expr_eq"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_sym_expr_eqb",
@@ -13146,7 +13086,7 @@
    "references": 1
   },
   {
-   "call_sites": 0,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Symbolic_locs_core_rocq.aval_eqb",
    "callers": [
     {
@@ -13154,8 +13094,8 @@
      "references": 1,
      "results_core": 1,
      "results_native": 0,
-     "sites": 0,
-     "value": "bkt_val_eq"
+     "sites": 1,
+     "value": "aval_eq"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -13217,44 +13157,28 @@
    "references": 1
   },
   {
-   "call_sites": 3,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Symbolic_locs_core_rocq.sym_expr_hash",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "hash_bkt"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
-     "references": 1,
-     "results_core": 0,
-     "results_native": 1,
-     "sites": 1,
-     "value": "hash_val_bkt"
-    },
-    {
-     "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
-     "references": 1,
-     "results_core": 0,
-     "results_native": 1,
-     "sites": 1,
-     "value": "hash_zone_bkt"
+     "value": "hash_sym_expr"
     }
    ],
-   "callers_with_a_native_result": 3,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "sym_expr_hash",
    "module": "Symbolic_locs_core_rocq",
    "not_live_applications": 0,
-   "references": 3
+   "references": 1
   },
   {
-   "call_sites": 0,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_cores.Symbolic_locs_core_rocq.zone_eqb",
    "callers": [
     {
@@ -13262,8 +13186,8 @@
      "references": 1,
      "results_core": 1,
      "results_native": 0,
-     "sites": 0,
-     "value": "bkt_zone_eq"
+     "sites": 1,
+     "value": "zone_eq"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -16316,8 +16240,8 @@
     {
      "file": "plugins/eva/src/values/offsm_value.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 3,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "read_bit"
     },
@@ -16332,13 +16256,13 @@
     {
      "file": "plugins/eva/src/values/offsm_value.ml",
      "references": 1,
-     "results_core": 2,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "signed_default"
     }
    ],
-   "callers_with_a_native_result": 2,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_inject",
@@ -16353,13 +16277,13 @@
     {
      "file": "plugins/eva/src/values/offsm_value.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 3,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "read_bit"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ov_read_bit",
@@ -16374,10 +16298,10 @@
     {
      "file": "plugins/eva/src/values/offsm_value.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "offsm_list_to_bw"
+     "value": "offsm_range_to_bw"
     },
     {
      "file": "plugins/eva/src/values/offsm_value.ml",
@@ -16388,7 +16312,7 @@
      "value": "restrict_range"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "mk_norm_slice",
@@ -16445,13 +16369,13 @@
     {
      "file": "plugins/eva/src/values/offsm_value.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "map2"
+     "value": "bw_om_size"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "om_size",
@@ -16466,13 +16390,13 @@
     {
      "file": "plugins/eva/src/values/offsm_value.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 4,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "map2"
+     "value": "checked_aligned_size"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "ov_map2",
@@ -16508,13 +16432,13 @@
     {
      "file": "plugins/eva/src/values/offsm_value.ml",
      "references": 1,
-     "results_core": 2,
-     "results_native": 1,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "signed_default"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "ov_signed_default",
@@ -16613,13 +16537,13 @@
     {
      "file": "plugins/eva/src/values/offsm_value.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 3,
+     "results_core": 1,
+     "results_native": 0,
      "sites": 1,
-     "value": "bw_vou_for_slice"
+     "value": "is_bw_vou_isotropic"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "vou_is_isotropic",
@@ -16782,12 +16706,12 @@
      "file": "plugins/eva/src/domains/inout_domain.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 2,
+     "results_native": 0,
      "sites": 1,
-     "value": "enc_intervals"
+     "value": "add_itv_pair"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "insert_itv",
@@ -16803,12 +16727,12 @@
      "file": "plugins/eva/src/domains/inout_domain.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 2,
+     "results_native": 0,
      "sites": 1,
-     "value": "enc_intervals"
+     "value": "enc_finite_intervals"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "itv_of_list",
@@ -24347,7 +24271,7 @@
   "typed_trees_read": 1033,
   "unreadable": []
  },
- "manifest_digest": "0541079aee6bad0674f214a12b97c69a21d259a34501ae0cdf13b44577ddfed2",
+ "manifest_digest": "23c6b5bd8920d34dfabdd1c9af11c7344c27fc08704420d66b05100b616b9e66",
  "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
  "rules": {
   "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -24368,8 +24292,8 @@
  "sites": [],
  "taken_on": "2026-12-17",
  "totals": {
-  "call_sites": 1231,
-  "extracted_functions_applied": 1022,
+  "call_sites": 1216,
+  "extracted_functions_applied": 1026,
   "extracted_values_named": 1110,
   "flagged_sites": 0,
   "flagged_sites_by_rule": {
@@ -24389,10 +24313,10 @@
   },
   "functions_with_a_flagged_site": 0,
   "functions_with_every_site_flagged_not_live": 0,
-  "references": 1395,
-  "values_calling_an_extracted_function": 942,
-  "values_returning_only_core_results": 650,
-  "values_with_a_native_result": 292
+  "references": 1372,
+  "values_calling_an_extracted_function": 969,
+  "values_returning_only_core_results": 718,
+  "values_with_a_native_result": 251
  },
  "upstream_base_commit": "861727a35658592cf297e731a8f58af522c839fd",
  "values_calling_a_core": [
@@ -24727,21 +24651,32 @@
    "value": "pretty"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/eva/src/domains/inout_domain.ml",
    "has_try": false,
    "line": 136,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 2,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "enc_intervals"
+   "value": "add_itv_pair"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/domains/inout_domain.ml",
    "has_try": false,
-   "line": 198,
+   "line": 138,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "enc_finite_intervals"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/eva/src/domains/inout_domain.ml",
+   "has_try": false,
+   "line": 196,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -24752,7 +24687,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/domains/inout_domain.ml",
    "has_try": false,
-   "line": 205,
+   "line": 203,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -24763,7 +24698,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/domains/inout_domain.ml",
    "has_try": false,
-   "line": 217,
+   "line": 215,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -24774,7 +24709,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/domains/inout_domain.ml",
    "has_try": false,
-   "line": 237,
+   "line": 235,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -24785,7 +24720,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/domains/inout_domain.ml",
    "has_try": false,
-   "line": 246,
+   "line": 244,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -24796,7 +24731,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/domains/inout_domain.ml",
    "has_try": false,
-   "line": 309,
+   "line": 307,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -24807,7 +24742,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/domains/inout_domain.ml",
    "has_try": false,
-   "line": 331,
+   "line": 329,
    "origin": "patched",
    "results_core": 0,
    "results_native": 1,
@@ -24818,7 +24753,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/domains/inout_domain.ml",
    "has_try": false,
-   "line": 482,
+   "line": 480,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -25170,10 +25105,10 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/engine_taint_hooks.ml",
    "has_try": false,
-   "line": 44,
+   "line": 52,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "extend_bases"
   },
@@ -25181,7 +25116,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/engine_taint_hooks.ml",
    "has_try": false,
-   "line": 58,
+   "line": 60,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -26272,19 +26207,19 @@
    "has_try": false,
    "line": 125,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 3,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "bw_vou_for_slice"
+   "value": "is_bw_vou_isotropic"
   },
   {
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 138,
+   "line": 146,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 3,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "read_bit"
   },
@@ -26292,7 +26227,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 221,
+   "line": 226,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -26303,29 +26238,40 @@
    "core_calls": 1,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 229,
+   "line": 234,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "offsm_list_to_bw"
+   "value": "offsm_range_to_bw"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/eva/src/values/offsm_value.ml",
+   "has_try": false,
+   "line": 263,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "bw_om_size"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/eva/src/values/offsm_value.ml",
+   "has_try": false,
+   "line": 266,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "checked_aligned_size"
   },
   {
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 258,
-   "origin": "patched",
-   "results_core": 0,
-   "results_native": 4,
-   "results_neutral": 0,
-   "value": "map2"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/eva/src/values/offsm_value.ml",
-   "has_try": false,
-   "line": 370,
+   "line": 380,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -26336,10 +26282,10 @@
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 381,
+   "line": 400,
    "origin": "patched",
-   "results_core": 2,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "signed_default"
   },
@@ -26889,15 +26835,15 @@
    "line": 47,
    "origin": "added",
    "results_core": 2,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "fval_to_core"
+   "value": "fval_itv_to_core"
   },
   {
    "core_calls": 4,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 59,
+   "line": 61,
    "origin": "added",
    "results_core": 1,
    "results_native": 1,
@@ -26908,7 +26854,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 174,
+   "line": 176,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -26919,7 +26865,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 175,
+   "line": 177,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -26930,7 +26876,18 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 225,
+   "line": 204,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "add"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
+   "has_try": false,
+   "line": 227,
    "origin": "added",
    "results_core": 1,
    "results_native": 3,
@@ -26941,7 +26898,18 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 251,
+   "line": 252,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "compare"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
+   "has_try": false,
+   "line": 253,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -26952,7 +26920,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 252,
+   "line": 254,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -26963,7 +26931,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 260,
+   "line": 262,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -26974,7 +26942,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 263,
+   "line": 265,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -26985,7 +26953,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 264,
+   "line": 266,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -26996,7 +26964,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": true,
-   "line": 266,
+   "line": 268,
    "origin": "added",
    "results_core": 2,
    "results_native": 0,
@@ -27007,7 +26975,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 277,
+   "line": 279,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27018,7 +26986,7 @@
    "core_calls": 3,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 279,
+   "line": 281,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27029,7 +26997,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 283,
+   "line": 285,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27037,21 +27005,65 @@
    "value": "forward_cast"
   },
   {
-   "core_calls": 5,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 296,
+   "line": 298,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "_"
+   "value": "reduced_unop_plan"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 393,
+   "line": 303,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "reduced_binop_prep"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
+   "has_try": false,
+   "line": 306,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "reduced_binop_finish"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
+   "has_try": false,
+   "line": 309,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "reduced_rewrap_plan"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
+   "has_try": false,
+   "line": 313,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "reduced_cast_plan"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
+   "has_try": false,
+   "line": 409,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27062,7 +27074,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 396,
+   "line": 412,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27073,7 +27085,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 397,
+   "line": 413,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27084,7 +27096,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 430,
+   "line": 446,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27095,7 +27107,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 433,
+   "line": 449,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27106,7 +27118,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 436,
+   "line": 452,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27117,7 +27129,7 @@
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 453,
+   "line": 469,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27128,7 +27140,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 465,
+   "line": 481,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27139,7 +27151,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 469,
+   "line": 485,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27150,7 +27162,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_bitwise.ml",
    "has_try": false,
-   "line": 476,
+   "line": 492,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27158,21 +27170,32 @@
    "value": "logic_assign"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
    "line": 60,
    "origin": "added",
-   "results_core": 2,
-   "results_native": 6,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "hash_sym"
+   "value": "hash_unop"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 73,
+   "line": 61,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "hash_binop"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
+   "has_try": false,
+   "line": 76,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27183,29 +27206,18 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 102,
+   "line": 103,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "equal"
+   "value": "zone_fast_eq"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 144,
-   "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "equal"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-   "has_try": false,
-   "line": 155,
+   "line": 160,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27213,10 +27225,43 @@
    "value": "hooks"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 225,
+   "line": 167,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "register_deps"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
+   "has_try": false,
+   "line": 232,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "eqs_is_empty"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
+   "has_try": false,
+   "line": 234,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "equivalent_exps"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
+   "has_try": false,
+   "line": 237,
    "origin": "added",
    "results_core": 1,
    "results_native": 1,
@@ -27227,7 +27272,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 255,
+   "line": 267,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27237,30 +27282,30 @@
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-   "has_try": true,
-   "line": 331,
+   "has_try": false,
+   "line": 351,
    "origin": "added",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "encode_exp"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-   "has_try": true,
-   "line": 335,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "encode_lval"
+   "value": "encode_cexp_core"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 365,
+   "line": 354,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "encode_clval_core"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
+   "has_try": false,
+   "line": 389,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27271,7 +27316,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 367,
+   "line": 391,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27282,7 +27327,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 368,
+   "line": 392,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27293,7 +27338,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 369,
+   "line": 393,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27304,51 +27349,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 388,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "coop_eval"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-   "has_try": false,
-   "line": 394,
-   "origin": "added",
-   "results_core": 0,
-   "results_native": 2,
-   "results_neutral": 0,
-   "value": "extract_expr"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-   "has_try": false,
-   "line": 397,
-   "origin": "added",
-   "results_core": 0,
-   "results_native": 2,
-   "results_neutral": 0,
-   "value": "extract_lval"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-   "has_try": false,
-   "line": 400,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 2,
-   "results_neutral": 0,
-   "value": "reduce_further"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-   "has_try": false,
-   "line": 404,
+   "line": 428,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27359,7 +27360,7 @@
    "core_calls": 5,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 418,
+   "line": 442,
    "origin": "added",
    "results_core": 3,
    "results_native": 0,
@@ -27370,18 +27371,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 433,
-   "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "formals_of"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_equality.ml",
-   "has_try": false,
-   "line": 445,
+   "line": 469,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27392,7 +27382,7 @@
    "core_calls": 4,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 465,
+   "line": 489,
    "origin": "added",
    "results_core": 2,
    "results_native": 0,
@@ -27403,7 +27393,7 @@
    "core_calls": 4,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 480,
+   "line": 504,
    "origin": "added",
    "results_core": 2,
    "results_native": 0,
@@ -27411,10 +27401,10 @@
    "value": "finalize_call"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 488,
+   "line": 512,
    "origin": "added",
    "results_core": 0,
    "results_native": 1,
@@ -27425,7 +27415,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 494,
+   "line": 518,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27436,7 +27426,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 495,
+   "line": 519,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27447,7 +27437,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_equality.ml",
    "has_try": false,
-   "line": 499,
+   "line": 523,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27501,19 +27491,19 @@
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
-   "has_try": true,
-   "line": 136,
+   "has_try": false,
+   "line": 141,
    "origin": "added",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "gval_of_v"
+   "value": "make_gval_checked"
   },
   {
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 147,
+   "line": 152,
    "origin": "added",
    "results_core": 2,
    "results_native": 0,
@@ -27524,7 +27514,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 168,
+   "line": 173,
    "origin": "added",
    "results_core": 3,
    "results_native": 0,
@@ -27535,7 +27525,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 174,
+   "line": 179,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27546,7 +27536,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 219,
+   "line": 224,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27554,10 +27544,21 @@
    "value": "equal_iter"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 260,
+   "line": 265,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "state_loops_of"
+  },
+  {
+   "core_calls": 2,
+   "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
+   "has_try": false,
+   "line": 268,
    "origin": "added",
    "results_core": 1,
    "results_native": 1,
@@ -27568,7 +27569,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 309,
+   "line": 317,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27579,7 +27580,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 312,
+   "line": 320,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27590,7 +27591,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 313,
+   "line": 321,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27601,7 +27602,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 317,
+   "line": 325,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27612,7 +27613,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 325,
+   "line": 333,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27623,7 +27624,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 326,
+   "line": 334,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27634,7 +27635,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 330,
+   "line": 338,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27645,7 +27646,7 @@
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": true,
-   "line": 335,
+   "line": 343,
    "origin": "added",
    "results_core": 2,
    "results_native": 0,
@@ -27656,7 +27657,7 @@
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": true,
-   "line": 341,
+   "line": 349,
    "origin": "added",
    "results_core": 3,
    "results_native": 0,
@@ -27667,7 +27668,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 355,
+   "line": 363,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27678,7 +27679,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 379,
+   "line": 387,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27689,7 +27690,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 388,
+   "line": 396,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27700,7 +27701,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 393,
+   "line": 401,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27711,7 +27712,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_gauges.ml",
    "has_try": false,
-   "line": 415,
+   "line": 423,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -27986,29 +27987,29 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_multidim.ml",
    "has_try": false,
-   "line": 484,
+   "line": 483,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "_"
+   "value": "join_states_with_oracles"
   },
   {
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 60,
+   "line": 62,
    "origin": "added",
-   "results_core": 3,
-   "results_native": 5,
+   "results_core": 2,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "oct_val_of_ival"
+   "value": "ov_of_int_bounds"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 114,
+   "line": 118,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28019,7 +28020,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 115,
+   "line": 119,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28030,7 +28031,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 116,
+   "line": 120,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28041,7 +28042,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 136,
+   "line": 140,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28049,32 +28050,43 @@
    "value": "hooks"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 144,
+   "line": 148,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "mzone_of"
+   "value": "omz_of_entries"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 154,
+   "line": 160,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "pset_of_bases"
+   "value": "pset_of_bases_uncached"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 177,
+   "line": 184,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "is_non_top_ov"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
+   "has_try": false,
+   "line": 186,
    "origin": "added",
    "results_core": 1,
    "results_native": 1,
@@ -28082,43 +28094,54 @@
    "value": "pp_state"
   },
   {
-   "core_calls": 4,
-   "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
-   "has_try": true,
-   "line": 201,
-   "origin": "added",
-   "results_core": 2,
-   "results_native": 3,
-   "results_neutral": 0,
-   "value": "offset_to_coeff"
-  },
-  {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 222,
-   "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "proj_cexp"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
-   "has_try": false,
-   "line": 261,
+   "line": 210,
    "origin": "added",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "base_set_of_core"
+   "value": "project_ov_of_ctyp"
+  },
+  {
+   "core_calls": 2,
+   "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
+   "has_try": false,
+   "line": 212,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ov_add_byte_offset"
+  },
+  {
+   "core_calls": 2,
+   "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
+   "has_try": false,
+   "line": 213,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ov_add_scaled_offset"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 292,
+   "line": 281,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "base_set_of_pset"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
+   "has_try": false,
+   "line": 313,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28129,7 +28152,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 294,
+   "line": 315,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28140,7 +28163,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 295,
+   "line": 316,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28151,7 +28174,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 296,
+   "line": 317,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28162,29 +28185,40 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 314,
+   "line": 346,
    "origin": "added",
    "results_core": 1,
-   "results_native": 6,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "extract_expr"
+   "value": "eval_oct_cexp"
   },
   {
-   "core_calls": 9,
+   "core_calls": 7,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
-   "has_try": true,
-   "line": 332,
+   "has_try": false,
+   "line": 359,
    "origin": "added",
    "results_core": 1,
-   "results_native": 4,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "reduce_further"
+   "value": "reduce_diamond"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 354,
+   "line": 364,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "related_diamonds"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
+   "has_try": false,
+   "line": 387,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28195,7 +28229,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 356,
+   "line": 389,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28203,21 +28237,54 @@
    "value": "kill_varinfos"
   },
   {
-   "core_calls": 7,
+   "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
-   "has_try": true,
-   "line": 359,
+   "has_try": false,
+   "line": 392,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "update"
+   "value": "cexp_var_kind"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
+   "has_try": false,
+   "line": 394,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "set_lval_interval"
+  },
+  {
+   "core_calls": 3,
+   "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
+   "has_try": false,
+   "line": 397,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "add_oct_constraint"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
+   "has_try": false,
+   "line": 406,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "add_binop_octagons"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": true,
-   "line": 385,
+   "line": 431,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28228,7 +28295,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 417,
+   "line": 463,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28239,7 +28306,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 428,
+   "line": 474,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28250,7 +28317,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 431,
+   "line": 477,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28261,7 +28328,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 434,
+   "line": 480,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28272,7 +28339,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_octagon.ml",
    "has_try": false,
-   "line": 439,
+   "line": 485,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28618,7 +28685,7 @@
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "bkt_val_eq"
+   "value": "aval_eq"
   },
   {
    "core_calls": 1,
@@ -28629,7 +28696,7 @@
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "bkt_zone_eq"
+   "value": "zone_eq"
   },
   {
    "core_calls": 1,
@@ -28640,29 +28707,29 @@
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
+   "value": "bkt_val_eq"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
+   "has_try": false,
+   "line": 22,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "bkt_zone_eq"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
+   "has_try": false,
+   "line": 23,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
    "value": "bkt_bmap_eq"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
-   "has_try": false,
-   "line": 28,
-   "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "hash_val_bkt"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
-   "has_try": false,
-   "line": 29,
-   "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "hash_zone_bkt"
   },
   {
    "core_calls": 1,
@@ -28670,16 +28737,16 @@
    "has_try": false,
    "line": 30,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "hash_bkt"
+   "value": "hash_sym_expr"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 147,
+   "line": 150,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28690,7 +28757,7 @@
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 222,
+   "line": 225,
    "origin": "added",
    "results_core": 3,
    "results_native": 0,
@@ -28701,7 +28768,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 267,
+   "line": 270,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28709,70 +28776,48 @@
    "value": "pretty"
   },
   {
-   "core_calls": 4,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 282,
+   "line": 285,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "entries"
+   "value": "lower_cexp_tagged"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 337,
+   "line": 286,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "is_included"
+   "value": "sym_expr_eq"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 338,
+   "line": 287,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "join"
+   "value": "is_interesting_exp"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 339,
+   "line": 288,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "widen"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
-   "has_try": false,
-   "line": 340,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "narrow"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
-   "has_try": false,
-   "line": 344,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "query_key"
+   "value": "make_val_entry"
   },
   {
    "core_calls": 1,
@@ -28783,7 +28828,18 @@
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "extract_expr"
+   "value": "is_included"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
+   "has_try": false,
+   "line": 346,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "join"
   },
   {
    "core_calls": 1,
@@ -28794,13 +28850,57 @@
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
+   "value": "widen"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
+   "has_try": false,
+   "line": 348,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "narrow"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
+   "has_try": false,
+   "line": 352,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "query_key"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
+   "has_try": false,
+   "line": 353,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "extract_expr"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
+   "has_try": false,
+   "line": 355,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
    "value": "extract_lval"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 349,
+   "line": 357,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28811,7 +28911,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 350,
+   "line": 358,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28822,7 +28922,7 @@
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 352,
+   "line": 360,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28833,7 +28933,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 371,
+   "line": 379,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28844,7 +28944,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 373,
+   "line": 381,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28855,7 +28955,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 375,
+   "line": 383,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28866,7 +28966,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 376,
+   "line": 384,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28877,7 +28977,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 378,
+   "line": 386,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28888,7 +28988,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 389,
+   "line": 397,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28899,7 +28999,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 390,
+   "line": 398,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28910,7 +29010,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_symbolic_locs.ml",
    "has_try": false,
-   "line": 392,
+   "line": 400,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28923,27 +29023,27 @@
    "has_try": false,
    "line": 94,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 3,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "itvs_of"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_taint.ml",
-   "has_try": true,
-   "line": 105,
-   "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "zone_of_mz"
+   "value": "add_itv"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 117,
+   "line": 107,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "tz_add_entry"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_taint.ml",
+   "has_try": false,
+   "line": 121,
    "origin": "added",
    "results_core": 1,
    "results_native": 1,
@@ -28954,7 +29054,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 160,
+   "line": 164,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -28965,7 +29065,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 170,
+   "line": 174,
    "origin": "added",
    "results_core": 1,
    "results_native": 1,
@@ -28976,34 +29076,12 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 294,
+   "line": 246,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "is_included"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_taint.ml",
-   "has_try": false,
-   "line": 298,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "join"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/verified_eva_domains/src/verified_taint.ml",
-   "has_try": false,
-   "line": 299,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "widen"
+   "value": "join_auto_target"
   },
   {
    "core_calls": 1,
@@ -29014,13 +29092,46 @@
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
+   "value": "is_included"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_taint.ml",
+   "has_try": false,
+   "line": 304,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "join"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_taint.ml",
+   "has_try": false,
+   "line": 305,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "widen"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_taint.ml",
+   "has_try": false,
+   "line": 306,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
    "value": "narrow"
   },
   {
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 310,
+   "line": 316,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29031,7 +29142,7 @@
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 328,
+   "line": 334,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29042,7 +29153,7 @@
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 340,
+   "line": 346,
    "origin": "added",
    "results_core": 2,
    "results_native": 0,
@@ -29053,7 +29164,7 @@
    "core_calls": 3,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 349,
+   "line": 355,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29064,7 +29175,7 @@
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 356,
+   "line": 362,
    "origin": "added",
    "results_core": 1,
    "results_native": 1,
@@ -29075,7 +29186,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 362,
+   "line": 368,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29086,7 +29197,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 380,
+   "line": 386,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29097,7 +29208,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 386,
+   "line": 392,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29108,7 +29219,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 387,
+   "line": 393,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29119,7 +29230,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 388,
+   "line": 394,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29130,7 +29241,7 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 390,
+   "line": 396,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29141,34 +29252,45 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 403,
+   "line": 409,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "_"
+   "value": "all_assumes_ints"
   },
   {
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 453,
+   "line": 460,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "interpret_taint_extension"
+   "value": "acsl_taint_direct"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
-   "line": 478,
+   "line": 493,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "interpret_taint_logic"
+   "value": "eval_taint_pred"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_taint.ml",
+   "has_try": false,
+   "line": 496,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "reduce_taint_pred"
   },
   {
    "core_calls": 1,
@@ -29177,15 +29299,48 @@
    "line": 75,
    "origin": "added",
    "results_core": 1,
-   "results_native": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "term_gstate_ext_of"
+   "value": "gauges_state_loops"
   },
   {
-   "core_calls": 6,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_termination.ml",
    "has_try": false,
-   "line": 148,
+   "line": 88,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "extract_iter_bound"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+   "has_try": false,
+   "line": 91,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "extract_loop_bound"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+   "has_try": false,
+   "line": 94,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "merge_term_bound"
+  },
+  {
+   "core_calls": 5,
+   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+   "has_try": false,
+   "line": 160,
    "origin": "added",
    "results_core": 1,
    "results_native": 3,
@@ -29193,10 +29348,10 @@
    "value": "record_var_aff"
   },
   {
-   "core_calls": 6,
+   "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_termination.ml",
    "has_try": false,
-   "line": 186,
+   "line": 198,
    "origin": "added",
    "results_core": 0,
    "results_native": 1,
@@ -29204,21 +29359,10 @@
    "value": "observe_back_edge"
   },
   {
-   "core_calls": 4,
-   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
-   "has_try": false,
-   "line": 222,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 1,
-   "results_neutral": 0,
-   "value": "observe_assign_reduction"
-  },
-  {
    "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_termination.ml",
    "has_try": true,
-   "line": 338,
+   "line": 350,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29226,15 +29370,92 @@
    "value": "compute_callgraph_info"
   },
   {
-   "core_calls": 13,
+   "core_calls": 2,
    "file": "plugins/verified_eva_domains/src/verified_termination.ml",
    "has_try": false,
-   "line": 959,
+   "line": 971,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 1,
+   "results_core": 1,
+   "results_native": 0,
    "results_neutral": 0,
-   "value": "run_termination_pass"
+   "value": "analyze_term_wto"
+  },
+  {
+   "core_calls": 3,
+   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+   "has_try": false,
+   "line": 975,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "classify_and_join_loop"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+   "has_try": false,
+   "line": 990,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "join_verdict"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+   "has_try": false,
+   "line": 993,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "verdict_bound"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+   "has_try": false,
+   "line": 996,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "emit_loop_variant"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+   "has_try": false,
+   "line": 999,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "eval_function_verdict"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+   "has_try": false,
+   "line": 1003,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "verdict_is_terminates"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_termination.ml",
+   "has_try": false,
+   "line": 1006,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "compute_wto_max_steps"
   },
   {
    "core_calls": 1,

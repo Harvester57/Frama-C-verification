@@ -12,7 +12,7 @@
 > - Types attached to keys are an integer with width and signedness, a float or a pointer; aggregate types are not constructors. (`scalar_ty` in [`SymLocTypes.v`](./rocq/SymLocTypes.v))
 > - The update, assume and assign transfers take entries of key, abstract value and dependency zone supplied by the caller. (`api_update` in [`SymLocApi.v`](./rocq/SymLocApi.v))
 >
-> **Operations:** `34` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `20` class A2, `7` class B, `3` class C; `4` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
+> **Operations:** `34` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `27` class A2, `3` class C; `4` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
 > **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

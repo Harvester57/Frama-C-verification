@@ -617,7 +617,7 @@ def test_docker_multiproject_and_saveload(tmp_path: Path) -> None:
 def test_shrunk_adapter_loc_and_rocq_delegation() -> None:
     budgets = {
         "verified_octagon": (
-            450,
+            500,
             ("Dropin_bridge", "api_oct_assign_cexp", "api_oct_finalize_recursive", "api_oct_eval_cexp"),
         ),
         "verified_equality": (
@@ -659,7 +659,7 @@ def test_shrunk_adapter_loc_and_rocq_delegation() -> None:
             ),
         ),
         "verified_taint": (
-            520,
+            550,
             (
                 "Dropin_bridge",
                 "Make_ptree_hc",

@@ -27,8 +27,8 @@
    "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 14,
-    "B": 19,
+    "A2": 33,
+    "B": 0,
     "C": 2,
     "D": 0,
     "unmeasured": 5
@@ -51,7 +51,7 @@
    "operations": {
     "api_bit_ranges_eqb": {
      "calls": {
-      "analysis_verified_domain": 1077
+      "analysis_verified_domain": 1058
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -91,17 +91,17 @@
      "calls": {
       "analysis_verified_domain": 500
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_add_rel_hc": {
      "calls": {
       "analysis_verified_domain": 29
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_empty": {
      "class": "unmeasured",
@@ -173,9 +173,9 @@
      "calls": {
       "analysis_verified_domain": 432
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_top": {
      "class": "unmeasured",
@@ -202,17 +202,17 @@
      "calls": {
       "analysis_verified_domain": 428
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_related_diamonds": {
      "calls": {
       "analysis_verified_domain": 99
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_omz_bottom": {
      "class": "unmeasured",
@@ -221,23 +221,23 @@
     },
     "api_omz_of_list_hc": {
      "calls": {
-      "analysis_verified_domain": 1632
+      "analysis_verified_domain": 1624
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_add": {
      "calls": {
       "analysis_verified_domain": 11
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_eqb": {
      "calls": {
-      "analysis_verified_domain": 3136
+      "analysis_verified_domain": 3134
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -247,50 +247,50 @@
      "calls": {
       "analysis_verified_domain": 147
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_narrow": {
      "calls": {
       "analysis_verified_domain": 49
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_scale_int": {
      "calls": {
       "analysis_verified_domain": 11
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_singleton_int": {
      "calls": {
       "analysis_verified_domain": 3829
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_sub": {
      "calls": {
       "analysis_verified_domain": 73
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_top": {
      "calls": {
       "analysis_verified_domain": 25
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A2",
+     "reason": "opt_in_callers",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ov_top_int": {
      "class": "unmeasured",
@@ -306,50 +306,50 @@
      "calls": {
       "analysis_verified_domain": 233
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A2",
+     "reason": "opt_in_callers",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ps_of_list_hc": {
      "calls": {
       "analysis_verified_domain": 359
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_vdeps_list_find": {
      "calls": {
       "analysis_verified_domain": 58
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "make_or_bottom": {
      "calls": {
       "analysis_verified_domain": 1647
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "oct_cexp_typ": {
      "calls": {
       "analysis_verified_domain": 428
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "oct_ctyp_kind": {
      "calls": {
       "analysis_verified_domain": 6301
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     }
    },
    "single_input": 2,

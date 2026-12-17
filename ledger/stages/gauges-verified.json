@@ -34,8 +34,8 @@
    ],
    "classes": {
     "A1": 0,
-    "A2": 20,
-    "B": 2,
+    "A2": 22,
+    "B": 0,
     "C": 6,
     "D": 0,
     "unmeasured": 7
@@ -131,9 +131,9 @@
      "calls": {
       "analysis_verified_domain": 3573
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_inc_checked_hc": {
      "calls": {
@@ -266,9 +266,9 @@
      "calls": {
       "analysis_verified_domain": 278
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "5 of 5 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_state_values": {
      "class": "C",

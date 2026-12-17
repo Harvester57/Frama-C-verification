@@ -27,8 +27,8 @@
    "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 24,
-    "B": 1,
+    "A2": 25,
+    "B": 0,
     "C": 5,
     "D": 0,
     "unmeasured": 3
@@ -191,9 +191,9 @@
      "calls": {
       "analysis_verified_domain": 3277
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_cm_narrow_fast_hc": {
      "class": "C",
