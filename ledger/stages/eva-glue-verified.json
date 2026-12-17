@@ -28,9 +28,9 @@
     "vprec_set"
    ],
    "classes": {
-    "A1": 0,
+    "A1": 3,
     "A2": 0,
-    "B": 3,
+    "B": 0,
     "C": 41,
     "D": 0,
     "unmeasured": 4
@@ -115,9 +115,9 @@
      "calls": {
       "analysis_default": 2253
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_exec_c": {
      "class": "C",
@@ -145,10 +145,10 @@
       "analysis_test_module": 364,
       "analysis_verified_domain": 217
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_hull": {
      "class": "C",
@@ -199,9 +199,9 @@
      "calls": {
       "analysis_default": 11
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_none": {
      "class": "unmeasured",

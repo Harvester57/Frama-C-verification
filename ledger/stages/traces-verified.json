@@ -28,9 +28,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 1,
+    "A1": 5,
     "A2": 0,
-    "B": 4,
+    "B": 0,
     "C": 70,
     "D": 0,
     "unmeasured": 20
@@ -293,9 +293,9 @@
      "calls": {
       "analysis_default": 5
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_leave_loop": {
      "class": "C",
@@ -341,9 +341,9 @@
      "calls": {
       "analysis_default": 5
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_msg_builtin": {
      "class": "unmeasured",
@@ -424,9 +424,9 @@
      "calls": {
       "analysis_default": 23
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_relate": {
      "class": "C",
@@ -537,9 +537,9 @@
      "calls": {
       "analysis_default": 5
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
    "single_input": 0,
