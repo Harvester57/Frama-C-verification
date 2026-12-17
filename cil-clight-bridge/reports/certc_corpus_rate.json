@@ -251,7 +251,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 9.133
+        "elapsed_seconds": 9.125
       },
       {
         "id": "oscs_khash",
@@ -264,7 +264,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 0.748
+        "elapsed_seconds": 0.738
       },
       {
         "id": "oscs_jsmn",
@@ -277,7 +277,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 9.87
+        "elapsed_seconds": 9.681
       },
       {
         "id": "tweetnacl_crypto",
@@ -290,7 +290,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 1.126
+        "elapsed_seconds": 1.169
       },
       {
         "id": "oscs_qlz",
@@ -303,7 +303,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 1.438
+        "elapsed_seconds": 1.445
       },
       {
         "id": "oscs_genann",
@@ -316,7 +316,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 0.807
+        "elapsed_seconds": 0.822
       },
       {
         "id": "musl_string",
@@ -342,7 +342,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 1.899
+        "elapsed_seconds": 1.951
       },
       {
         "id": "musl_math",
@@ -355,7 +355,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 1.099
+        "elapsed_seconds": 1.096
       },
       {
         "id": "oscs_x509_parser",
@@ -368,7 +368,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 60.331
+        "elapsed_seconds": 60.329
       },
       {
         "id": "oscs_miniz",
@@ -381,7 +381,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 3.35
+        "elapsed_seconds": 3.41
       },
       {
         "id": "oscs_mini_gmp",
@@ -394,7 +394,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 0.78
+        "elapsed_seconds": 0.769
       },
       {
         "id": "oscs_papabench",
@@ -407,7 +407,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 6.716
+        "elapsed_seconds": 6.69
       },
       {
         "id": "oscs_libyaml",
@@ -420,7 +420,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 2.392
+        "elapsed_seconds": 2.456
       },
       {
         "id": "mbedtls_core",
@@ -433,7 +433,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 7.884
+        "elapsed_seconds": 7.839
       },
       {
         "id": "freertos_kernel",
@@ -446,7 +446,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 3.901
+        "elapsed_seconds": 3.881
       },
       {
         "id": "oscs_chrony",
@@ -459,7 +459,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 1.834
+        "elapsed_seconds": 1.845
       },
       {
         "id": "oscs_microstrain",
@@ -472,7 +472,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 5.564
+        "elapsed_seconds": 5.493
       },
       {
         "id": "sqlite_core_50k",
@@ -485,7 +485,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 0.523
+        "elapsed_seconds": 0.536
       }
     ],
     "compcert_suite": {
@@ -494,24 +494,24 @@
       "denominator_total_realworld_targets": 19,
       "suite_targets_total": 13,
       "total_translation_units": 35,
-      "certified": 4,
-      "rejected": 9,
+      "certified": 5,
+      "rejected": 8,
       "errors": 0,
       "timeouts": 0,
-      "certification_rate_pct_of_suite": 30.8,
-      "certification_rate_pct_of_realworld_19": 21.1,
+      "certification_rate_pct_of_suite": 38.5,
+      "certification_rate_pct_of_realworld_19": 26.3,
       "certified_eva_certified": 0,
       "rejection_reasons": {
         "bridge_validator_TypeOrSignednessMismatch": 3,
         "ub_or_acsl_unproved": 2,
         "bridge_validator_ControlFlowMismatch": 1,
         "bridge_validator_ImplicitCastMismatch": 1,
-        "bridge_validator_MachdepMismatch": 1,
-        "bridge_validator_UnresolvedExtern": 1
+        "bridge_validator_MachdepMismatch": 1
       },
       "certified_targets": [
         "musl_string",
         "musl_math",
+        "oscs_papabench",
         "mbedtls_core",
         "freertos_kernel"
       ],
@@ -528,7 +528,7 @@
           "certified_eva_functions": 3,
           "certified_eva_total_functions": 5,
           "certified_eva_all": false,
-          "elapsed_seconds": 2.929
+          "elapsed_seconds": 2.914
         },
         {
           "id": "musl_math",
@@ -542,7 +542,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 6,
           "certified_eva_all": false,
-          "elapsed_seconds": 4.143
+          "elapsed_seconds": 4.209
         },
         {
           "id": "oscs_jsmn",
@@ -556,21 +556,21 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 0,
           "certified_eva_all": false,
-          "elapsed_seconds": 0.984
+          "elapsed_seconds": 0.976
         },
         {
           "id": "oscs_papabench",
           "family": "oscs",
           "tu_count": 2,
           "upstream_tu_count": 1,
-          "status": "rejected",
-          "failed_gate": "bridge_gate",
-          "reason": "bridge_validator_UnresolvedExtern",
-          "error_kind": "UnresolvedExtern",
+          "status": "certified",
+          "failed_gate": null,
+          "reason": "certified",
+          "error_kind": null,
           "certified_eva_functions": 0,
-          "certified_eva_total_functions": 0,
+          "certified_eva_total_functions": 6,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.015
+          "elapsed_seconds": 1.275
         },
         {
           "id": "oscs_qlz",
@@ -584,7 +584,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 0,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.082
+          "elapsed_seconds": 1.106
         },
         {
           "id": "oscs_khash",
@@ -598,7 +598,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 0,
           "certified_eva_all": false,
-          "elapsed_seconds": 0.844
+          "elapsed_seconds": 0.855
         },
         {
           "id": "oscs_2048",
@@ -612,7 +612,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 0,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.245
+          "elapsed_seconds": 1.202
         },
         {
           "id": "oscs_x509_parser",
@@ -640,7 +640,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 0,
           "certified_eva_all": false,
-          "elapsed_seconds": 3.911
+          "elapsed_seconds": 3.91
         },
         {
           "id": "mbedtls_core",
@@ -654,7 +654,7 @@
           "certified_eva_functions": 4,
           "certified_eva_total_functions": 8,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.666
+          "elapsed_seconds": 1.689
         },
         {
           "id": "freertos_kernel",
@@ -668,7 +668,7 @@
           "certified_eva_functions": 7,
           "certified_eva_total_functions": 13,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.895
+          "elapsed_seconds": 1.889
         },
         {
           "id": "oscs_chrony",
@@ -682,7 +682,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 0,
           "certified_eva_all": false,
-          "elapsed_seconds": 2.117
+          "elapsed_seconds": 2.142
         },
         {
           "id": "oscs_microstrain",
@@ -696,7 +696,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 0,
           "certified_eva_all": false,
-          "elapsed_seconds": 0.872
+          "elapsed_seconds": 0.88
         }
       ]
     },

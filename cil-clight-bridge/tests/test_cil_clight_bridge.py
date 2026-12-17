@@ -860,8 +860,11 @@ def test_certc_corpus_rate_report() -> None:
     assert int(cs["denominator_total_realworld_targets"]) == 19
     assert cs_total > 0
     assert cs_errs == 0
+    assert cs_cert >= 5
     assert cs_cert + cs_rej + cs_errs + cs_touts == cs_total
     assert len(cs["certified_targets"]) == cs_cert
+    for req_target in ("musl_string", "musl_math", "oscs_papabench", "mbedtls_core", "freertos_kernel"):
+        assert req_target in cs["certified_targets"], f"Expected {req_target} certified in compcert_suite"
     assert len(cs["targets"]) == cs_total
     assert float(cs["certification_rate_pct_of_suite"]) == round(100.0 * cs_cert / cs_total, 1)
     assert float(cs["certification_rate_pct_of_realworld_19"]) == round(100.0 * cs_cert / 19, 1)
