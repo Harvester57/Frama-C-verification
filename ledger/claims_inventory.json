@@ -61,7 +61,7 @@
   "upstream_packages": {
    "commit": "a8e354c39a77a882436370cf6f9ea27b527f3800",
    "documents": 201,
-   "figures": 10494,
+   "figures": 10563,
    "flagged_wording": {
     "100%": 10,
     "confirmed": 17,
@@ -73,7 +73,7 @@
    "folder": "docs/upstream/frama-c",
    "note": "report texts prepared for upstream Frama-C; severity and evidence are stated by hand until the Phase 3 triage",
    "repository": "the sibling `frama-c` checkout",
-   "sha256_of_all": "a6837cd6e4bea983806aeb3d1a897c5de3dedba02d783f9914777e776e0f64f5",
+   "sha256_of_all": "ab0146f308ab31279e5a927fc933c4d195da8499da695379823d4f4db5b9bbf3",
    "status": "unsupported",
    "uncommitted_changes": true
   }
