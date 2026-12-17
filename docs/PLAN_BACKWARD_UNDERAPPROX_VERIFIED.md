@@ -1,6 +1,6 @@
 # Plan: Rocq-Verified Backward Under-Approximation (`Underapprox_core`) for Must-Alarm Witness Synthesis
 
-> **Status: Proposed design and swarm execution plan.** Open under [`../AGENTS.md`](../AGENTS.md) Section 7 (post-alignment). Execution starts with a strict time-boxed **Phase 0 Prototype and Go/No-Go Benchmark** before any Rocq formalization, new stage registration, or fork patch is started.
+> **Status: Archived (`NO-GO` at Phase 0 / 0.5 Gate, 2026-12-17).** Executed offline under [`../AGENTS.md`](../AGENTS.md) Section 7 (post-alignment). Wave 1 Rocq formalization was aborted with zero Rocq proof effort after Phase 0 and Phase 0.5 empirical evaluation reproduced `0 / 215` real-world `S3` alarms (see Section 6).
 
 ---
 
@@ -194,3 +194,45 @@ flowchart TD
 3. `python tools/ledger/replay_stage.py --record underapprox-verified` and `--diff --record` pass offline; register stage in `ledger/stages.toml` and `ledger/scope.toml`.
 4. `../frama-c-verified` synchronization per [`../AGENTS.md`](../AGENTS.md) Section 6: `sync_from_verification.py`, `audit_manifest.py`, offline `dune build @install` + `run_fork_assessment.py --ptests`, `render_readme.py --check`, `wiring_audit.py fork`, `coverage_run.py` + `live_coverage.py --import`.
 5. `python tools/ledger/ratchet.py --check --base-ref origin/main`, `python tools/ledger/build_ledger.py`, `python tools/ledger/render_docs.py --check`, and full host `pytest` / `ruff` / `mypy` pass with LF line endings and zero `.lia.cache` files.
+
+---
+
+## 6. Appendix: Phase 0 / Phase 0.5 Empirical Gate Outcome (`NO-GO`)
+
+**Final Decision:** **`NO-GO` (Abort & Archive; zero Rocq proof effort spent).**
+
+The fail-fast OCaml prototype (`proto_underapprox`) and offline ASan/UBSan concrete witness verification harness (`gcc 14.2.0 -O0 -fsanitize=address,undefined -fno-sanitize-recover=all -g`, 5s timeout, `k_max = 8`, Frama-C `35.0~~dev`, `--network=none` inside `framac-realworld-corpus:local`) were evaluated in two iterations before archiving the prototype worktree:
+
+1. **Phase 0 (scalar intervals + flat stack arrays):** Achieved `0` bogus witnesses on `20` safe false-alarm controls (`32` Eva alarms), `63 / 80` (`78.8%`) on a curated offline unit-regression suite (`S2`, synthetic substitute since no SV-COMP archive was cached locally), and `1.016x` median wall overhead, but **`0 / 215` (`0.0%`) on real-world `S3`**. An audit further found that `S1a` (`50` Eva ptests) only reproduced `5` genuinely sound straight-line sites (after removing double-counted `i >= 0` / `i < N` bounds on 3 lines and `3` unsound `volatile` witnesses on `clean_abort.i:28` and `deps_mixed.i:22`).
+2. **Phase 0.5 (scoped pivot & anti-gaming re-gate):** Fixed `volatile` soundness (failing closed on constrained volatile reads/globals), expanded safe controls to `30` (adding `10` volatile/struct/pointer-aliasing/heap/`Frama_C_make_unknown`/callee controls), added honest `(task_id, file, line)` site deduplication and split replay failure modes (`timeout_diverged` vs `terminated_no_ub` vs `hit_other_line`), and implemented struct field paths, pointer parameters (`deref <= 2`), local pointer aliasing checks, `Frama_C_make_unknown` byte buffers, bounded backward callee traversal (`depth <= 3`), WLP-sound irrelevant-loop bypass, and wired `lower_widen` + per-alarm time budgets.
+
+### Phase 0 vs. Phase 0.5 Empirical Summary
+
+| Metric | Phase 0 | Phase 0.5 | Phase 0.5 Anti-Gaming Gate | Result |
+| :--- | :--- | :--- | :--- | :--- |
+| **`S1b` Safe false-alarm controls** | `0` bogus / `20` controls (`32` alarms) | `0` bogus / `30` controls (`43` alarms) | `0` bogus across `30` controls | PASS |
+| **`S1a` Distinct sound exact sites** `(task_id, file, line)` | `5` sound (`7` raw incl. `volatile`) | `10` sound exact sites (`12` alarms, `0` volatile) | `>= 10` sound sites | PASS |
+| **`S1a + S3` `terminated_no_ub`** | `1` (`diverged_in_replay`) | `1` (`overflow.i:31` GCC `-O0` dead-`if` fold quirk) | `0` unexplained | Explained |
+| **`S3` Real-world distinct exact sites** | `0 / 215` (`0` targets) | `0 / 215` (`0` targets) | `>= 10` sites, `>= 3` targets (`< 5` or `< 2` = `NO-GO`) | **FAIL (`NO-GO`)** |
+| **`S2` Unit-regression sanity check** *(excluded from GO gate)* | `63 / 80` (`78.8%`) | `63 / 80` (`78.8%`: `34/40` NoOverflows, `29/40` MemSafety) | Sanity check only | Preserved |
+| **Wall overhead (`S1a + S3`, vs. baseline Eva)** | `1.016x` median | `1.010x` median (`1.008x` S1a, `1.027x` S3), `1.286x` max | `< 1.5x` median, `< 3.0x` max | PASS |
+
+### Failure Attribution Shift (`S1a + S3`, `333` Non-Reproduced Alarms in Phase 0.5)
+
+| Failure Bucket | `S1a` (P0 -> P0.5) | `S3` (P0 -> P0.5) | Combined `S1a + S3` P0.5 | Share |
+| :--- | ---: | ---: | ---: | ---: |
+| `heap_or_pointer_aliasing` | `49 -> 41` | `149 -> 150` | `191` | `57.4%` |
+| `unsupported_construct` | `9 -> 41` *(volatile fail-closed)* | `27 -> 26` | `67` | `20.1%` |
+| `interprocedural_call` | `18 -> 15` | `16 -> 16` | `31` | `9.3%` |
+| `loop_bound_exceeded` | `20 -> 8` | `18 -> 18` | `26` | `7.8%` |
+| `non_interval_relation` | `11 -> 5` | `5 -> 5` | `10` | `3.0%` |
+| `empty_postcondition` | `5 -> 5` | `0 -> 0` | `5` | `1.5%` |
+| `false_alarm_in_eva` | `7 -> 2` | `0 -> 0` | `2` | `0.6%` |
+| `terminated_no_ub` | `0 -> 1` | `0 -> 0` | `1` | `0.3%` |
+
+### Root-Cause Diagnosis
+
+1. **Corpus ground truth (`S3` Eva alarms are predominantly false alarms on clean C):** Native `gcc -O0 -fsanitize=address,undefined` execution confirmed that the deterministic drivers of `oscs_khash` (`9` alarms), `oscs_jsmn` (`25` alarms), and `oscs_libyaml` (`63` alarms) run with `0` UB / memory errors (`97` Eva false alarms where any sound under-approximator must emit `0` witnesses). Likewise, `oscs_2048` (`4` alarms) and `musl_math` (`50` alarms) consist of unreachable Eva precision-loss alarms on clean code, and `oscs_libspng` (`64` alarms) parses PNG files via `fopen(argv[1], "rb")` with internal `spng.c` alarms guarded by `check_ihdr` / `check_plte` / length checks.
+2. **Algorithmic memory-model wall:** Even after adding struct field paths, pointer parameters (`deref <= 2`), aliasing checks, `Frama_C_make_unknown` byte buffers, bounded backward callee traversal, and loop-frame bypass (which doubled sound `S1a` yield from `5` to `10` distinct sites: adding `abs.i:9`, `access_path.i:2`, `buffer_overflow.i:18`, `call_simple.i:15`, and `inout_diff.i:18`), `heap_or_pointer_aliasing` remained `150 / 215` (`69.8%`) on `S3` due to dynamically-resized heap struct lists, pointer arithmetic over heap/string buffers, IEEE-754 bit reinterpretation, and file/stdlib I/O. Contrary to the initial hypothesis, `non_interval_relation` was only `3.0%` of `S1a + S3` misses (`2.3%` on `S3`).
+
+Per the Section 2.3 and Phase 0.5 gates, Wave 1 (`underapprox-verified/`) is aborted and the prototype worktree has been removed with zero Rocq formalization effort spent.
