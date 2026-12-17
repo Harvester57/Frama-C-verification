@@ -3107,37 +3107,49 @@
    "formula": "field `certification_rate_pct`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 3.9
+   "value": 5.7
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:certified": {
    "formula": "field `certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 25
+   "value": 37
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:certified_eva_certified": {
    "formula": "field `certified_eva_certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 23
+   "value": 28
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.certification_rate_pct": {
    "formula": "field `ptests.certification_rate_pct`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 4.0
+   "value": 5.9
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.certified": {
    "formula": "field `ptests.certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 25
+   "value": 37
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.certified_eva_certified": {
    "formula": "field `ptests.certified_eva_certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 23
+   "value": 28
+  },
+  "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.preprocess_clean_rate_pct": {
+   "formula": "field `ptests.preprocess_clean_rate_pct`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
+   "value": 12.4
+  },
+  "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.preprocess_clean_total": {
+   "formula": "field `ptests.preprocess_clean_total`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
+   "value": 298
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.total_files": {
    "formula": "field `ptests.total_files`",
@@ -3157,11 +3169,59 @@
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
    "value": 0
   },
+  "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_eligible_tus.certified_all_tus": {
+   "formula": "field `realworld_benchmark.compcert_eligible_tus.certified_all_tus`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
+   "value": 10
+  },
+  "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_eligible_tus.certified_upstream_library_tus": {
+   "formula": "field `realworld_benchmark.compcert_eligible_tus.certified_upstream_library_tus`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
+   "value": 9
+  },
+  "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_eligible_tus.compcert_eligible_total": {
+   "formula": "field `realworld_benchmark.compcert_eligible_tus.compcert_eligible_total`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
+   "value": 98
+  },
+  "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_eligible_tus.upstream_library_compcert_eligible": {
+   "formula": "field `realworld_benchmark.compcert_eligible_tus.upstream_library_compcert_eligible`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
+   "value": 81
+  },
+  "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_suite.certification_rate_pct_of_realworld_19": {
+   "formula": "field `realworld_benchmark.compcert_suite.certification_rate_pct_of_realworld_19`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
+   "value": 26.3
+  },
+  "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_suite.certified": {
+   "formula": "field `realworld_benchmark.compcert_suite.certified`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
+   "value": 5
+  },
+  "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_suite.denominator_total_realworld_targets": {
+   "formula": "field `realworld_benchmark.compcert_suite.denominator_total_realworld_targets`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
+   "value": 19
+  },
+  "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_suite.suite_targets_total": {
+   "formula": "field `realworld_benchmark.compcert_suite.suite_targets_total`",
+   "kind": "relayed",
+   "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
+   "value": 13
+  },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.timeouts": {
    "formula": "field `realworld_benchmark.timeouts`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 2
+   "value": 1
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.total_files": {
    "formula": "field `realworld_benchmark.total_files`",
@@ -3185,13 +3245,13 @@
    "formula": "field `adversarial_passed`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_report.json",
-   "value": 35
+   "value": 40
   },
   "companion.cil-clight-bridge/reports/certc_report.json:adversarial_total": {
    "formula": "field `adversarial_total`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_report.json",
-   "value": 35
+   "value": 40
   },
   "companion.cil-clight-bridge/reports/certc_report.json:certified_eva_summary.certified_eva_functions": {
    "formula": "field `certified_eva_summary.certified_eva_functions`",
@@ -13226,11 +13286,13 @@
    "recorded": "none"
   },
   "cil-clight-bridge/**/*.md": {
-   "figures": 463,
+   "figures": 510,
    "files": 4,
    "flagged_wording": {
     "100%": 13,
-    "eliminated": 2
+    "eliminated": 2,
+    "elimination": 1,
+    "wired live": 5
    },
    "note": "the root README relays named fields of this directory's committed report; its own documents are not recomputed",
    "recorded": "counted"

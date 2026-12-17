@@ -312,10 +312,19 @@ COMPANIONS: tuple[tuple[str, str, str, tuple[tuple[str, str], ...]], ...] = (
                 "cil-clight-bridge/reports/certc_corpus_rate.json",
                 "corpus certification rate: overall {certified} of {total_files} ({certification_rate_pct}%, "
                 "{certified_eva_certified} CertifiedEva); upstream `ptests` {ptests.certified} of {ptests.total_files} "
-                "({ptests.certification_rate_pct}%, {ptests.certified_eva_certified} CertifiedEva); `realworld-benchmark` "
+                "({ptests.certification_rate_pct}%, preprocess-clean denominator {ptests.preprocess_clean_total} at "
+                "{ptests.preprocess_clean_rate_pct}%, {ptests.certified_eva_certified} CertifiedEva); `realworld-benchmark` "
                 "{realworld_benchmark.certified} of {realworld_benchmark.total_files} targets "
                 "({realworld_benchmark.total_translation_units} translation units, "
-                "{realworld_benchmark.certification_rate_pct}%, {realworld_benchmark.timeouts} timeouts)",
+                "{realworld_benchmark.certification_rate_pct}%, {realworld_benchmark.timeouts} timeouts); "
+                "CompCert-compilable real-world suite {realworld_benchmark.compcert_suite.certified} of "
+                "{realworld_benchmark.compcert_suite.suite_targets_total} "
+                "({realworld_benchmark.compcert_suite.certification_rate_pct_of_realworld_19}% of "
+                "{realworld_benchmark.compcert_suite.denominator_total_realworld_targets}); "
+                "per-TU `--compile-only` {realworld_benchmark.compcert_eligible_tus.certified_all_tus} of "
+                "{realworld_benchmark.compcert_eligible_tus.compcert_eligible_total} CompCert-eligible TUs "
+                "({realworld_benchmark.compcert_eligible_tus.certified_upstream_library_tus} of "
+                "{realworld_benchmark.compcert_eligible_tus.upstream_library_compcert_eligible} upstream library TUs)",
             ),
         ),
     ),
