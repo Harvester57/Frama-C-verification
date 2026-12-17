@@ -1014,15 +1014,129 @@ val norm_call_args_clight : btype list -> clight_expr list -> clight_expr list
 
 val norm_expr_clight_stmt : btype -> clight_stmt -> clight_stmt
 
-val norm_cil_function_expr : cil_function -> cil_function
+val btype_strip_volatile0 : btype -> btype
 
-val norm_clight_function_expr : clight_function -> clight_function
+val is_val_id_cast_btype : btype -> bool
 
-val norm_cil_program_expr : cil_program -> cil_program
+val promote_const_cil : btype -> cil_expr -> cil_expr
 
-val norm_clight_program_expr : clight_program -> clight_program
+val promote_const_clight : btype -> clight_expr -> clight_expr
 
-val norm_tu_unit_expr : tu_unit -> tu_unit
+val unop_self_norm_ok : bunop -> btype -> btype -> bool
+
+val is_self_norm_clight : clight_expr -> btype -> bool
+
+val is_self_norm_cil : cil_expr -> btype -> bool
+
+val norm_expr_w26_cil : cil_expr -> cil_expr
+
+val norm_lval_w26_cil : cil_lval -> cil_lval
+
+val norm_call_args_w26_cil : btype list -> cil_expr list -> cil_expr list
+
+val norm_stmt_expr_w26_cil : btype -> cil_stmt -> cil_stmt
+
+val norm_expr_w26_clight : clight_expr -> clight_expr
+
+val norm_call_args_w26_clight :
+  btype list -> clight_expr list -> clight_expr list
+
+val norm_stmt_expr_w26_clight : btype -> clight_stmt -> clight_stmt
+
+val cil_stmt_always_exits : cil_stmt -> bool
+
+val norm_dead_after_exit_cil : cil_stmt -> cil_stmt
+
+val clight_stmt_always_exits : clight_stmt -> bool
+
+val norm_dead_after_exit_clight : clight_stmt -> clight_stmt
+
+val is_temp_of : ident -> btype -> clight_expr -> bool
+
+val is_binop_forced_btype : btype -> bool
+
+val expr_forces_temp : ident -> btype -> clight_expr -> bool
+
+val stmt_first_forces_temp : ident -> btype -> clight_stmt -> bool
+
+val strip_forced_set_clight :
+  Zarith_shim.z -> btype -> clight_stmt -> clight_stmt
+
+val forced_cast_candidate : clight_stmt -> (Zarith_shim.z * btype) option
+
+val norm_forced_id_cast_clight : clight_stmt -> clight_stmt
+
+val is_scalar_const_clight : clight_expr -> bool
+
+val propagate_temp_prefix_clight :
+  Zarith_shim.z -> btype -> clight_expr -> clight_stmt -> clight_stmt option
+
+val sc_stmt_live_in : ident -> clight_stmt -> bool
+
+val sc_cases_live_in :
+  ident -> (Zarith_shim.z option * clight_stmt) list -> bool
+
+val norm_chained_assign_clight_aux :
+  (ident -> bool) -> clight_stmt -> clight_stmt
+
+val norm_chained_assign_clight : clight_stmt -> clight_stmt
+
+val cil_expr_reads_id : ident -> cil_expr -> bool
+
+val cil_lval_reads_id : ident -> cil_lval -> bool
+
+val cil_expr_list_reads_id : ident -> cil_expr list -> bool
+
+val cil_stmt_reads_id : ident -> cil_stmt -> bool
+
+val cil_cases_reads_id :
+  ident -> (Zarith_shim.z option * cil_stmt) list -> bool
+
+val is_scalar_const_cil : cil_expr -> bool
+
+val propagate_temp_prefix_cil :
+  Zarith_shim.z -> btype -> cil_expr -> cil_stmt -> cil_stmt option
+
+val cil_stmt_live_in : ident -> cil_stmt -> bool
+
+val cil_cases_live_in :
+  ident -> (Zarith_shim.z option * cil_stmt) list -> bool
+
+val norm_chained_assign_cil_aux : (ident -> bool) -> cil_stmt -> cil_stmt
+
+val norm_chained_assign_cil : cil_stmt -> cil_stmt
+
+val is_norm_scalar_const_cil : cil_expr -> btype -> bool
+
+val pure_lval_matches_expr : cil_lval -> cil_expr -> bool
+
+val rewrite_head_load_const : cil_lval -> cil_expr -> cil_stmt -> cil_stmt
+
+val norm_store_load_const_cil : cil_stmt -> cil_stmt
+
+val is_pure_nonvol_cil_expr : cil_expr -> bool
+
+val norm_dead_temp_cil : (ident -> bool) -> cil_stmt -> cil_stmt
+
+val norm_dead_unused_temp_cil : cil_stmt -> cil_stmt
+
+val norm_cil_stmt_w26 : btype -> cil_stmt -> cil_stmt
+
+val norm_clight_stmt_w26 : btype -> clight_stmt -> clight_stmt
+
+val norm_cil_expr_full : cil_expr -> cil_expr
+
+val norm_clight_expr_full : clight_expr -> clight_expr
+
+val norm_cil_function_stmt : cil_function -> cil_function
+
+val norm_clight_function_stmt : clight_function -> clight_function
+
+val norm_cil_program_stmt : cil_program -> cil_program
+
+val norm_clight_program_stmt : clight_program -> clight_program
+
+val norm_tu_unit_stmt : tu_unit -> tu_unit
 
 val f_scale_exp : Zarith_shim.z
 
