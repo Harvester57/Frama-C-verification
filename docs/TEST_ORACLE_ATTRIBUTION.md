@@ -78,6 +78,7 @@ Each row counts the entries of the layer's classification file (linked), which l
 |  | [`wp_rte_ks_v12_patch`](../dropin-integration/wp_rte_ks_v12_patch/ptests_classification.json) (no former list) |  |  |  |  |  |  |
 |  | [`s1_abstract_interp_v13_patch`](../dropin-integration/s1_abstract_interp_v13_patch/ptests_classification.json) (no former list) |  |  |  |  |  |  |
 |  | [`s2_eva_domains_v14_patch`](../dropin-integration/s2_eva_domains_v14_patch/ptests_classification.json) (no former list) |  |  |  |  |  |  |
+|  | [`s3_kernel_non_eva_v15_patch`](../dropin-integration/s3_kernel_non_eva_v15_patch/ptests_classification.json) (no former list) |  |  |  |  |  |  |
 
 With every layer applied, `272` cases have result logs that differ from the upstream base; `242` of them are named by a former list and `30` by none. `87` generated outputs differ: `26` belong to a case that a former list names, `54` to a case that none names, and `7` to no case. `0` cram test differs, named by `0` former list.
 <!-- END GENERATED: oracle-layers -->

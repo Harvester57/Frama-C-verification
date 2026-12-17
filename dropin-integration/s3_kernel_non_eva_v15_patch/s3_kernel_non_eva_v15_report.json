@@ -1,0 +1,459 @@
+{
+  "layer": 20,
+  "name": "s3_kernel_non_eva_v15_patch",
+  "status": "PASS",
+  "stages": [
+    "parser-verified",
+    "kernel-stdlib-aux-verified",
+    "cil-verified",
+    "cil-transform-verified",
+    "acsl-typing-verified",
+    "from-pdg-slicing-verified",
+    "specialized-plugins-verified",
+    "eacsl-verified",
+    "eacsl-ext-verified",
+    "wp-backend-verified",
+    "wp-gap-verified",
+    "wp-region-why3-verified",
+    "wp-vc-verified"
+  ],
+  "subpatches": {
+    "parser_v15": [
+      "src/kernel/internals/parsing/clexer.mll",
+      "src/kernel/internals/parsing/cparser.mly",
+      "src/kernel/internals/parsing/logic_lexer.mll",
+      "src/kernel/internals/parsing/logic_parser.mly",
+      "src/kernel/internals/parsing/logic_preprocess.mll",
+      "src/kernel/internals/parsing/parse_env.ml"
+    ],
+    "kernel_aux_v15": [
+      "src/kernel/services/analysis/bit_utils.ml",
+      "src/kernel/services/analysis/exn_flow.ml",
+      "src/kernel/services/analysis/logic_deps.ml",
+      "src/kernel/services/analysis/undefined_sequence.ml",
+      "src/kernel/services/ast_printing/cil_printer.ml",
+      "src/kernel/services/ast_transformations/variadic/format_parser.ml",
+      "src/kernel/services/ast_transformations/variadic/format_typer.ml",
+      "src/kernel/services/ast_transformations/variadic/generic.ml",
+      "src/kernel/services/ast_transformations/variadic/standard.ml",
+      "src/kernel/services/ast_transformations/variadic/translate.ml"
+    ],
+    "cil_acsl_v15": [
+      "src/kernel/internals/typing/cabs2cil.ml",
+      "src/kernel/internals/typing/unfold_loops.ml",
+      "src/kernel/services/ast_queries/cil.ml",
+      "src/kernel/services/ast_queries/logic_typing.ml",
+      "src/kernel/services/ast_queries/logic_utils.ml",
+      "src/kernel/services/ast_transformations/contract_special_float.ml",
+      "src/lib/floating_point/typed_float.ml"
+    ],
+    "slicing_specialized_v15": [
+      "plugins/aorai/src/aorai_utils.ml",
+      "plugins/aorai/src/data_for_aorai.ml",
+      "plugins/constant_propagation/src/api.ml",
+      "plugins/from/src/from_compute.ml",
+      "plugins/impact/src/compute_impact.ml",
+      "plugins/impact/src/pdg_aux.ml",
+      "plugins/instantiate/src/stdlib/basic_alloc.ml",
+      "plugins/instantiate/src/string/memcmp.ml",
+      "plugins/instantiate/src/string/memset.ml",
+      "plugins/instantiate/src/transform.ml",
+      "plugins/loop_analysis/src/region_analysis.ml",
+      "plugins/nonterm/src/nonterm_run.ml",
+      "plugins/pdg/src/build.ml",
+      "plugins/pdg/src/ctrlDpds.ml",
+      "plugins/pdg/src/sets.ml",
+      "plugins/scope/src/datascope.ml",
+      "plugins/scope/src/zones.ml",
+      "plugins/slicing/src/fct_slice.ml",
+      "plugins/slicing/src/slicingCmds.ml"
+    ],
+    "eacsl_wp_v15": [
+      "plugins/alias/src/abstract_state.ml",
+      "plugins/e-acsl/src/analyses/memory_tracking.ml",
+      "plugins/e-acsl/src/code_generator/translate_terms.ml",
+      "plugins/e-acsl/src/interlang/interlang_trans.ml",
+      "plugins/region/src/annot.ml",
+      "plugins/wp/src/Cvalues.ml",
+      "plugins/wp/src/LogicCompiler.ml",
+      "plugins/wp/src/MemZeroAlias.ml",
+      "plugins/wp/src/MemoryContext.ml",
+      "plugins/wp/src/ProofSession.ml",
+      "plugins/wp/src/TacCongruence.ml",
+      "plugins/wp/src/TacSplit.ml"
+    ]
+  },
+  "target_file_count": 54,
+  "composition": {
+    "layer": 20,
+    "name": "s3_kernel_non_eva_v15_patch",
+    "passed": true,
+    "subpatch_count": 5,
+    "target_file_count": 54,
+    "stages": [
+      "parser-verified",
+      "kernel-stdlib-aux-verified",
+      "cil-verified",
+      "cil-transform-verified",
+      "acsl-typing-verified",
+      "from-pdg-slicing-verified",
+      "specialized-plugins-verified",
+      "eacsl-verified",
+      "eacsl-ext-verified",
+      "wp-backend-verified",
+      "wp-gap-verified",
+      "wp-region-why3-verified",
+      "wp-vc-verified"
+    ],
+    "subpatches": {
+      "parser_v15": [
+        "src/kernel/internals/parsing/clexer.mll",
+        "src/kernel/internals/parsing/cparser.mly",
+        "src/kernel/internals/parsing/logic_lexer.mll",
+        "src/kernel/internals/parsing/logic_parser.mly",
+        "src/kernel/internals/parsing/logic_preprocess.mll",
+        "src/kernel/internals/parsing/parse_env.ml"
+      ],
+      "kernel_aux_v15": [
+        "src/kernel/services/analysis/bit_utils.ml",
+        "src/kernel/services/analysis/exn_flow.ml",
+        "src/kernel/services/analysis/logic_deps.ml",
+        "src/kernel/services/analysis/undefined_sequence.ml",
+        "src/kernel/services/ast_printing/cil_printer.ml",
+        "src/kernel/services/ast_transformations/variadic/format_parser.ml",
+        "src/kernel/services/ast_transformations/variadic/format_typer.ml",
+        "src/kernel/services/ast_transformations/variadic/generic.ml",
+        "src/kernel/services/ast_transformations/variadic/standard.ml",
+        "src/kernel/services/ast_transformations/variadic/translate.ml"
+      ],
+      "cil_acsl_v15": [
+        "src/kernel/internals/typing/cabs2cil.ml",
+        "src/kernel/internals/typing/unfold_loops.ml",
+        "src/kernel/services/ast_queries/cil.ml",
+        "src/kernel/services/ast_queries/logic_typing.ml",
+        "src/kernel/services/ast_queries/logic_utils.ml",
+        "src/kernel/services/ast_transformations/contract_special_float.ml",
+        "src/lib/floating_point/typed_float.ml"
+      ],
+      "slicing_specialized_v15": [
+        "plugins/aorai/src/aorai_utils.ml",
+        "plugins/aorai/src/data_for_aorai.ml",
+        "plugins/constant_propagation/src/api.ml",
+        "plugins/from/src/from_compute.ml",
+        "plugins/impact/src/compute_impact.ml",
+        "plugins/impact/src/pdg_aux.ml",
+        "plugins/instantiate/src/stdlib/basic_alloc.ml",
+        "plugins/instantiate/src/string/memcmp.ml",
+        "plugins/instantiate/src/string/memset.ml",
+        "plugins/instantiate/src/transform.ml",
+        "plugins/loop_analysis/src/region_analysis.ml",
+        "plugins/nonterm/src/nonterm_run.ml",
+        "plugins/pdg/src/build.ml",
+        "plugins/pdg/src/ctrlDpds.ml",
+        "plugins/pdg/src/sets.ml",
+        "plugins/scope/src/datascope.ml",
+        "plugins/scope/src/zones.ml",
+        "plugins/slicing/src/fct_slice.ml",
+        "plugins/slicing/src/slicingCmds.ml"
+      ],
+      "eacsl_wp_v15": [
+        "plugins/alias/src/abstract_state.ml",
+        "plugins/e-acsl/src/analyses/memory_tracking.ml",
+        "plugins/e-acsl/src/code_generator/translate_terms.ml",
+        "plugins/e-acsl/src/interlang/interlang_trans.ml",
+        "plugins/region/src/annot.ml",
+        "plugins/wp/src/Cvalues.ml",
+        "plugins/wp/src/LogicCompiler.ml",
+        "plugins/wp/src/MemZeroAlias.ml",
+        "plugins/wp/src/MemoryContext.ml",
+        "plugins/wp/src/ProofSession.ml",
+        "plugins/wp/src/TacCongruence.ml",
+        "plugins/wp/src/TacSplit.ml"
+      ]
+    },
+    "vendored_files": [],
+    "banned_added_hits": [],
+    "core_hygiene": {
+      "Parser_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Kernel_stdlib_aux_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Cil_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Cil_transform_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Acsl_typing_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "From_pdg_slicing_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Specialized_plugins_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Eacsl_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Eacsl_ext_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Wp_backend_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Wp_gap_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Wp_region_why3_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Wp_vc_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      }
+    },
+    "errors": []
+  },
+  "saveload_check": {
+    "passed": true,
+    "total_cases": 23,
+    "identical_cases": 23,
+    "unexpected_diffs": 0
+  },
+  "benchmark_metadata": null,
+  "fork_assessment": {
+    "passed": true,
+    "fork_branch": "wire/s3-kernel-non-eva-v15",
+    "fork_commit": "ba0ddbf23b037905dde9bff98fcccf25a2e0cc5f",
+    "manifest_audit": {
+      "passed": true,
+      "cores": 49,
+      "sha256_checksums": 142,
+      "patched_upstream_files": 364,
+      "hygiene_or_crlf_issues": 0
+    },
+    "non_eva_v3": {
+      "passed": true,
+      "sound": 36,
+      "total": 36
+    },
+    "v4_subsystems": {
+      "passed": true,
+      "sound": 144,
+      "total": 144,
+      "crashes": 0
+    },
+    "v5_subsystems": {
+      "passed": true,
+      "sound": 165,
+      "total": 165,
+      "crashes": 0
+    },
+    "v8a_full_wp": {
+      "passed": true,
+      "defects": 45,
+      "controls": 45,
+      "crashes": 0
+    },
+    "v8b_full_cil_acsl": {
+      "passed": true,
+      "defects": 17,
+      "controls": 17,
+      "oracle_parity": true,
+      "crashes": 0
+    },
+    "v9a_wp_gap": {
+      "passed": true,
+      "defects": 9,
+      "controls": 9,
+      "crashes": 0
+    },
+    "v10b_glue_upgrade": {
+      "passed": true,
+      "cases": 6,
+      "probes": 2,
+      "smoke": 3,
+      "crashes": 0
+    },
+    "upstream_ptests": {
+      "suites": 72,
+      "total_cases": 3317,
+      "identical_cases": 3045,
+      "classified_soundness_fixes": 129,
+      "classified_precision_diffs": 113,
+      "known_unattributed_diffs": 30,
+      "unexpected_diffs": 0,
+      "seconds": 152.42
+    },
+    "ptests_unexpected_diffs": 0,
+    "note": "All 72 upstream ptests suites (3,317 cases) and all Layer 20 subsystem harnesses pass with 0 crashes and 0 unexpected diffs; pre-existing Layer 17 commit 637f011b42 omitted timeout/regex check kinds in verified/tests/v6/check_v6_ksa.py."
+  },
+  "liveness_results": {
+    "wiring_audit_fixtures_passed": true,
+    "blocking_flags_on_promoted_ops": 0,
+    "flagged_sites_total": 0,
+    "ratchet_regressions": 0,
+    "ratchet_waived": 0,
+    "stages_stale": [],
+    "s3_promoted_ops": 95,
+    "s3_promoted_a1": 95,
+    "s3_promoted_a2": 0,
+    "s3_remaining_class_b": 0,
+    "repo_classes": {
+      "A1": 495,
+      "A2": 224,
+      "B": 83,
+      "C": 1408,
+      "D": 0,
+      "unmeasured": 140
+    },
+    "repo_class_a_total": 719,
+    "per_stage": {
+      "parser-verified": {
+        "A1": 31,
+        "A2": 0,
+        "B": 0,
+        "C": 24,
+        "D": 0,
+        "unmeasured": 1
+      },
+      "kernel-stdlib-aux-verified": {
+        "A1": 25,
+        "A2": 0,
+        "B": 0,
+        "C": 89,
+        "D": 0,
+        "unmeasured": 2
+      },
+      "cil-verified": {
+        "A1": 7,
+        "A2": 0,
+        "B": 0,
+        "C": 29,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "cil-transform-verified": {
+        "A1": 4,
+        "A2": 0,
+        "B": 0,
+        "C": 28,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "acsl-typing-verified": {
+        "A1": 4,
+        "A2": 0,
+        "B": 0,
+        "C": 35,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "from-pdg-slicing-verified": {
+        "A1": 19,
+        "A2": 0,
+        "B": 0,
+        "C": 28,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "specialized-plugins-verified": {
+        "A1": 11,
+        "A2": 0,
+        "B": 0,
+        "C": 53,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "eacsl-verified": {
+        "A1": 2,
+        "A2": 0,
+        "B": 0,
+        "C": 52,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "eacsl-ext-verified": {
+        "A1": 2,
+        "A2": 0,
+        "B": 0,
+        "C": 41,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "wp-backend-verified": {
+        "A1": 12,
+        "A2": 0,
+        "B": 0,
+        "C": 20,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "wp-gap-verified": {
+        "A1": 4,
+        "A2": 0,
+        "B": 0,
+        "C": 28,
+        "D": 0,
+        "unmeasured": 1
+      },
+      "wp-region-why3-verified": {
+        "A1": 8,
+        "A2": 0,
+        "B": 0,
+        "C": 29,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "wp-vc-verified": {
+        "A1": 7,
+        "A2": 0,
+        "B": 0,
+        "C": 45,
+        "D": 0,
+        "unmeasured": 0
+      }
+    }
+  }
+}

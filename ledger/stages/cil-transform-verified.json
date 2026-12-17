@@ -7,11 +7,12 @@
   "extracted_modules": [
    "Cil_transform_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 4,
   "layers": [
    "cil_acsl_full_v8_patch",
    "glue_v10_patch",
-   "non_eva_patch"
+   "non_eva_patch",
+   "s3_kernel_non_eva_v15_patch"
   ]
  },
  "hook_tables": {
@@ -44,9 +45,9 @@
     "verified_order"
    ],
    "classes": {
-    "A1": 1,
+    "A1": 4,
     "A2": 0,
-    "B": 3,
+    "B": 0,
     "C": 28,
     "D": 0,
     "unmeasured": 0
@@ -100,12 +101,12 @@
      "calls": {
       "analysis_default": 340
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "copy_name_fixed"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_dispatch": {
      "class": "C",
@@ -196,12 +197,12 @@
      "calls": {
       "analysis_default": 4
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "retarget_fixed"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_run": {
      "class": "C",
@@ -213,12 +214,12 @@
       "analysis_default": 2296,
       "analysis_test_module": 476
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "sf_fixed"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_sf_allowed": {
      "class": "C",

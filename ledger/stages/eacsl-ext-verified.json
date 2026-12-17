@@ -7,8 +7,9 @@
   "extracted_modules": [
    "Eacsl_ext_core_rocq"
   ],
-  "files_naming_a_module": 1,
+  "files_naming_a_module": 2,
   "layers": [
+   "s3_kernel_non_eva_v15_patch",
    "v5_patch"
   ]
  },
@@ -26,9 +27,9 @@
     "array_cmp_plan_verified"
    ],
    "classes": {
-    "A1": 0,
+    "A1": 2,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 41,
     "D": 0,
     "unmeasured": 0
@@ -199,12 +200,12 @@
       "analysis_default": 347,
       "analysis_test_module": 6171
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "mtrack_seed_contract_verified"
      ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_normalize_prog_has_numof": {
      "class": "C",
@@ -236,13 +237,13 @@
       "analysis_default": 108,
       "analysis_test_module": 1613
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "back_iter"
      ],
-     "reason": "hand_written_beside",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_rte_array_cmp": {
      "class": "C",

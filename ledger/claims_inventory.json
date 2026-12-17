@@ -3685,7 +3685,7 @@
    "source": "ledger/stages/acsl-typing-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 8,
-    "dropin_layers": 3,
+    "dropin_layers": 4,
     "lemmas": 53,
     "number": 40,
     "other_kinds": 0,
@@ -3760,7 +3760,7 @@
    "source": "ledger/stages/cil-transform-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 11,
-    "dropin_layers": 3,
+    "dropin_layers": 4,
     "lemmas": 145,
     "number": 41,
     "other_kinds": 0,
@@ -3775,7 +3775,7 @@
    "source": "ledger/stages/cil-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 13,
-    "dropin_layers": 3,
+    "dropin_layers": 4,
     "lemmas": 109,
     "number": 34,
     "other_kinds": 0,
@@ -3820,7 +3820,7 @@
    "source": "ledger/stages/eacsl-ext-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 28,
-    "dropin_layers": 1,
+    "dropin_layers": 2,
     "lemmas": 15,
     "number": 44,
     "other_kinds": 0,
@@ -3835,7 +3835,7 @@
    "source": "ledger/stages/eacsl-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 10,
-    "dropin_layers": 1,
+    "dropin_layers": 2,
     "lemmas": 88,
     "number": 33,
     "other_kinds": 0,
@@ -3940,7 +3940,7 @@
    "source": "ledger/stages/from-pdg-slicing-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 20,
-    "dropin_layers": 2,
+    "dropin_layers": 3,
     "lemmas": 108,
     "number": 43,
     "other_kinds": 0,
@@ -4300,7 +4300,7 @@
    "source": "ledger/stages/specialized-plugins-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 36,
-    "dropin_layers": 1,
+    "dropin_layers": 2,
     "lemmas": 204,
     "number": 46,
     "other_kinds": 19,
@@ -4375,7 +4375,7 @@
    "source": "ledger/stages/wp-backend-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 12,
-    "dropin_layers": 2,
+    "dropin_layers": 3,
     "lemmas": 143,
     "number": 42,
     "other_kinds": 0,
@@ -4390,7 +4390,7 @@
    "source": "ledger/stages/wp-gap-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 8,
-    "dropin_layers": 2,
+    "dropin_layers": 3,
     "lemmas": 167,
     "number": 49,
     "other_kinds": 1,
@@ -4420,7 +4420,7 @@
    "source": "ledger/stages/wp-region-why3-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 16,
-    "dropin_layers": 2,
+    "dropin_layers": 3,
     "lemmas": 62,
     "number": 39,
     "other_kinds": 0,
@@ -4435,7 +4435,7 @@
    "source": "ledger/stages/wp-vc-verified.json and ledger/summary.json",
    "value": {
     "catalog_rows": 12,
-    "dropin_layers": 4,
+    "dropin_layers": 5,
     "lemmas": 110,
     "number": 38,
     "other_kinds": 0,
@@ -6564,13 +6564,13 @@
    "formula": "tracked .patch files",
    "kind": "computed",
    "source": "dropin-integration/",
-   "value": 84
+   "value": 89
   },
   "integration.patch_layers": {
    "formula": "directories holding at least one tracked .patch file",
    "kind": "computed",
    "source": "dropin-integration/",
-   "value": 19
+   "value": 20
   },
   "integration.stages_named_by_dropin_sources": {
    "formula": "stages with an extracted module named in an added patch line or in a tracked .ml/.mli file, tests excluded",
@@ -6588,7 +6588,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 400
+   "value": 495
   },
   "liveness.class.A2": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -6600,7 +6600,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 178
+   "value": 83
   },
   "liveness.class.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -6642,7 +6642,7 @@
    "formula": "`fork_checkout.commit`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "2adc0e49c9"
+   "value": "ba0ddbf23b"
   },
   "liveness.coverage.fork_tracked_changes": {
    "formula": "`fork_checkout.tracked_changes`",
@@ -6678,7 +6678,7 @@
    "formula": "first 12 digits of `manifest_digest`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "23c6b5bd8920"
+   "value": "4914e282ef48"
   },
   "liveness.coverage.modules": {
    "formula": "extracted interfaces listed by the manifest of the fork",
@@ -6696,7 +6696,7 @@
    "formula": "functions whose raw call counts differ between the two runs",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 57
+   "value": 54
   },
   "liveness.coverage.second_run.functions_compared": {
    "formula": "functions compared between the two runs",
@@ -6787,9 +6787,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 1,
+    "A1": 4,
     "A2": 0,
-    "B": 3,
+    "B": 0,
     "C": 35,
     "D": 0,
     "called_not_exported": 6,
@@ -6867,9 +6867,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 1,
+    "A1": 4,
     "A2": 0,
-    "B": 3,
+    "B": 0,
     "C": 28,
     "D": 0,
     "called_not_exported": 7,
@@ -6883,9 +6883,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 1,
+    "A1": 7,
     "A2": 0,
-    "B": 6,
+    "B": 0,
     "C": 29,
     "D": 0,
     "called_not_exported": 8,
@@ -6931,9 +6931,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 0,
+    "A1": 2,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 41,
     "D": 0,
     "called_not_exported": 1,
@@ -6947,9 +6947,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 0,
+    "A1": 2,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 52,
     "D": 0,
     "called_not_exported": 3,
@@ -7059,9 +7059,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 4,
+    "A1": 19,
     "A2": 0,
-    "B": 15,
+    "B": 0,
     "C": 28,
     "D": 0,
     "called_not_exported": 6,
@@ -7203,9 +7203,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 5,
+    "A1": 25,
     "A2": 0,
-    "B": 20,
+    "B": 0,
     "C": 89,
     "D": 0,
     "called_not_exported": 0,
@@ -7379,9 +7379,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 6,
+    "A1": 31,
     "A2": 0,
-    "B": 25,
+    "B": 0,
     "C": 24,
     "D": 0,
     "called_not_exported": 2,
@@ -7443,9 +7443,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 1,
+    "A1": 11,
     "A2": 0,
-    "B": 10,
+    "B": 0,
     "C": 53,
     "D": 0,
     "called_not_exported": 1,
@@ -7523,9 +7523,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 10,
+    "A1": 12,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 20,
     "D": 0,
     "called_not_exported": 4,
@@ -7539,9 +7539,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 2,
+    "A1": 4,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 28,
     "D": 0,
     "called_not_exported": 9,
@@ -7571,9 +7571,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 5,
+    "A1": 8,
     "A2": 0,
-    "B": 3,
+    "B": 0,
     "C": 29,
     "D": 0,
     "called_not_exported": 2,
@@ -7587,9 +7587,9 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": {
-    "A1": 5,
+    "A1": 7,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 45,
     "D": 0,
     "called_not_exported": 3,
@@ -7638,13 +7638,13 @@
    "formula": "applications of an extracted function",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 1216
+   "value": 1194
   },
   "liveness.wiring.callers": {
    "formula": "functions that call an extracted function",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 969
+   "value": 984
   },
   "liveness.wiring.flagged": {
    "formula": "sites flagged by a rule",
@@ -7656,7 +7656,7 @@
    "formula": "calling functions with a result that derives from no extracted call",
    "kind": "relayed",
    "source": "ledger/wiring_audit.json",
-   "value": 251
+   "value": 170
   },
   "liveness.wiring.sources": {
    "formula": "hand-written sources of the build",
@@ -7734,7 +7734,7 @@
    "formula": "current Class A (`A1` + `A2`) operations compared against the committed ratchet watermark",
    "kind": "computed",
    "source": "ledger/ratchet_baseline.json",
-   "value": 624
+   "value": 719
   },
   "replay.differential.changed": {
    "formula": "entries whose recorded input digest differs from the digest of the tree",
@@ -7896,13 +7896,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 1
-  },
-  "scope.acsl-typing-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 3
+   "value": 4
   },
   "scope.acsl-typing-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -8296,13 +8290,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 1
-  },
-  "scope.cil-transform-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 3
+   "value": 4
   },
   "scope.cil-transform-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -8382,13 +8370,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 1
-  },
-  "scope.cil-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 6
+   "value": 7
   },
   "scope.cil-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -8630,7 +8612,7 @@
    "source": "domain-product-verified/rocq/Extract.v",
    "value": 4
   },
-  "scope.eacsl-ext-verified.liveness.B": {
+  "scope.eacsl-ext-verified.liveness.A1": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
@@ -8716,7 +8698,7 @@
    "source": "eacsl-ext-verified/rocq/Extract.v",
    "value": 29
   },
-  "scope.eacsl-verified.liveness.B": {
+  "scope.eacsl-verified.liveness.A1": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
@@ -9262,13 +9244,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 4
-  },
-  "scope.from-pdg-slicing-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 15
+   "value": 19
   },
   "scope.from-pdg-slicing-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -9934,13 +9910,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 5
-  },
-  "scope.kernel-stdlib-aux-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 20
+   "value": 25
   },
   "scope.kernel-stdlib-aux-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -10796,13 +10766,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 6
-  },
-  "scope.parser-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 25
+   "value": 31
   },
   "scope.parser-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -11104,13 +11068,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 1
-  },
-  "scope.specialized-plugins-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 10
+   "value": 11
   },
   "scope.specialized-plugins-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -11504,13 +11462,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 10
-  },
-  "scope.wp-backend-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 2
+   "value": 12
   },
   "scope.wp-backend-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -11596,13 +11548,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 2
-  },
-  "scope.wp-gap-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 2
+   "value": 4
   },
   "scope.wp-gap-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -11762,13 +11708,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 5
-  },
-  "scope.wp-region-why3-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 3
+   "value": 8
   },
   "scope.wp-region-why3-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -11854,13 +11794,7 @@
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 5
-  },
-  "scope.wp-vc-verified.liveness.B": {
-   "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 2
+   "value": 7
   },
   "scope.wp-vc-verified.liveness.C": {
    "formula": "stage operations of this class under the rule of `tools/ledger/liveness.py`, computed from this record and `ledger/wiring_audit.json`",
@@ -12577,7 +12511,7 @@
    "kind": "computed",
    "source": "ledger/stages/acsl-typing-verified.json",
    "value": {
-    "classes": "1 / 0 / 3 / 35",
+    "classes": "4 / 0 / 0 / 35",
     "ops": "47 (8)",
     "statements": "109 + 53"
    }
@@ -12627,7 +12561,7 @@
    "kind": "computed",
    "source": "ledger/stages/cil-transform-verified.json",
    "value": {
-    "classes": "1 / 0 / 3 / 28",
+    "classes": "4 / 0 / 0 / 28",
     "ops": "42 (10)",
     "statements": "72 + 145"
    }
@@ -12637,7 +12571,7 @@
    "kind": "computed",
    "source": "ledger/stages/cil-verified.json",
    "value": {
-    "classes": "1 / 0 / 6 / 29",
+    "classes": "7 / 0 / 0 / 29",
     "ops": "47 (11)",
     "statements": "121 + 109"
    }
@@ -12667,7 +12601,7 @@
    "kind": "computed",
    "source": "ledger/stages/eacsl-ext-verified.json",
    "value": {
-    "classes": "0 / 0 / 2 / 41",
+    "classes": "2 / 0 / 0 / 41",
     "ops": "72 (29)",
     "statements": "130 + 15"
    }
@@ -12677,7 +12611,7 @@
    "kind": "computed",
    "source": "ledger/stages/eacsl-verified.json",
    "value": {
-    "classes": "0 / 0 / 2 / 52",
+    "classes": "2 / 0 / 0 / 52",
     "ops": "68 (14)",
     "statements": "168 + 88"
    }
@@ -12747,7 +12681,7 @@
    "kind": "computed",
    "source": "ledger/stages/from-pdg-slicing-verified.json",
    "value": {
-    "classes": "4 / 0 / 15 / 28",
+    "classes": "19 / 0 / 0 / 28",
     "ops": "75 (28)",
     "statements": "87 + 108"
    }
@@ -12837,7 +12771,7 @@
    "kind": "computed",
    "source": "ledger/stages/kernel-stdlib-aux-verified.json",
    "value": {
-    "classes": "5 / 0 / 20 / 89",
+    "classes": "25 / 0 / 0 / 89",
     "ops": "203 (87)",
     "statements": "413 + 104"
    }
@@ -12947,7 +12881,7 @@
    "kind": "computed",
    "source": "ledger/stages/parser-verified.json",
    "value": {
-    "classes": "6 / 0 / 25 / 24",
+    "classes": "31 / 0 / 0 / 24",
     "ops": "93 (37)",
     "statements": "213 + 53"
    }
@@ -12987,7 +12921,7 @@
    "kind": "computed",
    "source": "ledger/stages/specialized-plugins-verified.json",
    "value": {
-    "classes": "1 / 0 / 10 / 53",
+    "classes": "11 / 0 / 0 / 53",
     "ops": "116 (52)",
     "statements": "193 + 204 + 19"
    }
@@ -13037,7 +12971,7 @@
    "kind": "computed",
    "source": "ledger/stages/wp-backend-verified.json",
    "value": {
-    "classes": "10 / 0 / 2 / 20",
+    "classes": "12 / 0 / 0 / 20",
     "ops": "47 (15)",
     "statements": "138 + 143"
    }
@@ -13047,7 +12981,7 @@
    "kind": "computed",
    "source": "ledger/stages/wp-gap-verified.json",
    "value": {
-    "classes": "2 / 0 / 2 / 28",
+    "classes": "4 / 0 / 0 / 28",
     "ops": "48 (15)",
     "statements": "172 + 167 + 1"
    }
@@ -13067,7 +13001,7 @@
    "kind": "computed",
    "source": "ledger/stages/wp-region-why3-verified.json",
    "value": {
-    "classes": "5 / 0 / 3 / 29",
+    "classes": "8 / 0 / 0 / 29",
     "ops": "55 (18)",
     "statements": "153 + 62"
    }
@@ -13077,7 +13011,7 @@
    "kind": "computed",
    "source": "ledger/stages/wp-vc-verified.json",
    "value": {
-    "classes": "5 / 0 / 2 / 45",
+    "classes": "7 / 0 / 0 / 45",
     "ops": "65 (13)",
     "statements": "81 + 110"
    }
@@ -13251,8 +13185,8 @@
    "recorded": "none"
   },
   "dropin-integration/**/*.md": {
-   "figures": 3907,
-   "files": 60,
+   "figures": 3986,
+   "files": 62,
    "flagged_wording": {
     "100%": 22,
     "confirmed": 3,
