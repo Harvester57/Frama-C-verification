@@ -6,7 +6,7 @@
 From Stdlib Require Import ZArith Bool List.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator
-  MultiTuIdExtern MultiTuLink CertifiedEvaDomain CertifiedEvaMemSound
+  MultiTuIdExtern MultiTuLink CilClightExprNorm CilClightStmtNorm CertifiedEvaDomain CertifiedEvaMemSound
   CertifiedEvaChecker CertifiedEvaFlowChecker
   CertifiedEvaRelState CertifiedEvaRelTransfer
   CertifiedEvaListPool CertifiedEvaListTransfer
@@ -63,26 +63,26 @@ Definition api_validate_lval (tm : temp_map) (lv : cil_lval) (ke : clight_expr)
 
 Definition api_validate_expr (tm : temp_map) (ce : cil_expr) (ke : clight_expr)
   : validation_result unit :=
-  validate_expr tm ce ke.
+  validate_expr tm (norm_cil_expr_full ce) (norm_clight_expr_full ke).
 
 Definition api_validate_stmt (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
   : validation_result temp_map :=
-  validate_stmt tm cs ks.
+  validate_stmt tm (norm_cil_stmt_w26 BTvoid cs) (norm_clight_stmt_w26 BTvoid ks).
 
 Definition api_validate_global (g1 g2 : global_var_desc) : validation_result unit :=
   validate_global g1 g2.
 
 Definition api_validate_function (cf : cil_function) (kf : clight_function)
   : validation_result unit :=
-  validate_function cf kf.
+  validate_function (norm_cil_function_stmt cf) (norm_clight_function_stmt kf).
 
 Definition api_validate_program (cp : cil_program) (kp : clight_program)
   : validation_result unit :=
-  validate_program cp kp.
+  validate_program (norm_cil_program_stmt cp) (norm_clight_program_stmt kp).
 
 Definition api_validate_multi_tu (whitelist : list sym_sig) (tus : list tu_unit)
   : validation_result unit :=
-  validate_multi_tu whitelist tus.
+  validate_multi_tu whitelist (map norm_tu_unit_stmt tus).
 
 Definition api_check_id_bijection (err_ctor : Z -> bridge_error)
   (tbl : list id_binding) : validation_result unit :=
@@ -105,10 +105,11 @@ Definition api_validate_multi_tu_checked
   (tu_sym_tbls tu_comp_tbls : list (list id_binding))
   (extern_specs : list extern_spec_entry)
   (tus : list tu_unit) : validation_result unit :=
-  validate_multi_tu_checked global_syms global_comps tu_sym_tbls tu_comp_tbls extern_specs tus.
+  validate_multi_tu_checked global_syms global_comps tu_sym_tbls tu_comp_tbls extern_specs
+    (map norm_tu_unit_stmt tus).
 
 Definition api_norm_cil_body (ret_ty : btype) (s : cil_stmt) : cil_stmt :=
-  norm_cil_body ret_ty s.
+  norm_cil_stmt_w26 ret_ty (norm_cil_body ret_ty s).
 
 Definition api_norm_clight_body (s : clight_stmt) : clight_stmt :=
   norm_clight_body s.
@@ -155,6 +156,40 @@ Definition api_lower_clight_function (cfg : lower_config) (entry_env : abs_env)
   (kf : clight_function) : validation_result cfg_func :=
   lower_clight_function cfg entry_env kf.
 
+(* Tier A C99 validator & audited Stage 48 libc extern catalogue wrappers *)
+
+Definition api_validate_strlit (s1 s2 : strlit_desc) : validation_result unit :=
+  validate_strlit s1 s2.
+
+Definition api_validate_strlit_list (ss1 ss2 : list strlit_desc)
+  : validation_result unit :=
+  validate_strlit_list ss1 ss2.
+
+Definition api_validate_strlit_global (g1 g2 : global_var_desc)
+  : validation_result unit :=
+  validate_strlit_global g1 g2.
+
+Definition api_validate_extern_array_decl (g1 g2 : global_var_desc)
+  : validation_result unit :=
+  validate_extern_array_decl g1 g2.
+
+Definition api_validate_union_global (ptr64 : bool) (md : cil_machdep)
+  (ce : list comp_desc) (g1 g2 : global_var_desc) : validation_result unit :=
+  validate_union_global ptr64 md ce g1 g2.
+
+Definition api_stage48_audited_libc_catalogue (ptr64 char_signed : bool)
+  (file_cid : Z) : list audited_libc_template :=
+  stage48_audited_libc_catalogue ptr64 char_signed file_cid.
+
+Definition api_lookup_audited_libc_template (ptr64 char_signed : bool)
+  (file_cid : Z) (nm : list Z) : option audited_libc_template :=
+  lookup_audited_libc_template ptr64 char_signed file_cid nm.
+
+Definition api_validate_extern_spec_table_audited (ptr64 char_signed : bool)
+  (file_cid : Z) (global_syms : list id_binding) (specs : list extern_spec_entry)
+  : validation_result (list sym_sig) :=
+  validate_extern_spec_table_audited ptr64 char_signed file_cid global_syms specs.
+
 (* API faithfulness theorems (Closed under global context) *)
 
 Theorem api_check_machdep_x86_64 :
@@ -180,7 +215,9 @@ Theorem api_validate_multi_tu_checks_each_tu : forall wl tus u,
   In u tus ->
   api_validate_program (tu_cil u) (tu_clight u) = VOk tt.
 Proof.
-  exact validate_multi_tu_checks_each_tu.
+  intros wl tus u Hchk Hin.
+  exact (validate_multi_tu_checks_each_tu wl (map norm_tu_unit_stmt tus)
+           (norm_tu_unit_stmt u) Hchk (in_map norm_tu_unit_stmt tus u Hin)).
 Qed.
 
 Theorem api_validate_type_sound : forall t1 t2,
@@ -193,7 +230,8 @@ Theorem api_validate_program_checks_machdep : forall cp kp,
   api_validate_program cp kp = VOk tt ->
   check_machdep (cp_machdep cp) (kp_target kp) = VOk tt.
 Proof.
-  intros cp kp H. unfold api_validate_program, validate_program in H.
+  intros cp kp H. unfold api_validate_program, norm_cil_program_stmt,
+    norm_clight_program_stmt, validate_program in H; simpl in H.
   destruct (check_machdep (cp_machdep cp) (kp_target kp)) as [[]|]; [reflexivity | discriminate].
 Qed.
 
@@ -215,11 +253,12 @@ Proof.
   unfold api_validate_multi_tu_checked, validate_multi_tu_checked, vbind in Hchk.
   destruct (check_id_bijection CrossTuInterfaceMismatch gsyms) as [[]|]; [|discriminate].
   destruct (check_id_bijection CrossTuCompositeMismatch gcomps) as [[]|]; [|discriminate].
-  destruct (check_tu_id_tables CrossTuInterfaceMismatch gsyms tsyms tus) as [[]|]; [|discriminate].
-  destruct (check_tu_id_tables CrossTuCompositeMismatch gcomps tcomps tus) as [[]|]; [|discriminate].
-  destruct (check_tu_ids_covered gsyms gcomps tus) as [[]|]; [|discriminate].
+  destruct (check_tu_id_tables CrossTuInterfaceMismatch gsyms tsyms (map norm_tu_unit_stmt tus)) as [[]|]; [|discriminate].
+  destruct (check_tu_id_tables CrossTuCompositeMismatch gcomps tcomps (map norm_tu_unit_stmt tus)) as [[]|]; [|discriminate].
+  destruct (check_tu_ids_covered gsyms gcomps (map norm_tu_unit_stmt tus)) as [[]|]; [|discriminate].
   destruct (validate_extern_spec_table gsyms especs) as [wl|]; [|discriminate].
-  eapply validate_multi_tu_checks_each_tu; eassumption.
+  exact (validate_multi_tu_checks_each_tu wl (map norm_tu_unit_stmt tus)
+           (norm_tu_unit_stmt u) Hchk (in_map norm_tu_unit_stmt tus u Hin)).
 Qed.
 
 Theorem api_check_cfg_module_rel_checks_each : forall entries e,
@@ -251,4 +290,41 @@ Proof.
               (kf_body kf) (mk_lower_state 2 (fresh_tmp_base (lc_global_vars cfg) kf) [mk_cfg_node 1 CIReturnVoid]))
     as [st'|]; [|discriminate].
   inversion H; subst; split; reflexivity.
+Qed.
+
+Theorem api_validate_strlit_eq : forall s1 s2,
+  api_validate_strlit s1 s2 = VOk tt -> s1 = s2.
+Proof.
+  exact validate_strlit_eq.
+Qed.
+
+Theorem api_validate_extern_array_decl_eq : forall g1 g2,
+  api_validate_extern_array_decl g1 g2 = VOk tt -> g1 = g2.
+Proof.
+  exact validate_extern_array_decl_eq.
+Qed.
+
+Theorem api_validate_union_global_eq : forall ptr64 md ce g1 g2,
+  api_validate_union_global ptr64 md ce g1 g2 = VOk tt -> g1 = g2.
+Proof.
+  exact validate_union_global_eq.
+Qed.
+
+Theorem api_validate_extern_spec_table_audited_sound :
+  forall ptr64 char_signed file_cid global_syms specs wl,
+  api_validate_extern_spec_table_audited ptr64 char_signed file_cid global_syms specs = VOk wl ->
+  wl = map es_sig specs /\
+  (forall e, In e specs ->
+     es_audited e = true /\
+     extern_fn_type_ok (ss_type (es_sig e)) = true /\
+     In (mk_id_binding (es_name e) (ss_id (es_sig e))) global_syms /\
+     exists tpl,
+       In tpl (stage48_audited_libc_catalogue ptr64 char_signed file_cid) /\
+       alt_name tpl = es_name e /\
+       alt_type tpl = ss_type (es_sig e) /\
+       alt_effect tpl = es_effect e) /\
+  (forall e1 e2, In e1 specs -> In e2 specs ->
+     ss_id (es_sig e1) = ss_id (es_sig e2) -> e1 = e2).
+Proof.
+  exact validate_extern_spec_table_audited_sound.
 Qed.

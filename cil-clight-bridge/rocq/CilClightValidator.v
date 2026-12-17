@@ -312,7 +312,7 @@ Definition validate_stmt (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
   validate_stmt_core tm (norm_reassoc_cil cs) (norm_reassoc_clight ks).
 
 (* ========================================================================= *)
-(* 4. Globals, functions, and whole-program validator                        *)
+(* 4. Globals, Tier A initializers/string literals, functions, and programs  *)
 (* ========================================================================= *)
 
 Fixpoint validate_var_list (vs1 vs2 : list (Z * btype)) : validation_result unit :=
@@ -322,8 +322,73 @@ Fixpoint validate_var_list (vs1 vs2 : list (Z * btype)) : validation_result unit
       if negb (Z.gtb id1 0 && Z.eqb id1 id2) then
         VErr (TypeOrSignednessMismatch 10)
       else
-        vbind (validate_type t1 t2) (fun _ => validate_var_list tl1 tl2)
+        vbind (validate_type t1 t2) (fun _ =>
+          if negb (btype_complete_object t1) then
+            VErr (TypeOrSignednessMismatch 12)
+          else
+            validate_var_list tl1 tl2)
   | _, _ => VErr (TypeOrSignednessMismatch 11)
+  end.
+
+Definition check_init_datum_wf (ptr64 : bool) (d : init_datum) : validation_result unit :=
+  match d with
+  | IDAddrof sym ofs =>
+      if negb (Z.gtb sym 0) then VErr (GlobalInitMismatch 11)
+      else if negb (Z.leb 0 ofs) then VErr (GlobalInitMismatch 12)
+      else if negb (Z.leb ofs (ptr_max_unsigned ptr64)) then VErr (GlobalInitMismatch 13)
+      else VOk tt
+  | IDSpace n =>
+      if negb (Z.geb n 0) then VErr (GlobalInitMismatch 14) else VOk tt
+  | _ =>
+      if init_datum_wf ptr64 d then VOk tt else VErr (GlobalInitMismatch 15)
+  end.
+
+Definition validate_init_datum (ptr64 : bool) (d1 d2 : init_datum) : validation_result unit :=
+  vbind (check_init_datum_wf ptr64 d1) (fun _ =>
+  vbind (check_init_datum_wf ptr64 d2) (fun _ =>
+    if init_datum_eqb d1 d2 then VOk tt
+    else VErr (GlobalInitMismatch 3))).
+
+Fixpoint validate_init_list (ptr64 : bool) (l1 l2 : list init_datum) : validation_result unit :=
+  match l1, l2 with
+  | nil, nil => VOk tt
+  | d1 :: t1, d2 :: t2 =>
+      vbind (validate_init_datum ptr64 d1 d2) (fun _ => validate_init_list ptr64 t1 t2)
+  | _, _ => VErr (GlobalInitMismatch 3)
+  end.
+
+Fixpoint btype_comp_kinds_ok (ce : list comp_desc) (t : btype) : bool :=
+  match t with
+  | BTarray elem _ _ => btype_comp_kinds_ok ce elem
+  | BTstruct cid _ =>
+      match lookup_comp ce cid with
+      | Some c => cd_is_struct c
+      | None => false
+      end
+  | BTunion cid _ =>
+      match lookup_comp ce cid with
+      | Some c => negb (cd_is_struct c)
+      | None => false
+      end
+  | _ => true
+  end.
+
+Fixpoint validate_fields_complete (fs : list field_desc) : validation_result unit :=
+  match fs with
+  | nil => VOk tt
+  | f :: tl =>
+      if negb (btype_complete_object (fd_type f)) then
+        VErr (TypeOrSignednessMismatch 13)
+      else
+        validate_fields_complete tl
+  end.
+
+Fixpoint validate_composites_complete (ce : list comp_desc) : validation_result unit :=
+  match ce with
+  | nil => VOk tt
+  | c :: tl =>
+      vbind (validate_fields_complete (cd_fields c)) (fun _ =>
+        validate_composites_complete tl)
   end.
 
 Definition validate_global (g1 g2 : global_var_desc) : validation_result unit :=
@@ -335,10 +400,20 @@ Definition validate_global (g1 g2 : global_var_desc) : validation_result unit :=
     VErr (GlobalInitMismatch 2)
   else
     vbind (validate_type (gv_type g1) (gv_type g2)) (fun _ =>
-      if init_list_eqb (gv_init g1) (gv_init g2) then
-        VOk tt
-      else
-        VErr (GlobalInitMismatch 3)).
+      match gv_init g1, gv_init g2 with
+      | nil, nil =>
+          if btype_complete_object (gv_type g1) || btype_is_incomplete_array (gv_type g1) then
+            VOk tt
+          else
+            VErr (GlobalInitMismatch 30)
+      | _ :: _, _ :: _ =>
+          if negb (btype_complete_object (gv_type g1)) then
+            VErr (GlobalInitMismatch 31)
+          else
+            validate_init_list true (gv_init g1) (gv_init g2)
+      | _, _ =>
+          VErr (GlobalInitMismatch 3)
+      end).
 
 Fixpoint validate_globals (gs1 gs2 : list global_var_desc) : validation_result unit :=
   match gs1, gs2 with
@@ -348,18 +423,138 @@ Fixpoint validate_globals (gs1 gs2 : list global_var_desc) : validation_result u
   | _, _ => VErr (GlobalInitMismatch 4)
   end.
 
+Definition validate_global_checked (ptr64 : bool) (md : cil_machdep)
+  (ce : list comp_desc) (g1 g2 : global_var_desc) : validation_result unit :=
+  if negb (Z.gtb (gv_id g1) 0 && Z.eqb (gv_id g1) (gv_id g2)) then
+    VErr (GlobalInitMismatch 1)
+  else if negb (Bool.eqb (gv_volatile g1) (gv_volatile g2)) then
+    VErr (VolatileMismatch 8)
+  else if negb (Bool.eqb (gv_readonly g1) (gv_readonly g2)) then
+    VErr (GlobalInitMismatch 2)
+  else
+    vbind (validate_type (gv_type g1) (gv_type g2)) (fun _ =>
+      match gv_init g1, gv_init g2 with
+      | nil, nil =>
+          if btype_complete_object (gv_type g1) || btype_is_incomplete_array (gv_type g1) then
+            VOk tt
+          else
+            VErr (GlobalInitMismatch 30)
+      | _ :: _, _ :: _ =>
+          if negb (btype_complete_object (gv_type g1)) then
+            VErr (GlobalInitMismatch 31)
+          else if negb (btype_comp_kinds_ok ce (gv_type g1)) then
+            VErr (GlobalInitMismatch 32)
+          else
+            vbind (validate_init_list ptr64 (gv_init g1) (gv_init g2)) (fun _ =>
+              let expected_sz := cil_sizeof_type md ce (gv_type g1) in
+              if negb (Z.gtb expected_sz 0) then
+                VErr (GlobalInitMismatch 33)
+              else if negb (Z.eqb (init_list_size ptr64 (gv_init g1)) expected_sz) then
+                VErr (GlobalInitMismatch 34)
+              else
+                VOk tt)
+      | _, _ =>
+          VErr (GlobalInitMismatch 3)
+      end).
+
+Fixpoint validate_globals_checked (ptr64 : bool) (md : cil_machdep)
+  (ce : list comp_desc) (gs1 gs2 : list global_var_desc) : validation_result unit :=
+  match gs1, gs2 with
+  | nil, nil => VOk tt
+  | g1 :: tl1, g2 :: tl2 =>
+      vbind (validate_global_checked ptr64 md ce g1 g2)
+        (fun _ => validate_globals_checked ptr64 md ce tl1 tl2)
+  | _, _ => VErr (GlobalInitMismatch 4)
+  end.
+
+Definition validate_extern_array_decl (g1 g2 : global_var_desc) : validation_result unit :=
+  if negb (Z.gtb (gv_id g1) 0 && Z.eqb (gv_id g1) (gv_id g2)) then
+    VErr (GlobalInitMismatch 1)
+  else if negb (Bool.eqb (gv_volatile g1) (gv_volatile g2)) then
+    VErr (VolatileMismatch 8)
+  else if negb (Bool.eqb (gv_readonly g1) (gv_readonly g2)) then
+    VErr (GlobalInitMismatch 2)
+  else
+    vbind (validate_type (gv_type g1) (gv_type g2)) (fun _ =>
+      if negb (btype_is_incomplete_array (gv_type g1)) then
+        VErr (GlobalInitMismatch 30)
+      else
+        match gv_init g1, gv_init g2 with
+        | nil, nil => VOk tt
+        | _, _ => VErr (GlobalInitMismatch 31)
+        end).
+
+Definition validate_union_global (ptr64 : bool) (md : cil_machdep)
+  (ce : list comp_desc) (g1 g2 : global_var_desc) : validation_result unit :=
+  match gv_type g1, gv_init g1 with
+  | BTunion _ _, _ :: _ =>
+      validate_global_checked ptr64 md ce g1 g2
+  | BTunion _ _, nil =>
+      VErr (GlobalInitMismatch 35)
+  | _, _ =>
+      VErr (TypeOrSignednessMismatch 14)
+  end.
+
+Definition validate_strlit_global (g1 g2 : global_var_desc) : validation_result unit :=
+  if negb (Z.gtb (gv_id g1) 0 && Z.eqb (gv_id g1) (gv_id g2)) then
+    VErr (GlobalInitMismatch 1)
+  else if gv_volatile g1 || gv_volatile g2 then
+    VErr (VolatileMismatch 8)
+  else if negb (gv_readonly g1 && gv_readonly g2) then
+    VErr (GlobalInitMismatch 20)
+  else
+    vbind (validate_type (gv_type g1) (gv_type g2)) (fun _ =>
+      match gv_type g1 with
+      | BTarray (BTint BI8 sg false) len false =>
+          if negb (Z.geb len 1) then
+            VErr (GlobalInitMismatch 21)
+          else
+            match strlit_bytes_of_init (gv_init g1) with
+            | None => VErr (GlobalInitMismatch 23)
+            | Some bs1 =>
+                if negb (Z.eqb (Z.of_nat (length bs1)) len) then
+                  VErr (GlobalInitMismatch 21)
+                else if negb (forallb (byte_in_char_range sg) bs1) then
+                  VErr (GlobalInitMismatch 24)
+                else if negb (last_byte_is_zero bs1) then
+                  VErr (GlobalInitMismatch 22)
+                else if negb (init_list_eqb (gv_init g1) (gv_init g2)) then
+                  VErr (GlobalInitMismatch 23)
+                else
+                  VOk tt
+            end
+      | _ => VErr (TypeOrSignednessMismatch 20)
+      end).
+
+Definition validate_strlit (s1 s2 : strlit_desc) : validation_result unit :=
+  if sl_is_wide s1 || sl_is_wide s2 then
+    VErr (TypeOrSignednessMismatch 21)
+  else
+    validate_strlit_global (strlit_to_global s1) (strlit_to_global s2).
+
+Fixpoint validate_strlit_list (ss1 ss2 : list strlit_desc) : validation_result unit :=
+  match ss1, ss2 with
+  | nil, nil => VOk tt
+  | s1 :: t1, s2 :: t2 =>
+      vbind (validate_strlit s1 s2) (fun _ => validate_strlit_list t1 t2)
+  | _, _ => VErr (GlobalInitMismatch 25)
+  end.
+
 Definition validate_function (cf : cil_function) (kf : clight_function)
   : validation_result unit :=
   if negb (Z.gtb (cf_id cf) 0 && Z.eqb (cf_id cf) (kf_id kf)) then
     VErr (ControlFlowMismatch 11)
   else
     vbind (validate_type (cf_return cf) (kf_return kf)) (fun _ =>
-    vbind (validate_var_list (cf_params cf) (kf_params kf)) (fun _ =>
-    vbind (validate_var_list (cf_vars cf) (kf_vars kf)) (fun _ =>
-    vbind (validate_stmt_core nil
-             (norm_cil_body (cf_return cf) (cf_body cf))
-             (norm_clight_body (kf_body kf)))
-      (fun _ => VOk tt)))).
+      if negb (btype_return_ok (cf_return cf)) then
+        VErr (TypeOrSignednessMismatch 15)
+      else
+        vbind (validate_var_list (cf_params cf) (kf_params kf)) (fun _ =>
+        vbind (validate_var_list (cf_vars cf) (kf_vars kf)) (fun _ =>
+        vbind (validate_stmt_core nil
+                 (norm_cil_body (cf_return cf) (cf_body cf))
+                 (norm_clight_body (kf_body kf)))
+          (fun _ => VOk tt)))).
 
 Fixpoint validate_functions (fs1 : list cil_function) (fs2 : list clight_function)
   : validation_result unit :=
@@ -374,12 +569,14 @@ Definition validate_program (cp : cil_program) (kp : clight_program)
   : validation_result unit :=
   vbind (check_machdep (cp_machdep cp) (kp_target kp)) (fun _ =>
   vbind (check_composite_env_list (cp_composites cp) (kp_composites kp)) (fun _ =>
-  vbind (validate_globals (cp_globals cp) (kp_globals kp)) (fun _ =>
+  vbind (validate_composites_complete (cp_composites cp)) (fun _ =>
+  vbind (validate_globals_checked (cc_ptr64 (kp_target kp)) (cp_machdep cp)
+           (cp_composites cp) (cp_globals cp) (kp_globals kp)) (fun _ =>
   vbind (validate_functions (cp_functions cp) (kp_functions kp)) (fun _ =>
     if Z.gtb (cp_main cp) 0 && Z.eqb (cp_main cp) (kp_main kp) then
       VOk tt
     else
-      VErr (ControlFlowMismatch 13))))).
+      VErr (ControlFlowMismatch 13)))))).
 
 (* ========================================================================= *)
 (* 5. Structural properties of the validators                                *)
@@ -448,6 +645,51 @@ Proof.
   apply Z.eqb_eq in Hk. apply Z.eqb_eq in Hc. subst. split; reflexivity.
 Qed.
 
+Theorem check_init_datum_wf_true : forall ptr64 d,
+  check_init_datum_wf ptr64 d = VOk tt -> init_datum_wf ptr64 d = true.
+Proof.
+  intros ptr64 d H.
+  destruct d as [v | v | v | v | b | b | n | sym ofs];
+    unfold check_init_datum_wf in H; simpl in *.
+  - destruct (Z.leb (-128) v && Z.leb v 255); [reflexivity | discriminate].
+  - destruct (Z.leb (-32768) v && Z.leb v 65535); [reflexivity | discriminate].
+  - destruct (Z.leb (-2147483648) v && Z.leb v 4294967295); [reflexivity | discriminate].
+  - destruct (Z.leb (-9223372036854775808) v && Z.leb v 18446744073709551615); [reflexivity | discriminate].
+  - destruct (Z.leb 0 b && Z.leb b 4294967295); [reflexivity | discriminate].
+  - destruct (Z.leb 0 b && Z.leb b 18446744073709551615); [reflexivity | discriminate].
+  - destruct (Z.geb n 0); [reflexivity | discriminate].
+  - destruct (Z.gtb sym 0); [|discriminate].
+    destruct (Z.leb 0 ofs); [|discriminate].
+    destruct (Z.leb ofs (ptr_max_unsigned ptr64)); [reflexivity | discriminate].
+Qed.
+
+Theorem validate_init_datum_eq : forall ptr64 d1 d2,
+  validate_init_datum ptr64 d1 d2 = VOk tt ->
+  d1 = d2 /\ init_datum_wf ptr64 d1 = true.
+Proof.
+  intros ptr64 d1 d2 H. unfold validate_init_datum in H.
+  destruct (check_init_datum_wf ptr64 d1) as [[]|] eqn:Hwf1; [|discriminate].
+  destruct (check_init_datum_wf ptr64 d2) as [[]|] eqn:Hwf2; [|discriminate].
+  destruct (init_datum_eqb d1 d2) eqn:Heq; [|discriminate].
+  split.
+  - apply init_datum_eqb_eq. exact Heq.
+  - apply check_init_datum_wf_true. exact Hwf1.
+Qed.
+
+Theorem validate_init_list_eq : forall ptr64 l1 l2,
+  validate_init_list ptr64 l1 l2 = VOk tt ->
+  l1 = l2 /\ init_list_wf ptr64 l1 = true.
+Proof.
+  intros ptr64.
+  induction l1 as [|d1 t1 IH]; destruct l2 as [|d2 t2]; simpl; intro H;
+    try (split; reflexivity); try discriminate.
+  destruct (validate_init_datum ptr64 d1 d2) as [[]|] eqn:Hd; [|discriminate].
+  apply validate_init_datum_eq in Hd. destruct Hd as [Heq Hwf].
+  apply IH in H. destruct H as [Ht Hwft].
+  subst. split; [reflexivity|].
+  unfold init_list_wf in *. simpl. rewrite Hwf, Hwft. reflexivity.
+Qed.
+
 Theorem validate_global_eq : forall g1 g2,
   validate_global g1 g2 = VOk tt -> g1 = g2.
 Proof.
@@ -457,10 +699,107 @@ Proof.
   destruct (Bool.eqb v1 v2) eqn:Ev; [|discriminate].
   destruct (Bool.eqb ro1 ro2) eqn:Ero; [|discriminate].
   destruct (validate_type t1 t2) as [[]|] eqn:Et; [|discriminate].
-  destruct (init_list_eqb in1 in2) eqn:Ein; [|discriminate].
   apply andb_true_iff in Eid; destruct Eid as [_ Eid]; apply Z.eqb_eq in Eid.
   apply Bool.eqb_prop in Ev. apply Bool.eqb_prop in Ero.
+  apply validate_type_eq in Et.
+  destruct in1 as [|d1 r1]; destruct in2 as [|d2 r2]; simpl in H; try discriminate.
+  - subst. reflexivity.
+  - destruct (btype_complete_object t1); [|discriminate].
+    destruct (validate_init_datum true d1 d2) as [[]|] eqn:Hd; [|discriminate].
+    apply validate_init_datum_eq in Hd. destruct Hd as [Heq _].
+    apply validate_init_list_eq in H. destruct H as [Ht _].
+    subst. reflexivity.
+Qed.
+
+Theorem validate_global_checked_eq : forall ptr64 md ce g1 g2,
+  validate_global_checked ptr64 md ce g1 g2 = VOk tt -> g1 = g2.
+Proof.
+  intros ptr64 md ce [id1 t1 ro1 v1 in1] [id2 t2 ro2 v2 in2] H.
+  unfold validate_global_checked in H; simpl in H.
+  destruct (Z.gtb id1 0 && Z.eqb id1 id2) eqn:Eid; [|discriminate].
+  destruct (Bool.eqb v1 v2) eqn:Ev; [|discriminate].
+  destruct (Bool.eqb ro1 ro2) eqn:Ero; [|discriminate].
+  destruct (validate_type t1 t2) as [[]|] eqn:Et; [|discriminate].
+  apply andb_true_iff in Eid; destruct Eid as [_ Eid]; apply Z.eqb_eq in Eid.
+  apply Bool.eqb_prop in Ev. apply Bool.eqb_prop in Ero.
+  apply validate_type_eq in Et.
+  destruct in1 as [|d1 r1]; destruct in2 as [|d2 r2]; simpl in H; try discriminate.
+  - subst. reflexivity.
+  - destruct (btype_complete_object t1); [|discriminate].
+    destruct (btype_comp_kinds_ok ce t1); [|discriminate].
+    destruct (validate_init_datum ptr64 d1 d2) as [[]|] eqn:Hd; [|discriminate].
+    destruct (validate_init_list ptr64 r1 r2) as [[]|] eqn:Hr; [|discriminate].
+    apply validate_init_datum_eq in Hd. destruct Hd as [Heq _].
+    apply validate_init_list_eq in Hr. destruct Hr as [Ht _].
+    subst. reflexivity.
+Qed.
+
+Theorem validate_extern_array_decl_eq : forall g1 g2,
+  validate_extern_array_decl g1 g2 = VOk tt -> g1 = g2.
+Proof.
+  intros [id1 t1 ro1 v1 in1] [id2 t2 ro2 v2 in2] H.
+  unfold validate_extern_array_decl in H; simpl in H.
+  destruct (Z.gtb id1 0 && Z.eqb id1 id2) eqn:Eid; [|discriminate].
+  destruct (Bool.eqb v1 v2) eqn:Ev; [|discriminate].
+  destruct (Bool.eqb ro1 ro2) eqn:Ero; [|discriminate].
+  destruct (validate_type t1 t2) as [[]|] eqn:Et; [|discriminate].
+  destruct (btype_is_incomplete_array t1); [|discriminate].
+  destruct in1, in2; try discriminate.
+  apply andb_true_iff in Eid; destruct Eid as [_ Eid]; apply Z.eqb_eq in Eid.
+  apply Bool.eqb_prop in Ev. apply Bool.eqb_prop in Ero.
+  apply validate_type_eq in Et. subst. reflexivity.
+Qed.
+
+Theorem validate_union_global_eq : forall ptr64 md ce g1 g2,
+  validate_union_global ptr64 md ce g1 g2 = VOk tt -> g1 = g2.
+Proof.
+  intros ptr64 md ce g1 g2 H.
+  unfold validate_union_global in H.
+  destruct (gv_type g1); try discriminate.
+  destruct (gv_init g1); try discriminate.
+  eapply validate_global_checked_eq; exact H.
+Qed.
+
+Theorem validate_strlit_global_eq : forall g1 g2,
+  validate_strlit_global g1 g2 = VOk tt -> g1 = g2.
+Proof.
+  intros [id1 t1 ro1 v1 in1] [id2 t2 ro2 v2 in2] H.
+  unfold validate_strlit_global in H; simpl in H.
+  destruct (Z.gtb id1 0 && Z.eqb id1 id2) eqn:Eid; [|discriminate].
+  destruct v1; [discriminate|]. destruct v2; [discriminate|].
+  destruct ro1; [|discriminate]. destruct ro2; [|discriminate].
+  destruct (validate_type t1 t2) as [[]|] eqn:Et; [|discriminate].
+  destruct t1 as [| | | | | elem len vol_arr | | |]; try discriminate.
+  destruct elem as [| sz sg vol_ch | | | | | | |]; try discriminate.
+  destruct sz; try discriminate.
+  destruct vol_ch; [discriminate|].
+  destruct vol_arr; [discriminate|].
+  destruct (Z.geb len 1); [|discriminate].
+  destruct (strlit_bytes_of_init in1) as [bs1|]; [|discriminate].
+  destruct (Z.eqb (Z.of_nat (length bs1)) len); [|discriminate].
+  destruct (forallb (byte_in_char_range sg) bs1); [|discriminate].
+  destruct (last_byte_is_zero bs1); [|discriminate].
+  destruct (init_list_eqb in1 in2) eqn:Ein; [|discriminate].
+  apply andb_true_iff in Eid; destruct Eid as [_ Eid]; apply Z.eqb_eq in Eid.
   apply validate_type_eq in Et. apply init_list_eqb_eq in Ein.
+  subst. reflexivity.
+Qed.
+
+Theorem validate_strlit_eq : forall s1 s2,
+  validate_strlit s1 s2 = VOk tt -> s1 = s2.
+Proof.
+  intros [id1 cs1 bs1 ro1 vo1 w1] [id2 cs2 bs2 ro2 vo2 w2] H.
+  unfold validate_strlit in H; simpl in H.
+  destruct w1; [discriminate|]. destruct w2; [discriminate|].
+  apply validate_strlit_global_eq in H.
+  unfold strlit_to_global, strlit_btype, strlit_init in H; simpl in H.
+  inversion H as [[Hid Hsg Hlen Hvo1 Hro Hvo2 Hin]].
+  assert (Hcs : cs1 = cs2).
+  { destruct cs1, cs2; try reflexivity; discriminate. }
+  assert (Hbs : bs1 = bs2).
+  { pose proof (f_equal strlit_bytes_of_init Hin) as Hm.
+    rewrite !strlit_bytes_of_init_map in Hm.
+    inversion Hm; reflexivity. }
   subst. reflexivity.
 Qed.
 
@@ -471,6 +810,7 @@ Proof.
     simpl; intro H; try reflexivity; try discriminate.
   destruct (Z.gtb id1 0 && Z.eqb id1 id2) eqn:Eid; [|discriminate].
   destruct (validate_type t1 t2) as [[]|] eqn:Et; [|discriminate].
+  destruct (btype_complete_object t1); [|discriminate].
   apply andb_true_iff in Eid; destruct Eid as [_ Eid]; apply Z.eqb_eq in Eid.
   apply validate_type_eq in Et. apply IH in H. subst. reflexivity.
 Qed.

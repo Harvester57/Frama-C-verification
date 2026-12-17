@@ -63,7 +63,9 @@ Definition check_export_matches_tu (cp : cil_program) (s : sym_sig)
     match lookup_cil_global (cp_globals cp) (ss_id s) with
     | None => VErr (CrossTuInterfaceMismatch (ss_id s))
     | Some g =>
-        if btype_eqb (ss_type s) (gv_type g) &&
+        let has_init := match gv_init g with | nil => false | _ :: _ => true end in
+        if has_init &&
+           btype_eqb (ss_type s) (gv_type g) &&
            Bool.eqb (ss_readonly s) (gv_readonly g) &&
            Bool.eqb (ss_volatile s) (gv_volatile g) then
           VOk tt
@@ -141,6 +143,30 @@ Fixpoint check_all_tus_valid (md0 : cil_machdep) (cfg0 : compcert_target_cfg)
             check_all_tus_valid md0 cfg0 main0 tl))
   end.
 
+(* Import/export signature compatibility:
+   - Exact signature equality is always accepted.
+   - An extern incomplete array declaration (`BTarray elem 0 vol`, `ss_is_func = false`)
+     is compatible with a complete global array definition (`BTarray elem len vol`,
+     `len > 0`, `btype_complete_object elem = true`) with identical ID and qualifiers.
+   - Incompatible element types, qualifiers, non-positive lengths, or function/object
+     mismatches are strictly rejected. *)
+Definition sym_sig_import_matches_export (imp exp : sym_sig) : bool :=
+  if sym_sig_eqb imp exp then true
+  else
+    Z.eqb (ss_id imp) (ss_id exp) &&
+    negb (ss_is_func imp) &&
+    negb (ss_is_func exp) &&
+    Bool.eqb (ss_readonly imp) (ss_readonly exp) &&
+    Bool.eqb (ss_volatile imp) (ss_volatile exp) &&
+    match ss_type imp, ss_type exp with
+    | BTarray elem1 0 vol1, BTarray elem2 len2 vol2 =>
+        btype_complete_object elem1 &&
+        btype_eqb elem1 elem2 &&
+        Bool.eqb vol1 vol2 &&
+        Z.gtb len2 0
+    | _, _ => false
+    end.
+
 Definition check_import_resolved (all_exps whitelist : list sym_sig) (imp : sym_sig)
   : validation_result unit :=
   if negb (Z.gtb (ss_id imp) 0) then
@@ -148,7 +174,7 @@ Definition check_import_resolved (all_exps whitelist : list sym_sig) (imp : sym_
   else
     match lookup_sym all_exps (ss_id imp) with
     | Some exp =>
-        if sym_sig_eqb imp exp then VOk tt
+        if sym_sig_import_matches_export imp exp then VOk tt
         else VErr (CrossTuInterfaceMismatch (ss_id imp))
     | None =>
         match lookup_sym whitelist (ss_id imp) with
@@ -395,11 +421,51 @@ Proof.
   - apply in_flat_map. exists u2. split; assumption.
 Qed.
 
+Theorem sym_sig_import_matches_export_spec : forall imp exp,
+  sym_sig_import_matches_export imp exp = true ->
+  ss_id imp = ss_id exp /\
+  ss_is_func imp = ss_is_func exp /\
+  ss_readonly imp = ss_readonly exp /\
+  ss_volatile imp = ss_volatile exp /\
+  (imp = exp \/
+   (ss_is_func imp = false /\
+    exists elem len vol,
+      ss_type imp = BTarray elem 0 vol /\
+      ss_type exp = BTarray elem len vol /\
+      btype_complete_object elem = true /\
+      len > 0)).
+Proof.
+  intros imp exp H. unfold sym_sig_import_matches_export in H.
+  destruct (sym_sig_eqb imp exp) eqn:Eeq.
+  - apply sym_sig_eqb_eq in Eeq. subst exp. repeat split; left; reflexivity.
+  - repeat match goal with
+    | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
+    end.
+    destruct (ss_type imp) as [| | | | | e1 n1 v1 | | |] eqn:Et1; try discriminate.
+    destruct n1; try discriminate.
+    destruct (ss_type exp) as [| | | | | e2 n2 v2 | | |] eqn:Et2; try discriminate.
+    repeat match goal with
+    | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
+    end.
+    repeat match goal with
+    | H' : Z.eqb _ _ = true |- _ => apply Z.eqb_eq in H'
+    | H' : negb _ = true |- _ => apply negb_true_iff in H'
+    | H' : Bool.eqb _ _ = true |- _ => apply Bool.eqb_prop in H'
+    | H' : btype_eqb _ _ = true |- _ => apply btype_eqb_eq in H'
+    | H' : Z.gtb _ _ = true |- _ => apply Z.gtb_lt in H'
+    end.
+    subst.
+    repeat split; try congruence.
+    right. split; [assumption|].
+    exists e2, n2, v2. repeat split; try assumption; lia.
+Qed.
+
 Theorem validate_multi_tu_resolves_imports : forall wl tus u imp,
   validate_multi_tu wl tus = VOk tt ->
   In u tus ->
   In imp (tu_imports u) ->
-  (exists u_def, In u_def tus /\ In imp (tu_exports u_def)) \/
+  (exists u_def exp, In u_def tus /\ In exp (tu_exports u_def) /\
+                     sym_sig_import_matches_export imp exp = true) \/
   In imp wl.
 Proof.
   intros wl tus u imp H Hu Himp.
@@ -413,11 +479,10 @@ Proof.
   unfold check_import_resolved in Hres.
   destruct (Z.gtb (ss_id imp) 0); [|discriminate].
   destruct (lookup_sym (flat_map tu_exports (u0 :: rest)) (ss_id imp)) as [exp|] eqn:Elu.
-  - destruct (sym_sig_eqb imp exp) eqn:Eeq; [|discriminate].
-    apply sym_sig_eqb_eq in Eeq. subst exp.
+  - destruct (sym_sig_import_matches_export imp exp) eqn:Eeq; [|discriminate].
     apply lookup_sym_in in Elu. destruct Elu as [Hin _].
     apply in_flat_map in Hin. destruct Hin as [u_def [Hud Hexp]].
-    left. exists u_def. split; assumption.
+    left. exists u_def, exp. repeat split; assumption.
   - destruct (lookup_sym wl (ss_id imp)) as [w|] eqn:Ewl; [|discriminate].
     destruct (sym_sig_eqb imp w) eqn:Eeq; [|discriminate].
     apply sym_sig_eqb_eq in Eeq. subst w.
@@ -430,7 +495,8 @@ Qed.
 (* ========================================================================= *)
 
 Local Transparent
-  Linking.Linker_def Linking.Linker_vardef Linking.Linker_varinit Linking.Linker_prog
+  Linking.Linker_def Linking.Linker_vardef Linking.Linker_varinit
+  Linking.Linker_unit Linking.Linker_prog
   Ctypes.Linker_fundef Ctypes.Linker_types Ctypes.Linker_program
   Ctypes.Linker_composite_defs.
 
@@ -457,8 +523,48 @@ Definition compcert_ext_fundef (ext_name : Z -> String.string)
   end.
 
 (* Structural alignment between a list of validated tu_units and a CompCert
-   Clight program's AST definitions + composite type definitions. *)
+   Clight program's AST definitions + composite type definitions.
+   For separate-compilation linking (matching CompCert Cminor/RTL/Asm linking),
+   `erase_gvar_info` erases `gvar_info : Ctypes.type` to `unit` so compatible
+   `extern T arr[]` declarations link cleanly with complete `T arr[N]` definitions. *)
 Definition clight_ast_prog := AST.program (Ctypes.fundef Clight.function) Ctypes.type.
+Definition clight_erased_prog := AST.program (Ctypes.fundef Clight.function) unit.
+
+Definition erase_globdef (gd : AST.globdef (Ctypes.fundef Clight.function) Ctypes.type)
+  : AST.globdef (Ctypes.fundef Clight.function) unit :=
+  match gd with
+  | AST.Gfun f => AST.Gfun f
+  | AST.Gvar v =>
+      AST.Gvar (AST.mkglobvar tt v.(AST.gvar_init) v.(AST.gvar_readonly) v.(AST.gvar_volatile))
+  end.
+
+Definition erase_gvar_info (p : clight_ast_prog) : clight_erased_prog :=
+  {| AST.prog_defs := map (fun kv => (fst kv, erase_globdef (snd kv))) p.(AST.prog_defs);
+     AST.prog_public := p.(AST.prog_public);
+     AST.prog_main := p.(AST.prog_main) |}.
+
+Lemma of_list_map_val_aux :
+  forall {A B : Type} (f : A -> B) (l : list (AST.ident * A))
+         (m1 : Maps.PTree.t A) (m2 : Maps.PTree.t B),
+  (forall id, m2!id = option_map f (m1!id)) ->
+  forall id,
+    (fold_left (fun m p => Maps.PTree.set (fst p) (snd p) m)
+       (map (fun kv => (fst kv, f (snd kv))) l) m2)!id =
+    option_map f ((fold_left (fun m p => Maps.PTree.set (fst p) (snd p) m) l m1)!id).
+Proof.
+  intros A B f.
+  induction l as [|[k v] tl IH]; intros m1 m2 Hm id; simpl; [apply Hm|].
+  apply IH. intro id0. rewrite !Maps.PTree.gsspec.
+  destruct (Coqlib.peq id0 k); [reflexivity | apply Hm].
+Qed.
+
+Lemma prog_defmap_erase_gvar_info : forall p id,
+  (AST.prog_defmap (erase_gvar_info p))!id =
+  option_map erase_globdef ((AST.prog_defmap p)!id).
+Proof.
+  intros p id. unfold AST.prog_defmap, Maps.PTree_Properties.of_list, erase_gvar_info. simpl.
+  apply of_list_map_val_aux. intro id0. rewrite !Maps.PTree.gempty. reflexivity.
+Qed.
 
 Definition clight_prog_matches_tus
   (ext_name : Z -> String.string)
@@ -505,6 +611,66 @@ Definition clight_prog_matches_tus
               AST.gvar_volatile v = ss_volatile s
         end
     end).
+
+Definition clight_erased_prog_matches_tus
+  (ext_name : Z -> String.string)
+  (ext_sig : btype -> AST.signature)
+  (tus : list tu_unit)
+  (p : clight_erased_prog)
+  (typs : list Ctypes.composite_definition) : Prop :=
+  (forall u, In u tus -> p.(AST.prog_main) = pos_of_z (cp_main (tu_cil u))) /\
+  (forall cd, In cd typs ->
+    exists u c,
+      In u tus /\
+      In c (cp_composites (tu_cil u)) /\
+      Ctypes.name_composite_def cd = pos_of_z (cd_id c) /\
+      cd = to_compcert_cdef c) /\
+  (forall id gd,
+    (AST.prog_defmap p)!id = Some gd ->
+    In id p.(AST.prog_public) /\
+    match gd with
+    | AST.Gfun (Ctypes.Internal _) =>
+        exists u s,
+          In u tus /\ In s (tu_exports u) /\
+          ss_id s = Z.pos id /\ ss_is_func s = true
+    | AST.Gfun (Ctypes.External ef targs tres cc) =>
+        exists u s,
+          In u tus /\ In s (tu_imports u) /\
+          ss_id s = Z.pos id /\ ss_is_func s = true /\
+          compcert_ext_fundef ext_name ext_sig s =
+            Some (Ctypes.External ef targs tres cc)
+    | AST.Gvar v =>
+        match AST.gvar_init v with
+        | nil =>
+            exists u s,
+              In u tus /\ In s (tu_imports u) /\
+              ss_id s = Z.pos id /\ ss_is_func s = false /\
+              AST.gvar_readonly v = ss_readonly s /\
+              AST.gvar_volatile v = ss_volatile s
+        | _ :: _ =>
+            exists u s,
+              In u tus /\ In s (tu_exports u) /\
+              ss_id s = Z.pos id /\ ss_is_func s = false /\
+              AST.gvar_readonly v = ss_readonly s /\
+              AST.gvar_volatile v = ss_volatile s
+        end
+    end).
+
+Lemma clight_prog_matches_erased : forall ext_name ext_sig tus p typs,
+  clight_prog_matches_tus ext_name ext_sig tus p typs ->
+  clight_erased_prog_matches_tus ext_name ext_sig tus (erase_gvar_info p) typs.
+Proof.
+  intros ext_name ext_sig tus p typs [Hm [Hc Hd]].
+  split; [exact Hm | split; [exact Hc|]].
+  intros id gd Hget. rewrite prog_defmap_erase_gvar_info in Hget.
+  destruct ((AST.prog_defmap p)!id) as [gd0|] eqn:Eg0; [|discriminate].
+  simpl in Hget. inversion Hget; subst gd.
+  destruct (Hd id gd0 Eg0) as [Hpub Hmatch].
+  split; [exact Hpub|].
+  destruct gd0 as [[f | ef ta tr cc] | v]; simpl in *; try exact Hmatch.
+  destruct (AST.gvar_init v); destruct Hmatch as [u [s [Hu [Hs [Hid [Hfn [_ [Hro Hvo]]]]]]]];
+    exists u, s; repeat split; assumption.
+Qed.
 
 (* Helper: pairwise composite compatibility extracted from check_all_composites_compat *)
 Lemma all_composites_compat_any_pair : forall tus u1 u2 c1 c2,
@@ -587,14 +753,17 @@ Proof.
   - eapply IH; [exact Hnd | exact Htl | exact Hin2 | exact Hid].
 Qed.
 
-Lemma import_matches_unique_sig : forall all_exps wl tus1 tus2 u1 u2 s1 s2,
+Lemma import_matches_unique_attrs : forall all_exps wl tus1 tus2 u1 u2 s1 s2,
   check_no_dup_exports all_exps = VOk tt ->
   check_all_imports_resolved all_exps wl tus1 = VOk tt ->
   check_all_imports_resolved all_exps wl tus2 = VOk tt ->
   In u1 tus1 -> In u2 tus2 ->
   In s1 (tu_imports u1) -> In s2 (tu_imports u2) ->
   ss_id s1 = ss_id s2 ->
-  s1 = s2.
+  ss_is_func s1 = ss_is_func s2 /\
+  ss_readonly s1 = ss_readonly s2 /\
+  ss_volatile s1 = ss_volatile s2 /\
+  (ss_is_func s1 = true -> s1 = s2).
 Proof.
   intros all_exps wl tus1 tus2 u1 u2 s1 s2 Hnd Himp1 Himp2 Hu1 Hu2 Hs1 Hs2 Hid.
   pose proof (check_all_imports_resolved_in all_exps wl tus1 u1 s1 Himp1 Hu1 Hs1) as Hr1.
@@ -604,21 +773,31 @@ Proof.
   destruct (Z.gtb (ss_id s2) 0); [|discriminate].
   rewrite Hid in Hr1.
   destruct (lookup_sym all_exps (ss_id s2)) as [exp|].
-  - destruct (sym_sig_eqb s1 exp) eqn:E1; [|discriminate].
-    destruct (sym_sig_eqb s2 exp) eqn:E2; [|discriminate].
-    apply sym_sig_eqb_eq in E1. apply sym_sig_eqb_eq in E2. congruence.
+  - destruct (sym_sig_import_matches_export s1 exp) eqn:E1; [|discriminate].
+    destruct (sym_sig_import_matches_export s2 exp) eqn:E2; [|discriminate].
+    apply sym_sig_import_matches_export_spec in E1.
+    apply sym_sig_import_matches_export_spec in E2.
+    destruct E1 as [_ [Hf1 [Hr1' [Hv1 Hc1]]]].
+    destruct E2 as [_ [Hf2 [Hr2' [Hv2 Hc2]]]].
+    repeat split; try congruence.
+    intro Hfn.
+    destruct Hc1 as [He1 | [Hnf1 _]]; [|congruence].
+    destruct Hc2 as [He2 | [Hnf2 _]]; [congruence | congruence].
   - destruct (lookup_sym wl (ss_id s2)) as [w|]; [|discriminate].
     destruct (sym_sig_eqb s1 w) eqn:E1; [|discriminate].
     destruct (sym_sig_eqb s2 w) eqn:E2; [|discriminate].
-    apply sym_sig_eqb_eq in E1. apply sym_sig_eqb_eq in E2. congruence.
+    apply sym_sig_eqb_eq in E1. apply sym_sig_eqb_eq in E2.
+    subst. repeat split; reflexivity.
 Qed.
 
-Lemma import_matches_export_sig : forall all_exps wl tus1 u1 s_imp s_exp,
+Lemma import_matches_export_attrs : forall all_exps wl tus1 u1 s_imp s_exp,
   check_no_dup_exports all_exps = VOk tt ->
   check_all_imports_resolved all_exps wl tus1 = VOk tt ->
   In u1 tus1 -> In s_imp (tu_imports u1) ->
   In s_exp all_exps -> ss_id s_imp = ss_id s_exp ->
-  s_imp = s_exp.
+  ss_is_func s_imp = ss_is_func s_exp /\
+  ss_readonly s_imp = ss_readonly s_exp /\
+  ss_volatile s_imp = ss_volatile s_exp.
 Proof.
   intros all_exps wl tus1 u1 s_imp s_exp Hnd Himp Hu1 Hs_imp Hexp Hid.
   pose proof (check_all_imports_resolved_in all_exps wl tus1 u1 s_imp Himp Hu1 Hs_imp) as Hr.
@@ -626,8 +805,8 @@ Proof.
   destruct (Z.gtb (ss_id s_imp) 0); [|discriminate].
   pose proof (check_no_dup_exports_lookup all_exps s_exp Hnd Hexp) as Hlu.
   rewrite Hid in Hr. rewrite Hlu in Hr.
-  destruct (sym_sig_eqb s_imp s_exp) eqn:Eeq; [|discriminate].
-  apply sym_sig_eqb_eq in Eeq. exact Eeq.
+  destruct (sym_sig_import_matches_export s_imp s_exp) eqn:Eeq; [|discriminate].
+  apply sym_sig_import_matches_export_spec in Eeq. tauto.
 Qed.
 
 Lemma link_composite_defs_succeeds : forall l1 l2,
@@ -702,12 +881,12 @@ Lemma link_two_tu_groups_sound :
     In s1 (tu_exports u1) -> In s2 (tu_exports u2) ->
     ss_id s1 = ss_id s2 -> False) ->
   tus1 <> nil -> tus2 <> nil ->
-  clight_prog_matches_tus ext_name ext_sig tus1 p1 typs1 ->
-  clight_prog_matches_tus ext_name ext_sig tus2 p2 typs2 ->
+  clight_erased_prog_matches_tus ext_name ext_sig tus1 p1 typs1 ->
+  clight_erased_prog_matches_tus ext_name ext_sig tus2 p2 typs2 ->
   exists p12 typs12,
     Linking.link p1 p2 = Some p12 /\
     Linking.link typs1 typs2 = Some typs12 /\
-    clight_prog_matches_tus ext_name ext_sig (tus1 ++ tus2) p12 typs12.
+    clight_erased_prog_matches_tus ext_name ext_sig (tus1 ++ tus2) p12 typs12.
 Proof.
   intros ext_name ext_sig wl all_tus tus1 tus2 p1 typs1 p2 typs2
          Hval Hsub1 Hsub2 Hdisj Hne1 Hne2 [Hm1 [Hc1 Hd1]] [Hm2 [Hc2 Hd2]].
@@ -816,12 +995,11 @@ Proof.
         inversion Hext1; subst.
         cbn. unfold Ctypes.link_fundef. discriminate.
       + (* External / External -> identical sigs *)
-        destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [_ Hext1]]]]]].
+        destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [Hfn1 Hext1]]]]]].
         destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [_ Hext2]]]]]].
-        assert (Hs_eq : s1 = s2).
-        { eapply import_matches_unique_sig;
-            [exact Hall_nd | exact Himp1 | exact Himp2 | exact Hu1 | exact Hu2 | exact Hs1 | exact Hs2 | congruence]. }
-        subst s2. rewrite Hext1 in Hext2. inversion Hext2; subst.
+        pose proof (import_matches_unique_attrs all_exps wl tus1 tus2 u1 u2 s1 s2
+                      Hall_nd Himp1 Himp2 Hu1 Hu2 Hs1 Hs2 ltac:(congruence)) as [_ [_ [_ Hfn_eq]]].
+        specialize (Hfn_eq Hfn1). subst s2. rewrite Hext1 in Hext2. inversion Hext2; subst.
         cbn. unfold Ctypes.link_fundef, Coqlib.proj_sumbool.
         rewrite !Coqlib.dec_eq_true. simpl. discriminate.
     - (* Gfun / Gvar -> impossible because ss_is_func differs *)
@@ -830,79 +1008,70 @@ Proof.
       + destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 Hfn1]]]]].
         destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [Hfn2 _]]]]]].
         assert (Hexp1 : In s1 all_exps) by (apply in_flat_map; exists u1; split; [apply Hsub1; exact Hu1 | exact Hs1]).
-        pose proof (import_matches_export_sig all_exps wl tus2 u2 s2 s1 Hall_nd Himp2 Hu2 Hs2 Hexp1 ltac:(congruence)) as Heq.
-        subst. congruence.
+        pose proof (import_matches_export_attrs all_exps wl tus2 u2 s2 s1 Hall_nd Himp2 Hu2 Hs2 Hexp1 ltac:(congruence)) as [Hfeq _].
+        congruence.
       + destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 Hfn1]]]]].
         destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [Hfn2 _]]]]]].
         eapply Hdisj; [exact Hu1 | exact Hu2 | exact Hs1 | exact Hs2 | congruence].
       + destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [Hfn1 _]]]]]].
         destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [Hfn2 _]]]]]].
-        assert (Hs_eq : s1 = s2).
-        { eapply import_matches_unique_sig;
-            [exact Hall_nd | exact Himp1 | exact Himp2 | exact Hu1 | exact Hu2 | exact Hs1 | exact Hs2 | congruence]. }
-        subst. congruence.
+        pose proof (import_matches_unique_attrs all_exps wl tus1 tus2 u1 u2 s1 s2
+                      Hall_nd Himp1 Himp2 Hu1 Hu2 Hs1 Hs2 ltac:(congruence)) as [Hfeq _].
+        congruence.
       + destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [Hfn1 _]]]]]].
         destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [Hfn2 _]]]]]].
         assert (Hexp2 : In s2 all_exps) by (apply in_flat_map; exists u2; split; [apply Hsub2; exact Hu2 | exact Hs2]).
-        pose proof (import_matches_export_sig all_exps wl tus1 u1 s1 s2 Hall_nd Himp1 Hu1 Hs1 Hexp2 ltac:(congruence)) as Heq.
-        subst. congruence.
+        pose proof (import_matches_export_attrs all_exps wl tus1 u1 s1 s2 Hall_nd Himp1 Hu1 Hs1 Hexp2 ltac:(congruence)) as [Hfeq _].
+        congruence.
     - (* Gvar / Gfun -> symmetric impossible *)
       exfalso.
       destruct (AST.gvar_init v1) eqn:Ei1; destruct fd2 as [f2 | ef2 ta2 tr2 cc2].
       + destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [Hfn1 _]]]]]].
         destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 Hfn2]]]]].
         assert (Hexp2 : In s2 all_exps) by (apply in_flat_map; exists u2; split; [apply Hsub2; exact Hu2 | exact Hs2]).
-        pose proof (import_matches_export_sig all_exps wl tus1 u1 s1 s2 Hall_nd Himp1 Hu1 Hs1 Hexp2 ltac:(congruence)) as Heq.
-        subst. congruence.
+        pose proof (import_matches_export_attrs all_exps wl tus1 u1 s1 s2 Hall_nd Himp1 Hu1 Hs1 Hexp2 ltac:(congruence)) as [Hfeq _].
+        congruence.
       + destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [Hfn1 _]]]]]].
         destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [Hfn2 _]]]]]].
-        assert (Hs_eq : s1 = s2).
-        { eapply import_matches_unique_sig;
-            [exact Hall_nd | exact Himp1 | exact Himp2 | exact Hu1 | exact Hu2 | exact Hs1 | exact Hs2 | congruence]. }
-        subst. congruence.
+        pose proof (import_matches_unique_attrs all_exps wl tus1 tus2 u1 u2 s1 s2
+                      Hall_nd Himp1 Himp2 Hu1 Hu2 Hs1 Hs2 ltac:(congruence)) as [Hfeq _].
+        congruence.
       + destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [Hfn1 _]]]]]].
         destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 Hfn2]]]]].
         eapply Hdisj; [exact Hu1 | exact Hu2 | exact Hs1 | exact Hs2 | congruence].
       + destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [Hfn1 _]]]]]].
         destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [Hfn2 _]]]]]].
         assert (Hexp1 : In s1 all_exps) by (apply in_flat_map; exists u1; split; [apply Hsub1; exact Hu1 | exact Hs1]).
-        pose proof (import_matches_export_sig all_exps wl tus2 u2 s2 s1 Hall_nd Himp2 Hu2 Hs2 Hexp1 ltac:(congruence)) as Heq.
-        subst. congruence.
+        pose proof (import_matches_export_attrs all_exps wl tus2 u2 s2 s1 Hall_nd Himp2 Hu2 Hs2 Hexp1 ltac:(congruence)) as [Hfeq _].
+        congruence.
     - (* Gvar / Gvar *)
       destruct (AST.gvar_init v1) eqn:Ei1; destruct (AST.gvar_init v2) eqn:Ei2.
       + (* extern / extern *)
-        destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [_ [Ht1 [Hro1 Hvo1]]]]]]]].
-        destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [_ [Ht2 [Hro2 Hvo2]]]]]]]].
-        assert (Hs_eq : s1 = s2).
-        { eapply import_matches_unique_sig;
-            [exact Hall_nd | exact Himp1 | exact Himp2 | exact Hu1 | exact Hu2 | exact Hs1 | exact Hs2 | congruence]. }
-        subst s2.
+        destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [_ [Hro1 Hvo1]]]]]]].
+        destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [_ [Hro2 Hvo2]]]]]]].
+        pose proof (import_matches_unique_attrs all_exps wl tus1 tus2 u1 u2 s1 s2
+                      Hall_nd Himp1 Himp2 Hu1 Hu2 Hs1 Hs2 ltac:(congruence)) as [_ [Hro [Hvo _]]].
         cbn. unfold Linking.link_vardef, Linking.link_varinit.
         rewrite Ei1, Ei2. simpl.
-        rewrite Ht1, Ht2, Hro1, Hro2, Hvo1, Hvo2.
-        rewrite !Bool.eqb_reflx, Coqlib.dec_eq_true. simpl.
+        rewrite Hro1, Hro2, Hvo1, Hvo2, Hro, Hvo, !Bool.eqb_reflx. simpl.
         discriminate.
       + (* extern / strong def *)
-        destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [_ [Ht1 [Hro1 Hvo1]]]]]]]].
-        destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [_ [Ht2 [Hro2 Hvo2]]]]]]]].
+        destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [_ [Hro1 Hvo1]]]]]]].
+        destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [_ [Hro2 Hvo2]]]]]]].
         assert (Hexp2 : In s2 all_exps) by (apply in_flat_map; exists u2; split; [apply Hsub2; exact Hu2 | exact Hs2]).
-        pose proof (import_matches_export_sig all_exps wl tus1 u1 s1 s2 Hall_nd Himp1 Hu1 Hs1 Hexp2 ltac:(congruence)) as Heq.
-        subst s2.
+        pose proof (import_matches_export_attrs all_exps wl tus1 u1 s1 s2 Hall_nd Himp1 Hu1 Hs1 Hexp2 ltac:(congruence)) as [_ [Hro Hvo]].
         cbn. unfold Linking.link_vardef.
         rewrite Ei1, Ei2, link_varinit_nil_l. simpl.
-        rewrite Ht1, Ht2, Hro1, Hro2, Hvo1, Hvo2.
-        rewrite !Bool.eqb_reflx, Coqlib.dec_eq_true. simpl.
+        rewrite Hro1, Hro2, Hvo1, Hvo2, Hro, Hvo, !Bool.eqb_reflx. simpl.
         discriminate.
       + (* strong def / extern *)
-        destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [_ [Ht1 [Hro1 Hvo1]]]]]]]].
-        destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [_ [Ht2 [Hro2 Hvo2]]]]]]]].
+        destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 [_ [Hro1 Hvo1]]]]]]].
+        destruct Hgd2 as [u2 [s2 [Hu2 [Hs2 [Hid2 [_ [Hro2 Hvo2]]]]]]].
         assert (Hexp1 : In s1 all_exps) by (apply in_flat_map; exists u1; split; [apply Hsub1; exact Hu1 | exact Hs1]).
-        pose proof (import_matches_export_sig all_exps wl tus2 u2 s2 s1 Hall_nd Himp2 Hu2 Hs2 Hexp1 ltac:(congruence)) as Heq.
-        subst s2.
+        pose proof (import_matches_export_attrs all_exps wl tus2 u2 s2 s1 Hall_nd Himp2 Hu2 Hs2 Hexp1 ltac:(congruence)) as [_ [Hro Hvo]].
         cbn. unfold Linking.link_vardef.
         rewrite Ei1, Ei2, link_varinit_nil_r. simpl.
-        rewrite Ht1, Ht2, Hro1, Hro2, Hvo1, Hvo2.
-        rewrite !Bool.eqb_reflx, Coqlib.dec_eq_true. simpl.
+        rewrite Hro1, Hro2, Hvo1, Hvo2, Hro, Hvo, !Bool.eqb_reflx. simpl.
         discriminate.
       + (* strong def / strong def -> impossible by Hdisj *)
         destruct Hgd1 as [u1 [s1 [Hu1 [Hs1 [Hid1 _]]]]].
@@ -921,7 +1090,7 @@ Proof.
   assert (Hm12 : AST.prog_main p12 = AST.prog_main p1) by reflexivity.
   assert (Hpub12 : AST.prog_public p12 = AST.prog_public p1 ++ AST.prog_public p2) by reflexivity.
   exists p12, typs. split; [exact Hlp | split; [exact Htyps_link|]].
-  unfold clight_prog_matches_tus. split; [|split].
+  unfold clight_erased_prog_matches_tus. split; [|split].
   - intros u Hu. rewrite Hm12.
     apply in_app_iff in Hu. destruct Hu as [Hu1 | Hu2].
     + apply Hm1; exact Hu1.
@@ -960,14 +1129,11 @@ Proof.
             exists u, s. split; [apply in_or_app; right; exact Hu | exact Hs]. }
       * (* Gvar / Gvar *)
         cbn in Hgd.
-        destruct (Linking.link_vardef v1 v2) as [v|] eqn:Elv; [|discriminate].
-        inversion Hgd; subst gd.
-        unfold Linking.link_vardef in Elv; cbn in Elv.
-        destruct (Ctypes.type_eq (AST.gvar_info v1) (AST.gvar_info v2)) as [Hiv|]; [|discriminate].
+        unfold Linking.link_vardef in Hgd; cbn in Hgd.
         destruct (Linking.link_varinit (AST.gvar_init v1) (AST.gvar_init v2)) as [init|] eqn:Elinit; [|discriminate].
         destruct (Bool.eqb (AST.gvar_readonly v1) (AST.gvar_readonly v2) &&
                   Bool.eqb (AST.gvar_volatile v1) (AST.gvar_volatile v2)) eqn:Eattr; [|discriminate].
-        inversion Elv; subst v; simpl.
+        inversion Hgd; subst gd; simpl.
         destruct (AST.gvar_init v1) as [|i1 l1] eqn:Ei1;
         destruct (AST.gvar_init v2) as [|i2 l2] eqn:Ei2.
         { rewrite link_varinit_nil_l in Elinit. inversion Elinit; subst init.
@@ -976,7 +1142,7 @@ Proof.
         { rewrite link_varinit_nil_l in Elinit. inversion Elinit; subst init.
           apply andb_true_iff in Eattr; destruct Eattr as [Ero Evo].
           apply Bool.eqb_prop in Ero; apply Bool.eqb_prop in Evo.
-          destruct H2 as [u [s [Hu [Hs [Hid [Hfn [Ht [Hro Hvo]]]]]]]].
+          destruct H2 as [u [s [Hu [Hs [Hid [Hfn [Hro Hvo]]]]]]].
           exists u, s. repeat split; try (apply in_or_app; right; exact Hu);
             try assumption; congruence. }
         { rewrite link_varinit_nil_r in Elinit. inversion Elinit; subst init.
@@ -1060,15 +1226,15 @@ Lemma link_list_suffix_sound :
   all_tus = pref ++ suf ->
   nlist_tu_align ext_name ext_sig suf ps ->
   exists p_linked typs_linked,
-    Linking.link_list (map_nlist (@Ctypes.program_of_program Clight.function) ps) = Some p_linked /\
+    Linking.link_list (map_nlist (fun p => erase_gvar_info (Ctypes.program_of_program p)) ps) = Some p_linked /\
     Linking.link_list (map_nlist (@Ctypes.prog_types Clight.function) ps) = Some typs_linked /\
-    clight_prog_matches_tus ext_name ext_sig suf p_linked typs_linked.
+    clight_erased_prog_matches_tus ext_name ext_sig suf p_linked typs_linked.
 Proof.
   intros ext_name ext_sig wl all_tus pref suf ps Hval Hsplit Halign.
   revert pref Hsplit.
   induction Halign as [u p Hp | u tus p ps Hp Hrest IH]; intros pref Hsplit.
-  - exists (Ctypes.program_of_program p), (Ctypes.prog_types p).
-    simpl. split; [reflexivity | split; [reflexivity | exact Hp]].
+  - exists (erase_gvar_info (Ctypes.program_of_program p)), (Ctypes.prog_types p).
+    simpl. split; [reflexivity | split; [reflexivity | apply clight_prog_matches_erased; exact Hp]].
   - assert (Hsplit' : all_tus = (pref ++ u :: nil) ++ tus).
     { rewrite <- app_assoc. simpl. exact Hsplit. }
     destruct (IH (pref ++ u :: nil) Hsplit') as [p_rest [typs_rest [Hll_rest [Hty_rest Hm_rest]]]].
@@ -1097,14 +1263,14 @@ Proof.
       eapply check_no_dup_exports_disjoint_app; [exact Hnd_suf | exact Hs1 | | exact Hid].
       apply in_flat_map. exists u2. split; assumption. }
     pose proof (link_two_tu_groups_sound ext_name ext_sig wl all_tus (u :: nil) tus
-                  (Ctypes.program_of_program p) (Ctypes.prog_types p) p_rest typs_rest
+                  (erase_gvar_info (Ctypes.program_of_program p)) (Ctypes.prog_types p) p_rest typs_rest
                   Hval
                   (fun x Hx => ltac:(rewrite Hsplit; apply in_or_app; right; destruct Hx as [E|[]]; subst; left; reflexivity))
                   (fun x Hx => ltac:(rewrite Hsplit; apply in_or_app; right; right; exact Hx))
                   Hdisj
                   ltac:(discriminate)
                   (nlist_tu_align_nonempty _ _ _ _ Hrest)
-                  Hp Hm_rest) as [p12 [typs12 [Hlink12 [Hty12 Hm12]]]].
+                  (clight_prog_matches_erased _ _ _ _ _ Hp) Hm_rest) as [p12 [typs12 [Hlink12 [Hty12 Hm12]]]].
     exists p12, typs12. simpl. rewrite Hll_rest, Hty_rest.
     split; [exact Hlink12 | split; [exact Hty12 | exact Hm12]].
 Qed.
@@ -1114,9 +1280,9 @@ Theorem validate_multi_tu_compcert_link_list_sound :
   validate_multi_tu wl tus = VOk tt ->
   nlist_tu_align ext_name ext_sig tus ps ->
   exists p_linked typs_linked,
-    Linking.link_list (map_nlist (@Ctypes.program_of_program Clight.function) ps) = Some p_linked /\
+    Linking.link_list (map_nlist (fun p => erase_gvar_info (Ctypes.program_of_program p)) ps) = Some p_linked /\
     Linking.link_list (map_nlist (@Ctypes.prog_types Clight.function) ps) = Some typs_linked /\
-    (forall p, nIn p ps -> Linking.linkorder (Ctypes.program_of_program p) p_linked) /\
+    (forall p, nIn p ps -> Linking.linkorder (erase_gvar_info (Ctypes.program_of_program p)) p_linked) /\
     (forall p, nIn p ps -> List.incl (Ctypes.prog_types p) typs_linked).
 Proof.
   intros ext_name ext_sig wl tus ps Hval Halign.
@@ -1125,7 +1291,8 @@ Proof.
   exists p_linked, typs_linked.
   split; [exact Hll | split; [exact Hty | split]].
   - intros p Hin.
-    eapply Linking.link_list_linkorder; [exact Hll | apply nIn_map_nlist; exact Hin].
+    eapply Linking.link_list_linkorder;
+      [exact Hll | apply (nIn_map_nlist (fun q => erase_gvar_info (Ctypes.program_of_program q))); exact Hin].
   - intros p Hin.
     eapply (@Linking.link_list_linkorder _ Ctypes.Linker_composite_defs);
       [exact Hty | apply nIn_map_nlist; exact Hin].
@@ -1136,7 +1303,7 @@ Theorem validate_multi_tu_whole_program_ub_freedom :
   validate_multi_tu wl tus = VOk tt ->
   nlist_tu_align ext_name ext_sig tus ps ->
   (exists p_linked typs_linked,
-     Linking.link_list (map_nlist (@Ctypes.program_of_program Clight.function) ps) = Some p_linked /\
+     Linking.link_list (map_nlist (fun p => erase_gvar_info (Ctypes.program_of_program p)) ps) = Some p_linked /\
      Linking.link_list (map_nlist (@Ctypes.prog_types Clight.function) ps) = Some typs_linked) /\
   (forall u cf kf fe ge e le_cil le_cl m,
     In u tus ->
@@ -1199,13 +1366,14 @@ Theorem validate_multi_tu_checked_sound :
      (ib_name b1 = ib_name b2 <-> ib_id b1 = ib_id b2)) /\
   (forall u imp,
      In u tus -> In imp (tu_imports u) ->
-     (exists u_def, In u_def tus /\ In imp (tu_exports u_def)) \/
+     (exists u_def exp, In u_def tus /\ In exp (tu_exports u_def) /\
+                        sym_sig_import_matches_export imp exp = true) \/
      (exists e, In e extern_specs /\ es_sig e = imp /\ es_audited e = true /\
                 In (mk_id_binding (es_name e) (ss_id imp)) global_syms)) /\
   (exists p_linked typs_linked,
-     Linking.link_list (map_nlist (@Ctypes.program_of_program Clight.function) ps) = Some p_linked /\
+     Linking.link_list (map_nlist (fun p => erase_gvar_info (Ctypes.program_of_program p)) ps) = Some p_linked /\
      Linking.link_list (map_nlist (@Ctypes.prog_types Clight.function) ps) = Some typs_linked /\
-     (forall p, nIn p ps -> Linking.linkorder (Ctypes.program_of_program p) p_linked) /\
+     (forall p, nIn p ps -> Linking.linkorder (erase_gvar_info (Ctypes.program_of_program p)) p_linked) /\
      (forall p, nIn p ps -> List.incl (Ctypes.prog_types p) typs_linked)) /\
   (forall u cf kf fe ge e le_cil le_cl m,
      In u tus ->
@@ -1270,4 +1438,22 @@ Proof.
                  destruct (Hext_ok e He_in) as [Haud [_ [_ [_ [_ [_ [_ Hbind]]]]]]].
                  exists e. subst imp. repeat split; assumption.
            ++ split; [exact Hlink | exact Hub].
+Qed.
+
+Theorem sym_sig_import_matches_extern_incomplete_array :
+  forall id elem1 elem2 len vol ro gvol,
+  btype_complete_object elem1 = true ->
+  len > 0 ->
+  let imp := mk_sym_sig id false (BTarray elem1 0 vol) ro gvol in
+  let exp := mk_sym_sig id false (BTarray elem2 len vol) ro gvol in
+  sym_sig_import_matches_export imp exp = btype_eqb elem1 elem2.
+Proof.
+  intros id elem1 elem2 len vol ro gvol Hcomp Hlen imp exp.
+  unfold sym_sig_import_matches_export.
+  destruct (sym_sig_eqb imp exp) eqn:Eeq.
+  - apply sym_sig_eqb_eq in Eeq. unfold imp, exp in Eeq. inversion Eeq. lia.
+  - unfold imp, exp; simpl.
+    rewrite !Z.eqb_refl, !Bool.eqb_reflx, Hcomp.
+    assert (Hgt : Z.gtb len 0 = true) by (apply Z.gtb_lt; lia).
+    rewrite Hgt. destruct (btype_eqb elem1 elem2); reflexivity.
 Qed.

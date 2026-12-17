@@ -3,32 +3,38 @@
   "fc_certc_version": "3.0",
   "tool": "fc-certc",
   "parser_strict_fail_closed": true,
+  "compile_only": false,
+  "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-11T19:45:58Z",
+  "timestamp_utc": "2026-12-17T02:09:58Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
     "path": "chacha20.c",
     "sha256": "e7c47580758ad8cf79f60d266f8e82472c48d1c0872b2b0a86e4a32585a49277",
-    "preprocessed_sha256": "c1f1cf84c091fbaf56cef0f73d526f13b2d5fc3c493583d0e2f3dcebc14b5da0",
+    "preprocessed_sha256": "a0dfce921b34f59c488c650f479ed97661096269f9f4ebede85e34d84732a6da",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "chacha20.c",
         "sha256": "e7c47580758ad8cf79f60d266f8e82472c48d1c0872b2b0a86e4a32585a49277",
-        "preprocessed_sha256": "c1f1cf84c091fbaf56cef0f73d526f13b2d5fc3c493583d0e2f3dcebc14b5da0"
+        "preprocessed_sha256": "a0dfce921b34f59c488c650f479ed97661096269f9f4ebede85e34d84732a6da"
       }
     ]
   },
   "framac_verification": {
     "tool": "frama-c-verified",
-    "dropin_version": "38-Core Verified Frama-C Stack",
-    "verified_cores": 38,
+    "dropin_version": "50-Core Verified Frama-C Stack",
+    "verified_cores": 50,
     "version": "35.0~~dev (Bromine)",
     "wp_enabled": false,
     "slevel": 64,
+    "eva_domains": "cvalue",
+    "use_heuristics": false,
+    "main_function": null,
+    "eva_analyzed": true,
     "ub_and_spec_gate": {
       "gate_passed": true,
       "properties_checked": 2,
@@ -45,10 +51,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "46bcba401644d9b7ec661bbdc719505c2caefcd515d2c6055c5d442c1436dc39",
+    "rocq_report_sha256": "6ac3c633f9dc7510d89f366d8680f41a7c174d203a13a66734d9aeb44866e4d2",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "18e70073ea38748f6c63c64ed8509202efe2a91bf0246ef38c8c58f34de1c83d",
-      "extracted/cil_clight_bridge_core_rocq.mli": "3df4e5c3afaa6483007a918fb8d525c13482835af9e949a9e565b35c8617034c"
+      "extracted/cil_clight_bridge_core_rocq.ml": "6bb1b582519321c25ace8e7f53c1ce843d965c6ca29c3b3310d11f0ec897de29",
+      "extracted/cil_clight_bridge_core_rocq.mli": "3f2cf2409c0c4ba0d4ef9245679045149094cc317eb5d8d2275e0dc62b61178b"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -72,18 +78,18 @@
       "CertifiedEvaChecker.check_cfg_fixpoint_inductive",
       "CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm"
     ],
-    "rocq_version": "The Rocq Prover, version 9.2",
+    "rocq_version": "The Rocq Prover, version 9.2.1",
     "ocaml_version": "5.5.2",
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 202,
-    "lemma_count": 460,
-    "total_proved_statements": 662,
-    "assumptions_checked": 202,
-    "closed_under_global_context_count": 112,
-    "stdlib_reals_only_count": 61,
-    "stdlib_reals_and_compcert_count": 29
+    "theorem_count": 345,
+    "lemma_count": 762,
+    "total_proved_statements": 1107,
+    "assumptions_checked": 345,
+    "closed_under_global_context_count": 211,
+    "stdlib_reals_only_count": 82,
+    "stdlib_reals_and_compcert_count": 52
   },
   "bridge_validation": {
     "status": "ok",
@@ -127,20 +133,22 @@
       {
         "function": "chacha_round_budget",
         "status": "certified",
-        "cfg_nodes": 3,
+        "cfg_nodes": 4,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
         "relational_checked": false,
+        "rocq_lowered": true,
         "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "rotl32",
         "status": "certified",
-        "cfg_nodes": 3,
+        "cfg_nodes": 4,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
         "relational_checked": false,
+        "rocq_lowered": true,
         "module_dag_verified": true,
         "eva_vars_exported": 5
       },
@@ -151,6 +159,7 @@
         "mem_slots": 0,
         "flow_sensitive_slots": false,
         "relational_checked": false,
+        "rocq_lowered": true,
         "module_dag_verified": true,
         "eva_vars_exported": 5
       },
@@ -161,6 +170,7 @@
         "mem_slots": 0,
         "flow_sensitive_slots": false,
         "relational_checked": false,
+        "rocq_lowered": true,
         "module_dag_verified": true,
         "eva_vars_exported": 5
       },
@@ -171,16 +181,18 @@
         "mem_slots": 0,
         "flow_sensitive_slots": false,
         "relational_checked": false,
+        "rocq_lowered": true,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
         "status": "certified",
-        "cfg_nodes": 34,
+        "cfg_nodes": 35,
         "mem_slots": 0,
         "flow_sensitive_slots": false,
         "relational_checked": false,
+        "rocq_lowered": true,
         "module_dag_verified": true,
         "eva_vars_exported": 5
       }
@@ -193,13 +205,17 @@
     "flags": [
       "-O2"
     ],
+    "compile_only": false,
     "compiled": true,
     "output_path": "01_chacha20_crypto.aarch64-linux.ccomp.bin",
-    "binary_sha256": "324420b59db6c974672d4bfdd686fc5a373208d25131dda8823152516b8684d3",
+    "binary_sha256": "ad9ee2b5cd960d789994c51814b9ecbeb77c8b7670511b6866c97d2a6599ad4b",
     "binary_size_bytes": 70800,
     "elf_machine_expected": "EM_AARCH64",
     "elf_machine_observed": "AArch64",
     "elf_arch_verified": true,
+    "elf_type_expected": "ET_EXEC|ET_DYN",
+    "elf_type_observed": "DYN (Position-Independent Executable file)",
+    "elf_type_verified": true,
     "file_description": "ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=cd57081fc5507e222d6fac5e7b63aa534f8ecf3f, for GNU/Linux 3.7.0, not stripped",
     "qemu_execution": {
       "executed": true,

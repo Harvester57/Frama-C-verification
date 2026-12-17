@@ -1301,10 +1301,29 @@ Proof.
   - rewrite (Mem.load_store_same _ _ _ _ _ _ Hst); destruct Hv as [-> | ->]; simpl; f_equal; f_equal; [apply Int.zero_ext_idem | apply Int.zero_ext_sign_ext]; lia.
 Qed.
 
+Lemma unwrap_byte_temp_eval : forall ge e le m rhs tid vt vb v_wr,
+  unwrap_byte_temp rhs = Some tid -> Maps.PTree.get (pos_of_z tid) le = Some vt ->
+  (vt = Vint (Int.zero_ext 8 vb) \/ vt = Vint (Int.sign_ext 8 vb)) ->
+  Clight.eval_expr ge e le m (to_clight_expr rhs) v_wr ->
+  (v_wr = Vint (Int.zero_ext 8 vb) \/ v_wr = Vint (Int.sign_ext 8 vb)).
+Proof.
+  intros ge e le m rhs tid vt vb v_wr Hu Hpt Hext Hev; unfold unwrap_byte_temp in Hu; destruct rhs; try discriminate.
+  - destruct ty as [|sz sg vol| | | | | | |]; try discriminate; destruct sz, vol; try discriminate; injection Hu as <-.
+    simpl in Hev; inversion Hev; subst; try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end); congruence.
+  - destruct rhs; try discriminate; destruct ty0 as [|sz1 sg1 vol1| | | | | | |]; try discriminate; destruct sz1, vol1; try discriminate.
+    destruct ty as [|sz2 sg2 vol2| | | | | | |]; try discriminate; destruct sz2, vol2; try discriminate; injection Hu as <-.
+    simpl in Hev; inversion Hev; subst; try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end).
+    lazymatch goal with H1 : Clight.eval_expr _ _ _ _ (Clight.Etempvar _ _) ?v1, Hsc : Cop.sem_cast ?v1 _ _ _ = Some v_wr |- _ =>
+      inversion H1; subst; try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end);
+      rewrite Hpt in *; match goal with H : Some _ = Some _ |- _ => injection H as <- end;
+      destruct sg1, sg2; destruct Hext as [-> | ->]; simpl in Hsc; injection Hsc as <-;
+        first [left; f_equal; first [apply Int.zero_ext_idem | apply Int.zero_ext_sign_ext]; lia
+              | right; f_equal; first [apply Int.sign_ext_zero_ext | apply Int.sign_ext_idem]; lia]
+    end.
+Qed.
+
 Theorem rel_transfer_store_sound : forall ge e le m mb bs ae rb ptr rhs elem_ty b ofs v_wr m',
-  mem_bounds_ok bs m ->
-  gamma_env mb bs ae le ->
-  gamma_rel_bundle bs le m rb ->
+  mem_bounds_ok bs m -> gamma_env mb bs ae le -> gamma_rel_bundle bs le m rb ->
   Clight.eval_expr ge e le m (to_clight_expr ptr) (Vptr b ofs) ->
   Clight.eval_expr ge e le m (to_clight_expr rhs) v_wr ->
   Mem.store (chunk_of_btype elem_ty) m b (Ptrofs.unsigned ofs) v_wr = Some m' ->
@@ -1313,14 +1332,10 @@ Proof.
   intros ge e le m mb bs ae rb ptr rhs elem_ty b ofs v_wr m' Hmok Hge [Hr [Hc [Hcb [Hca [Hcp [Hbi Hdb]]]]]] Hevp Hevr Hst.
   assert (Hdisj_blk : forall v b1 o1,
     match store_base_var ptr with Some sb => pair_distinct (rb_dbs rb) v sb | None => false end = true ->
-    Maps.PTree.get (pos_of_z v) le = Some (Vptr b1 o1) ->
-    b1 <> b).
-  { intros v b1 o1 Hpd Hpt1.
-    destruct (store_base_var ptr) as [sb|] eqn:Esb; [|discriminate].
-    destruct (store_base_var_same_block ge e le m ptr b ofs sb Esb Hevp) as [_ [osb Hptsb]].
-    eapply pair_distinct_sound; eassumption. }
-  unfold rel_transfer_store, gamma_rel_bundle.
-  split; [|split; [|split; [|split; [|split; [|split]]]]]; try assumption.
+    Maps.PTree.get (pos_of_z v) le = Some (Vptr b1 o1) -> b1 <> b).
+  { intros v b1 o1 Hpd Hpt1; destruct (store_base_var ptr) as [sb|] eqn:Esb; [|discriminate].
+    destruct (store_base_var_same_block ge e le m ptr b ofs sb Esb Hevp) as [_ [osb Hptsb]]; eapply pair_distinct_sound; eassumption. }
+  unfold rel_transfer_store, gamma_rel_bundle; split; [|split; [|split; [|split; [|split; [|split]]]]]; try assumption.
   - intros p Hin; apply filter_In in Hin; destruct Hin as [Hinp Hdisj].
     destruct (Hc p Hinp) as [Hp [bp [op [Hptp [H0 [Hlt [Hbm [k [Hk [Hva Hld]]]]]]]]]].
     pose proof (Hdisj_blk p bp op Hdisj Hptp) as Hneq.
@@ -1342,37 +1357,23 @@ Proof.
     + destruct elem_ty as [|sz sg vol| | | | | | |]; try contradiction; destruct sz; try contradiction; destruct vol; [contradiction|].
       destruct ptr; try contradiction; destruct op; try contradiction.
       destruct ty as [| | | |et vol| | | |]; try contradiction; destruct vol; [contradiction|].
-      destruct rhs; try contradiction.
-      destruct ty as [|szr sgr volr| | | | | | |]; try contradiction; destruct szr; try contradiction; destruct volr; [contradiction|].
+      destruct (unwrap_byte_temp rhs) as [tid|] eqn:Ebt; [|contradiction].
       destruct (btype_eqb (clight_typeof ptr1) (BTpointer et false) && Z.eqb (btype_elem_size et) 1) eqn:He1; [|contradiction].
       apply andb_true_iff in He1; destruct He1 as [Htp1 He1]; apply btype_eqb_eq in Htp1; apply Z.eqb_eq in He1.
       destruct (strip_ptr_casts_var ptr1) as [did|] eqn:Esp; [|contradiction].
       destruct (unwrap_int_temp ptr2) as [[iid iir]|] eqn:Eunw; [|contradiction].
       destruct (expr_int_bounds ae ptr2) as [[[ir lo] hi]|] eqn:Eidx; [|contradiction].
       destruct (Z.leb 0 lo && match ae_get ae did with AVPtr _ 0 0 _ | AVPtrBound 0 0 _ _ => true | _ => false end) eqn:Egd; [|contradiction].
-      apply andb_true_iff in Egd; destruct Egd as [Hlo Hsz0]; apply Z.leb_le in Hlo.
-      apply in_flat_map in Hstep; destruct Hstep as [cp0 [Hincp0 Hemit]].
-      destruct (Z.eqb (cpe_dst cp0) did && Z.eqb (cpe_idx cp0) iid &&
-                int_repr_eqb (cpe_ir cp0) iir && Z.eqb (cpe_extra cp0) 0 &&
-                existsb (fun a => Z.eqb (bia_tmp a) tid && Z.eqb (bia_src a) (cpe_src cp0) &&
-                                  Z.eqb (bia_idx a) iid && int_repr_eqb (bia_ir a) iir) (rb_bias rb)) eqn:Em; [|contradiction].
-      repeat rewrite andb_true_iff in Em; destruct Em as [[[[Ed Ei] Eir] Ex0] Hex].
-      apply Z.eqb_eq in Ed; apply Z.eqb_eq in Ei; apply int_repr_eqb_eq in Eir; apply Z.eqb_eq in Ex0.
-      apply existsb_exists in Hex; destruct Hex as [a [Hina Ha]].
-      repeat rewrite andb_true_iff in Ha; destruct Ha as [[[Eat Eas] Eai] Eair].
-      apply Z.eqb_eq in Eat; apply Z.eqb_eq in Eas; apply Z.eqb_eq in Eai; apply int_repr_eqb_eq in Eair.
-      destruct Hemit as [<- | []].
-      destruct (Hcp cp0 Hincp0) as [Hd0 [Hs0 [Hi0 [Hl0 [bd [bsrc [vi [zi [Hpd [Hps [Hpi [Hevi [Hneqb [Hlen Hcopy]]]]]]]]]]]]]].
-      rewrite Ed, Ei, Eir, Ex0 in *; simpl in *.
-      destruct (Hbi a Hina) as [_ [_ [_ [vt [bsrc' [vi' [zi' [vb [Hpt_t [Hpt_s [Hpt_i [Hevi' [Hzi0 [Hld_s Hext]]]]]]]]]]]]]].
-      rewrite Eat, Eas, Eai, Eair in *; clear Ed Ei Eir Ex0 Eat Eas Eai Eair.
-      rewrite Hps in Hpt_s; injection Hpt_s as <-.
-      rewrite Hpi in Hpt_i; injection Hpt_i as <-.
-      assert (zi = zi') by (eapply eval_int_repr_det; eassumption); subst zi'.
-      assert (Hwr_eq : v_wr = vt).
-      { simpl in Hevr; inversion Hevr; try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end).
-        congruence. }
-      subst v_wr.
+      apply andb_true_iff in Egd; destruct Egd as [Hlo Hsz0]; apply Z.leb_le in Hlo; apply in_flat_map in Hstep; destruct Hstep as [cp0 [Hincp0 Hemit]].
+      destruct (Z.eqb (cpe_dst cp0) did && Z.eqb (cpe_idx cp0) iid && int_repr_eqb (cpe_ir cp0) iir && Z.eqb (cpe_extra cp0) 0 &&
+                existsb (fun a => Z.eqb (bia_tmp a) tid && Z.eqb (bia_src a) (cpe_src cp0) && Z.eqb (bia_idx a) iid && int_repr_eqb (bia_ir a) iir) (rb_bias rb)) eqn:Em; [|contradiction].
+      repeat rewrite andb_true_iff in Em; destruct Em as [[[[Ed Ei] Eir] Ex0] Hex]; apply Z.eqb_eq in Ed; apply Z.eqb_eq in Ei; apply int_repr_eqb_eq in Eir; apply Z.eqb_eq in Ex0.
+      apply existsb_exists in Hex; destruct Hex as [a [Hina Ha]]; repeat rewrite andb_true_iff in Ha; destruct Ha as [[[Eat Eas] Eai] Eair].
+      apply Z.eqb_eq in Eat; apply Z.eqb_eq in Eas; apply Z.eqb_eq in Eai; apply int_repr_eqb_eq in Eair; destruct Hemit as [<- | []].
+      destruct (Hcp cp0 Hincp0) as [Hd0 [Hs0 [Hi0 [Hl0 [bd [bsrc [vi [zi [Hpd [Hps [Hpi [Hevi [Hneqb [Hlen Hcopy]]]]]]]]]]]]]]; rewrite Ed, Ei, Eir, Ex0 in *; simpl in *.
+      destruct (Hbi a Hina) as [_ [_ [_ [vt [bsrc' [vi' [zi' [vb [Hpt_t [Hpt_s [Hpt_i [Hevi' [Hzi0 [Hld_s Hext]]]]]]]]]]]]]]; rewrite Eat, Eas, Eai, Eair in *; clear Ed Ei Eir Ex0 Eat Eas Eai Eair.
+      rewrite Hps in Hpt_s; injection Hpt_s as <-; rewrite Hpi in Hpt_i; injection Hpt_i as <-; assert (zi = zi') by (eapply eval_int_repr_det; eassumption); subst zi'.
+      pose proof (unwrap_byte_temp_eval ge e le m rhs tid vt vb v_wr Ebt Hpt_t Hext Hevr) as Hwr_ext.
       simpl in Hevp; inversion Hevp; subst; try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end).
       lazymatch goal with
       | Hev1 : Clight.eval_expr _ _ _ _ (to_clight_expr ptr1) ?v1,
@@ -1404,7 +1405,7 @@ Proof.
             intros j Hj;
             erewrite (Mem.load_store_other _ _ _ _ _ _ Hst Mint8unsigned bsrc j) by (left; intro Heq; apply Hneqb; congruence);
             destruct (Z.eq_dec j zi) as [-> | Hnej];
-            [ erewrite mem_store_i8_load_same; [|exact Hext | exact Hst];
+            [ erewrite mem_store_i8_load_same; [|exact Hwr_ext | exact Hst];
               rewrite Hld_s; destruct (mem_load_i8_rel m bsrc zi (Vint vb) BUnsigned Hld_s I) as [vb' [Hld' [Hvbe _]]];
               rewrite Hld_s in Hld'; injection Hld' as <-; f_equal; symmetry; exact Hvbe
             | erewrite Mem.load_store_other; [simpl in Hj; apply Hcopy; lia | exact Hst | right; destruct sg; simpl; lia] ] ]

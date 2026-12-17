@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "description": "Deterministic ISO C99 entry harnesses (zero __fc_builtin.h / Frama_C_* calls) paired with verbatim upstream library TUs from /home/opam/corpus for end-to-end fc-certc certification.",
+  "targets": [
+    {
+      "id": "musl_string",
+      "family": "musl",
+      "description": "musl 1.2.5 string/memory library (verbatim memcmp, strcmp, strncmp, strncat TUs)",
+      "harness": "musl_string_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/musl/src/string/memcmp.c",
+        "{CORPUS_DIR}/musl/src/string/strcmp.c",
+        "{CORPUS_DIR}/musl/src/string/strncmp.c",
+        "{CORPUS_DIR}/musl/src/string/strncat.c"
+      ],
+      "cpp_flags": [
+        "-include",
+        "{HARNESS_DIR}/compat/musl_string_prefix.h",
+        "-I{REALWORLD_WORK_DIR}/harnesses/musl/compat",
+        "-I{CORPUS_DIR}/musl/src/internal"
+      ],
+      "framac_flags": [],
+      "slevel": 128
+    },
+    {
+      "id": "musl_math",
+      "family": "musl",
+      "description": "musl 1.2.5 IEEE-754 math library (verbatim fabs, copysign, frexp, __math_xflow, __math_oflow, __math_uflow, __math_invalid TUs with clean ISO C99 math.h compat shim)",
+      "harness": "musl_math_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/musl/src/math/fabs.c",
+        "{CORPUS_DIR}/musl/src/math/copysign.c",
+        "{CORPUS_DIR}/musl/src/math/frexp.c",
+        "{CORPUS_DIR}/musl/src/math/__math_xflow.c",
+        "{CORPUS_DIR}/musl/src/math/__math_oflow.c",
+        "{CORPUS_DIR}/musl/src/math/__math_uflow.c",
+        "{CORPUS_DIR}/musl/src/math/__math_invalid.c"
+      ],
+      "cpp_flags": [
+        "-I{HARNESS_DIR}/compat/musl_math_compat",
+        "-include",
+        "{HARNESS_DIR}/compat/musl_math_prefix.h",
+        "-I{REALWORLD_WORK_DIR}/harnesses/musl/compat",
+        "-I{CORPUS_DIR}/musl/src/internal",
+        "-I{CORPUS_DIR}/musl/src/math"
+      ],
+      "framac_flags": [
+        "-warn-special-float",
+        "none"
+      ],
+      "slevel": 64
+    },
+    {
+      "id": "oscs_jsmn",
+      "family": "oscs",
+      "description": "jsmn minimalist JSON parser (verbatim jsmn.c library TU)",
+      "harness": "oscs_jsmn_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/oscs/jsmn/jsmn.c"
+      ],
+      "cpp_flags": [
+        "-I{CORPUS_DIR}/oscs/jsmn"
+      ],
+      "framac_flags": [],
+      "slevel": 128
+    },
+    {
+      "id": "oscs_papabench",
+      "family": "oscs",
+      "description": "PapaBench UAV autopilot math library (verbatim sw/lib/c/pp_math.c TU)",
+      "harness": "oscs_papabench_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/oscs/papabench/sw/lib/c/pp_math.c"
+      ],
+      "cpp_flags": [
+        "-I{CORPUS_DIR}/oscs/papabench/sw/include",
+        "-I{HARNESS_DIR}/compat/musl_math_compat"
+      ],
+      "framac_flags": [
+        "-no-frama-c-stdlib",
+        "-warn-special-float",
+        "none"
+      ],
+      "slevel": 64
+    },
+    {
+      "id": "oscs_qlz",
+      "family": "oscs",
+      "description": "QuickLZ 1.5.0 compression library (verbatim quicklz.c TU)",
+      "harness": "oscs_qlz_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/oscs/qlz/quicklz.c"
+      ],
+      "cpp_flags": [
+        "-I{CORPUS_DIR}/oscs/qlz"
+      ],
+      "framac_flags": [],
+      "slevel": 128
+    },
+    {
+      "id": "oscs_khash",
+      "family": "oscs",
+      "description": "klib generic hash table (verbatim khash.h header library with guarded allocation harness)",
+      "harness": "oscs_khash_harness.c",
+      "upstream_sources": [],
+      "cpp_flags": [
+        "-I{CORPUS_DIR}/oscs/khash"
+      ],
+      "framac_flags": [],
+      "slevel": 128
+    },
+    {
+      "id": "oscs_2048",
+      "family": "oscs",
+      "description": "2048 console game logic (verbatim 2048.c TU with renamed CLI main)",
+      "harness": "oscs_2048_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/oscs/2048/2048.c"
+      ],
+      "cpp_flags": [
+        "-Dmain=game2048_cli_main"
+      ],
+      "framac_flags": [],
+      "slevel": 128
+    },
+    {
+      "id": "oscs_x509_parser",
+      "family": "oscs",
+      "description": "ANSSI x509-parser DER certificate parser (verbatim src/x509-parser.c TU)",
+      "harness": "oscs_x509_parser_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/oscs/x509-parser/src/x509-parser.c"
+      ],
+      "cpp_flags": [
+        "-I{CORPUS_DIR}/oscs/x509-parser/src"
+      ],
+      "framac_flags": [],
+      "slevel": 64
+    },
+    {
+      "id": "tweetnacl_crypto",
+      "family": "mbedtls_tweetnacl",
+      "description": "TweetNaCl 20140427 cryptographic library (verbatim tweetnacl.c TU)",
+      "harness": "tweetnacl_crypto_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/tweetnacl/tweetnacl.c"
+      ],
+      "cpp_flags": [
+        "-I{CORPUS_DIR}/tweetnacl"
+      ],
+      "framac_flags": [],
+      "slevel": 128
+    },
+    {
+      "id": "mbedtls_core",
+      "family": "mbedtls_tweetnacl",
+      "description": "Mbed TLS v3.6.2 platform abstraction layer (verbatim platform.c TU with deterministic static pool allocator)",
+      "harness": "mbedtls_core_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/mbedtls/library/platform.c"
+      ],
+      "cpp_flags": [
+        "-I{REALWORLD_WORK_DIR}/harnesses/mbedtls",
+        "-I{CORPUS_DIR}/mbedtls/include",
+        "-I{CORPUS_DIR}/mbedtls/library"
+      ],
+      "framac_flags": [],
+      "slevel": 128
+    },
+    {
+      "id": "freertos_kernel",
+      "family": "freertos",
+      "description": "FreeRTOS-Kernel V11.1.0 core doubly-linked list & portable layer (verbatim list.c + port.c TUs)",
+      "harness": "freertos_kernel_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/freertos/list.c",
+        "{REALWORLD_WORK_DIR}/harnesses/freertos/port.c"
+      ],
+      "cpp_flags": [
+        "-I{REALWORLD_WORK_DIR}/harnesses/freertos",
+        "-I{CORPUS_DIR}/freertos/include"
+      ],
+      "framac_flags": [],
+      "slevel": 128
+    },
+    {
+      "id": "oscs_chrony",
+      "family": "oscs",
+      "description": "chrony NTP internal MD5 crypto hash core (verbatim hash_intmd5.c TU)",
+      "harness": "oscs_chrony_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/oscs/chrony/hash_intmd5.c"
+      ],
+      "cpp_flags": [
+        "-I{CORPUS_DIR}/oscs/chrony",
+        "-D_POSIX_C_SOURCE=200809L"
+      ],
+      "framac_flags": [
+        "-from-verify-assigns"
+      ],
+      "slevel": 128
+    },
+    {
+      "id": "oscs_microstrain",
+      "family": "oscs",
+      "description": "Microstrain MIPSDK endianness byteswap utilities (verbatim byteswap_utilities.c TU)",
+      "harness": "oscs_microstrain_harness.c",
+      "upstream_sources": [
+        "{CORPUS_DIR}/oscs/microstrain/MIPSDK/C/Utilities/Source/byteswap_utilities.c"
+      ],
+      "cpp_flags": [
+        "-I{CORPUS_DIR}/oscs/microstrain/MIPSDK/C/Library/Include",
+        "-I{CORPUS_DIR}/oscs/microstrain/include/microstrain_mips",
+        "-I{CORPUS_DIR}/oscs/microstrain/MIPSDK/C/Utilities/Include"
+      ],
+      "framac_flags": [],
+      "slevel": 128
+    }
+  ]
+}

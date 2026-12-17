@@ -29,7 +29,7 @@
       &nbsp;|&nbsp; Target: <code>aarch64-linux</code>
       &nbsp;|&nbsp; Machdep: <code>aarch64</code>
       &nbsp;|&nbsp; TUs: <code>1</code>
-      &nbsp;|&nbsp; Generated: <code>2026-12-11T19:46:06Z</code>
+      &nbsp;|&nbsp; Generated: <code>2026-12-17T02:10:05Z</code>
     </div>
   </div>
   <div class="card">
@@ -37,19 +37,21 @@
     <table><tbody>
       <tr><th>Source Entry</th><td><code>flight_pid.c</code></td></tr>
       <tr><th>Combined Source SHA-256</th><td><code>a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be</code></td></tr>
-      <tr><th>Preprocessed SHA-256</th><td><code>fd67c7e696cee4d666808ce02a4e1b9d98f84b4cfbe3a8890c5f5ec08c93193e</code></td></tr>
+      <tr><th>Preprocessed SHA-256</th><td><code>cd4977e043e8e60f2ef716f00b09f2fa83371ed82e52b6c9414359f561e1c056</code></td></tr>
       <tr><th>Failed Gate (if any)</th><td><code>none</code></td></tr>
       <tr><th>Output Binary</th><td><code>03_flight_pid_controller.aarch64-linux.ccomp.bin</code></td></tr>
-      <tr><th>Binary SHA-256</th><td><code>8501322703003086c14f447530b65190d03cf3f4157d36b1cb783df4c2844e17</code></td></tr>
-      <tr><th>Target ELF Machine</th><td><code>AArch64</code> (expected <code>EM_AARCH64</code>; verified: <code>True</code>)</td></tr>
+      <tr><th>Binary SHA-256</th><td><code>af372640b7b8bb325c4650dfb5f9e214d6b81b468db41937798708df62d077b7</code></td></tr>
+      <tr><th>Target ELF Machine</th><td><code>AArch64</code> (expected <code>EM_AARCH64</code>; verified: <code>True</code>; type: <code>DYN (Position-Independent Executable file)</code>)</td></tr>
+      <tr><th>Certification Mode</th><td><code>full_executable</code> (compile_only=<code>False</code>)</td></tr>
       <tr><th>QEMU Cross-Arch Execution</th><td><code>qemu-aarch64</code> (exit=0, digest=<code>113c2d40</code>)</td></tr>
     </tbody></table>
     
   </div>
   <div class="card">
-    <h2>2. Verified Frama-C Gate (38-Core Verified Frama-C Stack)</h2>
+    <h2>2. Verified Frama-C Gate (50-Core Verified Frama-C Stack)</h2>
     <table><tbody>
-      <tr><th>Analyzer</th><td><code>frama-c-verified</code> (35.0~~dev (Bromine); 38 Rocq-verified cores)</td></tr>
+      <tr><th>Analyzer</th><td><code>frama-c-verified</code> (35.0~~dev (Bromine); 50 Rocq-verified cores)</td></tr>
+      <tr><th>Eva Domains &amp; Heuristics</th><td><code>cvalue</code> (heuristics=<code>False</code>; eva_analyzed=<code>True</code>)</td></tr>
       <tr><th>WP Enabled</th><td><code>False</code></td></tr>
       <tr><th>UB &amp; Spec Gate</th><td><span class='pill ok'>PASSED</span></td></tr>
       <tr><th>RTE / Eva Alarms</th><td>0 / 0 Valid</td></tr>
@@ -60,9 +62,9 @@
   <div class="card">
     <h2>3. Machine-Checked CIL &lt;-&gt; CompCert Clight &amp; Multi-TU Bridge (Rocq 9.2)</h2>
     <table><tbody>
-      <tr><th>Rocq Core Module</th><td><code>CilClightBridge_core</code> (The Rocq Prover, version 9.2)</td></tr>
-      <tr><th>Proved Statements</th><td>202 Theorems + 460 Lemmas = 662 (Admitted: 0 | Custom axioms: 0)</td></tr>
-      <tr><th>Print Assumptions Audit</th><td>112 Closed, 61 Stdlib.Reals-only, 29 Stdlib.Reals + CompCert Events</td></tr>
+      <tr><th>Rocq Core Module</th><td><code>CilClightBridge_core</code> (The Rocq Prover, version 9.2.1)</td></tr>
+      <tr><th>Proved Statements</th><td>345 Theorems + 762 Lemmas = 1107 (Admitted: 0 | Custom axioms: 0)</td></tr>
+      <tr><th>Print Assumptions Audit</th><td>211 Closed, 82 Stdlib.Reals-only, 52 Stdlib.Reals + CompCert Events</td></tr>
       <tr><th>Machdep Lockstep</th><td><span class='pill ok'>ok</span></td></tr>
       <tr><th>Composite Layout Check</th><td><span class='pill ok'>ok</span> (1 composites)</td></tr>
       <tr><th>Program Translation Validation</th><td><span class='pill ok'>ok</span> </td></tr>
@@ -71,7 +73,7 @@
     <h3>Per-Function Validation Verdicts</h3>
     <table><thead><tr><th>Function</th><th>Verdict</th><th>Diagnostic</th></tr></thead><tbody><tr><td><code>pwm_microseconds</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>clamp_real</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>pid_step</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>main</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr></tbody></table>
     <h3>CertifiedEvaChecker Post-Fixpoint Verification (TCB Reduction)</h3>
-    <table><thead><tr><th>Function</th><th>Status</th><th>CFG Nodes / Note</th></tr></thead><tbody><tr><td><code>pwm_microseconds</code></td><td><span class='pill ok'>certified</span></td><td>4</td></tr><tr><td><code>clamp_real</code></td><td><span class='pill ok'>certified</span></td><td>8</td></tr><tr><td><code>pid_step</code></td><td><span class='pill ok'>certified</span></td><td>18</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>certified</span></td><td>14</td></tr><tr><td><code>main</code></td><td><span class='pill ok'>certified</span></td><td>32</td></tr></tbody></table>
+    <table><thead><tr><th>Function</th><th>Status</th><th>CFG Nodes / Note</th></tr></thead><tbody><tr><td><code>pwm_microseconds</code></td><td><span class='pill ok'>certified</span></td><td>5</td></tr><tr><td><code>clamp_real</code></td><td><span class='pill ok'>certified</span></td><td>9</td></tr><tr><td><code>pid_step</code></td><td><span class='pill ok'>certified</span></td><td>19</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>certified</span></td><td>14</td></tr><tr><td><code>main</code></td><td><span class='pill ok'>certified</span></td><td>33</td></tr></tbody></table>
     <h3>Machine-Checked Bridge Theorems</h3>
     <ul><li><code>MachdepLockstep.check_machdep_x86_64_ok</code></li><li><code>MachdepLockstep.check_machdep_aarch64_ok</code></li><li><code>MachdepLockstep.check_machdep_riscv64_ok</code></li><li><code>MachdepLockstep.check_machdep_char_signed_agree</code></li><li><code>MachdepLockstep.check_machdep_aarch64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_machdep_riscv64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_composite_env_sizeof_agree</code></li><li><code>MachdepLockstep.check_composite_env_alignof_agree</code></li><li><code>MachdepLockstep.check_composite_env_field_offset_agree</code></li><li><code>ValidatorSoundness.validate_expr_eval_sound</code></li><li><code>ValidatorSoundness.validate_stmt_core_sound</code></li><li><code>ValidatorSoundness.validate_function_body_sound</code></li><li><code>ValidatorSoundness.full_stack_ub_freedom_handoff</code></li><li><code>MultiTuLink.validate_multi_tu_checks_each_tu</code></li><li><code>MultiTuLink.validate_multi_tu_no_dup_exports</code></li><li><code>MultiTuLink.validate_multi_tu_resolves_imports</code></li><li><code>MultiTuLink.validate_multi_tu_compcert_link_list_sound</code></li><li><code>MultiTuLink.validate_multi_tu_whole_program_ub_freedom</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_inductive</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm</code></li></ul>
   </div>

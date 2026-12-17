@@ -3,15 +3,19 @@
 Validates:
 - rocq_report.json (0 Admitted, 0 unexpected axioms, 0 unsafe OCaml constructs,
   fresh extraction reproducibility, zarith_shim parity with fval-verified,
-  257/257 audited theorems, 23 negative witnesses, 38 exported ops, F3 CIAlloc
-  concrete semantics and positive witness)
+  345/345 audited theorems, 762 lemmas, 1,107 statements, 28 negative witnesses,
+  46 exported ops, Tier A C99 soundness, Wave 2.5/2.6 expression & statement
+  normalizers, F3 CIAlloc concrete semantics and positive witness)
 - certc_corpus_rate.json (offline end-to-end fc-certc certification rate across
-  upstream ptests and realworld-benchmark)
-- certc_report.json (5/5 flagship showcase + 3/3 real-world open-source C modules
-  + 2/2 Multi-TU projects + 12/12 3-architecture cross-compilation matrix with
-  ELF header verification and QEMU/cross-GCC bit-exact parity + adversarial
-  rejections at exact gate with 0 binaries emitted + positive tmp_user check;
-  84/84 CertifiedEvaRelChecker coverage across all three suites)
+  unfiltered 626 upstream ptests + preprocess-clean denominator, 19 unfiltered
+  realworld-benchmark Eva-harness targets, companion compcert_suite, and
+  per-TU compcert_eligible_tus across all 147 TUs)
+- certc_report.json (50-core verified stack, 5/5 flagship showcase + 3/3
+  real-world open-source C modules + 2/2 Multi-TU projects + 12/12
+  3-architecture cross-compilation matrix with ELF header verification and
+  QEMU/cross-GCC bit-exact parity + 40/40 adversarial rejections at exact gate
+  with 0 binaries emitted + positive tmp_user check; 84/84 CertifiedEvaRelChecker
+  coverage with rocq_lowered=True across all three suites)
 - Static hygiene and regression guards over hardened OCaml glue
   (export_cil_sexp.ml, parse_clight.ml, cil_clight_validator.ml) and fc_certc.py
 - Pinned SHA-256 provenance of all real-world sources in showcase/realworld/SOURCES.json
@@ -87,19 +91,27 @@ def test_rocq_report_integrity() -> None:
     reals_n = int(report["stdlib_reals_only_count"])
     compcert_n = int(report["stdlib_reals_and_compcert_count"])
 
-    assert theorems >= 257
+    assert theorems >= 345
+    assert lemmas >= 762
     assert total == theorems + lemmas
+    assert total >= 1107
     assert checked == theorems
     assert closed_n + reals_n + compcert_n == theorems
-    assert int(report["negative_witness_count"]) >= 23
-    assert int(report["exported_operations_count"]) == 38
+    assert int(report["negative_witness_count"]) >= 28
+    assert int(report["exported_operations_count"]) == 46
+    assert "ValidatorTierASoundness.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["ValidatorTierASoundness.v"]) >= 21
+    assert "CilClightExprNorm.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CilClightExprNorm.v"]) >= 12
+    assert "CilClightStmtNorm.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CilClightStmtNorm.v"]) >= 14
     assert "CertifiedEvaAllocSound.v" in report["theorems_by_file"]
     assert "CertifiedEvaAllocWitness.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["CertifiedEvaAllocWitness.v"]) >= 2
     assert "MultiTuIdExtern.v" in report["theorems_by_file"]
-    assert int(report["theorems_by_file"]["MultiTuIdExtern.v"]) >= 6
+    assert int(report["theorems_by_file"]["MultiTuIdExtern.v"]) >= 11
     assert "MultiTuLink.v" in report["theorems_by_file"]
-    assert int(report["theorems_by_file"]["MultiTuLink.v"]) >= 7
+    assert int(report["theorems_by_file"]["MultiTuLink.v"]) >= 9
     assert "CertifiedEvaFloat.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["CertifiedEvaFloat.v"]) >= 22
     assert "CertifiedEvaFloatCast.v" in report["theorems_by_file"]
@@ -148,6 +160,14 @@ def test_extracted_ocaml_hygiene() -> None:
         "val api_check_cfg_module_rel :",
         "val api_collect_addr_taken_stmt :",
         "val api_lower_clight_function :",
+        "val api_validate_strlit :",
+        "val api_validate_strlit_list :",
+        "val api_validate_strlit_global :",
+        "val api_validate_extern_array_decl :",
+        "val api_validate_union_global :",
+        "val api_stage48_audited_libc_catalogue :",
+        "val api_lookup_audited_libc_template :",
+        "val api_validate_extern_spec_table_audited :",
     ):
         assert required_api in mli_text, f"Missing extracted API {required_api!r}"
 
@@ -193,6 +213,12 @@ def _check_certified_module(mod: dict[str, Any]) -> None:
     assert mod["alarms_valid"] == mod["alarms_total"]
     assert mod["acsl_valid"] == mod["acsl_total"]
     assert int(mod["certified_eva_functions"]) >= 1
+    ce_results = mod.get("certified_eva_results", [])
+    assert isinstance(ce_results, list) and len(ce_results) == int(mod["functions_validated"])
+    for entry in ce_results:
+        assert isinstance(entry, dict)
+        assert entry.get("status") == "certified"
+        assert entry.get("rocq_lowered") is True
     assert isinstance(mod["binary_sha256"], str) and len(mod["binary_sha256"]) == 64
 
     oracles = mod["oracles"]
@@ -207,7 +233,8 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
     report = _load_json(REPORTS_DIR / "certc_report.json")
     assert report["status"] == "passed"
     assert report["schema_version"] == "2.0"
-    assert int(report["verified_cores"]) == 38
+    assert report["framac_stack"] == "50-Core Verified Frama-C Stack"
+    assert int(report["verified_cores"]) == 50
     assert report["showcase_total"] == 5
     assert report["showcase_passed"] == 5
     assert report["oracle_4way_parity_all_ok"] is True
@@ -297,11 +324,11 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         assert len(digs) == 1, f"Cross-arch digest drift on {mid}: {digs}"
         assert targets_by_mod[mid] == {"x86_64-linux", "aarch64-linux", "riscv64-linux"}
 
-    # Adversarial suite (35 cases: 10 UB + 17 bridge + 6 Multi-TU + 2 cross-arch)
-    assert int(report["adversarial_total"]) == 35
-    assert report["adversarial_passed"] == 35
+    # Adversarial suite (40 cases: 10 UB + 22 bridge + 6 Multi-TU + 2 cross-arch)
+    assert int(report["adversarial_total"]) == 40
+    assert report["adversarial_passed"] == 40
     assert int(report["adversarial_ub_gate_passed"]) == 10
-    assert int(report["adversarial_bridge_gate_passed"]) == 17
+    assert int(report["adversarial_bridge_gate_passed"]) == 22
     assert int(report["adversarial_multitu_gate_passed"]) == 6
     assert int(report["adversarial_cross_arch_gate_passed"]) == 2
 
@@ -342,6 +369,11 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         ("bridge_15_undeclared_temp_clight", "ParseClightError", "$99"),
         ("bridge_16_unknown_cil_json_kind", "ValidateGlueError", "validate_glue:"),
         ("bridge_17_const_cast_truncation", "ImplicitCastMismatch", None),
+        ("bridge_18_strlit_payload_mismatch", "GlobalInitMismatch", None),
+        ("bridge_19_addrof_offset_mismatch", "GlobalInitMismatch", None),
+        ("bridge_20_union_init_mismatch", "GlobalInitMismatch", None),
+        ("bridge_21_incomplete_array_def", "TypeOrSignednessMismatch", None),
+        ("bridge_22_abi_attr_weak", "ExportCilError", "export_cil:"),
     ):
         assert req_id in case_map, f"Missing hardened adversarial case {req_id}"
         assert case_map[req_id]["actual_diagnostic"] == req_diag
@@ -396,8 +428,8 @@ def _check_certificate_pair(
 
     fc = cert["framac_verification"]
     assert isinstance(fc, dict)
-    assert fc["dropin_version"] == "38-Core Verified Frama-C Stack"
-    assert int(fc["verified_cores"]) == 38
+    assert fc["dropin_version"] == "50-Core Verified Frama-C Stack"
+    assert int(fc["verified_cores"]) == 50
     assert fc["ub_and_spec_gate"]["gate_passed"] is True
 
     rocq = cert["rocq_bridge_core"]
@@ -620,7 +652,7 @@ def test_glue_hardening_static_hygiene() -> None:
     ):
         assert required_driver in driver_py, f"Missing glue error handling in fc_certc.py: {required_driver!r}"
 
-    # 5. All 6 new adversarial fixtures + positive_tmp_user exist and are registered in run_showcase.py
+    # 5. All hardened & Tier A adversarial fixtures + positive_tmp_user exist and are registered in run_showcase.py
     adv_dir = SHOWCASE_DIR / "adversarial"
     for rel_fixture in (
         "bridge_12_int128.c",
@@ -633,13 +665,22 @@ def test_glue_hardening_static_hygiene() -> None:
         "bridge_16_unknown_cil_json_kind/valid.light.c",
         "bridge_17_const_cast_truncation/valid.c",
         "bridge_17_const_cast_truncation/const_cast_truncation.light.c",
+        "bridge_18_strlit_payload_mismatch/valid.c",
+        "bridge_18_strlit_payload_mismatch/strlit_mismatch.light.c",
+        "bridge_19_addrof_offset_mismatch/valid.c",
+        "bridge_19_addrof_offset_mismatch/addrof_mismatch.light.c",
+        "bridge_20_union_init_mismatch/valid.c",
+        "bridge_20_union_init_mismatch/union_mismatch.light.c",
+        "bridge_21_incomplete_array_def/valid.c",
+        "bridge_21_incomplete_array_def/incomplete_array_def.light.c",
+        "bridge_22_abi_attr_weak.c",
         "positive_tmp_user.c",
     ):
         assert (adv_dir / rel_fixture).is_file(), f"Missing regression fixture: {rel_fixture}"
 
     showcase_mod = _load_py_module("run_showcase_mod", SHOWCASE_DIR / "run_showcase.py")
     adv_cases: list[dict[str, Any]] = showcase_mod.ADVERSARIAL_CASES
-    assert len(adv_cases) == 35
+    assert len(adv_cases) == 40
     reg_ids = {str(c["id"]) for c in adv_cases}
     for req_id in (
         "bridge_12_int128",
@@ -648,6 +689,11 @@ def test_glue_hardening_static_hygiene() -> None:
         "bridge_15_undeclared_temp_clight",
         "bridge_16_unknown_cil_json_kind",
         "bridge_17_const_cast_truncation",
+        "bridge_18_strlit_payload_mismatch",
+        "bridge_19_addrof_offset_mismatch",
+        "bridge_20_union_init_mismatch",
+        "bridge_21_incomplete_array_def",
+        "bridge_22_abi_attr_weak",
     ):
         assert req_id in reg_ids, f"Adversarial case {req_id!r} not registered in run_showcase.py"
 
@@ -781,17 +827,71 @@ def test_certc_corpus_rate_report() -> None:
     _check_bucket(ptests)
     _check_bucket(rw)
 
-    # Top-level totals must equal ptests + realworld_benchmark
+    # Top-level totals must equal ptests + realworld_benchmark (no denominator gaming)
     for key in ("total_files", "certified", "rejected", "errors", "timeouts", "certified_eva_certified"):
         assert int(report[key]) == int(ptests[key]) + int(rw[key]), f"Top-level mismatch on {key}"
 
+    assert int(ptests["total_files"]) == 626
+    assert int(ptests["errors"]) == 0
     assert len(ptests["certified_files"]) == int(ptests["certified"])
     assert len(ptests["certified_eva_files"]) == int(ptests["certified_eva_certified"])
     assert sum(int(v["total_files"]) for v in ptests["by_subdirectory"].values()) == int(ptests["total_files"])
 
+    # Transparent preprocess-clean companion denominator for ptests
+    pp_errs = int(ptests["rejection_reasons"].get("framac_preprocess_or_include_error", 0))
+    pp_clean_total = int(ptests["preprocess_clean_total"])
+    assert pp_clean_total == int(ptests["total_files"]) - pp_errs
+    assert pp_clean_total > 0
+    assert float(ptests["preprocess_clean_rate_pct"]) == round(100.0 * int(ptests["certified"]) / pp_clean_total, 1)
+
     assert len(rw["certified_files"]) == int(rw["certified"])
     assert len(rw["targets"]) == int(rw["total_files"])
     assert int(rw["total_files"]) == 19
+    assert int(rw["errors"]) == 0
+
+    # Companion compcert_suite (deterministic C99 harnesses + verbatim upstream library TUs)
+    cs = rw["compcert_suite"]
+    assert isinstance(cs, dict)
+    cs_total = int(cs["suite_targets_total"])
+    cs_cert = int(cs["certified"])
+    cs_rej = int(cs["rejected"])
+    cs_errs = int(cs["errors"])
+    cs_touts = int(cs["timeouts"])
+    assert int(cs["denominator_total_realworld_targets"]) == 19
+    assert cs_total > 0
+    assert cs_errs == 0
+    assert cs_cert >= 5
+    assert cs_cert + cs_rej + cs_errs + cs_touts == cs_total
+    assert len(cs["certified_targets"]) == cs_cert
+    for req_target in ("musl_string", "musl_math", "oscs_papabench", "mbedtls_core", "freertos_kernel"):
+        assert req_target in cs["certified_targets"], f"Expected {req_target} certified in compcert_suite"
+    assert len(cs["targets"]) == cs_total
+    assert float(cs["certification_rate_pct_of_suite"]) == round(100.0 * cs_cert / cs_total, 1)
+    assert float(cs["certification_rate_pct_of_realworld_19"]) == round(100.0 * cs_cert / 19, 1)
+    assert sum(int(v) for v in cs["rejection_reasons"].values()) == cs_rej + cs_errs + cs_touts
+
+    # Companion compcert_eligible_tus (per-TU --compile-only bridge certification across all 147 TUs)
+    ct = rw["compcert_eligible_tus"]
+    assert isinstance(ct, dict)
+    ct_total = int(ct["total_tus"])
+    ct_elig = int(ct["compcert_eligible_total"])
+    ct_lib_total = int(ct["upstream_library_total"])
+    ct_lib_elig = int(ct["upstream_library_compcert_eligible"])
+    ct_cert_all = int(ct["certified_all_tus"])
+    ct_cert_lib = int(ct["certified_upstream_library_tus"])
+    ct_rej = int(ct["rejected"])
+    ct_errs = int(ct["errors"])
+    ct_touts = int(ct["timeouts"])
+    assert ct_total == 147
+    assert ct_errs == 0
+    assert ct_cert_all + ct_rej + ct_errs + ct_touts == ct_total
+    assert 0 <= ct_cert_lib <= ct_cert_all <= ct_elig <= ct_total
+    assert 0 <= ct_lib_elig <= ct_lib_total <= ct_total
+    assert len(ct["certified_tus"]) == ct_cert_all
+    assert float(ct["certified_rate_pct_of_all_tus"]) == round(100.0 * ct_cert_all / ct_total, 1)
+    assert float(ct["certified_rate_pct_of_compcert_eligible"]) == round(100.0 * ct_cert_all / ct_elig, 1)
+    assert float(ct["certified_rate_pct_of_upstream_library_eligible"]) == round(100.0 * ct_cert_lib / ct_lib_elig, 1)
+    assert sum(int(v) for v in ct["rejection_reasons"].values()) == ct_rej + ct_errs + ct_touts
 
     # README parity with certc_corpus_rate.json
     readme = README_PATH.read_text(encoding="utf-8")
@@ -799,9 +899,13 @@ def test_certc_corpus_rate_report() -> None:
     assert "measure_corpus_rate.py" in readme
     assert f"| {ptests['total_files']} | {ptests['certified']} | {ptests['rejected']} |" in readme
     assert f"| {ptests['certification_rate_pct']}% |" in readme
+    assert f"{ptests['preprocess_clean_rate_pct']}%" in readme
     assert f"| {rw['total_files']} | {rw['certified']} | {rw['rejected']} |" in readme
     assert f"| {rw['certification_rate_pct']}% |" in readme
     assert f"| **{report['total_files']}** | **{report['certified']}** | **{report['rejected']}** |" in readme
+    assert f"`{cs_cert}/{cs_total}`" in readme
+    assert f"`{ct_cert_all}/{ct_elig}`" in readme
+    assert f"`{ct_cert_lib}/{ct_lib_elig}`" in readme
 
 
 def test_repo_hygiene_lf_no_emoji_no_caches() -> None:

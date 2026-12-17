@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline runner for the fc-certc v4 showcase, real-world corpus, Multi-TU projects,
-3-architecture cross-compilation matrix, 35-case adversarial suite, and
+3-architecture cross-compilation matrix, 40-case adversarial suite, and
 positive glue regression checks.
 
 Runs strictly offline inside framac-certc:local (--network=none):
@@ -11,7 +11,7 @@ Runs strictly offline inside framac-certc:local (--network=none):
     riscv64-linux) across 4 modules with ELF verification, QEMU user-mode
     execution, and bit-exact cross-architecture parity against native 4-way
     and cross-GCC oracles
-  - 35 adversarial rejection cases (0 binaries emitted)
+  - 40 adversarial rejection cases (0 binaries emitted)
   - Positive `tmp_user` local-variable classification & certification check
 Writes cil-clight-bridge/reports/certc_report.json and Assurance Certificates.
 """
@@ -427,6 +427,64 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
         "expected_diagnostic": "ImplicitCastMismatch",
         "target": "x86_64-linux",
         "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
+        "id": "bridge_18_strlit_payload_mismatch",
+        "sources": ["adversarial/bridge_18_strlit_payload_mismatch/valid.c"],
+        "clight_fixture": "adversarial/bridge_18_strlit_payload_mismatch/strlit_mismatch.light.c",
+        "mode": "malformed_clight",
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "GlobalInitMismatch",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
+        "id": "bridge_19_addrof_offset_mismatch",
+        "sources": ["adversarial/bridge_19_addrof_offset_mismatch/valid.c"],
+        "clight_fixture": "adversarial/bridge_19_addrof_offset_mismatch/addrof_mismatch.light.c",
+        "mode": "malformed_clight",
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "GlobalInitMismatch",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
+        "id": "bridge_20_union_init_mismatch",
+        "sources": ["adversarial/bridge_20_union_init_mismatch/valid.c"],
+        "clight_fixture": "adversarial/bridge_20_union_init_mismatch/union_mismatch.light.c",
+        "mode": "malformed_clight",
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "GlobalInitMismatch",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
+        "id": "bridge_21_incomplete_array_def",
+        "sources": ["adversarial/bridge_21_incomplete_array_def/valid.c"],
+        "clight_fixture": "adversarial/bridge_21_incomplete_array_def/incomplete_array_def.light.c",
+        "mode": "malformed_clight",
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "TypeOrSignednessMismatch",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
+        "id": "bridge_22_abi_attr_weak",
+        "sources": ["adversarial/bridge_22_abi_attr_weak.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "ExportCilError",
+        "target": "x86_64-linux",
+        "machdep": None,
         "wp": False,
     },
     {
@@ -1243,7 +1301,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="certc_showcase_") as tmp_s:
         tmp = pathlib.Path(tmp_s)
 
-        print(f"=== Running {len(SHOWCASE_MODULES)} Certified Flagship Modules (38-Core Stack) ===")
+        print(f"=== Running {len(SHOWCASE_MODULES)} Certified Flagship Modules (50-Core Stack) ===")
         for mod in SHOWCASE_MODULES:
             mod_passed, entry = run_certified_module(
                 mod,
@@ -1379,8 +1437,8 @@ def main() -> int:
 
     report: dict[str, Any] = {
         "schema_version": "2.0",
-        "framac_stack": "38-Core Verified Frama-C Stack",
-        "verified_cores": 38,
+        "framac_stack": "50-Core Verified Frama-C Stack",
+        "verified_cores": 50,
         "status": "passed" if all_ok else "failed",
         "showcase_total": len(showcase_results),
         "showcase_passed": sum(1 for m in showcase_results if m["passed"]),

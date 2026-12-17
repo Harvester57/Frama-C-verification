@@ -11,9 +11,12 @@ rocq_files = [
   "CilClightPostInc.v",
   "CilClightNormalize.v",
   "CilClightValidator.v",
+  "ValidatorTierASoundness.v",
   "ValidatorSoundness.v",
   "MultiTuIdExtern.v",
   "MultiTuLink.v",
+  "CilClightExprNorm.v",
+  "CilClightStmtNorm.v",
   "CertifiedEvaArithAux.v",
   "CertifiedEvaFloat.v",
   "CertifiedEvaDomain.v",
@@ -89,6 +92,8 @@ core_exempt_modules = [
   "CilClightNormalize",
   "ValidatorSoundness",
   "MultiTuLink",
+  "CilClightExprNorm",
+  "CilClightStmtNorm",
   "CertifiedEvaChecker",
   "CertifiedEvaFlowChecker",
   "CertifiedEvaRelCheckerSound",
@@ -106,9 +111,12 @@ CilClightShortCircuit = "reals_compcert"
 CilClightPostInc = "reals_compcert"
 CilClightNormalize = "reals_compcert"
 CilClightValidator = "closed"
+ValidatorTierASoundness = "reals"
 ValidatorSoundness = "reals_compcert"
 MultiTuIdExtern = "closed"
 MultiTuLink = "reals_compcert"
+CilClightExprNorm = "reals_compcert"
+CilClightStmtNorm = "reals_compcert"
 CertifiedEvaArithAux = "closed"
 CertifiedEvaFloat = "reals"
 CertifiedEvaDomain = "reals"
@@ -213,6 +221,14 @@ expected_api_ops = [
   "api_check_cfg_module_rel",
   "api_collect_addr_taken_stmt",
   "api_lower_clight_function",
+  "api_validate_strlit",
+  "api_validate_strlit_list",
+  "api_validate_strlit_global",
+  "api_validate_extern_array_decl",
+  "api_validate_union_global",
+  "api_stage48_audited_libc_catalogue",
+  "api_lookup_audited_libc_template",
+  "api_validate_extern_spec_table_audited",
 ]
 api_v_file = "CilClightBridgeApi.v"
 sig_check_ml = '''
@@ -409,6 +425,124 @@ let () =
   let at_stmt = KSSet (z 10, KEAddrof (KEVar (z 5, t_i32s), BTpointer (t_i32s, false))) in
   check "collect_addr_taken_stmt finds vid"
     (List.exists (fun v -> zeq v (z 5)) (api_collect_addr_taken_stmt at_stmt));
+  (* 7. Tier A C99 validators & Stage 48 audited libc extern catalogue *)
+  let sl_ok = Mk_strlit_desc (z 201, true, [z 104; z 105; z 0], true, false, false) in
+  check "strlit ok" (api_validate_strlit sl_ok sl_ok = VOk ());
+  check "strlit list ok" (api_validate_strlit_list [sl_ok] [sl_ok] = VOk ());
+  let sl_non_ro = Mk_strlit_desc (z 201, true, [z 104; z 105; z 0], false, false, false) in
+  check "strlit non-readonly rejected"
+    (match api_validate_strlit sl_non_ro sl_non_ro with
+     | VErr (GlobalInitMismatch d) -> zeq d (z 20) | _ -> false);
+  let g_ext_arr = Mk_global_var_desc (z 202, BTarray (t_i32s, z 0, false), false, false, []) in
+  check "extern incomplete array decl ok"
+    (api_validate_extern_array_decl g_ext_arr g_ext_arr = VOk ());
+  let comp_u = Mk_comp_desc (z 30, false, false, z 8, z 8,
+    [Mk_field_desc (z 1, t_i32s, z 0, false);
+     Mk_field_desc (z 2, BTlong (BSigned, false), z 0, false)]) in
+  let g_u_ok = Mk_global_var_desc (z 203, BTunion (z 30, false), false, false, [IDInt32 (z 7); IDSpace (z 4)]) in
+  let g_u_bad = Mk_global_var_desc (z 203, BTunion (z 30, false), false, false, [IDInt32 (z 7)]) in
+  check "union global init ok"
+    (api_validate_union_global true api_x86_64_cil_machdep [comp_u] g_u_ok g_u_ok = VOk ());
+  check "union global missing padding rejected"
+    (match api_validate_union_global true api_x86_64_cil_machdep [comp_u] g_u_bad g_u_bad with
+     | VErr (GlobalInitMismatch d) -> zeq d (z 34) | _ -> false);
+  let cat = api_stage48_audited_libc_catalogue true true (z 0) in
+  check "stage48 audited libc catalogue has 54 entries" (List.length cat = 54);
+  check "stage48 catalogue contains malloc"
+    (match api_lookup_audited_libc_template true true (z 0) (zname "malloc") with
+     | Some _ -> true | None -> false);
+  check "stage48 catalogue rejects printf"
+    (api_lookup_audited_libc_template true true (z 0) (zname "printf") = None);
+  check "audited extern spec table accepts putchar"
+    (match api_validate_extern_spec_table_audited true true (z 0) gsyms especs with
+     | VOk _ -> true | VErr _ -> false);
+  (* 8. Wave 2.5 expression & implicit-cast normalization smoke tests *)
+  let t_u8 = BTint (BI8, BUnsigned, false) in
+  let t_i16s = BTint (BI16, BSigned, false) in
+  let t_u64 = BTlong (BUnsigned, false) in
+  let t_vptr = BTpointer (BTvoid, false) in
+  let t_iptr = BTpointer (t_i32s, false) in
+  check "neg int literal -1 normalized"
+    (api_validate_expr []
+       (CEUnop (BNeg, CEConstInt (z 1, t_i32s), t_i32s))
+       (KEConstInt (z (-1), t_i32s)) = VOk ());
+  check "neg f64 literal -1.0 normalized"
+    (api_validate_expr []
+       (CEUnop (BNeg, CEConstFloat64 (BigZ.of_string "4607182418800017408", t_f64), t_f64))
+       (KEConstFloat64 (BigZ.of_string "13830554455654793216", t_f64)) = VOk ());
+  check "null ptr cast (int *)0 vs (void *)0 in BEq"
+    (api_validate_expr []
+       (CEBinop (BEq, CEVar (z 1, t_iptr), CECast (CEConstInt (z 0, t_i32s), t_iptr), t_i32s))
+       (KEBinop (BEq, KEVar (z 1, t_iptr), KECast (KEConstInt (z 0, t_i32s), t_vptr), t_i32s)) = VOk ());
+  check "uac cast d < (u64)32 vs d < 32"
+    (api_validate_expr []
+       (CEBinop (BLt, CEVar (z 1, t_u64), CECast (CEConstInt (z 32, t_i32s), t_u64), t_i32s))
+       (KEBinop (BLt, KEVar (z 1, t_u64), KEConstLong (z 32, t_u64), t_i32s)) = VOk ());
+  check "uac cast (double)3 * x vs 3.0 * x"
+    (api_validate_expr []
+       (CEBinop (BMul, CECast (CEConstInt (z 3, t_i32s), t_f64), CEVar (z 1, t_f64), t_f64))
+       (KEBinop (BMul, KEConstFloat64 (BigZ.of_string "4613937818241073152", t_f64), KEVar (z 1, t_f64), t_f64)) = VOk ());
+  check "assign implicit cast stripped"
+    (match api_validate_stmt []
+       (CSAssign (CLVar (z 1, t_i16s), CECast (CEVar (z 2, t_i32s), t_i16s)))
+       (KSAssign (KEVar (z 1, t_i16s), KEVar (z 2, t_i32s))) with
+     | VOk _ -> true | VErr _ -> false);
+  check "return implicit cast stripped"
+    (let cf_ret = Mk_cil_function (z 3, t_i32s, [(z 2, t_u64)], [],
+       CSReturn (Some (CECast (CEVar (z 2, t_u64), t_i32s)))) in
+     let kf_ret = Mk_clight_function (z 3, t_i32s, [(z 2, t_u64)], [], [],
+       KSReturn (Some (KEVar (z 2, t_u64)))) in
+     api_validate_function cf_ret kf_ret = VOk ());
+  check "bridge_17 truncating const cast STILL rejected"
+    (match api_validate_stmt []
+       (CSAssign (CLVar (z 1, t_u8), CEConstInt (z 44, t_u8)))
+       (KSAssign (KEVar (z 1, t_u8), KECast (KEConstInt (z 300, t_i32s), t_u8))) with
+     | VErr (ImplicitCastMismatch _) -> true | _ -> false);
+  (* 9. Wave 2.6 statement & expression normalization smoke tests *)
+  let t_i64s = BTlong (BSigned, false) in
+  let t_u8v = BTint (BI8, BUnsigned, true) in
+  check "w26 id cast (double)(-y) vs -y"
+    (api_validate_expr []
+       (CEUnop (BNeg, CEVar (z 1, t_f64), t_f64))
+       (KECast (KEUnop (BNeg, KEVar (z 1, t_f64), t_f64), t_f64)) = VOk ());
+  check "w26 uac const u32 + 1U vs u32 + 1"
+    (api_validate_expr []
+       (CEBinop (BAdd, CEVar (z 1, t_i32u), CEConstInt (z 1, t_i32u), t_i32u))
+       (KEBinop (BAdd, KEVar (z 1, t_i32u), KEConstInt (z 1, t_i32s), t_i32u)) = VOk ());
+  check "w26 uac const f64 / 4.0 vs f64 / 4"
+    (api_validate_expr []
+       (CEBinop (BDiv, CEVar (z 1, t_f64), CEConstFloat64 (BigZ.of_string "4616189618054758400", t_f64), t_f64))
+       (KEBinop (BDiv, KEVar (z 1, t_f64), KEConstInt (z 4, t_i32s), t_f64)) = VOk ());
+  check "w26 return const promotion 0U vs 0"
+    (let cf_r = Mk_cil_function (z 4, t_i32u, [], [], CSReturn (Some (CEConstInt (z 0, t_i32u)))) in
+     let kf_r = Mk_clight_function (z 4, t_i32u, [], [], [], KSReturn (Some (KEConstInt (z 0, t_i32s)))) in
+     api_validate_function cf_r kf_r = VOk ());
+  check "w26 volatile store cast strip"
+    (match api_validate_stmt []
+       (CSVolatileStore (CEVar (z 1, BTpointer (t_u8v, false)), CECast (CEVar (z 2, t_i32s), t_u8), t_u8v))
+       (KSVolatileStore (KEVar (z 1, BTpointer (t_u8v, false)), KEVar (z 2, t_i32s), t_u8v)) with
+     | VOk _ -> true | VErr _ -> false);
+  check "w26 dead trailing return after exhaustive if/else"
+    (let cf_d = Mk_cil_function (z 5, t_i32s, [(z 1, t_i32s)], [(z 2, t_i32s)],
+       CSSeq (CSIf (CEVar (z 1, t_i32s), CSReturn (Some (CEConstInt (z 1, t_i32s))), CSReturn (Some (CEConstInt (z 2, t_i32s)))),
+              CSReturn (Some (CEVar (z 2, t_i32s))))) in
+     let kf_d = Mk_clight_function (z 5, t_i32s, [(z 1, t_i32s)], [(z 2, t_i32s)], [],
+       KSIf (KEVar (z 1, t_i32s), KSReturn (Some (KEConstInt (z 1, t_i32s))), KSReturn (Some (KEConstInt (z 2, t_i32s))))) in
+     api_validate_function cf_d kf_d = VOk ());
+  check "w26 chained assign + store-load const forward"
+    (let cf_c = Mk_cil_function (z 6, BTvoid, [], [(z 1, t_i64s); (z 2, t_i64s)],
+       CSSeq (CSAssign (CLVar (z 1, t_i64s), CEConstLong (z 1, t_i64s)),
+              CSAssign (CLVar (z 2, t_i64s), CEVar (z 1, t_i64s)))) in
+     let kf_c = Mk_clight_function (z 6, BTvoid, [], [(z 1, t_i64s); (z 2, t_i64s)], [(z 10, t_i64s)],
+       KSSeq (KSSet (z 10, KECast (KEConstInt (z 1, t_i32s), t_i64s)),
+         KSSeq (KSAssign (KEVar (z 1, t_i64s), KETemp (z 10, t_i64s)),
+                KSAssign (KEVar (z 2, t_i64s), KETemp (z 10, t_i64s))))) in
+     api_validate_function cf_c kf_c = VOk ());
+  check "w26 dead unused CIL temp drop"
+    (let cf_t = Mk_cil_function (z 7, BTvoid, [(z 1, t_i32s)], [],
+       CSSetTemp (z 10, CEVar (z 1, t_i32s))) in
+     let kf_t = Mk_clight_function (z 7, BTvoid, [(z 1, t_i32s)], [], [], KSSkip) in
+     api_validate_function cf_t kf_t = VOk ());
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml CIL_CLIGHT_BRIDGE_CORE interface + smoke checks passed."
 '''

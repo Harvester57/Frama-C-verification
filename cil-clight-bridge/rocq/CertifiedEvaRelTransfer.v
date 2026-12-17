@@ -724,6 +724,12 @@ Definition store_base_var (ptr : clight_expr) : option Z :=
       end
   end.
 
+Definition unwrap_byte_temp (e : clight_expr) : option Z :=
+  match e with
+  | KETemp tid (BTint BI8 _ false) | KECast (KETemp tid (BTint BI8 _ false)) (BTint BI8 _ false) => Some tid
+  | _ => None
+  end.
+
 (* Store transfer: preserve disjoint C-strings/aliases/copies; step copy_prefix on `dst[i] = src[i]` *)
 Definition rel_transfer_store (ae : abs_env) (rb : rel_bundle)
   (ptr rhs : clight_expr) (elem_ty : btype) : rel_bundle :=
@@ -739,10 +745,10 @@ Definition rel_transfer_store (ae : abs_env) (rb : rel_bundle)
   let kept_cals := filter (fun a => block_disjoint (cba_ptr a)) (rb_cals rb) in
   let kept_bias := filter (fun a => block_disjoint (bia_src a)) (rb_bias rb) in
   let kept_cps := filter (fun cp => block_disjoint (cpe_dst cp) && block_disjoint (cpe_src cp)) (rb_cps rb) in
-  (* Check if storing `dst_p[idx] = tmp` where `tmp` aliases `src_p[idx]` *)
+  (* Check if storing `dst_p[idx] = tmp` (or `(int8)tmp`) where `tmp` aliases `src_p[idx]` *)
   let stepped_cps :=
-    match elem_ty, ptr, rhs with
-    | BTint BI8 _ false, KEBinop BAdd p idx (BTpointer et false), KETemp tid (BTint BI8 _ false) =>
+    match elem_ty, ptr, unwrap_byte_temp rhs with
+    | BTint BI8 _ false, KEBinop BAdd p idx (BTpointer et false), Some tid =>
         if btype_eqb (clight_typeof p) (BTpointer et false) && Z.eqb (btype_elem_size et) 1 then
           match strip_ptr_casts_var p, unwrap_int_temp idx, expr_int_bounds ae idx with
           | Some did, Some (iid, iir), Some (_, lo, _) =>
