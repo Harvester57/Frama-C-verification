@@ -77,8 +77,9 @@
         "-I{HARNESS_DIR}/compat/musl_math_compat"
       ],
       "framac_flags": [
+        "-no-frama-c-stdlib",
         "-warn-special-float",
-        "nan"
+        "none"
       ],
       "slevel": 64
     },
