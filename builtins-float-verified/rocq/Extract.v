@@ -45,10 +45,13 @@ Print Assumptions FloatPow.pow_neg_x_sound.
 Print Assumptions FloatPow.pow_itv_sound_val.
 Print Assumptions FloatPow.pow_itv_sound_nan.
 Print Assumptions FloatPow.pow_sound.
-(* FloatFmod (4 theorems) *)
+(* FloatFmod (7 theorems) *)
 Print Assumptions FloatFmod.floor_div_ZR.
+Print Assumptions FloatFmod.positive_fmod_gen_sound.
 Print Assumptions FloatFmod.positive_fmod_sound.
+Print Assumptions FloatFmod.fmod_gen_wf.
 Print Assumptions FloatFmod.fmod_wf.
+Print Assumptions FloatFmod.fmod_gen_sound.
 Print Assumptions FloatFmod.fmod_sound.
 (* FloatBuiltinWrapper (13 theorems) *)
 Print Assumptions FloatBuiltinWrapper.remove_special_sound.
@@ -107,6 +110,9 @@ Print Assumptions NegativeWitnesses.refute_buggy_ieee754_elementary_threshold.
 Print Assumptions NegativeWitnesses.fixed_ieee754_elementary_threshold_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_ieee754_exactness_on_reals.
 Print Assumptions NegativeWitnesses.fixed_ieee754_exactness_on_reals_satisfies_spec.
+(* BuiltinsFloatApi (2 theorems) *)
+Print Assumptions BuiltinsFloatApi.api_fmod_sound.
+Print Assumptions BuiltinsFloatApi.api_sqrt_sound.
 
 (** ========================================================================= *)
 (** Native OCaml + Zarith + Float_shim extraction directives (identical to   *)
@@ -286,6 +292,12 @@ Extract Inlined Constant FvalFloat.flt_round => "(fun _ _ -> Float_shim.f_round)
 Extract Inlined Constant FvalFloat.flt_conv => "Float_shim.f_conv".
 Extract Inlined Constant FvalFloat.flt_of_Z => "Float_shim.f_of_Z".
 Extract Inlined Constant FvalFloat.flt_trunc_to_Z => "(fun _ _ -> Float_shim.f_trunc_to_Z)".
+(* Inline overflow-free IEEE-754 bit-level conversions without modifying
+   zarith_shim.ml or float_shim.ml. *)
+Extract Inlined Constant FvalBits.fb_flt32_to_bits =>
+  "(fun f -> let b = Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int32.logand (Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)".
+Extract Inlined Constant FvalBits.fb_flt64_to_bits =>
+  "(fun f -> let b = Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int64.logand (Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)".
 
 (* Inline internal precision-parameterized definitions so FvalApi exports
    keep exact un-renamed FVAL_CORE identifiers. *)

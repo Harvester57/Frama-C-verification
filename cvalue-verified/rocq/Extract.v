@@ -139,6 +139,7 @@ Print Assumptions IvalUnified.flt64_pos_zero_bits.
 Print Assumptions IvalUnified.iv_reinterpret_as_float_wf.
 Print Assumptions IvalUnified.iv_reinterpret_as_float32_sound.
 Print Assumptions IvalUnified.iv_reinterpret_as_float64_sound.
+Print Assumptions IvalUnified.iv_reinterpret_as_float_inexact_sound.
 Print Assumptions IvalUnified.iv_reinterpret_as_int_wf.
 Print Assumptions IvalUnified.iv_reinterpret_as_int_sound_f32.
 Print Assumptions IvalUnified.iv_reinterpret_as_int_sound_f64.
@@ -148,6 +149,7 @@ Print Assumptions IvalUnified.iv_cast_float_to_int_sound_f64.
 Print Assumptions IvalUnified.iv_cast_int_to_float_wf.
 Print Assumptions IvalUnified.iv_cast_int_to_float_sound_f32.
 Print Assumptions IvalUnified.iv_cast_int_to_float_sound_f64.
+Print Assumptions IvalUnified.iv_cast_int_to_float_sound_inexact.
 Print Assumptions IvalUnified.iv_cast_float_to_int_inverse_wf.
 Print Assumptions IvalUnified.iv_cast_float_to_int_inverse_sound_f32.
 Print Assumptions IvalUnified.iv_cast_float_to_int_inverse_sound_f64.

@@ -402,8 +402,9 @@ Definition widen_hints (p : fprec)
            fval (prec_of q) (emax_of q)
   with
   | Single => widen_hints_single hints
-  | Double => FvalLattice.widen (prec_of Double) (emax_of Double)
-                (prec_of_gt_1 Double) (prec_of_lt_emax Double) hints
+  | Double | Long_Double | Real =>
+      FvalLattice.widen (prec_of Double) (emax_of Double)
+        (prec_of_gt_1 Double) (prec_of_lt_emax Double) hints
   end v1 v2.
 
 Lemma widen_down_bound_d2s_le : forall hints b,
@@ -536,9 +537,9 @@ Qed.
 Theorem widen_hints_wf : forall p hints v1 v2,
   wf v1 -> wf v2 -> wf (widen_hints p hints v1 v2).
 Proof.
-  intros [] hints v1 v2 H1 H2; simpl.
-  - apply widen_hints_single_wf; assumption.
-  - apply widen_wf; assumption.
+  intros [] hints v1 v2 H1 H2; simpl;
+    [apply widen_hints_single_wf | apply widen_wf | apply widen_wf | apply widen_wf];
+    assumption.
 Qed.
 
 Theorem widen_hints_sound : forall p hints v1 v2 x,
@@ -546,9 +547,9 @@ Theorem widen_hints_sound : forall p hints v1 v2 x,
   (gamma v1 x \/ gamma v2 x) ->
   gamma (widen_hints p hints v1 v2) x.
 Proof.
-  intros [] hints v1 v2 x H1 H2 Hx; simpl.
-  - apply widen_hints_single_sound; assumption.
-  - apply widen_sound; assumption.
+  intros [] hints v1 v2 x H1 H2 Hx; simpl;
+    [apply widen_hints_single_sound | apply widen_sound | apply widen_sound | apply widen_sound];
+    assumption.
 Qed.
 
 Theorem widen_hints_included : forall p hints v1 v2,

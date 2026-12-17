@@ -3054,7 +3054,7 @@
      "exit_code": 0,
      "output_bytes": 1572,
      "output_sha256": "fea70577de1a00189bba7f8d0c915ec84f3bcd000091d5881b3a58ccca5182be",
-     "seconds": 0.25,
+     "seconds": 0.31,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3071,7 +3071,7 @@
      "exit_code": 125,
      "output_bytes": 5731,
      "output_sha256": "79a42645a35034a6bfd0384ca083937367b9089f92a93e81447d9387c90f1f74",
-     "seconds": 0.19,
+     "seconds": 0.2,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3088,7 +3088,7 @@
      "exit_code": 4,
      "output_bytes": 5993,
      "output_sha256": "ee1392f007d46695b5f4a7f9ba6f5da3ed8dd1fe76438d63a73d26a4d23b13d6",
-     "seconds": 0.19,
+     "seconds": 0.21,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3134,7 +3134,7 @@
      "exit_code": 0,
      "output_bytes": 1896,
      "output_sha256": "cdb99a83576bcd03bd4b28f04dce498ac2cc4a808692b89316deb4ee681731a0",
-     "seconds": 0.23,
+     "seconds": 0.24,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3148,15 +3148,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_000.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_000.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1493,
-     "output_sha256": "25775c2c3b047286e6be546305223ae420a29d64bde30b2e8ba08bc1ecba4d2c",
-     "seconds": 0.27,
+     "output_sha256": "382259368d9f963dbe91797eb235efb28ade648d3e877f18ecf0b57b601fe84b",
+     "seconds": 0.3,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3170,15 +3170,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_001.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_001.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1565,
-     "output_sha256": "96c606a7e697f9b21815a0214e340b0d8a58a3e48c5f1b213b5c2ee7d4e92cb8",
-     "seconds": 0.26,
+     "output_sha256": "68864b0782760a1d27b27914a734238f6e859b76badf55b08089362e1d538591",
+     "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3192,15 +3192,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_002.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_002.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1736,
-     "output_sha256": "644047172a625c3151a1b72ea5a96f10436271a04a8faa20ac6bfba4daf37040",
-     "seconds": 0.27,
+     "output_sha256": "9107cc344760afa53d51de8c176331b4cd636d9780cd23172e4edc202e5a4710",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3214,15 +3214,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_003.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_003.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2372,
-     "output_sha256": "b00d01ba100abfa476c460a5082976c45ec03e430619d0cedacc00925d87ee24",
-     "seconds": 0.27,
+     "output_sha256": "44714a9261f51e867649e114d1b790217f3b1c1752acea4ca274c8dc30cb5ba6",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3236,15 +3236,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_004.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_004.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2067,
-     "output_sha256": "e6a8ad81e5cfb87ba971fb5f5a695262d5ac96c6897934df9d4c2cdb2741810f",
-     "seconds": 0.26,
+     "output_sha256": "cccf98c8dd332a7595f1daf3ee2baea8efc29d7f6687253ea150985b61ae9eb1",
+     "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3258,15 +3258,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_005.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_005.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1456,
-     "output_sha256": "26fab036cc88603f76f3c52a8bde6f7d23851c59a408847564c9458b47ab62f8",
-     "seconds": 0.25,
+     "output_sha256": "ee10a5d95c71a38d466082e185fda9e43bfc6113b84629f900bfdc3307a3e30b",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3280,15 +3280,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_006.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_006.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2609,
-     "output_sha256": "910d36caa07fcc061ee9caca64fc1d308ad98076dcbf21c4c7884677d5ace06d",
-     "seconds": 0.26,
+     "output_sha256": "348ae09d93592786855e97d848c9ffbd511d189f4f364d5400cad8dda8bd321e",
+     "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3302,15 +3302,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_007.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_007.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1571,
-     "output_sha256": "d5cfc4ea60ce0b58dc136aa9f078bac93d47fe5d64a3a3b0d575a2b836250676",
-     "seconds": 0.25,
+     "output_sha256": "c1e00cf4d210033cae36f31eced43e1b0c0de8a5ddbd8984c2aa2af534c26930",
+     "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3324,14 +3324,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_008.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_008.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2392,
-     "output_sha256": "6606cd7f9becf62663eb2116f7ec5a357390c459215486112db02f2353c7d246",
+     "output_sha256": "f299c6bc0df14397f99f5e8553d41f6de106b162f489991caaba9fb0831f13f6",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3346,14 +3346,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_009.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_009.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2146,
-     "output_sha256": "8502c284e49d363d9362c5b740263c12475ff8e705a2f17e2bd97768c02a77a5",
+     "output_sha256": "fa4dd74bfb6586c2cdc524b04cce7306a686e72dcd405a4d332bccd8f1e9aa2e",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3368,14 +3368,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_010.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_010.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2620,
-     "output_sha256": "8526d8a56c5e6cb313dfe56f2744c05cba4fcfd32de056553e479a7147628d0a",
+     "output_sha256": "7f4dae5aa54c5b973d29ad1bb4db92168890e0da87a746f531a79499747350c3",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3390,14 +3390,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_011.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_011.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2318,
-     "output_sha256": "c0618116d4e9bb9800dcd187c33a9c24f9e6a552132f04380464879586805893",
+     "output_sha256": "98759e82cd68600df0c670af756c76bdfeb45e23b0ef712543fb6d3449ba23ba",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3412,15 +3412,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_012.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_012.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1548,
-     "output_sha256": "8cabf4d6caf1abff24c6c923f8ad82b1a3beb4155d600df683e78fd4701bbc37",
-     "seconds": 0.25,
+     "output_sha256": "739018bb7596015f2997f750048cddffd4cc4fd6fa43b02a301831791df8a8da",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3434,15 +3434,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_013.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_013.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1547,
-     "output_sha256": "2231ad9fdbd728c287ef743ed29eb9d778e155c27fe279b2fd437ac3445f7fd1",
-     "seconds": 0.25,
+     "output_sha256": "0dc12dda17ffe8b5696a6d8a821a230adb24032249718400ef84ec163dc65076",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3456,15 +3456,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_014.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_014.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1527,
-     "output_sha256": "6c895b0e37c20c16044b9bbd4ca4d000d681fb0449179c3cf43e3921c9b2073c",
-     "seconds": 0.26,
+     "output_sha256": "a5540a9e21119bfb4fea032b6311ac61c89c2556cab9a7708b7759383c60af61",
+     "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3478,15 +3478,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_015.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_015.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1963,
-     "output_sha256": "762baacae1bd823461f39a96e8683e23a8be294028b518f4c3e153350bec0aaa",
-     "seconds": 0.26,
+     "output_sha256": "e8e72a2b0fc0de500d0d6d9e9ba57855f721d8ba80a8fbe1bec02da3ff609c7e",
+     "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3500,14 +3500,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_016.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_016.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1649,
-     "output_sha256": "42fd664625a2811a118e31b5e09259d40f878735b58e44b5ee5b8425cc617ea9",
+     "output_sha256": "2b60449af8a27b0c92a964412af3dccf2ed55da3a09b88a580c53c1d2ff6e14f",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3522,14 +3522,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_017.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_017.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2300,
-     "output_sha256": "a1436b4b74f43de2d2535ed15754d7d2e8bf6ae084e1b4d8986546808221ef5b",
+     "output_sha256": "8108ebb4d9c5efbdb79af5e7ce789f01747c67785fa93f8d8f66d75b9d7e1ac9",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3544,15 +3544,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_018.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_018.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1823,
-     "output_sha256": "d8634fa2a8a77d42fe7394e9dc790fa5e90220c0b7606048967862116ac41464",
-     "seconds": 0.25,
+     "output_sha256": "c43cf23f925aef0129362a66819eda89b664740d02513e50f7ccdc91c55e62d0",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3566,14 +3566,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_019.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_019.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1999,
-     "output_sha256": "17470f27c07dea486e4cb814f3273f1f2a466ddbd77525a8cb24fa96c431e1b2",
+     "output_sha256": "bff726e48847ae2eb212d611bfac05340e161df08b9d7f931948d325cac92c21",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3588,14 +3588,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_020.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_020.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1558,
-     "output_sha256": "4f94d80596a3514d30f644a4d00e525fce037ec6857584abe23df7e22bca7c3f",
+     "output_sha256": "d8d10d5b5d22cc0430a296ad3f4698be63d7080b1a0e64642422e81cc55b7990",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3610,15 +3610,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_021.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_021.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2388,
-     "output_sha256": "2d2e887e4c62a253e1ca17829c99e3477ec7d7d99a6c494dd162780f6780981d",
-     "seconds": 0.26,
+     "output_sha256": "b340abf67e82d7f13fe729501e9a48aae2a03844e76f2fdb7f615728ddfcb4e8",
+     "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3632,14 +3632,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_022.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_022.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2636,
-     "output_sha256": "59e8b8c2cbd98556316386a6c7a67b4c8aa92e1fa4bf5a8470b20bb3186a19c7",
+     "output_sha256": "d61248827ca89698c71b09351ae03e23f663aab1d36c80cf7d6e989242160f17",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3654,15 +3654,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_023.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_023.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2305,
-     "output_sha256": "a777d86f3cfad4b30a8d82c373f106080185c6500ac0fd78d2197f18ba5f03ba",
-     "seconds": 0.27,
+     "output_sha256": "3b437255afe25a0171e65bd2046dbc9b7225ba1b2a42ab67ff48931d88a7dd1d",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3676,14 +3676,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_024.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_024.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2109,
-     "output_sha256": "c1615c91c7c93ddc41375c0b7f8a1b2f10097b100424c2348f0114b370156e95",
+     "output_sha256": "91b337bd985a6583c69c38acb2123e3b895e561798144d5736a09c6efdc2de5a",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3698,15 +3698,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_025.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_025.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1576,
-     "output_sha256": "3431070117e98107c30b7c0bfef054b3b64476f7bf57b491c4d8046a42d97a48",
-     "seconds": 0.25,
+     "output_sha256": "6f3555d8bfbe78a1443e3fd0849d2704c744e1acf6cc8fc89a851c944dc8f1a7",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3720,15 +3720,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_026.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_026.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1660,
-     "output_sha256": "15ac236da3f9263a49282df14d452007128e2d93dd31ac3cff70cb401dcf6a87",
-     "seconds": 0.25,
+     "output_sha256": "48e0b68a9d14a9007814cd72aa4ad63c6bba092b01522c44f362c223407e21b3",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3742,15 +3742,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_027.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_027.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1590,
-     "output_sha256": "6d4af47b9a426f2aafce24879b6a1883999350368e6fb9b1008e0cfa2a9aaca2",
-     "seconds": 0.25,
+     "output_sha256": "c09ea44a43cddc18a6b9baa023905a61e5ed76f11877e520749a4e8f0ed1214f",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3764,14 +3764,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_028.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_028.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1896,
-     "output_sha256": "27f0b91fa3b4b6e785bb60e56462c06bd54c1ef20cea9da7586aa87070b231d0",
+     "output_sha256": "a9dbeab3770178e0a57eb803cfeed2486e336f5d1b9b916ce49dedcdabcc2c16",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3786,14 +3786,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_029.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_029.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1611,
-     "output_sha256": "698b3634bb184a63d519e40f971a746d4b75a0e45ad1b6746bc5b353274562d8",
+     "output_sha256": "aa009eb7da915e30d84364f12e7fda5426a8dee843e3cf2102f4f0f5d452023e",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3808,15 +3808,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_030.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_030.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1659,
-     "output_sha256": "a6c97bd7817ed7e08cadf8f3d7c6d7f9b95f065c5f5a352e88d0496ba359e263",
-     "seconds": 0.25,
+     "output_sha256": "7bfe08546479b789c8305a4f14fa6bdc59d178f2fc554c8ab94258fec0fe01b6",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3830,15 +3830,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_031.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_031.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1882,
-     "output_sha256": "285379663175dcd18c64e163b002f3b78575c058b1435f5a48f6d78fb4165e1a",
-     "seconds": 0.25,
+     "output_sha256": "5b7bd563b45887425e3130e41a7c9a99d4881360c7bdf772277ad3080b966e9e",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3852,14 +3852,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_032.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_032.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2477,
-     "output_sha256": "a91fc954f3091b888483ce94fadd20ab5ebd0cc21119652778c9b03bafcd7c8b",
+     "output_sha256": "d90095d1a4849c7c185c5ed9ba31831110e708ea89aa6ec60ed25cc8f27d9069",
      "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3874,15 +3874,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_033.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_033.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1707,
-     "output_sha256": "8936b56b805caee8abd433ceeda0b5f28b8dd184ec2b9e40d426d73eccef78fa",
-     "seconds": 0.25,
+     "output_sha256": "9ee41f574a5b28545789c32404aa164746ef5501b428f3dbee01fb297d35dfb5",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3896,14 +3896,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_034.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_034.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1766,
-     "output_sha256": "12eb5fe26a8022fc5cc19f1b575de6614a8da331dc5596730264caca572ccfd7",
+     "output_sha256": "585b849dbd8697fe4a9bb5c5a107f7a9d2d43677be8b2d0b42be59f8879eac5d",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3918,14 +3918,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_035.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_035.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2332,
-     "output_sha256": "fcc2dc372193069a73ec146f34c42de94b04b2783f543947cd0baeb07bfb45f6",
+     "output_sha256": "ada50572227fffda04eba8ad15053ebbd034d460bf19604b28674efd1b3e8f8e",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3940,15 +3940,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_036.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_036.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2626,
-     "output_sha256": "3f50acc0ffc17fa9609ab504231b3a46deb1bc9f4bed2b12bfc446d531f94d3b",
-     "seconds": 0.26,
+     "output_sha256": "4a7189128364e370a084c8fe588ee40424ee8c89b80c4824ae0a02cc5ef99f51",
+     "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -3962,14 +3962,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_037.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_037.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2354,
-     "output_sha256": "eb8d944dbb6a4db600f73307d0a73b64bc477ad75beba4e1f5a9425859966aa0",
+     "output_sha256": "288575b98700a3c7cc5a5fe138f4a59ca914be42f15291c7aad5aaa1a3f8a0d4",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -3984,15 +3984,15 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_038.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_038.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2567,
-     "output_sha256": "962563b0e9e8812943a383340ecdc95c3742f9266b244ea20bb5faa9c67902a0",
-     "seconds": 0.26,
+     "output_sha256": "7475eec6735ca3bacbb7621015e0436870a8d7607747d0a156fc89bdc8590876",
+     "seconds": 0.27,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -4006,14 +4006,14 @@
       "-warn-special-float",
       "none",
       "-eva-msg-key=-summary",
-      "/tmp/builtins_float_diff_build.3KaiJX/snippets/snip_039.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/snippets/snip_039.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2085,
-     "output_sha256": "10523415d442590fb95769170c0b166cc07160e45cab8634619c29efafb0751d",
+     "output_sha256": "92389fe1c57e0f85021acaee78aae64eee7edf58cea82f676546982404f0dbce",
      "seconds": 0.26,
      "signal": null,
      "streams": "stdout, then stderr"
@@ -4024,15 +4024,15 @@
       "-machdep",
       "x86_64",
       "-load-module",
-      "/tmp/builtins_float_diff_build.3KaiJX/diff_probe.cmxs",
-      "/tmp/builtins_float_diff_build.3KaiJX/dummy.c"
+      "/tmp/builtins_float_diff_build.BfsVVM/diff_probe.cmxs",
+      "/tmp/builtins_float_diff_build.BfsVVM/dummy.c"
      ],
      "cwd": "builtins-float-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 208,
-     "output_sha256": "0be5cf94c0d7efb9149e137212cf8c0499630d869f6a33acb7fd774c33d15a7d",
+     "output_sha256": "9265490e882cb780b56c9f7abf7d0f8610e9c27d068a98d546c6d4b820f15fea",
      "seconds": 0.66,
      "signal": null,
      "streams": "stdout and stderr together"
@@ -4042,11 +4042,11 @@
     "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "name": "framac-dropin-src:local"
    },
-   "inputs": "8915a2417dfa35196191a0808f1c4d1de0d201a9b67b1f2d790ab9e97b356790",
+   "inputs": "2d0f66fedd941911329b3cca30b69ad19e09446d4239ab31cb334a0bcc02efc6",
    "recorder": "6ba0ce750a66a42b2969b517cf51d3208ed9d540edbda280a16cf9badda1f7c2",
    "recorder_in_front_of": "/home/opam/.opam/5.5/bin/frama-c",
    "script_status": "passed",
-   "taken_on": "2026-12-13"
+   "taken_on": "2026-12-17"
   },
   "builtins-mem-verified": {
    "calls": [
@@ -7814,16 +7814,16 @@
      "argv": [
       "frama-c",
       "-load-module",
-      "/tmp/cvalue_diff_build.lXi9GS/diff_probe.cmxs",
-      "/tmp/cvalue_diff_build.lXi9GS/dummy.c"
+      "/tmp/cvalue_diff_build.LhvTRG/diff_probe.cmxs",
+      "/tmp/cvalue_diff_build.LhvTRG/dummy.c"
      ],
      "cwd": "cvalue-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 236,
-     "output_sha256": "a0939ee453a63cc8beada128e8940921d5c1769536623792eeffa38e80f17694",
-     "seconds": 0.36,
+     "output_sha256": "a305adc1ff78789025a2eb5a2ec7246427233ac765263a4762cc6474698960fe",
+     "seconds": 0.25,
      "signal": null,
      "streams": "stdout and stderr together"
     }
@@ -7832,11 +7832,11 @@
     "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "name": "framac-dropin-src:local"
    },
-   "inputs": "6a4c10885a10f935a184de9754d43264eaf5eea3590ae91b0030ff27c8f5c0ed",
+   "inputs": "79aa93fc2bdaa48b86456e803619dc3ebcfbed4751ae3d332c78423f299a5d55",
    "recorder": "6ba0ce750a66a42b2969b517cf51d3208ed9d540edbda280a16cf9badda1f7c2",
    "recorder_in_front_of": "/home/opam/.opam/5.5/bin/frama-c",
    "script_status": "passed",
-   "taken_on": "2026-12-15"
+   "taken_on": "2026-12-17"
   },
   "domain-product-verified": {
    "calls": [
@@ -28644,15 +28644,15 @@
       "frama-c",
       "-no-autoload-plugins",
       "-load-module",
-      "/tmp/fval_diff_build.QBCxsQ/diff_probe.cmxs"
+      "/tmp/fval_diff_build.ChbWds/diff_probe.cmxs"
      ],
      "cwd": "fval-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 2365,
-     "output_sha256": "33782b3e1e1eaf209af8a7a1d7946ce5c52efab5cc8d2ae748d4cdbfd39a825d",
-     "seconds": 0.24,
+     "output_sha256": "5e03245cfb695d53d8aa87098d791aa4ea6b02eb545563604661ce93980f29ff",
+     "seconds": 0.23,
      "signal": null,
      "streams": "stdout and stderr together"
     }
@@ -28661,11 +28661,11 @@
     "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "name": "framac-dropin-src:local"
    },
-   "inputs": "567123de7d6e3f366aa85cb1e77db03af0d8a0fc113e8c6953a1ef2729156986",
+   "inputs": "d276d4860cba656ce1446a729f1d4343580600c5b1e37051e8d3bafca228f72e",
    "recorder": "6ba0ce750a66a42b2969b517cf51d3208ed9d540edbda280a16cf9badda1f7c2",
    "recorder_in_front_of": "/home/opam/.opam/5.5/bin/frama-c",
    "script_status": "passed",
-   "taken_on": "2026-12-15"
+   "taken_on": "2026-12-17"
   },
   "gauges-term-verified": {
    "calls": [
@@ -51986,7 +51986,7 @@
      "exit_code": 0,
      "output_bytes": 20,
      "output_sha256": "66b45c43c805c5bfdfcff55ecff09e7818db2edacea421e8c01d41c54b0e3400",
-     "seconds": 0.03,
+     "seconds": 0.04,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -51994,16 +51994,16 @@
      "argv": [
       "frama-c",
       "-load-module",
-      "/tmp/model_diff_build.onRfEp/diff_probe.cmxs",
-      "/tmp/model_diff_build.onRfEp/dummy.c"
+      "/tmp/model_diff_build.Yn7DFL/diff_probe.cmxs",
+      "/tmp/model_diff_build.Yn7DFL/dummy.c"
      ],
      "cwd": "model-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 1345,
-     "output_sha256": "63083395a22e6c29c6307685adba75dd6555a8f8225fe3d407f4e7fdd2057767",
-     "seconds": 23.6,
+     "output_sha256": "53c60d7e4e2afd3e5a329678fc97b2b325cf0c37486ce215c469a8ebc6e6688f",
+     "seconds": 13.68,
      "signal": null,
      "streams": "stdout and stderr together"
     }
@@ -52012,11 +52012,11 @@
     "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "name": "framac-dropin-src:local"
    },
-   "inputs": "0a0ebf1a9c676eecb634669828946ed9fbbbb4665d311b11697ab095b22d2a9c",
+   "inputs": "ef1c7d1191acf4b66fd520aee3e709b36440c63ce5967ca822b8f72ac4264c40",
    "recorder": "6ba0ce750a66a42b2969b517cf51d3208ed9d540edbda280a16cf9badda1f7c2",
    "recorder_in_front_of": "/home/opam/.opam/5.5/bin/frama-c",
    "script_status": "passed",
-   "taken_on": "2026-12-15"
+   "taken_on": "2026-12-17"
   },
   "mthread-verified": {
    "calls": [
@@ -57422,7 +57422,7 @@
      "exit_code": 0,
      "output_bytes": 20,
      "output_sha256": "66b45c43c805c5bfdfcff55ecff09e7818db2edacea421e8c01d41c54b0e3400",
-     "seconds": 0.1,
+     "seconds": 0.03,
      "signal": null,
      "streams": "stdout, then stderr"
     },
@@ -57431,15 +57431,15 @@
       "frama-c",
       "-no-autoload-plugins",
       "-load-module",
-      "/tmp/offsetmap_diff_build.6mONqi/diff_probe.cmxs"
+      "/tmp/offsetmap_diff_build.O17Tps/diff_probe.cmxs"
      ],
      "cwd": "offsetmap-verified/diff",
      "dies_with_the_recorder": true,
      "ended": true,
      "exit_code": 0,
      "output_bytes": 258,
-     "output_sha256": "63a4ab73a2f1db9e805dca07266c40685ebd4f5e874545ea5994a1c200eb0c53",
-     "seconds": 0.57,
+     "output_sha256": "75d838fa54cc20e9de623c0cfd2c653d9bf8916913e91dc0ee43ff5c2c6ae28f",
+     "seconds": 0.26,
      "signal": null,
      "streams": "stdout and stderr together"
     }
@@ -57448,11 +57448,11 @@
     "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
     "name": "framac-dropin-src:local"
    },
-   "inputs": "d75754374b645d9c62a33a67ba862bf19d7f2eddcfd1bcc7ad0ecae691aa96e9",
+   "inputs": "f29a75670d3f4e664c1f73e0a04b0bbc5c33852ba821ebc903073ce347371659",
    "recorder": "6ba0ce750a66a42b2969b517cf51d3208ed9d540edbda280a16cf9badda1f7c2",
    "recorder_in_front_of": "/home/opam/.opam/5.5/bin/frama-c",
    "script_status": "passed",
-   "taken_on": "2026-12-15"
+   "taken_on": "2026-12-17"
   },
   "parser-verified": {
    "calls": [

@@ -122,7 +122,7 @@ run_binaries = ["./sig_check"]
 parse_exported_ops = false
 sig_check_ml = '''
 module type FVAL_CORE = sig
-  type fprec = Single | Double
+  type fprec = Single | Double | Long_Double | Real
   type fval = FNaN | FItv of float * float * bool
   type 'a or_bottom = Bottom | Value of 'a
   type relation = Lt | Le | Gt | Ge | Eq | Ne
@@ -197,7 +197,7 @@ module type FVAL_CORE = sig
 end
 
 module type FVAL_DIFF = sig
-  type fprec = Single | Double
+  type fprec = Single | Double | Long_Double | Real
   type fval = FNaN | FItv of float * float * bool
   type 'a or_bottom = Bottom | Value of 'a
   type relation = Lt | Le | Gt | Ge | Eq | Ne
@@ -445,6 +445,25 @@ let () =
      assert (Z.equal n0 (Z.of_int64 Int64.min_int) && Z.equal n1 (Z.of_int64 0xfff0000000000000L));
      assert (Z.equal nn0 (Z.succ (Z.of_int64 0xfff0000000000000L)) && Z.equal nn1 Z.minus_one);
      assert (Z.equal pn0 (Z.succ (Z.of_int64 0x7ff0000000000000L)) && Z.equal pn1 (Z.of_int64 Int64.max_int))
+   | _ -> assert false);
+
+  (* 14. Long_Double and Real outward-rounded / identity smoke checks *)
+  (match Check.top_finite Check.Long_Double, Check.top_finite Check.Real with
+   | Check.FItv (a1, b1, false), Check.FItv (a2, b2, false) ->
+     assert (a1 = neg_infinity && b1 = infinity && a2 = neg_infinity && b2 = infinity)
+   | _ -> assert false);
+  assert (Check.next_float_frama Check.Long_Double 1.0 = 1.0);
+  assert (Check.prev_float_frama Check.Real 1.0 = 1.0);
+  assert (Check.subdivide Check.Long_Double (Check.FItv (0.0, 1.0, false)) = None);
+  assert (Check.subdivide Check.Real (Check.FItv (0.0, 1.0, false)) = None);
+  (match Check.add Check.Real (Check.FItv (1.0, 1.0, false)) (Check.FItv (1e-20, 1e-20, false)) with
+   | Check.FItv (lo, hi, false) -> assert (lo = 1.0 && hi > 1.0)
+   | _ -> assert false);
+  (match Check.backward_is_finite Check.Real true (Check.FItv (neg_infinity, infinity, true)) with
+   | Check.Value (Check.FItv (lo, hi, false)) -> assert (lo = neg_infinity && hi = infinity)
+   | _ -> assert false);
+  (match Check.backward_is_finite Check.Real true (Check.FItv (infinity, infinity, false)) with
+   | Check.Bottom -> ()
    | _ -> assert false);
 
   ignore Core_check.nan;

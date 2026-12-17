@@ -2161,9 +2161,24 @@ module LmbSuite (L : LMB) (P : sig val dib : bool end) = struct
         ~mc_sound:(find_ok s_pts)
         ~fc:(Some (fun () -> match L.LOffset.find_iset ~validity:fsz_val (to_fc_itv s) (fb1 ()) with `Bottom -> None | `Value x -> Some x))
         ~fc_sound:(find_ok s_pts) ~cmp:(fun a b -> if a = b then Equal else if b = Some true then McT else if a = Some true then FcT else Incomp);
-      bcase "api_bo_add_iset" ~mc:(fun () -> M.api_bo_add_iset ops exact s v bo1)
+      let msz_val = M.VKnown (Z.zero, Z.pred sz) in
+      bcase "api_bo_add_iset"
+        ~mc:(fun () -> match M.api_bo_add_iset ops exact msz_val s v bo1 with M.Value x -> x | M.Bottom -> raise Exit)
         ~fc:(fun () -> match L.LOffset.add_binding_intervals ~validity:fsz_val ~exact (to_fc_itv s) v (fb1 ()) with `Value x -> x | `Bottom -> raise Exit)
         ~want:(pointwise (upd in_s));
+      (* Also check VInvalid and VEmpty validity handling *)
+      run_case "api_bo_add_iset"
+        ~mc:(fun () -> M.api_bo_add_iset ops exact M.VInvalid s v bo1)
+        ~mc_wf:(function M.Bottom -> true | M.Value _ -> false)
+        ~pm:(function M.Bottom -> "Bottom" | M.Value b -> "Value(" ^ pp_bo b ^ ")")
+        ~mc_sound:(function M.Bottom -> None | M.Value _ -> Some "VInvalid did not return Bottom")
+        ~fc:(Some (fun () -> match L.LOffset.add_binding_intervals ~validity:Base.Invalid ~exact (to_fc_itv s) v (fb1 ()) with `Bottom -> M.Bottom | `Value x -> M.Value (bo_of_fc ~size:sz x)))
+        ~fc_sound:(function M.Bottom -> None | M.Value _ -> Some "FC Invalid did not return Bottom")
+        ~cmp:(fun a b -> cmp_eq (a = M.Bottom) (b = M.Bottom));
+      bcase "api_bo_add_iset"
+        ~mc:(fun () -> match M.api_bo_add_iset ops exact M.VEmpty s v bo1 with M.Value x -> x | M.Bottom -> raise Exit)
+        ~fc:(fun () -> match L.LOffset.add_binding_intervals ~validity:Base.Empty ~exact (to_fc_itv s) v (fb1 ()) with `Value x -> x | `Bottom -> raise Exit)
+        ~want:(pointwise old);
       let old2 = Array.map (fun x -> x = Some true) (bo_arr bo2) in
       bcase "api_bo_join" ~mc:(fun () -> M.api_bo_join ops bo1 bo2) ~fc:(fun () -> L.LOffset.join (fb1 ()) (fb2 ()))
         ~want:(pointwise (Array.mapi (fun p x -> x || old2.(p)) old));

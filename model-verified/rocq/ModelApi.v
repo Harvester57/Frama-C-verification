@@ -139,9 +139,10 @@ Definition api_bo_join_all {V : Type} (ops : lat_ops V) (bo : bit_offsetmap V) :
 Definition api_bo_find_iset {V : Type} (ops : lat_ops V) (s : int_intervals)
   (bo : bit_offsetmap V) : option V :=
   LmapBitwise.bo_find_iset ops s bo.
-Definition api_bo_add_iset {V : Type} (ops : lat_ops V) (exact : bool) (s : int_intervals)
-  (v : V) (bo : bit_offsetmap V) : bit_offsetmap V :=
-  LmapBitwise.bo_add_iset ops exact s v bo.
+Definition api_bo_add_iset {V : Type} (ops : lat_ops V) (exact : bool)
+  (val : base_validity) (s : int_intervals) (v : V) (bo : bit_offsetmap V)
+  : or_bottom (bit_offsetmap V) :=
+  LmapBitwise.bo_add_iset_valid ops exact val s v bo.
 Definition api_bo_join {V : Type} (ops : lat_ops V) (bo1 bo2 : bit_offsetmap V)
   : bit_offsetmap V :=
   LmapBitwise.bo_join ops bo1 bo2.
@@ -801,13 +802,15 @@ Theorem api_bo_find_iset_sound : forall V (ops : lat_ops V) vle s bo p x,
   exists y, api_bo_find_iset ops s bo = Some y /\ vle x y.
 Proof. exact LmapBitwise.bo_find_iset_sound. Qed.
 
-Theorem api_bo_add_iset_sound : forall V (ops : lat_ops V) vle exact s v bo p w,
-  lat_laws ops vle -> LmapBitwise.bo_get p bo = Some w ->
-  exists y, LmapBitwise.bo_get p (api_bo_add_iset ops exact s v bo) = Some y /\
-    (LmapBitwise.itvs_memb s p = true -> vle v y) /\
-    (LmapBitwise.itvs_memb s p = false -> y = w) /\
-    (exact = false -> vle w y).
-Proof. exact LmapBitwise.bo_get_add_iset. Qed.
+Theorem api_bo_add_iset_sound : forall V (ops : lat_ops V) vle exact val s v bo p w,
+  lat_laws ops vle -> wf_itvs s -> val <> VInvalid -> LmapBitwise.bo_get p bo = Some w ->
+  exists bo',
+    api_bo_add_iset ops exact val s v bo = Value bo' /\
+    exists y, LmapBitwise.bo_get p bo' = Some y /\
+      (gamma_itvs s p /\ LmapBitwise.valid_bit_val val p -> vle v y) /\
+      (~ (gamma_itvs s p /\ LmapBitwise.valid_bit_val val p) -> y = w) /\
+      (exact = false \/ is_weak_validity val = true -> vle w y).
+Proof. exact LmapBitwise.bo_add_iset_valid_sound. Qed.
 
 Theorem api_bo_join_sound : forall V (ops : lat_ops V) size bo1 bo2 p x y,
   LmapBitwise.wf_bo size bo2 ->

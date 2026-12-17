@@ -506,6 +506,122 @@ Proof.
   - apply bo_get_add_list; assumption.
 Qed.
 
+(** [Offsetmap.Make_bitwise.add_binding_intervals]: checks [Base.valid_range],
+    weakens [exact] on weak variable validity ([Base.is_weak_validity]),
+    restricts [s] to the valid bit range via [itv_narrow], and delegates to
+    [bo_add_iset]. *)
+Definition bo_add_iset_valid {V : Type} (ops : lat_ops V) (exact : bool)
+  (val : base_validity) (s : int_intervals) (v : V) (bo : bit_offsetmap V)
+  : or_bottom (bit_offsetmap V) :=
+  match val with
+  | VInvalid => Bottom
+  | VEmpty => Value bo
+  | VKnown vlo vhi | VUnknown vlo _ vhi =>
+      let restricted :=
+        if vlo <=? vhi then itv_narrow s (IItvList [(vlo, vhi)]) else IItvBot in
+      Value (bo_add_iset ops exact restricted v bo)
+  | VVariable weak _ vhi =>
+      let exact' := exact && negb weak in
+      let restricted :=
+        if 0 <=? vhi then itv_narrow s (IItvList [(0, vhi)]) else IItvBot in
+      Value (bo_add_iset ops exact' restricted v bo)
+  end.
+
+Definition valid_bit_val (val : base_validity) (p : Z) : Prop :=
+  match validity_bounds val with
+  | None => False
+  | Some (vlo, vhi) => vlo <= p <= vhi
+  end.
+
+Theorem bo_add_iset_valid_invalid : forall V (ops : lat_ops V) exact s v bo,
+  bo_add_iset_valid ops exact VInvalid s v bo = Bottom.
+Proof. reflexivity. Qed.
+
+Theorem bo_add_iset_valid_wf : forall V (ops : lat_ops V) exact val s v size bo bo',
+  wf_bo size bo ->
+  bo_add_iset_valid ops exact val s v bo = Value bo' ->
+  wf_bo size bo'.
+Proof.
+  intros V ops exact [| | vlo vhi | vlo kh vhi | weak mn vhi] s v size bo bo' Hwf H;
+    simpl in H; try discriminate; inversion H; subst;
+    try exact Hwf;
+    apply bo_add_iset_wf; exact Hwf.
+Qed.
+
+Lemma bo_add_iset_restricted_sound : forall V (ops : lat_ops V) vle exact vlo vhi s v bo p w,
+  lat_laws ops vle ->
+  wf_itvs s ->
+  vlo <= vhi ->
+  bo_get p bo = Some w ->
+  exists y,
+    bo_get p (bo_add_iset ops exact (itv_narrow s (IItvList [(vlo, vhi)])) v bo) = Some y /\
+    (gamma_itvs s p /\ vlo <= p <= vhi -> vle v y) /\
+    (~ (gamma_itvs s p /\ vlo <= p <= vhi) -> y = w) /\
+    (exact = false -> vle w y).
+Proof.
+  intros V ops vle exact vlo vhi s v bo p w HL Hwf Hle Hg.
+  set (r := itv_narrow s (IItvList [(vlo, vhi)])).
+  assert (Hwf_b : wf_itvs (IItvList [(vlo, vhi)])).
+  { simpl. split; [discriminate | split; [exact Hle | exact I]]. }
+  assert (Hr_iff : itvs_memb r p = true <-> gamma_itvs s p /\ vlo <= p <= vhi).
+  { rewrite itvs_memb_spec. unfold r. rewrite (itv_narrow_iff s (IItvList [(vlo, vhi)]) p Hwf Hwf_b).
+    simpl. tauto. }
+  destruct (bo_get_add_iset V ops vle exact r v bo p w HL Hg) as (y & Hy & Hin & Hout & Hweak).
+  exists y. split; [exact Hy |]. split; [| split].
+  - intros Hp. apply Hin. apply Hr_iff. exact Hp.
+  - intros Hnot. apply Hout. destruct (itvs_memb r p) eqn:Em; [| reflexivity].
+    exfalso. apply Hnot. apply Hr_iff. reflexivity.
+  - exact Hweak.
+Qed.
+
+Theorem bo_add_iset_valid_sound : forall V (ops : lat_ops V) vle exact val s v bo p w,
+  lat_laws ops vle ->
+  wf_itvs s ->
+  val <> VInvalid ->
+  bo_get p bo = Some w ->
+  exists bo',
+    bo_add_iset_valid ops exact val s v bo = Value bo' /\
+    exists y, bo_get p bo' = Some y /\
+      (gamma_itvs s p /\ valid_bit_val val p -> vle v y) /\
+      (~ (gamma_itvs s p /\ valid_bit_val val p) -> y = w) /\
+      (exact = false \/ is_weak_validity val = true -> vle w y).
+Proof.
+  intros V ops vle exact [| | vlo vhi | vlo kh vhi | weak mn vhi] s v bo p w HL Hwf Hne Hg.
+  - contradiction.
+  - eexists. split; [reflexivity |]. exists w. split; [exact Hg |].
+    split; [intros [_ []] |]. split; [intros _; reflexivity | intros _; apply (ll_refl _ _ HL)].
+  - unfold bo_add_iset_valid, valid_bit_val, validity_bounds, is_weak_validity.
+    destruct (vlo <=? vhi) eqn:Hle.
+    + apply Z.leb_le in Hle.
+      destruct (bo_add_iset_restricted_sound V ops vle exact vlo vhi s v bo p w HL Hwf Hle Hg)
+        as (y & Hy & H1 & H2 & H3).
+      eexists. split; [reflexivity |]. exists y. split; [exact Hy |].
+      split; [exact H1 |]. split; [exact H2 |].
+      intros [Hex | Hw]; [apply H3; exact Hex | discriminate].
+    + simpl. eexists. split; [reflexivity |]. exists w. split; [exact Hg |].
+      split; [intros [_ []] |]. split; [intros _; reflexivity | intros _; apply (ll_refl _ _ HL)].
+  - unfold bo_add_iset_valid, valid_bit_val, validity_bounds, is_weak_validity.
+    destruct (vlo <=? vhi) eqn:Hle.
+    + apply Z.leb_le in Hle.
+      destruct (bo_add_iset_restricted_sound V ops vle exact vlo vhi s v bo p w HL Hwf Hle Hg)
+        as (y & Hy & H1 & H2 & H3).
+      eexists. split; [reflexivity |]. exists y. split; [exact Hy |].
+      split; [exact H1 |]. split; [exact H2 |].
+      intros [Hex | Hw]; [apply H3; exact Hex | discriminate].
+    + simpl. eexists. split; [reflexivity |]. exists w. split; [exact Hg |].
+      split; [intros [_ []] |]. split; [intros _; reflexivity | intros _; apply (ll_refl _ _ HL)].
+  - unfold bo_add_iset_valid, valid_bit_val, validity_bounds, is_weak_validity.
+    destruct (0 <=? vhi) eqn:Hle.
+    + apply Z.leb_le in Hle.
+      destruct (bo_add_iset_restricted_sound V ops vle (exact && negb weak) 0 vhi s v bo p w HL Hwf Hle Hg)
+        as (y & Hy & H1 & H2 & H3).
+      eexists. split; [reflexivity |]. exists y. split; [exact Hy |].
+      split; [exact H1 |]. split; [exact H2 |].
+      intros [Hex | Hw]; apply H3; [rewrite Hex; reflexivity | rewrite Hw, andb_false_r; reflexivity].
+    + simpl. eexists. split; [reflexivity |]. exists w. split; [exact Hg |].
+      split; [intros [_ []] |]. split; [intros _; reflexivity | intros _; apply (ll_refl _ _ HL)].
+Qed.
+
 (** ------------------------------------------------------------------------- *)
 (** [bo_join]                                                                 *)
 (** ------------------------------------------------------------------------- *)

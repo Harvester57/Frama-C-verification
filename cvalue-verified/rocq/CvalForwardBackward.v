@@ -616,7 +616,7 @@ Definition assume_not_nan (p : fprec) (v : cval) : atruth cval :=
       | Some (ISet _) | Some (ITop _) => TTrue
       | Some (IFloat32 fv) =>
           match p with
-          | Double => TTrue
+          | Double | Long_Double | Real => TTrue
           | Single =>
               match fv with
               | FNaN =>
@@ -632,7 +632,7 @@ Definition assume_not_nan (p : fprec) (v : cval) : atruth cval :=
           end
       | Some (IFloat64 fv) =>
           match p with
-          | Single => TTrue
+          | Single | Long_Double | Real => TTrue
           | Double =>
               match fv with
               | FNaN =>
@@ -698,6 +698,8 @@ Proof.
            destruct (flt_is_nan 24 128 f); [discriminate | reflexivity].
       * intros [z | f | f | b ofs | bs'] Hgam; simpl in *; try exact I.
         rewrite Hlk in Hgam. contradiction.
+      * intros [z | f | f | b ofs | bs'] Hgam; simpl in *; exact I.
+      * intros [z | f | f | b ofs | bs'] Hgam; simpl in *; exact I.
     + destruct p.
       * intros [z | f | f | b ofs | bs'] Hgam; simpl in *; try exact I.
         rewrite Hlk in Hgam. contradiction.
@@ -737,6 +739,8 @@ Proof.
         -- intros [z | f | f | b ofs | bs'] Hgam; cbn [gamma_cval P_not_nan] in *; try exact I.
            rewrite Hlk in Hgam. cbn [gamma_ival] in Hgam. unfold FvalSpec.gamma in Hgam.
            destruct (flt_is_nan 53 1024 f); [discriminate | reflexivity].
+      * intros [z | f | f | b ofs | bs'] Hgam; simpl in *; exact I.
+      * intros [z | f | f | b ofs | bs'] Hgam; simpl in *; exact I.
     + intros [z | f | f | b ofs | bs'] Hgam; destruct p; simpl in *; try exact I;
         rewrite Hlk in Hgam; destruct Hgam as [_ ->]; reflexivity.
     + intros [z | f | f | b ofs | bs'] Hgam; destruct p; simpl in *; try exact I;
@@ -1639,6 +1643,7 @@ Definition forward_unop (sc : Z) (op : unop) (ty : ctype) (v : cval) : cval :=
             | Some fv => cv_inject_float64 (FvalArith.neg 53 1024 fv)
             | None => cv_bottom
             end
+        | CTFloat (Long_Double | Real) => cv_top
         | CTPtr _ => cv_lift_unop_itv IvalArith.neg v
         end
     | UBNot =>
@@ -1670,6 +1675,8 @@ Proof.
     + destruct (cv_extract_f64 v) as [fv|] eqn:Ef; [| apply cv_bottom_wf].
       apply cv_inject_float64_wf, FvalArith.neg_wf;
         [apply CvalLattice.f64_prec_gt_1 | apply CvalLattice.f64_prec_lt_emax | eapply cv_extract_f64_wf; eauto].
+    + apply cv_top_wf.
+    + apply cv_top_wf.
     + apply cv_lift_unop_itv_wf; [apply IvalArith.neg_wf | exact Hwf].
   - destruct ty as [ik | p | ps].
     + apply rewrap_integer_wf, cv_bitwise_not_wf; exact Hwf.
@@ -1966,6 +1973,7 @@ Definition forward_binop_float (p : fprec) (op : binop) (v1 v2 : cval) : cval :=
             end
         | _, _ => cv_bottom
         end
+    | Long_Double | Real => cv_top
     end.
 
 Theorem forward_binop_float_wf : forall sc p op v1 v2,
@@ -1974,7 +1982,7 @@ Theorem forward_binop_float_wf : forall sc p op v1 v2,
 Proof.
   intros sc p op v1 v2 H1 H2. unfold forward_binop_float.
   destruct (cv_is_bottom v1 || cv_is_bottom v2); [apply cv_bottom_wf |].
-  destruct p.
+  destruct p; try apply cv_top_wf.
   - destruct (cv_extract_f32 v1) as [fv1|] eqn:E1; [| apply cv_bottom_wf].
     destruct (cv_extract_f32 v2) as [fv2|] eqn:E2; [| apply cv_bottom_wf].
     assert (Hw1 : FvalSpec.wf fv1) by exact (cv_extract_f32_wf sc v1 fv1 H1 E1).
@@ -2142,16 +2150,17 @@ Definition forward_cast (sc : Z) (src dst : ctype) (v : cval) : cval :=
         | Some fv => cv_inject_float32 (FvalCast.forward_cast_d2s fv)
         | None => cv_bottom
         end
+    | CTFloat _, CTFloat _ => cv_top
     | CTInt _, CTFloat p2 | CTPtr _, CTFloat p2 =>
         match v with
         | CVTop _ _ =>
             match p2 with
             | Single => cv_inject_float32 (FvalSpec.top 24 128)
-            | Double => cv_inject_float64 (FvalSpec.top 53 1024)
+            | Double | Long_Double | Real => cv_inject_float64 (FvalSpec.top 53 1024)
             end
         | CVMap m =>
             match map_lookup base_null m with
-            | Some iv => cv_inject_ival (iv_cast_int_to_float p2 iv)
+            | Some iv => cv_inject_ival (iv_cast_int_to_float (fkind_of_fprec p2) iv)
             | None => cv_bottom
             end
         end
@@ -2175,55 +2184,35 @@ Proof.
   destruct src as [ik1 | [] | ps1], dst as [ik2 | [] | ps2];
     try (apply rewrap_integer_wf; exact Hwf);
     try exact Hwf;
-    try apply cv_top_wf.
-  - destruct v as [bs org | m].
-    + apply cv_inject_float32_wf, FvalSpec.top_wf; [apply CvalLattice.f32_prec_gt_1 | apply CvalLattice.f32_prec_lt_emax].
-    + destruct Hwf as [Hsort Hfor].
-      destruct (map_lookup base_null m) as [iv|] eqn:Hlk; [| apply cv_bottom_wf].
-      apply map_lookup_In in Hlk; [| exact Hsort].
-      rewrite Forall_forall in Hfor.
-      apply cv_inject_ival_wf, iv_cast_int_to_float_wf; [exact Hsc | exact (proj1 (proj2 (Hfor _ Hlk)))].
-  - destruct v as [bs org | m].
-    + apply cv_inject_float64_wf, FvalSpec.top_wf; [apply CvalLattice.f64_prec_gt_1 | apply CvalLattice.f64_prec_lt_emax].
-    + destruct Hwf as [Hsort Hfor].
-      destruct (map_lookup base_null m) as [iv|] eqn:Hlk; [| apply cv_bottom_wf].
-      apply map_lookup_In in Hlk; [| exact Hsort].
-      rewrite Forall_forall in Hfor.
-      apply cv_inject_ival_wf, iv_cast_int_to_float_wf; [exact Hsc | exact (proj1 (proj2 (Hfor _ Hlk)))].
-  - destruct v as [bs org | m]; [apply cv_top_int_wf |].
-    destruct Hwf as [Hsort Hfor].
-    destruct (map_lookup base_null m) as [iv|] eqn:Hlk; [| apply cv_bottom_wf].
-    apply map_lookup_In in Hlk; [| exact Hsort].
-    rewrite Forall_forall in Hfor.
-    apply cv_inject_ival_wf, iv_cast_float_to_int_wf; [exact Hsc | exact (proj1 (proj2 (Hfor _ Hlk)))].
+    try apply cv_top_wf;
+    try (destruct v as [bs org | m];
+         [apply cv_inject_float32_wf, FvalSpec.top_wf; [apply CvalLattice.f32_prec_gt_1 | apply CvalLattice.f32_prec_lt_emax]
+         | destruct Hwf as [Hsort Hfor];
+           destruct (map_lookup base_null m) as [iv|] eqn:Hlk; [| apply cv_bottom_wf];
+           apply map_lookup_In in Hlk; [| exact Hsort];
+           rewrite Forall_forall in Hfor;
+           apply cv_inject_ival_wf, iv_cast_int_to_float_wf; [exact Hsc | exact (proj1 (proj2 (Hfor _ Hlk)))]]);
+    try (destruct v as [bs org | m];
+         [apply cv_inject_float64_wf, FvalSpec.top_wf; [apply CvalLattice.f64_prec_gt_1 | apply CvalLattice.f64_prec_lt_emax]
+         | destruct Hwf as [Hsort Hfor];
+           destruct (map_lookup base_null m) as [iv|] eqn:Hlk; [| apply cv_bottom_wf];
+           apply map_lookup_In in Hlk; [| exact Hsort];
+           rewrite Forall_forall in Hfor;
+           apply cv_inject_ival_wf, iv_cast_int_to_float_wf; [exact Hsc | exact (proj1 (proj2 (Hfor _ Hlk)))]]);
+    try (destruct v as [bs org | m]; [apply cv_top_int_wf |];
+         destruct Hwf as [Hsort Hfor];
+         destruct (map_lookup base_null m) as [iv|] eqn:Hlk; [| apply cv_bottom_wf];
+         apply map_lookup_In in Hlk; [| exact Hsort];
+         rewrite Forall_forall in Hfor;
+         apply cv_inject_ival_wf, iv_cast_float_to_int_wf; [exact Hsc | exact (proj1 (proj2 (Hfor _ Hlk)))]).
   - destruct (cv_extract_f32 v) as [fv|] eqn:Ef; [| apply cv_bottom_wf].
     apply cv_inject_float32_wf; eapply cv_extract_f32_wf; eauto.
   - destruct (cv_extract_f32 v) as [fv|] eqn:Ef; [| apply cv_bottom_wf].
     apply cv_inject_float64_wf, FvalCast.forward_cast_s2d_wf; eapply cv_extract_f32_wf; eauto.
-  - destruct v as [bs org | m]; [apply cv_top_int_wf |].
-    destruct Hwf as [Hsort Hfor].
-    destruct (map_lookup base_null m) as [iv|] eqn:Hlk; [| apply cv_bottom_wf].
-    apply map_lookup_In in Hlk; [| exact Hsort].
-    rewrite Forall_forall in Hfor.
-    apply cv_inject_ival_wf, iv_cast_float_to_int_wf; [exact Hsc | exact (proj1 (proj2 (Hfor _ Hlk)))].
   - destruct (cv_extract_f64 v) as [fv|] eqn:Ef; [| apply cv_bottom_wf].
     apply cv_inject_float32_wf, FvalCast.forward_cast_d2s_wf; eapply cv_extract_f64_wf; eauto.
   - destruct (cv_extract_f64 v) as [fv|] eqn:Ef; [| apply cv_bottom_wf].
     apply cv_inject_float64_wf; eapply cv_extract_f64_wf; eauto.
-  - destruct v as [bs org | m].
-    + apply cv_inject_float32_wf, FvalSpec.top_wf; [apply CvalLattice.f32_prec_gt_1 | apply CvalLattice.f32_prec_lt_emax].
-    + destruct Hwf as [Hsort Hfor].
-      destruct (map_lookup base_null m) as [iv|] eqn:Hlk; [| apply cv_bottom_wf].
-      apply map_lookup_In in Hlk; [| exact Hsort].
-      rewrite Forall_forall in Hfor.
-      apply cv_inject_ival_wf, iv_cast_int_to_float_wf; [exact Hsc | exact (proj1 (proj2 (Hfor _ Hlk)))].
-  - destruct v as [bs org | m].
-    + apply cv_inject_float64_wf, FvalSpec.top_wf; [apply CvalLattice.f64_prec_gt_1 | apply CvalLattice.f64_prec_lt_emax].
-    + destruct Hwf as [Hsort Hfor].
-      destruct (map_lookup base_null m) as [iv|] eqn:Hlk; [| apply cv_bottom_wf].
-      apply map_lookup_In in Hlk; [| exact Hsort].
-      rewrite Forall_forall in Hfor.
-      apply cv_inject_ival_wf, iv_cast_int_to_float_wf; [exact Hsc | exact (proj1 (proj2 (Hfor _ Hlk)))].
 Qed.
 
 Theorem forward_cast_sound_int_to_int : forall sc ik1 ik2 v z,
@@ -2356,7 +2345,7 @@ Definition reinterpret (sc : Z) (ty : ctype) (v : cval) : cval :=
       | CTFloat p =>
           match m with
           | [(b, iv)] =>
-              if Z.eqb b base_null then cv_inject_ival (iv_reinterpret_as_float p iv)
+              if Z.eqb b base_null then cv_inject_ival (iv_reinterpret_as_float (fkind_of_fprec p) iv)
               else cv_topify_with_origin 0 (CVMap m)
           | _ => cv_topify_with_origin 0 (CVMap m)
           end
@@ -2514,6 +2503,7 @@ Definition backward_unop (sc : Z) (op : unop) (ty : ctype) (v res : cval) : opti
             | Some fv_res => cv_non_bottom_opt (cv_narrow v (cv_inject_float64 (FvalArith.neg 53 1024 fv_res)))
             | None => None
             end
+        | CTFloat (Long_Double | Real) => Some v
         | CTInt ik =>
             if no_overflow_int ik (cv_lift_unop_itv IvalArith.neg v) then
               cv_non_bottom_opt (cv_narrow v (cv_lift_unop_itv IvalArith.neg res))
@@ -2584,6 +2574,8 @@ Proof.
       apply cv_narrow_wf; [exact Hsc | exact Hwv |].
       apply cv_inject_float64_wf, FvalArith.neg_wf;
         [apply CvalLattice.f64_prec_gt_1 | apply CvalLattice.f64_prec_lt_emax | eapply cv_extract_f64_wf; eauto].
+    + inversion Heq; subst; exact Hwv.
+    + inversion Heq; subst; exact Hwv.
     + inversion Heq; subst; exact Hwv.
   - destruct ty as [ik | p | ps]; try (inversion Heq; subst; exact Hwv).
     destruct (no_overflow_int ik (cv_bitwise_not v)); [| inversion Heq; subst; exact Hwv].
@@ -2803,6 +2795,7 @@ Definition backward_binop (sc : Z) (op : binop) (ty : ctype) (v1 v2 res : cval)
             end
         | _ => Some (v1, v2)
         end
+    | CTFloat (Long_Double | Real) => Some (v1, v2)
     | CTInt ik =>
         match op with
         | BPlusA =>
@@ -3415,32 +3408,23 @@ Proof.
   intros sc src dst v res v' Hsc Hwv Hwr Heq. unfold backward_cast in Heq.
   destruct (cv_is_bottom v || cv_is_bottom res); [discriminate |].
   destruct src as [ik1 | [] | ps1], dst as [ik2 | [] | ps2];
-    try (inversion Heq; subst; exact Hwv).
+    try (inversion Heq; subst; exact Hwv);
+    try (destruct res as [bs org | m]; [inversion Heq; subst; exact Hwv |];
+         destruct (map_lookup base_null m) as [iv_res|]; [| discriminate];
+         destruct (iv_cast_int_to_float_inverse sc _ iv_res) as [iv_pre|] eqn:Einv; [| discriminate];
+         eapply cv_non_bottom_opt_wf; [| exact Heq];
+         apply cv_narrow_wf; [exact Hsc | exact Hwv |];
+         apply cv_inject_ival_wf; eapply iv_cast_int_to_float_inverse_wf; [exact Hsc | exact Einv]);
+    try (set (res_b := if 0 <? ik2.(ik_size) then cv_narrow res (ik_bounds_cval ik2) else res) in *;
+         destruct res_b as [bs org | m]; [inversion Heq; subst; exact Hwv |];
+         destruct (map_lookup base_null m) as [iv_res|]; [| discriminate];
+         destruct (iv_cast_float_to_int_inverse _ iv_res) as [iv_pre|] eqn:Einv; [| discriminate];
+         eapply cv_non_bottom_opt_wf; [| exact Heq];
+         apply cv_narrow_wf; [exact Hsc | exact Hwv |];
+         apply cv_inject_ival_wf; eapply iv_cast_float_to_int_inverse_wf; exact Einv).
   - (* CTInt -> CTInt *)
     destruct (no_overflow_int ik2 v); [| inversion Heq; subst; exact Hwv].
     eapply cv_non_bottom_opt_wf; [| exact Heq]. apply cv_narrow_wf; assumption.
-  - (* CTInt -> CTFloat Single *)
-    destruct res as [bs org | m]; [inversion Heq; subst; exact Hwv |].
-    destruct (map_lookup base_null m) as [iv_res|]; [| discriminate].
-    destruct (iv_cast_int_to_float_inverse sc Single iv_res) as [iv_pre|] eqn:Einv; [| discriminate].
-    eapply cv_non_bottom_opt_wf; [| exact Heq].
-    apply cv_narrow_wf; [exact Hsc | exact Hwv |].
-    apply cv_inject_ival_wf; eapply iv_cast_int_to_float_inverse_wf; [exact Hsc | exact Einv].
-  - (* CTInt -> CTFloat Double *)
-    destruct res as [bs org | m]; [inversion Heq; subst; exact Hwv |].
-    destruct (map_lookup base_null m) as [iv_res|]; [| discriminate].
-    destruct (iv_cast_int_to_float_inverse sc Double iv_res) as [iv_pre|] eqn:Einv; [| discriminate].
-    eapply cv_non_bottom_opt_wf; [| exact Heq].
-    apply cv_narrow_wf; [exact Hsc | exact Hwv |].
-    apply cv_inject_ival_wf; eapply iv_cast_int_to_float_inverse_wf; [exact Hsc | exact Einv].
-  - (* CTFloat Single -> CTInt *)
-    set (res_b := if 0 <? ik2.(ik_size) then cv_narrow res (ik_bounds_cval ik2) else res) in *.
-    destruct res_b as [bs org | m]; [inversion Heq; subst; exact Hwv |].
-    destruct (map_lookup base_null m) as [iv_res|]; [| discriminate].
-    destruct (iv_cast_float_to_int_inverse Single iv_res) as [iv_pre|] eqn:Einv; [| discriminate].
-    eapply cv_non_bottom_opt_wf; [| exact Heq].
-    apply cv_narrow_wf; [exact Hsc | exact Hwv |].
-    apply cv_inject_ival_wf; eapply iv_cast_float_to_int_inverse_wf; exact Einv.
   - (* CTFloat Single -> CTFloat Single *)
     eapply cv_non_bottom_opt_wf; [| exact Heq]. apply cv_narrow_wf; assumption.
   - (* CTFloat Single -> CTFloat Double *)
@@ -3449,14 +3433,6 @@ Proof.
     eapply cv_non_bottom_opt_wf; [| exact Heq].
     apply cv_narrow_wf; [exact Hsc | exact Hwv |].
     apply cv_inject_float32_wf; eapply FvalCast.backward_cast_s2d_wf; [exact (cv_extract_f64_wf sc res fv_res Hwr Ef) | exact Ebc].
-  - (* CTFloat Double -> CTInt *)
-    set (res_b := if 0 <? ik2.(ik_size) then cv_narrow res (ik_bounds_cval ik2) else res) in *.
-    destruct res_b as [bs org | m]; [inversion Heq; subst; exact Hwv |].
-    destruct (map_lookup base_null m) as [iv_res|]; [| discriminate].
-    destruct (iv_cast_float_to_int_inverse Double iv_res) as [iv_pre|] eqn:Einv; [| discriminate].
-    eapply cv_non_bottom_opt_wf; [| exact Heq].
-    apply cv_narrow_wf; [exact Hsc | exact Hwv |].
-    apply cv_inject_ival_wf; eapply iv_cast_float_to_int_inverse_wf; exact Einv.
   - (* CTFloat Double -> CTFloat Single *)
     destruct (cv_extract_f32 res) as [fv_res|] eqn:Ef; [| discriminate].
     destruct (FvalCast.backward_cast_d2s fv_res) as [| fv_pre] eqn:Ebc; [discriminate |].

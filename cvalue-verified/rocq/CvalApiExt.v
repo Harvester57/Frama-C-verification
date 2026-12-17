@@ -151,14 +151,16 @@ Definition api_cv_cardinal_zero_or_one_v2 (v : cval) : bool :=
 Definition api_cv_intersects_v2 (v1 v2 : cval) : bool :=
   cv_intersects_v2 v1 v2.
 
-Definition api_cv_forward_comp_int_v2 (signed : bool) (op : crel) (v1 v2 : cval) : ctruth :=
-  cv_forward_comp_int_v2 signed op v1 v2.
+Definition api_cv_forward_comp_int_v2
+  (signed weak1 weak2 : bool) (op : crel) (v1 v2 : cval) : ctruth :=
+  cv_forward_comp_int_v2 signed weak1 weak2 op v1 v2.
 
 Definition api_cv_diff_if_one (sc : Z) (v1 v2 : cval) : cval :=
   cv_diff_if_one sc v1 v2.
 
-Definition api_cv_backward_comp_int_left_v2 (sc : Z) (op : crel) (l r : cval) : cval :=
-  cv_backward_comp_int_left_v2 sc op l r.
+Definition api_cv_backward_comp_int_left_v2
+  (sc : Z) (weak_l weak_r : bool) (op : crel) (l r : cval) : cval :=
+  cv_backward_comp_int_left_v2 sc weak_l weak_r op l r.
 
 Definition api_cv_cast_int_to_int_v2 (sc : Z) (org : origin)
   (ptr_size size : Z) (signed : bool) (v : cval) : cval :=
@@ -509,21 +511,21 @@ Theorem api_cv_cardinal_zero_or_one_v2_sound : forall sc v c1 c2,
    end).
 Proof. exact cv_cardinal_zero_or_one_v2_sound. Qed.
 
-Theorem api_cv_forward_comp_int_v2_sound_int : forall sc signed op v1 v2 z1 z2,
+Theorem api_cv_forward_comp_int_v2_sound_int : forall sc signed weak1 weak2 op v1 v2 z1 z2,
   wf_cval sc v1 -> wf_cval sc v2 ->
   gamma_cval v1 (CCInt z1) -> gamma_cval v2 (CCInt z2) ->
-  (api_cv_forward_comp_int_v2 signed op v1 v2 = CTTrue -> eval_crel op z1 z2) /\
-  (api_cv_forward_comp_int_v2 signed op v1 v2 = CTFalse -> ~ eval_crel op z1 z2).
+  (api_cv_forward_comp_int_v2 signed weak1 weak2 op v1 v2 = CTTrue -> eval_crel op z1 z2) /\
+  (api_cv_forward_comp_int_v2 signed weak1 weak2 op v1 v2 = CTFalse -> ~ eval_crel op z1 z2).
 Proof. exact cv_forward_comp_int_v2_sound_int. Qed.
 
-Theorem api_cv_forward_comp_int_v2_sound_ptr_null_unsigned : forall sc op v1 v2 b o,
+Theorem api_cv_forward_comp_int_v2_sound_ptr_null_unsigned : forall sc weak1 weak2 op v1 v2 b o,
   wf_cval sc v1 -> wf_cval sc v2 ->
   ((gamma_cval v1 (CCInt 0) /\ gamma_cval v2 (CCPtr b o)) ->
-   (api_cv_forward_comp_int_v2 false op v1 v2 = CTTrue -> eval_crel op 0 1) /\
-   (api_cv_forward_comp_int_v2 false op v1 v2 = CTFalse -> ~ eval_crel op 0 1)) /\
+   (api_cv_forward_comp_int_v2 false weak1 weak2 op v1 v2 = CTTrue -> eval_crel op 0 1) /\
+   (api_cv_forward_comp_int_v2 false weak1 weak2 op v1 v2 = CTFalse -> ~ eval_crel op 0 1)) /\
   ((gamma_cval v1 (CCPtr b o) /\ gamma_cval v2 (CCInt 0)) ->
-   (api_cv_forward_comp_int_v2 false op v1 v2 = CTTrue -> eval_crel op 1 0) /\
-   (api_cv_forward_comp_int_v2 false op v1 v2 = CTFalse -> ~ eval_crel op 1 0)).
+   (api_cv_forward_comp_int_v2 false weak1 weak2 op v1 v2 = CTTrue -> eval_crel op 1 0) /\
+   (api_cv_forward_comp_int_v2 false weak1 weak2 op v1 v2 = CTFalse -> ~ eval_crel op 1 0)).
 Proof. exact cv_forward_comp_int_v2_sound_ptr_null_unsigned. Qed.
 
 Theorem api_cv_diff_if_one_sound_int : forall sc v1 v2 z,
@@ -532,11 +534,11 @@ Theorem api_cv_diff_if_one_sound_int : forall sc v1 v2 z,
   gamma_cval (api_cv_diff_if_one sc v1 v2) (CCInt z).
 Proof. exact cv_diff_if_one_sound_int. Qed.
 
-Theorem api_cv_backward_comp_int_left_v2_sound_int : forall sc op l r x y,
+Theorem api_cv_backward_comp_int_left_v2_sound_int : forall sc weak_l weak_r op l r x y,
   1 <= sc -> wf_cval sc l -> wf_cval sc r ->
   gamma_cval l (CCInt x) -> gamma_cval r (CCInt y) ->
   eval_crel op x y ->
-  gamma_cval (api_cv_backward_comp_int_left_v2 sc op l r) (CCInt x).
+  gamma_cval (api_cv_backward_comp_int_left_v2 sc weak_l weak_r op l r) (CCInt x).
 Proof. exact cv_backward_comp_int_left_v2_sound_int. Qed.
 
 Theorem api_cv_cast_int_to_int_v2_sound_int : forall sc org ptr_size size signed v z,

@@ -1,5 +1,5 @@
 {
- "directives": 7806,
+ "directives": 7808,
  "extraction_files": 70,
  "findings": [],
  "libraries": [
@@ -64,7 +64,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 2,
+   "declared_in": 3,
    "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
    "names": [
     "FvalBits.fb_flt32_to_bits"
@@ -75,7 +75,7 @@
   },
   {
    "basis": "allowlist",
-   "declared_in": 2,
+   "declared_in": 3,
    "detail": "Converts between a native float and its IEEE 754 bit pattern, read as a non-negative integer, with the OCaml standard library (`bits_of_float`, `float_of_bits`). Not compared with the Rocq definition by any tool.",
    "names": [
     "FvalBits.fb_flt64_to_bits"

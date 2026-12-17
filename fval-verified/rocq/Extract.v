@@ -83,6 +83,16 @@ Print Assumptions FvalArith.mul_wf.
 Print Assumptions FvalArith.mul_sound.
 Print Assumptions FvalArith.div_wf.
 Print Assumptions FvalArith.div_sound.
+Print Assumptions FvalArith.sqrt_outward_wf.
+Print Assumptions FvalArith.sqrt_outward_sound.
+Print Assumptions FvalArith.add_outward_wf.
+Print Assumptions FvalArith.add_outward_sound.
+Print Assumptions FvalArith.sub_outward_wf.
+Print Assumptions FvalArith.sub_outward_sound.
+Print Assumptions FvalArith.mul_outward_wf.
+Print Assumptions FvalArith.mul_outward_sound.
+Print Assumptions FvalArith.div_outward_wf.
+Print Assumptions FvalArith.div_outward_sound.
 
 (* FvalBackward (15 theorems: 11 discrete, 4 Flocq-backed) *)
 Print Assumptions FvalBackward.forward_comp_sound.
@@ -100,6 +110,18 @@ Print Assumptions FvalBackward.backward_add_wf.
 Print Assumptions FvalBackward.backward_sub_wf.
 Print Assumptions FvalBackward.backward_add_sound.
 Print Assumptions FvalBackward.backward_sub_sound.
+Print Assumptions FvalBackward.backward_comp_left_true_inexact_wf.
+Print Assumptions FvalBackward.backward_comp_left_false_inexact_wf.
+Print Assumptions FvalBackward.backward_comp_left_true_inexact_sound.
+Print Assumptions FvalBackward.backward_comp_left_false_inexact_sound.
+Print Assumptions FvalBackward.backward_is_finite_inexact_wf.
+Print Assumptions FvalBackward.backward_is_finite_inexact_sound.
+Print Assumptions FvalBackward.backward_is_infinite_inexact_wf.
+Print Assumptions FvalBackward.backward_is_infinite_inexact_sound.
+Print Assumptions FvalBackward.backward_add_inexact_wf.
+Print Assumptions FvalBackward.backward_sub_inexact_wf.
+Print Assumptions FvalBackward.backward_add_inexact_sound.
+Print Assumptions FvalBackward.backward_sub_inexact_sound.
 
 (* FvalCast (22 theorems: 6 discrete, 16 Flocq-backed) *)
 Print Assumptions FvalCast.forward_cast_id_wf.
@@ -124,6 +146,12 @@ Print Assumptions FvalCast.backward_cast_widen_gen_sound.
 Print Assumptions FvalCast.backward_cast_d2s_sound.
 Print Assumptions FvalCast.cast_int_to_float_wf.
 Print Assumptions FvalCast.cast_int_to_float_sound.
+Print Assumptions FvalCast.backward_cast_inexact_s_wf.
+Print Assumptions FvalCast.backward_cast_inexact_s_sound.
+Print Assumptions FvalCast.backward_cast_inexact_d_wf.
+Print Assumptions FvalCast.backward_cast_inexact_d_sound.
+Print Assumptions FvalCast.cast_int_to_float_outward_wf.
+Print Assumptions FvalCast.cast_int_to_float_outward_sound.
 
 (* NegativeWitnesses (10 theorems: 4 core refutations discrete, 6 Flocq-backed) *)
 Print Assumptions NegativeWitnesses.refute_buggy_backward_cast_d2s.
@@ -181,6 +209,8 @@ Print Assumptions FvalApi.forward_cast_wf.
 Print Assumptions FvalApi.forward_cast_sound.
 Print Assumptions FvalApi.backward_cast_wf.
 Print Assumptions FvalApi.backward_cast_sound.
+Print Assumptions FvalApi.api_top_finite_wf.
+Print Assumptions FvalApi.api_top_finite_sound.
 Print Assumptions FvalApi.api_inject_bottom_spec.
 Print Assumptions FvalApi.api_inject_sound.
 Print Assumptions FvalApi.api_is_included_iff.
@@ -193,16 +223,28 @@ Print Assumptions FvalApi.api_contains_non_zero_sound.
 Print Assumptions FvalApi.api_contains_pos_infinity_sound.
 Print Assumptions FvalApi.api_contains_neg_infinity_sound.
 Print Assumptions FvalApi.api_contains_nan_sound.
+Print Assumptions FvalApi.api_add_sound.
+Print Assumptions FvalApi.api_sub_sound.
+Print Assumptions FvalApi.api_mul_sound.
+Print Assumptions FvalApi.api_div_sound.
+Print Assumptions FvalApi.api_sqrt_sound.
 Print Assumptions FvalApi.api_floor_sound.
 Print Assumptions FvalApi.api_ceil_sound.
 Print Assumptions FvalApi.api_trunc_sound.
 Print Assumptions FvalApi.api_round_sound.
+Print Assumptions FvalApi.api_backward_comp_left_true_sound.
+Print Assumptions FvalApi.api_backward_comp_left_false_sound.
 Print Assumptions FvalApi.api_backward_is_finite_sound.
 Print Assumptions FvalApi.api_backward_is_infinite_sound.
 Print Assumptions FvalApi.api_backward_is_nan_sound.
+Print Assumptions FvalApi.api_backward_add_sound.
+Print Assumptions FvalApi.api_backward_sub_sound.
+Print Assumptions FvalApi.api_cast_int_to_float_sound.
 Print Assumptions FvalApi.api_is_singleton_sound.
 Print Assumptions FvalApi.api_next_float_frama_finite_gt.
 Print Assumptions FvalApi.api_prev_float_frama_finite_lt.
+Print Assumptions FvalApi.api_next_float_frama_inexact_id.
+Print Assumptions FvalApi.api_prev_float_frama_inexact_id.
 Print Assumptions FvalApi.api_widen_hints_sound.
 
 (* FvalCompCertBridge (48 upstream CompCert 3.18 bridge theorems: 18 discrete, 30 Flocq-backed) *)

@@ -8,11 +8,11 @@ Open Scope Z_scope.
 
 (** * Extraction API ([BUILTINS_FLOAT_CORE]).
 
-    Every operation dispatches on [fprec = Single | Double] through [prec_of]
-    and [emax_of], so the precision indices are erased and the extracted
-    OCaml has no [Obj.magic].  The libm functions are ordinary arguments: the
-    OCaml caller passes the host [exp], [log], [pow], [fmod], ... of the
-    matching precision. *)
+    Every operation dispatches on [fprec = Single | Double | Long_Double | Real]
+    (from [FvalFloat]) through [prec_of], [emax_of], and [is_exact_prec], so the
+    precision indices are erased and the extracted OCaml has no [Obj.magic].
+    The libm functions are ordinary arguments: the OCaml caller passes the host
+    [exp], [log], [pow], [fmod], ... of the matching precision. *)
 
 Definition fl (p : fprec) : Type := flt (prec_of p) (emax_of p).
 Definition fv (p : fprec) : Type := fval (prec_of p) (emax_of p).
@@ -33,11 +33,11 @@ Definition cos_sin_sec (p : fprec) : fl p :=
     (flt_of_Z (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE 13176796)
     (flt_of_Z (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE 16777216).
 
-(** atan2 corner evaluation in binary64 only: upstream widens binary32
-    results by one ulp because atan2f is not monotone, and the verified
+(** atan2 corner evaluation in binary64 / Long_Double / Real: upstream widens
+    binary32 results by one ulp because atan2f is not monotone, and the verified
     transformer keeps the [-pi_up, pi_up] bound there instead. *)
 Definition atan2_precise (p : fprec) : bool :=
-  match p with Double => true | Single => false end.
+  match p with Single => false | Double | Long_Double | Real => true end.
 
 Definition api_exp (p : fprec) (f : fl p -> fl p) (v : fv p) : fv p :=
   approx_un (prec_of p) (emax_of p) f v.
@@ -70,13 +70,17 @@ Definition api_pow_upstream (p : fprec) (f : fl p -> fl p -> fl p) (x y : fv p) 
   pow_shape (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) f x y.
 
 Definition api_fmod (p : fprec) (f : fl p -> fl p -> fl p) (x y : fv p) : fv p :=
-  fmod (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) f x y.
+  fmod_gen (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p)
+    (is_exact_prec p) f x y.
 
 Definition api_atan2 (p : fprec) (f : fl p -> fl p -> fl p) (x y : fv p) : fv p :=
   atan2 (prec_of p) (emax_of p) (pi_up p) (atan2_precise p) f x y.
 
 Definition api_sqrt (p : fprec) (v : fv p) : fv p :=
-  FvalArith.sqrt (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) v.
+  if is_exact_prec p then
+    FvalArith.sqrt (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) v
+  else
+    FvalArith.sqrt_outward (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) v.
 
 Definition api_fabs (p : fprec) (v : fv p) : fv p :=
   fabs (prec_of p) (emax_of p) v.
@@ -151,6 +155,27 @@ Proof. vm_compute. reflexivity. Qed.
 
 Lemma cos_sin_sec_not_nan : forall p, flt_is_nan (prec_of p) (emax_of p) (cos_sin_sec p) = false.
 Proof. intros []; vm_compute; reflexivity. Qed.
+
+Theorem api_fmod_sound : forall p (fm : fl p -> fl p -> fl p) x y a c0,
+  fmod_nan_spec fm -> fmod_abs_spec fm -> fmod_bound_spec fm ->
+  fmod_neg_spec fm -> fmod_small_spec fm -> fmod_exact_spec fm ->
+  wf x -> wf y -> gamma x a -> gamma y c0 ->
+  gamma (api_fmod p fm x y) (fm a c0).
+Proof.
+  intros p fm x y a c0 FN FA FB FNg FS FE Hwx Hwy Ha Hc0.
+  unfold api_fmod. apply fmod_gen_sound; assumption.
+Qed.
+
+Theorem api_sqrt_sound : forall p v x,
+  wf v -> gamma v x ->
+  gamma (api_sqrt p v)
+    (flt_sqrt (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE x).
+Proof.
+  intros [] v x Hwf Hx; unfold api_sqrt, is_exact_prec;
+    [apply FvalArith.sqrt_sound | apply FvalArith.sqrt_sound
+    | apply FvalArith.sqrt_outward_sound | apply FvalArith.sqrt_outward_sound];
+    assumption.
+Qed.
 
 (** Number of exported operations (single source of truth, checked by
     verify.sh against the extracted interface). *)

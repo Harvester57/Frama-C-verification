@@ -1,0 +1,275 @@
+{
+  "layer": 18,
+  "name": "s1_abstract_interp_v13_patch",
+  "status": "PASS",
+  "stages": [
+    "fval-verified",
+    "ival-verified",
+    "cvalue-verified",
+    "offsetmap-verified",
+    "model-verified",
+    "hptmap-verified"
+  ],
+  "companion_stages": [
+    "builtins-float-verified"
+  ],
+  "subpatches": {
+    "fval_v13": [
+      "plugins/eva/src/domains/cvalue/builtins_watchpoint.ml",
+      "src/kernel/services/abstract_interp/float_interval.ml",
+      "src/kernel/services/abstract_interp/fval.ml"
+    ],
+    "ival_cvalue_v13": [
+      "plugins/eva/src/values/cvalue_backward.ml",
+      "plugins/eva/src/values/cvalue_forward.ml",
+      "src/kernel/services/abstract_interp/cvalue.ml",
+      "src/kernel/services/abstract_interp/int_interval.ml",
+      "src/kernel/services/abstract_interp/int_val.ml",
+      "src/kernel/services/abstract_interp/ival.ml"
+    ],
+    "offsetmap_v13": [
+      "src/kernel/services/abstract_interp/offsetmap.ml"
+    ],
+    "model_lmap_v13": [
+      "src/kernel/services/abstract_interp/lmap.ml",
+      "src/kernel/services/abstract_interp/lmap_bitwise.ml"
+    ],
+    "hptmap_v13": [
+      "src/lib/utils/hptmap.ml"
+    ]
+  },
+  "target_file_count": 13,
+  "composition": {
+    "layer": 18,
+    "name": "s1_abstract_interp_v13_patch",
+    "passed": true,
+    "subpatch_count": 5,
+    "target_file_count": 13,
+    "stages": [
+      "fval-verified",
+      "ival-verified",
+      "cvalue-verified",
+      "offsetmap-verified",
+      "model-verified",
+      "hptmap-verified"
+    ],
+    "companion_stages": [
+      "builtins-float-verified"
+    ],
+    "subpatches": {
+      "fval_v13": [
+        "plugins/eva/src/domains/cvalue/builtins_watchpoint.ml",
+        "src/kernel/services/abstract_interp/float_interval.ml",
+        "src/kernel/services/abstract_interp/fval.ml"
+      ],
+      "ival_cvalue_v13": [
+        "plugins/eva/src/values/cvalue_backward.ml",
+        "plugins/eva/src/values/cvalue_forward.ml",
+        "src/kernel/services/abstract_interp/cvalue.ml",
+        "src/kernel/services/abstract_interp/int_interval.ml",
+        "src/kernel/services/abstract_interp/int_val.ml",
+        "src/kernel/services/abstract_interp/ival.ml"
+      ],
+      "offsetmap_v13": [
+        "src/kernel/services/abstract_interp/offsetmap.ml"
+      ],
+      "model_lmap_v13": [
+        "src/kernel/services/abstract_interp/lmap.ml",
+        "src/kernel/services/abstract_interp/lmap_bitwise.ml"
+      ],
+      "hptmap_v13": [
+        "src/lib/utils/hptmap.ml"
+      ]
+    },
+    "vendored_files": [],
+    "banned_added_hits": [],
+    "core_hygiene": {
+      "Fval_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Builtins_float_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Ival_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Cvalue_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Offsetmap_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Model_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "Hptmap_core_rocq": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      }
+    },
+    "errors": []
+  },
+  "phase0_perf_and_parity": {
+    "shortcut_removal_perf_and_parity": {
+      "image": "framac-dropin-src:local",
+      "network": "none",
+      "command": "dev/test.sh -f -j 8",
+      "suites": [
+        "plugins/eva/tests/value",
+        "plugins/eva/tests/float",
+        "plugins/eva/tests/builtins",
+        "plugins/eva/tests/idct",
+        "tests/misc"
+      ],
+      "baseline_runs_s": [
+        30.322,
+        27.137
+      ],
+      "baseline_best_s": 27.137,
+      "patched_runs_s": [
+        28.204,
+        27.132
+      ],
+      "patched_best_s": 27.132,
+      "wall_ratio": 0.9998,
+      "threshold_ratio": 1.05,
+      "known_baseline_diff_lines": 132,
+      "new_diffs": 0,
+      "removed_shortcuts": 9,
+      "passed": true
+    }
+  },
+  "saveload_check": {
+    "passed": true,
+    "suite": "tests/saveload",
+    "total": 23,
+    "identical": 23,
+    "soundness_fix": 0,
+    "precision": 0,
+    "known_unattributed": 0,
+    "unexpected": 0
+  },
+  "benchmark_metadata": {
+    "passed": true,
+    "baseline_commit": "637f011b42",
+    "layer18_commit": "8513ac19b1",
+    "profile": "core-eva-rte",
+    "completed_pairs": 19,
+    "wall_ratio_median": 0.5364,
+    "wall_ratio_geomean": 0.5868,
+    "wall_ratio_max": 1.0331,
+    "rss_ratio_median": 1.0002,
+    "rss_ratio_max": 1.0066,
+    "minor_words_ratio_median": 1.0024,
+    "major_words_ratio_median": 1.0009
+  },
+  "fork_assessment": {
+    "passed": true,
+    "fork_branch": "wire/s1-abstract-interp-v13",
+    "fork_commit": "fa71451b08",
+    "upstream_ptests": {
+      "suites": 72,
+      "total_cases": 3317,
+      "identical_cases": 3045,
+      "classified_soundness_fixes": 129,
+      "classified_precision_diffs": 113,
+      "known_unattributed_diffs": 30,
+      "unexpected_diffs": 0
+    },
+    "note": "All 72 upstream ptests suites (3,317 cases) pass with 0 unexpected diffs; pre-existing Layer 17 commit 637f011b42 omitted timeout/regex check kinds in verified/tests/v6/check_v6_ksa.py.",
+    "ptests_unexpected_diffs": 0
+  },
+  "liveness_results": {
+    "wiring_audit_fixtures_passed": true,
+    "blocking_flags_on_promoted_ops": 0,
+    "ratchet_regressions": 0,
+    "stages_stale": [],
+    "repo_classes": {
+      "A1": 391,
+      "A2": 159,
+      "B": 252,
+      "C": 1408,
+      "D": 0,
+      "unmeasured": 140
+    },
+    "repo_class_a_total": 550,
+    "per_stage": {
+      "ival-verified": {
+        "A1": 4,
+        "A2": 0,
+        "B": 0,
+        "C": 29,
+        "D": 0,
+        "unmeasured": 1
+      },
+      "fval-verified": {
+        "A1": 42,
+        "A2": 0,
+        "B": 0,
+        "C": 10,
+        "D": 0,
+        "unmeasured": 3
+      },
+      "offsetmap-verified": {
+        "A1": 44,
+        "A2": 0,
+        "B": 0,
+        "C": 8,
+        "D": 0,
+        "unmeasured": 3
+      },
+      "cvalue-verified": {
+        "A1": 76,
+        "A2": 0,
+        "B": 0,
+        "C": 10,
+        "D": 0,
+        "unmeasured": 5
+      },
+      "model-verified": {
+        "A1": 51,
+        "A2": 0,
+        "B": 0,
+        "C": 6,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "hptmap-verified": {
+        "A1": 32,
+        "A2": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "unmeasured": 0
+      },
+      "builtins-float-verified": {
+        "A1": 12,
+        "A2": 0,
+        "B": 1,
+        "C": 19,
+        "D": 0,
+        "unmeasured": 1
+      }
+    }
+  }
+}

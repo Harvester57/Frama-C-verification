@@ -3532,6 +3532,37 @@ let bo_add_iset ops exact s v bo =
   | IItvTop -> bo_map (fun w -> ops.lo_join w v) bo
   | IItvList l -> bo_add_list ops exact l v bo
 
+(** val bo_add_iset_valid :
+    'a1 lat_ops -> bool -> base_validity -> int_intervals -> 'a1 -> 'a1
+    bit_offsetmap -> 'a1 bit_offsetmap or_bottom **)
+
+let bo_add_iset_valid ops exact val0 s v bo =
+  match val0 with
+  | VInvalid -> Bottom
+  | VEmpty -> Value bo
+  | VKnown (vlo, vhi) ->
+    let restricted =
+      if Zarith_shim.z_leb vlo vhi
+      then itv_narrow s (IItvList ((vlo, vhi) :: []))
+      else IItvBot
+    in
+    Value (bo_add_iset ops exact restricted v bo)
+  | VUnknown (vlo, _, vhi) ->
+    let restricted =
+      if Zarith_shim.z_leb vlo vhi
+      then itv_narrow s (IItvList ((vlo, vhi) :: []))
+      else IItvBot
+    in
+    Value (bo_add_iset ops exact restricted v bo)
+  | VVariable (weak, _, vhi) ->
+    let exact' = (&&) exact (negb weak) in
+    let restricted =
+      if Zarith_shim.z_leb Zarith_shim.z_zero vhi
+      then itv_narrow s (IItvList ((Zarith_shim.z_zero, vhi) :: []))
+      else IItvBot
+    in
+    Value (bo_add_iset ops exact' restricted v bo)
+
 (** val bo_join_aux :
     'a1 lat_ops -> 'a1 bit_offsetmap -> 'a1 bit_offsetmap -> 'a1 bit_offsetmap **)
 
@@ -6279,11 +6310,11 @@ let api_bo_find_iset =
   bo_find_iset
 
 (** val api_bo_add_iset :
-    'a1 lat_ops -> bool -> int_intervals -> 'a1 -> 'a1 bit_offsetmap -> 'a1
-    bit_offsetmap **)
+    'a1 lat_ops -> bool -> base_validity -> int_intervals -> 'a1 -> 'a1
+    bit_offsetmap -> 'a1 bit_offsetmap or_bottom **)
 
 let api_bo_add_iset =
-  bo_add_iset
+  bo_add_iset_valid
 
 (** val api_bo_join :
     'a1 lat_ops -> 'a1 bit_offsetmap -> 'a1 bit_offsetmap -> 'a1 bit_offsetmap **)

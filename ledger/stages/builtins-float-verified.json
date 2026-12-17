@@ -9,11 +9,12 @@
   "extracted_modules": [
    "Builtins_float_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 4,
   "layers": [
    "eva_tail_v10_patch",
    "kernel_patch",
-   "kernel_v11_patch"
+   "kernel_v11_patch",
+   "s1_abstract_interp_v13_patch"
   ]
  },
  "hook_tables": {
@@ -32,9 +33,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 0,
+    "A1": 12,
     "A2": 0,
-    "B": 13,
+    "B": 1,
     "C": 19,
     "D": 0,
     "unmeasured": 1
@@ -46,7 +47,7 @@
     {
      "directory": "src/verified_cores",
      "files_are_those_measured": true,
-     "functions": 122,
+     "functions": 124,
      "functions_called": 13,
      "instrumented": true,
      "library": "frama_c_verified_cores",
@@ -67,44 +68,44 @@
     },
     "api_acos": {
      "calls": {
-      "analysis_default": 8
+      "analysis_default": 12
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_add_watch": {
      "calls": {
       "analysis_default": 3
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_asin": {
      "calls": {
-      "analysis_default": 7
+      "analysis_default": 11
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_atan": {
      "calls": {
-      "analysis_default": 36
+      "analysis_default": 69
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_atan2": {
      "calls": {
       "analysis_default": 28,
-      "analysis_test_module": 12100
+      "analysis_test_module": 24200
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_aux_split": {
      "calls": {
@@ -142,20 +143,20 @@
     "api_cos": {
      "calls": {
       "analysis_default": 29,
-      "analysis_test_module": 110
+      "analysis_test_module": 220
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_exp": {
      "calls": {
-      "analysis_default": 10,
-      "analysis_test_module": 110
+      "analysis_default": 16,
+      "analysis_test_module": 330
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_exported_ops": {
      "class": "unmeasured",
@@ -180,11 +181,11 @@
     "api_fmod": {
      "calls": {
       "analysis_default": 35,
-      "analysis_test_module": 12100
+      "analysis_test_module": 24200
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_interval_contract": {
      "class": "C",
@@ -193,21 +194,21 @@
     },
     "api_log": {
      "calls": {
-      "analysis_default": 8,
-      "analysis_test_module": 110
+      "analysis_default": 10,
+      "analysis_test_module": 330
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_log10": {
      "calls": {
-      "analysis_default": 7,
-      "analysis_test_module": 110
+      "analysis_default": 9,
+      "analysis_test_module": 330
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_next_float": {
      "class": "C",
@@ -221,13 +222,13 @@
     },
     "api_pow": {
      "calls": {
-      "analysis_default": 959,
-      "analysis_test_module": 12100,
+      "analysis_default": 999,
+      "analysis_test_module": 24200,
       "analysis_verified_domain": 7
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_prev_float": {
      "class": "C",
@@ -247,11 +248,11 @@
     "api_sin": {
      "calls": {
       "analysis_default": 35,
-      "analysis_test_module": 110
+      "analysis_test_module": 220
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_split_v": {
      "class": "C",
@@ -330,7 +331,7 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 84,
+  "audited": 89,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
   "closed": 52,
@@ -339,8 +340,8 @@
   "layout": "counts",
   "path": "builtins-float-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": null,
-  "stdlib_reals_only": 32,
-  "theorems_reported": 84,
+  "stdlib_reals_only": 37,
+  "theorems_reported": 89,
   "unexpected": 0
  },
  "replay": {
@@ -352,15 +353,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-13"
+   "taken_on": "2026-12-17"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-17"
   }
  },
  "scope": {
@@ -421,10 +422,10 @@
   "admitted_count": 0,
   "closed_under_global_context_count": 52,
   "exported_operations_count": 35,
-  "lemma_count": 187,
+  "lemma_count": 188,
   "path": "builtins-float-verified/rocq/rocq_report.json",
-  "stdlib_reals_only_count": 32,
-  "theorem_count": 84
+  "stdlib_reals_only_count": 37,
+  "theorem_count": 89
  },
  "shims": [
   {
@@ -451,20 +452,20 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 187,
-   "Theorem": 84
+   "Lemma": 188,
+   "Theorem": 89
   },
   "ended_by": {
-   "Qed": 271
+   "Qed": 277
   },
   "files": 12,
-  "lines": 5649,
+  "lines": 5741,
   "no_quantifier_or_binder": 18,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 271
+  "total": 277
  }
 }

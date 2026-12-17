@@ -196,7 +196,7 @@ module type MODEL_CORE = sig
     val api_bo_find_itv : 'a1 M.lat_ops -> Zarith_shim.z -> Zarith_shim.z -> 'a1 M.bit_offsetmap -> 'a1 option
     val api_bo_join_all : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 option
     val api_bo_find_iset : 'a1 M.lat_ops -> M.int_intervals -> 'a1 M.bit_offsetmap -> 'a1 option
-    val api_bo_add_iset : 'a1 M.lat_ops -> bool -> M.int_intervals -> 'a1 -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap
+    val api_bo_add_iset : 'a1 M.lat_ops -> bool -> M.base_validity -> M.int_intervals -> 'a1 -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap M.or_bottom
     val api_bo_join : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap
     val api_bo_is_included : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap -> bool
     val api_bo_is_default : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> bool
@@ -430,6 +430,15 @@ let () =
   assert (Check.api_bo_is_same_value bops bo8 false);
   (match Check.api_bo_add_binding_ival bops (zi 200) true (M.VKnown (zi 0, zi 7))
            (M.IExtSet [zi 0]) (M.SValue (zi 8)) true bo8 with
+   | M.Value bo8' -> assert (Check.api_bo_is_same_value bops bo8' true)
+   | M.Bottom -> assert (1 = 0));
+  assert (Check.api_bo_add_iset bops true M.VInvalid (M.IItvList [(zi 0, zi 7)]) true bo8 = M.Bottom);
+  assert (Check.api_bo_add_iset bops true M.VEmpty (M.IItvList [(zi 0, zi 7)]) true bo8 = M.Value bo8);
+  (match Check.api_bo_add_iset bops true (M.VKnown (zi 0, zi 7)) (M.IItvList [(zi 0, zi 7)]) true bo8 with
+   | M.Value bo8' -> assert (Check.api_bo_is_same_value bops bo8' true)
+   | M.Bottom -> assert (1 = 0));
+  (match Check.api_bo_add_iset bops true (M.VVariable (true, zi 0, zi 7)) (M.IItvList [(zi 0, zi 7)]) false
+           (Check.api_bo_create (zi 8) true) with
    | M.Value bo8' -> assert (Check.api_bo_is_same_value bops bo8' true)
    | M.Bottom -> assert (1 = 0));
 

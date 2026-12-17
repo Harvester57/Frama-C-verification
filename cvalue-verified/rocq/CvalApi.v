@@ -73,13 +73,13 @@ Definition api_iv_backward_mult_int_left (right result : ival) : cval_or_bottom 
   iv_backward_mult_int_left sc_default right result.
 
 Definition api_iv_reinterpret_as_float (p : fprec) (iv : ival) : ival :=
-  iv_reinterpret_as_float p iv.
+  iv_reinterpret_as_float (fkind_of_fprec p) iv.
 Definition api_iv_reinterpret_as_int (signed : bool) (size : Z) (iv : ival) : ival :=
   iv_reinterpret_as_int sc_default signed size iv.
 Definition api_iv_cast_float_to_int (signed : bool) (size : Z) (iv : ival) : ival :=
   iv_cast_float_to_int sc_default signed size iv.
 Definition api_iv_cast_int_to_float (p : fprec) (iv : ival) : ival :=
-  iv_cast_int_to_float p iv.
+  iv_cast_int_to_float (fkind_of_fprec p) iv.
 Definition api_iv_cast_float_to_int_inverse (p : fprec) (iv : ival) : option ival :=
   iv_cast_float_to_int_inverse p iv.
 Definition api_iv_cast_int_to_float_inverse (p : fprec) (iv : ival) : option ival :=

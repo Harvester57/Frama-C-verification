@@ -121,6 +121,20 @@ let () =
    | M.FC_Alarm -> assert (1 = 0));
   print_endline "SMOKE contracts ok";
 
+  (* 7. 4-precision support: Single, Long_Double, Real on fmod / atan2 / exp / sqrt. *)
+  let rf_ld = Check.api_fmod M.Long_Double Float.rem (itv 1.0 5.0 false) (itv 2.0 3.0 false) in
+  assert (mem_f (Float.rem 5.0 3.0) rf_ld && mem_f (Float.rem 1.0 2.0) rf_ld);
+  let rf_real = Check.api_fmod M.Real Float.rem (itv 1.0 5.0 false) (itv 2.0 3.0 false) in
+  assert (mem_f (Float.rem 5.0 3.0) rf_real);
+  (match Check.api_sqrt M.Real (itv 2.0 2.0 false) with
+   | M.FItv (lo, hi, false) -> assert (lo < hi)
+   | _ -> assert (1 = 0));
+  let at_real = Check.api_atan2 M.Real Float.atan2 (itv 1.0 2.0 false) (itv 1.0 2.0 false) in
+  assert (mem_f (Float.atan2 1.5 1.5) at_real);
+  let ex_s = Check.api_exp M.Single Float.exp (itv 0.0 1.0 false) in
+  assert (mem_f (Float.exp 0.5) ex_s);
+  print_endline "SMOKE four_precisions ok";
+
   let n = Z.to_int Check.api_exported_ops in
   assert (n = __API_VALS__ - 1);
   Printf.printf "API_EXPORTED_OPS=%d\n" n;

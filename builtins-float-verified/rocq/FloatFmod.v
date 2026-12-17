@@ -190,21 +190,34 @@ Definition fmod_continuous (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < ema
   flt_is_finite prec emax e1 && flt_ltb prec emax (flt_pos_zero prec emax) b2 &&
   flt_eqb prec emax f1 f2 && flt_leb prec emax f1 (fmod_max_i prec emax Hprec Hmax).
 
-(** [positive_fmod] (float_interval.ml:951-965). *)
-Definition positive_fmod (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
-  (fm : bin_fn prec emax) (b1 e1 b2 e2 : flt prec emax) : flt prec emax * flt prec emax :=
+(** [positive_fmod] (float_interval.ml:951-965), parameterized by
+    [exact = F.is_exact prec].  When [exact = false] ([Long_Double] / [Real]),
+    [is_fmod_continuous] returns [false] and [F.prev_float prec e2] is [e2]. *)
+Definition positive_fmod_gen (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
+  (exact : bool) (fm : bin_fn prec emax) (b1 e1 b2 e2 : flt prec emax)
+  : flt prec emax * flt prec emax :=
   if flt_eqb prec emax b1 e1 && flt_eqb prec emax b2 e2 then (fm b1 b2, fm b1 b2)
   else if flt_lt_ieee prec emax e1 b2 then (b1, e1)
-  else if fmod_continuous prec emax Hprec Hmax b1 e1 b2 e2 then (fm b1 e2, fm e1 b2)
-  else (flt_pos_zero prec emax, flt_min prec emax e1 (flt_prev prec emax Hprec Hmax e2)).
+  else if exact && fmod_continuous prec emax Hprec Hmax b1 e1 b2 e2 then (fm b1 e2, fm e1 b2)
+  else (flt_pos_zero prec emax,
+        flt_min prec emax e1 (if exact then flt_prev prec emax Hprec Hmax e2 else e2)).
+
+Definition positive_fmod (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
+  (fm : bin_fn prec emax) (b1 e1 b2 e2 : flt prec emax) : flt prec emax * flt prec emax :=
+  positive_fmod_gen prec emax Hprec Hmax true fm b1 e1 b2 e2.
+
+Definition fmod_part_gen (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
+  (exact : bool) (fm : bin_fn prec emax) (n : bool) (b e b2 e2 : flt prec emax) : fval prec emax :=
+  let '(lo, hi) := positive_fmod_gen prec emax Hprec Hmax exact fm b e b2 e2 in
+  mk_itv prec emax n lo hi.
 
 Definition fmod_part (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
   (fm : bin_fn prec emax) (n : bool) (b e b2 e2 : flt prec emax) : fval prec emax :=
-  let '(lo, hi) := positive_fmod prec emax Hprec Hmax fm b e b2 e2 in mk_itv prec emax n lo hi.
+  fmod_part_gen prec emax Hprec Hmax true fm n b e b2 e2.
 
-(** [fmod] (float_interval.ml:967-987). *)
-Definition fmod (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
-  (fm : bin_fn prec emax) (x y : fval prec emax) : fval prec emax :=
+(** [fmod] (float_interval.ml:967-987), parameterized by [exact]. *)
+Definition fmod_gen (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
+  (exact : bool) (fm : bin_fn prec emax) (x y : fval prec emax) : fval prec emax :=
   match x, FvalArith.abs prec emax y with
   | FItv b1 e1 n1, FItv b2 e2 n2 =>
       if (flt_eqb prec emax b1 e1 && flt_is_inf prec emax b1)
@@ -216,16 +229,21 @@ Definition fmod (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
         let '(neg, pos) := split_by_sign prec emax b1 e1 in
         let neg_r := match neg with
                      | Some (b, e) => Some (FvalArith.neg prec emax
-                                       (fmod_part prec emax Hprec Hmax fm n (flt_neg prec emax e) (flt_neg prec emax b) b2 e2))
+                                       (fmod_part_gen prec emax Hprec Hmax exact fm n
+                                         (flt_neg prec emax e) (flt_neg prec emax b) b2 e2))
                      | None => None
                      end in
         let pos_r := match pos with
-                     | Some (b, e) => Some (fmod_part prec emax Hprec Hmax fm n b e b2 e2)
+                     | Some (b, e) => Some (fmod_part_gen prec emax Hprec Hmax exact fm n b e b2 e2)
                      | None => None
                      end in
         match join_opt prec emax neg_r pos_r with Some v => v | None => FvalSpec.top prec emax end
   | _, _ => FNaN
   end.
+
+Definition fmod (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
+  (fm : bin_fn prec emax) (x y : fval prec emax) : fval prec emax :=
+  fmod_gen prec emax Hprec Hmax true fm x y.
 
 (** C99 facts on the libm [fmod] (7.12.10.1, F.10.7.1). *)
 Definition fmod_nan_spec {prec emax : Z} (fm : bin_fn prec emax) : Prop :=
@@ -336,15 +354,15 @@ Proof.
   assert (Z.pow 2 (prec - 2) <= Z.pow 2 prec) by (apply Z.pow_le_mono_r; lia). lia.
 Qed.
 
-Theorem positive_fmod_sound : forall prec emax Hp Hm (fm : bin_fn prec emax) n b1 e1 b2 e2 x y,
+Theorem positive_fmod_gen_sound : forall prec emax Hp Hm exact (fm : bin_fn prec emax) n b1 e1 b2 e2 x y,
   fmod_nan_spec fm -> fmod_bound_spec fm -> fmod_small_spec fm -> fmod_exact_spec fm ->
   flt_le (flt_pos_zero prec emax) b1 -> flt_le b1 x -> flt_le x e1 ->
   flt_le (flt_pos_zero prec emax) b2 -> flt_le b2 y -> flt_le y e2 ->
   (flt_is_inf prec emax x = true -> n = true) -> (is_zero_flt prec emax y = true -> n = true) ->
-  gamma (fmod_part prec emax Hp Hm fm n b1 e1 b2 e2) (fm x y).
+  gamma (fmod_part_gen prec emax Hp Hm exact fm n b1 e1 b2 e2) (fm x y).
 Proof.
-  intros prec emax Hp Hm fm n b1 e1 b2 e2 x y FN FB FS FE H0b Hbx Hxe H0c Hcy Hye Ninf Nzero.
-  unfold fmod_part.
+  intros prec emax Hp Hm exact fm n b1 e1 b2 e2 x y FN FB FS FE H0b Hbx Hxe H0c Hcy Hye Ninf Nzero.
+  unfold fmod_part_gen.
   assert (Hb0x : flt_le (flt_pos_zero prec emax) x) by exact (flt_le_trans prec emax _ _ _ Hp Hm H0b Hbx).
   assert (Hc0y : flt_le (flt_pos_zero prec emax) y) by exact (flt_le_trans prec emax _ _ _ Hp Hm H0c Hcy).
   pose proof (flt_le_ranks prec emax _ _ Hp Hm Hbx) as [Nb1 [Nx _]].
@@ -355,7 +373,7 @@ Proof.
   { assert (Hr : flt_is_nan prec emax (fm x y) = true).
     { apply FN. apply orb_true_iff in Bad. destruct Bad as [B | B]; [right; right; left | right; right; right]; exact B. }
     assert (Hn : n = true) by (apply orb_true_iff in Bad; destruct Bad; auto).
-    destruct (positive_fmod prec emax Hp Hm fm b1 e1 b2 e2) as [lo hi].
+    destruct (positive_fmod_gen prec emax Hp Hm exact fm b1 e1 b2 e2) as [lo hi].
     apply mk_itv_sound; [exact Hp | exact Hm |]. rewrite Hr. exact Hn. }
   apply orb_false_iff in Bad as [Ix Zy].
   assert (Fx : flt_is_finite prec emax x = true) by (apply flt_is_finite_spec; split; assumption).
@@ -367,7 +385,7 @@ Proof.
   assert (Fin : forall lo hi, flt_le lo (fm x y) -> flt_le (fm x y) hi -> gamma (mk_itv prec emax n lo hi) (fm x y)).
   { intros lo hi L U. apply mk_itv_sound; [exact Hp | exact Hm |].
     rewrite (flt_le_nan_r _ _ _ _ L). split; assumption. }
-  unfold positive_fmod.
+  unfold positive_fmod_gen.
   destruct (flt_eqb prec emax b1 e1 && flt_eqb prec emax b2 e2) eqn:S.
   { apply andb_true_iff in S as [S1 S2].
     apply (flt_eqb_eq prec emax _ _ Hp Hm) in S1. apply (flt_eqb_eq prec emax _ _ Hp Hm) in S2. subst e1 e2.
@@ -382,6 +400,11 @@ Proof.
       apply (flt_lt_rank prec emax _ _ Hp Hm). repeat split; try assumption; lia. }
     assert (E : fm x y = x) by exact (FS x y Fx Ny ltac:(rewrite Ax, Ay; exact Lt)).
     cbv beta iota zeta; apply Fin; rewrite E; assumption. }
+  destruct exact; cbn [andb].
+  2: { cbv beta iota zeta; apply Fin; [exact Bl |].
+       apply flt_le_min; [exact Hp | exact Hm | eapply flt_le_trans; eassumption |].
+       apply flt_lt_le_weak; [exact Hp | exact Hm |].
+       eapply flt_lt_le_trans; [exact Hp | exact Hm | exact Blt | exact Hye]. }
   destruct (fmod_continuous prec emax Hp Hm b1 e1 b2 e2) eqn:C.
   2: { cbv beta iota zeta; apply Fin; [exact Bl |]. apply flt_le_min; [exact Hp | exact Hm | eapply flt_le_trans; eassumption |].
        apply flt_prev_adjacent. eapply flt_lt_le_trans; [exact Hp | exact Hm | exact Blt | exact Hye]. }
@@ -517,10 +540,27 @@ Proof.
       assert (IZR q * B2R b2 <= IZR q * B2R y)%R by (apply Rmult_le_compat_l; lra). lra.
 Qed.
 
+Theorem positive_fmod_sound : forall prec emax Hp Hm (fm : bin_fn prec emax) n b1 e1 b2 e2 x y,
+  fmod_nan_spec fm -> fmod_bound_spec fm -> fmod_small_spec fm -> fmod_exact_spec fm ->
+  flt_le (flt_pos_zero prec emax) b1 -> flt_le b1 x -> flt_le x e1 ->
+  flt_le (flt_pos_zero prec emax) b2 -> flt_le b2 y -> flt_le y e2 ->
+  (flt_is_inf prec emax x = true -> n = true) -> (is_zero_flt prec emax y = true -> n = true) ->
+  gamma (fmod_part prec emax Hp Hm fm n b1 e1 b2 e2) (fm x y).
+Proof.
+  intros. apply positive_fmod_gen_sound; assumption.
+Qed.
+
+Lemma fmod_part_gen_wf : forall prec emax Hp Hm exact (fm : bin_fn prec emax) n b e b2 e2,
+  wf (fmod_part_gen prec emax Hp Hm exact fm n b e b2 e2).
+Proof.
+  intros. unfold fmod_part_gen. destruct (positive_fmod_gen prec emax Hp Hm exact fm b e b2 e2).
+  apply mk_itv_wf; assumption.
+Qed.
+
 Lemma fmod_part_wf : forall prec emax Hp Hm (fm : bin_fn prec emax) n b e b2 e2,
   wf (fmod_part prec emax Hp Hm fm n b e b2 e2).
 Proof.
-  intros. unfold fmod_part. destruct (positive_fmod prec emax Hp Hm fm b e b2 e2). apply mk_itv_wf; assumption.
+  intros. apply fmod_part_gen_wf.
 Qed.
 
 Lemma abs_lo_nonneg : forall prec emax (v : fval prec emax) b2 e2 n2,
@@ -560,32 +600,38 @@ Proof.
   apply join_sound_r; assumption.
 Qed.
 
-Theorem fmod_wf : forall prec emax Hp Hm (fm : bin_fn prec emax) x y,
-  wf (fmod prec emax Hp Hm fm x y).
+Theorem fmod_gen_wf : forall prec emax Hp Hm exact (fm : bin_fn prec emax) x y,
+  wf (fmod_gen prec emax Hp Hm exact fm x y).
 Proof.
-  intros prec emax Hp Hm fm x y. unfold fmod.
+  intros prec emax Hp Hm exact fm x y. unfold fmod_gen.
   destruct x as [| b1 e1 n1]; [exact I |].
   destruct (FvalArith.abs prec emax y) as [| b2 e2 n2]; [exact I |].
   destruct (_ || _); [exact I |]. cbv zeta.
   destruct (split_by_sign prec emax b1 e1) as [[[nb ne] |] [[pb pe] |]]; cbn [join_opt].
-  - apply join_wf; [exact Hp | exact Hm | apply neg_wf; [exact Hp | exact Hm | apply fmod_part_wf] | apply fmod_part_wf].
-  - apply neg_wf; [exact Hp | exact Hm | apply fmod_part_wf].
-  - apply fmod_part_wf.
+  - apply join_wf; [exact Hp | exact Hm | apply neg_wf; [exact Hp | exact Hm | apply fmod_part_gen_wf] | apply fmod_part_gen_wf].
+  - apply neg_wf; [exact Hp | exact Hm | apply fmod_part_gen_wf].
+  - apply fmod_part_gen_wf.
   - apply top_wf; assumption.
 Qed.
 
-Theorem fmod_sound : forall prec emax Hp Hm (fm : bin_fn prec emax) x y a c0,
+Theorem fmod_wf : forall prec emax Hp Hm (fm : bin_fn prec emax) x y,
+  wf (fmod prec emax Hp Hm fm x y).
+Proof.
+  intros. apply fmod_gen_wf.
+Qed.
+
+Theorem fmod_gen_sound : forall prec emax Hp Hm exact (fm : bin_fn prec emax) x y a c0,
   fmod_nan_spec fm -> fmod_abs_spec fm -> fmod_bound_spec fm ->
   fmod_neg_spec fm -> fmod_small_spec fm -> fmod_exact_spec fm ->
   wf x -> wf y -> gamma x a -> gamma y c0 ->
-  gamma (fmod prec emax Hp Hm fm x y) (fm a c0).
+  gamma (fmod_gen prec emax Hp Hm exact fm x y) (fm a c0).
 Proof.
-  intros prec emax Hp Hm fm x y a c0 FN FA FB FNg FS FE Hwx Hwy Ha Hc0.
+  intros prec emax Hp Hm exact fm x y a c0 FN FA FB FNg FS FE Hwx Hwy Ha Hc0.
   rewrite <- (FA a c0).
   set (c := flt_abs prec emax c0).
   assert (Hc : gamma (FvalArith.abs prec emax y) c) by (apply abs_sound; assumption).
   pose proof (abs_lo_nonneg prec emax y) as Hlo.
-  unfold fmod.
+  unfold fmod_gen.
   destruct x as [| b1 e1 n1]; [apply FN; left; exact Ha |].
   destruct (FvalArith.abs prec emax y) as [| b2 e2 n2] eqn:Hay; [apply FN; right; left; exact Hc |].
   specialize (Hlo b2 e2 n2 Hp Hm Hwy eq_refl).
@@ -637,28 +683,28 @@ Proof.
     destruct (flt_sign prec emax a) eqn:Sa.
     - destruct (FB a c Fa Nc Zc) as [_ [L _]]; [exact Sa |]. rewrite (flt_le_nan_r _ _ _ _ L) in R. discriminate.
     - destruct (FB a c Fa Nc Zc) as [[L _] _]; [exact Sa |]. rewrite (flt_le_nan_r _ _ _ _ L) in R. discriminate. }
-  assert (Wn : forall b e, owf (Some (FvalArith.neg prec emax (fmod_part prec emax Hp Hm fm n b e b2 e2))))
-    by (intros; apply neg_wf; [exact Hp | exact Hm | apply fmod_part_wf]).
-  assert (Wp : forall b e, owf (Some (fmod_part prec emax Hp Hm fm n b e b2 e2))) by (intros; apply fmod_part_wf).
+  assert (Wn : forall b e, owf (Some (FvalArith.neg prec emax (fmod_part_gen prec emax Hp Hm exact fm n b e b2 e2))))
+    by (intros; apply neg_wf; [exact Hp | exact Hm | apply fmod_part_gen_wf]).
+  assert (Wp : forall b e, owf (Some (fmod_part_gen prec emax Hp Hm exact fm n b e b2 e2))) by (intros; apply fmod_part_gen_wf).
   (* Soundness of each part for a non-NaN base of the right sign. *)
   assert (PosP : forall a' pb pe, (flt_is_nan prec emax (fm a' c) = true -> n = true) ->
                    flt_le (flt_pos_zero prec emax) pb -> flt_le pb a' -> flt_le a' pe ->
-                   gamma (fmod_part prec emax Hp Hm fm n pb pe b2 e2) (fm a' c)).
+                   gamma (fmod_part_gen prec emax Hp Hm exact fm n pb pe b2 e2) (fm a' c)).
   { intros a' pb pe Nf H0 H1 H2.
     destruct (flt_is_nan prec emax c) eqn:Nc.
     { assert (R : flt_is_nan prec emax (fm a' c) = true) by (apply FN; right; left; exact Nc).
-      unfold fmod_part. destruct (positive_fmod prec emax Hp Hm fm pb pe b2 e2).
+      unfold fmod_part_gen. destruct (positive_fmod_gen prec emax Hp Hm exact fm pb pe b2 e2).
       apply mk_itv_sound; [exact Hp | exact Hm |]. rewrite R. apply Nf. exact R. }
     unfold gamma in Hc. rewrite Nc in Hc. destruct Hc as [Lc Uc].
-    apply positive_fmod_sound; try assumption.
+    apply positive_fmod_gen_sound; try assumption.
     - intro I. apply Nf. apply FN. right; right; left. exact I.
     - intro Z. apply Nf. apply FN. right; right; right. exact Z. }
   assert (NegP : forall nb ne, flt_le nb a -> flt_le a ne -> flt_le ne (flt_neg_zero prec emax) ->
-                   gamma (FvalArith.neg prec emax (fmod_part prec emax Hp Hm fm n
+                   gamma (FvalArith.neg prec emax (fmod_part_gen prec emax Hp Hm exact fm n
                             (flt_neg prec emax ne) (flt_neg prec emax nb) b2 e2)) (fm a c)).
   { intros nb ne H1 H2 H3.
     rewrite <- (flt_neg_invol prec emax (fm a c)), <- FNg.
-    apply neg_sound; [exact Hp | exact Hm | apply fmod_part_wf |].
+    apply neg_sound; [exact Hp | exact Hm | apply fmod_part_gen_wf |].
     apply PosP.
     - intro R. apply Nflag. rewrite FNg, flt_neg_is_nan in R. exact R.
     - replace (flt_pos_zero prec emax) with (flt_neg prec emax (flt_neg_zero prec emax)) by reflexivity.
@@ -668,8 +714,8 @@ Proof.
   destruct (flt_is_nan prec emax a) eqn:Na.
   { (* NaN base: every part carries the flag. *)
     assert (R : flt_is_nan prec emax (fm a c) = true) by (apply FN; left; exact Na).
-    assert (P : forall b e, gamma (fmod_part prec emax Hp Hm fm n b e b2 e2) (fm a c)).
-    { intros b e. unfold fmod_part. destruct (positive_fmod prec emax Hp Hm fm b e b2 e2).
+    assert (P : forall b e, gamma (fmod_part_gen prec emax Hp Hm exact fm n b e b2 e2) (fm a c)).
+    { intros b e. unfold fmod_part_gen. destruct (positive_fmod_gen prec emax Hp Hm exact fm b e b2 e2).
       apply mk_itv_sound; [exact Hp | exact Hm |]. rewrite R. apply Nflag. exact R. }
     destruct (split_by_sign prec emax b1 e1) as [[[nb ne] |] [[pb pe] |]].
     - apply join_opt_gamma_l; try assumption; [apply Wn | apply Wp | apply neg_keeps_nan; [exact R | apply P]].
@@ -698,4 +744,13 @@ Proof.
   - apply join_opt_gamma_r; try assumption; [apply Wn | apply Wp |].
     apply PosP; [exact Nflag | apply flt_le_refl; [exact Hp | exact Hm | reflexivity] |
                  apply LE; try assumption; try reflexivity; rewrite rank_pos_zero; lia | exact Ua].
+Qed.
+
+Theorem fmod_sound : forall prec emax Hp Hm (fm : bin_fn prec emax) x y a c0,
+  fmod_nan_spec fm -> fmod_abs_spec fm -> fmod_bound_spec fm ->
+  fmod_neg_spec fm -> fmod_small_spec fm -> fmod_exact_spec fm ->
+  wf x -> wf y -> gamma x a -> gamma y c0 ->
+  gamma (fmod prec emax Hp Hm fm x y) (fm a c0).
+Proof.
+  intros. apply fmod_gen_sound; assumption.
 Qed.
