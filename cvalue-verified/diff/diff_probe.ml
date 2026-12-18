@@ -1901,6 +1901,7 @@ let run () =
     | _ -> failwith "C99_ORACLE_FILE environment variable not set"
   in
   let out_file = Option.value ~default:"" (Sys.getenv_opt "DIFF_OUT") in
+  Frama_c_kernel.Ast.compute ();
   let ctx = make_base_ctx () in
   run_all_106_ops ctx seed random_cases;
   let bugs = run_known_bugs () in

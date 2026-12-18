@@ -114,12 +114,9 @@ CMX_LIST+=("${BUILD_DIR}/diff_probe.cmx")
 ocamlfind ocamlopt -package frama-c.kernel,frama-c-eva.core,zarith,unix -shared \
   "${CMX_LIST[@]}" "${BUILD_DIR}/float_shim_stubs.o" -cclib -lm -o "${BUILD_DIR}/diff_probe.cmxs"
 
-# 6. Minimal C file to initialize CIL machdep cleanly for Eva Cvalue_forward/backward
-printf 'int cvalue_diff_dummy(void) { return 0; }\n' > "${BUILD_DIR}/dummy.c"
-
 echo "[diff] Running differential probe inside Frama-C ($(frama-c -version))..."
 mkdir -p "$(dirname "${OUT_FILE}")"
-frama-c -load-module "${BUILD_DIR}/diff_probe.cmxs" "${BUILD_DIR}/dummy.c"
+frama-c -load-module "${BUILD_DIR}/diff_probe.cmxs"
 echo "[diff] Report written to ${OUT_FILE}"
 # The defect rows once more, in the names of the defect ledger (ledger_defects.py).
 python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2

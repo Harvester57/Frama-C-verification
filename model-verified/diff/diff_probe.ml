@@ -4152,6 +4152,7 @@ let sum_prec () =
 
 let run () =
   let t0 = Unix.gettimeofday () in
+  K.Ast.compute ();
   build_universe ();
   let ctx = uctx () in
   let all_bugs = known_bugs ctx in

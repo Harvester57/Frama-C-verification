@@ -1,0 +1,101 @@
+{
+  "comment": "Live Frama-C reproducer, control, and concrete C execution for CLI-reachable Fval_core defect #4 (bug_fval_backward_cast). Defects bug_fval_backward_add and bug_fval_backward_sub are OCaml Fval API-only (reproduced by diff/diff_probe.ml).",
+  "defects": [
+    {
+      "id": "bug_fval_backward_cast",
+      "github_issue": 4,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-warn-special-float",
+            "none",
+            "repro_fval01_backward_cast.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "reached_neg IN {0}"
+            },
+            {
+              "kind": "contains",
+              "text": "reached_pos IN {0}"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-warn-special-float",
+            "none",
+            "ctl_fval01_backward_cast_finite.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "reached_neg IN {0; 1}"
+            },
+            {
+              "kind": "contains",
+              "text": "reached_pos IN {0; 1}"
+            },
+            {
+              "kind": "contains",
+              "text": "[ - ] Check"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_fval01_backward_cast.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "stdout_eq",
+              "text": "reached_neg=1 reached_pos=1\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_fval_backward_add",
+      "summary": "OCaml Fval.backward_add API-only (reproduced by diff/diff_probe.ml; Eva narrows result with forward sum before calling backward_add)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    },
+    {
+      "id": "bug_fval_backward_sub",
+      "summary": "OCaml Fval.backward_sub API-only (reproduced by diff/diff_probe.ml; Eva narrows result with forward difference before calling backward_sub)",
+      "reproducers": [],
+      "controls": [],
+      "exec": []
+    }
+  ]
+}
