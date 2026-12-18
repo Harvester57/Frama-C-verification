@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 136.208,
+  "build_time_seconds": 215.491,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -12,8 +12,8 @@
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
   "exported_operations_count": 165,
-  "assumptions_checked": 669,
-  "closed_under_global_context_count": 576,
+  "assumptions_checked": 670,
+  "closed_under_global_context_count": 577,
   "stdlib_reals_only_count": 93,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -22,13 +22,13 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 669,
+  "theorem_count": 670,
   "lemma_count": 323,
-  "total_proved_statements": 992,
+  "total_proved_statements": 993,
   "theorems_by_file": {
     "CvalTypes.v": 0,
     "IntSet.v": 35,
-    "IvalUnified.v": 98,
+    "IvalUnified.v": 99,
     "CvalSpec.v": 55,
     "CvalLattice.v": 22,
     "CvalPointerArith.v": 42,
@@ -65,11 +65,11 @@
     "Extract.v": 0,
     "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 26831,
+  "rocq_loc_total": 26840,
   "rocq_loc_by_file": {
     "CvalTypes.v": 407,
     "IntSet.v": 856,
-    "IvalUnified.v": 3897,
+    "IvalUnified.v": 3905,
     "CvalSpec.v": 1655,
     "CvalLattice.v": 1647,
     "CvalPointerArith.v": 1307,
@@ -83,7 +83,7 @@
     "CvalExt.v": 2166,
     "CvalApiExt.v": 632,
     "NegativeWitnesses.v": 831,
-    "Extract.v": 1030,
+    "Extract.v": 1031,
     "ExtractDiff.v": 424
   },
   "ocaml_loc": {

@@ -782,3 +782,9 @@ Proof.
     | apply FvalLattice.widen_sound | apply FvalLattice.widen_sound];
     assumption.
 Qed.
+
+Theorem api_subdivide_inexact_sound : forall p v,
+  is_exact_prec p = false -> subdivide p v = None.
+Proof.
+  intros p v Hin. unfold subdivide. rewrite Hin. reflexivity.
+Qed.

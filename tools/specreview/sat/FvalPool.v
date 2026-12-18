@@ -7,9 +7,11 @@
     limits (smallest subnormal, largest subnormal, smallest normal, largest finite), and is put in the
     canonical form of the format; a float the format cannot represent exactly is left out. The harness
     runs the formats [Single] (24, 128) and [Double] (53, 1024), which come first among the integers;
-    the other integers are the anchors that are integers. The CompCert machine integers ([Int], [Int64]) of
-    the conversions are those integers taken modulo their width, and the comparisons are the six of
-    [Integers.comparison]. *)
+    [pool_fprec] covers all four Frama-C precisions ([Single], [Double], [Long_Double], [Real]), and
+    [pool_mode] covers the five IEEE-754 rounding modes ([mode_NE], [mode_ZR], [mode_DN], [mode_UP],
+    [mode_NA]) used by the outward-rounded soundness theorems. The other integers are the anchors that
+    are integers. The CompCert machine integers ([Int], [Int64]) of the conversions are those integers
+    taken modulo their width, and the comparisons are the six of [Integers.comparison]. *)
 
 From Stdlib Require Import ZArith List Bool.
 From Flocq Require Import Core.Core IEEE754.BinarySingleNaN.
@@ -128,7 +130,10 @@ Definition binary_of (prec emax : Z) (x : flt prec emax) : list (Binary.binary_f
 #[export] Instance pool_comparison_fval : Pool Integers.comparison :=
   {| pool := [Integers.Ceq; Integers.Cne; Integers.Clt; Integers.Cle; Integers.Cgt; Integers.Cge] |}.
 
-#[export] Instance pool_fprec : Pool fprec := {| pool := [Single; Double] |}.
+#[export] Instance pool_fprec : Pool fprec := {| pool := [Single; Double; Long_Double; Real] |}.
+
+#[export] Instance pool_mode : Pool mode :=
+  {| pool := [mode_NE; mode_ZR; mode_DN; mode_UP; mode_NA] |}.
 
 #[export] Instance pool_or_bottom (A : Type) {HA : Pool A} : Pool (or_bottom A) :=
   {| pool := Bottom :: map Value (pool A) |}.

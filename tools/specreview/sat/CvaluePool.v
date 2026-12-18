@@ -155,6 +155,11 @@ Definition cvp_base_sets : list base_set := [BSFin [1]; BSTop; BSFin [1; 2]].
 (** [c_ik_i32] and [c_ik_u8], diff_probe.ml:1704-1705. *)
 #[export] Instance pool_cv_ikind : Pool ikind := {| pool := [mk_ikind 32 true; mk_ikind 8 false] |}.
 
+(** Extended float precision kinds (CvalTypes.v:395-399), read by
+    [iv_reinterpret_as_float_inexact_sound] and [iv_cast_int_to_float_sound_inexact]. *)
+#[export] Instance pool_cv_fkind_ext : Pool fkind_ext :=
+  {| pool := [FKSingle; FKDouble; FKLongDouble; FKReal] |}.
+
 (** The operators of [api_forward_binop_int] (diff_probe.ml:1787) and [api_forward_binop_float]
     (:1794), a comparison second (for a premise [binop_to_crel op = Some r]). *)
 #[export] Instance pool_cv_binop : Pool binop :=

@@ -246,6 +246,7 @@ Print Assumptions FvalApi.api_prev_float_frama_finite_lt.
 Print Assumptions FvalApi.api_next_float_frama_inexact_id.
 Print Assumptions FvalApi.api_prev_float_frama_inexact_id.
 Print Assumptions FvalApi.api_widen_hints_sound.
+Print Assumptions FvalApi.api_subdivide_inexact_sound.
 
 (* FvalCompCertBridge (48 upstream CompCert 3.18 bridge theorems: 18 discrete, 30 Flocq-backed) *)
 Print Assumptions FvalCompCertBridge.compcert_float_neg_sound.
