@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline cross-project GBDT and regularized linear baseline trainer with
-deterministic static OCaml code generation for ``heuristic_model.ml``.
+cost-penalized threshold calibration, joint domain-conditioned partitioning
+heads, and deterministic static OCaml code generation for ``heuristic_model.ml``.
 
 Uses Python 3 standard library only (zero internet or third-party runtime
 dependencies) so training and model emission run identically in air-gapped
@@ -19,11 +20,63 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from domain_heuristics import (
-    CANDIDATE_DOMAINS,
-    CIL_FUNCTION_FEATURE_NAMES,
-    load_training_dataset,
+from domain_heuristics import CANDIDATE_DOMAINS
+
+CIL_FUNCTION_FEATURE_NAMES_V1: tuple[str, ...] = (
+    "stmt_count",
+    "cyclomatic_complexity",
+    "loop_count",
+    "max_loop_nesting_depth",
+    "array_subscripts_1d",
+    "array_subscripts_multid",
+    "struct_union_copies",
+    "ptr_arith_count",
+    "ptr_deref_count",
+    "ptr_density",
+    "affine_iv_candidates",
+    "bitwise_op_count",
+    "bitwise_density",
+    "float_op_count",
+    "global_read_count",
+    "global_write_count",
+    "callgraph_fan_in",
+    "callgraph_fan_out",
+    "is_recursive",
+    "has_indirect_call",
+    "scalar_eq_assign_count",
+    "relational_cond_count",
+    "signed_int_op_count",
+    "const_bounded_loops",
 )
+
+CIL_FUNCTION_FEATURE_NAMES_V2: tuple[str, ...] = (
+    *CIL_FUNCTION_FEATURE_NAMES_V1,
+    "max_loop_stmt_count",
+    "max_loop_inner_branches",
+    "unbounded_loop_count",
+    "branch_count",
+    "post_merge_deref_branches",
+    "callgraph_depth_from_entry",
+    "callgraph_transitive_callees",
+    "estimated_cost_score",
+)
+
+PARTITIONING_BUCKET_VALUES: tuple[int, ...] = (0, 8, 16, 32)
+
+# Exact order matching OCaml Heuristic_model.all_domains:
+# [ Sign; Equality; Symbolic_locs; Taint; Octagon; Gauges; Bitwise; Multidim ]
+JOINT_DOMAIN_CONDITION_ORDER: tuple[str, ...] = (
+    "sign",
+    "equality",
+    "symbolic-locs",
+    "taint",
+    "octagon",
+    "gauges",
+    "bitwise",
+    "multidim",
+)
+
+JOINT_FEATURE_DIM: int = len(CIL_FUNCTION_FEATURE_NAMES_V2) + len(JOINT_DOMAIN_CONDITION_ORDER)
 
 OCAML_DOMAIN_CONSTRUCTOR: dict[str, str] = {
     "sign": "Sign",
@@ -50,6 +103,55 @@ OCAML_PRIORITY_ORDER: tuple[str, ...] = (
 BEGIN_MARKER = "(* BEGIN GENERATED TIER1 GBDT MODEL *)"
 END_MARKER = "(* END GENERATED TIER1 GBDT MODEL *)"
 
+# Tightened Phase 2 precision-weighted threshold calibration defaults.
+# All beta <= 0.7 to prevent high-FP blowups (such as Phase 1 gauges=0.29 /
+# equality=0.19 causing oscs_miniz timeout and oscs_microstrain slowdown).
+DEFAULT_DOMAIN_FPR_CAPS: dict[str, float] = {
+    "sign": 0.03,
+    "equality": 0.015,
+    "symbolic-locs": 0.025,
+    "taint": 0.01,
+    "octagon": 0.02,
+    "gauges": 0.015,
+    "bitwise": 0.03,
+    "multidim": 0.01,
+}
+
+DEFAULT_DOMAIN_FBETA: dict[str, float] = {
+    "sign": 0.7,
+    "equality": 0.55,
+    "symbolic-locs": 0.65,
+    "taint": 0.5,
+    "octagon": 0.6,
+    "gauges": 0.55,
+    "bitwise": 0.7,
+    "multidim": 0.5,
+}
+
+DEFAULT_DOMAIN_MIN_THRESHOLD: dict[str, float] = {
+    "sign": 0.35,
+    "equality": 0.40,
+    "symbolic-locs": 0.35,
+    "taint": 0.50,
+    "octagon": 0.40,
+    "gauges": 0.45,
+    "bitwise": 0.35,
+    "multidim": 0.45,
+}
+
+DOMAIN_FP_COST_MULTIPLIER: dict[str, float] = {
+    "sign": 1.0,
+    "equality": 1.6,
+    "symbolic-locs": 1.2,
+    "taint": 1.2,
+    "octagon": 1.8,
+    "gauges": 2.0,
+    "bitwise": 1.0,
+    "multidim": 2.5,
+}
+
+_FEAT_IDX: dict[str, int] = {name: i for i, name in enumerate(CIL_FUNCTION_FEATURE_NAMES_V2)}
+
 
 def _sigmoid(x: float) -> float:
     if x >= 35.0:
@@ -63,21 +165,306 @@ def _clamp(x: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, x))
 
 
+def compute_estimated_cost_score(
+    stmt_count: float,
+    max_loop_nesting_depth: float,
+    loop_count: float,
+    cyclomatic_complexity: float,
+) -> float:
+    """Deterministic static complexity/cost proxy matching ``cil_features.ml``."""
+    return stmt_count * (1.0 + 0.5 * max_loop_nesting_depth) + 10.0 * loop_count + 2.0 * cyclomatic_complexity
+
+
 def _sample_project_key(sample: Mapping[str, Any]) -> str:
-    proj = str(sample.get("project_id", "")).strip()
-    if proj:
-        return proj
-    return str(sample.get("target_id", "")).strip() or "unknown_project"
+    for key in ("project_id", "target", "target_id"):
+        val = str(sample.get(key, "")).strip()
+        if val:
+            return val
+    return "unknown_project"
 
 
-def _sample_feature_vector(sample: Mapping[str, Any]) -> list[float]:
+def _derive_v2_tail(
+    base24: Sequence[float],
+    sample: Mapping[str, Any],
+) -> list[float]:
+    """Derive indices 24..31 deterministically from v2 features or v1 metadata."""
+    raw_feats = sample.get("features", {})
+    loops = sample.get("loops", ())
+    branches = sample.get("branches", ())
+
+    stmt_count = float(base24[0])
+    cyc = float(base24[1])
+    loop_count = float(base24[2])
+    max_depth = float(base24[3])
+    const_bounded = float(base24[23])
+
+    if "max_loop_stmt_count" in raw_feats:
+        max_loop_stmts = float(raw_feats["max_loop_stmt_count"])
+    elif isinstance(loops, Sequence) and loops:
+        max_loop_stmts = float(
+            max(
+                (float(lp.get("stmt_count", lp.get("lp_stmt_count", 0.0))) for lp in loops if isinstance(lp, Mapping)),
+                default=0.0,
+            )
+        )
+    else:
+        max_loop_stmts = 0.0
+
+    if "max_loop_inner_branches" in raw_feats:
+        max_loop_inner_br = float(raw_feats["max_loop_inner_branches"])
+    elif isinstance(loops, Sequence) and loops:
+        max_loop_inner_br = float(
+            max(
+                (
+                    float(lp.get("inner_branch_count", lp.get("lp_inner_branch_count", 0.0)))
+                    for lp in loops
+                    if isinstance(lp, Mapping)
+                ),
+                default=0.0,
+            )
+        )
+    else:
+        max_loop_inner_br = 0.0
+
+    if "unbounded_loop_count" in raw_feats:
+        unbounded_loops = float(raw_feats["unbounded_loop_count"])
+    elif isinstance(loops, Sequence) and loops:
+        unbounded_loops = float(
+            sum(
+                1
+                for lp in loops
+                if isinstance(lp, Mapping)
+                and bool(lp.get("is_natural", lp.get("lp_is_natural", True)))
+                and not bool(lp.get("static_bound_detectable", lp.get("lp_static_bound_detectable", False)))
+            )
+        )
+    else:
+        unbounded_loops = max(0.0, loop_count - const_bounded)
+
+    if "branch_count" in raw_feats:
+        branch_count = float(raw_feats["branch_count"])
+    elif isinstance(branches, Sequence):
+        branch_count = float(len(branches))
+    else:
+        branch_count = 0.0
+
+    if "post_merge_deref_branches" in raw_feats:
+        post_merge_deref_br = float(raw_feats["post_merge_deref_branches"])
+    elif isinstance(branches, Sequence) and branches:
+        post_merge_deref_br = float(
+            sum(
+                1
+                for br in branches
+                if isinstance(br, Mapping)
+                and float(br.get("post_merge_derefs", br.get("br_post_merge_derefs", 0.0))) >= 2.0
+            )
+        )
+    else:
+        post_merge_deref_br = 0.0
+
+    cg_depth = float(raw_feats.get("callgraph_depth_from_entry", 0.0))
+    cg_trans = float(raw_feats.get("callgraph_transitive_callees", 0.0))
+
+    if "estimated_cost_score" in raw_feats:
+        cost_score = float(raw_feats["estimated_cost_score"])
+    else:
+        cost_score = compute_estimated_cost_score(stmt_count, max_depth, loop_count, cyc)
+
+    return [
+        max_loop_stmts,
+        max_loop_inner_br,
+        unbounded_loops,
+        branch_count,
+        post_merge_deref_br,
+        cg_depth,
+        cg_trans,
+        cost_score,
+    ]
+
+
+def _sample_feature_vector(sample: Mapping[str, Any], *, feature_dim: int = 32) -> list[float]:
+    """Extract a canonical 32-feature (v2) or 24-feature (v1) vector from a sample."""
+    if feature_dim not in (24, 32):
+        raise ValueError(f"Unsupported feature_dim: {feature_dim}")
+
     if "feature_vector" in sample:
         vec = [float(v) for v in sample["feature_vector"]]
-        if len(vec) != len(CIL_FUNCTION_FEATURE_NAMES):
-            raise ValueError(f"Expected {len(CIL_FUNCTION_FEATURE_NAMES)} features, got {len(vec)}")
-        return vec
+        n = len(vec)
+        if n == 32:
+            return vec if feature_dim == 32 else vec[:24]
+        if n == 24:
+            if feature_dim == 24:
+                return vec
+            return vec + _derive_v2_tail(vec, sample)
+        raise ValueError(f"Expected 24 or 32 features, got {n}")
+
     raw = sample.get("features", {})
-    return [float(raw.get(name, 0.0)) for name in CIL_FUNCTION_FEATURE_NAMES]
+    base24 = [float(raw.get(name, 0.0)) for name in CIL_FUNCTION_FEATURE_NAMES_V1]
+    if feature_dim == 24:
+        return base24
+    return base24 + _derive_v2_tail(base24, sample)
+
+
+def detect_dataset_feature_schema(dataset: Mapping[str, Any]) -> str:
+    """Return ``'2.0'`` or ``'1.0'`` based on ``feature_names`` / ``schema_version``."""
+    fnames = tuple(dataset.get("feature_names", ()))
+    if fnames == CIL_FUNCTION_FEATURE_NAMES_V2:
+        return "2.0"
+    if fnames == CIL_FUNCTION_FEATURE_NAMES_V1:
+        return "1.0"
+    ver = str(dataset.get("schema_version", "1.0"))
+    return "2.0" if ver.startswith("2.") else "1.0"
+
+
+def load_dataset(path: str | pathlib.Path) -> dict[str, Any]:
+    """Load and validate either a v1 (24-feature) or v2 (32-feature) dataset JSON."""
+    data: dict[str, Any] = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    if data.get("kind") != "cil_heuristics_dataset":
+        raise ValueError(f"Unexpected dataset kind: {data.get('kind')!r}")
+    fnames = tuple(data.get("feature_names", ()))
+    if fnames not in (CIL_FUNCTION_FEATURE_NAMES_V1, CIL_FUNCTION_FEATURE_NAMES_V2):
+        raise ValueError(
+            f"Dataset feature_names ({len(fnames)} entries) match neither v1 (24) nor v2 (32) canonical schema"
+        )
+    return data
+
+
+def build_joint_feature_vector(
+    cil_vec32: Sequence[float],
+    domain_bits: Mapping[str, int] | Sequence[int | float],
+) -> list[float]:
+    """Build the 40-element joint vector ``[32 CIL features; 8 domain bits]``.
+
+    The trailing 8 bits follow ``JOINT_DOMAIN_CONDITION_ORDER`` (identical to
+    OCaml ``Heuristic_model.all_domains``:
+    ``sign, equality, symbolic-locs, taint, octagon, gauges, bitwise, multidim``).
+    """
+    if len(cil_vec32) != len(CIL_FUNCTION_FEATURE_NAMES_V2):
+        raise ValueError(f"Expected {len(CIL_FUNCTION_FEATURE_NAMES_V2)} CIL features, got {len(cil_vec32)}")
+    if isinstance(domain_bits, Mapping):
+        bits = [1.0 if int(domain_bits.get(dom, 0)) > 0 else 0.0 for dom in JOINT_DOMAIN_CONDITION_ORDER]
+    else:
+        if len(domain_bits) != len(JOINT_DOMAIN_CONDITION_ORDER):
+            raise ValueError(f"Expected {len(JOINT_DOMAIN_CONDITION_ORDER)} domain bits, got {len(domain_bits)}")
+        bits = [1.0 if float(b) > 0.0 else 0.0 for b in domain_bits]
+    return [float(v) for v in cil_vec32] + bits
+
+
+def normalize_bucket_index(raw_val: Any, *, classes: Sequence[int] = PARTITIONING_BUCKET_VALUES) -> int:
+    """Map either a bucket index ``0..3`` or raw value ``{0, 8, 16, 32}`` to ``0..len(classes)-1``."""
+    val = int(raw_val)
+    n_classes = len(classes)
+    if 0 <= val < n_classes:
+        return val
+    for idx, cls_val in enumerate(classes):
+        if val == cls_val:
+            return idx
+    if val <= 0:
+        return 0
+    best_idx = 0
+    best_dist = abs(val - classes[0])
+    for idx in range(1, n_classes):
+        dist = abs(val - classes[idx])
+        if dist < best_dist:
+            best_dist = dist
+            best_idx = idx
+    return best_idx
+
+
+# ---------------------------------------------------------------------------
+# High-Cost / Timeout-Prone Function Cost Model
+# ---------------------------------------------------------------------------
+
+
+def is_high_cost_sample(sample_or_vec: Mapping[str, Any] | Sequence[float]) -> bool:
+    """Identify complex or timeout-prone functions (e.g. tinfl_decompress, microstrain::main).
+
+    Evaluates per-function complexity features (and explicit ``timeout_prone``
+    annotations) rather than whole-target wall time so tiny helper functions inside
+    large targets are not falsely penalized as timeout risks.
+    """
+    if isinstance(sample_or_vec, Mapping):
+        if bool(sample_or_vec.get("timeout_prone", False)):
+            return True
+        vec = _sample_feature_vector(sample_or_vec, feature_dim=32)
+    else:
+        vec = [float(v) for v in sample_or_vec]
+    stmt_count = vec[0] if len(vec) > 0 else 0.0
+    cyc = vec[1] if len(vec) > 1 else 0.0
+    loop_count = vec[2] if len(vec) > 2 else 0.0
+    max_depth = vec[3] if len(vec) > 3 else 0.0
+    fan_out = vec[17] if len(vec) > 17 else 0.0
+    cost_score = (
+        vec[31]
+        if len(vec) > 31 and vec[31] > 0.0
+        else compute_estimated_cost_score(stmt_count, max_depth, loop_count, cyc)
+    )
+    return (
+        cost_score >= 400.0
+        or stmt_count >= 250.0
+        or loop_count >= 15.0
+        or cyc >= 45.0
+        or max_depth >= 4.0
+        or fan_out >= 30.0
+    )
+
+
+def compute_sample_fp_cost(
+    sample_or_vec: Mapping[str, Any] | Sequence[float],
+    domain: str = "gauges",
+) -> float:
+    """Compute false-positive cost weight for threshold calibration and utility accounting.
+
+    Normal low-complexity functions incur cost ~0.5..1.5, whereas high-cost or
+    timeout-prone functions (such as ``tinfl_decompress`` or ``microstrain::main``)
+    incur 10x..25x higher FP cost weighted by domain expense.
+    """
+    timeout_prone = False
+    if isinstance(sample_or_vec, Mapping):
+        timeout_prone = bool(sample_or_vec.get("timeout_prone", False))
+        vec = _sample_feature_vector(sample_or_vec, feature_dim=32)
+    else:
+        vec = [float(v) for v in sample_or_vec]
+
+    stmt_count = vec[0] if len(vec) > 0 else 0.0
+    cyc = vec[1] if len(vec) > 1 else 0.0
+    loop_count = vec[2] if len(vec) > 2 else 0.0
+    max_depth = vec[3] if len(vec) > 3 else 0.0
+    cost_score = (
+        vec[31]
+        if len(vec) > 31 and vec[31] > 0.0
+        else compute_estimated_cost_score(stmt_count, max_depth, loop_count, cyc)
+    )
+
+    weight = 0.5 + 0.3 * math.log1p(max(0.0, cost_score) / 100.0)
+    if is_high_cost_sample(sample_or_vec):
+        high_mult = 5.0 + min(10.0, max(0.0, cost_score) / 400.0)
+        if timeout_prone:
+            high_mult *= 1.5
+        weight *= high_mult
+
+    weight *= DOMAIN_FP_COST_MULTIPLIER.get(domain, 1.0)
+    return round(min(weight, 40.0), 4)
+
+
+def compute_cost_penalized_utility(
+    y_true: Sequence[int],
+    y_pred: Sequence[int],
+    fp_costs: Sequence[float] | None = None,
+    *,
+    tp_gain: float = 6.0,
+    fp_penalty: float = 1.0,
+) -> float:
+    """Compute ``tp_gain * TP - fp_penalty * sum(fp_cost for FP)``."""
+    costs = list(fp_costs) if fp_costs is not None else [1.0] * len(y_true)
+    tp = 0
+    weighted_fp = 0.0
+    for yt, yp, c in zip(y_true, y_pred, costs, strict=True):
+        if yt > 0 and yp > 0:
+            tp += 1
+        elif yt <= 0 and yp > 0:
+            weighted_fp += float(c)
+    return round(tp_gain * float(tp) - fp_penalty * weighted_fp, 4)
 
 
 # ---------------------------------------------------------------------------
@@ -88,7 +475,7 @@ def _sample_feature_vector(sample: Mapping[str, Any]) -> list[float]:
 def group_samples_by_project(
     samples: Sequence[Mapping[str, Any]],
 ) -> dict[str, list[dict[str, Any]]]:
-    """Group dataset samples by ``project_id`` (falling back to ``target_id``)."""
+    """Group dataset samples by ``project_id`` (falling back to ``target`` / ``target_id``)."""
     groups: dict[str, list[dict[str, Any]]] = {}
     for s in samples:
         key = _sample_project_key(s)
@@ -157,6 +544,41 @@ def cross_project_kfold_splits(
     return folds
 
 
+def cross_project_kfold_index_splits(
+    samples: Sequence[Mapping[str, Any]],
+    *,
+    n_folds: int = 5,
+    seed: int = 42,
+) -> list[tuple[list[int], list[int]]]:
+    """Generate deterministic group-K-fold index splits matching ``cross_project_kfold_splits``."""
+    groups: dict[str, list[int]] = {}
+    for idx, s in enumerate(samples):
+        groups.setdefault(_sample_project_key(s), []).append(idx)
+    projects = sorted(groups.keys())
+    if len(projects) < 2:
+        raise ValueError("Cross-project K-fold requires at least 2 distinct projects")
+    k = max(2, min(n_folds, len(projects)))
+
+    rng = random.Random(seed)
+    shuffled = list(projects)
+    rng.shuffle(shuffled)
+
+    buckets: list[list[str]] = [[] for _ in range(k)]
+    for i, proj in enumerate(shuffled):
+        buckets[i % k].append(proj)
+
+    folds: list[tuple[list[int], list[int]]] = []
+    for fold_idx in range(k):
+        test_projs = set(buckets[fold_idx])
+        train_idx: list[int] = []
+        test_idx: list[int] = []
+        for proj in projects:
+            dest = test_idx if proj in test_projs else train_idx
+            dest.extend(groups[proj])
+        folds.append((train_idx, test_idx))
+    return folds
+
+
 # ---------------------------------------------------------------------------
 # Pure-Python Binary Logistic GBDT (Newton-regularized regression trees)
 # ---------------------------------------------------------------------------
@@ -202,6 +624,96 @@ class GBDTHead:
 
     def predict(self, x: Sequence[float]) -> int:
         return 1 if self.predict_proba(x) >= self.threshold else 0
+
+
+@dataclass(frozen=True)
+class BinaryGBDTHead:
+    """Domain-agnostic binary GBDT head matching OCaml ``binary_gbdt_head``."""
+
+    base_score: float
+    learning_rate: float
+    threshold: float
+    trees: tuple[TreeNode, ...]
+
+    @property
+    def is_trained(self) -> bool:
+        return len(self.trees) > 0
+
+    def predict_logit(self, x: Sequence[float]) -> float:
+        raw = self.base_score
+        for tree in self.trees:
+            raw += self.learning_rate * eval_tree(tree, x)
+        return raw
+
+    def predict_proba(self, x: Sequence[float]) -> float:
+        return _sigmoid(self.predict_logit(x))
+
+    def predict(self, x: Sequence[float]) -> int:
+        if not self.is_trained:
+            return 0
+        return 1 if self.predict_proba(x) >= self.threshold else 0
+
+
+@dataclass(frozen=True)
+class PartBucketHead:
+    """One-vs-rest bucket head matching OCaml ``part_bucket_head``."""
+
+    classes: tuple[int, ...] = PARTITIONING_BUCKET_VALUES
+    heads: tuple[BinaryGBDTHead, ...] = ()
+
+    @property
+    def is_trained(self) -> bool:
+        return len(self.heads) == len(self.classes) and len(self.heads) > 0
+
+    def predict_proba_by_class(self, x: Sequence[float]) -> list[float]:
+        if not self.is_trained:
+            return []
+        return [h.predict_proba(x) for h in self.heads]
+
+    def predict_bucket_index(self, x: Sequence[float]) -> int | None:
+        if not self.is_trained:
+            return None
+        probs = [h.predict_proba(x) for h in self.heads]
+        meeting = [(probs[i], -i, i) for i, h in enumerate(self.heads) if probs[i] >= h.threshold]
+        if meeting:
+            meeting.sort(reverse=True)
+            return meeting[0][2]
+        best_idx = 0
+        best_p = probs[0]
+        for i in range(1, len(probs)):
+            if probs[i] > best_p + 1e-12:
+                best_p = probs[i]
+                best_idx = i
+        return best_idx
+
+    def predict_bucket_value(self, x: Sequence[float]) -> int | None:
+        idx = self.predict_bucket_index(x)
+        if idx is None:
+            return None
+        return self.classes[idx]
+
+
+@dataclass(frozen=True)
+class JointPartitioningModel:
+    """Container for the three joint domain-conditioned Tier 1 partitioning heads."""
+
+    slevel_head: PartBucketHead
+    unroll_head: PartBucketHead
+    split_head: BinaryGBDTHead
+
+
+def default_untrained_partitioning_model(learning_rate: float = 0.15) -> JointPartitioningModel:
+    """Return clean empty/stub partitioning heads so OCaml falls back to Tier 0."""
+    return JointPartitioningModel(
+        slevel_head=PartBucketHead(classes=PARTITIONING_BUCKET_VALUES, heads=()),
+        unroll_head=PartBucketHead(classes=PARTITIONING_BUCKET_VALUES, heads=()),
+        split_head=BinaryGBDTHead(
+            base_score=-4.0,
+            learning_rate=round(learning_rate, 6),
+            threshold=0.5,
+            trees=(),
+        ),
+    )
 
 
 def _fit_regression_tree(
@@ -285,29 +797,6 @@ def _fit_regression_tree(
     return TreeSplit(best_feat, round(best_thresh, 6), left_node, right_node)
 
 
-DEFAULT_DOMAIN_FPR_CAPS: dict[str, float] = {
-    "sign": 0.05,
-    "equality": 0.025,
-    "symbolic-locs": 0.03,
-    "taint": 0.02,
-    "octagon": 0.06,
-    "gauges": 0.06,
-    "bitwise": 0.05,
-    "multidim": 0.02,
-}
-
-DEFAULT_DOMAIN_FBETA: dict[str, float] = {
-    "sign": 1.5,
-    "equality": 1.5,
-    "symbolic-locs": 1.5,
-    "taint": 1.0,
-    "octagon": 2.0,
-    "gauges": 2.0,
-    "bitwise": 1.5,
-    "multidim": 1.5,
-}
-
-
 def compute_roc_auc(y_true: Sequence[int], y_prob: Sequence[float]) -> float | None:
     """Compute exact Mann-Whitney ROC-AUC; returns None if only one class is present."""
     pos = [p for y, p in zip(y_true, y_prob, strict=True) if y > 0]
@@ -328,31 +817,71 @@ def calibrate_probability_threshold(
     y_true: Sequence[int],
     y_prob: Sequence[float],
     *,
-    beta: float = 1.5,
-    max_fpr: float = 0.05,
+    beta: float = 0.6,
+    max_fpr: float = 0.02,
+    fp_costs: Sequence[float] | None = None,
+    tp_gain: float = 6.0,
+    fp_penalty: float = 1.0,
+    min_threshold: float = 0.35,
 ) -> float:
-    """Select the probability threshold maximizing F-beta subject to FPR <= max_fpr."""
+    """Select the probability threshold maximizing cost-penalized utility and F-beta.
+
+    Sweeps from high threshold (0.95) down to ``min_threshold`` so ties always
+    prefer the stricter threshold, enforces ``FPR <= max_fpr``, weights false
+    positives by ``fp_costs``, and rejects thresholds whose net cost-penalized
+    utility ``tp_gain * TP - fp_penalty * weighted_FP`` is non-positive.
+    """
     n_pos = sum(1 for y in y_true if y > 0)
     n_neg = len(y_true) - n_pos
     if n_pos == 0:
         return 0.5
-    best_score = -1.0
-    best_thresh = 0.5
+
+    costs = [float(c) for c in fp_costs] if fp_costs is not None else [1.0] * len(y_true)
+    if len(costs) != len(y_true):
+        raise ValueError("fp_costs length must match y_true length")
+
+    low_step = max(5, min(95, int(round(min_threshold * 100.0))))
     b2 = beta * beta
-    for step in range(5, 96):
+    best_pos_util_score = -1.0
+    best_pos_util_thresh: float | None = None
+    best_fallback_score = -1.0
+    best_fallback_thresh: float | None = None
+
+    for step in range(95, low_step - 1, -1):
         thresh = step / 100.0
-        tp = sum(1 for y, p in zip(y_true, y_prob, strict=True) if y > 0 and p >= thresh)
-        fp = sum(1 for y, p in zip(y_true, y_prob, strict=True) if y <= 0 and p >= thresh)
-        fn = n_pos - tp
-        if n_neg > 0 and (fp / float(n_neg)) > max_fpr:
+        tp = 0
+        fp = 0
+        weighted_fp = 0.0
+        for y, p, c in zip(y_true, y_prob, costs, strict=True):
+            if p >= thresh:
+                if y > 0:
+                    tp += 1
+                else:
+                    fp += 1
+                    weighted_fp += c
+        if n_neg > 0 and (fp / float(n_neg)) > max_fpr + 1e-12:
             continue
-        prec = tp / float(tp + fp) if (tp + fp) > 0 else 0.0
-        rec = tp / float(tp + fn) if (tp + fn) > 0 else 0.0
-        fb = ((1.0 + b2) * prec * rec / (b2 * prec + rec)) if (b2 * prec + rec) > 0 else 0.0
-        if fb > best_score + 1e-12:
-            best_score = fb
-            best_thresh = thresh
-    return round(best_thresh, 4)
+        if tp == 0:
+            continue
+        w_prec = float(tp) / (float(tp) + weighted_fp) if (tp + weighted_fp) > 0.0 else 0.0
+        rec = float(tp) / float(n_pos)
+        denom = b2 * w_prec + rec
+        w_fbeta = ((1.0 + b2) * w_prec * rec / denom) if denom > 0.0 else 0.0
+        utility = tp_gain * float(tp) - fp_penalty * weighted_fp
+        if utility > 0.0:
+            combined = utility * w_fbeta
+            if combined > best_pos_util_score + 1e-12:
+                best_pos_util_score = combined
+                best_pos_util_thresh = thresh
+        elif w_fbeta > best_fallback_score + 1e-12:
+            best_fallback_score = w_fbeta
+            best_fallback_thresh = thresh
+
+    if best_pos_util_thresh is not None:
+        return round(best_pos_util_thresh, 4)
+    if best_fallback_thresh is not None:
+        return round(best_fallback_thresh, 4)
+    return 0.85
 
 
 def train_gbdt_head(
@@ -368,6 +897,7 @@ def train_gbdt_head(
     min_split_gain: float = 1e-4,
     threshold: float = 0.5,
     pos_weight_cap: float | None = None,
+    sample_neg_weights: Sequence[float] | None = None,
 ) -> GBDTHead:
     """Train one binary logistic GBDT head for ``domain``."""
     n = len(xs)
@@ -380,11 +910,17 @@ def train_gbdt_head(
     if pos == n:
         return GBDTHead(domain, 4.0, learning_rate, threshold, (TreeLeaf(0.0),))
 
-    neg = n - pos
+    neg_ws = [float(w) for w in sample_neg_weights] if sample_neg_weights is not None else [1.0] * n
+    if len(neg_ws) != n:
+        raise ValueError("sample_neg_weights length must match xs length")
+
+    neg_weight_sum = sum(neg_ws[i] for i in range(n) if ys[i] <= 0)
     w_pos = (
-        min(float(pos_weight_cap), neg / float(pos)) if (pos_weight_cap is not None and pos_weight_cap > 0.0) else 1.0
+        min(float(pos_weight_cap), neg_weight_sum / float(pos))
+        if (pos_weight_cap is not None and pos_weight_cap > 0.0)
+        else 1.0
     )
-    p0 = _clamp((pos * w_pos) / float(pos * w_pos + neg), 1e-4, 1.0 - 1e-4)
+    p0 = _clamp((pos * w_pos) / float(pos * w_pos + neg_weight_sum), 1e-4, 1.0 - 1e-4)
     base_score = round(math.log(p0 / (1.0 - p0)), 6)
     raw_scores = [base_score] * n
     all_idx = list(range(n))
@@ -395,7 +931,7 @@ def train_gbdt_head(
         hess: list[float] = []
         for i in range(n):
             p = _sigmoid(raw_scores[i])
-            w = w_pos if ys[i] > 0 else 1.0
+            w = w_pos if ys[i] > 0 else neg_ws[i]
             grads.append(w * (p - float(ys[i])))
             hess.append(w * max(p * (1.0 - p), 1e-4))
         tree = _fit_regression_tree(
@@ -434,15 +970,21 @@ def train_gbdt_ensemble(
     threshold: float = 0.5,
     pos_weight_cap: float | None = None,
     per_domain_thresholds: Mapping[str, float] | None = None,
+    cost_weight_negatives: bool = False,
 ) -> dict[str, GBDTHead]:
     """Train one pure-Python GBDT head per candidate Eva domain."""
-    xs = [_sample_feature_vector(s) for s in samples]
+    xs = [_sample_feature_vector(s, feature_dim=32) for s in samples]
     heads: dict[str, GBDTHead] = {}
     for dom in domains:
         ys = [int(s.get("labels", {}).get(dom, 0)) for s in samples]
         dom_thresh = (
             float(per_domain_thresholds[dom]) if (per_domain_thresholds and dom in per_domain_thresholds) else threshold
         )
+        neg_ws: list[float] | None = None
+        if cost_weight_negatives:
+            # Mild log-scaled training weight on high-cost negative samples so tree
+            # splits separate complex timeout-prone functions from true positives.
+            neg_ws = [1.0 + math.log1p(compute_sample_fp_cost(s, dom)) for s in samples]
         heads[dom] = train_gbdt_head(
             dom,
             xs,
@@ -454,8 +996,243 @@ def train_gbdt_ensemble(
             min_child_weight=min_child_weight,
             threshold=dom_thresh,
             pos_weight_cap=pos_weight_cap,
+            sample_neg_weights=neg_ws,
         )
     return heads
+
+
+# ---------------------------------------------------------------------------
+# Joint Domain-Conditioned Partitioning Heads (40-element vector)
+# ---------------------------------------------------------------------------
+
+
+def compute_oof_domain_predictions(
+    samples: Sequence[Mapping[str, Any]],
+    *,
+    domains: Sequence[str] = CANDIDATE_DOMAINS,
+    n_folds: int = 5,
+    seed: int = 42,
+    n_estimators: int = 12,
+    max_depth: int = 3,
+    learning_rate: float = 0.25,
+    l2_reg: float = 1.0,
+    min_child_weight: float = 0.5,
+    pos_weight_cap: float | None = None,
+    per_domain_thresholds: Mapping[str, float] | None = None,
+) -> list[dict[str, int]]:
+    """Compute leakage-free out-of-fold predicted domain bits per sample.
+
+    Uses strict cross-project K-fold grouping when >= 2 projects exist. When
+    fewer than 2 projects exist, returns zero bits to prevent target leakage.
+    """
+    n = len(samples)
+    oof: list[dict[str, int]] = [{d: 0 for d in domains} for _ in range(n)]
+    groups = group_samples_by_project(samples)
+    if len(groups) < 2:
+        return oof
+
+    idx_folds = cross_project_kfold_index_splits(samples, n_folds=n_folds, seed=seed)
+    for train_idx, test_idx in idx_folds:
+        train_part = [samples[i] for i in train_idx]
+        gbdt = train_gbdt_ensemble(
+            train_part,
+            domains=domains,
+            n_estimators=n_estimators,
+            max_depth=max_depth,
+            learning_rate=learning_rate,
+            l2_reg=l2_reg,
+            min_child_weight=min_child_weight,
+            pos_weight_cap=pos_weight_cap,
+            per_domain_thresholds=per_domain_thresholds,
+        )
+        for i in test_idx:
+            vec = _sample_feature_vector(samples[i], feature_dim=32)
+            oof[i] = {dom: gbdt[dom].predict(vec) for dom in domains}
+    return oof
+
+
+def train_part_bucket_head(
+    xs_joint: Sequence[Sequence[float]],
+    bucket_indices: Sequence[int],
+    *,
+    classes: Sequence[int] = PARTITIONING_BUCKET_VALUES,
+    n_estimators: int = 10,
+    max_depth: int = 3,
+    learning_rate: float = 0.2,
+    l2_reg: float = 1.5,
+    min_child_weight: float = 1.0,
+    pos_weight_cap: float | None = 4.0,
+    min_positives: int = 2,
+) -> PartBucketHead:
+    """Train one-vs-rest binary GBDT heads for partitioning bucket selection."""
+    cls_tuple = tuple(int(c) for c in classes)
+    nonzero_pos = sum(1 for b in bucket_indices if b > 0)
+    if len(xs_joint) < min_positives or nonzero_pos < min_positives:
+        return PartBucketHead(classes=cls_tuple, heads=())
+
+    heads: list[BinaryGBDTHead] = []
+    for c_idx, cls_val in enumerate(cls_tuple):
+        ys = [1 if b == c_idx else 0 for b in bucket_indices]
+        trained = train_gbdt_head(
+            f"bucket_{cls_val}",
+            xs_joint,
+            ys,
+            n_estimators=n_estimators,
+            max_depth=max_depth,
+            learning_rate=learning_rate,
+            l2_reg=l2_reg,
+            min_child_weight=min_child_weight,
+            threshold=0.5,
+            pos_weight_cap=pos_weight_cap,
+        )
+        heads.append(
+            BinaryGBDTHead(
+                base_score=trained.base_score,
+                learning_rate=trained.learning_rate,
+                threshold=trained.threshold,
+                trees=trained.trees,
+            )
+        )
+    return PartBucketHead(classes=cls_tuple, heads=tuple(heads))
+
+
+def train_split_head(
+    xs_joint: Sequence[Sequence[float]],
+    split_labels: Sequence[int],
+    *,
+    n_estimators: int = 10,
+    max_depth: int = 3,
+    learning_rate: float = 0.2,
+    l2_reg: float = 1.5,
+    min_child_weight: float = 1.0,
+    pos_weight_cap: float | None = 4.0,
+    min_positives: int = 2,
+) -> BinaryGBDTHead:
+    """Train the binary conditional-split GBDT head over 40-element joint vectors."""
+    pos = sum(1 for y in split_labels if y > 0)
+    if len(xs_joint) < min_positives or pos < min_positives:
+        return BinaryGBDTHead(
+            base_score=-4.0,
+            learning_rate=round(learning_rate, 6),
+            threshold=0.5,
+            trees=(),
+        )
+    trained = train_gbdt_head(
+        "split",
+        xs_joint,
+        split_labels,
+        n_estimators=n_estimators,
+        max_depth=max_depth,
+        learning_rate=learning_rate,
+        l2_reg=l2_reg,
+        min_child_weight=min_child_weight,
+        threshold=0.5,
+        pos_weight_cap=pos_weight_cap,
+    )
+    return BinaryGBDTHead(
+        base_score=trained.base_score,
+        learning_rate=trained.learning_rate,
+        threshold=trained.threshold,
+        trees=trained.trees,
+    )
+
+
+def train_joint_partitioning_heads(
+    samples: Sequence[Mapping[str, Any]],
+    *,
+    oof_domain_bits: Sequence[Mapping[str, int]] | None = None,
+    n_folds: int = 5,
+    seed: int = 42,
+    n_estimators: int = 10,
+    max_depth: int = 3,
+    learning_rate: float = 0.2,
+    l2_reg: float = 1.5,
+    min_child_weight: float = 1.0,
+    pos_weight_cap: float | None = 4.0,
+    per_domain_thresholds: Mapping[str, float] | None = None,
+    min_positives: int = 2,
+) -> JointPartitioningModel:
+    """Train ``slevel``, ``unroll``, and ``split`` heads conditioned on OOF domain bits."""
+    labeled_indices = [
+        i
+        for i, s in enumerate(samples)
+        if isinstance(s.get("partitioning_labels"), Mapping) and bool(s.get("partitioning_labels"))
+    ]
+    if not labeled_indices:
+        return default_untrained_partitioning_model(learning_rate=learning_rate)
+
+    if oof_domain_bits is None:
+        dom_bits = compute_oof_domain_predictions(
+            samples,
+            n_folds=n_folds,
+            seed=seed,
+            n_estimators=n_estimators,
+            max_depth=max_depth,
+            learning_rate=learning_rate,
+            l2_reg=l2_reg,
+            min_child_weight=min_child_weight,
+            pos_weight_cap=pos_weight_cap,
+            per_domain_thresholds=per_domain_thresholds,
+        )
+    else:
+        if len(oof_domain_bits) != len(samples):
+            raise ValueError("oof_domain_bits length must match samples length")
+        dom_bits = [dict(b) for b in oof_domain_bits]
+
+    xs_joint: list[list[float]] = []
+    slevel_ys: list[int] = []
+    unroll_ys: list[int] = []
+    split_ys: list[int] = []
+
+    for idx in labeled_indices:
+        s = samples[idx]
+        pl = s["partitioning_labels"]
+        vec32 = _sample_feature_vector(s, feature_dim=32)
+        xs_joint.append(build_joint_feature_vector(vec32, dom_bits[idx]))
+        slevel_ys.append(normalize_bucket_index(pl.get("slevel_bucket", 0)))
+        unroll_ys.append(normalize_bucket_index(pl.get("unroll_bucket", 0)))
+        split_ys.append(1 if int(pl.get("split_enabled", 0)) > 0 else 0)
+
+    slevel_head = train_part_bucket_head(
+        xs_joint,
+        slevel_ys,
+        classes=PARTITIONING_BUCKET_VALUES,
+        n_estimators=n_estimators,
+        max_depth=max_depth,
+        learning_rate=learning_rate,
+        l2_reg=l2_reg,
+        min_child_weight=min_child_weight,
+        pos_weight_cap=pos_weight_cap,
+        min_positives=min_positives,
+    )
+    unroll_head = train_part_bucket_head(
+        xs_joint,
+        unroll_ys,
+        classes=PARTITIONING_BUCKET_VALUES,
+        n_estimators=n_estimators,
+        max_depth=max_depth,
+        learning_rate=learning_rate,
+        l2_reg=l2_reg,
+        min_child_weight=min_child_weight,
+        pos_weight_cap=pos_weight_cap,
+        min_positives=min_positives,
+    )
+    split_head = train_split_head(
+        xs_joint,
+        split_ys,
+        n_estimators=n_estimators,
+        max_depth=max_depth,
+        learning_rate=learning_rate,
+        l2_reg=l2_reg,
+        min_child_weight=min_child_weight,
+        pos_weight_cap=pos_weight_cap,
+        min_positives=min_positives,
+    )
+    return JointPartitioningModel(
+        slevel_head=slevel_head,
+        unroll_head=unroll_head,
+        split_head=split_head,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -493,10 +1270,10 @@ def train_linear_baseline(
     threshold: float = 0.5,
     pos_weight_cap: float | None = None,
 ) -> dict[str, LinearHead]:
-    """Train L2-regularized logistic linear heads over standardized CIL features."""
-    xs = [_sample_feature_vector(s) for s in samples]
+    """Train L2-regularized logistic linear heads over standardized 32-feature CIL vectors."""
+    xs = [_sample_feature_vector(s, feature_dim=32) for s in samples]
     n = len(xs)
-    d_len = len(CIL_FUNCTION_FEATURE_NAMES)
+    d_len = len(CIL_FUNCTION_FEATURE_NAMES_V2)
     if n == 0:
         zeros = tuple(0.0 for _ in range(d_len))
         ones = tuple(1.0 for _ in range(d_len))
@@ -559,7 +1336,7 @@ def train_linear_baseline(
 
 
 # ---------------------------------------------------------------------------
-# Multi-label Metrics & Cross-Project Evaluation
+# Multi-label & Partitioning Metrics + Cross-Project Evaluation
 # ---------------------------------------------------------------------------
 
 
@@ -568,36 +1345,78 @@ def evaluate_multilabel_predictions(
     y_pred_by_domain: Mapping[str, Sequence[int]],
     *,
     y_prob_by_domain: Mapping[str, Sequence[float]] | None = None,
+    fp_costs_by_domain: Mapping[str, Sequence[float]] | None = None,
+    high_cost_flags: Sequence[bool] | None = None,
+    tp_gain: float = 6.0,
+    fp_penalty: float = 1.0,
 ) -> dict[str, Any]:
-    """Compute per-domain, macro-F1, micro-F1, and optional ROC-AUC metrics."""
+    """Compute per-domain, macro/micro F1, ROC-AUC, high-cost FP counts, and cost-penalized utility."""
     per_domain: dict[str, dict[str, Any]] = {}
     tot_tp = tot_fp = tot_fn = tot_tn = 0
+    tot_high_cost_fp = 0
+    tot_weighted_fp_cost = 0.0
+    tot_utility = 0.0
     f1_active: list[float] = []
     auc_active: list[float] = []
+    cost_fbeta_active: list[float] = []
 
     for dom in sorted(y_true_by_domain.keys()):
         yt = list(y_true_by_domain[dom])
         yp = list(y_pred_by_domain[dom])
-        tp = sum(1 for a, b in zip(yt, yp, strict=True) if a == 1 and b == 1)
-        fp = sum(1 for a, b in zip(yt, yp, strict=True) if a == 0 and b == 1)
-        fn = sum(1 for a, b in zip(yt, yp, strict=True) if a == 1 and b == 0)
-        tn = sum(1 for a, b in zip(yt, yp, strict=True) if a == 0 and b == 0)
+        costs = (
+            [float(c) for c in fp_costs_by_domain[dom]]
+            if (fp_costs_by_domain is not None and dom in fp_costs_by_domain)
+            else [1.0] * len(yt)
+        )
+        hc_flags = list(high_cost_flags) if high_cost_flags is not None else [False] * len(yt)
+
+        tp = fp = fn = tn = 0
+        high_cost_fp = 0
+        weighted_fp_cost = 0.0
+        for a, b, c, is_hc in zip(yt, yp, costs, hc_flags, strict=True):
+            if a == 1 and b == 1:
+                tp += 1
+            elif a == 0 and b == 1:
+                fp += 1
+                weighted_fp_cost += c
+                if is_hc:
+                    high_cost_fp += 1
+            elif a == 1 and b == 0:
+                fn += 1
+            else:
+                tn += 1
+
         tot_tp += tp
         tot_fp += fp
         tot_fn += fn
         tot_tn += tn
+        tot_high_cost_fp += high_cost_fp
+        tot_weighted_fp_cost += weighted_fp_cost
+
         prec = tp / float(tp + fp) if (tp + fp) > 0 else 0.0
         rec = tp / float(tp + fn) if (tp + fn) > 0 else 0.0
         f1 = (2.0 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
         acc = (tp + tn) / float(len(yt)) if yt else 1.0
         support = tp + fn
+
+        beta = DEFAULT_DOMAIN_FBETA.get(dom, 0.6)
+        b2 = beta * beta
+        w_prec = float(tp) / (float(tp) + weighted_fp_cost) if (tp + weighted_fp_cost) > 0.0 else 0.0
+        c_denom = b2 * w_prec + rec
+        cost_fbeta = ((1.0 + b2) * w_prec * rec / c_denom) if c_denom > 0.0 else 0.0
+        utility = tp_gain * float(tp) - fp_penalty * weighted_fp_cost
+        tot_utility += utility
+
         if support > 0:
             f1_active.append(f1)
+            cost_fbeta_active.append(cost_fbeta)
+
         dom_auc: float | None = None
         if y_prob_by_domain is not None and dom in y_prob_by_domain:
             dom_auc = compute_roc_auc(yt, y_prob_by_domain[dom])
             if dom_auc is not None:
                 auc_active.append(dom_auc)
+
         entry: dict[str, Any] = {
             "tp": tp,
             "fp": fp,
@@ -608,6 +1427,10 @@ def evaluate_multilabel_predictions(
             "recall": round(rec, 4),
             "f1": round(f1, 4),
             "accuracy": round(acc, 4),
+            "high_cost_fp": high_cost_fp,
+            "weighted_fp_cost": round(weighted_fp_cost, 4),
+            "cost_weighted_fbeta": round(cost_fbeta, 4),
+            "cost_penalized_utility": round(utility, 4),
         }
         if y_prob_by_domain is not None:
             entry["roc_auc"] = dom_auc
@@ -617,16 +1440,105 @@ def evaluate_multilabel_predictions(
     micro_rec = tot_tp / float(tot_tp + tot_fn) if (tot_tp + tot_fn) > 0 else 0.0
     micro_f1 = (2.0 * micro_prec * micro_rec / (micro_prec + micro_rec)) if (micro_prec + micro_rec) > 0 else 0.0
     macro_f1 = sum(f1_active) / float(len(f1_active)) if f1_active else 0.0
+    macro_cost_fbeta = sum(cost_fbeta_active) / float(len(cost_fbeta_active)) if cost_fbeta_active else 0.0
     out: dict[str, Any] = {
         "micro_precision": round(micro_prec, 4),
         "micro_recall": round(micro_rec, 4),
         "micro_f1": round(micro_f1, 4),
         "macro_f1_active_domains": round(macro_f1, 4),
+        "macro_cost_weighted_fbeta_active_domains": round(macro_cost_fbeta, 4),
+        "total_fp": tot_fp,
+        "total_high_cost_fp": tot_high_cost_fp,
+        "total_weighted_fp_cost": round(tot_weighted_fp_cost, 4),
+        "total_cost_penalized_utility": round(tot_utility, 4),
         "per_domain": per_domain,
     }
     if y_prob_by_domain is not None:
         out["macro_roc_auc_active_domains"] = round(sum(auc_active) / float(len(auc_active)), 4) if auc_active else None
     return out
+
+
+def evaluate_bucket_predictions(
+    y_true_idx: Sequence[int],
+    y_pred_idx: Sequence[int],
+    *,
+    classes: Sequence[int] = PARTITIONING_BUCKET_VALUES,
+) -> dict[str, Any]:
+    """Compute multiclass accuracy and macro-F1 over partitioning buckets."""
+    n = len(y_true_idx)
+    if n == 0:
+        return {
+            "sample_count": 0,
+            "support_nonzero": 0,
+            "accuracy": None,
+            "macro_f1": None,
+            "per_bucket": {},
+        }
+    correct = sum(1 for yt, yp in zip(y_true_idx, y_pred_idx, strict=True) if yt == yp)
+    per_bucket: dict[str, dict[str, Any]] = {}
+    f1s: list[float] = []
+    for c_idx, c_val in enumerate(classes):
+        tp = sum(1 for yt, yp in zip(y_true_idx, y_pred_idx, strict=True) if yt == c_idx and yp == c_idx)
+        fp = sum(1 for yt, yp in zip(y_true_idx, y_pred_idx, strict=True) if yt != c_idx and yp == c_idx)
+        fn = sum(1 for yt, yp in zip(y_true_idx, y_pred_idx, strict=True) if yt == c_idx and yp != c_idx)
+        support = tp + fn
+        prec = tp / float(tp + fp) if (tp + fp) > 0 else 0.0
+        rec = tp / float(tp + fn) if (tp + fn) > 0 else 0.0
+        f1 = (2.0 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+        if support > 0:
+            f1s.append(f1)
+        per_bucket[str(c_val)] = {
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "support": support,
+            "precision": round(prec, 4),
+            "recall": round(rec, 4),
+            "f1": round(f1, 4),
+        }
+    return {
+        "sample_count": n,
+        "support_nonzero": sum(1 for yt in y_true_idx if yt > 0),
+        "accuracy": round(correct / float(n), 4),
+        "macro_f1": round(sum(f1s) / float(len(f1s)), 4) if f1s else 0.0,
+        "per_bucket": per_bucket,
+    }
+
+
+def _evaluate_binary_partitioning(y_true: Sequence[int], y_pred: Sequence[int]) -> dict[str, Any]:
+    n = len(y_true)
+    if n == 0:
+        return {
+            "sample_count": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "support": 0,
+            "precision": None,
+            "recall": None,
+            "f1": None,
+            "accuracy": None,
+        }
+    tp = sum(1 for a, b in zip(y_true, y_pred, strict=True) if a == 1 and b == 1)
+    fp = sum(1 for a, b in zip(y_true, y_pred, strict=True) if a == 0 and b == 1)
+    fn = sum(1 for a, b in zip(y_true, y_pred, strict=True) if a == 1 and b == 0)
+    tn = sum(1 for a, b in zip(y_true, y_pred, strict=True) if a == 0 and b == 0)
+    prec = tp / float(tp + fp) if (tp + fp) > 0 else 0.0
+    rec = tp / float(tp + fn) if (tp + fn) > 0 else 0.0
+    f1 = (2.0 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+    return {
+        "sample_count": n,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
+        "support": tp + fn,
+        "precision": round(prec, 4),
+        "recall": round(rec, 4),
+        "f1": round(f1, 4),
+        "accuracy": round((tp + tn) / float(n), 4),
+    }
 
 
 def evaluate_cross_project(
@@ -642,20 +1554,39 @@ def evaluate_cross_project(
     min_child_weight: float = 0.5,
     pos_weight_cap: float | None = None,
     calibrate_thresholds: bool = False,
+    cost_weight_negatives: bool = False,
+    tp_gain: float = 6.0,
+    fp_penalty: float = 1.0,
+    min_partitioning_positives: int = 2,
 ) -> dict[str, Any]:
-    """Run strict cross-project K-fold CV comparing GBDT vs regularized linear."""
+    """Run strict cross-project K-fold CV for domain GBDT, linear baseline, and joint partitioning."""
     folds = cross_project_kfold_splits(samples, n_folds=n_folds, seed=seed)
     y_true: dict[str, list[int]] = {d: [] for d in domains}
     y_prob_gbdt: dict[str, list[float]] = {d: [] for d in domains}
     y_prob_lin: dict[str, list[float]] = {d: [] for d in domains}
     y_pred_gbdt: dict[str, list[int]] = {d: [] for d in domains}
     y_pred_lin: dict[str, list[int]] = {d: [] for d in domains}
+    fp_costs_by_dom: dict[str, list[float]] = {d: [] for d in domains}
+    high_cost_flags: list[bool] = []
     fold_summaries: list[dict[str, Any]] = []
+
+    # Joint partitioning CV accumulators (leakage-free: inner OOF domain bits on train,
+    # fold-predicted domain bits on test).
+    part_slevel_true: list[int] = []
+    part_slevel_pred: list[int] = []
+    part_unroll_true: list[int] = []
+    part_unroll_pred: list[int] = []
+    part_split_true: list[int] = []
+    part_split_pred: list[int] = []
+    slevel_trained_folds = 0
+    unroll_trained_folds = 0
+    split_trained_folds = 0
 
     for fold_idx, (train_part, test_part) in enumerate(folds):
         train_projs = sorted({_sample_project_key(s) for s in train_part})
         test_projs = sorted({_sample_project_key(s) for s in test_part})
-        assert set(train_projs).isdisjoint(set(test_projs)), "Project leakage detected!"
+        if not set(train_projs).isdisjoint(set(test_projs)):
+            raise AssertionError("Project leakage detected across cross-project folds")
 
         gbdt = train_gbdt_ensemble(
             train_part,
@@ -666,20 +1597,69 @@ def evaluate_cross_project(
             l2_reg=l2_reg,
             min_child_weight=min_child_weight,
             pos_weight_cap=pos_weight_cap,
+            cost_weight_negatives=cost_weight_negatives,
         )
         linear = train_linear_baseline(train_part, domains=domains, pos_weight_cap=pos_weight_cap)
 
+        has_part_train = any(
+            isinstance(s.get("partitioning_labels"), Mapping) and bool(s.get("partitioning_labels")) for s in train_part
+        )
+        part_model: JointPartitioningModel | None = None
+        if has_part_train:
+            inner_folds = min(3, len(train_projs))
+            part_model = train_joint_partitioning_heads(
+                train_part,
+                n_folds=max(2, inner_folds),
+                seed=seed + fold_idx + 1,
+                n_estimators=min(10, n_estimators),
+                max_depth=max_depth,
+                learning_rate=learning_rate,
+                l2_reg=max(l2_reg, 1.0),
+                min_child_weight=max(min_child_weight, 0.5),
+                pos_weight_cap=pos_weight_cap,
+                min_positives=min_partitioning_positives,
+            )
+            if part_model.slevel_head.is_trained:
+                slevel_trained_folds += 1
+            if part_model.unroll_head.is_trained:
+                unroll_trained_folds += 1
+            if part_model.split_head.is_trained:
+                split_trained_folds += 1
+
         for s in test_part:
-            vec = _sample_feature_vector(s)
+            vec = _sample_feature_vector(s, feature_dim=32)
             lbls = s.get("labels", {})
+            high_cost_flags.append(is_high_cost_sample(s))
+            pred_bits: dict[str, int] = {}
             for dom in domains:
                 y_true[dom].append(int(lbls.get(dom, 0)))
+                fp_costs_by_dom[dom].append(compute_sample_fp_cost(s, dom))
                 pg = gbdt[dom].predict_proba(vec)
                 pl = linear[dom].predict_proba(vec)
                 y_prob_gbdt[dom].append(pg)
                 y_prob_lin[dom].append(pl)
-                y_pred_gbdt[dom].append(1 if pg >= gbdt[dom].threshold else 0)
+                pred_g = 1 if pg >= gbdt[dom].threshold else 0
+                pred_bits[dom] = pred_g
+                y_pred_gbdt[dom].append(pred_g)
                 y_pred_lin[dom].append(1 if pl >= linear[dom].threshold else 0)
+
+            pl_map = s.get("partitioning_labels")
+            if isinstance(pl_map, Mapping) and pl_map:
+                joint_vec = build_joint_feature_vector(vec, pred_bits)
+                part_slevel_true.append(normalize_bucket_index(pl_map.get("slevel_bucket", 0)))
+                part_unroll_true.append(normalize_bucket_index(pl_map.get("unroll_bucket", 0)))
+                part_split_true.append(1 if int(pl_map.get("split_enabled", 0)) > 0 else 0)
+                if part_model is not None:
+                    sl_p = part_model.slevel_head.predict_bucket_index(joint_vec)
+                    un_p = part_model.unroll_head.predict_bucket_index(joint_vec)
+                    sp_p = part_model.split_head.predict(joint_vec)
+                    part_slevel_pred.append(0 if sl_p is None else sl_p)
+                    part_unroll_pred.append(0 if un_p is None else un_p)
+                    part_split_pred.append(sp_p)
+                else:
+                    part_slevel_pred.append(0)
+                    part_unroll_pred.append(0)
+                    part_split_pred.append(0)
 
         fold_summaries.append(
             {
@@ -695,25 +1675,80 @@ def evaluate_cross_project(
     calibrated_lin_thresholds: dict[str, float] = {}
     if calibrate_thresholds:
         for dom in domains:
-            beta = DEFAULT_DOMAIN_FBETA.get(dom, 1.5)
-            max_fpr = DEFAULT_DOMAIN_FPR_CAPS.get(dom, 0.05)
-            th_g = calibrate_probability_threshold(y_true[dom], y_prob_gbdt[dom], beta=beta, max_fpr=max_fpr)
-            th_l = calibrate_probability_threshold(y_true[dom], y_prob_lin[dom], beta=beta, max_fpr=max_fpr)
+            beta = DEFAULT_DOMAIN_FBETA.get(dom, 0.6)
+            max_fpr = DEFAULT_DOMAIN_FPR_CAPS.get(dom, 0.02)
+            min_th = DEFAULT_DOMAIN_MIN_THRESHOLD.get(dom, 0.35)
+            costs = fp_costs_by_dom[dom]
+            th_g = calibrate_probability_threshold(
+                y_true[dom],
+                y_prob_gbdt[dom],
+                beta=beta,
+                max_fpr=max_fpr,
+                fp_costs=costs,
+                tp_gain=tp_gain,
+                fp_penalty=fp_penalty,
+                min_threshold=min_th,
+            )
+            th_l = calibrate_probability_threshold(
+                y_true[dom],
+                y_prob_lin[dom],
+                beta=beta,
+                max_fpr=max_fpr,
+                fp_costs=costs,
+                tp_gain=tp_gain,
+                fp_penalty=fp_penalty,
+                min_threshold=min_th,
+            )
             calibrated_gbdt_thresholds[dom] = th_g
             calibrated_lin_thresholds[dom] = th_l
             y_pred_gbdt[dom] = [1 if p >= th_g else 0 for p in y_prob_gbdt[dom]]
             y_pred_lin[dom] = [1 if p >= th_l else 0 for p in y_prob_lin[dom]]
 
+    partitioning_report: dict[str, Any] = {
+        "labeled_sample_count": len(part_slevel_true),
+        "slevel": {
+            "trained_folds": slevel_trained_folds,
+            **evaluate_bucket_predictions(part_slevel_true, part_slevel_pred),
+        },
+        "unroll": {
+            "trained_folds": unroll_trained_folds,
+            **evaluate_bucket_predictions(part_unroll_true, part_unroll_pred),
+        },
+        "split": {
+            "trained_folds": split_trained_folds,
+            **_evaluate_binary_partitioning(part_split_true, part_split_pred),
+        },
+    }
+
     report: dict[str, Any] = {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "kind": "cil_heuristics_cv_report",
         "n_folds": len(folds),
         "seed": seed,
         "pos_weight_cap": pos_weight_cap,
         "calibrate_thresholds": calibrate_thresholds,
+        "cost_weight_negatives": cost_weight_negatives,
+        "high_cost_sample_count": sum(1 for flag in high_cost_flags if flag),
         "folds": fold_summaries,
-        "gbdt": evaluate_multilabel_predictions(y_true, y_pred_gbdt, y_prob_by_domain=y_prob_gbdt),
-        "linear_baseline": evaluate_multilabel_predictions(y_true, y_pred_lin, y_prob_by_domain=y_prob_lin),
+        "gbdt": evaluate_multilabel_predictions(
+            y_true,
+            y_pred_gbdt,
+            y_prob_by_domain=y_prob_gbdt,
+            fp_costs_by_domain=fp_costs_by_dom,
+            high_cost_flags=high_cost_flags,
+            tp_gain=tp_gain,
+            fp_penalty=fp_penalty,
+        ),
+        "linear_baseline": evaluate_multilabel_predictions(
+            y_true,
+            y_pred_lin,
+            y_prob_by_domain=y_prob_lin,
+            fp_costs_by_domain=fp_costs_by_dom,
+            high_cost_flags=high_cost_flags,
+            tp_gain=tp_gain,
+            fp_penalty=fp_penalty,
+        ),
+        "partitioning": partitioning_report,
     }
     if calibrate_thresholds:
         report["calibrated_gbdt_thresholds"] = calibrated_gbdt_thresholds
@@ -748,20 +1783,71 @@ def _emit_ocaml_tree(node: TreeNode, indent: int) -> str:
     return f"{pad}Split ({node.feature_idx}, {_ocaml_float(node.threshold)},\n{left_s},\n{right_s})"
 
 
+def _emit_ocaml_binary_head_record(head: BinaryGBDTHead, indent: int) -> list[str]:
+    pad = " " * indent
+    inner = " " * (indent + 2)
+    lines: list[str] = [
+        f"{pad}{{",
+        f"{inner}bh_base_score = {_ocaml_float(head.base_score)};",
+        f"{inner}bh_learning_rate = {_ocaml_float(head.learning_rate)};",
+        f"{inner}bh_threshold = {_ocaml_float(head.threshold)};",
+    ]
+    if not head.trees:
+        lines.append(f"{inner}bh_trees = [||];")
+    else:
+        lines.append(f"{inner}bh_trees =")
+        lines.append(f"{inner}  [|")
+        for tree in head.trees:
+            lines.append(_emit_ocaml_tree(tree, indent + 6) + ";")
+        lines.append(f"{inner}  |];")
+    lines.append(f"{pad}}}")
+    return lines
+
+
+def _emit_ocaml_part_bucket_binding(name: str, head: PartBucketHead) -> list[str]:
+    cls_str = "; ".join(str(int(c)) for c in head.classes)
+    lines: list[str] = [
+        f"let {name} : part_bucket_head =",
+        "  {",
+        f"    pb_classes = [| {cls_str} |];",
+    ]
+    if not head.is_trained:
+        lines.append("    pb_heads = [||];")
+    else:
+        lines.append("    pb_heads =")
+        lines.append("      [|")
+        for bhead in head.heads:
+            rec_lines = _emit_ocaml_binary_head_record(bhead, 8)
+            rec_lines[-1] = rec_lines[-1] + ";"
+            lines.extend(rec_lines)
+        lines.append("      |];")
+    lines.append("  }")
+    return lines
+
+
 def emit_ocaml_gbdt_section(
     heads: Mapping[str, GBDTHead],
     *,
-    model_version: str = "trained-v1",
+    model_version: str = "trained-v2",
+    slevel_head: PartBucketHead | None = None,
+    unroll_head: PartBucketHead | None = None,
+    split_head: BinaryGBDTHead | None = None,
 ) -> str:
-    """Emit the deterministic pure-OCaml Tier 1 GBDT block for ``heuristic_model.ml``."""
+    """Emit the deterministic pure-OCaml Tier 1 GBDT + joint partitioning block."""
+    default_part = default_untrained_partitioning_model()
+    sl_head = slevel_head if slevel_head is not None else default_part.slevel_head
+    un_head = unroll_head if unroll_head is not None else default_part.unroll_head
+    sp_head = split_head if split_head is not None else default_part.split_head
+
     ordered_doms = [d for d in OCAML_PRIORITY_ORDER if d in heads] + [
         d for d in sorted(heads.keys()) if d not in OCAML_PRIORITY_ORDER
     ]
     lines: list[str] = [
         BEGIN_MARKER,
         "(* Auto-generated by realworld-benchmark/train_heuristics.py.",
-        "   Zero external runtime dependencies; feature indices match",
-        "   Cil_features.function_feature_names. *)",
+        "   Zero external runtime dependencies; feature indices 0..31 match",
+        "   Cil_features.function_feature_names and indices 32..39 match",
+        "   predicted domain bits in all_domains order. *)",
         f'let tier1_model_version : string = "{model_version}"',
         "",
         "let tier1_gbdt_heads : gbdt_head array =",
@@ -789,7 +1875,15 @@ def emit_ocaml_gbdt_section(
                 "    };",
             ]
         )
-    lines.extend(["  |]", END_MARKER])
+    lines.append("  |]")
+    lines.append("")
+    lines.extend(_emit_ocaml_part_bucket_binding("tier1_slevel_head", sl_head))
+    lines.append("")
+    lines.extend(_emit_ocaml_part_bucket_binding("tier1_unroll_head", un_head))
+    lines.append("")
+    lines.append("let tier1_split_head : binary_gbdt_head =")
+    lines.extend(_emit_ocaml_binary_head_record(sp_head, 2))
+    lines.append(END_MARKER)
     return "\n".join(lines) + "\n"
 
 
@@ -815,6 +1909,8 @@ def splice_ocaml_model(
 def _dataset_version_tag(samples: Sequence[Mapping[str, Any]]) -> str:
     h = hashlib.sha256()
     for s in samples:
+        h.update(_sample_project_key(s).encode("utf-8"))
+        h.update(b":")
         h.update(str(s.get("target_id", "")).encode("utf-8"))
         h.update(b":")
         h.update(str(s.get("function_name", "")).encode("utf-8"))
@@ -824,9 +1920,9 @@ def _dataset_version_tag(samples: Sequence[Mapping[str, Any]]) -> str:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Offline cross-project trainer and OCaml GBDT emitter for verified Eva heuristics."
+        description="Offline cross-project trainer and OCaml GBDT + joint partitioning emitter."
     )
-    parser.add_argument("--dataset", required=True, help="Input JSON dataset from export_training_dataset().")
+    parser.add_argument("--dataset", required=True, help="Input JSON dataset (v1 24-feature or v2 32-feature).")
     parser.add_argument("--report-out", default="", help="Optional JSON path for cross-project CV metrics.")
     parser.add_argument("--emit-ocaml", default="", help="Optional path to write standalone OCaml GBDT block.")
     parser.add_argument(
@@ -841,12 +1937,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--min-child-weight", type=float, default=0.5)
     parser.add_argument("--pos-weight-cap", type=float, default=None)
     parser.add_argument("--calibrate-thresholds", action="store_true")
+    parser.add_argument("--cost-weight-negatives", action="store_true")
+    parser.add_argument("--tp-gain", type=float, default=6.0)
+    parser.add_argument("--fp-penalty", type=float, default=1.0)
+    parser.add_argument("--min-partitioning-positives", type=int, default=2)
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
 
-    dataset = load_training_dataset(args.dataset)
+    dataset = load_dataset(args.dataset)
     samples = dataset["samples"]
+    feature_schema = detect_dataset_feature_schema(dataset)
     projects = group_samples_by_project(samples)
 
     cv_report: dict[str, Any] | None = None
@@ -863,7 +1964,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             min_child_weight=args.min_child_weight,
             pos_weight_cap=args.pos_weight_cap,
             calibrate_thresholds=args.calibrate_thresholds,
+            cost_weight_negatives=args.cost_weight_negatives,
+            tp_gain=args.tp_gain,
+            fp_penalty=args.fp_penalty,
+            min_partitioning_positives=args.min_partitioning_positives,
         )
+        cv_report["feature_schema_version"] = feature_schema
         if args.calibrate_thresholds:
             cal_thresholds = dict(cv_report.get("calibrated_gbdt_thresholds", {}))
         if args.report_out:
@@ -880,8 +1986,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         min_child_weight=args.min_child_weight,
         pos_weight_cap=args.pos_weight_cap,
         per_domain_thresholds=cal_thresholds,
+        cost_weight_negatives=args.cost_weight_negatives,
     )
-    ocaml_block = emit_ocaml_gbdt_section(heads, model_version=_dataset_version_tag(samples))
+    part_model = train_joint_partitioning_heads(
+        samples,
+        n_folds=args.folds,
+        seed=args.seed,
+        n_estimators=min(10, args.n_estimators),
+        max_depth=args.max_depth,
+        learning_rate=args.learning_rate,
+        l2_reg=max(args.l2_reg, 1.0),
+        min_child_weight=max(args.min_child_weight, 0.5),
+        pos_weight_cap=args.pos_weight_cap,
+        per_domain_thresholds=cal_thresholds,
+        min_positives=args.min_partitioning_positives,
+    )
+    ocaml_block = emit_ocaml_gbdt_section(
+        heads,
+        model_version=_dataset_version_tag(samples),
+        slevel_head=part_model.slevel_head,
+        unroll_head=part_model.unroll_head,
+        split_head=part_model.split_head,
+    )
 
     if args.emit_ocaml:
         emit_p = pathlib.Path(args.emit_ocaml)
@@ -892,13 +2018,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         splice_ocaml_model(args.splice_model, ocaml_block)
 
     summary = {
+        "feature_schema_version": feature_schema,
         "samples": len(samples),
         "projects": len(projects),
         "cv_gbdt_micro_f1": cv_report["gbdt"]["micro_f1"] if cv_report else None,
         "cv_gbdt_macro_auc": cv_report["gbdt"].get("macro_roc_auc_active_domains") if cv_report else None,
+        "cv_gbdt_total_fp": cv_report["gbdt"]["total_fp"] if cv_report else None,
+        "cv_gbdt_high_cost_fp": cv_report["gbdt"]["total_high_cost_fp"] if cv_report else None,
+        "cv_gbdt_cost_utility": cv_report["gbdt"]["total_cost_penalized_utility"] if cv_report else None,
         "cv_linear_micro_f1": cv_report["linear_baseline"]["micro_f1"] if cv_report else None,
         "cv_linear_macro_auc": cv_report["linear_baseline"].get("macro_roc_auc_active_domains") if cv_report else None,
         "calibrated_thresholds": cal_thresholds,
+        "partitioning_trained": {
+            "slevel": part_model.slevel_head.is_trained,
+            "unroll": part_model.unroll_head.is_trained,
+            "split": part_model.split_head.is_trained,
+        },
     }
     print(json.dumps(summary))
     return 0
