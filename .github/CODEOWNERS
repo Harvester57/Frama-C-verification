@@ -1,0 +1,29 @@
+# Files that decide what passes verification, define TCB boundaries,
+# or govern review and release policy require explicit owner approval.
+
+/.github/                         @Harvester57
+/REVIEW.md                        @Harvester57
+/AGENTS.md                        @Harvester57
+/pyproject.toml                   @Harvester57
+
+# Track B base TCB image
+/docker/track-b-base/             @Harvester57
+
+# Verification, ledger, and specification-review gates
+/tools/ledger/                    @Harvester57
+/tools/specreview/                @Harvester57
+/tools/verify/                    @Harvester57
+
+# Policy, allowlist, waiver, and defect-classification manifests
+/ledger/ratchet_waivers.toml      @Harvester57
+/ledger/ratchet_baseline.json     @Harvester57
+/ledger/extraction_allowlist.toml @Harvester57
+/ledger/extraction_probe.json     @Harvester57
+/ledger/package_cases.toml        @Harvester57
+/ledger/defects.toml              @Harvester57
+/ledger/issue_dedup_rulings.toml  @Harvester57
+/ledger/review/*.toml             @Harvester57
+/ledger/stages.toml               @Harvester57
+
+# Upstream Frama-C drop-in wiring patches and adapters
+/dropin-integration/              @Harvester57

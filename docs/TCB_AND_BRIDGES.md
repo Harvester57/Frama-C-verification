@@ -191,7 +191,7 @@ Names that no extracted interface of this repository declares (a table that no l
 <!-- BEGIN GENERATED: liveness (python tools/ledger/render_docs.py) -->
 ### Use of the extracted code inside the verified fork
 
-What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) does with each stage operation was measured on one state of it (manifest content digest `80351b6fd820`, image `sha256:4df42b12398b`, Frama-C `35.0~~dev (Bromine)`), in two ways. The records name commit `5255d64dd3` of the fork with `0` tracked files changed from it, or two different commits: the measured state is not the fork's published branch `verified-main`. `python3 tools/ledger/coverage_instrument.py digest --root TREE` prints the digest of another tree, to compare.
+What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) does with each stage operation was measured on one state of it (manifest content digest `2a9dd8cd4891`, image `sha256:4df42b12398b`, Frama-C `35.0~~dev (Bromine)`), in two ways. The records name commit `abe52aae3d` of the fork with `0` tracked files changed from it, or two different commits: the measured state is not the fork's published branch `verified-main`. `python3 tools/ledger/coverage_instrument.py digest --root TREE` prints the digest of another tree, to compare.
 
 **Calls** ([`../ledger/live_coverage.json`](../ledger/live_coverage.json), taken `2026-12-18` by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every extracted module counted the calls that cross its interface while the fork's assessment and the upstream test suites ran. The `52` extracted interfaces declare `12,533` top-level functions in `14` directories. `813` of them, in a directory that the fork does not build with dune (`verified/fc_certc`) and that no run instrumented, are not counted. The `1,344` values declared in nested modules have no entry. Processes that wrote counts, by distinct command line:
 
@@ -200,17 +200,17 @@ What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) d
 | The fork's assessment | 835 | 217 | 0 | 41 | 194 |
 | The upstream test suites | 2,865 | 0 | 492 | 0 | 47 |
 
-Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `11` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `19` sections of the assessment and on each of the `3,317` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `11,720` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `57` functions differed.
+Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `11` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `19` sections of the assessment and on each of the `3,317` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `11,720` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `60` functions differed.
 
-**Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-18` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,033`) were read for what `911` hand-written sources do with extracted functions: `1,229` applications of `1,022` functions, `0` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `245` of `956` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
+**Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-18` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,033`) were read for what `911` hand-written sources do with extracted functions: `1,227` applications of `1,022` functions, `0` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `243` of `955` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
 
 The class of a stage operation is computed from both records by [`../tools/ledger/liveness.py`](../tools/ledger/liveness.py). A module that the fork holds in two libraries is measured in each, and the better class is counted.
 
 | Class | Stage operations | Rule |
 | :-: | ---: | :--- |
 | A1 | `419` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
-| A2 | `207` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
-| B | `176` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
+| A2 | `209` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
+| B | `174` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
 | C | `1,408` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
 | D | `0` | The same, in a stage that has no differential report. |
 | - | `140` | Not classified: constants, which a call counter cannot see. |
@@ -248,7 +248,7 @@ What the classes do not say:
 | 15 | `SubdividedEval_core` | 35 | 0 | 0 | 0 | 33 | 0 | 2 | 0 | 0 |
 | 16 | `Taint_core` | 42 | 2 | 22 | 1 | 11 | 0 | 6 | 0 | 0 |
 | 17 | `BuiltinsMem_core` | 49 | 7 | 0 | 0 | 41 | 0 | 1 | 1 | 0 |
-| 18 | `SymbolicLocs_core` | 34 | 0 | 21 | 6 | 3 | 0 | 4 | 0 | 0 |
+| 18 | `SymbolicLocs_core` | 34 | 0 | 22 | 5 | 3 | 0 | 4 | 0 | 0 |
 | 19 | `LogicEval_core` | 50 | 3 | 0 | 10 | 33 | 0 | 4 | 2 | 0 |
 | 20 | `InitScoping_core` | 44 | 7 | 0 | 6 | 25 | 0 | 6 | 8 | 3 |
 | 21 | `Partitioning_core` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -257,7 +257,7 @@ What the classes do not say:
 | 24 | `DomainProduct_core` | 44 | 3 | 0 | 0 | 40 | 0 | 1 | 0 | 0 |
 | 25 | `BuiltinsFloat_core` | 33 | 12 | 0 | 1 | 19 | 0 | 1 | 0 | 0 |
 | 26 | `EvalTransfer_core` | 29 | 0 | 0 | 0 | 27 | 0 | 2 | 0 | 3 |
-| 27 | `InoutSign_core` | 42 | 8 | 25 | 1 | 4 | 0 | 4 | 2 | 0 |
+| 27 | `InoutSign_core` | 42 | 8 | 26 | 0 | 4 | 0 | 4 | 2 | 0 |
 | 28 | `ApronGlue_core` | 43 | 0 | 0 | 0 | 41 | 0 | 2 | 0 | 0 |
 | 29 | `LogicEvalExt_core` | 52 | 3 | 0 | 4 | 45 | 0 | 0 | 0 | 0 |
 | 30 | `Numerors_core` | 45 | 12 | 0 | 1 | 30 | 0 | 2 | 3 | 0 |

@@ -27,8 +27,8 @@
    "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 21,
-    "B": 6,
+    "A2": 22,
+    "B": 5,
     "C": 3,
     "D": 0,
     "unmeasured": 4
@@ -88,11 +88,11 @@
     },
     "api_expr_fkind": {
      "calls": {
-      "analysis_verified_domain": 1502
+      "analysis_verified_domain": 1446
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_extract_opt": {
      "calls": {
@@ -249,7 +249,7 @@
     },
     "api_zone_of_bit_entries": {
      "calls": {
-      "analysis_verified_domain": 1516
+      "analysis_verified_domain": 1522
      },
      "class": "A2",
      "reason": "opt_in_callers",

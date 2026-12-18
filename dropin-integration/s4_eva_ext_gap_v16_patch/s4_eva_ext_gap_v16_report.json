@@ -177,7 +177,7 @@
   "fork_assessment": {
     "passed": true,
     "fork_branch": "wire/s4-eva-ext-gap-v16",
-    "fork_commit": "5255d64dd3",
+    "fork_commit": "abe52aae3d",
     "source_commit": "df90fac",
     "manifest_digest": "345a6f04840af1fbc68deb6574a054913376d6b7a9b35c0a978dba0f076f9491",
     "builtin_domains_registered": "8/8",
@@ -214,14 +214,14 @@
       "seconds": 147.23
     },
     "ptests_unexpected_diffs": 0,
-    "note": "All 19/19 fork assessment sections (including v6_subsystems after restoring timeout/regex checks in check_v6_ksa.py) and all 72 upstream ptests suites (3,317 cases, 0 unexpected diffs) passed offline on combined cleaned Layer 20 + Layer 21 fork commit 5255d64dd3."
+    "note": "All 19/19 fork assessment sections (including v6_subsystems after restoring timeout/regex checks in check_v6_ksa.py) and all 72 upstream ptests suites (3,317 cases, 0 unexpected diffs) passed offline on combined cleaned Layer 20 + Layer 21 fork commit abe52aae3d."
   },
   "liveness_results": {
     "wiring_audit_fixtures_passed": true,
     "blocking_flags_on_promoted_ops": 0,
     "flagged_sites_total": 0,
     "ratchet_regressions": 0,
-    "ratchet_waived": 2,
+    "ratchet_waived": 0,
     "stages_stale": [],
     "s4_promoted_ops": 29,
     "s4_promoted_a1": 29,
@@ -229,13 +229,13 @@
     "s4_remaining_class_b_in_layer_stages": 52,
     "repo_classes": {
       "A1": 419,
-      "A2": 207,
-      "B": 176,
+      "A2": 209,
+      "B": 174,
       "C": 1408,
       "D": 0,
       "unmeasured": 140
     },
-    "repo_class_a_total": 626,
+    "repo_class_a_total": 628,
     "per_stage": {
       "eva-gap-verified": {
         "A1": 8,

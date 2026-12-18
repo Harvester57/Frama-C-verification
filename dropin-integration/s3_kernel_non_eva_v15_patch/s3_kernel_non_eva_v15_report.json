@@ -61,7 +61,7 @@
   "fork_assessment": {
     "passed": true,
     "fork_branch": "wire/s3-kernel-non-eva-v15",
-    "fork_commit": "5255d64dd3",
+    "fork_commit": "abe52aae3d",
     "manifest_audit": {
       "passed": true,
       "cores": 49,
@@ -123,14 +123,14 @@
       "seconds": 152.42
     },
     "ptests_unexpected_diffs": 0,
-    "note": "All 19/19 fork assessment sections (including v6_subsystems after restoring timeout/regex checks in check_v6_ksa.py) and all 72 upstream ptests suites (3,317 cases, 0 unexpected diffs) passed offline on fork commit 5255d64dd3."
+    "note": "All 19/19 fork assessment sections (including v6_subsystems after restoring timeout/regex checks in check_v6_ksa.py) and all 72 upstream ptests suites (3,317 cases, 0 unexpected diffs) passed offline on fork commit abe52aae3d."
   },
   "liveness_results": {
     "wiring_audit_fixtures_passed": true,
     "blocking_flags_on_promoted_ops": 0,
     "flagged_sites_total": 0,
     "ratchet_regressions": 0,
-    "ratchet_waived": 2,
+    "ratchet_waived": 0,
     "stages_stale": [],
     "s3_promoted_ops": 3,
     "s3_promoted_a1": 3,
@@ -138,13 +138,13 @@
     "s3_remaining_class_b_in_layer_stages": 37,
     "repo_classes": {
       "A1": 419,
-      "A2": 207,
-      "B": 176,
+      "A2": 209,
+      "B": 174,
       "C": 1408,
       "D": 0,
       "unmeasured": 140
     },
-    "repo_class_a_total": 626,
+    "repo_class_a_total": 628,
     "per_stage": {
       "parser-verified": {
         "A1": 7,

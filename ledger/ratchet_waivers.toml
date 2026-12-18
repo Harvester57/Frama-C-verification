@@ -23,22 +23,5 @@
 # approved_by = "owner"
 # date = "2026-12-15"
 
+operation_waivers = []
 count_waivers = []
-
-[[operation_waivers]]
-stage = "inout-sign-verified"
-operation = "api_sc_sign_code"
-from_class = "A2"
-to_class = "B"
-reason = "Hardening tools/ledger/wiring_audit.ml to resolve locally-referenced pass-through wrappers exposed verified_sign.ml:sign_hash into its callers (Value.hash, pt_node_hash, pt_sample_hash, which have Empty/non-sign branches); pre-existing Drop-In v3 opt-in domain helper, honestly reclassified A2 -> B pending owner review."
-approved_by = "pending-owner-review"
-date = "2026-12-18"
-
-[[operation_waivers]]
-stage = "symbolic-locs-verified"
-operation = "api_expr_fkind"
-from_class = "A2"
-to_class = "B"
-reason = "Hardening tools/ledger/wiring_audit.ml to resolve locally-referenced pass-through wrappers exposed verified_symbolic_locs.ml:fkind_of_key into entries (which returns acc on non-interesting/bottom entries); pre-existing Drop-In v3 opt-in domain helper, honestly reclassified A2 -> B pending owner review."
-approved_by = "pending-owner-review"
-date = "2026-12-18"

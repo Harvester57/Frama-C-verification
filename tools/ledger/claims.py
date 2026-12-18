@@ -148,6 +148,7 @@ SURFACES: tuple[tuple[str, str, str], ...] = (
 # Markdown that is not a claims surface, with the reason.
 EXCLUDED: tuple[tuple[str, str], ...] = (
     ("AGENTS.md", "workspace rules; its numbers are versions, limits and dates"),
+    ("REVIEW.md", "PR review instructions for human and agent reviewers; makes no claim about the project"),
     (".agents/**/*.md", "instructions for agent sessions; they make no claim about the project"),
     ("docs/ALIGNMENT_PLAN.md", "the plan of this alignment work; its figures are dated findings of the assessment"),
     ("tools/**/*.md", "developer tooling documentation; not a verification claims surface"),
