@@ -813,7 +813,7 @@ def check_c99_concrete_oracle(
 # cost-aware & coverage-safe labeling, and JSON dataset export helpers.
 # ---------------------------------------------------------------------------
 
-CIL_FUNCTION_FEATURE_NAMES: tuple[str, ...] = (
+CIL_FUNCTION_FEATURE_NAMES_V1: tuple[str, ...] = (
     "stmt_count",
     "cyclomatic_complexity",
     "loop_count",
@@ -839,6 +839,75 @@ CIL_FUNCTION_FEATURE_NAMES: tuple[str, ...] = (
     "signed_int_op_count",
     "const_bounded_loops",
 )
+
+CIL_FUNCTION_FEATURE_NAMES_V2_EXTRAS: tuple[str, ...] = (
+    "max_loop_stmt_count",
+    "max_loop_inner_branches",
+    "unbounded_loop_count",
+    "branch_count",
+    "post_merge_deref_branches",
+    "callgraph_depth_from_entry",
+    "callgraph_transitive_callees",
+    "estimated_cost_score",
+)
+
+CIL_FUNCTION_FEATURE_NAMES: tuple[str, ...] = CIL_FUNCTION_FEATURE_NAMES_V1 + CIL_FUNCTION_FEATURE_NAMES_V2_EXTRAS
+
+DATASET_SCHEMA_VERSION_V1 = "1.0"
+DATASET_SCHEMA_VERSION = "2.0"
+
+PARTITIONING_SLEVEL_BUCKETS: tuple[int, ...] = (0, 8, 16, 32)
+PARTITIONING_UNROLL_BUCKETS: tuple[int, ...] = (0, 8, 16, 32)
+LOOP_DISCHARGE_DOMAINS: frozenset[str] = frozenset({"gauges", "multidim"})
+
+CORPUS_MANIFEST_PROJECT_IDS: frozenset[str] = frozenset(
+    {
+        "oscs_2048",
+        "oscs_khash",
+        "oscs_jsmn",
+        "tweetnacl_crypto",
+        "oscs_qlz",
+        "oscs_genann",
+        "musl_string",
+        "oscs_libspng",
+        "musl_math",
+        "oscs_x509_parser",
+        "oscs_miniz",
+        "oscs_mini_gmp",
+        "oscs_papabench",
+        "oscs_libyaml",
+        "mbedtls_core",
+        "freertos_kernel",
+        "oscs_chrony",
+        "oscs_microstrain",
+        "sqlite_core_50k",
+    }
+)
+
+VERKER_PROJECT_ID = "verker_linux"
+
+EXPANSION_PROJECT_IDS: frozenset[str] = frozenset(
+    {
+        VERKER_PROJECT_ID,
+        "case_aes128",
+        "case_sha3_kdf",
+        "case_mlkem1024",
+        "case_ecgdsa",
+        "case_p384",
+        "probe_bitwise_oracle",
+        "probe_sign_oracle",
+        "probe_taint_live",
+    }
+)
+
+
+def compute_estimated_cost_score(features: Mapping[str, float]) -> float:
+    """Deterministic static analysis cost proxy matching ``cil_features.ml`` (feature 31)."""
+    stmt_count = float(features.get("stmt_count", 0.0))
+    max_depth = float(features.get("max_loop_nesting_depth", 0.0))
+    loop_count = float(features.get("loop_count", 0.0))
+    cyc = float(features.get("cyclomatic_complexity", 0.0))
+    return stmt_count * (1.0 + 0.5 * max_depth) + 10.0 * loop_count + 2.0 * cyc
 
 
 def format_eva_domains_function_flag(
@@ -873,15 +942,20 @@ def format_eva_domains_function_flag(
 def build_feature_dump_command(
     frama_c_base_cmd: Sequence[str],
     out_json_path: str | pathlib.Path,
+    *,
+    include_graph: bool = False,
 ) -> list[str]:
     """Append verified-heuristics feature-dump CLI flags to a Frama-C command."""
-    return [
+    cmd = [
         *frama_c_base_cmd,
         "-verified-heuristic-mode",
         "off",
         "-verified-heuristic-dump-features",
         str(out_json_path),
     ]
+    if include_graph:
+        cmd.append("-verified-heuristic-dump-graph")
+    return cmd
 
 
 def parse_eva_alarms_by_function(eva_stdout: str) -> dict[str, int]:
@@ -992,8 +1066,85 @@ def prioritize_functions_for_labeling(
 
 
 @dataclass(frozen=True)
+class PartitioningAction:
+    """Discrete per-function partitioning action (slevel, loop-unroll, split)."""
+
+    slevel_bucket: int = 0
+    unroll_bucket: int = 0
+    split_enabled: int = 0
+
+    def __post_init__(self) -> None:
+        if not (0 <= self.slevel_bucket < len(PARTITIONING_SLEVEL_BUCKETS)):
+            raise ValueError(
+                f"slevel_bucket must be in 0..{len(PARTITIONING_SLEVEL_BUCKETS) - 1}, got {self.slevel_bucket}"
+            )
+        if not (0 <= self.unroll_bucket < len(PARTITIONING_UNROLL_BUCKETS)):
+            raise ValueError(
+                f"unroll_bucket must be in 0..{len(PARTITIONING_UNROLL_BUCKETS) - 1}, got {self.unroll_bucket}"
+            )
+        if self.split_enabled not in (0, 1):
+            raise ValueError(f"split_enabled must be 0 or 1, got {self.split_enabled}")
+
+    @property
+    def slevel_value(self) -> int:
+        return PARTITIONING_SLEVEL_BUCKETS[self.slevel_bucket]
+
+    @property
+    def unroll_value(self) -> int:
+        return PARTITIONING_UNROLL_BUCKETS[self.unroll_bucket]
+
+    def to_dict(self) -> dict[str, int]:
+        return {
+            "slevel_bucket": self.slevel_bucket,
+            "unroll_bucket": self.unroll_bucket,
+            "split_enabled": self.split_enabled,
+            "slevel_value": self.slevel_value,
+            "unroll_value": self.unroll_value,
+        }
+
+
+@dataclass(frozen=True)
+class FunctionPartitioningLabel:
+    """Joint domain-conditioned per-function partitioning label outcome.
+
+    ``partitioning_alarm_delta`` and ``partitioning_wall_delta_s`` follow the
+    repository convention ``final - baseline`` (negative alarm delta denotes
+    alarm reduction; positive wall delta denotes additional runtime).
+    """
+
+    slevel_bucket: int = 0
+    unroll_bucket: int = 0
+    split_enabled: int = 0
+    conditioned_on_domains: tuple[str, ...] = ()
+    partitioning_alarm_delta: int = 0
+    partitioning_wall_delta_s: float = 0.0
+    coverage_guarded_actions: tuple[dict[str, int], ...] = ()
+    oracle_verified_actions: tuple[dict[str, int], ...] = ()
+    redundant_unroll_suppressed: bool = False
+    steps: tuple[dict[str, Any], ...] = ()
+
+    @property
+    def action(self) -> PartitioningAction:
+        return PartitioningAction(
+            slevel_bucket=self.slevel_bucket,
+            unroll_bucket=self.unroll_bucket,
+            split_enabled=self.split_enabled,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "slevel_bucket": self.slevel_bucket,
+            "unroll_bucket": self.unroll_bucket,
+            "split_enabled": self.split_enabled,
+            "conditioned_on_domains": list(self.conditioned_on_domains),
+            "partitioning_alarm_delta": self.partitioning_alarm_delta,
+            "partitioning_wall_delta_s": round(self.partitioning_wall_delta_s, 4),
+        }
+
+
+@dataclass(frozen=True)
 class FunctionDomainLabel:
-    """Cost-aware & coverage-safe per-function domain labeling result."""
+    """Cost-aware & coverage-safe per-function domain and partitioning labeling result."""
 
     target_id: str
     project_id: str
@@ -1008,9 +1159,10 @@ class FunctionDomainLabel:
     coverage_guarded_domains: tuple[str, ...] = ()
     oracle_verified_domains: tuple[str, ...] = ()
     steps: tuple[dict[str, Any], ...] = ()
+    partitioning_label: FunctionPartitioningLabel | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "target_id": self.target_id,
             "project_id": self.project_id,
             "function_name": self.function_name,
@@ -1025,6 +1177,9 @@ class FunctionDomainLabel:
             "oracle_verified_domains": list(self.oracle_verified_domains),
             "steps": list(self.steps),
         }
+        if self.partitioning_label is not None:
+            out["partitioning_labels"] = self.partitioning_label.to_dict()
+        return out
 
 
 @dataclass(frozen=True)
@@ -1039,6 +1194,7 @@ class PerFunctionLabelingResult:
     function_labels: tuple[FunctionDomainLabel, ...]
     anomalies: tuple[DomainAnomaly, ...]
     eva_domains_function_flag: str
+    selected_partitioning: dict[str, PartitioningAction] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1047,6 +1203,7 @@ class PerFunctionLabelingResult:
             "baseline_record": self.baseline_record.to_dict(),
             "final_record": self.final_record.to_dict(),
             "selected_assignments": {k: list(v) for k, v in sorted(self.selected_assignments.items())},
+            "selected_partitioning": {k: v.to_dict() for k, v in sorted(self.selected_partitioning.items())},
             "function_labels": [fl.to_dict() for fl in self.function_labels],
             "anomalies": [a.to_dict() for a in self.anomalies],
             "eva_domains_function_flag": self.eva_domains_function_flag,
@@ -1054,6 +1211,8 @@ class PerFunctionLabelingResult:
 
 
 PerFunctionEvalFn = Callable[[Mapping[str, tuple[str, ...]]], DomainEvalRecord]
+PartitioningEvalFn = Callable[[str, PartitioningAction], DomainEvalRecord]
+TargetPartitioningEvalFn = Callable[[Mapping[str, tuple[str, ...]], Mapping[str, PartitioningAction]], DomainEvalRecord]
 ConcreteOracleFn = Callable[[], dict[str, Any]]
 
 
@@ -1127,6 +1286,443 @@ def should_accept_domain_activation(
     return (True, reason, oracle_verified)
 
 
+def format_eva_partitioning_flags(
+    slevel_by_func: Mapping[str, int] | None = None,
+    *,
+    auto_loop_unroll: int | None = None,
+    split_return_auto: bool = False,
+) -> list[str]:
+    """Format Frama-C Eva partitioning CLI flags for offline probe runs."""
+    flags: list[str] = []
+    if slevel_by_func:
+        entries = sorted((fn.strip(), int(val)) for fn, val in slevel_by_func.items() if fn.strip() and int(val) > 0)
+        if entries:
+            flags.extend(["-eva-slevel-function", ",".join(f"{fn}:{val}" for fn, val in entries)])
+    if auto_loop_unroll is not None and int(auto_loop_unroll) > 0:
+        flags.extend(["-eva-auto-loop-unroll", str(int(auto_loop_unroll))])
+    if split_return_auto:
+        flags.extend(["-eva-split-return", "auto"])
+    return flags
+
+
+def build_partitioning_probe_configs(
+    selected_domains: Sequence[str],
+    fn_features: Mapping[str, float] | None = None,
+    *,
+    max_slevel_bucket: int = 3,
+    max_unroll_bucket: int = 3,
+    allow_split: bool = True,
+    loop_alarms_discharged_by_domains: bool = False,
+) -> list[PartitioningAction]:
+    """Build ordered candidate partitioning actions conditioned on selected domains.
+
+    Avoids proposing large loop-unroll buckets (16/32) when ``gauges`` or
+    ``multidim`` is already active and loop alarms were discharged (or no
+    unbounded loops remain), and caps aggressive ``slevel`` under ``multidim``.
+    """
+    canon_doms = tuple(d for d in canonical_domain_subset(selected_domains) if d != BASE_DOMAIN)
+    dom_set = set(canon_doms)
+    has_loop_domain = bool(dom_set & LOOP_DISCHARGE_DOMAINS)
+    has_multidim = "multidim" in dom_set
+
+    s_cap = max(0, min(int(max_slevel_bucket), len(PARTITIONING_SLEVEL_BUCKETS) - 1))
+    u_cap = max(0, min(int(max_unroll_bucket), len(PARTITIONING_UNROLL_BUCKETS) - 1))
+
+    if has_multidim:
+        s_cap = min(s_cap, 1)
+
+    suppress_large_unroll = False
+    if has_loop_domain:
+        if loop_alarms_discharged_by_domains:
+            suppress_large_unroll = True
+        elif fn_features is not None and float(fn_features.get("unbounded_loop_count", 0.0)) <= 0.0:
+            suppress_large_unroll = True
+    if suppress_large_unroll:
+        u_cap = min(u_cap, 1)
+
+    can_split = allow_split
+    if can_split and fn_features is not None:
+        br_cnt = float(fn_features.get("branch_count", 0.0))
+        pm_cnt = float(fn_features.get("post_merge_deref_branches", 0.0))
+        cyc = float(fn_features.get("cyclomatic_complexity", 0.0))
+        if br_cnt <= 0.0 and pm_cnt <= 0.0 and cyc <= 1.0:
+            can_split = False
+
+    configs: list[PartitioningAction] = [PartitioningAction(0, 0, 0)]
+    seen: set[PartitioningAction] = {configs[0]}
+
+    def _add(action: PartitioningAction) -> None:
+        if action not in seen:
+            seen.add(action)
+            configs.append(action)
+
+    for sb in range(1, s_cap + 1):
+        _add(PartitioningAction(slevel_bucket=sb, unroll_bucket=0, split_enabled=0))
+
+    if not (has_loop_domain and loop_alarms_discharged_by_domains):
+        for ub in range(1, u_cap + 1):
+            _add(PartitioningAction(slevel_bucket=0, unroll_bucket=ub, split_enabled=0))
+
+    if can_split:
+        _add(PartitioningAction(slevel_bucket=0, unroll_bucket=0, split_enabled=1))
+
+    # Joint combinations of moderate slevel + unroll + split.
+    if not (has_loop_domain and loop_alarms_discharged_by_domains):
+        for sb in range(1, min(s_cap, 2) + 1):
+            for ub in range(1, min(u_cap, 2) + 1):
+                _add(PartitioningAction(slevel_bucket=sb, unroll_bucket=ub, split_enabled=0))
+                if can_split and sb == 1 and ub == 1:
+                    _add(PartitioningAction(slevel_bucket=sb, unroll_bucket=ub, split_enabled=1))
+    if can_split and s_cap >= 1:
+        _add(PartitioningAction(slevel_bucket=1, unroll_bucket=0, split_enabled=1))
+
+    return configs
+
+
+def should_accept_partitioning_action(
+    baseline: DomainEvalRecord,
+    current_best: DomainEvalRecord,
+    trial: DomainEvalRecord,
+    *,
+    action: PartitioningAction,
+    current_action: PartitioningAction = PartitioningAction(0, 0, 0),
+    conditioned_on_domains: Sequence[str] = (),
+    max_wall_s: float | None = None,
+    cost_weight: float = 0.0,
+    min_alarms_per_second: float = 0.0,
+    guard_coverage: bool = True,
+    concrete_oracle_fn: ConcreteOracleFn | None = None,
+) -> tuple[bool, str, bool]:
+    """Evaluate cost-aware, coverage-safe acceptance for a partitioning action.
+
+    Returns ``(accepted, reason, oracle_verified)``.
+    Enforces:
+      1. ``trial.succeeded`` (``exit_code == 0`` and not ``timed_out``),
+      2. ``trial.wall_s <= max_wall_s`` when budgeted,
+      3. ``is_coverage_drop_with_alarm_drop(baseline, trial)`` is False (unless
+         confirmed as UB-free dead-path pruning by ``concrete_oracle_fn``),
+      4. Redundant large loop-unrolling suppression when ``gauges`` or
+         ``multidim`` is already active and no further alarm reduction occurs,
+      5. Strict alarm reduction relative to ``baseline`` and improved
+         ``alarms_total + cost_weight * wall_s`` objective (or strictly lower
+         wall time at equal alarm reduction).
+    """
+    if not trial.succeeded:
+        return (False, "trial_failed_or_timed_out", False)
+    if max_wall_s is not None and trial.wall_s > max_wall_s:
+        return (False, "exceeded_wall_budget", False)
+
+    canon_doms = set(d for d in canonical_domain_subset(conditioned_on_domains) if d != BASE_DOMAIN)
+    has_loop_domain = bool(canon_doms & LOOP_DISCHARGE_DOMAINS)
+
+    oracle_verified = False
+    if guard_coverage and is_coverage_drop_with_alarm_drop(baseline, trial):
+        if concrete_oracle_fn is not None:
+            oracle_res = concrete_oracle_fn()
+            if bool(oracle_res.get("ub_free_run")) and bool(oracle_res.get("dead_path_confirmed")):
+                oracle_verified = True
+            else:
+                return (False, "blocked_by_coverage_drop_guard_oracle_unconfirmed", False)
+        else:
+            return (False, "blocked_by_coverage_drop_guard", False)
+
+    # Suppress redundant large loop unrolling when gauges/multidim already covers loops.
+    if (
+        has_loop_domain
+        and action.unroll_bucket >= 2
+        and action.unroll_bucket > current_action.unroll_bucket
+        and trial.alarms_total >= current_best.alarms_total
+    ):
+        return (False, "suppressed_redundant_unroll_with_loop_domain", oracle_verified)
+
+    if trial.alarms_total >= baseline.alarms_total:
+        if has_loop_domain and action.unroll_bucket > current_action.unroll_bucket:
+            return (False, "suppressed_redundant_unroll_with_loop_domain", oracle_verified)
+        return (False, "no_alarm_reduction_vs_baseline", oracle_verified)
+
+    alarm_gain = current_best.alarms_total - trial.alarms_total
+    cur_obj = current_best.alarms_total + cost_weight * current_best.wall_s
+    trial_obj = trial.alarms_total + cost_weight * trial.wall_s
+
+    if alarm_gain == 0:
+        if trial.wall_s + 1e-6 < current_best.wall_s and (cost_weight <= 0.0 or trial_obj < cur_obj):
+            reason = (
+                "accepted_oracle_verified_faster_tie" if oracle_verified else "accepted_faster_same_alarm_reduction"
+            )
+            return (True, reason, oracle_verified)
+        if has_loop_domain and action.unroll_bucket > current_action.unroll_bucket:
+            return (False, "suppressed_redundant_unroll_with_loop_domain", oracle_verified)
+        return (False, "no_further_alarm_reduction", oracle_verified)
+
+    if alarm_gain < 0:
+        return (False, "alarm_regression_vs_current_best", oracle_verified)
+
+    delta_t = max(trial.wall_s - current_best.wall_s, 0.01)
+    gain_rate = alarm_gain / delta_t
+    obj_improves = trial_obj < cur_obj
+    rate_meets = gain_rate >= min_alarms_per_second
+
+    if cost_weight > 0.0 and min_alarms_per_second > 0.0:
+        if obj_improves and rate_meets:
+            reason = "accepted_oracle_verified_cost_gain" if oracle_verified else "accepted_cost_and_rate_gain"
+            return (True, reason, oracle_verified)
+        return (False, "below_cost_or_rate_threshold", oracle_verified)
+    if cost_weight > 0.0:
+        if obj_improves:
+            reason = "accepted_oracle_verified_cost_gain" if oracle_verified else "accepted_cost_weight_gain"
+            return (True, reason, oracle_verified)
+        return (False, "below_cost_weight_objective", oracle_verified)
+    if min_alarms_per_second > 0.0:
+        if rate_meets:
+            reason = "accepted_oracle_verified_rate_gain" if oracle_verified else "accepted_rate_threshold"
+            return (True, reason, oracle_verified)
+        return (False, "below_min_alarms_per_second", oracle_verified)
+
+    reason = "accepted_oracle_verified_alarm_drop" if oracle_verified else "accepted_alarm_drop"
+    return (True, reason, oracle_verified)
+
+
+def select_partitioning_action(
+    baseline_record: DomainEvalRecord,
+    candidate_evals: Sequence[tuple[PartitioningAction, DomainEvalRecord]],
+    *,
+    conditioned_on_domains: Sequence[str] = (),
+    max_wall_s: float | None = None,
+    cost_weight: float = 0.0,
+    min_alarms_per_second: float = 0.0,
+    guard_coverage: bool = True,
+    concrete_oracle_fn: ConcreteOracleFn | None = None,
+) -> FunctionPartitioningLabel:
+    """Select the optimal cost-aware, coverage-safe partitioning action from measured trials."""
+    canon_doms = tuple(d for d in canonical_domain_subset(conditioned_on_domains) if d != BASE_DOMAIN)
+    best_action = PartitioningAction(0, 0, 0)
+    best_rec = baseline_record
+    steps: list[dict[str, Any]] = []
+    guarded_actions: list[dict[str, int]] = []
+    oracle_actions: list[dict[str, int]] = []
+    redundant_suppressed = False
+
+    # Evaluate in increasing aggressiveness so smaller buckets win ties cleanly.
+    ordered = sorted(
+        candidate_evals,
+        key=lambda item: (
+            item[0].unroll_bucket,
+            item[0].slevel_bucket,
+            item[0].split_enabled,
+        ),
+    )
+
+    for action, trial_rec in ordered:
+        if action == PartitioningAction(0, 0, 0):
+            continue
+        accepted, reason, oracle_ok = should_accept_partitioning_action(
+            baseline_record,
+            best_rec,
+            trial_rec,
+            action=action,
+            current_action=best_action,
+            conditioned_on_domains=canon_doms,
+            max_wall_s=max_wall_s,
+            cost_weight=cost_weight,
+            min_alarms_per_second=min_alarms_per_second,
+            guard_coverage=guard_coverage,
+            concrete_oracle_fn=concrete_oracle_fn,
+        )
+        if reason.startswith("blocked_by_coverage_drop_guard"):
+            guarded_actions.append(action.to_dict())
+        if reason == "suppressed_redundant_unroll_with_loop_domain":
+            redundant_suppressed = True
+        if accepted and oracle_ok:
+            oracle_actions.append(action.to_dict())
+
+        steps.append(
+            {
+                "action": action.to_dict(),
+                "accepted": accepted,
+                "reason": reason,
+                "trial_succeeded": trial_rec.succeeded,
+                "trial_alarms": trial_rec.alarms_total,
+                "trial_wall_s": round(trial_rec.wall_s, 4),
+                "best_alarms_before": best_rec.alarms_total,
+                "best_wall_s_before": round(best_rec.wall_s, 4),
+                "oracle_verified": oracle_ok,
+            }
+        )
+        if accepted:
+            best_action = action
+            best_rec = trial_rec
+
+    return FunctionPartitioningLabel(
+        slevel_bucket=best_action.slevel_bucket,
+        unroll_bucket=best_action.unroll_bucket,
+        split_enabled=best_action.split_enabled,
+        conditioned_on_domains=canon_doms,
+        partitioning_alarm_delta=best_rec.alarms_total - baseline_record.alarms_total,
+        partitioning_wall_delta_s=best_rec.wall_s - baseline_record.wall_s,
+        coverage_guarded_actions=tuple(guarded_actions),
+        oracle_verified_actions=tuple(oracle_actions),
+        redundant_unroll_suppressed=redundant_suppressed,
+        steps=tuple(steps),
+    )
+
+
+def label_function_partitioning(
+    function_name: str,
+    selected_domains: Sequence[str],
+    baseline_record: DomainEvalRecord,
+    eval_partitioning_fn: PartitioningEvalFn,
+    *,
+    fn_features: Mapping[str, float] | None = None,
+    max_slevel_bucket: int = 3,
+    max_unroll_bucket: int = 3,
+    allow_split: bool = True,
+    max_wall_s: float | None = None,
+    cost_weight: float = 0.0,
+    min_alarms_per_second: float = 0.0,
+    guard_coverage: bool = True,
+    concrete_oracle_fn: ConcreteOracleFn | None = None,
+) -> FunctionPartitioningLabel:
+    """Run staged domain-conditioned partitioning labeling for one function.
+
+    Stages (conditioned on ``selected_domains``):
+      1. ``slevel_bucket`` in ``1..max_slevel_bucket`` (stops escalating on
+         timeout/failure/budget/guard).
+      2. ``unroll_bucket`` in ``1..max_unroll_bucket`` on top of best ``slevel``;
+         suppresses redundant large unrolling (``unroll_bucket >= 2``) when
+         ``gauges`` or ``multidim`` already discharges loop alarms without
+         further reduction.
+      3. ``split_enabled = 1`` on top of ``(best_slevel, best_unroll)``.
+    """
+    canon_doms = tuple(d for d in canonical_domain_subset(selected_domains) if d != BASE_DOMAIN)
+    has_loop_domain = bool(set(canon_doms) & LOOP_DISCHARGE_DOMAINS)
+
+    cache: dict[PartitioningAction, DomainEvalRecord] = {PartitioningAction(0, 0, 0): baseline_record}
+
+    def _eval(action: PartitioningAction) -> DomainEvalRecord:
+        if action not in cache:
+            cache[action] = eval_partitioning_fn(function_name, action)
+        return cache[action]
+
+    best_action = PartitioningAction(0, 0, 0)
+    best_rec = baseline_record
+    steps: list[dict[str, Any]] = []
+    guarded_actions: list[dict[str, int]] = []
+    oracle_actions: list[dict[str, int]] = []
+    redundant_suppressed = False
+
+    def _try(stage: str, action: PartitioningAction) -> tuple[bool, str, DomainEvalRecord]:
+        nonlocal best_action, best_rec, redundant_suppressed
+        trial_rec = _eval(action)
+        accepted, reason, oracle_ok = should_accept_partitioning_action(
+            baseline_record,
+            best_rec,
+            trial_rec,
+            action=action,
+            current_action=best_action,
+            conditioned_on_domains=canon_doms,
+            max_wall_s=max_wall_s,
+            cost_weight=cost_weight,
+            min_alarms_per_second=min_alarms_per_second,
+            guard_coverage=guard_coverage,
+            concrete_oracle_fn=concrete_oracle_fn,
+        )
+        if reason.startswith("blocked_by_coverage_drop_guard"):
+            guarded_actions.append(action.to_dict())
+        if reason == "suppressed_redundant_unroll_with_loop_domain":
+            redundant_suppressed = True
+        if accepted and oracle_ok:
+            oracle_actions.append(action.to_dict())
+
+        steps.append(
+            {
+                "stage": stage,
+                "function": function_name,
+                "action": action.to_dict(),
+                "accepted": accepted,
+                "reason": reason,
+                "trial_succeeded": trial_rec.succeeded,
+                "trial_alarms": trial_rec.alarms_total,
+                "trial_wall_s": round(trial_rec.wall_s, 4),
+                "best_alarms_before": best_rec.alarms_total,
+                "best_wall_s_before": round(best_rec.wall_s, 4),
+                "oracle_verified": oracle_ok,
+            }
+        )
+        if accepted:
+            best_action = action
+            best_rec = trial_rec
+        return accepted, reason, trial_rec
+
+    s_cap = max(0, min(int(max_slevel_bucket), len(PARTITIONING_SLEVEL_BUCKETS) - 1))
+    u_cap = max(0, min(int(max_unroll_bucket), len(PARTITIONING_UNROLL_BUCKETS) - 1))
+
+    # Stage 1: slevel bucket sweep
+    for sb in range(1, s_cap + 1):
+        action = PartitioningAction(slevel_bucket=sb, unroll_bucket=0, split_enabled=0)
+        accepted, reason, trial_rec = _try("slevel", action)
+        if not trial_rec.succeeded or reason in ("exceeded_wall_budget", "blocked_by_coverage_drop_guard"):
+            break
+        if accepted and best_rec.alarms_total == 0:
+            break
+
+    # Stage 2: loop unroll bucket sweep (conditioned on gauges/multidim)
+    if has_loop_domain and best_rec.alarms_total == 0:
+        redundant_suppressed = True
+        steps.append(
+            {
+                "stage": "unroll",
+                "function": function_name,
+                "action": PartitioningAction(best_action.slevel_bucket, 1, 0).to_dict(),
+                "accepted": False,
+                "reason": "suppressed_redundant_unroll_with_loop_domain",
+            }
+        )
+    else:
+        for ub in range(1, u_cap + 1):
+            action = PartitioningAction(
+                slevel_bucket=best_action.slevel_bucket,
+                unroll_bucket=ub,
+                split_enabled=0,
+            )
+            accepted, reason, trial_rec = _try("unroll", action)
+            if not trial_rec.succeeded or reason in ("exceeded_wall_budget", "blocked_by_coverage_drop_guard"):
+                break
+            if has_loop_domain and not accepted:
+                redundant_suppressed = True
+                break
+            if accepted and best_rec.alarms_total == 0:
+                break
+
+    # Stage 3: conditional split toggle
+    can_split = allow_split
+    if can_split and fn_features is not None:
+        br_cnt = float(fn_features.get("branch_count", 0.0))
+        pm_cnt = float(fn_features.get("post_merge_deref_branches", 0.0))
+        cyc = float(fn_features.get("cyclomatic_complexity", 0.0))
+        if br_cnt <= 0.0 and pm_cnt <= 0.0 and cyc <= 1.0:
+            can_split = False
+    if can_split and best_rec.alarms_total > 0:
+        split_action = PartitioningAction(
+            slevel_bucket=best_action.slevel_bucket,
+            unroll_bucket=best_action.unroll_bucket,
+            split_enabled=1,
+        )
+        _try("split", split_action)
+
+    return FunctionPartitioningLabel(
+        slevel_bucket=best_action.slevel_bucket,
+        unroll_bucket=best_action.unroll_bucket,
+        split_enabled=best_action.split_enabled,
+        conditioned_on_domains=canon_doms,
+        partitioning_alarm_delta=best_rec.alarms_total - baseline_record.alarms_total,
+        partitioning_wall_delta_s=best_rec.wall_s - baseline_record.wall_s,
+        coverage_guarded_actions=tuple(guarded_actions),
+        oracle_verified_actions=tuple(oracle_actions),
+        redundant_unroll_suppressed=redundant_suppressed,
+        steps=tuple(steps),
+    )
+
+
 def label_target_per_function(
     target_id: str,
     project_id: str,
@@ -1144,13 +1740,12 @@ def label_target_per_function(
     max_callgraph_hops: int = 2,
     max_domains_per_fn: int = 4,
     concrete_oracle_fn: ConcreteOracleFn | None = None,
+    eval_partitioning_fn: TargetPartitioningEvalFn | None = None,
+    max_slevel_bucket: int = 3,
+    max_unroll_bucket: int = 3,
+    allow_split: bool = True,
 ) -> PerFunctionLabelingResult:
-    """Run cost-aware & coverage-safe per-function domain labeling for one target.
-
-    Prioritizes functions that emit baseline ``cvalue`` alarms or feed alarmed
-    callers via the callgraph, then greedily evaluates per-function candidate
-    activations via ``eval_assignment_fn`` under the Section 3.1 objective.
-    """
+    """Run cost-aware & coverage-safe per-function domain (and optional joint partitioning) labeling."""
     ordered_cands = [d for d in candidates if d != BASE_DOMAIN]
     for d in ordered_cands:
         if d not in VANILLA_DOMAIN_NAME:
@@ -1164,6 +1759,7 @@ def label_target_per_function(
     )
 
     assignments: dict[str, tuple[str, ...]] = {}
+    partitioning_by_fn: dict[str, PartitioningAction] = {}
     baseline_rec = eval_assignment_fn({})
     current_best = baseline_rec
     all_evals: list[DomainEvalRecord] = [baseline_rec]
@@ -1196,7 +1792,11 @@ def label_target_per_function(
             trial_fn_doms = tuple([*accepted_for_fn, cand])
             trial_assign = dict(assignments)
             trial_assign[fn_name] = trial_fn_doms
-            trial_rec = eval_assignment_fn(trial_assign)
+            trial_rec = (
+                eval_partitioning_fn(trial_assign, partitioning_by_fn)
+                if eval_partitioning_fn is not None and partitioning_by_fn
+                else eval_assignment_fn(trial_assign)
+            )
             all_evals.append(trial_rec)
 
             accepted, reason, oracle_ok = should_accept_domain_activation(
@@ -1233,6 +1833,37 @@ def label_target_per_function(
                 assignments[fn_name] = tuple(accepted_for_fn)
                 current_best = trial_rec
 
+        part_label: FunctionPartitioningLabel | None = None
+        if eval_partitioning_fn is not None:
+            part_base_rec = current_best
+
+            def _eval_part(f_name: str, act: PartitioningAction) -> DomainEvalRecord:
+                trial_part = dict(partitioning_by_fn)
+                trial_part[f_name] = act
+                rec = eval_partitioning_fn(assignments, trial_part)
+                all_evals.append(rec)
+                return rec
+
+            part_label = label_function_partitioning(
+                fn_name,
+                tuple(accepted_for_fn),
+                part_base_rec,
+                _eval_part,
+                fn_features=fn_feats,
+                max_slevel_bucket=max_slevel_bucket,
+                max_unroll_bucket=max_unroll_bucket,
+                allow_split=allow_split,
+                max_wall_s=max_wall_s,
+                cost_weight=cost_weight,
+                min_alarms_per_second=min_alarms_per_second,
+                guard_coverage=guard_coverage,
+                concrete_oracle_fn=concrete_oracle_fn,
+            )
+            chosen_act = part_label.action
+            if chosen_act != PartitioningAction(0, 0, 0):
+                partitioning_by_fn[fn_name] = chosen_act
+                current_best = eval_partitioning_fn(assignments, partitioning_by_fn)
+
         dom_label_map = {d: (1 if d in accepted_for_fn else 0) for d in CANDIDATE_DOMAINS}
         fn_labels.append(
             FunctionDomainLabel(
@@ -1249,6 +1880,7 @@ def label_target_per_function(
                 coverage_guarded_domains=tuple(guarded_for_fn),
                 oracle_verified_domains=tuple(oracle_for_fn),
                 steps=tuple(steps),
+                partitioning_label=part_label,
             )
         )
 
@@ -1263,52 +1895,88 @@ def label_target_per_function(
         function_labels=tuple(fn_labels),
         anomalies=anomalies,
         eva_domains_function_flag=cli_flag,
+        selected_partitioning=partitioning_by_fn,
     )
+
+
+def _extract_v2_feature_vector(feat_entry: Mapping[str, Any]) -> list[float]:
+    """Extract canonical 32-element feature vector with deterministic v1 fallbacks."""
+    raw_feats = feat_entry.get("features", {})
+    loops = list(feat_entry.get("loops", ()))
+    branches = list(feat_entry.get("branches", ()))
+    derived: dict[str, float] = {
+        "max_loop_stmt_count": float(max((int(lp.get("stmt_count", 0)) for lp in loops), default=0)),
+        "max_loop_inner_branches": float(max((int(lp.get("inner_branch_count", 0)) for lp in loops), default=0)),
+        "unbounded_loop_count": float(sum(1 for lp in loops if not bool(lp.get("static_bound_detectable", False)))),
+        "branch_count": float(len(branches)),
+        "post_merge_deref_branches": float(sum(1 for br in branches if int(br.get("post_merge_derefs", 0)) >= 2)),
+        "callgraph_depth_from_entry": 0.0,
+        "callgraph_transitive_callees": float(len(feat_entry.get("callees", ()))),
+        "estimated_cost_score": compute_estimated_cost_score(raw_feats),
+    }
+    vec: list[float] = []
+    for name in CIL_FUNCTION_FEATURE_NAMES:
+        if name in raw_feats:
+            vec.append(float(raw_feats[name]))
+        else:
+            vec.append(float(derived.get(name, 0.0)))
+    return vec
 
 
 def build_training_dataset(
     feature_payloads_by_target: Mapping[str, Mapping[str, Any]],
     labeling_results_by_target: Mapping[str, PerFunctionLabelingResult],
 ) -> dict[str, Any]:
-    """Join OCaml-dumped CIL feature vectors with per-function labeling outcomes.
+    """Join OCaml-dumped CIL feature vectors with per-function domain + partitioning labels.
 
-    Produces a deterministic JSON-serializable dataset consumed directly by
-    ``realworld-benchmark/train_heuristics.py``.
+    Produces a deterministic ``schema_version: "2.0"`` JSON-serializable dataset
+    consumed directly by ``realworld-benchmark/train_heuristics.py`` and
+    ``realworld-benchmark/ablate_tier2_gnn.py``.
     """
     samples: list[dict[str, Any]] = []
     for target_id in sorted(labeling_results_by_target.keys()):
         res = labeling_results_by_target[target_id]
         feat_payload = feature_payloads_by_target.get(target_id, {})
         fn_by_name = {str(f["name"]): f for f in feat_payload.get("functions", ()) if "name" in f}
+        proj_id = canonical_project_id(res.target_id, explicit_project_id=res.project_id)
         for fl in res.function_labels:
             feat_entry = fn_by_name.get(fl.function_name)
             if feat_entry is None:
                 continue
-            raw_feats = feat_entry.get("features", {})
-            vec = [float(raw_feats.get(name, 0.0)) for name in CIL_FUNCTION_FEATURE_NAMES]
-            samples.append(
-                {
-                    "target_id": res.target_id,
-                    "project_id": res.project_id,
-                    "function_name": fl.function_name,
-                    "features": {name: vec[i] for i, name in enumerate(CIL_FUNCTION_FEATURE_NAMES)},
-                    "feature_vector": vec,
-                    "labels": {d: int(fl.domain_labels.get(d, 0)) for d in CANDIDATE_DOMAINS},
-                    "selected_domains": list(fl.selected_domains),
-                    "callgraph_hop": fl.callgraph_hop,
-                    "baseline_alarms": fl.baseline_alarms,
-                    "final_alarms": fl.final_alarms,
-                    "baseline_wall_s": round(fl.baseline_wall_s, 4),
-                    "final_wall_s": round(fl.final_wall_s, 4),
-                    "loops": list(feat_entry.get("loops", ())),
-                    "branches": list(feat_entry.get("branches", ())),
-                }
+            vec = _extract_v2_feature_vector(feat_entry)
+            part_dict = (
+                fl.partitioning_label.to_dict()
+                if fl.partitioning_label is not None
+                else FunctionPartitioningLabel(conditioned_on_domains=fl.selected_domains).to_dict()
             )
+            sample: dict[str, Any] = {
+                "target_id": res.target_id,
+                "project_id": proj_id,
+                "function_name": fl.function_name,
+                "features": {name: vec[i] for i, name in enumerate(CIL_FUNCTION_FEATURE_NAMES)},
+                "feature_vector": vec,
+                "labels": {d: int(fl.domain_labels.get(d, 0)) for d in CANDIDATE_DOMAINS},
+                "partitioning_labels": part_dict,
+                "selected_domains": list(fl.selected_domains),
+                "callgraph_hop": fl.callgraph_hop,
+                "baseline_alarms": fl.baseline_alarms,
+                "final_alarms": fl.final_alarms,
+                "baseline_wall_s": round(fl.baseline_wall_s, 4),
+                "final_wall_s": round(fl.final_wall_s, 4),
+                "loops": list(feat_entry.get("loops", ())),
+                "branches": list(feat_entry.get("branches", ())),
+            }
+            cfg_graph = feat_entry.get("cfg_wto_graph")
+            if isinstance(cfg_graph, Mapping):
+                sample["cfg_wto_graph"] = dict(cfg_graph)
+            samples.append(sample)
     return {
-        "schema_version": "1.0",
+        "schema_version": DATASET_SCHEMA_VERSION,
         "kind": "cil_heuristics_dataset",
         "feature_names": list(CIL_FUNCTION_FEATURE_NAMES),
         "candidate_domains": list(CANDIDATE_DOMAINS),
+        "partitioning_slevel_buckets": list(PARTITIONING_SLEVEL_BUCKETS),
+        "partitioning_unroll_buckets": list(PARTITIONING_UNROLL_BUCKETS),
         "sample_count": len(samples),
         "samples": samples,
     }
@@ -1324,10 +1992,437 @@ def export_training_dataset(dataset: Mapping[str, Any], out_path: str | pathlib.
 
 
 def load_training_dataset(path: str | pathlib.Path) -> dict[str, Any]:
-    """Load and validate a CIL heuristics feature/label dataset JSON file."""
+    """Load and validate a v1.0 (24-feature) or v2.0 (32-feature) CIL heuristics dataset."""
     data: dict[str, Any] = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     if data.get("kind") != "cil_heuristics_dataset":
         raise ValueError(f"Unexpected dataset kind: {data.get('kind')!r}")
-    if tuple(data.get("feature_names", ())) != CIL_FUNCTION_FEATURE_NAMES:
-        raise ValueError("Dataset feature_names do not match CIL_FUNCTION_FEATURE_NAMES")
+    schema_version = str(data.get("schema_version", DATASET_SCHEMA_VERSION_V1))
+    fnames = tuple(data.get("feature_names", ()))
+    if schema_version == DATASET_SCHEMA_VERSION_V1:
+        if fnames != CIL_FUNCTION_FEATURE_NAMES_V1:
+            raise ValueError("Dataset v1.0 feature_names do not match CIL_FUNCTION_FEATURE_NAMES_V1")
+    elif schema_version == DATASET_SCHEMA_VERSION:
+        if fnames != CIL_FUNCTION_FEATURE_NAMES:
+            raise ValueError("Dataset v2.0 feature_names do not match CIL_FUNCTION_FEATURE_NAMES")
+    else:
+        raise ValueError(f"Unsupported dataset schema_version: {schema_version!r}")
     return data
+
+
+# ---------------------------------------------------------------------------
+# Sparse-Label Corpus Expansion (bitwise, sign, taint) & Project-ID Isolation
+# ---------------------------------------------------------------------------
+
+_TAINT_ANNOT_RE = re.compile(r"\\tainted\s*\(|/\*@[^*]*\btaint\b", re.DOTALL)
+_REPORT_VALID_RE = re.compile(r"\[\s*Valid\s*\]")
+_REPORT_UNKNOWN_RE = re.compile(r"\[\s*-\s*\]")
+_REPORT_INVALID_RE = re.compile(r"\[\s*Invalid[^\]]*\]")
+
+VERKER_SPARSE_PRIORITY_IDS: tuple[str, ...] = (
+    "strscpy",
+    "memchr_inv",
+    "ctype",
+    "hex2bin",
+    "kstrtobool",
+    "_parse_integer_fixup_radix",
+    "memchr",
+    "memcmp",
+    "memscan",
+    "skip_spaces",
+    "strcasecmp",
+    "strcmp",
+    "strcspn",
+    "strncmp",
+    "strnstr",
+    "strpbrk",
+    "strrchr",
+    "strspn",
+    "sysfs_streq",
+)
+
+
+def canonical_project_id(
+    target_id: str,
+    *,
+    family: str | None = None,
+    explicit_project_id: str | None = None,
+) -> str:
+    """Return canonical cross-project CV grouping key for a target."""
+    if explicit_project_id is not None and explicit_project_id.strip():
+        return explicit_project_id.strip()
+    tid = target_id.strip()
+    if family == "verker" or tid.startswith("verker_"):
+        return VERKER_PROJECT_ID
+    if not tid:
+        raise ValueError("Target must provide a non-empty target_id or project_id")
+    return tid
+
+
+def validate_project_isolation(
+    corpus_targets: Sequence[Mapping[str, Any]],
+    expansion_targets: Sequence[Mapping[str, Any]],
+    *,
+    strict: bool = True,
+) -> dict[str, Any]:
+    """Audit strict cross-project CV isolation between corpus and expansion manifests."""
+    corpus_projs = {
+        canonical_project_id(
+            str(t.get("id", "")),
+            family=str(t.get("family", "")),
+            explicit_project_id=str(t.get("project_id", "")) or None,
+        )
+        for t in corpus_targets
+    }
+    expansion_projs = {
+        canonical_project_id(
+            str(t.get("id", "")),
+            family=str(t.get("family", "")),
+            explicit_project_id=str(t.get("project_id", "")) or None,
+        )
+        for t in expansion_targets
+    }
+    verker_projs = {
+        canonical_project_id(
+            str(t.get("id", "")),
+            family=str(t.get("family", "")),
+            explicit_project_id=str(t.get("project_id", "")) or None,
+        )
+        for t in expansion_targets
+        if str(t.get("family", "")) == "verker" or str(t.get("id", "")).startswith("verker_")
+    }
+    overlap = sorted(corpus_projs & expansion_projs)
+    verker_ok = (not verker_projs) or (verker_projs == {VERKER_PROJECT_ID})
+    if strict and overlap:
+        raise ValueError(f"Cross-project CV leakage detected between corpus and expansion: {overlap}")
+    if strict and not verker_ok:
+        raise ValueError(f"All VerKer targets must map to {VERKER_PROJECT_ID!r}, got {sorted(verker_projs)}")
+    return {
+        "corpus_project_count": len(corpus_projs),
+        "expansion_project_count": len(expansion_projs),
+        "overlap": overlap,
+        "verker_grouped_single_project": verker_ok,
+        "isolated": (not overlap) and verker_ok,
+    }
+
+
+def has_taint_annotations(source_text: str) -> bool:
+    """True when C source text carries explicit ACSL taint annotations (``\\tainted`` / ``/*@ taint ... */``)."""
+    return bool(_TAINT_ANNOT_RE.search(source_text))
+
+
+def parse_taint_report_statuses(report_stdout: str) -> dict[str, int]:
+    """Parse Frama-C ``-report`` output lines into property verdict counts for taint probes."""
+    valid = 0
+    unknown = 0
+    invalid = 0
+    for line in report_stdout.splitlines():
+        if _REPORT_VALID_RE.search(line):
+            valid += 1
+        elif _REPORT_INVALID_RE.search(line):
+            invalid += 1
+        elif _REPORT_UNKNOWN_RE.search(line):
+            unknown += 1
+    return {
+        "valid": valid,
+        "unknown": unknown,
+        "invalid": invalid,
+        "total": valid + unknown + invalid,
+    }
+
+
+def should_accept_taint_activation(
+    cvalue_statuses: Mapping[str, int],
+    taint_statuses: Mapping[str, int],
+    *,
+    has_taint_annot: bool,
+    trial_succeeded: bool,
+    trial_wall_s: float,
+    max_wall_s: float | None = None,
+) -> tuple[bool, str]:
+    """Label ``verified-taint`` strictly via taint/secure-flow assertions, never RTE deltas."""
+    if not has_taint_annot:
+        return (False, "no_taint_annotations_rte_only")
+    if not trial_succeeded:
+        return (False, "trial_failed_or_timed_out")
+    if max_wall_s is not None and trial_wall_s > max_wall_s:
+        return (False, "exceeded_wall_budget")
+
+    base_valid = int(cvalue_statuses.get("valid", 0))
+    trial_valid = int(taint_statuses.get("valid", 0))
+    base_unknown = int(cvalue_statuses.get("unknown", 0))
+    trial_unknown = int(taint_statuses.get("unknown", 0))
+    base_invalid = int(cvalue_statuses.get("invalid", 0))
+    trial_invalid = int(taint_statuses.get("invalid", 0))
+
+    if trial_invalid > base_invalid:
+        return (False, "taint_invalid_regression")
+    if trial_valid > base_valid or trial_unknown < base_unknown:
+        return (True, "accepted_taint_assertion_precision_gain")
+    return (False, "no_taint_assertion_gain")
+
+
+def build_verker_sparse_label_manifest(
+    verker_manifest_path: str | pathlib.Path,
+    *,
+    verker_dir: str = "/home/opam/corpus/verker",
+    include_wp_hard: bool = True,
+    target_ids: Sequence[str] | None = None,
+    timeout_seconds: int = 60,
+) -> dict[str, Any]:
+    """Build an offline VerKer sparse-label probe manifest grouped under ``project_id="verker_linux"``."""
+    raw: dict[str, Any] = json.loads(pathlib.Path(verker_manifest_path).read_text(encoding="utf-8"))
+    wanted = set(target_ids) if target_ids is not None else set(VERKER_SPARSE_PRIORITY_IDS)
+    targets: list[dict[str, Any]] = []
+
+    if include_wp_hard:
+        for entry in raw.get("wp_hard_fixtures", ()):
+            fid = str(entry["id"])
+            if fid not in wanted:
+                continue
+            src = str(entry["source"])
+            hints = ["bitwise", "sign"] if fid in ("strscpy", "memchr_inv", "ctype") else ["bitwise"]
+            targets.append(
+                {
+                    "id": f"verker_{fid}",
+                    "verker_function_id": fid,
+                    "project_id": VERKER_PROJECT_ID,
+                    "family": "verker",
+                    "docker_image": str(raw.get("docker_image", "framac-verker-corpus:local")),
+                    "workdir": verker_dir,
+                    "machdep": "gcc_x86_64",
+                    "cpp_extra_args": f"-CC -I{verker_dir}/src",
+                    "fc_flags": ["-pp-annot", "-eva-no-builtins-auto", "-lib-entry", "-main", fid],
+                    "sources_files": [f"{verker_dir}/{src}"],
+                    "labeling_mode": "rte_alarms",
+                    "sparse_domain_hints": hints,
+                    "timeout_seconds": timeout_seconds,
+                }
+            )
+
+    for entry in raw.get("proved_functions", ()):
+        fid = str(entry["id"])
+        if fid not in wanted:
+            continue
+        src = str(entry["source"])
+        link_deps = [f"{verker_dir}/src/{dep}.c" for dep in entry.get("link_deps", ())]
+        if bool(entry.get("has_fuzz_main", False)):
+            macro = "-DFUZZ_MAIN"
+            main_fn = "LLVMFuzzerTestOneInput"
+            extra_flags = ["-pp-annot", "-eva-no-builtins-auto", "-main", main_fn]
+        else:
+            macro = "-DDUMMY_MAIN"
+            main_fn = "main"
+            extra_flags = ["-pp-annot", "-eva-no-builtins-auto", "-main", main_fn]
+        hints = (
+            ["bitwise", "sign"]
+            if fid in ("hex2bin", "kstrtobool", "_parse_integer_fixup_radix", "memcmp", "strcmp")
+            else ["bitwise"]
+        )
+        targets.append(
+            {
+                "id": f"verker_{fid}",
+                "verker_function_id": fid,
+                "project_id": VERKER_PROJECT_ID,
+                "family": "verker",
+                "docker_image": str(raw.get("docker_image", "framac-verker-corpus:local")),
+                "workdir": verker_dir,
+                "machdep": "gcc_x86_64",
+                "cpp_extra_args": f"-CC -I{verker_dir}/src {macro}",
+                "fc_flags": extra_flags,
+                "sources_files": [f"{verker_dir}/{src}", *link_deps],
+                "labeling_mode": "rte_alarms",
+                "sparse_domain_hints": hints,
+                "timeout_seconds": timeout_seconds,
+            }
+        )
+
+    targets.sort(key=lambda t: str(t["id"]))
+    return {
+        "schema_version": DATASET_SCHEMA_VERSION,
+        "kind": "verker_sparse_label_manifest",
+        "project_id": VERKER_PROJECT_ID,
+        "docker_image": str(raw.get("docker_image", "framac-verker-corpus:local")),
+        "target_count": len(targets),
+        "targets": targets,
+    }
+
+
+def build_sparse_label_expansion_manifest(
+    repo_root: str | pathlib.Path,
+    *,
+    verker_manifest_path: str | pathlib.Path | None = None,
+    verker_dir: str = "/home/opam/corpus/verker",
+    include_verker: bool = True,
+    include_case_studies: bool = True,
+    include_probes: bool = True,
+    timeout_seconds: int = 90,
+) -> dict[str, Any]:
+    """Build a unified sparse-label expansion manifest with strict ``project_id`` isolation.
+
+    Combines:
+      - VerKer Linux kernel bitwise/mem/string targets (single ``project_id="verker_linux"``),
+      - Verified crypto case studies (``case_aes128``, ``case_sha3_kdf``,
+        ``case_mlkem1024``, ``case_ecgdsa``, ``case_p384``),
+      - Dedicated bitwise, sign, and taint-annotation-aware probes
+        (``probe_bitwise_oracle``, ``probe_sign_oracle``, ``probe_taint_live``).
+    """
+    root = pathlib.Path(repo_root)
+    targets: list[dict[str, Any]] = []
+
+    if include_verker:
+        vm_path = (
+            pathlib.Path(verker_manifest_path)
+            if verker_manifest_path is not None
+            else root / "realworld-benchmark" / "verker_manifest.json"
+        )
+        if vm_path.is_file():
+            vm = build_verker_sparse_label_manifest(
+                vm_path,
+                verker_dir=verker_dir,
+                include_wp_hard=True,
+                timeout_seconds=min(timeout_seconds, 60),
+            )
+            targets.extend(vm["targets"])
+
+    if include_case_studies:
+        case_specs: tuple[tuple[str, str, list[str], list[str]], ...] = (
+            (
+                "case_aes128",
+                "aes128-case-study/c",
+                ["aes128.c", "aes128_kat_harness.c"],
+                ["bitwise"],
+            ),
+            (
+                "case_sha3_kdf",
+                "sha3-kdf-case-study/c",
+                ["sha3_keccak.c", "sha384_core.c", "hmac_hkdf.c", "sha3_kdf_kat_harness.c"],
+                ["bitwise"],
+            ),
+            (
+                "case_mlkem1024",
+                "mlkem1024-case-study/c",
+                [
+                    "mlkem1024_codec.c",
+                    "mlkem1024_ntt.c",
+                    "mlkem1024_pke.c",
+                    "mlkem1024_kem.c",
+                    "mlkem1024_kat_harness.c",
+                ],
+                ["bitwise", "sign"],
+            ),
+            (
+                "case_ecgdsa",
+                "ecgdsa-case-study/c",
+                [
+                    "bp256_field.c",
+                    "bp256_scalar.c",
+                    "bp256_curve.c",
+                    "bp256_ecgdsa.c",
+                    "bp256_kat_harness.c",
+                ],
+                ["bitwise", "sign"],
+            ),
+            (
+                "case_p384",
+                "p384-case-study/c",
+                [
+                    "p384_field.c",
+                    "p384_scalar.c",
+                    "p384_curve.c",
+                    "p384_ecdsa.c",
+                    "p384_kat_harness.c",
+                ],
+                ["bitwise", "sign"],
+            ),
+        )
+        for pid, rel_dir, files, hints in case_specs:
+            rel_sources = [f"{rel_dir}/{fn}" for fn in files]
+            targets.append(
+                {
+                    "id": pid,
+                    "project_id": pid,
+                    "family": "crypto_case_study",
+                    "docker_image": "framac-dropin-src:local",
+                    "workdir": rel_dir,
+                    "machdep": "x86_64",
+                    "cpp_extra_args": f"-I{rel_dir}",
+                    "fc_flags": ["-main", "main"],
+                    "sources_files": rel_sources,
+                    "labeling_mode": "rte_alarms",
+                    "sparse_domain_hints": hints,
+                    "timeout_seconds": timeout_seconds,
+                }
+            )
+
+    if include_probes:
+        targets.append(
+            {
+                "id": "probe_bitwise_oracle",
+                "project_id": "probe_bitwise_oracle",
+                "family": "domain_probe",
+                "docker_image": "framac-dropin-src:local",
+                "workdir": "bitwise-offsm-verified/diff",
+                "machdep": "x86_64",
+                "cpp_extra_args": "",
+                "fc_flags": ["-main", "main"],
+                "sources_files": ["bitwise-offsm-verified/diff/c99_bitwise_offsm_oracle.c"],
+                "labeling_mode": "rte_alarms",
+                "sparse_domain_hints": ["bitwise"],
+                "timeout_seconds": min(timeout_seconds, 60),
+            }
+        )
+        targets.append(
+            {
+                "id": "probe_sign_oracle",
+                "project_id": "probe_sign_oracle",
+                "family": "domain_probe",
+                "docker_image": "framac-dropin-src:local",
+                "workdir": "inout-sign-verified/diff",
+                "machdep": "x86_64",
+                "cpp_extra_args": "",
+                "fc_flags": ["-main", "main"],
+                "sources_files": ["inout-sign-verified/diff/c99_inout_sign_oracle.c"],
+                "labeling_mode": "rte_alarms",
+                "sparse_domain_hints": ["sign"],
+                "timeout_seconds": min(timeout_seconds, 60),
+            }
+        )
+
+        # Taint-annotation-aware live probes: labeled strictly via \tainted / secure-flow
+        # assertions rather than fabricating RTE alarm labels.
+        taint_live_dir = root / "taint-verified" / "diff" / "live"
+        taint_files: list[str] = []
+        if taint_live_dir.is_dir():
+            for c_file in sorted(taint_live_dir.glob("ctrl_*.c")):
+                if has_taint_annotations(c_file.read_text(encoding="utf-8", errors="replace")):
+                    taint_files.append(f"taint-verified/diff/live/{c_file.name}")
+        if not taint_files:
+            taint_files = ["taint-verified/diff/live/ctrl_1_rec_unscope.c"]
+        for c_rel in taint_files:
+            stem = pathlib.Path(c_rel).stem
+            targets.append(
+                {
+                    "id": f"probe_taint_live_{stem}",
+                    "project_id": "probe_taint_live",
+                    "family": "taint_probe",
+                    "docker_image": "framac-dropin-src:local",
+                    "workdir": "taint-verified/diff/live",
+                    "machdep": "x86_64",
+                    "cpp_extra_args": "",
+                    "fc_flags": ["-main", "main"],
+                    "sources_files": [c_rel],
+                    "labeling_mode": "taint_assertion",
+                    "has_taint_annotations": True,
+                    "sparse_domain_hints": ["taint"],
+                    "timeout_seconds": min(timeout_seconds, 60),
+                }
+            )
+
+    distinct_projects = sorted({str(t["project_id"]) for t in targets})
+    return {
+        "schema_version": DATASET_SCHEMA_VERSION,
+        "kind": "sparse_label_expansion_manifest",
+        "project_ids": distinct_projects,
+        "target_count": len(targets),
+        "targets": targets,
+    }
