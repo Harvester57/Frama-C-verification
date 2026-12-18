@@ -21,12 +21,26 @@ import train_heuristics  # noqa: E402
 from domain_heuristics import (  # noqa: E402
     CANDIDATE_DOMAINS,
     CIL_FUNCTION_FEATURE_NAMES,
+    CIL_FUNCTION_FEATURE_NAMES_V1,
+    CORPUS_MANIFEST_PROJECT_IDS,
+    DATASET_SCHEMA_VERSION,
+    DATASET_SCHEMA_VERSION_V1,
+    EXPANSION_PROJECT_IDS,
+    PARTITIONING_SLEVEL_BUCKETS,
+    PARTITIONING_UNROLL_BUCKETS,
+    VERKER_PROJECT_ID,
     DomainEvalRecord,
+    PartitioningAction,
     analyze_domain_sweep_anomalies,
     build_feature_dump_command,
+    build_partitioning_probe_configs,
+    build_sparse_label_expansion_manifest,
     build_training_dataset,
+    build_verker_sparse_label_manifest,
     canonical_domain_subset,
+    canonical_project_id,
     classify_domain_anomaly,
+    compute_estimated_cost_score,
     compute_pareto_frontier,
     cost_aware_decremental_search,
     cost_aware_incremental_search,
@@ -34,12 +48,20 @@ from domain_heuristics import (  # noqa: E402
     extract_ocaml_backtrace,
     format_eva_domains_flag,
     format_eva_domains_function_flag,
+    format_eva_partitioning_flags,
+    has_taint_annotations,
+    label_function_partitioning,
     label_target_per_function,
     load_training_dataset,
     minimize_failure_subset,
     parse_eva_alarms_by_function,
+    parse_taint_report_statuses,
     prioritize_functions_for_labeling,
+    select_partitioning_action,
     should_accept_domain_activation,
+    should_accept_partitioning_action,
+    should_accept_taint_activation,
+    validate_project_isolation,
 )
 
 PROBE_REPORT_PATH = BENCH_DIR / "reports" / "domain_heuristics_probe_report.json"
@@ -564,7 +586,10 @@ def test_gbdt_training_cv_and_deterministic_ocaml_codegen(tmp_path: pathlib.Path
 def test_ocaml_feature_names_and_notes_hygiene() -> None:
     vh_dir = REPO_ROOT / "dropin-integration" / "eva_plugins" / "verified_heuristics"
     cil_ml = (vh_dir / "cil_features.ml").read_text(encoding="utf-8")
-    for fname in CIL_FUNCTION_FEATURE_NAMES:
+    expected_features = (
+        CIL_FUNCTION_FEATURE_NAMES if '"max_loop_stmt_count"' in cil_ml else CIL_FUNCTION_FEATURE_NAMES_V1
+    )
+    for fname in expected_features:
         assert f'"{fname}"' in cil_ml, f"feature {fname} missing from cil_features.ml"
 
     for fname in ("cil_features.ml", "heuristic_model.ml", "verified_heuristics.ml", "NOTES.md"):
@@ -692,3 +717,380 @@ def test_committed_cil_heuristics_dataset_and_eval_report_invariants() -> None:
     assert t1["alarm_reduction_retention_pct_raw"] >= 80.0
     assert t1["alarm_reduction_retention_pct_capped"] >= 80.0
     assert eg["all_gates_passed"] is True
+
+
+def test_schema_v2_32_features_and_v1_v2_dataset_backward_compat(tmp_path: pathlib.Path) -> None:
+    assert len(CIL_FUNCTION_FEATURE_NAMES_V1) == 24
+    assert len(CIL_FUNCTION_FEATURE_NAMES) == 32
+    assert CIL_FUNCTION_FEATURE_NAMES[:24] == CIL_FUNCTION_FEATURE_NAMES_V1
+    assert CIL_FUNCTION_FEATURE_NAMES[24:] == (
+        "max_loop_stmt_count",
+        "max_loop_inner_branches",
+        "unbounded_loop_count",
+        "branch_count",
+        "post_merge_deref_branches",
+        "callgraph_depth_from_entry",
+        "callgraph_transitive_callees",
+        "estimated_cost_score",
+    )
+    assert PARTITIONING_SLEVEL_BUCKETS == (0, 8, 16, 32)
+    assert PARTITIONING_UNROLL_BUCKETS == (0, 8, 16, 32)
+
+    cost = compute_estimated_cost_score(
+        {
+            "stmt_count": 100.0,
+            "max_loop_nesting_depth": 2.0,
+            "loop_count": 5.0,
+            "cyclomatic_complexity": 10.0,
+        }
+    )
+    assert cost == pytest.approx(100.0 * 2.0 + 50.0 + 20.0)
+
+    cmd_no_graph = build_feature_dump_command(["frama-c", "a.c"], "/tmp/out.json")
+    assert "-verified-heuristic-dump-graph" not in cmd_no_graph
+    cmd_graph = build_feature_dump_command(["frama-c", "a.c"], "/tmp/out.json", include_graph=True)
+    assert cmd_graph[-1] == "-verified-heuristic-dump-graph"
+
+    # Backward-compatible loading of v1.0 (24 features) and v2.0 (32 features).
+    v1_path = tmp_path / "ds_v1.json"
+    export_training_dataset(
+        {
+            "schema_version": DATASET_SCHEMA_VERSION_V1,
+            "kind": "cil_heuristics_dataset",
+            "feature_names": list(CIL_FUNCTION_FEATURE_NAMES_V1),
+            "candidate_domains": list(CANDIDATE_DOMAINS),
+            "sample_count": 0,
+            "samples": [],
+        },
+        v1_path,
+    )
+    loaded_v1 = load_training_dataset(v1_path)
+    assert loaded_v1["schema_version"] == "1.0"
+    assert len(loaded_v1["feature_names"]) == 24
+
+    v2_path = tmp_path / "ds_v2.json"
+    export_training_dataset(
+        {
+            "schema_version": DATASET_SCHEMA_VERSION,
+            "kind": "cil_heuristics_dataset",
+            "feature_names": list(CIL_FUNCTION_FEATURE_NAMES),
+            "candidate_domains": list(CANDIDATE_DOMAINS),
+            "sample_count": 0,
+            "samples": [],
+        },
+        v2_path,
+    )
+    loaded_v2 = load_training_dataset(v2_path)
+    assert loaded_v2["schema_version"] == "2.0"
+    assert len(loaded_v2["feature_names"]) == 32
+
+    bad_path = tmp_path / "ds_bad.json"
+    export_training_dataset(
+        {
+            "schema_version": "2.0",
+            "kind": "cil_heuristics_dataset",
+            "feature_names": list(CIL_FUNCTION_FEATURE_NAMES_V1),
+            "sample_count": 0,
+            "samples": [],
+        },
+        bad_path,
+    )
+    with pytest.raises(ValueError, match="v2.0 feature_names"):
+        load_training_dataset(bad_path)
+
+
+def test_joint_partitioning_labeling_and_redundant_unroll_suppression() -> None:
+    # 1. Probe config builder suppresses large unroll when gauges/multidim already discharges loops.
+    cfgs_with_gauges = build_partitioning_probe_configs(
+        ("gauges",),
+        fn_features={"branch_count": 4.0, "post_merge_deref_branches": 2.0, "unbounded_loop_count": 0.0},
+        loop_alarms_discharged_by_domains=True,
+    )
+    assert all(a.unroll_bucket == 0 for a in cfgs_with_gauges)
+    cfgs_with_md = build_partitioning_probe_configs(
+        ("multidim",),
+        fn_features={"branch_count": 2.0, "unbounded_loop_count": 1.0},
+    )
+    assert all(a.slevel_bucket <= 1 for a in cfgs_with_md)
+
+    # 2. select_partitioning_action enforces cost_weight, max_wall_s, and suppresses redundant unroll.
+    base = _rec(("cvalue", "gauges"), wall_s=1.0, alarms=10, stmts=100)
+    cand_evals = [
+        (PartitioningAction(1, 0, 0), _rec(("cvalue", "gauges"), wall_s=1.2, alarms=6, stmts=100)),
+        (PartitioningAction(2, 0, 0), _rec(("cvalue", "gauges"), wall_s=1.4, alarms=4, stmts=100)),
+        # Redundant unroll=16 with gauges gives zero extra alarm reduction -> must be suppressed.
+        (PartitioningAction(2, 2, 0), _rec(("cvalue", "gauges"), wall_s=3.5, alarms=4, stmts=100)),
+        # Unroll=32 exceeds wall budget -> must be rejected.
+        (PartitioningAction(2, 3, 0), _rec(("cvalue", "gauges"), wall_s=15.0, alarms=2, stmts=100)),
+        # Split reduces 1 more alarm cheaply (+0.1s) -> accepted.
+        (PartitioningAction(2, 0, 1), _rec(("cvalue", "gauges"), wall_s=1.5, alarms=3, stmts=100)),
+    ]
+    sel = select_partitioning_action(
+        base,
+        cand_evals,
+        conditioned_on_domains=("gauges",),
+        max_wall_s=10.0,
+        cost_weight=0.5,
+        guard_coverage=True,
+    )
+    assert sel.slevel_bucket == 2
+    assert sel.unroll_bucket == 0
+    assert sel.split_enabled == 1
+    assert sel.conditioned_on_domains == ("gauges",)
+    assert sel.partitioning_alarm_delta == -7
+    assert sel.partitioning_wall_delta_s == pytest.approx(0.5)
+    assert sel.redundant_unroll_suppressed is True
+
+    # 3. label_function_partitioning suppresses unrolling when gauges already discharged all alarms.
+    calls: list[PartitioningAction] = []
+
+    def _eval_zero_left(_fn: str, act: PartitioningAction) -> DomainEvalRecord:
+        calls.append(act)
+        return _rec(("cvalue", "gauges"), wall_s=1.0 + 0.5 * act.unroll_bucket, alarms=0, stmts=100)
+
+    zero_base = _rec(("cvalue", "gauges"), wall_s=1.0, alarms=0, stmts=100)
+    lbl_zero = label_function_partitioning(
+        "loop_kernel",
+        ("gauges",),
+        zero_base,
+        _eval_zero_left,
+        cost_weight=0.2,
+    )
+    assert lbl_zero.unroll_bucket == 0
+    assert lbl_zero.redundant_unroll_suppressed is True
+    assert all(a.unroll_bucket == 0 for a in calls)
+
+    # 4. Formatting helper emits expected Eva flags.
+    flags = format_eva_partitioning_flags({"f_b": 16, "f_a": 8}, auto_loop_unroll=16, split_return_auto=True)
+    assert flags == ["-eva-slevel-function", "f_a:8,f_b:16", "-eva-auto-loop-unroll", "16", "-eva-split-return", "auto"]
+
+
+def test_partitioning_coverage_drop_guard_and_oracle_override() -> None:
+    base = _rec(("cvalue",), wall_s=2.0, alarms=20, stmts=200)
+    act = PartitioningAction(slevel_bucket=1, unroll_bucket=2, split_enabled=0)
+    # Coverage drop with alarm drop (200 -> 140 stmts, 20 -> 5 alarms).
+    pruned = _rec(("cvalue",), wall_s=1.2, alarms=5, stmts=140)
+
+    ok, reason, ov = should_accept_partitioning_action(base, base, pruned, action=act, guard_coverage=True)
+    assert not ok and not ov and reason == "blocked_by_coverage_drop_guard"
+
+    ok, reason, ov = should_accept_partitioning_action(
+        base,
+        base,
+        pruned,
+        action=act,
+        guard_coverage=True,
+        concrete_oracle_fn=lambda: {"ub_free_run": True, "dead_path_confirmed": False},
+    )
+    assert not ok and not ov and "oracle_unconfirmed" in reason
+
+    ok, reason, ov = should_accept_partitioning_action(
+        base,
+        base,
+        pruned,
+        action=act,
+        guard_coverage=True,
+        concrete_oracle_fn=lambda: {"ub_free_run": True, "dead_path_confirmed": True},
+    )
+    assert ok and ov and "oracle_verified" in reason
+
+    # Non-zero exit code / crash is always rejected.
+    crash = _rec(("cvalue",), exit_code=124, timed_out=True, wall_s=60.0, alarms=0, stmts=None, exc="Timeout")
+    ok_c, reason_c, _ = should_accept_partitioning_action(base, base, crash, action=act)
+    assert not ok_c and reason_c == "trial_failed_or_timed_out"
+
+
+def test_per_function_joint_labeling_dataset_v2_and_cfg_wto_passthrough(tmp_path: pathlib.Path) -> None:
+    fn_entry = _make_feature_entry(
+        "decode_block",
+        callers=["main"],
+        overrides={
+            "bitwise_op_count": 16.0,
+            "bitwise_density": 0.4,
+            "unbounded_loop_count": 2.0,
+            "branch_count": 5.0,
+            "post_merge_deref_branches": 2.0,
+            "callgraph_depth_from_entry": 1.0,
+            "callgraph_transitive_callees": 3.0,
+            "estimated_cost_score": 85.0,
+        },
+    )
+    fn_entry["cfg_wto_graph"] = {
+        "nodes": [{"sid": 1, "kind": "Loop", "wto_depth": 1, "derefs": 2}],
+        "edges": [[1, 1]],
+        "wto_heads": [1],
+    }
+    payload = {"functions": [fn_entry]}
+
+    def _eval_dom(assign: dict[str, tuple[str, ...]] | Any) -> DomainEvalRecord:
+        alarms = 10 - (3 if "bitwise" in assign.get("decode_block", ()) else 0)
+        wall = 1.0 + (0.15 if "bitwise" in assign.get("decode_block", ()) else 0.0)
+        return _rec(("cvalue", *assign.get("decode_block", ())), wall_s=wall, alarms=alarms, stmts=100)
+
+    def _eval_joint(
+        assign: dict[str, tuple[str, ...]] | Any,
+        parts: dict[str, PartitioningAction] | Any,
+    ) -> DomainEvalRecord:
+        rec = _eval_dom(assign)
+        act = parts.get("decode_block", PartitioningAction(0, 0, 0))
+        alarms = rec.alarms_total
+        wall = rec.wall_s
+        if act.slevel_bucket >= 1:
+            alarms -= 2
+            wall += 0.1 * act.slevel_bucket
+        if act.unroll_bucket >= 2:
+            alarms -= 3
+            wall += 0.2 * act.unroll_bucket
+        if act.split_enabled == 1:
+            alarms -= 1
+            wall += 0.05
+        return _rec(rec.domains, wall_s=wall, alarms=max(0, alarms), stmts=100)
+
+    res = label_target_per_function(
+        target_id="verker_strscpy",
+        project_id="verker_linux",
+        feature_payload=payload,
+        baseline_alarms_by_func={"decode_block": 10},
+        eval_assignment_fn=_eval_dom,
+        candidates=("bitwise", "sign"),
+        cost_weight=0.5,
+        guard_coverage=True,
+        eval_partitioning_fn=_eval_joint,
+    )
+    assert res.selected_assignments["decode_block"] == ("bitwise",)
+    assert res.selected_partitioning["decode_block"] == PartitioningAction(1, 2, 1)
+
+    ds = build_training_dataset({"verker_strscpy": payload}, {"verker_strscpy": res})
+    assert ds["schema_version"] == "2.0"
+    assert len(ds["feature_names"]) == 32
+    assert ds["partitioning_slevel_buckets"] == [0, 8, 16, 32]
+    assert ds["partitioning_unroll_buckets"] == [0, 8, 16, 32]
+    sample = ds["samples"][0]
+    assert sample["project_id"] == "verker_linux"
+    assert len(sample["feature_vector"]) == 32
+    assert sample["partitioning_labels"] == {
+        "slevel_bucket": 1,
+        "unroll_bucket": 2,
+        "split_enabled": 1,
+        "conditioned_on_domains": ["bitwise"],
+        "partitioning_alarm_delta": -6,
+        "partitioning_wall_delta_s": 0.55,
+    }
+    assert sample["cfg_wto_graph"]["wto_heads"] == [1]
+
+    out_path = export_training_dataset(ds, tmp_path / "ds_joint_v2.json")
+    assert b"\r\n" not in out_path.read_bytes()
+    reloaded = load_training_dataset(out_path)
+    assert reloaded["sample_count"] == 1
+    assert reloaded["samples"][0]["partitioning_labels"]["unroll_bucket"] == 2
+
+
+def test_verker_and_sparse_label_expansion_manifests_and_project_isolation() -> None:
+    corpus_manifest = json.loads((BENCH_DIR / "corpus_manifest.json").read_text(encoding="utf-8"))
+    verker_manifest_path = BENCH_DIR / "verker_manifest.json"
+    verker_sparse = build_verker_sparse_label_manifest(verker_manifest_path)
+    assert verker_sparse["project_id"] == VERKER_PROJECT_ID == "verker_linux"
+    v_ids = {t["verker_function_id"] for t in verker_sparse["targets"]}
+    assert {"strscpy", "memchr_inv", "ctype", "hex2bin", "kstrtobool"}.issubset(v_ids)
+    assert all(t["project_id"] == "verker_linux" for t in verker_sparse["targets"])
+
+    expansion = build_sparse_label_expansion_manifest(REPO_ROOT)
+    exp_projs = set(expansion["project_ids"])
+    assert EXPANSION_PROJECT_IDS == exp_projs
+    assert CORPUS_MANIFEST_PROJECT_IDS.isdisjoint(exp_projs)
+    assert canonical_project_id("verker_strscpy", family="verker") == "verker_linux"
+
+    # Confirm all repo-local case-study and probe source files exist on disk.
+    for tgt in expansion["targets"]:
+        if tgt["family"] == "verker":
+            continue
+        for rel_src in tgt["sources_files"]:
+            assert (REPO_ROOT / rel_src).is_file(), f"missing sparse-label source {rel_src}"
+
+    # Strict cross-project isolation against all 19 corpus_manifest.json targets.
+    audit = validate_project_isolation(corpus_manifest["targets"], expansion["targets"], strict=True)
+    assert audit["isolated"] is True
+    assert audit["corpus_project_count"] == 19
+    assert audit["expansion_project_count"] == len(EXPANSION_PROJECT_IDS)
+    assert audit["overlap"] == []
+    assert audit["verker_grouped_single_project"] is True
+
+    # Confirm leakage raises ValueError when strict=True.
+    with pytest.raises(ValueError, match="Cross-project CV leakage"):
+        validate_project_isolation(
+            corpus_manifest["targets"],
+            [{"id": "oscs_2048", "project_id": "oscs_2048", "family": "oscs"}],
+            strict=True,
+        )
+
+    # Confirm 5-fold cross-project CV keeps all VerKer targets together and never leaks projects.
+    combined_samples: list[dict[str, Any]] = []
+    for pid in sorted(CORPUS_MANIFEST_PROJECT_IDS):
+        combined_samples.append(
+            {
+                "target_id": pid,
+                "project_id": pid,
+                "function_name": f"{pid}_fn",
+                "feature_vector": [0.0] * len(CIL_FUNCTION_FEATURE_NAMES),
+                "labels": {d: 0 for d in CANDIDATE_DOMAINS},
+            }
+        )
+    for tgt in expansion["targets"]:
+        combined_samples.append(
+            {
+                "target_id": tgt["id"],
+                "project_id": tgt["project_id"],
+                "function_name": f"{tgt['id']}_fn",
+                "feature_vector": [0.0] * len(CIL_FUNCTION_FEATURE_NAMES),
+                "labels": {d: 0 for d in CANDIDATE_DOMAINS},
+            }
+        )
+    folds = train_heuristics.cross_project_kfold_splits(combined_samples, n_folds=5, seed=42)
+    verker_test_fold_count = 0
+    for tr, te in folds:
+        tr_p = {s["project_id"] for s in tr}
+        te_p = {s["project_id"] for s in te}
+        assert tr_p.isdisjoint(te_p)
+        if "verker_linux" in te_p:
+            verker_test_fold_count += 1
+            assert "verker_linux" not in tr_p
+    assert verker_test_fold_count == 1
+
+
+def test_taint_annotation_aware_labeling_never_fabricates_rte_labels() -> None:
+    rte_src = "int f(int x) { return x + 1; }\n"
+    taint_src = "/*@ taint secret; */\n/*@ check ctrl_target: !\\tainted(out); */\n"
+    assert not has_taint_annotations(rte_src)
+    assert has_taint_annotations(taint_src)
+
+    base_rep = parse_taint_report_statuses("[    -    ] Check 'ctrl_target'\n")
+    taint_rep = parse_taint_report_statuses("[  Valid  ] Check 'ctrl_target'\n")
+    assert base_rep == {"valid": 0, "unknown": 1, "invalid": 0, "total": 1}
+    assert taint_rep == {"valid": 1, "unknown": 0, "invalid": 0, "total": 1}
+
+    # RTE-only target must NEVER receive a positive taint label.
+    ok_rte, reason_rte = should_accept_taint_activation(
+        base_rep, taint_rep, has_taint_annot=False, trial_succeeded=True, trial_wall_s=0.5
+    )
+    assert not ok_rte and reason_rte == "no_taint_annotations_rte_only"
+
+    # Taint-annotated probe receives taint=1 only when taint assertions improve.
+    ok_t, reason_t = should_accept_taint_activation(
+        base_rep, taint_rep, has_taint_annot=True, trial_succeeded=True, trial_wall_s=0.5, max_wall_s=10.0
+    )
+    assert ok_t and reason_t == "accepted_taint_assertion_precision_gain"
+
+    ok_none, reason_none = should_accept_taint_activation(
+        base_rep, base_rep, has_taint_annot=True, trial_succeeded=True, trial_wall_s=0.5
+    )
+    assert not ok_none and reason_none == "no_taint_assertion_gain"
+
+
+def test_probe_script_lf_and_sparse_partitioning_modes() -> None:
+    probe_sh = BENCH_DIR / "run_domain_heuristics_probe.sh"
+    raw = probe_sh.read_bytes()
+    assert b"\r\n" not in raw, "CRLF found in run_domain_heuristics_probe.sh"
+    text = raw.decode("utf-8")
+    assert not EMOJI_RE.search(text), "emoji found in run_domain_heuristics_probe.sh"
+    for mode_name in ("verker-sparse", "repo-sparse", "partitioning-probe"):
+        assert mode_name in text, f"missing probe mode {mode_name} in run_domain_heuristics_probe.sh"
