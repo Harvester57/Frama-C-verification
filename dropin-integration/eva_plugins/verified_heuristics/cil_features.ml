@@ -37,6 +37,8 @@ type loop_features = {
   lp_wraparound_risk : bool;
   lp_stmt_count : int;
   lp_has_call : bool;
+  lp_is_in_switch : bool;
+  lp_has_bitop : bool;
 }
 
 type branch_features = {
@@ -47,6 +49,21 @@ type branch_features = {
   br_post_merge_derefs : int;
   br_dist_to_loop_head : int;
   br_enclosing_loop_depth : int;
+  br_cond_has_bitwise : bool;
+  br_cond_has_signed : bool;
+}
+
+type cfg_graph_node = {
+  gn_sid : int;
+  gn_kind : string;
+  gn_wto_depth : int;
+  gn_derefs : int;
+}
+
+type cfg_wto_graph = {
+  cg_nodes : cfg_graph_node list;
+  cg_edges : (int * int) list;
+  cg_wto_heads : int list;
 }
 
 type func_features = {
@@ -81,8 +98,17 @@ type func_features = {
   fn_relational_cond_count : int;
   fn_signed_int_op_count : int;
   fn_const_bounded_loops : int;
+  fn_max_loop_stmt_count : int;
+  fn_max_loop_inner_branches : int;
+  fn_unbounded_loop_count : int;
+  fn_branch_count : int;
+  fn_post_merge_deref_branches : int;
+  fn_callgraph_depth_from_entry : int;
+  fn_callgraph_transitive_callees : int;
+  fn_estimated_cost_score : float;
   fn_loops : loop_features list;
   fn_branches : branch_features list;
+  fn_cfg_wto_graph : cfg_wto_graph option;
 }
 
 type file_features = {
@@ -90,8 +116,10 @@ type file_features = {
   ff_functions : func_features list;
 }
 
-(* Canonical 24-element function feature vector shared verbatim with
-   realworld-benchmark/train_heuristics.py and domain_heuristics.py. *)
+(* Canonical 32-element function feature vector (schema v2.0) shared verbatim
+   with realworld-benchmark/train_heuristics.py and domain_heuristics.py.
+   Indices 0..23 are preserved verbatim from schema v1.0; indices 24..31 are
+   appended in fixed canonical order. *)
 let function_feature_names : string array =
   [|
     "stmt_count";
@@ -118,6 +146,14 @@ let function_feature_names : string array =
     "relational_cond_count";
     "signed_int_op_count";
     "const_bounded_loops";
+    "max_loop_stmt_count";
+    "max_loop_inner_branches";
+    "unbounded_loop_count";
+    "branch_count";
+    "post_merge_deref_branches";
+    "callgraph_depth_from_entry";
+    "callgraph_transitive_callees";
+    "estimated_cost_score";
   |]
 
 let feature_vector_of_func (f : func_features) : float array =
@@ -146,6 +182,14 @@ let feature_vector_of_func (f : func_features) : float array =
     float_of_int f.fn_relational_cond_count;
     float_of_int f.fn_signed_int_op_count;
     float_of_int f.fn_const_bounded_loops;
+    float_of_int f.fn_max_loop_stmt_count;
+    float_of_int f.fn_max_loop_inner_branches;
+    float_of_int f.fn_unbounded_loop_count;
+    float_of_int f.fn_branch_count;
+    float_of_int f.fn_post_merge_deref_branches;
+    float_of_int f.fn_callgraph_depth_from_entry;
+    float_of_int f.fn_callgraph_transitive_callees;
+    f.fn_estimated_cost_score;
   |]
 
 (* --- Helpers on CIL types & expressions ---------------------------------- *)
@@ -297,6 +341,7 @@ type fn_counters = {
   mutable c_scalar_eq : int;
   mutable c_rel_cond : int;
   mutable c_signed_ops : int;
+  c_addr_taken : (string, unit) Hashtbl.t;
 }
 
 let make_counters () =
@@ -315,6 +360,7 @@ let make_counters () =
     c_scalar_eq = 0;
     c_rel_cond = 0;
     c_signed_ops = 0;
+    c_addr_taken = Hashtbl.create 8;
   }
 
 let rec scan_offset (ct : fn_counters) (off : offset) : unit =
@@ -350,7 +396,9 @@ and scan_exp (ct : fn_counters) (e : exp) : unit =
   | AddrOf lv | StartOf lv ->
     (* Address-of does not dereference host Var, but index expressions and Mem hosts count. *)
     (match fst lv with
-     | Var _ -> ()
+     | Var vi ->
+       if Ast_types.C.is_fun vi.vtype then
+         Hashtbl.replace ct.c_addr_taken vi.vname ()
      | Mem inner -> scan_exp ct inner);
     scan_offset ct (snd lv)
   | CastE (_, inner) -> scan_exp ct inner
@@ -408,6 +456,112 @@ let scan_instr (ct : fn_counters) (callees : (string, unit) Hashtbl.t) (ins : in
     Hashtbl.replace callees fvi.vname ();
     List.iter (scan_exp ct) args
   | Asm (_, _, _, _) | Skip _ | Code_annot _ -> ()
+
+(* --- Expression & statement bitwise / signed / switch / kind helpers ----- *)
+
+let rec exp_has_bitop (e : exp) : bool =
+  match e.enode with
+  | Const _ | SizeOf _ | AlignOf _ -> false
+  | SizeOfE inner | AlignOfE (inner, _) | CastE (_, inner) -> exp_has_bitop inner
+  | UnOp (BNot, _, _) -> true
+  | UnOp (_, inner, _) -> exp_has_bitop inner
+  | BinOp ((BAnd | BXor | BOr | Shiftlt | Shiftrt), _, _, _) -> true
+  | BinOp (_, e1, e2, _) -> exp_has_bitop e1 || exp_has_bitop e2
+  | Lval lv -> lval_has_bitop lv
+  | AddrOf (host, off) | StartOf (host, off) ->
+    let h = match host with Var _ -> false | Mem inner -> exp_has_bitop inner in
+    h || offset_has_bitop off
+
+and offset_has_bitop (off : offset) : bool =
+  match off with
+  | NoOffset -> false
+  | Field (_, next) -> offset_has_bitop next
+  | Index (idx, next) -> exp_has_bitop idx || offset_has_bitop next
+
+and lval_has_bitop ((host, off) : lval) : bool =
+  let h = match host with Var _ -> false | Mem inner -> exp_has_bitop inner in
+  h || offset_has_bitop off
+
+let rec init_has_bitop (init : init) : bool =
+  match init with
+  | SingleInit e -> exp_has_bitop e
+  | CompoundInit (_, items) -> List.exists (fun (_, sub) -> init_has_bitop sub) items
+
+let stmt_has_bitop (s : stmt) : bool =
+  match s.skind with
+  | Instr (Set (lv, rhs, _)) -> lval_has_bitop lv || exp_has_bitop rhs
+  | Instr (Call (ret_opt, fhost, args, _)) ->
+    let r = match ret_opt with None -> false | Some lv -> lval_has_bitop lv in
+    let f = match fhost with Var _ -> false | Mem e -> exp_has_bitop e in
+    r || f || List.exists exp_has_bitop args
+  | Instr (Local_init (_, AssignInit init, _)) -> init_has_bitop init
+  | Instr (Local_init (_, ConsInit (_, args, _), _)) -> List.exists exp_has_bitop args
+  | If (e, _, _, _) | Switch (e, _, _, _) | Return (Some e, _) -> exp_has_bitop e
+  | _ -> false
+
+let rec exp_has_signed (e : exp) : bool =
+  match e.enode with
+  | Const _ | SizeOf _ | AlignOf _ -> false
+  | SizeOfE inner | AlignOfE (inner, _) -> exp_has_signed inner
+  | CastE (t, inner) -> is_signed_int_typ t || exp_has_signed inner
+  | Lval lv -> is_signed_int_typ (Cil.typeOfLval lv)
+  | AddrOf _ | StartOf _ -> false
+  | UnOp (_, inner, t) -> is_signed_int_typ t || exp_has_signed inner
+  | BinOp (_, e1, e2, t) ->
+    is_signed_int_typ t
+    || is_signed_int_typ (Cil.typeOf e1)
+    || is_signed_int_typ (Cil.typeOf e2)
+    || exp_has_signed e1
+    || exp_has_signed e2
+
+let collect_switch_body_sids (fundec : fundec) : (int, unit) Hashtbl.t =
+  let tbl = Hashtbl.create 16 in
+  let rec walk_block ~in_switch (b : block) : unit =
+    List.iter (walk_stmt ~in_switch) b.bstmts
+  and walk_stmt ~in_switch (s : stmt) : unit =
+    if in_switch then Hashtbl.replace tbl s.sid ();
+    match s.skind with
+    | Switch (_, body, _, _) -> walk_block ~in_switch:true body
+    | Block b -> walk_block ~in_switch b
+    | If (_, tb, eb, _) ->
+      walk_block ~in_switch tb;
+      walk_block ~in_switch eb
+    | Loop (_, body, _, _, _) -> walk_block ~in_switch body
+    | TryCatch (b, catches, _) ->
+      walk_block ~in_switch b;
+      List.iter (fun (_, cb) -> walk_block ~in_switch cb) catches
+    | TryFinally (b1, b2, _) ->
+      walk_block ~in_switch b1;
+      walk_block ~in_switch b2
+    | TryExcept (b1, _, b2, _) ->
+      walk_block ~in_switch b1;
+      walk_block ~in_switch b2
+    | UnspecifiedSequence seq ->
+      List.iter (fun (st, _, _, _, _) -> walk_stmt ~in_switch st) seq
+    | _ -> ()
+  in
+  walk_block ~in_switch:false fundec.sbody;
+  tbl
+
+let stmt_kind_string (s : stmt) : string =
+  match s.skind with
+  | Instr (Set _) -> "set"
+  | Instr (Call _) -> "call"
+  | Instr (Local_init _) -> "local_init"
+  | Instr (Asm _) -> "asm"
+  | Instr (Skip _) -> "skip"
+  | Instr (Code_annot _) -> "code_annot"
+  | Return _ -> "return"
+  | Goto _ -> "goto"
+  | Break _ -> "break"
+  | Continue _ -> "continue"
+  | If _ -> "if"
+  | Switch _ -> "switch"
+  | Loop _ -> "loop"
+  | Block _ -> "block"
+  | UnspecifiedSequence _ -> "unspecified_seq"
+  | Throw _ -> "throw"
+  | TryCatch _ | TryFinally _ | TryExcept _ -> "try"
 
 (* --- Statement-level deref counting for post-merge branch heuristic ------ *)
 
@@ -573,6 +727,7 @@ let collect_init_consts (fundec : fundec) : (int, int) Hashtbl.t =
 let analyze_wto_component
     (kf : kernel_function)
     (init_consts : (int, int) Hashtbl.t)
+    (switch_body_sids : (int, unit) Hashtbl.t)
     (depth : int)
     (head : stmt)
     (body_wto : stmt Wto.partition)
@@ -587,12 +742,14 @@ let analyze_wto_component
   let inner_branches = ref 0 in
   let arr_ptr_writes = ref 0 in
   let has_call = ref false in
+  let has_bitop = ref false in
   let unsigned_dec_risk = ref false in
   let signed_nonconst_arith = ref false in
   let exit_conds = ref [] in
 
   List.iter (fun s ->
     collect_stmt_rw reads writes s;
+    if (not !has_bitop) && stmt_has_bitop s then has_bitop := true;
     match s.skind with
     | If (cond, _, _, _) ->
       let exits_loop =
@@ -640,6 +797,7 @@ let analyze_wto_component
   let is_nat =
     try Loop.is_natural kf head with _ -> false
   in
+  let is_in_switch = Hashtbl.mem switch_body_sids head.sid in
   {
     lp_sid = head.sid;
     lp_line = line_of_loc (Cil_datatype.Stmt.loc head);
@@ -653,6 +811,8 @@ let analyze_wto_component
     lp_wraparound_risk = wrap_risk;
     lp_stmt_count = List.length body_stmts;
     lp_has_call = !has_call;
+    lp_is_in_switch = is_in_switch;
+    lp_has_bitop = !has_bitop;
   }
 
 (* Computes shortest CFG distance from [start] backwards to [target_sid],
@@ -736,14 +896,129 @@ let compute_recursive_functions
   ) all_names;
   is_rec
 
+(* --- Callgraph BFS depth from entry & transitive defined callees --------- *)
+
+let compute_callgraph_depths
+    (entry_opt : string option)
+    (all_names : string list)
+    (callee_map : (string, string list) Hashtbl.t)
+    (addr_taken_map : (string, string list) Hashtbl.t)
+    (indirect_map : (string, bool) Hashtbl.t)
+    (vaddrof_map : (string, bool) Hashtbl.t) : (string, int) Hashtbl.t =
+  let depth_map = Hashtbl.create (List.length all_names * 2 + 1) in
+  match entry_opt with
+  | None ->
+    (* Missing or undefined entry point (e.g. library/single-fn analysis):
+       assign depth 0 so reachable-only gates do not falsely disable functions. *)
+    List.iter (fun n -> Hashtbl.replace depth_map n 0) all_names;
+    depth_map
+  | Some entry_name ->
+    let q = Queue.create () in
+    Hashtbl.replace depth_map entry_name 0;
+    Queue.push (entry_name, 0) q;
+    let first_indirect_depth = ref None in
+    let enqueue_if_new target d =
+      if Hashtbl.mem callee_map target && not (Hashtbl.mem depth_map target) then (
+        Hashtbl.replace depth_map target d;
+        Queue.push (target, d) q)
+    in
+    let drain_queue () =
+      while not (Queue.is_empty q) do
+        let (u, d) = Queue.pop q in
+        if Option.value ~default:false (Hashtbl.find_opt indirect_map u) then (
+          match !first_indirect_depth with
+          | None -> first_indirect_depth := Some d
+          | Some prev -> if d < prev then first_indirect_depth := Some d);
+        let succs = Option.value ~default:[] (Hashtbl.find_opt callee_map u) in
+        List.iter (fun v -> enqueue_if_new v (d + 1)) succs;
+        let addr_succs = Option.value ~default:[] (Hashtbl.find_opt addr_taken_map u) in
+        List.iter (fun v -> enqueue_if_new v (d + 1)) addr_succs
+      done
+    in
+    drain_queue ();
+    (* If any reachable function performs an indirect call, any defined
+       address-taken function (e.g. dispatch-table callback) is potentially
+       reachable through that call. *)
+    (match !first_indirect_depth with
+     | None -> ()
+     | Some ind_d ->
+       List.iter (fun n ->
+         if Option.value ~default:false (Hashtbl.find_opt vaddrof_map n) then
+           enqueue_if_new n (ind_d + 1)
+       ) all_names;
+       drain_queue ());
+    List.iter (fun n ->
+      if not (Hashtbl.mem depth_map n) then Hashtbl.replace depth_map n (-1)
+    ) all_names;
+    depth_map
+
+let compute_transitive_callees
+    (all_names : string list)
+    (callee_map : (string, string list) Hashtbl.t) : (string, int) Hashtbl.t =
+  let trans_map = Hashtbl.create (List.length all_names * 2 + 1) in
+  List.iter (fun root ->
+    let visited = Hashtbl.create 32 in
+    let q = Queue.create () in
+    Hashtbl.replace visited root ();
+    let count = ref 0 in
+    let push_succs u =
+      let succs = Option.value ~default:[] (Hashtbl.find_opt callee_map u) in
+      List.iter (fun v ->
+        if Hashtbl.mem callee_map v && not (Hashtbl.mem visited v) then (
+          Hashtbl.replace visited v ();
+          incr count;
+          Queue.push v q)
+      ) succs
+    in
+    push_succs root;
+    while not (Queue.is_empty q) do
+      let u = Queue.pop q in
+      push_succs u
+    done;
+    Hashtbl.replace trans_map root !count
+  ) all_names;
+  trans_map
+
+let build_cfg_wto_graph
+    (stmts : stmt list)
+    (wto_depth_tbl : (int, int) Hashtbl.t)
+    (loops : loop_features list) : cfg_wto_graph =
+  let sorted_stmts = List.sort (fun a b -> Int.compare a.sid b.sid) stmts in
+  let nodes =
+    List.map (fun s ->
+      let d = Option.value ~default:0 (Hashtbl.find_opt wto_depth_tbl s.sid) in
+      {
+        gn_sid = s.sid;
+        gn_kind = stmt_kind_string s;
+        gn_wto_depth = d;
+        gn_derefs = count_stmt_derefs s;
+      }
+    ) sorted_stmts
+  in
+  let edges =
+    List.concat_map (fun s ->
+      s.succs
+      |> List.map (fun succ -> succ.sid)
+      |> List.sort_uniq Int.compare
+      |> List.map (fun dst -> (s.sid, dst))
+    ) sorted_stmts
+  in
+  let wto_heads =
+    loops
+    |> List.map (fun lp -> lp.lp_sid)
+    |> List.sort_uniq Int.compare
+  in
+  { cg_nodes = nodes; cg_edges = edges; cg_wto_heads = wto_heads }
+
 (* --- Main file-level extraction ------------------------------------------ *)
 
-let extract_file (_file : Cil_types.file) : file_features =
-  let entry_name =
+let extract_file ?(include_graph = false) (_file : Cil_types.file) : file_features =
+  let (entry_name, entry_kf_defined) =
     try
       let (ekf, _) = Globals.entry_point () in
-      Kernel_function.get_name ekf
-    with _ -> Kernel.MainFunction.get ()
+      (Kernel_function.get_name ekf, Kernel_function.is_definition ekf)
+    with _ ->
+      (Kernel.MainFunction.get (), false)
   in
 
   (* First pass: gather all defined kernel_functions in deterministic name order. *)
@@ -762,11 +1037,16 @@ let extract_file (_file : Cil_types.file) : file_features =
   let callee_map : (string, string list) Hashtbl.t = Hashtbl.create 64 in
   let caller_map : (string, string list) Hashtbl.t = Hashtbl.create 64 in
   let fan_in_map : (string, int) Hashtbl.t = Hashtbl.create 64 in
+  let addr_taken_map : (string, string list) Hashtbl.t = Hashtbl.create 64 in
+  let indirect_map : (string, bool) Hashtbl.t = Hashtbl.create 64 in
+  let vaddrof_map : (string, bool) Hashtbl.t = Hashtbl.create 64 in
 
   let raw_results =
     List.map (fun kf ->
       let name = Kernel_function.get_name kf in
       let kf_id = Kernel_function.get_id kf in
+      let kf_vi = Kernel_function.get_vi kf in
+      Hashtbl.replace vaddrof_map name kf_vi.vaddrof;
       let fundec = Kernel_function.get_definition kf in
       let fn_loc = Kernel_function.get_location kf in
       let ct = make_counters () in
@@ -789,19 +1069,28 @@ let extract_file (_file : Cil_types.file) : file_features =
       ) stmts;
 
       let init_consts = collect_init_consts fundec in
+      let switch_body_sids = collect_switch_body_sids fundec in
       let fn_affine_set = Hashtbl.create 8 in
       let loops_acc = ref [] in
       let max_depth = ref 0 in
+      let wto_depth_tbl =
+        if include_graph then Hashtbl.create (stmt_count * 2 + 1)
+        else Hashtbl.create 1
+      in
       let wto =
         try Wto_statement.wto_of_kf kf with _ -> []
       in
       let rec walk_wto depth part =
         List.iter (function
-          | Wto.Node _ -> ()
+          | Wto.Node s ->
+            if include_graph then Hashtbl.replace wto_depth_tbl s.sid depth
           | Wto.Component (head, sub) ->
             let d = depth + 1 in
             if d > !max_depth then max_depth := d;
-            let lf = analyze_wto_component kf init_consts d head sub fn_affine_set in
+            if include_graph then Hashtbl.replace wto_depth_tbl head.sid d;
+            let lf =
+              analyze_wto_component kf init_consts switch_body_sids d head sub fn_affine_set
+            in
             loops_acc := lf :: !loops_acc;
             walk_wto d sub
         ) part
@@ -832,6 +1121,8 @@ let extract_file (_file : Cil_types.file) : file_features =
             br_post_merge_derefs = count_post_merge_derefs s;
             br_dist_to_loop_head = dist;
             br_enclosing_loop_depth = enc_depth;
+            br_cond_has_bitwise = exp_has_bitop cond;
+            br_cond_has_signed = exp_has_signed cond;
           } in
           branches_acc := bf :: !branches_acc
         | Switch (cond, _, _, _) ->
@@ -852,6 +1143,8 @@ let extract_file (_file : Cil_types.file) : file_features =
             br_post_merge_derefs = count_post_merge_derefs s;
             br_dist_to_loop_head = dist;
             br_enclosing_loop_depth = enc_depth;
+            br_cond_has_bitwise = exp_has_bitop cond;
+            br_cond_has_signed = exp_has_signed cond;
           } in
           branches_acc := bf :: !branches_acc
         | _ -> ()
@@ -864,7 +1157,13 @@ let extract_file (_file : Cil_types.file) : file_features =
         Hashtbl.fold (fun k () acc -> k :: acc) callees_tbl []
         |> List.sort String.compare
       in
+      let addr_taken =
+        Hashtbl.fold (fun k () acc -> k :: acc) ct.c_addr_taken []
+        |> List.sort String.compare
+      in
       Hashtbl.replace callee_map name callees;
+      Hashtbl.replace addr_taken_map name addr_taken;
+      Hashtbl.replace indirect_map name ct.c_indirect_call;
       List.iter (fun callee ->
         let prev = Option.value ~default:0 (Hashtbl.find_opt fan_in_map callee) in
         Hashtbl.replace fan_in_map callee (prev + 1);
@@ -884,6 +1183,29 @@ let extract_file (_file : Cil_types.file) : file_features =
           (fun acc lp -> if lp.lp_static_bound_detectable then acc + 1 else acc)
           0 loops
       in
+      let max_loop_stmt_count =
+        List.fold_left (fun acc lp -> max acc lp.lp_stmt_count) 0 loops
+      in
+      let max_loop_inner_branches =
+        List.fold_left (fun acc lp -> max acc lp.lp_inner_branch_count) 0 loops
+      in
+      let unbounded_loop_count =
+        List.fold_left
+          (fun acc lp ->
+            if lp.lp_is_natural && not lp.lp_static_bound_detectable then acc + 1
+            else acc)
+          0 loops
+      in
+      let branch_count = List.length branches in
+      let post_merge_deref_branches =
+        List.fold_left
+          (fun acc br -> if br.br_post_merge_derefs >= 2 then acc + 1 else acc)
+          0 branches
+      in
+      let cfg_graph_opt =
+        if include_graph then Some (build_cfg_wto_graph stmts wto_depth_tbl loops)
+        else None
+      in
       ( name,
         kf_id,
         file_of_loc fn_loc,
@@ -897,13 +1219,33 @@ let extract_file (_file : Cil_types.file) : file_features =
         ptr_density,
         bitwise_density,
         const_bounded,
+        max_loop_stmt_count,
+        max_loop_inner_branches,
+        unbounded_loop_count,
+        branch_count,
+        post_merge_deref_branches,
         loops,
-        branches )
+        branches,
+        cfg_graph_opt )
     ) kfs
   in
 
-  let all_names = List.map (fun (n, _, _, _, _, _, _, _, _, _, _, _, _, _, _) -> n) raw_results in
+  let all_names =
+    List.map
+      (fun (n, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) -> n)
+      raw_results
+  in
   let rec_map = compute_recursive_functions all_names callee_map in
+  let entry_opt =
+    if entry_kf_defined && Hashtbl.mem callee_map entry_name then Some entry_name
+    else if Hashtbl.mem callee_map entry_name then Some entry_name
+    else None
+  in
+  let depth_map =
+    compute_callgraph_depths
+      entry_opt all_names callee_map addr_taken_map indirect_map vaddrof_map
+  in
+  let trans_callees_map = compute_transitive_callees all_names callee_map in
 
   let functions =
     List.map
@@ -920,14 +1262,28 @@ let extract_file (_file : Cil_types.file) : file_features =
              ptr_density,
              bitwise_density,
              const_bounded,
+             max_loop_stmt_count,
+             max_loop_inner_branches,
+             unbounded_loop_count,
+             branch_count,
+             post_merge_deref_branches,
              loops,
-             branches ) ->
+             branches,
+             cfg_graph_opt ) ->
         let callers =
           Option.value ~default:[] (Hashtbl.find_opt caller_map name)
           |> List.sort_uniq String.compare
         in
         let fan_in = Option.value ~default:0 (Hashtbl.find_opt fan_in_map name) in
         let is_rec = Option.value ~default:false (Hashtbl.find_opt rec_map name) in
+        let cg_depth = Option.value ~default:0 (Hashtbl.find_opt depth_map name) in
+        let cg_trans = Option.value ~default:0 (Hashtbl.find_opt trans_callees_map name) in
+        let loop_count = List.length loops in
+        let est_cost =
+          (float_of_int stmt_count *. (1.0 +. (0.5 *. float_of_int max_depth)))
+          +. (10.0 *. float_of_int loop_count)
+          +. (2.0 *. float_of_int cyclomatic)
+        in
         {
           fn_name = name;
           fn_kf_id = kf_id;
@@ -938,7 +1294,7 @@ let extract_file (_file : Cil_types.file) : file_features =
           fn_callers = callers;
           fn_stmt_count = stmt_count;
           fn_cyclomatic_complexity = cyclomatic;
-          fn_loop_count = List.length loops;
+          fn_loop_count = loop_count;
           fn_max_loop_nesting_depth = max_depth;
           fn_array_subscripts_1d = ct.c_arr_1d;
           fn_array_subscripts_multid = ct.c_arr_md;
@@ -960,8 +1316,17 @@ let extract_file (_file : Cil_types.file) : file_features =
           fn_relational_cond_count = ct.c_rel_cond;
           fn_signed_int_op_count = ct.c_signed_ops;
           fn_const_bounded_loops = const_bounded;
+          fn_max_loop_stmt_count = max_loop_stmt_count;
+          fn_max_loop_inner_branches = max_loop_inner_branches;
+          fn_unbounded_loop_count = unbounded_loop_count;
+          fn_branch_count = branch_count;
+          fn_post_merge_deref_branches = post_merge_deref_branches;
+          fn_callgraph_depth_from_entry = cg_depth;
+          fn_callgraph_transitive_callees = cg_trans;
+          fn_estimated_cost_score = est_cost;
           fn_loops = loops;
           fn_branches = branches;
+          fn_cfg_wto_graph = cfg_graph_opt;
         })
       raw_results
   in
@@ -1023,6 +1388,8 @@ let json_loop (buf : Buffer.t) (lp : loop_features) : unit =
   Buffer.add_string buf ", \"wraparound_risk\": "; json_bool buf lp.lp_wraparound_risk;
   Buffer.add_string buf ", \"stmt_count\": "; Buffer.add_string buf (string_of_int lp.lp_stmt_count);
   Buffer.add_string buf ", \"has_call\": "; json_bool buf lp.lp_has_call;
+  Buffer.add_string buf ", \"is_in_switch\": "; json_bool buf lp.lp_is_in_switch;
+  Buffer.add_string buf ", \"has_bitop\": "; json_bool buf lp.lp_has_bitop;
   Buffer.add_char buf '}'
 
 let json_branch (buf : Buffer.t) (br : branch_features) : unit =
@@ -1035,9 +1402,37 @@ let json_branch (buf : Buffer.t) (br : branch_features) : unit =
   Buffer.add_string buf ", \"post_merge_derefs\": "; Buffer.add_string buf (string_of_int br.br_post_merge_derefs);
   Buffer.add_string buf ", \"dist_to_loop_head\": "; Buffer.add_string buf (string_of_int br.br_dist_to_loop_head);
   Buffer.add_string buf ", \"enclosing_loop_depth\": "; Buffer.add_string buf (string_of_int br.br_enclosing_loop_depth);
+  Buffer.add_string buf ", \"cond_has_bitwise\": "; json_bool buf br.br_cond_has_bitwise;
+  Buffer.add_string buf ", \"cond_has_signed\": "; json_bool buf br.br_cond_has_signed;
   Buffer.add_char buf '}'
 
-let json_func (buf : Buffer.t) (f : func_features) : unit =
+let json_cfg_wto_graph (buf : Buffer.t) (g : cfg_wto_graph) : unit =
+  Buffer.add_string buf "{\"nodes\": [";
+  List.iteri (fun i n ->
+    if i > 0 then Buffer.add_string buf ", ";
+    Buffer.add_string buf "{\"sid\": "; Buffer.add_string buf (string_of_int n.gn_sid);
+    Buffer.add_string buf ", \"kind\": "; json_escape buf n.gn_kind;
+    Buffer.add_string buf ", \"wto_depth\": "; Buffer.add_string buf (string_of_int n.gn_wto_depth);
+    Buffer.add_string buf ", \"derefs\": "; Buffer.add_string buf (string_of_int n.gn_derefs);
+    Buffer.add_char buf '}'
+  ) g.cg_nodes;
+  Buffer.add_string buf "], \"edges\": [";
+  List.iteri (fun i (src, dst) ->
+    if i > 0 then Buffer.add_string buf ", ";
+    Buffer.add_char buf '[';
+    Buffer.add_string buf (string_of_int src);
+    Buffer.add_string buf ", ";
+    Buffer.add_string buf (string_of_int dst);
+    Buffer.add_char buf ']'
+  ) g.cg_edges;
+  Buffer.add_string buf "], \"wto_heads\": [";
+  List.iteri (fun i sid ->
+    if i > 0 then Buffer.add_string buf ", ";
+    Buffer.add_string buf (string_of_int sid)
+  ) g.cg_wto_heads;
+  Buffer.add_string buf "]}"
+
+let json_func ~(include_graph : bool) (buf : Buffer.t) (f : func_features) : unit =
   let vec = feature_vector_of_func f in
   Buffer.add_string buf "    {\n";
   Buffer.add_string buf "      \"name\": "; json_escape buf f.fn_name; Buffer.add_string buf ",\n";
@@ -1072,13 +1467,20 @@ let json_func (buf : Buffer.t) (f : func_features) : unit =
     if i > 0 then Buffer.add_string buf ", ";
     json_branch buf br
   ) f.fn_branches;
-  Buffer.add_string buf "]\n";
+  (match (include_graph, f.fn_cfg_wto_graph) with
+   | (true, Some g) ->
+     Buffer.add_string buf "],\n";
+     Buffer.add_string buf "      \"cfg_wto_graph\": ";
+     json_cfg_wto_graph buf g;
+     Buffer.add_string buf "\n"
+   | _ ->
+     Buffer.add_string buf "]\n");
   Buffer.add_string buf "    }"
 
-let to_json_string ~(extract_ms : float) (ff : file_features) : string =
+let to_json_string ?(include_graph = false) ~(extract_ms : float) (ff : file_features) : string =
   let buf = Buffer.create 4096 in
   Buffer.add_string buf "{\n";
-  Buffer.add_string buf "  \"schema_version\": \"1.0\",\n";
+  Buffer.add_string buf "  \"schema_version\": \"2.0\",\n";
   Buffer.add_string buf "  \"kind\": \"cil_native_features\",\n";
   Buffer.add_string buf "  \"entry_point\": "; json_escape buf ff.ff_entry_point; Buffer.add_string buf ",\n";
   Buffer.add_string buf "  \"extract_ms\": "; json_float buf extract_ms; Buffer.add_string buf ",\n";
@@ -1091,13 +1493,13 @@ let to_json_string ~(extract_ms : float) (ff : file_features) : string =
   Buffer.add_string buf "  \"functions\": [\n";
   List.iteri (fun i f ->
     if i > 0 then Buffer.add_string buf ",\n";
-    json_func buf f
+    json_func ~include_graph buf f
   ) ff.ff_functions;
   Buffer.add_string buf "\n  ]\n}\n";
   Buffer.contents buf
 
-let write_json_file ~(path : string) ~(extract_ms : float) (ff : file_features) : unit =
-  let content = to_json_string ~extract_ms ff in
+let write_json_file ?(include_graph = false) ~(path : string) ~(extract_ms : float) (ff : file_features) : unit =
+  let content = to_json_string ~include_graph ~extract_ms ff in
   let oc = open_out_bin path in
   Fun.protect ~finally:(fun () -> close_out_noerr oc) (fun () ->
     output_string oc content)
