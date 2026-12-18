@@ -942,20 +942,15 @@ def format_eva_domains_function_flag(
 def build_feature_dump_command(
     frama_c_base_cmd: Sequence[str],
     out_json_path: str | pathlib.Path,
-    *,
-    include_graph: bool = False,
 ) -> list[str]:
     """Append verified-heuristics feature-dump CLI flags to a Frama-C command."""
-    cmd = [
+    return [
         *frama_c_base_cmd,
         "-verified-heuristic-mode",
         "off",
         "-verified-heuristic-dump-features",
         str(out_json_path),
     ]
-    if include_graph:
-        cmd.append("-verified-heuristic-dump-graph")
-    return cmd
 
 
 def parse_eva_alarms_by_function(eva_stdout: str) -> dict[str, int]:
@@ -1966,9 +1961,6 @@ def build_training_dataset(
                 "loops": list(feat_entry.get("loops", ())),
                 "branches": list(feat_entry.get("branches", ())),
             }
-            cfg_graph = feat_entry.get("cfg_wto_graph")
-            if isinstance(cfg_graph, Mapping):
-                sample["cfg_wto_graph"] = dict(cfg_graph)
             samples.append(sample)
     return {
         "schema_version": DATASET_SCHEMA_VERSION,

@@ -53,19 +53,6 @@ type branch_features = {
   br_cond_has_signed : bool;
 }
 
-type cfg_graph_node = {
-  gn_sid : int;
-  gn_kind : string;
-  gn_wto_depth : int;
-  gn_derefs : int;
-}
-
-type cfg_wto_graph = {
-  cg_nodes : cfg_graph_node list;
-  cg_edges : (int * int) list;
-  cg_wto_heads : int list;
-}
-
 type func_features = {
   fn_name : string;
   fn_kf_id : int;
@@ -108,7 +95,6 @@ type func_features = {
   fn_estimated_cost_score : float;
   fn_loops : loop_features list;
   fn_branches : branch_features list;
-  fn_cfg_wto_graph : cfg_wto_graph option;
 }
 
 type file_features = {
@@ -543,26 +529,6 @@ let collect_switch_body_sids (fundec : fundec) : (int, unit) Hashtbl.t =
   walk_block ~in_switch:false fundec.sbody;
   tbl
 
-let stmt_kind_string (s : stmt) : string =
-  match s.skind with
-  | Instr (Set _) -> "set"
-  | Instr (Call _) -> "call"
-  | Instr (Local_init _) -> "local_init"
-  | Instr (Asm _) -> "asm"
-  | Instr (Skip _) -> "skip"
-  | Instr (Code_annot _) -> "code_annot"
-  | Return _ -> "return"
-  | Goto _ -> "goto"
-  | Break _ -> "break"
-  | Continue _ -> "continue"
-  | If _ -> "if"
-  | Switch _ -> "switch"
-  | Loop _ -> "loop"
-  | Block _ -> "block"
-  | UnspecifiedSequence _ -> "unspecified_seq"
-  | Throw _ -> "throw"
-  | TryCatch _ | TryFinally _ | TryExcept _ -> "try"
-
 (* --- Statement-level deref counting for post-merge branch heuristic ------ *)
 
 let rec count_exp_derefs (e : exp) : int =
@@ -603,28 +569,213 @@ let count_stmt_derefs (s : stmt) : int =
   | Return (Some e, _) | If (e, _, _, _) | Switch (e, _, _, _) -> count_exp_derefs e
   | _ -> 0
 
-(* BFS forward over CFG successors up to [max_depth] hops to count derefs near merge. *)
-let count_post_merge_derefs (br_stmt : stmt) : int =
-  let visited = Hashtbl.create 16 in
-  let q = Queue.create () in
-  Hashtbl.add visited br_stmt.sid ();
-  List.iter (fun succ ->
-    if not (Hashtbl.mem visited succ.sid) then (
-      Hashtbl.add visited succ.sid ();
-      Queue.push (succ, 1) q)
-  ) br_stmt.succs;
-  let total = ref 0 in
-  while not (Queue.is_empty q) do
-    let (s, d) = Queue.pop q in
-    if d >= 2 then total := !total + count_stmt_derefs s;
-    if d < 4 then
-      List.iter (fun succ ->
-        if not (Hashtbl.mem visited succ.sid) then (
-          Hashtbl.add visited succ.sid ();
-          Queue.push (succ, d + 1) q)
-      ) s.succs
+(* Collect all statement IDs nested inside a CIL block (used to exclude
+   in-branch arm statements when counting strictly post-merge dereferences). *)
+let collect_block_sids (tbl : (int, unit) Hashtbl.t) (blk : block) : unit =
+  let rec walk_blk b = List.iter walk_stmt b.bstmts
+  and walk_stmt s =
+    Hashtbl.replace tbl s.sid ();
+    match s.skind with
+    | Block b -> walk_blk b
+    | If (_, tb, eb, _) ->
+      walk_blk tb;
+      walk_blk eb
+    | Switch (_, body, _, _) -> walk_blk body
+    | Loop (_, body, _, _, _) -> walk_blk body
+    | TryCatch (b, catches, _) ->
+      walk_blk b;
+      List.iter (fun (_, cb) -> walk_blk cb) catches
+    | TryFinally (b1, b2, _) ->
+      walk_blk b1;
+      walk_blk b2
+    | TryExcept (b1, _, b2, _) ->
+      walk_blk b1;
+      walk_blk b2
+    | UnspecifiedSequence seq ->
+      List.iter (fun (st, _, _, _, _) -> walk_stmt st) seq
+    | _ -> ()
+  in
+  walk_blk blk
+
+type ipdom_info = {
+  ip_sid_to_idx : (int, int) Hashtbl.t;
+  ip_idx_to_stmt : stmt array;
+  ip_ipdom : int array;
+  ip_exit_idx : int;
+}
+
+(* Cooper-Harvey-Kennedy iterative immediate post-dominators over the function
+   CFG with a virtual EXIT sink connected from every statement with succs = []. *)
+let compute_ipdom (stmts : stmt list) : ipdom_info =
+  let idx_to_stmt = Array.of_list stmts in
+  let n = Array.length idx_to_stmt in
+  let exit_idx = n in
+  let sid_to_idx = Hashtbl.create (n * 2 + 1) in
+  Array.iteri (fun i s -> Hashtbl.replace sid_to_idx s.sid i) idx_to_stmt;
+  let rev_succs : int list array = Array.make (n + 1) [] in
+  let fwd_succs : int list array = Array.make (n + 1) [] in
+  for i = 0 to n - 1 do
+    let s = idx_to_stmt.(i) in
+    let f_list =
+      List.filter_map (fun succ -> Hashtbl.find_opt sid_to_idx succ.sid) s.succs
+    in
+    if f_list = [] then (
+      fwd_succs.(i) <- [ exit_idx ];
+      rev_succs.(exit_idx) <- i :: rev_succs.(exit_idx)
+    ) else (
+      fwd_succs.(i) <- f_list;
+      List.iter (fun v -> rev_succs.(v) <- i :: rev_succs.(v)) f_list)
   done;
-  !total
+
+  (* Iterative DFS from exit_idx over rev_succs to build reverse postorder. *)
+  let visited = Array.make (n + 1) false in
+  let postorder = ref [] in
+  let stack = Stack.create () in
+  Stack.push (exit_idx, false) stack;
+  while not (Stack.is_empty stack) do
+    let (u, expanded) = Stack.pop stack in
+    if expanded then postorder := u :: !postorder
+    else if not visited.(u) then (
+      visited.(u) <- true;
+      Stack.push (u, true) stack;
+      List.iter (fun v ->
+        if not visited.(v) then Stack.push (v, false) stack
+      ) rev_succs.(u))
+  done;
+  let rpo_order = !postorder in
+  let rpo_rank = Array.make (n + 1) (-1) in
+  List.iteri (fun rank u -> rpo_rank.(u) <- rank) rpo_order;
+
+  let ipdom = Array.make (n + 1) (-1) in
+  ipdom.(exit_idx) <- exit_idx;
+
+  let intersect a b =
+    let f1 = ref a in
+    let f2 = ref b in
+    let steps = ref 0 in
+    let limit = n + 4 in
+    while !f1 <> !f2 && !steps < limit do
+      incr steps;
+      while rpo_rank.(!f1) > rpo_rank.(!f2) && !steps < limit do
+        incr steps;
+        let next = ipdom.(!f1) in
+        if next < 0 || next = !f1 then steps := limit else f1 := next
+      done;
+      while rpo_rank.(!f2) > rpo_rank.(!f1) && !steps < limit do
+        incr steps;
+        let next = ipdom.(!f2) in
+        if next < 0 || next = !f2 then steps := limit else f2 := next
+      done
+    done;
+    if !f1 = !f2 then !f1 else exit_idx
+  in
+
+  let changed = ref true in
+  let pass = ref 0 in
+  while !changed && !pass < 64 do
+    changed := false;
+    incr pass;
+    List.iter (fun u ->
+      if u <> exit_idx then (
+        let new_idom =
+          List.fold_left (fun acc v ->
+            if ipdom.(v) < 0 then acc
+            else if acc < 0 then v
+            else intersect acc v
+          ) (-1) fwd_succs.(u)
+        in
+        if new_idom >= 0 && new_idom <> ipdom.(u) then (
+          ipdom.(u) <- new_idom;
+          changed := true))
+    ) rpo_order
+  done;
+  {
+    ip_sid_to_idx = sid_to_idx;
+    ip_idx_to_stmt = idx_to_stmt;
+    ip_ipdom = ipdom;
+    ip_exit_idx = exit_idx;
+  }
+
+(* Checks whether CFG node [start] can reach [target_sid] without passing
+   through [avoid_sid]. Bounded to avoid work on giant functions. *)
+let can_reach_without ~(avoid_sid : int) ~(target_sid : int) (start : stmt) : bool =
+  if start.sid = target_sid then true
+  else if start.sid = avoid_sid then false
+  else
+    let seen = Hashtbl.create 32 in
+    let q = Queue.create () in
+    Hashtbl.add seen start.sid ();
+    Queue.push start q;
+    let found = ref false in
+    let visits = ref 0 in
+    while (not (Queue.is_empty q)) && (not !found) && !visits < 256 do
+      let s = Queue.pop q in
+      incr visits;
+      List.iter (fun succ ->
+        if succ.sid = target_sid then found := true
+        else if succ.sid <> avoid_sid && not (Hashtbl.mem seen succ.sid) then (
+          Hashtbl.add seen succ.sid ();
+          Queue.push succ q)
+      ) s.succs
+    done;
+    !found
+
+(* Count dereferences strictly in the post-merge region of a branch statement:
+   locates the immediate post-dominator [merge_stmt] of [br_stmt], verifies
+   [merge_stmt] is outside the branch arms and reachable from at least two
+   distinct outgoing CFG successors of [br_stmt], and counts dereferences
+   within 3 forward hops starting at [merge_stmt] (never re-entering the arms). *)
+let count_post_merge_derefs (ip : ipdom_info) (br_stmt : stmt) : int =
+  if List.length br_stmt.succs < 2 then 0
+  else
+    match Hashtbl.find_opt ip.ip_sid_to_idx br_stmt.sid with
+    | None -> 0
+    | Some br_idx ->
+      let m_idx = ip.ip_ipdom.(br_idx) in
+      if m_idx < 0 || m_idx = ip.ip_exit_idx then 0
+      else
+        let merge_stmt = ip.ip_idx_to_stmt.(m_idx) in
+        let arm_sids = Hashtbl.create 32 in
+        (match br_stmt.skind with
+         | If (_, tb, eb, _) ->
+           collect_block_sids arm_sids tb;
+           collect_block_sids arm_sids eb
+         | Switch (_, body, _, _) ->
+           collect_block_sids arm_sids body
+         | _ -> ());
+        if Hashtbl.mem arm_sids merge_stmt.sid then 0
+        else
+          let distinct_succs =
+            List.sort_uniq (fun a b -> Int.compare a.sid b.sid) br_stmt.succs
+          in
+          let arms_reaching_merge =
+            List.fold_left (fun acc succ ->
+              if can_reach_without ~avoid_sid:br_stmt.sid ~target_sid:merge_stmt.sid succ
+              then acc + 1
+              else acc
+            ) 0 distinct_succs
+          in
+          if arms_reaching_merge < 2 then 0
+          else
+            let visited = Hashtbl.create 16 in
+            let q = Queue.create () in
+            Hashtbl.add visited merge_stmt.sid ();
+            Queue.push (merge_stmt, 0) q;
+            let total = ref 0 in
+            while not (Queue.is_empty q) do
+              let (s, d) = Queue.pop q in
+              total := !total + count_stmt_derefs s;
+              if d < 3 then
+                List.iter (fun succ ->
+                  if succ.sid <> br_stmt.sid
+                     && not (Hashtbl.mem arm_sids succ.sid)
+                     && not (Hashtbl.mem visited succ.sid)
+                  then (
+                    Hashtbl.add visited succ.sid ();
+                    Queue.push (succ, d + 1) q)
+                ) s.succs
+            done;
+            !total
 
 (* --- Variable read/write collection for loop-carried dependencies -------- *)
 
@@ -684,6 +835,134 @@ let collect_stmt_rw
 
 (* --- WTO loop extraction & static bound estimation ----------------------- *)
 
+module IntMap = Map.Make (Int)
+
+type const_env = int IntMap.t
+
+let join_const_env (e1 : const_env) (e2 : const_env) : const_env =
+  IntMap.merge
+    (fun _ a b ->
+      match a, b with
+      | Some c1, Some c2 when c1 = c2 -> Some c1
+      | _ -> None)
+    e1 e2
+
+let transfer_const_env (env : const_env) (s : stmt) : const_env =
+  let trackable (vi : varinfo) : bool =
+    (not vi.vaddrof) && (not vi.vglob) && Ast_types.C.is_integral vi.vtype
+  in
+  match s.skind with
+  | Instr (Set ((Var vi, NoOffset), rhs, _)) ->
+    if trackable vi then
+      match const_int_of_exp rhs with
+      | Some c -> IntMap.add vi.vid c env
+      | None -> IntMap.remove vi.vid env
+    else IntMap.remove vi.vid env
+  | Instr (Set ((Var vi, _), _, _)) -> IntMap.remove vi.vid env
+  | Instr (Local_init (vi, AssignInit (SingleInit rhs), _)) ->
+    if trackable vi then
+      match const_int_of_exp rhs with
+      | Some c -> IntMap.add vi.vid c env
+      | None -> IntMap.remove vi.vid env
+    else IntMap.remove vi.vid env
+  | Instr (Local_init (vi, _, _)) -> IntMap.remove vi.vid env
+  | Instr (Call (Some (Var vi, _), _, _, _)) -> IntMap.remove vi.vid env
+  | _ -> env
+
+(* Forward must-constant propagation over the function CFG.
+   Unvisited statements have state None (bottom); visited statements have
+   Some env where presence [vid -> c] means [vid] is definitely constant [c]
+   along EVERY path from function entry (never address-taken, never global,
+   no conflicting branch assignment or reassignment). *)
+let compute_reaching_const_outs
+    (kf : kernel_function)
+    (fundec : fundec) : (int, const_env) Hashtbl.t =
+  let stmts = fundec.sallstmts in
+  let n = List.length stmts in
+  let out_tbl : (int, const_env) Hashtbl.t = Hashtbl.create (n * 2 + 1) in
+  if n = 0 then out_tbl
+  else
+    let entry_opt =
+      try Some (Kernel_function.find_first_stmt kf)
+      with _ -> (match fundec.sbody.bstmts with s :: _ -> Some s | [] -> None)
+    in
+    match entry_opt with
+    | None -> out_tbl
+    | Some entry_stmt ->
+      let in_tbl : (int, const_env) Hashtbl.t = Hashtbl.create (n * 2 + 1) in
+      let q : stmt Queue.t = Queue.create () in
+      let in_q : (int, bool) Hashtbl.t = Hashtbl.create (n * 2 + 1) in
+      Hashtbl.replace in_tbl entry_stmt.sid IntMap.empty;
+      Queue.push entry_stmt q;
+      Hashtbl.replace in_q entry_stmt.sid true;
+      let steps = ref 0 in
+      let max_steps = (n * 8) + 64 in
+      let aborted = ref false in
+      while (not (Queue.is_empty q)) && not !aborted do
+        incr steps;
+        if !steps > max_steps then aborted := true
+        else
+          let s = Queue.pop q in
+          Hashtbl.replace in_q s.sid false;
+          match Hashtbl.find_opt in_tbl s.sid with
+          | None -> ()
+          | Some in_env ->
+            let new_out = transfer_const_env in_env s in
+            let changed =
+              match Hashtbl.find_opt out_tbl s.sid with
+              | None -> true
+              | Some prev -> not (IntMap.equal Int.equal prev new_out)
+            in
+            if changed then (
+              Hashtbl.replace out_tbl s.sid new_out;
+              List.iter (fun succ ->
+                let succ_updated =
+                  match Hashtbl.find_opt in_tbl succ.sid with
+                  | None ->
+                    Hashtbl.replace in_tbl succ.sid new_out;
+                    true
+                  | Some prev_in ->
+                    let joined = join_const_env prev_in new_out in
+                    if IntMap.equal Int.equal prev_in joined then false
+                    else (
+                      Hashtbl.replace in_tbl succ.sid joined;
+                      true)
+                in
+                if succ_updated
+                   && not (Option.value ~default:false (Hashtbl.find_opt in_q succ.sid))
+                then (
+                  Hashtbl.replace in_q succ.sid true;
+                  Queue.push succ q)
+              ) s.succs)
+      done;
+      if !aborted then Hashtbl.clear out_tbl;
+      out_tbl
+
+(* Compute variables with a unique dominating constant value entering [head]
+   across ALL non-loop entry predecessors of the loop. *)
+let collect_loop_init_consts
+    (out_consts : (int, const_env) Hashtbl.t)
+    (head : stmt)
+    (body_sid_set : (int, unit) Hashtbl.t) : (int, int) Hashtbl.t =
+  let entry_preds =
+    List.filter (fun p -> not (Hashtbl.mem body_sid_set p.sid)) head.preds
+  in
+  let joined_opt =
+    List.fold_left (fun acc p ->
+      match Hashtbl.find_opt out_consts p.sid with
+      | None -> acc
+      | Some env ->
+        match acc with
+        | None -> Some env
+        | Some prev -> Some (join_const_env prev env)
+    ) None entry_preds
+  in
+  let tbl = Hashtbl.create 8 in
+  (match joined_opt with
+   | None -> ()
+   | Some env -> IntMap.iter (fun vid c -> Hashtbl.replace tbl vid c) env);
+  tbl
+
 let extract_exit_bound_from_cond
     (affine_steps : (int, varinfo * int) Hashtbl.t)
     (init_consts : (int, int) Hashtbl.t)
@@ -693,9 +972,8 @@ let extract_exit_bound_from_cond
       let try_pair v_exp c_exp =
         match simple_var_of_exp v_exp, const_int_of_exp c_exp with
         | Some vi, Some limit -> (
-            match Hashtbl.find_opt affine_steps vi.vid with
-            | Some (_, step) when step <> 0 ->
-              let start = Option.value ~default:0 (Hashtbl.find_opt init_consts vi.vid) in
+            match Hashtbl.find_opt affine_steps vi.vid, Hashtbl.find_opt init_consts vi.vid with
+            | Some (_, step), Some start when step <> 0 ->
               let span = abs (limit - start) in
               let step_abs = abs step in
               let iters = (span + step_abs) / step_abs in
@@ -708,25 +986,9 @@ let extract_exit_bound_from_cond
       | None -> try_pair e2 e1)
   | _ -> None
 
-let collect_init_consts (fundec : fundec) : (int, int) Hashtbl.t =
-  let tbl = Hashtbl.create 16 in
-  List.iter (fun s ->
-    match s.skind with
-    | Instr (Set ((Var vi, NoOffset), rhs, _)) -> (
-        match const_int_of_exp rhs with
-        | Some c -> if not (Hashtbl.mem tbl vi.vid) then Hashtbl.add tbl vi.vid c
-        | None -> ())
-    | Instr (Local_init (vi, AssignInit (SingleInit rhs), _)) -> (
-        match const_int_of_exp rhs with
-        | Some c -> if not (Hashtbl.mem tbl vi.vid) then Hashtbl.add tbl vi.vid c
-        | None -> ())
-    | _ -> ()
-  ) fundec.sallstmts;
-  tbl
-
 let analyze_wto_component
     (kf : kernel_function)
-    (init_consts : (int, int) Hashtbl.t)
+    (out_consts : (int, const_env) Hashtbl.t)
     (switch_body_sids : (int, unit) Hashtbl.t)
     (depth : int)
     (head : stmt)
@@ -735,6 +997,7 @@ let analyze_wto_component
   let body_stmts = head :: Wto.flatten body_wto in
   let body_sid_set = Hashtbl.create (List.length body_stmts * 2 + 1) in
   List.iter (fun s -> Hashtbl.replace body_sid_set s.sid ()) body_stmts;
+  let init_consts = collect_loop_init_consts out_consts head body_sid_set in
 
   let reads = Hashtbl.create 16 in
   let writes = Hashtbl.create 16 in
@@ -979,40 +1242,9 @@ let compute_transitive_callees
   ) all_names;
   trans_map
 
-let build_cfg_wto_graph
-    (stmts : stmt list)
-    (wto_depth_tbl : (int, int) Hashtbl.t)
-    (loops : loop_features list) : cfg_wto_graph =
-  let sorted_stmts = List.sort (fun a b -> Int.compare a.sid b.sid) stmts in
-  let nodes =
-    List.map (fun s ->
-      let d = Option.value ~default:0 (Hashtbl.find_opt wto_depth_tbl s.sid) in
-      {
-        gn_sid = s.sid;
-        gn_kind = stmt_kind_string s;
-        gn_wto_depth = d;
-        gn_derefs = count_stmt_derefs s;
-      }
-    ) sorted_stmts
-  in
-  let edges =
-    List.concat_map (fun s ->
-      s.succs
-      |> List.map (fun succ -> succ.sid)
-      |> List.sort_uniq Int.compare
-      |> List.map (fun dst -> (s.sid, dst))
-    ) sorted_stmts
-  in
-  let wto_heads =
-    loops
-    |> List.map (fun lp -> lp.lp_sid)
-    |> List.sort_uniq Int.compare
-  in
-  { cg_nodes = nodes; cg_edges = edges; cg_wto_heads = wto_heads }
-
 (* --- Main file-level extraction ------------------------------------------ *)
 
-let extract_file ?(include_graph = false) (_file : Cil_types.file) : file_features =
+let extract_file (_file : Cil_types.file) : file_features =
   let (entry_name, entry_kf_defined) =
     try
       let (ekf, _) = Globals.entry_point () in
@@ -1068,28 +1300,23 @@ let extract_file ?(include_graph = false) (_file : Cil_types.file) : file_featur
         | _ -> ()
       ) stmts;
 
-      let init_consts = collect_init_consts fundec in
+      let out_consts = compute_reaching_const_outs kf fundec in
+      let ipdom_info = compute_ipdom stmts in
       let switch_body_sids = collect_switch_body_sids fundec in
       let fn_affine_set = Hashtbl.create 8 in
       let loops_acc = ref [] in
       let max_depth = ref 0 in
-      let wto_depth_tbl =
-        if include_graph then Hashtbl.create (stmt_count * 2 + 1)
-        else Hashtbl.create 1
-      in
       let wto =
         try Wto_statement.wto_of_kf kf with _ -> []
       in
       let rec walk_wto depth part =
         List.iter (function
-          | Wto.Node s ->
-            if include_graph then Hashtbl.replace wto_depth_tbl s.sid depth
+          | Wto.Node _ -> ()
           | Wto.Component (head, sub) ->
             let d = depth + 1 in
             if d > !max_depth then max_depth := d;
-            if include_graph then Hashtbl.replace wto_depth_tbl head.sid d;
             let lf =
-              analyze_wto_component kf init_consts switch_body_sids d head sub fn_affine_set
+              analyze_wto_component kf out_consts switch_body_sids d head sub fn_affine_set
             in
             loops_acc := lf :: !loops_acc;
             walk_wto d sub
@@ -1118,7 +1345,7 @@ let extract_file ?(include_graph = false) (_file : Cil_types.file) : file_featur
             br_line = line_of_loc (Cil_datatype.Stmt.loc s);
             br_is_switch = false;
             br_cond_shape = classify_cond_shape cond;
-            br_post_merge_derefs = count_post_merge_derefs s;
+            br_post_merge_derefs = count_post_merge_derefs ipdom_info s;
             br_dist_to_loop_head = dist;
             br_enclosing_loop_depth = enc_depth;
             br_cond_has_bitwise = exp_has_bitop cond;
@@ -1140,7 +1367,7 @@ let extract_file ?(include_graph = false) (_file : Cil_types.file) : file_featur
             br_line = line_of_loc (Cil_datatype.Stmt.loc s);
             br_is_switch = true;
             br_cond_shape = classify_cond_shape cond;
-            br_post_merge_derefs = count_post_merge_derefs s;
+            br_post_merge_derefs = count_post_merge_derefs ipdom_info s;
             br_dist_to_loop_head = dist;
             br_enclosing_loop_depth = enc_depth;
             br_cond_has_bitwise = exp_has_bitop cond;
@@ -1202,10 +1429,6 @@ let extract_file ?(include_graph = false) (_file : Cil_types.file) : file_featur
           (fun acc br -> if br.br_post_merge_derefs >= 2 then acc + 1 else acc)
           0 branches
       in
-      let cfg_graph_opt =
-        if include_graph then Some (build_cfg_wto_graph stmts wto_depth_tbl loops)
-        else None
-      in
       ( name,
         kf_id,
         file_of_loc fn_loc,
@@ -1225,14 +1448,13 @@ let extract_file ?(include_graph = false) (_file : Cil_types.file) : file_featur
         branch_count,
         post_merge_deref_branches,
         loops,
-        branches,
-        cfg_graph_opt )
+        branches )
     ) kfs
   in
 
   let all_names =
     List.map
-      (fun (n, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) -> n)
+      (fun (n, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) -> n)
       raw_results
   in
   let rec_map = compute_recursive_functions all_names callee_map in
@@ -1268,8 +1490,7 @@ let extract_file ?(include_graph = false) (_file : Cil_types.file) : file_featur
              branch_count,
              post_merge_deref_branches,
              loops,
-             branches,
-             cfg_graph_opt ) ->
+             branches ) ->
         let callers =
           Option.value ~default:[] (Hashtbl.find_opt caller_map name)
           |> List.sort_uniq String.compare
@@ -1326,7 +1547,6 @@ let extract_file ?(include_graph = false) (_file : Cil_types.file) : file_featur
           fn_estimated_cost_score = est_cost;
           fn_loops = loops;
           fn_branches = branches;
-          fn_cfg_wto_graph = cfg_graph_opt;
         })
       raw_results
   in
@@ -1406,33 +1626,7 @@ let json_branch (buf : Buffer.t) (br : branch_features) : unit =
   Buffer.add_string buf ", \"cond_has_signed\": "; json_bool buf br.br_cond_has_signed;
   Buffer.add_char buf '}'
 
-let json_cfg_wto_graph (buf : Buffer.t) (g : cfg_wto_graph) : unit =
-  Buffer.add_string buf "{\"nodes\": [";
-  List.iteri (fun i n ->
-    if i > 0 then Buffer.add_string buf ", ";
-    Buffer.add_string buf "{\"sid\": "; Buffer.add_string buf (string_of_int n.gn_sid);
-    Buffer.add_string buf ", \"kind\": "; json_escape buf n.gn_kind;
-    Buffer.add_string buf ", \"wto_depth\": "; Buffer.add_string buf (string_of_int n.gn_wto_depth);
-    Buffer.add_string buf ", \"derefs\": "; Buffer.add_string buf (string_of_int n.gn_derefs);
-    Buffer.add_char buf '}'
-  ) g.cg_nodes;
-  Buffer.add_string buf "], \"edges\": [";
-  List.iteri (fun i (src, dst) ->
-    if i > 0 then Buffer.add_string buf ", ";
-    Buffer.add_char buf '[';
-    Buffer.add_string buf (string_of_int src);
-    Buffer.add_string buf ", ";
-    Buffer.add_string buf (string_of_int dst);
-    Buffer.add_char buf ']'
-  ) g.cg_edges;
-  Buffer.add_string buf "], \"wto_heads\": [";
-  List.iteri (fun i sid ->
-    if i > 0 then Buffer.add_string buf ", ";
-    Buffer.add_string buf (string_of_int sid)
-  ) g.cg_wto_heads;
-  Buffer.add_string buf "]}"
-
-let json_func ~(include_graph : bool) (buf : Buffer.t) (f : func_features) : unit =
+let json_func (buf : Buffer.t) (f : func_features) : unit =
   let vec = feature_vector_of_func f in
   Buffer.add_string buf "    {\n";
   Buffer.add_string buf "      \"name\": "; json_escape buf f.fn_name; Buffer.add_string buf ",\n";
@@ -1467,17 +1661,10 @@ let json_func ~(include_graph : bool) (buf : Buffer.t) (f : func_features) : uni
     if i > 0 then Buffer.add_string buf ", ";
     json_branch buf br
   ) f.fn_branches;
-  (match (include_graph, f.fn_cfg_wto_graph) with
-   | (true, Some g) ->
-     Buffer.add_string buf "],\n";
-     Buffer.add_string buf "      \"cfg_wto_graph\": ";
-     json_cfg_wto_graph buf g;
-     Buffer.add_string buf "\n"
-   | _ ->
-     Buffer.add_string buf "]\n");
+  Buffer.add_string buf "]\n";
   Buffer.add_string buf "    }"
 
-let to_json_string ?(include_graph = false) ~(extract_ms : float) (ff : file_features) : string =
+let to_json_string ~(extract_ms : float) (ff : file_features) : string =
   let buf = Buffer.create 4096 in
   Buffer.add_string buf "{\n";
   Buffer.add_string buf "  \"schema_version\": \"2.0\",\n";
@@ -1493,13 +1680,13 @@ let to_json_string ?(include_graph = false) ~(extract_ms : float) (ff : file_fea
   Buffer.add_string buf "  \"functions\": [\n";
   List.iteri (fun i f ->
     if i > 0 then Buffer.add_string buf ",\n";
-    json_func ~include_graph buf f
+    json_func buf f
   ) ff.ff_functions;
   Buffer.add_string buf "\n  ]\n}\n";
   Buffer.contents buf
 
-let write_json_file ?(include_graph = false) ~(path : string) ~(extract_ms : float) (ff : file_features) : unit =
-  let content = to_json_string ~include_graph ~extract_ms ff in
+let write_json_file ~(path : string) ~(extract_ms : float) (ff : file_features) : unit =
+  let content = to_json_string ~extract_ms ff in
   let oc = open_out_bin path in
   Fun.protect ~finally:(fun () -> close_out_noerr oc) (fun () ->
     output_string oc content)

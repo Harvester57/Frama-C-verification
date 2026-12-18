@@ -21,7 +21,6 @@
 #   VERKER_DIR          VerKer root inside container (default: /home/opam/corpus/verker)
 #   DOMAIN_MODE         "verified" (default for sparse/partitioning) or "vanilla"
 #   COST_WEIGHT         Cost penalty alarms/sec (default: 0.1)
-#   DUMP_GRAPH          "1" to pass -verified-heuristic-dump-graph (default: "0")
 #   MAX_WALL_S          Per-probe wall-time budget in seconds (default: 60)
 set -uo pipefail
 
@@ -42,7 +41,6 @@ REPO_ROOT="${REPO_ROOT:-$(cd "${BENCH_DIR}/.." && pwd)}"
 VERKER_DIR="${VERKER_DIR:-/home/opam/corpus/verker}"
 DOMAIN_MODE="${DOMAIN_MODE:-verified}"
 COST_WEIGHT="${COST_WEIGHT:-0.1}"
-DUMP_GRAPH="${DUMP_GRAPH:-0}"
 MAX_WALL_S="${MAX_WALL_S:-60}"
 
 if command -v opam >/dev/null 2>&1; then
@@ -71,7 +69,6 @@ if [ "${PROBE_MODE}" = "verker-sparse" ] || [ "${PROBE_MODE}" = "repo-sparse" ] 
     "${OUT_JSON}" \
     "${DOMAIN_MODE}" \
     "${COST_WEIGHT}" \
-    "${DUMP_GRAPH}" \
     "${MAX_WALL_S}" \
     "${FC_VERSION}" \
     "${FC_COMMIT}" <<'PYEOF'
@@ -92,7 +89,6 @@ import time
     out_json_s,
     domain_mode,
     cost_weight_s,
-    dump_graph_s,
     max_wall_s_s,
     fc_version,
     fc_commit,
@@ -103,7 +99,6 @@ repo_root = pathlib.Path(repo_root_s)
 work_dir = pathlib.Path(work_dir_s)
 out_path = pathlib.Path(out_json_s)
 cost_weight = float(cost_weight_s)
-dump_graph = dump_graph_s == "1"
 max_wall_s = float(max_wall_s_s)
 
 sys.path.insert(0, str(bench_dir))
@@ -250,7 +245,7 @@ for tgt in targets:
         base_cmd, cwd = _resolve_target_cmd(tgt, resolve_root)
 
     feat_json = work_dir / f"{tid}_features.json"
-    dump_cmd = build_feature_dump_command(base_cmd, feat_json, include_graph=dump_graph)
+    dump_cmd = build_feature_dump_command(base_cmd, feat_json)
     d_rc, _, d_err, _, _ = _run_fc(dump_cmd, cwd, timeout_s)
     if d_rc != 0 or not feat_json.is_file():
         probe_summaries.append({"target_id": tid, "project_id": pid, "status": "feature_dump_failed", "rc": d_rc, "stderr_tail": d_err[-240:]})

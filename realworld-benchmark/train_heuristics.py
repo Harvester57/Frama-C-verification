@@ -152,6 +152,149 @@ DOMAIN_FP_COST_MULTIPLIER: dict[str, float] = {
 
 _FEAT_IDX: dict[str, int] = {name: i for i, name in enumerate(CIL_FUNCTION_FEATURE_NAMES_V2)}
 
+# Common complexity, control-flow, and callgraph gating features allowed for
+# every domain (so trees can gate expensive domains off complex/unreachable
+# functions without memorizing unrelated arithmetic features).
+COMMON_GATING_FEATURES: tuple[str, ...] = (
+    "stmt_count",
+    "cyclomatic_complexity",
+    "loop_count",
+    "max_loop_nesting_depth",
+    "callgraph_fan_in",
+    "callgraph_fan_out",
+    "is_recursive",
+    "has_indirect_call",
+    "max_loop_stmt_count",
+    "max_loop_inner_branches",
+    "unbounded_loop_count",
+    "branch_count",
+    "callgraph_depth_from_entry",
+    "callgraph_transitive_callees",
+    "estimated_cost_score",
+)
+
+# Explicit per-domain semantic feature allowlists preventing corpus-artifact
+# memorization (e.g. multidim splitting on float_op_count or gauges splitting
+# on bitwise_op_count).
+DOMAIN_ALLOWED_FEATURES: dict[str, tuple[str, ...]] = {
+    "multidim": (
+        *COMMON_GATING_FEATURES,
+        "array_subscripts_1d",
+        "array_subscripts_multid",
+        "struct_union_copies",
+        "ptr_arith_count",
+        "ptr_deref_count",
+        "ptr_density",
+        "affine_iv_candidates",
+        "const_bounded_loops",
+        "global_read_count",
+        "global_write_count",
+    ),
+    "gauges": (
+        *COMMON_GATING_FEATURES,
+        "affine_iv_candidates",
+        "const_bounded_loops",
+        "array_subscripts_1d",
+        "array_subscripts_multid",
+        "ptr_arith_count",
+        "ptr_deref_count",
+        "ptr_density",
+        "signed_int_op_count",
+        "relational_cond_count",
+    ),
+    "bitwise": (
+        *COMMON_GATING_FEATURES,
+        "bitwise_op_count",
+        "bitwise_density",
+        "array_subscripts_1d",
+        "ptr_deref_count",
+        "scalar_eq_assign_count",
+        "relational_cond_count",
+    ),
+    "equality": (
+        *COMMON_GATING_FEATURES,
+        "scalar_eq_assign_count",
+        "relational_cond_count",
+        "ptr_deref_count",
+        "ptr_density",
+        "array_subscripts_1d",
+        "global_read_count",
+        "global_write_count",
+        "post_merge_deref_branches",
+    ),
+    "symbolic-locs": (
+        *COMMON_GATING_FEATURES,
+        "ptr_arith_count",
+        "ptr_deref_count",
+        "ptr_density",
+        "array_subscripts_1d",
+        "array_subscripts_multid",
+        "struct_union_copies",
+        "global_read_count",
+        "global_write_count",
+        "post_merge_deref_branches",
+        "scalar_eq_assign_count",
+    ),
+    "octagon": (
+        *COMMON_GATING_FEATURES,
+        "relational_cond_count",
+        "signed_int_op_count",
+        "affine_iv_candidates",
+        "const_bounded_loops",
+        "scalar_eq_assign_count",
+        "array_subscripts_1d",
+        "ptr_arith_count",
+    ),
+    "sign": (
+        *COMMON_GATING_FEATURES,
+        "signed_int_op_count",
+        "relational_cond_count",
+        "scalar_eq_assign_count",
+        "affine_iv_candidates",
+        "array_subscripts_1d",
+        "const_bounded_loops",
+    ),
+    "taint": (
+        *COMMON_GATING_FEATURES,
+        "global_read_count",
+        "global_write_count",
+        "ptr_deref_count",
+        "ptr_density",
+        "post_merge_deref_branches",
+        "array_subscripts_1d",
+        "scalar_eq_assign_count",
+    ),
+}
+
+
+def allowed_feature_indices_for_domain(domain: str, n_features: int = 32) -> tuple[int, ...]:
+    """Return sorted allowed feature indices for ``domain`` (or all features if unknown)."""
+    names = DOMAIN_ALLOWED_FEATURES.get(domain)
+    if names is None:
+        return tuple(range(n_features))
+    return tuple(sorted({_FEAT_IDX[name] for name in names if name in _FEAT_IDX and _FEAT_IDX[name] < n_features}))
+
+
+def collect_tree_feature_indices(node: TreeNode) -> set[int]:
+    """Return the set of all feature indices referenced by splits in ``node``."""
+    out: set[int] = set()
+    stack: list[TreeNode] = [node]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, TreeSplit):
+            out.add(cur.feature_idx)
+            stack.append(cur.left)
+            stack.append(cur.right)
+    return out
+
+
+def collect_head_feature_indices(head: GBDTHead) -> set[int]:
+    """Return all feature indices referenced across all trees in ``head``."""
+    out: set[int] = set()
+    for tree in head.trees:
+        out.update(collect_tree_feature_indices(tree))
+    return out
+
 
 def _sigmoid(x: float) -> float:
     if x >= 35.0:
@@ -727,6 +870,7 @@ def _fit_regression_tree(
     l2_reg: float,
     min_child_weight: float,
     min_split_gain: float,
+    allowed_features: Sequence[int] | None = None,
 ) -> TreeNode:
     g_sum = sum(grads[i] for i in indices)
     h_sum = sum(hess[i] for i in indices)
@@ -736,6 +880,11 @@ def _fit_regression_tree(
         return TreeLeaf(round(leaf_val, 6))
 
     n_features = len(xs[0])
+    feat_indices = (
+        [f for f in allowed_features if 0 <= f < n_features]
+        if allowed_features is not None
+        else list(range(n_features))
+    )
     parent_score = (g_sum * g_sum) / (h_sum + l2_reg)
     best_gain = min_split_gain
     best_feat = -1
@@ -743,7 +892,7 @@ def _fit_regression_tree(
     best_left: list[int] = []
     best_right: list[int] = []
 
-    for f_idx in range(n_features):
+    for f_idx in feat_indices:
         ordered = sorted(indices, key=lambda idx: xs[idx][f_idx])
         g_left = 0.0
         h_left = 0.0
@@ -782,6 +931,7 @@ def _fit_regression_tree(
         l2_reg=l2_reg,
         min_child_weight=min_child_weight,
         min_split_gain=min_split_gain,
+        allowed_features=feat_indices,
     )
     right_node = _fit_regression_tree(
         xs,
@@ -793,6 +943,7 @@ def _fit_regression_tree(
         l2_reg=l2_reg,
         min_child_weight=min_child_weight,
         min_split_gain=min_split_gain,
+        allowed_features=feat_indices,
     )
     return TreeSplit(best_feat, round(best_thresh, 6), left_node, right_node)
 
@@ -898,6 +1049,7 @@ def train_gbdt_head(
     threshold: float = 0.5,
     pos_weight_cap: float | None = None,
     sample_neg_weights: Sequence[float] | None = None,
+    allowed_features: Sequence[int] | None = None,
 ) -> GBDTHead:
     """Train one binary logistic GBDT head for ``domain``."""
     n = len(xs)
@@ -913,6 +1065,13 @@ def train_gbdt_head(
     neg_ws = [float(w) for w in sample_neg_weights] if sample_neg_weights is not None else [1.0] * n
     if len(neg_ws) != n:
         raise ValueError("sample_neg_weights length must match xs length")
+
+    n_features = len(xs[0])
+    resolved_allowed = (
+        tuple(allowed_features)
+        if allowed_features is not None
+        else (allowed_feature_indices_for_domain(domain, n_features) if domain in DOMAIN_ALLOWED_FEATURES else None)
+    )
 
     neg_weight_sum = sum(neg_ws[i] for i in range(n) if ys[i] <= 0)
     w_pos = (
@@ -944,6 +1103,7 @@ def train_gbdt_head(
             l2_reg=l2_reg,
             min_child_weight=min_child_weight,
             min_split_gain=min_split_gain,
+            allowed_features=resolved_allowed,
         )
         trees.append(tree)
         for i in range(n):
@@ -1269,6 +1429,7 @@ def train_linear_baseline(
     epochs: int = 120,
     threshold: float = 0.5,
     pos_weight_cap: float | None = None,
+    per_domain_thresholds: Mapping[str, float] | None = None,
 ) -> dict[str, LinearHead]:
     """Train L2-regularized logistic linear heads over standardized 32-feature CIL vectors."""
     xs = [_sample_feature_vector(s, feature_dim=32) for s in samples]
@@ -1289,13 +1450,17 @@ def train_linear_baseline(
 
     heads: dict[str, LinearHead] = {}
     for dom in domains:
+        dom_thresh = (
+            float(per_domain_thresholds[dom]) if (per_domain_thresholds and dom in per_domain_thresholds) else threshold
+        )
+        allowed = allowed_feature_indices_for_domain(dom, d_len)
         ys = [int(s.get("labels", {}).get(dom, 0)) for s in samples]
         pos = sum(1 for y in ys if y > 0)
         if pos == 0:
-            heads[dom] = LinearHead(dom, -4.0, tuple(0.0 for _ in range(d_len)), tuple(means), tuple(stds), threshold)
+            heads[dom] = LinearHead(dom, -4.0, tuple(0.0 for _ in range(d_len)), tuple(means), tuple(stds), dom_thresh)
             continue
         if pos == n:
-            heads[dom] = LinearHead(dom, 4.0, tuple(0.0 for _ in range(d_len)), tuple(means), tuple(stds), threshold)
+            heads[dom] = LinearHead(dom, 4.0, tuple(0.0 for _ in range(d_len)), tuple(means), tuple(stds), dom_thresh)
             continue
 
         neg = n - pos
@@ -1313,15 +1478,15 @@ def train_linear_baseline(
             grad_w = [0.0] * d_len
             grad_b = 0.0
             for i in range(n):
-                score = bias + sum(weights[j] * z_xs[i][j] for j in range(d_len))
+                row = z_xs[i]
+                score = bias + sum(weights[j] * row[j] for j in allowed)
                 w = w_pos if ys[i] > 0 else 1.0
                 err = w * (_sigmoid(score) - float(ys[i]))
                 grad_b += err
-                row = z_xs[i]
-                for j in range(d_len):
+                for j in allowed:
                     grad_w[j] += err * row[j]
             bias -= lr * (grad_b * inv_w)
-            for j in range(d_len):
+            for j in allowed:
                 weights[j] -= lr * (grad_w[j] * inv_w + l2_reg * weights[j])
 
         heads[dom] = LinearHead(
@@ -1330,7 +1495,7 @@ def train_linear_baseline(
             weights=tuple(round(w, 6) for w in weights),
             means=tuple(round(m, 6) for m in means),
             stds=tuple(round(s, 6) for s in stds),
-            threshold=round(threshold, 6),
+            threshold=round(dom_thresh, 6),
         )
     return heads
 
@@ -1541,6 +1706,89 @@ def _evaluate_binary_partitioning(y_true: Sequence[int], y_pred: Sequence[int]) 
     }
 
 
+def calibrate_thresholds_nested_inner(
+    train_samples: Sequence[Mapping[str, Any]],
+    *,
+    domains: Sequence[str] = CANDIDATE_DOMAINS,
+    inner_folds: int = 3,
+    seed: int = 42,
+    n_estimators: int = 12,
+    max_depth: int = 3,
+    learning_rate: float = 0.25,
+    l2_reg: float = 1.0,
+    min_child_weight: float = 0.5,
+    pos_weight_cap: float | None = None,
+    cost_weight_negatives: bool = False,
+    tp_gain: float = 6.0,
+    fp_penalty: float = 1.0,
+) -> tuple[dict[str, float], dict[str, float]]:
+    """Calibrate per-domain thresholds strictly inside ``train_samples`` via inner cross-project CV.
+
+    Never touches any held-out test fold labels or predictions.
+    """
+    default_th = {d: 0.5 for d in domains}
+    train_groups = group_samples_by_project(train_samples)
+    if len(train_groups) < 2:
+        return dict(default_th), dict(default_th)
+
+    k_inner = max(2, min(inner_folds, len(train_groups)))
+    in_folds = cross_project_kfold_splits(train_samples, n_folds=k_inner, seed=seed)
+    inner_y_true: dict[str, list[int]] = {d: [] for d in domains}
+    inner_prob_g: dict[str, list[float]] = {d: [] for d in domains}
+    inner_prob_l: dict[str, list[float]] = {d: [] for d in domains}
+    inner_costs: dict[str, list[float]] = {d: [] for d in domains}
+
+    for in_train, in_val in in_folds:
+        gbdt_in = train_gbdt_ensemble(
+            in_train,
+            domains=domains,
+            n_estimators=n_estimators,
+            max_depth=max_depth,
+            learning_rate=learning_rate,
+            l2_reg=l2_reg,
+            min_child_weight=min_child_weight,
+            pos_weight_cap=pos_weight_cap,
+            cost_weight_negatives=cost_weight_negatives,
+        )
+        lin_in = train_linear_baseline(in_train, domains=domains, pos_weight_cap=pos_weight_cap)
+        for s in in_val:
+            vec = _sample_feature_vector(s, feature_dim=32)
+            lbls = s.get("labels", {})
+            for dom in domains:
+                inner_y_true[dom].append(int(lbls.get(dom, 0)))
+                inner_costs[dom].append(compute_sample_fp_cost(s, dom))
+                inner_prob_g[dom].append(gbdt_in[dom].predict_proba(vec))
+                inner_prob_l[dom].append(lin_in[dom].predict_proba(vec))
+
+    gbdt_th: dict[str, float] = {}
+    lin_th: dict[str, float] = {}
+    for dom in domains:
+        beta = DEFAULT_DOMAIN_FBETA.get(dom, 0.6)
+        max_fpr = DEFAULT_DOMAIN_FPR_CAPS.get(dom, 0.02)
+        min_th = DEFAULT_DOMAIN_MIN_THRESHOLD.get(dom, 0.35)
+        gbdt_th[dom] = calibrate_probability_threshold(
+            inner_y_true[dom],
+            inner_prob_g[dom],
+            beta=beta,
+            max_fpr=max_fpr,
+            fp_costs=inner_costs[dom],
+            tp_gain=tp_gain,
+            fp_penalty=fp_penalty,
+            min_threshold=min_th,
+        )
+        lin_th[dom] = calibrate_probability_threshold(
+            inner_y_true[dom],
+            inner_prob_l[dom],
+            beta=beta,
+            max_fpr=max_fpr,
+            fp_costs=inner_costs[dom],
+            tp_gain=tp_gain,
+            fp_penalty=fp_penalty,
+            min_threshold=min_th,
+        )
+    return gbdt_th, lin_th
+
+
 def evaluate_cross_project(
     samples: Sequence[Mapping[str, Any]],
     *,
@@ -1558,8 +1806,14 @@ def evaluate_cross_project(
     tp_gain: float = 6.0,
     fp_penalty: float = 1.0,
     min_partitioning_positives: int = 2,
+    emit_fold_models_dir: str | pathlib.Path | None = None,
 ) -> dict[str, Any]:
-    """Run strict cross-project K-fold CV for domain GBDT, linear baseline, and joint partitioning."""
+    """Run strictly out-of-sample cross-project K-fold CV with nested threshold calibration.
+
+    When ``calibrate_thresholds`` is True, thresholds for each outer fold are
+    calibrated strictly inside that fold's ``train_part`` via nested inner
+    cross-project CV — never using outer test-fold labels.
+    """
     folds = cross_project_kfold_splits(samples, n_folds=n_folds, seed=seed)
     y_true: dict[str, list[int]] = {d: [] for d in domains}
     y_prob_gbdt: dict[str, list[float]] = {d: [] for d in domains}
@@ -1569,6 +1823,14 @@ def evaluate_cross_project(
     fp_costs_by_dom: dict[str, list[float]] = {d: [] for d in domains}
     high_cost_flags: list[bool] = []
     fold_summaries: list[dict[str, Any]] = []
+    fold_gbdt_thresholds_all: list[dict[str, float]] = []
+    fold_lin_thresholds_all: list[dict[str, float]] = []
+    fold_manifest_entries: list[dict[str, Any]] = []
+
+    fold_out_dir: pathlib.Path | None = None
+    if emit_fold_models_dir:
+        fold_out_dir = pathlib.Path(emit_fold_models_dir)
+        fold_out_dir.mkdir(parents=True, exist_ok=True)
 
     # Joint partitioning CV accumulators (leakage-free: inner OOF domain bits on train,
     # fold-predicted domain bits on test).
@@ -1588,6 +1850,27 @@ def evaluate_cross_project(
         if not set(train_projs).isdisjoint(set(test_projs)):
             raise AssertionError("Project leakage detected across cross-project folds")
 
+        fold_gbdt_th: dict[str, float] | None = None
+        fold_lin_th: dict[str, float] | None = None
+        if calibrate_thresholds:
+            fold_gbdt_th, fold_lin_th = calibrate_thresholds_nested_inner(
+                train_part,
+                domains=domains,
+                inner_folds=min(3, len(train_projs)),
+                seed=seed + 100 + fold_idx,
+                n_estimators=n_estimators,
+                max_depth=max_depth,
+                learning_rate=learning_rate,
+                l2_reg=l2_reg,
+                min_child_weight=min_child_weight,
+                pos_weight_cap=pos_weight_cap,
+                cost_weight_negatives=cost_weight_negatives,
+                tp_gain=tp_gain,
+                fp_penalty=fp_penalty,
+            )
+            fold_gbdt_thresholds_all.append(dict(fold_gbdt_th))
+            fold_lin_thresholds_all.append(dict(fold_lin_th))
+
         gbdt = train_gbdt_ensemble(
             train_part,
             domains=domains,
@@ -1597,9 +1880,15 @@ def evaluate_cross_project(
             l2_reg=l2_reg,
             min_child_weight=min_child_weight,
             pos_weight_cap=pos_weight_cap,
+            per_domain_thresholds=fold_gbdt_th,
             cost_weight_negatives=cost_weight_negatives,
         )
-        linear = train_linear_baseline(train_part, domains=domains, pos_weight_cap=pos_weight_cap)
+        linear = train_linear_baseline(
+            train_part,
+            domains=domains,
+            pos_weight_cap=pos_weight_cap,
+            per_domain_thresholds=fold_lin_th,
+        )
 
         has_part_train = any(
             isinstance(s.get("partitioning_labels"), Mapping) and bool(s.get("partitioning_labels")) for s in train_part
@@ -1617,6 +1906,7 @@ def evaluate_cross_project(
                 l2_reg=max(l2_reg, 1.0),
                 min_child_weight=max(min_child_weight, 0.5),
                 pos_weight_cap=pos_weight_cap,
+                per_domain_thresholds=fold_gbdt_th,
                 min_positives=min_partitioning_positives,
             )
             if part_model.slevel_head.is_trained:
@@ -1625,6 +1915,31 @@ def evaluate_cross_project(
                 unroll_trained_folds += 1
             if part_model.split_head.is_trained:
                 split_trained_folds += 1
+
+        if fold_out_dir is not None:
+            fold_ver = f"oos-fold{fold_idx}-{_dataset_version_tag(train_part)}"
+            pm = part_model if part_model is not None else default_untrained_partitioning_model(learning_rate)
+            fold_ml = emit_ocaml_gbdt_section(
+                gbdt,
+                model_version=fold_ver,
+                slevel_head=pm.slevel_head,
+                unroll_head=pm.unroll_head,
+                split_head=pm.split_head,
+            )
+            model_file = fold_out_dir / f"fold_{fold_idx}_model.ml"
+            model_file.write_bytes(fold_ml.replace("\r\n", "\n").encode("utf-8"))
+            test_targets = sorted({str(s.get("target_id", "")) for s in test_part if str(s.get("target_id", ""))})
+            fold_manifest_entries.append(
+                {
+                    "fold": fold_idx,
+                    "model_version": fold_ver,
+                    "model_file": model_file.name,
+                    "train_projects": train_projs,
+                    "test_projects": test_projs,
+                    "test_targets": test_targets,
+                    "thresholds": dict(fold_gbdt_th) if fold_gbdt_th else {d: 0.5 for d in domains},
+                }
+            )
 
         for s in test_part:
             vec = _sample_feature_vector(s, feature_dim=32)
@@ -1661,48 +1976,43 @@ def evaluate_cross_project(
                     part_unroll_pred.append(0)
                     part_split_pred.append(0)
 
-        fold_summaries.append(
-            {
-                "fold": fold_idx,
-                "train_projects": train_projs,
-                "test_projects": test_projs,
-                "train_samples": len(train_part),
-                "test_samples": len(test_part),
-            }
-        )
+        fold_entry: dict[str, Any] = {
+            "fold": fold_idx,
+            "train_projects": train_projs,
+            "test_projects": test_projs,
+            "train_samples": len(train_part),
+            "test_samples": len(test_part),
+        }
+        if fold_gbdt_th is not None:
+            fold_entry["fold_gbdt_thresholds"] = dict(fold_gbdt_th)
+        fold_summaries.append(fold_entry)
 
+    if fold_out_dir is not None:
+        manifest_obj = {
+            "schema_version": "2.0",
+            "kind": "oos_fold_models_manifest",
+            "n_folds": len(folds),
+            "seed": seed,
+            "folds": fold_manifest_entries,
+        }
+        (fold_out_dir / "fold_manifest.json").write_bytes((json.dumps(manifest_obj, indent=2) + "\n").encode("utf-8"))
+
+    # Aggregate median nested-inner thresholds across folds for reporting (never
+    # re-evaluated on outer y_true; outer predictions already used each fold's
+    # own strictly train-only calibrated threshold).
     calibrated_gbdt_thresholds: dict[str, float] = {}
     calibrated_lin_thresholds: dict[str, float] = {}
-    if calibrate_thresholds:
+    if calibrate_thresholds and fold_gbdt_thresholds_all:
         for dom in domains:
-            beta = DEFAULT_DOMAIN_FBETA.get(dom, 0.6)
-            max_fpr = DEFAULT_DOMAIN_FPR_CAPS.get(dom, 0.02)
-            min_th = DEFAULT_DOMAIN_MIN_THRESHOLD.get(dom, 0.35)
-            costs = fp_costs_by_dom[dom]
-            th_g = calibrate_probability_threshold(
-                y_true[dom],
-                y_prob_gbdt[dom],
-                beta=beta,
-                max_fpr=max_fpr,
-                fp_costs=costs,
-                tp_gain=tp_gain,
-                fp_penalty=fp_penalty,
-                min_threshold=min_th,
+            g_vals = sorted(ft[dom] for ft in fold_gbdt_thresholds_all)
+            l_vals = sorted(ft[dom] for ft in fold_lin_thresholds_all)
+            mid = len(g_vals) // 2
+            calibrated_gbdt_thresholds[dom] = round(
+                g_vals[mid] if len(g_vals) % 2 == 1 else 0.5 * (g_vals[mid - 1] + g_vals[mid]), 4
             )
-            th_l = calibrate_probability_threshold(
-                y_true[dom],
-                y_prob_lin[dom],
-                beta=beta,
-                max_fpr=max_fpr,
-                fp_costs=costs,
-                tp_gain=tp_gain,
-                fp_penalty=fp_penalty,
-                min_threshold=min_th,
+            calibrated_lin_thresholds[dom] = round(
+                l_vals[mid] if len(l_vals) % 2 == 1 else 0.5 * (l_vals[mid - 1] + l_vals[mid]), 4
             )
-            calibrated_gbdt_thresholds[dom] = th_g
-            calibrated_lin_thresholds[dom] = th_l
-            y_pred_gbdt[dom] = [1 if p >= th_g else 0 for p in y_prob_gbdt[dom]]
-            y_pred_lin[dom] = [1 if p >= th_l else 0 for p in y_prob_lin[dom]]
 
     partitioning_report: dict[str, Any] = {
         "labeled_sample_count": len(part_slevel_true),
@@ -1727,7 +2037,9 @@ def evaluate_cross_project(
         "seed": seed,
         "pos_weight_cap": pos_weight_cap,
         "calibrate_thresholds": calibrate_thresholds,
+        "threshold_calibration_mode": "nested_inner_cv_leak_free" if calibrate_thresholds else "fixed_0.5",
         "cost_weight_negatives": cost_weight_negatives,
+        "domain_allowed_features": {d: list(DOMAIN_ALLOWED_FEATURES.get(d, ())) for d in domains},
         "high_cost_sample_count": sum(1 for flag in high_cost_flags if flag),
         "folds": fold_summaries,
         "gbdt": evaluate_multilabel_predictions(
@@ -1930,6 +2242,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         default="",
         help="Optional heuristic_model.ml path whose tagged Tier 1 section will be updated in place.",
     )
+    parser.add_argument(
+        "--emit-fold-models-dir",
+        default="",
+        help="Optional directory to emit strictly out-of-sample per-fold OCaml models and fold_manifest.json.",
+    )
     parser.add_argument("--n-estimators", type=int, default=12)
     parser.add_argument("--max-depth", type=int, default=3)
     parser.add_argument("--learning-rate", type=float, default=0.25)
@@ -1968,6 +2285,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             tp_gain=args.tp_gain,
             fp_penalty=args.fp_penalty,
             min_partitioning_positives=args.min_partitioning_positives,
+            emit_fold_models_dir=args.emit_fold_models_dir or None,
         )
         cv_report["feature_schema_version"] = feature_schema
         if args.calibrate_thresholds:
@@ -1988,6 +2306,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         per_domain_thresholds=cal_thresholds,
         cost_weight_negatives=args.cost_weight_negatives,
     )
+    features_used_by_domain = {
+        dom: [CIL_FUNCTION_FEATURE_NAMES_V2[i] for i in sorted(collect_head_feature_indices(heads[dom]))]
+        for dom in sorted(heads.keys())
+    }
+    if cv_report is not None:
+        cv_report["full_model_features_used"] = features_used_by_domain
+        if args.report_out:
+            out_p = pathlib.Path(args.report_out)
+            out_p.write_bytes((json.dumps(cv_report, indent=2) + "\n").encode("utf-8"))
     part_model = train_joint_partitioning_heads(
         samples,
         n_folds=args.folds,
@@ -2029,6 +2356,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "cv_linear_micro_f1": cv_report["linear_baseline"]["micro_f1"] if cv_report else None,
         "cv_linear_macro_auc": cv_report["linear_baseline"].get("macro_roc_auc_active_domains") if cv_report else None,
         "calibrated_thresholds": cal_thresholds,
+        "full_model_features_used": features_used_by_domain,
+        "oos_per_domain_cv": cv_report["gbdt"]["per_domain"] if cv_report else None,
         "partitioning_trained": {
             "slevel": part_model.slevel_head.is_trained,
             "unroll": part_model.unroll_head.is_trained,

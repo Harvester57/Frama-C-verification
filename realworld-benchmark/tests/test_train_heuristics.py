@@ -1,5 +1,5 @@
-"""Unit tests for Phase 2 cross-project Tier 1 GBDT + joint partitioning trainer
-and Tier 2 compact CFG+WTO message-passing GNN ablation."""
+"""Unit tests for Phase 2 cross-project Tier 1 GBDT + joint partitioning trainer,
+per-domain semantic feature allowlists, and zero-leakage nested threshold calibration."""
 
 from __future__ import annotations
 
@@ -17,7 +17,6 @@ REPO_ROOT = BENCH_DIR.parent
 if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
-import ablate_tier2_gnn  # noqa: E402
 import train_heuristics  # noqa: E402
 from domain_heuristics import CANDIDATE_DOMAINS  # noqa: E402
 
@@ -570,183 +569,123 @@ def test_train_heuristics_cli_end_to_end(tmp_path: pathlib.Path, capsys: pytest.
     assert "let tier1_slevel_head : part_bucket_head =" in ocaml_path.read_text(encoding="utf-8")
 
 
-def test_tier2_gnn_graph_parsing_truncation_and_fallback() -> None:
-    # Native graph with > max_nodes preserves WTO heads
-    big_nodes = [
-        {"sid": i, "kind": "Loop" if i in (20, 21) else "Instr", "wto_depth": 2 if i in (20, 21) else 0, "derefs": 1}
-        for i in range(30)
-    ]
-    big_edges = [[i, i + 1] for i in range(29)] + [[21, 20]]
-    sample_native = _make_v2_sample(
-        project_id="p_g",
-        target_id="t_g",
-        fn_name="big_fn",
-        cfg_wto_graph={"nodes": big_nodes, "edges": big_edges, "wto_heads": [20, 21]},
+def test_domain_feature_allowlists_prevent_spurious_splits() -> None:
+    """Adversarial test: multidim must never split on float_op_count, gauges must never split on bitwise_op_count."""
+    samples: list[dict[str, Any]] = []
+    for i in range(40):
+        is_md = i % 2 == 0
+        is_gg = i % 3 == 0
+        samples.append(
+            _make_v2_sample(
+                project_id=f"proj_{i % 5}",
+                target_id=f"tgt_{i % 5}",
+                fn_name=f"fn_{i}",
+                overrides={
+                    # Inject strong spurious correlations on disallowed features:
+                    "float_op_count": 500.0 if is_md else 0.0,
+                    "bitwise_op_count": 400.0 if is_gg else 0.0,
+                    "bitwise_density": 0.9 if is_gg else 0.0,
+                    # Also provide weaker genuine signals so trees still split:
+                    "array_subscripts_multid": 4.0 if is_md else 0.0,
+                    "affine_iv_candidates": 3.0 if is_gg else 0.0,
+                    "loop_count": 2.0 if (is_md or is_gg) else 0.0,
+                    "const_bounded_loops": 2.0 if is_md else 0.0,
+                },
+                labels={
+                    "multidim": 1 if is_md else 0,
+                    "gauges": 1 if is_gg else 0,
+                    "bitwise": 1 if (i % 4 == 0) else 0,
+                    "equality": 1 if (i % 5 == 0) else 0,
+                    "symbolic-locs": 1 if (i % 6 == 0) else 0,
+                    "octagon": 1 if (i % 7 == 0) else 0,
+                    "sign": 1 if (i % 8 == 0) else 0,
+                    "taint": 0,
+                },
+            )
+        )
+
+    heads = train_heuristics.train_gbdt_ensemble(
+        samples,
+        n_estimators=10,
+        max_depth=3,
+        learning_rate=0.25,
     )
-    parsed = ablate_tier2_gnn.parse_cfg_wto_graph(sample_native, max_nodes=10)
-    assert parsed.is_native is True
-    assert parsed.n_nodes == 10
-    assert len(parsed.wto_head_indices) == 2
+    float_idx = train_heuristics.CIL_FUNCTION_FEATURE_NAMES_V2.index("float_op_count")
+    bit_idx = train_heuristics.CIL_FUNCTION_FEATURE_NAMES_V2.index("bitwise_op_count")
+    bit_dens_idx = train_heuristics.CIL_FUNCTION_FEATURE_NAMES_V2.index("bitwise_density")
 
-    # Fallback synthetic graph is deterministic and explicitly flagged is_native=False
-    sample_no_graph = _make_v2_sample(
-        project_id="p_fb",
-        target_id="t_fb",
-        fn_name="fb_fn",
-        overrides={"loop_count": 2.0, "max_loop_nesting_depth": 2.0, "branch_count": 3.0, "ptr_deref_count": 6.0},
-        cfg_wto_graph=None,
-    )
-    fb_a = ablate_tier2_gnn.parse_cfg_wto_graph(sample_no_graph)
-    fb_b = ablate_tier2_gnn.parse_cfg_wto_graph(sample_no_graph)
-    assert fb_a == fb_b
-    assert fb_a.is_native is False
-    assert fb_a.n_nodes >= 4
-    assert len(fb_a.wto_head_indices) == 2
+    for dom, head in heads.items():
+        used = train_heuristics.collect_head_feature_indices(head)
+        allowed = set(train_heuristics.allowed_feature_indices_for_domain(dom, 32))
+        assert used <= allowed, f"Domain {dom!r} split on disallowed feature(s): {used - allowed}"
+
+    assert float_idx not in train_heuristics.collect_head_feature_indices(heads["multidim"])
+    assert bit_idx not in train_heuristics.collect_head_feature_indices(heads["gauges"])
+    assert bit_dens_idx not in train_heuristics.collect_head_feature_indices(heads["gauges"])
 
 
-def test_tier2_gnn_ablation_end_to_end_and_gate3_verdict(
-    tmp_path: pathlib.Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    samples = _build_rich_v2_dataset(n_projects=5, with_graphs=True)
-    rep_a = ablate_tier2_gnn.run_tier2_ablation(
+def test_nested_threshold_calibration_zero_test_leakage(tmp_path: pathlib.Path) -> None:
+    """Mutating outer test-fold labels must never alter that fold's calibrated thresholds or emitted model."""
+    samples = _build_rich_v2_dataset(n_projects=5, with_graphs=False)
+    folds = train_heuristics.cross_project_kfold_splits(samples, n_folds=5, seed=42)
+    fold0_test_projs = {s["project_id"] for s in folds[0][1]}
+
+    dir_clean = tmp_path / "folds_clean"
+    rep_clean = train_heuristics.evaluate_cross_project(
         samples,
         n_folds=5,
         seed=42,
-        hidden_dim=8,
-        epochs=6,
         n_estimators=6,
         max_depth=2,
+        calibrate_thresholds=True,
+        cost_weight_negatives=True,
+        emit_fold_models_dir=dir_clean,
     )
-    rep_b = ablate_tier2_gnn.run_tier2_ablation(
-        samples,
+    assert rep_clean["threshold_calibration_mode"] == "nested_inner_cv_leak_free"
+
+    # Flip EVERY label in fold 0's test projects
+    mutated = []
+    for s in samples:
+        copy_s = json.loads(json.dumps(s))
+        if copy_s["project_id"] in fold0_test_projs:
+            copy_s["labels"] = {d: (1 - int(v)) for d, v in copy_s["labels"].items()}
+        mutated.append(copy_s)
+
+    dir_mut = tmp_path / "folds_mut"
+    rep_mut = train_heuristics.evaluate_cross_project(
+        mutated,
         n_folds=5,
         seed=42,
-        hidden_dim=8,
-        epochs=6,
         n_estimators=6,
         max_depth=2,
+        calibrate_thresholds=True,
+        cost_weight_negatives=True,
+        emit_fold_models_dir=dir_mut,
     )
-    assert rep_a["metadata"]["uses_synthetic_fallback_graphs"] is False
-    assert rep_a["metadata"]["native_graph_sample_count"] == len(samples)
-    assert rep_a["metadata"]["n_folds"] == 5
-    # Determinism of predictions & verdict (exclude wall-clock python perf_counter timings)
-    assert rep_a["tier1_gbdt"] == rep_b["tier1_gbdt"]
-    assert rep_a["tier2_gnn"] == rep_b["tier2_gnn"]
-    assert rep_a["gate3_decision"]["verdict"] == rep_b["gate3_decision"]["verdict"]
 
-    # Zero project leakage and exact fold alignment with train_heuristics
-    expected_folds = train_heuristics.cross_project_kfold_splits(samples, n_folds=5, seed=42)
-    for fold_rep, (exp_tr, exp_te) in zip(rep_a["folds"], expected_folds, strict=True):
-        assert set(fold_rep["train_projects"]).isdisjoint(set(fold_rep["test_projects"]))
-        assert fold_rep["test_projects"] == sorted({s["project_id"] for s in exp_te})
-        assert fold_rep["train_projects"] == sorted({s["project_id"] for s in exp_tr})
+    assert rep_clean["folds"][0]["fold_gbdt_thresholds"] == rep_mut["folds"][0]["fold_gbdt_thresholds"]
+    assert (dir_clean / "fold_0_model.ml").read_bytes() == (dir_mut / "fold_0_model.ml").read_bytes()
 
-    # Gate 3 automated verdict unit checks across all decision branches
-    base_m = {
-        "total_cost_penalized_utility": 20.0,
-        "macro_cost_weighted_fbeta_active_domains": 0.60,
-        "macro_f1_active_domains": 0.65,
-    }
-    better_m = {
-        "total_cost_penalized_utility": 30.0,
-        "macro_cost_weighted_fbeta_active_domains": 0.70,
-        "macro_f1_active_domains": 0.72,
-    }
-    worse_m = {
-        "total_cost_penalized_utility": 15.0,
-        "macro_cost_weighted_fbeta_active_domains": 0.55,
-        "macro_f1_active_domains": 0.60,
-    }
-
-    # All gates satisfied -> PROMOTE
-    v_promote = ablate_tier2_gnn.evaluate_gate3_verdict(
-        tier1_metrics=base_m,
-        tier2_metrics=better_m,
-        tier1_est_e2e_ms_per_file=20.0,
-        tier2_est_e2e_ms_per_file=15.0,
-        uses_synthetic_fallback_graphs=False,
-    )
-    assert v_promote["verdict"] == "PROMOTE"
-
-    # Synthetic fallback graphs -> ARCHIVE_NO_GO even if utility and wall time are better
-    v_fallback = ablate_tier2_gnn.evaluate_gate3_verdict(
-        tier1_metrics=base_m,
-        tier2_metrics=better_m,
-        tier1_est_e2e_ms_per_file=20.0,
-        tier2_est_e2e_ms_per_file=15.0,
-        uses_synthetic_fallback_graphs=True,
-    )
-    assert v_fallback["verdict"] == "ARCHIVE_NO_GO"
-
-    # Slower end-to-end wall time -> ARCHIVE_NO_GO
-    v_slow = ablate_tier2_gnn.evaluate_gate3_verdict(
-        tier1_metrics=base_m,
-        tier2_metrics=better_m,
-        tier1_est_e2e_ms_per_file=10.0,
-        tier2_est_e2e_ms_per_file=18.0,
-        uses_synthetic_fallback_graphs=False,
-    )
-    assert v_slow["verdict"] == "ARCHIVE_NO_GO"
-
-    # Worse utility -> ARCHIVE_NO_GO
-    v_worse = ablate_tier2_gnn.evaluate_gate3_verdict(
-        tier1_metrics=base_m,
-        tier2_metrics=worse_m,
-        tier1_est_e2e_ms_per_file=20.0,
-        tier2_est_e2e_ms_per_file=10.0,
-        uses_synthetic_fallback_graphs=False,
-    )
-    assert v_worse["verdict"] == "ARCHIVE_NO_GO"
-
-    # CLI execution writing LF JSON report
-    ds_path = tmp_path / "gnn_ds.json"
-    ds_path.write_bytes(
-        json.dumps(
-            {
-                "schema_version": "2.0",
-                "kind": "cil_heuristics_dataset",
-                "feature_names": list(train_heuristics.CIL_FUNCTION_FEATURE_NAMES_V2),
-                "candidate_domains": list(CANDIDATE_DOMAINS),
-                "sample_count": len(samples),
-                "samples": samples,
-            }
-        ).encode("utf-8")
-    )
-    out_report = tmp_path / "ablation.json"
-    rc = ablate_tier2_gnn.main(
-        [
-            "--dataset",
-            str(ds_path),
-            "--out",
-            str(out_report),
-            "--folds",
-            "5",
-            "--hidden-dim",
-            "6",
-            "--epochs",
-            "4",
-            "--n-estimators",
-            "6",
-            "--max-depth",
-            "2",
-        ]
-    )
-    assert rc == 0
-    assert b"\r\n" not in out_report.read_bytes()
-    out_summary = json.loads(capsys.readouterr().out)
-    assert out_summary["verdict"] in ("PROMOTE", "ARCHIVE_NO_GO")
-    saved = json.loads(out_report.read_text(encoding="utf-8"))
-    assert saved["kind"] == "cil_heuristics_tier2_gnn_ablation"
+    # Verify fold_manifest.json holds every project out in exactly one fold
+    manifest = json.loads((dir_clean / "fold_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["kind"] == "oos_fold_models_manifest"
+    assert len(manifest["folds"]) == 5
+    seen_test_projs: list[str] = []
+    for entry in manifest["folds"]:
+        assert set(entry["train_projects"]).isdisjoint(set(entry["test_projects"]))
+        assert (dir_clean / entry["model_file"]).is_file()
+        seen_test_projs.extend(entry["test_projects"])
+    assert sorted(seen_test_projs) == sorted({s["project_id"] for s in samples})
 
 
-def test_trainer_and_gnn_stdlib_only_lf_and_no_emojis() -> None:
+def test_trainer_stdlib_only_lf_and_no_emojis() -> None:
     allowed_local = {"domain_heuristics", "train_heuristics"}
     stdlib = set(sys.stdlib_module_names)
 
+    assert not (REPO_ROOT / "realworld-benchmark" / "ablate_tier2_gnn.py").exists()
+
     for rel in (
         "realworld-benchmark/train_heuristics.py",
-        "realworld-benchmark/ablate_tier2_gnn.py",
         "realworld-benchmark/tests/test_train_heuristics.py",
     ):
         path = REPO_ROOT / rel
@@ -755,7 +694,7 @@ def test_trainer_and_gnn_stdlib_only_lf_and_no_emojis() -> None:
         text = raw.decode("utf-8")
         assert not EMOJI_RE.search(text), f"Emoji detected in {rel}"
 
-        if path.name in ("train_heuristics.py", "ablate_tier2_gnn.py"):
+        if path.name == "train_heuristics.py":
             tree = ast.parse(text, filename=rel)
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):

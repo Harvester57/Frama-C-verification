@@ -4,7 +4,6 @@
      -verified-heuristic-mode {off,suggest,combine,apply} (default: off)
      -verified-heuristic-tier {tier0,tier1}               (default: tier0)
      -verified-heuristic-dump-features <path>             (default: "")
-     -verified-heuristic-dump-graph                       (default: false)
      -verified-heuristic-max-unroll <n>                   (default: 64)
      -verified-heuristic-max-slevel <n>                   (default: 64)
      -verified-heuristic-max-domains <n>                  (default: 4)
@@ -57,13 +56,6 @@ module DumpFeatures = Self.String (struct
   let help =
     "Write extracted CIL function/loop/branch features as deterministic JSON \
      (schema v2.0) to <file> for offline labeling and Tier 1 GBDT training."
-end)
-
-module DumpGraph = Self.False (struct
-  let option_name = "-verified-heuristic-dump-graph"
-  let help =
-    "Include per-function CFG+WTO graph structures in the JSON written by \
-     -verified-heuristic-dump-features (zero overhead when disabled)."
 end)
 
 module MaxUnroll = Self.Int (struct
@@ -344,17 +336,14 @@ let run_heuristics () : unit =
   else (
     Ast.compute ();
     let ast = Ast.get () in
-    let include_graph =
-      (not (String.equal dump_path "")) && DumpGraph.get ()
-    in
 
     let t0 = Unix.gettimeofday () in
-    let file_feats = Cil_features.extract_file ~include_graph ast in
+    let file_feats = Cil_features.extract_file ast in
     let t1 = Unix.gettimeofday () in
     let extract_ms = (t1 -. t0) *. 1000.0 in
 
     if not (String.equal dump_path "") then (
-      Cil_features.write_json_file ~include_graph ~path:dump_path ~extract_ms file_feats;
+      Cil_features.write_json_file ~path:dump_path ~extract_ms file_feats;
       Self.result
         "Dumped CIL features for %d functions to %s (extract_ms=%.2f)"
         (List.length file_feats.Cil_features.ff_functions)
