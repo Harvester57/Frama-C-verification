@@ -2647,6 +2647,10 @@ let rec merge_clightgen_stmt (fn_nm : string) (s : cl_stmt) (cg : cg_stmt) : cl_
       | (cl_h :: cl_t), (CGS_Loop (cg_b, CGS_Break) :: cg_t) when (match cl_h with SLoop _ -> false | _ -> true) ->
         let unpacked = List.rev (flatten_cg_stmts [] cg_b) in
         walk_lists (cl_h :: cl_t) (unpacked @ cg_t) acc
+      | (cl_h :: cl_t), (CGS_Set CGE_Other :: cg_t)
+          when (match cl_h with SSet _ -> false | _ -> true)
+            && List.length cg_t >= List.length (cl_h :: cl_t) ->
+        walk_lists (cl_h :: cl_t) cg_t acc
       | cl_h :: cl_t, cg_h :: cg_t ->
         walk_lists cl_t cg_t (merge_one cl_h cg_h :: acc)
       | rest, [] -> seq_of_list (List.rev acc @ rest)
@@ -2657,6 +2661,8 @@ let rec merge_clightgen_stmt (fn_nm : string) (s : cl_stmt) (cg : cg_stmt) : cl_
         match cl_s, cg_s with
         | SAssign (l, r), CGS_Assign (cgl, cgr) ->
           SAssign (merge_clightgen_expr fn_nm l cgl, merge_clightgen_expr fn_nm r cgr)
+        | SAssign (l, r), CGS_Set cgr ->
+          SAssign (l, merge_clightgen_expr fn_nm r cgr)
         | SSet (k, r), CGS_Set cgr ->
           SSet (k, merge_clightgen_expr fn_nm r cgr)
         | SCall (ret, fn, args), CGS_Call (cgfn, cgargs) when List.length args = List.length cgargs ->
@@ -2788,6 +2794,12 @@ let parse_file ?(ptr64 = true) ?(char_signed = true) ?(clightgen_v : string opti
       | other -> [ other ]
     ) inits
   in
+  let expand_func_strlit_spaces (inits : cl_init list) : cl_init list =
+    List.concat_map (function
+      | CI_Space n when n >= 0 -> List.init n (fun _ -> CI_Int8 Z.zero)
+      | other -> [ other ]
+    ) inits
+  in
   List.iter (fun (nm, full_ty, is_const, init_pos_opt) ->
     let is_hoisted_wstr =
       String.starts_with ~prefix:"__stringlit_" nm &&
@@ -2795,16 +2807,29 @@ let parse_file ?(ptr64 = true) ?(char_signed = true) ?(clightgen_v : string opti
        | TArray (TInt (I32, _, false), _, false) -> true
        | _ -> false)
     in
+    let is_func_strlit =
+      is_const &&
+      (nm = "__func__" || String.starts_with ~prefix:"__func____" nm ||
+       nm = "__PRETTY_FUNCTION__" || String.starts_with ~prefix:"__PRETTY_FUNCTION____" nm ||
+       nm = "__FUNCTION__" || String.starts_with ~prefix:"__FUNCTION____" nm) &&
+      (match full_ty with
+       | TArray (TInt (I8, _, false), _, false) -> true
+       | _ -> false)
+    in
     let init =
       match init_pos_opt with
       | Some p ->
         st.pos <- p;
-        let res = parse_global_init ~preserve_zeros:is_hoisted_wstr st full_ty in
+        let res = parse_global_init ~preserve_zeros:(is_hoisted_wstr || is_func_strlit) st full_ty in
         eat_sym st ";";
-        if is_hoisted_wstr then expand_wstrlit_spaces res else res
+        if is_hoisted_wstr then expand_wstrlit_spaces res
+        else if is_func_strlit then expand_func_strlit_spaces res
+        else res
       | None ->
         let raw = [ CI_Space (sizeof_cl st full_ty) ] in
-        if is_hoisted_wstr then expand_wstrlit_spaces raw else raw
+        if is_hoisted_wstr then expand_wstrlit_spaces raw
+        else if is_func_strlit then expand_func_strlit_spaces raw
+        else raw
     in
     st.global_list := {
       cg_name = nm; cg_type = full_ty; cg_readonly = is_const;

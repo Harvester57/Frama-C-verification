@@ -611,18 +611,28 @@ def _framac_keep_unused_flags(framac_extra: list[str], *, force: bool = False) -
     return ["-keep-unused-functions=all"]
 
 
+_GLIBC_NO_FLOATN_CPP_ARGS = (
+    "-U__GNUC__ -D_BITS_FLOATN_H -D_BITS_FLOATN_COMMON_H "
+    "-D__HAVE_FLOAT128=0 -D__HAVE_DISTINCT_FLOAT128=0 "
+    "-D__HAVE_FLOAT64X=0 -D__HAVE_FLOAT64X_LONG_DOUBLE=0 "
+    "-D__HAVE_FLOAT16=0 -D__HAVE_FLOAT32=0 -D__HAVE_FLOAT64=0 "
+    "-D__HAVE_FLOAT32X=0 -D__HAVE_FLOAT128X=0"
+)
+
+
 def _framac_undef_gnuc_flags(framac_extra: list[str], *, no_stdlib: bool = False) -> list[str]:
     """Pass -U__GNUC__ to Frama-C cpp so libraries match CompCert's portable C99 branch.
 
-    Skipped when -no-frama-c-stdlib is active (glibc bits/floatn-common.h emits
-    `typedef float _Float32;` when __GNUC__ is undefined, conflicting with Frama-C's
-    built-in _Float32 keyword) or when the user explicitly passed -D__GNUC__ / -U__GNUC__.
+    When -no-frama-c-stdlib is active, also suppress glibc TS 18661-3 _FloatN
+    declarations (which CompCert's C99 preprocessor does not use and which
+    otherwise emit `_Float128` or `typedef float _Float32;` colliding with
+    Frama-C's built-in keywords).
     """
-    if no_stdlib or _framac_uses_no_stdlib(framac_extra):
-        return []
     for tok in framac_extra:
         if "-D__GNUC__" in tok or "-U__GNUC__" in tok:
             return []
+    if no_stdlib or _framac_uses_no_stdlib(framac_extra):
+        return [f"-cpp-extra-args={_GLIBC_NO_FLOATN_CPP_ARGS}"]
     return ["-cpp-extra-args=-U__GNUC__"]
 
 

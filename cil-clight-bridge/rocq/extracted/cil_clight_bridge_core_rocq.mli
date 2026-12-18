@@ -531,6 +531,8 @@ val strlit_init : strlit_desc -> init_datum list
 
 val strlit_to_global : strlit_desc -> global_var_desc
 
+val option_map : __ -> __ -> ('a1 -> 'a2) -> 'a1 option -> 'a2 option
+
 val split_bits : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> (bool * Zarith_shim.z) * Zarith_shim.z
 
 val ptr64 : bool
@@ -1494,6 +1496,12 @@ val cil_expr_list_refs_sym : Zarith_shim.z -> cil_expr list -> bool
 
 val cil_stmt_refs_sym : Zarith_shim.z -> cil_stmt -> bool
 
+val clight_expr_refs_sym : Zarith_shim.z -> clight_expr -> bool
+
+val clight_expr_list_refs_sym : Zarith_shim.z -> clight_expr list -> bool
+
+val clight_stmt_refs_sym : Zarith_shim.z -> clight_stmt -> bool
+
 val init_datum_refs_sym : Zarith_shim.z -> init_datum -> bool
 
 val init_list_refs_sym : Zarith_shim.z -> init_datum list -> bool
@@ -1502,9 +1510,215 @@ val globals_ref_sym : Zarith_shim.z -> global_var_desc list -> bool
 
 val validate_unreferenced_cil_only_static : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z list -> cil_function list -> global_var_desc list -> bool
 
+val validate_unreferenced_clight_only_static : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z list -> clight_function list -> global_var_desc list -> bool
+
 val norm_tierc_cfg_cil : cil_stmt -> cil_stmt
 
 val norm_tierc_cfg_clight : clight_stmt -> clight_stmt
+
+val expr_always_evals_var : Zarith_shim.z -> btype -> clight_expr -> bool
+
+val norm_tierc2_dead_var_set_aux : (ident -> bool) -> clight_stmt -> clight_stmt
+
+val norm_tierc2_dead_var_set_clight : clight_stmt -> clight_stmt
+
+val strip_ptr_assign_cast_clight : clight_expr -> clight_expr -> clight_expr
+
+val norm_tierc2_ptr_assign_cast_clight : clight_stmt -> clight_stmt
+
+val is_zero_int_btype : Zarith_shim.z -> btype -> bool
+
+val norm_tierc2_deref_arr0_expr_cil : cil_expr -> cil_expr
+
+val norm_tierc2_deref_arr0_lval_cil : cil_lval -> cil_lval
+
+val norm_tierc2_deref_arr0_stmt_cil : cil_stmt -> cil_stmt
+
+val norm_tierc2_deref_arr0_expr_clight : clight_expr -> clight_expr
+
+val norm_tierc2_deref_arr0_stmt_clight : clight_stmt -> clight_stmt
+
+val push_temp_assign_cil : Zarith_shim.z -> btype -> cil_lval -> cil_stmt -> cil_stmt option
+
+val norm_tierc2_ternary_assign_aux : (ident -> bool) -> cil_stmt -> cil_stmt
+
+val norm_tierc2_ternary_assign_cil : cil_stmt -> cil_stmt
+
+val is_i32_int_btype_nv : btype -> bool
+
+val is_pure_i32_binop : bbinop -> bool
+
+val bsigned_eqb : bsignedness -> bsignedness -> bool
+
+val strip_vol_i32_cast_clight : clight_expr -> clight_expr
+
+val norm_tierc2_vol_cast_clight : clight_stmt -> clight_stmt
+
+val is_nested_dead_skip_if : cil_stmt -> cil_stmt -> bool
+
+val norm_tierc2_dead_skip_if_cil : cil_stmt -> cil_stmt
+
+val subst_cil_const_expr : Zarith_shim.z -> Zarith_shim.z -> btype -> cil_expr -> cil_expr
+
+val subst_cil_const_lval : Zarith_shim.z -> Zarith_shim.z -> btype -> cil_lval -> cil_lval
+
+val is_nv_int_btype : btype -> bool
+
+val norm_tierc3_const_temp_aux : (ident -> bool) -> cil_stmt -> cil_stmt
+
+val norm_tierc3_const_temp_inline_cil : cil_stmt -> cil_stmt
+
+val norm_tierc3_if_notbool_clight : clight_stmt -> clight_stmt
+
+val push_temp_set_cil : Zarith_shim.z -> btype -> Zarith_shim.z -> cil_stmt -> cil_stmt option
+
+val subst_clight_temp_expr : Zarith_shim.z -> clight_expr -> clight_expr -> clight_expr
+
+val try_vstore_prop_seq : (ident -> bool) -> clight_stmt -> clight_stmt -> clight_stmt
+
+val norm_tierc3_vstore_prop_aux : (ident -> bool) -> clight_stmt -> clight_stmt
+
+val norm_tierc3_vstore_temp_prop_clight : clight_stmt -> clight_stmt
+
+val is_cast_idem_btype : btype -> bool
+
+val norm_tierc3_strip_assign_cast_cil : cil_stmt -> cil_stmt
+
+val is_store_load_exact_c3 : btype -> bool
+
+val subst_clight_temp_to_var : Zarith_shim.z -> Zarith_shim.z -> btype -> clight_expr -> clight_expr
+
+val subst_clight_voidcast_to_var : Zarith_shim.z -> Zarith_shim.z -> btype -> clight_expr -> clight_expr
+
+val rewrite_assign_use_clight : clight_stmt -> clight_stmt -> clight_stmt
+
+val norm_tierc3_assign_use_clight : clight_stmt -> clight_stmt
+
+val is_lval_clight_expr : clight_expr -> bool
+
+val norm_tierc3_ret_arr0_clight : btype -> clight_stmt -> clight_stmt
+
+val btype_strip_vol : btype -> btype
+
+val norm_tierc4_strip_temp_vol_expr : clight_expr -> clight_expr
+
+val norm_tierc4_strip_temp_vol_clight : clight_stmt -> clight_stmt
+
+val try_set_assign_var_seq : (ident -> bool) -> clight_stmt -> clight_stmt -> clight_stmt
+
+val clight_expr_eqb : clight_expr -> clight_expr -> bool
+
+val opt_z_eqb_c4 : Zarith_shim.z option -> Zarith_shim.z option -> bool
+
+val clight_expr_list_eqb : clight_expr list -> clight_expr list -> bool
+
+val clight_stmt_eqb : clight_stmt -> clight_stmt -> bool
+
+val norm_tierc4_set_assign_var_aux : (ident -> bool) -> clight_stmt -> clight_stmt
+
+val norm_tierc4_set_assign_var_clight : clight_stmt -> clight_stmt
+
+val is_small_const_int_field_ty : btype -> bool
+
+val is_nv_int_const_ty : btype -> bool
+
+val is_nv_struct_ty : btype -> bool
+
+val fits_small_nonneg_int : Zarith_shim.z -> bool
+
+val rewrite_field_const_pair : cil_stmt -> cil_stmt -> cil_stmt
+
+val norm_tierc5_field_store_load_const_cil : cil_stmt -> cil_stmt
+
+val cil_expr_eqb : cil_expr -> cil_expr -> bool
+
+val cil_lval_eqb : cil_lval -> cil_lval -> bool
+
+val opt_z_eqb_c5 : Zarith_shim.z option -> Zarith_shim.z option -> bool
+
+val cil_expr_list_eqb : cil_expr list -> cil_expr list -> bool
+
+val cil_stmt_eqb : cil_stmt -> cil_stmt -> bool
+
+val norm_cil_seq_pass_aux : ((ident -> bool) -> cil_stmt -> cil_stmt -> cil_stmt) -> (ident -> bool) -> cil_stmt -> cil_stmt
+
+val norm_cil_seq_pass : ((ident -> bool) -> cil_stmt -> cil_stmt -> cil_stmt) -> cil_stmt -> cil_stmt
+
+val try_nested_ternary_seq : (ident -> bool) -> cil_stmt -> cil_stmt -> cil_stmt
+
+val norm_tierc5_loop_nested_ternary_cil : cil_stmt -> cil_stmt
+
+val try_ternary_assign_seq : (ident -> bool) -> cil_stmt -> cil_stmt -> cil_stmt
+
+val norm_tierc5_loop_ternary_assign_cil : cil_stmt -> cil_stmt
+
+val is_lvalue_kexpr : clight_expr -> bool
+
+val strip_arr_add0_kexpr : clight_expr -> clight_expr
+
+val strip_arr_add0_args : btype list -> clight_expr list -> clight_expr list
+
+val norm_tierc6_arr_add0_clight : clight_stmt -> clight_stmt
+
+val in_s32_range : Zarith_shim.z -> bool
+
+val in_nonneg_s32_range : Zarith_shim.z -> bool
+
+val is_promotable_binop : bbinop -> bool
+
+val promote_s32_const_for : btype -> cil_expr -> cil_expr
+
+val fold_cil_binop_step : bbinop -> cil_expr -> cil_expr -> btype -> cil_expr
+
+val norm_tierc6_const_fold_cil_expr : cil_expr -> cil_expr
+
+val norm_tierc6_const_fold_cil_lval : cil_lval -> cil_lval
+
+val norm_tierc6_const_fold_cil : cil_stmt -> cil_stmt
+
+val norm_tierc6_temp_copy_clight : clight_stmt -> clight_stmt
+
+val promote_s32_const_clight_for : btype -> clight_expr -> clight_expr
+
+val fold_clight_binop_step : bbinop -> clight_expr -> clight_expr -> btype -> clight_expr
+
+val norm_tierc6_const_fold_clight_expr : clight_expr -> clight_expr
+
+val norm_tierc6_const_fold_clight : clight_stmt -> clight_stmt
+
+val cil_expr_reads_temp_id : ident -> cil_expr -> bool
+
+val is_nonvar_cil_expr : cil_expr -> bool
+
+val rewrite_postinc_lval_cil : cil_stmt -> cil_stmt -> cil_stmt
+
+val norm_tierc6_postinc_lval_cil : cil_stmt -> cil_stmt
+
+val subst_clight_voidcast_to_expr : Zarith_shim.z -> btype -> clight_expr -> clight_expr -> clight_expr
+
+val rewrite_field_voidcast_clight : clight_stmt -> clight_stmt -> clight_stmt
+
+val norm_tierc6_struct_field_voidcast_clight : clight_stmt -> clight_stmt
+
+val match_ptr_field_i32_lv : clight_expr -> (((Zarith_shim.z * Zarith_shim.z) * Zarith_shim.z) * bsignedness) option
+
+val clight_expr_no_addrof : clight_expr -> bool
+
+val try_ptr_field_predec_seq : (ident -> bool) -> clight_stmt -> clight_stmt -> clight_stmt
+
+val norm_tierc6_ptr_field_predec_aux : (ident -> bool) -> clight_stmt -> clight_stmt
+
+val norm_tierc6_ptr_field_predec_clight : clight_stmt -> clight_stmt
+
+val subst_clight_temp_to_var_deep : Zarith_shim.z -> Zarith_shim.z -> btype -> clight_expr -> clight_expr
+
+val is_ext_assign_lhs : clight_expr -> bool
+
+val rewrite_assign_use_ext_clight : clight_stmt -> clight_stmt -> clight_stmt
+
+val norm_tierc7_assign_use_ext_clight : clight_stmt -> clight_stmt
+
+val norm_tierc7_assign_u32_cast_clight : clight_stmt -> clight_stmt
 
 val is_store_load_exact_btype : btype -> bool
 
@@ -1527,6 +1741,8 @@ val norm_tierc_self_set_clight : clight_stmt -> clight_stmt
 val norm_cil_expr_tierc : cil_expr -> cil_expr
 
 val norm_clight_expr_tierc : clight_expr -> clight_expr
+
+val norm_cil_stmt_tierc_uncond : btype -> cil_stmt -> cil_stmt
 
 val norm_cil_stmt_tierc : btype -> cil_stmt -> cil_stmt
 
@@ -1553,6 +1769,12 @@ val split_matched_cil_fns : cil_function list -> clight_function list -> ((cil_f
 val validate_matched_functions_tierb : comp_desc list -> comp_desc list -> (cil_function * clight_function) list -> unit validation_result
 
 val validate_functions_tierc : comp_desc list -> comp_desc list -> Zarith_shim.z -> Zarith_shim.z list -> global_var_desc list -> cil_function list -> clight_function list -> unit validation_result
+
+val split_matched_globals_clight_ro : global_var_desc list -> global_var_desc list -> ((global_var_desc * global_var_desc) list * global_var_desc list) option
+
+val validate_matched_globals_checked : bool -> cil_machdep -> comp_desc list -> (global_var_desc * global_var_desc) list -> unit validation_result
+
+val validate_globals_tierc : bool -> cil_machdep -> comp_desc list -> Zarith_shim.z -> Zarith_shim.z list -> clight_function list -> global_var_desc list -> global_var_desc list -> unit validation_result
 
 val validate_program_tierc : Zarith_shim.z list -> cil_program -> clight_program -> unit validation_result
 

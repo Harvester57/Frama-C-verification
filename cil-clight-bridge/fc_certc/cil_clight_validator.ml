@@ -506,31 +506,43 @@ let rec cil_stmt_of_json tbl (j : J.t) : cil_stmt =
       | `Null -> CSCall (None, fn_e, args)
       | (`Assoc _ as ret_j) ->
         (match JU.(ret_j |> member "lval") with
-         | `Null ->
-           let nm = JU.(ret_j |> member "name" |> to_string) in
-           let rty = btype_of_json tbl JU.(ret_j |> member "type") in
-           if JU.(ret_j |> member "temp" |> to_bool) then CSCall (Some (cil_temp_id tbl nm), fn_e, args)
-           else
-             let tid = fresh_cil_temp tbl in
-             let lv = CLVar (sym_id tbl nm, rty) in
-             let store_s =
-               if btype_volatile rty then
-                 CSVolatileStore (addr_of_cil_lval lv rty, CETemp (tid, rty), rty)
-               else
-                 CSAssign (lv, CETemp (tid, rty))
-             in
-             CSSeq (CSCall (Some tid, fn_e, args), store_s)
-         | (`Assoc _ as lv_j) ->
-           let lv = cil_lval_of_json tbl hoisted lv_j in
-           let lty = cil_lval_typeof lv in
-           let tid = fresh_cil_temp tbl in
-           let store_s =
-             if btype_volatile lty then
-               CSVolatileStore (addr_of_cil_lval lv lty, CETemp (tid, lty), lty)
-             else
-               CSAssign (lv, CETemp (tid, lty))
-           in
-           CSSeq (CSCall (Some tid, fn_e, args), store_s)
+          | `Null ->
+            let nm = JU.(ret_j |> member "name" |> to_string) in
+            let rty = btype_of_json tbl JU.(ret_j |> member "type") in
+            let call_ret_ty =
+              match cil_typeof fn_e with
+              | BTfunction (_, rt) -> rt
+              | BTpointer (BTfunction (_, rt), _) -> rt
+              | _ -> rty
+            in
+            if JU.(ret_j |> member "temp" |> to_bool) then CSCall (Some (cil_temp_id tbl nm), fn_e, args)
+            else
+              let tid = fresh_cil_temp tbl in
+              let lv = CLVar (sym_id tbl nm, rty) in
+              let store_s =
+                if btype_volatile rty then
+                  CSVolatileStore (addr_of_cil_lval lv rty, CETemp (tid, call_ret_ty), rty)
+                else
+                  CSAssign (lv, CETemp (tid, call_ret_ty))
+              in
+              CSSeq (CSCall (Some tid, fn_e, args), store_s)
+          | (`Assoc _ as lv_j) ->
+            let lv = cil_lval_of_json tbl hoisted lv_j in
+            let lty = cil_lval_typeof lv in
+            let call_ret_ty =
+              match cil_typeof fn_e with
+              | BTfunction (_, rt) -> rt
+              | BTpointer (BTfunction (_, rt), _) -> rt
+              | _ -> lty
+            in
+            let tid = fresh_cil_temp tbl in
+            let store_s =
+              if btype_volatile lty then
+                CSVolatileStore (addr_of_cil_lval lv lty, CETemp (tid, call_ret_ty), lty)
+              else
+                CSAssign (lv, CETemp (tid, call_ret_ty))
+            in
+            CSSeq (CSCall (Some tid, fn_e, args), store_s)
          | other -> failwith ("validate_glue: invalid call ret.lval: " ^ J.to_string other))
       | other -> failwith ("validate_glue: invalid call ret: " ^ J.to_string other)
     in
@@ -2720,7 +2732,9 @@ let prepare_tu ?(clightgen_v : string option) tbl target_cfg ptr64 char_signed
     let is_strlit_or_func =
       String.starts_with ~prefix:"__stringlit_" g.P.cg_name ||
       (g.P.cg_readonly && not g.P.cg_volatile &&
-       (g.P.cg_name = "__func__" || String.starts_with ~prefix:"__func____" g.P.cg_name))
+       (g.P.cg_name = "__func__" || String.starts_with ~prefix:"__func____" g.P.cg_name ||
+        g.P.cg_name = "__PRETTY_FUNCTION__" || String.starts_with ~prefix:"__PRETTY_FUNCTION____" g.P.cg_name ||
+        g.P.cg_name = "__FUNCTION__" || String.starts_with ~prefix:"__FUNCTION____" g.P.cg_name))
     in
     if not is_strlit_or_func then None
     else

@@ -548,7 +548,27 @@ type off_seg =
 
 type lval_tag =
   | LVVar of int * off_seg list
-  | LVMem of int option * off_seg list
+  | LVMem of lval option * off_seg list
+
+let rec offset_struct_eq (a : offset) (b : offset) : bool =
+  match a, b with
+  | NoOffset, NoOffset -> true
+  | Field (f1, r1), Field (f2, r2) ->
+    f1.fcomp.ckey = f2.fcomp.ckey && f1.fname = f2.fname && offset_struct_eq r1 r2
+  | Index (e1, r1), Index (e2, r2) ->
+    (match Cil.constFoldToInt e1, Cil.constFoldToInt e2 with
+     | Some z1, Some z2 -> Z.equal z1 z2 && offset_struct_eq r1 r2
+     | _ -> false)
+  | _ -> false
+
+and lval_struct_eq ((h1, o1) : lval) ((h2, o2) : lval) : bool =
+  let host_eq =
+    match h1, h2 with
+    | Var v1, Var v2 -> v1.vid = v2.vid
+    | Mem { enode = Lval lv1; _ }, Mem { enode = Lval lv2; _ } -> lval_struct_eq lv1 lv2
+    | _ -> false
+  in
+  host_eq && offset_struct_eq o1 o2
 
 let rec offset_segs = function
   | NoOffset -> []
@@ -575,19 +595,19 @@ let non_temp_lvals ?(skip_array_addr = false) (lvs : lval list) : lval_tag list 
       match lv with
       | (Var vi, off) when not (is_cil_temp vi) -> Some (LVVar (vi.vid, offset_segs off))
       | (Mem e, off) ->
-        let base_vid =
+        let base_lv =
           match e.enode with
-          | Lval (Var p, NoOffset) -> Some p.vid
+          | Lval lv0 -> Some lv0
           | _ -> None
         in
-        Some (LVMem (base_vid, offset_segs off))
+        Some (LVMem (base_lv, offset_segs off))
       | _ -> None
   ) lvs
 
 let lval_tag_conflicts (a : lval_tag) (b : lval_tag) : bool =
   match a, b with
   | LVVar (v1, p1), LVVar (v2, p2) -> v1 = v2 && not (segs_disjoint p1 p2)
-  | LVMem (Some b1, p1), LVMem (Some b2, p2) when b1 = b2 -> not (segs_disjoint p1 p2)
+  | LVMem (Some b1, p1), LVMem (Some b2, p2) when lval_struct_eq b1 b2 -> not (segs_disjoint p1 p2)
   | LVMem _, LVMem _ -> true
   | LVVar _, LVMem _ | LVMem _, LVVar _ -> false
 
@@ -613,6 +633,7 @@ let stmt_read_temps (s : stmt) : string list =
   match s.skind with
   | Instr (Set (lv, e, _)) ->
     (match lv with (Mem e1, _) -> exp_temp_names e1 | _ -> []) @ exp_temp_names e
+  | Instr (Local_init (_, AssignInit (SingleInit e), _)) -> exp_temp_names e
   | Instr (Call (ret_opt, fn_host, args, _)) ->
     let ret_ts = match ret_opt with Some (Mem e1, _) -> exp_temp_names e1 | _ -> [] in
     let fn_ts = match fn_host with Mem e1 -> exp_temp_names e1 | Var _ -> [] in
@@ -627,25 +648,98 @@ let is_pure_temp_snapshot (s : stmt) : bool =
     when is_cil_temp vi -> true
   | _ -> false
 
-let rec offset_struct_eq (a : offset) (b : offset) : bool =
+let rec offset_has_volatile (off : offset) : bool =
+  match off with
+  | NoOffset -> false
+  | Field (_, r) -> offset_has_volatile r
+  | Index (e, r) -> exp_has_volatile e || offset_has_volatile r
+
+and lval_has_volatile_deep ((h, off) as lv : lval) : bool =
+  lval_is_volatile lv || offset_has_volatile off ||
+  (match h with Mem e1 -> exp_has_volatile e1 | Var _ -> false)
+
+and exp_has_volatile (e : exp) : bool =
+  match e.enode with
+  | Lval lv -> lval_has_volatile_deep lv
+  | AddrOf (Mem e1, off) | StartOf (Mem e1, off) -> exp_has_volatile e1 || offset_has_volatile off
+  | AddrOf (Var _, off) | StartOf (Var _, off) -> offset_has_volatile off
+  | UnOp (_, e1, _) | CastE (_, e1) -> exp_has_volatile e1
+  | BinOp (_, e1, e2, _) -> exp_has_volatile e1 || exp_has_volatile e2
+  | _ -> false
+
+let rec exp_struct_eq (e1 : exp) (e2 : exp) : bool =
+  match e1.enode, e2.enode with
+  | Const _, Const _ ->
+    (match Cil.constFoldToInt e1, Cil.constFoldToInt e2 with
+     | Some z1, Some z2 -> Z.equal z1 z2
+     | _ -> false)
+  | Lval lv1, Lval lv2 -> lval_struct_eq_idx lv1 lv2
+  | CastE (_, a1), CastE (_, a2) -> exp_struct_eq a1 a2
+  | UnOp (op1, a1, _), UnOp (op2, a2, _) -> op1 = op2 && exp_struct_eq a1 a2
+  | BinOp (op1, a1, b1, _), BinOp (op2, a2, b2, _) -> op1 = op2 && exp_struct_eq a1 a2 && exp_struct_eq b1 b2
+  | _ -> false
+
+and offset_struct_eq_idx (a : offset) (b : offset) : bool =
   match a, b with
   | NoOffset, NoOffset -> true
   | Field (f1, r1), Field (f2, r2) ->
-    f1.fcomp.ckey = f2.fcomp.ckey && f1.fname = f2.fname && offset_struct_eq r1 r2
-  | Index (e1, r1), Index (e2, r2) ->
-    (match Cil.constFoldToInt e1, Cil.constFoldToInt e2 with
-     | Some z1, Some z2 -> Z.equal z1 z2 && offset_struct_eq r1 r2
-     | _ -> false)
+    f1.fcomp.ckey = f2.fcomp.ckey && f1.fname = f2.fname && offset_struct_eq_idx r1 r2
+  | Index (e1, r1), Index (e2, r2) -> exp_struct_eq e1 e2 && offset_struct_eq_idx r1 r2
   | _ -> false
 
-and lval_struct_eq ((h1, o1) : lval) ((h2, o2) : lval) : bool =
+and lval_struct_eq_idx ((h1, o1) : lval) ((h2, o2) : lval) : bool =
   let host_eq =
     match h1, h2 with
     | Var v1, Var v2 -> v1.vid = v2.vid
-    | Mem { enode = Lval lv1; _ }, Mem { enode = Lval lv2; _ } -> lval_struct_eq lv1 lv2
+    | Mem e1, Mem e2 -> exp_struct_eq e1 e2
     | _ -> false
   in
-  host_eq && offset_struct_eq o1 o2
+  host_eq && offset_struct_eq_idx o1 o2
+
+let rec exp_mentions_lval (target : lval) (e : exp) : bool =
+  match e.enode with
+  | Lval lv -> lval_struct_eq_idx target lv || (match fst lv with Mem e1 -> exp_mentions_lval target e1 | Var _ -> false)
+  | AddrOf (Mem e1, _) | StartOf (Mem e1, _) | UnOp (_, e1, _) | CastE (_, e1) -> exp_mentions_lval target e1
+  | BinOp (_, e1, e2, _) -> exp_mentions_lval target e1 || exp_mentions_lval target e2
+  | _ -> false
+
+(* Safe single non-volatile post-increment idiom:
+   [0] tmp = lv;
+   [1] lv = lv +/- const;
+   [2] dst = rhs (using tmp, not mentioning lv directly, non-volatile, no calls)
+   [optional 3] tmp2 = const;
+   Strictly rejects dual volatile reads, effectful calls, self-writes (i = i++),
+   and multiple increments (i++ + i++). Sequential agreement is verified by Rocq. *)
+let is_safe_single_postinc_seq items : bool =
+  let check3 s0 s1 s2 =
+    match s0.skind, s1.skind with
+    | Instr (Set ((Var tmp, NoOffset), { enode = Lval lv0; _ }, _)),
+      Instr (Set (lv1, { enode = BinOp ((PlusPI | MinusPI | PlusA | MinusA), { enode = Lval lv2; _ }, { enode = Const _; _ }, _); _ }, _))
+      when is_cil_temp tmp && not (lval_has_volatile_deep lv0) && not (lval_has_volatile_deep lv1)
+           && lval_struct_eq_idx lv0 lv1 && lval_struct_eq_idx lv1 lv2 ->
+      let uses_tmp = List.mem tmp.vname (stmt_read_temps s2) in
+      if not uses_tmp then false
+      else
+        (match s2.skind with
+         | Instr (Set (dst, rhs, _)) ->
+           not (lval_has_volatile_deep dst) && not (exp_has_volatile rhs)
+           && (match fst dst with Mem e -> not (exp_has_volatile e) && not (exp_mentions_lval lv0 e) | Var _ -> true)
+           && not (lval_struct_eq_idx lv0 dst) && not (exp_mentions_lval lv0 rhs)
+         | Instr (Local_init (dst, AssignInit (SingleInit rhs), _)) ->
+           not (is_type_volatile dst.vtype) && not (exp_has_volatile rhs) && not (exp_mentions_lval lv0 rhs)
+         | _ -> false)
+    | _ -> false
+  in
+  match items with
+  | [ (s0, _, _, _, _); (s1, _, _, _, _); (s2, _, _, _, _) ] -> check3 s0 s1 s2
+  | [ (s0, _, _, _, _); (s1, _, _, _, _); (s2, _, _, _, _); (s3, _, _, _, _) ] ->
+    let s3_const_tmp =
+      match s3.skind with
+      | Instr (Set ((Var vi, NoOffset), { enode = Const _; _ }, _)) when is_cil_temp vi -> true
+      | _ -> false
+    in
+    s3_const_tmp && check3 s0 s1 s2
+  | _ -> false
 
 (* C99 6.5.3.1: pre-increment/decrement deref of --p or ++p into a non-address-taken,
    non-volatile local is strictly sequenced (decrement/increment completes before deref).
@@ -673,6 +767,7 @@ let is_sequenced_preincdec_deref (sti : stmt) (stj : stmt) : bool =
 
 let has_unsequenced_conflict items : bool =
   if List.length (List.filter (fun (st, _, _, _, _) -> stmt_is_effectful_call st) items) >= 2 then true
+  else if is_safe_single_postinc_seq items then false
   else
     (* C99 6.5p2 / CIL UnspecifiedSequence conflict check (write-write or non-dependent write-read). *)
     let indexed = List.mapi (fun idx (st, _, writes, reads, _) ->

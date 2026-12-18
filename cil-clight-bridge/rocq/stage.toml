@@ -27,6 +27,12 @@ rocq_files = [
   "ValidatorTierCExprSound.v",
   "CilClightTierCCfgInit.v",
   "ValidatorTierCCfgInitSound.v",
+  "CilClightTierC2.v",
+  "CilClightTierC3.v",
+  "CilClightTierC4.v",
+  "CilClightTierC5.v",
+  "CilClightTierC6.v",
+  "CilClightTierC7.v",
   "CilClightTierC.v",
   "CertifiedEvaArithAux.v",
   "CertifiedEvaFloat.v",
@@ -114,6 +120,12 @@ core_exempt_modules = [
   "CilClightTierBPolish2",
   "ValidatorTierCExprSound",
   "ValidatorTierCCfgInitSound",
+  "CilClightTierC2",
+  "CilClightTierC3",
+  "CilClightTierC4",
+  "CilClightTierC5",
+  "CilClightTierC6",
+  "CilClightTierC7",
   "CilClightTierC",
   "CertifiedEvaChecker",
   "CertifiedEvaFlowChecker",
@@ -148,6 +160,12 @@ CilClightTierCExpr = "closed"
 ValidatorTierCExprSound = "reals_compcert"
 CilClightTierCCfgInit = "closed"
 ValidatorTierCCfgInitSound = "reals_compcert"
+CilClightTierC2 = "reals_compcert"
+CilClightTierC3 = "reals_compcert"
+CilClightTierC4 = "reals_compcert"
+CilClightTierC5 = "reals_compcert"
+CilClightTierC6 = "reals_compcert"
+CilClightTierC7 = "reals_compcert"
 CilClightTierC = "reals_compcert"
 CertifiedEvaArithAux = "closed"
 CertifiedEvaFloat = "reals"
