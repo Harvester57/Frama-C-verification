@@ -665,7 +665,7 @@ versions, before line 928.
 """
 
 # ===================================================================================================
-# cvalue-verified (55 survivors)
+# cvalue-verified (59 survivors)
 # ===================================================================================================
 
 [[survivor]]
@@ -706,14 +706,49 @@ same result on every input.
 
 [[survivor]]
 stage = "cvalue-verified"
-id = "bdc8246cff96"
+id = "d3bb59645779"
+definition = "IvalUnified.iv_is_top"
+verdict = "precision_only"
+reason = """
+The mutated site is IvalUnified.v:160, the body of iv_is_top, replaced by `true`. Its sole caller is
+the ITop arm of iv_cast_float_to_int (IvalUnified.v:2956), which then returns iv_top for every ITop
+interval instead of `{0}` or iv_bottom. iv_top contains every integer, so iv_cast_float_to_int_wf
+(2964), _sound_f32 (2978), _sound_f64 (3003), and _top_sound (3899) are proved for the mutant.
+Precision only.
+"""
+input = """
+iv_cast_float_to_int 8 true 32 (ITop (mk_itv (Some 0) (Some 10) 0 1)): ISet [0] in the original,
+iv_top in the mutant.
+"""
+
+[[survivor]]
+stage = "cvalue-verified"
+id = "7f3660e6fced"
+definition = "IvalUnified.iv_is_top"
+verdict = "precision_only"
+reason = """
+The mutated site is IvalUnified.v:164 in iv_is_top: `Z.eqb rem 0 && Z.eqb modu 1` becomes `||`. Whenever
+the original returns true, the mutant also returns true; on unbounded intervals with rem = 0 and
+modu > 1 (e.g. even integers), the mutant returns true instead of false. Its sole caller
+iv_cast_float_to_int (2956) then returns iv_top instead of `{0}` or iv_bottom, strictly widening the
+result. iv_cast_float_to_int_wf (2964), _sound_f32 (2978), _sound_f64 (3003), and _top_sound (3899)
+are proved for the mutant. Precision only.
+"""
+input = """
+iv_cast_float_to_int 8 true 32 (ITop (mk_itv None None 0 2)): ISet [0] in the original, iv_top in the
+mutant.
+"""
+
+[[survivor]]
+stage = "cvalue-verified"
+id = "8e9a909a6d4b"
 definition = "IvalUnified.iv_cast_float_to_int"
 verdict = "precision_only"
 reason = """
-The mutated site is IvalUnified.v:2691, the IFloat32 arm of iv_cast_float_to_int: the range (lo, hi)
-from FvalCast.cast_float_to_int becomes iv_inject_range sc (Some lo) (Some (hi + 1)).
-iv_cast_float_to_int_sound_f32 (2716-2721) is proved for the mutant: a truncation z in [lo, hi] is in
-[lo, hi + 1]. Every reader, among them api_iv_cast_float_to_int (CvalApi.v:80), receives a range one
+The mutated site is IvalUnified.v:2948, the IFloat32 arm of iv_cast_float_to_int: the range (lo, hi)
+from FvalCast.cast_float_to_int becomes iv_inject_range sc (Some lo) (Some (Z.succ hi)).
+iv_cast_float_to_int_sound_f32 (2978-3001) is proved for the mutant: a truncation z in [lo, hi] is in
+[lo, hi + 1]. Every reader, among them api_iv_cast_float_to_int (CvalApi.v:79), receives a range one
 integer wider: precision only.
 """
 input = """
@@ -723,19 +758,57 @@ mutant.
 
 [[survivor]]
 stage = "cvalue-verified"
-id = "45b063eac9f2"
+id = "4fca5e952489"
 definition = "IvalUnified.iv_cast_float_to_int"
 verdict = "precision_only"
 reason = """
-The mutated site is IvalUnified.v:2696, the IFloat64 arm of iv_cast_float_to_int: the range (lo, hi)
-from FvalCast.cast_float_to_int becomes iv_inject_range sc (Some (lo - 1)) (Some hi).
-iv_cast_float_to_int_sound_f64 (2738) is proved for the mutant: a truncation z in [lo, hi] is in
-[lo - 1, hi]. Every reader, among them api_iv_cast_float_to_int (CvalApi.v:80), receives a range one
+The mutated site is IvalUnified.v:2953, the IFloat64 arm of iv_cast_float_to_int: the range (lo, hi)
+from FvalCast.cast_float_to_int becomes iv_inject_range sc (Some (Z.pred lo)) (Some hi).
+iv_cast_float_to_int_sound_f64 (3003-3025) is proved for the mutant: a truncation z in [lo, hi] is in
+[lo - 1, hi]. Every reader, among them api_iv_cast_float_to_int (CvalApi.v:79), receives a range one
 integer wider: precision only.
 """
 input = """
 iv_cast_float_to_int sc true 32 (IFloat64 (FItv 1.0 1.0 false)): {1} in the original, {0, 1} in the
 mutant.
+"""
+
+[[survivor]]
+stage = "cvalue-verified"
+id = "ef2e27dd4727"
+definition = "IvalUnified.int_of_fval_preimage"
+verdict = "precision_only"
+reason = """
+The mutated site is IvalUnified.v:3660 in int_of_fval_preimage: `exact_min` uses `- Z.pow 3 prec`
+instead of `- Z.pow 2 prec`, lowering the threshold at which the fast-path guard returns `Some iv_top`
+(3662, 3670). On intervals with `-3^prec < lo <= -2^prec` (and `hi < 2^prec`), the mutant runs the
+exact pre-image branch `int_of_flt_preimage_lo`/`_hi` (3663-3669) instead of widening to `Some iv_top`.
+int_of_flt_preimage_lo_sound (3682-3715) and _hi_sound (3717-3750) prove that branch sound for all
+non-NaN bounds without reading exact_min, and iv_cast_int_to_float_inverse_sound_f32/_f64 (3829, 3864)
+hold for the mutant. The mutant returns a strictly tighter sound pre-image: precision only.
+"""
+input = """
+iv_cast_int_to_float_inverse 8 Single (IFloat32 (FItv (-16777216.0) 0.0 false)): Some iv_top in the
+original, Some (ITop (Some (-16777217)) (Some 0) 0 1) in the mutant.
+"""
+
+[[survivor]]
+stage = "cvalue-verified"
+id = "fbfad75a57b3"
+definition = "IvalUnified.int_of_fval_preimage"
+verdict = "precision_only"
+reason = """
+The mutated site is IvalUnified.v:3661 in int_of_fval_preimage: `exact_max` uses `Z.pow 3 prec`
+instead of `Z.pow 2 prec`, raising the threshold at which the fast-path guard returns `Some iv_top`
+(3662, 3670). On intervals with `2^prec <= hi < 3^prec` (and `-2^prec < lo`), the mutant runs the
+exact pre-image branch `int_of_flt_preimage_lo`/`_hi` (3663-3669) instead of widening to `Some iv_top`.
+int_of_flt_preimage_lo_sound (3682-3715) and _hi_sound (3717-3750) prove that branch sound for all
+non-NaN bounds without reading exact_max, and iv_cast_int_to_float_inverse_sound_f32/_f64 (3829, 3864)
+hold for the mutant. The mutant returns a strictly tighter sound pre-image: precision only.
+"""
+input = """
+iv_cast_int_to_float_inverse 8 Single (IFloat32 (FItv 0.0 16777216.0 false)): Some iv_top in the
+original, Some (ITop (Some 0) (Some 16777217) 0 1) in the mutant.
 """
 
 [[survivor]]
@@ -1617,19 +1690,19 @@ in the mutant.
 
 [[survivor]]
 stage = "cvalue-verified"
-id = "9830986e114a"
+id = "d1e68e7488e6"
 definition = "CvalExt.cv_forward_eq_int_v2"
 verdict = "precision_only"
 reason = """
 The mutated site is CvalExt.v:352 in cv_forward_eq_int_v2: `if cv_intersects_v2 v1 v2 then CTUnknown
 else CTFalse` becomes CTUnknown, so CTFalse becomes CTUnknown. Its reader is cv_forward_comp_int_v2 for
-CEq and CNe (376-377; ctruth_neg keeps CTUnknown). cv_forward_comp_int_v2_sound_int (381-385) and
-_sound_same_ptr (451) constrain only the answers CTTrue and CTFalse; CTUnknown claims nothing, and
+CEq and CNe (374-378; ctruth_neg keeps CTUnknown). cv_forward_comp_int_v2_sound_int (384-388) and
+_sound_same_ptr (458) constrain only the answers CTTrue and CTFalse; CTUnknown claims nothing, and
 both are proved for the mutant. Precision only.
 """
 input = """
-cv_forward_comp_int_v2 false CEq (cv_inject_int 1) (cv_inject_int 2): CTFalse in the original,
-CTUnknown in the mutant.
+cv_forward_comp_int_v2 false false false CEq (cv_inject_int 1) (cv_inject_int 2): CTFalse in the
+original, CTUnknown in the mutant.
 """
 
 [[survivor]]
