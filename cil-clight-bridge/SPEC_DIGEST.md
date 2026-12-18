@@ -503,15 +503,16 @@ beyond well-formedness.
   `cil-clight-bridge/fc_certc/cil_clight_validator.ml:1931-1976`,
   `cil-clight-bridge/fc_certc/cil_clight_validator.ml:1167-1168`).
 - [C119] `lower_and_check_clight_safety` covers the Rocq lowering with no callees and no pure externs, under which
-  every call fails to lower (`cil-clight-bridge/rocq/CertifiedEvaLowerStmtSound.v:1362`,
-  `cil-clight-bridge/rocq/CertifiedEvaLower.v:764-782`); the glue instead lowers
-  `api_norm_clight_body (kf_body kfn)` with its own OCaml `lower_stmt`, treats `putchar` as a pure extern, and
-  passes that CFG to `api_check_cfg_fixpoint_rel`; no file under `fc_certc/` names `api_lower_clight_function`,
-  whose OCaml callers in the stage are the smoke test in `verify.sh`, and the Python tests only list its signature
-  (`cil-clight-bridge/fc_certc/cil_clight_validator.ml:1085`,
-  `cil-clight-bridge/fc_certc/cil_clight_validator.ml:1165-1166`,
-  `cil-clight-bridge/fc_certc/cil_clight_validator.ml:2009`, `cil-clight-bridge/rocq/verify.sh:735-740`,
-  `cil-clight-bridge/tests/test_cil_clight_bridge.py:144`).
+  every call fails to lower (`cil-clight-bridge/rocq/CertifiedEvaLowerStmtSound.v:1361-1371`,
+  `cil-clight-bridge/rocq/CertifiedEvaLower.v:768-786`); the glue now lowers `kfn_norm` (whose body is
+  `api_norm_clight_body (kf_body kfn)`) via Rocq-extracted `api_lower_clight_function` and collects address-taken
+  locals via `api_collect_addr_taken_stmt` with `putchar` in `pure_extern_ids` and `verified_callee_ids`, prepends
+  OCaml `CIAlloc` prologue nodes via `build_prologue`, and passes the resulting CFG to `api_check_cfg_fixpoint_rel`
+  (`cil-clight-bridge/fc_certc/cil_clight_validator.ml:1825-1855`,
+  `cil-clight-bridge/fc_certc/cil_clight_validator.ml:1876-1928`,
+  `cil-clight-bridge/fc_certc/cil_clight_validator.ml:1958`); `api_lower_clight_function` is also exercised by the
+  OCaml smoke test in `stage.toml` (`cil-clight-bridge/rocq/stage.toml:438-446`) and its `.mli` signature is checked
+  by the Python tests (`cil-clight-bridge/tests/test_cil_clight_bridge.py:171`).
 - [C120] CertifiedEva analyses Clight-mirror expressions and CFGs only, and the glue's overall status is computed
   from program or multi-TU validation alone, with CertifiedEva results reported beside it
   (`cil-clight-bridge/rocq/CilClightBridgeApi.v:116-117`,
@@ -520,7 +521,7 @@ beyond well-formedness.
 - [C121] Extraction realizes `positive`, `Z` and `N` as `Zarith_shim.z` and `nat` and `comparison` as OCaml
   `int`, inlines `Z` arithmetic as `Zarith_shim` functions (`Z.div` and `Z.modulo` as floor division and
   modulo), `Z.of_N` as the identity and `Z.to_pos` and `Z.to_N` as `max 1 x` and `max 0 x`
-  (`cil-clight-bridge/rocq/Extract.v:367-387`, `cil-clight-bridge/rocq/Extract.v:404-405`,
-  `cil-clight-bridge/rocq/Extract.v:426-428`); the `Print Assumptions` audit covers every `Theorem` of the Rocq
+  (`cil-clight-bridge/rocq/Extract.v:549-569`, `cil-clight-bridge/rocq/Extract.v:586-587`,
+  `cil-clight-bridge/rocq/Extract.v:608-610`); the `Print Assumptions` audit covers every `Theorem` of the Rocq
   files, not `Lemma`s, and admits four classical or real-number axioms and two CompCert parameters
-  (`cil-clight-bridge/rocq/verify.sh:286-314`).
+  (`cil-clight-bridge/rocq/stage.toml:80-94`, `tools/verify/assumptions.py:93-132`).

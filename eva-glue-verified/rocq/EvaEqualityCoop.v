@@ -238,7 +238,7 @@ Proof.
   unfold find in C. rewrite Fm in C. exact C.
 Qed.
 
-Corollary eq_coop_upstream_unsound : forall S E x,
+Theorem eq_coop_upstream_unsound : forall S E x,
   in_class E x = true -> (exists s, In s S /\ dangb s x = true) -> ~ read_spec eq_coop_upstream S E x.
 Proof.
   intros S E x Hc Hd H. destruct (H (dangling x)) as [T _].

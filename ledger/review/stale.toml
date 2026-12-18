@@ -13,14 +13,3 @@
 # Fields: report (path of the report or digest), logged, why (what changed since it was made), until (what
 # removes the entry).
 
-[[stale]]
-report = "cil-clight-bridge/SPEC_DIGEST.md"
-logged = "2026-12-16"
-why = "Phase 7 swapped cil-clight-bridge/rocq/verify.sh (980 lines) to the 6-line tools/verify shim; claims C119 and C121 cite old verify.sh line ranges now living in cil-clight-bridge/rocq/stage.toml."
-until = "re-review cil-clight-bridge/SPEC_DIGEST.md with citations updated to cil-clight-bridge/rocq/stage.toml:401-408 (C119) and cil-clight-bridge/rocq/stage.toml:71-85 (C121)."
-
-[[stale]]
-report = "equality-verified/SPEC_DIGEST.md"
-logged = "2026-12-16"
-why = "Post-freeze Track 2 optimization replaced quadratic C.insert_itv/C.itv_of_list/C.z_join calls in verified_equality.ml with O(N) sorted-interval construction and dropped those 3 unused roots from equality-verified/rocq/Extract.v (548 -> 545 lines); claim C15 cites Extract.v:501-548."
-until = "re-review equality-verified/SPEC_DIGEST.md with C15 updated to 33 Frama-C-facing roots at equality-verified/rocq/Extract.v:501-545."

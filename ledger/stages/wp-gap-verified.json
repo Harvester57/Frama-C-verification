@@ -1,9 +1,7 @@
 {
  "audit_document": "wp-gap-verified/TCB_AUDIT.md",
  "core": "WpGap_core",
- "differences_from_self_report": [
-  "Theorem statements 172 vs self-reported theorem_count 173"
- ],
+ "differences_from_self_report": [],
  "dir": "wp-gap-verified",
  "dropin": {
   "extracted_modules": [
@@ -330,10 +328,8 @@
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
   "closed": 160,
-  "differences_sample": [
-   "WgWhy3MemBytes.v: 17 Theorem reported, 16 in sources"
-  ],
-  "files_differing_from_sources": 1,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "wp-gap-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 0,
@@ -358,7 +354,7 @@
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-18"
   }
  },
  "scope": {
@@ -447,9 +443,8 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Corollary": 1,
    "Lemma": 167,
-   "Theorem": 172
+   "Theorem": 173
   },
   "ended_by": {
    "Qed": 340

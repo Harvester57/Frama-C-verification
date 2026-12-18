@@ -873,7 +873,7 @@ Proof.
     apply Hmod_pre; exact Ha.
 Qed.
 
-Corollary compcert_instantiate_memset_refinement :
+Theorem compcert_instantiate_memset_refinement :
   forall m m' b lo hi dst val t len m_pre,
     inst_memset_aligned t len = true -> lo <= dst -> dst + len <= hi ->
     mem_models_bmem m b lo hi m_pre ->
@@ -1195,7 +1195,7 @@ Proof.
   exact (proj1 (clight_cp_preserves_exec_aux fe ge e m s t le le' m' out Hexec fold_e Hfold) Hok).
 Qed.
 
-Corollary compcert_cp_verified_set_preserves_exec :
+Theorem compcert_cp_verified_set_preserves_exec :
   forall fe ge e m id a has_ub_alarm eva_cand t le le' m' out,
     clight_expr_ok a -> typeof a = t_int32 ->
     (has_ub_alarm = false -> forall n, eva_cand = Some (CPInt n) -> Clight.eval_expr ge e le m a (Vint (Int.repr n))) ->
@@ -1364,7 +1364,7 @@ Proof.
   - intro m. repeat match goal with |- _ /\ _ => split end; vm_compute; reflexivity.
 Qed.
 
-Corollary compcert_int64_and_byte_wraparound :
+Theorem compcert_int64_and_byte_wraparound :
   (forall v, Int64.unsigned (Int64.repr v) = wrap_int W64 false v) /\
   (forall v, Int64.signed (Int64.repr v) = wrap_int W64 true v) /\
   (forall v, Byte.unsigned (Byte.repr v) = wrap_int W8 false v) /\

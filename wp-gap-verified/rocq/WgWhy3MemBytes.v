@@ -165,7 +165,7 @@ Proof.
     apply to_sint_id; [lia | exact Hv].
 Qed.
 
-Corollary membytes_value_codec_std_widths : forall v : Z,
+Theorem membytes_value_codec_std_widths : forall v : Z,
   (is_uint 8 v -> decode_uint_bytes 1 (encode_uint_bytes 1 v) = v) /\
   (is_uint 16 v -> decode_uint_bytes 2 (encode_uint_bytes 2 v) = v) /\
   (is_uint 32 v -> decode_uint_bytes 4 (encode_uint_bytes 4 v) = v) /\

@@ -1,9 +1,7 @@
 {
  "audit_document": "eva-glue-verified/TCB_AUDIT.md",
  "core": "EvaGlue_core",
- "differences_from_self_report": [
-  "Theorem statements 93 vs self-reported theorem_count 95"
- ],
+ "differences_from_self_report": [],
  "dir": "eva-glue-verified",
  "dropin": {
   "extracted_modules": [
@@ -387,11 +385,8 @@
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
   "closed": 82,
-  "differences_sample": [
-   "DropinAdapters.v: 21 Theorem reported, 20 in sources",
-   "EvaEqualityCoop.v: 5 Theorem reported, 4 in sources"
-  ],
-  "files_differing_from_sources": 2,
+  "differences_sample": [],
+  "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "eva-glue-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 2,
@@ -412,11 +407,11 @@
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-18"
   }
  },
  "scope": {
@@ -505,9 +500,8 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Corollary": 2,
    "Lemma": 60,
-   "Theorem": 93
+   "Theorem": 95
   },
   "ended_by": {
    "Qed": 155

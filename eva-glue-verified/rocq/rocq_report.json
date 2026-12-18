@@ -11,9 +11,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 17.917,
+  "build_time_seconds": 12.593,
   "eva_glue_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 13,

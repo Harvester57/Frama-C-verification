@@ -810,7 +810,7 @@ Proof.
   - apply b3_or_sound; assumption.
 Qed.
 
-Corollary aorai_init_eval_crossable_sound : forall env main_kf bs s c,
+Theorem aorai_init_eval_crossable_sound : forall env main_kf bs s c,
   valid_init_store env s ->
   eval_aorai_cond (EvCall main_kf bs) s c = true ->
   aorai_eval_rel_init env main_kf c <> B3False.

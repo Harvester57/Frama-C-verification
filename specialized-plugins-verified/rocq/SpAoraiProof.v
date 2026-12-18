@@ -703,7 +703,7 @@ Proof.
       destruct (Z.eqb y (aa_cur_state_loc A)); [reflexivity | apply Hhist_ag; exact Hy].
 Qed.
 
-Corollary aorai_spec_off_trace_sound :
+Theorem aorai_spec_off_trace_sound :
   forall A trace st s,
     z_mem st (aa_states A) = true ->
     z_mem (aa_reject A) (aa_states A) = true ->

@@ -203,9 +203,9 @@
     },
     "contains_pos_zero": {
      "calls": {
-      "analysis_default": 1780,
-      "analysis_test_module": 801,
-      "analysis_verified_domain": 210
+      "analysis_default": 1778,
+      "analysis_test_module": 425,
+      "analysis_verified_domain": 208
      },
      "class": "A1",
      "reason": "default",

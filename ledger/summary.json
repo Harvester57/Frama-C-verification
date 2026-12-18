@@ -3247,7 +3247,7 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 60,
+    "call_counts_differing": 57,
     "functions_compared": 11720,
     "taken_on": "2026-12-18"
    },
@@ -3292,7 +3292,7 @@
    "totals": {
     "directories": 14,
     "directories_instrumented": 13,
-    "functions": 12533,
+    "functions": 12661,
     "functions_called_in_a_default_analysis": 660,
     "functions_called_in_an_analysis": 896,
     "functions_called_in_an_analysis_only_with_a_test_module": 11,
@@ -3300,7 +3300,7 @@
     "functions_called_only_by_loaded_code_or_other": 76,
     "functions_called_only_with_a_verified_domain": 225,
     "functions_never_called": 10748,
-    "functions_not_instrumented": 813,
+    "functions_not_instrumented": 941,
     "modules": 52,
     "values": 756,
     "values_in_nested_modules": 1344
@@ -3310,13 +3310,13 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "abe52aae3dabd3f5cf4be10f7e11e13c8d4769c8",
-    "origin_verified_main": "2adc0e49c91bc04c3790cbe1c9f3ca81af486f2b",
+    "commit": "fc5438d974f394e952d2b4001d548ab60b0c1840",
+    "origin_verified_main": "fc5438d974f394e952d2b4001d548ab60b0c1840",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "abe52aae3dabd3f5cf4be10f7e11e13c8d4769c8",
-    "origin_verified_main": "2adc0e49c91bc04c3790cbe1c9f3ca81af486f2b",
+    "commit": "fc5438d974f394e952d2b4001d548ab60b0c1840",
+    "origin_verified_main": "fc5438d974f394e952d2b4001d548ab60b0c1840",
     "tracked_changes": 0
    }
   },
@@ -3325,7 +3325,7 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "2a9dd8cd489102d48255858d29bfa792a6f9f33c40d543d71b716a1579b45d79",
+  "manifest_digest": "53c6831a5257abecccedfeb283dffabc0b27ee7582db876789c9233d3c5db1b2",
   "measured": true,
   "reasons": {
    "A1": {
@@ -3460,11 +3460,7 @@
    "subdivided-eval-verified"
   ],
   "stages_whose_classes_do_not_sum": [],
-  "stages_whose_report_differs_from_sources": [
-   "eva-glue-verified",
-   "specialized-plugins-verified",
-   "wp-gap-verified"
-  ],
+  "stages_whose_report_differs_from_sources": [],
   "stdlib_reals_and_compcert": 203,
   "stdlib_reals_only": 1310,
   "theorems_reported": 9303,
@@ -3575,7 +3571,6 @@
   "domain-product-verified",
   "engine-verified",
   "equality-verified",
-  "eva-glue-verified",
   "eval-transfer-verified",
   "fval-verified",
   "gauges-term-verified",
@@ -3592,11 +3587,9 @@
   "offsetmap-verified",
   "partitioning-verified",
   "rich-engine-verified",
-  "specialized-plugins-verified",
   "subdivided-eval-verified",
   "symbolic-locs-verified",
   "taint-verified",
-  "wp-gap-verified",
   "wp-qed-verified"
  ],
  "statements": {
@@ -3607,11 +3600,11 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Corollary": 35,
+   "Corollary": 13,
    "Example": 19,
    "Lemma": 7312,
    "Remark": 1,
-   "Theorem": 9281
+   "Theorem": 9303
   },
   "files": 530,
   "lines": 408634,

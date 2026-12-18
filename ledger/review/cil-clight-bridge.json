@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage": "cil-clight-bridge",
   "group": "S3",
-  "digest_sha256": "ebed4c2d528781457055ee183a3ebdd538c98bcd0004ced362f73eb7461d2672",
+  "digest_sha256": "a21dd5ab751fb423fce62cd41ff193d8e0d892f54c7941bcdf5e3536890c6aca",
   "reviewer_note": "Read the Rocq files, glue, tests, verify.sh, README.md and TCB_AUDIT.md of cil-clight-bridge, and the upstream cil_types.ml, cil.ml and cabs2cil.ml at 9cc2d113 through git show; I did not see the first writer's reasoning and ran no Rocq, Docker or pipeline.",
   "claims": [
     {
@@ -736,7 +736,7 @@
     {
       "id": "C119",
       "verdict": "upheld",
-      "note": "CertifiedEvaLowerStmtSound.v:1362; CertifiedEvaLower.v:764-782 give VErr for every KSCall when both lists are empty. The glue lowers with its OCaml lower_stmt (cil_clight_validator.ml:1085, 1976), treats putchar as CIExternPure (1165-1166) and calls api_check_cfg_fixpoint_rel (2009); a search of fc_certc/ finds no api_lower_clight_function; verify.sh:734-740 and tests/test_cil_clight_bridge.py:144 as stated. See F4.",
+      "note": "CertifiedEvaLowerStmtSound.v:1361-1371 requires lc_pure_externs = nil and lc_verified_callees = nil; CertifiedEvaLower.v:768-786 returns VErr for every KSCall when both lists are empty. The glue now calls api_collect_addr_taken_stmt (cil_clight_validator.ml:1830) and api_lower_clight_function (1849) with putchar in pure_extern_ids (1839-1843) and verified_callee_ids (1844), prepends OCaml CIAlloc prologue nodes (1876-1928), and calls api_check_cfg_fixpoint_rel (1958); stage.toml:438-446 exercises api_lower_clight_function in the OCaml smoke test and tests/test_cil_clight_bridge.py:171 checks its .mli signature. See F4.",
       "evidence": []
     },
     {
@@ -748,7 +748,7 @@
     {
       "id": "C121",
       "verdict": "upheld",
-      "note": "Extract.v:367-387, 404-405 and 426-428 hold the directives named; zarith_shim.ml:50-55 realize z_fdiv and z_fmod as floor division and modulo, returning 0 and the dividend for a zero divisor. verify.sh:286-303 collects names matching Theorem at line start in every Rocq file but Extract.v and requires one Print Assumptions per Theorem; Lemmas are not collected; 305-314 allow four axioms and two CompCert parameters.",
+      "note": "Extract.v:549-569, 586-587 and 608-610 hold the directives named; zarith_shim.ml:50-55 realize z_fdiv and z_fmod as floor division and modulo, returning 0 and the dividend for a zero divisor. stage.toml:80-94 and tools/verify/assumptions.py:93-132 collect Theorem declarations (include_corollary = false, audit_all_statements = false) in every Rocq file but Extract.v and require one Print Assumptions per Theorem; Lemmas are not collected; allowed_reals_axioms and upstream_compcert_parameters allow four axioms and two CompCert parameters.",
       "evidence": []
     }
   ],
@@ -824,17 +824,15 @@
     {
       "id": "F4",
       "kind": "limitation",
-      "summary": "lower_and_check_clight_safety is about the Rocq lowering lower_clight_function with no verified callees and no pure externs, under which every call fails to lower and no CIAlloc node is emitted. The glue builds the CFGs it checks with its own OCaml lower_stmt and address-taken collector, treats putchar as a pure extern, and never calls api_lower_clight_function, so that theorem does not cover the CFGs the glue checks. The stage records the OCaml lowering as part of its trusted base.",
+      "summary": "lower_and_check_clight_safety is about the Rocq lowering lower_clight_function with no verified callees and no pure externs (under which every call fails to lower) and no CIAlloc prologue nodes. Although the glue now calls api_lower_clight_function and api_collect_addr_taken_stmt directly, it passes putchar in pure_extern_ids and verified_callee_ids and prepends OCaml CIAlloc prologue nodes before calling api_check_cfg_fixpoint_rel, so that theorem still does not cover functions with calls or stack-local CIAlloc prologues. The stage records the CIAlloc prologue and CICall boundaries in its TCB audit.",
       "evidence": [
-        "cil-clight-bridge/rocq/CertifiedEvaLowerStmtSound.v:1357-1367",
-        "cil-clight-bridge/rocq/CertifiedEvaLower.v:764-795",
-        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1085",
-        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1165-1168",
-        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1623",
-        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1976",
-        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:2009",
-        "cil-clight-bridge/TCB_AUDIT.md:23",
-        "cil-clight-bridge/TCB_AUDIT.md:62"
+        "cil-clight-bridge/rocq/CertifiedEvaLowerStmtSound.v:1361-1371",
+        "cil-clight-bridge/rocq/CertifiedEvaLower.v:768-795",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1825-1855",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1876-1928",
+        "cil-clight-bridge/fc_certc/cil_clight_validator.ml:1958",
+        "cil-clight-bridge/TCB_AUDIT.md:25",
+        "cil-clight-bridge/TCB_AUDIT.md:66"
       ],
       "claims": [
         "C91",

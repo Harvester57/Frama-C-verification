@@ -2234,7 +2234,7 @@
    "formula": "stages with at least one file whose reported Theorem or Lemma count is not the scanner's",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 3
+   "value": 0
   },
   "audit.reports_listing_allowed_axioms": {
    "formula": "reports with an `allowed_stdlib_reals_axioms` list",
@@ -2589,7 +2589,7 @@
    "kind": "computed",
    "source": "eva-glue-verified/**/*.v, eva-glue-verified/rocq/rocq_report.json and eva-glue-verified/rocq/*shim*",
    "value": {
-    "files_differing": 2,
+    "files_differing": 0,
     "shim_lines": "121"
    }
   },
@@ -2832,7 +2832,7 @@
    "kind": "computed",
    "source": "specialized-plugins-verified/**/*.v, specialized-plugins-verified/rocq/rocq_report.json and specialized-plugins-verified/rocq/*shim*",
    "value": {
-    "files_differing": 6,
+    "files_differing": 0,
     "shim_lines": "121"
    }
   },
@@ -2886,7 +2886,7 @@
    "kind": "computed",
    "source": "wp-gap-verified/**/*.v, wp-gap-verified/rocq/rocq_report.json and wp-gap-verified/rocq/*shim*",
    "value": {
-    "files_differing": 1,
+    "files_differing": 0,
     "shim_lines": "121"
    }
   },
@@ -4204,9 +4204,9 @@
     "dropin_layers": 1,
     "lemmas": 60,
     "number": 36,
-    "other_kinds": 2,
+    "other_kinds": 0,
     "roots": 54,
-    "theorems": 93,
+    "theorems": 95,
     "upstream_models": 6
    }
   },
@@ -4609,9 +4609,9 @@
     "dropin_layers": 1,
     "lemmas": 204,
     "number": 46,
-    "other_kinds": 19,
+    "other_kinds": 0,
     "roots": 116,
-    "theorems": 193,
+    "theorems": 212,
     "upstream_models": 52
    }
   },
@@ -4699,9 +4699,9 @@
     "dropin_layers": 2,
     "lemmas": 167,
     "number": 49,
-    "other_kinds": 1,
+    "other_kinds": 0,
     "roots": 48,
-    "theorems": 172,
+    "theorems": 173,
     "upstream_models": 15
    }
   },
@@ -6948,13 +6948,7 @@
    "formula": "`fork_checkout.commit`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "abe52aae3d"
-  },
-  "liveness.coverage.fork_tracked_changes": {
-   "formula": "`fork_checkout.tracked_changes`",
-   "kind": "relayed",
-   "source": "ledger/live_coverage.json",
-   "value": 0
+   "value": "fc5438d974"
   },
   "liveness.coverage.frama_c": {
    "formula": "`frama_c` field",
@@ -6966,13 +6960,13 @@
    "formula": "top-level functions they declare",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 12533
+   "value": 12661
   },
   "liveness.coverage.functions_not_instrumented": {
    "formula": "functions of a directory no run instrumented",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 813
+   "value": 941
   },
   "liveness.coverage.image": {
    "formula": "first digits of `image`",
@@ -6984,7 +6978,7 @@
    "formula": "first 12 digits of `manifest_digest`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "2a9dd8cd4891"
+   "value": "53c6831a5257"
   },
   "liveness.coverage.modules": {
    "formula": "extracted interfaces listed by the manifest of the fork",
@@ -7002,7 +6996,7 @@
    "formula": "functions whose raw call counts differ between the two runs",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 60
+   "value": 57
   },
   "liveness.coverage.second_run.functions_compared": {
    "formula": "functions compared between the two runs",
@@ -7063,6 +7057,12 @@
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
    "value": 1344
+  },
+  "liveness.fork_commit": {
+   "formula": "`fork_checkout.commit`",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": "fc5438d974"
   },
   "liveness.reason.C.absent": {
    "formula": "operations of the stages of which the fork holds no module",
@@ -9376,7 +9376,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-16"
+   "value": "2026-12-18"
   },
   "scope.eva-glue-verified.rocq/EvaAlarmset.v.t": {
    "formula": "constructors of the declaration `t`",
@@ -11482,7 +11482,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-16"
+   "value": "2026-12-18"
   },
   "scope.specialized-plugins-verified.rocq/SpAorai.v.aorai_automaton": {
    "formula": "fields of the declaration `aorai_automaton`",
@@ -11980,7 +11980,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-17"
+   "value": "2026-12-18"
   },
   "scope.wp-gap-verified.rocq/WgSequent.v.iterm": {
    "formula": "constructors of the declaration `iterm`",
@@ -12350,15 +12350,6 @@
     "theorems": 323
    }
   },
-  "self_report.computed.eva-glue-verified": {
-   "formula": "extraction roots and statements introduced by `Theorem`",
-   "kind": "computed",
-   "source": "eva-glue-verified/rocq/Extract.v and eva-glue-verified/**/*.v",
-   "value": {
-    "roots": 54,
-    "theorems": 93
-   }
-  },
   "self_report.computed.eval-transfer-verified": {
    "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
@@ -12503,15 +12494,6 @@
     "theorems": 104
    }
   },
-  "self_report.computed.specialized-plugins-verified": {
-   "formula": "extraction roots and statements introduced by `Theorem`",
-   "kind": "computed",
-   "source": "specialized-plugins-verified/rocq/Extract.v and specialized-plugins-verified/**/*.v",
-   "value": {
-    "roots": 116,
-    "theorems": 193
-   }
-  },
   "self_report.computed.subdivided-eval-verified": {
    "formula": "extraction roots and statements introduced by `Theorem`",
    "kind": "computed",
@@ -12537,15 +12519,6 @@
    "value": {
     "roots": 42,
     "theorems": 296
-   }
-  },
-  "self_report.computed.wp-gap-verified": {
-   "formula": "extraction roots and statements introduced by `Theorem`",
-   "kind": "computed",
-   "source": "wp-gap-verified/rocq/Extract.v and wp-gap-verified/**/*.v",
-   "value": {
-    "roots": 48,
-    "theorems": 172
    }
   },
   "self_report.computed.wp-qed-verified": {
@@ -12633,15 +12606,6 @@
    "value": {
     "operations": 145,
     "theorems": 323
-   }
-  },
-  "self_report.relayed.eva-glue-verified": {
-   "formula": "fields `exported_operations_count` and `theorem_count`",
-   "kind": "relayed",
-   "source": "eva-glue-verified/rocq/rocq_report.json",
-   "value": {
-    "operations": 54,
-    "theorems": 95
    }
   },
   "self_report.relayed.eval-transfer-verified": {
@@ -12788,15 +12752,6 @@
     "theorems": 104
    }
   },
-  "self_report.relayed.specialized-plugins-verified": {
-   "formula": "fields `exported_operations_count` and `theorem_count`",
-   "kind": "relayed",
-   "source": "specialized-plugins-verified/rocq/rocq_report.json",
-   "value": {
-    "operations": 116,
-    "theorems": 212
-   }
-  },
   "self_report.relayed.subdivided-eval-verified": {
    "formula": "fields `exported_operations_count` and `theorem_count`",
    "kind": "relayed",
@@ -12824,15 +12779,6 @@
     "theorems": 296
    }
   },
-  "self_report.relayed.wp-gap-verified": {
-   "formula": "fields `exported_operations_count` and `theorem_count`",
-   "kind": "relayed",
-   "source": "wp-gap-verified/rocq/rocq_report.json",
-   "value": {
-    "operations": 48,
-    "theorems": 173
-   }
-  },
   "self_report.relayed.wp-qed-verified": {
    "formula": "fields `exported_operations_count` and `theorem_count`",
    "kind": "relayed",
@@ -12846,7 +12792,7 @@
    "formula": "stages whose report states an operation or Theorem count other than the computed one, or states no operation count",
    "kind": "computed",
    "source": "ledger/stages/*.json",
-   "value": 31
+   "value": 28
   },
   "self_report.stages_stating_operations": {
    "formula": "reports with an `exported_operations_count` field",
@@ -13061,7 +13007,7 @@
    "value": {
     "classes": "3 / 0 / 0 / 41",
     "ops": "54 (6)",
-    "statements": "93 + 60 + 2"
+    "statements": "95 + 60"
    }
   },
   "stage.eva-infra-verified": {
@@ -13331,7 +13277,7 @@
    "value": {
     "classes": "1 / 0 / 10 / 53",
     "ops": "116 (52)",
-    "statements": "193 + 204 + 19"
+    "statements": "212 + 204"
    }
   },
   "stage.subdivided-eval-verified": {
@@ -13391,7 +13337,7 @@
    "value": {
     "classes": "2 / 0 / 2 / 28",
     "ops": "48 (15)",
-    "statements": "172 + 167 + 1"
+    "statements": "173 + 167"
    }
   },
   "stage.wp-qed-verified": {
@@ -13482,13 +13428,13 @@
    "formula": "total minus Theorems and Lemmas",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 55
+   "value": 33
   },
   "statements.theorems": {
    "formula": "statements introduced by `Theorem`",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 9281
+   "value": 9303
   },
   "statements.total": {
    "formula": "Theorem, Lemma, Corollary, Fact, Remark, Proposition and Example statements with a terminated proof",
@@ -13516,7 +13462,7 @@
    "recorded": "counted"
   },
   "*-verified/**/*.md": {
-   "figures": 9226,
+   "figures": 9227,
    "files": 116,
    "flagged_wording": {
     "100%": 64,

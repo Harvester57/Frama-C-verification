@@ -134,7 +134,7 @@ Proof.
   intros r v1 v2. unfold loop_not_cond. apply eval_rel_neg.
 Qed.
 
-Corollary loop_not_cond_upstream_unsound :
+Theorem loop_not_cond_upstream_unsound :
   eval_rel (loop_not_cond_upstream RLt) 10 10 = false /\
   negb (eval_rel RLt 10 10) = true /\
   eval_rel (loop_not_cond RLt) 10 10 = true /\
@@ -341,7 +341,7 @@ Proof.
       apply wrap_int_id. eapply affine_interval_bounds; eauto; lia.
 Qed.
 
-Corollary loop_store_and_wrap_upstream_unsound :
+Theorem loop_store_and_wrap_upstream_unsound :
   let vi_local := mkVarInfo 1 false false false in
   let vi_glob  := mkVarInfo 2 false true false in
   let vi_vol   := mkVarInfo 3 false false true in
@@ -613,7 +613,7 @@ Proof.
     specialize (Hexec n_nat Hlt). congruence.
 Qed.
 
-Corollary verified_loop_bound_diverges_none :
+Theorem verified_loop_bound_diverges_none :
   forall L,
     (forall k, loop_execs_at_least L k) ->
     loop_bound_compute L = None.
@@ -625,7 +625,7 @@ Proof.
   lia.
 Qed.
 
-Corollary loop_bound_upstream_unsound :
+Theorem loop_bound_upstream_unsound :
   (* LOOP-4: descending loop i = 10; i + 5 > 0; i-- takes 15 iters, upstream gives 5 *)
   let L_desc := mkLoopSpec W32 true None 10 (-1) 5 0 RGt false true in
   (* LOOP-5: i = 1; i != 10; i += 2 diverges mod 2^32, upstream -eva gives 5 *)
@@ -823,7 +823,7 @@ Proof.
     rewrite Hp2, IH3. reflexivity.
 Qed.
 
-Corollary region_compile_preds_upstream_diverges :
+Theorem region_compile_preds_upstream_diverges :
   let tset := [0; 1] in
   let no_be := fun (_ _ : Z) => false in
   (forall fuel,
