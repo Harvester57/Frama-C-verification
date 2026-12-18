@@ -745,6 +745,69 @@ def test_glue_hardening_static_hygiene() -> None:
         assert req_id in reg_ids, f"Adversarial case {req_id!r} not registered in run_showcase.py"
 
 
+def test_tier_c_adversarial_fixtures_and_registration() -> None:
+    adv_dir = SHOWCASE_DIR / "adversarial"
+    tier_c_fixtures = (
+        "bridge_30_float_1ulp_tamper/valid.c",
+        "bridge_30_float_1ulp_tamper/float_1ulp_tamper.light.c",
+        "bridge_31_vol_struct_field_drop/valid.c",
+        "bridge_31_vol_struct_field_drop/vol_struct_field_drop.light.c",
+        "bridge_32_referenced_extra_static_fn/valid.c",
+        "bridge_32_referenced_extra_static_fn/referenced_extra_static_fn.light.c",
+        "bridge_33_clight_temp_inline_aliased_write/valid.c",
+        "bridge_33_clight_temp_inline_aliased_write/temp_inline_aliased_write.light.c",
+        "bridge_34_vol_lval_strip_nonbool_ne0/valid.c",
+        "bridge_34_vol_lval_strip_nonbool_ne0/nonbool_ne0_strip.light.c",
+        "bridge_35_dead_if_with_deref_or_div/valid.c",
+        "bridge_35_dead_if_with_deref_or_div/dead_if_deref.light.c",
+        "bridge_36_nonconst_void_cast_stmt/valid.c",
+        "bridge_36_nonconst_void_cast_stmt/nonconst_void_cast.light.c",
+        "bridge_37_dual_volatile_unseq.c",
+        "bridge_38_variadic_fail_closed.c",
+        "bridge_39_dead_after_break_loop/valid.c",
+        "bridge_39_dead_after_break_loop/dead_after_break_loop.light.c",
+    )
+    for rel_fixture in tier_c_fixtures:
+        fpath = adv_dir / rel_fixture
+        assert fpath.is_file(), f"Missing Tier C adversarial fixture: {rel_fixture}"
+        raw = fpath.read_bytes()
+        assert len(raw) > 0, f"Empty Tier C adversarial fixture: {rel_fixture}"
+        assert b"\r\n" not in raw, f"CRLF line ending in Tier C adversarial fixture: {rel_fixture}"
+
+    run_sh = SHOWCASE_DIR / "run_showcase.sh"
+    assert run_sh.is_file()
+    assert "run_showcase.py" in run_sh.read_text(encoding="utf-8")
+
+    showcase_mod = _load_py_module("run_showcase_tier_c_mod", SHOWCASE_DIR / "run_showcase.py")
+    adv_cases: list[dict[str, Any]] = showcase_mod.ADVERSARIAL_CASES
+    assert len(adv_cases) == 57
+    case_map = {str(c["id"]): c for c in adv_cases}
+    expected_tier_c: dict[str, str] = {
+        "bridge_30_float_1ulp_tamper": "GlobalInitMismatch",
+        "bridge_31_vol_struct_field_drop": "VolatileMismatch",
+        "bridge_32_referenced_extra_static_fn": "ControlFlowMismatch",
+        "bridge_33_clight_temp_inline_aliased_write": "ControlFlowMismatch",
+        "bridge_34_vol_lval_strip_nonbool_ne0": "TypeOrSignednessMismatch",
+        "bridge_35_dead_if_with_deref_or_div": "ControlFlowMismatch",
+        "bridge_36_nonconst_void_cast_stmt": "ParseClightError",
+        "bridge_37_dual_volatile_unseq": "EvalOrderSideEffectHazard",
+        "bridge_38_variadic_fail_closed": "ParseClightError",
+        "bridge_39_dead_after_break_loop": "ControlFlowMismatch",
+    }
+    for cid, exp_diag in expected_tier_c.items():
+        assert cid in case_map, f"Tier C adversarial case {cid!r} not registered in run_showcase.py"
+        entry = case_map[cid]
+        assert entry["category"] == "bridge_gate"
+        assert entry["expected_gate"] == "bridge_gate"
+        assert entry["expected_diagnostic"] == exp_diag
+        for src in entry["sources"]:
+            assert (SHOWCASE_DIR / str(src)).is_file(), f"Missing source {src!r} for {cid}"
+        if "clight_fixture" in entry:
+            assert (SHOWCASE_DIR / str(entry["clight_fixture"])).is_file(), (
+                f"Missing clight_fixture {entry['clight_fixture']!r} for {cid}"
+            )
+
+
 def test_fc_certc_glue_error_classification(tmp_path: pathlib.Path) -> None:
     fc_mod = _load_py_module("fc_certc_mod", FC_CERTC_DIR / "fc_certc.py")
 
