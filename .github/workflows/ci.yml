@@ -70,7 +70,7 @@ jobs:
       # not gated.
       - name: Ruff
         run: |
-          paths="tools/ledger tools/specreview *-verified/tests dropin-integration/tests cil-clight-bridge/tests wp-why3-proofcheck/tests realworld-benchmark/tests aes128-case-study/tests"
+          paths="tools/ledger tools/specreview *-verified/tests dropin-integration/tests cil-clight-bridge/tests wp-why3-proofcheck/tests realworld-benchmark/tests"
           python -m ruff check $paths
           python -m ruff format --check $paths
       # The test directories have 10 import-not-found errors at the baseline tag and are not gated.

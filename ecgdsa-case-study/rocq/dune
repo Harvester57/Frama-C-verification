@@ -1,4 +1,0 @@
-(rocq.theory
- (name BP256Verified)
- (theories Stdlib Flocq compcert)
- (flags :standard -w +deprecated,-deprecated-transitive-library-file))

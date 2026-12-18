@@ -38,7 +38,7 @@ Rather than running every Tier 1 tactic script and every Tier 2 proof-producing 
 ## 3. Four-Stage Architecture (Grounded in `wp-why3-proofcheck`)
 
 ### 3.1 Stage 1: Exact Cost-Aware Differential Labeling
-- **Corpus:** Combine the 19 positive benchmarks in `wp-why3-proofcheck/bench/positive/`, the verified cryptographic VCs from [`../aes128-case-study/README.md`](../aes128-case-study/README.md) and [`../p384-case-study/README.md`](../p384-case-study/README.md), and external stress benchmarks via [`../wp-why3-proofcheck/smt_cert/external_stress.py`](../wp-why3-proofcheck/smt_cert/external_stress.py) (`verker`, `svcomp`, run strictly offline inside `framac-certc:local`).
+- **Corpus:** Combine the 19 positive benchmarks in `wp-why3-proofcheck/bench/positive/`, the verified cryptographic VCs from [`aes128-case-study`](https://github.com/Harvester57/Frama-C-case-studies/blob/main/aes128-case-study/README.md) and [`p384-case-study`](https://github.com/Harvester57/Frama-C-case-studies/blob/main/p384-case-study/README.md) (in [Harvester57/Frama-C-case-studies](https://github.com/Harvester57/Frama-C-case-studies)), and external stress benchmarks via [`../wp-why3-proofcheck/smt_cert/external_stress.py`](../wp-why3-proofcheck/smt_cert/external_stress.py) (`verker`, `svcomp`, run strictly offline inside `framac-certc:local`).
 - **Label record per VC `v` and strategy `s`:**
   - `certified: bool` (must pass full Rocq kernel / `smt_proof_checker.py` validation — unverified `unsat` without a valid proof certificate is labeled `False`),
   - `tier: 1 | 2` (Tier 1 Rocq preferred over Tier 2 SMT on ties to minimize trust assumptions),

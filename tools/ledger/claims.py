@@ -137,12 +137,6 @@ SURFACES: tuple[tuple[str, str, str], ...] = (
         "the root README relays named fields of one committed report; the triage of property flips in these documents "
         "is written by hand",
     ),
-    (
-        "*-case-study/**/*.md",
-        "counted",
-        "the root README relays named fields of a case study's committed reports once they are registered; the case "
-        "study's own documents are not recomputed",
-    ),
 )
 
 # Markdown that is not a claims surface, with the reason.

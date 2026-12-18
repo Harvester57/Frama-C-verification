@@ -42,26 +42,6 @@ STANDALONE_SCRIPTS: dict[str, str] = {
         "Wrapper invoking two Why3-realization sub-harnesses (realizations_int_mem and "
         "realizations_float_math) and merging their sub-reports into a Why3-obligation report."
     ),
-    "aes128-case-study/rocq/verify.sh": (
-        "Standalone 3-step proof-only case study (no OCaml extraction or shims; runs Audit.v "
-        "via rocq compile and writes ../reports/rocq_report.json)."
-    ),
-    "p384-case-study/rocq/verify.sh": (
-        "Standalone 3-step proof-only case study (no OCaml extraction or shims; runs Audit.v "
-        "via rocq compile and writes ../reports/rocq_report.json)."
-    ),
-    "sha3-kdf-case-study/rocq/verify.sh": (
-        "Standalone proof-only case study (no OCaml extraction or shims; runs Audit.v "
-        "via rocq compile and writes ../reports/rocq_report.json)."
-    ),
-    "mlkem1024-case-study/rocq/verify.sh": (
-        "Standalone proof-only case study composing Sha3KdfVerified (no OCaml extraction or shims; "
-        "runs Audit.v via rocq compile and writes ../reports/rocq_report.json)."
-    ),
-    "ecgdsa-case-study/rocq/verify.sh": (
-        "Standalone proof-only case study (no OCaml extraction or shims; runs Audit.v "
-        "via rocq compile and writes ../reports/rocq_report.json)."
-    ),
 }
 
 _THEORY_NAME_RE = re.compile(r"\(name\s+(\w+)\)")

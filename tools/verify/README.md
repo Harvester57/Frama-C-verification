@@ -47,9 +47,9 @@ Every other key (order, type, and value) and every extracted `.ml`/`.mli` file m
 
 ## Standalone Scripts (Intentionally Not Folded)
 
-55 `verify.sh` scripts exist across the repository. 50 of them (49 registered `*-verified` stages plus
+54 `verify.sh` scripts exist across the repository. 51 of them (50 registered `*-verified` stages plus
 `cil-clight-bridge`) share the 6-gate Rocq extraction pipeline and have a `<stage>/rocq/stage.toml`.
-The remaining 5 scripts are intentionally kept standalone:
+The remaining 3 scripts are intentionally kept standalone:
 
 1. `hptmap-verified/verify.sh` (registered stage 47): host-side two-container orchestrator driving both
    `hptmap-rocq:local` (with `diff/hc_hptmap.{ml,mli}`) and `framac-dropin-src:local` (differential harness
@@ -60,7 +60,7 @@ The remaining 5 scripts are intentionally kept standalone:
 3. `wp-why3-proofcheck/rocq/verify.sh`: wrapper invoking two Why3 realization sub-harnesses
    (`realizations_int_mem/verify_int_mem.sh` and `realizations_float_math/verify_float_math.sh`) and
    merging their sub-reports into a Why3-obligation report.
-4. `aes128-case-study/rocq/verify.sh`: standalone 3-step proof-only case study (no extraction or shims;
-   runs `Audit.v` via `rocq compile` and writes `../reports/rocq_report.json`).
-5. `p384-case-study/rocq/verify.sh`: standalone 3-step proof-only case study (no extraction or shims;
-   runs `Audit.v` via `rocq compile` and writes `../reports/rocq_report.json`).
+
+Standalone cryptographic case studies (`aes128-case-study`, `p384-case-study`, `sha3-kdf-case-study`,
+`mlkem1024-case-study`, `ecgdsa-case-study`) live in the companion repository
+[Harvester57/Frama-C-case-studies](https://github.com/Harvester57/Frama-C-case-studies).

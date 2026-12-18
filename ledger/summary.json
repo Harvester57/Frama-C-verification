@@ -71,29 +71,6 @@
   "snapshot_issues_cited_by_no_row": 0
  },
  "companions": {
-  "aes128-case-study": {
-   "aes128-case-study/reports/aes128_case_study_report.json": {
-    "pillars.compcert_cert.fc_certc_passed": 3,
-    "pillars.compcert_cert.fc_certc_total": 3,
-    "pillars.compcert_cert.kat_matrix_passed": 7,
-    "pillars.compcert_cert.kat_matrix_total": 7,
-    "pillars.mutants.kat_rejected_count": 7,
-    "pillars.mutants.mutants_total": 7,
-    "pillars.mutants.wp_rejected_count": 7,
-    "pillars.rocq.admitted_count": 0,
-    "pillars.rocq.theorems_audited": 34,
-    "pillars.wp_replay.goals_total_json": 726,
-    "pillars.wp_replay.goals_valid_json": 726,
-    "pillars.wp_replay.log_proved": 744,
-    "pillars.wp_replay.log_total": 744,
-    "status": "passed"
-   },
-   "aes128-case-study/reports/wp_upstream_cross_replay_report.json": {
-    "goals_total_json": 726,
-    "goals_valid_json": 726,
-    "status": "passed"
-   }
-  },
   "cil-clight-bridge": {
    "cil-clight-bridge/reports/certc_corpus_rate.json": {
     "certification_rate_pct": 7.0,
@@ -140,75 +117,6 @@
     "status": "passed"
    }
   },
-  "ecgdsa-case-study": {
-   "ecgdsa-case-study/reports/ecgdsa_case_study_report.json": {
-    "pillars.compcert_cert.fc_certc_passed": 3,
-    "pillars.compcert_cert.fc_certc_total": 3,
-    "pillars.compcert_cert.kat_matrix_passed": 7,
-    "pillars.compcert_cert.kat_matrix_total": 7,
-    "pillars.mutants.kat_rejected_count": 8,
-    "pillars.mutants.mutants_total": 8,
-    "pillars.mutants.wp_rejected_count": 8,
-    "pillars.rocq.admitted_count": 0,
-    "pillars.rocq.theorems_audited": 101,
-    "pillars.wp_replay.goals_total_json": 4939,
-    "pillars.wp_replay.goals_valid_json": 4939,
-    "pillars.wp_replay.log_proved": 4981,
-    "pillars.wp_replay.log_total": 4981,
-    "status": "passed"
-   },
-   "ecgdsa-case-study/reports/wp_upstream_cross_replay_report.json": {
-    "goals_total_json": 4939,
-    "goals_valid_json": 4939,
-    "status": "passed"
-   }
-  },
-  "mlkem1024-case-study": {
-   "mlkem1024-case-study/reports/mlkem1024_case_study_report.json": {
-    "pillars.compcert_cert.fc_certc_passed": 3,
-    "pillars.compcert_cert.fc_certc_total": 3,
-    "pillars.compcert_cert.kat_matrix_passed": 7,
-    "pillars.compcert_cert.kat_matrix_total": 7,
-    "pillars.mutants.kat_rejected_count": 8,
-    "pillars.mutants.mutants_total": 8,
-    "pillars.mutants.wp_rejected_count": 8,
-    "pillars.rocq.admitted_count": 0,
-    "pillars.rocq.theorems_audited": 44,
-    "pillars.wp_replay.goals_total_json": 1934,
-    "pillars.wp_replay.goals_valid_json": 1934,
-    "pillars.wp_replay.log_proved": 1984,
-    "pillars.wp_replay.log_total": 1984,
-    "status": "passed"
-   },
-   "mlkem1024-case-study/reports/wp_upstream_cross_replay_report.json": {
-    "goals_total_json": 1934,
-    "goals_valid_json": 1934,
-    "status": "passed"
-   }
-  },
-  "p384-case-study": {
-   "p384-case-study/reports/p384_case_study_report.json": {
-    "pillars.compcert_cert.fc_certc_passed": 3,
-    "pillars.compcert_cert.fc_certc_total": 3,
-    "pillars.compcert_cert.kat_matrix_passed": 7,
-    "pillars.compcert_cert.kat_matrix_total": 7,
-    "pillars.mutants.kat_rejected_count": 7,
-    "pillars.mutants.mutants_total": 7,
-    "pillars.mutants.wp_rejected_count": 7,
-    "pillars.rocq.admitted_count": 0,
-    "pillars.rocq.theorems_audited": 75,
-    "pillars.wp_replay.goals_total_json": 4624,
-    "pillars.wp_replay.goals_valid_json": 4624,
-    "pillars.wp_replay.log_proved": 4668,
-    "pillars.wp_replay.log_total": 4668,
-    "status": "passed"
-   },
-   "p384-case-study/reports/wp_upstream_cross_replay_report.json": {
-    "goals_total_json": 4624,
-    "goals_valid_json": 4624,
-    "status": "passed"
-   }
-  },
   "realworld-benchmark": {
    "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json": {
     "axis1_soundness.reverse_direction_pairs": 19,
@@ -233,29 +141,6 @@
     "metadata.paired_runs_count": 68,
     "metadata.skipped_runs_count": 8,
     "metadata.target_count": 19
-   }
-  },
-  "sha3-kdf-case-study": {
-   "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json": {
-    "pillars.compcert_cert.fc_certc_passed": 3,
-    "pillars.compcert_cert.fc_certc_total": 3,
-    "pillars.compcert_cert.kat_matrix_passed": 7,
-    "pillars.compcert_cert.kat_matrix_total": 7,
-    "pillars.mutants.kat_rejected_count": 8,
-    "pillars.mutants.mutants_total": 8,
-    "pillars.mutants.wp_rejected_count": 8,
-    "pillars.rocq.admitted_count": 0,
-    "pillars.rocq.theorems_audited": 53,
-    "pillars.wp_replay.goals_total_json": 1257,
-    "pillars.wp_replay.goals_valid_json": 1257,
-    "pillars.wp_replay.log_proved": 1295,
-    "pillars.wp_replay.log_total": 1295,
-    "status": "passed"
-   },
-   "sha3-kdf-case-study/reports/wp_upstream_cross_replay_report.json": {
-    "goals_total_json": 1257,
-    "goals_valid_json": 1257,
-    "status": "passed"
    }
   },
   "wp-why3-proofcheck": {
