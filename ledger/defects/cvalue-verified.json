@@ -18,8 +18,8 @@
    "executed_run": null,
    "id": "bug_cvalue_backward_binop_float",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 480,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -63,8 +63,15 @@
    "stage_script_calls": [],
    "title": "Cvalue_backward.backward_binop crashes with Assert_failure on type-punned Ival.Float res_value in Eq/Ne/Lt/Le (and PlusA/MinusA/Mod)",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -92,8 +99,8 @@
    "executed_run": null,
    "id": "bug_cvalue_cast_int_to_float_inverse_int",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 477,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -137,8 +144,15 @@
    "stage_script_calls": [],
    "title": "Cvalue.V.cast_int_to_float_inverse / Ival.cast_int_to_float_inverse crashes with Assert_failure on integer Ival.Set {5}",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -166,8 +180,8 @@
    "executed_run": null,
    "id": "bug_cvalue_cast_int_to_int_float",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 479,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -211,8 +225,15 @@
    "stage_script_calls": [],
    "title": "Cvalue.V.cast_int_to_int ~size:8 ~signed:false crashes with Assert_failure on an Ival.Float ({1.0})",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -287,7 +308,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -319,8 +342,8 @@
    "executed_run": null,
    "id": "bug_cvalue_forward_binop_int_float",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 478,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -364,8 +387,15 @@
    "stage_script_calls": [],
    "title": "Cvalue_forward.forward_binop_int crashes with Assert_failure on type-punned Ival.Float ({1.0}) in PlusA/MinusA/Div",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -393,8 +423,8 @@
    "executed_run": null,
    "id": "bug_cvalue_merge_distinct_bits_float",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 478,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -438,8 +468,15 @@
    "stage_script_calls": [],
    "title": "Cvalue.V.merge_distinct_bits crashes with Assert_failure when merging an Ival.Float ({1.0}) with an integer",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -467,8 +504,8 @@
    "executed_run": null,
    "id": "bug_int_val_forward_comp",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 476,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -512,8 +549,15 @@
    "stage_script_calls": [],
    "title": "Int_val.forward_comp checks intersects i2 i2 instead of intersects i1 i2, returning Unknown for Req/Rneq on disjoint congruences [0..20],0%2 and [1..21],1%2",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -588,7 +632,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],

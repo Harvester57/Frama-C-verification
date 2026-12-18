@@ -362,8 +362,10 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
+     "soundness",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"

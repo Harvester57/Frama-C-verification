@@ -18,8 +18,8 @@
    "executed_run": null,
    "id": "bug_base_offset_for_validity_bitfield_false",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 483,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -63,8 +63,15 @@
    "stage_script_calls": [],
    "title": "Locations.valid_part ~bitfield:false on a base of validity Known(1,6) with a 1-bit read: the byte-aligned valid offset set is empty, and reducing [1..6] to a multiple of 8 trips an assertion in Int_val. Witness: base dh_k16 = Base.register_memory_var with validity Known(1,6); Locations.valid_part Re",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -139,7 +146,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -218,7 +227,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -250,8 +261,8 @@
    "executed_run": null,
    "id": "bug_lmap_bitwise_bottom_top_zone",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 485,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -295,8 +306,15 @@
    "stage_script_calls": [],
    "title": "Lmap_bitwise.find on the Bottom state with a Top zone returns V.top instead of Bottom, and add_binding on Bottom with a Top zone returns Top: an unreachable state becomes reachable. Witness: Make_bitwise(bool, default false, default_is_bottom true): find bottom Memory_zone.top; add_binding ~exact:fa",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -371,7 +389,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -450,7 +470,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -529,7 +551,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -608,7 +632,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -640,8 +666,8 @@
    "executed_run": null,
    "id": "bug_lmap_write_empty_base",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 486,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -685,8 +711,15 @@
    "stage_script_calls": [],
    "title": "Writing 8 bits into a base of validity Empty (size 0) has no valid target: the result must be Bottom. Witness: base dh_empty = Base.register_memory_var with validity Empty; on a reachable state binding every valid base, add_binding ~exact:true value 5 at dh_empty bit offset 0, size 8",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -761,7 +794,9 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -793,8 +828,8 @@
    "executed_run": null,
    "id": "bug_memory_zone_of_bases_extra_bit",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 484,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -838,8 +873,15 @@
    "stage_script_calls": [],
    "title": "Memory_zone.of_bases binds Int_Intervals.inject_bounds 0 size (inclusive): one bit past the end of every base. Witness: Memory_zone.of_bases {g32} (g32 = global char[4], 32 bits): expected bits [0..31]",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,

@@ -1531,7 +1531,7 @@ note = 'The annotation under test, \exists integer i; 0 <= i < size && i == 100 
 
 # BEGIN GENERATED: row cases (tools/ledger/row_cases.py; do not edit by hand)
 #
-# 401 cases. Regenerate with `python tools/ledger/row_cases.py`.
+# 404 cases. Regenerate with `python tools/ledger/row_cases.py`.
 
 [[case]]
 id = "row-4-fval-bug_fval_backward_cast"
@@ -13114,5 +13114,77 @@ file = "eg10_ctrl_dec_float.c"
 defines = []
 flags = []
 checks = [{ expect = 1, kind = "exit_eq" }]
+
+[[case]]
+id = "row-482-octagons-bug_octagon_eval_ne_missing"
+issue = 482
+row = "octagons-verified:bug_octagon_eval_ne_missing"
+generated = "row"
+rule = "run-violates"
+dir = "octagons-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-eva", "-eva-domains", "octagon", "repro_eval_ne_missing.c"]
+cwd = ""
+files = ["repro_eval_ne_missing.c"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "check got status unknown." }, { kind = "contains", text = "ne IN {0; 1}" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-eva", "-eva-domains", "octagon", "ctl_eval_eq.c"]
+cwd = ""
+files = ["ctl_eval_eq.c"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "eq IN {0}" }, { kind = "contains", text = "Assertions 1 valid 0 unknown 0 invalid 1 total" }]
+
+[[case]]
+id = "row-489-multidim-glue-bug_multidim_partition_empty_crash"
+issue = 489
+row = "multidim-glue-verified:bug_multidim_partition_empty_crash"
+generated = "row"
+rule = "run-violates"
+dir = "multidim-glue-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-eva", "-eva-domains", "multidim", "partition_empty_crash.c"]
+cwd = ""
+files = ["partition_empty_crash.c"]
+checks = [{ expect = 125, kind = "exit_eq" }, { kind = "contains", text = "segmentation.ml" }, { kind = "contains", text = "Assertion failed" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-eva", "partition_empty_crash.c"]
+cwd = ""
+files = ["partition_empty_crash.c"]
+checks = [{ expect = 0, kind = "exit_eq" }, { kind = "contains", text = "Frama_C_show_each_end: {1}" }]
+
+[[case]]
+id = "row-489-multidim-bug_multidim_partition_empty_crash"
+issue = 489
+row = "multidim-verified:bug_multidim_partition_empty_crash"
+generated = "row"
+rule = "run-violates"
+dir = "multidim-verified/diff/live"
+
+[[case.runs]]
+role = "reproducer"
+argv = ["-no-unicode", "-eva", "-eva-no-show-progress", "-eva-msg-key=-initial-state,-final-states", "-eva-domains", "multidim", "-eva-msg-key", "d-multidim", "partition_empty_crash.c"]
+cwd = ""
+files = ["partition_empty_crash.c"]
+checks = [{ kind = "exit_nonzero" }, { kind = "contains", text = "Unexpected error" }, { kind = "contains", text = "segmentation.ml" }, { kind = "contains", text = "Assertion failed" }]
+
+[[case.runs]]
+role = "control"
+argv = ["-no-unicode", "-eva", "-eva-no-show-progress", "-eva-msg-key=-initial-state,-final-states", "-eva-msg-key", "d-multidim", "partition_empty_crash.c"]
+cwd = ""
+files = ["partition_empty_crash.c"]
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "Frama_C_show_each_end: {1}" }]
+
+[[case.execs]]
+file = "partition_empty_crash.c"
+defines = []
+flags = []
+checks = [{ kind = "exit_zero" }, { kind = "contains", text = "end reached" }]
 
 # END GENERATED: row cases

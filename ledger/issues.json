@@ -43,7 +43,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -203,8 +204,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -238,8 +241,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -273,8 +278,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -308,7 +315,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -338,8 +346,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -373,8 +383,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -445,7 +457,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -580,8 +593,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -615,8 +630,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -650,8 +667,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -685,8 +704,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -767,7 +788,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -1130,7 +1153,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -1522,7 +1547,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -1829,7 +1856,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-filed"
    ],
@@ -1854,7 +1882,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -2167,7 +2197,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -2559,7 +2591,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -2954,8 +2988,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -3282,7 +3318,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -3698,7 +3735,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -4101,8 +4140,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -4317,8 +4358,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-filed"
    ],
    "impacts": [
@@ -4482,8 +4525,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -8117,8 +8162,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -10388,7 +10435,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -10826,7 +10873,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -10863,7 +10910,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -10900,7 +10947,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -10937,7 +10984,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -11062,7 +11109,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -11130,7 +11177,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -11198,7 +11245,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -11265,7 +11312,7 @@
     "evidence:cli",
     "reach:default",
     "unconfirmed",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [],
    "labels": [
@@ -11355,7 +11402,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -11603,7 +11653,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -11633,7 +11685,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -11663,7 +11717,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -11693,7 +11749,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -11728,6 +11786,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -12513,7 +12573,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -12667,6 +12729,182 @@
    "state": "OPEN",
    "theorems": []
   },
+  "474": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "fval-verified:bug_fval_backward_add",
+    "fval-verified:bug_fval_backward_sub"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "475": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-filed"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "offsetmap-verified:bug_paste_slice_bottom"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "476": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "cvalue-verified:bug_int_val_forward_comp"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "477": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "cvalue-verified:bug_cvalue_cast_int_to_float_inverse_int"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "478": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "cvalue-verified:bug_cvalue_forward_binop_int_float",
+    "cvalue-verified:bug_cvalue_merge_distinct_bits_float"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "479": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "cvalue-verified:bug_cvalue_cast_int_to_int_float"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
   "48": {
    "cases": [
     "row-48-taint-bug_taint_slevel_one_sided_branch_drops_taint"
@@ -12704,6 +12942,271 @@
    "state": "OPEN",
    "theorems": []
   },
+  "480": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "cvalue-verified:bug_cvalue_backward_binop_float"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "481": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": null,
+   "github_labels": [
+    "bug",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [],
+   "labels": [],
+   "reach": null,
+   "rows": [],
+   "soundness": false,
+   "source": null,
+   "state": "OPEN",
+   "theorems": []
+  },
+  "482": {
+   "cases": [
+    "row-482-octagons-bug_octagon_eval_ne_missing"
+   ],
+   "confirmed": false,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
+   "github_labels": [
+    "bug",
+    "evidence:cli",
+    "reach:non-default",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [],
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "octagons-verified:bug_octagon_eval_ne_missing"
+   ],
+   "shown_by": [],
+   "soundness": false,
+   "source": "case",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "483": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "model-verified:bug_base_offset_for_validity_bitfield_false"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "484": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "model-verified:bug_memory_zone_of_bases_extra_bit"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "485": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "model-verified:bug_lmap_bitwise_bottom_top_zone"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "486": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "model-verified:bug_lmap_write_empty_base"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "487": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": null,
+   "github_labels": [
+    "bug",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [],
+   "labels": [],
+   "reach": null,
+   "rows": [
+    "engine-verified:bug_alarmset_combine_noncanonical"
+   ],
+   "soundness": false,
+   "source": null,
+   "state": "OPEN",
+   "theorems": []
+  },
+  "488": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": null,
+   "github_labels": [
+    "bug",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [],
+   "labels": [],
+   "reach": null,
+   "rows": [],
+   "soundness": false,
+   "source": null,
+   "state": "OPEN",
+   "theorems": []
+  },
+  "489": {
+   "cases": [
+    "row-489-multidim-glue-bug_multidim_partition_empty_crash",
+    "row-489-multidim-bug_multidim_partition_empty_crash"
+   ],
+   "confirmed": false,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
+   "github_labels": [
+    "bug",
+    "evidence:cli",
+    "reach:non-default",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [],
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "multidim-glue-verified:bug_multidim_partition_empty_crash",
+    "multidim-verified:bug_multidim_partition_empty_crash"
+   ],
+   "shown_by": [],
+   "soundness": false,
+   "source": "case",
+   "state": "OPEN",
+   "theorems": []
+  },
   "49": {
    "cases": [
     "row-49-builtins-mem-bug_memset_imprecise_extra_oob_bottom"
@@ -12715,7 +13218,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -12780,6 +13286,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -12809,7 +13317,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -12843,7 +13354,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -12897,6 +13411,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -12926,7 +13442,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -12960,6 +13479,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -12989,8 +13510,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -13024,7 +13547,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -13054,8 +13578,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -13121,8 +13647,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -13156,8 +13684,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -13191,7 +13721,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -13221,8 +13752,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -13256,7 +13789,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -13286,8 +13820,9 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness_outside_iso_c",
+    "reach:non-default",
     "upstream-drafted"
    ],
    "impacts": [
@@ -13319,8 +13854,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -13354,7 +13891,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -13384,7 +13922,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [
@@ -13418,6 +13959,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -13484,6 +14027,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -13513,6 +14058,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -13735,6 +14282,8 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -13759,7 +14308,9 @@
    "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
@@ -14146,8 +14697,10 @@
    "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
    "impacts": [

@@ -16,8 +16,8 @@
    "executed_run": null,
    "id": "bug_paste_slice_bottom",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 475,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -61,8 +61,15 @@
    "stage_script_calls": [],
    "title": "paste_slice with offsets=Ival.bottom crashes in Frama-C with unhandled Error_Bottom (and Invalid/size=0 returns Value instead of Bottom)",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-filed"
+    ],
+    "tracking_label": "upstream-filed"
    },
    "upstream_site": {
     "commit": null,

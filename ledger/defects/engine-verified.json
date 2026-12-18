@@ -19,8 +19,8 @@
    "executed_run": null,
    "id": "bug_alarmset_combine_noncanonical",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 487,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -64,8 +64,12 @@
    "stage_script_calls": [],
    "title": "Alarmset.combine can return a closed map (Just) with an alarm explicitly bound to True, its default status. Such a set can denote the same statuses as none for every alarm, but is_empty is false and equal with none is false, while alarmset.mli (lines 56-57) documents is_empty by the statuses ('Is th",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,

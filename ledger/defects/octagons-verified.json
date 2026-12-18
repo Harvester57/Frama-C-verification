@@ -8,7 +8,15 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-482-octagons-bug_octagon_eval_ne_missing"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -89,9 +97,9 @@
    },
    "id": "bug_octagon_eval_ne_missing",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "issue": 482,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -186,6 +194,15 @@
      "status": "ran"
     },
     {
+     "case": "row-482-octagons-bug_octagon_eval_ne_missing",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -213,8 +230,14 @@
    "stage_script_calls": [],
    "title": "Rewriting.evaluate_through_octagons (octagons.ml:520-529) handles Lt|Gt|Le|Ge|Eq but omits Ne; on y = x + 1, Frama-C proves x == y is 0 yet leaves x != y unknown ({0; 1}) while Octagons_core proves OTrue",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:cli",
+     "reach:non-default",
+     "unconfirmed",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -463,7 +486,8 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -755,8 +779,10 @@
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
+     "soundness",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"

@@ -15,38 +15,39 @@
   },
   "github_issues": {
    "by_label": {
-    "bug": 444,
-    "evidence:cli": 330,
-    "evidence:probe": 4,
-    "evidence:proof": 72,
-    "impact:api-invariant": 5,
+    "bug": 460,
+    "evidence:cli": 377,
+    "evidence:probe": 28,
+    "evidence:proof": 28,
+    "impact:api-invariant": 29,
     "impact:crash": 6,
     "impact:hang": 2,
     "impact:rejects-valid-code": 3,
-    "impact:soundness": 152,
-    "impact:soundness_outside_iso_c": 7,
+    "impact:soundness": 179,
+    "impact:soundness_outside_iso_c": 8,
     "impact:spec-disagreement": 7,
-    "reach:api-only": 4,
-    "reach:default": 152,
-    "reach:non-default": 178,
-    "soundness": 152,
-    "unconfirmed": 266,
-    "upstream-drafted": 328,
-    "upstream-filed": 116
+    "reach:api-only": 28,
+    "reach:default": 154,
+    "reach:non-default": 223,
+    "soundness": 179,
+    "unconfirmed": 254,
+    "upstream-drafted": 336,
+    "upstream-filed": 117,
+    "upstream-pending": 7
    },
    "by_state": {
     "closed": 4,
-    "open": 440
+    "open": 456
    },
-   "issues": 444,
+   "issues": 460,
    "note": "labels and bodies are written by hand when an issue is filed; no label is computed before Phase 3",
    "repository": "Harvester57/Frama-C-verification",
    "status": "unsupported",
    "titles_and_bodies": {
-    "figures": 3752,
+    "figures": 3799,
     "flagged_wording": {
      "100%": 26,
-     "confirmed": 109,
+     "confirmed": 110,
      "eliminate": 1,
      "eliminated": 1,
      "eliminates": 1,
@@ -2927,7 +2928,7 @@
    "formula": "distinct `#<number>` references",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 444
+   "value": 460
   },
   "catalog.label.crash_or_undefined_behaviour": {
    "formula": "rows whose failure-class cell starts with this label",
@@ -2975,13 +2976,13 @@
    "formula": "rows containing `#<number>`",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 445
+   "value": 463
   },
   "catalog.rows_citing_no_issue": {
    "formula": "rows containing no `#<number>`",
    "kind": "computed",
    "source": "ledger/catalog_rows.md",
-   "value": 18
+   "value": 0
   },
   "catalog.rows_matched_through_their_issue": {
    "formula": "hand-written catalog rows that quote no ledger row and cite one issue that ledger rows carry",
@@ -4814,26 +4815,26 @@
    "formula": "issues of the snapshot",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 444
+   "value": 460
   },
   "defects.issues_reached": {
    "formula": "issues of the snapshot named by a row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 434
+   "value": 448
   },
   "defects.issues_reached_by_no_row": {
    "formula": "issues of the snapshot named by no row",
    "kind": "computed",
    "source": "ledger/summary.json",
-   "value": 10
+   "value": 12
   },
   "defects.issues_reached_by_no_row.numbers": {
    "formula": "numbers of the issues of the snapshot that no row names",
    "kind": "computed",
    "source": "ledger/summary.json",
    "value": {
-    "numbers": "23 93 180 181 298 420 421 441 442 444"
+    "numbers": "23 93 180 181 298 420 421 441 442 444 481 488"
    }
   },
   "defects.record.both": {
@@ -4948,7 +4949,7 @@
    "source": "ledger/defects/cvalue-verified.json",
    "value": {
     "identifiers": "bug_cvalue_backward_binop_float bug_cvalue_cast_int_to_float_inverse_int bug_cvalue_cast_int_to_int_float bug_cvalue_forward_assume_pointer_float bug_cvalue_forward_binop_int_float bug_cvalue_merge_distinct_bits_float bug_int_val_forward_comp bug_ival_narrow_zero_neg_zero",
-    "issues": "20 8",
+    "issues": "480 477 479 20 478 478 476 8",
     "labels": "crash crash crash soundness_alarm_defect crash crash precision_defect soundness_lattice_violation"
    }
   },
@@ -4988,7 +4989,7 @@
    "source": "ledger/defects/engine-verified.json",
    "value": {
     "identifiers": "bug_alarmset_combine_noncanonical bug_stale_status_after_tuning_revert",
-    "issues": "11",
+    "issues": "487 11",
     "labels": "precision_defect soundness"
    }
   },
@@ -5058,7 +5059,7 @@
    "source": "ledger/defects/fval-verified.json",
    "value": {
     "identifiers": "bug_fval_backward_add bug_fval_backward_cast bug_fval_backward_sub package-440-i2f-f",
-    "issues": "4 440",
+    "issues": "474 4 474 440",
     "labels": "   "
    }
   },
@@ -5168,7 +5169,7 @@
    "source": "ledger/defects/model-verified.json",
    "value": {
     "identifiers": "bug_base_offset_for_validity_bitfield_false bug_lmap_add_binding_exact_multibase bug_lmap_bitwise_add_binding_loc_exact_imprecise bug_lmap_bitwise_bottom_top_zone bug_lmap_bitwise_is_included_fast_path bug_lmap_merge_into_top bug_lmap_paste_all_invalid_unchanged bug_lmap_paste_size0_garbled_dst bug_lmap_write_empty_base bug_locations_overlaps_partial_prefix bug_memory_zone_of_bases_extra_bit design_bits_to_bytes_under_unaligned design_cvalue_missing_var_is_bottom design_lmap_narrow_allocated_bottom precond_cvalue_reduce_imprecise_loc precond_lmap_bitwise_invalid_base precond_lmap_replace_base_size_mismatch precond_lmap_widen_not_included",
-    "issues": "14 15 13 16 443 17 12",
+    "issues": "483 14 15 485 13 16 443 17 486 12 484",
     "labels": "crash soundness soundness precision_defect soundness soundness precision_defect soundness precision_defect soundness precision_defect design_assumption design_assumption design_assumption precondition precondition precondition precondition"
    }
   },
@@ -5188,7 +5189,7 @@
    "source": "ledger/defects/multidim-glue-verified.json",
    "value": {
     "identifiers": "bug_multidim_copy_loses_referers bug_multidim_linearity_addrof bug_multidim_memexec_stale_bounds bug_multidim_oracle_addrof_crash bug_multidim_partition_empty_crash bug_multidim_pointer_index_range bug_multidim_scope_drops_referers bug_multidim_union_padding bug_multidim_unsigned_wrap_bound bug_multidim_unsigned_wrap_incr",
-    "issues": "25 30 31 30 29 28 24 26 27",
+    "issues": "25 30 31 30 489 29 28 24 26 27",
     "labels": "soundness soundness soundness crash crash soundness soundness soundness soundness soundness"
    }
   },
@@ -5198,7 +5199,7 @@
    "source": "ledger/defects/multidim-verified.json",
    "value": {
     "identifiers": "bug_multidim_copy_loses_referers bug_multidim_linearity_addrof bug_multidim_memexec_stale_bounds bug_multidim_oracle_addrof_crash bug_multidim_partition_empty_crash bug_multidim_pointer_index_range bug_multidim_scope_drops_referers bug_multidim_union_padding bug_multidim_unsigned_wrap_bound bug_multidim_unsigned_wrap_incr",
-    "issues": "25 30 31 30 29 28 24 26 27",
+    "issues": "25 30 31 30 489 29 28 24 26 27",
     "labels": "soundness soundness soundness crash crash soundness soundness soundness soundness soundness"
    }
   },
@@ -5218,7 +5219,7 @@
    "source": "ledger/defects/octagons-verified.json",
    "value": {
     "identifiers": "bug_octagon_eval_ne_missing bug_octagon_minuspp_unscaled bug_octagon_self_indirect_sub_delta",
-    "issues": "10 9",
+    "issues": "482 10 9",
     "labels": "  "
    }
   },
@@ -5228,7 +5229,7 @@
    "source": "ledger/defects/offsetmap-verified.json",
    "value": {
     "identifiers": "bug_paste_slice_bottom bug_update_itv_isotropic bug_update_under_overlap bug_v_or_uninit_widen",
-    "issues": "7 5 6",
+    "issues": "475 7 5 6",
     "labels": "   "
    }
   },
@@ -5384,13 +5385,13 @@
    "formula": "rows whose issue comes from their report, a reviewed adapter entry, the single catalog row or the single issue body that names them, or the case they were written from",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 465
+   "value": 482
   },
   "defects.rows_without_an_issue": {
    "formula": "rows with no issue",
    "kind": "computed",
    "source": "ledger/defects/*.json",
-   "value": 26
+   "value": 9
   },
   "defects.run_dates": {
    "formula": "days of the runs",
@@ -5507,7 +5508,7 @@
     "probe": 8,
     "rows": 8,
     "run_by_the_ledger": 0,
-    "with_an_issue": 2
+    "with_an_issue": 8
    }
   },
   "defects.stage.domain-product-verified": {
@@ -5563,7 +5564,7 @@
     "probe": 0,
     "rows": 2,
     "run_by_the_ledger": 1,
-    "with_an_issue": 1
+    "with_an_issue": 2
    }
   },
   "defects.stage.equality-verified": {
@@ -5661,7 +5662,7 @@
     "probe": 2,
     "rows": 4,
     "run_by_the_ledger": 1,
-    "with_an_issue": 2
+    "with_an_issue": 4
    }
   },
   "defects.stage.gauges-verified": {
@@ -5815,7 +5816,7 @@
     "probe": 18,
     "rows": 18,
     "run_by_the_ledger": 0,
-    "with_an_issue": 7
+    "with_an_issue": 11
    }
   },
   "defects.stage.mthread-verified": {
@@ -5843,7 +5844,7 @@
     "probe": 0,
     "rows": 10,
     "run_by_the_ledger": 10,
-    "with_an_issue": 9
+    "with_an_issue": 10
    }
   },
   "defects.stage.multidim-verified": {
@@ -5857,7 +5858,7 @@
     "probe": 0,
     "rows": 10,
     "run_by_the_ledger": 10,
-    "with_an_issue": 9
+    "with_an_issue": 10
    }
   },
   "defects.stage.numerors-verified": {
@@ -5885,7 +5886,7 @@
     "probe": 0,
     "rows": 3,
     "run_by_the_ledger": 3,
-    "with_an_issue": 2
+    "with_an_issue": 3
    }
   },
   "defects.stage.offsetmap-verified": {
@@ -5899,7 +5900,7 @@
     "probe": 4,
     "rows": 4,
     "run_by_the_ledger": 0,
-    "with_an_issue": 3
+    "with_an_issue": 4
    }
   },
   "defects.stage.parser-verified": {
@@ -6324,7 +6325,7 @@
    "formula": "issues in the snapshot",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 444
+   "value": 460
   },
   "github.issues_cited_by_no_row": {
    "formula": "snapshot issues whose number appears in no catalog row",
@@ -6336,31 +6337,31 @@
    "formula": "issues labelled `soundness`",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 152
+   "value": 179
   },
   "github.label.upstream-drafted": {
    "formula": "issues labelled `upstream-drafted`",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 337
+   "value": 336
   },
   "github.label.upstream-filed": {
    "formula": "issues labelled `upstream-filed`",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 107
+   "value": 117
   },
   "github.open": {
    "formula": "issues whose state is open",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": 440
+   "value": 456
   },
   "github.snapshot_date": {
    "formula": "snapshot_date field",
    "kind": "computed",
    "source": "ledger/snapshots/github_issues.json",
-   "value": "2026-12-16"
+   "value": "2026-12-18"
   },
   "hooks.declared": {
    "formula": "names that exactly one tracked `rocq/extracted/*.mli` declares as a top-level `val`, or that the row or its header qualifies with the module that declares them",

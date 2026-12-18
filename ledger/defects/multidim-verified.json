@@ -1376,7 +1376,16 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-489-multidim-glue-bug_multidim_partition_empty_crash",
+     "row-489-multidim-bug_multidim_partition_empty_crash"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1477,9 +1486,9 @@
    },
    "id": "bug_multidim_partition_empty_crash",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "issue": 489,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -1597,6 +1606,24 @@
      "status": "ran"
     },
     {
+     "case": "row-489-multidim-glue-bug_multidim_partition_empty_crash",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "case": "row-489-multidim-bug_multidim_partition_empty_crash",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -1637,8 +1664,14 @@
    ],
    "title": "The annotation array_partition a, 0, i; on an array without segmentation, with bounds that are equal at that point, builds a segmentation whose only segment is empty; the next update removes it and the invariant check fails.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:cli",
+     "reach:non-default",
+     "unconfirmed",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,

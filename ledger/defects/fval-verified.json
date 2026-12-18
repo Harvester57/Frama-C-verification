@@ -16,8 +16,8 @@
    "executed_run": null,
    "id": "bug_fval_backward_add",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 474,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -61,8 +61,15 @@
    "stage_script_calls": [],
    "title": "backward_add Double l={-inf} r=[1..2] res=[-DBL_MAX..1]: Frama-C computes (-inf)-(-inf)=-nan and crashes with Kernel.fatal",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -397,8 +404,8 @@
    "executed_run": null,
    "id": "bug_fval_backward_sub",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 474,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -442,8 +449,15 @@
    "stage_script_calls": [],
    "title": "backward_sub Double l=[1..2] r={+inf} res=[-DBL_MAX..1]: Frama-C negates right to {-inf} and crashes in backward_add with Kernel.fatal",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,

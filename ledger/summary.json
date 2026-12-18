@@ -4,7 +4,7 @@
  },
  "catalog": {
   "cited_issues_missing_from_snapshot": [],
-  "distinct_issues_cited": 444,
+  "distinct_issues_cited": 460,
   "other_labels_sample": [],
   "path": "ledger/catalog_rows.md",
   "rows": 463,
@@ -65,8 +65,8 @@
    "WpRegionWhy3_core": 16,
    "WpVc_core": 12
   },
-  "rows_citing_an_issue": 445,
-  "rows_citing_no_issue": 18,
+  "rows_citing_an_issue": 463,
+  "rows_citing_no_issue": 0,
   "rows_outside_stage_cores": 4,
   "snapshot_issues_cited_by_no_row": 0
  },
@@ -641,7 +641,7 @@
     },
     "impact_computed": 0,
     "issue_taken_from": {
-     "None": 6,
+     "catalog": 6,
      "issue-body": 2
     },
     "reproducer_entries_by_kind": {},
@@ -662,7 +662,7 @@
     "rows_with_a_reproducer_entry": 0,
     "rows_with_a_reproducer_that_can_be_run_as_written": 0,
     "rows_with_an_executed_run": 0,
-    "rows_with_an_issue": 2,
+    "rows_with_an_issue": 8,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
     "ub_clean": {}
@@ -830,8 +830,7 @@
     },
     "impact_computed": 1,
     "issue_taken_from": {
-     "None": 1,
-     "catalog": 1
+     "catalog": 2
     },
     "reproducer_entries_by_kind": {
      "cli": 1
@@ -854,7 +853,7 @@
     "rows_with_a_reproducer_entry": 1,
     "rows_with_a_reproducer_that_can_be_run_as_written": 1,
     "rows_with_an_executed_run": 1,
-    "rows_with_an_issue": 1,
+    "rows_with_an_issue": 2,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
     "ub_clean": {
@@ -1172,8 +1171,8 @@
     },
     "impact_computed": 2,
     "issue_taken_from": {
-     "None": 2,
      "adapter": 1,
+     "catalog": 2,
      "package-case": 1
     },
     "reproducer_entries_by_kind": {
@@ -1198,7 +1197,7 @@
     "rows_with_a_reproducer_entry": 2,
     "rows_with_a_reproducer_that_can_be_run_as_written": 1,
     "rows_with_an_executed_run": 1,
-    "rows_with_an_issue": 2,
+    "rows_with_an_issue": 4,
     "rows_written_from_a_package_case": 1,
     "runs_dropped_as_stale": 0,
     "ub_clean": {
@@ -1695,8 +1694,8 @@
     },
     "impact_computed": 0,
     "issue_taken_from": {
-     "None": 11,
-     "catalog": 7
+     "None": 7,
+     "catalog": 11
     },
     "reproducer_entries_by_kind": {},
     "rows": 18,
@@ -1716,7 +1715,7 @@
     "rows_with_a_reproducer_entry": 0,
     "rows_with_a_reproducer_that_can_be_run_as_written": 0,
     "rows_with_an_executed_run": 0,
-    "rows_with_an_issue": 7,
+    "rows_with_an_issue": 11,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
     "ub_clean": {}
@@ -1787,8 +1786,7 @@
     },
     "impact_computed": 9,
     "issue_taken_from": {
-     "None": 1,
-     "catalog": 9
+     "catalog": 10
     },
     "reproducer_entries_by_kind": {
      "cli": 10
@@ -1805,12 +1803,12 @@
     },
     "rows_claimed_reproduced_by_the_stage_script": 10,
     "rows_classified_by_the_package_runs": 9,
-    "rows_whose_cases_compute_no_impact": 0,
+    "rows_whose_cases_compute_no_impact": 1,
     "rows_with_a_concrete_execution": 8,
     "rows_with_a_reproducer_entry": 10,
     "rows_with_a_reproducer_that_can_be_run_as_written": 10,
     "rows_with_an_executed_run": 10,
-    "rows_with_an_issue": 9,
+    "rows_with_an_issue": 10,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
     "ub_clean": {
@@ -1838,8 +1836,7 @@
     },
     "impact_computed": 9,
     "issue_taken_from": {
-     "None": 1,
-     "catalog": 9
+     "catalog": 10
     },
     "reproducer_entries_by_kind": {
      "cli": 10
@@ -1856,12 +1853,12 @@
     },
     "rows_claimed_reproduced_by_the_stage_script": 10,
     "rows_classified_by_the_package_runs": 9,
-    "rows_whose_cases_compute_no_impact": 0,
+    "rows_whose_cases_compute_no_impact": 1,
     "rows_with_a_concrete_execution": 10,
     "rows_with_a_reproducer_entry": 10,
     "rows_with_a_reproducer_that_can_be_run_as_written": 10,
     "rows_with_an_executed_run": 10,
-    "rows_with_an_issue": 9,
+    "rows_with_an_issue": 10,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
     "ub_clean": {
@@ -1931,8 +1928,7 @@
     },
     "impact_computed": 1,
     "issue_taken_from": {
-     "None": 1,
-     "catalog": 2
+     "catalog": 3
     },
     "reproducer_entries_by_kind": {
      "cli": 3
@@ -1949,12 +1945,12 @@
     },
     "rows_claimed_reproduced_by_the_stage_script": 3,
     "rows_classified_by_the_package_runs": 1,
-    "rows_whose_cases_compute_no_impact": 1,
+    "rows_whose_cases_compute_no_impact": 2,
     "rows_with_a_concrete_execution": 1,
     "rows_with_a_reproducer_entry": 3,
     "rows_with_a_reproducer_that_can_be_run_as_written": 3,
     "rows_with_an_executed_run": 3,
-    "rows_with_an_issue": 2,
+    "rows_with_an_issue": 3,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
     "ub_clean": {
@@ -1976,8 +1972,8 @@
     },
     "impact_computed": 1,
     "issue_taken_from": {
-     "None": 1,
-     "adapter": 3
+     "adapter": 3,
+     "catalog": 1
     },
     "reproducer_entries_by_kind": {},
     "rows": 4,
@@ -1997,7 +1993,7 @@
     "rows_with_a_reproducer_entry": 0,
     "rows_with_a_reproducer_that_can_be_run_as_written": 0,
     "rows_with_an_executed_run": 0,
-    "rows_with_an_issue": 3,
+    "rows_with_an_issue": 4,
     "rows_written_from_a_package_case": 0,
     "runs_dropped_as_stale": 0,
     "ub_clean": {}
@@ -2661,67 +2657,39 @@
   },
   "issue_classes": {
    "by_source": {
-    "None": 24,
-    "case": 375,
-    "probe": 17,
+    "None": 27,
+    "case": 377,
+    "probe": 28,
     "proof": 28
    },
-   "carrying_it_and_computed_soundness": 152,
+   "carrying_it_and_computed_soundness": 179,
    "carrying_it_by_class": {
-    "soundness": 152
+    "soundness": 179
    },
-   "carrying_the_soundness_label": 152,
-   "computed_soundness_not_carrying_it": [
-    9,
-    18,
-    21,
-    22,
-    32,
-    41,
-    49,
-    51,
-    52,
-    55,
-    57,
-    59,
-    60,
-    61,
-    63,
-    66,
-    68,
-    104,
-    105,
-    106,
-    108,
-    109,
-    114,
-    115,
-    116,
-    117,
-    215
-   ],
+   "carrying_the_soundness_label": 179,
+   "computed_soundness_not_carrying_it": [],
    "confirmed": 205,
    "impact_soundness": 179,
-   "issues": 444,
+   "issues": 460,
    "labels": {
-    "evidence:cli": 375,
-    "evidence:probe": 17,
+    "evidence:cli": 377,
+    "evidence:probe": 28,
     "evidence:proof": 28,
-    "impact:api-invariant": 18,
+    "impact:api-invariant": 29,
     "impact:crash": 6,
     "impact:hang": 2,
     "impact:rejects-valid-code": 3,
     "impact:soundness": 179,
     "impact:soundness_outside_iso_c": 8,
     "impact:spec-disagreement": 7,
-    "reach:api-only": 17,
+    "reach:api-only": 28,
     "reach:default": 154,
-    "reach:non-default": 221
+    "reach:non-default": 223
    },
    "path": "ledger/issues.json"
   },
   "issues": {
-   "in_the_snapshot": 444,
+   "in_the_snapshot": 460,
    "named_by_a_row_and_absent_from_the_snapshot": [],
    "of_the_snapshot_reached_by_no_row": [
     23,
@@ -2733,43 +2701,28 @@
     421,
     441,
     442,
-    444
+    444,
+    481,
+    488
    ],
-   "reached_by_a_row": 434,
+   "reached_by_a_row": 448,
    "rows_without_an_issue": [
-    "cvalue-verified:bug_cvalue_backward_binop_float",
-    "cvalue-verified:bug_cvalue_cast_int_to_float_inverse_int",
-    "cvalue-verified:bug_cvalue_cast_int_to_int_float",
-    "cvalue-verified:bug_cvalue_forward_binop_int_float",
-    "cvalue-verified:bug_cvalue_merge_distinct_bits_float",
-    "cvalue-verified:bug_int_val_forward_comp",
-    "engine-verified:bug_alarmset_combine_noncanonical",
-    "fval-verified:bug_fval_backward_add",
-    "fval-verified:bug_fval_backward_sub",
     "kernel-spec-verified:design_asm_memory_clobber",
     "kernel-spec-verified:design_infer_assigns_ptr_to_ptr",
-    "model-verified:bug_base_offset_for_validity_bitfield_false",
-    "model-verified:bug_lmap_bitwise_bottom_top_zone",
-    "model-verified:bug_lmap_write_empty_base",
-    "model-verified:bug_memory_zone_of_bases_extra_bit",
     "model-verified:design_bits_to_bytes_under_unaligned",
     "model-verified:design_cvalue_missing_var_is_bottom",
     "model-verified:design_lmap_narrow_allocated_bottom",
     "model-verified:precond_cvalue_reduce_imprecise_loc",
     "model-verified:precond_lmap_bitwise_invalid_base",
     "model-verified:precond_lmap_replace_base_size_mismatch",
-    "model-verified:precond_lmap_widen_not_included",
-    "multidim-glue-verified:bug_multidim_partition_empty_crash",
-    "multidim-verified:bug_multidim_partition_empty_crash",
-    "octagons-verified:bug_octagon_eval_ne_missing",
-    "offsetmap-verified:bug_paste_slice_bottom"
+    "model-verified:precond_lmap_widen_not_included"
    ]
   },
   "package_runs": {
-   "issues_classified": 375,
+   "issues_classified": 377,
    "issues_classified_with_no_row": [],
    "path": "ledger/package_runs.json",
-   "rows_classified": 404,
+   "rows_classified": 407,
    "rows_of_a_classified_issue_its_cases_do_not_name": [
     "wp-qed-verified:mem_layout_fits_ptr_ptr"
    ],
@@ -2808,7 +2761,7 @@
    "rows_by_kind": {
     "ledger-reproducer": 407,
     "package-case": 58,
-    "row-case": 346,
+    "row-case": 349,
     "stage-replay": 489
    },
    "rows_whose_only_record_failed": [],
@@ -2921,7 +2874,7 @@
    "command_lines_that_can_be_run_as_written": 963,
    "command_lines_with_a_current_run": 963,
    "confirmed": 406,
-   "distinct_issues": 434,
+   "distinct_issues": 448,
    "evidence_state": {
     "met": 406,
     "no-reproducer-entry": 37,
@@ -2937,9 +2890,9 @@
    },
    "impact_computed": 226,
    "issue_taken_from": {
-    "None": 26,
+    "None": 9,
     "adapter": 7,
-    "catalog": 41,
+    "catalog": 58,
     "issue-body": 39,
     "package-case": 2,
     "report": 376
@@ -2967,12 +2920,12 @@
    },
    "rows_claimed_reproduced_by_the_stage_script": 489,
    "rows_classified_by_the_package_runs": 227,
-   "rows_whose_cases_compute_no_impact": 177,
+   "rows_whose_cases_compute_no_impact": 180,
    "rows_with_a_concrete_execution": 255,
    "rows_with_a_reproducer_entry": 415,
    "rows_with_a_reproducer_that_can_be_run_as_written": 406,
    "rows_with_an_executed_run": 406,
-   "rows_with_an_issue": 465,
+   "rows_with_an_issue": 482,
    "rows_written_from_a_package_case": 2,
    "runs_dropped_as_stale": 0,
    "ub_clean": {
@@ -3006,33 +2959,34 @@
  },
  "github_issues": {
   "by_label": {
-   "bug": 444,
-   "evidence:cli": 330,
-   "evidence:probe": 4,
-   "evidence:proof": 72,
-   "impact:api-invariant": 5,
+   "bug": 460,
+   "evidence:cli": 377,
+   "evidence:probe": 28,
+   "evidence:proof": 28,
+   "impact:api-invariant": 29,
    "impact:crash": 6,
    "impact:hang": 2,
    "impact:rejects-valid-code": 3,
-   "impact:soundness": 152,
-   "impact:soundness_outside_iso_c": 7,
+   "impact:soundness": 179,
+   "impact:soundness_outside_iso_c": 8,
    "impact:spec-disagreement": 7,
-   "reach:api-only": 4,
-   "reach:default": 152,
-   "reach:non-default": 178,
-   "soundness": 152,
-   "unconfirmed": 266,
-   "upstream-drafted": 337,
-   "upstream-filed": 107
+   "reach:api-only": 28,
+   "reach:default": 154,
+   "reach:non-default": 223,
+   "soundness": 179,
+   "unconfirmed": 254,
+   "upstream-drafted": 336,
+   "upstream-filed": 117,
+   "upstream-pending": 7
   },
   "by_state": {
    "closed": 4,
-   "open": 440
+   "open": 456
   },
-  "issues": 444,
+  "issues": 460,
   "path": "ledger/snapshots/github_issues.json",
   "present": true,
-  "snapshot_date": "2026-12-16"
+  "snapshot_date": "2026-12-18"
  },
  "hook_tables": {
   "documents": [
