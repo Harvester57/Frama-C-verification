@@ -631,12 +631,12 @@
   },
   "cvalue-verified": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
-   "inputs": "1571ad9873dc1cf3dd22098629b3ff27060294a091fcb3c40b8413756a56e66f",
+   "inputs": "b9110af93c65251543df3ce68d25ab3779f2ddf587e37ae1716cc7284f37cd70",
    "script": "cvalue-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-18"
   },
   "domain-product-verified": {
    "images": {
@@ -730,12 +730,12 @@
   },
   "fval-verified": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
-   "inputs": "5d7be03c73d19217a728038f6b342cda1a5755bdad60e90a515368eac4e7de68",
+   "inputs": "c327b40788e8805f65c975271d7a3430c97fa33d8a9ee65f7753b61ef9ed25b6",
    "script": "fval-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-18"
   },
   "gauges-term-verified": {
    "images": {

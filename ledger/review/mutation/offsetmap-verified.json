@@ -300,10 +300,10 @@
   "om_trim_by_validity_ext": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "IntIntervalsExt.om_trim_by_validity_ext",
-   "killed": 29,
+   "killed": 31,
    "least_precise_value_survives": false,
    "mutants_of_definitions_it_uses": 23,
-   "mutants_of_its_definition": 6,
+   "mutants_of_its_definition": 8,
    "not_counted": 0,
    "survived": 0,
    "survivors_unexplained": []
@@ -633,9 +633,9 @@
   "definitions_reached_from_the_operations": 78,
   "definitions_with_a_mutant_killed_or_survived": 72,
   "definitions_with_no_mutant": 0,
-  "mutants_in_the_plan": 390,
-  "mutants_killed_or_survived": 360,
-  "mutants_run": 390,
+  "mutants_in_the_plan": 392,
+  "mutants_killed_or_survived": 362,
+  "mutants_run": 392,
   "operations": 55,
   "operations_never_mutated_by_rule": [],
   "operations_with_a_mutant_of_their_own_definition_killed_or_survived": 54,
@@ -669,8 +669,8 @@
  ],
  "definitions_with_no_mutant": [],
  "image": {
-  "id": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017",
-  "name": "rte-rocq:local"
+  "id": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45",
+  "name": "ghcr.io/harvester57/frama-c-verification-track-b:latest"
  },
  "mutants": [
   {
@@ -705,7 +705,7 @@
    "refuted": [],
    "replacement": "x",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -742,7 +742,7 @@
    "refuted": [],
    "replacement": "modu",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.3,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -782,7 +782,7 @@
    "refuted": [],
    "replacement": "x",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -822,7 +822,7 @@
    "refuted": [],
    "replacement": "modu",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.9,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -848,7 +848,7 @@
    "refuted": [],
    "replacement": "l",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 1.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -883,7 +883,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 1.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -918,7 +918,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 1.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -953,7 +953,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 1.7,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -988,7 +988,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1023,7 +1023,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 1.8,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1058,7 +1058,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 1.5,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1093,7 +1093,7 @@
    "refuted": [],
    "replacement": "((lo, hi) :: diff_one a b tl)",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 1.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1128,7 +1128,7 @@
    "refuted": [],
    "replacement": "((b + 1, hi) :: rest)",
    "searches": {},
-   "seconds": 2.0,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1163,7 +1163,7 @@
    "refuted": [],
    "replacement": "(rest)",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.6,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -1198,7 +1198,7 @@
    "refuted": [],
    "replacement": "(with_right)",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 1.7,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -1234,7 +1234,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 3.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1270,7 +1270,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 2.2,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1298,7 +1298,7 @@
    "refuted": [],
    "replacement": "l",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -1326,7 +1326,7 @@
    "refuted": [],
    "replacement": "acc",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.1,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -1363,7 +1363,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1400,7 +1400,7 @@
    "refuted": [],
    "replacement": "(inject_list_aux tl (insert_itv lo hi acc))",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.8,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1437,7 +1437,7 @@
    "refuted": [],
    "replacement": "(inject_list_aux tl acc)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1469,7 +1469,7 @@
    "refuted": [],
    "replacement": "l",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 2.2,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -1510,7 +1510,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1551,7 +1551,7 @@
    "refuted": [],
    "replacement": "Z.max",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 2.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1592,7 +1592,7 @@
    "refuted": [],
    "replacement": "Z.min",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.9,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -1633,7 +1633,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 0.6,
+   "seconds": 1.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1706,7 +1706,7 @@
    "refuted": [],
    "replacement": "((lo, hi) :: (a, b) :: tl)",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1747,7 +1747,7 @@
    "refuted": [],
    "replacement": "(if b + 1 <? lo then (a, b) :: insert_itv lo hi tl else insert_itv (Z.min lo a) (Z.max hi b) tl)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1788,7 +1788,7 @@
    "refuted": [],
    "replacement": "((a, b) :: insert_itv lo hi tl)",
    "searches": {},
-   "seconds": 0.6,
+   "seconds": 1.5,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -1829,7 +1829,7 @@
    "refuted": [],
    "replacement": "(insert_itv (Z.min lo a) (Z.max hi b) tl)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.8,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -1856,7 +1856,7 @@
    "refuted": [],
    "replacement": "l",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 1.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -1892,7 +1892,7 @@
    "refuted": [],
    "replacement": "Z.min",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1928,7 +1928,7 @@
    "refuted": [],
    "replacement": "Z.max",
    "searches": {},
-   "seconds": 2.0,
+   "seconds": 1.5,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1964,7 +1964,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 2.0,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -2000,7 +2000,7 @@
    "refuted": [],
    "replacement": "(insert_itv l' r' (intersect_one lo hi tl))",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 1.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2036,7 +2036,7 @@
    "refuted": [],
    "replacement": "(intersect_one lo hi tl)",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 1.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2071,7 +2071,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2106,7 +2106,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.9,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2141,7 +2141,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 1.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2176,7 +2176,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.3,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2246,7 +2246,7 @@
    "refuted": [],
    "replacement": "IItvTop",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 2.2,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2281,7 +2281,7 @@
    "refuted": [],
    "replacement": "IItvBot",
    "searches": {},
-   "seconds": 2.0,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2316,7 +2316,7 @@
    "refuted": [],
    "replacement": "s1",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 2.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2351,7 +2351,7 @@
    "refuted": [],
    "replacement": "s2",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 1.9,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2387,7 +2387,7 @@
    "refuted": [],
    "replacement": "IItvTop",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2423,7 +2423,7 @@
    "refuted": [],
    "replacement": "IItvBot",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2459,7 +2459,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2495,7 +2495,7 @@
    "refuted": [],
    "replacement": "(IItvList [(lo, hi)])",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 2.2,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2531,7 +2531,7 @@
    "refuted": [],
    "replacement": "(IItvBot)",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.6,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2568,7 +2568,7 @@
    "refuted": [],
    "replacement": "IItvTop",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 2.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2605,7 +2605,7 @@
    "refuted": [],
    "replacement": "IItvBot",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2640,7 +2640,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2675,7 +2675,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.3,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2710,7 +2710,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2745,7 +2745,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 1.6,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2780,7 +2780,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 4.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2815,7 +2815,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 9.9,
+   "seconds": 22.9,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2923,7 +2923,7 @@
    "refuted": [],
    "replacement": "s1",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2959,7 +2959,7 @@
    "refuted": [],
    "replacement": "s2",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.4,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2985,7 +2985,7 @@
    "refuted": [],
    "replacement": "l1",
    "searches": {},
-   "seconds": 2.1,
+   "seconds": 1.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3011,7 +3011,7 @@
    "refuted": [],
    "replacement": "l2",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 2.0,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3081,7 +3081,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 1.3,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3135,7 +3135,7 @@
    "refuted": [],
    "replacement": "l2",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.6,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3170,7 +3170,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3205,7 +3205,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.3,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3240,7 +3240,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3310,7 +3310,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3339,7 +3339,7 @@
    "refuted": [],
    "replacement": "l1",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3368,7 +3368,7 @@
    "refuted": [],
    "replacement": "l2",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.0,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3404,7 +3404,7 @@
    "refuted": [],
    "replacement": "IItvTop",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 1.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3440,7 +3440,7 @@
    "refuted": [],
    "replacement": "IItvBot",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3476,7 +3476,7 @@
    "refuted": [],
    "replacement": "s1",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3512,7 +3512,7 @@
    "refuted": [],
    "replacement": "s2",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3552,7 +3552,7 @@
    "refuted": [],
    "replacement": "IItvTop",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3592,7 +3592,7 @@
    "refuted": [],
    "replacement": "IItvBot",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3618,7 +3618,7 @@
    "refuted": [],
    "replacement": "(Z.succ (lo, hi))",
    "searches": {},
-   "seconds": 2.0,
+   "seconds": 2.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3644,7 +3644,7 @@
    "refuted": [],
    "replacement": "(Z.pred (lo, hi))",
    "searches": {},
-   "seconds": 2.0,
+   "seconds": 2.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3679,7 +3679,7 @@
    "refuted": [],
    "replacement": "IItvTop",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3714,7 +3714,7 @@
    "refuted": [],
    "replacement": "IItvBot",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3749,7 +3749,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 0.6,
+   "seconds": 1.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3784,7 +3784,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3845,7 +3845,7 @@
    "refuted": [],
    "replacement": "(Z.succ lo)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3871,7 +3871,7 @@
    "refuted": [],
    "replacement": "(Z.pred lo)",
    "searches": {},
-   "seconds": 0.6,
+   "seconds": 1.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3897,7 +3897,7 @@
    "refuted": [],
    "replacement": "(Z.succ hi)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.4,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -3923,7 +3923,7 @@
    "refuted": [],
    "replacement": "(Z.pred hi)",
    "searches": {},
-   "seconds": 0.6,
+   "seconds": 1.4,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -3958,7 +3958,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.2,
    "site": 4,
    "whole": false,
    "witness_seconds": 0
@@ -3993,7 +3993,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.1,
    "site": 5,
    "whole": false,
    "witness_seconds": 0
@@ -4028,7 +4028,7 @@
    "refuted": [],
    "replacement": "(IItvBot)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.2,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4053,7 +4053,7 @@
    "refuted": [],
    "replacement": "(if hi <? lo then IItvBot else if modu <=? size then IItvList [(lo, hi + size - 1)] else let count := (hi - lo) / modu in if count + 1 <=? plevel then IItvList (enum_strided lo modu size (Z.to_nat count)) else IItvList [(lo, hi + size - 1)])",
    "searches": {},
-   "seconds": 10.0,
+   "seconds": 13.5,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4088,7 +4088,7 @@
    "refuted": [],
    "replacement": "(IItvList [(lo, hi + size - 1)])",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.7,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -4123,7 +4123,7 @@
    "refuted": [],
    "replacement": "(IItvList [(lo, hi + size - 1)])",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.0,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -4158,7 +4158,7 @@
    "refuted": [],
    "replacement": "IItvTop",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.8,
    "site": 0,
    "under": true,
    "whole": true,
@@ -4194,7 +4194,7 @@
    "refuted": [],
    "replacement": "IItvBot",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.2,
    "site": 0,
    "under": true,
    "whole": true,
@@ -4230,7 +4230,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.4,
    "site": 0,
    "under": true,
    "whole": false,
@@ -4302,7 +4302,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 2.1,
    "site": 2,
    "under": true,
    "whole": false,
@@ -4338,7 +4338,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 0.9,
    "site": 0,
    "under": true,
    "whole": false,
@@ -4365,7 +4365,7 @@
    "refuted": [],
    "replacement": "(Z.succ lo)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.5,
    "site": 0,
    "under": true,
    "whole": false,
@@ -4392,7 +4392,7 @@
    "refuted": [],
    "replacement": "(Z.pred lo)",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 0.8,
    "site": 1,
    "under": true,
    "whole": false,
@@ -4419,7 +4419,7 @@
    "refuted": [],
    "replacement": "(Z.succ hi)",
    "searches": {},
-   "seconds": 0.6,
+   "seconds": 1.3,
    "site": 2,
    "under": true,
    "whole": false,
@@ -4446,7 +4446,7 @@
    "refuted": [],
    "replacement": "(Z.pred hi)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.0,
    "site": 3,
    "under": true,
    "whole": false,
@@ -4482,7 +4482,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.8,
    "site": 4,
    "under": true,
    "whole": false,
@@ -4518,7 +4518,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.0,
    "site": 5,
    "under": true,
    "whole": false,
@@ -4554,7 +4554,7 @@
    "refuted": [],
    "replacement": "(IItvBot)",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.5,
    "site": 0,
    "under": true,
    "whole": true,
@@ -4626,7 +4626,7 @@
    "refuted": [],
    "replacement": "(let count := (hi - lo) / modu in if count + 1 <=? plevel then IItvList (enum_strided lo modu size (Z.to_nat count)) else IItvBot)",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 2.3,
    "site": 2,
    "under": true,
    "whole": false,
@@ -4662,7 +4662,7 @@
    "refuted": [],
    "replacement": "(IItvBot)",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.1,
    "site": 3,
    "under": true,
    "whole": false,
@@ -4698,7 +4698,7 @@
    "refuted": [],
    "replacement": "IItvTop",
    "searches": {},
-   "seconds": 2.4,
+   "seconds": 2.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4733,7 +4733,7 @@
    "refuted": [],
    "replacement": "IItvBot",
    "searches": {},
-   "seconds": 5.6,
+   "seconds": 10.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4768,7 +4768,7 @@
    "refuted": [],
    "replacement": "IItvTop",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 0.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4803,7 +4803,7 @@
    "refuted": [],
    "replacement": "IItvBot",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4838,7 +4838,7 @@
    "refuted": [],
    "replacement": "s1",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 0.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4873,7 +4873,7 @@
    "refuted": [],
    "replacement": "s2",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.2,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -4908,7 +4908,7 @@
    "refuted": [],
    "replacement": "IItvTop",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4943,7 +4943,7 @@
    "refuted": [],
    "replacement": "IItvBot",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4978,7 +4978,7 @@
    "refuted": [],
    "replacement": "s1",
    "searches": {},
-   "seconds": 0.6,
+   "seconds": 0.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -5013,7 +5013,7 @@
    "refuted": [],
    "replacement": "s2",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.4,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -5027,17 +5027,17 @@
    },
    "errors_outside_statements": [],
    "file": "IntIntervalsExt.v",
-   "id": "6764c15634d3",
+   "id": "8a6fc151ebff",
    "killed_by": [
     {
-     "audited": true,
+     "audited": false,
      "file": "IntIntervalsExt.v",
      "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "om_trim_by_validity_ext_sound"
+     "kind": "Lemma",
+     "statement": "om_trim_by_validity_ext_nonzero"
     }
    ],
-   "line": 466,
+   "line": 472,
    "not_searched": [],
    "operations": [
     "om_trim_by_validity_ext"
@@ -5062,17 +5062,17 @@
    },
    "errors_outside_statements": [],
    "file": "IntIntervalsExt.v",
-   "id": "bd662f393a6e",
+   "id": "6559423adda5",
    "killed_by": [
     {
-     "audited": true,
+     "audited": false,
      "file": "IntIntervalsExt.v",
      "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "om_trim_by_validity_ext_sound"
+     "kind": "Lemma",
+     "statement": "om_trim_by_validity_ext_nonzero"
     }
    ],
-   "line": 466,
+   "line": 472,
    "not_searched": [],
    "operations": [
     "om_trim_by_validity_ext"
@@ -5083,7 +5083,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -5097,26 +5097,26 @@
    },
    "errors_outside_statements": [],
    "file": "IntIntervalsExt.v",
-   "id": "186f2d79debd",
+   "id": "a6287a126de5",
    "killed_by": [
     {
-     "audited": true,
+     "audited": false,
      "file": "IntIntervalsExt.v",
      "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "om_trim_by_validity_ext_sound"
+     "kind": "Lemma",
+     "statement": "om_trim_by_validity_ext_nonzero"
     }
    ],
-   "line": 465,
+   "line": 464,
    "not_searched": [],
    "operations": [
     "om_trim_by_validity_ext"
    ],
    "operator": "bound",
-   "original": "1",
+   "original": "0",
    "outcome": "killed",
    "refuted": [],
-   "replacement": "2",
+   "replacement": "1",
    "searches": {},
    "seconds": 1.3,
    "site": 0,
@@ -5132,17 +5132,17 @@
    },
    "errors_outside_statements": [],
    "file": "IntIntervalsExt.v",
-   "id": "d720bb617fce",
+   "id": "51ec799267a6",
    "killed_by": [
     {
-     "audited": true,
+     "audited": false,
      "file": "IntIntervalsExt.v",
      "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "om_trim_by_validity_ext_imprecise_align"
+     "kind": "Lemma",
+     "statement": "om_trim_by_validity_ext_nonzero"
     }
    ],
-   "line": 469,
+   "line": 475,
    "not_searched": [],
    "operations": [
     "om_trim_by_validity_ext"
@@ -5153,7 +5153,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -5167,28 +5167,28 @@
    },
    "errors_outside_statements": [],
    "file": "IntIntervalsExt.v",
-   "id": "9395f1b42274",
+   "id": "60fc31daca91",
    "killed_by": [
     {
-     "audited": true,
+     "audited": false,
      "file": "IntIntervalsExt.v",
      "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "om_trim_by_validity_ext_sound"
+     "kind": "Lemma",
+     "statement": "om_trim_by_validity_ext_nonzero"
     }
    ],
-   "line": 466,
+   "line": 464,
    "not_searched": [],
    "operations": [
     "om_trim_by_validity_ext"
    ],
    "operator": "guard",
-   "original": "if (number <=? plevel) || (Z.eqb modu size) then TrPlanExactInterval lo hi modu else TrPlanImpreciseInterval lo (hi + size - 1) size modu (negb (Z.eqb (modu mod size) 0))",
+   "original": "if Z.eqb size 0 then TrPlanExactSet [] else match trim_by_validity_ext iv size val with | TrInvalid => TrPlanInvalid | TrSet l => TrPlanExactSet l | TrOverlap lo hi => TrPlanOverlap lo hi | TrInterval lo hi modu => let number := (hi - lo) / modu + 1 in if (number <=? plevel) || (Z.eqb modu size) then TrPlanExactInterval lo hi modu else TrPlanImpreciseInterval lo (hi + size - 1) size modu (negb (Z.",
    "outcome": "killed",
    "refuted": [],
-   "replacement": "(TrPlanExactInterval lo hi modu)",
+   "replacement": "(TrPlanExactSet [])",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -5202,17 +5202,87 @@
    },
    "errors_outside_statements": [],
    "file": "IntIntervalsExt.v",
-   "id": "524f9995605a",
+   "id": "165eba4692d9",
    "killed_by": [
     {
-     "audited": true,
+     "audited": false,
      "file": "IntIntervalsExt.v",
      "kill_kind": "statement",
-     "kind": "Theorem",
-     "statement": "om_trim_by_validity_ext_sound"
+     "kind": "Lemma",
+     "statement": "om_trim_by_validity_ext_nonzero"
     }
    ],
-   "line": 466,
+   "line": 464,
+   "not_searched": [],
+   "operations": [
+    "om_trim_by_validity_ext"
+   ],
+   "operator": "guard",
+   "original": "if Z.eqb size 0 then TrPlanExactSet [] else match trim_by_validity_ext iv size val with | TrInvalid => TrPlanInvalid | TrSet l => TrPlanExactSet l | TrOverlap lo hi => TrPlanOverlap lo hi | TrInterval lo hi modu => let number := (hi - lo) / modu + 1 in if (number <=? plevel) || (Z.eqb modu size) then TrPlanExactInterval lo hi modu else TrPlanImpreciseInterval lo (hi + size - 1) size modu (negb (Z.",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "(match trim_by_validity_ext iv size val with | TrInvalid => TrPlanInvalid | TrSet l => TrPlanExactSet l | TrOverlap lo hi => TrPlanOverlap lo hi | TrInterval lo hi modu => let number := (hi - lo) / modu + 1 in if (number <=? plevel) || (Z.eqb modu size) then TrPlanExactInterval lo hi modu else TrPlanImpreciseInterval lo (hi + size - 1) size modu (negb (Z.eqb (modu mod size) 0)) end)",
+   "searches": {},
+   "seconds": 1.7,
+   "site": 1,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "om_trim_by_validity_ext",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "IntIntervalsExt.v",
+   "id": "c742a72096dc",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "IntIntervalsExt.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "om_trim_by_validity_ext_nonzero"
+    }
+   ],
+   "line": 472,
+   "not_searched": [],
+   "operations": [
+    "om_trim_by_validity_ext"
+   ],
+   "operator": "guard",
+   "original": "if (number <=? plevel) || (Z.eqb modu size) then TrPlanExactInterval lo hi modu else TrPlanImpreciseInterval lo (hi + size - 1) size modu (negb (Z.eqb (modu mod size) 0))",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "(TrPlanExactInterval lo hi modu)",
+   "searches": {},
+   "seconds": 1.4,
+   "site": 2,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "om_trim_by_validity_ext",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "IntIntervalsExt.v",
+   "id": "4da0d79c417d",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "IntIntervalsExt.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "om_trim_by_validity_ext_nonzero"
+    }
+   ],
+   "line": 472,
    "not_searched": [],
    "operations": [
     "om_trim_by_validity_ext"
@@ -5223,8 +5293,8 @@
    "refuted": [],
    "replacement": "(TrPlanImpreciseInterval lo (hi + size - 1) size modu (negb (Z.eqb (modu mod size) 0)))",
    "searches": {},
-   "seconds": 1.1,
-   "site": 1,
+   "seconds": 1.8,
+   "site": 3,
    "whole": false,
    "witness_seconds": 0
   },
@@ -5260,7 +5330,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -5297,7 +5367,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -5334,7 +5404,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.4,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -5371,7 +5441,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -5408,7 +5478,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 2.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -5445,7 +5515,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.5,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -5482,7 +5552,7 @@
    "refuted": [],
    "replacement": "(TrInvalid)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -5519,7 +5589,7 @@
    "refuted": [],
    "replacement": "(match validity_bounds val with | None => TrInvalid | Some (vmin, vmax) => let omax := vmax - size + 1 in if omax <? vmin then TrInvalid else match iv with | IExtBot => TrInvalid | IExtSet l => let l' := filter (fun o => (vmin <=? o) && (o <=? omax)) l in match l' with | [] => TrInvalid | _ => TrSet l' end | IExtItv lo_opt hi_opt rem modu => trim_by_validity (IRange lo_opt hi_opt rem modu) size va",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.4,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -5556,7 +5626,7 @@
    "refuted": [],
    "replacement": "(TrInvalid)",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.4,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -5593,7 +5663,7 @@
    "refuted": [],
    "replacement": "(match iv with | IExtBot => TrInvalid | IExtSet l => let l' := filter (fun o => (vmin <=? o) && (o <=? omax)) l in match l' with | [] => TrInvalid | _ => TrSet l' end | IExtItv lo_opt hi_opt rem modu => trim_by_validity (IRange lo_opt hi_opt rem modu) size val end)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.3,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -5628,7 +5698,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -5663,7 +5733,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.3,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -5688,7 +5758,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 10.4,
+   "seconds": 11.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -5723,7 +5793,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -5758,7 +5828,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -5783,7 +5853,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 9.9,
+   "seconds": 10.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -5818,7 +5888,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -5853,7 +5923,7 @@
    "refuted": [],
    "replacement": "Z.min",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -5888,7 +5958,7 @@
    "refuted": [],
    "replacement": "Z.max",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -5993,7 +6063,7 @@
    "refuted": [],
    "replacement": "(om_realign node_off start node_rem node_modu)",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -6028,7 +6098,7 @@
    "refuted": [],
    "replacement": "(node_rem)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.3,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -6065,7 +6135,7 @@
    "refuted": [],
    "replacement": "v",
    "searches": {},
-   "seconds": 2.5,
+   "seconds": 3.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -6102,7 +6172,7 @@
    "refuted": [],
    "replacement": "acc",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 2.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -6139,7 +6209,7 @@
    "refuted": [],
    "replacement": "Z.min",
    "searches": {},
-   "seconds": 2.7,
+   "seconds": 3.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -6176,7 +6246,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 2.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -6213,7 +6283,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 3.1,
+   "seconds": 2.8,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -6287,7 +6357,7 @@
    "refuted": [],
    "replacement": "3",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 2.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -6361,7 +6431,7 @@
    "refuted": [],
    "replacement": "(let len := stop - start + 1 in let interval_offset := start - offset in let shift_off := om_merge_bits_offset le interval_offset len size in let shifted := vop_shift_bits ops shift_off len v in vop_merge_distinct_bits ops conflate_bottom shifted acc)",
    "searches": {},
-   "seconds": 2.5,
+   "seconds": 3.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -6398,7 +6468,7 @@
    "refuted": [],
    "replacement": "(if modu <=? 0 then vop_topify ops acc else let abs_rem := (curr_off + rel_rem) mod modu in let steps := Z.to_nat ((stop - start) / modu + 2) in om_extract_and_stitch_loop steps ops le conflate_bottom offset size abs_rem modu v stop start acc)",
    "searches": {},
-   "seconds": 2.7,
+   "seconds": 2.9,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -6435,7 +6505,7 @@
    "refuted": [],
    "replacement": "(let abs_rem := (curr_off + rel_rem) mod modu in let steps := Z.to_nat ((stop - start) / modu + 2) in om_extract_and_stitch_loop steps ops le conflate_bottom offset size abs_rem modu v stop start acc)",
    "searches": {},
-   "seconds": 3.3,
+   "seconds": 3.6,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -6463,7 +6533,7 @@
    "refuted": [],
    "replacement": "v",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 2.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -6491,7 +6561,7 @@
    "refuted": [],
    "replacement": "acc",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 2.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -6528,7 +6598,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 2.4,
+   "seconds": 2.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -6565,7 +6635,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 2.3,
+   "seconds": 2.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -6593,7 +6663,7 @@
    "refuted": [],
    "replacement": "(acc)",
    "searches": {},
-   "seconds": 2.3,
+   "seconds": 2.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -6630,7 +6700,7 @@
    "refuted": [],
    "replacement": "(let '(read_end, acc') := om_extract_and_stitch_step ops le conflate_bottom offset size abs_rem modu v stop min_pt acc in om_extract_and_stitch_loop fuel' ops le conflate_bottom offset size abs_rem modu v stop (read_end + 1) acc')",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 2.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -6667,7 +6737,7 @@
    "refuted": [],
    "replacement": "Z.max",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 1.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -6704,7 +6774,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 2.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -6741,7 +6811,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 2.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -6778,7 +6848,7 @@
    "refuted": [],
    "replacement": "(modu - 1)",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 2.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -6891,7 +6961,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 0.9,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -6929,7 +6999,7 @@
    "refuted": [],
    "replacement": "((start, stop))",
    "searches": {},
-   "seconds": 3.0,
+   "seconds": 3.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -6967,7 +7037,7 @@
    "refuted": [],
    "replacement": "((modu - 1 - stop, modu - 1 - start))",
    "searches": {},
-   "seconds": 3.2,
+   "seconds": 3.6,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -7037,7 +7107,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.3,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -7072,7 +7142,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -7107,7 +7177,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -7132,7 +7202,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 10.5,
+   "seconds": 11.6,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -7167,7 +7237,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -7202,7 +7272,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -7237,7 +7307,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -7272,7 +7342,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -7307,7 +7377,7 @@
    "refuted": [],
    "replacement": "(true)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7377,7 +7447,7 @@
    "refuted": [],
    "replacement": "(false)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.4,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -7447,7 +7517,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7482,7 +7552,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.4,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -7517,7 +7587,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -7552,7 +7622,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -7587,7 +7657,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.4,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -7622,7 +7692,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 2.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -7657,7 +7727,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.5,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -7692,7 +7762,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -7762,7 +7832,7 @@
    "refuted": [],
    "replacement": "(v_incl v1 v2)",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7797,7 +7867,7 @@
    "refuted": [],
    "replacement": "(false)",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -7832,7 +7902,7 @@
    "refuted": [],
    "replacement": "(true)",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 1.8,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -7905,7 +7975,7 @@
    "refuted": [],
    "replacement": "offset",
    "searches": {},
-   "seconds": 6.2,
+   "seconds": 6.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -7943,7 +8013,7 @@
    "refuted": [],
    "replacement": "total_length",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 0.8,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -7981,7 +8051,7 @@
    "refuted": [],
    "replacement": "(offset)",
    "searches": {},
-   "seconds": 7.1,
+   "seconds": 7.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -8019,7 +8089,7 @@
    "refuted": [],
    "replacement": "(total_length - offset - length)",
    "searches": {},
-   "seconds": 7.1,
+   "seconds": 7.2,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -8054,7 +8124,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8089,7 +8159,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.3,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8124,7 +8194,7 @@
    "refuted": [],
    "replacement": "((0, 1))",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -8159,7 +8229,7 @@
    "refuted": [],
    "replacement": "((rem, modu))",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.3,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -8197,7 +8267,7 @@
    "refuted": [],
    "replacement": "offset",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -8235,7 +8305,7 @@
    "refuted": [],
    "replacement": "modu",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.5,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -8273,7 +8343,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8311,7 +8381,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8339,7 +8409,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 10.4,
+   "seconds": 11.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8377,7 +8447,7 @@
    "refuted": [],
    "replacement": "(0)",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.2,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -8405,7 +8475,7 @@
    "refuted": [],
    "replacement": "(((offset - new_offset) + rem) mod modu)",
    "searches": {},
-   "seconds": 10.1,
+   "seconds": 11.5,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -8440,7 +8510,7 @@
    "refuted": [],
    "replacement": "Z.min",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8475,7 +8545,7 @@
    "refuted": [],
    "replacement": "Z.max",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8510,7 +8580,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8524,7 +8594,7 @@
    },
    "file": "OffsetmapParamOps.v",
    "id": "48d80a6deb06",
-   "line": 891,
+   "line": 920,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -8535,7 +8605,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 8.6,
+   "seconds": 12.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -8549,7 +8619,7 @@
    },
    "file": "OffsetmapParamOps.v",
    "id": "b5a17b908fb6",
-   "line": 891,
+   "line": 920,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -8560,7 +8630,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 8.1,
+   "seconds": 8.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -8574,7 +8644,7 @@
    },
    "file": "OffsetmapParamOps.v",
    "id": "ca756719664f",
-   "line": 896,
+   "line": 925,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -8585,7 +8655,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 8.3,
+   "seconds": 12.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8599,7 +8669,7 @@
    },
    "file": "OffsetmapParamOps.v",
    "id": "ec1f665dc346",
-   "line": 896,
+   "line": 925,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -8607,11 +8677,11 @@
    "operator": "bound",
    "original": "a",
    "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./offsetmap-verified/OffsetmapParamOps.v\", line 896, characters 19-27: Error: Unknown constructor: Z.succ.",
+   "reason": "the mutated definition is rejected: File \"./offsetmap-verified/OffsetmapParamOps.v\", line 925, characters 19-27: Error: Unknown constructor: Z.succ.",
    "refuted": [],
    "replacement": "(Z.succ a)",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 3.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8625,7 +8695,7 @@
    },
    "file": "OffsetmapParamOps.v",
    "id": "e96e14612ae8",
-   "line": 896,
+   "line": 925,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -8633,11 +8703,11 @@
    "operator": "bound",
    "original": "a",
    "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./offsetmap-verified/OffsetmapParamOps.v\", line 896, characters 19-27: Error: Unknown constructor: Z.pred.",
+   "reason": "the mutated definition is rejected: File \"./offsetmap-verified/OffsetmapParamOps.v\", line 925, characters 19-27: Error: Unknown constructor: Z.pred.",
    "refuted": [],
    "replacement": "(Z.pred a)",
    "searches": {},
-   "seconds": 3.1,
+   "seconds": 3.9,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8651,7 +8721,7 @@
    },
    "file": "OffsetmapParamOps.v",
    "id": "35120565d2a3",
-   "line": 896,
+   "line": 925,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -8659,11 +8729,11 @@
    "operator": "bound",
    "original": "b",
    "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./offsetmap-verified/OffsetmapParamOps.v\", line 896, characters 28-36: Error: Unknown constructor: Z.succ.",
+   "reason": "the mutated definition is rejected: File \"./offsetmap-verified/OffsetmapParamOps.v\", line 925, characters 28-36: Error: Unknown constructor: Z.succ.",
    "refuted": [],
    "replacement": "(Z.succ b)",
    "searches": {},
-   "seconds": 3.2,
+   "seconds": 3.4,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -8677,7 +8747,7 @@
    },
    "file": "OffsetmapParamOps.v",
    "id": "bc8f9f0d246e",
-   "line": 896,
+   "line": 925,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -8685,11 +8755,11 @@
    "operator": "bound",
    "original": "b",
    "outcome": "invalid",
-   "reason": "the mutated definition is rejected: File \"./offsetmap-verified/OffsetmapParamOps.v\", line 896, characters 28-36: Error: Unknown constructor: Z.pred.",
+   "reason": "the mutated definition is rejected: File \"./offsetmap-verified/OffsetmapParamOps.v\", line 925, characters 28-36: Error: Unknown constructor: Z.pred.",
    "refuted": [],
    "replacement": "(Z.pred b)",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 4.3,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -8713,7 +8783,7 @@
      "statement": "om_copy_slice_plan_sound"
     }
    ],
-   "line": 853,
+   "line": 882,
    "not_searched": [],
    "operations": [
     "om_copy_slice_plan"
@@ -8724,7 +8794,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 3.6,
+   "seconds": 2.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8748,7 +8818,7 @@
      "statement": "om_copy_slice_plan_sound"
     }
    ],
-   "line": 853,
+   "line": 882,
    "not_searched": [],
    "operations": [
     "om_copy_slice_plan"
@@ -8759,7 +8829,7 @@
    "refuted": [],
    "replacement": "(CopyEmpty)",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 4.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8783,7 +8853,7 @@
      "statement": "om_copy_slice_plan_zero"
     }
    ],
-   "line": 853,
+   "line": 882,
    "not_searched": [],
    "operations": [
     "om_copy_slice_plan"
@@ -8794,7 +8864,7 @@
    "refuted": [],
    "replacement": "(match trim_by_validity_ext offsets size validity with | TrInvalid => CopyBottom | tr => CopyOffsets tr end)",
    "searches": {},
-   "seconds": 3.5,
+   "seconds": 3.9,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8830,7 +8900,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -8866,7 +8936,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.3,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8938,7 +9008,7 @@
    "refuted": [],
    "replacement": "(if vop_is_isotropic ops v1 then (rem2, modu2, vop_anisotropic_cast ops modu2 (merge_v modu2 v1 v2)) else om_merge_node_generic ops le merge_v abs_min abs_max rem1 modu1 v1 rem2 modu2 v2)",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -8974,7 +9044,7 @@
    "refuted": [],
    "replacement": "((rem2, modu2, vop_anisotropic_cast ops modu2 (merge_v modu2 v1 v2)))",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.4,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -9010,7 +9080,7 @@
    "refuted": [],
    "replacement": "(om_merge_node_generic ops le merge_v abs_min abs_max rem1 modu1 v1 rem2 modu2 v2)",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.1,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -9118,7 +9188,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -9154,7 +9224,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.3,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -9190,7 +9260,7 @@
    "refuted": [],
    "replacement": "((rem1, modu1, vop_anisotropic_cast ops modu1 (merge_v modu1 v1 v2)))",
    "searches": {},
-   "seconds": 3.7,
+   "seconds": 4.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -9226,7 +9296,7 @@
    "refuted": [],
    "replacement": "(let size := abs_max - abs_min + 1 in let v1_fit := Z.eqb modu1 size && Z.eqb rem1 0 in let v2_fit := Z.eqb modu2 size && Z.eqb rem2 0 in let '(v1', v2') := if (vop_is_isotropic ops v1 || v1_fit) && (vop_is_isotropic ops v2 || v2_fit) then (v1, v2) else (om_extract_and_stitch ops le false abs_min size abs_min rem1 modu1 v1 (abs_max - abs_min) (vop_merge_neutral ops), om_extract_and_stitch ops le f",
    "searches": {},
-   "seconds": 3.8,
+   "seconds": 3.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -9262,7 +9332,7 @@
    "refuted": [],
    "replacement": "((v1, v2))",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.3,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -9322,7 +9392,7 @@
      "statement": "om_paste_slice_plan_sound"
     }
    ],
-   "line": 908,
+   "line": 937,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9333,7 +9403,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 4.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -9357,7 +9427,7 @@
      "statement": "om_paste_slice_plan_sound"
     }
    ],
-   "line": 930,
+   "line": 959,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9368,7 +9438,7 @@
    "refuted": [],
    "replacement": "Z.min",
    "searches": {},
-   "seconds": 3.0,
+   "seconds": 4.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -9382,7 +9452,7 @@
    },
    "file": "OffsetmapParamOps.v",
    "id": "08183df8e325",
-   "line": 939,
+   "line": 968,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9393,7 +9463,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 8.1,
+   "seconds": 12.0,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -9417,7 +9487,7 @@
      "statement": "om_paste_slice_plan_exact_flag"
     }
    ],
-   "line": 911,
+   "line": 940,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9428,7 +9498,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 3.1,
+   "seconds": 3.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -9452,7 +9522,7 @@
      "statement": "om_paste_slice_plan_sound"
     }
    ],
-   "line": 915,
+   "line": 944,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9463,7 +9533,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 2.7,
+   "seconds": 4.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -9487,7 +9557,7 @@
      "statement": "om_paste_slice_plan_sound"
     }
    ],
-   "line": 908,
+   "line": 937,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9498,7 +9568,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 2.7,
+   "seconds": 2.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -9512,7 +9582,7 @@
    },
    "file": "OffsetmapParamOps.v",
    "id": "e0d3e5832b59",
-   "line": 939,
+   "line": 968,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9523,7 +9593,7 @@
    "refuted": [],
    "replacement": "129",
    "searches": {},
-   "seconds": 8.0,
+   "seconds": 11.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -9547,7 +9617,7 @@
      "statement": "om_paste_slice_plan_sound"
     }
    ],
-   "line": 908,
+   "line": 937,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9582,7 +9652,7 @@
      "statement": "om_paste_slice_plan_sound"
     }
    ],
-   "line": 915,
+   "line": 944,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9593,7 +9663,7 @@
    "refuted": [],
    "replacement": "(PasteFastSingleUpdate)",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 4.2,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -9607,7 +9677,7 @@
    },
    "file": "OffsetmapParamOps.v",
    "id": "bce25b402421",
-   "line": 928,
+   "line": 957,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9618,7 +9688,7 @@
    "refuted": [],
    "replacement": "(let raw_lo := match lo_opt with Some a => Z.max a vmin | None => vmin end in let raw_hi := match hi_opt with Some b => Z.min b (vmax - size + 1) | None => vmax - size + 1 end in let lo_o := round_up_mod raw_lo rem modu in let hi_o := round_down_mod raw_hi rem modu in if hi_o <? lo_o then PasteBottom else if ((hi_o - lo_o) / modu + 1) <=? plevel then PasteExactStride exact_eff lo_o hi_o modu else ",
    "searches": {},
-   "seconds": 7.6,
+   "seconds": 11.7,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -9642,7 +9712,7 @@
      "statement": "om_paste_slice_plan_sound"
     }
    ],
-   "line": 935,
+   "line": 964,
    "not_searched": [],
    "operations": [
     "om_paste_slice_plan"
@@ -9653,7 +9723,7 @@
    "refuted": [],
    "replacement": "(PasteApproxFind (size <=? 128))",
    "searches": {},
-   "seconds": 3.2,
+   "seconds": 4.9,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -9688,7 +9758,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 2.7,
+   "seconds": 3.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -9723,7 +9793,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 2.5,
+   "seconds": 4.4,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -9758,7 +9828,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 3.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -9793,7 +9863,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 4.5,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -9828,7 +9898,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 2.4,
+   "seconds": 3.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -9863,7 +9933,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 4.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -9898,7 +9968,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 3.2,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -9933,7 +10003,7 @@
    "refuted": [],
    "replacement": "(true)",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 4.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -9958,7 +10028,7 @@
    "refuted": [],
    "replacement": "(let number := (mx - mn) / period + 1 in negb ((number <=? plevel) || Z.eqb period size))",
    "searches": {},
-   "seconds": 8.1,
+   "seconds": 9.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -9994,7 +10064,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 3.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -10030,7 +10100,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 2.5,
+   "seconds": 3.3,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -10066,7 +10136,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 3.0,
+   "seconds": 4.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -10101,7 +10171,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -10136,7 +10206,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 2.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -10206,7 +10276,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 2.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -10241,7 +10311,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -10276,7 +10346,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 2.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -10311,7 +10381,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 2.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -10346,7 +10416,7 @@
    "refuted": [],
    "replacement": "((rem', size, joined_value))",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 2.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -10381,7 +10451,7 @@
    "refuted": [],
    "replacement": "((rem', size, vop_anisotropic_cast ops size joined_value))",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 1.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -10416,7 +10486,7 @@
    "refuted": [],
    "replacement": "(if vop_is_isotropic ops v && (once || same_block) then (r_node', m_node, vop_anisotropic_cast ops m_node joined_value) else (0, 1, vop_topify ops joined_value))",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 2.2,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -10451,7 +10521,7 @@
    "refuted": [],
    "replacement": "((0, 1, vop_topify ops joined_value))",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 1.7,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -10521,7 +10591,7 @@
    "refuted": [],
    "replacement": "(vop_join ops a b)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.3,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -10556,7 +10626,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -10591,7 +10661,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -10626,7 +10696,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.7,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -10661,7 +10731,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -10696,7 +10766,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -10731,7 +10801,7 @@
    "refuted": [],
    "replacement": "(Value (hi + 1))",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -10766,7 +10836,7 @@
    "refuted": [],
    "replacement": "(Value (max_hi + 1))",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -10801,7 +10871,7 @@
    "refuted": [],
    "replacement": "(Bottom)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.2,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -10836,7 +10906,7 @@
    "refuted": [],
    "replacement": "(Bottom)",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.3,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -10873,7 +10943,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -10910,7 +10980,7 @@
    "refuted": [],
    "replacement": "Z.min",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.9,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -10947,7 +11017,7 @@
    "refuted": [],
    "replacement": "<?",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.6,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -10984,7 +11054,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -11021,7 +11091,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -11058,7 +11128,7 @@
    "refuted": [],
    "replacement": "(TrInvalid)",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 2.2,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11095,7 +11165,7 @@
    "refuted": [],
    "replacement": "(TrInvalid)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.5,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -11132,7 +11202,7 @@
    "refuted": [],
    "replacement": "(if Z.eqb lo hi then TrSet [lo] else if size <=? modu then TrInterval lo hi modu else TrOverlap lo (hi + size - 1))",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.7,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -11169,7 +11239,7 @@
    "refuted": [],
    "replacement": "(TrOverlap lo (hi + size - 1))",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.8,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -11204,7 +11274,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11239,7 +11309,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 2.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11264,7 +11334,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 6.0,
+   "seconds": 7.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11299,7 +11369,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11334,7 +11404,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.8,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -11369,7 +11439,7 @@
    "refuted": [],
    "replacement": "v_is_bot",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11404,7 +11474,7 @@
    "refuted": [],
    "replacement": "v_card01",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.5,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -11439,7 +11509,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.8,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -11474,7 +11544,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -11509,7 +11579,7 @@
    "refuted": [],
    "replacement": "(v_card01)",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11544,7 +11614,7 @@
    "refuted": [],
    "replacement": "(if negb (v_init f) && v_esc f then false else v_is_bot)",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -11579,7 +11649,7 @@
    "refuted": [],
    "replacement": "(false)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 2.2,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -11614,7 +11684,7 @@
    "refuted": [],
    "replacement": "(v_is_bot)",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.5,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -11649,7 +11719,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11684,7 +11754,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11719,7 +11789,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11754,7 +11824,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.6,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -11789,7 +11859,7 @@
    "refuted": [],
    "replacement": "v_is_bot",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11824,7 +11894,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -11859,7 +11929,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 2.2,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -11894,7 +11964,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -11929,7 +11999,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.3,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -11964,7 +12034,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -11999,7 +12069,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12034,7 +12104,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 0.9,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -12069,7 +12139,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -12104,7 +12174,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12139,7 +12209,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.1,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -12174,7 +12244,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.2,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12209,7 +12279,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.1,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -12244,7 +12314,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12279,7 +12349,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12314,7 +12384,7 @@
    "refuted": [],
    "replacement": "f1",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12349,7 +12419,7 @@
    "refuted": [],
    "replacement": "f2",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.5,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -12384,7 +12454,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -12419,7 +12489,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -12454,7 +12524,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12489,7 +12559,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12524,7 +12594,7 @@
    "refuted": [],
    "replacement": "f1",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12559,7 +12629,7 @@
    "refuted": [],
    "replacement": "f2",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 1.9,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -12594,7 +12664,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.4,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -12629,7 +12699,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -12664,7 +12734,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 4.2,
+   "seconds": 6.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12699,7 +12769,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 4.8,
+   "seconds": 7.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12734,7 +12804,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12769,7 +12839,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12804,7 +12874,7 @@
    "refuted": [],
    "replacement": "f1",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12839,7 +12909,7 @@
    "refuted": [],
    "replacement": "f2",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 2.0,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -12874,7 +12944,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -12909,7 +12979,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -12944,7 +13014,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -12979,7 +13049,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13014,7 +13084,7 @@
    "refuted": [],
    "replacement": "f1",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13049,7 +13119,7 @@
    "refuted": [],
    "replacement": "f2",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.8,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -13084,7 +13154,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 0.7,
+   "seconds": 1.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -13119,7 +13189,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 2.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -13154,7 +13224,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13189,7 +13259,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13224,7 +13294,7 @@
    "refuted": [],
    "replacement": "f1",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13259,7 +13329,7 @@
    "refuted": [],
    "replacement": "f2",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.5,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -13294,7 +13364,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -13329,7 +13399,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -13364,7 +13434,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13399,7 +13469,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13434,7 +13504,7 @@
    "refuted": [],
    "replacement": "f",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13469,7 +13539,7 @@
    "refuted": [],
    "replacement": "(mk_v_flags true (v_esc f))",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13504,7 +13574,7 @@
    "refuted": [],
    "replacement": "(mk_v_flags (v_init f) false)",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.5,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -13539,7 +13609,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13574,7 +13644,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13609,7 +13679,7 @@
    "refuted": [],
    "replacement": "f",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13644,7 +13714,7 @@
    "refuted": [],
    "replacement": "(mk_v_flags true (v_esc f))",
    "searches": {},
-   "seconds": 0.8,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13679,7 +13749,7 @@
    "refuted": [],
    "replacement": "(mk_v_flags (v_init f) false)",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -13714,7 +13784,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13740,7 +13810,7 @@
    "refuted": [],
    "replacement": "_",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13775,7 +13845,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13810,7 +13880,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13845,7 +13915,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13880,7 +13950,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 2.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13915,7 +13985,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13950,7 +14020,7 @@
    "refuted": [],
    "replacement": "((mk_v_flags (v_init f) true, exact))",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 2.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -13985,7 +14055,7 @@
    "refuted": [],
    "replacement": "((f, false))",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.5,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -14020,7 +14090,7 @@
    "refuted": [],
    "replacement": "mk_v_flags false true",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -14055,7 +14125,7 @@
    "refuted": [],
    "replacement": "mk_v_flags true false",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.3,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -14090,7 +14160,7 @@
    "refuted": [],
    "replacement": "f1",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -14125,7 +14195,7 @@
    "refuted": [],
    "replacement": "f2",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 1.4,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -14160,7 +14230,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 2.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -14195,7 +14265,7 @@
    "refuted": [],
    "replacement": "&&",
    "searches": {},
-   "seconds": 0.9,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -14204,7 +14274,7 @@
  "mutants_by_file": {
   "BitVal.v": 4,
   "IntIntervals.v": 81,
-  "IntIntervalsExt.v": 57,
+  "IntIntervalsExt.v": 59,
   "OffsetmapParam.v": 83,
   "OffsetmapParamOps.v": 60,
   "TrOffset.v": 18,
@@ -14216,11 +14286,11 @@
   "bound": 62,
   "cmp": 57,
   "const": 36,
-  "guard": 94,
+  "guard": 96,
   "logic": 39,
   "top": 26
  },
- "mutants_selected": 390,
+ "mutants_selected": 392,
  "note": "Generated by tools/specreview/mutate.py run. One run in one image; see `controls` and `coverage` before reading any count.",
  "operations": 55,
  "operations_not_found_as_a_definition": [],
@@ -14235,59 +14305,59 @@
   "top": "the body is replaced by the least precise value of the result type"
  },
  "partial": false,
- "plan_digest": "e7f94ebb4c27d404b15a95ee5ec4b83bc0d3c0893be5f3f8611135fc3c7b2405",
+ "plan_digest": "6a3bb66a7646311f8b21098dd9165ce3edf9b9790fe44f0c9251f714d7d54217",
  "rules_naming_no_definition": [],
  "run": {
-  "build_jobs_per_container": 4,
+  "build_jobs_per_container": 3,
   "copy_timeout_seconds": 300,
-  "date": "2026-12-15",
+  "date": "2026-12-18",
   "docker_host_memory_bytes": 37848911872,
   "generated_file_memory_limit_kb": 2097152,
   "phase_seconds": {
-   "baseline_builds": 30.9,
-   "comment_only_controls": 54.7,
-   "full_rebuilds": 33.3,
-   "rebuilds": 406.1
+   "baseline_builds": 82.7,
+   "comment_only_controls": 94.8,
+   "full_rebuilds": 67.5,
+   "rebuilds": 543.1
   },
   "rebuild_seconds": {
-   "count": 390,
-   "max": 10.5,
-   "median": 1.2,
-   "total": 689.6
+   "count": 392,
+   "max": 22.9,
+   "median": 1.6,
+   "total": 897.5
   },
   "rebuild_seconds_after_a_comment_only_edit": {
-   "BitVal.v": 30.1,
-   "IntIntervals.v": 3.6,
-   "IntIntervalsExt.v": 4.7,
-   "OffsetmapParam.v": 5.0,
-   "OffsetmapParamOps.v": 5.2,
-   "TrOffset.v": 3.5,
-   "VOrUninitFlags.v": 1.2
+   "BitVal.v": 34.0,
+   "IntIntervals.v": 7.9,
+   "IntIntervalsExt.v": 8.6,
+   "OffsetmapParam.v": 12.2,
+   "OffsetmapParamOps.v": 13.1,
+   "TrOffset.v": 9.3,
+   "VOrUninitFlags.v": 2.8
   },
   "rebuild_seconds_of_the_whole_stage": [
-   33.0,
-   32.1
+   63.7,
+   63.9
   ],
   "rebuild_timeout_seconds": {
-   "BitVal.v": 150,
-   "IntIntervals.v": 126,
-   "IntIntervalsExt.v": 126,
-   "OffsetmapParam.v": 126,
-   "OffsetmapParamOps.v": 126,
-   "TrOffset.v": 126,
-   "VOrUninitFlags.v": 126
+   "BitVal.v": 187,
+   "IntIntervals.v": 187,
+   "IntIntervalsExt.v": 187,
+   "OffsetmapParam.v": 187,
+   "OffsetmapParamOps.v": 187,
+   "TrOffset.v": 187,
+   "VOrUninitFlags.v": 187
   },
-  "seconds": 525,
+  "seconds": 788,
   "witness_file_exit_codes": {},
-  "witness_files_at_once": 8,
+  "witness_files_at_once": 6,
   "witness_seconds": {
    "count": 0
   },
   "witness_timeout_seconds": 60,
   "workers": 2
  },
- "selection_digest": "e7f94ebb4c27d404b15a95ee5ec4b83bc0d3c0893be5f3f8611135fc3c7b2405",
- "source_digest": "217f6f221ae86d11da47336775f4e9a734b2f6bf19e267d39f66d9e396fb4113",
+ "selection_digest": "6a3bb66a7646311f8b21098dd9165ce3edf9b9790fe44f0c9251f714d7d54217",
+ "source_digest": "4c06d0aa145afaea22a33c7d66afccb6573dd486348bf50e5b95240ebc7eeeca",
  "stage": "offsetmap-verified",
  "tool": {
   "tools/specreview/mutate.py": "8d43d1e634e0ed57726af8610918a99e38e6d24400e3156db03af2c5273581d1",
@@ -14305,25 +14375,25 @@
     "survived": 1
    },
    "soundness-breaking": {
-    "killed": 250,
+    "killed": 252,
     "survived": 11
    }
   },
-  "counted": 360,
+  "counted": 362,
   "difference_from_the_original": {
    "killed": {
-    "not_computed": 346
+    "not_computed": 348
    },
    "survived": {
     "not_computed": 14
    }
   },
-  "killed": 346,
+  "killed": 348,
   "killed_and_refuting_a_statement_about_concrete_values_on_the_grid": 0,
   "killed_and_refuting_an_audited_statement_on_the_grid": 0,
   "killed_only_by_closed_statements_or_unfolding_lemmas": 7,
-  "killed_with_an_audited_statement_among_the_first_failures": 288,
-  "mutants": 390,
+  "killed_with_an_audited_statement_among_the_first_failures": 282,
+  "mutants": 392,
   "mutants_with_an_operation_that_does_not_compute_in_rocq": 0,
   "other_survivors_without_an_explanation": [
    "48d80a6deb06",
@@ -14331,7 +14401,7 @@
   ],
   "outcomes": {
    "invalid": 30,
-   "killed": 346,
+   "killed": 348,
    "survived": 14
   },
   "soundness_breaking_survivors": [

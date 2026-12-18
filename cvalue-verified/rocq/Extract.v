@@ -156,6 +156,7 @@ Print Assumptions IvalUnified.iv_cast_float_to_int_inverse_sound_f64.
 Print Assumptions IvalUnified.iv_cast_int_to_float_inverse_wf.
 Print Assumptions IvalUnified.iv_cast_int_to_float_inverse_sound_f32.
 Print Assumptions IvalUnified.iv_cast_int_to_float_inverse_sound_f64.
+Print Assumptions IvalUnified.iv_cast_float_to_int_top_sound.
 
 (* CvalSpec (54 theorems - all discrete) *)
 Print Assumptions CvalSpec.bs_empty_wf.

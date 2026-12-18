@@ -3895,3 +3895,11 @@ Proof.
     cbn [iv_cast_int_to_float_inverse iv_contains_zero]. rewrite (proj2 (IvalSpec.mem_iff 0 t) H0).
     eexists. split; [reflexivity | apply iv_inject_singleton_sound; reflexivity].
 Qed.
+
+Theorem iv_cast_float_to_int_top_sound : forall sc signed size z,
+  gamma_ival_int (iv_cast_float_to_int sc signed size iv_top) z.
+Proof.
+  intros sc signed size z.
+  replace (iv_cast_float_to_int sc signed size iv_top) with iv_top by reflexivity.
+  apply iv_top_sound_int.
+Qed.

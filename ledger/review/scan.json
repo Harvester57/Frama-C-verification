@@ -1765,8 +1765,8 @@
      "name": "eval_binop_int_cond"
     }
    ],
-   "audited_statements_found": 669,
-   "audited_statements_named": 669,
+   "audited_statements_found": 670,
+   "audited_statements_named": 670,
    "closed_statements": 49,
    "core": "Cvalue_core",
    "default_true_branches": {},
@@ -1774,7 +1774,7 @@
    "hits": [],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 999,
+   "statements": 1000,
    "tautological_clauses": []
   },
   "domain-product-verified": {
@@ -3431,8 +3431,8 @@
   },
   "fval-verified": {
    "assumed_never_concluded": [],
-   "audited_statements_found": 268,
-   "audited_statements_named": 268,
+   "audited_statements_found": 269,
+   "audited_statements_named": 269,
    "closed_statements": 5,
    "core": "Fval_core",
    "default_true_branches": {
@@ -3471,7 +3471,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 589,
+   "statements": 590,
    "tautological_clauses": []
   },
   "gauges-term-verified": {
@@ -9280,7 +9280,7 @@
   "sections_with_assumptions": 36,
   "stages": 51,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16646,
+  "statements": 16648,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
    "default_true_branch": 2,
