@@ -978,17 +978,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 669,
+  "audited": 670,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 576,
+  "closed": 577,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "cvalue-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": null,
   "stdlib_reals_only": 93,
-  "theorems_reported": 669,
+  "theorems_reported": 670,
   "unexpected": 0
  },
  "replay": {
@@ -1004,11 +1004,11 @@
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-18"
   }
  },
  "scope": {
@@ -1066,12 +1066,12 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 576,
+  "closed_under_global_context_count": 577,
   "exported_operations_count": 165,
   "lemma_count": 323,
   "path": "cvalue-verified/rocq/rocq_report.json",
   "stdlib_reals_only_count": 93,
-  "theorem_count": 669
+  "theorem_count": 670
  },
  "shims": [
   {
@@ -1100,19 +1100,19 @@
   "by_kind": {
    "Example": 7,
    "Lemma": 323,
-   "Theorem": 669
+   "Theorem": 670
   },
   "ended_by": {
-   "Qed": 999
+   "Qed": 1000
   },
   "files": 18,
-  "lines": 26831,
+  "lines": 26840,
   "no_quantifier_or_binder": 49,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 999
+  "total": 1000
  }
 }

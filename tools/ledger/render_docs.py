@@ -427,6 +427,75 @@ COMPANIONS: tuple[tuple[str, str, str, tuple[tuple[str, str], ...]], ...] = (
             ),
         ),
     ),
+    (
+        "sha3-kdf-case-study",
+        "SHA-3 / SHAKE, SHA-384, HMAC & HKDF Case Study (`sha3-kdf-case-study`)",
+        "an ISO C implementation of SHA-3, SHAKE, SHA-384, HMAC-SHA-384 and HKDF-SHA-384, anchored to a pinned commit "
+        "of NSA's Foundation Cryptol specification and NIST/RFC test vectors: Rocq theorems about the sponge, "
+        "compression, MAC and KDF layers, Frama-C WP and RTE goals on the verified fork and on upstream Frama-C, "
+        "adversarial mutants, known-answer builds with CompCert `3.18`, GCC and Clang, and `fc-certc` certificates.",
+        (
+            (
+                "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+                "status {status}; Rocq theorems audited {pillars.rocq.theorems_audited}, `Admitted` {pillars.rocq.admitted_count}; WP "
+                "goals valid {pillars.wp_replay.goals_valid_json} of {pillars.wp_replay.goals_total_json} in the JSON report and "
+                "{pillars.wp_replay.log_proved} of {pillars.wp_replay.log_total} in the log; mutants {pillars.mutants.mutants_total}, "
+                "rejected by WP {pillars.mutants.wp_rejected_count} and by the known-answer tests {pillars.mutants.kat_rejected_count}; "
+                "known-answer builds passed {pillars.compcert_cert.kat_matrix_passed} of {pillars.compcert_cert.kat_matrix_total}; "
+                "`fc-certc` runs passed {pillars.compcert_cert.fc_certc_passed} of {pillars.compcert_cert.fc_certc_total}",
+            ),
+            (
+                "sha3-kdf-case-study/reports/wp_upstream_cross_replay_report.json",
+                "replay on upstream Frama-C: status {status}; WP goals valid {goals_valid_json} of {goals_total_json}",
+            ),
+        ),
+    ),
+    (
+        "mlkem1024-case-study",
+        "ML-KEM-1024 Case Study (`mlkem1024-case-study`)",
+        "an ISO C implementation of NIST ML-KEM-1024 composing the SHA-3/SHAKE sponge from `sha3-kdf-case-study`, "
+        "anchored to pinned NIST ACVP test vectors: Rocq theorems about the NTT, compression, codecs and KEM layers, "
+        "Frama-C WP and RTE goals on the verified fork and on upstream Frama-C, adversarial mutants, known-answer builds "
+        "with CompCert `3.18`, GCC and Clang, and `fc-certc` certificates.",
+        (
+            (
+                "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+                "status {status}; Rocq theorems audited {pillars.rocq.theorems_audited}, `Admitted` {pillars.rocq.admitted_count}; WP "
+                "goals valid {pillars.wp_replay.goals_valid_json} of {pillars.wp_replay.goals_total_json} in the JSON report and "
+                "{pillars.wp_replay.log_proved} of {pillars.wp_replay.log_total} in the log; mutants {pillars.mutants.mutants_total}, "
+                "rejected by WP {pillars.mutants.wp_rejected_count} and by the known-answer tests {pillars.mutants.kat_rejected_count}; "
+                "known-answer builds passed {pillars.compcert_cert.kat_matrix_passed} of {pillars.compcert_cert.kat_matrix_total}; "
+                "`fc-certc` runs passed {pillars.compcert_cert.fc_certc_passed} of {pillars.compcert_cert.fc_certc_total}",
+            ),
+            (
+                "mlkem1024-case-study/reports/wp_upstream_cross_replay_report.json",
+                "replay on upstream Frama-C: status {status}; WP goals valid {goals_valid_json} of {goals_total_json}",
+            ),
+        ),
+    ),
+    (
+        "ecgdsa-case-study",
+        "BrainpoolP256r1 ECGDSA Case Study (`ecgdsa-case-study`)",
+        "an ISO C implementation of BSI ECGDSA over the `brainpoolP256r1` elliptic curve: Rocq theorems about the "
+        "prime fields, general-`a` elliptic curve group law and ECGDSA signing and verification, Frama-C WP and RTE "
+        "goals on the verified fork and on upstream Frama-C, adversarial mutants, known-answer builds with CompCert "
+        "`3.18`, GCC and Clang, and `fc-certc` certificates.",
+        (
+            (
+                "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+                "status {status}; Rocq theorems audited {pillars.rocq.theorems_audited}, `Admitted` {pillars.rocq.admitted_count}; WP "
+                "goals valid {pillars.wp_replay.goals_valid_json} of {pillars.wp_replay.goals_total_json} in the JSON report and "
+                "{pillars.wp_replay.log_proved} of {pillars.wp_replay.log_total} in the log; mutants {pillars.mutants.mutants_total}, "
+                "rejected by WP {pillars.mutants.wp_rejected_count} and by the known-answer tests {pillars.mutants.kat_rejected_count}; "
+                "known-answer builds passed {pillars.compcert_cert.kat_matrix_passed} of {pillars.compcert_cert.kat_matrix_total}; "
+                "`fc-certc` runs passed {pillars.compcert_cert.fc_certc_passed} of {pillars.compcert_cert.fc_certc_total}",
+            ),
+            (
+                "ecgdsa-case-study/reports/wp_upstream_cross_replay_report.json",
+                "replay on upstream Frama-C: status {status}; WP goals valid {goals_valid_json} of {goals_total_json}",
+            ),
+        ),
+    ),
 )
 
 _FIELD = re.compile(r"\{([\w.\-]+)\}")

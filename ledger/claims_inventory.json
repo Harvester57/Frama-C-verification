@@ -1819,11 +1819,11 @@
    "kind": "relayed",
    "source": "cvalue-verified/rocq/rocq_report.json",
    "value": {
-    "audited": "669",
-    "closed": "576",
+    "audited": "670",
+    "closed": "577",
     "reals_and_compcert": "n/r",
     "reals_only": "93",
-    "theorems": "669",
+    "theorems": "670",
     "unexpected": "0"
    }
   },
@@ -1962,11 +1962,11 @@
    "kind": "relayed",
    "source": "fval-verified/rocq/rocq_report.json",
    "value": {
-    "audited": "268",
+    "audited": "269",
     "closed": "151",
     "reals_and_compcert": "n/r",
-    "reals_only": "117",
-    "theorems": "312",
+    "reals_only": "118",
+    "theorems": "313",
     "unexpected": "0"
    }
   },
@@ -2348,13 +2348,13 @@
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 9495
+   "value": 9497
   },
   "audit.total.closed": {
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 7983
+   "value": 7984
   },
   "audit.total.stdlib_reals_and_compcert": {
    "formula": "sum of the relayed column",
@@ -2366,13 +2366,13 @@
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 1309
+   "value": 1310
   },
   "audit.total.theorems_reported": {
    "formula": "sum of the relayed column",
    "kind": "relayed",
    "source": "*/rocq/rocq_report.json",
-   "value": 9301
+   "value": 9303
   },
   "audit.total.unexpected": {
    "formula": "sum of the relayed column",
@@ -3107,43 +3107,43 @@
    "formula": "field `certification_rate_pct`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 5.7
+   "value": 7.0
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:certified": {
    "formula": "field `certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 37
+   "value": 45
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:certified_eva_certified": {
    "formula": "field `certified_eva_certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 28
+   "value": 33
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.certification_rate_pct": {
    "formula": "field `ptests.certification_rate_pct`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 5.9
+   "value": 7.2
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.certified": {
    "formula": "field `ptests.certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 37
+   "value": 45
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.certified_eva_certified": {
    "formula": "field `ptests.certified_eva_certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 28
+   "value": 33
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.preprocess_clean_rate_pct": {
    "formula": "field `ptests.preprocess_clean_rate_pct`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 12.4
+   "value": 15.1
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.preprocess_clean_total": {
    "formula": "field `ptests.preprocess_clean_total`",
@@ -3173,13 +3173,13 @@
    "formula": "field `realworld_benchmark.compcert_eligible_tus.certified_all_tus`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 10
+   "value": 14
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_eligible_tus.certified_upstream_library_tus": {
    "formula": "field `realworld_benchmark.compcert_eligible_tus.certified_upstream_library_tus`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 9
+   "value": 13
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_eligible_tus.compcert_eligible_total": {
    "formula": "field `realworld_benchmark.compcert_eligible_tus.compcert_eligible_total`",
@@ -3197,13 +3197,13 @@
    "formula": "field `realworld_benchmark.compcert_suite.certification_rate_pct_of_realworld_19`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 26.3
+   "value": 52.6
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_suite.certified": {
    "formula": "field `realworld_benchmark.compcert_suite.certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 5
+   "value": 10
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_suite.denominator_total_realworld_targets": {
    "formula": "field `realworld_benchmark.compcert_suite.denominator_total_realworld_targets`",
@@ -3221,7 +3221,7 @@
    "formula": "field `realworld_benchmark.timeouts`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 1
+   "value": 2
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.total_files": {
    "formula": "field `realworld_benchmark.total_files`",
@@ -3245,13 +3245,13 @@
    "formula": "field `adversarial_passed`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_report.json",
-   "value": 40
+   "value": 47
   },
   "companion.cil-clight-bridge/reports/certc_report.json:adversarial_total": {
    "formula": "field `adversarial_total`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_report.json",
-   "value": 40
+   "value": 47
   },
   "companion.cil-clight-bridge/reports/certc_report.json:certified_eva_summary.certified_eva_functions": {
    "formula": "field `certified_eva_summary.certified_eva_functions`",
@@ -3341,6 +3341,210 @@
    "formula": "field `status`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_report.json",
+   "value": "passed"
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.compcert_cert.fc_certc_passed": {
+   "formula": "field `pillars.compcert_cert.fc_certc_passed`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 3
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.compcert_cert.fc_certc_total": {
+   "formula": "field `pillars.compcert_cert.fc_certc_total`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 3
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.compcert_cert.kat_matrix_passed": {
+   "formula": "field `pillars.compcert_cert.kat_matrix_passed`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 7
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.compcert_cert.kat_matrix_total": {
+   "formula": "field `pillars.compcert_cert.kat_matrix_total`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 7
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.mutants.kat_rejected_count": {
+   "formula": "field `pillars.mutants.kat_rejected_count`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 8
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.mutants.mutants_total": {
+   "formula": "field `pillars.mutants.mutants_total`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 8
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.mutants.wp_rejected_count": {
+   "formula": "field `pillars.mutants.wp_rejected_count`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 8
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.rocq.admitted_count": {
+   "formula": "field `pillars.rocq.admitted_count`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 0
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.rocq.theorems_audited": {
+   "formula": "field `pillars.rocq.theorems_audited`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 101
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.wp_replay.goals_total_json": {
+   "formula": "field `pillars.wp_replay.goals_total_json`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 4939
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.wp_replay.goals_valid_json": {
+   "formula": "field `pillars.wp_replay.goals_valid_json`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 4939
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.wp_replay.log_proved": {
+   "formula": "field `pillars.wp_replay.log_proved`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 4981
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:pillars.wp_replay.log_total": {
+   "formula": "field `pillars.wp_replay.log_total`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": 4981
+  },
+  "companion.ecgdsa-case-study/reports/ecgdsa_case_study_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/ecgdsa_case_study_report.json",
+   "value": "passed"
+  },
+  "companion.ecgdsa-case-study/reports/wp_upstream_cross_replay_report.json:goals_total_json": {
+   "formula": "field `goals_total_json`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": 4939
+  },
+  "companion.ecgdsa-case-study/reports/wp_upstream_cross_replay_report.json:goals_valid_json": {
+   "formula": "field `goals_valid_json`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": 4939
+  },
+  "companion.ecgdsa-case-study/reports/wp_upstream_cross_replay_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "ecgdsa-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": "passed"
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.compcert_cert.fc_certc_passed": {
+   "formula": "field `pillars.compcert_cert.fc_certc_passed`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 3
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.compcert_cert.fc_certc_total": {
+   "formula": "field `pillars.compcert_cert.fc_certc_total`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 3
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.compcert_cert.kat_matrix_passed": {
+   "formula": "field `pillars.compcert_cert.kat_matrix_passed`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 7
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.compcert_cert.kat_matrix_total": {
+   "formula": "field `pillars.compcert_cert.kat_matrix_total`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 7
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.mutants.kat_rejected_count": {
+   "formula": "field `pillars.mutants.kat_rejected_count`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 8
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.mutants.mutants_total": {
+   "formula": "field `pillars.mutants.mutants_total`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 8
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.mutants.wp_rejected_count": {
+   "formula": "field `pillars.mutants.wp_rejected_count`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 8
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.rocq.admitted_count": {
+   "formula": "field `pillars.rocq.admitted_count`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 0
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.rocq.theorems_audited": {
+   "formula": "field `pillars.rocq.theorems_audited`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 44
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.wp_replay.goals_total_json": {
+   "formula": "field `pillars.wp_replay.goals_total_json`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 1934
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.wp_replay.goals_valid_json": {
+   "formula": "field `pillars.wp_replay.goals_valid_json`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 1934
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.wp_replay.log_proved": {
+   "formula": "field `pillars.wp_replay.log_proved`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 1984
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:pillars.wp_replay.log_total": {
+   "formula": "field `pillars.wp_replay.log_total`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": 1984
+  },
+  "companion.mlkem1024-case-study/reports/mlkem1024_case_study_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/mlkem1024_case_study_report.json",
+   "value": "passed"
+  },
+  "companion.mlkem1024-case-study/reports/wp_upstream_cross_replay_report.json:goals_total_json": {
+   "formula": "field `goals_total_json`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": 1934
+  },
+  "companion.mlkem1024-case-study/reports/wp_upstream_cross_replay_report.json:goals_valid_json": {
+   "formula": "field `goals_valid_json`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": 1934
+  },
+  "companion.mlkem1024-case-study/reports/wp_upstream_cross_replay_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "mlkem1024-case-study/reports/wp_upstream_cross_replay_report.json",
    "value": "passed"
   },
   "companion.p384-case-study/reports/p384_case_study_report.json:pillars.compcert_cert.fc_certc_passed": {
@@ -3577,6 +3781,108 @@
    "source": "realworld-benchmark/reports/realworld_bench_v5_stagec_report.json",
    "value": 19
   },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.compcert_cert.fc_certc_passed": {
+   "formula": "field `pillars.compcert_cert.fc_certc_passed`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 3
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.compcert_cert.fc_certc_total": {
+   "formula": "field `pillars.compcert_cert.fc_certc_total`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 3
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.compcert_cert.kat_matrix_passed": {
+   "formula": "field `pillars.compcert_cert.kat_matrix_passed`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 7
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.compcert_cert.kat_matrix_total": {
+   "formula": "field `pillars.compcert_cert.kat_matrix_total`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 7
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.mutants.kat_rejected_count": {
+   "formula": "field `pillars.mutants.kat_rejected_count`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 8
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.mutants.mutants_total": {
+   "formula": "field `pillars.mutants.mutants_total`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 8
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.mutants.wp_rejected_count": {
+   "formula": "field `pillars.mutants.wp_rejected_count`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 8
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.rocq.admitted_count": {
+   "formula": "field `pillars.rocq.admitted_count`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 0
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.rocq.theorems_audited": {
+   "formula": "field `pillars.rocq.theorems_audited`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 53
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.wp_replay.goals_total_json": {
+   "formula": "field `pillars.wp_replay.goals_total_json`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 1257
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.wp_replay.goals_valid_json": {
+   "formula": "field `pillars.wp_replay.goals_valid_json`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 1257
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.wp_replay.log_proved": {
+   "formula": "field `pillars.wp_replay.log_proved`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 1295
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:pillars.wp_replay.log_total": {
+   "formula": "field `pillars.wp_replay.log_total`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": 1295
+  },
+  "companion.sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/sha3_kdf_case_study_report.json",
+   "value": "passed"
+  },
+  "companion.sha3-kdf-case-study/reports/wp_upstream_cross_replay_report.json:goals_total_json": {
+   "formula": "field `goals_total_json`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": 1257
+  },
+  "companion.sha3-kdf-case-study/reports/wp_upstream_cross_replay_report.json:goals_valid_json": {
+   "formula": "field `goals_valid_json`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": 1257
+  },
+  "companion.sha3-kdf-case-study/reports/wp_upstream_cross_replay_report.json:status": {
+   "formula": "field `status`",
+   "kind": "relayed",
+   "source": "sha3-kdf-case-study/reports/wp_upstream_cross_replay_report.json",
+   "value": "passed"
+  },
   "companion.wp-why3-proofcheck/reports/wp_proofcheck_report.json:status": {
    "formula": "field `status`",
    "kind": "relayed",
@@ -3795,7 +4101,7 @@
     "number": 4,
     "other_kinds": 7,
     "roots": 91,
-    "theorems": 669,
+    "theorems": 670,
     "upstream_models": 0
    }
   },
@@ -3960,7 +4266,7 @@
     "number": 2,
     "other_kinds": 0,
     "roots": 55,
-    "theorems": 312,
+    "theorems": 313,
     "upstream_models": 0
    }
   },
@@ -7838,6 +8144,12 @@
    "source": "ledger/replay.json",
    "value": "2026-12-17"
   },
+  "replay.proof.day.3": {
+   "formula": "field `taken_on`",
+   "kind": "relayed",
+   "source": "ledger/replay.json",
+   "value": "2026-12-18"
+  },
   "replay.proof.image.frama-c-verification-track-b:local.0": {
    "formula": "image id (first characters)",
    "kind": "relayed",
@@ -8516,7 +8828,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-17"
+   "value": "2026-12-18"
   },
   "scope.cvalue-verified.rocq/CvalTypes.v.base_set": {
    "formula": "constructors of the declaration `base_set`",
@@ -9390,7 +9702,7 @@
    "formula": "field `taken_on` of the stage's entry",
    "kind": "relayed",
    "source": "ledger/replay.json",
-   "value": "2026-12-17"
+   "value": "2026-12-18"
   },
   "scope.fval-verified.rocq/FvalFloat.v.fprec": {
    "formula": "constructors of the declaration `fprec`",
@@ -12008,7 +12320,7 @@
    "source": "cvalue-verified/rocq/Extract.v and cvalue-verified/**/*.v",
    "value": {
     "roots": 91,
-    "theorems": 669
+    "theorems": 670
    }
   },
   "self_report.computed.domain-product-verified": {
@@ -12062,7 +12374,7 @@
    "source": "fval-verified/rocq/Extract.v and fval-verified/**/*.v",
    "value": {
     "roots": 55,
-    "theorems": 312
+    "theorems": 313
    }
   },
   "self_report.computed.gauges-term-verified": {
@@ -12293,7 +12605,7 @@
    "source": "cvalue-verified/rocq/rocq_report.json",
    "value": {
     "operations": 165,
-    "theorems": 669
+    "theorems": 670
    }
   },
   "self_report.relayed.domain-product-verified": {
@@ -12347,7 +12659,7 @@
    "source": "fval-verified/rocq/rocq_report.json",
    "value": {
     "operations": "not stated",
-    "theorems": 312
+    "theorems": 313
    }
   },
   "self_report.relayed.gauges-term-verified": {
@@ -12679,7 +12991,7 @@
    "value": {
     "classes": "76 / 0 / 0 / 10",
     "ops": "91",
-    "statements": "669 + 323 + 7"
+    "statements": "670 + 323 + 7"
    }
   },
   "stage.domain-product-verified": {
@@ -12789,7 +13101,7 @@
    "value": {
     "classes": "42 / 0 / 0 / 10",
     "ops": "55",
-    "statements": "312 + 277"
+    "statements": "313 + 277"
    }
   },
   "stage.gauges-term-verified": {
@@ -13152,7 +13464,7 @@
    "formula": "lines of the tracked .v files under the stage directories",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 408618
+   "value": 408634
   },
   "statements.no_quantifier_or_binder": {
    "formula": "statements with no `forall` and nothing bound before the colon (text heuristic)",
@@ -13176,13 +13488,13 @@
    "formula": "statements introduced by `Theorem`",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 9279
+   "value": 9281
   },
   "statements.total": {
    "formula": "Theorem, Lemma, Corollary, Fact, Remark, Proposition and Example statements with a terminated proof",
    "kind": "computed",
    "source": "*-verified/**/*.v",
-   "value": 16646
+   "value": 16648
   },
   "statements.variable_commands": {
    "formula": "`Variable`/`Variables` commands outside comments",
@@ -13193,11 +13505,11 @@
  },
  "hand_written_surfaces": {
   "*-case-study/**/*.md": {
-   "figures": 321,
-   "files": 10,
+   "figures": 875,
+   "files": 24,
    "flagged_wording": {
-    "100%": 3,
-    "eliminate": 1,
+    "100%": 6,
+    "eliminate": 2,
     "eliminated": 1
    },
    "note": "the root README relays named fields of a case study's committed reports once they are registered; the case study's own documents are not recomputed",
@@ -13226,7 +13538,7 @@
    "recorded": "none"
   },
   "cil-clight-bridge/**/*.md": {
-   "figures": 510,
+   "figures": 543,
    "files": 4,
    "flagged_wording": {
     "100%": 13,

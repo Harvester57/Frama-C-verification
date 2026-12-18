@@ -10,9 +10,9 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | # | Core | Audit document | Relayed: theorems | Relayed: audited | Relayed: closed | Relayed: `Stdlib.Reals` axioms only | Relayed: `Stdlib.Reals` + CompCert `Events` | Relayed: unexpected axioms | Report vs sources | Shim lines |
 | :-: | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
 | 1 | **`Ival_core`** | [`../ival-verified/COMPARISON.md`](../ival-verified/COMPARISON.md) | 176 | 178 | 178 | n/r | n/r | 0 | same | 121 (own `zarith_shim.ml`) |
-| 2 | **`Fval_core`** | [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md) | 312 | 268 | 151 | 117 | n/r | 0 | same | 607 |
+| 2 | **`Fval_core`** | [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md) | 313 | 269 | 151 | 118 | n/r | 0 | same | 607 |
 | 3 | **`Offsetmap_core`** | [`../offsetmap-verified/TCB_AUDIT.md`](../offsetmap-verified/TCB_AUDIT.md) | 278 | 278 | 271 | 7 | n/r | 0 | same | 121 (own `zarith_shim.ml`) |
-| 4 | **`Cvalue_core`** | [`../cvalue-verified/TCB_AUDIT.md`](../cvalue-verified/TCB_AUDIT.md) | 669 | 669 | 576 | 93 | n/r | 0 | same | 607 |
+| 4 | **`Cvalue_core`** | [`../cvalue-verified/TCB_AUDIT.md`](../cvalue-verified/TCB_AUDIT.md) | 670 | 670 | 577 | 93 | n/r | 0 | same | 607 |
 | 5 | **`Octagons_core`** | [`../octagons-verified/TCB_AUDIT.md`](../octagons-verified/TCB_AUDIT.md) | 307 | 307 | 103 | 204 | n/r | 0 | same | 607 |
 | 6 | **`Model_core`** | [`../model-verified/TCB_AUDIT.md`](../model-verified/TCB_AUDIT.md) | 473 | 473 | 466 | 7 | n/r | 0 | same | 121 |
 | 7 | **`Engine_core`** | [`../engine-verified/TCB_AUDIT.md`](../engine-verified/TCB_AUDIT.md) | 175 | 175 | 111 | 50 | 14 | 0 | same | 607 |
@@ -60,7 +60,7 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 49 | **`WpGap_core`** | [`../wp-gap-verified/TCB_AUDIT.md`](../wp-gap-verified/TCB_AUDIT.md) | 173 | 173 | 160 | 13 | 0 | 0 | differs in 1 file | 121 |
 | 50 | **`EvaGap_core`** | [`../eva-gap-verified/TCB_AUDIT.md`](../eva-gap-verified/TCB_AUDIT.md) | 295 | 295 | 291 | 4 | 0 | 0 | same | 121 |
 | 51 | **`GaugesTerm_core`** | [`../gauges-term-verified/TCB_AUDIT.md`](../gauges-term-verified/TCB_AUDIT.md) | 110 | 203 | 192 | 1 | 10 | 0 | same | 121 |
-| | **Sum** | | `9,301` | `9,495` | `7,983` | `1,309` | `203` | `0` | `3` reports differ | |
+| | **Sum** | | `9,303` | `9,497` | `7,984` | `1,310` | `203` | `0` | `3` reports differ | |
 
 How to read the relayed columns:
 
@@ -99,9 +99,9 @@ The operation and statement counts printed in this repository are computed from 
 | # | Core | Extraction roots (computed) | Report: `exported_operations_count` | `Theorem` statements (computed) | Report: `theorem_count` |
 | :-: | :--- | ---: | ---: | ---: | ---: |
 | 1 | **`Ival_core`** | 34 | not stated | 176 | 176 |
-| 2 | **`Fval_core`** | 55 | not stated | 312 | 312 |
+| 2 | **`Fval_core`** | 55 | not stated | 313 | 313 |
 | 3 | **`Offsetmap_core`** | 55 | 117 | 278 | 278 |
-| 4 | **`Cvalue_core`** | 91 | 165 | 669 | 669 |
+| 4 | **`Cvalue_core`** | 91 | 165 | 670 | 670 |
 | 5 | **`Octagons_core`** | 40 | 148 | 307 | 307 |
 | 6 | **`Model_core`** | 57 | 166 | 473 | 473 |
 | 7 | **`Engine_core`** | 11 | 64 | 175 | 175 |
@@ -138,7 +138,7 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
-| Proof script (`rocq/verify.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-15`, `2026-12-16`, `2026-12-17` | `frama-c-verification-track-b:local` (`11c492a07cdb`, `2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `ghcr.io/harvester57/frama-c-verification-track-b:latest` (`11c492a07cdb`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
+| Proof script (`rocq/verify.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-15`, `2026-12-16`, `2026-12-17`, `2026-12-18` | `frama-c-verification-track-b:local` (`11c492a07cdb`, `2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `ghcr.io/harvester57/frama-c-verification-track-b:latest` (`11c492a07cdb`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
 | Differential script (`diff/run_diff.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-14`, `2026-12-15`, `2026-12-16`, `2026-12-17` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
