@@ -610,7 +610,7 @@
   },
   "plugins/eva/tests/value/hierarchical_convergence.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "eva_ext_patch",
     "eva_core_v7_patch",
@@ -620,7 +620,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#68": []
+    "#68": [
+     "soundness"
+    ]
    },
    "issues": [
     68

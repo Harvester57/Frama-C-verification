@@ -40,11 +40,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "d08d946403afbde736825ce784e66e33da8ba29cfdc4733ec2f6d6657b4567d0",
+      "inputs_sha256": "44d6b9bb8e13f4e1b8493d541f4cbad3aa5b916cdf9edfa76cce1109fb39d626",
       "limit_seconds": 300,
       "output_sha256": "733532f33c726c336e3cc34f5c2ecccd3d9aa1d7b84fe7a53e3410b941d89b99",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -70,11 +70,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "f6de7b7f7aa079d7aca657b767962129b024be47b599956f861b573bd5b69921",
+      "inputs_sha256": "60736c737c9164a5b2268a4536ef2fee0f95fd79b80de2cad1033ab3e0642817",
       "limit_seconds": 300,
       "output_sha256": "2013f601284f121124014585678469104b4dfacec7dcdcf2c81d9ff84ac35093",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -83,7 +83,7 @@
       "text": "frama-c -no-unicode -eva -eva-domains traces -eva-msg-key d-traces ctl_81_backward_epsilon.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -127,7 +127,7 @@
       "files": [
        "repro_81_backward_epsilon.c"
       ],
-      "inputs_sha256": "d08d946403afbde736825ce784e66e33da8ba29cfdc4733ec2f6d6657b4567d0",
+      "inputs_sha256": "44d6b9bb8e13f4e1b8493d541f4cbad3aa5b916cdf9edfa76cce1109fb39d626",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -164,7 +164,7 @@
       "files": [
        "ctl_81_backward_epsilon.c"
       ],
-      "inputs_sha256": "f6de7b7f7aa079d7aca657b767962129b024be47b599956f861b573bd5b69921",
+      "inputs_sha256": "60736c737c9164a5b2268a4536ef2fee0f95fd79b80de2cad1033ab3e0642817",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -185,7 +185,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -194,7 +194,7 @@
     },
     {
      "case": "row-81-traces-traces_backward_epsilon_path",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -202,7 +202,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -224,7 +224,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -305,11 +305,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "6fd28e47cfc31118bc7d1a1d23c0d066a312f0b74ac2608a9836015e8159482d",
+      "inputs_sha256": "384c09d7f30fe40d844e5d2dcf75484003f27bf8ebbf3e4a18ac619f4672234c",
       "limit_seconds": 300,
       "output_sha256": "07bd257dd6c1185efbc816fad8a483af2bbb1f0fc21931ff3bc76e722ec6c0fb",
       "role": "reproducer",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -330,11 +330,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "983335430b44649e680ef111d9ae5af5ce7c1c84758e6b226f50538133f5fe08",
+      "inputs_sha256": "b6ac03504e36c24dab4c8d5441aaf111a145b61ac9d8a7eb82fb5ef24241bc19",
       "limit_seconds": 300,
       "output_sha256": "4c820ae2ba170d2898c3af96557fa838b6a120413104eb5a8d218a043f3281ba",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -343,7 +343,7 @@
       "text": "frama-c -no-unicode -eva -eva-domains traces -eva-msg-key d-traces repro_72_base_is_included.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [
      {
       "configs": {
@@ -362,7 +362,7 @@
        }
       },
       "file": "exec_72_base_is_included.c",
-      "inputs_sha256": "a732fb8e013cbccee9de32bfa30ccb9d5b5a485d3bf67ce0a62a2abc976430d6"
+      "inputs_sha256": "fc5fd973ff26a9bd5ab9e424ea083637b36dda119187858f671ee7d9bd98d5f7"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -418,7 +418,7 @@
       "files": [
        "repro_72_base_is_included.c"
       ],
-      "inputs_sha256": "6fd28e47cfc31118bc7d1a1d23c0d066a312f0b74ac2608a9836015e8159482d",
+      "inputs_sha256": "384c09d7f30fe40d844e5d2dcf75484003f27bf8ebbf3e4a18ac619f4672234c",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -451,7 +451,7 @@
       "files": [
        "repro_72_base_is_included.c"
       ],
-      "inputs_sha256": "983335430b44649e680ef111d9ae5af5ce7c1c84758e6b226f50538133f5fe08",
+      "inputs_sha256": "b6ac03504e36c24dab4c8d5441aaf111a145b61ac9d8a7eb82fb5ef24241bc19",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -474,7 +474,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_72_base_is_included.c",
-      "inputs_sha256": "a732fb8e013cbccee9de32bfa30ccb9d5b5a485d3bf67ce0a62a2abc976430d6"
+      "inputs_sha256": "fc5fd973ff26a9bd5ab9e424ea083637b36dda119187858f671ee7d9bd98d5f7"
      }
     ],
     "oracle": null,
@@ -489,7 +489,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -498,7 +498,7 @@
     },
     {
      "case": "row-72-traces-traces_base_is_included_drops_branch",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -506,7 +506,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -528,7 +528,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -600,7 +600,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -622,7 +622,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva__Traces_domain.D API-only (non-CLI)",
@@ -680,7 +680,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -702,7 +702,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva__Traces_domain.D API-only (non-CLI)",
@@ -773,11 +773,11 @@
        }
       ],
       "exit_code": 125,
-      "inputs_sha256": "7451c2a5f313774adda131d42e488c8c2b30bf1b15437f0dc1271b10131a6836",
+      "inputs_sha256": "7dc32ad060162a67a7931f85a04b3d92aeb7892bc238e5d4dd6011975eb29fb6",
       "limit_seconds": 300,
       "output_sha256": "b8f1409276e4b571e7d2e111059a540e3e4bd5f26bdca858624c6f83db06697c",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  Note that a version and a backtrace alone often do not contain enough",
        "  information to understand the bug. Guidelines for reporting bugs are at:",
@@ -798,11 +798,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "a1932aea2ec6b4fbadf1354bbb11b13d307bf59240b385bd5c2add704fa5c003",
+      "inputs_sha256": "09494d1238c8f174a321f707701135689efae9c6d7a84c3da3f0eefa6069d2fa",
       "limit_seconds": 300,
       "output_sha256": "9c84d48d3a1823ac9a03d543fc8473038fbd5879c3b1c5839edb916a4f3c11f9",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -811,7 +811,7 @@
       "text": "frama-c -no-unicode -eva -eva-domains traces repro_75_not_same_origin.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -862,7 +862,7 @@
       "files": [
        "repro_75_not_same_origin.c"
       ],
-      "inputs_sha256": "7451c2a5f313774adda131d42e488c8c2b30bf1b15437f0dc1271b10131a6836",
+      "inputs_sha256": "7dc32ad060162a67a7931f85a04b3d92aeb7892bc238e5d4dd6011975eb29fb6",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -893,7 +893,7 @@
       "files": [
        "repro_75_not_same_origin.c"
       ],
-      "inputs_sha256": "a1932aea2ec6b4fbadf1354bbb11b13d307bf59240b385bd5c2add704fa5c003",
+      "inputs_sha256": "09494d1238c8f174a321f707701135689efae9c6d7a84c3da3f0eefa6069d2fa",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -914,7 +914,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -923,7 +923,7 @@
     },
     {
      "case": "row-75-traces-traces_join_not_same_origin_crash",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -931,7 +931,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -953,7 +953,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -1028,11 +1028,11 @@
        }
       ],
       "exit_code": 4,
-      "inputs_sha256": "6984773da3869044f0c25fb136d6a177e97026eff508a6b087a88e6cb06d05ef",
+      "inputs_sha256": "e84054915d157e4adf693d0e6a2d250d9eb376db32c9c8245b9f51e80962a31d",
       "limit_seconds": 300,
       "output_sha256": "19786bd349995ed6e416a82da1da25d6a018daa19d9e2932de71c0640e8b2d7c",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  Note that a version and a backtrace alone often do not contain enough",
        "  information to understand the bug. Guidelines for reporting bugs are at:",
@@ -1054,11 +1054,11 @@
        }
       ],
       "exit_code": 4,
-      "inputs_sha256": "aac3ae3e2d9a430675f0115a7fc35bd6d993a0d2699986948eca4e90ffeead15",
+      "inputs_sha256": "accbd50dc2d1b3f6ac70884ea5a08d2d8e85261071c2a8570bf7d0b2b37a1201",
       "limit_seconds": 300,
       "output_sha256": "1caa4929d217b3fc5173f557ea208e1d6e9d97f891fafa90904f78df9e63a158",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  Note that a version and a backtrace alone often do not contain enough",
        "  information to understand the bug. Guidelines for reporting bugs are at:",
@@ -1079,11 +1079,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "8c388481a14f3efcb38c2aa4f3d41629bd80d4bf3726e585c0cd91d573d5317b",
+      "inputs_sha256": "a5289a7dc6c16af71ce4c32054d6bbc05103f4e471cda233695192e644e72d18",
       "limit_seconds": 300,
       "output_sha256": "931ac8b5d2d446214305723205317192b78d9b91d4a824bc15aa66cfa8b08d3c",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -1092,7 +1092,7 @@
       "text": "frama-c -no-unicode -eva -eva-domains traces -eva-traces-dot ctl_80.dot repro_80_post_top.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -1137,7 +1137,7 @@
       "files": [
        "repro_80_post_bottom.c"
       ],
-      "inputs_sha256": "6984773da3869044f0c25fb136d6a177e97026eff508a6b087a88e6cb06d05ef",
+      "inputs_sha256": "e84054915d157e4adf693d0e6a2d250d9eb376db32c9c8245b9f51e80962a31d",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -1171,7 +1171,7 @@
       "files": [
        "repro_80_post_top.c"
       ],
-      "inputs_sha256": "aac3ae3e2d9a430675f0115a7fc35bd6d993a0d2699986948eca4e90ffeead15",
+      "inputs_sha256": "accbd50dc2d1b3f6ac70884ea5a08d2d8e85261071c2a8570bf7d0b2b37a1201",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -1204,7 +1204,7 @@
       "files": [
        "repro_80_post_top.c"
       ],
-      "inputs_sha256": "8c388481a14f3efcb38c2aa4f3d41629bd80d4bf3726e585c0cd91d573d5317b",
+      "inputs_sha256": "a5289a7dc6c16af71ce4c32054d6bbc05103f4e471cda233695192e644e72d18",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -1225,7 +1225,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1234,7 +1234,7 @@
     },
     {
      "case": "row-80-traces-traces_post_analysis_bottom_top_crash",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1242,7 +1242,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1264,7 +1264,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -1356,7 +1356,7 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "241d64e7bd9d473203f00c8afce801dfd9d312965533dc9c1c8217c454f1f06d",
+      "inputs_sha256": "d61bf90b878cc6535c7223215c8b7d759adec7ddd810cb1d05f58dbbbb8310b7",
       "limit_seconds": 300,
       "output_sha256": "24a227c96b25956a7b3439ded80b248c36f94ce813a1885cd30aa8f612e91ed5",
       "role": "reproducer",
@@ -1386,11 +1386,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "9cadf3fbc5e6c8711997e97528e156cec41e21180448a074c72a01354f50ac81",
+      "inputs_sha256": "4071ef487d7f33c25b18f94dcdd527523d45962f034440b0a2cba375737ee9aa",
       "limit_seconds": 300,
       "output_sha256": "c2dc81a1589d13895e1fac8d33961982ecf784ab65cd74e6804d96cdde189c73",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -1399,7 +1399,7 @@
       "text": "frama-c -no-unicode -eva -eva-domains traces -eva-unroll-recursive-calls 6 repro_77_rec_scope_shadowing.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [
      {
       "configs": {
@@ -1418,7 +1418,7 @@
        }
       },
       "file": "exec_77_rec_scope_shadowing.c",
-      "inputs_sha256": "c24d60526129bb50a336770425a7e8d6d19903af6054b518dbd713e9c030d606"
+      "inputs_sha256": "44015eac866ab87a6169de1180da3893f81dc389694cd9ec2e6a2b2fb81d5fb5"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -1473,7 +1473,7 @@
       "files": [
        "repro_77_rec_scope_shadowing.c"
       ],
-      "inputs_sha256": "241d64e7bd9d473203f00c8afce801dfd9d312965533dc9c1c8217c454f1f06d",
+      "inputs_sha256": "d61bf90b878cc6535c7223215c8b7d759adec7ddd810cb1d05f58dbbbb8310b7",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -1510,7 +1510,7 @@
       "files": [
        "repro_77_rec_scope_shadowing.c"
       ],
-      "inputs_sha256": "9cadf3fbc5e6c8711997e97528e156cec41e21180448a074c72a01354f50ac81",
+      "inputs_sha256": "4071ef487d7f33c25b18f94dcdd527523d45962f034440b0a2cba375737ee9aa",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -1533,7 +1533,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_77_rec_scope_shadowing.c",
-      "inputs_sha256": "c24d60526129bb50a336770425a7e8d6d19903af6054b518dbd713e9c030d606"
+      "inputs_sha256": "44015eac866ab87a6169de1180da3893f81dc389694cd9ec2e6a2b2fb81d5fb5"
      }
     ],
     "oracle": null,
@@ -1548,7 +1548,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1557,7 +1557,7 @@
     },
     {
      "case": "row-77-traces-traces_rec_call_scope_shadowing",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1565,7 +1565,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1587,7 +1587,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -1633,19 +1633,327 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-79-traces-traces_top_loop_ops_crash"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Unexpected error"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "traces_domain.ml"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "line 761"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Assertion failed"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "3eeba31c605ab801fb05f1487079f0102fdd0e4ecf143f3a807a39a4ce768a12",
+      "limit_seconds": 300,
+      "output_sha256": "e4777695a5f7d78e5097303ed96d76e5d20c789fae2ff3cd9758b0c5cd6ca49d",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains-function traces:main repro_79_top_loop_base.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Unexpected error"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "traces_domain.ml"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "line 766"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Assertion failed"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "73736a351cccd6820616936f2c02cc801ee068484f3543aa5b1e133eb1d33d0e",
+      "limit_seconds": 300,
+      "output_sha256": "33af9ceb358c331e89feb7d8620e289e33987a337da8f959dfdf94c3ff1f05bb",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains-function traces:main repro_79_top_loop_stmt.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "2 functions analyzed (out of 2): 100% coverage."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "7e3962911ea68cd074719e33ab38784e82aac3f8bd5f5d0b86d63b51e63d0f98",
+      "limit_seconds": 300,
+      "output_sha256": "75a82ef697a85fb7b3cc5b146354a69af62e1e250b8db2d6d99a0b300da0fa68",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains traces repro_79_top_loop_base.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "2 functions analyzed (out of 2): 100% coverage."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "e8178a67a54c0e9f63a163c9cb9b3a2ecee547a36eceb031ff55011c76ab0686",
+      "limit_seconds": 300,
+      "output_sha256": "629849066daf2403501f5cc8142e87695ce902b596e61b6d140da3d06ae7a671",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains traces repro_79_top_loop_stmt.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "traces_top_loop_ops_crash",
    "impact": null,
    "issue": 79,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains-function",
+       "traces:main",
+       "repro_79_top_loop_base.c"
+      ],
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Unexpected error"
+       },
+       {
+        "kind": "contains",
+        "text": "traces_domain.ml"
+       },
+       {
+        "kind": "contains",
+        "text": "line 761"
+       },
+       {
+        "kind": "contains",
+        "text": "Assertion failed"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_79_top_loop_base.c"
+      ],
+      "inputs_sha256": "3eeba31c605ab801fb05f1487079f0102fdd0e4ecf143f3a807a39a4ce768a12",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains-function traces:main repro_79_top_loop_base.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains-function",
+       "traces:main",
+       "repro_79_top_loop_stmt.c"
+      ],
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Unexpected error"
+       },
+       {
+        "kind": "contains",
+        "text": "traces_domain.ml"
+       },
+       {
+        "kind": "contains",
+        "text": "line 766"
+       },
+       {
+        "kind": "contains",
+        "text": "Assertion failed"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_79_top_loop_stmt.c"
+      ],
+      "inputs_sha256": "73736a351cccd6820616936f2c02cc801ee068484f3543aa5b1e133eb1d33d0e",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains-function traces:main repro_79_top_loop_stmt.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "traces",
+       "repro_79_top_loop_base.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "2 functions analyzed (out of 2): 100% coverage."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_79_top_loop_base.c"
+      ],
+      "inputs_sha256": "7e3962911ea68cd074719e33ab38784e82aac3f8bd5f5d0b86d63b51e63d0f98",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains traces repro_79_top_loop_base.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "traces",
+       "repro_79_top_loop_stmt.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "2 functions analyzed (out of 2): 100% coverage."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_79_top_loop_stmt.c"
+      ],
+      "inputs_sha256": "e8178a67a54c0e9f63a163c9cb9b3a2ecee547a36eceb031ff55011c76ab0686",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains traces repro_79_top_loop_stmt.c"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -1659,7 +1967,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-79-traces-traces_top_loop_ops_crash",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1681,13 +2006,15 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
-   "title": "OCaml Eva__Traces_domain.D API-only (non-CLI)",
+   "title": "Traces.widen crashes with Assert_failure on Base _ (traces_domain.ml:761) or mismatched loop statement (traces_domain.ml:766) when -eva-domains-function traces:main disables traces inside a callee loop.",
    "upstream": {
     "github_labels": [
      "bug",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -1743,7 +2070,7 @@
        }
       ],
       "exit_code": 124,
-      "inputs_sha256": "2713c49544a50f031d42a23f0e6f425333c2ee295cdd564686fe241003c99490",
+      "inputs_sha256": "c7b1de7d46bcd51122cb668dd2cee4647b3087e8ec524e6c3c52874b3b7575b1",
       "limit_seconds": 5,
       "output_sha256": "dd44720e5fe322e686d1411c7d8fbda05b3057fdbde34dbb08e4d7dd610f5792",
       "role": "reproducer",
@@ -1768,11 +2095,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "689b85090c09b03124dbdd654e10b47114d341a70201844c36c82cbd800910d4",
+      "inputs_sha256": "42f55cec5afd1ecfc53b6a5202eaa8b6244cfd12de8d8f7cb1c335840db42439",
       "limit_seconds": 300,
       "output_sha256": "52ea8e6becc9bbdb193c970e24d50145ff413d41adfb288f33103abc597e5050",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -1781,7 +2108,7 @@
       "text": "frama-c -no-unicode -eva -eva-domains traces -eva-unroll-recursive-calls 2 -eva-widening-delay 1 repro_76_unify_loop_rec.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -1828,7 +2155,7 @@
       "files": [
        "repro_76_unify_loop_rec.c"
       ],
-      "inputs_sha256": "2713c49544a50f031d42a23f0e6f425333c2ee295cdd564686fe241003c99490",
+      "inputs_sha256": "c7b1de7d46bcd51122cb668dd2cee4647b3087e8ec524e6c3c52874b3b7575b1",
       "kind": "cli",
       "limit_seconds": 5,
       "role": "reproducer",
@@ -1863,7 +2190,7 @@
       "files": [
        "repro_76_unify_loop_rec.c"
       ],
-      "inputs_sha256": "689b85090c09b03124dbdd654e10b47114d341a70201844c36c82cbd800910d4",
+      "inputs_sha256": "42f55cec5afd1ecfc53b6a5202eaa8b6244cfd12de8d8f7cb1c335840db42439",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -1884,7 +2211,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1893,7 +2220,7 @@
     },
     {
      "case": "row-76-traces-traces_unify_loop_rec_divergence",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1901,7 +2228,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1923,7 +2250,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -1995,7 +2322,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2017,7 +2344,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva__Traces_domain.D API-only (non-CLI)",
@@ -2060,7 +2387,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-17",
+  "taken_on": "2026-12-18",
   "verdicts_computed_by_the_run": null
  }
 }

@@ -74,12 +74,10 @@ ocamlfind ocamlopt -package "${PKGS}" -shared \
   "${BUILD_DIR}/zarith_shim.cmx" "${BUILD_DIR}/model_core_rocq.cmx" "${BUILD_DIR}/diff_probe.cmx" \
   -o "${BUILD_DIR}/diff_probe.cmxs"
 
-printf 'int model_diff_dummy(void) { return 0; }\n' > "${BUILD_DIR}/dummy.c"
-
 echo "[diff] Running differential probe inside Frama-C ($(frama-c -version))..."
 mkdir -p "$(dirname "${OUT_FILE}")"
 rc=0
-frama-c -load-module "${BUILD_DIR}/diff_probe.cmxs" "${BUILD_DIR}/dummy.c" || rc=$?
+frama-c -load-module "${BUILD_DIR}/diff_probe.cmxs" || rc=$?
 echo "[diff] Report written to ${OUT_FILE} (probe exit code ${rc})"
 # The defect rows once more, in the names of the defect ledger (ledger_defects.py).
 python3 "${SCRIPT_DIR}/ledger_defects.py" "${OUT_FILE}" || exit 2

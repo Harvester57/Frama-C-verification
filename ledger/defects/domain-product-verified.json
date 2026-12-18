@@ -10,22 +10,276 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-105-domain-product-live_cvalue_mode_scope"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assertion 'Eva,initialization' got final status invalid."
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "1df2c1e01e2d78b5668f84e756f35cbbbcd48fb513adfbe7277487ec86bbb74f",
+      "limit_seconds": 300,
+      "output_sha256": "e68dbf25a3890d29ab4a6058a47e7c222c3a7246051fddf3473c2f877eb0ad7d",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains-function=cvalue:f+r repro_cvalue_mode_scope.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 4,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Plug-in eva aborted: internal error"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "writing at a completely unknown address because of unknown origin."
+       }
+      ],
+      "exit_code": 4,
+      "inputs_sha256": "316f79a84ada89a11cfb820a61c12ecbf245716503812882b707590c7601a295",
+      "limit_seconds": 300,
+      "output_sha256": "47e2af19bbe855d9f779b6213a43c08561e372ce92f4215b76a2609bd45eb4d1",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains-function=cvalue:f+w repro_cvalue_mode_scope.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "8 statements reached (out of 8): 100% coverage."
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "2e56fe46428691c04391da1e1efc0eace860589fc76f75a06758d82066d0658b",
+      "limit_seconds": 300,
+      "output_sha256": "4f35480cb58f3c7bc82fea9ca295ad33d6d28d3cc5dfefe7a72b9b0ada41050e",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_cvalue_mode_scope.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "3ea70fd425a0c308db88d8586987788ed2ebd9b9e39df170a125f805f078f417"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "3ea70fd425a0c308db88d8586987788ed2ebd9b9e39df170a125f805f078f417"
+       }
+      },
+      "file": "repro_cvalue_mode_scope.c",
+      "inputs_sha256": "4233e662e98b1452400a94056aeb2f4206e8e8dd830fde3bb4d03632055f4332"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_cvalue_mode_scope",
-   "impact": null,
+   "impact": "soundness",
    "issue": 105,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
-    "exec": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains-function=cvalue:f+r",
+       "repro_cvalue_mode_scope.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "assertion 'Eva,initialization' got final status invalid."
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_cvalue_mode_scope.c"
+      ],
+      "inputs_sha256": "1df2c1e01e2d78b5668f84e756f35cbbbcd48fb513adfbe7277487ec86bbb74f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains-function=cvalue:f+r repro_cvalue_mode_scope.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains-function=cvalue:f+w",
+       "repro_cvalue_mode_scope.c"
+      ],
+      "checks": [
+       {
+        "expect": 4,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Plug-in eva aborted: internal error"
+       },
+       {
+        "kind": "contains",
+        "text": "writing at a completely unknown address because of unknown origin."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_cvalue_mode_scope.c"
+      ],
+      "inputs_sha256": "316f79a84ada89a11cfb820a61c12ecbf245716503812882b707590c7601a295",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains-function=cvalue:f+w repro_cvalue_mode_scope.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_cvalue_mode_scope.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "8 statements reached (out of 8): 100% coverage."
+       },
+       {
+        "kind": "contains",
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_cvalue_mode_scope.c"
+      ],
+      "inputs_sha256": "2e56fe46428691c04391da1e1efc0eace860589fc76f75a06758d82066d0658b",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_cvalue_mode_scope.c"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "stdout_eq",
+        "text": "r=5 G=4\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_cvalue_mode_scope.c",
+      "inputs_sha256": "4233e662e98b1452400a94056aeb2f4206e8e8dd830fde3bb4d03632055f4332"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -36,7 +290,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-105-domain-product-live_cvalue_mode_scope",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -58,15 +329,30 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-18"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0,
+      4
+     ],
+     "files": [
+      "repro_cvalue_mode_scope.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
+     "soundness",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -89,22 +375,269 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-104-domain-product-live_taint_mode_havoc"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "7c9c55e1038568fc8f1dc863433711333faac6ce37e232e67ca0b680b7baa9bb",
+      "limit_seconds": 300,
+      "output_sha256": "6e7ccd5684b0debf0c0bb09b64e9a284d67fbceb0afb78b0cafe1dae03537428",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint -eva-domains-function=taint:copy- repro_taint_mode_havoc.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "96ce22935ca4fe41c6748b9f3b032026ebcefb4ea877c6ce6e76819283cff482",
+      "limit_seconds": 300,
+      "output_sha256": "6e7ccd5684b0debf0c0bb09b64e9a284d67fbceb0afb78b0cafe1dae03537428",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains-function=taint:main+,taint:copy+r repro_taint_mode_havoc.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "check 'not_tainted' got status unknown."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "a3de57c9cef08cd2a8d8ac0e93f99a8ae30b71a1b88479f1f6faa2186378736c",
+      "limit_seconds": 300,
+      "output_sha256": "2ac8841adbc7129a0528bd187d977e97047452574b3d9ebc9bbbd576529cc7de",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  50% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_taint_mode_havoc.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "689d03e7a9d6c9342ec6c9c85db5070faf6888375de01208ce5720fe958e7a8d"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "689d03e7a9d6c9342ec6c9c85db5070faf6888375de01208ce5720fe958e7a8d"
+       }
+      },
+      "file": "repro_taint_mode_havoc.c",
+      "inputs_sha256": "5a2bd06355eb4d932320fe7fa86e2beb536b2cfbc4a78a825892113070ff3399"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "live_taint_mode_havoc",
-   "impact": null,
+   "impact": "soundness",
    "issue": 104,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
-    "exec": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "-eva-domains-function=taint:copy-",
+       "repro_taint_mode_havoc.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_taint_mode_havoc.c"
+      ],
+      "inputs_sha256": "7c9c55e1038568fc8f1dc863433711333faac6ce37e232e67ca0b680b7baa9bb",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint -eva-domains-function=taint:copy- repro_taint_mode_havoc.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains-function=taint:main+,taint:copy+r",
+       "repro_taint_mode_havoc.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_taint_mode_havoc.c"
+      ],
+      "inputs_sha256": "96ce22935ca4fe41c6748b9f3b032026ebcefb4ea877c6ce6e76819283cff482",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains-function=taint:main+,taint:copy+r repro_taint_mode_havoc.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "taint",
+       "repro_taint_mode_havoc.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "check 'not_tainted' got status unknown."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_taint_mode_havoc.c"
+      ],
+      "inputs_sha256": "a3de57c9cef08cd2a8d8ac0e93f99a8ae30b71a1b88479f1f6faa2186378736c",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains taint repro_taint_mode_havoc.c"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "stdout_eq",
+        "text": "out=8\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_taint_mode_havoc.c",
+      "inputs_sha256": "5a2bd06355eb4d932320fe7fa86e2beb536b2cfbc4a78a825892113070ff3399"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -115,7 +648,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-104-domain-product-live_taint_mode_havoc",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -137,15 +687,29 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-18"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 3,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_taint_mode_havoc.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
+     "soundness",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -162,9 +726,9 @@
  "note": "Generated by tools/ledger/build_ledger.py from domain-product-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "domain-product-verified",
  "stage_script": {
-  "calls_given_to_a_row": 0,
+  "calls_given_to_a_row": 6,
   "calls_given_to_no_row": {
-   "names a source file that no row names": 154,
+   "names a source file that no row names": 148,
    "names no source file": 1
   },
   "calls_on_a_source_file": 154,
@@ -181,7 +745,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-14",
+  "taken_on": "2026-12-18",
   "verdicts_computed_by_the_run": null
  }
 }

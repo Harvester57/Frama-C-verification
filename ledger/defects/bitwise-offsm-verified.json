@@ -34,7 +34,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -56,10 +56,10 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "OCaml Eva__Offsm_value.Offsm.forward_unop BNot API-only (cvalue reinterprets integer reads of float unions before BNot)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -110,7 +110,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -132,10 +132,10 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "OCaml Eva__Offsm_value.cast API-only (cvalue rejects uninitialized reads before bitwise cast)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -186,7 +186,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -208,14 +208,16 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "OCaml Cvalue.Model.paste_offsetmap API-only (0-bit paste on garbled destination; unreachable from scalar C assignments)",
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -263,7 +265,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -285,10 +287,10 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "OCaml Eva__Offsm_domain.D.assign API-only (scalar C lvalues have known static bit-size, never Top)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -339,7 +341,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -361,10 +363,10 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "OCaml Eva__Offsm_value.Offsm.forward_binop API-only (Rel.check invariant on split remainder; not exposed by Frama-C CLI)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -415,7 +417,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -437,10 +439,10 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "OCaml Eva__Offsm_value.Offsm.forward_binop API-only (C integer promotions enforce equal operand widths)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -491,7 +493,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -513,10 +515,10 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "OCaml Eva__Offsm_value.Offsm.forward_binop API-only (cvalue rejects uninitialized reads before bitwise value ops)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -541,22 +543,212 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-41-bitwise-offsm-offsm_shift_cast_no_strengthen"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_s3: [0..255]"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4a874b971195300f81ecb8b52122c98b9de250d30f967e6c4889b9421579e6ac",
+      "limit_seconds": 300,
+      "output_sha256": "d2b8ce3de60964c5d2d510b793e5614feb5115b2e58f79c688ae0ecd1a34dab6",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -warn-special-float none -machdep x86_64 -eva-domains bitwise repro_shift_strengthen.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Frama_C_show_each_s3: {85}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "791d4fc344d87b908c5fa61356986d04f2cfcb75ca477847e4a72b73abe34a89",
+      "limit_seconds": 300,
+      "output_sha256": "d044246b3a05846e02399a2294ab80b8d231376a1e57dd06fc043a1568ab46b0",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -warn-special-float none -machdep x86_64 -eva-domains bitwise ctl_shift_strengthen.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "fd9d6e8bfafc479f03c4b51a10e20ac3e273d983c522bf8b4f2ea964a0fc8cf0"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "fd9d6e8bfafc479f03c4b51a10e20ac3e273d983c522bf8b4f2ea964a0fc8cf0"
+       }
+      },
+      "file": "repro_shift_strengthen.c",
+      "inputs_sha256": "9feddaa26191c31ff294436810c8bf8e141ef60d1a56236be51d814616ed44aa"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "offsm_shift_cast_no_strengthen",
-   "impact": null,
+   "impact": "soundness",
    "issue": 41,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
-    "exec": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-warn-special-float",
+       "none",
+       "-machdep",
+       "x86_64",
+       "-eva-domains",
+       "bitwise",
+       "repro_shift_strengthen.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_s3: [0..255]"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_shift_strengthen.c"
+      ],
+      "inputs_sha256": "4a874b971195300f81ecb8b52122c98b9de250d30f967e6c4889b9421579e6ac",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -warn-special-float none -machdep x86_64 -eva-domains bitwise repro_shift_strengthen.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-warn-special-float",
+       "none",
+       "-machdep",
+       "x86_64",
+       "-eva-domains",
+       "bitwise",
+       "ctl_shift_strengthen.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "Frama_C_show_each_s3: {85}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_shift_strengthen.c"
+      ],
+      "inputs_sha256": "791d4fc344d87b908c5fa61356986d04f2cfcb75ca477847e4a72b73abe34a89",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -warn-special-float none -machdep x86_64 -eva-domains bitwise ctl_shift_strengthen.c"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "stdout_eq",
+        "text": "s3=85\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_shift_strengthen.c",
+      "inputs_sha256": "9feddaa26191c31ff294436810c8bf8e141ef60d1a56236be51d814616ed44aa"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -567,7 +759,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-41-bitwise-offsm-offsm_shift_cast_no_strengthen",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -589,14 +798,29 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_shift_strengthen.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
      "bug",
-     "unconfirmed",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
+     "soundness",
      "upstream-drafted"
     ],
     "tracking_label": "upstream-drafted"
@@ -613,9 +837,9 @@
  "note": "Generated by tools/ledger/build_ledger.py from bitwise-offsm-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "bitwise-offsm-verified",
  "stage_script": {
-  "calls_given_to_a_row": 0,
+  "calls_given_to_a_row": 2,
   "calls_given_to_no_row": {
-   "names a source file that no row names": 12,
+   "names a source file that no row names": 10,
    "names no source file": 1
   },
   "calls_on_a_source_file": 12,
@@ -632,7 +856,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-15",
+  "taken_on": "2026-12-18",
   "verdicts_computed_by_the_run": null
  }
 }

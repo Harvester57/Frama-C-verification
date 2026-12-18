@@ -36,7 +36,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -58,7 +58,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva API-only (non-CLI)",
@@ -127,11 +127,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "c50cac7464108214b96372e0e4922da966e0d60411292436cfafd24715aad29a",
+      "inputs_sha256": "9867b76e7b16755f732bd7dd4a1dea5b31cda83b85c24a18fa747182b0213755",
       "limit_seconds": 300,
       "output_sha256": "357662cb1bf1a2751c763c9b10cbc60b8aca617b329f02e088d23b0be8e58e5d",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.4,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -153,11 +153,11 @@
        }
       ],
       "exit_code": 4,
-      "inputs_sha256": "3f9c5afd194acc21dd046fb683f5a6fc044379f210ecca8f7ec455dac876a411",
+      "inputs_sha256": "0c8b40d226e9768356e1cb186162b72eacf751050810a46732eb0f905af6aa9b",
       "limit_seconds": 300,
       "output_sha256": "6e0cc0bf192cf70fc035d3a26a9e04b4dfdb00569244b1d1f1e9eca7d54b5672",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.4,
       "tail": [
        "  Note that a version and a backtrace alone often do not contain enough",
        "  information to understand the bug. Guidelines for reporting bugs are at:",
@@ -184,11 +184,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "4e88e0123df016e51d3fb8b2df7f32ec369659b80c2788d10703b40ad9cb3aa1",
+      "inputs_sha256": "6707ab98326209432b2969876eca74ec3cf464ba4d31b27383cc6def4649ef33",
       "limit_seconds": 300,
       "output_sha256": "e55eebdfde3aa5de8b5dff7435d94fa143fbf9ba3fab2688e70e0b13e50a58cb",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -197,7 +197,7 @@
       "text": "frama-c -no-unicode -eva b153_ctrl.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -242,7 +242,7 @@
       "files": [
        "b153_uninit.c"
       ],
-      "inputs_sha256": "c50cac7464108214b96372e0e4922da966e0d60411292436cfafd24715aad29a",
+      "inputs_sha256": "9867b76e7b16755f732bd7dd4a1dea5b31cda83b85c24a18fa747182b0213755",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -272,7 +272,7 @@
       "files": [
        "b153_struct.c"
       ],
-      "inputs_sha256": "3f9c5afd194acc21dd046fb683f5a6fc044379f210ecca8f7ec455dac876a411",
+      "inputs_sha256": "0c8b40d226e9768356e1cb186162b72eacf751050810a46732eb0f905af6aa9b",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -306,7 +306,7 @@
       "files": [
        "b153_ctrl.c"
       ],
-      "inputs_sha256": "4e88e0123df016e51d3fb8b2df7f32ec369659b80c2788d10703b40ad9cb3aa1",
+      "inputs_sha256": "6707ab98326209432b2969876eca74ec3cf464ba4d31b27383cc6def4649ef33",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -327,7 +327,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -353,7 +353,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -375,7 +375,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -483,11 +483,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "f62923eda1b8630c8deeda30c881c19f5fa2391401366a99b0bbc1a43b64c7c5",
+      "inputs_sha256": "69c768cb353274dc6e636e6df3b6fba7d1c7527377439480900e567dd7199f3d",
       "limit_seconds": 300,
       "output_sha256": "e7902f6a18f40bb59d331e4d4a00cdadae251d889185956cf04a8246cd50475f",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.4,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -514,11 +514,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "ab8254a7dfc259456c5ee74b7be2c1cb165a774782a49b20ea6223d5cf32cecb",
+      "inputs_sha256": "59afbc4f9cc2a5b08caf169e8f67969a1727fee8791eb03340dc63105567306d",
       "limit_seconds": 300,
       "output_sha256": "aa95394152a8d8ab27a724db9936c9cd7e1b0d057f86250a436a2926db9f49ff",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -527,7 +527,7 @@
       "text": "frama-c -no-unicode -eva b151_clob.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -578,7 +578,7 @@
       "files": [
        "b151_clob.c"
       ],
-      "inputs_sha256": "f62923eda1b8630c8deeda30c881c19f5fa2391401366a99b0bbc1a43b64c7c5",
+      "inputs_sha256": "69c768cb353274dc6e636e6df3b6fba7d1c7527377439480900e567dd7199f3d",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -612,7 +612,7 @@
       "files": [
        "b151_clob.c"
       ],
-      "inputs_sha256": "ab8254a7dfc259456c5ee74b7be2c1cb165a774782a49b20ea6223d5cf32cecb",
+      "inputs_sha256": "59afbc4f9cc2a5b08caf169e8f67969a1727fee8791eb03340dc63105567306d",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -633,7 +633,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -650,7 +650,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -672,7 +672,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -750,11 +750,11 @@
        }
       ],
       "exit_code": 125,
-      "inputs_sha256": "3409dc6a273d957701806e1e42bf22d43016ec46eddbb85c6539053660eb0ce3",
+      "inputs_sha256": "ac9680e19df825ceaed8961f777e1e037595e8698a96181c025fcd10208e5977",
       "limit_seconds": 300,
       "output_sha256": "434dbf8a98e52938ac8c894aad6c2e1dc761399edeadb80075dbc2ee30a43978",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  Note that a version and a backtrace alone often do not contain enough",
        "  information to understand the bug. Guidelines for reporting bugs are at:",
@@ -775,11 +775,11 @@
        }
       ],
       "exit_code": 1,
-      "inputs_sha256": "b8981319d751b19a6fea636185fae97cea6fcaa19f97b1038cbec30a07a64f07",
+      "inputs_sha256": "09a264942731d7c6ff89f11f6fa49f8aafe5f4bf626f7ca7bb3cd866d7c004a5",
       "limit_seconds": 300,
       "output_sha256": "d3564dfaf57c4e2b7ea1467ce1fbd4c51a57298363deb55d558665e31f813309",
       "role": "reproducer",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  Invalid number of arguments for builtin malloc: 1 expected, 2 found",
        "[eva] Clean up partial results.",
@@ -801,11 +801,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "570bd80b1299273128eeba0d8856f044509ccdf8bdc3c7500745b0de5d95c452",
+      "inputs_sha256": "604acb58997b89571e9c11789eaf2fd96c49402b60f5a7aaa2b5dad8a1b567b5",
       "limit_seconds": 300,
       "output_sha256": "9b6725390562bc18b08448a1570ca7349cae58f785a4af54cd6d98c21bde351a",
       "role": "control",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -814,7 +814,7 @@
       "text": "frama-c -no-unicode -eva -eva-no-builtins-auto b152_xargs.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -861,7 +861,7 @@
       "files": [
        "b152_typedef.c"
       ],
-      "inputs_sha256": "3409dc6a273d957701806e1e42bf22d43016ec46eddbb85c6539053660eb0ce3",
+      "inputs_sha256": "ac9680e19df825ceaed8961f777e1e037595e8698a96181c025fcd10208e5977",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -890,7 +890,7 @@
       "files": [
        "b152_xargs.c"
       ],
-      "inputs_sha256": "b8981319d751b19a6fea636185fae97cea6fcaa19f97b1038cbec30a07a64f07",
+      "inputs_sha256": "09a264942731d7c6ff89f11f6fa49f8aafe5f4bf626f7ca7bb3cd866d7c004a5",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -921,7 +921,7 @@
       "files": [
        "b152_xargs.c"
       ],
-      "inputs_sha256": "570bd80b1299273128eeba0d8856f044509ccdf8bdc3c7500745b0de5d95c452",
+      "inputs_sha256": "604acb58997b89571e9c11789eaf2fd96c49402b60f5a7aaa2b5dad8a1b567b5",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -942,7 +942,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -951,7 +951,7 @@
     },
     {
      "case": "row-152-eva-infra-builtins_typedef_fn_and_extra_args",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -959,7 +959,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -981,7 +981,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -1063,7 +1063,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1085,7 +1085,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva API-only (non-CLI)",
@@ -1152,11 +1152,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "786e515ba7415127b2a4a006e947f397f0437f5641d484ef19eff0bc1fa8e5d1",
+      "inputs_sha256": "dceda48cb824b481a739b35b4b890c42ab856e6e08c5e62c5266ab36e9213966",
       "limit_seconds": 300,
       "output_sha256": "f67518bede33e2c5251909e4023145855d45a14cab90d7a3d8cd27c366655117",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.4,
       "tail": [
        "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
        "  100% of the logical properties reached have been proven.",
@@ -1183,11 +1183,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "57d34b34fe6f55476af96b071f5c67a58f60f3362848b5aa9dd1b3a4a9a92569",
+      "inputs_sha256": "df48f20f7e47e718db3ce524b81e2d6cd3a7617ee47eb69123a2d62230a48b0d",
       "limit_seconds": 300,
       "output_sha256": "f833aa9d37fcd54eb0968984da62372aea2e0e0c87e317cf90ae6688ef9c1049",
       "role": "control",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "tail": [
        "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
        "  100% of the logical properties reached have been proven.",
@@ -1196,7 +1196,7 @@
       "text": "frama-c -no-unicode -eva b147_ctrl.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [
      {
       "configs": {
@@ -1215,7 +1215,7 @@
        }
       },
       "file": "exec_147_pad.c",
-      "inputs_sha256": "bb7ef2ca2b54c3b0133ddcc8b6c39fbc6851cca096803e3cac72bbf6edd6a8a6"
+      "inputs_sha256": "4e49636a311c7788f57054aa2a8ed9166241806c218f7f450dae1a7beb148bf7"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -1261,7 +1261,7 @@
       "files": [
        "b147_pad.c"
       ],
-      "inputs_sha256": "786e515ba7415127b2a4a006e947f397f0437f5641d484ef19eff0bc1fa8e5d1",
+      "inputs_sha256": "dceda48cb824b481a739b35b4b890c42ab856e6e08c5e62c5266ab36e9213966",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -1295,7 +1295,7 @@
       "files": [
        "b147_ctrl.c"
       ],
-      "inputs_sha256": "57d34b34fe6f55476af96b071f5c67a58f60f3362848b5aa9dd1b3a4a9a92569",
+      "inputs_sha256": "df48f20f7e47e718db3ce524b81e2d6cd3a7617ee47eb69123a2d62230a48b0d",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -1319,7 +1319,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_147_pad.c",
-      "inputs_sha256": "bb7ef2ca2b54c3b0133ddcc8b6c39fbc6851cca096803e3cac72bbf6edd6a8a6"
+      "inputs_sha256": "4e49636a311c7788f57054aa2a8ed9166241806c218f7f450dae1a7beb148bf7"
      }
     ],
     "oracle": null,
@@ -1334,7 +1334,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1351,7 +1351,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1373,7 +1373,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -1457,11 +1457,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "92cb1caa80a47fea921155ece679f41a44c3e47e7560ebda81c8ca3f041a3e87",
+      "inputs_sha256": "2b687ec45ed99a2100f9295d6f98c5078d54b4032ca497a3bcd9c3f3bab99f7c",
       "limit_seconds": 300,
       "output_sha256": "04bad83cb20968b4a438d54a3ab23a9192fe1967a916834d2b2c31c6def86aa2",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  __retres = 0;",
        "  return_label: return __retres;",
@@ -1483,11 +1483,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "270d37916a967abace833b329c02a30374de2a7ef439dadfa9ee4aa97e101fd4",
+      "inputs_sha256": "4c7ae3f266b4a81ef9492e13527bc27c9ae7620cc1b9610315923b93d6048183",
       "limit_seconds": 300,
       "output_sha256": "ccad8abd4a3235584d6028b7084d8980c588174b34dd1eb349825148d73f972f",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  __retres = 0;",
        "  return_label: return __retres;",
@@ -1496,7 +1496,7 @@
       "text": "frama-c -no-unicode -eva -print b146_ctrl.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -1538,7 +1538,7 @@
       "files": [
        "b146_cases.c"
       ],
-      "inputs_sha256": "92cb1caa80a47fea921155ece679f41a44c3e47e7560ebda81c8ca3f041a3e87",
+      "inputs_sha256": "2b687ec45ed99a2100f9295d6f98c5078d54b4032ca497a3bcd9c3f3bab99f7c",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -1569,7 +1569,7 @@
       "files": [
        "b146_ctrl.c"
       ],
-      "inputs_sha256": "270d37916a967abace833b329c02a30374de2a7ef439dadfa9ee4aa97e101fd4",
+      "inputs_sha256": "4c7ae3f266b4a81ef9492e13527bc27c9ae7620cc1b9610315923b93d6048183",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -1590,7 +1590,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1599,7 +1599,7 @@
     },
     {
      "case": "row-146-eva-infra-eva_annotations_cases_collision",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1607,7 +1607,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1629,7 +1629,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -1699,7 +1699,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1721,7 +1721,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva API-only (non-CLI)",
@@ -1781,11 +1781,11 @@
        }
       ],
       "exit_code": 125,
-      "inputs_sha256": "a12085fed508c92cce48677974b156d9f239705d9ce7c3bf18e54daa605e3f12",
+      "inputs_sha256": "5e98c7eedd3b5a2a28bd0c7257e1929160e02917f25a6b0ad44fc7fe04c71016",
       "limit_seconds": 300,
       "output_sha256": "932b541a9515f37e32c162f9bef995d09ad9bda1455f3ffba0f58e473b12966d",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  Note that a version and a backtrace alone often do not contain enough",
        "  information to understand the bug. Guidelines for reporting bugs are at:",
@@ -1807,11 +1807,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "3e40bff8fc897016258e95c4cc9b2d1f051e35321a78bf8975e993763c07c97f",
+      "inputs_sha256": "15118b31ee893c59fe8287db4a1cae4b3f5c9814c2182e9cbb7603654d0e9c1b",
       "limit_seconds": 300,
       "output_sha256": "1a010e6838c898ecb51e04aa784c75e993932cb0c4ad7f7039672b3029933018",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -1820,7 +1820,7 @@
       "text": "frama-c -no-unicode -eva b144_ctrl.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -1861,7 +1861,7 @@
       "files": [
        "b144_bf0.c"
       ],
-      "inputs_sha256": "a12085fed508c92cce48677974b156d9f239705d9ce7c3bf18e54daa605e3f12",
+      "inputs_sha256": "5e98c7eedd3b5a2a28bd0c7257e1929160e02917f25a6b0ad44fc7fe04c71016",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -1891,7 +1891,7 @@
       "files": [
        "b144_ctrl.c"
       ],
-      "inputs_sha256": "3e40bff8fc897016258e95c4cc9b2d1f051e35321a78bf8975e993763c07c97f",
+      "inputs_sha256": "15118b31ee893c59fe8287db4a1cae4b3f5c9814c2182e9cbb7603654d0e9c1b",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -1912,7 +1912,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1921,7 +1921,7 @@
     },
     {
      "case": "row-144-eva-infra-eval_typ_bitfield_and_funptr_crash",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1929,7 +1929,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1951,7 +1951,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -2038,11 +2038,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "d1e09a683d42361673f737d243b6717026f9d23c7ec610be57a29d7446a5b244",
+      "inputs_sha256": "e07346521ebc14ab8f114cb2ad993f7550f2cd8b7f7544a3c20ec06b5c62853a",
       "limit_seconds": 300,
       "output_sha256": "511b213f68a3fa2da444eabb3e916468c9a0ca58d91def5b7bb6ce51d2c20b3c",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -2064,11 +2064,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "1a06873ad9c8c497e146c37e87267adbe4e31cd990acd484a3952b751ce53dd1",
+      "inputs_sha256": "9982e5b03c2051633669bf7525617f67d8124e9dbcba790f690f175b50bf90ee",
       "limit_seconds": 300,
       "output_sha256": "f29020991780acee2805aab02a4c4390542c93e7881c797ef9438b22d8f7f048",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -2090,11 +2090,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "941bec3f4aab5f5446707140618e2a5c538974f1e30c3a0cbd5128cc1acfb1ec",
+      "inputs_sha256": "09444d97d91b0ff675d6f96e0363cdae997ba64b74c4af279234d7a3d3cf7595",
       "limit_seconds": 300,
       "output_sha256": "b0fe433f657041785f47e559e802c436923ab2c1924274f4c2d50da127a54942",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -2116,11 +2116,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "3910e73e7194f20d51f5a65196d42b6472a4eb6c3c56b9e002b2e90524ba803e",
+      "inputs_sha256": "58691529cde555de0fce9be1e58865346516c94023c2874b5905389e9989dfde",
       "limit_seconds": 300,
       "output_sha256": "2c1729085200913932cf6558b58af4853d06d77a7b98f8bf39d2f0c06b58895e",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.4,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -2129,7 +2129,7 @@
       "text": "frama-c -no-unicode -eva -warn-invalid-pointer -warn-unaligned-pointer b143_invptr.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -2172,7 +2172,7 @@
       "files": [
        "b143_align.c"
       ],
-      "inputs_sha256": "d1e09a683d42361673f737d243b6717026f9d23c7ec610be57a29d7446a5b244",
+      "inputs_sha256": "e07346521ebc14ab8f114cb2ad993f7550f2cd8b7f7544a3c20ec06b5c62853a",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -2205,7 +2205,7 @@
       "files": [
        "b143_invptr.c"
       ],
-      "inputs_sha256": "1a06873ad9c8c497e146c37e87267adbe4e31cd990acd484a3952b751ce53dd1",
+      "inputs_sha256": "9982e5b03c2051633669bf7525617f67d8124e9dbcba790f690f175b50bf90ee",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -2236,7 +2236,7 @@
       "files": [
        "b143_align.c"
       ],
-      "inputs_sha256": "941bec3f4aab5f5446707140618e2a5c538974f1e30c3a0cbd5128cc1acfb1ec",
+      "inputs_sha256": "09444d97d91b0ff675d6f96e0363cdae997ba64b74c4af279234d7a3d3cf7595",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -2268,7 +2268,7 @@
       "files": [
        "b143_invptr.c"
       ],
-      "inputs_sha256": "3910e73e7194f20d51f5a65196d42b6472a4eb6c3c56b9e002b2e90524ba803e",
+      "inputs_sha256": "58691529cde555de0fce9be1e58865346516c94023c2874b5905389e9989dfde",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -2289,7 +2289,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2315,7 +2315,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2337,7 +2337,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -2433,11 +2433,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "a6000806d6b8ec1b9ffa9f9aa2538342b15480581bc1d27191d856159c2b1d8a",
+      "inputs_sha256": "fce8eeb159929e5a214c62407720ba39e01f61a9615beb61b026508104ca2722",
       "limit_seconds": 300,
       "output_sha256": "fe51c60c37172f03165d13d658bb7901655919951a349a40a4c6426fd6d1f4b3",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.4,
       "tail": [
        "  ----------------------------------------------------------------------------",
        "  No logical properties have been reached by the analysis.",
@@ -2459,11 +2459,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "ce5c0f2cfe88374c23031f74b366c409bec81c1065645df553c534b98c3866b6",
+      "inputs_sha256": "fdc7e275a6f37bb467c93b08c201342c3a9aa4e87fbac4a7b8bc5e4e2daf180c",
       "limit_seconds": 300,
       "output_sha256": "93ab102c2fdf8b06a28e6b6be43e88ab0270b169d5d5e4f4c6135463c67dc721",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    Preconditions     0 valid     0 unknown     0 invalid      0 total",
        "  0% of the logical properties reached have been proven.",
@@ -2472,7 +2472,7 @@
       "text": "frama-c -no-unicode -eva -warn-special-float none b140_ctrl.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [
      {
       "configs": {
@@ -2491,7 +2491,7 @@
        }
       },
       "file": "exec_140_nan.c",
-      "inputs_sha256": "58b93f04a2020e8f87ac955d7f4fc54abd954ca5e94c9b6b252669f59060487b"
+      "inputs_sha256": "85a7a7a34c9972e04624aecad7693b5599dbe4ef6a4fdea54e85ce3265edaf77"
      }
     ],
     "frama_c": "35.0~~dev (Bromine)",
@@ -2543,7 +2543,7 @@
       "files": [
        "b140_nan.c"
       ],
-      "inputs_sha256": "a6000806d6b8ec1b9ffa9f9aa2538342b15480581bc1d27191d856159c2b1d8a",
+      "inputs_sha256": "fce8eeb159929e5a214c62407720ba39e01f61a9615beb61b026508104ca2722",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -2575,7 +2575,7 @@
       "files": [
        "b140_ctrl.c"
       ],
-      "inputs_sha256": "ce5c0f2cfe88374c23031f74b366c409bec81c1065645df553c534b98c3866b6",
+      "inputs_sha256": "fdc7e275a6f37bb467c93b08c201342c3a9aa4e87fbac4a7b8bc5e4e2daf180c",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -2599,7 +2599,7 @@
       "defines": [],
       "dir": "diff/live",
       "file": "exec_140_nan.c",
-      "inputs_sha256": "58b93f04a2020e8f87ac955d7f4fc54abd954ca5e94c9b6b252669f59060487b"
+      "inputs_sha256": "85a7a7a34c9972e04624aecad7693b5599dbe4ef6a4fdea54e85ce3265edaf77"
      }
     ],
     "oracle": null,
@@ -2614,7 +2614,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2631,7 +2631,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2653,7 +2653,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -2748,11 +2748,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "a9f7e436d2615c96a28531613ed285a73e130b75d7450360ea0549c2bb7a88ef",
+      "inputs_sha256": "4036dec50b64bfb30d8dc6b038915a4e4741cae63eff6cfdf079e88b17771aaf",
       "limit_seconds": 300,
       "output_sha256": "2ee1671b68685ba0c6cf785c20b39f7a0a137485c0c750ba0acb197fc76d0fa8",
       "role": "reproducer",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    Preconditions     0 valid     0 unknown     0 invalid      0 total",
        "  0% of the logical properties reached have been proven.",
@@ -2779,11 +2779,11 @@
        }
       ],
       "exit_code": 0,
-      "inputs_sha256": "4f8ee5a671b322c879e5050dc712e707dd5dc9f238c3483fb17c92bbe6b51b5e",
+      "inputs_sha256": "a68f122d653d5355fcc6779683160cac498fca9933558e6758bb6fa12455eb5a",
       "limit_seconds": 300,
       "output_sha256": "6e7fa7a711174dafc76ce99416ae2ba2c8183e9d95c47110e1babc7017944cfb",
       "role": "control",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "tail": [
        "    Preconditions     0 valid     0 unknown     0 invalid      0 total",
        "  0% of the logical properties reached have been proven.",
@@ -2792,7 +2792,7 @@
       "text": "frama-c -no-unicode -eva -eva-report-red-statuses /dev/stdout b150_ctrl.c"
      }
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "exec": [],
     "frama_c": "35.0~~dev (Bromine)",
     "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
@@ -2843,7 +2843,7 @@
       "files": [
        "b150_red_at.c"
       ],
-      "inputs_sha256": "a9f7e436d2615c96a28531613ed285a73e130b75d7450360ea0549c2bb7a88ef",
+      "inputs_sha256": "4036dec50b64bfb30d8dc6b038915a4e4741cae63eff6cfdf079e88b17771aaf",
       "kind": "cli",
       "limit_seconds": null,
       "role": "reproducer",
@@ -2879,7 +2879,7 @@
       "files": [
        "b150_ctrl.c"
       ],
-      "inputs_sha256": "4f8ee5a671b322c879e5050dc712e707dd5dc9f238c3483fb17c92bbe6b51b5e",
+      "inputs_sha256": "a68f122d653d5355fcc6779683160cac498fca9933558e6758bb6fa12455eb5a",
       "kind": "cli",
       "limit_seconds": null,
       "role": "control",
@@ -2900,7 +2900,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2909,7 +2909,7 @@
     },
     {
      "case": "row-150-eva-infra-red_statuses_kglobal_and_at_label",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2917,7 +2917,7 @@
      "status": "not-met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2939,7 +2939,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -2994,19 +2994,314 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-149-eva-infra-results_queries_bottom_empty_top_callee"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 2 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Failure: call to a function with to few arguments"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Warning: internal error: pdg"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Top for function main"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "53ed159c1520e40d81c9a1fa113addfc30c69da15c1cdcdd4ce053675530f426",
+      "limit_seconds": 300,
+      "output_sha256": "1b096cba1f2aacb298049c97efd22306cc3ae0ed4882e5c97b59691ab9267ff0",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "   -[-c-]-> 1",
+       "[pdg] PDG for main",
+       " Top PDG"
+      ],
+      "text": "frama-c -no-unicode -eva -pdg b149_callee.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Computing for function g <-main"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b5ae9a8fda7f3f10c362791384c8d65e6dc22d65cea9b8000ad4f2da6c30f292",
+      "limit_seconds": 300,
+      "output_sha256": "53c31886b11529a32f6bae2a4abc2905cf01475d263056fc7c677026995ee33f",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  x FROM nd",
+       "  \\result FROM nd",
+       "[from] ====== END OF DEPENDENCIES ======"
+      ],
+      "text": "frama-c -no-unicode -eva -deps b149_callee.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[pdg] done for function main"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Warning: internal error: pdg"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Top PDG"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "13a7be629186a5c67ad6990000d6301fd0d43a44d6b91510a367882f2d742dbd",
+      "limit_seconds": 300,
+      "output_sha256": "a5dd8cacab6718bd1ab7764af8509b2a526a51b9690c77f63952ecd841ddf2b7",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       " {n19}: OutRet",
+       "   -[--d]-> 18",
+       " {n20}: In(nd)"
+      ],
+      "text": "frama-c -no-unicode -eva -pdg b149_ctrl.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[from] Done for function main"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "Computing for function g <-main"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "aba97cd6295acfe62d4ab6059a4d6a2081ee0b5b1d37ec1709244375ae4bf70f",
+      "limit_seconds": 300,
+      "output_sha256": "bb02e39486c32f306a1b3cea0f39943f8ba901ee6f88eee28d2fc14823ebe874",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  x FROM nd",
+       "  \\result FROM nd",
+       "[from] ====== END OF DEPENDENCIES ======"
+      ],
+      "text": "frama-c -no-unicode -eva -deps b149_ctrl.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "results_queries_bottom_empty_top_callee",
    "impact": null,
    "issue": 149,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-pdg",
+       "b149_callee.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Failure: call to a function with to few arguments"
+       },
+       {
+        "kind": "contains",
+        "text": "Warning: internal error: pdg"
+       },
+       {
+        "kind": "contains",
+        "text": "Top for function main"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "b149_callee.c"
+      ],
+      "inputs_sha256": "53ed159c1520e40d81c9a1fa113addfc30c69da15c1cdcdd4ce053675530f426",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -pdg b149_callee.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-deps",
+       "b149_callee.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Computing for function g <-main"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "b149_callee.c"
+      ],
+      "inputs_sha256": "b5ae9a8fda7f3f10c362791384c8d65e6dc22d65cea9b8000ad4f2da6c30f292",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -deps b149_callee.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-pdg",
+       "b149_ctrl.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[pdg] done for function main"
+       },
+       {
+        "kind": "absent",
+        "text": "Warning: internal error: pdg"
+       },
+       {
+        "kind": "absent",
+        "text": "Top PDG"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "b149_ctrl.c"
+      ],
+      "inputs_sha256": "13a7be629186a5c67ad6990000d6301fd0d43a44d6b91510a367882f2d742dbd",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -pdg b149_ctrl.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-deps",
+       "b149_ctrl.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "[from] Done for function main"
+       },
+       {
+        "kind": "absent",
+        "text": "Computing for function g <-main"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "b149_ctrl.c"
+      ],
+      "inputs_sha256": "aba97cd6295acfe62d4ab6059a4d6a2081ee0b5b1d37ec1709244375ae4bf70f",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -deps b149_ctrl.c"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -3020,7 +3315,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-149-eva-infra-results_queries_bottom_empty_top_callee",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3042,14 +3354,15 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
-   "title": "OCaml Eva API-only (non-CLI)",
+   "title": "Results.callee omits ~args when checking function-pointer compatibility on unprototyped fp(1), returning incompatible g(int,int) and causing -pdg internal error (Top PDG) and spurious -deps call to g.",
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:cli",
+     "reach:non-default",
      "unconfirmed",
      "upstream-filed"
     ],
@@ -3099,7 +3412,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3121,7 +3434,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "OCaml Eva API-only (non-CLI)",
@@ -3165,7 +3478,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-17",
+  "taken_on": "2026-12-18",
   "verdicts_computed_by_the_run": null
  }
 }

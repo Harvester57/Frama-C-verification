@@ -11,7 +11,7 @@ Rocq `9.2` models of [Frama-C](https://frama-c.com/) (`34.0` / `35.0~~dev`) comp
 | **Class A ratchet** | Status `passing`: `628` Class A (`A1` + `A2`) operations against watermark `403` (zero unwaived `A1`/`A2` -> `B`/`C`/`D` regressions; raw extraction roots are not ratcheted); `0` active waivers | [`./ledger/ratchet_baseline.json`](./ledger/ratchet_baseline.json), [`./ledger/ratchet_waivers.toml`](./ledger/ratchet_waivers.toml) |
 | **Proved statements** | `16,648` in the stage directories: `9,281` Theorems + `7,312` Lemmas + `55` Corollaries, Examples and Remarks. `1,776` (`10.7%`) have no quantifier or binder in their statement; that is a text heuristic, which does not see assumptions taken from an enclosing section. Separately, the stages' own reports say they passed `9,497` statements to `Print Assumptions` (relayed, not recomputed) | Stage `.v` sources; `rocq_report.json` of each stage ([TCB](./docs/TCB_AND_BRIDGES.md)) |
 | **Proof hygiene** | `0` `Admitted` and `0` `Axiom`/`Parameter`/`Conjecture` commands in `408,634` lines of `.v`. `21` `Hypothesis`, `69` `Variable` and `7` `Context` commands introduce section-scoped assumptions, which become premises of the theorems that use them; they are not reviewed yet | Stage `.v` sources |
-| **Defect reports** | `463` catalog rows citing `443` distinct issues; `444` GitHub issues (`440` open), `152` labelled `soundness` (snapshot `2026-12-16`). Classes are this project's own labels. Of the `491` rows of the defect ledger, the ledger ran the reproducer and the control of `355` on stock Frama-C with each meeting an output its stage commits; `7` rest on a replay of their stage's script and `129` have no tier ([evidence](./docs/DEFECT_CATALOG.md#evidence-on-record)) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
+| **Defect reports** | `463` catalog rows citing `460` distinct issues; `460` GitHub issues (`456` open), `179` labelled `soundness` (snapshot `2026-12-18`). Classes are this project's own labels. Of the `491` rows of the defect ledger, the ledger ran the reproducer and the control of `406` on stock Frama-C with each meeting an output its stage commits; `39` rest on a replay of their stage's script and `46` have no tier ([evidence](./docs/DEFECT_CATALOG.md#evidence-on-record)) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
 | **Replay of the stage scripts** | Last offline replay: `51` of `51` proof scripts passed (`0` changed since, `0` not replayed); `51` of `51` differential scripts passed against stock Frama-C `35.0~~dev (Bromine)` (`0` changed since, `0` not replayed) | [`./ledger/replay.json`](./ledger/replay.json) ([details](./docs/TCB_AND_BRIDGES.md#replay-of-the-stage-scripts)) |
 | **Upstream regression suites** | The fork rebuilt one layer at a time on its upstream base: `272` cases have result logs that differ from upstream at the last step, and the step that changes each is measured; `30` of them are credited by no layer's list. The per-layer comparison reports are not aggregated | [Test-oracle attribution](./docs/TEST_ORACLE_ATTRIBUTION.md), [`./ledger/ablation.json`](./ledger/ablation.json) |
 
@@ -158,28 +158,28 @@ Ops: extraction roots, with models of upstream behaviour in parentheses. Classes
 <!-- BEGIN GENERATED: defects (python tools/ledger/render_docs.py) -->
 ## Reported Defects
 
-The [defect catalog](./docs/DEFECT_CATALOG.md) has `463` rows; `444` cite a GitHub issue (`443` distinct issues) and `19` cite none. On GitHub (`Harvester57/Frama-C-verification`, snapshot `2026-12-16`) there are `444` issues, `440` of them open: `152` labelled `soundness`, `107` `upstream-filed` and `337` `upstream-drafted`. `1` of these issues are cited by no catalog row.
+The [defect catalog](./docs/DEFECT_CATALOG.md) has `463` rows; `463` cite a GitHub issue (`460` distinct issues) and `0` cite none. On GitHub (`Harvester57/Frama-C-verification`, snapshot `2026-12-18`) there are `460` issues, `456` of them open: `179` labelled `soundness`, `117` `upstream-filed` and `336` `upstream-drafted`. `0` of these issues are cited by no catalog row.
 
 The failure class is the label this project gave each row. `upstream-filed` records that a report was packaged or filed upstream and says nothing about its acceptance.
 
-The ledger grades the rows of the stages' differential reports, which are not the catalog rows, and the rows written from a case of the package runs for an issue that no report lists (`2`). A row is `cli` when the ledger itself ran its reproducer and its control on stock Frama-C and each met an output that the stage commits, one of them being something the output must show. A row is `probe` when its stage's script was replayed, gave no source file to `frama-c`, and computes the mark of the row in a file that was read. An impact (soundness, crash, precision) and a reachability are computed for `193` rows, from the runs of [`ledger/package_runs.json`](./ledger/package_runs.json) for their issue; no other row has one.
+The ledger grades the rows of the stages' differential reports, which are not the catalog rows, and the rows written from a case of the package runs for an issue that no report lists (`2`). A row is `cli` when the ledger itself ran its reproducer and its control on stock Frama-C and each met an output that the stage commits, one of them being something the output must show. A row is `probe` when its stage's script was replayed, gave no source file to `frama-c`, and computes the mark of the row in a file that was read. An impact (soundness, crash, precision) and a reachability are computed for `227` rows, from the runs of [`ledger/package_runs.json`](./ledger/package_runs.json) for their issue; no other row has one.
 
 | Evidence on record | Rows of the ledger |
 | :--- | ---: |
-| Tier `cli` | `355` |
-| Tier `probe` | `7` |
-| No tier | `129` |
+| Tier `cli` | `406` |
+| Tier `probe` | `39` |
+| No tier | `46` |
 
-`356` rows have a command line the ledger ran, and `328` have a call that their stage's own script made on a file only they name; the two are counted apart in the [evidence section](./docs/DEFECT_CATALOG.md#evidence-on-record) of the catalog.
+`407` rows have a command line the ledger ran, and `346` have a call that their stage's own script made on a file only they name; the two are counted apart in the [evidence section](./docs/DEFECT_CATALOG.md#evidence-on-record) of the catalog.
 
 | Catalog label | Rows |
 | :--- | ---: |
-| Soundness | `356` |
-| Crash or undefined behaviour | `69` |
+| Soundness | `357` |
+| Crash or undefined behaviour | `70` |
 | Non-termination | `7` |
-| Precision or functional | `24` |
+| Precision or functional | `25` |
 | Rejects valid code | `4` |
-| Other label | `3` |
+| Other label | `0` |
 
 See [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md) for the complete catalog and [`./docs/verification_map.html`](./docs/verification_map.html) for an interactive map of the stages.
 <!-- END GENERATED: defects -->

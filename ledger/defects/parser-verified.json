@@ -565,7 +565,7 @@
     },
     {
      "case": "row-331-parser-bug_clexer_comment_eat",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1043,7 +1043,7 @@
     },
     {
      "case": "row-332-parser-bug_clexer_wide_hex_escape",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1514,7 +1514,7 @@
     },
     {
      "case": "row-333-parser-bug_cparser_param_typedef",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1899,7 +1899,7 @@
     },
     {
      "case": "row-334-parser-bug_cparser_spec_drop_misattach",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2414,7 +2414,7 @@
     },
     {
      "case": "row-335-parser-bug_lexerhack_context_desync",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2905,7 +2905,7 @@
     },
     {
      "case": "row-339-parser-bug_logic_lexer_check_merge_stack",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3467,7 +3467,7 @@
     },
     {
      "case": "row-338-parser-bug_logic_lexer_hex_oct_ucn",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4004,7 +4004,7 @@
     },
     {
      "case": "row-340-parser-bug_logic_parser_loop_ext_drop",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -4594,7 +4594,7 @@
     },
     {
      "case": "row-341-parser-bug_logic_parser_unary_plus",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5042,7 +5042,7 @@
     },
     {
      "case": "row-336-parser-bug_logic_preprocess_oneline_inject",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -5569,7 +5569,7 @@
     },
     {
      "case": "row-337-parser-bug_logic_preprocess_sentinels_linedrop",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],

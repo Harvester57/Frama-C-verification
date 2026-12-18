@@ -509,7 +509,7 @@
     },
     {
      "case": "row-194-rte-bug_f2i_real_arith_pred",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1063,7 +1063,7 @@
     },
     {
      "case": "row-196-rte-bug_shift_trivial_false_invalid",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1379,7 +1379,7 @@
     },
     {
      "case": "row-197-rte-bug_shift_trivial_zoverflow_crash",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],

@@ -1,5 +1,5 @@
 {
-  "comment": "Live Frama-C reproducers, controls, and concrete C executions for KernelSpec_core CLI defects (10 of 11; bug_false_reachable_dead #215 is OCaml Property_status API-only).",
+  "comment": "Live Frama-C reproducers, controls, and concrete C executions for all 11 KernelSpec_core defects (including pure-CLI #215 reproducer under diff/live/cli/).",
   "wp_common": [
     "-wp-cache",
     "none"
@@ -943,10 +943,103 @@
     {
       "id": "bug_false_reachable_dead",
       "github_issue": 215,
-      "summary": "OCaml Property_status API-only (non-CLI); omitted from CLI manifest runs",
-      "reproducers": [],
-      "controls": [],
-      "exec": []
+      "summary": "Property_status consolidation fabricates Valid_but_dead ([ Dead ]) on a reachable Eva/WP conflict without any invalid hypothesis (property_status.ml:1002-1025)",
+      "reproducers": [
+        {
+          "cwd": "cli",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_false_reachable_dead_cli.c",
+            "-eva",
+            "-then",
+            "-wp",
+            "-wp-status-all",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Dead ] Assertion 'pP'"
+            },
+            {
+              "kind": "contains",
+              "text": "Locally valid, but unreachable."
+            },
+            {
+              "kind": "contains",
+              "text": "1 Dead property"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": "cli",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctrl_false_reachable_dead_cli.c",
+            "-eva",
+            "-then",
+            "-wp",
+            "-wp-status-all",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "-wp-timeout",
+            "20",
+            "-wp-par",
+            "1",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "[ Alarm ] Assertion 'pP'"
+            },
+            {
+              "kind": "contains",
+              "text": "1 Alarm emitted"
+            },
+            {
+              "kind": "absent",
+              "text": "[ Dead ] Assertion 'pP'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "cli/bug_false_reachable_dead_cli.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "pP=0"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

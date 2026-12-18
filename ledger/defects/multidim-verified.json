@@ -254,7 +254,7 @@
     },
     {
      "case": "row-25-multidim-glue-bug_multidim_copy_loses_referers",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -263,7 +263,7 @@
     },
     {
      "case": "row-25-multidim-bug_multidim_copy_loses_referers",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -343,7 +343,9 @@
    "classification": {
     "cases": [
      "row-30-multidim-glue-bug_multidim_linearity_addrof",
-     "row-30-multidim-bug_multidim_linearity_addrof"
+     "row-30-multidim-glue-bug_multidim_oracle_addrof_crash",
+     "row-30-multidim-bug_multidim_linearity_addrof",
+     "row-30-multidim-bug_multidim_oracle_addrof_crash"
     ],
     "control_passed": true,
     "evidence": "cli",
@@ -595,7 +597,7 @@
     },
     {
      "case": "row-30-multidim-glue-bug_multidim_linearity_addrof",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -603,13 +605,31 @@
      "status": "met"
     },
     {
+     "case": "row-30-multidim-glue-bug_multidim_oracle_addrof_crash",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "case": "row-30-multidim-bug_multidim_linearity_addrof",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "row-case",
      "status": "met"
+    },
+    {
+     "case": "row-30-multidim-bug_multidim_oracle_addrof_crash",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
     },
     {
      "date": "2026-12-17",
@@ -930,7 +950,7 @@
     },
     {
      "case": "row-31-multidim-glue-bug_multidim_memexec_stale_bounds",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -939,7 +959,7 @@
     },
     {
      "case": "row-31-multidim-bug_multidim_memexec_stale_bounds",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1016,7 +1036,20 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-30-multidim-glue-bug_multidim_linearity_addrof",
+     "row-30-multidim-glue-bug_multidim_oracle_addrof_crash",
+     "row-30-multidim-bug_multidim_linearity_addrof",
+     "row-30-multidim-bug_multidim_oracle_addrof_crash"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1116,10 +1149,10 @@
     "verified": null
    },
    "id": "bug_multidim_oracle_addrof_crash",
-   "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "impact": "soundness",
+   "issue": 30,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -1237,6 +1270,42 @@
      "status": "ran"
     },
     {
+     "case": "row-30-multidim-glue-bug_multidim_linearity_addrof",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "case": "row-30-multidim-glue-bug_multidim_oracle_addrof_crash",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "case": "row-30-multidim-bug_multidim_linearity_addrof",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "case": "row-30-multidim-bug_multidim_oracle_addrof_crash",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -1277,8 +1346,15 @@
    ],
    "title": "An index expression that contains &x or an array-to-pointer decay is accepted as a symbolic bound, but the oracle of the domain aborts as soon as that bound must be compared.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:cli",
+     "impact:soundness",
+     "reach:non-default",
+     "soundness",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -1300,7 +1376,16 @@
      "reproduced": true
     }
    },
-   "classification": null,
+   "classification": {
+    "cases": [
+     "row-489-multidim-glue-bug_multidim_partition_empty_crash",
+     "row-489-multidim-bug_multidim_partition_empty_crash"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
    "confirmed": true,
    "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
    "evidence_state": "met",
@@ -1401,9 +1486,9 @@
    },
    "id": "bug_multidim_partition_empty_crash",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
-   "reachability": null,
+   "issue": 489,
+   "issue_source": "catalog",
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -1521,6 +1606,24 @@
      "status": "ran"
     },
     {
+     "case": "row-489-multidim-glue-bug_multidim_partition_empty_crash",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "case": "row-489-multidim-bug_multidim_partition_empty_crash",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
      "date": "2026-12-17",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
@@ -1561,8 +1664,14 @@
    ],
    "title": "The annotation array_partition a, 0, i; on an array without segmentation, with bounds that are equal at that point, builds a segmentation whose only segment is empty; the next update removes it and the invariant check fails.",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:cli",
+     "reach:non-default",
+     "unconfirmed",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -1826,7 +1935,7 @@
     },
     {
      "case": "row-29-multidim-glue-bug_multidim_pointer_index_range",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1835,7 +1944,7 @@
     },
     {
      "case": "row-29-multidim-bug_multidim_pointer_index_range",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2154,7 +2263,7 @@
     },
     {
      "case": "row-28-multidim-glue-bug_multidim_scope_drops_referers",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2163,7 +2272,7 @@
     },
     {
      "case": "row-28-multidim-bug_multidim_scope_drops_referers",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2495,7 +2604,7 @@
     },
     {
      "case": "row-24-multidim-glue-bug_multidim_union_padding",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2504,7 +2613,7 @@
     },
     {
      "case": "row-24-multidim-bug_multidim_union_padding",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2823,7 +2932,7 @@
     },
     {
      "case": "row-26-multidim-glue-bug_multidim_unsigned_wrap_bound",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2832,7 +2941,7 @@
     },
     {
      "case": "row-26-multidim-bug_multidim_unsigned_wrap_bound",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3151,7 +3260,7 @@
     },
     {
      "case": "row-27-multidim-glue-bug_multidim_unsigned_wrap_incr",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3160,7 +3269,7 @@
     },
     {
      "case": "row-27-multidim-bug_multidim_unsigned_wrap_incr",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],

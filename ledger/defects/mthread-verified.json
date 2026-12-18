@@ -243,7 +243,7 @@
     },
     {
      "case": "row-102-mthread-live_cfg_context_state_after_hides_call_arg_race",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -527,7 +527,7 @@
     },
     {
      "case": "row-103-mthread-live_imprecise_thread_create_start_ignored",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -810,7 +810,7 @@
     },
     {
      "case": "row-98-mthread-live_interference_is_included_ignores_access",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1093,7 +1093,7 @@
     },
     {
      "case": "row-100-mthread-live_local_stack_ptr_shared_ignored",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1376,7 +1376,7 @@
     },
     {
      "case": "row-97-mthread-live_self_replicated_thread_no_interference",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1659,7 +1659,7 @@
     },
     {
      "case": "row-96-mthread-live_unlock_error_keeps_locked",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1946,7 +1946,7 @@
     },
     {
      "case": "row-101-mthread-live_unlock_missing_domain_interference_injection",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2229,7 +2229,7 @@
     },
     {
      "case": "row-95-mthread-live_weak_update_strong_lock_suspend",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2515,7 +2515,7 @@
     },
     {
      "case": "row-99-mthread-live_write_only_shared_var_dropped",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],

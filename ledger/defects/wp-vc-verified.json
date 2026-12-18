@@ -220,7 +220,7 @@
     },
     {
      "case": "row-227-wp-vc-bug_filter_branch_condition",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -637,7 +637,7 @@
     },
     {
      "case": "row-219-wp-vc-bug_guarded_assigns_havoc",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -949,7 +949,7 @@
     },
     {
      "case": "row-220-wp-vc-bug_indirect_call_dead_exit",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1210,7 +1210,7 @@
     },
     {
      "case": "row-228-wp-vc-bug_rec_logic_label_permutation",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1463,7 +1463,7 @@
     },
     {
      "case": "row-221-wp-vc-bug_switch_case_int64_crash",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1716,7 +1716,7 @@
     },
     {
      "case": "row-233-wp-vc-bug_tac_cnf_xor",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1958,7 +1958,7 @@
     },
     {
      "case": "row-231-wp-vc-bug_tac_compute_if_split",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2487,7 +2487,7 @@
     },
     {
      "case": "row-230-wp-vc-bug_tac_congruence_div",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2773,7 +2773,7 @@
     },
     {
      "case": "row-235-wp-vc-bug_tac_lemma_circular",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3494,7 +3494,7 @@
     },
     {
      "case": "row-234-wp-vc-bug_tac_separated_empty",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3736,7 +3736,7 @@
     },
     {
      "case": "row-232-wp-vc-bug_tac_split_xor",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],

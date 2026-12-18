@@ -33,31 +33,35 @@
    ]
   },
   "10": {
-   "cases": [],
+   "cases": [
+    "row-10-octagons-bug_octagon_minuspp_unscaled"
+   ],
    "confirmed": false,
-   "evidence": "proof",
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
    "labels": [
-    "evidence:proof"
+    "evidence:cli",
+    "reach:non-default"
    ],
-   "reach": null,
+   "reach": "non-default",
    "rows": [
     "octagons-verified:bug_octagon_minuspp_unscaled"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": "proof",
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_minuspp_scaled_satisfies_spec",
-    "fixed_minuspp_witness_includes_20_16",
-    "refute_buggy_minuspp_unscaled"
-   ]
+   "theorems": []
   },
   "100": {
    "cases": [
@@ -190,166 +194,220 @@
    "theorems": []
   },
   "104": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-104-domain-product-live_taint_mode_havoc"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "domain-product-verified:live_taint_mode_havoc"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_taint_mode_havoc_satisfies_spec",
-    "refute_taint_mode_havoc",
-    "restrict_assign_sound",
-    "taint_havoc_fixed_sound"
-   ]
+   "theorems": []
   },
   "105": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-105-domain-product-live_cvalue_mode_scope"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "domain-product-verified:live_cvalue_mode_scope"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "cfg_fixed_wraps_only_absent_top",
-    "fixed_cvalue_mode_scope_satisfies_spec",
-    "refute_cvalue_mode_scope",
-    "restrict_bound_absent_top",
-    "restrict_extract_sound",
-    "restrict_start_call_sound"
-   ]
+   "theorems": []
   },
   "106": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-106-builtins-float-live_pow_nan_special_values"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "builtins-float-verified:live_pow_nan_special_values"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_pow_nan_special_values_satisfies_spec",
-    "refute_buggy_pow_nan_special_values"
-   ]
+   "theorems": []
   },
   "107": {
-   "cases": [],
+   "cases": [
+    "row-107-builtins-float-live_split_level_overflow"
+   ],
    "confirmed": false,
-   "evidence": "proof",
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
    "labels": [
-    "evidence:proof"
+    "evidence:cli",
+    "reach:default"
    ],
-   "reach": null,
+   "reach": "default",
    "rows": [
     "builtins-float-verified:live_split_level_overflow"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": "proof",
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_split_level_overflow_satisfies_spec",
-    "refute_buggy_split_level_overflow"
-   ]
+   "theorems": []
   },
   "108": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-108-builtins-float-live_ieee754_elementary_threshold"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "builtins-float-verified:live_ieee754_elementary_threshold"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_ieee754_elementary_threshold_satisfies_spec",
-    "refute_buggy_ieee754_elementary_threshold"
-   ]
+   "theorems": []
   },
   "109": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-109-builtins-float-live_ieee754_exactness_on_reals"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "builtins-float-verified:live_ieee754_exactness_on_reals"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_ieee754_exactness_on_reals_satisfies_spec",
-    "refute_buggy_ieee754_exactness_on_reals"
-   ]
+   "theorems": []
   },
   "11": {
    "cases": [
@@ -389,30 +447,35 @@
    "theorems": []
   },
   "110": {
-   "cases": [],
+   "cases": [
+    "row-110-builtins-float-live_watch_outside_fatal"
+   ],
    "confirmed": false,
-   "evidence": "proof",
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
    "labels": [
-    "evidence:proof"
+    "evidence:cli",
+    "reach:default"
    ],
-   "reach": null,
+   "reach": "default",
    "rows": [
     "builtins-float-verified:live_watch_outside_fatal"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": "proof",
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_watch_outside_fatal_satisfies_spec",
-    "refute_buggy_watch_outside_fatal"
-   ]
+   "theorems": []
   },
   "111": {
    "cases": [
@@ -520,119 +583,152 @@
    "theorems": []
   },
   "114": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-114-inout-sign-live_inout_call_args"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "inout-sign-verified:live_inout_call_args"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "bridge_eval_exprlist_reads",
-    "companion_inout_call_args_fixed_records_read",
-    "fixed_inout_call_args_satisfies_spec",
-    "io_finalize_call_fixed_rec_sound",
-    "io_finalize_call_fixed_sound",
-    "refute_inout_call_args"
-   ]
+   "theorems": []
   },
   "115": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-115-inout-sign-live_inout_recursive_copies"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "inout-sign-verified:live_inout_recursive_copies"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_inout_recursive_copies_satisfies_spec",
-    "io_finalize_call_fixed_no_copies",
-    "io_rename_sound",
-    "refute_inout_recursive_copies"
-   ]
+   "theorems": []
   },
   "116": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-116-inout-sign-live_inout_entry_initializers"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "inout-sign-verified:live_inout_entry_initializers"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_inout_entry_initializers_satisfies_spec",
-    "io_entry_state_fixed_sound",
-    "refute_inout_entry_initializers"
-   ]
+   "theorems": []
   },
   "117": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-117-inout-sign-live_hcexprs_signed_zero"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "inout-sign-verified:live_hcexprs_signed_zero"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "companion_hcexprs_signed_zero_same_hce",
-    "companion_hcexprs_signed_zero_values",
-    "exp_eqb_fixed_eq",
-    "fixed_hcexprs_signed_zero_satisfies_spec",
-    "hashcons_fixed_satisfies_spec",
-    "refute_hcexprs_signed_zero"
-   ]
+   "theorems": []
   },
   "118": {
    "cases": [],
@@ -689,23 +785,29 @@
   "12": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "model-verified:bug_locations_overlaps_partial_prefix"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_locations_overlaps_partial_prefix_satisfies_spec",
@@ -1048,23 +1150,29 @@
   "13": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "model-verified:bug_lmap_bitwise_is_included_fast_path"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_lmap_bitwise_is_included_fast_path_satisfies_spec",
@@ -1436,23 +1544,29 @@
   "14": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "model-verified:bug_lmap_add_binding_exact_multibase"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_lmap_add_binding_exact_multibase_satisfies_spec",
@@ -1732,51 +1846,62 @@
    ]
   },
   "149": {
-   "cases": [],
+   "cases": [
+    "row-149-eva-infra-results_queries_bottom_empty_top_callee"
+   ],
    "confirmed": false,
-   "evidence": "proof",
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-filed"
    ],
    "impacts": [],
    "labels": [
-    "evidence:proof"
+    "evidence:cli",
+    "reach:non-default"
    ],
-   "reach": null,
+   "reach": "non-default",
    "rows": [
     "eva-infra-verified:results_queries_bottom_empty_top_callee"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": "proof",
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "NegativeWitnesses.fixed_results_queries_bottom_empty_top_callee_satisfies_spec",
-    "NegativeWitnesses.refute_results_queries_bottom_empty_top_callee"
-   ]
+   "theorems": []
   },
   "15": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "model-verified:bug_lmap_bitwise_add_binding_loc_exact_imprecise"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_lmap_bitwise_add_binding_loc_exact_imprecise_satisfies_spec",
@@ -2069,23 +2194,29 @@
   "16": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "model-verified:bug_lmap_merge_into_top"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_lmap_merge_into_top_satisfies_spec",
@@ -2457,24 +2588,30 @@
   "17": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "bitwise-offsm-verified:offsm_domain_store_size0_garbled_dst",
     "model-verified:bug_lmap_paste_size0_garbled_dst"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_lmap_paste_size0_garbled_dst_satisfies_spec",
@@ -2841,32 +2978,41 @@
    "theorems": []
   },
   "18": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-18-gauges-bug_gauges_pointer_narrow_cast"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "gauges-verified:bug_gauges_pointer_narrow_cast"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_pointer_narrow_cast_assign_satisfies_spec",
-    "fixed_pointer_narrow_cast_satisfies_spec",
-    "refute_pointer_narrow_cast",
-    "refute_pointer_narrow_cast_assign"
-   ]
+   "theorems": []
   },
   "180": {
    "cases": [],
@@ -3162,30 +3308,35 @@
    "theorems": []
   },
   "19": {
-   "cases": [],
+   "cases": [
+    "row-19-gauges-bug_gauges_absolute_pointer_wrap"
+   ],
    "confirmed": false,
-   "evidence": "proof",
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
    "labels": [
-    "evidence:proof"
+    "evidence:cli",
+    "reach:non-default"
    ],
-   "reach": null,
+   "reach": "non-default",
    "rows": [
     "gauges-verified:bug_gauges_absolute_pointer_wrap"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": "proof",
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_absolute_pointer_wrap_satisfies_spec",
-    "refute_absolute_pointer_wrap"
-   ]
+   "theorems": []
   },
   "190": {
    "cases": [],
@@ -3581,23 +3732,29 @@
   "20": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "cvalue-verified:bug_cvalue_forward_assume_pointer_float"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_assume_pointer_satisfies_spec",
@@ -3971,32 +4128,45 @@
    "theorems": []
   },
   "21": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-21-equality-live_addr_field_stale",
+    "row-21-equality-live_addr_index_stale",
+    "row-21-equality-live_startof_stale"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "equality-verified:live_addr_field_stale",
     "equality-verified:live_addr_index_stale",
     "equality-verified:live_startof_stale"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_stale_addrof_kill_satisfies_spec",
-    "refute_stale_addrof_kill"
-   ]
+   "theorems": []
   },
   "210": {
    "cases": [
@@ -4178,31 +4348,41 @@
    "theorems": []
   },
   "215": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-215-kernel-spec-bug_false_reachable_dead"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-filed"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "kernel-spec-verified:bug_false_reachable_dead"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "NegativeWitnesses.fixed_false_reachable_dead_satisfies_spec",
-    "NegativeWitnesses.refute_buggy_false_reachable_dead",
-    "PropertyConsolidation.consolidation_sound"
-   ]
+   "theorems": []
   },
   "216": {
    "cases": [
@@ -4335,31 +4515,41 @@
    "theorems": []
   },
   "22": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-22-equality-live_rec_unscope_modified_zone"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "equality-verified:live_rec_unscope_modified_zone"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "companion_recursive_unscope_diff_finalize_unsound",
-    "fixed_recursive_unscope_diff_satisfies_spec",
-    "refute_recursive_unscope_diff"
-   ]
+   "theorems": []
   },
   "220": {
    "cases": [
@@ -7235,7 +7425,9 @@
   "30": {
    "cases": [
     "row-30-multidim-glue-bug_multidim_linearity_addrof",
-    "row-30-multidim-bug_multidim_linearity_addrof"
+    "row-30-multidim-glue-bug_multidim_oracle_addrof_crash",
+    "row-30-multidim-bug_multidim_linearity_addrof",
+    "row-30-multidim-bug_multidim_oracle_addrof_crash"
    ],
    "confirmed": true,
    "control_kind": [
@@ -7261,7 +7453,9 @@
    "reach": "non-default",
    "rows": [
     "multidim-glue-verified:bug_multidim_linearity_addrof",
-    "multidim-verified:bug_multidim_linearity_addrof"
+    "multidim-glue-verified:bug_multidim_oracle_addrof_crash",
+    "multidim-verified:bug_multidim_linearity_addrof",
+    "multidim-verified:bug_multidim_oracle_addrof_crash"
    ],
    "shown_by": [
     "run-violates: a clean run (generated from the stage's committed reproducer)"
@@ -7958,31 +8152,41 @@
    "theorems": []
   },
   "32": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-32-memexec-live_oct_rec_finalize"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "memexec-verified:live_oct_rec_finalize"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "NegativeWitnesses.companion_octagons_recursive_finalize_bottom",
-    "NegativeWitnesses.fixed_octagons_recursive_finalize_modified_satisfies_spec",
-    "NegativeWitnesses.refute_octagons_recursive_finalize_modified"
-   ]
+   "theorems": []
   },
   "320": {
    "cases": [],
@@ -8286,6 +8490,7 @@
   },
   "33": {
    "cases": [
+    "row-33-memexec-live_taint_rec_unscope",
     "row-33-taint-bug_taint_recursive_unscope_drops_caller_taint"
    ],
    "confirmed": true,
@@ -8665,6 +8870,7 @@
   },
   "34": {
    "cases": [
+    "row-34-memexec-live_taint_memexec_acsl",
     "row-34-taint-bug_taint_memexec_acsl_taint_dropped"
    ],
    "confirmed": true,
@@ -10229,7 +10435,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -10667,7 +10873,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -10704,7 +10910,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -10741,7 +10947,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -10778,7 +10984,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -10903,7 +11109,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -10971,7 +11177,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -11039,7 +11245,7 @@
     "impact:soundness",
     "reach:default",
     "soundness",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [
     "soundness"
@@ -11106,7 +11312,7 @@
     "evidence:cli",
     "reach:default",
     "unconfirmed",
-    "upstream-drafted"
+    "upstream-filed"
    ],
    "impacts": [],
    "labels": [
@@ -11186,22 +11392,39 @@
    "theorems": []
   },
   "41": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": null,
+   "cases": [
+    "row-41-bitwise-offsm-offsm_shift_cast_no_strengthen"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [],
-   "reach": null,
+   "impacts": [
+    "soundness"
+   ],
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "bitwise-offsm-verified:offsm_shift_cast_no_strengthen"
    ],
-   "soundness": false,
-   "source": null,
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
@@ -11427,23 +11650,29 @@
   "416": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "hptmap-verified:HPT-01"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_hptmap_replace_satisfies_spec",
@@ -11453,23 +11682,29 @@
   "417": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "hptmap-verified:HPT-02"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_hptmap_replace_key_satisfies_spec",
@@ -11479,23 +11714,29 @@
   "418": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "hptmap-verified:HPT-03"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_hptmap_of_list_satisfies_spec",
@@ -11505,23 +11746,29 @@
   "419": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "hptmap-verified:HPT-04"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_hptmap_prefix_match_satisfies_spec",
@@ -11529,22 +11776,33 @@
    ]
   },
   "42": {
-   "cases": [],
+   "cases": [
+    "row-42-subdivided-eval-bug_subdiv_volatile_lvalue_unsound"
+   ],
    "confirmed": false,
-   "evidence": null,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
-   "labels": [],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
    "rows": [
     "subdivided-eval-verified:bug_subdiv_volatile_lvalue_unsound"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": null,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
@@ -12312,23 +12570,29 @@
   "443": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "model-verified:bug_lmap_paste_all_invalid_unchanged"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_lmap_paste_offsetmap_oob_bottom",
@@ -12465,6 +12729,182 @@
    "state": "OPEN",
    "theorems": []
   },
+  "474": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "fval-verified:bug_fval_backward_add",
+    "fval-verified:bug_fval_backward_sub"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "475": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-filed"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "offsetmap-verified:bug_paste_slice_bottom"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "476": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "cvalue-verified:bug_int_val_forward_comp"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "477": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "cvalue-verified:bug_cvalue_cast_int_to_float_inverse_int"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "478": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "cvalue-verified:bug_cvalue_forward_binop_int_float",
+    "cvalue-verified:bug_cvalue_merge_distinct_bits_float"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "479": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "cvalue-verified:bug_cvalue_cast_int_to_int_float"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
   "48": {
    "cases": [
     "row-48-taint-bug_taint_slevel_one_sided_branch_drops_taint"
@@ -12502,7 +12942,221 @@
    "state": "OPEN",
    "theorems": []
   },
-  "49": {
+  "480": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "cvalue-verified:bug_cvalue_backward_binop_float"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "481": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": null,
+   "github_labels": [
+    "bug",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [],
+   "labels": [],
+   "reach": null,
+   "rows": [],
+   "soundness": false,
+   "source": null,
+   "state": "OPEN",
+   "theorems": []
+  },
+  "482": {
+   "cases": [
+    "row-482-octagons-bug_octagon_eval_ne_missing"
+   ],
+   "confirmed": false,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
+   "github_labels": [
+    "bug",
+    "evidence:cli",
+    "reach:non-default",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [],
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "octagons-verified:bug_octagon_eval_ne_missing"
+   ],
+   "shown_by": [],
+   "soundness": false,
+   "source": "case",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "483": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "model-verified:bug_base_offset_for_validity_bitfield_false"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "484": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "model-verified:bug_memory_zone_of_bases_extra_bit"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "485": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "model-verified:bug_lmap_bitwise_bottom_top_zone"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "486": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": "probe",
+   "github_labels": [
+    "bug",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [
+    "api-invariant"
+   ],
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
+   "rows": [
+    "model-verified:bug_lmap_write_empty_base"
+   ],
+   "soundness": false,
+   "source": "probe",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "487": {
+   "cases": [],
+   "confirmed": false,
+   "evidence": null,
+   "github_labels": [
+    "bug",
+    "unconfirmed",
+    "upstream-pending"
+   ],
+   "impacts": [],
+   "labels": [],
+   "reach": null,
+   "rows": [
+    "engine-verified:bug_alarmset_combine_noncanonical"
+   ],
+   "soundness": false,
+   "source": null,
+   "state": "OPEN",
+   "theorems": []
+  },
+  "488": {
    "cases": [],
    "confirmed": false,
    "evidence": null,
@@ -12514,11 +13168,79 @@
    "impacts": [],
    "labels": [],
    "reach": null,
+   "rows": [],
+   "soundness": false,
+   "source": null,
+   "state": "OPEN",
+   "theorems": []
+  },
+  "489": {
+   "cases": [
+    "row-489-multidim-glue-bug_multidim_partition_empty_crash",
+    "row-489-multidim-bug_multidim_partition_empty_crash"
+   ],
+   "confirmed": false,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
+   "github_labels": [
+    "bug",
+    "evidence:cli",
+    "reach:non-default",
+    "unconfirmed",
+    "upstream-drafted"
+   ],
+   "impacts": [],
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "multidim-glue-verified:bug_multidim_partition_empty_crash",
+    "multidim-verified:bug_multidim_partition_empty_crash"
+   ],
+   "shown_by": [],
+   "soundness": false,
+   "source": "case",
+   "state": "OPEN",
+   "theorems": []
+  },
+  "49": {
+   "cases": [
+    "row-49-builtins-mem-bug_memset_imprecise_extra_oob_bottom"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
+   "github_labels": [
+    "bug",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
+    "upstream-drafted"
+   ],
+   "impacts": [
+    "soundness"
+   ],
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "builtins-mem-verified:bug_memset_imprecise_extra_oob_bottom"
    ],
-   "soundness": false,
-   "source": null,
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
@@ -12554,62 +13276,107 @@
    ]
   },
   "50": {
-   "cases": [],
+   "cases": [
+    "row-50-builtins-mem-bug_is_base_aligned_div_by_zero"
+   ],
    "confirmed": false,
-   "evidence": null,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
-   "labels": [],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
    "rows": [
     "builtins-mem-verified:bug_is_base_aligned_div_by_zero"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": null,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
   "51": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": null,
+   "cases": [
+    "row-51-builtins-mem-bug_string_read_exact_char_truncate"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [],
-   "reach": null,
+   "impacts": [
+    "soundness"
+   ],
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "builtins-mem-verified:bug_string_read_exact_char_truncate"
    ],
-   "soundness": false,
-   "source": null,
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
   "52": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": null,
+   "cases": [
+    "row-52-builtins-mem-bug_string_return_pointer_null_overwrite"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [],
-   "reach": null,
+   "impacts": [
+    "soundness"
+   ],
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "builtins-mem-verified:bug_string_return_pointer_null_overwrite"
    ],
-   "soundness": false,
-   "source": null,
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
@@ -12634,150 +13401,208 @@
    "theorems": []
   },
   "54": {
-   "cases": [],
+   "cases": [
+    "row-54-builtins-mem-bug_vla_free_strong_on_weak_base"
+   ],
    "confirmed": false,
-   "evidence": null,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
-   "labels": [],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
    "rows": [
     "builtins-mem-verified:bug_vla_free_strong_on_weak_base"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": null,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
   "55": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": null,
+   "cases": [
+    "row-55-builtins-mem-bug_realloc_imprecise_loses_data"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [],
-   "reach": null,
+   "impacts": [
+    "soundness"
+   ],
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "builtins-mem-verified:bug_realloc_imprecise_loses_data"
    ],
-   "soundness": false,
-   "source": null,
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
   "56": {
-   "cases": [],
+   "cases": [
+    "row-56-builtins-mem-bug_calloc_reallocarray_off_by_one_max_bytes"
+   ],
    "confirmed": false,
-   "evidence": null,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
-   "labels": [],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
    "rows": [
     "builtins-mem-verified:bug_calloc_reallocarray_off_by_one_max_bytes"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": null,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
   "57": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-57-symbolic-locs-live_memexec_stale_reuse"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "symbolic-locs-verified:live_memexec_stale_reuse"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "companion_memexec_stale_reuse_fixed_drops_key",
-    "companion_memexec_stale_reuse_keeps_key",
-    "fixed_memexec_stale_reuse_satisfies_spec",
-    "refute_memexec_stale_reuse",
-    "sl_reuse_sound"
-   ]
+   "theorems": []
   },
   "58": {
-   "cases": [],
+   "cases": [
+    "row-58-symbolic-locs-live_memexec_merge_crash"
+   ],
    "confirmed": false,
-   "evidence": "proof",
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
    "labels": [
-    "evidence:proof"
+    "evidence:cli",
+    "reach:non-default"
    ],
-   "reach": null,
+   "reach": "non-default",
    "rows": [
     "symbolic-locs-verified:live_memexec_merge_crash"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": "proof",
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "companion_memexec_merge_crash_fixed_keeps_current",
-    "fixed_memexec_merge_crash_satisfies_spec",
-    "refute_memexec_merge_crash",
-    "sl_reuse_sound",
-    "sl_reuse_wf"
-   ]
+   "theorems": []
   },
   "59": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-59-symbolic-locs-live_free_dangling"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "symbolic-locs-verified:live_free_dangling"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "companion_free_dangling_fixed_drops_key",
-    "fixed_free_dangling_satisfies_spec",
-    "refute_free_dangling",
-    "sl_free_sound"
-   ]
+   "theorems": []
   },
   "6": {
    "cases": [],
@@ -12812,255 +13637,345 @@
    ]
   },
   "60": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-60-symbolic-locs-live_recursive_finalize_stale"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "symbolic-locs-verified:live_recursive_finalize_stale"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "companion_recursive_finalize_stale_fixed_drops_key",
-    "fixed_recursive_finalize_stale_satisfies_spec",
-    "refute_recursive_finalize_stale",
-    "sl_finalize_recursive_call_sound"
-   ]
+   "theorems": []
   },
   "61": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-61-symbolic-locs-live_recursive_start_stale"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "symbolic-locs-verified:live_recursive_start_stale"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "companion_recursive_start_stale_fixed_drops_key",
-    "companion_recursive_start_stale_keeps_key",
-    "fixed_recursive_start_stale_satisfies_spec",
-    "refute_recursive_start_stale",
-    "sl_start_recursive_call_sound"
-   ]
+   "theorems": []
   },
   "62": {
-   "cases": [],
+   "cases": [
+    "row-62-init-scoping-bug_union_volatile_init"
+   ],
    "confirmed": false,
-   "evidence": "proof",
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
    "labels": [
-    "evidence:proof"
+    "evidence:cli",
+    "reach:non-default"
    ],
-   "reach": null,
+   "reach": "non-default",
    "rows": [
     "init-scoping-verified:bug_union_volatile_init"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": "proof",
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_union_volatile_init",
-    "refute_buggy_union_volatile_init"
-   ]
+   "theorems": []
   },
   "63": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-63-init-scoping-bug_lib_entry_union_const_overwrite"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "init-scoping-verified:bug_lib_entry_union_const_overwrite"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_lib_entry_union_const_overwrite",
-    "refute_buggy_lib_entry_union_const_overwrite"
-   ]
+   "theorems": []
   },
   "64": {
-   "cases": [],
+   "cases": [
+    "row-64-init-scoping-bug_lib_entry_fc_mutable_strinit_crash"
+   ],
    "confirmed": false,
-   "evidence": "proof",
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
    "labels": [
-    "evidence:proof"
+    "evidence:cli",
+    "reach:non-default"
    ],
-   "reach": null,
+   "reach": "non-default",
    "rows": [
     "init-scoping-verified:bug_lib_entry_fc_mutable_strinit_crash"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": "proof",
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_lib_entry_fc_mutable_strinit_crash",
-    "refute_buggy_lib_entry_fc_mutable_strinit_crash"
-   ]
+   "theorems": []
   },
   "65": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-65-init-scoping-bug_cvalue_init_float_ignores_special_float"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness_outside_iso_c",
+    "reach:non-default",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness_outside_iso_c"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness_outside_iso_c"
+   ],
+   "reach": "non-default",
    "rows": [
     "init-scoping-verified:bug_cvalue_init_float_ignores_special_float"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": "proof",
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_cvalue_init_float_ignores_special_float",
-    "refute_buggy_cvalue_init_float_ignores_special_float"
-   ]
+   "theorems": []
   },
   "66": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-66-init-scoping-bug_recursion_clob_base_rename"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "init-scoping-verified:bug_recursion_clob_base_rename"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_recursion_clob_base_rename",
-    "refute_buggy_recursion_clob_base_rename"
-   ]
+   "theorems": []
   },
   "67": {
-   "cases": [],
+   "cases": [
+    "row-67-init-scoping-bug_memset_drops_clobbered_locals"
+   ],
    "confirmed": false,
-   "evidence": "proof",
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
    "labels": [
-    "evidence:proof"
+    "evidence:cli",
+    "reach:non-default"
    ],
-   "reach": null,
+   "reach": "non-default",
    "rows": [
     "init-scoping-verified:bug_memset_drops_clobbered_locals"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": "proof",
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_memset_drops_clobbered_locals",
-    "refute_buggy_memset_drops_clobbered_locals"
-   ]
+   "theorems": []
   },
   "68": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": null,
+   "cases": [
+    "row-68-partitioning-bug_hierarchical_convergence_stale_index"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [],
-   "reach": null,
+   "impacts": [
+    "soundness"
+   ],
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "partitioning-verified:bug_hierarchical_convergence_stale_index"
    ],
-   "soundness": false,
-   "source": null,
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
   "69": {
-   "cases": [],
+   "cases": [
+    "row-69-partitioning-bug_skip_annot_loop_head_never_widens"
+   ],
    "confirmed": false,
-   "evidence": null,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
-   "labels": [],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
    "rows": [
     "partitioning-verified:bug_skip_annot_loop_head_never_widens"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": null,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
@@ -13102,42 +14017,64 @@
    "theorems": []
   },
   "70": {
-   "cases": [],
+   "cases": [
+    "row-70-partitioning-bug_find_next_branches_cycle_diverge"
+   ],
    "confirmed": false,
-   "evidence": null,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
-   "labels": [],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
    "rows": [
     "partitioning-verified:bug_find_next_branches_cycle_diverge"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": null,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
   "71": {
-   "cases": [],
+   "cases": [
+    "row-71-partitioning-bug_widen_hint_non_c_lval_crash"
+   ],
    "confirmed": false,
-   "evidence": null,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
-   "labels": [],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
    "rows": [
     "partitioning-verified:bug_widen_hint_non_c_lval_crash"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": null,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
@@ -13335,45 +14272,62 @@
    "theorems": []
   },
   "79": {
-   "cases": [],
+   "cases": [
+    "row-79-traces-traces_top_loop_ops_crash"
+   ],
    "confirmed": false,
-   "evidence": null,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
+    "evidence:cli",
+    "reach:non-default",
     "unconfirmed",
     "upstream-drafted"
    ],
    "impacts": [],
-   "labels": [],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default"
+   ],
+   "reach": "non-default",
    "rows": [
     "traces-verified:traces_top_loop_ops_crash"
    ],
+   "shown_by": [],
    "soundness": false,
-   "source": null,
+   "source": "case",
    "state": "OPEN",
    "theorems": []
   },
   "8": {
    "cases": [],
    "confirmed": false,
-   "evidence": "proof",
+   "evidence": "probe",
    "github_labels": [
     "bug",
-    "evidence:proof",
+    "evidence:probe",
+    "impact:api-invariant",
+    "reach:api-only",
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "api-invariant"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:probe",
+    "reach:api-only",
+    "impact:api-invariant"
+   ],
+   "reach": "api-only",
    "rows": [
     "cvalue-verified:bug_ival_narrow_zero_neg_zero"
    ],
    "soundness": false,
-   "source": "proof",
+   "source": "probe",
    "state": "OPEN",
    "theorems": [
     "fixed_ival_narrow_zero_neg_zero_satisfies_spec",
@@ -13733,30 +14687,41 @@
    "theorems": []
   },
   "9": {
-   "cases": [],
-   "confirmed": false,
-   "evidence": "proof",
+   "cases": [
+    "row-9-octagons-bug_octagon_self_indirect_sub_delta"
+   ],
+   "confirmed": true,
+   "control_kind": [
+    "stage-control"
+   ],
+   "evidence": "cli",
    "github_labels": [
     "bug",
-    "evidence:proof",
-    "unconfirmed",
+    "evidence:cli",
+    "impact:soundness",
+    "reach:non-default",
+    "soundness",
     "upstream-drafted"
    ],
-   "impacts": [],
-   "labels": [
-    "evidence:proof"
+   "impacts": [
+    "soundness"
    ],
-   "reach": null,
+   "labels": [
+    "evidence:cli",
+    "reach:non-default",
+    "impact:soundness"
+   ],
+   "reach": "non-default",
    "rows": [
     "octagons-verified:bug_octagon_self_indirect_sub_delta"
    ],
-   "soundness": false,
-   "source": "proof",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ],
+   "soundness": true,
+   "source": "case",
    "state": "OPEN",
-   "theorems": [
-    "fixed_self_indirect_satisfies_spec",
-    "refute_buggy_self_indirect_sub_delta"
-   ]
+   "theorems": []
   },
   "90": {
    "cases": [

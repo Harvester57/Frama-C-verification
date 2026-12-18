@@ -12,14 +12,14 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_cvalue_backward_binop_float",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 480,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -36,7 +36,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -58,13 +58,20 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Cvalue_backward.backward_binop crashes with Assert_failure on type-punned Ival.Float res_value in Eq/Ne/Lt/Le (and PlusA/MinusA/Mod)",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -86,14 +93,14 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_cvalue_cast_int_to_float_inverse_int",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 477,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -110,7 +117,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -132,13 +139,20 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Cvalue.V.cast_int_to_float_inverse / Ival.cast_int_to_float_inverse crashes with Assert_failure on integer Ival.Set {5}",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -160,14 +174,14 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_cvalue_cast_int_to_int_float",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 479,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -184,7 +198,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -206,13 +220,20 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Cvalue.V.cast_int_to_int ~size:8 ~signed:false crashes with Assert_failure on an Ival.Float ({1.0})",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -234,9 +255,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_cvalue_forward_assume_pointer_float",
    "impact": null,
@@ -258,7 +279,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -280,14 +301,16 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Cvalue_forward.assume_pointer({1.0}) returns Unknown({0}), spuriously collapsing non-zero float 1.0 (0x3f800000) to NULL",
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -313,14 +336,14 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_cvalue_forward_binop_int_float",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 478,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -337,7 +360,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -359,13 +382,20 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Cvalue_forward.forward_binop_int crashes with Assert_failure on type-punned Ival.Float ({1.0}) in PlusA/MinusA/Div",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -387,14 +417,14 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_cvalue_merge_distinct_bits_float",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 478,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -411,7 +441,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -433,13 +463,20 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Cvalue.V.merge_distinct_bits crashes with Assert_failure when merging an Ival.Float ({1.0}) with an integer",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-pending"
+    ],
+    "tracking_label": "upstream-pending"
    },
    "upstream_site": {
     "commit": null,
@@ -461,14 +498,14 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_int_val_forward_comp",
    "impact": null,
-   "issue": null,
-   "issue_source": null,
+   "issue": 476,
+   "issue_source": "catalog",
    "reachability": null,
    "reproducer": {
     "commands": [],
@@ -485,7 +522,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -507,13 +544,20 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Int_val.forward_comp checks intersects i2 i2 instead of intersects i1 i2, returning Unknown for Req/Rneq on disjoint congruences [0..20],0%2 and [1..21],1%2",
    "upstream": {
-    "github_labels": null,
-    "tracking_label": null
+    "github_labels": [
+     "bug",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
+     "unconfirmed",
+     "upstream-drafted"
+    ],
+    "tracking_label": "upstream-drafted"
    },
    "upstream_site": {
     "commit": null,
@@ -535,9 +579,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_ival_narrow_zero_neg_zero",
    "impact": null,
@@ -559,7 +603,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -581,14 +625,16 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Ival.narrow {0} {-0.0} returns {-0.0} even though is_included {-0.0} {0} = false and +0.0 (0x00000000) vs -0.0 (0x80000000) are disjoint IEEE-754 bit patterns",
    "upstream": {
     "github_labels": [
      "bug",
-     "evidence:proof",
+     "evidence:probe",
+     "impact:api-invariant",
+     "reach:api-only",
      "unconfirmed",
      "upstream-drafted"
     ],
@@ -608,10 +654,9 @@
  "stage_script": {
   "calls_given_to_a_row": 0,
   "calls_given_to_no_row": {
-   "names a source file that no row names": 1,
-   "names no source file": 1
+   "names no source file": 2
   },
-  "calls_on_a_source_file": 1,
+  "calls_on_a_source_file": 0,
   "calls_recorded": 2,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
@@ -621,11 +666,15 @@
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
+  "marks": {
+   "computed_in": "cvalue-verified/diff/diff_probe.ml",
+   "reading": "`run_known_bugs` calls the kernel/Eva `Ival`, `Cvalue.V`, `Cvalue_forward`, or `Cvalue_backward` function on one input per row: five rows catch an `Assert_failure` crash (`fc_bug = true`), `bug_int_val_forward_comp` tests that `Ival.forward_comp_int` returns `Unknown` for both `Req` and `Rneq`, `bug_ival_narrow_zero_neg_zero` tests that `Ival.narrow` is non-bottom and not included in the zero singleton, and `bug_cvalue_forward_assume_pointer_float` tests that `assume_pointer` returns an unknown zero pointer. Each row's `reproduced_and_fixed` mark requires both `fc_bug` and that `Cvalue_core` produces a well-formed sound result, and `run_diff.sh` passes only when `all_bugs_ok` holds for every row."
+  },
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": false,
+  "runs_no_frama_c_on_a_source_file": true,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-17",
-  "verdicts_computed_by_the_run": null
+  "taken_on": "2026-12-18",
+  "verdicts_computed_by_the_run": true
  }
 }

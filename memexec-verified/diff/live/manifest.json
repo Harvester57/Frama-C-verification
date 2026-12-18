@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "domain": "Memexec_core",
+  "framac_version": "35.0~~dev (Bromine)",
+  "defects": [
+    {
+      "id": "live_oct_rec_finalize",
+      "github_issue": 32,
+      "summary": "Octagon domain recursive call finalize_call restores caller relations over address-taken local x modified by the recursive callee, collapsing the product state to Bottom (NON TERMINATING FUNCTION) while concrete C99 reaches reached=1.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "octagon",
+            "-eva-unroll-recursive-calls",
+            "2",
+            "repro_oct_rec_finalize_eva.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "led to bottom without alarms"
+            },
+            {
+              "kind": "contains",
+              "text": "NON TERMINATING FUNCTION"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-unroll-recursive-calls",
+            "2",
+            "repro_oct_rec_finalize_eva.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Frama_C_show_each_reached: {0; 1}"
+            },
+            {
+              "kind": "absent",
+              "text": "NON TERMINATING FUNCTION"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "octagon",
+            "-eva-octagon-through-calls",
+            "-eva-unroll-recursive-calls",
+            "2",
+            "repro_oct_rec_finalize_eva.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Frama_C_show_each_reached: {0; 1}"
+            },
+            {
+              "kind": "absent",
+              "text": "NON TERMINATING FUNCTION"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_oct_rec_finalize.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "reached=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_taint_rec_unscope",
+      "github_issue": 33,
+      "summary": "Recursive leave_scope in Taint_domain drops taint on caller local variable loc, reporting out as untainted (false) while concrete C99 flows secret=7 into out=7.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "taint",
+            "-eva-msg-key",
+            "d-taint",
+            "-eva-unroll-recursive-calls",
+            "2",
+            "repro_taint_rec_unscope_eva.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Frama_C_domain_show_each_out: out : # cvalue: [--..--] # taint: default false"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "taint",
+            "-eva-msg-key",
+            "d-taint",
+            "-eva-unroll-recursive-calls",
+            "2",
+            "repro_taint_rec_unscope_ctrl.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Frama_C_domain_show_each_out: out : # cvalue: [--..--] # taint: default true"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_taint_rec_unscope.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "out=7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live_taint_memexec_acsl",
+      "github_issue": 34,
+      "summary": "Mem_exec call caching omits ACSL /*@ taint g; */ from C inout, reusing cached results for f() and dropping taint on g on the second call (false vs true with -eva-no-memexec).",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "taint",
+            "-eva-msg-key",
+            "d-taint,progress",
+            "repro_taint_memexec_acsl_eva.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Reusing old results for call to f"
+            },
+            {
+              "kind": "contains",
+              "text": "Frama_C_domain_show_each_1: g : # cvalue: [--..--] # taint: default true"
+            },
+            {
+              "kind": "contains",
+              "text": "Frama_C_domain_show_each_2: g : # cvalue: [--..--] # taint: default false"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "taint",
+            "-eva-msg-key",
+            "d-taint,progress",
+            "-eva-no-memexec",
+            "repro_taint_memexec_acsl_eva.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "absent",
+              "text": "Reusing old results for call to f"
+            },
+            {
+              "kind": "contains",
+              "text": "Frama_C_domain_show_each_2: g : # cvalue: [--..--] # taint: default true"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_taint_memexec_acsl.c",
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "g=3 x=1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

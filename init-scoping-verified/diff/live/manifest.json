@@ -1,0 +1,438 @@
+{
+  "comment": "Live Frama-C reproducers, controls, and concrete C executions for all 6 InitScoping_core defects (#62-#67).",
+  "defects": [
+    {
+      "id": "bug_union_volatile_init",
+      "github_issue": 62,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-eva-no-show-progress",
+            "repro_init01_union_volatile.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+            },
+            {
+              "kind": "contains",
+              "text": "r IN {0}"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-eva-no-show-progress",
+            "ctl_init01_union_volatile_first.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "got status unknown"
+            },
+            {
+              "kind": "contains",
+              "text": "u IN [--..--]"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_lib_entry_union_const_overwrite",
+      "github_issue": 63,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-lib-entry",
+            "-eva-no-show-progress",
+            "repro_init02_lib_entry_union_const.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+            },
+            {
+              "kind": "contains",
+              "text": "r IN {42}"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-lib-entry",
+            "-eva-no-show-progress",
+            "ctl_init02_lib_entry_union_mut.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "got status unknown"
+            },
+            {
+              "kind": "contains",
+              "text": "u IN [--..--]"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_init02_lib_entry_union_const.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "stdout_eq",
+              "text": "r=99\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_lib_entry_fc_mutable_strinit_crash",
+      "github_issue": 64,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-lib-entry",
+            "-eva-no-show-progress",
+            "repro_init03_fc_mutable_strinit.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 4
+            },
+            {
+              "kind": "contains",
+              "text": "StrInit"
+            },
+            {
+              "kind": "contains",
+              "text": "not a char array"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-lib-entry",
+            "-eva-no-show-progress",
+            "ctl_init03_const_char_strinit.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "__retres IN {97}"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_cvalue_init_float_ignores_special_float",
+      "github_issue": 65,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-lib-entry",
+            "-warn-special-float",
+            "none",
+            "-eva-no-show-progress",
+            "repro_init04_special_float_init.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "3 valid"
+            },
+            {
+              "kind": "contains",
+              "text": "a IN {0}"
+            },
+            {
+              "kind": "contains",
+              "text": "b IN {0}"
+            },
+            {
+              "kind": "contains",
+              "text": "c IN {0}"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-lib-entry",
+            "-warn-special-float",
+            "none",
+            "-eva-no-show-progress",
+            "ctl_init04_special_float_arith.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "2 unknown"
+            },
+            {
+              "kind": "contains",
+              "text": "x IN {inf;NaN}"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_init04_special_float_init.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "stdout_eq",
+              "text": "nan_a=1 inf_b=1 nan_c=1\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_recursion_clob_base_rename",
+      "github_issue": 66,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-eva-unroll-recursive-calls",
+            "2",
+            "-eva-no-show-progress",
+            "repro_init05_recursion_direct.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "NON TERMINATING FUNCTION"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-eva-unroll-recursive-calls",
+            "2",
+            "-eva-no-show-progress",
+            "repro_init05_recursion_mutual.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "got status invalid"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-eva-no-show-progress",
+            "ctl_init05_nonrecursive_clob.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "res IN {2}"
+            },
+            {
+              "kind": "contains",
+              "text": "1 valid"
+            },
+            {
+              "kind": "contains",
+              "text": "0 alarms generated by the analysis."
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_init05_recursion_direct.c",
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "stdout_eq",
+              "text": "res=2\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_memset_drops_clobbered_locals",
+      "github_issue": 67,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-eva-no-show-progress",
+            "repro_init06_memset_clobbered.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+            },
+            {
+              "kind": "absent",
+              "text": "ESCAPINGADDR"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-kernel-verbose",
+            "0",
+            "-eva",
+            "-eva-no-show-progress",
+            "ctl_init06_assign_clobbered.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_zero"
+            },
+            {
+              "kind": "contains",
+              "text": "locals {x} escaping the scope of a block of main through global_buf"
+            },
+            {
+              "kind": "contains",
+              "text": "got status invalid"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    }
+  ]
+}

@@ -648,9 +648,111 @@
     {
       "id": "results_queries_bottom_empty_top_callee",
       "github_issue": 149,
-      "summary": "OCaml Eva API-only (non-CLI)",
-      "reproducers": [],
-      "controls": [],
+      "summary": "Results.callee omits ~args when checking function-pointer compatibility on unprototyped fp(1), returning incompatible g(int,int) and causing -pdg internal error (Top PDG) and spurious -deps call to g.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-pdg",
+            "b149_callee.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Failure: call to a function with to few arguments"
+            },
+            {
+              "kind": "contains",
+              "text": "Warning: internal error: pdg"
+            },
+            {
+              "kind": "contains",
+              "text": "Top for function main"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-deps",
+            "b149_callee.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Computing for function g <-main"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-pdg",
+            "b149_ctrl.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "[pdg] done for function main"
+            },
+            {
+              "kind": "absent",
+              "text": "Warning: internal error: pdg"
+            },
+            {
+              "kind": "absent",
+              "text": "Top PDG"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-deps",
+            "b149_ctrl.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "[from] Done for function main"
+            },
+            {
+              "kind": "absent",
+              "text": "Computing for function g <-main"
+            }
+          ]
+        }
+      ],
       "exec": []
     }
   ]

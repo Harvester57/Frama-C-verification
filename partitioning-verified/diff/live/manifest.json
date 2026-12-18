@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "domain": "Partitioning_core",
+  "framac_version": "35.0~~dev (Bromine)",
+  "defects": [
+    {
+      "id": "bug_hierarchical_convergence_stale_index",
+      "github_issue": 68,
+      "summary": "Under -eva-hierarchical-convergence, reset_store removes Key.exceed_rationing entries from store_partition without clearing store_index, leaving live nested-loop statements dead and unsoundly proving /*@ assert g == 99; */ Valid while concrete C99 yields g=42.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-hierarchical-convergence",
+            "-main",
+            "main",
+            "repro_part01.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "g IN {99}"
+            },
+            {
+              "kind": "contains",
+              "text": "17 statements reached (out of 21)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion (\"repro_part01.c\", line 19)"
+            },
+            {
+              "kind": "contains",
+              "text": "1 Completely validated"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-main",
+            "main",
+            "repro_part01.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "assertion got status unknown"
+            },
+            {
+              "kind": "contains",
+              "text": "21 statements reached (out of 21)"
+            },
+            {
+              "kind": "contains",
+              "text": "1 To be validated"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "repro_part01.c",
+          "defines": [
+            "CONCRETE"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "CONCRETE g=42"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_skip_annot_loop_head_never_widens",
+      "github_issue": 69,
+      "summary": "A Skip statement carrying //@ merge x; at a goto loop WTO head sets store_results = false and Ration(max_int, merge=false), so widening never triggers even at default -eva-slevel 0 and Eva diverges.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-main",
+            "main",
+            "repro_part02.c"
+          ],
+          "timeout_sec": 5,
+          "checks": [
+            {
+              "kind": "timeout"
+            },
+            {
+              "kind": "contains",
+              "text": "Trace partitioning superposing up to"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-main",
+            "main",
+            "repro_part02_ctrl.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "1 function analyzed (out of 1): 100% coverage."
+            },
+            {
+              "kind": "contains",
+              "text": "x IN [1..2147483647]"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_find_next_branches_cycle_diverge",
+      "github_issue": 70,
+      "summary": "find_next_branches for //@ split \\cases; traverses single-successor automaton edges without a visited set, hanging forever at 100% CPU on while (1);.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-main",
+            "main",
+            "repro_part03.c"
+          ],
+          "timeout_sec": 5,
+          "checks": [
+            {
+              "kind": "timeout"
+            },
+            {
+              "kind": "contains",
+              "text": "[eva] Analyzing a complete application starting at main"
+            },
+            {
+              "kind": "absent",
+              "text": "VALUES COMPUTED"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-main",
+            "main",
+            "repro_part03_ctrl.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "1 function analyzed (out of 1): 100% coverage."
+            },
+            {
+              "kind": "contains",
+              "text": "NON TERMINATING FUNCTION"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_widen_hint_non_c_lval_crash",
+      "github_issue": 71,
+      "summary": "widen_hint_terms_of_terms leaves Frama_c_kernel_base.Logic_to_c.No_conversion uncaught when //@ widen_hints references a logic constant, crashing Widen.precompute_widen_hints.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-main",
+            "main",
+            "repro_part04.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 125
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error (Frama_c_kernel_base.Logic_to_c.No_conversion)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-main",
+            "main",
+            "repro_part04_ctrl.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "1 function analyzed (out of 1): 100% coverage."
+            },
+            {
+              "kind": "contains",
+              "text": "0 alarms generated by the analysis."
+            }
+          ]
+        }
+      ],
+      "exec": []
+    }
+  ]
+}

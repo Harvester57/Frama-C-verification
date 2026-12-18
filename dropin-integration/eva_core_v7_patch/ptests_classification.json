@@ -170,7 +170,9 @@
    ],
    "differs_at_last_step": true,
    "impacts": {
-    "#115": [],
+    "#115": [
+     "soundness"
+    ],
     "#436": []
    },
    "issues": [
