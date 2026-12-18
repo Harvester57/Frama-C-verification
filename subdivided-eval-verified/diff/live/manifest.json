@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "domain": "SubdividedEval_core",
+  "framac_version": "35.0~~dev (Bromine)",
+  "defects": [
+    {
+      "id": "bug_subdiv_volatile_lvalue_unsound",
+      "github_issue": 42,
+      "summary": "Under -eva-subdivide-non-linear N > 0, Eva subdivides volatile lvalues in make_info_list and caches each subinterval across reads, unsoundly proving (int)v_uc - (int)v_uc == 0 Valid and dropping signed_overflow and is_finite alarms on volatile int and volatile double.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-subdivide-non-linear",
+            "256",
+            "-main",
+            "main_volatile",
+            "repro_volatile_subdiv.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+            },
+            {
+              "kind": "contains",
+              "text": "g_vol_uc IN {0}"
+            },
+            {
+              "kind": "absent",
+              "text": "signed overflow"
+            },
+            {
+              "kind": "absent",
+              "text": "\\is_finite(\\sub_double(v_dbl, v_dbl))"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-subdivide-non-linear",
+            "0",
+            "-main",
+            "main_volatile",
+            "repro_volatile_subdiv.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "assertion got status unknown"
+            },
+            {
+              "kind": "contains",
+              "text": "Assertions 0 valid 1 unknown 0 invalid 1 total"
+            },
+            {
+              "kind": "contains",
+              "text": "signed overflow"
+            },
+            {
+              "kind": "contains",
+              "text": "\\is_finite(\\sub_double(v_dbl, v_dbl))"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    }
+  ]
+}

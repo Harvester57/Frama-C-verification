@@ -1,5 +1,5 @@
 {
-  "comment": "Live Frama-C reproducers, controls, and concrete C executions for the 6 CLI-reachable Traces_core defects (#72, #75, #76, #77, #80, #81). Defects #73, #74, #78, #79 are OCaml Eva__Traces_domain.D API-only.",
+  "comment": "Live Frama-C reproducers, controls, and concrete C executions for the 7 CLI-reachable Traces_core defects (#72, #75, #76, #77, #79, #80, #81). Defects #73, #74, #78 are OCaml Eva__Traces_domain.D API-only.",
   "defects": [
     {
       "id": "traces_base_is_included_drops_branch",
@@ -436,9 +436,119 @@
     {
       "id": "traces_top_loop_ops_crash",
       "github_issue": 79,
-      "summary": "OCaml Eva__Traces_domain.D API-only (non-CLI)",
-      "reproducers": [],
-      "controls": [],
+      "summary": "Traces.widen crashes with Assert_failure on Base _ (traces_domain.ml:761) or mismatched loop statement (traces_domain.ml:766) when -eva-domains-function traces:main disables traces inside a callee loop.",
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains-function",
+            "traces:main",
+            "repro_79_top_loop_base.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 125
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error"
+            },
+            {
+              "kind": "contains",
+              "text": "traces_domain.ml"
+            },
+            {
+              "kind": "contains",
+              "text": "line 761"
+            },
+            {
+              "kind": "contains",
+              "text": "Assertion failed"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains-function",
+            "traces:main",
+            "repro_79_top_loop_stmt.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 125
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error"
+            },
+            {
+              "kind": "contains",
+              "text": "traces_domain.ml"
+            },
+            {
+              "kind": "contains",
+              "text": "line 766"
+            },
+            {
+              "kind": "contains",
+              "text": "Assertion failed"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "repro_79_top_loop_base.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "2 functions analyzed (out of 2): 100% coverage."
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "-eva",
+            "-eva-domains",
+            "traces",
+            "repro_79_top_loop_stmt.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_eq",
+              "expect": 0
+            },
+            {
+              "kind": "contains",
+              "text": "2 functions analyzed (out of 2): 100% coverage."
+            }
+          ]
+        }
+      ],
       "exec": []
     }
   ]
