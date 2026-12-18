@@ -132,9 +132,12 @@
         "{CORPUS_DIR}/oscs/x509-parser/src/x509-parser.c"
       ],
       "cpp_flags": [
-        "-I{CORPUS_DIR}/oscs/x509-parser/src"
+        "-I{CORPUS_DIR}/oscs/x509-parser/src",
+        "-D__FC_EACSL__"
       ],
-      "framac_flags": [],
+      "framac_flags": [
+        "-from-verify-assigns"
+      ],
       "slevel": 64
     },
     {
@@ -149,7 +152,7 @@
         "-I{CORPUS_DIR}/tweetnacl"
       ],
       "framac_flags": [],
-      "slevel": 128
+      "slevel": 512
     },
     {
       "id": "mbedtls_core",

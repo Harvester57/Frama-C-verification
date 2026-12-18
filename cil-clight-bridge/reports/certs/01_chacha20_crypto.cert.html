@@ -29,7 +29,7 @@
       &nbsp;|&nbsp; Target: <code>x86_64-linux</code>
       &nbsp;|&nbsp; Machdep: <code>gcc_x86_64</code>
       &nbsp;|&nbsp; TUs: <code>1</code>
-      &nbsp;|&nbsp; Generated: <code>2026-12-17T02:09:36Z</code>
+      &nbsp;|&nbsp; Generated: <code>2026-12-18T06:46:00Z</code>
     </div>
   </div>
   <div class="card">
@@ -40,7 +40,7 @@
       <tr><th>Preprocessed SHA-256</th><td><code>0c182218ac2dda5e8b6b0c6d8a6d77559bba6cecbd291e0874f6d67038920316</code></td></tr>
       <tr><th>Failed Gate (if any)</th><td><code>none</code></td></tr>
       <tr><th>Output Binary</th><td><code>01_chacha20_crypto.ccomp.bin</code></td></tr>
-      <tr><th>Binary SHA-256</th><td><code>5f9fdb9f5465a9dacaf2940c0ea7b63e11dfdfb1d8efda686b1689bec8637b99</code></td></tr>
+      <tr><th>Binary SHA-256</th><td><code>a9714dbeb2179756dfd2e69691fbd61ae3e9c8d73a43917fec88b009e9af634c</code></td></tr>
       <tr><th>Target ELF Machine</th><td><code>Advanced Micro Devices X86-64</code> (expected <code>EM_X86_64</code>; verified: <code>True</code>; type: <code>DYN (Position-Independent Executable file)</code>)</td></tr>
       <tr><th>Certification Mode</th><td><code>full_executable</code> (compile_only=<code>False</code>)</td></tr>
       
@@ -63,8 +63,8 @@
     <h2>3. Machine-Checked CIL &lt;-&gt; CompCert Clight &amp; Multi-TU Bridge (Rocq 9.2)</h2>
     <table><tbody>
       <tr><th>Rocq Core Module</th><td><code>CilClightBridge_core</code> (The Rocq Prover, version 9.2.1)</td></tr>
-      <tr><th>Proved Statements</th><td>345 Theorems + 762 Lemmas = 1107 (Admitted: 0 | Custom axioms: 0)</td></tr>
-      <tr><th>Print Assumptions Audit</th><td>211 Closed, 82 Stdlib.Reals-only, 52 Stdlib.Reals + CompCert Events</td></tr>
+      <tr><th>Proved Statements</th><td>411 Theorems + 906 Lemmas = 1317 (Admitted: 0 | Custom axioms: 0)</td></tr>
+      <tr><th>Print Assumptions Audit</th><td>249 Closed, 88 Stdlib.Reals-only, 74 Stdlib.Reals + CompCert Events</td></tr>
       <tr><th>Machdep Lockstep</th><td><span class='pill ok'>ok</span></td></tr>
       <tr><th>Composite Layout Check</th><td><span class='pill ok'>ok</span> (0 composites)</td></tr>
       <tr><th>Program Translation Validation</th><td><span class='pill ok'>ok</span> </td></tr>
@@ -75,7 +75,7 @@
     <h3>CertifiedEvaChecker Post-Fixpoint Verification (TCB Reduction)</h3>
     <table><thead><tr><th>Function</th><th>Status</th><th>CFG Nodes / Note</th></tr></thead><tbody><tr><td><code>chacha_round_budget</code></td><td><span class='pill ok'>certified</span></td><td>4</td></tr><tr><td><code>rotl32</code></td><td><span class='pill ok'>certified</span></td><td>4</td></tr><tr><td><code>quarter_round</code></td><td><span class='pill ok'>certified</span></td><td>29</td></tr><tr><td><code>chacha20_block</code></td><td><span class='pill ok'>certified</span></td><td>53</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>certified</span></td><td>14</td></tr><tr><td><code>main</code></td><td><span class='pill ok'>certified</span></td><td>35</td></tr></tbody></table>
     <h3>Machine-Checked Bridge Theorems</h3>
-    <ul><li><code>MachdepLockstep.check_machdep_x86_64_ok</code></li><li><code>MachdepLockstep.check_machdep_aarch64_ok</code></li><li><code>MachdepLockstep.check_machdep_riscv64_ok</code></li><li><code>MachdepLockstep.check_machdep_char_signed_agree</code></li><li><code>MachdepLockstep.check_machdep_aarch64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_machdep_riscv64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_composite_env_sizeof_agree</code></li><li><code>MachdepLockstep.check_composite_env_alignof_agree</code></li><li><code>MachdepLockstep.check_composite_env_field_offset_agree</code></li><li><code>ValidatorSoundness.validate_expr_eval_sound</code></li><li><code>ValidatorSoundness.validate_stmt_core_sound</code></li><li><code>ValidatorSoundness.validate_function_body_sound</code></li><li><code>ValidatorSoundness.full_stack_ub_freedom_handoff</code></li><li><code>MultiTuLink.validate_multi_tu_checks_each_tu</code></li><li><code>MultiTuLink.validate_multi_tu_no_dup_exports</code></li><li><code>MultiTuLink.validate_multi_tu_resolves_imports</code></li><li><code>MultiTuLink.validate_multi_tu_compcert_link_list_sound</code></li><li><code>MultiTuLink.validate_multi_tu_whole_program_ub_freedom</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_inductive</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm</code></li></ul>
+    <ul><li><code>MachdepLockstep.check_machdep_x86_64_ok</code></li><li><code>MachdepLockstep.check_machdep_aarch64_ok</code></li><li><code>MachdepLockstep.check_machdep_riscv64_ok</code></li><li><code>MachdepLockstep.check_machdep_char_signed_agree</code></li><li><code>MachdepLockstep.check_machdep_aarch64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_machdep_riscv64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_composite_env_sizeof_agree</code></li><li><code>MachdepLockstep.check_composite_env_alignof_agree</code></li><li><code>MachdepLockstep.check_composite_env_field_offset_agree</code></li><li><code>ValidatorSoundness.validate_expr_eval_sound</code></li><li><code>ValidatorSoundness.validate_stmt_core_sound</code></li><li><code>ValidatorSoundness.validate_function_body_sound</code></li><li><code>ValidatorSoundness.full_stack_ub_freedom_handoff</code></li><li><code>ValidatorTierBSoundness.validate_indirect_call_sig_sound</code></li><li><code>ValidatorTierBSoundness.validate_call_target_eval_sound</code></li><li><code>ValidatorTierBSoundness.validate_indirect_call_exec_sound</code></li><li><code>ValidatorTierBSoundness.validate_struct_pass_param_sound</code></li><li><code>ValidatorTierBSoundness.validate_struct_return_assign_sound</code></li><li><code>ValidatorTierBSoundness.validate_sret_call_target_classify_sound</code></li><li><code>ValidatorTierBSoundness.validate_wstrlit_global_sound</code></li><li><code>ValidatorTierBSoundness.find_label_seq_skip_equiv</code></li><li><code>ValidatorTierBSoundness.check_labels_ok_sound</code></li><li><code>ValidatorTierBSoundness.validate_fam_struct_complete_sound</code></li><li><code>MultiTuLink.validate_multi_tu_checks_each_tu</code></li><li><code>MultiTuLink.validate_multi_tu_no_dup_exports</code></li><li><code>MultiTuLink.validate_multi_tu_resolves_imports</code></li><li><code>MultiTuLink.validate_multi_tu_compcert_link_list_sound</code></li><li><code>MultiTuLink.validate_multi_tu_whole_program_ub_freedom</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_inductive</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm</code></li></ul>
   </div>
   <div class="card">
     <h2>4. Stock CompCert 3.18 Compilation</h2>

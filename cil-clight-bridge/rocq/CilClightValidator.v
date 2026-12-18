@@ -57,6 +57,9 @@ Definition tm_match (tm : temp_map) (cid kid : Z) : bool :=
   | _, _ => false
   end.
 
+Definition tm_intersect (tm1 tm2 : temp_map) : temp_map :=
+  filter (fun p => tm_match tm1 (fst p) (snd p) && tm_match tm2 (fst p) (snd p)) tm1.
+
 Definition tm_clight_free (tm : temp_map) (kid : Z) : bool :=
   match tm_lookup_clight tm kid with
   | None => true
@@ -269,7 +272,7 @@ Fixpoint validate_stmt_core (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
       vbind (validate_expr tm c1 c2) (fun _ =>
       vbind (validate_stmt_core tm t1 t2) (fun tm1 =>
       vbind (validate_stmt_core tm f1 f2) (fun tm2 =>
-        if tm_eqb tm1 tm2 then VOk tm1 else VOk tm)))
+        VOk (tm_intersect tm1 tm2))))
   | CSLoop b1 i1, KSLoop b2 i2 =>
       vbind (validate_stmt_core tm b1 b2) (fun _ =>
       vbind (validate_stmt_core tm i1 i2) (fun _ => VOk tm))
@@ -383,11 +386,43 @@ Fixpoint validate_fields_complete (fs : list field_desc) : validation_result uni
         validate_fields_complete tl
   end.
 
+Definition btype_fam_ok (t : btype) : bool :=
+  match t with
+  | BTarray elem 0 false => btype_complete_object elem
+  | _ => false
+  end.
+
+Fixpoint validate_fields_complete_fam_tail (is_struct : bool) (fs : list field_desc)
+  : validation_result unit :=
+  match fs with
+  | nil => VOk tt
+  | f :: nil =>
+      if btype_complete_object (fd_type f) || (is_struct && btype_fam_ok (fd_type f)) then
+        VOk tt
+      else
+        VErr (TypeOrSignednessMismatch 13)
+  | f :: tl =>
+      if negb (btype_complete_object (fd_type f)) then
+        VErr (TypeOrSignednessMismatch 13)
+      else
+        validate_fields_complete_fam_tail is_struct tl
+  end.
+
+Definition validate_comp_fields_complete (c : comp_desc) : validation_result unit :=
+  match cd_fields c with
+  | nil => VOk tt
+  | f :: tl =>
+      if negb (btype_complete_object (fd_type f)) then
+        VErr (TypeOrSignednessMismatch 13)
+      else
+        validate_fields_complete_fam_tail (cd_is_struct c) tl
+  end.
+
 Fixpoint validate_composites_complete (ce : list comp_desc) : validation_result unit :=
   match ce with
   | nil => VOk tt
   | c :: tl =>
-      vbind (validate_fields_complete (cd_fields c)) (fun _ =>
+      vbind (validate_comp_fields_complete c) (fun _ =>
         validate_composites_complete tl)
   end.
 
@@ -814,3 +849,644 @@ Proof.
   apply andb_true_iff in Eid; destruct Eid as [_ Eid]; apply Z.eqb_eq in Eid.
   apply validate_type_eq in Et. apply IH in H. subst. reflexivity.
 Qed.
+
+(* ========================================================================= *)
+(* 6. Tier B Validators: Wide Strings, Indirect Calls, Struct By-Value/Ret,  *)
+(*    and Structured Matching Labels/Gotos                                   *)
+(* ========================================================================= *)
+
+Definition validate_wstrlit_global (g1 g2 : global_var_desc) : validation_result unit :=
+  if negb (Z.gtb (gv_id g1) 0 && Z.eqb (gv_id g1) (gv_id g2)) then
+    VErr (GlobalInitMismatch 1)
+  else if gv_volatile g1 || gv_volatile g2 then
+    VErr (VolatileMismatch 8)
+  else if negb (gv_readonly g1 && gv_readonly g2) then
+    VErr (GlobalInitMismatch 20)
+  else
+    vbind (validate_type (gv_type g1) (gv_type g2)) (fun _ =>
+      match gv_type g1 with
+      | BTarray (BTint BI32 BSigned false) len false =>
+          if negb (Z.geb len 1) then
+            VErr (GlobalInitMismatch 21)
+          else
+            match wstrlit_words_of_init (gv_init g1) with
+            | None => VErr (GlobalInitMismatch 23)
+            | Some ws1 =>
+                if negb (Z.eqb (Z.of_nat (length ws1)) len) then
+                  VErr (GlobalInitMismatch 21)
+                else if negb (forallb wchar_in_i32s_range ws1) then
+                  VErr (GlobalInitMismatch 24)
+                else if negb (last_byte_is_zero ws1) then
+                  VErr (GlobalInitMismatch 22)
+                else if negb (init_list_eqb (gv_init g1) (gv_init g2)) then
+                  VErr (GlobalInitMismatch 23)
+                else
+                  VOk tt
+            end
+      | _ => VErr (TypeOrSignednessMismatch 20)
+      end).
+
+Theorem validate_wstrlit_global_eq : forall g1 g2,
+  validate_wstrlit_global g1 g2 = VOk tt -> g1 = g2.
+Proof.
+  intros [id1 t1 ro1 v1 in1] [id2 t2 ro2 v2 in2] H.
+  unfold validate_wstrlit_global in H; simpl in H.
+  destruct (Z.gtb id1 0 && Z.eqb id1 id2) eqn:Eid; [|discriminate].
+  destruct v1; [discriminate|]. destruct v2; [discriminate|].
+  destruct ro1; [|discriminate]. destruct ro2; [|discriminate].
+  destruct (validate_type t1 t2) as [[]|] eqn:Et; [|discriminate].
+  destruct t1 as [| | | | | elem len vol_arr | | |]; try discriminate.
+  destruct elem as [| sz sg vol_ch | | | | | | |]; try discriminate.
+  destruct sz; try discriminate.
+  destruct sg; try discriminate.
+  destruct vol_ch; [discriminate|].
+  destruct vol_arr; [discriminate|].
+  destruct (Z.geb len 1); [|discriminate].
+  destruct (wstrlit_words_of_init in1) as [ws1|]; [|discriminate].
+  destruct (Z.eqb (Z.of_nat (length ws1)) len); [|discriminate].
+  destruct (forallb wchar_in_i32s_range ws1); [|discriminate].
+  destruct (last_byte_is_zero ws1); [|discriminate].
+  destruct (init_list_eqb in1 in2) eqn:Ein; [|discriminate].
+  apply andb_true_iff in Eid; destruct Eid as [_ Eid]; apply Z.eqb_eq in Eid.
+  apply validate_type_eq in Et. apply init_list_eqb_eq in Ein.
+  subst. reflexivity.
+Qed.
+
+Definition unwrap_fn_sig (t : btype) : option (list btype * btype) :=
+  match t with
+  | BTfunction pts ret => Some (pts, ret)
+  | BTpointer (BTfunction pts ret) false => Some (pts, ret)
+  | _ => None
+  end.
+
+Fixpoint validate_fn_param_types (ps1 ps2 : list btype) : validation_result unit :=
+  match ps1, ps2 with
+  | nil, nil => VOk tt
+  | t1 :: tl1, t2 :: tl2 =>
+      vbind (validate_type t1 t2) (fun _ =>
+        if negb (btype_complete_object t1) then
+          VErr (TypeOrSignednessMismatch 24)
+        else
+          validate_fn_param_types tl1 tl2)
+  | _, _ => VErr (TypeOrSignednessMismatch 23)
+  end.
+
+Lemma validate_fn_param_types_eq : forall ps1 ps2,
+  validate_fn_param_types ps1 ps2 = VOk tt ->
+  ps1 = ps2 /\ Forall (fun t => btype_complete_object t = true) ps1.
+Proof.
+  induction ps1 as [|t1 tl1 IH]; destruct ps2 as [|t2 tl2]; simpl; intro H; try discriminate.
+  - split; [reflexivity | constructor].
+  - destruct (validate_type t1 t2) as [[]|] eqn:Et; [|discriminate].
+    destruct (btype_complete_object t1) eqn:Hc; [|discriminate].
+    apply validate_type_eq in Et; subst t2.
+    destruct (IH tl2 H) as [Heq Hfa]; subst tl2; split; [reflexivity | constructor; assumption].
+Qed.
+
+Definition validate_indirect_call_sig (t_cil t_clight : btype) : validation_result unit :=
+  match t_cil, t_clight with
+  | BTpointer (BTfunction _ _) true, _ | _, BTpointer (BTfunction _ _) true =>
+      VErr (VolatileMismatch 9)
+  | _, _ =>
+      match unwrap_fn_sig t_cil, unwrap_fn_sig t_clight with
+      | Some (pts1, ret1), Some (pts2, ret2) =>
+          vbind (validate_fn_param_types pts1 pts2) (fun _ =>
+          vbind (validate_type ret1 ret2) (fun _ =>
+            if negb (btype_return_ok ret1) then
+              VErr (TypeOrSignednessMismatch 25)
+            else
+              VOk tt))
+      | _, _ => VErr (TypeOrSignednessMismatch 22)
+      end
+  end.
+
+Theorem validate_indirect_call_sig_eq : forall t1 t2,
+  validate_indirect_call_sig t1 t2 = VOk tt ->
+  exists pts ret,
+    unwrap_fn_sig t1 = Some (pts, ret) /\
+    unwrap_fn_sig t2 = Some (pts, ret) /\
+    btype_return_ok ret = true /\
+    Forall (fun t => btype_complete_object t = true) pts.
+Proof.
+  intros t1 t2 H; unfold validate_indirect_call_sig in H.
+  destruct t1 as [| | | |p1 v1| | | |]; try (destruct p1, v1; try discriminate);
+    destruct t2 as [| | | |p2 v2| | | |]; try (destruct p2, v2; try discriminate);
+    simpl in H; try discriminate;
+    match type of H with
+    | vbind (validate_fn_param_types ?a1 ?a2) _ = VOk tt =>
+        destruct (validate_fn_param_types a1 a2) as [[]|] eqn:Hp; [|discriminate];
+        simpl in H;
+        match type of H with
+        | vbind (validate_type ?r1 ?r2) _ = VOk tt =>
+            destruct (validate_type r1 r2) as [[]|] eqn:Hr; [|discriminate];
+            simpl in H; destruct (btype_return_ok r1) eqn:Hok; [|discriminate];
+            apply validate_fn_param_types_eq in Hp as [Hpeq Hpfa];
+            apply validate_type_eq in Hr; subst;
+            eexists _, _; repeat split; try reflexivity; assumption
+        end
+    end.
+Qed.
+
+Definition validate_struct_pass_param (ce_cil ce_clight : list comp_desc)
+  (t_cil t_clight : btype) : validation_result unit :=
+  match t_cil, t_clight with
+  | BTstruct _ true, _ | _, BTstruct _ true =>
+      VErr (VolatileMismatch 10)
+  | _, _ =>
+      vbind (validate_type t_cil t_clight) (fun _ =>
+        match t_cil with
+        | BTstruct cid false =>
+            if negb (Z.gtb cid 0) then
+              VErr (MachdepMismatch 20)
+            else
+              match lookup_comp ce_cil cid, lookup_comp ce_clight cid with
+              | Some c1, Some c2 =>
+                  if negb (cd_is_struct c1 && cd_is_struct c2) then
+                    VErr (TypeOrSignednessMismatch 27)
+                  else
+                    vbind (check_composite_pair c1 c2) (fun _ =>
+                    vbind (validate_fields_complete (cd_fields c1)) (fun _ =>
+                      if negb (Z.gtb (cd_sizeof c1) 0 && Z.gtb (cd_alignof c1) 0) then
+                        VErr (MachdepMismatch 22)
+                      else if negb (forallb (fun f => negb (btype_volatile (fd_type f))) (cd_fields c1)) then
+                        VErr (VolatileMismatch 11)
+                      else
+                        VOk tt))
+              | _, _ => VErr (MachdepMismatch 21)
+              end
+        | _ => VErr (TypeOrSignednessMismatch 26)
+        end)
+  end.
+
+Definition validate_struct_param_opt (ce_cil ce_clight : list comp_desc)
+  (t : btype) : validation_result unit :=
+  match t with
+  | BTstruct _ true => VErr (VolatileMismatch 10)
+  | BTstruct _ false =>
+      match ce_cil, ce_clight with
+      | nil, nil => VOk tt
+      | _, _ => validate_struct_pass_param ce_cil ce_clight t t
+      end
+  | _ => VOk tt
+  end.
+
+Fixpoint validate_params_struct_byval (ce_cil ce_clight : list comp_desc)
+  (ps : list (Z * btype)) : validation_result unit :=
+  match ps with
+  | nil => VOk tt
+  | (_, t) :: tl =>
+      vbind (validate_struct_param_opt ce_cil ce_clight t) (fun _ =>
+        validate_params_struct_byval ce_cil ce_clight tl)
+  end.
+
+Fixpoint z_in_zlist_b (x : Z) (l : list Z) : bool :=
+  match l with
+  | nil => false
+  | y :: tl => Z.eqb x y || z_in_zlist_b x tl
+  end.
+
+Fixpoint no_dup_z (l : list Z) : bool :=
+  match l with
+  | nil => true
+  | x :: tl => Z.gtb x 0 && negb (z_in_zlist_b x tl) && no_dup_z tl
+  end.
+
+Fixpoint zlist_subset_b (l1 l2 : list Z) : bool :=
+  match l1 with
+  | nil => true
+  | x :: tl => z_in_zlist_b x l2 && zlist_subset_b tl l2
+  end.
+
+Fixpoint collect_cil_labels (s : cil_stmt) : list Z :=
+  match s with
+  | CSSeq a b => collect_cil_labels a ++ collect_cil_labels b
+  | CSIf _ t f => collect_cil_labels t ++ collect_cil_labels f
+  | CSLoop b i => collect_cil_labels b ++ collect_cil_labels i
+  | CSSwitch _ cs =>
+      (fix go l := match l with nil => nil | (_, b) :: tl => collect_cil_labels b ++ go tl end) cs
+  | CSLabel l b => l :: collect_cil_labels b
+  | _ => nil
+  end.
+
+Fixpoint collect_clight_labels (s : clight_stmt) : list Z :=
+  match s with
+  | KSSeq a b => collect_clight_labels a ++ collect_clight_labels b
+  | KSIf _ t f => collect_clight_labels t ++ collect_clight_labels f
+  | KSLoop b i => collect_clight_labels b ++ collect_clight_labels i
+  | KSSwitch _ cs =>
+      (fix go l := match l with nil => nil | (_, b) :: tl => collect_clight_labels b ++ go tl end) cs
+  | KSLabel l b => l :: collect_clight_labels b
+  | _ => nil
+  end.
+
+Fixpoint collect_cil_gotos (s : cil_stmt) : list Z :=
+  match s with
+  | CSGoto l => [l]
+  | CSSeq a b => collect_cil_gotos a ++ collect_cil_gotos b
+  | CSIf _ t f => collect_cil_gotos t ++ collect_cil_gotos f
+  | CSLoop b i => collect_cil_gotos b ++ collect_cil_gotos i
+  | CSSwitch _ cs =>
+      (fix go l := match l with nil => nil | (_, b) :: tl => collect_cil_gotos b ++ go tl end) cs
+  | CSLabel _ b => collect_cil_gotos b
+  | _ => nil
+  end.
+
+Fixpoint collect_clight_gotos (s : clight_stmt) : list Z :=
+  match s with
+  | KSGoto l => [l]
+  | KSSeq a b => collect_clight_gotos a ++ collect_clight_gotos b
+  | KSIf _ t f => collect_clight_gotos t ++ collect_clight_gotos f
+  | KSLoop b i => collect_clight_gotos b ++ collect_clight_gotos i
+  | KSSwitch _ cs =>
+      (fix go l := match l with nil => nil | (_, b) :: tl => collect_clight_gotos b ++ go tl end) cs
+  | KSLabel _ b => collect_clight_gotos b
+  | _ => nil
+  end.
+
+Definition check_labels_ok (cs : cil_stmt) (ks : clight_stmt) : validation_result (list Z) :=
+  let cl := collect_cil_labels cs in
+  let kl := collect_clight_labels ks in
+  let cg := collect_cil_gotos cs in
+  let kg := collect_clight_gotos ks in
+  if negb (no_dup_z cl && no_dup_z kl) then
+    VErr (ControlFlowMismatch 20)
+  else if negb (zlist_subset_b cl kl && zlist_subset_b kl cl) then
+    VErr (ControlFlowMismatch 21)
+  else if negb (zlist_subset_b cg cl && zlist_subset_b kg kl) then
+    VErr (ControlFlowMismatch 22)
+  else
+    VOk cl.
+
+Fixpoint split_sret_locals (cil_ids : list Z) (kvars : list (Z * btype))
+  : list (Z * btype) * list (Z * btype) :=
+  match kvars with
+  | nil => (nil, nil)
+  | (id, ty) :: tl =>
+      let '(matched, extras) := split_sret_locals cil_ids tl in
+      if z_in_zlist_b id cil_ids then ((id, ty) :: matched, extras)
+      else (matched, (id, ty) :: extras)
+  end.
+
+Fixpoint lookup_sret_slot (slots : list (Z * btype)) (id : Z) : option btype :=
+  match slots with
+  | nil => None
+  | (sid, ty) :: tl => if Z.eqb sid id then Some ty else lookup_sret_slot tl id
+  end.
+
+Fixpoint validate_sret_slots (ce_cil ce_clight : list comp_desc) (slots : list (Z * btype))
+  : validation_result unit :=
+  match slots with
+  | nil => VOk tt
+  | (sid, ty) :: tl =>
+      if negb (Z.gtb sid 0) then
+        VErr (ControlFlowMismatch 24)
+      else
+        match ty with
+        | BTstruct _ false =>
+            vbind (validate_struct_param_opt ce_cil ce_clight ty) (fun _ =>
+              validate_sret_slots ce_cil ce_clight tl)
+        | BTstruct _ true => VErr (VolatileMismatch 10)
+        | _ => VErr (TypeOrSignednessMismatch 11)
+        end
+  end.
+
+Definition validate_call_target (tm : temp_map) (fn1 : cil_expr) (fn2 : clight_expr)
+  : validation_result unit :=
+  vbind (validate_indirect_call_sig (cil_typeof fn1) (clight_typeof fn2)) (fun _ =>
+    validate_expr tm fn1 fn2).
+
+Fixpoint validate_sret_callee_expr (tm : temp_map) (fn1 : cil_expr) (fn2 : clight_expr)
+  : validation_result unit :=
+  match fn1, fn2 with
+  | CEVar id1 _, KEVar id2 _ =>
+      if Z.gtb id1 0 && Z.eqb id1 id2 then VOk tt else VErr (TypeOrSignednessMismatch 4)
+  | CETemp cid _, KETemp kid _ =>
+      if tm_match tm cid kid then VOk tt else VErr (ControlFlowMismatch 4)
+  | CEDeref e1 _, KEDeref e2 _ => validate_sret_callee_expr tm e1 e2
+  | CEAddrof e1 _, KEAddrof e2 _ => validate_sret_callee_expr tm e1 e2
+  | CEField e1 f1 _, KEField e2 f2 _ =>
+      if Z.gtb f1 0 && Z.eqb f1 f2 then validate_expr tm e1 e2
+      else VErr (TypeOrSignednessMismatch 7)
+  | _, _ => VErr (TypeOrSignednessMismatch 28)
+  end.
+
+Definition validate_sret_call_target (ce_cil ce_clight : list comp_desc) (tm : temp_map)
+  (st_ty : btype) (fn1 : cil_expr) (fn2 : clight_expr) : validation_result unit :=
+  match st_ty with
+  | BTstruct cid false =>
+      if negb (Z.gtb cid 0) then VErr (MachdepMismatch 20)
+      else
+        vbind (validate_struct_param_opt ce_cil ce_clight st_ty) (fun _ =>
+          match cil_typeof fn1, clight_typeof fn2 with
+          | BTpointer (BTfunction _ _) true, _ | _, BTpointer (BTfunction _ _) true =>
+              VErr (VolatileMismatch 9)
+          | _, _ =>
+              match unwrap_fn_sig (cil_typeof fn1), unwrap_fn_sig (clight_typeof fn2) with
+              | Some (pts1, ret1), Some (p0 :: pts2, BTvoid) =>
+                  vbind (validate_type ret1 st_ty) (fun _ =>
+                  vbind (validate_type p0 (BTpointer st_ty false)) (fun _ =>
+                  vbind (validate_fn_param_types pts1 pts2) (fun _ =>
+                    validate_sret_callee_expr tm fn1 fn2)))
+              | _, _ => VErr (TypeOrSignednessMismatch 28)
+              end
+          end)
+  | BTstruct _ true => VErr (VolatileMismatch 10)
+  | _ => VErr (TypeOrSignednessMismatch 28)
+  end.
+
+Fixpoint validate_call_arg_structs (ce_cil ce_clight : list comp_desc) (args : list cil_expr)
+  : validation_result unit :=
+  match args with
+  | nil => VOk tt
+  | a :: tl =>
+      vbind (validate_struct_param_opt ce_cil ce_clight (cil_typeof a)) (fun _ =>
+        validate_call_arg_structs ce_cil ce_clight tl)
+  end.
+
+Definition sret_slot_matches (slots : list (Z * btype)) (slot : Z) (st_s pty_s : btype) : bool :=
+  match lookup_sret_slot slots slot with
+  | Some st0 => btype_eqb st0 st_s && btype_eqb pty_s (BTpointer st_s false)
+  | None => false
+  end.
+
+Definition validate_sret_return_assign (sret_ctx : option (Z * btype)) (tm : temp_map)
+  (e1 : cil_expr) (rid : Z) (pty st2 : btype) (e2 : clight_expr) : validation_result temp_map :=
+  match sret_ctx with
+  | Some (res_id, st_ty) =>
+      if negb (Z.eqb rid res_id && btype_eqb pty (BTpointer st_ty false) && btype_eqb st2 st_ty) then
+        VErr (ControlFlowMismatch 25)
+      else
+        vbind (validate_expr tm e1 e2) (fun _ => VOk tm)
+  | None => VErr (ControlFlowMismatch 25)
+  end.
+
+Fixpoint validate_stmt_ctx (ce_cil ce_clight : list comp_desc) (decl_lbls : list Z)
+  (sret_ctx : option (Z * btype)) (sret_slots : list (Z * btype))
+  (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
+  {struct cs} : validation_result temp_map :=
+  match cs, ks with
+  | CSAsm c, _ | _, KSAsm c => VErr (UnsupportedAsmOrGnuExt c)
+  | CSGnuExt c, _ => VErr (UnsupportedAsmOrGnuExt c)
+  | CSGoto l1, KSGoto l2 =>
+      if Z.gtb l1 0 && Z.eqb l1 l2 && z_in_zlist_b l1 decl_lbls then VOk tm
+      else VErr (ControlFlowMismatch l1)
+  | CSGoto l, _ | _, KSGoto l => VErr (ControlFlowMismatch l)
+  | CSLabel l1 b1, KSLabel l2 b2 =>
+      if negb (Z.gtb l1 0 && Z.eqb l1 l2 && z_in_zlist_b l1 decl_lbls) then
+        VErr (ControlFlowMismatch l1)
+      else
+        validate_stmt_ctx ce_cil ce_clight decl_lbls sret_ctx sret_slots tm b1 b2
+  | CSLabel l _, _ | _, KSLabel l _ => VErr (ControlFlowMismatch l)
+  | CSSkip, KSSkip => VOk tm
+  | CSAssign lv rhs, KSAssign lhs' rhs' =>
+      if btype_volatile (cil_lval_typeof lv) || btype_volatile (clight_typeof lhs') then
+        VErr (VolatileMismatch 3)
+      else
+        vbind (validate_lval tm lv lhs') (fun _ =>
+        vbind (validate_expr tm rhs rhs') (fun _ => VOk tm))
+  | CSAssign lv rhs, KSSeq (KSSet kid sub) (KSAssign lhs' rhs') =>
+      if btype_volatile (cil_lval_typeof lv) || btype_volatile (clight_typeof lhs') then
+        VErr (VolatileMismatch 3)
+      else if negb (Z.gtb kid 0 && tm_clight_free tm kid &&
+                    negb (expr_has_clight_temp kid sub) &&
+                    negb (expr_has_clight_temp kid lhs')) then
+        VErr (ControlFlowMismatch 5)
+      else
+        vbind (validate_lval tm lv lhs') (fun _ =>
+        vbind (validate_expr tm rhs (inline_clight_temp kid sub rhs')) (fun _ => VOk tm))
+  | CSAssign _ _, KSVolatileStore _ _ _ | CSVolatileStore _ _ _, KSAssign _ _ =>
+      VErr (VolatileMismatch 4)
+  | CSSetTemp cid rhs, KSSet kid rhs' =>
+      vbind (validate_expr tm rhs rhs') (fun _ => tm_bind tm cid kid)
+  | CSCall None fn1 args1, KSCall None fn2 (KEAddrof (KEVar slot st_s) pty_s :: args2) =>
+      if sret_slot_matches sret_slots slot st_s pty_s then
+        vbind (validate_sret_call_target ce_cil ce_clight tm st_s fn1 fn2) (fun _ =>
+        vbind (validate_expr_list tm args1 args2) (fun _ =>
+        vbind (validate_call_arg_structs ce_cil ce_clight args1) (fun _ => VOk tm)))
+      else
+        vbind (validate_call_target tm fn1 fn2) (fun _ =>
+        vbind (validate_expr_list tm args1 (KEAddrof (KEVar slot st_s) pty_s :: args2)) (fun _ =>
+        vbind (validate_call_arg_structs ce_cil ce_clight args1) (fun _ => VOk tm)))
+  | CSCall ret1 fn1 args1, KSCall ret2 fn2 args2 =>
+      vbind (validate_call_target tm fn1 fn2) (fun _ =>
+      vbind (validate_expr_list tm args1 args2) (fun _ =>
+      vbind (validate_call_arg_structs ce_cil ce_clight args1) (fun _ =>
+        match ret1, ret2 with
+        | None, None => VOk tm
+        | Some cid, Some kid => tm_bind tm cid kid
+        | _, _ => VErr (ControlFlowMismatch 6)
+        end)))
+  | CSVolatileLoad r1 a1 t1, KSVolatileLoad r2 a2 t2 =>
+      if negb (btype_eqb t1 t2) then VErr (VolatileMismatch 5)
+      else vbind (validate_expr tm a1 a2) (fun _ => tm_bind tm r1 r2)
+  | CSVolatileStore a1 v1 t1, KSVolatileStore a2 v2 t2 =>
+      if negb (btype_eqb t1 t2) then VErr (VolatileMismatch 6)
+      else vbind (validate_expr tm a1 a2) (fun _ => vbind (validate_expr tm v1 v2) (fun _ => VOk tm))
+  | CSVolatileLoad _ _ _, _ | _, KSVolatileLoad _ _ _
+  | CSVolatileStore _ _ _, _ | _, KSVolatileStore _ _ _ =>
+      VErr (VolatileMismatch 7)
+  | CSSeq (CSCall (Some cid) fn1 args1) (CSAssign lv (CETemp cid' st1)),
+    KSSeq (KSCall None fn2 (KEAddrof (KEVar slot st_s) pty_s :: args2)) (KSAssign lhs' (KEVar slot' st_s')) =>
+      if negb (Z.eqb cid cid' && Z.eqb slot slot' && btype_eqb st1 st_s && btype_eqb st_s st_s' &&
+               sret_slot_matches sret_slots slot st_s pty_s) then
+        VErr (ControlFlowMismatch 26)
+      else if btype_volatile (cil_lval_typeof lv) || btype_volatile (clight_typeof lhs') then
+        VErr (VolatileMismatch 3)
+      else
+        vbind (validate_sret_call_target ce_cil ce_clight tm st_s fn1 fn2) (fun _ =>
+        vbind (validate_expr_list tm args1 args2) (fun _ =>
+        vbind (validate_call_arg_structs ce_cil ce_clight args1) (fun _ =>
+        vbind (validate_lval tm lv lhs') (fun _ =>
+        vbind (validate_type (cil_lval_typeof lv) st_s) (fun _ => VOk tm)))))
+  | CSSeq (CSCall (Some cid) fn1 args1) (CSSeq (CSAssign lv (CETemp cid' st1)) rest1),
+    KSSeq (KSCall None fn2 (KEAddrof (KEVar slot st_s) pty_s :: args2))
+          (KSSeq (KSAssign lhs' (KEVar slot' st_s')) rest2) =>
+      if negb (Z.eqb cid cid' && Z.eqb slot slot' && btype_eqb st1 st_s && btype_eqb st_s st_s' &&
+               sret_slot_matches sret_slots slot st_s pty_s) then
+        VErr (ControlFlowMismatch 26)
+      else if btype_volatile (cil_lval_typeof lv) || btype_volatile (clight_typeof lhs') then
+        VErr (VolatileMismatch 3)
+      else
+        vbind (validate_sret_call_target ce_cil ce_clight tm st_s fn1 fn2) (fun _ =>
+        vbind (validate_expr_list tm args1 args2) (fun _ =>
+        vbind (validate_call_arg_structs ce_cil ce_clight args1) (fun _ =>
+        vbind (validate_lval tm lv lhs') (fun _ =>
+        vbind (validate_type (cil_lval_typeof lv) st_s) (fun _ =>
+          validate_stmt_ctx ce_cil ce_clight decl_lbls sret_ctx sret_slots tm rest1 rest2)))))
+  | CSSeq (CSCall (Some cid) fn1 args1) (CSReturn (Some (CETemp cid' st1))),
+    KSSeq (KSCall None fn2 (KEAddrof (KEVar slot st_s) pty_s :: args2))
+          (KSSeq (KSAssign (KEDeref (KEVar rid pty_r) st2) (KEVar slot' st_s')) (KSReturn None)) =>
+      match sret_ctx with
+      | Some (res_id, st_ty) =>
+          if negb (Z.eqb cid cid' && Z.eqb slot slot' && Z.eqb rid res_id &&
+                   btype_eqb st1 st_ty && btype_eqb st_s st_ty && btype_eqb st_s' st_ty &&
+                   btype_eqb st2 st_ty && btype_eqb pty_r (BTpointer st_ty false) &&
+                   sret_slot_matches sret_slots slot st_s pty_s) then
+            VErr (ControlFlowMismatch 27)
+          else
+            vbind (validate_sret_call_target ce_cil ce_clight tm st_ty fn1 fn2) (fun _ =>
+            vbind (validate_expr_list tm args1 args2) (fun _ =>
+            vbind (validate_call_arg_structs ce_cil ce_clight args1) (fun _ => VOk tm)))
+      | None => VErr (ControlFlowMismatch 27)
+      end
+  | CSSeq (CSCall (Some cid) fn1 args1) (CSReturn (Some (CETemp cid' st1))),
+    KSSeq (KSCall None fn2 (KEVar rid pty_r :: args2)) (KSReturn None) =>
+      match sret_ctx with
+      | Some (res_id, st_ty) =>
+          if negb (Z.eqb cid cid' && Z.eqb rid res_id &&
+                   btype_eqb st1 st_ty && btype_eqb pty_r (BTpointer st_ty false)) then
+            VErr (ControlFlowMismatch 27)
+          else
+            vbind (validate_sret_call_target ce_cil ce_clight tm st_ty fn1 fn2) (fun _ =>
+            vbind (validate_expr_list tm args1 args2) (fun _ =>
+            vbind (validate_call_arg_structs ce_cil ce_clight args1) (fun _ => VOk tm)))
+      | None => VErr (ControlFlowMismatch 27)
+      end
+  | CSSeq s1 s2, KSSeq k1 k2 =>
+      vbind (validate_stmt_ctx ce_cil ce_clight decl_lbls sret_ctx sret_slots tm s1 k1)
+        (fun tm1 => validate_stmt_ctx ce_cil ce_clight decl_lbls sret_ctx sret_slots tm1 s2 k2)
+  | CSIf c1 t1 f1, KSIf c2 t2 f2 =>
+      vbind (validate_expr tm c1 c2) (fun _ =>
+      vbind (validate_stmt_ctx ce_cil ce_clight decl_lbls sret_ctx sret_slots tm t1 t2) (fun tm1 =>
+      vbind (validate_stmt_ctx ce_cil ce_clight decl_lbls sret_ctx sret_slots tm f1 f2) (fun tm2 =>
+        VOk (tm_intersect tm1 tm2))))
+  | CSLoop b1 i1, KSLoop b2 i2 =>
+      vbind (validate_stmt_ctx ce_cil ce_clight decl_lbls sret_ctx sret_slots tm b1 b2) (fun _ =>
+      vbind (validate_stmt_ctx ce_cil ce_clight decl_lbls sret_ctx sret_slots tm i1 i2) (fun _ => VOk tm))
+  | CSSwitch c1 cases1, KSSwitch c2 cases2 =>
+      vbind (validate_expr tm c1 c2) (fun _ =>
+        (fix val_cases l1 l2 :=
+           match l1, l2 with
+           | nil, nil => VOk tm
+           | (k1, b1) :: tl1, (k2, b2) :: tl2 =>
+               let key_ok :=
+                 match k1, k2 with
+                 | None, None => true
+                 | Some z1, Some z2 => Z.eqb z1 z2
+                 | _, _ => false
+                 end in
+               if negb key_ok then VErr (ControlFlowMismatch 7)
+               else vbind (validate_stmt_ctx ce_cil ce_clight decl_lbls sret_ctx sret_slots tm b1 b2)
+                      (fun _ => val_cases tl1 tl2)
+           | _, _ => VErr (ControlFlowMismatch 8)
+           end) cases1 cases2)
+  | CSBreak, KSBreak => VOk tm
+  | CSContinue, KSContinue => VOk tm
+  | CSReturn None, KSReturn None =>
+      match sret_ctx with
+      | None => VOk tm
+      | Some _ => VErr (ControlFlowMismatch 25)
+      end
+  | CSReturn (Some e1), KSReturn (Some e2) =>
+      match sret_ctx with
+      | None => vbind (validate_expr tm e1 e2) (fun _ => VOk tm)
+      | Some _ => VErr (ControlFlowMismatch 25)
+      end
+  | CSReturn (Some e1), KSSeq (KSSet kid sub) (KSReturn (Some e2)) =>
+      match sret_ctx with
+      | None =>
+          if negb (Z.gtb kid 0 && tm_clight_free tm kid &&
+                   negb (expr_has_clight_temp kid sub)) then
+            VErr (ControlFlowMismatch 9)
+          else
+            vbind (validate_expr tm e1 (inline_clight_temp kid sub e2)) (fun _ => VOk tm)
+      | Some _ => VErr (ControlFlowMismatch 25)
+      end
+  | CSReturn (Some e1), KSSeq (KSAssign (KEDeref (KEVar rid pty) st2) e2) (KSReturn None) =>
+      validate_sret_return_assign sret_ctx tm e1 rid pty st2 e2
+  | CSReturn (Some e1),
+    KSSeq (KSSet kid sub) (KSSeq (KSAssign (KEDeref (KEVar rid pty) st2) e2) (KSReturn None)) =>
+      if negb (Z.gtb kid 0 && tm_clight_free tm kid &&
+               negb (expr_has_clight_temp kid sub)) then
+        VErr (ControlFlowMismatch 9)
+      else
+        validate_sret_return_assign sret_ctx tm e1 rid pty st2 (inline_clight_temp kid sub e2)
+  | _, _ => VErr (ControlFlowMismatch 10)
+  end.
+
+Definition validate_sret_fn_core (require_ce : bool) (ce_cil ce_clight : list comp_desc)
+  (cf : cil_function) (kf : clight_function) : validation_result unit :=
+  if negb (Z.gtb (cf_id cf) 0 && Z.eqb (cf_id cf) (kf_id kf)) then VErr (ControlFlowMismatch 11)
+  else match cf_return cf, kf_return kf with
+  | BTstruct _ true, _ => VErr (VolatileMismatch 10)
+  | BTstruct cid false, BTvoid =>
+      let st_ty := BTstruct cid false in
+      let chk_st := if require_ce then validate_struct_pass_param ce_cil ce_clight st_ty st_ty
+                    else if Z.gtb cid 0 then validate_struct_param_opt ce_cil ce_clight st_ty
+                         else VErr (MachdepMismatch 20) in
+      vbind chk_st (fun _ =>
+        match kf_params kf with
+        | (res_id, res_pty) :: kparams_tl =>
+            if negb (Z.gtb res_id 0) then VErr (ControlFlowMismatch 23)
+            else if negb (btype_eqb res_pty (BTpointer st_ty false)) then
+              if btype_eqb (btype_strip_volatile res_pty) (BTpointer st_ty false) then VErr (VolatileMismatch 12)
+              else VErr (TypeOrSignednessMismatch 31)
+            else if z_in_zlist_b res_id (map fst (cf_params cf)) || z_in_zlist_b res_id (map fst (cf_vars cf)) then
+              VErr (ControlFlowMismatch 23)
+            else
+              vbind (validate_var_list (cf_params cf) kparams_tl) (fun _ =>
+              vbind (validate_params_struct_byval ce_cil ce_clight (cf_params cf)) (fun _ =>
+                let '(kvars_matched, sret_slots) := split_sret_locals (map fst (cf_vars cf)) (kf_vars kf) in
+                vbind (validate_var_list (cf_vars cf) kvars_matched) (fun _ =>
+                vbind (validate_sret_slots ce_cil ce_clight sret_slots) (fun _ =>
+                  let cs_norm := norm_reassoc_cil (cf_body cf) in
+                  let ks_norm := norm_reassoc_clight (kf_body kf) in
+                  vbind (check_labels_ok cs_norm ks_norm) (fun decl_lbls =>
+                  vbind (validate_stmt_ctx ce_cil ce_clight decl_lbls (Some (res_id, st_ty)) sret_slots nil cs_norm ks_norm)
+                    (fun _ => VOk tt))))))
+        | nil => VErr (TypeOrSignednessMismatch 31)
+        end)
+  | BTstruct _ false, _ => VErr (TypeOrSignednessMismatch 30)
+  | _, _ => VErr (TypeOrSignednessMismatch 29)
+  end.
+
+Definition validate_struct_return_lowering (ce_cil ce_clight : list comp_desc)
+  (cf : cil_function) (kf : clight_function) : validation_result unit :=
+  validate_sret_fn_core true ce_cil ce_clight cf kf.
+
+Definition validate_function_tierb (ce_cil ce_clight : list comp_desc)
+  (cf : cil_function) (kf : clight_function) : validation_result unit :=
+  match cf_return cf, kf_return kf with
+  | BTstruct _ false, BTvoid => validate_sret_fn_core false ce_cil ce_clight cf kf
+  | _, _ =>
+      if negb (Z.gtb (cf_id cf) 0 && Z.eqb (cf_id cf) (kf_id kf)) then VErr (ControlFlowMismatch 11)
+      else
+        vbind (validate_type (cf_return cf) (kf_return kf)) (fun _ =>
+          if negb (btype_return_ok (cf_return cf)) then VErr (TypeOrSignednessMismatch 15)
+          else
+            vbind (validate_struct_param_opt ce_cil ce_clight (cf_return cf)) (fun _ =>
+            vbind (validate_var_list (cf_params cf) (kf_params kf)) (fun _ =>
+            vbind (validate_params_struct_byval ce_cil ce_clight (cf_params cf)) (fun _ =>
+              let '(kvars_matched, sret_slots) := split_sret_locals (map fst (cf_vars cf)) (kf_vars kf) in
+              vbind (validate_var_list (cf_vars cf) kvars_matched) (fun _ =>
+              vbind (validate_sret_slots ce_cil ce_clight sret_slots) (fun _ =>
+                let cs_norm := norm_reassoc_cil (cf_body cf) in
+                let ks_norm := norm_reassoc_clight (kf_body kf) in
+                vbind (check_labels_ok cs_norm ks_norm) (fun decl_lbls =>
+                vbind (validate_stmt_ctx ce_cil ce_clight decl_lbls None sret_slots nil cs_norm ks_norm)
+                  (fun _ => VOk tt))))))))
+  end.
+
+Fixpoint validate_functions_tierb (ce_cil ce_clight : list comp_desc)
+  (fs1 : list cil_function) (fs2 : list clight_function) : validation_result unit :=
+  match fs1, fs2 with
+  | nil, nil => VOk tt
+  | f1 :: tl1, f2 :: tl2 =>
+      vbind (validate_function_tierb ce_cil ce_clight f1 f2) (fun _ =>
+        validate_functions_tierb ce_cil ce_clight tl1 tl2)
+  | _, _ => VErr (ControlFlowMismatch 12)
+  end.
+
+Definition validate_program_tierb (cp : cil_program) (kp : clight_program)
+  : validation_result unit :=
+  vbind (check_machdep (cp_machdep cp) (kp_target kp)) (fun _ =>
+  vbind (check_composite_env_list (cp_composites cp) (kp_composites kp)) (fun _ =>
+  vbind (validate_composites_complete (cp_composites cp)) (fun _ =>
+  vbind (validate_globals_checked (cc_ptr64 (kp_target kp)) (cp_machdep cp)
+           (cp_composites cp) (cp_globals cp) (kp_globals kp)) (fun _ =>
+  vbind (validate_functions_tierb (cp_composites cp) (kp_composites kp)
+           (cp_functions cp) (kp_functions kp)) (fun _ =>
+    if Z.gtb (cp_main cp) 0 && Z.eqb (cp_main cp) (kp_main kp) then
+      VOk tt
+    else
+      VErr (ControlFlowMismatch 13)))))).

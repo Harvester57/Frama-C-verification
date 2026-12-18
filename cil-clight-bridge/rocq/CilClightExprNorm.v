@@ -174,6 +174,7 @@ Fixpoint norm_expr_cil_stmt (ret_ty : btype) (s : cil_stmt) : cil_stmt :=
   | CSLoop b i => CSLoop (norm_expr_cil_stmt ret_ty b) (norm_expr_cil_stmt ret_ty i)
   | CSSwitch c cs => CSSwitch (norm_expr_cil c) ((fix norm_cs l := match l with nil => nil | (k, b) :: tl => (k, norm_expr_cil_stmt ret_ty b) :: norm_cs tl end) cs)
   | CSReturn (Some e) => CSReturn (Some (strip_implicit_cast_cil ret_ty (norm_expr_cil e)))
+  | CSLabel l b => CSLabel l (norm_expr_cil_stmt ret_ty b)
   | other => other
   end.
 
@@ -257,6 +258,7 @@ Fixpoint norm_expr_clight_stmt (ret_ty : btype) (s : clight_stmt) : clight_stmt 
   | KSLoop b i => KSLoop (norm_expr_clight_stmt ret_ty b) (norm_expr_clight_stmt ret_ty i)
   | KSSwitch c cs => KSSwitch (norm_expr_clight c) ((fix norm_cs l := match l with nil => nil | (k, b) :: tl => (k, norm_expr_clight_stmt ret_ty b) :: norm_cs tl end) cs)
   | KSReturn (Some e) => KSReturn (Some (strip_implicit_cast_clight ret_ty (norm_expr_clight e)))
+  | KSLabel l b => KSLabel l (norm_expr_clight_stmt ret_ty b)
   | other => other
   end.
 
@@ -1292,6 +1294,7 @@ Proof.
     + apply (proj1 (strip_implicit_cast_clight_sound ge e le m ret_ty (norm_expr_clight a) v)); exists v1; split; [apply (proj1 (norm_expr_clight_sound ge e le m a)); exact Hev | rewrite !to_clight_expr_typeof, norm_expr_clight_typeof in *; exact Hc].
     + destruct (proj2 (strip_implicit_cast_clight_sound ge e le m ret_ty (norm_expr_clight a) v) (ex_intro _ v1 (conj Hev Hc))) as [v1' [Hev' Hc']].
       exists v1'; split; [apply (proj1 (norm_expr_clight_sound ge e le m a)); exact Hev' | rewrite !to_clight_expr_typeof, norm_expr_clight_typeof in *; exact Hc'].
+  - split; intros le m tr le' m' out Hx _; inv Hx.
 Qed.
 
 Theorem norm_expr_cil_stmt_sound : forall fe ge e ret_ty s,
@@ -1327,6 +1330,7 @@ Proof.
     + apply (proj1 (strip_implicit_cast_cil_sound ge e le m ret_ty (norm_expr_cil a) v)); exists v1; split; [apply (proj1 (norm_expr_cil_sound ge e le m a)); exact Hev | rewrite !cil_to_clight_expr_typeof, norm_expr_cil_typeof in *; exact Hc].
     + destruct (proj2 (strip_implicit_cast_cil_sound ge e le m ret_ty (norm_expr_cil a) v) (ex_intro _ v1 (conj Hev Hc))) as [v1' [Hev' Hc']].
       exists v1'; split; [apply (proj1 (norm_expr_cil_sound ge e le m a)); exact Hev' | rewrite !cil_to_clight_expr_typeof, norm_expr_cil_typeof in *; exact Hc'].
+  - split; intros le m tr le' m' out Hx _; inv Hx.
 Qed.
 
 Theorem norm_cil_function_expr_sound : forall fe ge e cf le m t le' m' out vres,

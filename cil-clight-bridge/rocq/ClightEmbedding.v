@@ -124,6 +124,7 @@ Fixpoint to_clight_stmt (s : clight_stmt) : Clight.statement :=
   | KSReturn oe => Clight.Sreturn (option_map to_clight_expr oe)
   | KSAsm _ => Clight.Sskip
   | KSGoto l => Clight.Sgoto (pos_of_z l)
+  | KSLabel l s1 => Clight.Slabel (pos_of_z l) (to_clight_stmt s1)
   end.
 
 Fixpoint cil_to_clight_stmt (s : cil_stmt) : Clight.statement :=
@@ -155,6 +156,7 @@ Fixpoint cil_to_clight_stmt (s : cil_stmt) : Clight.statement :=
   | CSReturn oe => Clight.Sreturn (option_map cil_to_clight_expr oe)
   | CSAsm _ | CSGnuExt _ => Clight.Sskip
   | CSGoto l => Clight.Sgoto (pos_of_z l)
+  | CSLabel l s1 => Clight.Slabel (pos_of_z l) (cil_to_clight_stmt s1)
   end.
 
 Fixpoint to_clight_ls (l : list (option Z * clight_stmt)) : Clight.labeled_statements :=

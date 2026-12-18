@@ -72,6 +72,7 @@ Fixpoint max_id_stmt (s : clight_stmt) : Z :=
       Z.max (max_id_expr c)
         ((fix go l := match l with nil => 0 | (_, b) :: tl => Z.max (max_id_stmt b) (go tl) end) cs)
   | KSReturn (Some e) => max_id_expr e
+  | KSLabel _ s1 => max_id_stmt s1
   end.
 
 Fixpoint max_id_zlist (l : list Z) : Z :=
@@ -156,6 +157,7 @@ Fixpoint collect_addr_taken_stmt (s : clight_stmt) : list Z :=
       collect_addr_taken_expr c ++
       ((fix go l := match l with nil => nil | (_, b) :: tl => collect_addr_taken_stmt b ++ go tl end) cs)
   | KSCall _ fn args => collect_addr_taken_expr fn ++ collect_addr_taken_exprs args
+  | KSLabel _ s1 => collect_addr_taken_stmt s1
   end.
 
 Fixpoint collect_agg_vars (bs : list (Z * btype)) : list Z :=
@@ -201,6 +203,7 @@ Fixpoint stmt_has_addrof_var (vid : Z) (s : clight_stmt) : Prop :=
       expr_has_addrof_var vid c \/
       ((fix go l := match l with nil => False | (_, b) :: tl => stmt_has_addrof_var vid b \/ go tl end) cs)
   | KSCall _ fn args => expr_has_addrof_var vid fn \/ exprs_have_addrof_var vid args
+  | KSLabel _ s1 => stmt_has_addrof_var vid s1
   end.
 
 Lemma collect_addr_taken_expr_lval_iff : forall vid e,
@@ -242,6 +245,7 @@ Proof.
     { induction cases as [|[k b] tl IHcs]; simpl; [intuition|]. rewrite in_app_iff, IH, IHcs; intuition. }
     rewrite Hcs; intuition.
   - destruct e as [e|]; cbn; [apply collect_addr_taken_expr_lval_iff | intuition].
+  - apply IH.
 Qed.
 
 Theorem collect_addr_taken_expr_sound : forall vid e,
@@ -784,6 +788,7 @@ Fixpoint lower_stmt (cfg : lower_config) (mem_vars : list Z)
   | KSVolatileStore _ _ _ => VErr (VolatileMismatch 644)
   | KSAsm c => VErr (UnsupportedAsmOrGnuExt c)
   | KSGoto l => VErr (ControlFlowMismatch l)
+  | KSLabel l _ => VErr (ControlFlowMismatch l)
   end.
 
 Definition lower_clight_function (cfg : lower_config) (entry_env : abs_env)
@@ -1174,7 +1179,7 @@ Theorem lower_stmt_mono : forall cfg mem_vars ep np bp cp s st st',
   lower_stmt cfg mem_vars ep np bp cp s st = VOk st' -> ls_extends st st'.
 Proof.
   intros cfg mem_vars. fix IH 5. intros ep np bp cp s st st' H.
-  destruct s as [|lhs rhs|tid rhs|ret fn_expr args|? ? ?|? ? ?|s1 s2|cond s_then s_else|body incr|cond cases| | |e|?|?];
+  destruct s as [|lhs rhs|tid rhs|ret fn_expr args|? ? ?|? ? ?|s1 s2|cond s_then s_else|body incr|cond cases| | |e|?|?|? ?];
     cbn [lower_stmt] in H; try discriminate.
   - inversion H; subst; apply emit_node_mono.
   - destruct lhs; try (eapply lower_mem_store_mono; exact H).

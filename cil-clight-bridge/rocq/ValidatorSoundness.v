@@ -77,6 +77,61 @@ Proof.
   - right; apply IH; exact H.
 Qed.
 
+Lemma tm_lookup_cil_filter : forall P tm c k,
+  tm_lookup_cil tm c = Some k -> P (c, k) = true ->
+  tm_lookup_cil (filter P tm) c = Some k.
+Proof.
+  intros P; induction tm as [|[c0 k0] tl IH]; simpl; intros c k H Hp; [discriminate|].
+  destruct (Z.eqb c0 c) eqn:E.
+  - apply Z.eqb_eq in E; inversion H; subst; rewrite Hp; simpl; rewrite Z.eqb_refl; reflexivity.
+  - destruct (P (c0, k0)); [simpl; rewrite E |]; exact (IH c k H Hp).
+Qed.
+
+Lemma tm_lookup_clight_filter : forall P tm c k,
+  tm_lookup_clight tm k = Some c -> P (c, k) = true ->
+  tm_lookup_clight (filter P tm) k = Some c.
+Proof.
+  intros P; induction tm as [|[c0 k0] tl IH]; simpl; intros c k H Hp; [discriminate|].
+  destruct (Z.eqb k0 k) eqn:E.
+  - apply Z.eqb_eq in E; inversion H; subst; rewrite Hp; simpl; rewrite Z.eqb_refl; reflexivity.
+  - destruct (P (c0, k0)); [simpl; rewrite E |]; exact (IH c k H Hp).
+Qed.
+
+Lemma tm_intersect_extends_l : forall tm1 tm2, tm_extends (tm_intersect tm1 tm2) tm1.
+Proof.
+  intros tm1 tm2 c k Hm; apply tm_match_spec in Hm as [Hlc _].
+  apply tm_lookup_cil_in in Hlc; unfold tm_intersect in Hlc; apply filter_In in Hlc as [_ Hp]; simpl in Hp.
+  apply andb_true_iff in Hp as [H1 _]; exact H1.
+Qed.
+
+Lemma tm_intersect_extends_r : forall tm1 tm2, tm_extends (tm_intersect tm1 tm2) tm2.
+Proof.
+  intros tm1 tm2 c k Hm; apply tm_match_spec in Hm as [Hlc _].
+  apply tm_lookup_cil_in in Hlc; unfold tm_intersect in Hlc; apply filter_In in Hlc as [_ Hp]; simpl in Hp.
+  apply andb_true_iff in Hp as [_ H2]; exact H2.
+Qed.
+
+Lemma tm_intersect_wf_l : forall tm1 tm2, temp_map_wf tm1 -> temp_map_wf (tm_intersect tm1 tm2).
+Proof.
+  intros tm1 tm2 Hwf c k Hin; unfold tm_intersect in Hin; apply filter_In in Hin as [H1 _]; exact (Hwf c k H1).
+Qed.
+
+Lemma tm_intersect_wf_r : forall tm1 tm2, temp_map_wf tm2 -> temp_map_wf (tm_intersect tm1 tm2).
+Proof.
+  intros tm1 tm2 Hwf c k Hin; unfold tm_intersect in Hin; apply filter_In in Hin as [_ Hp]; simpl in Hp.
+  apply andb_true_iff in Hp as [_ H2]; apply tm_match_spec in H2 as [Hlc _]; exact (Hwf c k (tm_lookup_cil_in _ _ _ Hlc)).
+Qed.
+
+Lemma tm_extends_intersect : forall tm tm1 tm2,
+  tm_extends tm tm1 -> tm_extends tm tm2 -> tm_extends tm (tm_intersect tm1 tm2).
+Proof.
+  intros tm tm1 tm2 H1 H2 c k Hm.
+  pose proof (H1 c k Hm) as Hm1; pose proof (H2 c k Hm) as Hm2.
+  pose proof (tm_match_spec _ _ _ Hm1) as [Hlc1 Hlk1].
+  unfold tm_match, tm_intersect; rewrite tm_lookup_cil_filter with (k := k), tm_lookup_clight_filter with (c := c);
+    try exact Hlc1; try exact Hlk1; simpl; rewrite ?Hm1, ?Hm2, ?Z.eqb_refl; reflexivity.
+Qed.
+
 Lemma tm_bind_extends : forall tm cid kid tm',
   tm_bind tm cid kid = VOk tm' ->
   tm_extends tm tm'.
@@ -217,8 +272,7 @@ Proof.
   - destruct (validate_expr tm0 cond cond0) as [[]|]; [|discriminate].
     destruct (validate_stmt_core tm0 cs1 ks1) as [tm1|] eqn:Ht1; [|discriminate].
     destruct (validate_stmt_core tm0 cs2 ks2) as [tm2|] eqn:Ht2; [|discriminate].
-    simpl in H; destruct (tm_eqb tm1 tm2); inversion H; subst;
-      [eapply IHcs1; exact Ht1 | apply tm_extends_refl].
+    simpl in H; inversion H; subst; apply tm_extends_intersect; [eapply IHcs1; exact Ht1 | eapply IHcs2; exact Ht2].
   - destruct (validate_stmt_core tm0 cs1 ks1); [|discriminate].
     destruct (validate_stmt_core tm0 cs2 ks2); [|discriminate].
     inversion H; subst; apply tm_extends_refl.
@@ -963,38 +1017,22 @@ Proof.
     destruct (validate_expr tm cond cond0) as [[]|] eqn:Hc; [|discriminate].
     destruct (validate_stmt_core tm cs1 ks1) as [tm1|] eqn:Ht; [|discriminate].
     destruct (validate_stmt_core tm cs2 ks2) as [tm2|] eqn:Hf; [|discriminate].
-    simpl in H1; destruct (tm_eqb tm1 tm2) eqn:Etm; inversion H1; subst tm'; clear H1; destruct H2 as [Hnht Hnhf].
-    + apply tm_eqb_eq in Etm; subst tm2.
-      destruct b.
-      * destruct (IHHexec tm cs1 ks1 tm1 le_cl eq_refl (SR_val tm cs1 ks1 tm1 Ht Hnht) Hrel)
-          as [le_cl' [Hex [Hrel' Hrel1]]].
-        exists le_cl'. split; [|split]; [| exact Hrel' | exact Hrel1].
-        eapply exec_Sifthenelse.
-        -- eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
-        -- rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
-        -- exact Hex.
-      * destruct (IHHexec tm cs2 ks2 tm1 le_cl eq_refl (SR_val tm cs2 ks2 tm1 Hf Hnhf) Hrel)
-          as [le_cl' [Hex [Hrel' Hrel1]]].
-        exists le_cl'. split; [|split]; [| exact Hrel' | exact Hrel1].
-        eapply exec_Sifthenelse.
-        -- eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
-        -- rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
-        -- exact Hex.
-    + destruct b.
-      * destruct (IHHexec tm cs1 ks1 tm1 le_cl eq_refl (SR_val tm cs1 ks1 tm1 Ht Hnht) Hrel)
-          as [le_cl' [Hex [Hrel' _]]].
-        exists le_cl'. split; [|split]; [| exact Hrel' | intro; exact Hrel'].
-        eapply exec_Sifthenelse.
-        -- eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
-        -- rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
-        -- exact Hex.
-      * destruct (IHHexec tm cs2 ks2 tm2 le_cl eq_refl (SR_val tm cs2 ks2 tm2 Hf Hnhf) Hrel)
-          as [le_cl' [Hex [Hrel' _]]].
-        exists le_cl'. split; [|split]; [| exact Hrel' | intro; exact Hrel'].
-        eapply exec_Sifthenelse.
-        -- eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
-        -- rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
-        -- exact Hex.
+    simpl in H1; inversion H1; subst tm'; clear H1; destruct H2 as [Hnht Hnhf].
+    destruct b.
+    + destruct (IHHexec tm cs1 ks1 tm1 le_cl eq_refl (SR_val tm cs1 ks1 tm1 Ht Hnht) Hrel)
+        as [le_cl' [Hex [Hrel' Hrel1]]].
+      exists le_cl'. split; [|split]; [| exact Hrel' | intro Ho; eapply temp_env_rel_weaken; [apply tm_intersect_wf_l; exact (proj1 (Hrel1 Ho)) | apply tm_intersect_extends_l | exact (Hrel1 Ho)]].
+      eapply exec_Sifthenelse.
+      * eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
+      * rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
+      * exact Hex.
+    + destruct (IHHexec tm cs2 ks2 tm2 le_cl eq_refl (SR_val tm cs2 ks2 tm2 Hf Hnhf) Hrel)
+        as [le_cl' [Hex [Hrel' Hrel1]]].
+      exists le_cl'. split; [|split]; [| exact Hrel' | intro Ho; eapply temp_env_rel_weaken; [apply tm_intersect_wf_r; exact (proj1 (Hrel1 Ho)) | apply tm_intersect_extends_r | exact (Hrel1 Ho)]].
+      eapply exec_Sifthenelse.
+      * eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
+      * rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
+      * exact Hex.
   - (* Sreturn None *)
     inversion Href; subst; [|destruct s1 as [|[k1 b1] tl1]; simpl in Hs; discriminate].
     destruct cs; simpl in Hs; try discriminate; destruct e0; try discriminate.

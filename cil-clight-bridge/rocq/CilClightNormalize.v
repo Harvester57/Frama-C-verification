@@ -30,6 +30,7 @@ Open Scope Z_scope.
 Fixpoint cil_seq_append (s1 s2 : cil_stmt) : cil_stmt :=
   match s1 with
   | CSSkip => s2
+  | CSLabel l CSSkip => CSLabel l s2
   | CSSeq a b => cil_seq_append a (cil_seq_append b s2)
   | _ =>
       match s2 with
@@ -51,6 +52,7 @@ Fixpoint norm_reassoc_cil (s : cil_stmt) : cil_stmt :=
             | nil => nil
             | (k, b) :: tl => (k, norm_reassoc_cil b) :: norm_cs tl
             end) cs)
+  | CSLabel l b => CSLabel l (norm_reassoc_cil b)
   | other => other
   end.
 
@@ -58,6 +60,7 @@ Fixpoint clight_seq_append (s1 s2 : clight_stmt) : clight_stmt :=
   match s1 with
   | KSSkip => s2
   | KSReturn r => KSReturn r
+  | KSLabel l KSSkip => KSLabel l s2
   | KSSeq a b => clight_seq_append a (clight_seq_append b s2)
   | _ =>
       match s2 with
@@ -79,6 +82,7 @@ Fixpoint norm_reassoc_clight (s : clight_stmt) : clight_stmt :=
             | nil => nil
             | (k, b) :: tl => (k, norm_reassoc_clight b) :: norm_cs tl
             end) cs)
+  | KSLabel l b => KSLabel l (norm_reassoc_clight b)
   | other => other
   end.
 
@@ -96,6 +100,23 @@ Fixpoint drop_trailing_void_ret (s : cil_stmt) : cil_stmt :=
 Definition norm_strip_trailing_void_return (ret_ty : btype) (s : cil_stmt) : cil_stmt :=
   match ret_ty with
   | BTvoid => drop_trailing_void_ret s
+  | _ => s
+  end.
+
+Fixpoint drop_trailing_void_ret_clight (s : clight_stmt) : clight_stmt :=
+  match s with
+  | KSReturn None => KSSkip
+  | KSSeq a b =>
+      match drop_trailing_void_ret_clight b with
+      | KSSkip => a
+      | b' => KSSeq a b'
+      end
+  | _ => s
+  end.
+
+Definition norm_strip_trailing_void_return_clight (ret_ty : btype) (s : clight_stmt) : clight_stmt :=
+  match ret_ty with
+  | BTvoid => drop_trailing_void_ret_clight s
   | _ => s
   end.
 
@@ -135,6 +156,7 @@ Fixpoint norm_inline_retres_cil (retres_id : option Z) (s : cil_stmt) : cil_stmt
             | nil => nil
             | (k, b) :: tl => (k, norm_inline_retres_cil retres_id b) :: norm_cs tl
             end) cs)
+  | CSLabel l b => CSLabel l (norm_inline_retres_cil retres_id b)
   | other => other
   end.
 
@@ -156,6 +178,7 @@ Fixpoint norm_flip_neg_break_clight (s : clight_stmt) : clight_stmt :=
             | nil => nil
             | (k, b) :: tl => (k, norm_flip_neg_break_clight b) :: norm_cs tl
             end) cs)
+  | KSLabel l b => KSLabel l (norm_flip_neg_break_clight b)
   | other => other
   end.
 
@@ -171,6 +194,7 @@ Fixpoint stmt_has_continue (s : clight_stmt) : bool :=
          | nil => false
          | (_, b) :: tl => stmt_has_continue b || any_cs tl
          end) cs
+  | KSLabel _ b => stmt_has_continue b
   | _ => false
   end.
 
@@ -196,6 +220,7 @@ Fixpoint norm_loops_clight (s : clight_stmt) : clight_stmt :=
             | nil => nil
             | (k, b) :: tl => (k, norm_loops_clight b) :: norm_cs tl
             end) cs)
+  | KSLabel l b => KSLabel l (norm_loops_clight b)
   | other => other
   end.
 
@@ -499,9 +524,10 @@ Lemma cil_stmt_ind_full : forall (P : cil_stmt -> Prop),
   (forall n, P (CSAsm n)) ->
   (forall l, P (CSGoto l)) ->
   (forall n, P (CSGnuExt n)) ->
+  (forall l b, P b -> P (CSLabel l b)) ->
   forall s, P s.
 Proof.
-  intros P Hskip Hass Hset Hcall Hvl Hvs Hseq Hif Hloop Hsw Hbrk Hcont Hret Hasm Hgoto Hgnu.
+  intros P Hskip Hass Hset Hcall Hvl Hvs Hseq Hif Hloop Hsw Hbrk Hcont Hret Hasm Hgoto Hgnu Hlbl.
   fix IH 1.
   intro s. destruct s.
   - exact Hskip.
@@ -521,6 +547,7 @@ Proof.
   - apply Hasm.
   - apply Hgoto.
   - apply Hgnu.
+  - apply Hlbl; apply IH.
 Qed.
 
 Fixpoint clight_cases_all (P : clight_stmt -> Prop) (cs : list (option Z * clight_stmt)) : Prop :=
@@ -545,9 +572,10 @@ Lemma clight_stmt_ind_full : forall (P : clight_stmt -> Prop),
   (forall oe, P (KSReturn oe)) ->
   (forall n, P (KSAsm n)) ->
   (forall l, P (KSGoto l)) ->
+  (forall l b, P b -> P (KSLabel l b)) ->
   forall s, P s.
 Proof.
-  intros P Hskip Hass Hset Hcall Hvl Hvs Hseq Hif Hloop Hsw Hbrk Hcont Hret Hasm Hgoto.
+  intros P Hskip Hass Hset Hcall Hvl Hvs Hseq Hif Hloop Hsw Hbrk Hcont Hret Hasm Hgoto Hlbl.
   fix IH 1.
   intro s. destruct s.
   - exact Hskip.
@@ -566,6 +594,7 @@ Proof.
   - apply Hret.
   - apply Hasm.
   - apply Hgoto.
+  - apply Hlbl; apply IH.
 Qed.
 
 (* ========================================================================= *)
@@ -590,6 +619,11 @@ Proof.
       [ apply stmt_exec_equiv_Sseq; [apply stmt_exec_equiv_refl | apply IH2]
       | intro le; intros; symmetry; apply exec_Sseq_assoc ]
     end.
+  - (* CSLabel *)
+    destruct s; try (destruct sr; simpl;
+      solve [apply stmt_exec_equiv_refl |
+             apply stmt_exec_equiv_sym; intro le; intros; apply exec_Sseq_skip_right]).
+    intros le m tr le' m' out; split; intro Hx; [inv Hx | inv Hx; match goal with H0 : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Slabel _ _) _ _ _ _ |- _ => inv H0 end].
 Qed.
 
 Theorem norm_reassoc_cil_sound : forall fe ge e s,
@@ -608,6 +642,7 @@ Proof.
   - apply stmt_exec_equiv_Sswitch.
     induction cases as [|[k b] tl IHc]; simpl in *; [exact I |].
     destruct H as [Hb Htl]. split; [reflexivity | split; [exact Hb | apply IHc; exact Htl]].
+  - intros le m tr le' m' out; split; intro Hx; inv Hx.
 Qed.
 
 Lemma clight_seq_append_equiv : forall fe ge e s s2,
@@ -629,6 +664,10 @@ Proof.
       | intro le; intros; symmetry; apply exec_Sseq_assoc ]
     end.
   - intro le; intros. symmetry. apply exec_Sseq_return_left.
+  - destruct s; try (destruct sr; simpl;
+      solve [apply stmt_exec_equiv_refl |
+             apply stmt_exec_equiv_sym; intro le; intros; apply exec_Sseq_skip_right]).
+    intros le m tr le' m' out; split; intro Hx; [inv Hx | inv Hx; match goal with H0 : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Slabel _ _) _ _ _ _ |- _ => inv H0 end].
 Qed.
 
 Theorem norm_reassoc_clight_sound : forall fe ge e s,
@@ -647,6 +686,7 @@ Proof.
   - apply stmt_exec_equiv_Sswitch.
     induction cases as [|[k b] tl IHc]; simpl in *; [exact I |].
     destruct H as [Hb Htl]. split; [reflexivity | split; [exact Hb | apply IHc; exact Htl]].
+  - intros le m tr le' m' out; split; intro Hx; inv Hx.
 Qed.
 
 (* ========================================================================= *)
@@ -674,7 +714,7 @@ Lemma drop_trailing_void_ret_sound : forall fe ge e s le m t le' m' out,
     void_outcome_rel out out'.
 Proof.
   intros fe ge e s.
-  induction s as [| | | | | | sa IHa sb IHb | | | | | | oe | | |];
+  induction s as [| | | | | | sa IHa sb IHb | | | | | | oe | | | |];
     intros le m t le' m' out Hexec;
     try (exists out; split; [exact Hexec | left; reflexivity]).
   - (* CSSeq sa sb *)
@@ -968,12 +1008,12 @@ Proof.
   induction s using cil_stmt_ind_full; simpl;
     try apply stmt_retres_refines_refl.
   - (* CSSeq s1 s2 *)
-    destruct s1 as [| | tid rhs | | | | | | | | | | | | |];
+    destruct s1 as [| | tid rhs | | | | | | | | | | | | | |];
       try (apply stmt_retres_refines_Sseq; assumption).
-    destruct s2 as [| | | | | | s2a s2b | | | | | | oe | | |];
+    destruct s2 as [| | | | | | s2a s2b | | | | | | oe | | | |];
       try (apply stmt_retres_refines_Sseq; assumption).
     + (* CSSeq (CSSetTemp tid rhs) (CSSeq s2a s2b) *)
-      destruct s2a as [| | | | | | | | | | | | oe | | |];
+      destruct s2a as [| | | | | | | | | | | | oe | | | |];
         try (apply stmt_retres_refines_Sseq; assumption).
       destruct oe as [ce|]; try (apply stmt_retres_refines_Sseq; assumption).
       destruct ce as [| | | | | tid0 ty | | | | | | | | | | |];
@@ -1022,6 +1062,7 @@ Proof.
   - apply stmt_retres_refines_Sswitch.
     induction cases as [|[k b] tl IHc]; simpl in *; [exact I |].
     destruct H as [Hb Htl]. split; [reflexivity | split; [exact Hb | apply IHc; exact Htl]].
+  - intros le m tr le' m' out Hx; inv Hx.
 Qed.
 
 (* ========================================================================= *)
@@ -1124,6 +1165,7 @@ Proof.
   - apply stmt_exec_equiv_Sswitch.
     induction cases as [|[k b] tl IHc]; simpl in *; [exact I |].
     destruct H as [Hb Htl]. split; [reflexivity | split; [exact Hb | apply IHc; exact Htl]].
+  - intros le m tr le' m' out; split; intro Hx; inv Hx.
 Qed.
 
 (* ========================================================================= *)
@@ -1387,6 +1429,7 @@ Proof.
   - apply stmt_exec_equiv_Sswitch.
     induction cases as [|[k b] tl IHc]; simpl in *; [exact I |].
     destruct H as [Hb Htl]. split; [reflexivity | split; [exact Hb | apply IHc; exact Htl]].
+  - intros le m tr le' m' out; split; intro Hx; inv Hx.
 Qed.
 
 (* ========================================================================= *)

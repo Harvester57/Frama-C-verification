@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline runner for the fc-certc v4 showcase, real-world corpus, Multi-TU projects,
-3-architecture cross-compilation matrix, 40-case adversarial suite, and
-positive glue regression checks.
+3-architecture cross-compilation matrix, 47-case adversarial suite, and
+positive glue/Tier B regression checks.
 
 Runs strictly offline inside framac-certc:local (--network=none):
   - 5 flagship single-TU C99 modules (x86_64-linux, 4-way oracle parity)
@@ -11,8 +11,8 @@ Runs strictly offline inside framac-certc:local (--network=none):
     riscv64-linux) across 4 modules with ELF verification, QEMU user-mode
     execution, and bit-exact cross-architecture parity against native 4-way
     and cross-GCC oracles
-  - 40 adversarial rejection cases (0 binaries emitted)
-  - Positive `tmp_user` local-variable classification & certification check
+  - 47 adversarial rejection cases (0 binaries emitted)
+  - Positive `tmp_user` local-variable classification & Tier B certification checks
 Writes cil-clight-bridge/reports/certc_report.json and Assurance Certificates.
 """
 
@@ -485,6 +485,78 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
         "expected_diagnostic": "ExportCilError",
         "target": "x86_64-linux",
         "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "bridge_23_fnptr_param_mismatch",
+        "sources": ["adversarial/bridge_23_fnptr_param_mismatch.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "TypeOrSignednessMismatch",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "bridge_24_fnptr_return_mismatch",
+        "sources": ["adversarial/bridge_24_fnptr_return_mismatch.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "TypeOrSignednessMismatch",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "bridge_25_struct_byval_field_swap",
+        "sources": ["adversarial/bridge_25_struct_byval_field_swap.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "MachdepMismatch",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "bridge_26_struct_byval_volatile_drop",
+        "sources": ["adversarial/bridge_26_struct_byval_volatile_drop.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "VolatileMismatch",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "bridge_27_implicit_narrowing_cast",
+        "sources": ["adversarial/bridge_27_implicit_narrowing_cast.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "ImplicitCastMismatch",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "bridge_28_fnptr_abi_or_machdep_mismatch",
+        "sources": ["adversarial/bridge_28_fnptr_abi_or_machdep_mismatch.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "TypeOrSignednessMismatch",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "bridge_29_undeclared_goto_label",
+        "sources": ["adversarial/bridge_29_undeclared_goto_label/valid.c"],
+        "clight_fixture": "adversarial/bridge_29_undeclared_goto_label/undeclared_goto.light.c",
+        "mode": "malformed_clight",
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "ControlFlowMismatch",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
         "wp": False,
     },
     {
@@ -1274,6 +1346,71 @@ def run_tmp_user_positive_check(
     }
 
 
+def run_tier_b_positive_check(
+    *,
+    showcase_dir: pathlib.Path,
+    fc_certc_py: pathlib.Path,
+    tools_dir: pathlib.Path,
+    rocq_report: pathlib.Path,
+    tmp: pathlib.Path,
+) -> tuple[bool, dict[str, Any]]:
+    src = showcase_dir / "adversarial" / "positive_tier_b_fnptr_struct.c"
+    case_dir = tmp / "positive_tier_b_fnptr_struct"
+    case_dir.mkdir(parents=True, exist_ok=True)
+    out_bin = case_dir / "tier_b.bin"
+    cert_json = case_dir / "tier_b.cert.json"
+
+    cmd = [
+        sys.executable,
+        str(fc_certc_py),
+        "--target",
+        "x86_64-linux",
+        "--cert-eva",
+        "--tools-dir",
+        str(tools_dir),
+        "--rocq-report",
+        str(rocq_report),
+        "-o",
+        str(out_bin),
+        "--cert",
+        str(cert_json),
+        str(src),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+    cert_data = json.loads(cert_json.read_text(encoding="utf-8")) if cert_json.is_file() else {}
+    certified = res.returncode == 0 and out_bin.is_file() and cert_data.get("status") == "certified"
+    struct_passing_enabled = bool(cert_data.get("compcert_compilation", {}).get("struct_passing_enabled", False))
+    run_rc = -1
+    if certified:
+        exec_res = subprocess.run([str(out_bin)], capture_output=True, text=True, timeout=30, check=False)
+        run_rc = exec_res.returncode
+
+    passed = certified and struct_passing_enabled and run_rc == 0
+    if passed:
+        print(
+            "  [PASS] positive_tier_b_fnptr_struct: "
+            f"certified=True struct_passing={struct_passing_enabled} run_rc={run_rc}"
+        )
+    else:
+        print(
+            "  [FAIL] positive_tier_b_fnptr_struct: "
+            f"certified={certified} struct_passing={struct_passing_enabled} "
+            f"run_rc={run_rc} stderr={res.stderr.strip()}"
+        )
+
+    return passed, {
+        "id": "positive_tier_b_fnptr_struct",
+        "source": "adversarial/positive_tier_b_fnptr_struct.c",
+        "passed": passed,
+        "certified": certified,
+        "struct_passing_enabled": struct_passing_enabled,
+        "bridge_status": cert_data.get("bridge_validation", {}).get("status", "error"),
+        "functions_validated": cert_data.get("bridge_validation", {}).get("functions_checked", 0),
+        "certified_eva_functions": cert_data.get("bridge_validation", {}).get("certified_eva_functions", 0),
+        "run_exit_code": run_rc,
+    }
+
+
 def main() -> int:
     showcase_dir = pathlib.Path(__file__).resolve().parent
     root_dir = showcase_dir.parent
@@ -1424,6 +1561,17 @@ def main() -> int:
         if not tmp_user_ok:
             all_ok = False
 
+        print("\n=== Running Positive Tier B Regression Check (fnptr + struct pass/return + goto) ===")
+        tier_b_pos_ok, tier_b_pos_entry = run_tier_b_positive_check(
+            showcase_dir=showcase_dir,
+            fc_certc_py=fc_certc_py,
+            tools_dir=tools_dir,
+            rocq_report=rocq_report,
+            tmp=tmp,
+        )
+        if not tier_b_pos_ok:
+            all_ok = False
+
     total_fns = sum(int(m["functions_validated"]) for m in showcase_results)
     total_cert_eva = sum(int(m["certified_eva_functions"]) for m in showcase_results)
     rw_total_fns = sum(int(m["functions_validated"]) for m in realworld_results)
@@ -1499,6 +1647,7 @@ def main() -> int:
         "adversarial_cross_arch_gate_total": len(xa_cases),
         "adversarial_cross_arch_gate_passed": sum(1 for c in xa_cases if c["passed"]),
         "tmp_user_positive_check": tmp_user_entry,
+        "tier_b_positive_check": tier_b_pos_entry,
         "showcase_modules": showcase_results,
         "realworld_modules": realworld_results,
         "multitu_modules": multitu_results,

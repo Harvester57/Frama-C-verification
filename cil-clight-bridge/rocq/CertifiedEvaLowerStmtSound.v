@@ -377,7 +377,7 @@ Proof. intros cfg mem_vars.
     pose proof (lower_expr_mono _ _ _ _ _ _ _ El1) as [_ [Hnt1 _]]; destruct (proj1 (lower_expr_lval_pure cfg mem_vars e) _ _ _ _ Hnt El1) as [Hp1 [Hl1 Hn1]].
     destruct (IHe st1 _ _ _ ltac:(lia) El2) as [Hp2 [Hl2 Hn2]]; split3; [apply Forall_cons; assumption | apply Forall_app; split; assumption | congruence]. }
   fix IH 5; intros ep np bp cp s st st' Hnt Hnd H.
-  destruct s as [|lhs rhs|tid rhs|ret fn_expr args|? ? ?|? ? ?|s1 s2|cond s_then s_else|body incr|cond cases| | |e|?|?]; cbn [lower_stmt] in H; try discriminate.
+  destruct s as [|lhs rhs|tid rhs|ret fn_expr args|? ? ?|? ? ?|s1 s2|cond s_then s_else|body incr|cond cases| | |e|?|?|? ?]; cbn [lower_stmt] in H; try discriminate.
   - inversion H; subst; apply Forall_cons; [exact I | exact Hnd].
   - destruct lhs; try (eapply Hms; eassumption); destruct (is_mem_var mem_vars id); cbn [negb] in H; [eapply Hms; eassumption|].
     destruct (Z.gtb id 0 && is_supported_mem_btype ty); [|discriminate]; destruct (lower_expr cfg mem_vars rhs st) as [[[kr loads] st1]|] eqn:El; [|discriminate]; cbn [vbind] in H.
@@ -995,7 +995,7 @@ Fixpoint stmt_no_ptr_mem_store (mem_vars : list Z) (s : clight_stmt) : bool :=
   | KSSeq s1 s2 | KSLoop s1 s2 => stmt_no_ptr_mem_store mem_vars s1 && stmt_no_ptr_mem_store mem_vars s2
   | KSIf c s1 s2 => expr_no_bool_mem_load mem_vars c && stmt_no_ptr_mem_store mem_vars s1 && stmt_no_ptr_mem_store mem_vars s2
   | KSSwitch a cs => expr_no_bool_mem_load mem_vars a && forallb (fun p => stmt_no_ptr_mem_store mem_vars (snd p)) cs
-  | KSCall _ _ _ | KSGoto _ | KSAsm _ | KSVolatileLoad _ _ _ | KSVolatileStore _ _ _ => false
+  | KSCall _ _ _ | KSGoto _ | KSLabel _ _ | KSAsm _ | KSVolatileLoad _ _ _ | KSVolatileStore _ _ _ => false
   end.
 Lemma mem_concrete_outside_load_defined : forall S m ty b ofs v,
   mem_concrete_outside S m -> ~ S b -> is_nonbool_supported_btype ty = true ->
@@ -1180,7 +1180,7 @@ Lemma exec_stmt_concrete_mem_defined : forall fe ge e mem_vars cfg max_id le m c
 Proof. intros fe ge e mem_vars cfg max_id le m c_s t le' m' out Hexec.
   induction Hexec; intros s0 le_cfg Hcs Hmd Hce Hed Hmax Hlo Hnp Hrel Hle Hmem Hconc; set (S := is_scalar_local_block e mem_vars max_id) in *.
   - destruct s0; simpl in Hcs, Hnp; try discriminate; split3; [constructor | exact Hconc | exists le_cfg; split3; assumption].
-  - destruct s0 as [|lv rhs| | | | | | | | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
+  - destruct s0 as [|lv rhs| | | | | | | | | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
     injection Hcs as -> ->; rewrite !to_clight_expr_typeof in H1; rewrite !to_clight_expr_typeof in H2.
     destruct Hlo as [[ep [np [bp [cp [st0 [st1 [Hnt Hlo]]]]]]] | [cs [? [? [? [? [? [Heq _]]]]]]]]; [|destruct cs as [|[? ?] ?]; discriminate].
     cbn [lower_stmt] in Hlo; apply andb_true_iff in Hnp; destruct Hnp as [Hnp1 Hnp2]; apply andb_true_iff in Hnp1; destruct Hnp1 as [Hnp_lv Hnp_rhs].
@@ -1213,7 +1213,7 @@ Proof. intros fe ge e mem_vars cfg max_id le m c_s t le' m' out Hexec.
             | exists (Maps.PTree.set (pos_of_z (var_cfg_id id)) v le_cfg); split3;
               [eapply lower_env_rel_assign_scalar with (b := loc); [exact Hed | lia | exact Hmv | exact Hsup | assumption | exact H1 | exact Hst_cl | exact Hrel]
               | apply no_scalar_ptr_env_set; [exact Hle | exact Hv_nptr] | eapply mem_store_no_scalar_ptr; [exact Hmem | left; exact Hsloc | exact Hst_cl]]].
-  - destruct s0 as [| |tid rhs| | | | | | | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
+  - destruct s0 as [| |tid rhs| | | | | | | | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
     injection Hcs as -> ->; destruct Hlo as [[ep [np [bp [cp [st0 [st1 [Hnt Hlo]]]]]]] | [cs [? [? [? [? [? [Heq _]]]]]]]]; [|destruct cs as [|[? ?] ?]; discriminate].
     cbn [lower_stmt] in Hlo; destruct (Z.gtb tid 0) eqn:Htid; [|discriminate]; apply Z.gtb_lt in Htid.
     destruct (lower_expr cfg mem_vars rhs st0) as [[[kr loads] st_a]|] eqn:Erhs; [|discriminate].
@@ -1222,16 +1222,16 @@ Proof. intros fe ge e mem_vars cfg max_id le m c_s t le' m' out Hexec.
             | exists (Maps.PTree.set (pos_of_z (tmp_cfg_id tid)) v le_cfg); split3; [apply lower_env_rel_set_temp; [lia | exact Hrel] | apply no_scalar_ptr_env_set; [exact Hle | apply Hnsp_rhs, H] | exact Hmem]].
   - destruct s0; simpl in Hcs, Hnp; discriminate.
   - destruct s0; simpl in Hcs, Hnp; discriminate.
-  - destruct s0 as [| | | | | |sa sb| | | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
+  - destruct s0 as [| | | | | |sa sb| | | | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
     injection Hcs as -> ->; apply andb_true_iff in Hnp; destruct Hnp as [Hnp1 Hnp2]; destruct (stmt_lowered_seq _ _ _ _ _ Hlo) as [Hlo1 Hlo2].
     destruct (IHHexec1 sa le_cfg eq_refl Hmd Hce Hed ltac:(lia) Hlo1 Hnp1 Hrel Hle Hmem Hconc) as [Hd1 [Hc1 [le_cfg1 [Hr1 [Hle1 Hm1]]]]].
     destruct (IHHexec2 sb le_cfg1 eq_refl Hmd Hce Hed ltac:(lia) Hlo2 Hnp2 Hr1 Hle1 Hm1 Hc1) as [Hd2 [Hc2 Hex2]].
     split3; [eapply esld_seq_1; [exact Hd1 | exact Hd2] | exact Hc2 | exact Hex2].
-  - destruct s0 as [| | | | | |sa sb| | | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
+  - destruct s0 as [| | | | | |sa sb| | | | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
     injection Hcs as -> ->; apply andb_true_iff in Hnp; destruct Hnp as [Hnp1 _]; destruct (stmt_lowered_seq _ _ _ _ _ Hlo) as [Hlo1 _].
     destruct (IHHexec sa le_cfg eq_refl Hmd Hce Hed ltac:(lia) Hlo1 Hnp1 Hrel Hle Hmem Hconc) as [Hd1 [Hc1 Hex1]].
     split3; [eapply esld_seq_2; [exact Hd1 | exact H] | exact Hc1 | exact Hex1].
-  - destruct s0 as [| | | | | | |c sa sb| | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
+  - destruct s0 as [| | | | | | |c sa sb| | | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
     injection Hcs as -> -> ->; rewrite to_clight_expr_typeof in H0; apply andb_true_iff in Hnp; destruct Hnp as [Hnp1 Hnp_b]; apply andb_true_iff in Hnp1; destruct Hnp1 as [Hnp_c Hnp_a].
     destruct Hlo as [[ep [np [bp [cp [st0 [st1 [Hnt Hlo]]]]]]] | [cs [? [? [? [? [? [Heq _]]]]]]]]; [|destruct cs as [|[? ?] ?]; discriminate].
     cbn [lower_stmt] in Hlo; destruct (lower_expr cfg mem_vars c st0) as [[[kc loads] st_a]|] eqn:Ec; [|discriminate]; cbn [vbind] in Hlo.
@@ -1248,30 +1248,30 @@ Proof. intros fe ge e mem_vars cfg max_id le m c_s t le' m' out Hexec.
                               | left; exists (ls_next_pc st_b + 1), np, bp, cp, st_t, st1; split; [unfold st_br in Hnt_t; cbn [ls_next_tmp] in Hnt_br; lia | exact Hlo] | exact Hnp_b | lia]).
     destruct Hbr as [Hlo_b [Hnp_br Hmax_b]]; destruct (IHHexec (if b then sa else sb) le_cfg (ltac:(destruct b; reflexivity)) Hmd Hce Hed Hmax_b Hlo_b Hnp_br Hrel Hle Hmem Hconc) as [Hdb [Hcb Hexb]].
     split3; [eapply esld_ifthenelse; [apply Hdf_c, Hnp_c | exact H | exact H0 | exact Hdb] | exact Hcb | exact Hexb].
-  - destruct s0 as [| | | | | | | | | | | |[a0|]| |]; simpl in Hcs, Hnp; try discriminate; split3; [constructor | exact Hconc | exists le_cfg; split3; assumption].
-  - destruct s0 as [| | | | | | | | | | | |[a0|]| |]; simpl in Hcs, Hnp, Hmax; try discriminate; injection Hcs as ->.
+  - destruct s0 as [| | | | | | | | | | | |[a0|]| | |]; simpl in Hcs, Hnp; try discriminate; split3; [constructor | exact Hconc | exists le_cfg; split3; assumption].
+  - destruct s0 as [| | | | | | | | | | | |[a0|]| | |]; simpl in Hcs, Hnp, Hmax; try discriminate; injection Hcs as ->.
     destruct Hlo as [[ep [np [bp [cp [st0 [st1 [Hnt Hlo]]]]]]] | [cs [? [? [? [? [? [Heq _]]]]]]]]; [|destruct cs as [|[? ?] ?]; discriminate].
     cbn [lower_stmt] in Hlo; destruct (lower_expr cfg mem_vars a0 st0) as [[[ke loads] st_a]|] eqn:Ea; [|discriminate].
     destruct (proj1 (mem_concrete_outside_expr_lval_defined cfg mem_vars ge e max_id le le_cfg m a0 Hed ltac:(lia) Hrel Hle Hmem Hconc) _ _ _ _ Ea) as [_ Hdf_a].
     rewrite to_clight_expr_typeof; split3; [eapply esld_return_some; [apply Hdf_a, Hnp | exact H] | exact Hconc | exists le_cfg; split3; assumption].
   - destruct s0; simpl in Hcs, Hnp; try discriminate; split3; [constructor | exact Hconc | exists le_cfg; split3; assumption].
   - destruct s0; simpl in Hcs, Hnp; try discriminate; split3; [constructor | exact Hconc | exists le_cfg; split3; assumption].
-  - destruct s0 as [| | | | | | | |sa sb| | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
+  - destruct s0 as [| | | | | | | |sa sb| | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
     injection Hcs as -> ->; apply andb_true_iff in Hnp; destruct Hnp as [Hnp1 _]; destruct (stmt_lowered_loop _ _ _ _ _ Hlo) as [Hlo1 _].
     destruct (IHHexec sa le_cfg eq_refl Hmd Hce Hed ltac:(lia) Hlo1 Hnp1 Hrel Hle Hmem Hconc) as [Hd1 [Hc1 Hex1]].
     split3; [eapply esld_loop_stop_1; [exact Hd1 | exact H] | exact Hc1 | exact Hex1].
-  - destruct s0 as [| | | | | | | |sa sb| | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
+  - destruct s0 as [| | | | | | | |sa sb| | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
     injection Hcs as -> ->; apply andb_true_iff in Hnp; destruct Hnp as [Hnp1 Hnp2]; destruct (stmt_lowered_loop _ _ _ _ _ Hlo) as [Hlo1 Hlo2].
     destruct (IHHexec1 sa le_cfg eq_refl Hmd Hce Hed ltac:(lia) Hlo1 Hnp1 Hrel Hle Hmem Hconc) as [Hd1 [Hc1 [le_cfg1 [Hr1 [Hle1 Hm1]]]]].
     destruct (IHHexec2 sb le_cfg1 eq_refl Hmd Hce Hed ltac:(lia) Hlo2 Hnp2 Hr1 Hle1 Hm1 Hc1) as [Hd2 [Hc2 Hex2]].
     split3; [eapply esld_loop_stop_2; [exact Hd1 | exact H | exact Hd2 | exact H0] | exact Hc2 | exact Hex2].
-  - destruct s0 as [| | | | | | | |sa sb| | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
+  - destruct s0 as [| | | | | | | |sa sb| | | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
     injection Hcs as -> ->; pose proof Hnp as Hnp_orig; apply andb_true_iff in Hnp; destruct Hnp as [Hnp1 Hnp2]; destruct (stmt_lowered_loop _ _ _ _ _ Hlo) as [Hlo1 Hlo2].
     destruct (IHHexec1 sa le_cfg eq_refl Hmd Hce Hed ltac:(lia) Hlo1 Hnp1 Hrel Hle Hmem Hconc) as [Hd1 [Hc1 [le_cfg1 [Hr1 [Hle1 Hm1]]]]].
     destruct (IHHexec2 sb le_cfg1 eq_refl Hmd Hce Hed ltac:(lia) Hlo2 Hnp2 Hr1 Hle1 Hm1 Hc1) as [Hd2 [Hc2 [le_cfg2 [Hr2 [Hle2 Hm2]]]]].
     destruct (IHHexec3 (KSLoop sa sb) le_cfg2 eq_refl Hmd Hce Hed Hmax Hlo Hnp_orig Hr2 Hle2 Hm2 Hc2) as [Hd3 [Hc3 Hex3]].
     split3; [eapply esld_loop_loop; [exact Hd1 | exact H | exact Hd2 | exact Hd3] | exact Hc3 | exact Hex3].
-  - destruct s0 as [| | | | | | | | |a0 cs0| | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
+  - destruct s0 as [| | | | | | | | |a0 cs0| | | | | |]; simpl in Hcs, Hnp, Hmax; try discriminate.
     injection Hcs as -> ->; rewrite to_clight_expr_typeof in H0; apply andb_true_iff in Hnp; destruct Hnp as [Hnp_a Hnp_cs].
     destruct Hlo as [[ep [np [bp [cp [st0 [st1 [Hnt Hlo]]]]]]] | [cs [? [? [? [? [? [Heq _]]]]]]]]; [|destruct cs as [|[? ?] ?]; discriminate].
     cbn [lower_stmt] in Hlo; destruct (switch_cases_valid nil false cs0); cbn [negb] in Hlo; [|discriminate].
