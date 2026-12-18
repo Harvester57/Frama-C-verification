@@ -1,6 +1,16 @@
 {
  "calibration": [
   {
+   "agrees": true,
+   "case": "row-4-fval-bug_fval_backward_cast",
+   "generated_impact": "soundness",
+   "generated_met": true,
+   "hand_cases": [
+    "4-backcast"
+   ],
+   "hand_impact": "soundness"
+  },
+  {
    "agrees": false,
    "case": "row-123-logic-eval-ext-live_from_verify_under_assigns_zone",
    "generated_impact": null,
@@ -4785,6 +4795,19 @@
   "name": "framac-dropin-src:local"
  },
  "issues": {
+  "10": {
+   "cases": [
+    "row-10-octagons-bug_octagon_minuspp_unscaled"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
+  },
   "100": {
    "cases": [
     "row-100-mthread-live_local_stack_ptr_shared_ignored"
@@ -4839,6 +4862,94 @@
    "reach": "non-default",
    "shown_by": []
   },
+  "104": {
+   "cases": [
+    "row-104-domain-product-live_taint_mode_havoc"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "105": {
+   "cases": [
+    "row-105-domain-product-live_cvalue_mode_scope"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "106": {
+   "cases": [
+    "row-106-builtins-float-live_pow_nan_special_values"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "107": {
+   "cases": [
+    "row-107-builtins-float-live_split_level_overflow"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "default",
+   "shown_by": []
+  },
+  "108": {
+   "cases": [
+    "row-108-builtins-float-live_ieee754_elementary_threshold"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "109": {
+   "cases": [
+    "row-109-builtins-float-live_ieee754_exactness_on_reals"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
   "11": {
    "cases": [
     "row-11-engine-bug_stale_status_after_tuning_revert"
@@ -4853,6 +4964,19 @@
    "shown_by": [
     "run-violates: a clean run (generated from the stage's committed reproducer)"
    ]
+  },
+  "110": {
+   "cases": [
+    "row-110-builtins-float-live_watch_outside_fatal"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "default",
+   "shown_by": []
   },
   "111": {
    "cases": [
@@ -4896,6 +5020,66 @@
    "impact": [],
    "reach": "non-default",
    "shown_by": []
+  },
+  "114": {
+   "cases": [
+    "row-114-inout-sign-live_inout_call_args"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "115": {
+   "cases": [
+    "row-115-inout-sign-live_inout_recursive_copies"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "116": {
+   "cases": [
+    "row-116-inout-sign-live_inout_entry_initializers"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "117": {
+   "cases": [
+    "row-117-inout-sign-live_hcexprs_signed_zero"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
   },
   "123": {
    "cases": [
@@ -5219,6 +5403,19 @@
     "api-invariant"
    ],
    "reach": "default",
+   "shown_by": []
+  },
+  "149": {
+   "cases": [
+    "row-149-eva-infra-results_queries_bottom_empty_top_callee"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
    "shown_by": []
   },
   "150": {
@@ -5603,6 +5800,21 @@
     "closed-false: command"
    ]
   },
+  "18": {
+   "cases": [
+    "row-18-gauges-bug_gauges_pointer_narrow_cast"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
   "182": {
    "cases": [
     "182-floatlit"
@@ -5698,6 +5910,19 @@
    "evidence": "cli",
    "impact": [],
    "reach": "default",
+   "shown_by": []
+  },
+  "19": {
+   "cases": [
+    "row-19-gauges-bug_gauges_absolute_pointer_wrap"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
    "shown_by": []
   },
   "191": {
@@ -6013,6 +6238,23 @@
    "reach": "default",
    "shown_by": []
   },
+  "21": {
+   "cases": [
+    "row-21-equality-live_addr_field_stale",
+    "row-21-equality-live_addr_index_stale",
+    "row-21-equality-live_startof_stale"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
   "210": {
    "cases": [
     "210-logic"
@@ -6086,6 +6328,21 @@
     "run-violates: a clean run (generated from the stage's committed reproducer)"
    ]
   },
+  "215": {
+   "cases": [
+    "row-215-kernel-spec-bug_false_reachable_dead"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
   "216": {
    "cases": [
     "row-216-eva-glue-bug_precision_then_override"
@@ -6136,6 +6393,21 @@
    "evidence": "cli",
    "impact": "soundness",
    "reach": "default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "22": {
+   "cases": [
+    "row-22-equality-live_rec_unscope_modified_zone"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
    "shown_by": [
     "run-violates: a clean run (generated from the stage's committed reproducer)"
    ]
@@ -7217,7 +7489,9 @@
   "30": {
    "cases": [
     "row-30-multidim-glue-bug_multidim_linearity_addrof",
-    "row-30-multidim-bug_multidim_linearity_addrof"
+    "row-30-multidim-glue-bug_multidim_oracle_addrof_crash",
+    "row-30-multidim-bug_multidim_linearity_addrof",
+    "row-30-multidim-bug_multidim_oracle_addrof_crash"
    ],
    "control_kind": [
     "stage-control"
@@ -7516,6 +7790,21 @@
    "reach": "non-default",
    "shown_by": []
   },
+  "32": {
+   "cases": [
+    "row-32-memexec-live_oct_rec_finalize"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
   "322": {
    "cases": [
     "row-322-from-pdg-slicing-FPS-12"
@@ -7622,6 +7911,7 @@
   },
   "33": {
    "cases": [
+    "row-33-memexec-live_taint_rec_unscope",
     "row-33-taint-bug_taint_recursive_unscope_drops_caller_taint"
    ],
    "control_kind": [
@@ -7768,6 +8058,7 @@
   },
   "34": {
    "cases": [
+    "row-34-memexec-live_taint_memexec_acsl",
     "row-34-taint-bug_taint_memexec_acsl_taint_dropped"
    ],
    "control_kind": [
@@ -8726,6 +9017,21 @@
    "reach": "default",
    "shown_by": []
   },
+  "41": {
+   "cases": [
+    "row-41-bitwise-offsm-offsm_shift_cast_no_strengthen"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
   "410": {
    "cases": [
     "row-410-kernel-stdlib-aux-KSA_VAR_01"
@@ -8815,6 +9121,19 @@
    "shown_by": [
     "run-violates: a clean run (generated from the stage's committed reproducer)"
    ]
+  },
+  "42": {
+   "cases": [
+    "row-42-subdivided-eval-bug_subdiv_volatile_lvalue_unsound"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
   },
   "422": {
    "cases": [
@@ -9128,6 +9447,290 @@
     "run-violates: a clean run (generated from the stage's committed reproducer)"
    ]
   },
+  "49": {
+   "cases": [
+    "row-49-builtins-mem-bug_memset_imprecise_extra_oob_bottom"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "50": {
+   "cases": [
+    "row-50-builtins-mem-bug_is_base_aligned_div_by_zero"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
+  },
+  "51": {
+   "cases": [
+    "row-51-builtins-mem-bug_string_read_exact_char_truncate"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "52": {
+   "cases": [
+    "row-52-builtins-mem-bug_string_return_pointer_null_overwrite"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "54": {
+   "cases": [
+    "row-54-builtins-mem-bug_vla_free_strong_on_weak_base"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
+  },
+  "55": {
+   "cases": [
+    "row-55-builtins-mem-bug_realloc_imprecise_loses_data"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "56": {
+   "cases": [
+    "row-56-builtins-mem-bug_calloc_reallocarray_off_by_one_max_bytes"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
+  },
+  "57": {
+   "cases": [
+    "row-57-symbolic-locs-live_memexec_stale_reuse"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "58": {
+   "cases": [
+    "row-58-symbolic-locs-live_memexec_merge_crash"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
+  },
+  "59": {
+   "cases": [
+    "row-59-symbolic-locs-live_free_dangling"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "60": {
+   "cases": [
+    "row-60-symbolic-locs-live_recursive_finalize_stale"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "61": {
+   "cases": [
+    "row-61-symbolic-locs-live_recursive_start_stale"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "62": {
+   "cases": [
+    "row-62-init-scoping-bug_union_volatile_init"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
+  },
+  "63": {
+   "cases": [
+    "row-63-init-scoping-bug_lib_entry_union_const_overwrite"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "64": {
+   "cases": [
+    "row-64-init-scoping-bug_lib_entry_fc_mutable_strinit_crash"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
+  },
+  "65": {
+   "cases": [
+    "row-65-init-scoping-bug_cvalue_init_float_ignores_special_float"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [
+    "soundness_outside_iso_c"
+   ],
+   "reach": "non-default",
+   "shown_by": []
+  },
+  "66": {
+   "cases": [
+    "row-66-init-scoping-bug_recursion_clob_base_rename"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "67": {
+   "cases": [
+    "row-67-init-scoping-bug_memset_drops_clobbered_locals"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
+  },
+  "68": {
+   "cases": [
+    "row-68-partitioning-bug_hierarchical_convergence_stale_index"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "69": {
+   "cases": [
+    "row-69-partitioning-bug_skip_annot_loop_head_never_widens"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
+  },
   "7": {
    "cases": [
     "7-isotropic"
@@ -9142,6 +9745,32 @@
    "shown_by": [
     "run-violates: a clean run"
    ]
+  },
+  "70": {
+   "cases": [
+    "row-70-partitioning-bug_find_next_branches_cycle_diverge"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
+  },
+  "71": {
+   "cases": [
+    "row-71-partitioning-bug_widen_hint_non_c_lval_crash"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
+   "reach": "non-default",
+   "shown_by": []
   },
   "72": {
    "cases": [
@@ -9198,6 +9827,19 @@
    "impact": [
     "soundness_outside_iso_c"
    ],
+   "reach": "non-default",
+   "shown_by": []
+  },
+  "79": {
+   "cases": [
+    "row-79-traces-traces_top_loop_ops_crash"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": false,
+   "evidence": "cli",
+   "impact": [],
    "reach": "non-default",
    "shown_by": []
   },
@@ -9341,6 +9983,21 @@
    "evidence": "cli",
    "impact": "soundness",
    "reach": "default",
+   "shown_by": [
+    "run-violates: a clean run (generated from the stage's committed reproducer)"
+   ]
+  },
+  "9": {
+   "cases": [
+    "row-9-octagons-bug_octagon_self_indirect_sub_delta"
+   ],
+   "control_kind": [
+    "stage-control"
+   ],
+   "control_passed": true,
+   "evidence": "cli",
+   "impact": "soundness",
+   "reach": "non-default",
    "shown_by": [
     "run-violates: a clean run (generated from the stage's committed reproducer)"
    ]
@@ -12514,7 +13171,7 @@
   },
   "row_cases": {
    "clang": "Debian clang version 19.1.7 (3+b1)",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "frama-c": "35.0~~dev (Bromine)",
    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
    "how": "package_runs.py stage --rows-only, then run --parts row_cases (one offline container, --network=none, inputs and outputs moved by docker cp), then --import-rows",
@@ -12653,6 +13310,53 @@
  },
  "provenance": "Runs of 2026-12-13 taken with the scripts of tools/ledger/package_harness (byte-identical copies), in separate containers, and assembled into one run directory. Package 194 is the reduced package of that day (stock and patched reruns of its 7-check reproducer); its upstream run is not taken. Package 80 was run with the same image and the same steps. The case drivers were run by package_runs.py run --parts cases. The exit codes of package 194 were copied from the rc files of its runs (repro-stock.rc: 1, repro-patched.rc: 0), and the stock exit code of package 80 from the last line of its log (exit=1), by the assembly script. Case 125-usespec was added later the same day and run alone by package_runs.py (stage, then run --parts cases with cases.json reduced to that case) on the same image; its folder and the hash of its driver were copied into this run directory. The 17 cases added on 2026-12-14 (2-crem to 191-exists) were run the same way, together, by package_runs.py (stage, then run --parts cases with cases.json reduced to them) on the same image; their folders and the hashes of their staged files were copied into this run directory.",
  "row_cases": {
+  "row-10-octagons-bug_octagon_minuspp_unscaled": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-witness",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "840a113c0b889a2f11c2c58adaf0812e3d2ee41b191b096722c1e03054430d50",
+   "issue": 10,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "octagons-verified:bug_octagon_minuspp_unscaled"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "496f09a1a57c3e770731ef640c00b465c75d2b8161529fcd29f89b77edd3b947",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "624e0e2d14e9f22033c61a1697d80175084dd9e79135995a41910c5c1a74fbd3",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
   "row-100-mthread-live_local_stack_ptr_shared_ignored": {
    "answered": true,
    "control_kind": "stage-control",
@@ -12868,6 +13572,348 @@
    "shown_by": null,
    "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
+  "row-104-domain-product-live_taint_mode_havoc": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_taint_mode_havoc.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "8c1d3489171aae6f97e7f89253cb5351dc6bf54d4f96b3fd3ba043aa72bdf361",
+   "issue": 104,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-eva-domains-function"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "domain-product-verified:live_taint_mode_havoc"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "f76fa8e446e627767cd8349d425163fb761fcb6e9a52187aab19e64e2821d7e8",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "f76fa8e446e627767cd8349d425163fb761fcb6e9a52187aab19e64e2821d7e8",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "5b616cc5d5e5946c33e865332d91844e38030a915bd3c0761d1184af87180a5b",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-105-domain-product-live_cvalue_mode_scope": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_cvalue_mode_scope.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "8c1d3489171aae6f97e7f89253cb5351dc6bf54d4f96b3fd3ba043aa72bdf361",
+   "issue": 105,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains-function"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "domain-product-verified:live_cvalue_mode_scope"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "df4cb8a475aeb34248be75a2dc6ccdaac2a4ecd385ed17af2d42e7301e054854",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 4,
+     "output_sha256": "4b8658600549021800198eccd003519cc88a3bc8197ab058b86c0c5a2013fb3e",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "91dc7a5a48ba22b644675ea9cfd90a7e50c0db2866e554a7767ed70c78c8a7b0",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-106-builtins-float-live_pow_nan_special_values": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "bf01_pow_nan_special_values.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "537bc45b1f174c9d697f479419b059e41a0aa8f358b096c138974c7c1258a91c",
+   "issue": 106,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-warn-special-float"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "builtins-float-verified:live_pow_nan_special_values"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "22f302b181372dbe65ac3d5d52eb6dcd86d911ebd45852eaccbe979446059af6",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "c3323fdaa33b09db8dc1d700f277146dc7a31558a2802a46b326e1f51b12f5f8",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-107-builtins-float-live_split_level_overflow": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "537bc45b1f174c9d697f479419b059e41a0aa8f358b096c138974c7c1258a91c",
+   "issue": 107,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [],
+   "reach": "default",
+   "rows": [
+    "builtins-float-verified:live_split_level_overflow"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 125,
+     "output_sha256": "ee6ef847e42b1db3f125619e8663790d94ccf76bc3fa3a62e74363fd9e3486cf",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "0f45b4feecb387527b1231f2607b86af7626dd62cc9dbe0f8ed11a0078e6b61e",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-108-builtins-float-live_ieee754_elementary_threshold": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "bf04_ieee754_elementary_threshold.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "537bc45b1f174c9d697f479419b059e41a0aa8f358b096c138974c7c1258a91c",
+   "issue": 108,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-eva-numerors-interaction"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "builtins-float-verified:live_ieee754_elementary_threshold"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "4caaa7cf33c311fbe48bdf6ed07e83a1366cfc94f51e54a5af67620a4015ff43",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "064a9e491b3b33b411b048dabd99c9870ac848a5a912b9a70d69af99a3786de2",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-109-builtins-float-live_ieee754_exactness_on_reals": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "bf05_ieee754_exactness_on_reals.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "537bc45b1f174c9d697f479419b059e41a0aa8f358b096c138974c7c1258a91c",
+   "issue": 109,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-eva-numerors-interaction"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "builtins-float-verified:live_ieee754_exactness_on_reals"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "8c5db80e1636a83887864c747a8d97ba9c1f6dbfe7492aa8d46faf336b66eb43",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "239d132bb9a18b795a3c77c6d5b5fecd453e451d8da4a5151da74d9fe7be3068",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
   "row-11-engine-bug_stale_status_after_tuning_revert": {
    "answered": true,
    "control_kind": "stage-control",
@@ -12923,6 +13969,48 @@
    ],
    "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-110-builtins-float-live_watch_outside_fatal": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "537bc45b1f174c9d697f479419b059e41a0aa8f358b096c138974c7c1258a91c",
+   "issue": 110,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [],
+   "reach": "default",
+   "rows": [
+    "builtins-float-verified:live_watch_outside_fatal"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 4,
+     "output_sha256": "c3741800950c70d696a072a5d59c4e29c0127b9c7a9d88a9f7dce02fe084112f",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "1e3fbd524080ae911a39413c70d0cb180784970de4c34f6e3dbed157bebe90d8",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
   },
   "row-111-eval-transfer-bug_eq_bitfield_trunc": {
    "answered": true,
@@ -13085,6 +14173,229 @@
    ],
    "shown_by": null,
    "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C ['bug_f2u128_overflow.c']"
+  },
+  "row-114-inout-sign-live_inout_call_args": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_call_args.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "5dc1448dea3e44908bc4c5950be287d7f09288dbeca70ffa00033a386724099c",
+   "issue": 114,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "inout-sign-verified:live_inout_call_args"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "e3d79ccc10bf1327d65fe90b77ba00badc9aa40f352a88c5141550183d8a246f",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "9aaf9cdb5cb9c5a52b82a30e01ccd13351f40e5137e501201eafa79dfbcc5d23",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-115-inout-sign-live_inout_recursive_copies": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_recursive_copies.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "5dc1448dea3e44908bc4c5950be287d7f09288dbeca70ffa00033a386724099c",
+   "issue": 115,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-eva-unroll-recursive-calls"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "inout-sign-verified:live_inout_recursive_copies"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "b30ad9c928db9aba3f3f6717950d5bcdfa222080fdb93a5d16b9789925669cc8",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "f9922095b0c211bfb6c644430e569ffd93fef69d4f564905da36d2bebdb119b6",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-116-inout-sign-live_inout_entry_initializers": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_entry_initializers.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "5dc1448dea3e44908bc4c5950be287d7f09288dbeca70ffa00033a386724099c",
+   "issue": 116,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "inout-sign-verified:live_inout_entry_initializers"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "2c1981577fd10ba83658c36f36aef7c064ad3f42b302115d67b1440cd0260546",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "ec2c1de0d13f7b2063c3e68b6e9f6536f7cb800f18c53652649f40d7d8df9173",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-117-inout-sign-live_hcexprs_signed_zero": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_signed_zero.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "5dc1448dea3e44908bc4c5950be287d7f09288dbeca70ffa00033a386724099c",
+   "issue": 117,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-warn-special-float"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "inout-sign-verified:live_hcexprs_signed_zero"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "55d25d601800aaaec6937cb2428efb1ccb9fbb171fe48ffe50585692438a9306",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "5805bec48b9758caa0f8cb0bcdb0ae4fe868d722a6a045a8a17d5d58f3213a13",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
   "row-123-logic-eval-ext-live_from_verify_under_assigns_zone": {
    "answered": true,
@@ -14187,7 +15498,7 @@
    },
    "generated": true,
    "impact": "soundness",
-   "inputs_sha256": "0bd489d6e1c710e666169d115efd5a5187fa75aeee35f903dc8102a2e86362bc",
+   "inputs_sha256": "737cc45a68d850ff5a3ca7faf9016581b4ac7b4dcf7515d49560bbb617010675",
    "issue": 140,
    "met": true,
    "not_iso_c": [],
@@ -14234,7 +15545,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "0bd489d6e1c710e666169d115efd5a5187fa75aeee35f903dc8102a2e86362bc",
+   "inputs_sha256": "737cc45a68d850ff5a3ca7faf9016581b4ac7b4dcf7515d49560bbb617010675",
    "issue": 143,
    "met": false,
    "not_iso_c": [],
@@ -14298,7 +15609,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "0bd489d6e1c710e666169d115efd5a5187fa75aeee35f903dc8102a2e86362bc",
+   "inputs_sha256": "737cc45a68d850ff5a3ca7faf9016581b4ac7b4dcf7515d49560bbb617010675",
    "issue": 144,
    "met": false,
    "not_iso_c": [],
@@ -14340,7 +15651,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "0bd489d6e1c710e666169d115efd5a5187fa75aeee35f903dc8102a2e86362bc",
+   "inputs_sha256": "737cc45a68d850ff5a3ca7faf9016581b4ac7b4dcf7515d49560bbb617010675",
    "issue": 146,
    "met": false,
    "not_iso_c": [
@@ -14395,7 +15706,7 @@
    },
    "generated": true,
    "impact": "soundness",
-   "inputs_sha256": "0bd489d6e1c710e666169d115efd5a5187fa75aeee35f903dc8102a2e86362bc",
+   "inputs_sha256": "737cc45a68d850ff5a3ca7faf9016581b4ac7b4dcf7515d49560bbb617010675",
    "issue": 147,
    "met": true,
    "not_iso_c": [],
@@ -14430,6 +15741,74 @@
    "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
+  "row-149-eva-infra-results_queries_bottom_empty_top_callee": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "737cc45a68d850ff5a3ca7faf9016581b4ac7b4dcf7515d49560bbb617010675",
+   "issue": 149,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-deps",
+    "-pdg"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "eva-infra-verified:results_queries_bottom_empty_top_callee"
+   ],
+   "rule": "two-runs",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "e1c5bab8f58937d1a3afce86443b0fbb90410b946e581f15278149f54e92d4cc",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "5958d3011dc551d691a38884962c919cd2c7d78c8eee028b8563b40ebaa50dc7",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "9353000e21231e4573b42e1ed4529e92f16674c1a913718d67a1bbff38ffbc41",
+     "role": "control"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "4a6f71a662509dbeb3cc562010276136e006b368c74bf3b2781b945ff634e142",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True, same file with other defines differs False), not ISO C none"
+  },
   "row-150-eva-infra-red_statuses_kglobal_and_at_label": {
    "answered": true,
    "control_kind": "stage-control",
@@ -14439,7 +15818,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "0bd489d6e1c710e666169d115efd5a5187fa75aeee35f903dc8102a2e86362bc",
+   "inputs_sha256": "737cc45a68d850ff5a3ca7faf9016581b4ac7b4dcf7515d49560bbb617010675",
    "issue": 150,
    "met": false,
    "not_iso_c": [],
@@ -14487,7 +15866,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "0bd489d6e1c710e666169d115efd5a5187fa75aeee35f903dc8102a2e86362bc",
+   "inputs_sha256": "737cc45a68d850ff5a3ca7faf9016581b4ac7b4dcf7515d49560bbb617010675",
    "issue": 151,
    "met": false,
    "not_iso_c": [],
@@ -14534,7 +15913,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "0bd489d6e1c710e666169d115efd5a5187fa75aeee35f903dc8102a2e86362bc",
+   "inputs_sha256": "737cc45a68d850ff5a3ca7faf9016581b4ac7b4dcf7515d49560bbb617010675",
    "issue": 152,
    "met": false,
    "not_iso_c": [
@@ -14591,7 +15970,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "0bd489d6e1c710e666169d115efd5a5187fa75aeee35f903dc8102a2e86362bc",
+   "inputs_sha256": "737cc45a68d850ff5a3ca7faf9016581b4ac7b4dcf7515d49560bbb617010675",
    "issue": 153,
    "met": false,
    "not_iso_c": [],
@@ -14722,7 +16101,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "5cc4d1c3947fc416f4627faac7e373075134a7fe3c78d0f9544edcfad6781e72",
+     "output_sha256": "abb48471fffa87601c4b031928ce2984f033b8879726194c9a2e253533e0b379",
      "role": "control"
     }
    ],
@@ -14774,7 +16153,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "2a822da44b1b60a8930faf244070aeb303286db079373f06986392c2b1a8155d",
+     "output_sha256": "1ce4ef73be86709d6353e02e9adf5db29913baf2905e7eaab6b6f1477caa083c",
      "role": "control"
     }
    ],
@@ -14985,7 +16364,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "6b593d4c2ae28eee7b28a47873ae2293a1c64940b54ee530059504c122bf7f32",
+     "output_sha256": "b199fb4c85f02b7a7152e42c521e068e2ef387bb207b243026f3be3070db9682",
      "role": "reproducer"
     },
     {
@@ -14994,7 +16373,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "54727febb7dce80d0babee84d22819a042395935298a37d72aeb72963e2e8e5f",
+     "output_sha256": "1d9120c9cfb8b97611ee621fcd6d26e6dac294651cda4952c37d1c520adb5695",
      "role": "control"
     }
    ],
@@ -15037,7 +16416,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "cf5b9a9b77b3667cd46c6d91fd30f345b78dc3cba08a6e78b9da0d75cdb14f03",
+     "output_sha256": "9527bda43f827c34a068f228396baa14b51e075bb99c61c7f3f1e2b723f75c10",
      "role": "reproducer"
     },
     {
@@ -15046,7 +16425,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "e98dbd7a3b24fecbca9c67744cde8d086ab5253bbfac75619d757b9a2cd310df",
+     "output_sha256": "a4c43f6aaa316878f10a849e3a05017ac22a3f1dfad2fb9877d843847ec7b60b",
      "role": "control"
     }
    ],
@@ -15089,7 +16468,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "cfc9dcac587151890913a70a4c42a1e9cce09af1f3de5ad3914ee30cd21481c4",
+     "output_sha256": "3e927196bb37f0cd6d00f89f2f876ecb42a0fa839a8ed8042b0ae48227bf0e9b",
      "role": "reproducer"
     },
     {
@@ -15098,7 +16477,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "72044303ee4413e1f9fd08aab648495de3027995f3618e067baafbbf8b38d2ab",
+     "output_sha256": "79d5a1b0196568070b4be8a3eb2b7b1a62207c83c48633c97121443b21a7bda4",
      "role": "control"
     }
    ],
@@ -15193,7 +16572,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "bd1e85f1db51e44720ae737d9811820d045db75f6f854c1f1db1cc86d20349ed",
+     "output_sha256": "2bfe7aaa521f6b31b95a7b6bb608fec56b5ec7da59207b9eb9a61f02537b3e38",
      "role": "reproducer"
     },
     {
@@ -15202,7 +16581,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "a0cccedacf91363ab88a2e6ca11ebe45f94b3bded0545ea694d14bac28fb8930",
+     "output_sha256": "7c3ca2b9273ed184eecddec4029c396cb3d72ebc16d74e3fe922e520cd4d9431",
      "role": "control"
     }
    ],
@@ -15245,7 +16624,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "7f9ad2d72e216e940313ea10cd66e7191f2f53feaa2b291978f8a34c379a6af5",
+     "output_sha256": "de21907c6dfe16d42ebb43b56bca4d7ba7767da00f40122dc91ab8cb81c0372d",
      "role": "reproducer"
     },
     {
@@ -15254,7 +16633,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "d31c1c507a85736c0ee61631dc7ff282c25937ba61042d67c43d5107c8802184",
+     "output_sha256": "ccd037fbc30d693a08e3baae1387d1ebc8feed8a408481517117964da9b2ca9b",
      "role": "control"
     }
    ],
@@ -15297,7 +16676,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "5d6a7945556dea0c27c8f0943acb16c70bf714b6896cd2d673aea896a9c8eaf3",
+     "output_sha256": "c809b7849fe2b4bfc9a392f6ab69f97df248fc51f38aa34a3963fd44d747888b",
      "role": "reproducer"
     },
     {
@@ -15306,7 +16685,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "5b7580ffc27ad4901790a9f16f7a737f62afb003ba95696779187d291938be8c",
+     "output_sha256": "53cd9e0f3df310332bdbeaa4945ef09bd0cae8a16da60292fb9a6241f03f6a3f",
      "role": "control"
     }
    ],
@@ -15349,7 +16728,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "164611cd6b6e51b575d52cf12cd1043e7e977b8ec08ff1d4ba8f3c6d9880c3dd",
+     "output_sha256": "a477a0dc61e82129b177d0fa15bd9a6fd205fe0d58219e1174accc2ef75ea7eb",
      "role": "reproducer"
     },
     {
@@ -15358,7 +16737,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "7fc6d99e8f18083777044d5dc1f0465767da3f6a8e70b1c0ece218ee9c092bd4",
+     "output_sha256": "87d53044eb5b1aadbb5bc8a022f37227636406106b27a55b8fe69e309a2e1c13",
      "role": "control"
     }
    ],
@@ -15401,7 +16780,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "f676be37ce7cd01fb6814fcfae6d4556808220c25b4b54fb52a143ae4560efdf",
+     "output_sha256": "8c69cb1bc80bac8ba64ffc74d079231943a8b2ba424fd0d216f26d0d7cf7bb8e",
      "role": "reproducer"
     },
     {
@@ -15410,7 +16789,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "3f5adc02a4b7538f143beedb61eb084f1334fc1ca14fbe7159c1d5b8d4e66299",
+     "output_sha256": "32f7fa5d4fc1e7dea9b49e0117502a1e098ae2bd4738960fe8897e618d36b4f8",
      "role": "control"
     }
    ],
@@ -15453,7 +16832,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "039ff1b56d51e85ac1de8848745f39be4661e76170eae214efedc6159d1ae936",
+     "output_sha256": "541bdfb7ae1dec63237013cc54ca8545ea8884f8b552575205551e27ad6aae1d",
      "role": "control"
     }
    ],
@@ -15496,7 +16875,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "37bb11ac33e6003c50e271d046ddb161fad986e40b3854a129e0dacc5114dfb6",
+     "output_sha256": "a6148d66b4ff668bc8deecd62aa219b59db5abd1afb157b524022e8d830dc7ab",
      "role": "reproducer"
     },
     {
@@ -15548,7 +16927,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "4d52f816cc738423363e60c0f9d99b464d1207bb73a89931fde9e9094c9c132a",
+     "output_sha256": "b189e1a75248e412c52a822deb0d74cf90bf8e4359be4e520ef622b16acba82a",
      "role": "reproducer"
     },
     {
@@ -15557,7 +16936,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "864aedf106ced5dc49a47624ddfabc957a20e92c0bdeb22ed9ecf86dee0f5659",
+     "output_sha256": "7dfba4e899138ee166f8036c4f2a24db5dda9da9cca87986faab684df41b287d",
      "role": "control"
     }
    ],
@@ -15596,7 +16975,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "12827173ac387a05c22bb127150dd487370c97ade56f94dc0130b3c8275e292e",
+     "output_sha256": "c003dd2e19e3081ba4893207ae3ec0eb0751f437169e481b49ab1e9c541f993d",
      "role": "reproducer"
     },
     {
@@ -15606,7 +16985,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "226f7fd60e344f74787bf917a9e6f8899f1a9cb31e6ffde0138cc935bdee5e9d",
+     "output_sha256": "001b1546451b4f4f927aeb25b615bf13a36125625be91ebcfae55bd390dc0662",
      "role": "control"
     }
    ],
@@ -15649,7 +17028,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "be1b5ada4272b262175de1641911757b93408e39ccc0689abb6c4a3a409037e6",
+     "output_sha256": "ea65e25cfdf4634a825b9b8da5ea9f5e496cf529fda9e0f079d52a34ed09ef9b",
      "role": "reproducer"
     },
     {
@@ -15859,7 +17238,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "4e6056f0e0e6dd2f0e7cfe98a4b9e1c10e222c8bb428276b563b57744d2fa4c7",
+     "output_sha256": "24483a34dcd196d4372155767eca9e71cff14a524ba23088cdc3956135e9626a",
      "role": "reproducer"
     },
     {
@@ -15868,7 +17247,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "157b3c651ae8cce435d4778726821363ca21b5ea91b10ab3d3069554486e82bc",
+     "output_sha256": "50e6ce03a64936afafb90dffd8433e868e956c9d5a36941d91957db5bab9ef59",
      "role": "control"
     }
    ],
@@ -15911,7 +17290,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "91e27eaafa00742dda522a4965ae4b53aedf502209707f3e23d75aa6738b08a1",
+     "output_sha256": "0befecfd0667042d525fbe08de64794f8abc5117a62932064689de50ff2821dd",
      "role": "reproducer"
     },
     {
@@ -15920,7 +17299,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "3c64fad915549aff5d6635f2f8e024b59fb8a25960869defa827f6563609cd69",
+     "output_sha256": "926d003b737c3fe48069779ce78aebb7f65979f72db2fa350858da5d960e30c3",
      "role": "control"
     }
    ],
@@ -16128,6 +17507,62 @@
    ],
    "shown_by": null,
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-18-gauges-bug_gauges_pointer_narrow_cast": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_ptr_narrow.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "d239916a4e80301ef29b4a44b5ac0021f7b307eda80f17e52608b7b68e11a0f5",
+   "issue": 18,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "gauges-verified:bug_gauges_pointer_narrow_cast"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "77fd6fdda8dfc16f3f966c5d7299def6e27d4c895c8f8c37995cd908ebf0b087",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "7a8182258ff3e8f3535d68e4d77390554903f28c51dc539aaecaed8d96afcc5e",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
   "row-182-eacsl-bug_float_literal_trunc": {
    "answered": true,
@@ -16470,6 +17905,54 @@
    "shown_by": null,
    "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none; a generated case has no monitor-accepts"
   },
+  "row-19-gauges-bug_gauges_absolute_pointer_wrap": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-witness",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "d239916a4e80301ef29b4a44b5ac0021f7b307eda80f17e52608b7b68e11a0f5",
+   "issue": 19,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-warn-unsigned-overflow"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "gauges-verified:bug_gauges_absolute_pointer_wrap"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "ad90d1d3cd959b5108754ab046009a78532e8d2f1e246dff958ab0afe01c82e8",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "3ccf3303f266bf2019e1d6e599946154c3a46cf46c2cdb777d96e2095efb739f",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
   "row-191-eacsl-bug_exists_conjunct_dropped": {
    "answered": true,
    "calibrates": "191-exists",
@@ -16654,7 +18137,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "b646f5f1846ccd01d8e28d2b7a637266d9da734f2cde5670d84423862815c332",
+     "output_sha256": "99041c46421bf73786c30513aad8506f611117f0650121cc669486776db081f0",
      "role": "control"
     }
    ],
@@ -17783,6 +19266,173 @@
    "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
+  "row-21-equality-live_addr_field_stale": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_2_addr_field.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "bd37262baacd1ce2c83f15caffc058eacbc29c3d77e9441c010132b01ec83c02",
+   "issue": 21,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "equality-verified:live_addr_field_stale"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "855a58cadde9c08598f3bf0ad3c56ebf0a3332325b63e8ebd077fbe28aa552eb",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "1f5d93af0010c7d3f10dd433e47f52a9bd296e8a6708682275444fbb8224f421",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-21-equality-live_addr_index_stale": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_1_addr_index.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "bd37262baacd1ce2c83f15caffc058eacbc29c3d77e9441c010132b01ec83c02",
+   "issue": 21,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "equality-verified:live_addr_index_stale"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "029042a50f26f6d224b7b1626c5f86e79917a63e60e972b52435e7d23660f862",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "31718edd8a695880d4f5bb53d8f1af1f8815feb97779575b92bbcfa1882a011c",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-21-equality-live_startof_stale": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_3_startof.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "bd37262baacd1ce2c83f15caffc058eacbc29c3d77e9441c010132b01ec83c02",
+   "issue": 21,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "equality-verified:live_startof_stale"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "72034bb27f2411ff12f5d5abb6f1628902149effc9d850d46b58c1d2d4d8cef9",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "c60a9c819f6aaff33e976cf13833d037f2a147364d263060ed44c7628c4dbe33",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
   "row-210-cil-bug_constfold_logical_unnormalized": {
    "answered": true,
    "calibrates": "210-logic",
@@ -17871,7 +19521,7 @@
    },
    "generated": true,
    "impact": "soundness",
-   "inputs_sha256": "25ff5a0c2a19105c1d103b55f1153da75de8d88cc57fe51bc1b44c5163d92309",
+   "inputs_sha256": "7c83fe066391923dd1cb7bbfd3e6ac804d77c864f5792c2f94968191d048a292",
    "issue": 212,
    "met": true,
    "not_iso_c": [],
@@ -17889,7 +19539,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "d6d8f9ab5074dc5d173f38c5f9c4f9cb81537f22b04ceadf15000a6e94f046b9",
+     "output_sha256": "86eeb3380fdb62448b4887590a3d15bcfd90468317be0d4d0e39330d5a8534b3",
      "role": "reproducer"
     },
     {
@@ -17899,7 +19549,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "65b4cebb000818f62340d737795e49f423c68f1807db9f81cd978956302030eb",
+     "output_sha256": "d8eb43b35b7475f8544d94b7478d6446787d23872072219077c8ce6f2fc8bda3",
      "role": "control"
     }
    ],
@@ -17924,7 +19574,7 @@
    },
    "generated": true,
    "impact": null,
-   "inputs_sha256": "25ff5a0c2a19105c1d103b55f1153da75de8d88cc57fe51bc1b44c5163d92309",
+   "inputs_sha256": "7c83fe066391923dd1cb7bbfd3e6ac804d77c864f5792c2f94968191d048a292",
    "issue": 213,
    "met": false,
    "not_iso_c": [],
@@ -17980,7 +19630,7 @@
    },
    "generated": true,
    "impact": "soundness",
-   "inputs_sha256": "25ff5a0c2a19105c1d103b55f1153da75de8d88cc57fe51bc1b44c5163d92309",
+   "inputs_sha256": "7c83fe066391923dd1cb7bbfd3e6ac804d77c864f5792c2f94968191d048a292",
    "issue": 214,
    "met": true,
    "not_iso_c": [],
@@ -17997,7 +19647,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "4d63970f4aa56cc9a39144d19c606b98dda3619cd24a53cce907e015a820572d",
+     "output_sha256": "c36f16e5fd27cd3c41ac4a7fa9a361cd1cd6cbb28a5f722fcc5c94489383bf55",
      "role": "reproducer"
     },
     {
@@ -18007,7 +19657,64 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "71d1e4aeb5ead900cd587f1029e922cf6bb13eeb18f2d74ab99d86df21142641",
+     "output_sha256": "2c51d922e5e27ec23497f4ce5050c370a4db7b09a166ec55d8ee98fe4cd54251",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-215-kernel-spec-bug_false_reachable_dead": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "cli/bug_false_reachable_dead_cli.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "7c83fe066391923dd1cb7bbfd3e6ac804d77c864f5792c2f94968191d048a292",
+   "issue": 215,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-wp-status-all"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "kernel-spec-verified:bug_false_reachable_dead"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "eb3e210f2cb2f24614e6e8652ff7b9c68ab15bf4b5bc931955774ce040b9448a",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "1fc225bc3f27c04bd24f87baf048f412f4fcb30842cf7a5cb8be73256f7471d4",
      "role": "control"
     }
    ],
@@ -18253,7 +19960,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "a9ba75ab5ca3b64d59d093ce5e0774e577b62a90ae21ed49b3a7ba583754e7b1",
+     "output_sha256": "c3dad0c2a93d0fd7881c6503f8171e8afa9920dd7064837749b0ba8c7f12ce84",
      "role": "control"
     },
     {
@@ -18267,6 +19974,62 @@
    ],
    "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (2 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-22-equality-live_rec_unscope_modified_zone": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_4_rec_unscope.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "bd37262baacd1ce2c83f15caffc058eacbc29c3d77e9441c010132b01ec83c02",
+   "issue": 22,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-eva-unroll-recursive-calls"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "equality-verified:live_rec_unscope_modified_zone"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "676ff7d1d98e1a771e7a549c80618a8fed3bec76fe0ecf7974ba77b7ca35da4e",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "5590774d822cb05bf7c8701778289fbd67f0384b51727fdb971056e3a8534e6f",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
   "row-220-wp-vc-bug_indirect_call_dead_exit": {
    "answered": true,
@@ -18310,7 +20073,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "9619b1a585c528d066a1593629126cbbf1bfa5b5b4ce183fa1cb50d42f014dc4",
+     "output_sha256": "b1a3092ece3429707c906b05465abf1efe3b904a783963cde1d9d31cadace54f",
      "role": "control"
     }
    ],
@@ -18367,7 +20130,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "25ff5a0c2a19105c1d103b55f1153da75de8d88cc57fe51bc1b44c5163d92309",
+   "inputs_sha256": "7c83fe066391923dd1cb7bbfd3e6ac804d77c864f5792c2f94968191d048a292",
    "issue": 222,
    "met": false,
    "not_iso_c": [],
@@ -18415,7 +20178,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "25ff5a0c2a19105c1d103b55f1153da75de8d88cc57fe51bc1b44c5163d92309",
+   "inputs_sha256": "7c83fe066391923dd1cb7bbfd3e6ac804d77c864f5792c2f94968191d048a292",
    "issue": 223,
    "met": false,
    "not_iso_c": [],
@@ -18471,7 +20234,7 @@
    },
    "generated": true,
    "impact": "soundness",
-   "inputs_sha256": "25ff5a0c2a19105c1d103b55f1153da75de8d88cc57fe51bc1b44c5163d92309",
+   "inputs_sha256": "7c83fe066391923dd1cb7bbfd3e6ac804d77c864f5792c2f94968191d048a292",
    "issue": 224,
    "met": true,
    "not_iso_c": [],
@@ -18529,7 +20292,7 @@
    },
    "generated": true,
    "impact": "soundness",
-   "inputs_sha256": "25ff5a0c2a19105c1d103b55f1153da75de8d88cc57fe51bc1b44c5163d92309",
+   "inputs_sha256": "7c83fe066391923dd1cb7bbfd3e6ac804d77c864f5792c2f94968191d048a292",
    "issue": 225,
    "met": true,
    "not_iso_c": [],
@@ -18596,7 +20359,7 @@
    },
    "generated": true,
    "impact": "soundness",
-   "inputs_sha256": "25ff5a0c2a19105c1d103b55f1153da75de8d88cc57fe51bc1b44c5163d92309",
+   "inputs_sha256": "7c83fe066391923dd1cb7bbfd3e6ac804d77c864f5792c2f94968191d048a292",
    "issue": 226,
    "met": true,
    "not_iso_c": [],
@@ -18673,7 +20436,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "bcc6372e49b491dd59e1b5e940d8a85365e5a1247b0b7fa75782e7276f22400f",
+     "output_sha256": "baca5f15d7f2f7fd33a1251d4c4580d48813767c800da3caefc740938e28f3fb",
      "role": "reproducer"
     },
     {
@@ -18681,7 +20444,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "14712b24fe40e2868d0c1431b4655b2cd30fe71fabac6fd1d949274c9a12b819",
+     "output_sha256": "d083e28ffb7e2ba905be499b69e73102c63ce70cd3016244fbcb18bb3903227e",
      "role": "control"
     }
    ],
@@ -18723,7 +20486,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "84eee91837fcdde8fa36c8cb8383ce396dfc85e96c083c34b22e79024db665ab",
+     "output_sha256": "90e6fa4b1a74ab1fae399f12cf06255eacc35ac5ec43f27b0a6d48c4485d162e",
      "role": "control"
     }
    ],
@@ -18766,7 +20529,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "83d0b04831937ecb4c4b5ef1fe0790e336026a876196b8fdb375d6f56e580277",
+     "output_sha256": "7c1ae2b4c7fff9280d519c8cc5d9f5e04cac16cdd91613fd26b229e3e82041e7",
      "role": "reproducer"
     },
     {
@@ -18775,7 +20538,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "71fdf5a89271e329135bb6325cc37f19480ea4d5fdffbdfa3be781248742b1a8",
+     "output_sha256": "38796babc8739ed99d93c3cc34b6f9d527799d59da70c9c0f77eaf1040827e4f",
      "role": "reproducer"
     },
     {
@@ -18784,7 +20547,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "aedc225be91aa4658ac1203c6b4699bab0095a06ef7ac3315801127a4232cf94",
+     "output_sha256": "52e13bbd6797a09c64278c0e982a7a68d23c0b7ef6494c5881026c224b6f154c",
      "role": "reproducer"
     },
     {
@@ -18800,7 +20563,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "182848c166a1e44d603b253e242f98d7aae6674efabef5b21616ba33afa80f27",
+     "output_sha256": "1dacf222654f07914ae60c1340856d2ef769c34f24fe5ffbd9563b87f6252b87",
      "role": "control"
     }
    ],
@@ -18853,7 +20616,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "fc762870b4c4d8b546b66902cc8367baad6bcaf26d68b9b9e41ad578ccf72e9f",
+     "output_sha256": "d64e05dd25fdfb8a077ac1a9ea39df592077dc164d79565a0d004afc3b78f9f2",
      "role": "reproducer"
     },
     {
@@ -19042,7 +20805,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "ba848ae4b7f9d55430fc60d8d12c063610cb8183e64fbfc7016f6aa1cac031f3",
+     "output_sha256": "51f99600fb14fcef20f3c289e6a9eb276086b86138f83aee71c520bae24126e6",
      "role": "reproducer"
     },
     {
@@ -19050,7 +20813,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "1d983b58024a2939ba8aa5e3b4973a777cc40a25c4a4a9f558c7bc7786da9269",
+     "output_sha256": "a4c30c6ecb74329fbddf4ae6e574ab22a759f88a8d4a48c5b8388622e5d95382",
      "role": "control"
     }
    ],
@@ -19911,7 +21674,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "a1903691a68ccaf6de4ab89a34c9c803b997358537522c47dc1b2fb05632798b",
+     "output_sha256": "5aaad34aae75e9bf465e1012cbfa581976d3458bad95d40dd49892120cc7ebe3",
      "role": "reproducer"
     },
     {
@@ -20070,7 +21833,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "19775773edd5c6dfc7ca1e2833a3290bd8127fea5d6257b37321cbc6eacc3747",
+     "output_sha256": "d8b176bc1a3323c0594d74f651ce2fe0e9d02a156047654e9595c175a0266a49",
      "role": "control"
     }
    ],
@@ -21672,7 +23435,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "84aa4a7deba28dcaa24ba288f34e02e1ebc31b136daa6407bb87f01852334019",
+     "output_sha256": "eed02713b6b8719475f125ecf78beedbcc86b6bdf028535dfd18f4feed3e5daf",
      "role": "reproducer"
     },
     {
@@ -21681,7 +23444,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "36c29ad05f009c27a03b61a5379d01c974e123907607b6dd428bfaf41d37a728",
+     "output_sha256": "31b49ab2fe2af1d4144ee7d920a22b9b0d989d21ad329c94d25825cee7ddc861",
      "role": "reproducer"
     },
     {
@@ -21690,7 +23453,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "ff5cf4900b2cd3d68336186f0424aa47bf86d4327fcdd485d88597257ac5713c",
+     "output_sha256": "58cfc067bec264c5b0142aab7a43e171394b45281e11867a3272f74f8bcdf1ed",
      "role": "control"
     },
     {
@@ -21699,7 +23462,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "059796d886580eeda3f8672d5e8f039edb0743b639b9ab721bd950dff7ff7284",
+     "output_sha256": "a7117c4da97f097d11bb2c1b3cb5a0a8327df63a13431dc1d11ce3912af7f167",
      "role": "control"
     }
    ],
@@ -21752,7 +23515,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "7ec6786e2c4ee119471ac68648ece96979adf68395cf2c11d63c1596165dea5d",
+     "output_sha256": "f903924094f10f53390d674db9c20e523fae5e1aa474c878110ef45da452a985",
      "role": "control"
     }
    ],
@@ -21806,7 +23569,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "93f4b66b3970f530529a21939798ad172dde1878ed94e63e238bc5099a4e4b99",
+     "output_sha256": "6ba7911965950f46e08e43b81db7d16f3d297e5f42056b2c33ec46281d650183",
      "role": "control"
     }
    ],
@@ -21859,7 +23622,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "f951a39f2b8c2d94c188b3accfbb21bb11f0eceb43c78f1f1484f8451c10ec2f",
+     "output_sha256": "8fd39b77a589d3615a173bb7978ca6daa132b500a5ab6786c0f393cdb142a223",
      "role": "control"
     }
    ],
@@ -21912,7 +23675,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "49ed0478b46b77fc99e521350fb157800c98aa8b79e6f7ce3c6e8f7cbd983472",
+     "output_sha256": "ddb872c507db7f09bbbf52b40eb8a09ddea42aba78767a676f12d2f0a69f2171",
      "role": "control"
     }
    ],
@@ -22087,7 +23850,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "4311897c0dd842da975c4b84fea5949e73dc7bd93db5eb139b9af62c2ee27af4",
+     "output_sha256": "2b5650de0d9559685e17819f8b2084995a9d7934306b9f6f23ea2e5cb91d9285",
      "role": "control"
     }
    ],
@@ -22158,7 +23921,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "745204ca5211895eeaf86aa6d2c49761aba9691077ed4cbc5f7a93f3222216df",
+     "output_sha256": "e8dc75ed848360cc7ca7098ab2e7b841dae2f96f084946edbe939442d47e043f",
      "role": "control"
     },
     {
@@ -22176,7 +23939,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "253aac09b90c0fc5cbe80c103e87cbc5cbb37d1e2e56b70197a23142f1705654",
+     "output_sha256": "209d4cdaba49805e52c01799fa9032034de280e85c9dd1ddacf28b35523506d4",
      "role": "control"
     }
    ],
@@ -22851,7 +24614,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "c64e1ea95db490098c92e595e5cc8cb0afb2d778f5c8522fcab93f85dcbef474",
+     "output_sha256": "0efbb25404275eab971977557972b2a206af90df10c1ea0510af0c4e2b4793dc",
      "role": "reproducer"
     },
     {
@@ -22859,7 +24622,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "c64e1ea95db490098c92e595e5cc8cb0afb2d778f5c8522fcab93f85dcbef474",
+     "output_sha256": "222511c6aee99adbc8ad1c9334bba9e143bbe1126f878018d8acb93c53486943",
      "role": "reproducer"
     },
     {
@@ -22867,7 +24630,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "dd59ffdc2cdd613e61ac513e98de7aab79f7a08fda1049c19895a8bf70662e99",
+     "output_sha256": "4587f840d1e40a8e195b5ea1af5086edb8cbc331bc150bf04657e0bf5abb043b",
      "role": "reproducer"
     },
     {
@@ -22875,7 +24638,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "bfa32b2423453cc5a1eb33fd7a2eb155469aafaf02c1a204f05cfb5c918f2eb3",
+     "output_sha256": "af2ab0279e4ec1e485f7fecbc60b917880562dcca74c3f229460dd05527eaa8d",
      "role": "reproducer"
     },
     {
@@ -22883,7 +24646,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "08e7427ef01fcb375ccd6e62d5bef0584022c909226595ad3af86bb7416555b9",
+     "output_sha256": "e80265c9b614735211d544e526b1bf9a8d55dca9eeeb17462c54363cf1d0d89b",
      "role": "control"
     },
     {
@@ -22891,7 +24654,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "dab94f15bd09c23ab0b1206f5246a1a0b9e45ede4c34b0a6cec86dc638eea821",
+     "output_sha256": "e02d17878b4abd43a9ae7015ee79f4072ab885571dfe0e1c6097e4d4a1e1f239",
      "role": "control"
     }
    ],
@@ -22956,6 +24719,62 @@
    "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
+  "row-30-multidim-bug_multidim_oracle_addrof_crash": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {
+    "oracle_addrof_crash.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "dfb3cf2d0d4a48a8ed210f5cf89c4616595b500f74fe844c47931bb6dbad6b8c",
+   "issue": 30,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-eva-no-show-progress"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "multidim-verified:bug_multidim_oracle_addrof_crash"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 4,
+     "output_sha256": "4d91a16abdf0f4c1610e93ec2c4023f178a2ee2636e667860dc4cdb9989b84f7",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "02031599a066661c768c1ff9a52f4a3f4a9c7e0ac18bb9fda1d17021fa763d29",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
   "row-30-multidim-glue-bug_multidim_linearity_addrof": {
    "answered": true,
    "control_kind": "stage-control",
@@ -23011,6 +24830,51 @@
    "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
+  "row-30-multidim-glue-bug_multidim_oracle_addrof_crash": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "2c90d3cab40c56fa7e00f056c2914e27bd1da7487ec754b5601d056eae9fd0dd",
+   "issue": 30,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "multidim-glue-verified:bug_multidim_oracle_addrof_crash"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 4,
+     "output_sha256": "fe6d490ebddc927e3a5ccadcfc07723a25a76bbda0acd3c39699a656c68f6b8a",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "d2d16e63bf1b2b7da1866c7acda498ea30883c8730d4f529935135427d9afc2d",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
   "row-300-wp-backend-bug_tac_split_forall_if": {
    "answered": true,
    "control_kind": "stage-control",
@@ -23038,7 +24902,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "22c7161e690475e2a8ed10a61c3ddbf8c50d9884831b654f9354430ab7654013",
+     "output_sha256": "e0a427fd64a1b4d07db5e6a6668328b2aefe3a70472e978c1a1b57a0a062c156",
      "role": "reproducer"
     },
     {
@@ -23056,7 +24920,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "a969c7f2c76adbe7edc9db54ffef39384269f0a83adfd3e46629f6457abccc7f",
+     "output_sha256": "17f9306c6560c7291460403f16bf9b7f7bb3738ff9b780d7ceebc7ece78df4e4",
      "role": "control"
     },
     {
@@ -23064,7 +24928,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "e289978f2f796662d9256b5580d06e66460555443dfcd88fb025f55b6addeef3",
+     "output_sha256": "d55a187b9b1e4c7da9d12a98b3d4058be928dfb19a91b508d798fe2d399eddc7",
      "role": "control"
     }
    ],
@@ -23105,7 +24969,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "b1d89aeef41beba58c186da93e9997c7901edfe3081ae19d07d9eb40d78c0e08",
+     "output_sha256": "3a5cb8fb9365d309981f17717a0025e552b08c80a635a0ac88254d8a8904acf9",
      "role": "reproducer"
     },
     {
@@ -23121,7 +24985,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "4d15218bcceb9d619486c81bc5ea6d5c23d348291ff6c2984a2eb984f2b7629e",
+     "output_sha256": "7586cb6ad5c1e6e7ab2f4fe23414ac014543b86046f494238f81f96ed9de42e3",
      "role": "control"
     }
    ],
@@ -23154,7 +25018,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "1473e1cd5925a0eba29bdb34be68fcbc9bdd2ec6063d2c23cc5c513a2974820c",
+     "output_sha256": "4f78adb38ea8f0047407226abfc64d4cc26e6225e772936adfd9242c08f3f96d",
      "role": "reproducer"
     },
     {
@@ -23163,7 +25027,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "76193fe1d367030489715318d12d2a050f272b2ef407190ff453bd23c961dbcc",
+     "output_sha256": "d51c781a9f74ee40ae53055652fd12229be025e9b483dca08cb131e9f8282f47",
      "role": "control"
     }
    ],
@@ -23206,7 +25070,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "3e848bbbb230b952bd0e49a3f7dec09a376f43d08bff3d4fc7aa2d9b485e75e5",
+     "output_sha256": "66cc11fd1427154e09205d0b7669a1480437c7dc8e6f163c4f5162eefc8bdb0e",
      "role": "control"
     }
    ],
@@ -23249,7 +25113,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "0c05bd5b00cd811016f5c250a167e06deeaa0195ccf6c1bcfc6389b48269204b",
+     "output_sha256": "d557bedfb9e09768099ba4be3f8e5a9a9fddebe069c8f73b19d2493d62e87b62",
      "role": "control"
     }
    ],
@@ -23301,7 +25165,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "d902d32f1f14e20b9315b3594b00f400c8dc1100efb711b81cc30c54d5a8bdca",
+     "output_sha256": "ce63f6fee3a55fc734966fa52fb4075fecac6f1bfde34fa765f8a1236a75508f",
      "role": "control"
     }
    ],
@@ -23403,7 +25267,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "082627cefae2e99312c798a4a0c2f5682195f1341de32deef163e4812ff7360f",
+     "output_sha256": "678e538d9dfc932977b082bbd0f7103557e40fe8faf5ffc609b3a0979405ff79",
      "role": "control"
     }
    ],
@@ -24142,6 +26006,72 @@
    "shown_by": null,
    "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True, same file with other defines differs False), not ISO C ['bug_fps09.c', 'ctl_fps09.c']"
   },
+  "row-32-memexec-live_oct_rec_finalize": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_oct_rec_finalize.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "1c2b38856530f91b81ffacece129042d9eacdfa1a809532746a4f1dec7162021",
+   "issue": 32,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-eva-unroll-recursive-calls"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "memexec-verified:live_oct_rec_finalize"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "08b0d07cb53276f34c05e01ce175f6f0a5cb594ba67cd69fd56482844817f5b7",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "c51d36c70c7b4af349cfbb0ae1916a45af6f25f854ed4629bca75a149c2ba614",
+     "role": "control"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "c51d36c70c7b4af349cfbb0ae1916a45af6f25f854ed4629bca75a149c2ba614",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
   "row-322-from-pdg-slicing-FPS-12": {
    "answered": true,
    "control_kind": "stage-control",
@@ -24546,6 +26476,60 @@
    ],
    "shown_by": null,
    "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C ['bug_fps19.c', 'bug_fps19_asm.c', 'ctl_fps19.c']"
+  },
+  "row-33-memexec-live_taint_rec_unscope": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {
+    "repro_taint_rec_unscope.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "1c2b38856530f91b81ffacece129042d9eacdfa1a809532746a4f1dec7162021",
+   "issue": 33,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-eva-unroll-recursive-calls"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "memexec-verified:live_taint_rec_unscope"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "46edfe8c11e085c3125d97a069c455caa9a61e8e1a1cc543e0637f4c1115a8e2",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "217bcc2ba3ace36f9e7f0e9a9c311c51604c4ecbb24ecc6c8be3dc16ed1f2e22",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
   "row-33-taint-bug_taint_recursive_unscope_drops_caller_taint": {
    "answered": true,
@@ -25120,7 +27104,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "e4fb3c232a97fc27bb91b2313e62036ef002c260e634e349df7056b98b598563",
+     "output_sha256": "cbddd0836137acf16eb8d922e2e9b0653552f8472721074e881276ac2f6013ea",
      "role": "reproducer"
     },
     {
@@ -25315,7 +27299,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "53998e676e5f84fe0bdc55bd20f58e7ec37ee9a0be6ed5f8ba994e9e26f8f160",
+     "output_sha256": "41a23f7d29bfada420c8013c77e1c08ae25d265f4c14cceb9607bb0250f481da",
      "role": "control"
     },
     {
@@ -25330,6 +27314,62 @@
    ],
    "shown_by": null,
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C ['bug_logic_lexer_check_merge_stack_merge.c', 'ctl_logic_lexer_check_merge_stack_merge.c']"
+  },
+  "row-34-memexec-live_taint_memexec_acsl": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {
+    "repro_taint_memexec_acsl.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "1c2b38856530f91b81ffacece129042d9eacdfa1a809532746a4f1dec7162021",
+   "issue": 34,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "memexec-verified:live_taint_memexec_acsl"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "600b8eb6876e7bce240ba6f131a18dd7fdf3b591a59f9a7311a82571f04cef72",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "3246f7bddeb6ea31bbdc56332d20d09cc236264a94063523957674c65c8a2e12",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
   "row-34-taint-bug_taint_memexec_acsl_taint_dropped": {
    "answered": true,
@@ -26021,7 +28061,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "58747c9ee429ac69b857b8d167055a7f9b02badbf04edb55f14acee91bcc9957",
+     "output_sha256": "093fcf727516f424832298431bdfbb89ceb0c846625fbf71877b3b5f56fda8fe",
      "role": "reproducer"
     },
     {
@@ -26030,7 +28070,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "25243c4b76e16f0b7a8d37747c4fcc726b02fa911297862a7041b25b6a7b022a",
+     "output_sha256": "83b3073e414c319461eb33464373b14b168a5ae29158d773387f053b801a8214",
      "role": "control"
     }
    ],
@@ -26075,7 +28115,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "defaf42a550e53619bd9658bac76b5f9a9efb867d2724b6b0ac6cd2555decee9",
+     "output_sha256": "b89cfb885a207e88c5c6c5dfcf000b02c5d38a1665ec723a0d51b9a7fceaa1e0",
      "role": "reproducer"
     },
     {
@@ -26130,7 +28170,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "09e66b018b143d10c260f5aa612f9130508dad0778b2652aab1f0050456c5002",
+     "output_sha256": "cd97676e4dd8e9d2667d2322a9dea2441a87ceecf71bc5543d1d8933447135cf",
      "role": "reproducer"
     },
     {
@@ -26139,7 +28179,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "e76b7aacf35a8f963bec92bb69c30072aa8f13e7ed7eb1e98225050df902735a",
+     "output_sha256": "e9983a362efdc9b3a98a70012daa2067037d032228ffe3c2697bb7c401c2a062",
      "role": "control"
     }
    ],
@@ -26239,7 +28279,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "d54233f8505b902791f46154b3b83264868c9667e6dff49842fb7bf45daea46b",
+     "output_sha256": "e6fb7992b78d2de8a3cc41221ec14263d9d667b9242900f40d28723f245d9eac",
      "role": "control"
     }
    ],
@@ -27332,7 +29372,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "f5e0f47332c185959d0e53b6fd65574fd8846640a7d088d1e206020c34415c68",
+     "output_sha256": "67657f71ee08de470fc90e3c55daa266c571edbe86a3ce6be94b5952f36e8074",
      "role": "control"
     }
    ],
@@ -27373,7 +29413,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "2cc7d2b0a9e2232917c9e38bee3917c7fcab1711aea50a0cab0e920605d55995",
+     "output_sha256": "cf7a269ffe3ea7991ec0a589f2ca71c0b2fc209148e2f0422f26f248108f03ef",
      "role": "reproducer"
     },
     {
@@ -27381,7 +29421,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "611db1ffb6f3f770b96920165dd98a2dd1cd35779e30a6a6ef8e1224a83ace6b",
+     "output_sha256": "d2c49fc235609ecf23aaa63d527f3fd88dc07779fb2338f40e19694d7bf2d04d",
      "role": "control"
     }
    ],
@@ -27620,7 +29660,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "70611926619f4e860c57d2169bbfcec584d19e42bbb3491bfc8ddc876c1238da",
+     "output_sha256": "d3468aa8264d99039adaf24415a9ea244f82662921955567fddccf0414d8e598",
      "role": "reproducer"
     },
     {
@@ -27628,7 +29668,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "f6ce0718ea9edc5a72286187f92b38fe7d7aed547b4442c524e8b7ffa8a2efad",
+     "output_sha256": "d830ad3983e69a5e0216d8eb633ca27f7bbab28e0ebda748e73f2662ab1aaec5",
      "role": "control"
     }
    ],
@@ -27718,7 +29758,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "3611c55a219b4b1bc8b77eba895a87b77a6a514c837ecc444a6d4a85f695fc61",
+     "output_sha256": "7365101ea9f32a926bf1c8fa9bf143954b8fd92c488d6d7f7fd5cf9f2158de62",
      "role": "reproducer"
     },
     {
@@ -27726,7 +29766,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "1a6f1adee5c4085b3a5456ece9c15f66077a9640d86144095da62bf01e5fdc7c",
+     "output_sha256": "f76fa17c5040fb647e1631cac1b9131b707e5c0345e10ae21fcdb13bf042a00d",
      "role": "control"
     }
    ],
@@ -28126,7 +30166,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "2b9b781c65dc386bf2e897a7ebed0180bfcaf8b78373df7eef439c97fed505d0",
+     "output_sha256": "d03d2791b303dc9575dd9aeb5cfb21d3b1fce95230347bf98e9a30fdd76e11bc",
      "role": "reproducer"
     },
     {
@@ -28134,7 +30174,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "6a166937b8f9c607d8fbf2412e4c8a4e90a71b96b9ac1ec49f336e07bd8557f1",
+     "output_sha256": "9228572dfdfc599bb8bd4ceba1a06642b9546eae1cb8e82be97910f701c0e00e",
      "role": "control"
     }
    ],
@@ -28224,7 +30264,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "e68474b55d8e449f1af1a2579005d3331852c810440d4d643790fcd84d9c97cb",
+     "output_sha256": "fa30b2784ef33c664d77e665bb3124fd6ba7bfbcd47578d939d1707170ec96eb",
      "role": "reproducer"
     },
     {
@@ -28232,7 +30272,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "b2ed5fef923595cbdf6cc95cbd00b0a6a2a1e1699b4744f9ecb30ff63cd33619",
+     "output_sha256": "ed792964e3020ebbcc9f4b7aa07a6499ad24a9869545537a2a2ef55440ea4f70",
      "role": "control"
     }
    ],
@@ -28282,6 +30322,64 @@
      ],
      "exit_code": 0,
      "output_sha256": "93e61cab32ba404aafe19e8a362ec9767041c71a842d4f03c973a5a7da9eadc8",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-4-fval-bug_fval_backward_cast": {
+   "answered": true,
+   "calibrates": "4-backcast",
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "exec_fval01_backward_cast.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "e7e73da5744d2f214e5693c258f095950b52b4e364795ae1f3c9dd3a19a9abb6",
+   "issue": 4,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-warn-special-float"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "fval-verified:bug_fval_backward_cast"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "9e866213e7c2e0ac79713af9d3dea00bc41e3ff18aafafdca8a006df60e4d85b",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "49440051bd102b70a3a3854b3ce5a5b415b125f4686ef03a365ce5cdeeb28b02",
      "role": "control"
     }
    ],
@@ -28788,6 +30886,62 @@
    "shown_by": null,
    "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (1 not of a control, all clean and met True), not ISO C none; a generated case has no printer-diff"
   },
+  "row-41-bitwise-offsm-offsm_shift_cast_no_strengthen": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_shift_strengthen.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "67938e0491a3f22c066fa41a8bfd385d70a3bb9e8b838181705f4f35db9d4f68",
+   "issue": 41,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-machdep",
+    "-warn-special-float"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "bitwise-offsm-verified:offsm_shift_cast_no_strengthen"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "d9cb8e5e7ff2c0f2558683d4c5cc0d6908cc9bcb9a07a4a158c60b6e3104ee95",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "a45615117034be1af165171ea95214e1afabf1447cd9d68d87cf3002156fd1b2",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
   "row-410-kernel-stdlib-aux-KSA_VAR_01": {
    "answered": true,
    "control_kind": "stage-control",
@@ -29076,7 +31230,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "4cd86092c99f8313eb9b589f2d662bcf795a0b29b070f1de507e8133c6f78cfd",
+     "output_sha256": "2f3eefdda70d63df5444015806840ea0000ed4f74fc068118ab091fe5fcb5444",
      "role": "reproducer"
     },
     {
@@ -29084,12 +31238,63 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "906d1521622a15d7329244f8099e405dfd1e249a59f4d8c65fe9a1eb5f4f4ccd",
+     "output_sha256": "e648e992d3499a051d01f46e640ddc0abc9ae0798b10aa66ec5bf3211be61ed8",
      "role": "control"
     }
    ],
    "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-42-subdivided-eval-bug_subdiv_volatile_lvalue_unsound": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-witness",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "7284850a0ad7ec1fc04a53686d07e6b656186f136b70e0c523da292639040279",
+   "issue": 42,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-subdivide-non-linear",
+    "-main"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "subdivided-eval-verified:bug_subdiv_volatile_lvalue_unsound"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "7ff134ed0558f5b041fc292134984616464e40a1035d27df1eb360e0a9f89804",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "1ae169740b4fc8fdaf8e3c0fbd49e096871d442921e32279e3d8b638ee27b116",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
   },
   "row-422-wp-gap-bug_caveat_nullable_missing_sep": {
    "answered": true,
@@ -29225,7 +31430,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "8f20cd0050abd8fcc40b3fac8904a5653a9eed0e03685d551e47bc5cefec02b2",
+     "output_sha256": "8eb07bccb33febe1940d06d6c2070d3b3197077f652958c4ffa7889746fa72a4",
      "role": "reproducer"
     },
     {
@@ -29284,7 +31489,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "600e1b95b3f7b99732acb1a9669cdbe025e871172d1ef038b1b417f2533ea645",
+     "output_sha256": "2b55afc47e1321ae0724ca32965305c01567973d048c69759d894a09db72f344",
      "role": "reproducer"
     },
     {
@@ -29293,7 +31498,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "87bc49039f7b750b549f1a6e57376afc1e812f1c724b2cfc267f7020745cafd7",
+     "output_sha256": "50ee953691e1a9414b9105308b346d80148f1cef55bbdc3de9e930bc78c49245",
      "role": "reproducer"
     },
     {
@@ -29302,7 +31507,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "f46c4bec73d76ac9eec429ef046d7f6fbaa57f9ce0a33f4593c77ef9682c0a0a",
+     "output_sha256": "82b8079b21dab95a0d6b5b35366af1b617e840bf07c004111a4f713c0cee591f",
      "role": "control"
     },
     {
@@ -29311,7 +31516,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "6f4dd09b7eba3a60aa393d8314be3819837873d1cc79c19d25746a4ef148c0b2",
+     "output_sha256": "228843830a07bf4490f1eefdee163ba532f726520a0f7b5e4106b186bd64e7ee",
      "role": "control"
     }
    ],
@@ -29420,7 +31625,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "d37c8fa788639b6da28b1ae28178c25186a9b5cf9dade925124777376e9c932a",
+     "output_sha256": "6224d477ac2def17df7775d63d3735413cf30084dcf82ee93acbfce9d9a99e55",
      "role": "control"
     }
    ],
@@ -29509,7 +31714,7 @@
       true
      ],
      "exit_code": 0,
-     "output_sha256": "4e33e34d4a0ad0e19727bb5ccb28178fd61c26072976d35d1e4f9e8a28591b62",
+     "output_sha256": "501d54fa4effb697a58c484010bd1a500a21afd7e05d707626a1f3ab10fd5f38",
      "role": "control"
     }
    ],
@@ -30250,6 +32455,1192 @@
    "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
   },
+  "row-49-builtins-mem-bug_memset_imprecise_extra_oob_bottom": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "exec_bmem01_memset_imprecise_oob.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "6c9d09d4278eecb54ada2aacedea71cf53e27e1ad6b4f3b8373009cd62c2c920",
+   "issue": 49,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-builtins-auto"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "builtins-mem-verified:bug_memset_imprecise_extra_oob_bottom"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "f4d25c63c788564bb90641b198d029048f5e8d238ab5455a107ac1abd6acd5cd",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "93d07d4ea72ced2c8632fd23e2069a87c540d3a3553bc5bec23b92ca08b99d2a",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-50-builtins-mem-bug_is_base_aligned_div_by_zero": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "6c9d09d4278eecb54ada2aacedea71cf53e27e1ad6b4f3b8373009cd62c2c920",
+   "issue": 50,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-builtins-auto"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "builtins-mem-verified:bug_is_base_aligned_div_by_zero"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 125,
+     "output_sha256": "c56f3fcd02bb605a7a6dd1f54a12bc2cae00f5ddf0bb452fd38ec3e9eeddf0a6",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "a6081ac30362c444d0d2a2b50d101c0912cd8c48a2e7eda24b4958c75ee1a03c",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-51-builtins-mem-bug_string_read_exact_char_truncate": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "exec_bmem03_read_exact_char_truncate.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "6c9d09d4278eecb54ada2aacedea71cf53e27e1ad6b4f3b8373009cd62c2c920",
+   "issue": 51,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-builtins-auto",
+    "-eva-ilevel"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "builtins-mem-verified:bug_string_read_exact_char_truncate"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "a5584ceb8ab185c40a0b3602ebc6353b279e2054e25b7c8d41aef071ee33e7f0",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "3cf4950bf8cb7abc6ccc29ca5cf3813984b0f6f7692ad88ba8a65c889d0b8378",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-52-builtins-mem-bug_string_return_pointer_null_overwrite": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "exec_bmem04_return_pointer.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "6c9d09d4278eecb54ada2aacedea71cf53e27e1ad6b4f3b8373009cd62c2c920",
+   "issue": 52,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-absolute-valid-range",
+    "-eva-builtins-auto"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "builtins-mem-verified:bug_string_return_pointer_null_overwrite"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "94ee4e9a657ea07fe3bfce8d332d5580d0213e27df22c2d4ab81356e8b004b22",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "70449b711f43ff21fb00c3c6be95126ea155dce72a3fdd2edbee621897f27771",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-54-builtins-mem-bug_vla_free_strong_on_weak_base": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {
+    "exec_bmem06_vla_free_strong_on_weak.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "6c9d09d4278eecb54ada2aacedea71cf53e27e1ad6b4f3b8373009cd62c2c920",
+   "issue": 54,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-alloc-builtin",
+    "-eva-builtins-auto"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "builtins-mem-verified:bug_vla_free_strong_on_weak_base"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "251733a7024a959b469c382598dcb8a7132885538a2a2ee10539587ae78681df",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "e2b1ab1d92e2472c3e49ec06be8bf1602c67e8a2eb95db3fe435e2672fc0cc95",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-55-builtins-mem-bug_realloc_imprecise_loses_data": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "exec_bmem07_realloc_imprecise_loses_data.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "6c9d09d4278eecb54ada2aacedea71cf53e27e1ad6b4f3b8373009cd62c2c920",
+   "issue": 55,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-builtins-auto"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "builtins-mem-verified:bug_realloc_imprecise_loses_data"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "27affe4db2c9ac5d6aa6898c8ecc97eb9a525e333833ad5893c124d2c7bd378e",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "2f20b0177e3e50df0214b14c07c8e7e18e1b6501903710b5853a7df7e436836d",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-56-builtins-mem-bug_calloc_reallocarray_off_by_one_max_bytes": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-witness",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "6c9d09d4278eecb54ada2aacedea71cf53e27e1ad6b4f3b8373009cd62c2c920",
+   "issue": 56,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-builtins-auto",
+    "-eva-no-alloc-returns-null",
+    "-machdep"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "builtins-mem-verified:bug_calloc_reallocarray_off_by_one_max_bytes"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 125,
+     "output_sha256": "8b00fd9d0b105ee36611e8416897d6c85cc1f246cd84a5e7ba4edc15f83e9869",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "e58e561a632e683d9adbadd5fd60ad2996da5be6805e907b3e988efdd74b3c5e",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "39f15de5c8fc4d1d332bbd6a0a4b71cd84646cf3ab0800d7e822f355b6f5c551",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-57-symbolic-locs-live_memexec_stale_reuse": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_memexec_stale_reuse.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "2b96196b29c4ee68edb37b18142e1349807bdafac6f97a73a61e39494cc30abb",
+   "issue": 57,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "symbolic-locs-verified:live_memexec_stale_reuse"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "e459a6e161e9dbc2b138add2ec286077a9a3bab51d684a785e292452dec3c598",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "00866aa44f65736e242bc479f1b5a271dcfb9f0fb10993c818f05a0b6123f2bd",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-58-symbolic-locs-live_memexec_merge_crash": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {
+    "repro_memexec_merge_crash.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "2b96196b29c4ee68edb37b18142e1349807bdafac6f97a73a61e39494cc30abb",
+   "issue": 58,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "symbolic-locs-verified:live_memexec_merge_crash"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 125,
+     "output_sha256": "06a6f0427194e42fc48dc01802be9624645810d94a2dc1c0f2fe9ac78eb9b5c0",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "54a489c78fc83a2e1873c74824bbac6e4b1017fc219ae1dd5861f9523825da73",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-59-symbolic-locs-live_free_dangling": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_free_dangling.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "2b96196b29c4ee68edb37b18142e1349807bdafac6f97a73a61e39494cc30abb",
+   "issue": 59,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "symbolic-locs-verified:live_free_dangling"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "edc8392361322f6193c16d779008c1f5f26d9b554f71fd7c41b6519796a15aea",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "894322b2f860d54a134e9b6ba194340aff45afa8245015eca363312a26f08b89",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-60-symbolic-locs-live_recursive_finalize_stale": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_recursive_finalize_stale.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "2b96196b29c4ee68edb37b18142e1349807bdafac6f97a73a61e39494cc30abb",
+   "issue": 60,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-eva-unroll-recursive-calls"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "symbolic-locs-verified:live_recursive_finalize_stale"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "94f4cbd53077b78d4ade7f53af32091d76abbe642f8cb06bfbf3670d550c4174",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "34f2f385069494c8663889a1e9d2584af8637ead8bb6395e3a0b6e5883d7cc4e",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-61-symbolic-locs-live_recursive_start_stale": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_recursive_start_stale.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "2b96196b29c4ee68edb37b18142e1349807bdafac6f97a73a61e39494cc30abb",
+   "issue": 61,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains",
+    "-eva-unroll-recursive-calls"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "symbolic-locs-verified:live_recursive_start_stale"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "b76be033119fab587fd497a34554540738039496a95df44d5c2577f9feb251fb",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "f55ec8e7ef1a58c2e50b9646157fe13bc6e5a029d635e0d3701905a183e7ea0a",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-62-init-scoping-bug_union_volatile_init": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-witness",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "91be07bfebd0097e58b404ad0a45ec5c9f398ed21a16a621711a23fe3e22172e",
+   "issue": 62,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-no-show-progress",
+    "-kernel-verbose"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "init-scoping-verified:bug_union_volatile_init"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "1d23f1a526256f2d391d16da7e2870440ba27a4d8f20014604fc908c68767572",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "493caebb3b830c7c3b1d1f6634165e2ef48999591c56d188f3e7c92d599b6245",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-63-init-scoping-bug_lib_entry_union_const_overwrite": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "exec_init02_lib_entry_union_const.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "91be07bfebd0097e58b404ad0a45ec5c9f398ed21a16a621711a23fe3e22172e",
+   "issue": 63,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-no-show-progress",
+    "-kernel-verbose",
+    "-lib-entry"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "init-scoping-verified:bug_lib_entry_union_const_overwrite"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "05cbc5185576e8eb06458b9a1a3a37e86013aa23d2065a7a90c4cb7be06be81a",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "405b3f664d847a01682d9b13a1779043bf8b6c6dea86b3fe9b4598bd44c7be83",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-64-init-scoping-bug_lib_entry_fc_mutable_strinit_crash": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "91be07bfebd0097e58b404ad0a45ec5c9f398ed21a16a621711a23fe3e22172e",
+   "issue": 64,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-no-show-progress",
+    "-kernel-verbose",
+    "-lib-entry"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "init-scoping-verified:bug_lib_entry_fc_mutable_strinit_crash"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 4,
+     "output_sha256": "63f646293186dfd61a04a1a29c014be277e61b851a819126886bf96ce6ae2925",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "68f411f1f8109daacba8716c40c988ed762c5ecc4f5b034e96104bb04541e7d2",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-65-init-scoping-bug_cvalue_init_float_ignores_special_float": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "outside-iso-c",
+   "evidence": "cli",
+   "execs": {
+    "exec_init04_special_float_init.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness_outside_iso_c",
+   "inputs_sha256": "91be07bfebd0097e58b404ad0a45ec5c9f398ed21a16a621711a23fe3e22172e",
+   "issue": 65,
+   "met": false,
+   "not_iso_c": [
+    "repro_init04_special_float_init.c"
+   ],
+   "opt_in": [
+    "-eva-no-show-progress",
+    "-kernel-verbose",
+    "-lib-entry",
+    "-warn-special-float"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "init-scoping-verified:bug_cvalue_init_float_ignores_special_float"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "f21667f12180b17258c3f40cb8074aae09f67c09e06a047f4ea953a5c0e8a60c",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "651c51276aefde1786716c829e891afd13b25d11bd505d93778733c2ad3ca9fd",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C ['repro_init04_special_float_init.c']"
+  },
+  "row-66-init-scoping-bug_recursion_clob_base_rename": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "exec_init05_recursion_direct.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "91be07bfebd0097e58b404ad0a45ec5c9f398ed21a16a621711a23fe3e22172e",
+   "issue": 66,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-no-show-progress",
+    "-eva-unroll-recursive-calls",
+    "-kernel-verbose"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "init-scoping-verified:bug_recursion_clob_base_rename"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "a63bd05bf7eae25d87c86625ce7b743a37fb2b3093cb261af2ad9f91767127d1",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "f6297a03134f02e01979f8c227902e7ca3c12dfaf7107d5a965418d22e9f3aa1",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "37d1178d998a90af47d4be6debb391b34c4321424916390e71fa2b7f4c44e161",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-67-init-scoping-bug_memset_drops_clobbered_locals": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "91be07bfebd0097e58b404ad0a45ec5c9f398ed21a16a621711a23fe3e22172e",
+   "issue": 67,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-no-show-progress",
+    "-kernel-verbose"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "init-scoping-verified:bug_memset_drops_clobbered_locals"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "23a2858811e2713e864ea8c93d6b11bb2db04a4f179fd73832ef747d1b9ece3f",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "debb9c559845dcccf0195b0804c59018d72d0339a973d27013f95910c7b1ac59",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-68-partitioning-bug_hierarchical_convergence_stale_index": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_part01.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "8ff99bbb9d2399a307a23d1640af236a0f6bcb2fb12322286e516a246dd037c1",
+   "issue": 68,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-hierarchical-convergence",
+    "-main"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "partitioning-verified:bug_hierarchical_convergence_stale_index"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "fe58a10b7ce68bb2f0f1942e84f1f193b576ca2bf7d3a0ccf959139d068d18aa",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "61e3fd16ea059fa479d6eadee6931baacf00040094696e1fdcae33942a6a5007",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-69-partitioning-bug_skip_annot_loop_head_never_widens": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "reproducer-differs",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "8ff99bbb9d2399a307a23d1640af236a0f6bcb2fb12322286e516a246dd037c1",
+   "issue": 69,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-main"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "partitioning-verified:bug_skip_annot_loop_head_never_widens"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      false
+     ],
+     "exit_code": 124,
+     "output_sha256": "e2071e4560f67fcc338e1964b86e50eea805e4c8089d086cc15ef7a89363b487",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "2f77b292381e12a1c51f7ece8920df7b4b7eca2a989e05028ff08d3e0c3f99e3",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met False, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-70-partitioning-bug_find_next_branches_cycle_diverge": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "reproducer-differs",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "8ff99bbb9d2399a307a23d1640af236a0f6bcb2fb12322286e516a246dd037c1",
+   "issue": 70,
+   "met": false,
+   "not_iso_c": [
+    "repro_part03.c",
+    "repro_part03_ctrl.c"
+   ],
+   "opt_in": [
+    "-main"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "partitioning-verified:bug_find_next_branches_cycle_diverge"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      false,
+      true
+     ],
+     "exit_code": 124,
+     "output_sha256": "e2071e4560f67fcc338e1964b86e50eea805e4c8089d086cc15ef7a89363b487",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "5790f7f31dd722b25d3236a499b644f41ed157e3ce029bf1a9262313f7b72bbe",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met False, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C ['repro_part03.c', 'repro_part03_ctrl.c']"
+  },
+  "row-71-partitioning-bug_widen_hint_non_c_lval_crash": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "8ff99bbb9d2399a307a23d1640af236a0f6bcb2fb12322286e516a246dd037c1",
+   "issue": 71,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-main"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "partitioning-verified:bug_widen_hint_non_c_lval_crash"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 125,
+     "output_sha256": "c81f0b4c57f5587e8699bc56db6357d06880d0364feacafdf372caefca929f18",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "7bc5c7ee01c6d734db45516716659a91f8322b51f29bd9ec8886516fee4e9107",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
   "row-72-traces-traces_base_is_included_drops_branch": {
    "answered": true,
    "control_kind": "stage-control",
@@ -30268,7 +33659,7 @@
    },
    "generated": true,
    "impact": "soundness_outside_iso_c",
-   "inputs_sha256": "9cfe39f818eaddf781af2ae3969119dfa980dd8c02542ef3cdb821ec5f164e73",
+   "inputs_sha256": "66e5f8e13c458eb07e94151ede81eb6a1652144de89f5355d36f49a2a5e4d2c3",
    "issue": 72,
    "met": false,
    "not_iso_c": [
@@ -30317,7 +33708,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "9cfe39f818eaddf781af2ae3969119dfa980dd8c02542ef3cdb821ec5f164e73",
+   "inputs_sha256": "66e5f8e13c458eb07e94151ede81eb6a1652144de89f5355d36f49a2a5e4d2c3",
    "issue": 75,
    "met": false,
    "not_iso_c": [
@@ -30365,7 +33756,7 @@
    "execs": {},
    "generated": true,
    "impact": "hang",
-   "inputs_sha256": "9cfe39f818eaddf781af2ae3969119dfa980dd8c02542ef3cdb821ec5f164e73",
+   "inputs_sha256": "66e5f8e13c458eb07e94151ede81eb6a1652144de89f5355d36f49a2a5e4d2c3",
    "issue": 76,
    "met": false,
    "not_iso_c": [
@@ -30423,7 +33814,7 @@
    },
    "generated": true,
    "impact": "soundness_outside_iso_c",
-   "inputs_sha256": "9cfe39f818eaddf781af2ae3969119dfa980dd8c02542ef3cdb821ec5f164e73",
+   "inputs_sha256": "66e5f8e13c458eb07e94151ede81eb6a1652144de89f5355d36f49a2a5e4d2c3",
    "issue": 77,
    "met": false,
    "not_iso_c": [
@@ -30464,6 +33855,74 @@
    "shown_by": null,
    "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C ['repro_77_rec_scope_shadowing.c']"
   },
+  "row-79-traces-traces_top_loop_ops_crash": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "no-claim",
+   "evidence": "cli",
+   "execs": {},
+   "generated": true,
+   "impact": null,
+   "inputs_sha256": "66e5f8e13c458eb07e94151ede81eb6a1652144de89f5355d36f49a2a5e4d2c3",
+   "issue": 79,
+   "met": false,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains-function"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "traces-verified:traces_top_loop_ops_crash"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 125,
+     "output_sha256": "c62acff8c802039fb848ed410b720d522a79411bd065f0a0fa6e9df984e035aa",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 125,
+     "output_sha256": "651eafbda64d58d7a43e2a3fe605a62a6b435cd45517e77081d178a48f6b2a86",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "22ab3ae01b158d35a5328827fa9e25400707f67381af082511e5d8b88d4ebb54",
+     "role": "control"
+    },
+    {
+     "checks": [
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "90e044972cc4573cfc180ac8f42173c1ad6430f4c014217f2845677cac706681",
+     "role": "control"
+    }
+   ],
+   "shown_by": null,
+   "why": "reproducers met True, a claim a run can refute False, unsound WP model none, executions shown False (0 not of a control, all clean and met True), not ISO C none"
+  },
   "row-80-traces-traces_post_analysis_bottom_top_crash": {
    "answered": true,
    "control_kind": "stage-control",
@@ -30473,7 +33932,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "9cfe39f818eaddf781af2ae3969119dfa980dd8c02542ef3cdb821ec5f164e73",
+   "inputs_sha256": "66e5f8e13c458eb07e94151ede81eb6a1652144de89f5355d36f49a2a5e4d2c3",
    "issue": 80,
    "met": false,
    "not_iso_c": [
@@ -30531,7 +33990,7 @@
    "execs": {},
    "generated": true,
    "impact": null,
-   "inputs_sha256": "9cfe39f818eaddf781af2ae3969119dfa980dd8c02542ef3cdb821ec5f164e73",
+   "inputs_sha256": "66e5f8e13c458eb07e94151ede81eb6a1652144de89f5355d36f49a2a5e4d2c3",
    "issue": 81,
    "met": false,
    "not_iso_c": [
@@ -30970,6 +34429,62 @@
      ],
      "exit_code": 0,
      "output_sha256": "7b14e471ec35470090d7f3a6e5985fcb82a42154690d1a0d79d6cb593d4b4a8d",
+     "role": "control"
+    }
+   ],
+   "shown_by": "run-violates: a clean run (generated from the stage's committed reproducer)",
+   "why": "reproducers met True, a claim a run can refute True, unsound WP model none, executions shown True (1 not of a control, all clean and met True), not ISO C none"
+  },
+  "row-9-octagons-bug_octagon_self_indirect_sub_delta": {
+   "answered": true,
+   "control_kind": "stage-control",
+   "control_passed": true,
+   "decision": "met",
+   "evidence": "cli",
+   "execs": {
+    "repro_self_indirect_sub_delta.c": {
+     "configs": {
+      "clang-msan": true,
+      "clang-ub-asan": true,
+      "gcc-ub-asan": true
+     },
+     "control": false
+    }
+   },
+   "generated": true,
+   "impact": "soundness",
+   "inputs_sha256": "840a113c0b889a2f11c2c58adaf0812e3d2ee41b191b096722c1e03054430d50",
+   "issue": 9,
+   "met": true,
+   "not_iso_c": [],
+   "opt_in": [
+    "-eva-domains"
+   ],
+   "reach": "non-default",
+   "rows": [
+    "octagons-verified:bug_octagon_self_indirect_sub_delta"
+   ],
+   "rule": "run-violates",
+   "runs": [
+    {
+     "checks": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "193d34b951f99a133977cddbcb986d1ff9ebf6bf03a64043a564d61acddc0051",
+     "role": "reproducer"
+    },
+    {
+     "checks": [
+      true,
+      true,
+      true
+     ],
+     "exit_code": 0,
+     "output_sha256": "6ab45459149f1227a8911285d5ed367e2e50808fe9c0ca43353be55540ea9b2a",
      "role": "control"
     }
    ],

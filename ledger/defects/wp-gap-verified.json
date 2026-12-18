@@ -252,7 +252,7 @@
     },
     {
      "case": "row-422-wp-gap-bug_caveat_nullable_missing_sep",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -542,7 +542,7 @@
     },
     {
      "case": "row-429-wp-gap-bug_driver_boolean_kind",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -812,7 +812,7 @@
     },
     {
      "case": "row-427-wp-gap-bug_refusage_param_byaddr",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1286,7 +1286,7 @@
     },
     {
      "case": "row-425-wp-gap-bug_tac_bitrange_land_any",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1583,7 +1583,7 @@
     },
     {
      "case": "row-428-wp-gap-bug_why3import_recursive_ddata",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1898,7 +1898,7 @@
     },
     {
      "case": "row-288-wp-gap-bug_wp_from_nothing_typed",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1907,7 +1907,7 @@
     },
     {
      "case": "row-288-wp-region-why3-bug_wp_from_nothing",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2231,7 +2231,7 @@
     },
     {
      "case": "row-424-wp-gap-bug_wp_pointer_comparable",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2508,7 +2508,7 @@
     },
     {
      "case": "row-423-wp-gap-bug_wp_subset_union",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2922,7 +2922,7 @@
     },
     {
      "case": "row-426-wp-gap-bug_wprte_special_float_status",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],

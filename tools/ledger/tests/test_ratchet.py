@@ -231,8 +231,8 @@ def test_scheduled_recompute_sharding_partitions_all_50_stages() -> None:
     proof_stages = scheduled_recompute.stages_for_kind(root, "proof")
     diff_stages = scheduled_recompute.stages_for_kind(root, "differential")
     assert len(proof_stages) == 51
-    # hptmap-verified runs proof+diff in its combined verify.sh, so diff_stages has 50 entries.
-    assert len(diff_stages) == 50
+    # All 51 stages (including hptmap-verified) now provide a container-native diff/run_diff.sh.
+    assert len(diff_stages) == 51
     for kind_stages in (proof_stages, diff_stages):
         shards = [scheduled_recompute.shard_slice(kind_stages, idx, 5) for idx in range(5)]
         flat = [s for sh in shards for s in sh]

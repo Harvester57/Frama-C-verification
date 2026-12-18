@@ -230,7 +230,7 @@
     },
     {
      "case": "row-244-cil-transform-bug_bool_call_collapse",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -524,7 +524,7 @@
     },
     {
      "case": "row-243-cil-transform-bug_cond_assign_tresult",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -807,7 +807,7 @@
     },
     {
      "case": "row-247-cil-transform-bug_inline_pre_label",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1220,7 +1220,7 @@
     },
     {
      "case": "row-253-cil-transform-bug_inline_requires_dropped",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1506,7 +1506,7 @@
     },
     {
      "case": "row-245-cil-transform-bug_simplify_cfg_default",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -1807,7 +1807,7 @@
     },
     {
      "case": "row-249-cil-transform-bug_special_float_merge_assigns",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2045,7 +2045,7 @@
     },
     {
      "case": "row-248-cil-transform-bug_special_float_negated_requires",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2335,7 +2335,7 @@
     },
     {
      "case": "row-251-cil-transform-bug_ulevel_copy_name_capture",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2629,7 +2629,7 @@
     },
     {
      "case": "row-252-cil-transform-bug_ulevel_goto_loop_label",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -2911,7 +2911,7 @@
     },
     {
      "case": "row-250-cil-transform-bug_ulevel_invariant_residual_only",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -3215,7 +3215,7 @@
     },
     {
      "case": "row-246-cil-transform-bug_ulevel_residual_loopentry",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],

@@ -12,9 +12,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "HPT-01",
    "impact": null,
@@ -36,10 +36,9 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
-      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
-      "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "stage-replay",
      "status": "passed"
@@ -54,13 +53,12 @@
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
     "images": {
-     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
-     "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Hptmap.replace fails to collapse Empty Branch children on None deletion",
@@ -93,9 +91,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "HPT-02",
    "impact": null,
@@ -117,10 +115,9 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
-      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
-      "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "stage-replay",
      "status": "passed"
@@ -135,13 +132,12 @@
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
     "images": {
-     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
-     "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Hptmap.replace_key hardcodes ~symmetric:true ~idempotent:true on internal join",
@@ -174,9 +170,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "HPT-03",
    "impact": null,
@@ -198,10 +194,9 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
-      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
-      "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "stage-replay",
      "status": "passed"
@@ -216,13 +211,12 @@
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
     "images": {
-     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
-     "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Hptmap.Make initial_values crashes with assert false on lists of length >= 2",
@@ -255,9 +249,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "HPT-04",
    "impact": null,
@@ -279,10 +273,9 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "images": [
-      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
-      "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
      "kind": "stage-replay",
      "status": "passed"
@@ -297,13 +290,12 @@
    "stage_run": {
     "frama_c": "35.0~~dev (Bromine)",
     "images": {
-     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
-     "hptmap-rocq:local": "sha256:f70b3d2f110b2c2069510e63d6be1e207016203f1b7248e9622d4237147ab3d2"
+     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Hptmap.pretty_prefix evaluates match_prefix on leaf mask -1, printing [[]]",
@@ -329,10 +321,28 @@
  "stage": "hptmap-verified",
  "stage_script": {
   "calls_given_to_a_row": 0,
-  "calls_given_to_no_row": {},
-  "current": null,
-  "recorded": false,
-  "runs_no_frama_c_on_a_source_file": null,
-  "verdicts_computed_by_the_run": null
+  "calls_given_to_no_row": {
+   "names no source file": 1
+  },
+  "calls_on_a_source_file": 0,
+  "calls_recorded": 1,
+  "calls_whose_program_may_have_run_on": 0,
+  "calls_without_an_end": 0,
+  "current": true,
+  "image": {
+   "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+   "name": "framac-dropin-src:local"
+  },
+  "made_with_the_recorder_in_the_tree": true,
+  "marks": {
+   "computed_in": "hptmap-verified/diff/diff_harness.ml",
+   "reading": "`run_part1_live_defects` calls upstream `Hptmap.Make`, `Hptset.Make`, and `Hptmap.Make_with_compositional_bool` directly on one witness and one paired control per row, cross-checking against both the Rocq buggy models (`pt_*_buggy`) and the verified pure/hash-consed cores (`Hptmap_diff_rocq`, `Hc_hptmap`), recording each check via `record_check`. `reproduced_live` and `control_passed` are computed from those live calls (non-canonical `replace` deletion, `replace_key` on non-idempotent/non-symmetric `decide`, `Assert_failure` in `Hptmap.Make` on multi-element `initial_values`, and `pretty_prefix` printing nested brackets on an all-ones leaf mask), and the harness passes only when no mismatches occur and every defect reproduces."
+  },
+  "recorded": true,
+  "runs_no_frama_c_on_a_source_file": true,
+  "script_status": "passed",
+  "scripts_that_can_go_round_the_recorder": [],
+  "taken_on": "2026-12-18",
+  "verdicts_computed_by_the_run": true
  }
 }

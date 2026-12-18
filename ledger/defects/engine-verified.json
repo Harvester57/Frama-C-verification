@@ -330,7 +330,7 @@
     },
     {
      "case": "row-11-engine-bug_stale_status_after_tuning_revert",
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],

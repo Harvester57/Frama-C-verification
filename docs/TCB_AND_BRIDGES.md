@@ -139,7 +139,7 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
 | Proof script (`rocq/verify.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-15`, `2026-12-16`, `2026-12-17`, `2026-12-18` | `frama-c-verification-track-b:local` (`11c492a07cdb`, `2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `ghcr.io/harvester57/frama-c-verification-track-b:latest` (`11c492a07cdb`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
-| Differential script (`diff/run_diff.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-14`, `2026-12-15`, `2026-12-16`, `2026-12-17` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`); `hptmap-rocq:local` (`f70b3d2f110b`) | `35.0~~dev (Bromine)` |
+| Differential script (`diff/run_diff.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-14`, `2026-12-15`, `2026-12-16`, `2026-12-17`, `2026-12-18` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 

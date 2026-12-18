@@ -10,9 +10,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_fval_backward_add",
    "impact": null,
@@ -34,7 +34,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -56,7 +56,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "backward_add Double l={-inf} r=[1..2] res=[-DBL_MAX..1]: Frama-C computes (-inf)-(-inf)=-nan and crashes with Kernel.fatal",
@@ -91,21 +91,224 @@
     ],
     "record": "ledger/package_runs.json"
    },
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "reached_neg IN {0}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "reached_pos IN {0}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Check"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c09fcc73aa099ff01b0b7202c01cca409b0e33ede466f11d7d26c371815f70a4",
+      "limit_seconds": 300,
+      "output_sha256": "5d2dc8642732cc153b7cc3c2a48eef6ab323e13ca380b00f44d4b2615635429d",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "    34 Considered valid",
+       "    48 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -warn-special-float none repro_fval01_backward_cast.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "reached_neg IN {0; 1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "reached_pos IN {0; 1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[ - ] Check"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "4fe6c5d0aab33159c2647ae3746c107d03a1a254919e0924db29355d870b7540",
+      "limit_seconds": 300,
+      "output_sha256": "4e977237d4f8aede198bdc11412ad87e67778b92dd8493613e1e38d632fbae39",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "     2 To be validated",
+       "    48 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -warn-special-float none ctl_fval01_backward_cast_finite.c -then -report"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "3d6688f728fa17cbc1c7e9edec0b628a1f524a9a68353597cf46b5349855fa93"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "3d6688f728fa17cbc1c7e9edec0b628a1f524a9a68353597cf46b5349855fa93"
+       }
+      },
+      "file": "exec_fval01_backward_cast.c",
+      "inputs_sha256": "e401634d08b30878b48444c2fcd40df0237a4126c8b740cec88f486131adad62"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_fval_backward_cast",
    "impact": "soundness",
    "issue": 4,
    "issue_source": "adapter",
    "reachability": "non-default",
    "reproducer": {
-    "commands": [],
-    "exec": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-warn-special-float",
+       "none",
+       "repro_fval01_backward_cast.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "reached_neg IN {0}"
+       },
+       {
+        "kind": "contains",
+        "text": "reached_pos IN {0}"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Check"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_fval01_backward_cast.c"
+      ],
+      "inputs_sha256": "c09fcc73aa099ff01b0b7202c01cca409b0e33ede466f11d7d26c371815f70a4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -warn-special-float none repro_fval01_backward_cast.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-warn-special-float",
+       "none",
+       "ctl_fval01_backward_cast_finite.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "reached_neg IN {0; 1}"
+       },
+       {
+        "kind": "contains",
+        "text": "reached_pos IN {0; 1}"
+       },
+       {
+        "kind": "contains",
+        "text": "[ - ] Check"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_fval01_backward_cast_finite.c"
+      ],
+      "inputs_sha256": "4fe6c5d0aab33159c2647ae3746c107d03a1a254919e0924db29355d870b7540",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -warn-special-float none ctl_fval01_backward_cast_finite.c -then -report"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "stdout_eq",
+        "text": "reached_neg=1 reached_pos=1\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_fval01_backward_cast.c",
+      "inputs_sha256": "e401634d08b30878b48444c2fcd40df0237a4126c8b740cec88f486131adad62"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -116,6 +319,14 @@
    "root_cause_group": null,
    "run_records": [
     {
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
      "case": "4-backcast",
      "date": "2026-12-13",
      "images": [
@@ -125,7 +336,7 @@
      "status": "met"
     },
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -147,7 +358,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "backward_cast Double->Single [-inf..+inf]: Frama-C applies next_float(-inf)/prev_float(+inf) and drops +-inf",
@@ -180,9 +391,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
+   "evidence_note": "the stage's differential script was replayed on 2026-12-18, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
+   "evidence_state": "stage-replay",
+   "evidence_tier": "probe",
    "executed_run": null,
    "id": "bug_fval_backward_sub",
    "impact": null,
@@ -204,7 +415,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-17",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -226,7 +437,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-17"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "backward_sub Double l=[1..2] r={+inf} res=[-DBL_MAX..1]: Frama-C negates right to {-inf} and crashes in backward_add with Kernel.fatal",
@@ -370,11 +581,15 @@
    "name": "framac-dropin-src:local"
   },
   "made_with_the_recorder_in_the_tree": true,
+  "marks": {
+   "computed_in": "fval-verified/diff/diff_probe.ml",
+   "reading": "`check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed and tests it against a check written in the probe; a call that raises counts as not sound, and that is what the rows `bug_fval_backward_add` and `bug_fval_backward_sub` record. The mark is that the kernel's result fails and that the extracted core's result passes, and the script passes only when the mark holds for every row."
+  },
   "recorded": true,
   "runs_no_frama_c_on_a_source_file": true,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-17",
-  "verdicts_computed_by_the_run": false
+  "taken_on": "2026-12-18",
+  "verdicts_computed_by_the_run": true
  }
 }

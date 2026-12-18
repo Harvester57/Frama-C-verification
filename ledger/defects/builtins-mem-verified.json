@@ -10,19 +10,211 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-56-builtins-mem-bug_calloc_reallocarray_off_by_one_max_bytes"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "2 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Not_representable"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "e91a702d9cda4951e9c3220f532e92029d64b5ec094a8bff45ba05962f4d6707",
+      "limit_seconds": 300,
+      "output_sha256": "de27fb549a73e691e7520669bc158baefcdce420e1192f164ed4bc975460f876",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto repro_bmem08_calloc_reallocarray_max_bytes.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "is_null IN {0}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "f9e13cafc76ba25c8214b5082d40c6123e693db509e132b320b5426f84319994",
+      "limit_seconds": 300,
+      "output_sha256": "00e42864ab673bfe47ae9d1727f1196a2f4c372a01fd9e8bf5b7f16304214c78",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -machdep x86_32 -eva -eva-builtins-auto -eva-no-alloc-returns-null repro_bmem08_calloc_reallocarray_max_bytes.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "is_null IN {1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "347b8648d0ffe79be6adc687c97ee569afe2c0ceefb12fe5671b6f0f3c22d46a",
+      "limit_seconds": 300,
+      "output_sha256": "78f365b06a262cc903253aa012281ef5d021136f6a9029edaa3fbf70ebcd3446",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto ctl_bmem08_calloc_overflow_larger.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_calloc_reallocarray_off_by_one_max_bytes",
    "impact": null,
    "issue": 56,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "repro_bmem08_calloc_reallocarray_max_bytes.c"
+      ],
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Not_representable"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_bmem08_calloc_reallocarray_max_bytes.c"
+      ],
+      "inputs_sha256": "e91a702d9cda4951e9c3220f532e92029d64b5ec094a8bff45ba05962f4d6707",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto repro_bmem08_calloc_reallocarray_max_bytes.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-machdep",
+       "x86_32",
+       "-eva",
+       "-eva-builtins-auto",
+       "-eva-no-alloc-returns-null",
+       "repro_bmem08_calloc_reallocarray_max_bytes.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "is_null IN {0}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_bmem08_calloc_reallocarray_max_bytes.c"
+      ],
+      "inputs_sha256": "f9e13cafc76ba25c8214b5082d40c6123e693db509e132b320b5426f84319994",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -machdep x86_32 -eva -eva-builtins-auto -eva-no-alloc-returns-null repro_bmem08_calloc_reallocarray_max_bytes.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "ctl_bmem08_calloc_overflow_larger.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "is_null IN {1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_bmem08_calloc_overflow_larger.c"
+      ],
+      "inputs_sha256": "347b8648d0ffe79be6adc687c97ee569afe2c0ceefb12fe5671b6f0f3c22d46a",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto ctl_bmem08_calloc_overflow_larger.c"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -36,7 +228,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-56-builtins-mem-bug_calloc_reallocarray_off_by_one_max_bytes",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -58,9 +267,22 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-18"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 2,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0,
+      125
+     ],
+     "files": [
+      "repro_bmem08_calloc_reallocarray_max_bytes.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -88,19 +310,162 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-50-builtins-mem-bug_is_base_aligned_div_by_zero"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Division_by_zero"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "dafe8c3fe135cd171df3372d0cd2dbe136dbf89999008b527a07991915096506",
+      "limit_seconds": 300,
+      "output_sha256": "b4aab75186e5a9c9284a7b1e0f574c6276f52a835dcb55a081b25364482831b3",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto repro_bmem02_is_base_aligned_div0.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "aligned IN {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "8910dfbcc126003deb7c78b901aeca5fce321a657be42237e95a803ea20ad699",
+      "limit_seconds": 300,
+      "output_sha256": "05468ac73ca2b447e26fff5bd7433253a3e2375c19e09b5bfe57143bac9ab13d",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto ctl_bmem02_is_base_aligned_nonzero.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_is_base_aligned_div_by_zero",
    "impact": null,
    "issue": 50,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "repro_bmem02_is_base_aligned_div0.c"
+      ],
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Division_by_zero"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_bmem02_is_base_aligned_div0.c"
+      ],
+      "inputs_sha256": "dafe8c3fe135cd171df3372d0cd2dbe136dbf89999008b527a07991915096506",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto repro_bmem02_is_base_aligned_div0.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "ctl_bmem02_is_base_aligned_nonzero.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "aligned IN {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_bmem02_is_base_aligned_nonzero.c"
+      ],
+      "inputs_sha256": "8910dfbcc126003deb7c78b901aeca5fce321a657be42237e95a803ea20ad699",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto ctl_bmem02_is_base_aligned_nonzero.c"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -114,7 +479,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-50-builtins-mem-bug_is_base_aligned_div_by_zero",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -136,9 +518,21 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-18"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      125
+     ],
+     "files": [
+      "repro_bmem02_is_base_aligned_div0.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -166,22 +560,211 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-49-builtins-mem-bug_memset_imprecise_extra_oob_bottom"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "3 statements reached (out of 6)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "e4bb24367e4a21a8fd2f1b994d6e2f84d8fdc90da74517fe6eba22b2c1732165",
+      "limit_seconds": 300,
+      "output_sha256": "99422cd101abf94f117f2c547af8fd592d70b3e9b0d576de0de7796165cddb6f",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "    Preconditions     1 valid     1 unknown     0 invalid      2 total",
+       "  50% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto repro_bmem01_memset_imprecise_oob.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "reached IN {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "e3b89d78184354fc2f7359a0198880eddb0081215e1c0d32509803f091d283d3",
+      "limit_seconds": 300,
+      "output_sha256": "e3bde9a42d759b505095d75737a2ea76d2ce621e7787c68888e6dd1381e741fc",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "    Preconditions     2 valid     0 unknown     0 invalid      2 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto ctl_bmem01_memset_inbounds.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "469a4b172e26327967cc6be04506c3108e108a354cef0719482353afe7d94af1"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "469a4b172e26327967cc6be04506c3108e108a354cef0719482353afe7d94af1"
+       }
+      },
+      "file": "exec_bmem01_memset_imprecise_oob.c",
+      "inputs_sha256": "7572650913ecb79a5a33265c726837480c438342c4548008227b4d8d50ad8ae0"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_memset_imprecise_extra_oob_bottom",
-   "impact": null,
+   "impact": "soundness",
    "issue": 49,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
-    "exec": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "repro_bmem01_memset_imprecise_oob.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       },
+       {
+        "kind": "contains",
+        "text": "3 statements reached (out of 6)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_bmem01_memset_imprecise_oob.c"
+      ],
+      "inputs_sha256": "e4bb24367e4a21a8fd2f1b994d6e2f84d8fdc90da74517fe6eba22b2c1732165",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto repro_bmem01_memset_imprecise_oob.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "ctl_bmem01_memset_inbounds.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "reached IN {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_bmem01_memset_inbounds.c"
+      ],
+      "inputs_sha256": "e3b89d78184354fc2f7359a0198880eddb0081215e1c0d32509803f091d283d3",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto ctl_bmem01_memset_inbounds.c"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "stdout_eq",
+        "text": "reached=1 ret=1\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_bmem01_memset_imprecise_oob.c",
+      "inputs_sha256": "7572650913ecb79a5a33265c726837480c438342c4548008227b4d8d50ad8ae0"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -192,7 +775,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-49-builtins-mem-bug_memset_imprecise_extra_oob_bottom",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -214,9 +814,21 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-18"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_bmem01_memset_imprecise_oob.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -244,22 +856,211 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-55-builtins-mem-bug_realloc_imprecise_loses_data"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "res IN {0}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "13 statements reached (out of 15)"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "95e8844f9d5dd071c478beb70a521c35e329f5e4e69719e385b80ea2660e5cc6",
+      "limit_seconds": 300,
+      "output_sha256": "f677a6a2c2cefc449f646fb6dbeed49ee4696476a03dc793731819004b9bc84e",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto repro_bmem07_realloc_imprecise_loses_data.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "res IN {0; 42}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "reached IN {0; 1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "045413384668844abd8df002434da7ccad35f8f2859fb20f5c8085c5c86ff9fc",
+      "limit_seconds": 300,
+      "output_sha256": "25b6c552d840ae5ddd16f517f041b27cc20f268e8dcb72e0fe3bcf21bc77f82a",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto ctl_bmem07_realloc_exact.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "8bcf09509efedaea3de0f36544e47bdb8206d32bd2a829dadf96240759e45d19"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "8bcf09509efedaea3de0f36544e47bdb8206d32bd2a829dadf96240759e45d19"
+       }
+      },
+      "file": "exec_bmem07_realloc_imprecise_loses_data.c",
+      "inputs_sha256": "8d23c8227a86d794f6563abbcb4d1625b7e1f1f257913aa9a5a636bbcb270b1c"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_realloc_imprecise_loses_data",
-   "impact": null,
+   "impact": "soundness",
    "issue": 55,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
-    "exec": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "repro_bmem07_realloc_imprecise_loses_data.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "res IN {0}"
+       },
+       {
+        "kind": "contains",
+        "text": "13 statements reached (out of 15)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_bmem07_realloc_imprecise_loses_data.c"
+      ],
+      "inputs_sha256": "95e8844f9d5dd071c478beb70a521c35e329f5e4e69719e385b80ea2660e5cc6",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto repro_bmem07_realloc_imprecise_loses_data.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "ctl_bmem07_realloc_exact.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "res IN {0; 42}"
+       },
+       {
+        "kind": "contains",
+        "text": "reached IN {0; 1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_bmem07_realloc_exact.c"
+      ],
+      "inputs_sha256": "045413384668844abd8df002434da7ccad35f8f2859fb20f5c8085c5c86ff9fc",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto ctl_bmem07_realloc_exact.c"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "stdout_eq",
+        "text": "res=42 reached=1\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_bmem07_realloc_imprecise_loses_data.c",
+      "inputs_sha256": "8d23c8227a86d794f6563abbcb4d1625b7e1f1f257913aa9a5a636bbcb270b1c"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -270,7 +1071,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-55-builtins-mem-bug_realloc_imprecise_loses_data",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -292,9 +1110,21 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-18"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_bmem07_realloc_imprecise_loses_data.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -322,22 +1152,233 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-51-builtins-mem-bug_string_read_exact_char_truncate"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "res_strlen IN {0}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "res_strnlen IN {0}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "&a[2]"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "&a[3]"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "42fc189ec2bbf6dfc7130f7afdd659217e623386b42736314531492c4d1ed0b3",
+      "limit_seconds": 300,
+      "output_sha256": "af40df45739ffa76587c31796a8aac403968f1138fa0bed16a97cd44ca1134da",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "    Preconditions     7 valid     0 unknown     0 invalid      7 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto -eva-ilevel 2 repro_bmem03_read_exact_char_truncate.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "res_strlen IN {3}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "&a[3]"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "1ecf152a298978057ca9137c87d9c976665dcee62b00183f0f7354f8924f0bea",
+      "limit_seconds": 300,
+      "output_sha256": "e9dae3eaaa7e8ad1463f947567f2d962d7c437530498e070ba14d62919906a47",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "    Preconditions     6 valid     0 unknown     0 invalid      6 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto -eva-ilevel 2 ctl_bmem03_read_exact_char_concrete.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "08e3e49945fe0c3bf878a6b4ab53acfdef56542b9a2ac1aa2ab079b69137ca95"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "08e3e49945fe0c3bf878a6b4ab53acfdef56542b9a2ac1aa2ab079b69137ca95"
+       }
+      },
+      "file": "exec_bmem03_read_exact_char_truncate.c",
+      "inputs_sha256": "9ff3187971b5ba29207c96e16d986e6bf5d9a6794a919e7b47cac44430db7c07"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_string_read_exact_char_truncate",
-   "impact": null,
+   "impact": "soundness",
    "issue": 51,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
-    "exec": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "-eva-ilevel",
+       "2",
+       "repro_bmem03_read_exact_char_truncate.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "res_strlen IN {0}"
+       },
+       {
+        "kind": "contains",
+        "text": "res_strnlen IN {0}"
+       },
+       {
+        "kind": "contains",
+        "text": "&a[2]"
+       },
+       {
+        "kind": "absent",
+        "text": "&a[3]"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_bmem03_read_exact_char_truncate.c"
+      ],
+      "inputs_sha256": "42fc189ec2bbf6dfc7130f7afdd659217e623386b42736314531492c4d1ed0b3",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto -eva-ilevel 2 repro_bmem03_read_exact_char_truncate.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "-eva-ilevel",
+       "2",
+       "ctl_bmem03_read_exact_char_concrete.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "res_strlen IN {3}"
+       },
+       {
+        "kind": "contains",
+        "text": "&a[3]"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_bmem03_read_exact_char_concrete.c"
+      ],
+      "inputs_sha256": "1ecf152a298978057ca9137c87d9c976665dcee62b00183f0f7354f8924f0bea",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto -eva-ilevel 2 ctl_bmem03_read_exact_char_concrete.c"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "stdout_eq",
+        "text": "len=3 strchr_off=12 memchr_off=12\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_bmem03_read_exact_char_truncate.c",
+      "inputs_sha256": "9ff3187971b5ba29207c96e16d986e6bf5d9a6794a919e7b47cac44430db7c07"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -348,7 +1389,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-51-builtins-mem-bug_string_read_exact_char_truncate",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -370,9 +1428,21 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-18"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_bmem03_read_exact_char_truncate.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -400,22 +1470,222 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-52-builtins-mem-bug_string_return_pointer_null_overwrite"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "res_strchr IN {0}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "res_memchr IN {0}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__retres IN {0}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "98d7894c05ce2f22e530eae0292ee6aa02bdf5bc08db2e0c334ef3417bc7ba01",
+      "limit_seconds": 300,
+      "output_sha256": "0796af3bd410ad3fa183c992dd83a3dbb0045178bbab30ba72f3d88f611156be",
+      "role": "reproducer",
+      "seconds": 0.5,
+      "tail": [
+       "    Preconditions     5 valid     0 unknown     0 invalid      5 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto -absolute-valid-range 0x100-0x2ff repro_bmem04_return_pointer_null_overwrite.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "__retres IN {0; 1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "&buf"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "5479d337b7cd12a54c0b5ef46ea416f13c32c62c312b4798ed11a69c308c96e5",
+      "limit_seconds": 300,
+      "output_sha256": "26946e128d41b7d068e09d77757d587c1b72f2bd78f1a7b23bc885c27cace883",
+      "role": "control",
+      "seconds": 0.5,
+      "tail": [
+       "    Preconditions     5 valid     0 unknown     0 invalid      5 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto ctl_bmem04_return_pointer_non_null_base.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "4f55eb3382f8c5ee347eb927eaa5800f4f0479a849877114a1efe627a36351af"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "4f55eb3382f8c5ee347eb927eaa5800f4f0479a849877114a1efe627a36351af"
+       }
+      },
+      "file": "exec_bmem04_return_pointer.c",
+      "inputs_sha256": "8b08d0a2e4ec69e17c59732365eb48b976e341fda63f248df0ea0f49607ad7fc"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_string_return_pointer_null_overwrite",
-   "impact": null,
+   "impact": "soundness",
    "issue": 52,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
-    "exec": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "-absolute-valid-range",
+       "0x100-0x2ff",
+       "repro_bmem04_return_pointer_null_overwrite.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "res_strchr IN {0}"
+       },
+       {
+        "kind": "contains",
+        "text": "res_memchr IN {0}"
+       },
+       {
+        "kind": "contains",
+        "text": "__retres IN {0}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_bmem04_return_pointer_null_overwrite.c"
+      ],
+      "inputs_sha256": "98d7894c05ce2f22e530eae0292ee6aa02bdf5bc08db2e0c334ef3417bc7ba01",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto -absolute-valid-range 0x100-0x2ff repro_bmem04_return_pointer_null_overwrite.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "ctl_bmem04_return_pointer_non_null_base.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "__retres IN {0; 1}"
+       },
+       {
+        "kind": "contains",
+        "text": "&buf"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_bmem04_return_pointer_non_null_base.c"
+      ],
+      "inputs_sha256": "5479d337b7cd12a54c0b5ef46ea416f13c32c62c312b4798ed11a69c308c96e5",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto ctl_bmem04_return_pointer_non_null_base.c"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "stdout_eq",
+        "text": "strchr_found=1 memchr_found=1\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_bmem04_return_pointer.c",
+      "inputs_sha256": "8b08d0a2e4ec69e17c59732365eb48b976e341fda63f248df0ea0f49607ad7fc"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -426,7 +1696,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-52-builtins-mem-bug_string_return_pointer_null_overwrite",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -448,9 +1735,21 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-18"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_bmem04_return_pointer_null_overwrite.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -504,7 +1803,7 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -526,10 +1825,10 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
-   "title": null,
+   "title": "OCaml Eva__Builtins_string API-only (requires Cvalue.V.top input; reproduced by diff/live/repro_bmem05_return_top_crash.ml)",
    "upstream": {
     "github_labels": [
      "bug",
@@ -556,22 +1855,220 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-54-builtins-mem-bug_vla_free_strong_on_weak_base"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "dangling_pointer"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "invalid"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "ESCAPINGADDR"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "bb302ca916d53003b76059018798ff892c024c9bdd1905bdd908cdfbb7c975ba",
+      "limit_seconds": 300,
+      "output_sha256": "1ea320a74acd961039f6b6e9af68aa26a001a084abb911d4aeb05dcb4a737149",
+      "role": "reproducer",
+      "seconds": 0.4,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto -eva-alloc-builtin imprecise repro_bmem06_vla_free_strong_on_weak.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "outer_val IN {141}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "b0ba84bd38db37275ca5ce89d98a63769ec66b6457c8db4aec27ceaeed2c3f8e",
+      "limit_seconds": 300,
+      "output_sha256": "aa3175d6848f48fd1fb1c04b88af2923b81003cd5c09ad4cead5bcdf50731d73",
+      "role": "control",
+      "seconds": 0.4,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto repro_bmem06_vla_free_strong_on_weak.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "6f4d64b06cfbcad510d61836f6400be008db905320c155cb1b68ec566d562b31"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "6f4d64b06cfbcad510d61836f6400be008db905320c155cb1b68ec566d562b31"
+       }
+      },
+      "file": "exec_bmem06_vla_free_strong_on_weak.c",
+      "inputs_sha256": "459109b463f0d141cbd426766588464fda98b122de295e06cb374ec854753fc9"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_vla_free_strong_on_weak_base",
    "impact": null,
    "issue": 54,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
-    "exec": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "-eva-alloc-builtin",
+       "imprecise",
+       "repro_bmem06_vla_free_strong_on_weak.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "dangling_pointer"
+       },
+       {
+        "kind": "contains",
+        "text": "invalid"
+       },
+       {
+        "kind": "contains",
+        "text": "ESCAPINGADDR"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_bmem06_vla_free_strong_on_weak.c"
+      ],
+      "inputs_sha256": "bb302ca916d53003b76059018798ff892c024c9bdd1905bdd908cdfbb7c975ba",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto -eva-alloc-builtin imprecise repro_bmem06_vla_free_strong_on_weak.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-builtins-auto",
+       "repro_bmem06_vla_free_strong_on_weak.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "outer_val IN {141}"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_bmem06_vla_free_strong_on_weak.c"
+      ],
+      "inputs_sha256": "b0ba84bd38db37275ca5ce89d98a63769ec66b6457c8db4aec27ceaeed2c3f8e",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-builtins-auto repro_bmem06_vla_free_strong_on_weak.c"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "stdout_eq",
+        "text": "outer_val=141\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "exec_bmem06_vla_free_strong_on_weak.c",
+      "inputs_sha256": "459109b463f0d141cbd426766588464fda98b122de295e06cb374ec854753fc9"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -582,7 +2079,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-14",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-54-builtins-mem-bug_vla_free_strong_on_weak_base",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -604,9 +2118,21 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-14"
+    "taken_on": "2026-12-18"
    },
-   "stage_script_calls": [],
+   "stage_script_calls": [
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_bmem06_vla_free_strong_on_weak.c"
+     ],
+     "without_an_end": 0
+    }
+   ],
    "title": null,
    "upstream": {
     "github_labels": [
@@ -628,9 +2154,9 @@
  "note": "Generated by tools/ledger/build_ledger.py from builtins-mem-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "builtins-mem-verified",
  "stage_script": {
-  "calls_given_to_a_row": 0,
+  "calls_given_to_a_row": 8,
   "calls_given_to_no_row": {
-   "names a source file that no row names": 34,
+   "names a source file that no row names": 26,
    "names no source file": 2
   },
   "calls_on_a_source_file": 34,
@@ -647,7 +2173,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-14",
+  "taken_on": "2026-12-18",
   "verdicts_computed_by_the_run": null
  }
 }

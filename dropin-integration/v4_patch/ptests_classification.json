@@ -422,7 +422,7 @@
   },
   "plugins/report/tests/report/hyp.0": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v4_patch",
     "glue_v10_patch"
@@ -432,7 +432,9 @@
     "#212": [
      "soundness"
     ],
-    "#215": []
+    "#215": [
+     "soundness"
+    ]
    },
    "issues": [
     212,
@@ -446,7 +448,7 @@
   },
   "plugins/report/tests/report/hyp.1": {
    "attribution": "this layer",
-   "category": "not computed",
+   "category": "soundness",
    "credited_in": [
     "v4_patch",
     "glue_v10_patch"
@@ -456,7 +458,9 @@
     "#212": [
      "soundness"
     ],
-    "#215": []
+    "#215": [
+     "soundness"
+    ]
    },
    "issues": [
     212,

@@ -11,34 +11,171 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-16, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-70-partitioning-bug_find_next_branches_cycle_diverge"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "timeout",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[eva] Analyzing a complete application starting at main"
+       },
+       {
+        "kind": "absent",
+        "met": true,
+        "text": "VALUES COMPUTED"
+       }
+      ],
+      "exit_code": 124,
+      "inputs_sha256": "27c78d33f82e193967ff4f64432dcd4f46f95bfd25781e67764684df9bdc5d02",
+      "limit_seconds": 5,
+      "output_sha256": "42f7636fbf32f3926208e47dd181e396daa9986b8a686a1f0f815b9dae401b02",
+      "role": "reproducer",
+      "seconds": 5.0,
+      "tail": [
+       "[kernel] Parsing repro_part03.c (with preprocessing)",
+       "[eva] Analyzing a complete application starting at main",
+       "[eva:initial-state] Values of globals at initialization"
+      ],
+      "text": "frama-c -no-unicode -eva -main main repro_part03.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "1 function analyzed (out of 1): 100% coverage."
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "NON TERMINATING FUNCTION"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "58295b13104a121052bac07e36feaec26a6f7e21e16dba169604bb4a21c759b5",
+      "limit_seconds": 300,
+      "output_sha256": "93a90e77712b644bae96ca6b87061f51d0069d1f0c97603c18bdf85166f05258",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -main main repro_part03_ctrl.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_find_next_branches_cycle_diverge",
    "impact": null,
    "issue": 70,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-main",
+       "main",
+       "repro_part03.c"
+      ],
+      "checks": [
+       {
+        "kind": "timeout"
+       },
+       {
+        "kind": "contains",
+        "text": "[eva] Analyzing a complete application starting at main"
+       },
+       {
+        "kind": "absent",
+        "text": "VALUES COMPUTED"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_part03.c"
       ],
-      "kind": "other",
-      "limit_seconds": null,
-      "not_runnable": "not a frama-c command line",
+      "inputs_sha256": "27c78d33f82e193967ff4f64432dcd4f46f95bfd25781e67764684df9bdc5d02",
+      "kind": "cli",
+      "limit_seconds": 5,
       "role": "reproducer",
-      "source": "report",
-      "text": "timeout 3 frama-c -no-unicode -eva -main main repro_part03.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -main main repro_part03.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-main",
+       "main",
+       "repro_part03_ctrl.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "1 function analyzed (out of 1): 100% coverage."
+       },
+       {
+        "kind": "contains",
+        "text": "NON TERMINATING FUNCTION"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_part03_ctrl.c"
+      ],
+      "inputs_sha256": "58295b13104a121052bac07e36feaec26a6f7e21e16dba169604bb4a21c759b5",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -main main repro_part03_ctrl.c"
      }
     ],
     "exec": [],
@@ -54,7 +191,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-70-partitioning-bug_find_next_branches_cycle_diverge",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -76,7 +230,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -85,6 +239,17 @@
      "exit_codes": [],
      "files": [
       "repro_part03.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_part03_ctrl.c"
      ],
      "without_an_end": 0
     }
@@ -117,17 +282,137 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "2 calls of frama-c by the stage's script, in its replay of 2026-12-16, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-68-partitioning-bug_hierarchical_convergence_stale_index"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "g IN {99}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "17 statements reached (out of 21)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "[  Valid  ] Assertion (\"repro_part01.c\", line 19)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "1 Completely validated"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "c79b90b004e5e209740fcf464773190c7453418783d2b6e036b86974ed03fd79",
+      "limit_seconds": 300,
+      "output_sha256": "6028db4c5540b3a2167d0a9d5cda49c5a5d0392dabb78f246f37a6574a4af78e",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "     1 Completely validated",
+       "     1 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-hierarchical-convergence -main main repro_part01.c -then -report"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "assertion got status unknown"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "21 statements reached (out of 21)"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "1 To be validated"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "bbf4e81a65d3a3d633a9b74aabcad1191cb6e254dd805a538e2a1e03f743131a",
+      "limit_seconds": 300,
+      "output_sha256": "484b77047a97285d6d1b79f6d8dc68b98cd4e4cde6d548d0856ada6a4f97f7ac",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "     1 To be validated",
+       "     1 Total",
+       "--------------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -main main repro_part01.c -then -report"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "b989c8c4bad20272af3a19a814a22ce149ebc02dd0bc6af93b5a84b152c172a2"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "b989c8c4bad20272af3a19a814a22ce149ebc02dd0bc6af93b5a84b152c172a2"
+       }
+      },
+      "file": "repro_part01.c",
+      "inputs_sha256": "31a5403b0833821878cfa272e642c8e551ec11ea691f9e5e562e6018051ce244"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_hierarchical_convergence_stale_index",
-   "impact": null,
+   "impact": "soundness",
    "issue": 68,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -142,24 +427,107 @@
        "-then",
        "-report"
       ],
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "g IN {99}"
+       },
+       {
+        "kind": "contains",
+        "text": "17 statements reached (out of 21)"
+       },
+       {
+        "kind": "contains",
+        "text": "[  Valid  ] Assertion (\"repro_part01.c\", line 19)"
+       },
+       {
+        "kind": "contains",
+        "text": "1 Completely validated"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_part01.c"
       ],
+      "inputs_sha256": "c79b90b004e5e209740fcf464773190c7453418783d2b6e036b86974ed03fd79",
       "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "its source files are not found together in the stage's diff folder",
       "role": "reproducer",
-      "source": "report",
+      "source": "manifest",
       "text": "frama-c -no-unicode -eva -eva-hierarchical-convergence -main main repro_part01.c -then -report"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-main",
+       "main",
+       "repro_part01.c",
+       "-then",
+       "-report"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "assertion got status unknown"
+       },
+       {
+        "kind": "contains",
+        "text": "21 statements reached (out of 21)"
+       },
+       {
+        "kind": "contains",
+        "text": "1 To be validated"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_part01.c"
+      ],
+      "inputs_sha256": "bbf4e81a65d3a3d633a9b74aabcad1191cb6e254dd805a538e2a1e03f743131a",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -main main repro_part01.c -then -report"
      }
     ],
-    "exec": [],
+    "exec": [
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "CONCRETE g=42"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [
+       "CONCRETE"
+      ],
+      "dir": "diff/live",
+      "file": "repro_part01.c",
+      "inputs_sha256": "31a5403b0833821878cfa272e642c8e551ec11ea691f9e5e562e6018051ce244"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -170,7 +538,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-68-partitioning-bug_hierarchical_convergence_stale_index",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -192,7 +577,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -235,34 +620,162 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-16, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-69-partitioning-bug_skip_annot_loop_head_never_widens"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "timeout",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Trace partitioning superposing up to"
+       }
+      ],
+      "exit_code": 124,
+      "inputs_sha256": "e3d09c81d8aab7ae4598653f612484db933ddf92abd3716192a793a596d4748d",
+      "limit_seconds": 5,
+      "output_sha256": "200c2306cfe39a54e448b756ee8e636bf4385aa2872d3da7d889fac5d8990f10",
+      "role": "reproducer",
+      "seconds": 5.0,
+      "tail": [
+       "  Trace partitioning superposing up to 2900 states",
+       "[eva:partition] repro_part02.c:7:",
+       "  Trace partitioning superposing up to 3000 states"
+      ],
+      "text": "frama-c -no-unicode -eva -main main repro_part02.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "1 function analyzed (out of 1): 100% coverage."
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "x IN [1..2147483647]"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6aaf26d6042c81e632e1f727095a2caac2b848469f5a67e1a58ba2b4332ff8c4",
+      "limit_seconds": 300,
+      "output_sha256": "35c2ff545ccbc7c8823c74c98850635544e34d600b6ce1d30e507a71e66f339a",
+      "role": "control",
+      "seconds": 0.2,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -main main repro_part02_ctrl.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_skip_annot_loop_head_never_widens",
    "impact": null,
    "issue": 69,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
-      "argv": null,
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-main",
+       "main",
+       "repro_part02.c"
+      ],
+      "checks": [
+       {
+        "kind": "timeout"
+       },
+       {
+        "kind": "contains",
+        "text": "Trace partitioning superposing up to"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_part02.c"
       ],
-      "kind": "other",
-      "limit_seconds": null,
-      "not_runnable": "not a frama-c command line",
+      "inputs_sha256": "e3d09c81d8aab7ae4598653f612484db933ddf92abd3716192a793a596d4748d",
+      "kind": "cli",
+      "limit_seconds": 5,
       "role": "reproducer",
-      "source": "report",
-      "text": "timeout 3 frama-c -no-unicode -eva -main main repro_part02.c"
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -main main repro_part02.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-main",
+       "main",
+       "repro_part02_ctrl.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "1 function analyzed (out of 1): 100% coverage."
+       },
+       {
+        "kind": "contains",
+        "text": "x IN [1..2147483647]"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_part02_ctrl.c"
+      ],
+      "inputs_sha256": "6aaf26d6042c81e632e1f727095a2caac2b848469f5a67e1a58ba2b4332ff8c4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -main main repro_part02_ctrl.c"
      }
     ],
     "exec": [],
@@ -278,7 +791,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-69-partitioning-bug_skip_annot_loop_head_never_widens",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -300,7 +830,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -309,6 +839,17 @@
      "exit_codes": [],
      "files": [
       "repro_part02.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_part02_ctrl.c"
      ],
      "without_an_end": 0
     }
@@ -341,17 +882,95 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "1 call of frama-c by the stage's script, in its replay of 2026-12-16, name a source file that only this row names; the row commits no expected output",
-   "evidence_state": "run-by-the-stage-script",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-71-partitioning-bug_widen_hint_non_c_lval_crash"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Unexpected error (Frama_c_kernel_base.Logic_to_c.No_conversion)"
+       }
+      ],
+      "exit_code": 125,
+      "inputs_sha256": "73471394fe49e243d18c779454d4cf63a137ab8b62b4e2878e7eb34e60c4387f",
+      "limit_seconds": 300,
+      "output_sha256": "5a86518502a9a20bdb43298554afeee6ff009bca7a887517ce61027fe0de4704",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "  Note that a version and a backtrace alone often do not contain enough",
+       "  information to understand the bug. Guidelines for reporting bugs are at:",
+       "  https://git.frama-c.com/pub/frama-c/-/wikis/Guidelines-for-reporting-bugs"
+      ],
+      "text": "frama-c -no-unicode -eva -main main repro_part04.c"
+     },
+     {
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "1 function analyzed (out of 1): 100% coverage."
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "bbd256dd68891e90af761f540387fc47932f5745501d8b0abcd9af4d71d8551d",
+      "limit_seconds": 300,
+      "output_sha256": "be671ff5de9d68aaf3671ae816084435f4dcbc4a57d8fb46bfeb97440ae34e06",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "  ----------------------------------------------------------------------------",
+       "  No logical properties have been reached by the analysis.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -main main repro_part04_ctrl.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_widen_hint_non_c_lval_crash",
    "impact": null,
    "issue": 71,
    "issue_source": "report",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
     "commands": [
      {
@@ -363,19 +982,64 @@
        "main",
        "repro_part04.c"
       ],
-      "checks": [],
-      "copy_root": null,
-      "cwd": null,
+      "checks": [
+       {
+        "expect": 125,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "Unexpected error (Frama_c_kernel_base.Logic_to_c.No_conversion)"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
       "env": {},
       "files": [
        "repro_part04.c"
       ],
+      "inputs_sha256": "73471394fe49e243d18c779454d4cf63a137ab8b62b4e2878e7eb34e60c4387f",
       "kind": "cli",
       "limit_seconds": null,
-      "not_runnable": "its source files are not found together in the stage's diff folder",
       "role": "reproducer",
-      "source": "report",
+      "source": "manifest",
       "text": "frama-c -no-unicode -eva -main main repro_part04.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-main",
+       "main",
+       "repro_part04_ctrl.c"
+      ],
+      "checks": [
+       {
+        "expect": 0,
+        "kind": "exit_eq"
+       },
+       {
+        "kind": "contains",
+        "text": "1 function analyzed (out of 1): 100% coverage."
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_part04_ctrl.c"
+      ],
+      "inputs_sha256": "bbd256dd68891e90af761f540387fc47932f5745501d8b0abcd9af4d71d8551d",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -main main repro_part04_ctrl.c"
      }
     ],
     "exec": [],
@@ -391,7 +1055,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-16",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-71-partitioning-bug_widen_hint_non_c_lval_crash",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -413,7 +1094,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-16"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [
     {
@@ -424,6 +1105,17 @@
      ],
      "files": [
       "repro_part04.c"
+     ],
+     "without_an_end": 0
+    },
+    {
+     "calls": 1,
+     "ended_by_a_signal": 0,
+     "exit_codes": [
+      0
+     ],
+     "files": [
+      "repro_part04_ctrl.c"
      ],
      "without_an_end": 0
     }
@@ -449,9 +1141,9 @@
  "note": "Generated by tools/ledger/build_ledger.py from partitioning-verified/diff/diff_report.json. See ledger/schema/defect.json.",
  "stage": "partitioning-verified",
  "stage_script": {
-  "calls_given_to_a_row": 5,
+  "calls_given_to_a_row": 8,
   "calls_given_to_no_row": {
-   "names a source file that no row names": 5,
+   "names a source file that no row names": 2,
    "names no source file": 1
   },
   "calls_on_a_source_file": 10,
@@ -468,7 +1160,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-16",
+  "taken_on": "2026-12-18",
   "verdicts_computed_by_the_run": null
  }
 }

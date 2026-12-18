@@ -45,15 +45,56 @@ result is well formed and tests it against a check written in the probe; a call 
 sound. The mark is that the kernel's result fails and that the results of both extracted cores pass, and
 the script passes only when the mark holds for every row."""
 
+[stages.fval-verified]
+manifest = "diff/live/manifest.json"
+
 [stages.fval-verified.verdicts]
 computed_in = "diff/diff_probe.ml"
-blob = "5e07f3187a241bd1ba22b240807d215b1f03dec45ac68455bcb8d621250779aa"
+blob = "f6cae27e35c2e2bae3bed5e480a052616a53fc67ec05d1731926f456b09daf38"
 reading = """
 `check_bug` calls the kernel's `Fval` function on one input per row, tests that the result is well formed
 and tests it against a check written in the probe; a call that raises counts as not sound, and that is
 what the rows `bug_fval_backward_add` and `bug_fval_backward_sub` record. The mark is that the kernel's
 result fails and that the extracted core's result passes, and the script passes only when the mark holds
 for every row."""
+
+# Read on 2026-12-18, after removing dummy.c from cvalue-verified and model-verified and adding a
+# container-native diff/run_diff.sh for hptmap-verified so each stage runs no `frama-c` on a source file.
+[stages.cvalue-verified.verdicts]
+computed_in = "diff/diff_probe.ml"
+blob = "004f08e564b8c83cebdcf015c53aa342cb06a53abb5d8349f20902132708e470"
+reading = """
+`run_known_bugs` calls the kernel/Eva `Ival`, `Cvalue.V`, `Cvalue_forward`, or `Cvalue_backward` function
+on one input per row: five rows catch an `Assert_failure` crash (`fc_bug = true`), `bug_int_val_forward_comp`
+tests that `Ival.forward_comp_int` returns `Unknown` for both `Req` and `Rneq`,
+`bug_ival_narrow_zero_neg_zero` tests that `Ival.narrow` is non-bottom and not included in the zero singleton, and
+`bug_cvalue_forward_assume_pointer_float` tests that `assume_pointer` returns an unknown zero pointer. Each row's
+`reproduced_and_fixed` mark requires both `fc_bug` and that `Cvalue_core` produces a well-formed sound
+result, and `run_diff.sh` passes only when `all_bugs_ok` holds for every row."""
+
+[stages.model-verified.verdicts]
+computed_in = "diff/diff_probe.ml"
+blob = "513991837e99eff36e3a9fabc2bd84fe4b0ce436dc41f92b356152e4090dc5c4"
+reading = """
+`known_bugs` runs one live Frama-C kernel call (`Memory_zone`, `Locations`, `Addresses.Bits`,
+`Lmap_bitwise.Make_bitwise`, or `Cvalue.Model`) and one `Model_core_rocq` call per row, computing
+`shows_defect` from the live kernel result or raised exception and `model_core_sound` from independent
+concrete/well-formedness checks. `reproduced_and_fixed` is `shows_defect && model_core_sound`; only rows
+where `shows_defect` holds enter `known_bugs` (others move to `rejected_candidates`), and `run_diff.sh`
+passes only when `bugs_ok` holds (zero probe errors, every gating soundness/crash/precision row
+reproduced and fixed, and every expected bug still showing)."""
+
+[stages.hptmap-verified.verdicts]
+computed_in = "diff/diff_harness.ml"
+blob = "ae154aa40544730d86b8ac019b93bb7fbd0b655511dec5f6329005ecb1fcc9fb"
+reading = """
+`run_part1_live_defects` calls upstream `Hptmap.Make`, `Hptset.Make`, and `Hptmap.Make_with_compositional_bool`
+directly on one witness and one paired control per row, cross-checking against both the
+Rocq buggy models (`pt_*_buggy`) and the verified pure/hash-consed cores (`Hptmap_diff_rocq`, `Hc_hptmap`),
+recording each check via `record_check`. `reproduced_live` and `control_passed` are computed from those live
+calls (non-canonical `replace` deletion, `replace_key` on non-idempotent/non-symmetric `decide`,
+`Assert_failure` in `Hptmap.Make` on multi-element `initial_values`, and `pretty_prefix` printing
+nested brackets on an all-ones leaf mask), and the harness passes only when no mismatches occur and every defect reproduces."""
 
 [stages.offsetmap-verified.verdicts]
 computed_in = "diff/diff_probe.ml"
@@ -162,6 +203,45 @@ manifest = "diff/live/manifest.json"
 manifest = "diff/live/manifest.json"
 
 [stages.rte-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.symbolic-locs-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.equality-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.inout-sign-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.gauges-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.builtins-float-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.octagons-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.domain-product-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.bitwise-offsm-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.builtins-mem-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.init-scoping-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.partitioning-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.subdivided-eval-verified]
+manifest = "diff/live/manifest.json"
+
+[stages.memexec-verified]
 manifest = "diff/live/manifest.json"
 
 # Read on 2026-12-13. The probe row of fval-verified carries no issue, no catalog row names it with

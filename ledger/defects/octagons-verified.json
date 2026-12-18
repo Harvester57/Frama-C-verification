@@ -9,18 +9,162 @@
     }
    },
    "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "check got status unknown."
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "ne IN {0; 1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6e557722901e715edb0934ffd953e3878b7ad1c456d527f36f105c33e2a75603",
+      "limit_seconds": 300,
+      "output_sha256": "0b8218368db65cd3ccaa8ebf97a8579137a6ba07f8354a8a3a54b4599c315fbb",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  50% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains octagon repro_eval_ne_missing.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "eq IN {0}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "52e820da11f6a6f03708e8e5912c66d11eaaacac907a89bf4f40a4eeb03eb2ab",
+      "limit_seconds": 300,
+      "output_sha256": "a44a1b63d900fbbafd426024597de56fcae5f6f22a5ab89fd2e6056a2ba3c33f",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     1 valid     0 unknown     0 invalid      1 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains octagon ctl_eval_eq.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_octagon_eval_ne_missing",
    "impact": null,
    "issue": null,
    "issue_source": null,
    "reachability": null,
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "octagon",
+       "repro_eval_ne_missing.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "check got status unknown."
+       },
+       {
+        "kind": "contains",
+        "text": "ne IN {0; 1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_eval_ne_missing.c"
+      ],
+      "inputs_sha256": "6e557722901e715edb0934ffd953e3878b7ad1c456d527f36f105c33e2a75603",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains octagon repro_eval_ne_missing.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "octagon",
+       "ctl_eval_eq.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "eq IN {0}"
+       },
+       {
+        "kind": "contains",
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "ctl_eval_eq.c"
+      ],
+      "inputs_sha256": "52e820da11f6a6f03708e8e5912c66d11eaaacac907a89bf4f40a4eeb03eb2ab",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains octagon ctl_eval_eq.c"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -34,7 +178,15 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -56,7 +208,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Rewriting.evaluate_through_octagons (octagons.ml:520-529) handles Lt|Gt|Le|Ge|Eq but omits Ne; on y = x + 1, Frama-C proves x == y is 0 yet leaves x != y unknown ({0; 1}) while Octagons_core proves OTrue",
@@ -80,19 +232,178 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-10-octagons-bug_octagon_minuspp_unscaled"
+    ],
+    "control_passed": false,
+    "evidence": "cli",
+    "impacts": [],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "reached IN {0}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "2d40559bd1d16e2c370dc09f92da2e334ac1242e0763edfe2e0b20a98ad817cc",
+      "limit_seconds": 300,
+      "output_sha256": "a074f7d1477ecb80faad03ae2bd6c194e2c41b486e7b11e50bed29019c645f92",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     2 valid     0 unknown     0 invalid      2 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains octagon repro_minuspp_unscaled.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "check got status unknown."
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "reached IN {0; 1}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "6d85dc59a43f311149b6c1727ddd7f5cb7e908c42bb1ad6088acdea5de3eff57",
+      "limit_seconds": 300,
+      "output_sha256": "915da4ef4dcf0fa0c3bae77a7c623c7c84a4a5d32b9db017a64e6cc8996b8da5",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     2 valid     0 unknown     0 invalid      2 total",
+       "  66% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_minuspp_unscaled.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_octagon_minuspp_unscaled",
    "impact": null,
    "issue": 10,
    "issue_source": "catalog",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "octagon",
+       "repro_minuspp_unscaled.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "reached IN {0}"
+       },
+       {
+        "kind": "contains",
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_minuspp_unscaled.c"
+      ],
+      "inputs_sha256": "2d40559bd1d16e2c370dc09f92da2e334ac1242e0763edfe2e0b20a98ad817cc",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains octagon repro_minuspp_unscaled.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_minuspp_unscaled.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "check got status unknown."
+       },
+       {
+        "kind": "contains",
+        "text": "reached IN {0; 1}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_minuspp_unscaled.c"
+      ],
+      "inputs_sha256": "6d85dc59a43f311149b6c1727ddd7f5cb7e908c42bb1ad6088acdea5de3eff57",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_minuspp_unscaled.c"
+     }
+    ],
     "exec": [],
     "oracle": null,
     "ub_clean": null
@@ -106,7 +417,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-10-octagons-bug_octagon_minuspp_unscaled",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "not-met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -128,7 +456,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "Rewriting.make_octagons (octagons.ml:446-449) handles MinusPP without scaling ival by bytesSizeOf(direct_pointed e1.typ); on NULL-based int* pointers with p - q == 1, Frama-C marks reachable branch (i==5, j==4) as dead code and proves reached == 0 valid with 0 alarms",
@@ -157,22 +485,220 @@
      "reproduced": true
     }
    },
-   "classification": null,
-   "confirmed": null,
-   "evidence_note": "the row names no reproducer",
-   "evidence_state": "no-reproducer-entry",
-   "evidence_tier": null,
-   "executed_run": null,
+   "classification": {
+    "cases": [
+     "row-9-octagons-bug_octagon_self_indirect_sub_delta"
+    ],
+    "control_passed": true,
+    "evidence": "cli",
+    "impacts": [
+     "soundness"
+    ],
+    "record": "ledger/package_runs.json"
+   },
+   "confirmed": true,
+   "evidence_note": "1 reproducer and 1 control command lines ran on the image and met the committed checks",
+   "evidence_state": "met",
+   "evidence_tier": "cli",
+   "executed_run": {
+    "commands": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "diff IN {1}"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "2c319e583100e35db3caa709053f4a1a6d9009e7824f8797dbb666133b0c49f4",
+      "limit_seconds": 300,
+      "output_sha256": "72f016d51b7f3bf70a69a852ffee51d0e5c922213517ee6bdd4c6b5a8788a337",
+      "role": "reproducer",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     2 valid     0 unknown     0 invalid      2 total",
+       "  100% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva -eva-domains octagon repro_self_indirect_sub_delta.c"
+     },
+     {
+      "checks": [
+       {
+        "kind": "exit_zero",
+        "met": true
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "check got status unknown."
+       },
+       {
+        "kind": "contains",
+        "met": true,
+        "text": "diff IN {-2; -1; 0; 1; 2; 3}"
+       }
+      ],
+      "exit_code": 0,
+      "inputs_sha256": "0e25912ae8d8d2cab241fab6aa051909ef07cbbe393b3d8a5c1cd62038c600fa",
+      "limit_seconds": 300,
+      "output_sha256": "111dad6be00b5e887bfc7f0dca734abab37e7060314cdf8634ac0bcb6b2d83b3",
+      "role": "control",
+      "seconds": 0.3,
+      "tail": [
+       "    Preconditions     2 valid     0 unknown     0 invalid      2 total",
+       "  66% of the logical properties reached have been proven.",
+       "  ----------------------------------------------------------------------------"
+      ],
+      "text": "frama-c -no-unicode -eva repro_self_indirect_sub_delta.c"
+     }
+    ],
+    "date": "2026-12-18",
+    "exec": [
+     {
+      "configs": {
+       "clang_O2": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "stdout_sha256": "9803676546214d6cda9ea0cb28e76e758a3e1c5f1c397f15e66dfe28fb0cd1b0"
+       },
+       "gcc_asan_ubsan": {
+        "built": true,
+        "checks_met": true,
+        "exit_code": 0,
+        "sanitizer_clean": true,
+        "stdout_sha256": "9803676546214d6cda9ea0cb28e76e758a3e1c5f1c397f15e66dfe28fb0cd1b0"
+       }
+      },
+      "file": "repro_self_indirect_sub_delta.c",
+      "inputs_sha256": "41cbaa4df8da1bbcb621cb4f45b3c4ccc70c28794108c7e593ab15405c599b63"
+     }
+    ],
+    "frama_c": "35.0~~dev (Bromine)",
+    "image": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
+    "source_tree": {
+     "head": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+     "path": "/home/opam/frama-c",
+     "tracked_files_modified": 0
+    },
+    "verified": null
+   },
    "id": "bug_octagon_self_indirect_sub_delta",
-   "impact": null,
+   "impact": "soundness",
    "issue": 9,
    "issue_source": "catalog",
-   "reachability": null,
+   "reachability": "non-default",
    "reproducer": {
-    "commands": [],
-    "exec": [],
+    "commands": [
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "-eva-domains",
+       "octagon",
+       "repro_self_indirect_sub_delta.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "diff IN {1}"
+       },
+       {
+        "kind": "contains",
+        "text": "Assertions 1 valid 0 unknown 0 invalid 1 total"
+       },
+       {
+        "kind": "contains",
+        "text": "0 alarms generated by the analysis."
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_self_indirect_sub_delta.c"
+      ],
+      "inputs_sha256": "2c319e583100e35db3caa709053f4a1a6d9009e7824f8797dbb666133b0c49f4",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "reproducer",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva -eva-domains octagon repro_self_indirect_sub_delta.c"
+     },
+     {
+      "argv": [
+       "frama-c",
+       "-no-unicode",
+       "-eva",
+       "repro_self_indirect_sub_delta.c"
+      ],
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "contains",
+        "text": "check got status unknown."
+       },
+       {
+        "kind": "contains",
+        "text": "diff IN {-2; -1; 0; 1; 2; 3}"
+       }
+      ],
+      "copy_root": "diff/live",
+      "cwd": "diff/live",
+      "env": {},
+      "files": [
+       "repro_self_indirect_sub_delta.c"
+      ],
+      "inputs_sha256": "0e25912ae8d8d2cab241fab6aa051909ef07cbbe393b3d8a5c1cd62038c600fa",
+      "kind": "cli",
+      "limit_seconds": null,
+      "role": "control",
+      "source": "manifest",
+      "text": "frama-c -no-unicode -eva repro_self_indirect_sub_delta.c"
+     }
+    ],
+    "exec": [
+     {
+      "checks": [
+       {
+        "kind": "exit_zero"
+       },
+       {
+        "kind": "stdout_eq",
+        "text": "diff=2\n"
+       }
+      ],
+      "compile_flags": [],
+      "defines": [],
+      "dir": "diff/live",
+      "file": "repro_self_indirect_sub_delta.c",
+      "inputs_sha256": "41cbaa4df8da1bbcb621cb4f45b3c4ccc70c28794108c7e593ab15405c599b63"
+     }
+    ],
     "oracle": null,
-    "ub_clean": null
+    "ub_clean": true
    },
    "rocq": {
     "cited_by_the_catalog": [],
@@ -183,7 +709,24 @@
    "root_cause_group": null,
    "run_records": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "ledger-reproducer",
+     "status": "ran"
+    },
+    {
+     "case": "row-9-octagons-bug_octagon_self_indirect_sub_delta",
+     "date": "2026-12-18",
+     "images": [
+      "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
+     ],
+     "kind": "row-case",
+     "status": "met"
+    },
+    {
+     "date": "2026-12-18",
      "images": [
       "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
      ],
@@ -205,7 +748,7 @@
     "inputs_unchanged_since": true,
     "report_written_by_the_replay": true,
     "status": "passed",
-    "taken_on": "2026-12-15"
+    "taken_on": "2026-12-18"
    },
    "stage_script_calls": [],
    "title": "assign_variable (octagons.ml:1745-1755) runs State.sub_delta BEFORE checking Memory_zone.intersects lvalue_deps.data lvalue_deps.indirect; on a[a[0]] = a[a[0]] + 1, Frama-C proves diff == 1 valid with 0 alarms when concrete C99 yields diff == 2",
@@ -249,7 +792,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-15",
+  "taken_on": "2026-12-18",
   "verdicts_computed_by_the_run": null
  }
 }
