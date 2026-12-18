@@ -1,21 +1,22 @@
-"""Host QA test suite for cil-clight-bridge and fc-certc v4.
+"""Host QA test suite for cil-clight-bridge and fc-certc v4 (Tier A + Tier B).
 
 Validates:
 - rocq_report.json (0 Admitted, 0 unexpected axioms, 0 unsafe OCaml constructs,
   fresh extraction reproducibility, zarith_shim parity with fval-verified,
-  345/345 audited theorems, 762 lemmas, 1,107 statements, 28 negative witnesses,
-  46 exported ops, Tier A C99 soundness, Wave 2.5/2.6 expression & statement
-  normalizers, F3 CIAlloc concrete semantics and positive witness)
+  >= 400 audited theorems, >= 846 lemmas, >= 1,246 statements, >= 34 negative
+  witnesses, >= 50 exported ops, Tier A + Tier B C99 soundness, Wave 2.5/2.6
+  and Tier B expression & statement normalizers, F3 CIAlloc concrete semantics
+  and positive witness)
 - certc_corpus_rate.json (offline end-to-end fc-certc certification rate across
   unfiltered 626 upstream ptests + preprocess-clean denominator, 19 unfiltered
-  realworld-benchmark Eva-harness targets, companion compcert_suite, and
-  per-TU compcert_eligible_tus across all 147 TUs)
+  realworld-benchmark Eva-harness targets, companion compcert_suite >= 9/13,
+  and per-TU compcert_eligible_tus across all 147 TUs)
 - certc_report.json (50-core verified stack, 5/5 flagship showcase + 3/3
   real-world open-source C modules + 2/2 Multi-TU projects + 12/12
   3-architecture cross-compilation matrix with ELF header verification and
-  QEMU/cross-GCC bit-exact parity + 40/40 adversarial rejections at exact gate
-  with 0 binaries emitted + positive tmp_user check; 84/84 CertifiedEvaRelChecker
-  coverage with rocq_lowered=True across all three suites)
+  QEMU/cross-GCC bit-exact parity + >= 46 adversarial rejections at exact gate
+  with 0 binaries emitted + positive tmp_user and Tier B checks; 84/84
+  CertifiedEvaRelChecker coverage with rocq_lowered=True across all three suites)
 - Static hygiene and regression guards over hardened OCaml glue
   (export_cil_sexp.ml, parse_clight.ml, cil_clight_validator.ml) and fc_certc.py
 - Pinned SHA-256 provenance of all real-world sources in showcase/realworld/SOURCES.json
@@ -91,16 +92,24 @@ def test_rocq_report_integrity() -> None:
     reals_n = int(report["stdlib_reals_only_count"])
     compcert_n = int(report["stdlib_reals_and_compcert_count"])
 
-    assert theorems >= 345
-    assert lemmas >= 762
+    assert theorems >= 400
+    assert lemmas >= 846
     assert total == theorems + lemmas
-    assert total >= 1107
+    assert total >= 1246
     assert checked == theorems
     assert closed_n + reals_n + compcert_n == theorems
-    assert int(report["negative_witness_count"]) >= 28
-    assert int(report["exported_operations_count"]) == 46
+    assert int(report["negative_witness_count"]) >= 34
+    assert int(report["exported_operations_count"]) >= 50
     assert "ValidatorTierASoundness.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["ValidatorTierASoundness.v"]) >= 21
+    assert "ValidatorTierBSoundness.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["ValidatorTierBSoundness.v"]) >= 23
+    assert "CilClightTierBNorm.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CilClightTierBNorm.v"]) >= 6
+    assert "CilClightNestedSc.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CilClightNestedSc.v"]) >= 1
+    assert "CilClightPreInc.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CilClightPreInc.v"]) >= 5
     assert "CilClightExprNorm.v" in report["theorems_by_file"]
     assert int(report["theorems_by_file"]["CilClightExprNorm.v"]) >= 12
     assert "CilClightStmtNorm.v" in report["theorems_by_file"]
@@ -168,6 +177,10 @@ def test_extracted_ocaml_hygiene() -> None:
         "val api_stage48_audited_libc_catalogue :",
         "val api_lookup_audited_libc_template :",
         "val api_validate_extern_spec_table_audited :",
+        "val api_validate_indirect_call_sig :",
+        "val api_validate_struct_pass_param :",
+        "val api_validate_struct_return_lowering :",
+        "val api_validate_wstrlit_global :",
     ):
         assert required_api in mli_text, f"Missing extracted API {required_api!r}"
 
@@ -324,11 +337,11 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         assert len(digs) == 1, f"Cross-arch digest drift on {mid}: {digs}"
         assert targets_by_mod[mid] == {"x86_64-linux", "aarch64-linux", "riscv64-linux"}
 
-    # Adversarial suite (40 cases: 10 UB + 22 bridge + 6 Multi-TU + 2 cross-arch)
-    assert int(report["adversarial_total"]) == 40
-    assert report["adversarial_passed"] == 40
+    # Adversarial suite (>= 46 cases: 10 UB + >= 28 bridge + 6 Multi-TU + 2 cross-arch)
+    assert int(report["adversarial_total"]) >= 46
+    assert int(report["adversarial_passed"]) == int(report["adversarial_total"])
     assert int(report["adversarial_ub_gate_passed"]) == 10
-    assert int(report["adversarial_bridge_gate_passed"]) == 22
+    assert int(report["adversarial_bridge_gate_passed"]) >= 28
     assert int(report["adversarial_multitu_gate_passed"]) == 6
     assert int(report["adversarial_cross_arch_gate_passed"]) == 2
 
@@ -374,6 +387,13 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         ("bridge_20_union_init_mismatch", "GlobalInitMismatch", None),
         ("bridge_21_incomplete_array_def", "TypeOrSignednessMismatch", None),
         ("bridge_22_abi_attr_weak", "ExportCilError", "export_cil:"),
+        ("bridge_23_fnptr_param_mismatch", "TypeOrSignednessMismatch", None),
+        ("bridge_24_fnptr_return_mismatch", "TypeOrSignednessMismatch", None),
+        ("bridge_25_struct_byval_field_swap", "MachdepMismatch", None),
+        ("bridge_26_struct_byval_volatile_drop", "VolatileMismatch", None),
+        ("bridge_27_implicit_narrowing_cast", "ImplicitCastMismatch", None),
+        ("bridge_28_fnptr_abi_or_machdep_mismatch", "TypeOrSignednessMismatch", None),
+        ("bridge_29_undeclared_goto_label", "ControlFlowMismatch", None),
     ):
         assert req_id in case_map, f"Missing hardened adversarial case {req_id}"
         assert case_map[req_id]["actual_diagnostic"] == req_diag
@@ -390,6 +410,14 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
     assert tmp_pos["body_var_kinds"]["tmp_user"] == ["var"]
     assert tmp_pos["body_var_kinds"]["tmp"] == ["var"]
     assert tmp_pos["run_exit_code"] == 0
+
+    tier_b_pos = report.get("tier_b_positive_check")
+    assert isinstance(tier_b_pos, dict), "Missing tier_b_positive_check in certc_report.json"
+    assert tier_b_pos["passed"] is True
+    assert tier_b_pos["certified"] is True
+    assert tier_b_pos["struct_passing_enabled"] is True
+    assert tier_b_pos["bridge_status"] == "ok"
+    assert tier_b_pos["run_exit_code"] == 0
 
     for case in cases:
         assert isinstance(case, dict)
@@ -641,7 +669,7 @@ def test_glue_hardening_static_hygiene() -> None:
             f"Missing ValidateGlueError guard in cil_clight_validator.ml: {required_val!r}"
         )
 
-    # 4. fc_certc.py: handles both ValidateGlueError and ExportCilError / export_cil:
+    # 4. fc_certc.py: handles ValidateGlueError, ExportCilError, and Tier B -fstruct-passing
     for required_driver in (
         "ValidateGlueError",
         "glue_error",
@@ -649,10 +677,13 @@ def test_glue_hardening_static_hygiene() -> None:
         "ExportCilError",
         "export_error",
         "export_cil:",
+        "-fstruct-passing",
+        "struct_passing_enabled",
+        "ValidatorTierBSoundness",
     ):
-        assert required_driver in driver_py, f"Missing glue error handling in fc_certc.py: {required_driver!r}"
+        assert required_driver in driver_py, f"Missing glue/Tier B handling in fc_certc.py: {required_driver!r}"
 
-    # 5. All hardened & Tier A adversarial fixtures + positive_tmp_user exist and are registered in run_showcase.py
+    # 5. All hardened, Tier A & Tier B adversarial fixtures + positive checks exist and are registered in run_showcase.py
     adv_dir = SHOWCASE_DIR / "adversarial"
     for rel_fixture in (
         "bridge_12_int128.c",
@@ -674,13 +705,22 @@ def test_glue_hardening_static_hygiene() -> None:
         "bridge_21_incomplete_array_def/valid.c",
         "bridge_21_incomplete_array_def/incomplete_array_def.light.c",
         "bridge_22_abi_attr_weak.c",
+        "bridge_23_fnptr_param_mismatch.c",
+        "bridge_24_fnptr_return_mismatch.c",
+        "bridge_25_struct_byval_field_swap.c",
+        "bridge_26_struct_byval_volatile_drop.c",
+        "bridge_27_implicit_narrowing_cast.c",
+        "bridge_28_fnptr_abi_or_machdep_mismatch.c",
+        "bridge_29_undeclared_goto_label/valid.c",
+        "bridge_29_undeclared_goto_label/undeclared_goto.light.c",
         "positive_tmp_user.c",
+        "positive_tier_b_fnptr_struct.c",
     ):
         assert (adv_dir / rel_fixture).is_file(), f"Missing regression fixture: {rel_fixture}"
 
     showcase_mod = _load_py_module("run_showcase_mod", SHOWCASE_DIR / "run_showcase.py")
     adv_cases: list[dict[str, Any]] = showcase_mod.ADVERSARIAL_CASES
-    assert len(adv_cases) == 40
+    assert len(adv_cases) >= 46
     reg_ids = {str(c["id"]) for c in adv_cases}
     for req_id in (
         "bridge_12_int128",
@@ -694,6 +734,13 @@ def test_glue_hardening_static_hygiene() -> None:
         "bridge_20_union_init_mismatch",
         "bridge_21_incomplete_array_def",
         "bridge_22_abi_attr_weak",
+        "bridge_23_fnptr_param_mismatch",
+        "bridge_24_fnptr_return_mismatch",
+        "bridge_25_struct_byval_field_swap",
+        "bridge_26_struct_byval_volatile_drop",
+        "bridge_27_implicit_narrowing_cast",
+        "bridge_28_fnptr_abi_or_machdep_mismatch",
+        "bridge_29_undeclared_goto_label",
     ):
         assert req_id in reg_ids, f"Adversarial case {req_id!r} not registered in run_showcase.py"
 
@@ -832,6 +879,7 @@ def test_certc_corpus_rate_report() -> None:
         assert int(report[key]) == int(ptests[key]) + int(rw[key]), f"Top-level mismatch on {key}"
 
     assert int(ptests["total_files"]) == 626
+    assert int(ptests["certified"]) >= 37
     assert int(ptests["errors"]) == 0
     assert len(ptests["certified_files"]) == int(ptests["certified"])
     assert len(ptests["certified_eva_files"]) == int(ptests["certified_eva_certified"])
@@ -860,10 +908,17 @@ def test_certc_corpus_rate_report() -> None:
     assert int(cs["denominator_total_realworld_targets"]) == 19
     assert cs_total > 0
     assert cs_errs == 0
-    assert cs_cert >= 5
+    assert cs_cert >= 9
     assert cs_cert + cs_rej + cs_errs + cs_touts == cs_total
     assert len(cs["certified_targets"]) == cs_cert
-    for req_target in ("musl_string", "musl_math", "oscs_papabench", "mbedtls_core", "freertos_kernel"):
+    for req_target in (
+        "musl_string",
+        "musl_math",
+        "oscs_papabench",
+        "mbedtls_core",
+        "freertos_kernel",
+        "oscs_microstrain",
+    ):
         assert req_target in cs["certified_targets"], f"Expected {req_target} certified in compcert_suite"
     assert len(cs["targets"]) == cs_total
     assert float(cs["certification_rate_pct_of_suite"]) == round(100.0 * cs_cert / cs_total, 1)

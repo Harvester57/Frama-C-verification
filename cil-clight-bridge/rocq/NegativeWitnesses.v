@@ -1,4 +1,4 @@
-(** * NegativeWitnesses: Formal refutations of 28 naive-bridge bugs and real
+(** * NegativeWitnesses: Formal refutations of 34 naive-bridge bugs and real
       CIL-vs-CompCert semantic divergences, paired with exact validator
       rejection theorems (all Closed under the global context, zero axioms).
 
@@ -30,6 +30,12 @@
     WITNESS stem=tier_a_incomplete_array class=soundness
     WITNESS stem=tier_a_union_init class=soundness
     WITNESS stem=tier_a_unlisted_variadic_extern class=soundness
+    WITNESS stem=tier_b_fnptr_sig_mismatch class=soundness
+    WITNESS stem=tier_b_volatile_fnptr_drop class=soundness
+    WITNESS stem=tier_b_struct_byval_layout_swap class=divergence
+    WITNESS stem=tier_b_struct_byval_volatile_drop class=soundness
+    WITNESS stem=tier_b_struct_return_res_invalid class=soundness
+    WITNESS stem=tier_b_undeclared_goto_label class=soundness
 *)
 
 From Stdlib Require Import ZArith Lia Bool List.
@@ -1202,6 +1208,213 @@ Theorem validator_rejects_tier_a_unlisted_variadic_extern :
     VErr (UnresolvedExtern 41) /\
   validate_multi_tu_checked printf_syms nil [printf_syms] [nil] nil [tu_calls_printf] =
     VErr (UnresolvedExtern 40).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 29: Tier B mismatched function-pointer signature (param/ret/arity)*)
+(* ========================================================================= *)
+
+Definition naive_validate_fnptr (t1 t2 : btype) : bool :=
+  match t1, t2 with
+  | BTpointer (BTfunction _ _) _, BTpointer (BTfunction _ _) _ => true
+  | BTfunction _ _, BTfunction _ _ => true
+  | _, _ => false
+  end.
+
+Definition t_fnptr_i32_to_i32 : btype :=
+  BTpointer (BTfunction [t_i32s] t_i32s) false.
+Definition t_fnptr_u32_to_i32 : btype :=
+  BTpointer (BTfunction [t_i32u] t_i32s) false.
+Definition t_fnptr_i32_to_i64 : btype :=
+  BTpointer (BTfunction [t_i32s] (BTlong BSigned false)) false.
+Definition t_fnptr_i32_i32_to_i32 : btype :=
+  BTpointer (BTfunction [t_i32s; t_i32s] t_i32s) false.
+
+Theorem refute_naive_tier_b_fnptr_sig_mismatch :
+  naive_validate_fnptr t_fnptr_i32_to_i32 t_fnptr_u32_to_i32 = true /\
+  t_fnptr_i32_to_i32 <> t_fnptr_u32_to_i32 /\
+  naive_validate_fnptr t_fnptr_i32_to_i32 t_fnptr_i32_to_i64 = true /\
+  t_fnptr_i32_to_i32 <> t_fnptr_i32_to_i64 /\
+  naive_validate_fnptr t_fnptr_i32_to_i32 t_fnptr_i32_i32_to_i32 = true /\
+  t_fnptr_i32_to_i32 <> t_fnptr_i32_i32_to_i32.
+Proof.
+  repeat split; try reflexivity; discriminate.
+Qed.
+
+Theorem validator_rejects_tier_b_fnptr_sig_mismatch :
+  validate_indirect_call_sig t_fnptr_i32_to_i32 t_fnptr_u32_to_i32 =
+    VErr (TypeOrSignednessMismatch 1) /\
+  validate_indirect_call_sig t_fnptr_i32_to_i32 t_fnptr_i32_to_i64 =
+    VErr (TypeOrSignednessMismatch 1) /\
+  validate_indirect_call_sig t_fnptr_i32_to_i32 t_fnptr_i32_i32_to_i32 =
+    VErr (TypeOrSignednessMismatch 23).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 30: Tier B volatile function-pointer qualifier drop               *)
+(* ========================================================================= *)
+
+Definition t_fnptr_vol_i32 : btype :=
+  BTpointer (BTfunction [t_i32s] t_i32s) true.
+
+Theorem refute_naive_tier_b_volatile_fnptr_drop :
+  naive_validate_fnptr t_fnptr_vol_i32 t_fnptr_i32_to_i32 = true /\
+  btype_volatile t_fnptr_vol_i32 = true /\
+  btype_volatile t_fnptr_i32_to_i32 = false.
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+Theorem validator_rejects_tier_b_volatile_fnptr_drop :
+  validate_indirect_call_sig t_fnptr_vol_i32 t_fnptr_i32_to_i32 =
+    VErr (VolatileMismatch 9) /\
+  validate_indirect_call_sig t_fnptr_i32_to_i32 t_fnptr_vol_i32 =
+    VErr (VolatileMismatch 9).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 31: Tier B struct-by-value swapped field layout                   *)
+(* ========================================================================= *)
+
+Definition comp_byval_ab : comp_desc :=
+  mk_comp_desc 50 true false 8 4
+    [mk_field_desc 1 t_i32s 0 false;
+     mk_field_desc 2 t_i32s 4 false].
+
+Definition comp_byval_ba : comp_desc :=
+  mk_comp_desc 50 true false 8 4
+    [mk_field_desc 2 t_i32s 0 false;
+     mk_field_desc 1 t_i32s 4 false].
+
+Definition naive_validate_struct_byval (ce1 ce2 : list comp_desc) (cid : Z) : bool :=
+  match lookup_comp ce1 cid, lookup_comp ce2 cid with
+  | Some c1, Some c2 => Z.eqb (cd_sizeof c1) (cd_sizeof c2)
+  | _, _ => false
+  end.
+
+Theorem refute_naive_tier_b_struct_byval_layout_swap :
+  naive_validate_struct_byval [comp_byval_ab] [comp_byval_ba] 50 = true /\
+  cd_fields comp_byval_ab <> cd_fields comp_byval_ba.
+Proof.
+  split; [reflexivity | discriminate].
+Qed.
+
+Theorem validator_rejects_tier_b_struct_byval_layout_swap :
+  validate_struct_pass_param [comp_byval_ab] [comp_byval_ba]
+    (BTstruct 50 false) (BTstruct 50 false) = VErr (MachdepMismatch 21).
+Proof.
+  reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 32: Tier B dropped volatile on struct-by-value copy               *)
+(* ========================================================================= *)
+
+Definition comp_byval_vol_field : comp_desc :=
+  mk_comp_desc 51 true false 8 4
+    [mk_field_desc 1 (BTint BI32 BSigned true) 0 false;
+     mk_field_desc 2 t_i32s 4 false].
+
+Theorem refute_naive_tier_b_struct_byval_volatile_drop :
+  naive_validate_struct_byval [comp_byval_ab] [comp_byval_ab] 50 = true /\
+  btype_volatile (BTstruct 50 true) = true /\
+  btype_volatile (BTstruct 50 false) = false /\
+  naive_validate_struct_byval [comp_byval_vol_field] [comp_byval_vol_field] 51 = true.
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+Theorem validator_rejects_tier_b_struct_byval_volatile_drop :
+  validate_struct_pass_param [comp_byval_ab] [comp_byval_ab]
+    (BTstruct 50 true) (BTstruct 50 false) = VErr (VolatileMismatch 10) /\
+  validate_struct_pass_param [comp_byval_vol_field] [comp_byval_vol_field]
+    (BTstruct 51 false) (BTstruct 51 false) = VErr (VolatileMismatch 11).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 33: Tier B invalid struct-return _res lowering                    *)
+(* ========================================================================= *)
+
+Definition cf_sret_sample : cil_function :=
+  mk_cil_function 60 (BTstruct 50 false) [(1, t_i32s)] [(2, BTstruct 50 false)]
+    (CSReturn (Some (CEVar 2 (BTstruct 50 false)))).
+
+Definition kf_sret_missing_res : clight_function :=
+  mk_clight_function 60 BTvoid [(1, t_i32s)] [(2, BTstruct 50 false)] nil (KSReturn None).
+
+Definition kf_sret_vol_res : clight_function :=
+  mk_clight_function 60 BTvoid
+    [(9, BTpointer (BTstruct 50 false) true); (1, t_i32s)] [(2, BTstruct 50 false)] nil
+    (KSSeq (KSAssign (KEDeref (KEVar 9 (BTpointer (BTstruct 50 false) true)) (BTstruct 50 false))
+                     (KEVar 2 (BTstruct 50 false)))
+           (KSReturn None)).
+
+Definition naive_validate_sret (cf : cil_function) (kf : clight_function) : bool :=
+  Z.eqb (cf_id cf) (kf_id kf) && btype_eqb (kf_return kf) BTvoid.
+
+Theorem refute_naive_tier_b_struct_return_res_invalid :
+  naive_validate_sret cf_sret_sample kf_sret_missing_res = true /\
+  naive_validate_sret cf_sret_sample kf_sret_vol_res = true /\
+  kf_params kf_sret_missing_res <> (9, BTpointer (BTstruct 50 false) false) :: cf_params cf_sret_sample.
+Proof.
+  repeat split; try reflexivity; discriminate.
+Qed.
+
+Theorem validator_rejects_tier_b_struct_return_res_invalid :
+  validate_struct_return_lowering [comp_byval_ab] [comp_byval_ab]
+    cf_sret_sample kf_sret_missing_res = VErr (TypeOrSignednessMismatch 31) /\
+  validate_struct_return_lowering [comp_byval_ab] [comp_byval_ab]
+    cf_sret_sample kf_sret_vol_res = VErr (VolatileMismatch 12).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 34: Tier B undeclared / mismatched goto label                     *)
+(* ========================================================================= *)
+
+Definition cf_undeclared_goto : cil_function :=
+  mk_cil_function 70 BTvoid nil nil (CSGoto 99).
+
+Definition kf_undeclared_goto : clight_function :=
+  mk_clight_function 70 BTvoid nil nil nil (KSGoto 99).
+
+Definition cf_lbl_mismatch : cil_function :=
+  mk_cil_function 71 BTvoid nil nil (CSLabel 1 (CSGoto 1)).
+
+Definition kf_lbl_mismatch : clight_function :=
+  mk_clight_function 71 BTvoid nil nil nil (KSLabel 2 (KSGoto 2)).
+
+Definition naive_validate_goto_stmt (cs : cil_stmt) (ks : clight_stmt) : bool :=
+  match cs, ks with
+  | CSGoto l1, KSGoto l2 => Z.eqb l1 l2
+  | CSLabel _ _, KSLabel _ _ => true
+  | _, _ => false
+  end.
+
+Theorem refute_naive_tier_b_undeclared_goto_label :
+  naive_validate_goto_stmt (cf_body cf_undeclared_goto) (kf_body kf_undeclared_goto) = true /\
+  collect_cil_labels (cf_body cf_undeclared_goto) = nil /\
+  naive_validate_goto_stmt (cf_body cf_lbl_mismatch) (kf_body kf_lbl_mismatch) = true /\
+  collect_cil_labels (cf_body cf_lbl_mismatch) <> collect_clight_labels (kf_body kf_lbl_mismatch).
+Proof.
+  repeat split; try reflexivity; discriminate.
+Qed.
+
+Theorem validator_rejects_tier_b_undeclared_goto_label :
+  validate_function_tierb nil nil cf_undeclared_goto kf_undeclared_goto =
+    VErr (ControlFlowMismatch 22) /\
+  validate_function_tierb nil nil cf_lbl_mismatch kf_lbl_mismatch =
+    VErr (ControlFlowMismatch 21) /\
+  validate_stmt nil (CSGoto 99) (KSGoto 99) = VErr (ControlFlowMismatch 99).
 Proof.
   repeat split; reflexivity.
 Qed.

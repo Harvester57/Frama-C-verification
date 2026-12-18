@@ -13,10 +13,16 @@ rocq_files = [
   "CilClightValidator.v",
   "ValidatorTierASoundness.v",
   "ValidatorSoundness.v",
+  "ValidatorTierBSoundness.v",
   "MultiTuIdExtern.v",
   "MultiTuLink.v",
   "CilClightExprNorm.v",
   "CilClightStmtNorm.v",
+  "CilClightTierBNorm.v",
+  "CilClightNestedSc.v",
+  "CilClightPreInc.v",
+  "CilClightTierBPolish.v",
+  "CilClightTierBPolish2.v",
   "CertifiedEvaArithAux.v",
   "CertifiedEvaFloat.v",
   "CertifiedEvaDomain.v",
@@ -91,9 +97,15 @@ core_exempt_modules = [
   "CilClightPostInc",
   "CilClightNormalize",
   "ValidatorSoundness",
+  "ValidatorTierBSoundness",
   "MultiTuLink",
   "CilClightExprNorm",
   "CilClightStmtNorm",
+  "CilClightTierBNorm",
+  "CilClightNestedSc",
+  "CilClightPreInc",
+  "CilClightTierBPolish",
+  "CilClightTierBPolish2",
   "CertifiedEvaChecker",
   "CertifiedEvaFlowChecker",
   "CertifiedEvaRelCheckerSound",
@@ -113,10 +125,16 @@ CilClightNormalize = "reals_compcert"
 CilClightValidator = "closed"
 ValidatorTierASoundness = "reals"
 ValidatorSoundness = "reals_compcert"
+ValidatorTierBSoundness = "reals_compcert"
 MultiTuIdExtern = "closed"
 MultiTuLink = "reals_compcert"
 CilClightExprNorm = "reals_compcert"
 CilClightStmtNorm = "reals_compcert"
+CilClightTierBNorm = "reals_compcert"
+CilClightNestedSc = "reals_compcert"
+CilClightPreInc = "reals_compcert"
+CilClightTierBPolish = "reals_compcert"
+CilClightTierBPolish2 = "reals_compcert"
 CertifiedEvaArithAux = "closed"
 CertifiedEvaFloat = "reals"
 CertifiedEvaDomain = "reals"
@@ -229,6 +247,10 @@ expected_api_ops = [
   "api_stage48_audited_libc_catalogue",
   "api_lookup_audited_libc_template",
   "api_validate_extern_spec_table_audited",
+  "api_validate_indirect_call_sig",
+  "api_validate_struct_pass_param",
+  "api_validate_struct_return_lowering",
+  "api_validate_wstrlit_global",
 ]
 api_v_file = "CilClightBridgeApi.v"
 sig_check_ml = '''
@@ -543,6 +565,256 @@ let () =
        CSSetTemp (z 10, CEVar (z 1, t_i32s))) in
      let kf_t = Mk_clight_function (z 7, BTvoid, [(z 1, t_i32s)], [], [], KSSkip) in
      api_validate_function cf_t kf_t = VOk ());
+  (* 10. Tier B smoke tests: fn-ptrs, struct byval/sret, wchar, labels, normalizations *)
+  let t_fp = BTpointer (BTfunction ([t_i32s], t_i32s), false) in
+  let t_fp_vol = BTpointer (BTfunction ([t_i32s], t_i32s), true) in
+  check "tierb indirect call sig ok" (api_validate_indirect_call_sig t_fp t_fp = VOk ());
+  check "tierb volatile fnptr rejected"
+    (match api_validate_indirect_call_sig t_fp_vol t_fp with
+     | VErr (VolatileMismatch _) -> true | _ -> false);
+  let t_st = BTstruct (z 10, false) in
+  check "tierb struct pass param ok"
+    (api_validate_struct_pass_param [comp_ok] [comp_ok] t_st t_st = VOk ());
+  check "tierb struct pass param volatile rejected"
+    (match api_validate_struct_pass_param [comp_ok] [comp_ok] (BTstruct (z 10, true)) t_st with
+     | VErr (VolatileMismatch _) -> true | _ -> false);
+  let cf_sr = Mk_cil_function (z 8, t_st, [(z 1, t_i32s)], [(z 2, t_st)],
+    CSReturn (Some (CEVar (z 2, t_st)))) in
+  let kf_sr = Mk_clight_function (z 8, BTvoid, [(z 9, BTpointer (t_st, false)); (z 1, t_i32s)],
+    [(z 2, t_st)], [],
+    KSSeq (KSAssign (KEDeref (KEVar (z 9, BTpointer (t_st, false)), t_st), KEVar (z 2, t_st)),
+           KSReturn None)) in
+  check "tierb struct return lowering ok"
+    (api_validate_struct_return_lowering [comp_ok] [comp_ok] cf_sr kf_sr = VOk ());
+  let gw_ok = Mk_global_var_desc (z 210, BTarray (t_i32s, z 3, false), true, false,
+    [IDInt32 (z 104); IDInt32 (z 105); IDInt32 (z 0)]) in
+  check "tierb wstrlit global ok" (api_validate_wstrlit_global gw_ok gw_ok = VOk ());
+  let cf_lbl = Mk_cil_function (z 9, BTvoid, [], [],
+    CSSeq (CSGoto (z 1), CSSeq (CSLabel (z 1, CSSkip), CSSkip))) in
+  let kf_lbl = Mk_clight_function (z 9, BTvoid, [], [], [],
+    KSSeq (KSGoto (z 1), KSLabel (z 1, KSSkip))) in
+  check "tierb matching goto/label ok" (api_validate_function cf_lbl kf_lbl = VOk ());
+  let cf_bad_goto = Mk_cil_function (z 10, BTvoid, [], [], CSGoto (z 99)) in
+  let kf_bad_goto = Mk_clight_function (z 10, BTvoid, [], [], [], KSGoto (z 99)) in
+  check "tierb undeclared goto rejected"
+    (match api_validate_function cf_bad_goto kf_bad_goto with
+     | VErr (ControlFlowMismatch _) -> true | _ -> false);
+  (* 11. Tier B Round-2 polish smoke tests *)
+  let t_bool = BTint (BIBool, BUnsigned, false) in
+  let t_u32 = BTint (BI32, BUnsigned, false) in
+  let t_vptr = BTpointer (BTvoid, false) in
+  let t_iptr = BTpointer (t_i32s, false) in
+  let t_stptr = BTpointer (t_st, false) in
+  check "tierb2 nested sc bool-cast const fold"
+    (let cf_sc = Mk_cil_function (z 11, BTvoid, [(z 1, t_i32s); (z 2, t_i32s)], [],
+       CSIf (CEVar (z 1, t_i32s), CSIf (CEVar (z 2, t_i32s), CSBreak, CSSkip), CSSkip)) in
+     let kf_sc = Mk_clight_function (z 11, BTvoid, [(z 1, t_i32s); (z 2, t_i32s)], [], [(z 90, t_i32s)],
+       KSSeq (KSIf (KEVar (z 1, t_i32s),
+                KSSet (z 90, KECast (KEVar (z 2, t_i32s), t_bool)),
+                KSSet (z 90, KECast (KEConstInt (z 0, t_i32s), t_bool))),
+              KSIf (KETemp (z 90, t_i32s), KSBreak, KSSkip))) in
+     api_validate_function cf_sc kf_sc = VOk ());
+  check "tierb2 field-assign KSIf fold"
+    (let cf_fa = Mk_cil_function (z 12, BTvoid, [(z 1, t_i32s); (z 2, t_stptr)], [],
+       CSIf (CEVar (z 1, t_i32s),
+         CSAssign (CLField (CLDeref (CEVar (z 2, t_stptr), t_st), z 1, t_i32s), CEConstInt (z 1, t_i32s)),
+         CSAssign (CLField (CLDeref (CEVar (z 2, t_stptr), t_st), z 1, t_i32s), CEConstInt (z 2, t_i32s)))) in
+     let kf_fa = Mk_clight_function (z 12, BTvoid, [(z 1, t_i32s); (z 2, t_stptr)], [], [(z 87, t_i32s)],
+       KSSeq (KSIf (KEVar (z 1, t_i32s),
+                KSSet (z 87, KEConstInt (z 1, t_i32s)),
+                KSSet (z 87, KEConstInt (z 2, t_i32s))),
+              KSAssign (KEField (KEDeref (KEVar (z 2, t_stptr), t_st), z 1, t_i32s), KETemp (z 87, t_i32s)))) in
+     api_validate_function cf_fa kf_fa = VOk ());
+  check "tierb2 ternary return fold (CIL + Clight)"
+    (let cf_tr = Mk_cil_function (z 13, t_u32, [(z 1, t_i32s); (z 2, t_u32); (z 3, t_u32)], [],
+       CSSeq (CSIf (CEVar (z 1, t_i32s),
+                CSSetTemp (z 50, CEVar (z 2, t_u32)),
+                CSSetTemp (z 50, CEVar (z 3, t_u32))),
+              CSReturn (Some (CETemp (z 50, t_u32))))) in
+     let kf_tr = Mk_clight_function (z 13, t_u32, [(z 1, t_i32s); (z 2, t_u32); (z 3, t_u32)], [], [(z 88, t_u32)],
+       KSSeq (KSIf (KEVar (z 1, t_i32s),
+                KSSet (z 88, KECast (KEVar (z 2, t_u32), t_u32)),
+                KSSet (z 88, KECast (KEVar (z 3, t_u32), t_u32))),
+              KSReturn (Some (KETemp (z 88, t_u32))))) in
+     api_validate_function cf_tr kf_tr = VOk ());
+  check "tierb2 const-if fold (CIL + Clight)"
+    (let cf_ci = Mk_cil_function (z 14, BTvoid, [(z 1, t_i32s)], [(z 2, t_i32s)],
+       CSIf (CEBinop (BEq, CEConstInt (z 0, t_i32s), CEConstInt (z 0, t_i32s), t_i32s),
+         CSAssign (CLVar (z 2, t_i32s), CEConstInt (z 7, t_i32s)),
+         CSAssign (CLVar (z 2, t_i32s), CEConstInt (z 9, t_i32s)))) in
+     let kf_ci = Mk_clight_function (z 14, BTvoid, [(z 1, t_i32s)], [(z 2, t_i32s)], [],
+       KSIf (KEConstInt (z 1, t_i32s),
+         KSAssign (KEVar (z 2, t_i32s), KEConstInt (z 7, t_i32s)),
+         KSAssign (KEVar (z 2, t_i32s), KEConstInt (z 9, t_i32s)))) in
+     api_validate_function cf_ci kf_ci = VOk ());
+  check "tierb3 dup-bool self-cast strip inside KSIf branch"
+    (let cf_db = Mk_cil_function (z 17, BTvoid, [(z 1, t_i32s); (z 2, t_i32s)], [],
+       CSIf (CEVar (z 1, t_i32s), CSIf (CEVar (z 2, t_i32s), CSBreak, CSSkip), CSSkip)) in
+     let kf_db = Mk_clight_function (z 17, BTvoid, [(z 1, t_i32s); (z 2, t_i32s)], [], [(z 91, t_i32s)],
+       KSSeq (KSIf (KEVar (z 1, t_i32s),
+                KSSeq (KSSet (z 91, KECast (KEVar (z 2, t_i32s), t_bool)),
+                       KSSet (z 91, KECast (KETemp (z 91, t_i32s), t_bool))),
+                KSSet (z 91, KECast (KEConstInt (z 0, t_i32s), t_bool))),
+              KSIf (KETemp (z 91, t_i32s), KSBreak, KSSkip))) in
+     api_validate_function cf_db kf_db = VOk ());
+  check "tierb3 same ternary-return before bool-if"
+    (let cf_sm = Mk_cil_function (z 18, t_i32s, [(z 1, t_i32s)], [],
+       CSSeq (CSIf (CEVar (z 1, t_i32s),
+                CSSetTemp (z 51, CEConstInt (z 1, t_i32s)),
+                CSSetTemp (z 51, CEConstInt (z 0, t_i32s))),
+              CSReturn (Some (CETemp (z 51, t_i32s))))) in
+     let kf_sm = Mk_clight_function (z 18, t_i32s, [(z 1, t_i32s)], [], [],
+       KSIf (KEVar (z 1, t_i32s),
+         KSReturn (Some (KEConstInt (z 1, t_i32s))),
+         KSReturn (Some (KEConstInt (z 0, t_i32s))))) in
+     api_validate_function cf_sm kf_sm = VOk ());
+  check "tierb3 ptr-add commutativity + arr+0 + deref-arr+0 + skip-if + dead-after-loop"
+    (let t_arr = BTarray (t_i32s, z 2, false) in
+     let cf_pa = Mk_cil_function (z 19, t_i32s, [(z 1, t_iptr); (z 2, t_u32)], [(z 3, t_arr); (z 4, t_iptr); (z 5, t_i32s)],
+       CSSeq (CSIf (CEVar (z 2, t_u32), CSSkip, CSSkip),
+       CSSeq (CSAssign (CLVar (z 4, t_iptr), CEBinop (BAdd, CEVar (z 1, t_iptr), CEVar (z 2, t_u32), t_iptr)),
+       CSSeq (CSAssign (CLVar (z 4, t_iptr), CEVar (z 3, t_arr)),
+       CSSeq (CSAssign (CLVar (z 5, t_i32s), CEDeref (CEBinop (BAdd, CEVar (z 3, t_arr), CEConstInt (z 0, t_i32s), t_iptr), t_i32s)),
+       CSSeq (CSLoop (CSReturn (Some (CEConstInt (z 0, t_i32s))), CSSkip),
+              CSReturn (Some (CEConstInt (z 1, t_i32s))))))))) in
+     let kf_pa = Mk_clight_function (z 19, t_i32s, [(z 1, t_iptr); (z 2, t_u32)], [(z 3, t_arr); (z 4, t_iptr); (z 5, t_i32s)], [],
+       KSSeq (KSAssign (KEVar (z 4, t_iptr), KEBinop (BAdd, KEVar (z 2, t_u32), KEVar (z 1, t_iptr), t_iptr)),
+       KSSeq (KSAssign (KEVar (z 4, t_iptr), KEBinop (BAdd, KEVar (z 3, t_arr), KEConstInt (z 0, t_i32s), t_iptr)),
+       KSSeq (KSAssign (KEVar (z 5, t_i32s), KEDeref (KEBinop (BAdd, KEVar (z 3, t_arr), KEConstInt (z 0, t_i32s), t_iptr), t_i32s)),
+              KSLoop (KSReturn (Some (KEConstInt (z 0, t_i32s))), KSSkip))))) in
+     api_validate_function cf_pa kf_pa = VOk ());
+  check "tierb4 CIL ternary-assign fold + ptr->u64->ptr cast collapse"
+    (let t_u64 = BTlong (BUnsigned, false) in
+     let cf_r4 = Mk_cil_function (z 20, BTvoid, [(z 1, t_i32s); (z 2, t_iptr)], [(z 3, t_u64); (z 4, t_iptr)],
+       CSSeq (CSIf (CEVar (z 1, t_i32s),
+                CSSetTemp (z 52, CEConstLong (z 255, t_u64)),
+                CSSetTemp (z 52, CEConstLong (z 1, t_u64))),
+       CSSeq (CSAssign (CLVar (z 3, t_u64), CETemp (z 52, t_u64)),
+              CSAssign (CLVar (z 4, t_iptr), CEVar (z 2, t_iptr))))) in
+     let kf_r4 = Mk_clight_function (z 20, BTvoid, [(z 1, t_i32s); (z 2, t_iptr)], [(z 3, t_u64); (z 4, t_iptr)], [],
+       KSSeq (KSIf (KEVar (z 1, t_i32s),
+                KSAssign (KEVar (z 3, t_u64), KEConstLong (z 255, t_u64)),
+                KSAssign (KEVar (z 3, t_u64), KEConstLong (z 1, t_u64))),
+              KSAssign (KEVar (z 4, t_iptr), KECast (KEVar (z 2, t_iptr), t_u64)))) in
+     api_validate_function cf_r4 kf_r4 = VOk ());
+  check "tierb5 Clight i32->u32 ternary fold + CIL reused-temp live-in fold"
+    (let t_u32 = BTint (BI32, BUnsigned, false) in
+     let t_u64 = BTlong (BUnsigned, false) in
+     let fn_u64 = BTfunction ([], t_u64) in
+     let cf_r5 = Mk_cil_function (z 21, t_u64, [(z 1, t_i32s)], [(z 2, t_u32); (z 3, t_u64)],
+       CSSeq (CSIf (CEVar (z 1, t_i32s),
+                CSSetTemp (z 51, CEConstInt (z 4, t_i32s)),
+                CSSetTemp (z 51, CEConstInt (z 1, t_i32s))),
+       CSSeq (CSAssign (CLVar (z 2, t_u32), CETemp (z 51, t_i32s)),
+       CSSeq (CSIf (CEVar (z 1, t_i32s),
+                CSSetTemp (z 52, CEConstLong (z 255, t_u64)),
+                CSSetTemp (z 52, CEConstLong (z 1, t_u64))),
+       CSSeq (CSAssign (CLVar (z 3, t_u64), CETemp (z 52, t_u64)),
+       CSSeq (CSCall (Some (z 52), CEVar (z 40, fn_u64), []),
+              CSReturn (Some (CETemp (z 52, t_u64))))))))) in
+     let kf_r5 = Mk_clight_function (z 21, t_u64, [(z 1, t_i32s)], [(z 2, t_u32); (z 3, t_u64)], [(z 81, t_i32s); (z 82, t_u64)],
+       KSSeq (KSIf (KEVar (z 1, t_i32s),
+                KSSet (z 81, KEConstInt (z 4, t_i32s)),
+                KSSet (z 81, KEConstInt (z 1, t_i32s))),
+       KSSeq (KSAssign (KEVar (z 2, t_u32), KETemp (z 81, t_i32s)),
+       KSSeq (KSIf (KEVar (z 1, t_i32s),
+                KSAssign (KEVar (z 3, t_u64), KEConstLong (z 255, t_u64)),
+                KSAssign (KEVar (z 3, t_u64), KEConstLong (z 1, t_u64))),
+       KSSeq (KSCall (Some (z 82), KEVar (z 40, fn_u64), []),
+              KSReturn (Some (KETemp (z 82, t_u64)))))))) in
+     api_validate_function cf_r5 kf_r5 = VOk ());
+  check "tierb6 tm_intersect + CIL if-cond inline + Clight bool-return fold"
+    (let t_bool = BTint (BIBool, BUnsigned, false) in
+     let fn_i32 = BTfunction ([], t_i32s) in
+     let cf_r6a = Mk_cil_function (z 22, t_i32s, [(z 1, t_i32s)], [],
+       CSSeq (CSIf (CEVar (z 1, t_i32s),
+                CSSeq (CSCall (Some (z 11), CEVar (z 41, fn_i32), []),
+                       CSSetTemp (z 10, CEConstInt (z 1, t_i32s))),
+                CSSetTemp (z 10, CEConstInt (z 2, t_i32s))),
+              CSReturn (Some (CETemp (z 10, t_i32s))))) in
+     let kf_r6a = Mk_clight_function (z 22, t_i32s, [(z 1, t_i32s)], [], [(z 20, t_i32s); (z 21, t_i32s)],
+       KSSeq (KSIf (KEVar (z 1, t_i32s),
+                KSSeq (KSCall (Some (z 21), KEVar (z 41, fn_i32), []),
+                       KSSet (z 20, KEConstInt (z 1, t_i32s))),
+                KSSet (z 20, KEConstInt (z 2, t_i32s))),
+              KSReturn (Some (KETemp (z 20, t_i32s))))) in
+     let cf_r6b = Mk_cil_function (z 23, t_i32s, [(z 1, t_i32s)], [],
+       CSSeq (CSSetTemp (z 14, CEUnop (BNotbool, CEVar (z 1, t_i32s), t_i32s)),
+              CSIf (CETemp (z 14, t_i32s),
+                CSReturn (Some (CEConstInt (z 1, t_i32s))),
+                CSReturn (Some (CEConstInt (z 0, t_i32s)))))) in
+     let kf_r6b = Mk_clight_function (z 23, t_i32s, [(z 1, t_i32s)], [], [],
+       KSIf (KEUnop (BNotbool, KEVar (z 1, t_i32s), t_i32s),
+         KSReturn (Some (KEConstInt (z 1, t_i32s))),
+         KSReturn (Some (KEConstInt (z 0, t_i32s))))) in
+     let cf_r6c = Mk_cil_function (z 24, t_i32s, [(z 1, t_i32s)], [],
+       CSSeq (CSIf (CEBinop (BGe, CEVar (z 1, t_i32s), CEConstInt (z 48, t_i32s), t_i32s),
+                CSIf (CEBinop (BLe, CEVar (z 1, t_i32s), CEConstInt (z 57, t_i32s), t_i32s),
+                  CSSetTemp (z 30, CEConstInt (z 1, t_i32s)),
+                  CSSetTemp (z 30, CEConstInt (z 0, t_i32s))),
+                CSSetTemp (z 30, CEConstInt (z 0, t_i32s))),
+              CSReturn (Some (CETemp (z 30, t_i32s))))) in
+     let kf_r6c = Mk_clight_function (z 24, t_i32s, [(z 1, t_i32s)], [], [(z 40, t_i32s)],
+       KSSeq (KSIf (KEBinop (BGe, KEVar (z 1, t_i32s), KEConstInt (z 48, t_i32s), t_i32s),
+                KSSet (z 40, KECast (KEBinop (BLe, KEVar (z 1, t_i32s), KEConstInt (z 57, t_i32s), t_i32s), t_bool)),
+                KSSet (z 40, KEConstInt (z 0, t_i32s))),
+              KSReturn (Some (KETemp (z 40, t_i32s))))) in
+     api_validate_function cf_r6a kf_r6a = VOk () &&
+     api_validate_function cf_r6b kf_r6b = VOk () &&
+     api_validate_function cf_r6c kf_r6c = VOk ());
+  check "tierb7 symmetric if(!c) A else B <-> if(c) B else A flip"
+    (let cf_r7 = Mk_cil_function (z 25, t_i32s, [(z 1, t_i32s)], [],
+       CSIf (CEVar (z 1, t_i32s),
+         CSReturn (Some (CEConstInt (z 2, t_i32s))),
+         CSReturn (Some (CEConstInt (z 1, t_i32s))))) in
+     let kf_r7 = Mk_clight_function (z 25, t_i32s, [(z 1, t_i32s)], [], [],
+       KSIf (KEUnop (BNotbool, KEVar (z 1, t_i32s), t_i32s),
+         KSReturn (Some (KEConstInt (z 1, t_i32s))),
+         KSReturn (Some (KEConstInt (z 2, t_i32s))))) in
+     api_validate_function cf_r7 kf_r7 = VOk ());
+  check "tierb8 symmetric bool-temp KSIf mirror + powerwindow cast pattern"
+    (let t_u8 = BTint (BI8, BUnsigned, false) in
+     let t_i16s = BTint (BI16, BSigned, false) in
+     let cf_r8a = Mk_cil_function (z 26, BTvoid, [(z 1, t_i32s)], [(z 2, t_u8)],
+       CSSeq (CSIf (CEVar (z 1, t_i32s),
+                CSSetTemp (z 60, CEConstInt (z 1, t_i32s)),
+                CSSetTemp (z 60, CEConstInt (z 0, t_i32s))),
+              CSAssign (CLVar (z 2, t_u8), CECast (CETemp (z 60, t_i32s), t_u8)))) in
+     let kf_r8a = Mk_clight_function (z 26, BTvoid, [(z 1, t_i32s)], [(z 2, t_u8)], [(z 106, t_i32s)],
+       KSSeq (KSIf (KEVar (z 1, t_i32s),
+                KSSet (z 106, KEConstInt (z 1, t_i32s)),
+                KSSet (z 106, KEConstInt (z 0, t_i32s))),
+              KSAssign (KEVar (z 2, t_u8), KECast (KETemp (z 106, t_i32s), t_u8)))) in
+     let cf_r8b = Mk_cil_function (z 27, BTvoid, [(z 1, t_i32s)], [(z 2, t_i32s)],
+       CSSeq (CSIf (CEVar (z 1, t_i32s),
+                CSSetTemp (z 61, CEConstInt (z 1, t_i32s)),
+                CSSetTemp (z 61, CEConstInt (z 0, t_i32s))),
+              CSAssign (CLVar (z 2, t_i32s), CECast (CETemp (z 61, t_i32s), t_i16s)))) in
+     let kf_r8b = Mk_clight_function (z 27, BTvoid, [(z 1, t_i32s)], [(z 2, t_i32s)], [(z 107, t_i32s)],
+       KSSeq (KSIf (KEVar (z 1, t_i32s),
+                KSSet (z 107, KEConstInt (z 1, t_i32s)),
+                KSSet (z 107, KEConstInt (z 0, t_i32s))),
+              KSAssign (KEVar (z 2, t_i32s), KECast (KETemp (z 107, t_i32s), t_i16s)))) in
+     api_validate_function cf_r8a kf_r8a = VOk () &&
+     api_validate_function cf_r8b kf_r8b = VOk ());
+  check "tierb2 CIL bool-temp CSIf + inline"
+    (let cf_bt = Mk_cil_function (z 15, BTvoid, [(z 1, t_i32s)], [(z 2, t_i32s)],
+       CSSeq (CSIf (CEVar (z 1, t_i32s),
+                CSSetTemp (z 60, CEConstInt (z 0, t_i32s)),
+                CSSetTemp (z 60, CEConstInt (z 1, t_i32s))),
+              CSAssign (CLVar (z 2, t_i32s), CETemp (z 60, t_i32s)))) in
+     let kf_bt = Mk_clight_function (z 15, BTvoid, [(z 1, t_i32s)], [(z 2, t_i32s)], [],
+       KSAssign (KEVar (z 2, t_i32s), KEUnop (BNotbool, KEVar (z 1, t_i32s), t_i32s))) in
+     api_validate_function cf_bt kf_bt = VOk ());
+  check "tierb2 void* call-return implicit cast in KSAssign"
+    (let fn_t = BTfunction ([], t_vptr) in
+     let cf_vp = Mk_cil_function (z 16, BTvoid, [], [(z 2, t_iptr)],
+       CSSeq (CSCall (Some (z 70), CEVar (z 30, fn_t), []),
+              CSAssign (CLVar (z 2, t_iptr), CETemp (z 70, t_iptr)))) in
+     let kf_vp = Mk_clight_function (z 16, BTvoid, [], [(z 2, t_iptr)], [(z 71, t_vptr)],
+       KSSeq (KSCall (Some (z 71), KEVar (z 30, fn_t), []),
+              KSAssign (KEVar (z 2, t_iptr), KECast (KETemp (z 71, t_vptr), t_iptr)))) in
+     api_validate_function cf_vp kf_vp = VOk ());
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml CIL_CLIGHT_BRIDGE_CORE interface + smoke checks passed."
 '''

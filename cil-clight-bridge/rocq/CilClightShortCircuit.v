@@ -34,6 +34,7 @@ Fixpoint sc_expr_list_reads_id (id : ident) (es : list clight_expr) : bool :=
 Fixpoint sc_stmt_reads_id (id : ident) (s : clight_stmt) : bool :=
   match s with
   | KSSkip | KSBreak | KSContinue | KSAsm _ | KSGoto _ | KSReturn None => false
+  | KSLabel _ s1 => sc_stmt_reads_id id s1
   | KSReturn (Some e) | KSSet _ e => sc_expr_reads_id id e
   | KSAssign l r => sc_expr_reads_id id l || sc_expr_reads_id id r
   | KSCall _ f args => sc_expr_reads_id id f || sc_expr_list_reads_id id args
@@ -241,6 +242,7 @@ Fixpoint norm_flip_neg_if_clight (s : clight_stmt) : clight_stmt :=
       KSIf (KETemp tid tyt) KSSkip (norm_flip_neg_if_clight s1)
   | KSIf c t f => KSIf c (norm_flip_neg_if_clight t) (norm_flip_neg_if_clight f)
   | KSSeq a b => KSSeq (norm_flip_neg_if_clight a) (norm_flip_neg_if_clight b)
+  | KSLabel l s1 => KSLabel l (norm_flip_neg_if_clight s1)
   | KSLoop b inc => KSLoop (norm_flip_neg_if_clight b) (norm_flip_neg_if_clight inc)
   | KSSwitch e cs =>
       KSSwitch e
@@ -442,7 +444,7 @@ Proof.
   remember (to_clight_stmt ks) as s eqn:Hs.
   revert ks Hs le_tgt.
   induction Hexec; intros ks Hs le_tgt P Hread Hag;
-    destruct ks as [|kl kr|kt kr|kret kf kargs|kvr kva kvt|kva kvr kvt|ks1 ks2|kc kt kf|kb ki|ke kcs| | |koe| |];
+    destruct ks as [|kl kr|kt kr|kret kf kargs|kvr kva kvt|kva kvr kvt|ks1 ks2|kc kt kf|kb ki|ke kcs| | |koe| | |klbl ks1];
     try (destruct koe as [kre|]);
     simpl in Hs; try discriminate; inversion Hs; subst;
     try (exists le_tgt; split; [constructor | exact Hag]; fail).
@@ -635,14 +637,14 @@ Lemma rewrite_sc_pair_bool_disjoint : forall s1 s2 t merged,
 Proof.
   intros s1 s2 t merged Hrw.
   unfold rewrite_sc_pair_bool in Hrw.
-  destruct s1 as [| | | | | | |ea s1t s1f| | | | | | |];
+  destruct s1 as [| | | | | | |ea s1t s1f| | | | | | | |];
     [..];
     try (destruct s2; cbv beta iota zeta in Hrw; discriminate);
-    destruct s1t as [| |t1 e1| | | | | | | | | | | |];
+    destruct s1t as [| |t1 e1| | | | | | | | | | | | |];
     try (destruct s2; cbv beta iota zeta in Hrw; discriminate);
-    destruct s1f as [| |t2 e2| | | | | | | | | | | |];
+    destruct s1f as [| |t2 e2| | | | | | | | | | | | |];
     try (destruct s2; cbv beta iota zeta in Hrw; discriminate);
-    destruct s2 as [| | | | | | |ec s2t s2f| | | | | | |];
+    destruct s2 as [| | | | | | |ec s2t s2f| | | | | | | |];
     cbv beta iota zeta in Hrw; try discriminate;
     destruct e1 as [z1 tz1| | | | | | | | | |eb tb| | |]; cbv beta iota zeta in Hrw; try discriminate;
     destruct e2 as [z0 tz0| | | | | | | | | |eb2 tb2| | |]; cbv beta iota zeta in Hrw; try discriminate;
@@ -698,7 +700,7 @@ Lemma norm_sc_aux_disjoint : forall s s' elims id,
   In id elims ->
   sc_stmt_reads_id id s' = false.
 Proof.
-  induction s as [| | | | | |s1 IHs1 s2 IHs2|c s1 IHs1 s2 IHs2|s1 IHs1 s2 IHs2| | | | | |];
+  induction s as [| | | | | |s1 IHs1 s2 IHs2|c s1 IHs1 s2 IHs2|s1 IHs1 s2 IHs2| | | | | | |];
     intros s' elims id Haux Hin; simpl in Haux;
     try (inversion Haux; subst; contradiction).
   - (* KSSeq *)
@@ -814,13 +816,13 @@ Proof.
     - intros id Hid; rewrite Hle1m, Maps.PTree.gso; [symmetry; apply Hag, Hid | intro Heq; subst; contradiction].
     - exists le1'; split; [exact Hx1 | apply te_agree_on_sym; exact Hag1]. }
   unfold rewrite_sc_pair_bool in Hrw.
-  destruct s1 as [| | | | | | |ea s1t s1f| | | | | | |];
+  destruct s1 as [| | | | | | |ea s1t s1f| | | | | | | |];
     try (destruct s2; cbv beta iota zeta in Hrw; discriminate);
-    destruct s1t as [| |t1 e1| | | | | | | | | | | |];
+    destruct s1t as [| |t1 e1| | | | | | | | | | | | |];
     try (destruct s2; cbv beta iota zeta in Hrw; discriminate);
-    destruct s1f as [| |t2 e2| | | | | | | | | | | |];
+    destruct s1f as [| |t2 e2| | | | | | | | | | | | |];
     try (destruct s2; cbv beta iota zeta in Hrw; discriminate);
-    destruct s2 as [| | | | | | |ec s2t s2f| | | | | | |];
+    destruct s2 as [| | | | | | |ec s2t s2f| | | | | | | |];
     cbv beta iota zeta in Hrw; try discriminate;
     destruct e1 as [z1 tz1| | | | | | | | | |eb tb| | |]; cbv beta iota zeta in Hrw; try discriminate;
     destruct e2 as [z0 tz0| | | | | | | | | |eb2 tb2| | |]; cbv beta iota zeta in Hrw; try discriminate;
@@ -1111,7 +1113,7 @@ Lemma norm_sc_aux_sound : forall fe ge e s s' elims,
         te_agree_on P le1' le2'.
 Proof.
   intros fe ge e s.
-  induction s as [| | | | | |s1 IHs1 s2 IHs2|c s1 IHs1 s2 IHs2|s1 IHs1 s2 IHs2| | | | | |];
+  induction s as [| | | | | |s1 IHs1 s2 IHs2|c s1 IHs1 s2 IHs2|s1 IHs1 s2 IHs2| | | | | | |];
     intros s' elims Haux P Hread HnotP le1 le2 m tr le2' m' out Hag Hexec;
     simpl in Haux;
     try (inversion Haux; subst;
@@ -1351,7 +1353,7 @@ Proof.
   remember (to_clight_stmt (norm_flip_neg_if_clight ks)) as s eqn:Hs.
   revert ks Hs.
   induction Hexec; intros ks Hs;
-    destruct ks as [| | | | | |ks1 ks2|cond ks1 ks2|kl1 kl2|ke kcs| | |koe| |];
+    destruct ks as [| | | | | |ks1 ks2|cond ks1 ks2|kl1 kl2|ke kcs| | |koe| | |klbl ks1];
     try (match type of Hs with
          | _ = to_clight_stmt (norm_flip_neg_if_clight (KSIf ?c ?a ?b)) =>
              destruct (norm_flip_neg_if_spec c a b) as [[? [? [_ [_ Hif]]]] | Hif];

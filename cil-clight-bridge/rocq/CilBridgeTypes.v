@@ -416,7 +416,8 @@ Inductive cil_stmt : Type :=
   | CSReturn (e : option cil_expr)
   | CSAsm (code : Z)
   | CSGoto (lbl : Z)
-  | CSGnuExt (code : Z).
+  | CSGnuExt (code : Z)
+  | CSLabel (lbl : Z) (s : cil_stmt).
 
 (* ========================================================================= *)
 (* 5. CompCert Clight AST mirror (extractable, exact 1-to-1 with Clight.v)   *)
@@ -471,7 +472,8 @@ Inductive clight_stmt : Type :=
   | KSContinue
   | KSReturn (e : option clight_expr)
   | KSAsm (code : Z)
-  | KSGoto (lbl : Z).
+  | KSGoto (lbl : Z)
+  | KSLabel (lbl : Z) (s : clight_stmt).
 
 (* ========================================================================= *)
 (* 6. Globals, initializers, functions, and programs                         *)
@@ -824,6 +826,20 @@ Fixpoint strlit_bytes_of_init (l : list init_datum) : option (list Z) :=
   | _ :: _ => None
   end.
 
+Definition wchar_in_i32s_range (w : Z) : bool :=
+  Z.leb (-2147483648) w && Z.leb w 2147483647.
+
+Fixpoint wstrlit_words_of_init (l : list init_datum) : option (list Z) :=
+  match l with
+  | nil => Some nil
+  | IDInt32 w :: tl =>
+      match wstrlit_words_of_init tl with
+      | Some ws => Some (w :: ws)
+      | None => None
+      end
+  | _ :: _ => None
+  end.
+
 Record strlit_desc : Type := mk_strlit_desc {
   sl_id : Z;
   sl_char_signed : bool;
@@ -900,6 +916,23 @@ Proof.
   - inversion H; subst. reflexivity.
   - destruct d; try discriminate.
     destruct (strlit_bytes_of_init tl) as [bs'|] eqn:E; [|discriminate].
+    inversion H; subst. simpl. f_equal. apply IH. reflexivity.
+Qed.
+
+Theorem wstrlit_words_of_init_map : forall ws,
+  wstrlit_words_of_init (map IDInt32 ws) = Some ws.
+Proof.
+  induction ws as [|w tl IH]; simpl; [reflexivity|].
+  rewrite IH. reflexivity.
+Qed.
+
+Theorem wstrlit_words_of_init_inv : forall l ws,
+  wstrlit_words_of_init l = Some ws -> l = map IDInt32 ws.
+Proof.
+  induction l as [|d tl IH]; intros ws H; simpl in H.
+  - inversion H; subst. reflexivity.
+  - destruct d; try discriminate.
+    destruct (wstrlit_words_of_init tl) as [ws'|] eqn:E; [|discriminate].
     inversion H; subst. simpl. f_equal. apply IH. reflexivity.
 Qed.
 
