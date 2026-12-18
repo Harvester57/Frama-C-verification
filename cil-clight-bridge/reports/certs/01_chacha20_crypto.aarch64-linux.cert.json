@@ -7,7 +7,7 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-18T06:46:23Z",
+  "timestamp_utc": "2026-12-18T21:50:45Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
@@ -52,10 +52,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "35c4553f04099651bd741031e651d3dd52edb97c3b936807696743184fb8c737",
+    "rocq_report_sha256": "76b4a6cec8e292936da513129b82529d72935a901e3461549c09954a257ee02f",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "6ff17734cd2872710adc06190dfd3907042dfe766b604dab43475019457e24fb",
-      "extracted/cil_clight_bridge_core_rocq.mli": "37724bd4be04374602837c298e05b2f657e1e16954dd89bd41402b9c3837fc0d"
+      "extracted/cil_clight_bridge_core_rocq.ml": "b3b842e6ba295959e5a33d80d5b56ce779957a1455d7f1ecb82d79c593f1617b",
+      "extracted/cil_clight_bridge_core_rocq.mli": "f140250b702cc044e3d4202c9d3c7e73bb469f1f6d24d5b57a03d0741a7cf60b"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -94,13 +94,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 411,
-    "lemma_count": 906,
-    "total_proved_statements": 1317,
-    "assumptions_checked": 411,
-    "closed_under_global_context_count": 249,
-    "stdlib_reals_only_count": 88,
-    "stdlib_reals_and_compcert_count": 74
+    "theorem_count": 473,
+    "lemma_count": 1299,
+    "total_proved_statements": 1772,
+    "assumptions_checked": 473,
+    "closed_under_global_context_count": 299,
+    "stdlib_reals_only_count": 94,
+    "stdlib_reals_and_compcert_count": 80
   },
   "bridge_validation": {
     "status": "ok",
@@ -221,7 +221,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "01_chacha20_crypto.aarch64-linux.ccomp.bin",
-    "binary_sha256": "36c0fe2b36dd06c16f23db2a78b44f8de34e324eb37f5b6249c5f1e75978641a",
+    "binary_sha256": "87e79c7d11fc31186151b9e4e557f9321211c7859b98b66427325a4c42a39aa1",
     "binary_size_bytes": 70800,
     "elf_machine_expected": "EM_AARCH64",
     "elf_machine_observed": "AArch64",
