@@ -2883,9 +2883,19 @@ let parse_id_bindings_json (j : J.t) : id_binding list =
 
 let build_fn_verdicts ?(tu_prefix = "") (pt : prepared_tu) : J.t list =
   let label nm = if tu_prefix = "" then nm else tu_prefix ^ "::" ^ nm in
+  let public_ids = List.map ss_id pt.pt_exports in
+  let matched_cil_fns =
+    List.filter_map (fun (nm, cf) ->
+      if Hashtbl.mem pt.pt_cl_fn_map nm then Some cf else None
+    ) pt.pt_cil_fn_pairs
+  in
   (List.map (fun (nm, cf) ->
     match Hashtbl.find_opt pt.pt_cl_fn_map nm with
-    | None -> `Assoc [ ("function", `String (label nm)); ("status", `String "error"); ("error_kind", `String "ControlFlowMismatch") ]
+    | None ->
+      if api_validate_unreferenced_cil_only_static (cf_id cf) (cp_main pt.pt_cil_prog)
+           public_ids matched_cil_fns pt.pt_cil_globals
+      then `Assoc [ ("function", `String (label nm)); ("status", `String "ok"); ("note", `String "unreferenced_cil_only_static") ]
+      else `Assoc [ ("function", `String (label nm)); ("status", `String "error"); ("error_kind", `String "ControlFlowMismatch") ]
     | Some kf ->
       let fn_res =
         match cf_return cf, kf_return kf with
@@ -3016,7 +3026,8 @@ let () =
       in
       let per_tu_json =
         List.map (fun (idx, tu_name, pt, _) ->
-          let tu_prog_ok = match api_validate_program pt.pt_cil_prog pt.pt_cl_prog with VOk () -> "ok" | VErr _ -> "error" in
+          let pub_ids = List.map ss_id pt.pt_exports in
+          let tu_prog_ok = match api_validate_program_tierc pub_ids pt.pt_cil_prog pt.pt_cl_prog with VOk () -> "ok" | VErr _ -> "error" in
           `Assoc [
             ("tu_index", `Int idx); ("tu_name", `String tu_name); ("per_tu_status", `String tu_prog_ok);
             ("composites_checked", `Int (List.length pt.pt_cil_comps));
@@ -3084,7 +3095,7 @@ let () =
       let prog_res =
         match pt.pt_hazard_opt with
         | Some hz -> api_validate_expr [] hz (KEConstInt (z 0, BTint (BI32, BSigned, false)))
-        | None -> api_validate_program pt.pt_cil_prog pt.pt_cl_prog
+        | None -> api_validate_program_tierc (List.map ss_id pt.pt_exports) pt.pt_cil_prog pt.pt_cl_prog
       in
       let cert_eva_results =
         if not !cert_eva then []

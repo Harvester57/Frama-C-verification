@@ -601,6 +601,16 @@ def _framac_uses_no_stdlib(framac_extra: list[str]) -> bool:
     return "-no-frama-c-stdlib" in framac_extra
 
 
+def _framac_keep_unused_flags(framac_extra: list[str], *, force: bool = False) -> list[str]:
+    """Return -keep-unused-functions=all only when forced (fallback on missing static inline helper)."""
+    if not force:
+        return []
+    for tok in framac_extra:
+        if "-keep-unused-functions" in tok:
+            return []
+    return ["-keep-unused-functions=all"]
+
+
 def _framac_undef_gnuc_flags(framac_extra: list[str], *, no_stdlib: bool = False) -> list[str]:
     """Pass -U__GNUC__ to Frama-C cpp so libraries match CompCert's portable C99 branch.
 
@@ -711,6 +721,7 @@ def run_framac_ub_gate(
         "-machdep",
         machdep,
         *_framac_enum_flags(args.framac_extra),
+        *_framac_keep_unused_flags(args.framac_extra),
         *_framac_undef_gnuc_flags(args.framac_extra),
         "-rte",
         "-eva",
@@ -786,6 +797,7 @@ def run_framac_parse_only_gate(
         "-machdep",
         machdep,
         *_framac_enum_flags(args.framac_extra),
+        *_framac_keep_unused_flags(args.framac_extra),
         *_framac_undef_gnuc_flags(args.framac_extra, no_stdlib=no_stdlib),
         *stdlib_flags,
         *args.framac_extra,
@@ -1212,6 +1224,32 @@ def main(argv: list[str] | None = None) -> int:
             val_rc, verdict = _run_single_validator(cil_json_path, verdict_path)
             if (
                 (val_rc != 0 or verdict.get("status") != "ok")
+                and certification_mode == "compile_only_bridge"
+                and verdict.get("error_kind") == "ControlFlowMismatch"
+                and not any("-keep-unused-functions" in tok for tok in args.framac_extra)
+            ):
+                alt_cil_json = tmp / "cil_export_keep_unused.json"
+                alt_verdict_path = tmp / "bridge_verdict_keep_unused.json"
+                keep_flags = (["-no-frama-c-stdlib"] if used_no_stdlib else []) + ["-keep-unused-functions=all"]
+                alt_ub, alt_rc = run_framac_parse_only_gate(
+                    framac_bin=framac_bin,
+                    machdep=machdep,
+                    input_path=input_path,
+                    exporter_cmxs=exporter_cmxs,
+                    cil_json_path=alt_cil_json,
+                    args=args,
+                    cwd=tmp,
+                    cert=cert,
+                    extra_stdlib_flags=keep_flags,
+                    emit_rejection=False,
+                )
+                if alt_rc == 0 and alt_ub is not None:
+                    alt_val_rc, alt_verdict = _run_single_validator(alt_cil_json, alt_verdict_path)
+                    if alt_val_rc == 0 and alt_verdict.get("status") == "ok":
+                        val_rc, verdict = alt_val_rc, alt_verdict
+                        ub_summary = alt_ub
+            if (
+                (val_rc != 0 or verdict.get("status") != "ok")
                 and can_try_no_stdlib
                 and not used_no_stdlib
                 and verdict.get("error_kind") not in ("ParseClightError", "ValidateGlueError")
@@ -1266,6 +1304,7 @@ def main(argv: list[str] | None = None) -> int:
                         "-machdep",
                         machdep,
                         *_framac_enum_flags(args.framac_extra),
+                        *_framac_keep_unused_flags(args.framac_extra),
                         *_framac_undef_gnuc_flags(args.framac_extra),
                         *_framac_parse_only_extra(args.framac_extra),
                         "-load-module",

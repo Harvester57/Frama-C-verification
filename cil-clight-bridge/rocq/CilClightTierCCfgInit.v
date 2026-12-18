@@ -171,6 +171,8 @@ Fixpoint inline_ktemp_assign_prefix (kid : Z) (sub : clight_expr) (s : clight_st
   match s with
   | KSAssign lv rhs =>
       if can_inline_ktemp_into_stmt kid sub (KSAssign lv rhs) then Some (subst_ktemp_stmt kid sub (KSAssign lv rhs)) else None
+  | KSIf c t f =>
+      if can_inline_ktemp_into_stmt kid sub (KSIf c t f) then Some (subst_ktemp_stmt kid sub (KSIf c t f)) else None
   | KSSeq (KSAssign lv rhs) rest =>
       if can_inline_ktemp_into_stmt kid sub (KSAssign lv rhs) then
         let s1' := subst_ktemp_stmt kid sub (KSAssign lv rhs) in
@@ -178,6 +180,10 @@ Fixpoint inline_ktemp_assign_prefix (kid : Z) (sub : clight_expr) (s : clight_st
         | Some rest' => Some (KSSeq s1' rest')
         | None => if negb (sc_stmt_reads_id (pos_of_z kid) rest) then Some (KSSeq s1' rest) else None
         end
+      else None
+  | KSSeq (KSIf c t f) rest =>
+      if can_inline_ktemp_into_stmt kid sub (KSIf c t f) && negb (sc_stmt_reads_id (pos_of_z kid) rest) then
+        Some (KSSeq (subst_ktemp_stmt kid sub (KSIf c t f)) rest)
       else None
   | _ => None
   end.
@@ -458,10 +464,19 @@ Fixpoint norm_tierc_dead_sc_guard_clight_aux (after : ident -> bool) (s : clight
 Definition norm_tierc_dead_sc_guard_clight (s : clight_stmt) : clight_stmt :=
   norm_tierc_dead_sc_guard_clight_aux (fun _ => false) s.
 
+Fixpoint cil_expr_has_deref (e : cil_expr) : bool :=
+  match e with
+  | CEDeref _ _ | CEField _ _ _ | CEBitfield _ _ _ => true
+  | CEAddrof a _ | CEUnop _ a _ | CECast a _ => cil_expr_has_deref a
+  | CEBinop _ a b _ => cil_expr_has_deref a || cil_expr_has_deref b
+  | CECond c a b _ => cil_expr_has_deref c || cil_expr_has_deref a || cil_expr_has_deref b
+  | _ => false
+  end.
+
 Definition mk_safe_if_notbool_cil (c : cil_expr) (t f : cil_stmt) : cil_stmt :=
   match t, f with
   | CSSkip, CSSkip =>
-      if is_total_scalar_cil_expr c then CSSkip
+      if negb (cil_expr_has_deref c) then CSSkip
       else match c with CEUnop BNotbool c0 (BTint BI32 BSigned false) => CSIf c0 CSSkip CSSkip | _ => CSIf c CSSkip CSSkip end
   | _, _ =>
       match c with CEUnop BNotbool c0 (BTint BI32 BSigned false) => CSIf c0 f t | _ => CSIf c t f end
@@ -673,23 +688,30 @@ Lemma inline_ktemp_assign_prefix_reads_sub : forall kid sub rest col id,
   sc_stmt_reads_id id col = true ->
   sc_stmt_reads_id id rest = true \/ sc_expr_reads_id id sub = true.
 Proof.
-  intros kid sub rest; induction rest as [|lv rhs| | | | |r1 _ r2 IHr2| | | | | | | | |];
+  intros kid sub rest; induction rest as [|lv rhs| | | | |r1 _ r2 IHr2|c t _ f _| | | | | | | |];
     simpl; intros col id Hpr Hrd; try discriminate.
   - destruct (can_inline_ktemp_into_stmt kid sub (KSAssign lv rhs)); [|discriminate]; inversion Hpr; subst.
     exact (subst_ktemp_stmt_reads_sub kid sub (KSAssign lv rhs) id Hrd).
-  - destruct r1 as [|lv rhs| | | | | | | | | | | | | |]; try discriminate.
-    destruct (can_inline_ktemp_into_stmt kid sub (KSAssign lv rhs)); [|discriminate].
-    destruct (inline_ktemp_assign_prefix kid sub r2) as [r2'|] eqn:Hsub.
-    + inversion Hpr; subst; simpl in Hrd; apply orb_true_iff in Hrd as [H1|H2];
-        [destruct (subst_ktemp_stmt_reads_sub kid sub (KSAssign lv rhs) id H1) as [Ha|Ha];
-          [left; simpl in *; rewrite Ha; reflexivity | right; exact Ha]
-        |destruct (IHr2 _ _ eq_refl H2) as [Hb|Hb];
-          [left; simpl; rewrite Hb, orb_true_r; reflexivity | right; exact Hb]].
-    + destruct (negb (sc_stmt_reads_id (pos_of_z kid) r2)); [|discriminate]; inversion Hpr; subst.
+  - destruct r1 as [|lv rhs| | | | | |c t f| | | | | | | |]; try discriminate.
+    + destruct (can_inline_ktemp_into_stmt kid sub (KSAssign lv rhs)); [|discriminate].
+      destruct (inline_ktemp_assign_prefix kid sub r2) as [r2'|] eqn:Hsub.
+      * inversion Hpr; subst; simpl in Hrd; apply orb_true_iff in Hrd as [H1|H2];
+          [destruct (subst_ktemp_stmt_reads_sub kid sub (KSAssign lv rhs) id H1) as [Ha|Ha];
+            [left; simpl in *; rewrite Ha; reflexivity | right; exact Ha]
+          |destruct (IHr2 _ _ eq_refl H2) as [Hb|Hb];
+            [left; simpl; rewrite Hb, orb_true_r; reflexivity | right; exact Hb]].
+      * destruct (negb (sc_stmt_reads_id (pos_of_z kid) r2)); [|discriminate]; inversion Hpr; subst.
+        simpl in Hrd; apply orb_true_iff in Hrd as [H1|H2];
+          [destruct (subst_ktemp_stmt_reads_sub kid sub (KSAssign lv rhs) id H1) as [Ha|Ha];
+            [left; simpl in *; rewrite Ha; reflexivity | right; exact Ha]
+          |left; rewrite H2, orb_true_r; reflexivity].
+    + destruct (can_inline_ktemp_into_stmt kid sub (KSIf c t f) && negb (sc_stmt_reads_id (pos_of_z kid) r2)); [|discriminate]; inversion Hpr; subst.
       simpl in Hrd; apply orb_true_iff in Hrd as [H1|H2];
-        [destruct (subst_ktemp_stmt_reads_sub kid sub (KSAssign lv rhs) id H1) as [Ha|Ha];
+        [destruct (subst_ktemp_stmt_reads_sub kid sub (KSIf c t f) id H1) as [Ha|Ha];
           [left; simpl in *; rewrite Ha; reflexivity | right; exact Ha]
         |left; rewrite H2, orb_true_r; reflexivity].
+  - destruct (can_inline_ktemp_into_stmt kid sub (KSIf c t f)); [|discriminate]; inversion Hpr; subst.
+    exact (subst_ktemp_stmt_reads_sub kid sub (KSIf c t f) id Hrd).
 Qed.
 
 Lemma norm_tierc_clight_set_inline_aux_reads_sub : forall s after id0,
@@ -1130,12 +1152,12 @@ Proof.
     right; exists (to_ctype et1), len; repeat split; destruct et1; simpl in Hnf; try discriminate; exact I.
 Qed.
 
-Theorem btype_compat_arr_decay_sem_cast : forall t_temp t_val v dst m,
+Lemma btype_compat_arr_decay_sem_cast : forall t_temp t_val v dst m,
   btype_compat_arr_decay t_temp t_val = true ->
   Cop.sem_cast v (to_ctype t_temp) dst m = Cop.sem_cast v (to_ctype t_val) dst m.
 Proof. intros t_temp t_val v dst m H; apply arr_ptr_ty_compat_sem_cast, btype_compat_arr_decay_compat; exact H. Qed.
 
-Theorem btype_compat_arr_decay_outcome_result : forall t_temp t_val v dst vres m,
+Lemma btype_compat_arr_decay_outcome_result : forall t_temp t_val v dst vres m,
   btype_compat_arr_decay t_temp t_val = true ->
   (ClightBigstep.outcome_result_value (ClightBigstep.Out_return (Some (v, to_ctype t_temp))) dst vres m <->
    ClightBigstep.outcome_result_value (ClightBigstep.Out_return (Some (v, to_ctype t_val))) dst vres m).
@@ -1273,7 +1295,7 @@ Proof.
       exists leA, o2; repeat split; try assumption; eapply ClightBigstep.exec_Sseq_2; [exact Hs1 | eapply outcome_arr_equiv_not_normal; eassumption] end.
 Qed.
 
-Theorem norm_tierc_cil_arr_retres_sound : forall fe ge e s le m tr le' m' out,
+Lemma norm_tierc_cil_arr_retres_sound : forall fe ge e s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt s) tr le' m' out ->
   exists le'' out'',
     ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt (norm_tierc_cil_arr_retres s)) tr le'' m' out'' /\
@@ -1391,7 +1413,7 @@ Proof.
     apply orb_false_iff in Hnl as [Hb Htl]; destruct Hca as [IHb IHtl]; rewrite IHb by exact Hb; apply IH; assumption end.
 Qed.
 
-Theorem norm_tierc_dead_after_inf_loop_cil_sound : forall fe ge e s le m tr le' m' out,
+Lemma norm_tierc_dead_after_inf_loop_cil_sound : forall fe ge e s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt s) tr le' m' out ->
   ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt (norm_tierc_dead_after_inf_loop_cil s)) tr le' m' out.
 Proof.
@@ -1413,7 +1435,7 @@ Proof.
   - inv Hx.
 Qed.
 
-Theorem norm_tierc_dead_after_inf_loop_clight_sound : forall fe ge e s le m tr le' m' out,
+Lemma norm_tierc_dead_after_inf_loop_clight_sound : forall fe ge e s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (norm_tierc_dead_after_inf_loop_clight s)) tr le' m' out ->
   ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le' m' out.
 Proof.

@@ -23,6 +23,11 @@ rocq_files = [
   "CilClightPreInc.v",
   "CilClightTierBPolish.v",
   "CilClightTierBPolish2.v",
+  "CilClightTierCExpr.v",
+  "ValidatorTierCExprSound.v",
+  "CilClightTierCCfgInit.v",
+  "ValidatorTierCCfgInitSound.v",
+  "CilClightTierC.v",
   "CertifiedEvaArithAux.v",
   "CertifiedEvaFloat.v",
   "CertifiedEvaDomain.v",
@@ -51,6 +56,7 @@ rocq_files = [
   "CertifiedEvaLowerWitnesses.v",
   "CertifiedEvaLowerStmtSound.v",
   "NegativeWitnesses.v",
+  "NegativeWitnessesTierC.v",
   "CilClightBridgeApi.v",
   "Extract.v",
 ]
@@ -106,6 +112,9 @@ core_exempt_modules = [
   "CilClightPreInc",
   "CilClightTierBPolish",
   "CilClightTierBPolish2",
+  "ValidatorTierCExprSound",
+  "ValidatorTierCCfgInitSound",
+  "CilClightTierC",
   "CertifiedEvaChecker",
   "CertifiedEvaFlowChecker",
   "CertifiedEvaRelCheckerSound",
@@ -135,6 +144,11 @@ CilClightNestedSc = "reals_compcert"
 CilClightPreInc = "reals_compcert"
 CilClightTierBPolish = "reals_compcert"
 CilClightTierBPolish2 = "reals_compcert"
+CilClightTierCExpr = "closed"
+ValidatorTierCExprSound = "reals_compcert"
+CilClightTierCCfgInit = "closed"
+ValidatorTierCCfgInitSound = "reals_compcert"
+CilClightTierC = "reals_compcert"
 CertifiedEvaArithAux = "closed"
 CertifiedEvaFloat = "reals"
 CertifiedEvaDomain = "reals"
@@ -163,6 +177,7 @@ CertifiedEvaLowerExprSound = "reals_compcert"
 CertifiedEvaLowerWitnesses = "closed"
 CertifiedEvaLowerStmtSound = "reals_compcert"
 NegativeWitnesses = "closed"
+NegativeWitnessesTierC = "closed"
 CilClightBridgeApi = "closed"
 
 [extraction]
@@ -220,6 +235,8 @@ expected_api_ops = [
   "api_validate_global",
   "api_validate_function",
   "api_validate_program",
+  "api_validate_program_tierc",
+  "api_validate_unreferenced_cil_only_static",
   "api_validate_multi_tu",
   "api_check_id_bijection",
   "api_check_tu_id_agreement",
@@ -815,6 +832,18 @@ let () =
        KSSeq (KSCall (Some (z 71), KEVar (z 30, fn_t), []),
               KSAssign (KEVar (z 2, t_iptr), KECast (KETemp (z 71, t_vptr), t_iptr)))) in
      api_validate_function cf_vp kf_vp = VOk ());
+  check "tierc unreferenced CIL-only static allowed and Clight-only rejected"
+    (let cf_dead = Mk_cil_function (z 80, t_i32s, [], [], CSReturn (Some (CEConstInt (z 1, t_i32s)))) in
+     let cf_m = Mk_cil_function (z 1, t_i32s, [], [], CSReturn (Some (CEConstInt (z 0, t_i32s)))) in
+     let kf_m = Mk_clight_function (z 1, t_i32s, [], [], [], KSReturn (Some (KEConstInt (z 0, t_i32s)))) in
+     let kf_ex = Mk_clight_function (z 81, t_i32s, [], [], [], KSReturn (Some (KEConstInt (z 2, t_i32s)))) in
+     let cp_dead = Mk_cil_program (api_x86_64_cil_machdep, [], [], [cf_dead; cf_m], z 1) in
+     let kp_m = Mk_clight_program (api_x86_64_compcert_cfg, [], [], [kf_m], z 1) in
+     let cp_m = Mk_cil_program (api_x86_64_cil_machdep, [], [], [cf_m], z 1) in
+     let kp_ex = Mk_clight_program (api_x86_64_compcert_cfg, [], [], [kf_m; kf_ex], z 1) in
+     api_validate_program_tierc [z 1] cp_dead kp_m = VOk () &&
+     api_validate_unreferenced_cil_only_static (z 80) (z 1) [z 1] [cf_m] [] = true &&
+     (match api_validate_program_tierc [z 1] cp_m kp_ex with VErr (ControlFlowMismatch _) -> true | _ -> false));
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml CIL_CLIGHT_BRIDGE_CORE interface + smoke checks passed."
 '''

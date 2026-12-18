@@ -290,7 +290,7 @@ Proof. intros fe ge eenv rw s; induction s using clight_stmt_ind_full;
   - destruct (tierc_dead_pair_aux rw s) as [s1' e1] eqn:Hs; inv Haux; inv Hexec.
 Qed.
 
-Theorem tierc_dead_pair_fst_sound : forall fe ge eenv rw s le m tr le' m' out,
+Lemma tierc_dead_pair_fst_sound : forall fe ge eenv rw s le m tr le' m' out,
   (forall s1 s2 tid m0, rw s1 s2 = Some (tid, m0) -> sc_stmt_reads_id tid m0 = false) ->
   (forall s1 s2 tid merged le1 le2 m0 tr0 le2' m0' out0 (P : ident -> Prop),
      rw s1 s2 = Some (tid, merged) -> (forall id, sc_stmt_reads_id id merged = true -> P id) ->
@@ -385,42 +385,67 @@ Proof. intros ge eenv le m e v Hev; unfold strip_arr_add0_cil_one.
 Qed.
 Lemma norm_tierc_arr_add0_cil_typeof : forall e,
   arr_ptr_ty_compat (to_ctype (cil_typeof e)) (to_ctype (cil_typeof (norm_tierc_arr_add0_cil e))).
-Proof. induction e; simpl; try apply arr_ptr_ty_compat_refl; destruct op; try apply arr_ptr_ty_compat_refl.
-  apply (strip_arr_add0_cil_one_typeof (CEBinop BAdd (norm_tierc_arr_add0_cil e1) (norm_tierc_arr_add0_cil e2) ty)).
+Proof. induction e; simpl; try apply arr_ptr_ty_compat_refl.
+  - destruct e; try apply arr_ptr_ty_compat_refl; destruct op; apply arr_ptr_ty_compat_refl.
+  - destruct op; try apply arr_ptr_ty_compat_refl.
+    apply (strip_arr_add0_cil_one_typeof (CEBinop BAdd (norm_tierc_arr_add0_cil e1) (norm_tierc_arr_add0_cil e2) ty)).
 Qed.
 Lemma norm_tierc_arr_add0_lval_typeof : forall lv, cil_lval_typeof (norm_tierc_arr_add0_lval_cil lv) = cil_lval_typeof lv.
-Proof. destruct lv; reflexivity. Qed.
+Proof. destruct lv as [|a ty| |]; try reflexivity; destruct a; try reflexivity; destruct op; reflexivity. Qed.
 Lemma norm_tierc_arr_add0_lval_to_expr : forall lv,
   cil_lval_to_expr (norm_tierc_arr_add0_lval_cil lv) = norm_tierc_arr_add0_cil (cil_lval_to_expr lv).
-Proof. induction lv; simpl; try reflexivity; f_equal; exact IHlv. Qed.
+Proof. induction lv as [|a ty|b IH f ty|b IH f ty]; simpl; try reflexivity; [destruct a; try reflexivity; destruct op; reflexivity | f_equal; exact IH | f_equal; exact IH]. Qed.
 Lemma norm_tierc_arr_add0_cil_sound_aux : forall ge eenv le m e,
   (forall v, Clight.eval_expr ge eenv le m (cil_to_clight_expr e) v -> Clight.eval_expr ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil e)) v) /\
-  (forall loc ofs bf, Clight.eval_lvalue ge eenv le m (cil_to_clight_expr e) loc ofs bf -> Clight.eval_lvalue ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil e)) loc ofs bf).
-Proof. intros ge eenv le m e; induction e; try (split; intros; assumption).
-  - destruct IHe as [IHr _]; split; [intros v H; inv H; lazymatch goal with Hlv : Clight.eval_lvalue _ _ _ _ _ _ _ _, Hdr : Clight.deref_loc _ _ _ _ _ _ |- _ => inv Hlv; eapply Clight.eval_Elvalue; [eapply Clight.eval_Ederef; apply IHr; eassumption | exact Hdr] end | intros loc ofs bf H; inv H; eapply Clight.eval_Ederef; apply IHr; eassumption].
-  - destruct IHe as [_ IHl]; split; [intros v H; inv_addrof H; eapply Clight.eval_Eaddrof; apply IHl; eassumption | intros loc ofs bf H; inv H].
-  - destruct IHe as [IHr _]; split; [intros v H; inv_eval H; eapply Clight.eval_Eunop; [apply IHr; eassumption | rewrite !cil_to_clight_expr_typeof in *; rewrite <- (arr_ptr_ty_compat_sem_unop _ _ _ _ m (norm_tierc_arr_add0_cil_typeof e)); eassumption] | intros loc ofs bf H; inv H].
-  - destruct IHe1 as [IH1 _], IHe2 as [IH2 _]; split; [|intros loc ofs bf H; inv H].
+  (forall loc ofs bf, Clight.eval_lvalue ge eenv le m (cil_to_clight_expr e) loc ofs bf -> Clight.eval_lvalue ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil e)) loc ofs bf) /\
+  (forall v, Clight.eval_expr ge eenv le m (cil_to_clight_expr e) v ->
+     Clight.eval_expr ge eenv le m
+       (cil_to_clight_expr (match e with CEBinop BAdd a b ty0 => CEBinop BAdd (norm_tierc_arr_add0_cil a) (norm_tierc_arr_add0_cil b) ty0 | _ => norm_tierc_arr_add0_cil e end)) v).
+Proof. intros ge eenv le m e; induction e; try (repeat split; intros; assumption).
+  - destruct IHe as [_ [_ IHd]];
+    assert (Hd : norm_tierc_arr_add0_cil (CEDeref e ty) =
+      CEDeref (match e with CEBinop BAdd a b ty0 => CEBinop BAdd (norm_tierc_arr_add0_cil a) (norm_tierc_arr_add0_cil b) ty0 | _ => norm_tierc_arr_add0_cil e end) ty)
+      by (destruct e; try reflexivity; destruct op; reflexivity);
+    assert (Hlv : forall loc ofs bf, Clight.eval_lvalue ge eenv le m (cil_to_clight_expr (CEDeref e ty)) loc ofs bf -> Clight.eval_lvalue ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil (CEDeref e ty))) loc ofs bf)
+      by (intros loc ofs bf H; rewrite Hd; inv H; eapply Clight.eval_Ederef; apply IHd; eassumption);
+    assert (Hev : forall v, Clight.eval_expr ge eenv le m (cil_to_clight_expr (CEDeref e ty)) v -> Clight.eval_expr ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil (CEDeref e ty))) v)
+      by (intros v H; inv H; eapply Clight.eval_Elvalue; [apply Hlv; eassumption | rewrite cil_to_clight_expr_typeof, Hd; exact H1]);
+    exact (conj Hev (conj Hlv Hev)).
+  - destruct IHe as [_ [IHl _]];
+    assert (Hev : forall v, Clight.eval_expr ge eenv le m (cil_to_clight_expr (CEAddrof e ty)) v -> Clight.eval_expr ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil (CEAddrof e ty))) v)
+      by (intros v H; inv_addrof H; eapply Clight.eval_Eaddrof; apply IHl; eassumption);
+    split; [exact Hev | split; [intros loc ofs bf H; inv H | exact Hev]].
+  - destruct IHe as [IHr _];
+    assert (Hev : forall v, Clight.eval_expr ge eenv le m (cil_to_clight_expr (CEUnop op e ty)) v -> Clight.eval_expr ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil (CEUnop op e ty))) v)
+      by (intros v H; inv_eval H; eapply Clight.eval_Eunop; [apply IHr; eassumption | rewrite !cil_to_clight_expr_typeof in *; rewrite <- (arr_ptr_ty_compat_sem_unop _ _ _ _ m (norm_tierc_arr_add0_cil_typeof e)); eassumption]);
+    split; [exact Hev | split; [intros loc ofs bf H; inv H | exact Hev]].
+  - destruct IHe1 as [IH1 _], IHe2 as [IH2 _].
     assert (Hb : forall v, Clight.eval_expr ge eenv le m (cil_to_clight_expr (CEBinop op e1 e2 ty)) v -> Clight.eval_expr ge eenv le m (cil_to_clight_expr (CEBinop op (norm_tierc_arr_add0_cil e1) (norm_tierc_arr_add0_cil e2) ty)) v)
       by (intros v H; inv_eval H; eapply Clight.eval_Ebinop; [apply IH1; eassumption | apply IH2; eassumption | rewrite !cil_to_clight_expr_typeof in *; rewrite <- (arr_ptr_ty_compat_sem_binop _ _ _ _ _ _ _ _ m (norm_tierc_arr_add0_cil_typeof e1) (norm_tierc_arr_add0_cil_typeof e2)); eassumption]).
-    intros v H; destruct op; [cbn [norm_tierc_arr_add0_cil]; apply strip_arr_add0_cil_one_sound; apply Hb; exact H | apply Hb; exact H ..].
-  - destruct IHe as [IHr _]; split; [intros v H; inv_eval H; eapply Clight.eval_Ecast; [apply IHr; eassumption | rewrite !cil_to_clight_expr_typeof in *; rewrite <- (arr_ptr_ty_compat_sem_cast _ _ _ _ m (norm_tierc_arr_add0_cil_typeof e)); eassumption] | intros loc ofs bf H; inv H].
-  - destruct IHe as [IHr _]; assert (Hlv : forall loc ofs bf, Clight.eval_lvalue ge eenv le m (cil_to_clight_expr (CEField e fid ty)) loc ofs bf -> Clight.eval_lvalue ge eenv le m (cil_to_clight_expr (CEField (norm_tierc_arr_add0_cil e) fid ty)) loc ofs bf)
-      by (intros loc ofs bf H; simpl in H |- *; inv H; [eapply Clight.eval_Efield_struct | eapply Clight.eval_Efield_union]; first [apply IHr; eassumption | rewrite cil_to_clight_expr_typeof in *; destruct (norm_tierc_arr_add0_cil_typeof e) as [<- | [el [ln [_ [Heq _]]]]]; [eassumption | rewrite Heq in *; discriminate] | eassumption]).
-    split; [intros v H; simpl in H |- *; inv H; eapply Clight.eval_Elvalue; [apply Hlv; eassumption | eassumption] | exact Hlv].
+    split; [intros v H; destruct op; [cbn [norm_tierc_arr_add0_cil]; apply strip_arr_add0_cil_one_sound; apply Hb; exact H | apply Hb; exact H ..]|].
+    split; [intros loc ofs bf H; inv H | destruct op; exact Hb].
+  - destruct IHe as [IHr _];
+    assert (Hev : forall v, Clight.eval_expr ge eenv le m (cil_to_clight_expr (CECast e ty)) v -> Clight.eval_expr ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil (CECast e ty))) v)
+      by (intros v H; inv_eval H; eapply Clight.eval_Ecast; [apply IHr; eassumption | rewrite !cil_to_clight_expr_typeof in *; rewrite <- (arr_ptr_ty_compat_sem_cast _ _ _ _ m (norm_tierc_arr_add0_cil_typeof e)); eassumption]);
+    split; [exact Hev | split; [intros loc ofs bf H; inv H | exact Hev]].
+  - destruct IHe as [IHr _]; assert (Hlv : forall loc ofs bf, Clight.eval_lvalue ge eenv le m (cil_to_clight_expr (CEField e fid ty)) loc ofs bf -> Clight.eval_lvalue ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil (CEField e fid ty))) loc ofs bf)
+      by (intros loc ofs bf H; simpl in H |- *; inv H; [eapply Clight.eval_Efield_struct | eapply Clight.eval_Efield_union]; first [apply IHr; eassumption | rewrite cil_to_clight_expr_typeof in *; destruct (norm_tierc_arr_add0_cil_typeof e) as [<- | [el [ln [_ [Heq _]]]]]; [eassumption | rewrite Heq in *; discriminate] | eassumption]);
+    assert (Hev : forall v, Clight.eval_expr ge eenv le m (cil_to_clight_expr (CEField e fid ty)) v -> Clight.eval_expr ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil (CEField e fid ty))) v)
+      by (intros v H; simpl in H |- *; inv H; eapply Clight.eval_Elvalue; [apply Hlv; eassumption | eassumption]);
+    exact (conj Hev (conj Hlv Hev)).
 Qed.
 
-Theorem norm_tierc_arr_add0_cil_sound : forall ge eenv le m e v,
+Lemma norm_tierc_arr_add0_cil_sound : forall ge eenv le m e v,
   Clight.eval_expr ge eenv le m (cil_to_clight_expr e) v ->
   Clight.eval_expr ge eenv le m (cil_to_clight_expr (norm_tierc_arr_add0_cil e)) v.
 Proof. intros ge eenv le m e v; apply (proj1 (norm_tierc_arr_add0_cil_sound_aux ge eenv le m e)). Qed.
 
-Theorem norm_tierc_arr_add0_stmt_cil_sound : forall fe ge eenv ret_ty s,
+Lemma norm_tierc_arr_add0_stmt_cil_sound : forall fe ge eenv ret_ty s,
   stmt_ret_refines fe ge eenv ret_ty (cil_to_clight_stmt s) (cil_to_clight_stmt (norm_tierc_arr_add0_stmt_cil s)).
 Proof. intros fe ge eenv ret_ty s; induction s using cil_stmt_ind_full; cbn [norm_tierc_arr_add0_stmt_cil cil_to_clight_stmt]; try apply (proj1 (stmt_ret_equiv_refl _ _ _ _ _)).
   - apply stmt_ret_refines_Sassign;
       [ rewrite !cil_to_clight_expr_typeof, !cil_lval_to_expr_typeof, norm_tierc_arr_add0_lval_typeof; reflexivity
-      | intros le m loc ofs bf; rewrite norm_tierc_arr_add0_lval_to_expr; apply (proj2 (norm_tierc_arr_add0_cil_sound_aux ge eenv le m _))
+      | intros le m loc ofs bf; rewrite norm_tierc_arr_add0_lval_to_expr; apply (proj1 (proj2 (norm_tierc_arr_add0_cil_sound_aux ge eenv le m _)))
       | intros le m v [v1 [He Hc]]; exists v1; split; [apply norm_tierc_arr_add0_cil_sound; exact He | rewrite !cil_to_clight_expr_typeof, !cil_lval_to_expr_typeof, norm_tierc_arr_add0_lval_typeof in *; rewrite <- (arr_ptr_ty_compat_sem_cast _ _ _ _ m (norm_tierc_arr_add0_cil_typeof r)); exact Hc] ].
   - apply stmt_ret_refines_Sset; intros le m v; apply norm_tierc_arr_add0_cil_sound.
   - apply stmt_ret_refines_Scall_gen;
@@ -618,7 +643,7 @@ Lemma norm_tierc_vol_temp_lval_cil_to_expr : forall lv,
   cil_lval_to_expr (norm_tierc_vol_temp_lval_cil lv) = norm_tierc_vol_temp_cil (cil_lval_to_expr lv).
 Proof. induction lv; simpl; try reflexivity; f_equal; exact IHlv. Qed.
 
-Theorem norm_tierc_vol_temp_cil_sound : forall ge eenv le m e,
+Lemma norm_tierc_vol_temp_cil_sound : forall ge eenv le m e,
   (forall v, Clight.eval_expr ge eenv le m (cil_to_clight_expr e) v <-> Clight.eval_expr ge eenv le m (cil_to_clight_expr (norm_tierc_vol_temp_cil e)) v) /\
   (forall loc ofs bf, Clight.eval_lvalue ge eenv le m (cil_to_clight_expr e) loc ofs bf <-> Clight.eval_lvalue ge eenv le m (cil_to_clight_expr (norm_tierc_vol_temp_cil e)) loc ofs bf).
 Proof. intros ge eenv le m e; induction e; try (split; [intro; tauto | intros; tauto]).
@@ -656,7 +681,7 @@ Proof. intros ge eenv le m dst_ty e v; unfold tierc_strip_implicit_cast_cil.
   apply andb_true_iff in Hg as [Htc _]; apply btype_eqb_eq in Htc; apply tierc_cast_idemp_outer_vol_iff; assumption.
 Qed.
 
-Theorem norm_tierc_vol_temp_stmt_cil_sound : forall fe ge eenv ret_ty s,
+Lemma norm_tierc_vol_temp_stmt_cil_sound : forall fe ge eenv ret_ty s,
   stmt_ret_refines fe ge eenv ret_ty (cil_to_clight_stmt s) (cil_to_clight_stmt (norm_tierc_vol_temp_stmt_cil ret_ty s)).
 Proof. intros fe ge eenv ret_ty s; induction s using cil_stmt_ind_full; cbn [norm_tierc_vol_temp_stmt_cil cil_to_clight_stmt]; try apply (proj1 (stmt_ret_equiv_refl _ _ _ _ _)).
   - apply stmt_ret_refines_Sassign;
@@ -707,7 +732,7 @@ Proof. intros ge eenv le m e loc ofs bf H; destruct e; simpl in *; try reflexivi
     | destruct ty as [| | | |pt []| | | |]; try (inv H; fail); destruct (tierc_is_null_zero_or_ptr_clight _); inv H ].
 Qed.
 
-Theorem norm_tierc_vol_temp_clight_sound : forall ge eenv le m e,
+Lemma norm_tierc_vol_temp_clight_sound : forall ge eenv le m e,
   (forall v, Clight.eval_expr ge eenv le m (to_clight_expr e) v <-> Clight.eval_expr ge eenv le m (to_clight_expr (norm_tierc_vol_temp_clight e)) v) /\
   (forall loc ofs bf, Clight.eval_lvalue ge eenv le m (to_clight_expr e) loc ofs bf <-> Clight.eval_lvalue ge eenv le m (to_clight_expr (norm_tierc_vol_temp_clight e)) loc ofs bf).
 Proof. intros ge eenv le m e; induction e; try (split; [intro; tauto | intros; tauto]).
@@ -745,7 +770,7 @@ Proof. intros ge eenv le m dst_ty e v; unfold tierc_strip_implicit_cast_clight.
   apply andb_true_iff in Hg as [Htc _]; apply btype_eqb_eq in Htc; apply tierc_cast_idemp_outer_vol_iff; assumption.
 Qed.
 
-Theorem norm_tierc_vol_temp_stmt_clight_sound : forall fe ge eenv ret_ty s,
+Lemma norm_tierc_vol_temp_stmt_clight_sound : forall fe ge eenv ret_ty s,
   stmt_ret_refines fe ge eenv ret_ty (to_clight_stmt (norm_tierc_vol_temp_stmt_clight ret_ty s)) (to_clight_stmt s).
 Proof. intros fe ge eenv ret_ty s; induction s using clight_stmt_ind_full; cbn [norm_tierc_vol_temp_stmt_clight to_clight_stmt]; try apply (proj1 (stmt_ret_equiv_refl _ _ _ _ _)).
   - intros le m t le' m' out H _; inv H.
@@ -816,7 +841,7 @@ Proof. intros fe ge eenv s1 s2 tid merged le1 le2 m tr le2' m' out P Hrw Hread H
           econstructor; [exact Hev_a | exact Hca |]; econstructor; [eapply Clight.eval_Etempvar; rewrite Maps.PTree.gss; reflexivity | simpl in Hcv |- *; rewrite <- (outer_vol_ty_compat_sem_cast_src vv1 (to_ctype tc) (to_ctype ty_t) (to_ctype vty) m ltac:(exists tc, ty_t; auto)); exact Hcv | constructor] ] end end end.
 Qed.
 
-Theorem norm_tierc_vstore_inline_clight_sound : forall fe ge eenv s le m tr le' m' out,
+Lemma norm_tierc_vstore_inline_clight_sound : forall fe ge eenv s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge eenv le m (to_clight_stmt (norm_tierc_vstore_inline_clight s)) tr le' m' out ->
   exists le1', ClightBigstep.exec_stmt fe ge eenv le m (to_clight_stmt s) tr le1' m' out.
 Proof. intros fe ge eenv s le m tr le' m' out Hx; unfold norm_tierc_vstore_inline_clight in Hx.
@@ -867,7 +892,7 @@ Lemma norm_tierc_narrow_neg_lval_cil_to_expr : forall lv,
   cil_lval_to_expr (norm_tierc_narrow_neg_lval_cil lv) = norm_tierc_narrow_neg_cil (cil_lval_to_expr lv).
 Proof. induction lv; simpl; try reflexivity; f_equal; exact IHlv. Qed.
 
-Theorem norm_tierc_narrow_neg_cil_sound : forall ge eenv le m e,
+Lemma norm_tierc_narrow_neg_cil_sound : forall ge eenv le m e,
   (forall v, Clight.eval_expr ge eenv le m (cil_to_clight_expr e) v <-> Clight.eval_expr ge eenv le m (cil_to_clight_expr (norm_tierc_narrow_neg_cil e)) v) /\
   (forall loc ofs bf, Clight.eval_lvalue ge eenv le m (cil_to_clight_expr e) loc ofs bf <-> Clight.eval_lvalue ge eenv le m (cil_to_clight_expr (norm_tierc_narrow_neg_cil e)) loc ofs bf).
 Proof. intros ge eenv le m e; induction e; try (split; [intro; tauto | intros; tauto]).
@@ -889,7 +914,7 @@ Proof. intros ge eenv le m e; induction e; try (split; [intro; tauto | intros; t
   - destruct IHe as [IHev _]; field_eq_iff IHev cil_to_clight_expr_typeof norm_tierc_narrow_neg_cil_typeof.
 Qed.
 
-Theorem norm_tierc_narrow_neg_stmt_cil_sound : forall fe ge eenv ret_ty s,
+Lemma norm_tierc_narrow_neg_stmt_cil_sound : forall fe ge eenv ret_ty s,
   stmt_ret_refines fe ge eenv ret_ty (cil_to_clight_stmt s) (cil_to_clight_stmt (norm_tierc_narrow_neg_stmt_cil s)).
 Proof. intros fe ge eenv ret_ty s; induction s using cil_stmt_ind_full; cbn [norm_tierc_narrow_neg_stmt_cil cil_to_clight_stmt]; try apply (proj1 (stmt_ret_equiv_refl _ _ _ _ _)).
   - apply stmt_ret_refines_Sassign; [rewrite !cil_to_clight_expr_typeof, !cil_lval_to_expr_typeof, norm_tierc_narrow_neg_lval_cil_typeof; reflexivity | intros le m loc ofs bf; rewrite norm_tierc_narrow_neg_lval_cil_to_expr; use_fwd_lv norm_tierc_narrow_neg_cil_sound | intros le m v [v1 [He Hc]]; exists v1; split; [use_fwd norm_tierc_narrow_neg_cil_sound; exact He | rewrite !cil_to_clight_expr_typeof, !cil_lval_to_expr_typeof, norm_tierc_narrow_neg_cil_typeof, norm_tierc_narrow_neg_lval_cil_typeof in *; exact Hc]].
@@ -920,7 +945,7 @@ Proof. intros ge eenv le m e loc ofs bf H; destruct e; simpl in *; try reflexivi
     repeat match goal with H0 : Clight.eval_lvalue _ _ _ _ (to_clight_expr (if ?x then _ else _)) _ _ _ |- _ => destruct x end; inv H.
 Qed.
 
-Theorem norm_tierc_narrow_neg_clight_sound : forall ge eenv le m e,
+Lemma norm_tierc_narrow_neg_clight_sound : forall ge eenv le m e,
   (forall v, Clight.eval_expr ge eenv le m (to_clight_expr e) v <-> Clight.eval_expr ge eenv le m (to_clight_expr (norm_tierc_narrow_neg_clight e)) v) /\
   (forall loc ofs bf, Clight.eval_lvalue ge eenv le m (to_clight_expr e) loc ofs bf <-> Clight.eval_lvalue ge eenv le m (to_clight_expr (norm_tierc_narrow_neg_clight e)) loc ofs bf).
 Proof. intros ge eenv le m e; induction e; try (split; [intro; tauto | intros; tauto]).
@@ -955,7 +980,7 @@ Proof. intros ge eenv le m e; induction e; try (split; [intro; tauto | intros; t
       split; [intro v; simpl; split; intro H; inv H; (eapply Clight.eval_Elvalue; [apply Hlv; eassumption | eassumption]) | exact Hlv].
 Qed.
 
-Theorem norm_tierc_narrow_neg_stmt_clight_sound : forall fe ge eenv ret_ty s,
+Lemma norm_tierc_narrow_neg_stmt_clight_sound : forall fe ge eenv ret_ty s,
   stmt_ret_refines fe ge eenv ret_ty (to_clight_stmt (norm_tierc_narrow_neg_stmt_clight s)) (to_clight_stmt s).
 Proof. intros fe ge eenv ret_ty s; induction s using clight_stmt_ind_full; cbn [norm_tierc_narrow_neg_stmt_clight to_clight_stmt]; try apply (proj1 (stmt_ret_equiv_refl _ _ _ _ _)).
   - intros le m t le' m' out H _; inv H.
@@ -1035,7 +1060,7 @@ Proof. intros ce t v1 v0 tz m vr Ht Hz Hcmp; destruct (sem_cast_zero_val tz v0 m
   - exfalso; exact (proj2 (proj2 (proj2 (proj2 (proj2 (Hba Signed))))) eq_refl).
 Qed.
 
-Theorem norm_tierc_bool_assign_cil_sound : forall fe ge eenv ret_ty s,
+Lemma norm_tierc_bool_assign_cil_sound : forall fe ge eenv ret_ty s,
   stmt_ret_refines fe ge eenv ret_ty (cil_to_clight_stmt s) (cil_to_clight_stmt (norm_tierc_bool_assign_cil s)).
 Proof. intros fe ge eenv ret_ty s; induction s using cil_stmt_ind_full; cbn [norm_tierc_bool_assign_cil cil_to_clight_stmt]; try apply (proj1 (stmt_ret_equiv_refl _ _ _ _ _)).
   - apply stmt_ret_refines_Sassign; [reflexivity | intros; assumption |].
@@ -1095,7 +1120,7 @@ Proof. intros s1 [| | | | | |s2a rest| | | | | | | | |];
   destruct (rewrite_tierc_postdec_pair s1 s2a) as [s2a'|] eqn:Hrw; [left; exists s2a, rest, s2a'; auto | right; right; reflexivity].
 Qed.
 
-Theorem norm_tierc_postdec_clight_sound : forall fe ge e ks le m tr le' m' out,
+Lemma norm_tierc_postdec_clight_sound : forall fe ge e ks le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (norm_tierc_postdec_clight ks)) tr le' m' out ->
   ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt ks) tr le' m' out.
 Proof. intros fe ge e ks; remember (postinc_stmt_size ks) as n eqn:Hn; revert ks Hn; induction n as [n IH] using lt_wf_ind.
@@ -1140,7 +1165,7 @@ Proof. induction e; simpl; try reflexivity; destruct ty as [|[] [] []| | | | | |
     [destruct op; try discriminate; destruct ty as [|[] [] []| | | | | | |]; try discriminate; reflexivity | destruct ty as [|[] [] []| | | | | | |]; try discriminate; reflexivity].
 Qed.
 
-Theorem norm_tierc_bool_cast_clight_sound : forall ge eenv le m e,
+Lemma norm_tierc_bool_cast_clight_sound : forall ge eenv le m e,
   (forall v, Clight.eval_expr ge eenv le m (to_clight_expr (norm_tierc_bool_cast_clight e)) v -> Clight.eval_expr ge eenv le m (to_clight_expr e) v) /\
   (forall loc ofs bf, Clight.eval_lvalue ge eenv le m (to_clight_expr (norm_tierc_bool_cast_clight e)) loc ofs bf -> Clight.eval_lvalue ge eenv le m (to_clight_expr e) loc ofs bf).
 Proof. intros ge eenv le m e; induction e; try (split; intros; assumption).
@@ -1158,7 +1183,7 @@ Proof. intros ge eenv le m e; induction e; try (split; intros; assumption).
       split; [intros v H; simpl in H |- *; inv H; eapply Clight.eval_Elvalue; [apply Hlv; eassumption | eassumption] | exact Hlv].
 Qed.
 
-Theorem norm_tierc_bool_cast_expr_stmt_clight_sound : forall fe ge eenv ret_ty s,
+Lemma norm_tierc_bool_cast_expr_stmt_clight_sound : forall fe ge eenv ret_ty s,
   stmt_ret_refines fe ge eenv ret_ty (to_clight_stmt (norm_tierc_bool_cast_expr_stmt_clight s)) (to_clight_stmt s).
 Proof. intros fe ge eenv ret_ty s; induction s using clight_stmt_ind_full; cbn [norm_tierc_bool_cast_expr_stmt_clight to_clight_stmt]; try apply (proj1 (stmt_ret_equiv_refl _ _ _ _ _)).
   - apply stmt_ret_refines_Sassign; [rewrite !to_clight_expr_typeof, norm_tierc_bool_cast_clight_typeof; reflexivity | intros le m loc ofs bf; apply norm_tierc_bool_cast_clight_sound | intros le m v [v1 [He Hc]]; exists v1; split; [apply norm_tierc_bool_cast_clight_sound; exact He | rewrite !to_clight_expr_typeof, !norm_tierc_bool_cast_clight_typeof in *; exact Hc]].
@@ -1271,7 +1296,7 @@ Proof. intros fe ge eenv s1 s2 tid merged le1 le2 m tr le2' m' out P Hrw Hread H
     (destruct (negb (sc_expr_reads_id (pos_of_z t1) b1)); [inv Hrw; eapply Hbc; [reflexivity | reflexivity | unfold st, sf; reflexivity] | discriminate]).
 Qed.
 
-Theorem norm_tierc_bool_sc_clight_sound : forall fe ge eenv s le m tr le' m' out,
+Lemma norm_tierc_bool_sc_clight_sound : forall fe ge eenv s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge eenv le m (to_clight_stmt (norm_tierc_bool_sc_clight s)) tr le' m' out ->
   exists le1', ClightBigstep.exec_stmt fe ge eenv le m (to_clight_stmt s) tr le1' m' out.
 Proof. intros fe ge eenv s le m tr le' m' out Hx; unfold norm_tierc_bool_sc_clight in Hx.
@@ -1282,7 +1307,7 @@ Proof. intros fe ge eenv s le m tr le' m' out Hx; unfold norm_tierc_bool_sc_clig
   exists l2; apply (proj2 (norm_reassoc_clight_sound fe ge eenv s le m tr l2 m' out)); exact H2.
 Qed.
 
-Theorem norm_tierc_bool_cast_stmt_clight_sound : forall fe ge eenv ret_ty s le m tr le' m' out vres,
+Lemma norm_tierc_bool_cast_stmt_clight_sound : forall fe ge eenv ret_ty s le m tr le' m' out vres,
   ClightBigstep.exec_stmt fe ge eenv le m (to_clight_stmt (norm_tierc_bool_cast_stmt_clight s)) tr le' m' out ->
   ClightBigstep.outcome_result_value out (to_ctype ret_ty) vres m' ->
   exists le1' out', ClightBigstep.exec_stmt fe ge eenv le m (to_clight_stmt s) tr le1' m' out' /\ ClightBigstep.outcome_result_value out' (to_ctype ret_ty) vres m'.
@@ -1293,20 +1318,20 @@ Qed.
 
 (* === 6. Soundness of bit-exact IEEE-754 negated zero float fold === *)
 
-Theorem float64_neg_zero_bitexact :
+Lemma float64_neg_zero_bitexact :
   Floats.Float.neg (Floats.Float.of_bits (Int64.repr 0)) = Floats.Float.of_bits (Int64.repr f64_neg_zero_bits).
 Proof. rewrite (float_neg_of_bits_xor 0 ltac:(lia)); reflexivity. Qed.
 
-Theorem float32_neg_zero_bitexact :
+Lemma float32_neg_zero_bitexact :
   Floats.Float32.neg (Floats.Float32.of_bits (Int.repr 0)) = Floats.Float32.of_bits (Int.repr f32_neg_zero_bits).
 Proof. rewrite (float32_neg_of_bits_xor 0 ltac:(lia)); reflexivity. Qed.
 
-Theorem cop_sem_neg_zero_f64 : forall v,
+Lemma cop_sem_neg_zero_f64 : forall v,
   Cop.sem_neg (Vfloat (Floats.Float.of_bits (Int64.repr 0))) (Ctypes.Tfloat Ctypes.F64 (to_attr v)) =
   Some (Vfloat (Floats.Float.of_bits (Int64.repr f64_neg_zero_bits))).
 Proof. intro v; unfold Cop.sem_neg; simpl; f_equal; f_equal; apply float64_neg_zero_bitexact. Qed.
 
-Theorem cop_sem_neg_zero_f32 : forall v,
+Lemma cop_sem_neg_zero_f32 : forall v,
   Cop.sem_neg (Vsingle (Floats.Float32.of_bits (Int.repr 0))) (Ctypes.Tfloat Ctypes.F32 (to_attr v)) =
   Some (Vsingle (Floats.Float32.of_bits (Int.repr f32_neg_zero_bits))).
 Proof. intro v; unfold Cop.sem_neg; simpl; f_equal; f_equal; apply float32_neg_zero_bitexact. Qed.
@@ -1316,7 +1341,7 @@ Proof. induction e; simpl; try reflexivity; unfold norm_neg_zero_one_clight; des
     destruct t0 as [| | |[] v0| | | | |]; try reflexivity; destruct ty as [| | |[] v'| | | | |]; try reflexivity; destruct (Z.eqb b 0); reflexivity.
 Qed.
 
-Theorem norm_tierc_neg_zero_clight_sound : forall ge eenv le m e,
+Lemma norm_tierc_neg_zero_clight_sound : forall ge eenv le m e,
   (forall v, Clight.eval_expr ge eenv le m (to_clight_expr e) v <-> Clight.eval_expr ge eenv le m (to_clight_expr (norm_tierc_neg_zero_clight e)) v) /\
   (forall loc ofs bf, Clight.eval_lvalue ge eenv le m (to_clight_expr e) loc ofs bf <-> Clight.eval_lvalue ge eenv le m (to_clight_expr (norm_tierc_neg_zero_clight e)) loc ofs bf).
 Proof. intros ge eenv le m e; induction e; try (split; [intro; tauto | intros; tauto]).
@@ -1339,7 +1364,7 @@ Proof. intros ge eenv le m e; induction e; try (split; [intro; tauto | intros; t
   - destruct IHe as [IHev _]; field_eq_iff IHev to_clight_expr_typeof norm_tierc_neg_zero_clight_typeof.
 Qed.
 
-Theorem norm_tierc_neg_zero_stmt_clight_sound : forall fe ge eenv ret_ty s,
+Lemma norm_tierc_neg_zero_stmt_clight_sound : forall fe ge eenv ret_ty s,
   stmt_ret_refines fe ge eenv ret_ty (to_clight_stmt (norm_tierc_neg_zero_stmt_clight s)) (to_clight_stmt s).
 Proof. intros fe ge eenv ret_ty s; induction s using clight_stmt_ind_full; cbn [norm_tierc_neg_zero_stmt_clight to_clight_stmt]; try apply (proj1 (stmt_ret_equiv_refl _ _ _ _ _)).
   - apply stmt_ret_refines_Sassign; [rewrite !to_clight_expr_typeof, norm_tierc_neg_zero_clight_typeof; reflexivity | intros le m loc ofs bf; use_bwd_lv norm_tierc_neg_zero_clight_sound | intros le m v [v1 [He Hc]]; exists v1; split; [use_bwd norm_tierc_neg_zero_clight_sound; exact He | rewrite !to_clight_expr_typeof, !norm_tierc_neg_zero_clight_typeof in *; exact Hc]].
@@ -1357,14 +1382,14 @@ Qed.
 
 (* === 7. Composed Tier C top-level soundness & negative/guardrail theorems === *)
 
-Theorem norm_tierc_expr_cil_sound : forall ge eenv le m e v,
+Lemma norm_tierc_expr_cil_sound : forall ge eenv le m e v,
   Clight.eval_expr ge eenv le m (cil_to_clight_expr e) v ->
   Clight.eval_expr ge eenv le m (cil_to_clight_expr (norm_tierc_expr_cil e)) v.
 Proof. intros ge eenv le m e v H; unfold norm_tierc_expr_cil.
   apply norm_tierc_arr_add0_cil_sound; use_fwd norm_tierc_narrow_neg_cil_sound; use_fwd norm_tierc_vol_temp_cil_sound; exact H.
 Qed.
 
-Theorem norm_tierc_expr_clight_sound : forall ge eenv le m e v,
+Lemma norm_tierc_expr_clight_sound : forall ge eenv le m e v,
   Clight.eval_expr ge eenv le m (to_clight_expr (norm_tierc_expr_clight e)) v ->
   Clight.eval_expr ge eenv le m (to_clight_expr e) v.
 Proof. intros ge eenv le m e v H; unfold norm_tierc_expr_clight in H.

@@ -251,7 +251,7 @@ Proof.
   - destruct ks1; try discriminate; destruct ks2; try discriminate.
     destruct (btype_volatile (cil_lval_typeof lv) || btype_volatile (clight_typeof lhs)); [discriminate|].
     destruct (Z.gtb tid 0 && tm_clight_free tm0 tid && negb (expr_has_clight_temp tid rhs0) &&
-              negb (expr_has_clight_temp tid lhs)); [|discriminate].
+              negb (expr_has_clight_temp tid lhs) && expr_has_clight_temp tid rhs1); [|discriminate].
     destruct (validate_lval tm0 lv lhs) as [[]|]; [|discriminate].
     destruct (validate_expr tm0 rhs (inline_clight_temp tid rhs0 rhs1)) as [[]|]; [|discriminate].
     inversion H; subst; apply tm_extends_refl.
@@ -286,7 +286,8 @@ Proof.
       apply (IHc tl2 H).
   - destruct ks1; try discriminate; destruct ks2; try discriminate.
     destruct e; try discriminate.
-    destruct (Z.gtb tid 0 && tm_clight_free tm0 tid && negb (expr_has_clight_temp tid rhs)); [|discriminate].
+    destruct (Z.gtb tid 0 && tm_clight_free tm0 tid && negb (expr_has_clight_temp tid rhs) &&
+              expr_has_clight_temp tid c0); [|discriminate].
     destruct (validate_expr tm0 c (inline_clight_temp tid rhs c0)) as [[]|]; [|discriminate].
     inversion H; subst; apply tm_extends_refl.
   - destruct (validate_expr tm0 c c0) as [[]|]; [|discriminate].
@@ -699,10 +700,12 @@ Proof.
   destruct (btype_volatile (cil_lval_typeof lv) || btype_volatile (clight_typeof lhs')); [discriminate|].
   destruct (Z.gtb kid 0 && tm_clight_free tm kid &&
             negb (expr_has_clight_temp kid sub) &&
-            negb (expr_has_clight_temp kid lhs')) eqn:Hgrd; [|discriminate].
+            negb (expr_has_clight_temp kid lhs') &&
+            expr_has_clight_temp kid rhs') eqn:Hgrd; [|discriminate].
   destruct (validate_lval tm lv lhs') as [[]|] eqn:Hlv; [|discriminate].
   destruct (validate_expr tm rhs (inline_clight_temp kid sub rhs')) as [[]|] eqn:Hrhs; [|discriminate].
-  apply andb_true_iff in Hgrd; destruct Hgrd as [Hgrd1 Hlhs_free].
+  apply andb_true_iff in Hgrd; destruct Hgrd as [Hgrd0 _].
+  apply andb_true_iff in Hgrd0; destruct Hgrd0 as [Hgrd1 Hlhs_free].
   apply andb_true_iff in Hgrd1; destruct Hgrd1 as [Hgrd2 _].
   apply andb_true_iff in Hgrd2; destruct Hgrd2 as [Hkpos Htm_free].
   apply Z.gtb_lt in Hkpos.
@@ -746,9 +749,11 @@ Proof.
   intros fe ge e le_cil le_cl m tm rhs kid sub rhs' tr le_cil' m' out vsub Hval Hrel Hsub Hexec.
   simpl in Hval.
   destruct (Z.gtb kid 0 && tm_clight_free tm kid &&
-            negb (expr_has_clight_temp kid sub)) eqn:Hgrd; [|discriminate].
+            negb (expr_has_clight_temp kid sub) &&
+            expr_has_clight_temp kid rhs') eqn:Hgrd; [|discriminate].
   destruct (validate_expr tm rhs (inline_clight_temp kid sub rhs')) as [[]|] eqn:Hrhs; [|discriminate].
-  apply andb_true_iff in Hgrd; destruct Hgrd as [Hgrd1 _].
+  apply andb_true_iff in Hgrd; destruct Hgrd as [Hgrd0 _].
+  apply andb_true_iff in Hgrd0; destruct Hgrd0 as [Hgrd1 _].
   apply andb_true_iff in Hgrd1; destruct Hgrd1 as [Hkpos Htm_free].
   apply Z.gtb_lt in Hkpos.
   inversion Hexec; subst.

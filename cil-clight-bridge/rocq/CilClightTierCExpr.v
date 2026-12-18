@@ -248,6 +248,8 @@ Definition strip_arr_add0_cil_one (e : cil_expr) : cil_expr :=
 
 Fixpoint norm_tierc_arr_add0_cil (e : cil_expr) : cil_expr :=
   match e with
+  | CEDeref (CEBinop BAdd a b ty0) ty =>
+      CEDeref (CEBinop BAdd (norm_tierc_arr_add0_cil a) (norm_tierc_arr_add0_cil b) ty0) ty
   | CEDeref a ty => CEDeref (norm_tierc_arr_add0_cil a) ty
   | CEAddrof a ty => CEAddrof (norm_tierc_arr_add0_cil a) ty
   | CEField a fid ty => CEField (norm_tierc_arr_add0_cil a) fid ty
@@ -266,6 +268,8 @@ Fixpoint norm_tierc_arr_add0_cil (e : cil_expr) : cil_expr :=
 Fixpoint norm_tierc_arr_add0_lval_cil (lv : cil_lval) : cil_lval :=
   match lv with
   | CLVar id ty => CLVar id ty
+  | CLDeref (CEBinop BAdd a b ty0) ty =>
+      CLDeref (CEBinop BAdd (norm_tierc_arr_add0_cil a) (norm_tierc_arr_add0_cil b) ty0) ty
   | CLDeref a ty => CLDeref (norm_tierc_arr_add0_cil a) ty
   | CLField base fid ty => CLField (norm_tierc_arr_add0_lval_cil base) fid ty
   | CLBitfield base fid ty => CLBitfield (norm_tierc_arr_add0_lval_cil base) fid ty

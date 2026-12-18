@@ -527,44 +527,50 @@ Lemma inline_ktemp_assign_prefix_sound : forall fe ge e kid sub rest collapsed l
     ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (KSSeq (KSSet kid sub) rest)) tr le_orig' m' out /\
     te_agree_on (fun id => id <> pos_of_z kid) le' le_orig'.
 Proof.
-  intros fe ge e kid sub rest; induction rest as [|lv rhs| | | | |r1 _ r2 IHr2| | | | | | | | |];
+  intros fe ge e kid sub rest; induction rest as [|lv rhs| | | | |r1 _ r2 IHr2|c t _ f _| | | | | | | |];
     intros collapsed le m tr le' m' out Hpr Hx; simpl in Hpr; try discriminate.
-  - destruct (can_inline_ktemp_into_stmt kid sub (KSAssign lv rhs)) eqn:Hcan; [|discriminate]; inv Hpr.
-    eapply can_inline_ktemp_into_stmt_sound; eassumption.
-  - destruct r1 as [|lv rhs| | | | | | | | | | | | | |]; try discriminate.
-    destruct (can_inline_ktemp_into_stmt kid sub (KSAssign lv rhs)) eqn:Hcan; [|discriminate].
-    assert (Hp : is_pure_inline_sub_clight sub = true)
-      by (unfold can_inline_ktemp_into_stmt in Hcan; repeat rewrite andb_true_iff in Hcan; tauto).
-    assert (Hhead : forall r2x,
-      ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (KSSeq (subst_ktemp_stmt kid sub (KSAssign lv rhs)) r2x)) tr le' m' out ->
-      (forall m1 t2 v1, Clight.eval_expr ge e le m (to_clight_expr sub) v1 ->
-         ClightBigstep.exec_stmt fe ge e le m1 (to_clight_stmt r2x) t2 le' m' out ->
-         exists le_orig', ClightBigstep.exec_stmt fe ge e (Maps.PTree.set (pos_of_z kid) v1 le) m1 (to_clight_stmt r2) t2 le_orig' m' out /\
-                          te_agree_on (fun id => id <> pos_of_z kid) le' le_orig') ->
-      exists le_orig', ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (KSSeq (KSSet kid sub) (KSSeq (KSAssign lv rhs) r2))) tr le_orig' m' out /\
-                       te_agree_on (fun id => id <> pos_of_z kid) le' le_orig').
-    { intros r2x H0 Htail; unfold subst_ktemp_stmt in H0; simpl in H0; inv H0;
-        [|lazymatch goal with H : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sassign _ _) _ _ _ _ |- _ => inv H; contradiction end].
-      lazymatch goal with Ha : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sassign _ _) ?t1 ?le1 ?m1 ClightBigstep.Out_normal, Hb : ClightBigstep.exec_stmt _ _ _ ?le1 ?m1 (to_clight_stmt r2x) ?t2 _ _ _ |- _ =>
-        assert (le1 = le) by (inv Ha; reflexivity); subst le1;
-        destruct (can_inline_ktemp_into_stmt_sound fe ge e kid sub (KSAssign lv rhs) le m t1 le m1 ClightBigstep.Out_normal Hcan Ha) as [le_a [Hseq_a _]]; clear Ha;
-        simpl in Hseq_a; inv Hseq_a; [|lazymatch goal with H : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sset _ _) _ _ _ _ |- _ => inv H; contradiction end];
-        lazymatch goal with Hset1 : ClightBigstep.exec_stmt _ _ _ le m (Clight.Sset _ _) _ _ _ _, Has1 : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sassign _ _) _ _ _ _ |- _ => inv Hset1; inv Has1 end;
-        lazymatch goal with Hsub1 : Clight.eval_expr _ _ le _ (to_clight_expr sub) ?v1, Hb0 : ClightBigstep.exec_stmt _ _ _ le ?m2 (to_clight_stmt r2x) ?t2 _ _ _ |- _ =>
-          destruct (Htail m2 t2 v1 Hsub1 Hb0) as [le_orig' [Hr2 Hag2]]; exists le_orig'; split; [|exact Hag2];
-          simpl; repeat rewrite E0_left; rewrite <- (E0_left t2); eapply ClightBigstep.exec_Sseq_1;
-          [eapply ClightBigstep.exec_Sset; exact Hsub1
-          |rewrite <- (E0_left t2); eapply ClightBigstep.exec_Sseq_1; [eapply ClightBigstep.exec_Sassign; eassumption | exact Hr2]] end end. }
-    destruct (inline_ktemp_assign_prefix kid sub r2) as [r2'|] eqn:Hsub.
-    + inv Hpr; eapply Hhead; [exact Hx | intros m1 t2 v1 Hsub1 Hb].
-      destruct (IHr2 r2' le m1 t2 le' m' out eq_refl Hb) as [le_orig' [Hseq_r2 Hag2]].
-      simpl in Hseq_r2; inv Hseq_r2; [|lazymatch goal with H : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sset _ _) _ _ _ _ |- _ => inv H; contradiction end].
-      lazymatch goal with Hset2 : ClightBigstep.exec_stmt _ _ _ le m1 (Clight.Sset _ _) _ _ _ _, Hr2 : ClightBigstep.exec_stmt _ _ _ _ _ (to_clight_stmt r2) _ _ _ _ |- _ => inv Hset2 end.
-      lazymatch goal with Hsub2 : Clight.eval_expr _ _ le ?m2 (to_clight_expr sub) ?v2, Hr2 : ClightBigstep.exec_stmt _ _ _ _ ?m2 (to_clight_stmt r2) _ _ _ _ |- _ =>
-        assert (v1 = v2) by (eapply is_pure_inline_sub_det; [exact Hp | exact Hsub1 | exact Hsub2]); subst v2; exists le_orig'; split; [rewrite E0_left; exact Hr2 | exact Hag2] end.
-    + destruct (negb (sc_stmt_reads_id (pos_of_z kid) r2)) eqn:Hnr; [|discriminate]; inv Hpr; apply negb_true_iff in Hnr.
-      eapply Hhead; [exact Hx | intros m1 t2 v1 _ Hb].
-      eapply exec_stmt_te_agree; [exact Hb | intros id Hid Heq; subst; congruence | intros id Hid; symmetry; apply Maps.PTree.gso; exact Hid].
+  - destruct (can_inline_ktemp_into_stmt kid sub (KSAssign lv rhs)) eqn:Hcan; [|discriminate]; inv Hpr; eapply can_inline_ktemp_into_stmt_sound; eassumption.
+  - destruct r1 as [|lv rhs| | | | | |c t f| | | | | | | |]; try discriminate.
+    + destruct (can_inline_ktemp_into_stmt kid sub (KSAssign lv rhs)) eqn:Hcan; [|discriminate].
+      assert (Hp : is_pure_inline_sub_clight sub = true)
+        by (unfold can_inline_ktemp_into_stmt in Hcan; repeat rewrite andb_true_iff in Hcan; tauto).
+      assert (Hhead : forall r2x,
+        ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (KSSeq (subst_ktemp_stmt kid sub (KSAssign lv rhs)) r2x)) tr le' m' out ->
+        (forall m1 t2 v1, Clight.eval_expr ge e le m (to_clight_expr sub) v1 ->
+           ClightBigstep.exec_stmt fe ge e le m1 (to_clight_stmt r2x) t2 le' m' out ->
+           exists le_orig', ClightBigstep.exec_stmt fe ge e (Maps.PTree.set (pos_of_z kid) v1 le) m1 (to_clight_stmt r2) t2 le_orig' m' out /\
+                            te_agree_on (fun id => id <> pos_of_z kid) le' le_orig') ->
+        exists le_orig', ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (KSSeq (KSSet kid sub) (KSSeq (KSAssign lv rhs) r2))) tr le_orig' m' out /\
+                         te_agree_on (fun id => id <> pos_of_z kid) le' le_orig').
+      { intros r2x H0 Htail; unfold subst_ktemp_stmt in H0; simpl in H0; inv H0;
+          [|lazymatch goal with H : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sassign _ _) _ _ _ _ |- _ => inv H; contradiction end].
+        lazymatch goal with Ha : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sassign _ _) ?t1 ?le1 ?m1 ClightBigstep.Out_normal, Hb : ClightBigstep.exec_stmt _ _ _ ?le1 ?m1 (to_clight_stmt r2x) ?t2 _ _ _ |- _ =>
+          assert (le1 = le) by (inv Ha; reflexivity); subst le1;
+          destruct (can_inline_ktemp_into_stmt_sound fe ge e kid sub (KSAssign lv rhs) le m t1 le m1 ClightBigstep.Out_normal Hcan Ha) as [le_a [Hseq_a _]]; clear Ha;
+          simpl in Hseq_a; inv Hseq_a; [|lazymatch goal with H : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sset _ _) _ _ _ _ |- _ => inv H; contradiction end];
+          lazymatch goal with Hset1 : ClightBigstep.exec_stmt _ _ _ le m (Clight.Sset _ _) _ _ _ _, Has1 : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sassign _ _) _ _ _ _ |- _ => inv Hset1; inv Has1 end;
+          lazymatch goal with Hsub1 : Clight.eval_expr _ _ le _ (to_clight_expr sub) ?v1, Hb0 : ClightBigstep.exec_stmt _ _ _ le ?m2 (to_clight_stmt r2x) ?t2 _ _ _ |- _ =>
+            destruct (Htail m2 t2 v1 Hsub1 Hb0) as [le_orig' [Hr2 Hag2]]; exists le_orig'; split; [|exact Hag2];
+            simpl; repeat rewrite E0_left; rewrite <- (E0_left t2); eapply ClightBigstep.exec_Sseq_1;
+            [eapply ClightBigstep.exec_Sset; exact Hsub1
+            |rewrite <- (E0_left t2); eapply ClightBigstep.exec_Sseq_1; [eapply ClightBigstep.exec_Sassign; eassumption | exact Hr2]] end end. }
+      destruct (inline_ktemp_assign_prefix kid sub r2) as [r2'|] eqn:Hsub.
+      * inv Hpr; eapply Hhead; [exact Hx | intros m1 t2 v1 Hsub1 Hb].
+        destruct (IHr2 r2' le m1 t2 le' m' out eq_refl Hb) as [le_orig' [Hseq_r2 Hag2]]; simpl in Hseq_r2; inv Hseq_r2; [|lazymatch goal with H : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sset _ _) _ _ _ _ |- _ => inv H; contradiction end].
+        lazymatch goal with Hset2 : ClightBigstep.exec_stmt _ _ _ le m1 (Clight.Sset _ _) _ _ _ _, Hr2 : ClightBigstep.exec_stmt _ _ _ _ _ (to_clight_stmt r2) _ _ _ _ |- _ => inv Hset2 end; lazymatch goal with Hsub2 : Clight.eval_expr _ _ le ?m2 (to_clight_expr sub) ?v2, Hr2 : ClightBigstep.exec_stmt _ _ _ _ ?m2 (to_clight_stmt r2) _ _ _ _ |- _ =>
+          assert (v1 = v2) by (eapply is_pure_inline_sub_det; [exact Hp | exact Hsub1 | exact Hsub2]); subst v2; exists le_orig'; split; [rewrite E0_left; exact Hr2 | exact Hag2] end.
+      * destruct (negb (sc_stmt_reads_id (pos_of_z kid) r2)) eqn:Hnr; [|discriminate]; inv Hpr; apply negb_true_iff in Hnr; eapply Hhead; [exact Hx | intros m1 t2 v1 _ Hb]; eapply exec_stmt_te_agree; [exact Hb | intros id Hid Heq; subst; congruence | intros id Hid; symmetry; apply Maps.PTree.gso; exact Hid].
+    + destruct (can_inline_ktemp_into_stmt kid sub (KSIf c t f) && negb (sc_stmt_reads_id (pos_of_z kid) r2)) eqn:Hg; [|discriminate]; apply andb_true_iff in Hg as [Hcan Hnr]; apply negb_true_iff in Hnr; inv Hpr; cbn [to_clight_stmt] in Hx; inv Hx.
+      * lazymatch goal with H1 : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sifthenelse _ _ _) ?t0 ?le0 ?m1 ClightBigstep.Out_normal, H2 : ClightBigstep.exec_stmt _ _ _ ?le0 ?m1 (to_clight_stmt r2) ?t3 _ _ _ |- _ =>
+          destruct (can_inline_ktemp_into_stmt_sound fe ge e kid sub (KSIf c t f) le m t0 le0 m1 ClightBigstep.Out_normal Hcan H1) as [le_m [Hseq1 Hag1]]; simpl in Hseq1; inv Hseq1; [|lazymatch goal with H : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sset _ _) _ _ _ _ |- _ => inv H; contradiction end];
+          lazymatch goal with Hset : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sset _ _) _ _ _ _, Ht1 : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sifthenelse _ _ _) _ _ _ _ |- _ =>
+            destruct (exec_stmt_te_agree fe ge e r2 le0 le_m m1 t3 le' m' out H2 (fun id => id <> pos_of_z kid) (fun id Hid Heq => match eq_ind id (fun x => sc_stmt_reads_id x r2 = true) Hid (pos_of_z kid) Heq with Hq => eq_ind true (fun b => if b then True else False) I false (eq_trans (eq_sym Hq) Hnr) end) Hag1) as [le_orig' [Ht2 Hag2]];
+            exists le_orig'; split; [simpl; rewrite Eapp_assoc; eapply ClightBigstep.exec_Sseq_1; [exact Hset | eapply ClightBigstep.exec_Sseq_1; [exact Ht1 | exact Ht2]] | exact Hag2] end end.
+      * lazymatch goal with H1 : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sifthenelse _ _ _) _ _ _ _, Hno : out <> ClightBigstep.Out_normal |- _ =>
+          destruct (can_inline_ktemp_into_stmt_sound fe ge e kid sub (KSIf c t f) le m tr le' m' out Hcan H1) as [le_orig' [Hseq1 Hag1]]; simpl in Hseq1; inv Hseq1; [|lazymatch goal with H : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sset _ _) _ _ _ _ |- _ => inv H; contradiction end];
+          lazymatch goal with Hset : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sset _ _) _ _ _ _, Ht1 : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.Sifthenelse _ _ _) _ _ _ _ |- _ =>
+            exists le_orig'; split; [simpl; eapply ClightBigstep.exec_Sseq_1; [exact Hset | eapply ClightBigstep.exec_Sseq_2; [exact Ht1 | exact Hno]] | exact Hag1] end end.
+  - destruct (can_inline_ktemp_into_stmt kid sub (KSIf c t f)) eqn:Hcan; [|discriminate]; inv Hpr; eapply can_inline_ktemp_into_stmt_sound; eassumption.
 Qed.
 
 Lemma norm_tierc_clight_set_inline_aux_sound : forall fe ge e s after P,
@@ -639,7 +645,7 @@ Proof.
   - intros le1 le2 m tr le1' m' out Hx; inv Hx.
 Qed.
 
-Theorem norm_tierc_clight_set_inline_fuel_sound : forall fuel fe ge e s le m tr le' m' out,
+Lemma norm_tierc_clight_set_inline_fuel_sound : forall fuel fe ge e s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (norm_tierc_clight_set_inline_fuel fuel s)) tr le' m' out ->
   exists le_orig', ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le_orig' m' out.
 Proof.
@@ -648,7 +654,7 @@ Proof.
   destruct (norm_tierc_clight_set_inline_aux_sound fe ge e s (fun _ => false) (fun _ => False) (fun _ _ H => H) le le m tr le1 m' out H1 (te_agree_on_refl _ _)) as [le2 [H2 _]]; exists le2; exact H2.
 Qed.
 
-Theorem norm_tierc_clight_set_inline_sound : forall fe ge e s le m tr le' m' out,
+Lemma norm_tierc_clight_set_inline_sound : forall fe ge e s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (norm_tierc_clight_set_inline s)) tr le' m' out ->
   exists le_orig', ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le_orig' m' out.
 Proof.
@@ -659,7 +665,7 @@ Qed.
 (* 2. Soundness for CSLabel / CSSwitch __retres inlining                     *)
 (* ========================================================================= *)
 
-Theorem norm_tierc_cil_label_retres_find_label_step : forall lbl l r e ty,
+Lemma norm_tierc_cil_label_retres_find_label_step : forall lbl l r e ty,
   r > 0 -> btype_compat_arr_decay ty (cil_typeof e) = true -> btype_volatile ty = false ->
   (lbl <> pos_of_z l -> forall k,
      Clight.find_label lbl (cil_to_clight_stmt (CSSeq (CSLabel l (CSSetTemp r e)) (CSReturn (Some (CETemp r ty))))) k = None /\
@@ -694,7 +700,7 @@ Proof.
         [exact Hev | rewrite cil_to_clight_expr_typeof, <- (btype_compat_arr_decay_sem_cast _ _ _ _ _ Hdec); exact Hca | exact Hfr].
 Qed.
 
-Theorem norm_tierc_cil_label_retres_sound : forall fe ge e s le m tr le' m' out,
+Lemma norm_tierc_cil_label_retres_sound : forall fe ge e s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt s) tr le' m' out ->
   ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt (norm_tierc_cil_label_retres s)) tr le' m' out.
 Proof.
@@ -831,7 +837,7 @@ Proof.
   simpl; repeat split; [exists b, b'; repeat split; exact Eb | apply IH; reflexivity].
 Qed.
 
-Theorem norm_tierc_cil_switch_retres_sound : forall fe ge e s le m tr le' m' out,
+Lemma norm_tierc_cil_switch_retres_sound : forall fe ge e s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt s) tr le' m' out ->
   exists le'' out'',
     ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt (norm_tierc_cil_switch_retres s)) tr le'' m' out'' /\
@@ -1151,7 +1157,7 @@ Proof.
   - intros le1 le2 m tr le1' m' out Hx; inv Hx.
 Qed.
 
-Theorem norm_tierc_dead_total_if_clight_sound : forall fe ge e s le m tr le' m' out,
+Lemma norm_tierc_dead_total_if_clight_sound : forall fe ge e s le m tr le' m' out,
   (forall le0 m0 ex, dead_if_expr_in ex s -> clight_expr_env_ok ge e le0 m0 ex) ->
   ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (norm_tierc_dead_total_if_clight s)) tr le' m' out ->
   exists le_orig', ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le_orig' m' out.
@@ -1252,7 +1258,7 @@ Proof.
   - intros le1 le2 m tr le1' m' out Hx; inv Hx.
 Qed.
 
-Theorem norm_tierc_dead_sc_guard_clight_sound : forall fe ge e s le m tr le' m' out,
+Lemma norm_tierc_dead_sc_guard_clight_sound : forall fe ge e s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (norm_tierc_dead_sc_guard_clight s)) tr le' m' out ->
   exists le_orig', ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le_orig' m' out.
 Proof.
@@ -1260,7 +1266,7 @@ Proof.
   destruct (norm_tierc_dead_sc_guard_clight_aux_sound fe ge e s (fun _ => false) (fun _ => False) (fun _ _ H => H) le le m tr le' m' out Hx (te_agree_on_refl _ _)) as [le2 [H2 _]]; exists le2; exact H2.
 Qed.
 
-Theorem norm_tierc_safe_const_if_cil_sound : forall fe ge e s le m tr le' m' out,
+Lemma norm_tierc_safe_const_if_cil_sound : forall fe ge e s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt s) tr le' m' out ->
   ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt (norm_tierc_safe_const_if_cil s)) tr le' m' out.
 Proof.
@@ -1292,7 +1298,7 @@ Proof.
        unfold mk_safe_if_notbool_cil;
        destruct (norm_tierc_safe_const_if_cil s1) eqn:Es1; [|apply Hmk; exact Hbr'..];
        destruct (norm_tierc_safe_const_if_cil s2) eqn:Es2; [|apply Hmk; exact Hbr'..];
-       destruct (is_total_scalar_cil_expr c); [destruct b; exact Hbr' | apply Hmk; exact Hbr']] end.
+       destruct (negb (cil_expr_has_deref c)); [destruct b; exact Hbr' | apply Hmk; exact Hbr']] end.
   - eapply exec_Sloop_exact_sim; [exact IHs1 | exact IHs2 | exact Hx].
   - simpl in Hx; inv Hx; econstructor; [eassumption | eassumption|].
     eapply seq_of_ls_exact_sim; [apply select_switch_rel | eassumption].
@@ -1461,7 +1467,7 @@ Proof.
   eapply (proj1 (outcome_arr_equiv_result_value out o2 ty vres m' (outcome_arr_equiv_trans _ _ _ Ho1 Ho2))); exact Hres.
 Qed.
 
-Theorem norm_tierc_cfg_clight_uncond_sound : forall fe ge e s le m tr le' m' out,
+Lemma norm_tierc_cfg_clight_uncond_sound : forall fe ge e s le m tr le' m' out,
   ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (norm_tierc_cfg_clight_uncond s)) tr le' m' out ->
   exists le_orig', ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le_orig' m' out.
 Proof.

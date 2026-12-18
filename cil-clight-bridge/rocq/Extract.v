@@ -2,6 +2,7 @@ From Stdlib Require Extraction.
 From Stdlib Require Import ExtrOcamlBasic.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
+Set Printing Width 1000.
 From CilClightBridge Require
   CilBridgeTypes MachdepLockstep ClightEmbedding CilClightShortCircuit CilClightPostInc
   CilClightNormalize CilClightValidator ValidatorTierASoundness ValidatorSoundness
@@ -9,6 +10,8 @@ From CilClightBridge Require
   MultiTuIdExtern MultiTuLink CilClightExprNorm CilClightStmtNorm
   CilClightTierBNorm CilClightNestedSc CilClightPreInc CilClightTierBPolish
   CilClightTierBPolish2
+  CilClightTierCExpr ValidatorTierCExprSound
+  CilClightTierCCfgInit ValidatorTierCCfgInitSound CilClightTierC
   CertifiedEvaArithAux CertifiedEvaFloat CertifiedEvaDomain CertifiedEvaFloatCast
   CertifiedEvaBinopSound CertifiedEvaShiftSound CertifiedEvaExprSound
   CertifiedEvaMemSound CertifiedEvaAllocSound CertifiedEvaChecker CertifiedEvaFlowChecker
@@ -18,7 +21,7 @@ From CilClightBridge Require
   CertifiedEvaRelChecker CertifiedEvaRelCheckerSound CertifiedEvaAllocWitness
   CertifiedEvaLower CertifiedEvaLowerExprSound
   CertifiedEvaLowerWitnesses CertifiedEvaLowerStmtSound
-  NegativeWitnesses CilClightBridgeApi.
+  NegativeWitnesses NegativeWitnessesTierC CilClightBridgeApi.
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level Theorem of CilClightBridge_core (343 theorems).
@@ -227,6 +230,58 @@ Print Assumptions CilClightTierBPolish2.norm_ptr_add_clight_stmt_sound.
 Print Assumptions CilClightTierBPolish2.norm_bool_if_clight_sound.
 Print Assumptions CilClightTierBPolish2.norm_cil_function_tierb3_sound.
 Print Assumptions CilClightTierBPolish2.norm_clight_function_tierb3_sound.
+
+(* ValidatorTierCExprSound (7 theorems) *)
+Print Assumptions ValidatorTierCExprSound.norm_tierc_stmt_expr_cil_sound.
+Print Assumptions ValidatorTierCExprSound.norm_tierc_stmt_expr_clight_sound.
+Print Assumptions ValidatorTierCExprSound.guardrail_vol_mem_lval_preserved.
+Print Assumptions ValidatorTierCExprSound.guardrail_vload_vstore_ty_preserved.
+Print Assumptions ValidatorTierCExprSound.guardrail_nonbool_assign_ne0_preserved.
+Print Assumptions ValidatorTierCExprSound.guardrail_narrow_neg_signedness_distinct.
+Print Assumptions ValidatorTierCExprSound.guardrail_float_zero_and_1ulp_distinct.
+
+(* CilClightTierCCfgInit (27 theorems) *)
+Print Assumptions CilClightTierCCfgInit.btype_compat_arr_decay_rejects_volatile_arr.
+Print Assumptions CilClightTierCCfgInit.btype_compat_arr_decay_rejects_volatile_ptr.
+Print Assumptions CilClightTierCCfgInit.btype_compat_arr_decay_rejects_elem_mismatch.
+Print Assumptions CilClightTierCCfgInit.btype_compat_arr_decay_rejects_reverse.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_clight_set_inline_refuses_deref.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_clight_set_inline_refuses_aliased_var.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_clight_set_inline_refuses_written_temp.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_clight_set_inline_refuses_live_in_rest.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_cil_switch_retres_refuses_no_default.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_cil_switch_retres_refuses_fallthrough.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_cil_switch_retres_refuses_extra_break.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_dead_after_inf_loop_cil_keeps_break_loop.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_dead_after_inf_loop_clight_keeps_break_loop.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_dead_after_inf_loop_clight_keeps_labeled_dead.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_dead_total_if_refuses_deref.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_dead_total_if_refuses_field.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_dead_total_if_refuses_div_mod_shift.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_dead_total_if_refuses_call.
+Print Assumptions CilClightTierCCfgInit.norm_tierc_safe_const_if_cil_keeps_deref.
+Print Assumptions CilClightTierCCfgInit.validate_unreferenced_cil_only_static_rejects_main.
+Print Assumptions CilClightTierCCfgInit.validate_unreferenced_cil_only_static_rejects_public.
+Print Assumptions CilClightTierCCfgInit.validate_unreferenced_cil_only_static_rejects_called.
+Print Assumptions CilClightTierCCfgInit.validate_unreferenced_cil_only_static_rejects_addrof.
+Print Assumptions CilClightTierCCfgInit.validate_unreferenced_cil_only_static_rejects_global_init_addrof.
+Print Assumptions CilClightTierCCfgInit.validate_unreferenced_clight_only_static_rejects_main.
+Print Assumptions CilClightTierCCfgInit.validate_unreferenced_clight_only_static_rejects_public.
+Print Assumptions CilClightTierCCfgInit.validate_unreferenced_clight_only_static_rejects_called.
+
+(* ValidatorTierCCfgInitSound (4 theorems) *)
+Print Assumptions ValidatorTierCCfgInitSound.validate_unreferenced_cil_only_static_sound.
+Print Assumptions ValidatorTierCCfgInitSound.validate_unreferenced_clight_only_static_sound.
+Print Assumptions ValidatorTierCCfgInitSound.norm_tierc_cfg_cil_sound.
+Print Assumptions ValidatorTierCCfgInitSound.norm_tierc_cfg_clight_sound.
+
+(* CilClightTierC (6 theorems) *)
+Print Assumptions CilClightTierC.norm_cil_expr_tierc_sound.
+Print Assumptions CilClightTierC.norm_clight_expr_tierc_sound.
+Print Assumptions CilClightTierC.validate_function_tierc_uncond_sound.
+Print Assumptions CilClightTierC.validate_function_tierc_sound.
+Print Assumptions CilClightTierC.validate_program_tierc_sound.
+Print Assumptions CilClightTierC.validate_program_tierc_rejects_extra_clight_fn.
 
 (* MultiTuIdExtern (11 theorems) *)
 Print Assumptions MultiTuIdExtern.name_eqb_eq.
@@ -517,13 +572,33 @@ Print Assumptions NegativeWitnesses.validator_rejects_tier_b_struct_return_res_i
 Print Assumptions NegativeWitnesses.refute_naive_tier_b_undeclared_goto_label.
 Print Assumptions NegativeWitnesses.validator_rejects_tier_b_undeclared_goto_label.
 
-(* CilClightBridgeApi (19 theorems) *)
+(* NegativeWitnessesTierC (16 theorems) *)
+Print Assumptions NegativeWitnessesTierC.refute_buggy_tierc_vol_lval_strip.
+Print Assumptions NegativeWitnessesTierC.fixed_tierc_vol_lval_strip_satisfies_spec.
+Print Assumptions NegativeWitnessesTierC.refute_buggy_tierc_nonbool_ne0_strip.
+Print Assumptions NegativeWitnessesTierC.fixed_tierc_nonbool_ne0_strip_satisfies_spec.
+Print Assumptions NegativeWitnessesTierC.refute_buggy_tierc_dead_if_deref.
+Print Assumptions NegativeWitnessesTierC.fixed_tierc_dead_if_deref_satisfies_spec.
+Print Assumptions NegativeWitnessesTierC.refute_buggy_tierc_aliased_ksset_inline.
+Print Assumptions NegativeWitnessesTierC.fixed_tierc_aliased_ksset_inline_satisfies_spec.
+Print Assumptions NegativeWitnessesTierC.refute_buggy_tierc_referenced_static_helper.
+Print Assumptions NegativeWitnessesTierC.fixed_tierc_referenced_static_helper_satisfies_spec.
+Print Assumptions NegativeWitnessesTierC.refute_buggy_tierc_break_loop_trailing_drop.
+Print Assumptions NegativeWitnessesTierC.fixed_tierc_break_loop_trailing_drop_satisfies_spec.
+Print Assumptions NegativeWitnessesTierC.refute_buggy_tierc_float_1ulp_tamper.
+Print Assumptions NegativeWitnessesTierC.fixed_tierc_float_1ulp_tamper_satisfies_spec.
+Print Assumptions NegativeWitnessesTierC.refute_buggy_tierc_dead_ksset_inline.
+Print Assumptions NegativeWitnessesTierC.fixed_tierc_dead_ksset_inline_satisfies_spec.
+
+(* CilClightBridgeApi (21 theorems) *)
 Print Assumptions CilClightBridgeApi.api_check_machdep_x86_64.
 Print Assumptions CilClightBridgeApi.api_check_machdep_aarch64.
 Print Assumptions CilClightBridgeApi.api_check_machdep_riscv64.
 Print Assumptions CilClightBridgeApi.api_validate_multi_tu_checks_each_tu.
 Print Assumptions CilClightBridgeApi.api_validate_type_sound.
 Print Assumptions CilClightBridgeApi.api_validate_program_checks_machdep.
+Print Assumptions CilClightBridgeApi.api_validate_program_tierc_checks_machdep.
+Print Assumptions CilClightBridgeApi.api_validate_program_tierc_rejects_extra_clight_fn.
 Print Assumptions CilClightBridgeApi.api_check_id_bijection_injective.
 Print Assumptions CilClightBridgeApi.api_validate_multi_tu_checked_checks_each_tu.
 Print Assumptions CilClightBridgeApi.api_check_cfg_module_rel_checks_each.
@@ -629,7 +704,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.min => "Zarith_shim.z_min".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* CIL_CLIGHT_BRIDGE_CORE: 50 exported verified API operations. *)
+(* CIL_CLIGHT_BRIDGE_CORE: 52 exported verified API operations. *)
 Extraction "cil_clight_bridge_core_rocq.ml"
   CilClightBridgeApi.api_x86_64_cil_machdep
   CilClightBridgeApi.api_x86_64_compcert_cfg
@@ -650,6 +725,8 @@ Extraction "cil_clight_bridge_core_rocq.ml"
   CilClightBridgeApi.api_validate_global
   CilClightBridgeApi.api_validate_function
   CilClightBridgeApi.api_validate_program
+  CilClightBridgeApi.api_validate_program_tierc
+  CilClightBridgeApi.api_validate_unreferenced_cil_only_static
   CilClightBridgeApi.api_validate_multi_tu
   CilClightBridgeApi.api_check_id_bijection
   CilClightBridgeApi.api_check_tu_id_agreement
