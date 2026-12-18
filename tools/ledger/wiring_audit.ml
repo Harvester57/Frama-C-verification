@@ -46,6 +46,11 @@ let core_modules : string list ref = ref []
 
 let aliases : (string, Path.t) Hashtbl.t = Hashtbl.create 64
 let core_values : (string, string) Hashtbl.t = Hashtbl.create 64
+let pass_through_candidates : (string, string) Hashtbl.t = Hashtbl.create 64
+let pass_through_wrappers : (string, unit) Hashtbl.t = Hashtbl.create 64
+let used_locally : (string, unit) Hashtbl.t = Hashtbl.create 64
+let member_core_values : (string * string, string * string) Hashtbl.t = Hashtbl.create 64
+let patched_added : (string, (int, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 64
 let constants : (string, unit) Hashtbl.t = Hashtbl.create 64
 let key id = Ident.unique_name id
 
@@ -108,6 +113,12 @@ let head_path e = match e.exp_desc with Texp_ident (p, _, _) -> Some p | _ -> No
 let callee_name e =
   match e.exp_desc with
   | Texp_ident (Path.Pident id, _, _) when Hashtbl.mem core_values (key id) -> Some (Hashtbl.find core_values (key id))
+  | Texp_ident (Path.Pdot (q, s), _, _) -> (
+      match normalize q with
+      | Path.Pident outer when Hashtbl.mem member_core_values (key outer, s) ->
+          let vid, c = Hashtbl.find member_core_values (key outer, s) in
+          if Hashtbl.mem core_values vid then Some c else None
+      | _ -> if is_core_path (Path.Pdot (q, s)) then Some (display (Path.Pdot (q, s))) else None)
   | Texp_ident (p, _, _) when is_core_path p -> Some (display p)
   | _ -> None
 
@@ -251,6 +262,11 @@ let position (loc : Location.t) = (loc.loc_start.pos_lnum, loc.loc_start.pos_cnu
 
 let core_applications e =
   let found = ref [] in
+  let value_binding sub vb =
+    match vb.vb_pat.pat_desc with
+    | Tpat_var (id, _, _) when Hashtbl.mem pass_through_wrappers (key id) -> ()
+    | _ -> Tast_iterator.default_iterator.value_binding sub vb
+  in
   let expr sub x =
     (match x.exp_desc with
     | Texp_apply (f, _) -> (
@@ -262,7 +278,7 @@ let core_applications e =
     | _ -> ());
     Tast_iterator.default_iterator.expr sub x
   in
-  let it = { Tast_iterator.default_iterator with expr } in
+  let it = { Tast_iterator.default_iterator with expr; value_binding } in
   it.expr it e;
   List.sort_uniq compare !found
 
@@ -314,7 +330,7 @@ and bind derived bindings =
 and is_derived derived e =
   match e.exp_desc with
   | Texp_ident (Path.Pident id, _, _) -> List.exists (Ident.same id) derived || Hashtbl.mem core_values (key id)
-  | Texp_ident (p, _, _) -> is_core_path p
+  | Texp_ident (p, _, _) -> is_core_path p || callee_name e <> None
   | Texp_apply (f, args) -> callee_name f <> None || List.exists (is_derived derived) (arguments args)
   | Texp_construct (_, _, args) -> List.exists (is_derived derived) args
   | Texp_tuple items -> List.exists (fun (_, x) -> is_derived derived x) items
@@ -357,11 +373,16 @@ let rec raised_leaves derived e : leaf list =
 
 let count_core_calls e =
   let n = ref 0 in
+  let value_binding sub vb =
+    match vb.vb_pat.pat_desc with
+    | Tpat_var (id, _, _) when Hashtbl.mem pass_through_wrappers (key id) -> ()
+    | _ -> Tast_iterator.default_iterator.value_binding sub vb
+  in
   let expr sub x =
     (match x.exp_desc with Texp_apply (f, _) when callee_name f <> None -> incr n | _ -> ());
     Tast_iterator.default_iterator.expr sub x
   in
-  let it = { Tast_iterator.default_iterator with expr } in
+  let it = { Tast_iterator.default_iterator with expr; value_binding } in
   it.expr it e;
   !n
 
@@ -410,15 +431,116 @@ let note_binding vb =
   | Some (_, name) -> if lowercase_contains name "dummy" then report "dummy_identifier" vb.vb_loc name
   | None -> ()
 
-(* First pass over a file: module aliases, values that are another name of a core function, and
-   values bound to a closed constant. Bindings come before their uses, so one pass in order is
-   enough, and the second pass can then judge an expression before it has walked into it. *)
+let is_arrow_type e = match Types.get_desc e.exp_type with Types.Tarrow _ -> true | _ -> false
+
+let simple_param (fp : function_param) =
+  match fp.fp_kind with
+  | Tparam_pat { pat_desc = Tpat_var (id, _, _); _ } -> Some (Some id)
+  | Tparam_pat { pat_desc = Tpat_construct (_, c, [], _); _ } when c.Data_types.cstr_name = "()" -> Some None
+  | _ -> None
+
+let is_param params e =
+  match e.exp_desc with Texp_ident (Path.Pident id, _, _) -> List.exists (Ident.same id) params | _ -> false
+
+let rec peel_wrapper has_fun params e =
+  match e.exp_desc with
+  | Texp_function (fps, Tfunction_body body) ->
+      let rec collect acc = function
+        | [] -> Some acc
+        | fp :: rest -> (
+            match simple_param fp with
+            | Some (Some id) -> collect (id :: acc) rest
+            | Some None -> collect acc rest
+            | None -> None)
+      in
+      (match collect params fps with Some params' -> peel_wrapper true params' body | None -> None)
+  | Texp_struct_item ({ str_desc = Tstr_module _ | Tstr_open _; _ }, body) -> peel_wrapper has_fun params body
+  | _ -> Some (has_fun, params, e)
+
+(* A pass-through forwarding wrapper: a point-free alias (`let f = Core.g`), a partial application
+   with closed constants (`let f = Core.g c`), or an eta-expanded wrapper
+   `let f p1 ... pk = [let module M = ... in] Core.g a1 ... am` whose arguments are parameters,
+   closed constants, or core values, with no domain marshaling or control flow. *)
+let pass_through_callee e =
+  match peel_wrapper false [] e with
+  | None -> None
+  | Some (false, _, body) -> (
+      match callee_name body with
+      | Some c -> Some c
+      | None -> (
+          match body.exp_desc with
+          | Texp_apply (fn, args) when is_arrow_type body -> (
+              match callee_name fn with
+              | Some c ->
+                  let given = arguments args in
+                  if given <> [] && List.for_all (fun a -> is_const a || callee_name a <> None) given then Some c
+                  else None
+              | None -> None)
+          | _ -> None))
+  | Some (true, params, body) -> (
+      match body.exp_desc with
+      | Texp_apply (fn, args) -> (
+          match callee_name fn with
+          | Some c ->
+              let given = arguments args in
+              let all_passthrough =
+                given <> [] && List.for_all (fun a -> is_param params a || is_const a || callee_name a <> None) given
+              in
+              let forwards_input =
+                List.exists (is_param params) given || (params = [] && List.for_all is_unit given)
+              in
+              if all_passthrough && forwards_input then Some c else None
+          | None -> None)
+      | _ -> None)
+
+let add_member_core_values outer me =
+  match (strip_module me).mod_desc with
+  | Tmod_structure str ->
+      List.iter
+        (fun item ->
+          match item.str_desc with
+          | Tstr_value (_, bindings) ->
+              List.iter
+                (fun vb ->
+                  match pattern_name vb.vb_pat with
+                  | Some (id, name) -> (
+                      match Hashtbl.find_opt pass_through_candidates (key id) with
+                      | Some c -> Hashtbl.replace member_core_values (key outer, name) (key id, c)
+                      | None -> ())
+                  | None -> ())
+                bindings
+          | _ -> ())
+        str.str_items
+  | _ -> ()
+
+let written_path path =
+  let suf = ".pp.ml" in
+  let n = String.length path and m = String.length suf in
+  if n >= m && String.sub path (n - m) m = suf then String.sub path 0 (n - m) ^ ".ml" else path
+
+let is_upstream_binding (loc : Location.t) =
+  let file = written_path (if loc.loc_start.pos_fname = "" then !source else loc.loc_start.pos_fname) in
+  match Hashtbl.find_opt patched_added file with
+  | None -> false
+  | Some lines -> not (Hashtbl.mem lines loc.loc_start.pos_lnum)
+
+(* First pass over a file: module aliases, values that are another name or pass-through forwarding
+   wrapper of a core function, and values bound to a closed constant. Bindings come before their
+   uses, so one pass in order is enough, followed by a local-usage scan so only pass-through
+   wrappers actually referenced within the file are inlined into their callers (leaving exported
+   thin adapters that are not called locally, and pre-existing upstream Frama-C functions whose
+   headers were not added by the fork, to be audited as adapters). *)
 let learn =
   let value_binding sub vb =
     Tast_iterator.default_iterator.value_binding sub vb;
     match pattern_name vb.vb_pat with
     | Some (id, _) ->
-        (match callee_name vb.vb_expr with Some c -> Hashtbl.replace core_values (key id) c | None -> ());
+        (if not (is_upstream_binding vb.vb_loc) then
+           match pass_through_callee vb.vb_expr with
+           | Some c ->
+               Hashtbl.replace core_values (key id) c;
+               Hashtbl.replace pass_through_candidates (key id) c
+           | None -> ());
         if is_const vb.vb_expr then Hashtbl.replace constants (key id) ()
     | None -> ()
   in
@@ -428,9 +550,33 @@ let learn =
         add_alias id mb.mb_expr;
         add_members id mb.mb_expr
     | None -> ());
-    Tast_iterator.default_iterator.module_binding sub mb
+    Tast_iterator.default_iterator.module_binding sub mb;
+    match mb.mb_id with Some id -> add_member_core_values id mb.mb_expr | None -> ()
   in
   { Tast_iterator.default_iterator with value_binding; module_binding }
+
+let mark_uses =
+  let expr sub e =
+    (match e.exp_desc with
+    | Texp_ident (Path.Pident id, _, _) -> Hashtbl.replace used_locally (key id) ()
+    | Texp_ident (Path.Pdot (q, s), _, _) -> (
+        match normalize q with
+        | Path.Pident outer -> (
+            match Hashtbl.find_opt member_core_values (key outer, s) with
+            | Some (vid, _) -> Hashtbl.replace used_locally vid ()
+            | None -> ())
+        | _ -> ())
+    | _ -> ());
+    Tast_iterator.default_iterator.expr sub e
+  in
+  { Tast_iterator.default_iterator with expr }
+
+let finalize_pass_throughs () =
+  Hashtbl.iter
+    (fun k _ ->
+      if Hashtbl.mem used_locally k then Hashtbl.replace pass_through_wrappers k ()
+      else Hashtbl.remove core_values k)
+    pass_through_candidates
 
 let depth = ref 0
 
@@ -486,44 +632,49 @@ let expr sub e =
 
 let value_binding sub vb =
   let outer = !current in
-  if !depth = 0 then (
-    (match pattern_name vb.vb_pat with Some (_, name) -> current := name | None -> current := "_");
-    note_binding vb;
-    (match vb.vb_pat.pat_desc with
-    | Tpat_any when contains_core vb.vb_expr -> report "result_discarded" vb.vb_loc ~within:vb.vb_expr (text vb.vb_expr)
-    | _ -> ());
-    (match vb.vb_expr.exp_desc with
-    | Texp_function ([ { fp_kind = Tparam_pat { pat_desc = Tpat_construct (_, c, [], _); _ }; _ } ], Tfunction_body body)
-      when c.Data_types.cstr_name = "()" && returns_bool body && is_const body ->
-        report "constant_probe" vb.vb_loc (text vb.vb_expr)
-    | _ -> ());
-    let n = count_core_calls vb.vb_expr in
-    if n > 0 then (
-      let direct = leaves [] vb.vb_expr in
-      let found =
-        if returns_unit vb.vb_expr then
-          match raised_leaves [] vb.vb_expr with
-          | raised when List.mem Core raised -> raised
-          | _ -> direct
-        else direct
-      in
-      let count kind = List.length (List.filter (( = ) kind) found) in
-      adapters :=
-        {
-          a_file = (if vb.vb_loc.loc_start.pos_fname = "" then !source else vb.vb_loc.loc_start.pos_fname);
-          a_line = vb.vb_loc.loc_start.pos_lnum;
-          a_name = !current;
-          a_calls = n;
-          a_core = count Core;
-          a_native = count Native;
-          a_neutral = count Neutral;
-          a_try = has_try vb.vb_expr;
-        }
-        :: !adapters));
-  incr depth;
-  Tast_iterator.default_iterator.value_binding sub vb;
-  decr depth;
-  if !depth = 0 then current := outer
+  let is_pt =
+    match pattern_name vb.vb_pat with Some (id, _) -> Hashtbl.mem pass_through_wrappers (key id) | None -> false
+  in
+  if is_pt then (if !depth = 0 then note_binding vb)
+  else (
+    if !depth = 0 then (
+      (match pattern_name vb.vb_pat with Some (_, name) -> current := name | None -> current := "_");
+      note_binding vb;
+      (match vb.vb_pat.pat_desc with
+      | Tpat_any when contains_core vb.vb_expr -> report "result_discarded" vb.vb_loc ~within:vb.vb_expr (text vb.vb_expr)
+      | _ -> ());
+      (match vb.vb_expr.exp_desc with
+      | Texp_function ([ { fp_kind = Tparam_pat { pat_desc = Tpat_construct (_, c, [], _); _ }; _ } ], Tfunction_body body)
+        when c.Data_types.cstr_name = "()" && returns_bool body && is_const body ->
+          report "constant_probe" vb.vb_loc (text vb.vb_expr)
+      | _ -> ());
+      let n = count_core_calls vb.vb_expr in
+      if n > 0 then (
+        let direct = leaves [] vb.vb_expr in
+        let found =
+          if returns_unit vb.vb_expr then
+            match raised_leaves [] vb.vb_expr with
+            | raised when List.mem Core raised -> raised
+            | _ -> direct
+          else direct
+        in
+        let count kind = List.length (List.filter (( = ) kind) found) in
+        adapters :=
+          {
+            a_file = (if vb.vb_loc.loc_start.pos_fname = "" then !source else vb.vb_loc.loc_start.pos_fname);
+            a_line = vb.vb_loc.loc_start.pos_lnum;
+            a_name = !current;
+            a_calls = n;
+            a_core = count Core;
+            a_native = count Native;
+            a_neutral = count Neutral;
+            a_try = has_try vb.vb_expr;
+          }
+          :: !adapters));
+    incr depth;
+    Tast_iterator.default_iterator.value_binding sub vb;
+    decr depth;
+    if !depth = 0 then current := outer)
 
 let structure sub (str : structure) =
   let seen : (string, Location.t) Hashtbl.t = Hashtbl.create 64 in
@@ -567,17 +718,38 @@ let json_string s =
   Buffer.add_char b '"';
   Buffer.contents b
 
+let load_patched_added path =
+  let ic = open_in path in
+  (try
+     while true do
+       let line = String.trim (input_line ic) in
+       if line <> "" then
+         match String.split_on_char '\t' line with
+         | [ file; nums ] ->
+             let tbl = Hashtbl.create 32 in
+             List.iter
+               (fun s -> if s <> "" then Hashtbl.replace tbl (int_of_string s) ())
+               (String.split_on_char ',' nums);
+             Hashtbl.replace patched_added file tbl
+         | [ file ] -> Hashtbl.replace patched_added file (Hashtbl.create 1)
+         | _ -> ()
+     done
+   with End_of_file -> ());
+  close_in ic
+
 let () =
-  let out = ref "" and list_file = ref "" and files = ref [] in
+  let out = ref "" and list_file = ref "" and patched_added_file = ref "" and files = ref [] in
   Arg.parse
     [
       ("--out", Arg.Set_string out, "FILE  where to write the report (JSON)");
       ("--cmt-list", Arg.Set_string list_file, "FILE  one .cmt path per line");
+      ("--patched-added", Arg.Set_string patched_added_file, "FILE  fork-added lines per patched upstream file");
       ("--core-suffix", Arg.Set_string core_suffix, "S  suffix of the names of extracted modules (default _rocq)");
       ("--core-module", Arg.String (fun m -> core_modules := m :: !core_modules), "M  a further extracted module");
     ]
     (fun f -> files := f :: !files)
-    "wiring_audit --out FILE [--cmt-list FILE] [file.cmt ...]";
+    "wiring_audit --out FILE [--cmt-list FILE] [--patched-added FILE] [file.cmt ...]";
+  if !patched_added_file <> "" then load_patched_added !patched_added_file;
   if !list_file <> "" then (
     let ic = open_in !list_file in
     (try
@@ -600,12 +772,18 @@ let () =
               Hashtbl.reset aliases;
               Hashtbl.reset members;
               Hashtbl.reset core_values;
+              Hashtbl.reset pass_through_candidates;
+              Hashtbl.reset pass_through_wrappers;
+              Hashtbl.reset used_locally;
+              Hashtbl.reset member_core_values;
               Hashtbl.reset constants;
               source := Option.value ~default:path info.cmt_sourcefile;
               audited := !source :: !audited;
               current := "<module>";
               depth := 0;
               learn.structure learn str;
+              mark_uses.structure mark_uses str;
+              finalize_pass_throughs ();
               iterator.structure iterator str
           | _ -> ()))
     (List.sort compare !files);

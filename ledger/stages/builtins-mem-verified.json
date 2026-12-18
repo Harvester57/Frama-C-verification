@@ -272,7 +272,7 @@
     },
     "api_read_exact_char": {
      "calls": {
-      "analysis_default": 31487,
+      "analysis_default": 31530,
       "analysis_test_module": 8222,
       "analysis_verified_domain": 34
      },
@@ -292,7 +292,7 @@
     },
     "api_resolve_bases_to_free": {
      "calls": {
-      "analysis_default": 32,
+      "analysis_default": 33,
       "analysis_test_module": 11
      },
      "class": "A1",

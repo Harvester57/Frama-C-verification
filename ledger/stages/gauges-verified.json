@@ -34,8 +34,8 @@
    ],
    "classes": {
     "A1": 0,
-    "A2": 22,
-    "B": 0,
+    "A2": 21,
+    "B": 1,
     "C": 6,
     "D": 0,
     "unmeasured": 7
@@ -245,7 +245,7 @@
     },
     "api_mk_gauges_hc_hooks": {
      "calls": {
-      "analysis_default": 763,
+      "analysis_default": 844,
       "analysis_verified_domain": 217
      },
      "class": "A2",
@@ -266,9 +266,9 @@
      "calls": {
       "analysis_verified_domain": 278
      },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "5 of 5 calling values have a result not derived from it"
     },
     "api_state_values": {
      "class": "C",

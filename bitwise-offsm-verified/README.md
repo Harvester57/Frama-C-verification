@@ -12,7 +12,7 @@
 > - Scalar types are an integer with a bit width and signedness, a pointer with a bit width, or a float flagged as double or not. (`scalar_type` in [`BitwiseTypes.v`](./rocq/BitwiseTypes.v))
 > - Store, assign and assume take a location and an abstract value as arguments; statements are not syntax in the model. (`api_bw_store` in [`BitwiseOffsmApi.v`](./rocq/BitwiseOffsmApi.v))
 >
-> **Operations:** `55` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `8` class A1, `29` class A2, `10` class C; `8` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
+> **Operations:** `55` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `6` class A1, `28` class A2, `3` class B, `10` class C; `8` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
 > **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-15` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

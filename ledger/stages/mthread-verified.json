@@ -29,9 +29,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 9,
+    "A1": 6,
     "A2": 0,
-    "B": 0,
+    "B": 3,
     "C": 68,
     "D": 0,
     "unmeasured": 21
@@ -132,9 +132,9 @@
      "calls": {
       "analysis_default": 48
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_fixpoint_inject_iter": {
      "class": "C",
@@ -371,9 +371,9 @@
      "calls": {
       "analysis_default": 127
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_tr_cancel": {
      "class": "C",
@@ -545,12 +545,12 @@
      "calls": {
       "analysis_default": 3693
      },
-     "class": "A1",
+     "class": "B",
      "counted_under": [
       "zset_memb"
      ],
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_zset_remove": {
      "class": "C",

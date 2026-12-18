@@ -7,11 +7,10 @@
   "extracted_modules": [
    "Wp_vc_core_rocq"
   ],
-  "files_naming_a_module": 6,
+  "files_naming_a_module": 5,
   "layers": [
    "glue_v10_patch",
    "non_eva_patch",
-   "s3_kernel_non_eva_v15_patch",
    "wp_full_v8_patch",
    "wp_rte_ks_v12_patch"
   ]
@@ -41,9 +40,9 @@
     "to_int64"
    ],
    "classes": {
-    "A1": 7,
+    "A1": 4,
     "A2": 0,
-    "B": 0,
+    "B": 3,
     "C": 45,
     "D": 0,
     "unmeasured": 0
@@ -91,12 +90,12 @@
     },
     "api_dead_exit": {
      "calls": {
-      "analysis_default": 1245,
+      "analysis_default": 1262,
       "analysis_test_module": 2
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_eval": {
      "class": "C",
@@ -200,9 +199,9 @@
      "calls": {
       "analysis_default": 15
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_simp": {
      "class": "C",
@@ -242,10 +241,10 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "A1",
-     "reason": "default",
+     "class": "B",
+     "reason": "hand_written_beside",
      "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_tac_cut": {
      "class": "C",

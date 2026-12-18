@@ -9,9 +9,8 @@
   "extracted_modules": [
    "Wp_gap_core_rocq"
   ],
-  "files_naming_a_module": 5,
+  "files_naming_a_module": 4,
   "layers": [
-   "s3_kernel_non_eva_v15_patch",
    "wp_gap_v9_patch",
    "wp_rte_ks_v12_patch"
   ]
@@ -52,9 +51,9 @@
     "wprte_missing_fixed"
    ],
    "classes": {
-    "A1": 4,
+    "A1": 2,
     "A2": 0,
-    "B": 0,
+    "B": 2,
     "C": 28,
     "D": 0,
     "unmeasured": 1
@@ -105,12 +104,12 @@
     },
     "api_caveat_main_sep": {
      "calls": {
-      "analysis_default": 999,
+      "analysis_default": 1045,
       "analysis_test_module": 4
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_ctor_retained_globs": {
      "class": "C",
@@ -189,9 +188,9 @@
      "calls": {
       "analysis_default": 6
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_rec_ddata_count": {
      "class": "C",

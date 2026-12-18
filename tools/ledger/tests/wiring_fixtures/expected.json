@@ -64,7 +64,20 @@
     "passed_on": [],
     "through_a_nested_alias": [],
     "exn_signaling_unit": [],
-    "exn_signaling_fallback": []
+    "exn_signaling_fallback": [],
+    "pt_wrapper": [],
+    "pt_caller_fallback": [],
+    "pt_alias_wrapper": [],
+    "pt_caller_const": [
+      "constant_arguments"
+    ],
+    "pt_partial_const": [],
+    "pt_partial_const_caller": [
+      "constant_arguments"
+    ],
+    "pt_chain_inner": [],
+    "pt_chain_outer": [],
+    "pt_chain_caller": []
   },
   "results": {
     "thin": {
@@ -102,6 +115,27 @@
     "exn_signaling_fallback": {
       "core": 1,
       "native": 1
+    },
+    "pt_wrapper": null,
+    "pt_caller_fallback": {
+      "core": 1,
+      "native": 1
+    },
+    "pt_alias_wrapper": null,
+    "pt_caller_const": {
+      "core": 1,
+      "native": 0
+    },
+    "pt_partial_const": null,
+    "pt_partial_const_caller": {
+      "core": 1,
+      "native": 0
+    },
+    "pt_chain_inner": null,
+    "pt_chain_outer": null,
+    "pt_chain_caller": {
+      "core": 1,
+      "native": 1
     }
   },
   "references": {
@@ -124,6 +158,36 @@
       }
     },
     "through_a_nested_alias": {
+      "Rte_core_rocq.api_f2i": {
+        "sites": 1,
+        "references": 1
+      }
+    },
+    "pt_wrapper": {
+      "Rte_core_rocq.api_f2i": null
+    },
+    "pt_caller_fallback": {
+      "Rte_core_rocq.api_f2i": {
+        "sites": 1,
+        "references": 1
+      }
+    },
+    "pt_alias_wrapper": {
+      "Cil_core_rocq.api_eval_binop": null
+    },
+    "pt_caller_const": {
+      "Cil_core_rocq.api_eval_binop": {
+        "sites": 1,
+        "references": 1
+      }
+    },
+    "pt_chain_inner": {
+      "Rte_core_rocq.api_f2i": null
+    },
+    "pt_chain_outer": {
+      "Rte_core_rocq.api_f2i": null
+    },
+    "pt_chain_caller": {
       "Rte_core_rocq.api_f2i": {
         "sites": 1,
         "references": 1
@@ -179,6 +243,16 @@
     },
     "same_branches": {
       "identical_branches": []
+    },
+    "pt_caller_const": {
+      "constant_arguments": [
+        "Cil_core_rocq.api_eval_binop"
+      ]
+    },
+    "pt_partial_const_caller": {
+      "constant_arguments": [
+        "Cil_core_rocq.api_eval_binop"
+      ]
     }
   }
 }

@@ -31,8 +31,8 @@
    "called_not_exported": [],
    "classes": {
     "A1": 2,
-    "A2": 23,
-    "B": 0,
+    "A2": 22,
+    "B": 1,
     "C": 11,
     "D": 0,
     "unmeasured": 6
@@ -65,13 +65,13 @@
      "calls": {
       "analysis_verified_domain": 12
      },
-     "class": "A2",
-     "reason": "opt_in_callers",
-     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
     },
     "api_memexec_extend_bases": {
      "calls": {
-      "analysis_default": 11856,
+      "analysis_default": 11958,
       "analysis_test_module": 1076,
       "analysis_verified_domain": 813
      },
@@ -302,7 +302,7 @@
     },
     "api_tz_add_hc": {
      "calls": {
-      "analysis_verified_domain": 2452
+      "analysis_verified_domain": 2446
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -335,7 +335,7 @@
     },
     "insert_itv": {
      "calls": {
-      "analysis_verified_domain": 3453
+      "analysis_verified_domain": 3447
      },
      "class": "A2",
      "reason": "opt_in_callers",

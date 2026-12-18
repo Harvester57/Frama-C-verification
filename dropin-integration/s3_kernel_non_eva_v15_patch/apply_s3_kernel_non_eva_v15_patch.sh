@@ -1,34 +1,24 @@
 #!/usr/bin/env bash
-# Applies Layer 20 (s3_kernel_non_eva_v15_patch: Class B -> Class A1 promotion
-# across the S3 kernel and non-Eva stack) to a Frama-C 35.0~~dev source tree
-# additively on top of the 19-layer stack (kernel_patch through
-# s2_eva_domains_v14_patch).
+# Applies Layer 20 (s3_kernel_non_eva_v15_patch: genuine Class B -> Class A1
+# decoder promotions on 100%-delegated S3 kernel and non-Eva adapters) to a
+# Frama-C 35.0~~dev source tree additively on top of the 19-layer stack
+# (kernel_patch through s2_eva_domains_v14_patch).
 #
 # Introduces NO new src/verified_*_cores/ directory, NO vendored extracted
 # .ml/.mli files, NO adapter overlays, and touches NO dune files: existing
-# layers already link all 13 extracted cores (Parser_core_rocq,
-# Kernel_stdlib_aux_core_rocq, Cil_core_rocq, Cil_transform_core_rocq,
-# Acsl_typing_core_rocq, From_pdg_slicing_core_rocq,
-# Specialized_plugins_core_rocq, Eacsl_core_rocq, Eacsl_ext_core_rocq,
-# Wp_backend_core_rocq, Wp_gap_core_rocq, Wp_region_why3_core_rocq,
-# Wp_vc_core_rocq).
+# layers already link both extracted cores (Parser_core_rocq and
+# From_pdg_slicing_core_rocq).
 #
 #   apply_s3_kernel_non_eva_v15_patch.sh [--only <subpatch>] <Frama-C-Verification root> <Frama-C source tree>
 #
 # Valid <subpatch> values:
 #   parser_v15
-#   kernel_aux_v15
-#   cil_acsl_v15
 #   slicing_specialized_v15
-#   eacsl_wp_v15
 set -euo pipefail
 
 ALL_SUBPATCHES=(
   parser_v15
-  kernel_aux_v15
-  cil_acsl_v15
   slicing_specialized_v15
-  eacsl_wp_v15
 )
 
 ONLY=""

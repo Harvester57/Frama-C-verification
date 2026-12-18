@@ -53,7 +53,7 @@
    "operations": {
     "abs": {
      "calls": {
-      "analysis_default": 930
+      "analysis_default": 946
      },
      "class": "A1",
      "reason": "default",
@@ -98,7 +98,7 @@
     },
     "backward_comp_left_true": {
      "calls": {
-      "analysis_default": 2513,
+      "analysis_default": 2521,
       "analysis_test_module": 12,
       "analysis_verified_domain": 19
      },
@@ -108,7 +108,7 @@
     },
     "backward_is_finite": {
      "calls": {
-      "analysis_default": 2705,
+      "analysis_default": 2711,
       "analysis_test_module": 18,
       "analysis_verified_domain": 11
      },
@@ -203,8 +203,8 @@
     },
     "contains_pos_zero": {
      "calls": {
-      "analysis_default": 1746,
-      "analysis_test_module": 461,
+      "analysis_default": 1778,
+      "analysis_test_module": 826,
       "analysis_verified_domain": 210
      },
      "class": "A1",
@@ -257,7 +257,7 @@
     },
     "forward_comp": {
      "calls": {
-      "analysis_default": 13646,
+      "analysis_default": 13738,
       "analysis_test_module": 16002,
       "analysis_verified_domain": 63
      },
@@ -283,7 +283,7 @@
     },
     "inject": {
      "calls": {
-      "analysis_default": 161752,
+      "analysis_default": 162899,
       "analysis_test_module": 1005033,
       "analysis_verified_domain": 2327
      },
@@ -293,7 +293,7 @@
     },
     "is_finite": {
      "calls": {
-      "analysis_default": 28982,
+      "analysis_default": 29069,
       "analysis_test_module": 449,
       "analysis_verified_domain": 43
      },
@@ -303,7 +303,7 @@
     },
     "is_included": {
      "calls": {
-      "analysis_default": 5958,
+      "analysis_default": 5970,
       "analysis_test_module": 827657,
       "analysis_verified_domain": 68
      },
@@ -330,7 +330,7 @@
     },
     "is_not_nan": {
      "calls": {
-      "analysis_default": 2230
+      "analysis_default": 2236
      },
      "class": "A1",
      "reason": "default",
@@ -381,7 +381,7 @@
     },
     "neg": {
      "calls": {
-      "analysis_default": 2638,
+      "analysis_default": 2667,
       "analysis_test_module": 330,
       "analysis_verified_domain": 14
      },
@@ -391,7 +391,7 @@
     },
     "neg_infinity": {
      "calls": {
-      "analysis_default": 393
+      "analysis_default": 399
      },
      "class": "A1",
      "reason": "default",
@@ -399,7 +399,7 @@
     },
     "next_float_frama": {
      "calls": {
-      "analysis_default": 7897,
+      "analysis_default": 8059,
       "analysis_test_module": 986,
       "analysis_verified_domain": 434
      },
@@ -409,7 +409,7 @@
     },
     "pos_infinity": {
      "calls": {
-      "analysis_default": 480,
+      "analysis_default": 484,
       "analysis_verified_domain": 4
      },
      "class": "A1",
@@ -463,7 +463,7 @@
     },
     "top": {
      "calls": {
-      "analysis_default": 3627,
+      "analysis_default": 3708,
       "analysis_test_module": 492,
       "analysis_verified_domain": 217
      },

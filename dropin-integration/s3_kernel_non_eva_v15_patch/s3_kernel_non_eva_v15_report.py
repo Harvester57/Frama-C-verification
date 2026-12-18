@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Offline composition, hygiene, and reporting helper for
-dropin-integration/s3_kernel_non_eva_v15_patch/ (Layer 20: S3 kernel and
-non-Eva Class B -> Class A1 promotions across 5 pairwise-disjoint fork
-sub-patches covering 54 fork files, 13 stages, and 13 read-only extracted
+dropin-integration/s3_kernel_non_eva_v15_patch/ (Layer 20: genuine S3 kernel
+and non-Eva result-decoder promotions across 2 pairwise-disjoint fork
+sub-patches covering 2 fork files, 2 stages, and 2 read-only extracted
 cores).
 """
 
@@ -17,77 +17,12 @@ from typing import Any
 
 SUBPATCHES: tuple[str, ...] = (
     "parser_v15",
-    "kernel_aux_v15",
-    "cil_acsl_v15",
     "slicing_specialized_v15",
-    "eacsl_wp_v15",
 )
 
 SUBPATCH_ALLOWLIST: dict[str, tuple[str, ...]] = {
-    "parser_v15": (
-        "src/kernel/internals/parsing/clexer.mll",
-        "src/kernel/internals/parsing/cparser.mly",
-        "src/kernel/internals/parsing/logic_lexer.mll",
-        "src/kernel/internals/parsing/logic_parser.mly",
-        "src/kernel/internals/parsing/logic_preprocess.mll",
-        "src/kernel/internals/parsing/parse_env.ml",
-    ),
-    "kernel_aux_v15": (
-        "src/kernel/services/analysis/bit_utils.ml",
-        "src/kernel/services/analysis/exn_flow.ml",
-        "src/kernel/services/analysis/logic_deps.ml",
-        "src/kernel/services/analysis/undefined_sequence.ml",
-        "src/kernel/services/ast_printing/cil_printer.ml",
-        "src/kernel/services/ast_transformations/variadic/format_parser.ml",
-        "src/kernel/services/ast_transformations/variadic/format_typer.ml",
-        "src/kernel/services/ast_transformations/variadic/generic.ml",
-        "src/kernel/services/ast_transformations/variadic/standard.ml",
-        "src/kernel/services/ast_transformations/variadic/translate.ml",
-    ),
-    "cil_acsl_v15": (
-        "src/kernel/internals/typing/cabs2cil.ml",
-        "src/kernel/internals/typing/unfold_loops.ml",
-        "src/kernel/services/ast_queries/cil.ml",
-        "src/kernel/services/ast_queries/logic_typing.ml",
-        "src/kernel/services/ast_queries/logic_utils.ml",
-        "src/kernel/services/ast_transformations/contract_special_float.ml",
-        "src/lib/floating_point/typed_float.ml",
-    ),
-    "slicing_specialized_v15": (
-        "plugins/aorai/src/aorai_utils.ml",
-        "plugins/aorai/src/data_for_aorai.ml",
-        "plugins/constant_propagation/src/api.ml",
-        "plugins/from/src/from_compute.ml",
-        "plugins/impact/src/compute_impact.ml",
-        "plugins/impact/src/pdg_aux.ml",
-        "plugins/instantiate/src/stdlib/basic_alloc.ml",
-        "plugins/instantiate/src/string/memcmp.ml",
-        "plugins/instantiate/src/string/memset.ml",
-        "plugins/instantiate/src/transform.ml",
-        "plugins/loop_analysis/src/region_analysis.ml",
-        "plugins/nonterm/src/nonterm_run.ml",
-        "plugins/pdg/src/build.ml",
-        "plugins/pdg/src/ctrlDpds.ml",
-        "plugins/pdg/src/sets.ml",
-        "plugins/scope/src/datascope.ml",
-        "plugins/scope/src/zones.ml",
-        "plugins/slicing/src/fct_slice.ml",
-        "plugins/slicing/src/slicingCmds.ml",
-    ),
-    "eacsl_wp_v15": (
-        "plugins/alias/src/abstract_state.ml",
-        "plugins/e-acsl/src/analyses/memory_tracking.ml",
-        "plugins/e-acsl/src/code_generator/translate_terms.ml",
-        "plugins/e-acsl/src/interlang/interlang_trans.ml",
-        "plugins/region/src/annot.ml",
-        "plugins/wp/src/Cvalues.ml",
-        "plugins/wp/src/LogicCompiler.ml",
-        "plugins/wp/src/MemZeroAlias.ml",
-        "plugins/wp/src/MemoryContext.ml",
-        "plugins/wp/src/ProofSession.ml",
-        "plugins/wp/src/TacCongruence.ml",
-        "plugins/wp/src/TacSplit.ml",
-    ),
+    "parser_v15": ("src/kernel/internals/parsing/logic_preprocess.mll",),
+    "slicing_specialized_v15": ("plugins/from/src/from_compute.ml",),
 }
 
 ALLOWED_TARGET_FILES: frozenset[str] = frozenset(
@@ -96,34 +31,12 @@ ALLOWED_TARGET_FILES: frozenset[str] = frozenset(
 
 S3_STAGES: tuple[str, ...] = (
     "parser-verified",
-    "kernel-stdlib-aux-verified",
-    "cil-verified",
-    "cil-transform-verified",
-    "acsl-typing-verified",
     "from-pdg-slicing-verified",
-    "specialized-plugins-verified",
-    "eacsl-verified",
-    "eacsl-ext-verified",
-    "wp-backend-verified",
-    "wp-gap-verified",
-    "wp-region-why3-verified",
-    "wp-vc-verified",
 )
 
 STAGE_EXTRACTED_CORES: tuple[tuple[str, str], ...] = (
     ("Parser_core_rocq", "parser-verified/rocq/extracted/parser_core_rocq"),
-    ("Kernel_stdlib_aux_core_rocq", "kernel-stdlib-aux-verified/rocq/extracted/kernel_stdlib_aux_core_rocq"),
-    ("Cil_core_rocq", "cil-verified/rocq/extracted/cil_core_rocq"),
-    ("Cil_transform_core_rocq", "cil-transform-verified/rocq/extracted/cil_transform_core_rocq"),
-    ("Acsl_typing_core_rocq", "acsl-typing-verified/rocq/extracted/acsl_typing_core_rocq"),
     ("From_pdg_slicing_core_rocq", "from-pdg-slicing-verified/rocq/extracted/from_pdg_slicing_core_rocq"),
-    ("Specialized_plugins_core_rocq", "specialized-plugins-verified/rocq/extracted/specialized_plugins_core_rocq"),
-    ("Eacsl_core_rocq", "eacsl-verified/rocq/extracted/eacsl_core_rocq"),
-    ("Eacsl_ext_core_rocq", "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq"),
-    ("Wp_backend_core_rocq", "wp-backend-verified/rocq/extracted/wp_backend_core_rocq"),
-    ("Wp_gap_core_rocq", "wp-gap-verified/rocq/extracted/wp_gap_core_rocq"),
-    ("Wp_region_why3_core_rocq", "wp-region-why3-verified/rocq/extracted/wp_region_why3_core_rocq"),
-    ("Wp_vc_core_rocq", "wp-vc-verified/rocq/extracted/wp_vc_core_rocq"),
 )
 
 _CORE_PREFIX = (

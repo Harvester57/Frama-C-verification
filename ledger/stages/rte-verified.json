@@ -36,9 +36,9 @@
     "ik_bits"
    ],
    "classes": {
-    "A1": 7,
+    "A1": 6,
     "A2": 0,
-    "B": 0,
+    "B": 1,
     "C": 26,
     "D": 0,
     "unmeasured": 2
@@ -216,9 +216,9 @@
      "calls": {
       "analysis_default": 34
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_sizeof": {
      "class": "C",

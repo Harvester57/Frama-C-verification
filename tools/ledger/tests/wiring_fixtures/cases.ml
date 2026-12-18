@@ -92,3 +92,20 @@ let exn_signaling_fallback flag x =
   if x < 0 then ()
   else if flag then raise (Found_wrap { res = Rte_core_rocq.api_f2i x; tag = x })
   else raise (Found_wrap { res = Some x; tag = x })
+
+(* Pass-through forwarding wrappers: resolved into core_values so the real caller is audited. *)
+let pt_wrapper x = Rte_core_rocq.api_f2i x
+let pt_caller_fallback cond x = if cond then pt_wrapper x else Some x
+
+let pt_alias_wrapper a b =
+  let module C = Cil_core_rocq in
+  C.api_eval_binop a b
+
+let pt_caller_const x = pt_alias_wrapper 1 2 + x
+
+let pt_partial_const a = Cil_core_rocq.api_eval_binop a 2
+let pt_partial_const_caller x = pt_partial_const 1 + x
+
+let pt_chain_inner x = Rte_core_rocq.api_f2i x
+let pt_chain_outer x = pt_chain_inner x
+let pt_chain_caller cond x = if cond then pt_chain_outer x else None

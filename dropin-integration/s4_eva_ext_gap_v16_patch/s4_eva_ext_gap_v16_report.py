@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Offline composition, hygiene, and reporting helper for
-dropin-integration/s4_eva_ext_gap_v16_patch/ (Layer 21: S4 Eva extension and
-gap Class B -> Class A1/A2 promotions across 4 pairwise-disjoint fork
-sub-patches covering 28 fork files and 12 verified stages).
+dropin-integration/s4_eva_ext_gap_v16_patch/ (Layer 21: genuine S4 Eva
+extension and gap result-decoder promotions across 4 pairwise-disjoint fork
+sub-patches covering 10 fork files and 10 verified stages).
 """
 
 from __future__ import annotations
@@ -23,28 +23,11 @@ SUBPATCHES: tuple[str, ...] = (
 
 SUBPATCH_ALLOWLIST: dict[str, tuple[str, ...]] = {
     "eva_gap_engine_v16": (
-        "plugins/eva/src/engine/iterator.ml",
-        "plugins/eva/src/engine/recursion.ml",
-        "plugins/eva/src/engine/transfer_logic.ml",
-        "plugins/eva/src/engine/transfer_stmt.ml",
-        "plugins/eva/src/legacy/eval_terms.ml",
-        "plugins/eva/src/partitioning/partitioning_parameters.ml",
-        "plugins/eva/src/partitioning/trace_partitioning.ml",
         "plugins/eva/src/utils/widen_hints_ext.ml",
-        "plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml",
-        "src/kernel/services/abstract_interp/addresses.ml",
         "src/lib/arithmetic/rational.ml",
     ),
     "eva_gap_domains_v16": (
-        "plugins/eva/src/domains/cvalue/builtins_malloc.ml",
-        "plugins/eva/src/domains/cvalue/builtins_memory.ml",
-        "plugins/eva/src/domains/cvalue/builtins_split.ml",
         "plugins/eva/src/domains/domain_mode.ml",
-        "plugins/eva/src/domains/inout_domain.ml",
-        "plugins/eva/src/domains/mthread/mt_domain.ml",
-        "plugins/eva/src/domains/mthread/mt_register.ml",
-        "plugins/eva/src/domains/traces_domain.ml",
-        "plugins/eva/src/mthread/mt_analysis_hooks.ml",
     ),
     "eva_ext_logic_init_v16": (
         "plugins/eva/src/utils/eva_ext_builtins_init.ml",
@@ -55,7 +38,6 @@ SUBPATCH_ALLOWLIST: dict[str, tuple[str, ...]] = {
         "plugins/eva/src/utils/eva_ext_numerors.ml",
         "plugins/eva/src/utils/eva_ext_traces.ml",
         "plugins/eva/src/utils/eva_v7_domain_product.ml",
-        "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
         "plugins/eva/src/utils/eva_v7_glue_engine.ml",
     ),
 }
@@ -66,7 +48,6 @@ ALLOWED_TARGET_FILES: frozenset[str] = frozenset(
 
 S4_STAGES: tuple[str, ...] = (
     "eva-gap-verified",
-    "builtins-float-verified",
     "logic-eval-verified",
     "logic-eval-ext-verified",
     "init-scoping-verified",
@@ -76,12 +57,10 @@ S4_STAGES: tuple[str, ...] = (
     "traces-verified",
     "eva-glue-verified",
     "domain-product-verified",
-    "memexec-verified",
 )
 
 STAGE_EXTRACTED_CORES: tuple[tuple[str, str], ...] = (
     ("Eva_gap_core_rocq", "eva-gap-verified/rocq/extracted/eva_gap_core_rocq"),
-    ("Builtins_float_core_rocq", "builtins-float-verified/rocq/extracted/builtins_float_core_rocq"),
     ("Logic_eval_core_rocq", "logic-eval-verified/rocq/extracted/logic_eval_core_rocq"),
     ("Logic_eval_ext_core_rocq", "logic-eval-ext-verified/rocq/extracted/logic_eval_ext_core_rocq"),
     ("Init_scoping_core_rocq", "init-scoping-verified/rocq/extracted/init_scoping_core_rocq"),
@@ -91,7 +70,6 @@ STAGE_EXTRACTED_CORES: tuple[tuple[str, str], ...] = (
     ("Traces_core_rocq", "traces-verified/rocq/extracted/traces_core_rocq"),
     ("Eva_glue_core_rocq", "eva-glue-verified/rocq/extracted/eva_glue_core_rocq"),
     ("Domain_product_core_rocq", "domain-product-verified/rocq/extracted/domain_product_core_rocq"),
-    ("Memexec_core_rocq", "memexec-verified/rocq/extracted/memexec_core_rocq"),
 )
 
 BANNED_ADDED_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (

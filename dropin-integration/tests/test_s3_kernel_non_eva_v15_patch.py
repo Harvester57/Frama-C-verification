@@ -1,7 +1,7 @@
 """Host QA tests for Drop-In Layer 20 (s3_kernel_non_eva_v15_patch):
-S3 kernel and non-Eva Class B -> Class A1 refactoring across 5
-pairwise-disjoint fork sub-patches covering 54 fork files, 13 stages,
-and 13 read-only extracted cores on top of the 19-layer stack.
+genuine S3 kernel and non-Eva result-decoder refactoring across 2
+pairwise-disjoint fork sub-patches covering 2 fork files, 2 stages,
+and 2 read-only extracted cores on top of the 19-layer stack.
 """
 
 from __future__ import annotations
@@ -30,70 +30,8 @@ CORE_FILES = (
 )
 
 EXPECTED_SUBPATCHES: dict[str, set[str]] = {
-    "parser_v15": {
-        "src/kernel/internals/parsing/clexer.mll",
-        "src/kernel/internals/parsing/cparser.mly",
-        "src/kernel/internals/parsing/logic_lexer.mll",
-        "src/kernel/internals/parsing/logic_parser.mly",
-        "src/kernel/internals/parsing/logic_preprocess.mll",
-        "src/kernel/internals/parsing/parse_env.ml",
-    },
-    "kernel_aux_v15": {
-        "src/kernel/services/analysis/bit_utils.ml",
-        "src/kernel/services/analysis/exn_flow.ml",
-        "src/kernel/services/analysis/logic_deps.ml",
-        "src/kernel/services/analysis/undefined_sequence.ml",
-        "src/kernel/services/ast_printing/cil_printer.ml",
-        "src/kernel/services/ast_transformations/variadic/format_parser.ml",
-        "src/kernel/services/ast_transformations/variadic/format_typer.ml",
-        "src/kernel/services/ast_transformations/variadic/generic.ml",
-        "src/kernel/services/ast_transformations/variadic/standard.ml",
-        "src/kernel/services/ast_transformations/variadic/translate.ml",
-    },
-    "cil_acsl_v15": {
-        "src/kernel/internals/typing/cabs2cil.ml",
-        "src/kernel/internals/typing/unfold_loops.ml",
-        "src/kernel/services/ast_queries/cil.ml",
-        "src/kernel/services/ast_queries/logic_typing.ml",
-        "src/kernel/services/ast_queries/logic_utils.ml",
-        "src/kernel/services/ast_transformations/contract_special_float.ml",
-        "src/lib/floating_point/typed_float.ml",
-    },
-    "slicing_specialized_v15": {
-        "plugins/aorai/src/aorai_utils.ml",
-        "plugins/aorai/src/data_for_aorai.ml",
-        "plugins/constant_propagation/src/api.ml",
-        "plugins/from/src/from_compute.ml",
-        "plugins/impact/src/compute_impact.ml",
-        "plugins/impact/src/pdg_aux.ml",
-        "plugins/instantiate/src/stdlib/basic_alloc.ml",
-        "plugins/instantiate/src/string/memcmp.ml",
-        "plugins/instantiate/src/string/memset.ml",
-        "plugins/instantiate/src/transform.ml",
-        "plugins/loop_analysis/src/region_analysis.ml",
-        "plugins/nonterm/src/nonterm_run.ml",
-        "plugins/pdg/src/build.ml",
-        "plugins/pdg/src/ctrlDpds.ml",
-        "plugins/pdg/src/sets.ml",
-        "plugins/scope/src/datascope.ml",
-        "plugins/scope/src/zones.ml",
-        "plugins/slicing/src/fct_slice.ml",
-        "plugins/slicing/src/slicingCmds.ml",
-    },
-    "eacsl_wp_v15": {
-        "plugins/alias/src/abstract_state.ml",
-        "plugins/e-acsl/src/analyses/memory_tracking.ml",
-        "plugins/e-acsl/src/code_generator/translate_terms.ml",
-        "plugins/e-acsl/src/interlang/interlang_trans.ml",
-        "plugins/region/src/annot.ml",
-        "plugins/wp/src/Cvalues.ml",
-        "plugins/wp/src/LogicCompiler.ml",
-        "plugins/wp/src/MemZeroAlias.ml",
-        "plugins/wp/src/MemoryContext.ml",
-        "plugins/wp/src/ProofSession.ml",
-        "plugins/wp/src/TacCongruence.ml",
-        "plugins/wp/src/TacSplit.ml",
-    },
+    "parser_v15": {"src/kernel/internals/parsing/logic_preprocess.mll"},
+    "slicing_specialized_v15": {"plugins/from/src/from_compute.ml"},
 }
 
 EMOJI_RE = re.compile("[" + chr(0x1F000) + "-" + chr(0x1FAFF) + chr(0x2600) + "-" + chr(0x27BF) + "]")
@@ -170,7 +108,7 @@ def test_s3_kernel_non_eva_v15_subpatches_disjoint_and_clean() -> None:
         for t in targets:
             assert t not in seen, f"overlap on {t} between {seen[t]} and {sub}"
             seen[t] = sub
-    assert len(seen) == 54
+    assert len(seen) == 2
 
 
 @pytest.mark.unit
@@ -178,11 +116,11 @@ def test_s3_kernel_non_eva_v15_composition_audit() -> None:
     mod = _load_report_module()
     res = mod.check_composition(REPO)
     assert res["passed"] is True, f"composition failed: {res['errors']}"
-    assert res["subpatch_count"] == 5
-    assert res["target_file_count"] == 54
+    assert res["subpatch_count"] == 2
+    assert res["target_file_count"] == 2
     assert res["vendored_files"] == []
     assert res["banned_added_hits"] == []
-    assert len(res["core_hygiene"]) == 13
+    assert len(res["core_hygiene"]) == 2
 
 
 @pytest.mark.unit
@@ -191,21 +129,10 @@ def test_s3_kernel_non_eva_v15_report_builder_and_hygiene() -> None:
     payload = mod.build_report(REPO)
     assert payload["layer"] == 20
     assert payload["name"] == "s3_kernel_non_eva_v15_patch"
-    assert payload["target_file_count"] == 54
+    assert payload["target_file_count"] == 2
     assert payload["stages"] == [
         "parser-verified",
-        "kernel-stdlib-aux-verified",
-        "cil-verified",
-        "cil-transform-verified",
-        "acsl-typing-verified",
         "from-pdg-slicing-verified",
-        "specialized-plugins-verified",
-        "eacsl-verified",
-        "eacsl-ext-verified",
-        "wp-backend-verified",
-        "wp-gap-verified",
-        "wp-region-why3-verified",
-        "wp-vc-verified",
     ]
 
     if REPORT_PATH.is_file():
@@ -213,7 +140,7 @@ def test_s3_kernel_non_eva_v15_report_builder_and_hygiene() -> None:
         assert report["layer"] == 20
         assert report["name"] == "s3_kernel_non_eva_v15_patch"
         assert report["status"] == "PASS"
-        assert report["target_file_count"] == 54
+        assert report["target_file_count"] == 2
         assert report["fork_assessment"]["ptests_unexpected_diffs"] == 0
         assert report["liveness_results"]["wiring_audit_fixtures_passed"] is True
         assert report["liveness_results"]["blocking_flags_on_promoted_ops"] == 0

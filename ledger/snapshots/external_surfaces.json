@@ -28,8 +28,8 @@
    "reach:non-default": 178,
    "soundness": 152,
    "unconfirmed": 266,
-   "upstream-drafted": 337,
-   "upstream-filed": 107
+   "upstream-drafted": 328,
+   "upstream-filed": 116
   },
   "by_state": {
    "closed": 4,
@@ -1829,11 +1829,11 @@
   }
  },
  "note": "Read once on the day stated and not recomputed by the ledger build. Counts use tools/ledger/claims.py.",
- "taken_on": "2026-12-17",
+ "taken_on": "2026-12-18",
  "upstream_packages": {
   "commit": "a8e354c39a77a882436370cf6f9ea27b527f3800",
   "documents": 201,
-  "figures": 10563,
+  "figures": 10596,
   "flagged_wording": {
    "100%": 10,
    "confirmed": 17,
@@ -1844,7 +1844,7 @@
   },
   "folder": "docs/upstream/frama-c",
   "repository": "the sibling `frama-c` checkout",
-  "sha256_of_all": "ab0146f308ab31279e5a927fc933c4d195da8499da695379823d4f4db5b9bbf3",
+  "sha256_of_all": "168c44a251039a4c90ff82c8e4b93a48cc2df5d69e8f06775839ba63029cae00",
   "uncommitted_changes": true
  }
 }

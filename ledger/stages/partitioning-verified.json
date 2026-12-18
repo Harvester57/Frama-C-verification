@@ -100,7 +100,7 @@
     },
     "take_n": {
      "calls": {
-      "analysis_default": 32637,
+      "analysis_default": 32724,
       "analysis_test_module": 225325,
       "analysis_verified_domain": 370
      },

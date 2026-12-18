@@ -115,7 +115,7 @@
     },
     "api_ghost_check_term": {
      "calls": {
-      "analysis_default": 15,
+      "analysis_default": 19,
       "analysis_test_module": 180
      },
      "class": "A1",
@@ -154,7 +154,7 @@
     },
     "api_merge": {
      "calls": {
-      "analysis_default": 3246,
+      "analysis_default": 4405,
       "analysis_test_module": 1158,
       "analysis_verified_domain": 2768
      },
@@ -174,7 +174,7 @@
     },
     "api_proxy": {
      "calls": {
-      "analysis_default": 2322,
+      "analysis_default": 2431,
       "analysis_test_module": 3166,
       "analysis_verified_domain": 105
      },
@@ -189,7 +189,7 @@
     },
     "api_reduce": {
      "calls": {
-      "analysis_default": 4356,
+      "analysis_default": 6692,
       "analysis_test_module": 804,
       "analysis_verified_domain": 6621
      },

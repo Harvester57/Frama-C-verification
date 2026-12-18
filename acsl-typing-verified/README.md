@@ -12,7 +12,7 @@
 > - C types have no struct, union or named-type constructor. (`ctype` in [`AcslTypes.v`](./rocq/AcslTypes.v))
 > - Integer kind sizes are fixed constants for one machine description. (`ik_bits` in [`AcslTypes.v`](./rocq/AcslTypes.v))
 >
-> **Operations:** `39` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `8` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `4` class A1, `35` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `6` functions of the extracted module that the `Extraction` command does not name.
+> **Operations:** `39` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `8` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `1` class A1, `3` class B, `35` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `6` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-14` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

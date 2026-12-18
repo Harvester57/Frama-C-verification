@@ -31,9 +31,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 7,
+    "A1": 3,
     "A2": 0,
-    "B": 0,
+    "B": 4,
     "C": 45,
     "D": 0,
     "unmeasured": 0
@@ -81,7 +81,7 @@
     },
     "api_behavior_clause": {
      "calls": {
-      "analysis_default": 23027,
+      "analysis_default": 23190,
       "analysis_test_module": 520743,
       "analysis_verified_domain": 262
      },
@@ -103,9 +103,9 @@
      "calls": {
       "analysis_default": 76
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_cmax": {
      "class": "C",
@@ -121,13 +121,13 @@
      "calls": {
       "analysis_default": 108
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_for_behavior": {
      "calls": {
-      "analysis_default": 4352,
+      "analysis_default": 4394,
       "analysis_test_module": 12837,
       "analysis_verified_domain": 502
      },
@@ -141,9 +141,9 @@
       "analysis_test_module": 34,
       "analysis_verified_domain": 8
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_fresh": {
      "class": "C",
@@ -196,9 +196,9 @@
       "analysis_test_module": 34,
       "analysis_verified_domain": 8
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_itv_single": {
      "class": "C",

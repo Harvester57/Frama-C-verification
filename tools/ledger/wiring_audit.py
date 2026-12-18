@@ -55,14 +55,14 @@ ls *.cmt > cmts.txt
 
 _FORK = r"""
 set -u
-mkdir -p /tmp/w /tmp/work && cp /tmp/src/wiring_audit.ml /tmp/w/ && cd /tmp/w || exit 90
+mkdir -p /tmp/w /tmp/work && cp /tmp/src/wiring_audit.ml /tmp/src/patched_added.txt /tmp/w/ && cd /tmp/w || exit 90
 BUILD_AUDIT
 tar -xf /tmp/src/src.tar -C /tmp/work && cd /tmp/work || exit 90
 opam exec -- python3 verified/scripts/audit_manifest.py > /tmp/w/audit.log 2>&1 || { tail -5 /tmp/w/audit.log; exit 94; }
 opam exec -- dune build @install > /tmp/w/build.log 2>&1 || { tail -40 /tmp/w/build.log; exit 95; }
 cd _build/default || exit 90
 find . -name '*.cmt' -not -path '*/.ppx/*' | sed 's|^\./||' | sort > /tmp/w/cmts.txt
-/tmp/w/wiring_audit --out /tmp/w/report.json --cmt-list /tmp/w/cmts.txt || exit 93
+/tmp/w/wiring_audit --out /tmp/w/report.json --cmt-list /tmp/w/cmts.txt --patched-added /tmp/w/patched_added.txt || exit 93
 wc -l < /tmp/w/cmts.txt > /tmp/w/cmt_count.txt
 find /tmp/work -name '*.ml' -not -path '*/_build/*' | wc -l > /tmp/w/ml_count.txt
 """
@@ -269,11 +269,24 @@ def main() -> int:
         ledgerlib.write_text(args.out, ledgerlib.dump_json(result))
         print(f"wrote {args.out}")
         return 0
+    import wiring  # the post-processing lives with the ledger code: it needs the manifest and the stages
+
+    manifest = json.loads((args.fork / MANIFEST).read_text(encoding="utf-8"))
+    _, changed = wiring.fork_changes(args.fork, manifest["upstream_base_commit"])
+    patched_added = "".join(
+        f"{path}\t{','.join(str(n) for n in sorted(lines))}\n"
+        for path, lines in sorted(changed.items())
+        if path.endswith(".ml")
+    ).encode("utf-8")
     checkout = fork_checkout(args.fork)
     archive, count = pack(args.fork)
     print(f"packed {count} files of {args.fork}", flush=True)
     script = _FORK.replace("BUILD_AUDIT", _BUILD_AUDIT)
-    sources: dict[str, Path | bytes] = {"wiring_audit.ml": AUDIT, "src.tar": archive}
+    sources: dict[str, Path | bytes] = {
+        "wiring_audit.ml": AUDIT,
+        "patched_added.txt": patched_added,
+        "src.tar": archive,
+    }
     code, log, found = offline(args.image, sources, script, ["report.json", "cmt_count.txt", "ml_count.txt"])
     if code != 0 or "report.json" not in found:
         print(f"the audit did not run (exit {code}): {log[-2500:]}")
@@ -293,8 +306,6 @@ def main() -> int:
         print("\n".join(problems))
         print("no record written")
         return 1
-    import wiring  # the post-processing lives with the ledger code: it needs the manifest and the stages
-
     result = wiring.summarize(report, args.fork, manifest_digest(args.fork), image)
     if fork_checkout(args.fork) != checkout:
         print("the fork checkout changed while the audit ran; no record written")

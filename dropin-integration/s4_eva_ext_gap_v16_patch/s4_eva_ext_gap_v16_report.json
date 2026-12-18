@@ -4,7 +4,6 @@
   "status": "PASS",
   "stages": [
     "eva-gap-verified",
-    "builtins-float-verified",
     "logic-eval-verified",
     "logic-eval-ext-verified",
     "init-scoping-verified",
@@ -13,33 +12,15 @@
     "mthread-verified",
     "traces-verified",
     "eva-glue-verified",
-    "domain-product-verified",
-    "memexec-verified"
+    "domain-product-verified"
   ],
   "subpatches": {
     "eva_gap_engine_v16": [
-      "plugins/eva/src/engine/iterator.ml",
-      "plugins/eva/src/engine/recursion.ml",
-      "plugins/eva/src/engine/transfer_logic.ml",
-      "plugins/eva/src/engine/transfer_stmt.ml",
-      "plugins/eva/src/legacy/eval_terms.ml",
-      "plugins/eva/src/partitioning/partitioning_parameters.ml",
-      "plugins/eva/src/partitioning/trace_partitioning.ml",
       "plugins/eva/src/utils/widen_hints_ext.ml",
-      "plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml",
-      "src/kernel/services/abstract_interp/addresses.ml",
       "src/lib/arithmetic/rational.ml"
     ],
     "eva_gap_domains_v16": [
-      "plugins/eva/src/domains/cvalue/builtins_malloc.ml",
-      "plugins/eva/src/domains/cvalue/builtins_memory.ml",
-      "plugins/eva/src/domains/cvalue/builtins_split.ml",
-      "plugins/eva/src/domains/domain_mode.ml",
-      "plugins/eva/src/domains/inout_domain.ml",
-      "plugins/eva/src/domains/mthread/mt_domain.ml",
-      "plugins/eva/src/domains/mthread/mt_register.ml",
-      "plugins/eva/src/domains/traces_domain.ml",
-      "plugins/eva/src/mthread/mt_analysis_hooks.ml"
+      "plugins/eva/src/domains/domain_mode.ml"
     ],
     "eva_ext_logic_init_v16": [
       "plugins/eva/src/utils/eva_ext_builtins_init.ml",
@@ -50,20 +31,18 @@
       "plugins/eva/src/utils/eva_ext_numerors.ml",
       "plugins/eva/src/utils/eva_ext_traces.ml",
       "plugins/eva/src/utils/eva_v7_domain_product.ml",
-      "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
       "plugins/eva/src/utils/eva_v7_glue_engine.ml"
     ]
   },
-  "target_file_count": 28,
+  "target_file_count": 10,
   "composition": {
     "layer": 21,
     "name": "s4_eva_ext_gap_v16_patch",
     "passed": true,
     "subpatch_count": 4,
-    "target_file_count": 28,
+    "target_file_count": 10,
     "stages": [
       "eva-gap-verified",
-      "builtins-float-verified",
       "logic-eval-verified",
       "logic-eval-ext-verified",
       "init-scoping-verified",
@@ -72,33 +51,15 @@
       "mthread-verified",
       "traces-verified",
       "eva-glue-verified",
-      "domain-product-verified",
-      "memexec-verified"
+      "domain-product-verified"
     ],
     "subpatches": {
       "eva_gap_engine_v16": [
-        "plugins/eva/src/engine/iterator.ml",
-        "plugins/eva/src/engine/recursion.ml",
-        "plugins/eva/src/engine/transfer_logic.ml",
-        "plugins/eva/src/engine/transfer_stmt.ml",
-        "plugins/eva/src/legacy/eval_terms.ml",
-        "plugins/eva/src/partitioning/partitioning_parameters.ml",
-        "plugins/eva/src/partitioning/trace_partitioning.ml",
         "plugins/eva/src/utils/widen_hints_ext.ml",
-        "plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml",
-        "src/kernel/services/abstract_interp/addresses.ml",
         "src/lib/arithmetic/rational.ml"
       ],
       "eva_gap_domains_v16": [
-        "plugins/eva/src/domains/cvalue/builtins_malloc.ml",
-        "plugins/eva/src/domains/cvalue/builtins_memory.ml",
-        "plugins/eva/src/domains/cvalue/builtins_split.ml",
-        "plugins/eva/src/domains/domain_mode.ml",
-        "plugins/eva/src/domains/inout_domain.ml",
-        "plugins/eva/src/domains/mthread/mt_domain.ml",
-        "plugins/eva/src/domains/mthread/mt_register.ml",
-        "plugins/eva/src/domains/traces_domain.ml",
-        "plugins/eva/src/mthread/mt_analysis_hooks.ml"
+        "plugins/eva/src/domains/domain_mode.ml"
       ],
       "eva_ext_logic_init_v16": [
         "plugins/eva/src/utils/eva_ext_builtins_init.ml",
@@ -109,7 +70,6 @@
         "plugins/eva/src/utils/eva_ext_numerors.ml",
         "plugins/eva/src/utils/eva_ext_traces.ml",
         "plugins/eva/src/utils/eva_v7_domain_product.ml",
-        "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
         "plugins/eva/src/utils/eva_v7_glue_engine.ml"
       ]
     },
@@ -117,12 +77,6 @@
     "banned_added_hits": [],
     "core_hygiene": {
       "Eva_gap_core_rocq": {
-        "Obj.magic": 0,
-        "assert false": 0,
-        "physical_eq": 0,
-        "mutable_ref": 0
-      },
-      "Builtins_float_core_rocq": {
         "Obj.magic": 0,
         "assert false": 0,
         "physical_eq": 0,
@@ -181,12 +135,6 @@
         "assert false": 0,
         "physical_eq": 0,
         "mutable_ref": 0
-      },
-      "Memexec_core_rocq": {
-        "Obj.magic": 0,
-        "assert false": 0,
-        "physical_eq": 0,
-        "mutable_ref": 0
       }
     },
     "errors": []
@@ -229,7 +177,7 @@
   "fork_assessment": {
     "passed": true,
     "fork_branch": "wire/s4-eva-ext-gap-v16",
-    "fork_commit": "3ac7957323",
+    "fork_commit": "5255d64dd3",
     "source_commit": "df90fac",
     "manifest_digest": "345a6f04840af1fbc68deb6574a054913376d6b7a9b35c0a978dba0f076f9491",
     "builtin_domains_registered": "8/8",
@@ -266,65 +214,57 @@
       "seconds": 147.23
     },
     "ptests_unexpected_diffs": 0,
-    "note": "All 72 upstream ptests suites (3,317 cases, including 23/23 identical tests/saveload) and all Eva/eva_ext/eva_core_v7/eva_gap_v9/eva_tail_v10/kernel_v11 harnesses pass with 0 crashes and 0 unexpected diffs on combined Layer 20 + Layer 21 fork 3ac7957323; pre-existing Layer 17 commit 637f011b42 omitted timeout/regex check kinds in verified/tests/v6/check_v6_ksa.py."
+    "note": "All 19/19 fork assessment sections (including v6_subsystems after restoring timeout/regex checks in check_v6_ksa.py) and all 72 upstream ptests suites (3,317 cases, 0 unexpected diffs) passed offline on combined cleaned Layer 20 + Layer 21 fork commit 5255d64dd3."
   },
   "liveness_results": {
     "wiring_audit_fixtures_passed": true,
     "blocking_flags_on_promoted_ops": 0,
     "flagged_sites_total": 0,
     "ratchet_regressions": 0,
-    "ratchet_waived": 0,
+    "ratchet_waived": 2,
     "stages_stale": [],
-    "s4_promoted_ops": 83,
-    "s4_promoted_a1": 83,
+    "s4_promoted_ops": 29,
+    "s4_promoted_a1": 29,
     "s4_promoted_a2": 0,
-    "s4_remaining_class_b": 0,
+    "s4_remaining_class_b_in_layer_stages": 52,
     "repo_classes": {
-      "A1": 578,
-      "A2": 224,
-      "B": 0,
+      "A1": 419,
+      "A2": 207,
+      "B": 176,
       "C": 1408,
       "D": 0,
       "unmeasured": 140
     },
-    "repo_class_a_total": 802,
+    "repo_class_a_total": 626,
     "per_stage": {
       "eva-gap-verified": {
-        "A1": 36,
+        "A1": 8,
         "A2": 0,
-        "B": 0,
+        "B": 28,
         "C": 99,
         "D": 0,
         "unmeasured": 0
       },
-      "builtins-float-verified": {
-        "A1": 13,
-        "A2": 0,
-        "B": 0,
-        "C": 19,
-        "D": 0,
-        "unmeasured": 1
-      },
       "logic-eval-verified": {
-        "A1": 13,
+        "A1": 3,
         "A2": 0,
-        "B": 0,
+        "B": 10,
         "C": 33,
         "D": 0,
         "unmeasured": 4
       },
       "logic-eval-ext-verified": {
-        "A1": 7,
+        "A1": 3,
         "A2": 0,
-        "B": 0,
+        "B": 4,
         "C": 45,
         "D": 0,
         "unmeasured": 0
       },
       "init-scoping-verified": {
-        "A1": 13,
+        "A1": 7,
         "A2": 0,
-        "B": 0,
+        "B": 6,
         "C": 25,
         "D": 0,
         "unmeasured": 6
@@ -338,17 +278,17 @@
         "unmeasured": 1
       },
       "numerors-verified": {
-        "A1": 13,
+        "A1": 12,
         "A2": 0,
-        "B": 0,
+        "B": 1,
         "C": 30,
         "D": 0,
         "unmeasured": 2
       },
       "mthread-verified": {
-        "A1": 9,
+        "A1": 6,
         "A2": 0,
-        "B": 0,
+        "B": 3,
         "C": 68,
         "D": 0,
         "unmeasured": 21
@@ -376,14 +316,6 @@
         "C": 40,
         "D": 0,
         "unmeasured": 1
-      },
-      "memexec-verified": {
-        "A1": 3,
-        "A2": 0,
-        "B": 0,
-        "C": 24,
-        "D": 0,
-        "unmeasured": 5
       }
     }
   }

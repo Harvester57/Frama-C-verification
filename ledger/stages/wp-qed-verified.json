@@ -55,9 +55,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 19,
+    "A1": 11,
     "A2": 0,
-    "B": 0,
+    "B": 8,
     "C": 8,
     "D": 0,
     "unmeasured": 0
@@ -85,7 +85,7 @@
     },
     "api_chunk_rank": {
      "calls": {
-      "analysis_default": 106030,
+      "analysis_default": 117595,
       "analysis_test_module": 8
      },
      "class": "A1",
@@ -96,9 +96,9 @@
      "calls": {
       "analysis_default": 4
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_f32_is_neg_zero": {
      "calls": {
@@ -127,13 +127,13 @@
      "calls": {
       "analysis_default": 20
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_memvar_cref_init": {
      "calls": {
-      "analysis_default": 4581,
+      "analysis_default": 4704,
       "analysis_test_module": 35
      },
      "class": "A1",
@@ -144,10 +144,10 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "A1",
-     "reason": "default",
+     "class": "B",
+     "reason": "hand_written_beside",
      "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_memvar_range_check_2d": {
      "calls": {
@@ -159,7 +159,7 @@
     },
     "api_memvar_valid_base": {
      "calls": {
-      "analysis_default": 1833
+      "analysis_default": 1853
      },
      "class": "A1",
      "reason": "default",
@@ -177,7 +177,7 @@
     },
     "api_qed_subst_arr": {
      "calls": {
-      "analysis_default": 18851,
+      "analysis_default": 19254,
       "analysis_test_module": 200
      },
      "class": "A1",
@@ -188,17 +188,17 @@
      "calls": {
       "analysis_default": 6
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_smp_bitk_lsr": {
      "calls": {
       "analysis_default": 73
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_smp_bitk_power2": {
      "calls": {
@@ -213,9 +213,9 @@
      "calls": {
       "analysis_default": 3
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_smp_eq_with_lsl_cst": {
      "calls": {
@@ -264,19 +264,19 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "A1",
-     "reason": "default",
+     "class": "B",
+     "reason": "hand_written_beside",
      "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "sign_lt_zero": {
      "calls": {
       "analysis_default": 1
      },
-     "class": "A1",
-     "reason": "default",
+     "class": "B",
+     "reason": "hand_written_beside",
      "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "why": "1 of 1 calling values have a result not derived from it"
     }
    },
    "single_input": 5,

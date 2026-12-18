@@ -7,9 +7,8 @@
   "extracted_modules": [
    "Wp_backend_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 2,
   "layers": [
-   "s3_kernel_non_eva_v15_patch",
    "v4_patch",
    "wp_rte_ks_v12_patch"
   ]
@@ -31,9 +30,9 @@
     "use_qualified"
    ],
    "classes": {
-    "A1": 12,
+    "A1": 9,
     "A2": 0,
-    "B": 0,
+    "B": 3,
     "C": 20,
     "D": 0,
     "unmeasured": 0
@@ -66,7 +65,7 @@
     },
     "api_dead": {
      "calls": {
-      "analysis_default": 7093,
+      "analysis_default": 7212,
       "analysis_test_module": 18
      },
      "class": "A1",
@@ -103,7 +102,7 @@
     },
     "api_init_hyp": {
      "calls": {
-      "analysis_default": 97,
+      "analysis_default": 104,
       "analysis_test_module": 1
      },
      "class": "A1",
@@ -114,10 +113,10 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "A1",
-     "reason": "default",
+     "class": "B",
+     "reason": "hand_written_beside",
      "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_local_check": {
      "class": "C",
@@ -131,7 +130,7 @@
     },
     "api_parse_literal": {
      "calls": {
-      "analysis_default": 241
+      "analysis_default": 268
      },
      "class": "A1",
      "reason": "default",
@@ -149,7 +148,7 @@
     },
     "api_status": {
      "calls": {
-      "analysis_default": 2003
+      "analysis_default": 2088
      },
      "class": "A1",
      "reason": "default",
@@ -235,13 +234,13 @@
      "calls": {
       "analysis_default": 3
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_terminates": {
      "calls": {
-      "analysis_default": 941
+      "analysis_default": 942
      },
      "class": "A1",
      "reason": "default",
@@ -249,12 +248,12 @@
     },
     "api_why3_name": {
      "calls": {
-      "analysis_default": 623,
+      "analysis_default": 867,
       "analysis_test_module": 10
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     }
    },
    "single_input": 3,

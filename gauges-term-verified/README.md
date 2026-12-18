@@ -12,7 +12,7 @@
 > - Well-foundedness of nested WTO loops and interprocedural calls is proved over explicit bounded counter vectors and verified topological ranks, linked to upstream CompCert Clight small-step silent traces under caller-supplied step-measure hypotheses. (`wto_counter_step` in [`TermWTO.v`](./rocq/TermWTO.v))
 > - Emitted ACSL loop variants have the single form bound minus counter (VE_SubBoundCounter); concrete C expression synthesis is performed by the OCaml adapter. (`variant_expr` in [`TermWTO.v`](./rocq/TermWTO.v))
 >
-> **Operations:** `14` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `14` class A2 (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
+> **Operations:** `14` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `7` class A2, `7` class B (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
 >
 > **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-16` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

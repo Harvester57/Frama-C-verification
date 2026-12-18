@@ -7,9 +7,8 @@
   "extracted_modules": [
    "Eacsl_core_rocq"
   ],
-  "files_naming_a_module": 2,
+  "files_naming_a_module": 1,
   "layers": [
-   "s3_kernel_non_eva_v15_patch",
    "v5_patch"
   ]
  },
@@ -32,9 +31,9 @@
     "type_of_itv"
    ],
    "classes": {
-    "A1": 2,
+    "A1": 0,
     "A2": 0,
-    "B": 0,
+    "B": 2,
     "C": 52,
     "D": 0,
     "unmeasured": 0
@@ -80,9 +79,9 @@
       "analysis_default": 12,
       "analysis_test_module": 62
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_cint_max": {
      "class": "C",
@@ -104,9 +103,9 @@
       "analysis_default": 12,
       "analysis_test_module": 62
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_eval_binop": {
      "class": "C",

@@ -1,6 +1,6 @@
 """Host QA tests for Drop-In Layer 21 (s4_eva_ext_gap_v16_patch):
-S4 Eva extension and gap Class B -> Class A1/A2 refactoring across 4
-pairwise-disjoint fork sub-patches covering 28 fork files and 12 verified
+genuine S4 Eva extension and gap result-decoder refactoring across 4
+pairwise-disjoint fork sub-patches covering 10 fork files and 10 verified
 stages on top of the Layer 1..19 stack.
 """
 
@@ -32,28 +32,11 @@ CORE_FILES = (
 
 EXPECTED_SUBPATCHES: dict[str, set[str]] = {
     "eva_gap_engine_v16": {
-        "plugins/eva/src/engine/iterator.ml",
-        "plugins/eva/src/engine/recursion.ml",
-        "plugins/eva/src/engine/transfer_logic.ml",
-        "plugins/eva/src/engine/transfer_stmt.ml",
-        "plugins/eva/src/legacy/eval_terms.ml",
-        "plugins/eva/src/partitioning/partitioning_parameters.ml",
-        "plugins/eva/src/partitioning/trace_partitioning.ml",
         "plugins/eva/src/utils/widen_hints_ext.ml",
-        "plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml",
-        "src/kernel/services/abstract_interp/addresses.ml",
         "src/lib/arithmetic/rational.ml",
     },
     "eva_gap_domains_v16": {
-        "plugins/eva/src/domains/cvalue/builtins_malloc.ml",
-        "plugins/eva/src/domains/cvalue/builtins_memory.ml",
-        "plugins/eva/src/domains/cvalue/builtins_split.ml",
         "plugins/eva/src/domains/domain_mode.ml",
-        "plugins/eva/src/domains/inout_domain.ml",
-        "plugins/eva/src/domains/mthread/mt_domain.ml",
-        "plugins/eva/src/domains/mthread/mt_register.ml",
-        "plugins/eva/src/domains/traces_domain.ml",
-        "plugins/eva/src/mthread/mt_analysis_hooks.ml",
     },
     "eva_ext_logic_init_v16": {
         "plugins/eva/src/utils/eva_ext_builtins_init.ml",
@@ -64,7 +47,6 @@ EXPECTED_SUBPATCHES: dict[str, set[str]] = {
         "plugins/eva/src/utils/eva_ext_numerors.ml",
         "plugins/eva/src/utils/eva_ext_traces.ml",
         "plugins/eva/src/utils/eva_v7_domain_product.ml",
-        "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
         "plugins/eva/src/utils/eva_v7_glue_engine.ml",
     },
 }
@@ -143,7 +125,7 @@ def test_s4_eva_ext_gap_v16_subpatches_disjoint_and_clean() -> None:
         for t in targets:
             assert t not in seen, f"overlap on {t} between {seen[t]} and {sub}"
             seen[t] = sub
-    assert len(seen) == 28
+    assert len(seen) == 10
 
 
 @pytest.mark.unit
@@ -152,10 +134,10 @@ def test_s4_eva_ext_gap_v16_composition_audit() -> None:
     res = mod.check_composition(REPO)
     assert res["passed"] is True, f"composition failed: {res['errors']}"
     assert res["subpatch_count"] == 4
-    assert res["target_file_count"] == 28
+    assert res["target_file_count"] == 10
     assert res["vendored_files"] == []
     assert res["banned_added_hits"] == []
-    assert len(res["core_hygiene"]) == 12
+    assert len(res["core_hygiene"]) == 10
 
 
 @pytest.mark.unit
@@ -164,10 +146,9 @@ def test_s4_eva_ext_gap_v16_report_builder_and_hygiene() -> None:
     payload = mod.build_report(REPO)
     assert payload["layer"] == 21
     assert payload["name"] == "s4_eva_ext_gap_v16_patch"
-    assert payload["target_file_count"] == 28
+    assert payload["target_file_count"] == 10
     assert payload["stages"] == [
         "eva-gap-verified",
-        "builtins-float-verified",
         "logic-eval-verified",
         "logic-eval-ext-verified",
         "init-scoping-verified",
@@ -177,7 +158,6 @@ def test_s4_eva_ext_gap_v16_report_builder_and_hygiene() -> None:
         "traces-verified",
         "eva-glue-verified",
         "domain-product-verified",
-        "memexec-verified",
     ]
 
     if REPORT_PATH.is_file():
@@ -185,7 +165,7 @@ def test_s4_eva_ext_gap_v16_report_builder_and_hygiene() -> None:
         assert report["layer"] == 21
         assert report["name"] == "s4_eva_ext_gap_v16_patch"
         assert report["status"] == "PASS"
-        assert report["target_file_count"] == 28
+        assert report["target_file_count"] == 10
         assert report["fork_assessment"]["ptests_unexpected_diffs"] == 0
         assert report["liveness_results"]["wiring_audit_fixtures_passed"] is True
         assert report["liveness_results"]["blocking_flags_on_promoted_ops"] == 0

@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Applies Layer 21 (s4_eva_ext_gap_v16_patch: Class B -> Class A1/A2 promotion
-# across the 12 S4 Eva extension/gap stages) to a Frama-C 35.0~~dev source tree
-# additively on top of the Layer 1..19 stack (kernel_patch through
-# s2_eva_domains_v14_patch; pairwise disjoint from Layer 20
-# s3_kernel_non_eva_v15_patch).
+# Applies Layer 21 (s4_eva_ext_gap_v16_patch: genuine Class B -> Class A1
+# decoder refactorings on fully delegated S4 Eva extension and gap adapters
+# across 10 stages) to a Frama-C 35.0~~dev source tree additively on top of
+# the Layer 1..19 stack (kernel_patch through s2_eva_domains_v14_patch;
+# pairwise disjoint from Layer 20 s3_kernel_non_eva_v15_patch).
 #
 # Introduces NO new src/verified_*_cores/ directory, NO vendored extracted
 # .ml/.mli files, NO adapter overlays, NO eva_plugins/ edits, and touches NO
-# dune files: existing layers already link the 12 extracted cores
-# (Eva_gap_core_rocq, Builtins_float_core_rocq, Logic_eval_core_rocq,
-# Logic_eval_ext_core_rocq, Init_scoping_core_rocq, Builtins_mem_core_rocq,
-# Numerors_core_rocq, Mthread_core_rocq, Traces_core_rocq, Eva_glue_core_rocq,
-# Domain_product_core_rocq, Memexec_core_rocq).
+# dune files: existing layers already link the 10 extracted cores
+# (Eva_gap_core_rocq, Logic_eval_core_rocq, Logic_eval_ext_core_rocq,
+# Init_scoping_core_rocq, Builtins_mem_core_rocq, Numerors_core_rocq,
+# Mthread_core_rocq, Traces_core_rocq, Eva_glue_core_rocq,
+# Domain_product_core_rocq).
 #
 #   apply_s4_eva_ext_gap_v16_patch.sh [--only <subpatch>] <Frama-C-Verification root> <Frama-C source tree>
 #
