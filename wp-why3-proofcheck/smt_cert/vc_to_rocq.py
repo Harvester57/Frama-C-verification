@@ -410,7 +410,7 @@ def _sanitize_ident(name: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9_]", "_", raw)
     if not cleaned or cleaned[0].isdigit():
         cleaned = f"v_{cleaned}"
-    if cleaned in _ROCQ_RESERVED or cleaned.startswith("wp_"):
+    if cleaned in _ROCQ_RESERVED or cleaned.startswith(("wp_", "H_wp_")):
         cleaned = f"v_{cleaned}"
     return cleaned
 
@@ -685,27 +685,31 @@ def _infer_term(expr: SExpr, env: _SortEnv) -> tuple[str, str]:
         r2 = f"(IZR {t2})" if s2 == "Int" else t2
         return ("Real", f"({r1} / {r2})%R")
 
-    # Cdiv / Euclidean division & modulo
+    # Cdiv (C99 truncated) / SMT-LIB2 Euclidean division & modulo, parameterized at divisor 0
     if head in ("div1", "cdiv") and len(expr) == 3:
         env.used_cdiv = True
+        env.used_uninterpreted.add("cdiv0")
         _, t1 = _infer_term(expr[1], env)
         _, t2 = _infer_term(expr[2], env)
-        return ("Int", f"(Cdiv.div {t1} {t2})")
+        return ("Int", f"(ComputerDivision.cdiv_safe wp_cdiv0 {t1} {t2})")
     if head in ("mod1", "cmod") and len(expr) == 3:
         env.used_cdiv = True
+        env.used_uninterpreted.add("cmod0")
         _, t1 = _infer_term(expr[1], env)
         _, t2 = _infer_term(expr[2], env)
-        return ("Int", f"(Cdiv.cmod {t1} {t2})")
+        return ("Int", f"(ComputerDivision.cmod_safe wp_cmod0 {t1} {t2})")
     if head == "div" and len(expr) == 3:
         env.used_zdiv = True
+        env.used_uninterpreted.add("div0")
         _, t1 = _infer_term(expr[1], env)
         _, t2 = _infer_term(expr[2], env)
-        return ("Int", f"(Z.div {t1} {t2})")
+        return ("Int", f"(EuclideanDivision.smt_ediv_safe wp_div0 {t1} {t2})")
     if head == "mod" and len(expr) == 3:
         env.used_zdiv = True
+        env.used_uninterpreted.add("mod0")
         _, t1 = _infer_term(expr[1], env)
         _, t2 = _infer_term(expr[2], env)
-        return ("Int", f"(Z.modulo {t1} {t2})")
+        return ("Int", f"(EuclideanDivision.smt_emod_safe wp_mod0 {t1} {t2})")
 
     # Cint conversions (to_uint32, to_sint32, ..., to_bool)
     if head == "to_bool" and len(expr) == 2:
@@ -760,12 +764,19 @@ def _infer_term(expr: SExpr, env: _SortEnv) -> tuple[str, str]:
         return ("addr", f"(MemAddr.mkaddr {b} {o})")
     if head == "int_of_addr" and len(expr) == 2:
         env.used_memory = True
+        env.used_uninterpreted.add("int_of_addr")
         _, p = _infer_term(expr[1], env)
-        return ("Int", f"(MemAddr.int_of_addr {p})")
+        return ("Int", f"(wp_int_of_addr {p})")
     if head == "addr_of_int" and len(expr) == 2:
         env.used_memory = True
+        env.used_uninterpreted.update(("addr_of_int", "int_of_addr", "static_malloc"))
         _, n = _infer_term(expr[1], env)
-        return ("addr", f"(MemAddr.addr_of_int {n})")
+        return ("addr", f"(wp_addr_of_int {n})")
+    if head == "static_malloc" and len(expr) == 2:
+        env.used_memory = True
+        env.used_uninterpreted.add("static_malloc")
+        _, b = _infer_term(expr[1], env)
+        return ("Int", f"(wp_static_malloc {b})")
     if head == "base" and len(expr) == 2:
         env.used_memory = True
         _, p = _infer_term(expr[1], env)
@@ -995,14 +1006,16 @@ def _translate_bool_expr(expr: SExpr, env: _SortEnv) -> str:
         return f"(MemAddr.separatedb {' '.join(args)})"
     if head in ("addr_le", "addr_le_bool") and len(expr) == 3:
         env.used_memory = True
+        env.used_uninterpreted.update(("addr_le", "addr_le_bool"))
         _, p = _infer_term(expr[1], env)
         _, q = _infer_term(expr[2], env)
-        return f"(MemAddr.addr_le_bool {p} {q})"
+        return f"(wp_addr_le_bool {p} {q})"
     if head in ("addr_lt", "addr_lt_bool") and len(expr) == 3:
         env.used_memory = True
+        env.used_uninterpreted.update(("addr_lt", "addr_lt_bool"))
         _, p = _infer_term(expr[1], env)
         _, q = _infer_term(expr[2], env)
-        return f"(MemAddr.addr_lt_bool {p} {q})"
+        return f"(wp_addr_lt_bool {p} {q})"
     if head == "select" and len(expr) == 3:
         val_sort, rocq_term = _infer_term(expr, env)
         if val_sort == "Bool":
@@ -1202,18 +1215,21 @@ def _translate_prop(expr: SExpr, env: _SortEnv) -> str:
         return f"(MemAddr.separated {' '.join(args)})"
     if head == "addr_le" and len(expr) == 3:
         env.used_memory = True
+        env.used_uninterpreted.add("addr_le")
         args = [_infer_term(a, env)[1] for a in expr.items[1:]]
-        return f"(MemAddr.addr_le {' '.join(args)})"
+        return f"(wp_addr_le {' '.join(args)})"
     if head == "addr_lt" and len(expr) == 3:
         env.used_memory = True
+        env.used_uninterpreted.add("addr_lt")
         args = [_infer_term(a, env)[1] for a in expr.items[1:]]
-        return f"(MemAddr.addr_lt {' '.join(args)})"
+        return f"(wp_addr_lt {' '.join(args)})"
     if head in ("addr_le_bool", "addr_lt_bool") and len(expr) == 3:
         return f"({_translate_bool_expr(expr, env)} = true)"
     if head == "statically_allocated" and len(expr) == 2:
         env.used_memory = True
+        env.used_uninterpreted.add("static_malloc")
         _, b = _infer_term(expr[1], env)
-        return f"(MemAddr.statically_allocated {b})"
+        return f"(wp_statically_allocated wp_static_malloc {b})"
     if head == "linked" and len(expr) == 2:
         env.used_memory = True
         env.used_uninterpreted.add("linked")
@@ -1459,11 +1475,39 @@ _WHY3_GLUE_RE = re.compile(
     r"^(?:t2tb\d*|tb2t\d*|Tuple\d+|infix_.*|prefix_.*|mixfix_.*|Match_.*|proj_.*|Q_.*|(?:memcpy|eqmem)\d+)$"
 )
 _PREAMBLE_COMMENT_RE = re.compile(r'^;+\s*"([^"]+)"\s*$')
+_UNINTERP_ORDER: tuple[str, ...] = (
+    "region",
+    "linked",
+    "sconst",
+    "binit",
+    "addr_le",
+    "addr_lt",
+    "addr_le_bool",
+    "addr_lt_bool",
+    "static_malloc",
+    "int_of_addr",
+    "addr_of_int",
+    "div0",
+    "mod0",
+    "cdiv0",
+    "cmod0",
+)
 _UNINTERP_ROCQ_TYPES: dict[str, str] = {
     "region": "Z -> Z",
     "linked": "MemAddr.malloc -> Prop",
     "sconst": "Map.map MemAddr.addr Z -> Prop",
     "binit": "Z -> Prop",
+    "addr_le": "MemAddr.addr -> MemAddr.addr -> Prop",
+    "addr_lt": "MemAddr.addr -> MemAddr.addr -> Prop",
+    "addr_le_bool": "MemAddr.addr -> MemAddr.addr -> bool",
+    "addr_lt_bool": "MemAddr.addr -> MemAddr.addr -> bool",
+    "static_malloc": "Z -> Z",
+    "int_of_addr": "MemAddr.addr -> Z",
+    "addr_of_int": "Z -> MemAddr.addr",
+    "div0": "Z -> Z",
+    "mod0": "Z -> Z",
+    "cdiv0": "Z -> Z",
+    "cmod0": "Z -> Z",
 }
 
 
@@ -2062,9 +2106,7 @@ def _analyze_and_translate_preamble(
                     effective_ret_tag = ret_tag
                     effective_ret_ty = ret_rocq_ty
 
-                extra_uninterp = tuple(
-                    u for u in ("region", "linked", "sconst", "binit") if u in def_env.used_uninterpreted
-                )
+                extra_uninterp = tuple(u for u in _UNINTERP_ORDER if u in def_env.used_uninterpreted)
                 extra_recs = tuple(sorted(def_env.used_user_recs))
                 extra_binders = [f"(wp_{u} : {_UNINTERP_ROCQ_TYPES[u]})" for u in extra_uninterp] + [
                     f"({env.user_defs[r].rocq_name} : {env.user_defs[r].rocq_type})" for r in extra_recs
@@ -2086,52 +2128,12 @@ def _analyze_and_translate_preamble(
                 )
                 continue
 
-        # Class 3: recursive declare-fun (or non-strict acyclic declare-fun equation)
-        # First register all symbols in this SCC so mutual/self recursion resolves in _translate_prop.
-        scc_formulas: list[tuple[str, SExpr]] = []
-        for sym in scc:
-            if sym in user_define_funs:
-                raise TranslationError(f"Recursive define-fun `{sym}` is not supported")
-            arg_sorts, ret_sort_expr = user_declare_funs[sym]
-            formula = def_assertions[sym][0]
-            if not _has_valid_def_head(sym, formula):
-                raise TranslationError(
-                    f"Definitional assertion for `{sym}` does not have expected head `(= ({sym} ...) ...)`"
-                )
-            suffix = suffix_by_sym[sym]
-            rocq_name = f"wp_{suffix}"
-            hyp_name = f"H_{suffix}_def"
-            param_tags = []
-            param_rocq_tys = []
-            for a_sort in arg_sorts:
-                p_tag, p_rocq_ty = _parse_sort(a_sort, env)
-                param_tags.append(p_tag)
-                param_rocq_tys.append(p_rocq_ty)
-            ret_tag, ret_rocq_ty = _parse_sort(ret_sort_expr, env)
-            if ret_tag == "Bool" and sym not in bool_required:
-                effective_ret_tag = "Prop"
-                effective_ret_ty = "Prop"
-            else:
-                effective_ret_tag = ret_tag
-                effective_ret_ty = ret_rocq_ty
-            arrow_ty = _format_arrow_type(param_rocq_tys, effective_ret_ty)
-            env.user_defs[sym] = _UserDefInfo(
-                smt_name=sym,
-                rocq_name=rocq_name,
-                param_sorts=tuple(param_tags),
-                ret_sort=effective_ret_tag,
-                kind="recursive",
-                rocq_type=arrow_ty,
-                hyp_name=hyp_name,
-            )
-            rec_binders.append(f"({rocq_name} : {arrow_ty})")
-            recursive_smt_names.append(sym)
-            scc_formulas.append((sym, formula))
-
-        for sym, formula in scc_formulas:
-            info = env.user_defs[sym]
-            hyp_prop = _translate_prop(formula, env)
-            rec_hyps.append((info.hyp_name, hyp_prop, info.rocq_name))
+        # Class 3: reject unverified recursive / non-strict definitional assertions fail-closed
+        # in Tier 1 so cyclic/inconsistent equations (e.g., f(x) = f(x) + 1) can never be
+        # injected as premises into a Closed-under-the-global-context Rocq theorem.
+        if is_cyclic_scc:
+            raise TranslationError(f"Unsupported Class-3 recursive user symbol(s) in Tier 1: {', '.join(scc)}")
+        raise TranslationError(f"Unsupported Class-3 non-strict definitional assertion for user symbol `{scc[0]}`")
 
     return _PreamblePlan(
         inlined_defs=inlined_defs,
@@ -2187,25 +2189,44 @@ def _build_rocq_file(
             "Definition wp_framed (region : Z -> Z) (m : Map.map MemAddr.addr MemAddr.addr) : Prop :="
             " forall p : MemAddr.addr, region (MemAddr.base p) <= 0 -> region (MemAddr.base (Map.get m p)) <= 0."
         )
+    if "static_malloc" in env.used_uninterpreted:
+        lines.append(
+            "Definition wp_statically_allocated (static_malloc : Z -> Z) (b : Z) : Prop :="
+            " b = 0 \\/ static_malloc b > 0."
+        )
 
     plan = preamble_plan or _PreamblePlan([], [], [], [], (), ())
     if plan.inlined_defs:
         lines.append("")
         lines.extend(plan.inlined_defs)
 
-    # Build universal parameter prefix for uninterpreted + Class 3 recursive symbols
+    # Build universal parameter prefix for abstract/uninterpreted WP symbols + exact memaddr.mlw axioms
     uninterp_binders: list[str] = []
-    if "region" in env.used_uninterpreted:
-        uninterp_binders.append("(wp_region : Z -> Z)")
-    if "linked" in env.used_uninterpreted:
-        uninterp_binders.append("(wp_linked : MemAddr.malloc -> Prop)")
-    if "sconst" in env.used_uninterpreted:
-        uninterp_binders.append("(wp_sconst : Map.map MemAddr.addr Z -> Prop)")
-    if "binit" in env.used_uninterpreted:
-        uninterp_binders.append("(wp_binit : Z -> Prop)")
-    uninterp_binders.extend(plan.rec_binders)
-    for hyp_name, hyp_prop, _ in plan.rec_hyps:
-        uninterp_binders.append(f"({hyp_name} : {hyp_prop})")
+    for u in _UNINTERP_ORDER:
+        if u in env.used_uninterpreted:
+            uninterp_binders.append(f"(wp_{u} : {_UNINTERP_ROCQ_TYPES[u]})")
+    if "addr_le" in env.used_uninterpreted:
+        uninterp_binders.append(
+            "(H_wp_addr_le_def : forall p q : MemAddr.addr, MemAddr.base p = MemAddr.base q -> (wp_addr_le p q <-> MemAddr.offset p <= MemAddr.offset q))"
+        )
+    if "addr_lt" in env.used_uninterpreted:
+        uninterp_binders.append(
+            "(H_wp_addr_lt_def : forall p q : MemAddr.addr, MemAddr.base p = MemAddr.base q -> (wp_addr_lt p q <-> MemAddr.offset p < MemAddr.offset q))"
+        )
+    if "addr_le_bool" in env.used_uninterpreted:
+        uninterp_binders.append(
+            "(H_wp_addr_le_bool_def : forall p q : MemAddr.addr, wp_addr_le p q <-> wp_addr_le_bool p q = true)"
+        )
+    if "addr_lt_bool" in env.used_uninterpreted:
+        uninterp_binders.append(
+            "(H_wp_addr_lt_bool_def : forall p q : MemAddr.addr, wp_addr_lt p q <-> wp_addr_lt_bool p q = true)"
+        )
+    if "int_of_addr" in env.used_uninterpreted:
+        uninterp_binders.append("(H_wp_addr_of_null : wp_int_of_addr MemAddr.null = 0)")
+    if "addr_of_int" in env.used_uninterpreted:
+        uninterp_binders.append(
+            "(H_wp_addr_of_int_bijection : forall p : MemAddr.addr, wp_statically_allocated wp_static_malloc (MemAddr.base p) -> wp_addr_of_int (wp_int_of_addr p) = p)"
+        )
 
     if uninterp_binders:
         full_stmt = f"forall {' '.join(uninterp_binders)}, {goal_prop}"
@@ -2245,43 +2266,43 @@ def _build_rocq_file(
         lines.extend(
             [
                 "",
-                "Lemma wp_cdiv_nonneg_bounds : forall a b : Z, 0 <= a -> 0 < b -> 0 <= Cdiv.div a b <= a.",
+                "Lemma wp_cdiv_nonneg_bounds : forall a b : Z, 0 <= a -> 0 < b -> 0 <= ComputerDivision.div a b <= a.",
                 "Proof.",
-                "  intros a b Ha Hb. unfold Cdiv.div, ComputerDivision.div.",
+                "  intros a b Ha Hb. unfold ComputerDivision.div.",
                 "  rewrite Z.quot_div_nonneg by lia.",
                 "  split; [apply Z.div_pos; lia | apply Z.div_le_upper_bound; nia].",
                 "Qed.",
                 "Lemma wp_cmod_nonneg_bounds : forall a b : Z, 0 <= a -> 0 < b ->",
-                "  0 <= Cdiv.cmod a b < b /\\ Cdiv.div a b * b + Cdiv.cmod a b = a.",
+                "  0 <= ComputerDivision.cmod a b < b /\\ ComputerDivision.div a b * b + ComputerDivision.cmod a b = a.",
                 "Proof.",
-                "  intros a b Ha Hb. unfold Cdiv.cmod, Cdiv.div, ComputerDivision.cmod, ComputerDivision.div.",
+                "  intros a b Ha Hb. unfold ComputerDivision.cmod, ComputerDivision.div.",
                 "  rewrite Z.rem_mod_nonneg, Z.quot_div_nonneg by lia.",
                 "  pose proof (Z.div_mod a b ltac:(lia)).",
                 "  pose proof (Z.mod_pos_bound a b ltac:(lia)). lia.",
                 "Qed.",
-                "Lemma wp_cdiv_le_mono_num : forall a b d : Z, 0 <= a -> a <= b -> 0 < d -> Cdiv.div a d <= Cdiv.div b d.",
+                "Lemma wp_cdiv_le_mono_num : forall a b d : Z, 0 <= a -> a <= b -> 0 < d -> ComputerDivision.div a d <= ComputerDivision.div b d.",
                 "Proof.",
-                "  intros a b d Ha Hab Hd. unfold Cdiv.div, ComputerDivision.div.",
+                "  intros a b d Ha Hab Hd. unfold ComputerDivision.div.",
                 "  rewrite !Z.quot_div_nonneg by lia. apply Z.div_le_mono; lia.",
                 "Qed.",
                 "Lemma wp_cdiv_avg_bounds : forall a b : Z, 0 <= a -> 0 <= b ->",
-                "  (a <= b -> a <= Cdiv.div (a + b) 2 <= b) /\\ (b <= a -> b <= Cdiv.div (a + b) 2 <= a).",
+                "  (a <= b -> a <= ComputerDivision.div (a + b) 2 <= b) /\\ (b <= a -> b <= ComputerDivision.div (a + b) 2 <= a).",
                 "Proof.",
-                "  intros a b Ha Hb. unfold Cdiv.div, ComputerDivision.div.",
+                "  intros a b Ha Hb. unfold ComputerDivision.div.",
                 "  rewrite Z.quot_div_nonneg by lia.",
                 "  pose proof (Z.div_mod (a + b) 2 ltac:(lia)).",
                 "  pose proof (Z.mod_pos_bound (a + b) 2 ltac:(lia)). split; intros; lia.",
                 "Qed.",
-                "Lemma wp_cdiv_half_diff : forall lo hi : Z, 0 <= lo -> lo <= hi -> lo <= lo + Cdiv.div (hi - lo) 2 <= hi.",
+                "Lemma wp_cdiv_half_diff : forall lo hi : Z, 0 <= lo -> lo <= hi -> lo <= lo + ComputerDivision.div (hi - lo) 2 <= hi.",
                 "Proof.",
-                "  intros lo hi Hlo Hlh. unfold Cdiv.div, ComputerDivision.div.",
+                "  intros lo hi Hlo Hlh. unfold ComputerDivision.div.",
                 "  rewrite Z.quot_div_nonneg by lia.",
                 "  pose proof (Z.div_mod (hi - lo) 2 ltac:(lia)).",
                 "  pose proof (Z.mod_pos_bound (hi - lo) 2 ltac:(lia)). lia.",
                 "Qed.",
-                "Lemma wp_cdiv_by2 : forall x : Z, 0 <= x -> 2 * Cdiv.div x 2 <= x /\\ x <= 2 * Cdiv.div x 2 + 1.",
+                "Lemma wp_cdiv_by2 : forall x : Z, 0 <= x -> 2 * ComputerDivision.div x 2 <= x /\\ x <= 2 * ComputerDivision.div x 2 + 1.",
                 "Proof.",
-                "  intros x Hx. unfold Cdiv.div, ComputerDivision.div.",
+                "  intros x Hx. unfold ComputerDivision.div.",
                 "  rewrite Z.quot_div_nonneg by lia.",
                 "  pose proof (Z.div_mod x 2 ltac:(lia)).",
                 "  pose proof (Z.mod_pos_bound x 2 ltac:(lia)). lia.",
@@ -2410,14 +2431,14 @@ def _build_rocq_file(
             ),
             *(
                 [
-                    "      try (repeat match goal with | H : context[Map.get (Map.set _ _ _) _] |- _ => first [ rewrite Map.get_set_same in H | rewrite Map.get_set_other in H by (intro Heq; try congruence; try (symmetry in Heq; congruence); injection Heq; intros; lia) ] | |- context[Map.get (Map.set _ _ _) _] => first [ rewrite Map.get_set_same | rewrite Map.get_set_other by (intro Heq; try congruence; try (symmetry in Heq; congruence); injection Heq; intros; lia) ] end; repeat match goal with | |- context[Cdiv.div ?x 2] => match goal with | H0 : 2 * Cdiv.div x 2 <= x /\\ x <= 2 * Cdiv.div x 2 + 1 |- _ => fail 1 | _ => pose proof (wp_cdiv_by2 x ltac:(lia)) end | H : context[Cdiv.div ?x 2] |- _ => match goal with | H0 : 2 * Cdiv.div x 2 <= x /\\ x <= 2 * Cdiv.div x 2 + 1 |- _ => fail 1 | _ => pose proof (wp_cdiv_by2 x ltac:(lia)) end end; repeat match goal with | |- context[Cdiv.div ?a ?b] => match goal with | H0 : 0 <= Cdiv.div a b <= a |- _ => fail 1 | _ => pose proof (wp_cdiv_nonneg_bounds a b ltac:(lia) ltac:(lia)) end | H : context[Cdiv.div ?a ?b] |- _ => match goal with | H0 : 0 <= Cdiv.div a b <= a |- _ => fail 1 | _ => pose proof (wp_cdiv_nonneg_bounds a b ltac:(lia) ltac:(lia)) end | |- context[Cdiv.cmod ?a ?b] => match goal with | H0 : 0 <= Cdiv.cmod a b < b /\\ Cdiv.div a b * b + Cdiv.cmod a b = a |- _ => fail 1 | _ => pose proof (wp_cmod_nonneg_bounds a b ltac:(lia) ltac:(lia)) end | H : context[Cdiv.cmod ?a ?b] |- _ => match goal with | H0 : 0 <= Cdiv.cmod a b < b /\\ Cdiv.div a b * b + Cdiv.cmod a b = a |- _ => fail 1 | _ => pose proof (wp_cmod_nonneg_bounds a b ltac:(lia) ltac:(lia)) end end; unfold Cint.is_sint32, Cint.is_uint32, Cint.max_sint32, Cint.max_uint32 in *; repeat match goal with | H : _ /\\ _ |- _ => destruct H end; try lia; try (timeout 3 nia));",
+                    "      try (unfold Cint.is_sint32, Cint.is_uint32, Cint.max_sint32, Cint.max_uint32 in *; repeat match goal with | H : context[Map.get (Map.set _ _ _) _] |- _ => first [ rewrite Map.get_set_same in H | rewrite Map.get_set_other in H by (intro Heq; try congruence; try (symmetry in Heq; congruence); injection Heq; intros; lia) ] | |- context[Map.get (Map.set _ _ _) _] => first [ rewrite Map.get_set_same | rewrite Map.get_set_other by (intro Heq; try congruence; try (symmetry in Heq; congruence); injection Heq; intros; lia) ] end; repeat match goal with | |- context[ComputerDivision.cdiv_safe ?f ?a ?b] => rewrite (ComputerDivision.cdiv_safe_nz f a b) in * by lia | H : context[ComputerDivision.cdiv_safe ?f ?a ?b] |- _ => rewrite (ComputerDivision.cdiv_safe_nz f a b) in * by lia | |- context[ComputerDivision.cmod_safe ?g ?a ?b] => rewrite (ComputerDivision.cmod_safe_nz g a b) in * by lia | H : context[ComputerDivision.cmod_safe ?g ?a ?b] |- _ => rewrite (ComputerDivision.cmod_safe_nz g a b) in * by lia end; repeat match goal with | |- context[ComputerDivision.div ?x 2] => match goal with | H0 : 2 * ComputerDivision.div x 2 <= x /\\ x <= 2 * ComputerDivision.div x 2 + 1 |- _ => fail 1 | _ => pose proof (wp_cdiv_by2 x ltac:(lia)) end | H : context[ComputerDivision.div ?x 2] |- _ => match goal with | H0 : 2 * ComputerDivision.div x 2 <= x /\\ x <= 2 * ComputerDivision.div x 2 + 1 |- _ => fail 1 | _ => pose proof (wp_cdiv_by2 x ltac:(lia)) end end; repeat match goal with | |- context[ComputerDivision.div ?a ?b] => match goal with | H0 : 0 <= ComputerDivision.div a b <= a |- _ => fail 1 | _ => pose proof (wp_cdiv_nonneg_bounds a b ltac:(lia) ltac:(lia)) end | H : context[ComputerDivision.div ?a ?b] |- _ => match goal with | H0 : 0 <= ComputerDivision.div a b <= a |- _ => fail 1 | _ => pose proof (wp_cdiv_nonneg_bounds a b ltac:(lia) ltac:(lia)) end | |- context[ComputerDivision.cmod ?a ?b] => match goal with | H0 : 0 <= ComputerDivision.cmod a b < b /\\ ComputerDivision.div a b * b + ComputerDivision.cmod a b = a |- _ => fail 1 | _ => pose proof (wp_cmod_nonneg_bounds a b ltac:(lia) ltac:(lia)) end | H : context[ComputerDivision.cmod ?a ?b] |- _ => match goal with | H0 : 0 <= ComputerDivision.cmod a b < b /\\ ComputerDivision.div a b * b + ComputerDivision.cmod a b = a |- _ => fail 1 | _ => pose proof (wp_cmod_nonneg_bounds a b ltac:(lia) ltac:(lia)) end end; repeat match goal with | H : _ /\\ _ |- _ => destruct H end; try lia; try (timeout 3 nia));",
                 ]
                 if env.used_cdiv
                 else []
             ),
             *(
                 [
-                    "      try (repeat match goal with | |- context[Z.div ?x 2] => match goal with | H0 : 2 * Z.div x 2 <= x /\\ x <= 2 * Z.div x 2 + 1 |- _ => fail 1 | _ => pose proof (wp_zdiv_by2 x ltac:(lia)) end | H : context[Z.div ?x 2] |- _ => match goal with | H0 : 2 * Z.div x 2 <= x /\\ x <= 2 * Z.div x 2 + 1 |- _ => fail 1 | _ => pose proof (wp_zdiv_by2 x ltac:(lia)) end end; repeat match goal with | |- context[Z.div ?a ?b] => match goal with | H0 : 0 <= Z.div a b <= a /\\ _ |- _ => fail 1 | _ => pose proof (wp_zdiv_nonneg_bounds a b ltac:(lia) ltac:(lia)) end | |- context[Z.modulo ?a ?b] => match goal with | H0 : 0 <= Z.div a b <= a /\\ _ |- _ => fail 1 | _ => pose proof (wp_zdiv_nonneg_bounds a b ltac:(lia) ltac:(lia)) end end; repeat match goal with | H : _ /\\ _ |- _ => destruct H end; try lia; try (timeout 3 nia));",
+                    "      try (unfold Cint.is_sint32, Cint.is_uint32, Cint.max_sint32, Cint.max_uint32 in *; repeat match goal with | |- context[EuclideanDivision.smt_ediv_safe ?f ?a ?b] => first [ rewrite (EuclideanDivision.smt_ediv_safe_pos f a b) in * by lia | (rewrite (EuclideanDivision.smt_ediv_safe_nz f a b) in * by lia; try rewrite (EuclideanDivision.smt_ediv_neg a b) in * by lia) ] | H : context[EuclideanDivision.smt_ediv_safe ?f ?a ?b] |- _ => first [ rewrite (EuclideanDivision.smt_ediv_safe_pos f a b) in * by lia | (rewrite (EuclideanDivision.smt_ediv_safe_nz f a b) in * by lia; try rewrite (EuclideanDivision.smt_ediv_neg a b) in * by lia) ] | |- context[EuclideanDivision.smt_emod_safe ?g ?a ?b] => first [ rewrite (EuclideanDivision.smt_emod_safe_pos g a b) in * by lia | (rewrite (EuclideanDivision.smt_emod_safe_nz g a b) in * by lia; try rewrite (EuclideanDivision.smt_emod_neg a b) in * by lia) ] | H : context[EuclideanDivision.smt_emod_safe ?g ?a ?b] |- _ => first [ rewrite (EuclideanDivision.smt_emod_safe_pos g a b) in * by lia | (rewrite (EuclideanDivision.smt_emod_safe_nz g a b) in * by lia; try rewrite (EuclideanDivision.smt_emod_neg a b) in * by lia) ] end; repeat match goal with | |- context[Z.div ?x 2] => match goal with | H0 : 2 * Z.div x 2 <= x /\\ x <= 2 * Z.div x 2 + 1 |- _ => fail 1 | _ => pose proof (wp_zdiv_by2 x ltac:(lia)) end | H : context[Z.div ?x 2] |- _ => match goal with | H0 : 2 * Z.div x 2 <= x /\\ x <= 2 * Z.div x 2 + 1 |- _ => fail 1 | _ => pose proof (wp_zdiv_by2 x ltac:(lia)) end end; repeat match goal with | |- context[Z.div ?a ?b] => match goal with | H0 : 0 <= Z.div a b <= a /\\ _ |- _ => fail 1 | _ => pose proof (wp_zdiv_nonneg_bounds a b ltac:(lia) ltac:(lia)) end | |- context[Z.modulo ?a ?b] => match goal with | H0 : 0 <= Z.div a b <= a /\\ _ |- _ => fail 1 | _ => pose proof (wp_zdiv_nonneg_bounds a b ltac:(lia) ltac:(lia)) end end; repeat match goal with | H : _ /\\ _ |- _ => destruct H end; try lia; try (timeout 3 nia));",
                 ]
                 if env.used_zdiv
                 else []
@@ -2542,9 +2563,38 @@ def _build_rocq_file(
         ]
     )
 
+    addr_ord_steps: list[str] = []
+    if "addr_le_bool" in env.used_uninterpreted or "addr_lt_bool" in env.used_uninterpreted:
+        addr_ord_steps.append(
+            "repeat match goal with "
+            "| Hbool : forall p q : MemAddr.addr, ?ord p q <-> ?ordb p q = true, H : context[?ordb ?p ?q = true] |- _ => "
+            "    tryif constr_eq H Hbool then fail 1 else rewrite <- Hbool in H "
+            "| Hbool : forall p q : MemAddr.addr, ?ord p q <-> ?ordb p q = true |- context[?ordb ?p ?q = true] => "
+            "    rewrite <- Hbool "
+            "| Hbool : forall p q : MemAddr.addr, ?ord p q <-> ?ordb p q = true, H : ?ordb ?p ?q = false |- _ => "
+            "    match goal with | _ : ~ ord p q |- _ => fail 1 "
+            "    | _ => assert (~ ord p q) by (intro __Hord; apply Hbool in __Hord; rewrite H in __Hord; discriminate) end "
+            "end"
+        )
+    if "addr_le" in env.used_uninterpreted or "addr_lt" in env.used_uninterpreted:
+        addr_ord_steps.append(
+            "repeat match goal with "
+            "| Hdef : forall p q : MemAddr.addr, MemAddr.base p = MemAddr.base q -> (?ord p q <-> MemAddr.offset p <= MemAddr.offset q), H : context[?ord ?p ?q] |- _ => "
+            "    tryif constr_eq H Hdef then fail 1 else rewrite (Hdef p q) in H by (unfold MemAddr.shift, MemAddr.null, MemAddr.global in *; cbn [MemAddr.base MemAddr.offset] in *; lia) "
+            "| Hdef : forall p q : MemAddr.addr, MemAddr.base p = MemAddr.base q -> (?ord p q <-> MemAddr.offset p <= MemAddr.offset q) |- context[?ord ?p ?q] => "
+            "    rewrite (Hdef p q) by (unfold MemAddr.shift, MemAddr.null, MemAddr.global in *; cbn [MemAddr.base MemAddr.offset] in *; lia) "
+            "| Hdef : forall p q : MemAddr.addr, MemAddr.base p = MemAddr.base q -> (?ord p q <-> MemAddr.offset p < MemAddr.offset q), H : context[?ord ?p ?q] |- _ => "
+            "    tryif constr_eq H Hdef then fail 1 else rewrite (Hdef p q) in H by (unfold MemAddr.shift, MemAddr.null, MemAddr.global in *; cbn [MemAddr.base MemAddr.offset] in *; lia) "
+            "| Hdef : forall p q : MemAddr.addr, MemAddr.base p = MemAddr.base q -> (?ord p q <-> MemAddr.offset p < MemAddr.offset q) |- context[?ord ?p ?q] => "
+            "    rewrite (Hdef p q) by (unfold MemAddr.shift, MemAddr.null, MemAddr.global in *; cbn [MemAddr.base MemAddr.offset] in *; lia) "
+            "end"
+        )
+    addr_ord_tac = "; ".join(addr_ord_steps) if addr_ord_steps else "idtac"
+
     mem_neq_side = (
-        "unfold MemAddr.addr_le, MemAddr.addr_lt, MemAddr.separated, MemAddr.shift, MemAddr.null, MemAddr.global in *; "
+        "unfold MemAddr.separated, MemAddr.shift, MemAddr.null, MemAddr.global in *; "
         "cbn [MemAddr.base MemAddr.offset] in *; "
+        f"{addr_ord_tac}; "
         "intro Heq; try congruence; try (symmetry in Heq; congruence); "
         "try (pose proof (f_equal MemAddr.base Heq); pose proof (f_equal MemAddr.offset Heq)); lia"
     )
@@ -2552,10 +2602,11 @@ def _build_rocq_file(
     if env.used_memory:
         tactic_steps.extend(
             [
-                "  (* Fast polynomial Map.get/Map.set and valid_rw/valid_rd/addr_le/addr_lt/shift solver *)",
+                "  (* Fast polynomial Map.get/Map.set and valid_rw/valid_rd/wp_addr_le/wp_addr_lt/shift solver *)",
                 "  try solve [",
-                "       unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.valid_obj, MemAddr.invalid, MemAddr.included, MemAddr.separated, MemAddr.addr_le, MemAddr.addr_lt, MemAddr.shift, MemAddr.null, MemAddr.global, Memory.eqmem in *;",
+                "       unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.valid_obj, MemAddr.invalid, MemAddr.included, MemAddr.separated, MemAddr.shift, MemAddr.null, MemAddr.global, Memory.eqmem in *;",
                 "       cbn [MemAddr.base MemAddr.offset] in *;",
+                f"       {addr_ord_tac};",
                 "       repeat match goal with",
                 "       | H : (?n > 0) -> _ |- _ => specialize (H ltac:(lia))",
                 "       | H : _ /\\ _ |- _ => destruct H",
@@ -2572,8 +2623,9 @@ def _build_rocq_file(
                 "       first [ congruence | lia ] ];",
                 "  (* Handle mkaddr equality/disequality, single bounded aliasing split, and chunk predicates *)",
                 "  try solve [",
-                "       unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.included, MemAddr.separated, MemAddr.addr_le, MemAddr.addr_lt, MemAddr.shift, MemAddr.null, MemAddr.global in *;",
+                "       unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.included, MemAddr.separated, MemAddr.shift, MemAddr.null, MemAddr.global in *;",
                 "       cbn [MemAddr.base MemAddr.offset] in *;",
+                f"       {addr_ord_tac};",
                 "       repeat match goal with",
                 "       | H : (?n > 0) -> _ |- _ => specialize (H ltac:(lia))",
                 "       | H : _ /\\ _ |- _ => destruct H",
@@ -2617,7 +2669,8 @@ def _build_rocq_file(
     if env.used_cdiv:
         tactic_steps.extend(
             [
-                "  try (repeat match goal with",
+                "  try (unfold Cint.is_sint32, Cint.is_uint32, Cint.max_sint32, Cint.max_uint32 in *;",
+                "       repeat match goal with",
                 "       | H : context[Map.get (Map.set _ _ _) _] |- _ =>",
                 "           first [ rewrite Map.get_set_same in H",
                 "                 | rewrite Map.get_set_other in H by (intro Heq; try congruence; try (symmetry in Heq; congruence); injection Heq; intros; lia) ]",
@@ -2626,40 +2679,45 @@ def _build_rocq_file(
                 "                 | rewrite Map.get_set_other by (intro Heq; try congruence; try (symmetry in Heq; congruence); injection Heq; intros; lia) ]",
                 "       end;",
                 "       repeat match goal with",
-                "       | |- context[Cdiv.div ?x 2] =>",
+                "       | |- context[ComputerDivision.cdiv_safe ?f ?a ?b] => rewrite (ComputerDivision.cdiv_safe_nz f a b) in * by lia",
+                "       | H : context[ComputerDivision.cdiv_safe ?f ?a ?b] |- _ => rewrite (ComputerDivision.cdiv_safe_nz f a b) in * by lia",
+                "       | |- context[ComputerDivision.cmod_safe ?g ?a ?b] => rewrite (ComputerDivision.cmod_safe_nz g a b) in * by lia",
+                "       | H : context[ComputerDivision.cmod_safe ?g ?a ?b] |- _ => rewrite (ComputerDivision.cmod_safe_nz g a b) in * by lia",
+                "       end;",
+                "       repeat match goal with",
+                "       | |- context[ComputerDivision.div ?x 2] =>",
                 "           match goal with",
-                "           | H0 : 2 * Cdiv.div x 2 <= x /\\ x <= 2 * Cdiv.div x 2 + 1 |- _ => fail 1",
+                "           | H0 : 2 * ComputerDivision.div x 2 <= x /\\ x <= 2 * ComputerDivision.div x 2 + 1 |- _ => fail 1",
                 "           | _ => pose proof (wp_cdiv_by2 x ltac:(lia))",
                 "           end",
-                "       | H : context[Cdiv.div ?x 2] |- _ =>",
+                "       | H : context[ComputerDivision.div ?x 2] |- _ =>",
                 "           match goal with",
-                "           | H0 : 2 * Cdiv.div x 2 <= x /\\ x <= 2 * Cdiv.div x 2 + 1 |- _ => fail 1",
+                "           | H0 : 2 * ComputerDivision.div x 2 <= x /\\ x <= 2 * ComputerDivision.div x 2 + 1 |- _ => fail 1",
                 "           | _ => pose proof (wp_cdiv_by2 x ltac:(lia))",
                 "           end",
                 "       end;",
                 "       repeat match goal with",
-                "       | |- context[Cdiv.div ?a ?b] =>",
+                "       | |- context[ComputerDivision.div ?a ?b] =>",
                 "           match goal with",
-                "           | H0 : 0 <= Cdiv.div a b <= a |- _ => fail 1",
+                "           | H0 : 0 <= ComputerDivision.div a b <= a |- _ => fail 1",
                 "           | _ => pose proof (wp_cdiv_nonneg_bounds a b ltac:(lia) ltac:(lia))",
                 "           end",
-                "       | H : context[Cdiv.div ?a ?b] |- _ =>",
+                "       | H : context[ComputerDivision.div ?a ?b] |- _ =>",
                 "           match goal with",
-                "           | H0 : 0 <= Cdiv.div a b <= a |- _ => fail 1",
+                "           | H0 : 0 <= ComputerDivision.div a b <= a |- _ => fail 1",
                 "           | _ => pose proof (wp_cdiv_nonneg_bounds a b ltac:(lia) ltac:(lia))",
                 "           end",
-                "       | |- context[Cdiv.cmod ?a ?b] =>",
+                "       | |- context[ComputerDivision.cmod ?a ?b] =>",
                 "           match goal with",
-                "           | H0 : 0 <= Cdiv.cmod a b < b /\\ Cdiv.div a b * b + Cdiv.cmod a b = a |- _ => fail 1",
+                "           | H0 : 0 <= ComputerDivision.cmod a b < b /\\ ComputerDivision.div a b * b + ComputerDivision.cmod a b = a |- _ => fail 1",
                 "           | _ => pose proof (wp_cmod_nonneg_bounds a b ltac:(lia) ltac:(lia))",
                 "           end",
-                "       | H : context[Cdiv.cmod ?a ?b] |- _ =>",
+                "       | H : context[ComputerDivision.cmod ?a ?b] |- _ =>",
                 "           match goal with",
-                "           | H0 : 0 <= Cdiv.cmod a b < b /\\ Cdiv.div a b * b + Cdiv.cmod a b = a |- _ => fail 1",
+                "           | H0 : 0 <= ComputerDivision.cmod a b < b /\\ ComputerDivision.div a b * b + ComputerDivision.cmod a b = a |- _ => fail 1",
                 "           | _ => pose proof (wp_cmod_nonneg_bounds a b ltac:(lia) ltac:(lia))",
                 "           end",
                 "       end;",
-                "       unfold Cint.is_sint32, Cint.is_uint32, Cint.max_sint32, Cint.max_uint32 in *;",
                 "       repeat match goal with | H : _ /\\ _ |- _ => destruct H end;",
                 "       try lia; try (timeout 3 nia));",
             ]
@@ -2668,7 +2726,22 @@ def _build_rocq_file(
     if env.used_zdiv:
         tactic_steps.extend(
             [
-                "  try (repeat match goal with",
+                "  try (unfold Cint.is_sint32, Cint.is_uint32, Cint.max_sint32, Cint.max_uint32 in *;",
+                "       repeat match goal with",
+                "       | |- context[EuclideanDivision.smt_ediv_safe ?f ?a ?b] =>",
+                "           first [ rewrite (EuclideanDivision.smt_ediv_safe_pos f a b) in * by lia",
+                "                 | (rewrite (EuclideanDivision.smt_ediv_safe_nz f a b) in * by lia; try rewrite (EuclideanDivision.smt_ediv_neg a b) in * by lia) ]",
+                "       | H : context[EuclideanDivision.smt_ediv_safe ?f ?a ?b] |- _ =>",
+                "           first [ rewrite (EuclideanDivision.smt_ediv_safe_pos f a b) in * by lia",
+                "                 | (rewrite (EuclideanDivision.smt_ediv_safe_nz f a b) in * by lia; try rewrite (EuclideanDivision.smt_ediv_neg a b) in * by lia) ]",
+                "       | |- context[EuclideanDivision.smt_emod_safe ?g ?a ?b] =>",
+                "           first [ rewrite (EuclideanDivision.smt_emod_safe_pos g a b) in * by lia",
+                "                 | (rewrite (EuclideanDivision.smt_emod_safe_nz g a b) in * by lia; try rewrite (EuclideanDivision.smt_emod_neg a b) in * by lia) ]",
+                "       | H : context[EuclideanDivision.smt_emod_safe ?g ?a ?b] |- _ =>",
+                "           first [ rewrite (EuclideanDivision.smt_emod_safe_pos g a b) in * by lia",
+                "                 | (rewrite (EuclideanDivision.smt_emod_safe_nz g a b) in * by lia; try rewrite (EuclideanDivision.smt_emod_neg a b) in * by lia) ]",
+                "       end;",
+                "       repeat match goal with",
                 "       | |- context[Z.div ?x 2] =>",
                 "           match goal with",
                 "           | H0 : 2 * Z.div x 2 <= x /\\ x <= 2 * Z.div x 2 + 1 |- _ => fail 1",
@@ -2794,7 +2867,8 @@ def _build_rocq_file(
         [
             "  (* Quantified array / loop invariant solver *)",
             "  try (",
-            "       unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.valid_obj, MemAddr.invalid, MemAddr.included, MemAddr.separated, MemAddr.addr_le, MemAddr.addr_lt in *;",
+            "       unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.valid_obj, MemAddr.invalid, MemAddr.included, MemAddr.separated in *;",
+            f"       {addr_ord_tac};",
             "       (* Step 1: Discharge biconditional goals (e.g., memcmp diff = 0 <-> forall k, ...) *)",
             "       try (match goal with",
             "            | |- (forall _ : Z, _) <-> (?v = 0%Z) =>",
@@ -2986,10 +3060,11 @@ def _build_rocq_file(
             "                    end ]",
             "                ]",
             "            end);",
-            "       unfold MemAddr.addr_le, MemAddr.addr_lt, MemAddr.separated, MemAddr.included, MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.shift, MemAddr.null, MemAddr.global in *;",
+            "       unfold MemAddr.separated, MemAddr.included, MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.shift, MemAddr.null, MemAddr.global in *;",
             "       cbn [MemAddr.base MemAddr.offset] in *;",
+            f"       {addr_ord_tac};",
             "       try congruence; try lia);",
-            "  (* Bounded boolean reflection fallback for ite/Z.ltb/Z.leb/addr_le_bool/to_bool *)",
+            "  (* Bounded boolean reflection fallback for ite/Z.ltb/Z.leb/wp_addr_le_bool/to_bool *)",
             "  try (unfold implb, Cint.to_bool in *;",
             "       do 4 (try match goal with",
             "             | |- context[if ?c then _ else _] => destruct c eqn:?",
@@ -2998,11 +3073,9 @@ def _build_rocq_file(
             "       rewrite ?Z.ltb_lt, ?Z.ltb_ge, ?Z.leb_le, ?Z.leb_gt, ?Z.eqb_eq, ?Z.eqb_neq, ?andb_true_iff, ?andb_false_iff, ?orb_true_iff, ?orb_false_iff, ?negb_true_iff, ?negb_false_iff, ?Bool.eqb_true_iff in *;",
             *(
                 [
-                    "       repeat rewrite <- MemAddr.addr_le_bool_def in *;",
-                    "       repeat rewrite <- MemAddr.addr_lt_bool_def in *;",
                     "       repeat rewrite MemAddr.addr_eqb_spec in *;",
-                    "       unfold MemAddr.addr_le, MemAddr.addr_lt in *;",
                     "       cbn [MemAddr.base MemAddr.offset] in *;",
+                    f"       {addr_ord_tac};",
                 ]
                 if env.used_memory
                 else []

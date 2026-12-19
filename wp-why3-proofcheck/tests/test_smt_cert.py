@@ -324,11 +324,22 @@ def test_vc_to_rocq_priority1_builtins_and_prop_let() -> None:
     assert "Cint.is_bool" in src
     assert "Cint.to_bool" in src
     assert "MemAddr.mkaddr" in src
-    assert "MemAddr.int_of_addr" in src
-    assert "MemAddr.addr_of_int" in src
-    assert "MemAddr.statically_allocated" in src
-    assert "MemAddr.addr_le_bool" in src
-    assert "MemAddr.addr_lt_bool" in src
+    assert "wp_int_of_addr" in src
+    assert "wp_addr_of_int" in src
+    assert "wp_statically_allocated wp_static_malloc" in src
+    assert "wp_addr_le " in src
+    assert "wp_addr_lt_bool " in src
+    assert "H_wp_addr_le_def" in src
+    assert "H_wp_addr_lt_def" in src
+    assert "H_wp_addr_lt_bool_def" in src
+    assert "H_wp_addr_of_null" in src
+    assert "H_wp_addr_of_int_bijection" in src
+    # Concrete consistency-model witnesses must NEVER leak into Tier-1 Rocq VCs
+    assert "MemAddr.int_of_addr" not in src
+    assert "MemAddr.addr_of_int" not in src
+    assert "MemAddr.statically_allocated" not in src
+    assert "MemAddr.addr_le" not in src
+    assert "MemAddr.addr_lt" not in src
     assert "Z.min" in src and "Z.max" in src
     assert "Rmin" in src and "Rmax" in src
     assert "implb" in src
@@ -395,7 +406,71 @@ def test_vc_to_rocq_float_sort_checks_and_trial_isolation() -> None:
     assert audit_rocq_source_hygiene(res_noleak.rocq_source) == []
 
 
-def test_vc_to_rocq_user_acsl_preamble_class1_class2_class3_and_q_rejection() -> None:
+def test_vc_to_rocq_abstract_memaddr_symbols_do_not_leak_concrete_witnesses() -> None:
+    cross_base_lt = """
+(set-logic ALL)
+;; Goal "wp"
+(assert (not (addr_lt (mk_addr 1 0) (mk_addr 2 0))))
+(check-sat)
+"""
+    res_lt = translate_smt2_vc_to_rocq(cross_base_lt, "neg_cross_base_addr_lt")
+    assert res_lt.ok is True, res_lt.error
+    assert "addr_lt" in res_lt.uninterpreted_params
+    assert "(wp_addr_lt : MemAddr.addr -> MemAddr.addr -> Prop)" in res_lt.rocq_source
+    assert "H_wp_addr_lt_def" in res_lt.rocq_source
+    assert "MemAddr.addr_lt" not in res_lt.rocq_source
+    assert audit_rocq_source_hygiene(res_lt.rocq_source) == []
+
+    unguarded_static = """
+(set-logic ALL)
+;; Goal "wp"
+(assert (not (statically_allocated 1)))
+(check-sat)
+"""
+    res_st = translate_smt2_vc_to_rocq(unguarded_static, "neg_unguarded_statically_allocated")
+    assert res_st.ok is True, res_st.error
+    assert "static_malloc" in res_st.uninterpreted_params
+    assert "(wp_static_malloc : Z -> Z)" in res_st.rocq_source
+    assert "MemAddr.statically_allocated" not in res_st.rocq_source
+    assert audit_rocq_source_hygiene(res_st.rocq_source) == []
+
+
+def test_vc_to_rocq_euclidean_div_mod_and_div_by_zero_oracles() -> None:
+    smt2 = """
+(set-logic ALL)
+;; Goal "wp"
+(assert
+  (not
+    (forall ((x Int))
+      (and
+        (= (div 7 (- 3)) (- 2))
+        (= (mod 7 (- 3)) 1)
+        (= (div x 0) 0)
+        (= (cdiv x 0) 0)
+        (= (cmod x 0) 0)))))
+(check-sat)
+"""
+    res = translate_smt2_vc_to_rocq(smt2, "unit_euclidean_div_zero")
+    assert res.ok is True, res.error
+    for oracle in ("div0", "mod0", "cdiv0", "cmod0"):
+        assert oracle in res.uninterpreted_params
+    src = res.rocq_source
+    assert "(wp_div0 : Z -> Z)" in src
+    assert "(wp_mod0 : Z -> Z)" in src
+    assert "(wp_cdiv0 : Z -> Z)" in src
+    assert "(wp_cmod0 : Z -> Z)" in src
+    assert "EuclideanDivision.smt_ediv_safe wp_div0" in src
+    assert "EuclideanDivision.smt_emod_safe wp_mod0" in src
+    assert "ComputerDivision.cdiv_safe wp_cdiv0" in src
+    assert "ComputerDivision.cmod_safe wp_cmod0" in src
+    target_section = src.split("Definition __wp_target_before : Prop :=", 1)[1].split("Lemma ", 1)[0]
+    assert "Z.div " not in target_section
+    assert "Z.modulo " not in target_section
+    assert "Cdiv.div " not in target_section
+    assert audit_rocq_source_hygiene(src) == []
+
+
+def test_vc_to_rocq_user_acsl_preamble_class1_class2_and_class3_q_rejection() -> None:
     smt2 = """
 (set-logic ALL)
 (declare-sort ty 0)
@@ -412,12 +487,6 @@ def test_vc_to_rocq_user_acsl_preamble_class1_class2_class3_and_q_rejection() ->
 (assert (forall ((m (Array addr Int)) (s addr))
   (= (P_valid_str m s)
      (exists ((k Int)) (and (<= 0 k) (= (select m (shift s k)) 0))))))
-;; "L_strlen"
-(declare-fun L_strlen ((Array addr Int) addr) Int)
-;; "L_strlen_def"
-(assert (forall ((m (Array addr Int)) (s addr))
-  (= (L_strlen m s)
-     (ite (= (select m s) 0) 0 (+ 1 (L_strlen m (shift s 1)))))))
 ;; "Q_evil_axiom"
 (assert false)
 ;; Goal "wp"
@@ -425,26 +494,22 @@ def test_vc_to_rocq_user_acsl_preamble_class1_class2_class3_and_q_rejection() ->
   (not
     (forall ((m (Array addr Int)) (s addr) (x Int) (y Int))
       (=>
-        (and (P_valid_str m s) (<= 0 (L_strlen m s)))
+        (P_valid_str m s)
         (= (L_cmp x y) (L_cmp x y))))))
 (check-sat)
 """
     res = translate_smt2_vc_to_rocq(smt2, "unit_acsl_preamble")
     assert res.ok is True, res.error
     assert res.user_definitions_inlined == ("L_cmp", "P_valid_str")
-    assert res.user_recursive_defs_assumed == ("L_strlen",)
+    assert res.user_recursive_defs_assumed == ()
     src = res.rocq_source
     # Class 1 & Class 2 emitted as conservative Definitions strictly BEFORE __wp_target_before
     assert "Definition wp_L_cmp " in src
     assert "Definition wp_P_valid_str " in src
     assert src.index("Definition wp_L_cmp ") < src.index("Definition __wp_target_before")
     assert src.index("Definition wp_P_valid_str ") < src.index("Definition __wp_target_before")
-    # Class 3 universally quantified and passed as explicit implication hypothesis
-    assert "(wp_L_strlen : (Map.map MemAddr.addr Z) -> MemAddr.addr -> Z)" in src
-    assert "(H_L_strlen_def : (forall" in src
-    # Tactic script includes bounded unfold for Class 1/2 and dynamic bounded rewrite for Class 3
+    # Tactic script includes bounded unfold for Class 1/2
     assert "unfold wp_L_cmp, wp_P_valid_str in *" in src
-    assert "rewrite Hdef" in src
     # CRITICAL: Q_evil_axiom `(assert false)` MUST NEVER appear in full_stmt
     target_section = src.split("Definition __wp_target_before : Prop :=", 1)[1].split("Theorem ", 1)[0]
     assert "False" not in target_section
@@ -452,33 +517,44 @@ def test_vc_to_rocq_user_acsl_preamble_class1_class2_class3_and_q_rejection() ->
     assert audit_rocq_source_hygiene(src) == []
 
 
-def test_vc_to_rocq_inlined_def_referencing_uninterp_and_recursive() -> None:
-    smt2 = """
+def test_vc_to_rocq_inlined_def_referencing_uninterp_and_rejects_class3_recursive() -> None:
+    smt2_ok = """
 (set-logic ALL)
-;; "L_rec"
-(declare-fun L_rec (Int) Int)
-;; "L_rec__def"
-(assert (forall ((n Int))
-  (= (L_rec n) (ite (<= n 0) 0 (+ 1 (L_rec (- n 1)))))))
 ;; "P_wrap"
 (define-fun P_wrap ((m (Array Int Int)) (n Int)) Bool
-  (and (linked m) (<= 0 (L_rec n))))
+  (and (linked m) (<= 0 n)))
 ;; Goal "wp"
 (assert
   (not
     (forall ((m (Array Int Int)) (n Int))
-      (=> (P_wrap m n) (<= 0 (L_rec n))))))
+      (=> (P_wrap m n) (<= 0 n)))))
 (check-sat)
 """
-    res = translate_smt2_vc_to_rocq(smt2, "unit_inlined_uses_rec_and_linked")
-    assert res.ok is True, res.error
-    assert res.user_definitions_inlined == ("P_wrap",)
-    assert res.user_recursive_defs_assumed == ("L_rec",)
-    assert res.uninterpreted_params == ("linked",)
-    src = res.rocq_source
-    assert "Definition wp_P_wrap (wp_linked : MemAddr.malloc -> Prop) (wp_L_rec : Z -> Z)" in src
-    assert "(wp_P_wrap wp_linked wp_L_rec m n)" in src
-    assert audit_rocq_source_hygiene(src) == []
+    res_ok = translate_smt2_vc_to_rocq(smt2_ok, "unit_inlined_uses_linked")
+    assert res_ok.ok is True, res_ok.error
+    assert res_ok.user_definitions_inlined == ("P_wrap",)
+    assert res_ok.user_recursive_defs_assumed == ()
+    assert res_ok.uninterpreted_params == ("linked",)
+    assert "Definition wp_P_wrap (wp_linked : MemAddr.malloc -> Prop)" in res_ok.rocq_source
+    assert "(wp_P_wrap wp_linked m n)" in res_ok.rocq_source
+    assert audit_rocq_source_hygiene(res_ok.rocq_source) == []
+
+    # Inconsistent recursive Class-3 definition f(x) = f(x) + 1 MUST fail closed with TranslationError
+    smt2_inconsistent_rec = """
+(set-logic ALL)
+;; "L_f"
+(declare-fun L_f (Int) Int)
+;; "L_f_def"
+(assert (forall ((x Int)) (= (L_f x) (+ (L_f x) 1))))
+;; Goal "wp"
+(assert
+  (not
+    (forall ((x Int)) (= (L_f x) 0))))
+(check-sat)
+"""
+    res_rec = translate_smt2_vc_to_rocq(smt2_inconsistent_rec, "neg_inconsistent_class3_rec")
+    assert res_rec.ok is False
+    assert "Class-3" in res_rec.error or "recursive" in res_rec.error
 
 
 def test_vc_to_rocq_soundness_rejects_forged_def_and_missing_def() -> None:
@@ -579,6 +655,51 @@ def test_cvc5_alf_checker_accepts_valid_and_rejects_tampered() -> None:
     # Tamper 5: Non-unsat verdict
     r_sat = check_cvc5_alf_proof("sat\n", _SAMPLE_SMT2)
     assert r_sat.ok is False
+
+    # Tamper 6: Injected (include "/tmp/evil.eo") and other forbidden CPC commands fail closed
+    for cmd_line in (
+        '(include "/tmp/evil.eo")',
+        '(reference "evil.smt2")',
+        "(declare-rule cheat () :conclusion false)",
+        "(program cheat () :signature () Bool)",
+        "(define-fun x () Int 0)",
+    ):
+        injected = valid_alf.replace("(declare-fun x () Int)", f"(declare-fun x () Int)\n{cmd_line}")
+        r_inj = check_cvc5_alf_proof(injected, _SAMPLE_SMT2)
+        assert r_inj.ok is False, f"Expected fail-closed rejection for {cmd_line}"
+        assert any("forbidden_cpc_command" in e for e in r_inj.errors)
+
+    # Tamper 7: Parameterized (define f ((x Int)) 0) or shadowing (define x () 0) fail closed
+    smt2_with_f = _SAMPLE_SMT2.replace("(declare-fun x () Int)", "(declare-fun x () Int)\n(declare-fun f (Int) Int)")
+    param_def = valid_alf.replace("(declare-fun x () Int)", "(declare-fun x () Int)\n(define f ((a Int)) 0)")
+    r_pdef = check_cvc5_alf_proof(param_def, smt2_with_f)
+    assert r_pdef.ok is False
+    assert any("forbidden_parameterized_define" in e for e in r_pdef.errors)
+
+    shadow_def = valid_alf.replace("(declare-fun x () Int)", "(define x () 0)")
+    r_sdef = check_cvc5_alf_proof(shadow_def, _SAMPLE_SMT2)
+    assert r_sdef.ok is False
+    assert any("define_shadows_smt2_symbol" in e for e in r_sdef.errors)
+
+    sort_mismatch = valid_alf.replace("(declare-fun x () Int)", "(declare-const x Bool)")
+    r_sm = check_cvc5_alf_proof(sort_mismatch, _SAMPLE_SMT2)
+    assert r_sm.ok is False
+    assert any("declare_sort_mismatch" in e for e in r_sm.errors)
+
+    # Exact 0-ary define-fun re-emission (e.g., CVC5 CPC `(define null () ...)`) is allowed,
+    # while tampering its body fails closed.
+    smt2_with_c0 = _SAMPLE_SMT2.replace("(declare-fun x () Int)", "(declare-fun x () Int)\n(define-fun c0 () Int 0)")
+    exact_c0 = valid_alf.replace("(declare-fun x () Int)", "(declare-fun x () Int)\n(define c0 () 0)")
+    assert check_cvc5_alf_proof(exact_c0, smt2_with_c0).ok is True
+    tampered_c0 = valid_alf.replace("(declare-fun x () Int)", "(declare-fun x () Int)\n(define c0 () 1)")
+    r_tc0 = check_cvc5_alf_proof(tampered_c0, smt2_with_c0)
+    assert r_tc0.ok is False
+    assert any("define_shadows_smt2_symbol:c0" in e for e in r_tc0.errors)
+
+    # Comment mentioning "unsat" before actual unsat verdict line is handled cleanly
+    commented_valid = "; previous solver said unsat\n" + valid_alf
+    r_cmt = check_cvc5_alf_proof(commented_valid, _SAMPLE_SMT2)
+    assert r_cmt.ok is True, r_cmt.errors
 
 
 def test_z3_proof_checker_accepts_valid_and_rejects_tampered() -> None:

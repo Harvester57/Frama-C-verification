@@ -1,7 +1,7 @@
 """Independent fail-closed proof certificate checkers for CVC5 ALF/CPC and Z3.
 
 Validates SMT solver refutation certificates emitted on Frama-C WP ``.smt2`` VCs:
-1. **CVC5 1.1.2 ALF/CPC checker** (``--produce-proofs --dump-proofs --proof-format-mode=alf --check-proofs``):
+1. **CVC5 1.5.0 CPC + Ethos 0.3.0 / legacy ALF checker** (``--produce-proofs --dump-proofs --proof-format-mode=cpc --proof-granularity=dsl-rewrite --check-proofs``):
    - Verifies strict ``unsat`` verdict and rejects any ``(error ...)`` diagnostic.
    - Expands ``(define @tN () ...)`` abbreviations and validates scope discipline
      (``assume-push`` / ``step-pop`` balanced, zero unclosed scopes at conclusion).
@@ -270,6 +270,28 @@ def find_cvc5_cpc_bin(cvc5_bin: str | Path | None = None) -> Path | None:
     return None
 
 
+_FORBIDDEN_CPC_COMMANDS: frozenset[str] = frozenset(
+    {
+        "include",
+        "reference",
+        "declare-rule",
+        "program",
+        "define-fun",
+    }
+)
+
+
+def _strip_leading_unsat_verdict(proof_text: str) -> tuple[str | None, str]:
+    """Return ``(first_non_comment_line, trailing_body)`` skipping leading blanks and ``;`` comments."""
+    lines = proof_text.splitlines(keepends=True)
+    for idx, ln in enumerate(lines):
+        s = ln.strip()
+        if not s or s.startswith(";"):
+            continue
+        return s, "".join(lines[idx + 1 :])
+    return None, ""
+
+
 def _strip_cvc5_cpc_wrapper(proof_text: str) -> tuple[str | None, str | None]:
     """Strip leading ``unsat`` line and optional outer ``( ... )`` wrapper from CVC5 CPC output."""
     lines = proof_text.splitlines()
@@ -329,14 +351,31 @@ def run_ethos_check(
             errors=(strip_err or "empty_proof_body",),
         )
 
+    try:
+        body_cmds = parse_sexprs(body)
+    except SExprError as exc:
+        return EthosCheckResult(
+            checked=True,
+            passed=False,
+            rejected=True,
+            verdict="error",
+            errors=(f"sexpr_parse_error:{exc}",),
+        )
+
+    for cmd in body_cmds:
+        if isinstance(cmd, SExprList) and len(cmd) > 0 and isinstance(cmd[0], SExprAtom):
+            if cmd[0].value in _FORBIDDEN_CPC_COMMANDS:
+                return EthosCheckResult(
+                    checked=True,
+                    passed=False,
+                    rejected=True,
+                    verdict="error",
+                    errors=(f"forbidden_cpc_command:{cmd[0].value}",),
+                )
+
     cpc_main = (cd / "Cpc.eo").as_posix()
     cpc_expert = (cd / "expert" / "CpcExpert.eo").as_posix()
-    header_lines: list[str] = []
-    if "Cpc.eo" not in body:
-        header_lines.append(f'(include "{cpc_main}")')
-    if "CpcExpert.eo" not in body:
-        header_lines.append(f'(include "{cpc_expert}")')
-    eo_input = ("\n".join(header_lines) + "\n" + body + "\n") if header_lines else (body + "\n")
+    eo_input = f'(include "{cpc_main}")\n(include "{cpc_expert}")\n{body}\n'
 
     with tempfile.TemporaryDirectory(prefix="ethos_chk_") as tmp_dir:
         # Ethos forbids *.eo for proof files (reserved for signatures); use *.cpc.
@@ -840,8 +879,75 @@ def extract_smt2_assertions(smt2_text: str) -> tuple[set[str], dict[str, tuple[t
     return signatures, fun_defs
 
 
+def _canonical_sort_str(sort_expr: SExpr, defs: dict[str, SExpr] | None = None) -> str:
+    """Return a canonicalized, alias-normalized string for an SMT-LIB2 / CPC sort expression."""
+    return _normalize_sort_aliases(format_sexpr(_canonicalize_formula(sort_expr, defs=defs)))
+
+
+def _extract_smt2_declared_symbols(smt2_text: str) -> tuple[dict[str, str], set[str]]:
+    """Extract ``(value_symbol_sorts, other_symbol_names)`` declared or defined in ``smt2_text``."""
+    exprs = parse_sexprs(smt2_text)
+    sort_defs: dict[str, SExpr] = {}
+    val_syms: dict[str, str] = {}
+    other_syms: set[str] = set()
+
+    for cmd in exprs:
+        if not isinstance(cmd, SExprList) or len(cmd) == 0 or not isinstance(cmd[0], SExprAtom):
+            continue
+        head = cmd[0].value
+        if (
+            head == "define-sort"
+            and len(cmd) == 4
+            and isinstance(cmd[1], SExprAtom)
+            and isinstance(cmd[2], SExprList)
+            and len(cmd[2]) == 0
+        ):
+            sort_defs[cmd[1].value] = cmd[3]
+            other_syms.add(cmd[1].value)
+        elif head in ("declare-sort", "declare-type") and len(cmd) >= 2 and isinstance(cmd[1], SExprAtom):
+            other_syms.add(cmd[1].value)
+        elif head == "declare-const" and len(cmd) == 3 and isinstance(cmd[1], SExprAtom):
+            val_syms[cmd[1].value] = _canonical_sort_str(cmd[2], defs=sort_defs)
+        elif (
+            head == "declare-fun" and len(cmd) == 4 and isinstance(cmd[1], SExprAtom) and isinstance(cmd[2], SExprList)
+        ):
+            if len(cmd[2]) == 0:
+                val_syms[cmd[1].value] = _canonical_sort_str(cmd[3], defs=sort_defs)
+            else:
+                arg_s = [_canonical_sort_str(a, defs=sort_defs) for a in cmd[2].items]
+                ret_s = _canonical_sort_str(cmd[3], defs=sort_defs)
+                val_syms[cmd[1].value] = f"(-> {' '.join(arg_s)} {ret_s})"
+        elif head == "define-fun" and len(cmd) == 5 and isinstance(cmd[1], SExprAtom) and isinstance(cmd[2], SExprList):
+            if len(cmd[2]) == 0:
+                val_syms[cmd[1].value] = _canonical_sort_str(cmd[3], defs=sort_defs)
+            else:
+                arg_s = [
+                    _canonical_sort_str(p[1], defs=sort_defs)
+                    for p in cmd[2].items
+                    if isinstance(p, SExprList) and len(p) == 2
+                ]
+                ret_s = _canonical_sort_str(cmd[3], defs=sort_defs)
+                val_syms[cmd[1].value] = f"(-> {' '.join(arg_s)} {ret_s})"
+        elif head == "declare-datatypes" and len(cmd) == 3:
+            if isinstance(cmd[1], SExprList):
+                for dt_decl in cmd[1].items:
+                    if isinstance(dt_decl, SExprList) and len(dt_decl) >= 1 and isinstance(dt_decl[0], SExprAtom):
+                        other_syms.add(dt_decl[0].value)
+            if isinstance(cmd[2], SExprList):
+                for ctor_list in cmd[2].items:
+                    if isinstance(ctor_list, SExprList):
+                        for ctor in ctor_list.items:
+                            if isinstance(ctor, SExprList) and len(ctor) >= 1 and isinstance(ctor[0], SExprAtom):
+                                other_syms.add(ctor[0].value)
+                                for sel in ctor.items[1:]:
+                                    if isinstance(sel, SExprList) and len(sel) == 2 and isinstance(sel[0], SExprAtom):
+                                        other_syms.add(sel[0].value)
+
+    return val_syms, other_syms
+
+
 # ---------------------------------------------------------------------------
-# CVC5 1.1.2 ALF/CPC Proof Certificate Checker
+# CVC5 1.5.0 CPC + Ethos 0.3.0 / Legacy ALF Proof Certificate Checker
 # ---------------------------------------------------------------------------
 
 
@@ -931,8 +1037,8 @@ def check_cvc5_alf_proof(
     smt2_sha = hashlib.sha256(smt2_text.encode("utf-8")).hexdigest()
     errors: list[str] = []
 
-    non_empty_lines = [ln.strip() for ln in proof_text.splitlines() if ln.strip() and not ln.strip().startswith(";")]
-    if not non_empty_lines:
+    verdict, body_text = _strip_leading_unsat_verdict(proof_text)
+    if verdict is None:
         return SmtProofCheckResult(
             ok=False,
             solver="cvc5",
@@ -946,7 +1052,6 @@ def check_cvc5_alf_proof(
             errors=("empty_proof_output",),
         )
 
-    verdict = non_empty_lines[0]
     if verdict != "unsat":
         return SmtProofCheckResult(
             ok=False,
@@ -961,12 +1066,9 @@ def check_cvc5_alf_proof(
             errors=(f"non_unsat_verdict:{verdict}",),
         )
 
-    # Strip the leading verdict line before S-expression parsing
-    first_idx = proof_text.find("unsat")
-    body_text = proof_text[first_idx + len("unsat") :]
-
     try:
         smt2_sigs, smt2_fun_defs = extract_smt2_assertions(smt2_text)
+        smt2_val_syms, smt2_other_syms = _extract_smt2_declared_symbols(smt2_text)
         commands = parse_sexprs(body_text)
     except SExprError as exc:
         return SmtProofCheckResult(
@@ -992,6 +1094,8 @@ def check_cvc5_alf_proof(
 
     trust_comments = _extract_cvc5_trust_comments(proof_text)
     defs: dict[str, SExpr] = {}
+    cpc_declared_syms: set[str] = set()
+    smt2_all_syms: set[str] = set(smt2_val_syms) | smt2_other_syms
     # Natural-deduction open assumption dependency map: id -> frozenset of pushed formula sigs
     open_deps: dict[str, frozenset[str]] = {}
     # Track IDs defined as top-level `assume` (never allowed to be duplicated)
@@ -1025,30 +1129,92 @@ def check_cvc5_alf_proof(
             errors.append(f"solver_error_in_certificate:{format_sexpr(cmd)}")
             continue
 
+        if head in _FORBIDDEN_CPC_COMMANDS:
+            errors.append(f"forbidden_cpc_command:{head}")
+            continue
+
+        if head in ("declare-const", "declare-fun"):
+            if head == "declare-const":
+                if len(cmd) != 3 or not isinstance(cmd[1], SExprAtom):
+                    errors.append(f"malformed_declare_const:{format_sexpr(cmd)[:100]}")
+                    continue
+                sym_name = cmd[1].value
+                decl_sort = _canonical_sort_str(cmd[2], defs=defs)
+            else:
+                if len(cmd) != 4 or not isinstance(cmd[1], SExprAtom) or not isinstance(cmd[2], SExprList):
+                    errors.append(f"malformed_declare_fun:{format_sexpr(cmd)[:100]}")
+                    continue
+                sym_name = cmd[1].value
+                if len(cmd[2]) == 0:
+                    decl_sort = _canonical_sort_str(cmd[3], defs=defs)
+                else:
+                    arg_s = [_canonical_sort_str(a, defs=defs) for a in cmd[2].items]
+                    ret_s = _canonical_sort_str(cmd[3], defs=defs)
+                    decl_sort = f"(-> {' '.join(arg_s)} {ret_s})"
+
+            if sym_name in defs or sym_name in cpc_declared_syms:
+                errors.append(f"duplicate_or_shadowing_declare:{sym_name}")
+                continue
+            if sym_name in smt2_val_syms:
+                if decl_sort != smt2_val_syms[sym_name]:
+                    errors.append(f"declare_sort_mismatch:{sym_name}")
+                    continue
+            elif sym_name in smt2_other_syms:
+                errors.append(f"declare_shadows_smt2_symbol:{sym_name}")
+                continue
+            elif not sym_name.startswith("@"):
+                errors.append(f"undeclared_cpc_symbol:{sym_name}")
+                continue
+            cpc_declared_syms.add(sym_name)
+            continue
+
         if head in (
-            "include",
-            "reference",
-            "declare-const",
-            "declare-fun",
             "declare-var",
+            "declare-parameterized-const",
+        ):
+            if len(cmd) >= 2 and isinstance(cmd[1], SExprAtom) and cmd[1].value in smt2_all_syms:
+                errors.append(f"declare_shadows_smt2_symbol:{cmd[1].value}")
+            continue
+
+        if head in (
             "declare-sort",
             "declare-type",
             "declare-datatypes",
-            "declare-parameterized-const",
             "declare-datatype",
             "declare-consts",
-            "declare-rule",
-            "program",
-            "define-fun",
         ):
             continue
 
         if head == "define":
-            if len(cmd) != 4 or not isinstance(cmd[1], SExprAtom):
+            if len(cmd) != 4 or not isinstance(cmd[1], SExprAtom) or not isinstance(cmd[2], SExprList):
                 errors.append(f"malformed_define:{format_sexpr(cmd)[:100]}")
                 continue
-            if isinstance(cmd[2], SExprList) and len(cmd[2]) == 0:
-                defs[cmd[1].value] = cmd[3]
+            dname = cmd[1].value
+            if len(cmd[2]) != 0:
+                errors.append(f"forbidden_parameterized_define:{dname}")
+                continue
+            if dname in defs or dname in cpc_declared_syms:
+                errors.append(f"duplicate_define:{dname}")
+                continue
+            if dname in smt2_fun_defs and len(smt2_fun_defs[dname][0]) == 0:
+                expected_body = _strip_var_sorts_signature(
+                    _canonicalize_formula(smt2_fun_defs[dname][1], fun_defs=smt2_fun_defs)
+                )
+                actual_body = _strip_var_sorts_signature(
+                    _canonicalize_formula(cmd[3], defs=defs, fun_defs=smt2_fun_defs)
+                )
+                if actual_body != expected_body:
+                    errors.append(f"define_shadows_smt2_symbol:{dname}")
+                    continue
+                cpc_declared_syms.add(dname)
+                continue
+            if dname in smt2_all_syms:
+                errors.append(f"define_shadows_smt2_symbol:{dname}")
+                continue
+            if not dname.startswith("@"):
+                errors.append(f"forbidden_non_internal_define:{dname}")
+                continue
+            defs[dname] = cmd[3]
             continue
 
         if head == "assume":
@@ -1316,8 +1482,8 @@ def check_z3_proof(
     smt2_sha = hashlib.sha256(smt2_text.encode("utf-8")).hexdigest()
     errors: list[str] = []
 
-    non_empty_lines = [ln.strip() for ln in proof_text.splitlines() if ln.strip() and not ln.strip().startswith(";")]
-    if not non_empty_lines:
+    verdict, body_text = _strip_leading_unsat_verdict(proof_text)
+    if verdict is None:
         return SmtProofCheckResult(
             ok=False,
             solver="z3",
@@ -1328,7 +1494,6 @@ def check_z3_proof(
             errors=("empty_proof_output",),
         )
 
-    verdict = non_empty_lines[0]
     if verdict != "unsat":
         return SmtProofCheckResult(
             ok=False,
@@ -1339,9 +1504,6 @@ def check_z3_proof(
             smt2_sha256=smt2_sha,
             errors=(f"non_unsat_verdict:{verdict}",),
         )
-
-    first_idx = proof_text.find("unsat")
-    body_text = proof_text[first_idx + len("unsat") :]
 
     try:
         smt2_sigs, smt2_fun_defs = extract_smt2_assertions(smt2_text)

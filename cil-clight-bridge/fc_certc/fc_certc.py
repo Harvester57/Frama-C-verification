@@ -260,6 +260,41 @@ def locate_wp_proofcheck_root(cli_arg: pathlib.Path | None, script_dir: pathlib.
     return None
 
 
+# Pass 2 runs standalone WP without -wp-rte because Pass 1 (-rte -eva) already proves RTE guards;
+# only the resulting Missing RTE guards notice is expected there. Every other WP unsound diagnostic fails closed.
+_ALLOWED_WP_PASS2_DIAGNOSTICS: frozenset[str] = frozenset(
+    {
+        "[wp] Warning: Missing RTE guards",
+    }
+)
+
+_FORBIDDEN_WP_EXTRA_FLAGS: tuple[str, ...] = (
+    "-no-wp",
+    "-wp-share",
+    "-wp-qed",
+    "-wp-out",
+    "-wp-prover",
+    "-wp-cache",
+)
+
+
+def _disallowed_wp_unsound_diagnostics(diags: Any) -> list[str]:
+    """Return any WP unsound diagnostic lines outside the Pass-2 RTE allowlist."""
+    if not diags:
+        return []
+    return [str(d).strip() for d in diags if str(d).strip() not in _ALLOWED_WP_PASS2_DIAGNOSTICS]
+
+
+def _find_forbidden_wp_extra_flags(framac_extra: list[str] | tuple[str, ...]) -> list[str]:
+    """Return any ``--framac-extra`` tokens that attempt to override mandatory ``--wp`` flags."""
+    bad: list[str] = []
+    for tok in framac_extra:
+        s = str(tok).strip()
+        if any(s == flag or s.startswith(f"{flag}=") for flag in _FORBIDDEN_WP_EXTRA_FLAGS):
+            bad.append(s)
+    return bad
+
+
 def evaluate_ub_and_spec_gate(
     properties: list[dict[str, Any]],
     *,
@@ -315,8 +350,10 @@ def evaluate_ub_and_spec_gate(
             and bool(wp_proofcheck_result.get("mlw_preflight_passed", True))
             and int(wp_proofcheck_result.get("uncertified_vcs", 0)) == 0
             and int(wp_proofcheck_result.get("ethos_rejected", 0)) == 0
+            and int(wp_proofcheck_result.get("trust_step_count", 0)) == 0
             and int(wp_proofcheck_result.get("admitted_count", 0)) == 0
             and int(wp_proofcheck_result.get("unexpected_axioms_count", 0)) == 0
+            and len(_disallowed_wp_unsound_diagnostics(wp_proofcheck_result.get("unsound_diagnostics"))) == 0
         )
 
     passed = (len(failing) == 0) and wp_proofcheck_ok
@@ -995,7 +1032,13 @@ def _run_wp_vc_proofcheck(
                     ethos_passed += 1
             if ethos_rej:
                 ethos_rejected += 1
-            if bool(t2.get("ok")) and (not vc_ethos_checked or vc_ethos_ok is True) and not ethos_rej:
+            if (
+                bool(t2.get("ok"))
+                and vc_ethos_checked
+                and vc_ethos_ok is True
+                and not ethos_rej
+                and vc_trust_steps == 0
+            ):
                 tier = "tier2_ethos"
                 vc_ok = True
                 tier2_ok_count += 1
@@ -1098,6 +1141,16 @@ def run_framac_ub_gate(
         wp_proofcheck = _empty_wp_proofcheck_report()
         cert["framac_verification"]["wp_proofcheck"] = wp_proofcheck
 
+        bad_wp_flags = _find_forbidden_wp_extra_flags(args.framac_extra)
+        if bad_wp_flags:
+            wp_proofcheck["errors"] = [f"forbidden_wp_framac_extra:{','.join(bad_wp_flags)}"]
+            return _reject_wp_proofcheck(
+                cert=cert,
+                wp_proofcheck=wp_proofcheck,
+                message=f"forbidden_wp_framac_extra:{','.join(bad_wp_flags)}",
+                args=args,
+            )
+
         script_dir = pathlib.Path(__file__).resolve().parent
         wp_root = locate_wp_proofcheck_root(getattr(args, "wp_proofcheck_root", None), script_dir)
         if wp_root is None:
@@ -1156,7 +1209,9 @@ def run_framac_ub_gate(
         wp_out_dir = wp_work_dir / "wp_out"
         wp_out_dir.mkdir(parents=True, exist_ok=True)
         # Pass 1 evaluates Eva + canonical-MLW WP property statuses for export_cil_sexp.
+        # User --framac-extra flags precede mandatory -wp* flags so they cannot override them.
         fc_cmd += [
+            *args.framac_extra,
             "-wp",
             "-wp-share",
             str(patched_wp_share),
@@ -1167,8 +1222,9 @@ def run_framac_ub_gate(
         ]
     else:
         cert["framac_verification"]["wp_proofcheck"] = None
+        fc_cmd += [*args.framac_extra]
 
-    fc_cmd += [*args.framac_extra, "-load-module", str(exporter_cmxs), *(str(p) for p in input_paths)]
+    fc_cmd += ["-load-module", str(exporter_cmxs), *(str(p) for p in input_paths)]
 
     fc_env = os.environ.copy()
     fc_env["FC_CERTC_EXPORT_JSON"] = str(cil_json_path)
@@ -1205,6 +1261,7 @@ def run_framac_ub_gate(
             *_framac_keep_unused_flags(args.framac_extra),
             *_framac_undef_gnuc_flags(args.framac_extra),
             *(["-main", args.main_fn] if args.main_fn else []),
+            *args.framac_extra,
             "-wp",
             "-wp-share",
             str(patched_wp_share),
@@ -1218,7 +1275,6 @@ def run_framac_ub_gate(
             "none",
             "-wp-out",
             str(wp_out_dir),
-            *args.framac_extra,
             *(str(p) for p in input_paths),
         ]
         wp_vc_res = run_cmd(wp_vc_cmd, cwd=cwd, timeout=args.timeout)
@@ -1234,6 +1290,7 @@ def run_framac_ub_gate(
             )
         wp_sum = wp_api["parse_wp_summary"](wp_log)
         unsound_diags = wp_api["scan_wp_unsound_diagnostics"](wp_log)
+        disallowed_diags = _disallowed_wp_unsound_diagnostics(unsound_diags)
 
         total_goals = int(wp_sum.get("total", 0))
         proved_goals = int(wp_sum.get("proved", 0))
@@ -1246,6 +1303,18 @@ def run_framac_ub_gate(
         wp_proofcheck["non_trivial_expected"] = non_trivial_expected
         wp_proofcheck["vcs_emitted"] = len(smt_files)
         wp_proofcheck["unsound_diagnostics"] = list(unsound_diags)
+
+        if disallowed_diags:
+            wp_proofcheck["errors"].append(
+                f"wp_unsound_diagnostics:{len(disallowed_diags)}:{disallowed_diags[0][:120]}"
+            )
+            return _reject_wp_proofcheck(
+                cert=cert,
+                wp_proofcheck=wp_proofcheck,
+                message="; ".join(wp_proofcheck["errors"]),
+                args=args,
+                properties=properties,
+            )
 
         if (total_goals > 0 and proved_goals < total_goals) or (len(smt_files) < non_trivial_expected):
             if total_goals > 0 and proved_goals < total_goals:
@@ -1288,12 +1357,19 @@ def run_framac_ub_gate(
         wp_proofcheck.update(vc_agg)
         wp_proofcheck["ok"] = (
             int(wp_proofcheck["uncertified_vcs"]) == 0
+            and int(wp_proofcheck["ethos_rejected"]) == 0
+            and int(wp_proofcheck["trust_step_count"]) == 0
             and int(wp_proofcheck["admitted_count"]) == 0
             and int(wp_proofcheck["unexpected_axioms_count"]) == 0
+            and len(disallowed_diags) == 0
         )
         if not wp_proofcheck["ok"]:
             if int(wp_proofcheck["uncertified_vcs"]) > 0:
                 wp_proofcheck["errors"].append(f"uncertified_vcs:{wp_proofcheck['uncertified_vcs']}")
+            if int(wp_proofcheck["ethos_rejected"]) > 0:
+                wp_proofcheck["errors"].append(f"ethos_rejected:{wp_proofcheck['ethos_rejected']}")
+            if int(wp_proofcheck["trust_step_count"]) > 0:
+                wp_proofcheck["errors"].append(f"trust_step_count:{wp_proofcheck['trust_step_count']}")
             if int(wp_proofcheck["admitted_count"]) > 0:
                 wp_proofcheck["errors"].append(f"admitted_count:{wp_proofcheck['admitted_count']}")
             if int(wp_proofcheck["unexpected_axioms_count"]) > 0:

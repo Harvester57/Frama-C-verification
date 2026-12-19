@@ -6,7 +6,7 @@ vendored in this repository) through:
   2. Wave 1 ``WpWhy3IntMem`` and ``WpWhy3FloatMath`` precompilation
   3. Canonical 12-``.mlw`` Frama-C WP + RTE VC emission + ``WP_UNSOUND`` log audit
   4. Tier 1 Direct Rocq 9.2 VC replay (hygiene + ``coqc`` + ``Print Assumptions``)
-  5. Tier 2 CVC5 1.1.2 ALF/CPC + Z3 4.13.3 proof-DAG checking + Alt-Ergo agreement
+  5. Tier 2 CVC5 1.5.0 CPC + Ethos 0.3.0 independent checking + Z3 4.13.3 proof-DAG telemetry + Alt-Ergo agreement
 """
 
 from __future__ import annotations

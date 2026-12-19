@@ -317,8 +317,8 @@ def _certify_single_vc_tier1_rocq(
 ) -> dict[str, Any]:
     """Run Tier 1 Direct Rocq 9.2 VC Replay with hygiene + Print Assumptions audit."""
     tr = translate_smt2_vc_to_rocq(smt2_text, vc_name)
-    user_defs_inlined = list(getattr(tr, "user_definitions_inlined", ()))
-    user_rec_defs = list(getattr(tr, "user_recursive_defs", ()))
+    user_defs_inlined = list(tr.user_definitions_inlined)
+    user_rec_defs = list(tr.user_recursive_defs_assumed)
     if not tr.ok:
         return {
             "ok": False,

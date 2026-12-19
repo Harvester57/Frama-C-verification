@@ -126,9 +126,7 @@ def test_verker_stress_report_schema_and_hygiene() -> None:
     if "ethos_checked" in summary:
         assert summary["ethos_passed"] <= summary["ethos_checked"]
         assert summary["tier2_ethos_certified"] <= summary["tier2_smt_certified"]
-        assert summary["ethos_passed"] + summary["tier2_ethos_incomplete"] <= summary["ethos_checked"] + len(
-            report["targets"]
-        )
+        assert summary["ethos_passed"] + summary["tier2_ethos_incomplete"] <= summary["ethos_checked"]
     assert len(report["targets"]) == 35
 
     for p in (
@@ -165,8 +163,6 @@ _SAMPLE_CPC_SMT2 = """
 _SAMPLE_CPC_WRAPPED_PROOF = """unsat
 (
 (declare-fun x () Int)
-(declare-rule dummy_rule () :conclusion Bool)
-(program dummy_prog () :signature () Bool)
 (declare-consts @num Numeral)
 (assume @p1 (<= 0 x))
 (assume @p2 (< x 0))
@@ -257,6 +253,30 @@ def test_run_ethos_check_verdicts_and_missing_fail_closed(
     assert res_to.passed is False
     assert res_to.rejected is True
     assert res_to.verdict == "timeout"
+
+    # 6. injected (include "/tmp/evil.eo") is rejected fail-closed without calling ethos
+    evil_inc_proof = _SAMPLE_CPC_WRAPPED_PROOF.replace(
+        "(declare-fun x () Int)",
+        '(include "/tmp/evil.eo")\n(declare-fun x () Int)',
+    )
+    res_evil = run_ethos_check(evil_inc_proof, ethos_bin=ethos_bin, cpc_dir=cpc_dir)
+    assert res_evil.passed is False
+    assert res_evil.rejected is True
+    assert res_evil.verdict == "error"
+    assert any("forbidden_cpc_command:include" in e for e in res_evil.errors)
+
+    # 7. comment mentioning Cpc.eo / CpcExpert.eo still gets canonical includes prepended
+    monkeypatch.setattr(subprocess, "run", _mock_run_factory(0, "correct\n"))
+    comment_spoof = _SAMPLE_CPC_WRAPPED_PROOF.replace(
+        "(declare-fun x () Int)",
+        "; Cpc.eo CpcExpert.eo\n(declare-fun x () Int)",
+    )
+    res_spoof = run_ethos_check(comment_spoof, ethos_bin=ethos_bin, cpc_dir=cpc_dir)
+    assert res_spoof.passed is True
+    _, eo_spoof_text = captured_inputs[-1]
+    assert eo_spoof_text.startswith(
+        f'(include "{(cpc_dir / "Cpc.eo").as_posix()}")\n(include "{(cpc_dir / "expert" / "CpcExpert.eo").as_posix()}")\n'
+    )
 
 
 @pytest.mark.unit

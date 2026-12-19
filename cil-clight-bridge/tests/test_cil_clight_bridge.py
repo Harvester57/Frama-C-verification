@@ -1139,14 +1139,50 @@ def test_evaluate_ub_and_spec_gate_wp_proofcheck_fail_closed() -> None:
     assert ok is False
     assert summary["gate_passed"] is False
 
-    # Admitted / unexpected axioms fail closed even if ok flag were forced True
-    for bad_field in ("admitted_count", "unexpected_axioms_count"):
+    # Admitted / unexpected axioms / trust steps fail closed even if ok flag were forced True
+    for bad_field in ("admitted_count", "unexpected_axioms_count", "trust_step_count"):
         ok_ax, _ = fc_mod.evaluate_ub_and_spec_gate(
             valid_props,
             wp_enabled=True,
             wp_proofcheck_result={"ok": True, "mlw_preflight_passed": True, bad_field: 1},
         )
         assert ok_ax is False
+
+    # Disallowed unsound_diagnostics fail closed even if ok=True; Missing RTE guards alone is allowed
+    ok_rte_only, _ = fc_mod.evaluate_ub_and_spec_gate(
+        valid_props,
+        wp_enabled=True,
+        wp_proofcheck_result={
+            "ok": True,
+            "mlw_preflight_passed": True,
+            "uncertified_vcs": 0,
+            "ethos_rejected": 0,
+            "trust_step_count": 0,
+            "admitted_count": 0,
+            "unexpected_axioms_count": 0,
+            "unsound_diagnostics": ["[wp] Warning: Missing RTE guards"],
+        },
+    )
+    assert ok_rte_only is True
+
+    ok_unsound, _ = fc_mod.evaluate_ub_and_spec_gate(
+        valid_props,
+        wp_enabled=True,
+        wp_proofcheck_result={
+            "ok": True,
+            "mlw_preflight_passed": True,
+            "uncertified_vcs": 0,
+            "ethos_rejected": 0,
+            "trust_step_count": 0,
+            "admitted_count": 0,
+            "unexpected_axioms_count": 0,
+            "unsound_diagnostics": [
+                "[wp] Warning: Missing RTE guards",
+                "[wp] Warning: Memory model hypotheses for function 'foo'",
+            ],
+        },
+    )
+    assert ok_unsound is False
 
     # Valid proofcheck passes when all properties are valid
     ok_pass, summary_pass = fc_mod.evaluate_ub_and_spec_gate(
@@ -1175,9 +1211,10 @@ def _make_stub_wp_args(
     *,
     wp_proofcheck_root: pathlib.Path | None = None,
     wp_mlw_dir: pathlib.Path | None = None,
+    framac_extra: list[str] | None = None,
 ) -> argparse.Namespace:
     return argparse.Namespace(
-        framac_extra=[],
+        framac_extra=list(framac_extra) if framac_extra is not None else [],
         slevel=64,
         eva_domains=None,
         use_heuristics=False,
@@ -1190,6 +1227,116 @@ def _make_stub_wp_args(
         cert=tmp_path / "cert.json",
         html=None,
     )
+
+
+def test_run_framac_ub_gate_wp_extra_flag_override_fail_closed(tmp_path: pathlib.Path) -> None:
+    fc_mod = _load_py_module("fc_certc_wp_flags_mod", FC_CERTC_DIR / "fc_certc.py")
+    wp_root = BRIDGE_ROOT.parent / "wp-why3-proofcheck"
+    for bad_extra in (
+        ["-no-wp"],
+        ["-wp-share", "/tmp/evil"],
+        ["-wp-share=/tmp/evil"],
+        ["-wp-qed"],
+        ["-wp-out", "/tmp/out"],
+        ["-wp-prover=none"],
+        ["-wp-cache=update"],
+    ):
+        args = _make_stub_wp_args(tmp_path, wp_proofcheck_root=wp_root, framac_extra=bad_extra)
+        cert: dict[str, Any] = {
+            "status": "rejected",
+            "failed_gate": None,
+            "framac_verification": {"wp_enabled": True, "ub_and_spec_gate": {"gate_passed": False}},
+        }
+        res, rc = fc_mod.run_framac_ub_gate(
+            framac_bin="nonexistent-frama-c",
+            machdep="gcc_x86_64",
+            input_paths=[tmp_path / "dummy.c"],
+            exporter_cmxs=tmp_path / "export.cmxs",
+            cil_json_path=tmp_path / "cil.json",
+            args=args,
+            cwd=tmp_path,
+            cert=cert,
+            label="test",
+        )
+        assert res is None
+        assert rc == 11
+        wp_pc = cert["framac_verification"]["wp_proofcheck"]
+        assert wp_pc["ok"] is False
+        assert any("forbidden_wp_framac_extra" in e for e in wp_pc["errors"])
+
+
+def test_run_wp_vc_proofcheck_requires_ethos_checked_and_zero_trust(tmp_path: pathlib.Path) -> None:
+    fc_mod = _load_py_module("fc_certc_vc_agg_mod", FC_CERTC_DIR / "fc_certc.py")
+    wp_out = tmp_path / "wp_out"
+    wp_out.mkdir()
+    smt_file = wp_out / "vc_CVC5.smt2"
+    smt_file.write_text("(check-sat)\n", encoding="utf-8")
+
+    def _fail_t1(*_a: Any, **_kw: Any) -> dict[str, Any]:
+        return {"ok": False, "stage": "translation", "error": "unsupported"}
+
+    # Case 1: vc_ethos_checked=False even when t2.ok=True MUST fail closed
+    def _t2_unchecked(
+        *_a: Any,
+        require_ethos: bool = True,
+        allow_incomplete: bool = False,
+        allow_z3_fallback: bool = False,
+    ) -> dict[str, Any]:
+        _ = (require_ethos, allow_incomplete, allow_z3_fallback)
+        return {
+            "ok": True,
+            "cvc5_alf": {
+                "ok": True,
+                "ethos_checked": False,
+                "ethos_passed": False,
+                "ethos_rejected": False,
+                "trust_steps": 0,
+            },
+        }
+
+    agg_unchk = fc_mod._run_wp_vc_proofcheck(
+        smt_files=[smt_file],
+        wp_out_dir=wp_out,
+        vc_work_dir=tmp_path,
+        int_mem_vo=tmp_path,
+        float_math_vo=tmp_path,
+        wp_timeout=10,
+        api={"certify_tier1_rocq": _fail_t1, "certify_tier2_smt": _t2_unchecked},
+    )
+    assert agg_unchk["tier2_ethos_certified"] == 0
+    assert agg_unchk["uncertified_vcs"] == 1
+
+    # Case 2: trust_step_count > 0 even when ethos_passed=True MUST fail closed
+    def _t2_trust(
+        *_a: Any,
+        require_ethos: bool = True,
+        allow_incomplete: bool = False,
+        allow_z3_fallback: bool = False,
+    ) -> dict[str, Any]:
+        _ = (require_ethos, allow_incomplete, allow_z3_fallback)
+        return {
+            "ok": True,
+            "cvc5_alf": {
+                "ok": True,
+                "ethos_checked": True,
+                "ethos_passed": True,
+                "ethos_rejected": False,
+                "trust_steps": 2,
+            },
+        }
+
+    agg_trust = fc_mod._run_wp_vc_proofcheck(
+        smt_files=[smt_file],
+        wp_out_dir=wp_out,
+        vc_work_dir=tmp_path,
+        int_mem_vo=tmp_path,
+        float_math_vo=tmp_path,
+        wp_timeout=10,
+        api={"certify_tier1_rocq": _fail_t1, "certify_tier2_smt": _t2_trust},
+    )
+    assert agg_trust["tier2_ethos_certified"] == 0
+    assert agg_trust["uncertified_vcs"] == 1
+    assert agg_trust["trust_step_count"] == 2
 
 
 def test_run_framac_ub_gate_wp_unavailable_fail_closed(tmp_path: pathlib.Path) -> None:

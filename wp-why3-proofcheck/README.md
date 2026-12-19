@@ -11,7 +11,7 @@ Standard Frama-C WP verification trusts three unverified components:
 
 `wp-why3-proofcheck` replaces blind trust across all three layers with a verified two-wave architecture:
 - **Wave 1 — Theory Realization & Fail-Closed Drift Gate** ([mlw_sync/](./mlw_sync/), [rocq/](./rocq/)):
-  - Proves 100% (12/12 `.mlw` files, 1,102/1,102 Why3 obligations) in Rocq 9.2 across 1,280 individually audited theorems (1,218 strictly `Closed under the global context` in [WpWhy3IntMem](./rocq/realizations_int_mem/) and 62 `Stdlib.Reals`-only in [WpWhy3FloatMath](./rocq/realizations_float_math/) over Flocq 4.2.2), with zero `Admitted` and zero custom axioms ([rocq_report.json](./rocq/rocq_report.json)).
+  - Proves 100% (12/12 `.mlw` files, 1,102/1,102 Why3 obligations) in Rocq 9.2 across 1,291 individually audited theorems (1,229 strictly `Closed under the global context` — 1,224 in [WpWhy3IntMem](./rocq/realizations_int_mem/) and 5 in [WpWhy3FloatMath](./rocq/realizations_float_math/) — and 62 `Stdlib.Reals`-only in [WpWhy3FloatMath](./rocq/realizations_float_math/) over Flocq 4.2.2), with zero `Admitted` and zero custom axioms ([rocq_report.json](./rocq/rocq_report.json)).
   - Enforces a fail-closed structural and SHA-256 pre-flight auditor ([drift_auditor.py](./mlw_sync/drift_auditor.py)) against [mlw_manifest.json](./mlw_sync/mlw_manifest.json) and the Rocq realizations before any VC is accepted.
 - **Wave 2 — Two-Tier Proof-Checked WP VC Certification** ([smt_cert/](./smt_cert/), [bench/](./bench/), [reports/wp_proofcheck_report.json](./reports/wp_proofcheck_report.json)):
   - **Pre-flight Gate**: Audits the active `.mlw` directory against the canonical manifest and Rocq realizations; fails closed immediately with 0 VCs accepted if any drift or custom axiom is present.
@@ -37,7 +37,7 @@ All 12 canonical `.mlw` files live in [mlw_sync/canonical_mlw/](./mlw_sync/canon
 | [sequence.mlw](./mlw_sync/canonical_mlw/sequence.mlw) | [SequenceRealization.v](./rocq/realizations_int_mem/SequenceRealization.v) | 0 | 4 | 2 | 6 | `closed` |
 | [vlist.mlw](./mlw_sync/canonical_mlw/vlist.mlw) | [VlistRealization.v](./rocq/realizations_int_mem/VlistRealization.v) | 7 | 34 | 0 | 41 | `closed` |
 | [vset.mlw](./mlw_sync/canonical_mlw/vset.mlw) | [VsetRealization.v](./rocq/realizations_int_mem/VsetRealization.v) | 0 | 0 | 0 | 0 | `closed` |
-| **Total** | **12 realizations (1,280 audited theorems)** | **170** | **930** | **2** | **1,102** | **0 Admitted, 0 custom axioms** |
+| **Total** | **12 realizations (1,291 audited theorems)** | **170** | **930** | **2** | **1,102** | **0 Admitted, 0 custom axioms** |
 
 ## Confirmed Soundness Defects Addressed (`#282` and `#441`)
 
