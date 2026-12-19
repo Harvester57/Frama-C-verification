@@ -1,12 +1,12 @@
 (** * WpQedApi: Flat OCaml-Extraction API for [WpQed_core]
 
-    Exposes 148 pure OCaml-friendly operations (111 verified + 37 [_upstream]
+    Exposes 152 pure OCaml-friendly operations (115 verified + 37 [_upstream]
     differential models) across all five core modules:
     - [QedCore]   (23 ops: 20 verified,  3 upstream)
-    - [WpArith]   (17 ops: 15 verified,  2 upstream)
-    - [WpBitwise] (36 ops: 29 verified,  7 upstream)
+    - [WpArith]   (18 ops: 16 verified,  2 upstream)
+    - [WpBitwise] (38 ops: 31 verified,  7 upstream)
     - [WpFloat]   (30 ops: 22 verified,  8 upstream; Z IEEE-754 bit patterns)
-    - [WpMemory]  (42 ops: 25 verified, 17 upstream; Typed / Typed+ref / Typed+cast)
+    - [WpMemory]  (43 ops: 26 verified, 17 upstream; Typed / Typed+ref / Typed+cast)
 
     Every exported operation operates strictly on [Z], [bool], [option], [list],
     and small algebraic datatypes, with zero [Prop], zero [R], and zero CompCert
@@ -19,8 +19,8 @@ From WpQedVerified Require Import
 
 Open Scope Z_scope.
 
-(** Documented operation counts (111 verified + 37 upstream = 148 total). *)
-Definition wp_qed_verified_op_count : Z := 111.
+(** Documented operation counts (115 verified + 37 upstream = 152 total). *)
+Definition wp_qed_verified_op_count : Z := 115.
 Definition wp_qed_upstream_op_count : Z := 37.
 Definition wp_qed_total_op_count : Z :=
   wp_qed_verified_op_count + wp_qed_upstream_op_count.
@@ -99,7 +99,7 @@ Definition api_qed_subst_arr_upstream (x : Z) (s : qint) (m : qarr) : qarr :=
   qed_subst_arr_upstream x s m.
 
 (** ========================================================================= *)
-(** Section 2: WpArith API (17 ops: 15 verified, 2 upstream)                  *)
+(** Section 2: WpArith API (18 ops: 16 verified, 2 upstream)                  *)
 (** ========================================================================= *)
 
 Definition api_cint_min (iota : cint) : Z :=
@@ -153,8 +153,12 @@ Definition api_cmath_pow_simp (a_pos_known : bool) (a e : Z) : option Z :=
 Definition api_cmath_pow_simp_upstream (a e : Z) : option Z :=
   cmath_pow_simp_upstream a e.
 
+Definition api_cmath_pow_simp_q {A : Type}
+  (a_pos_known : bool) (one_val base_val : A) (e_num e_den : Z) : option A :=
+  cmath_pow_simp_q a_pos_known one_val base_val e_num e_den.
+
 (** ========================================================================= *)
-(** Section 3: WpBitwise API (36 ops: 29 verified, 7 upstream)                *)
+(** Section 3: WpBitwise API (38 ops: 31 verified, 7 upstream)                *)
 (** ========================================================================= *)
 
 Definition api_z_lnot (x : Z) : Z :=
@@ -265,6 +269,13 @@ Definition api_mask_to_uint (n : Z) (m : bw_mask) : bw_mask :=
 Definition api_mask_bittest (m : bw_mask) (k : Z) : option bool :=
   mask_bittest m k.
 
+Definition api_smp_cmp_with_lsl_dispatch (inp : lsl_cmp_input) : lsl_cmp_action :=
+  smp_cmp_with_lsl_dispatch inp.
+
+Definition api_smp_bitk_dispatch
+  (k_nonneg : bool) (k_const : option Z) (h : bitk_head) : bitk_action :=
+  smp_bitk_dispatch k_nonneg k_const h.
+
 (** ========================================================================= *)
 (** Section 4: WpFloat API (30 ops: 22 verified, 8 upstream)                  *)
 (** IEEE-754 binary32/binary64 values are exchanged as exact Z bit patterns   *)
@@ -368,7 +379,7 @@ Definition api_membytes_codec_upstream (i : Z) : Z :=
   bits_of_f32 (membytes_codec_upstream i).
 
 (** ========================================================================= *)
-(** Section 5: WpMemory API (42 ops: 25 verified, 17 upstream)                *)
+(** Section 5: WpMemory API (43 ops: 26 verified, 17 upstream)                *)
 (** ========================================================================= *)
 
 Definition api_addr_shift (p : wp_addr) (k : Z) : wp_addr :=
@@ -502,14 +513,19 @@ Definition api_byte_heap_u32_to_s32 (v : Z) : Z :=
   let p := mk_addr 1 0 in
   bh_read_s32_le (bh_write_u32_le (fun _ => 0) p v) p.
 
+Definition api_memvar_loc_compare
+  (op : memvar_cmp_op) (k1 k2 : memvar_loc_kind) (same_var : bool)
+  (o1 o2 : option Z) : memvar_cmp_action :=
+  memvar_loc_compare op k1 k2 same_var o1 o2.
+
 (** ========================================================================= *)
 (** Section 6: API Boundary Sanity Theorems (4 closed, 1 Flocq-backed)        *)
 (** ========================================================================= *)
 
 Theorem api_op_counts_consistent :
-  wp_qed_verified_op_count = 111 /\
+  wp_qed_verified_op_count = 115 /\
   wp_qed_upstream_op_count = 37 /\
-  wp_qed_total_op_count = 148.
+  wp_qed_total_op_count = 152.
 Proof.
   repeat split; reflexivity.
 Qed.

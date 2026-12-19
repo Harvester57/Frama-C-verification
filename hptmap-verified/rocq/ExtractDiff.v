@@ -246,8 +246,11 @@ Extraction "hptmap_diff_rocq.ml"
   HptSet.ps_elements
   HptSet.ps_of_list
   HptSet.ps_of_list_hc
+  HptTree.pt_may_hold
   NegativeWitnesses.pt_comp_prefixes
   NegativeWitnesses.pt_prefix_match
+  NegativeWitnesses.pt_find_prefix
+  NegativeWitnesses.pt_prefix_to_list
   NegativeWitnesses.pt_replace_buggy
   NegativeWitnesses.pt_replace_key_buggy
   NegativeWitnesses.pt_initial_values_buggy

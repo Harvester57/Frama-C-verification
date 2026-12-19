@@ -71,6 +71,7 @@ cp -r "${SCRIPT_DIR}/rocq/." "${STAGE_DIR}/rocq/"
 cp "${SCRIPT_DIR}/diff/hc_hptmap.mli" \
    "${SCRIPT_DIR}/diff/hc_hptmap.ml" \
    "${SCRIPT_DIR}/diff/diff_harness.ml" \
+   "${SCRIPT_DIR}/diff/diff_prefix_checks.ml" \
    "${SCRIPT_DIR}/diff/bench_scaling.ml" \
    "${STAGE_DIR}/diff/"
 if [ -f "${REPO_ROOT}/fval-verified/rocq/zarith_shim.ml" ]; then
@@ -553,6 +554,7 @@ cp /tmp/work/rocq/zarith_shim.ml \
    /tmp/work/diff/hc_hptmap.mli \
    /tmp/work/diff/hc_hptmap.ml \
    /tmp/work/diff/diff_harness.ml \
+   /tmp/work/diff/diff_prefix_checks.ml \
    /tmp/work/diff/bench_scaling.ml \
    "${WORK}/"
 
@@ -565,10 +567,13 @@ ocamlfind ocamlopt -package zarith -w -a -c hptmap_diff_rocq.mli hptmap_diff_roc
 ocamlfind ocamlopt -package zarith -w "${OCAML_WARN}" -c hc_hptmap.mli hc_hptmap.ml
 ocamlfind ocamlopt -package frama-c.kernel,zarith -w "${OCAML_WARN}" -linkpkg \
   zarith_shim.cmx hptmap_diff_rocq.cmx hc_hptmap.cmx diff_harness.ml -o diff_harness
+ocamlfind ocamlopt -package zarith -w "${OCAML_WARN}" -linkpkg \
+  zarith_shim.cmx hptmap_diff_rocq.cmx diff_prefix_checks.ml -o diff_prefix_checks
 ocamlfind ocamlopt -package unix,frama-c.kernel,zarith -w "${OCAML_WARN}" -linkpkg \
   zarith_shim.cmx hptmap_diff_rocq.cmx hc_hptmap.cmx bench_scaling.ml -o bench_scaling
 
 DIFF_SEED="${DIFF_SEED:-42}" DIFF_REPORT_OUT="/tmp/work/diff_report.json" ./diff_harness
+DIFF_SEED="${DIFF_SEED:-42}" ./diff_prefix_checks
 BENCH_REPORT_OUT="/tmp/work/bench_report.json" ./bench_scaling
 EOF_PHASE2
 

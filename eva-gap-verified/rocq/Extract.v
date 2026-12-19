@@ -7,7 +7,7 @@ From EvaGapVerified Require Import
   EvaGapPartitionWto EvaGapGlueReplacements EvaGapAdapterInvariants
   EvaGapFloatField EvaGapApi EvaGapCompCertBridge NegativeWitnesses.
 
-(* EvaGapPointerMem.v (43 theorems) *)
+(* EvaGapPointerMem.v (45 theorems) *)
 Print Assumptions EvaGapPointerMem.pmem_cell_bot_wf.
 Print Assumptions EvaGapPointerMem.pmem_cell_bot_sound.
 Print Assumptions EvaGapPointerMem.pmem_cell_top_wf.
@@ -30,6 +30,8 @@ Print Assumptions EvaGapPointerMem.ptr_is_aligned_sound.
 Print Assumptions EvaGapPointerMem.ival_assume_aligned_sound.
 Print Assumptions EvaGapPointerMem.bits_convert_absolute_addresses_wf.
 Print Assumptions EvaGapPointerMem.bits_convert_absolute_addresses_sound.
+Print Assumptions EvaGapPointerMem.bits_convert_absolute_strict_interior.
+Print Assumptions EvaGapPointerMem.bits_convert_absolute_drops_covered_null.
 Print Assumptions EvaGapPointerMem.bits_remove_absolute_addresses_wf.
 Print Assumptions EvaGapPointerMem.bits_remove_absolute_addresses_sound.
 Print Assumptions EvaGapPointerMem.last_valid_offset_positive_access.
@@ -172,7 +174,7 @@ Print Assumptions EvaGapPartitionWto.widen_hints_join_monotone_r.
 Print Assumptions EvaGapPartitionWto.widen_upper_sound.
 Print Assumptions EvaGapPartitionWto.widen_upper_strict_progress.
 Print Assumptions EvaGapPartitionWto.widen_finite_hints_chain_bounded.
-(* EvaGapGlueReplacements.v (44 theorems) *)
+(* EvaGapGlueReplacements.v (60 theorems) *)
 Print Assumptions EvaGapGlueReplacements.glue_fix_49_preserves_reachable.
 Print Assumptions EvaGapGlueReplacements.glue_fix_49_bottom_stays_bottom.
 Print Assumptions EvaGapGlueReplacements.glue_fix_55_preserves_src_bases.
@@ -182,6 +184,10 @@ Print Assumptions EvaGapGlueReplacements.glue_fix_68_no_incoming_preserves.
 Print Assumptions EvaGapGlueReplacements.glue_fix_68_preserves_index_bound.
 Print Assumptions EvaGapGlueReplacements.glue_fix_69_wto_head_always_rationed.
 Print Assumptions EvaGapGlueReplacements.glue_fix_69_loop_annot_always_rationed.
+Print Assumptions EvaGapGlueReplacements.glue_fix_69_v2_return_split.
+Print Assumptions EvaGapGlueReplacements.glue_fix_69_v2_wto_head_stmt_ration.
+Print Assumptions EvaGapGlueReplacements.glue_fix_69_v2_non_skip_stmt_ration.
+Print Assumptions EvaGapGlueReplacements.glue_fix_69_v2_skip_non_head_no_ration.
 Print Assumptions EvaGapGlueReplacements.glue_fix_70_stops_cycle.
 Print Assumptions EvaGapGlueReplacements.glue_fix_70_records_fresh.
 Print Assumptions EvaGapGlueReplacements.glue_fix_70_fresh_returns_true.
@@ -203,6 +209,14 @@ Print Assumptions EvaGapGlueReplacements.glue_fix_83_positive_exists_allowed.
 Print Assumptions EvaGapGlueReplacements.glue_fix_87_bool_never_noop.
 Print Assumptions EvaGapGlueReplacements.glue_fix_87_norm_bool_range.
 Print Assumptions EvaGapGlueReplacements.glue_fix_87_norm_bool_nonzero.
+Print Assumptions EvaGapGlueReplacements.bool_never_noop.
+Print Assumptions EvaGapGlueReplacements.int_range_sound.
+Print Assumptions EvaGapGlueReplacements.float_rank_iff.
+Print Assumptions EvaGapGlueReplacements.logic_supertypes.
+Print Assumptions EvaGapGlueReplacements.ptr_gated.
+Print Assumptions EvaGapGlueReplacements.glue_fix_87_norm_bool_v2_range.
+Print Assumptions EvaGapGlueReplacements.glue_fix_87_norm_bool_v2_set_sound.
+Print Assumptions EvaGapGlueReplacements.glue_fix_87_norm_bool_v2_abstract_sound.
 Print Assumptions EvaGapGlueReplacements.glue_fix_88_block_length_is_linteger.
 Print Assumptions EvaGapGlueReplacements.glue_fix_90_blocks_int_to_real_narrow.
 Print Assumptions EvaGapGlueReplacements.glue_fix_94_comprehension_sound.
@@ -217,6 +231,10 @@ Print Assumptions EvaGapGlueReplacements.glue_fix_103_preserves_existing.
 Print Assumptions EvaGapGlueReplacements.glue_fix_124_unverified_use_spec_not_unconditional.
 Print Assumptions EvaGapGlueReplacements.glue_fix_124_unverified_use_spec_has_hyps.
 Print Assumptions EvaGapGlueReplacements.glue_fix_124_verified_use_spec_valid.
+Print Assumptions EvaGapGlueReplacements.leaf_builtin_never_valid.
+Print Assumptions EvaGapGlueReplacements.unverified_use_spec_not_unconditional.
+Print Assumptions EvaGapGlueReplacements.verified_use_spec_valid.
+Print Assumptions EvaGapGlueReplacements.body_valid_iff.
 (* EvaGapAdapterInvariants.v (16 theorems) *)
 Print Assumptions EvaGapAdapterInvariants.sl_alarmset_none_sound.
 Print Assumptions EvaGapAdapterInvariants.sl_extract_miss_emits_all_alarms.
@@ -234,7 +252,7 @@ Print Assumptions EvaGapAdapterInvariants.encode_eqk_cast_bool_vs_uchar_distinct
 Print Assumptions EvaGapAdapterInvariants.encode_eqk_addrof_startof_lval_distinct.
 Print Assumptions EvaGapAdapterInvariants.encode_eqk_unop_distinct.
 Print Assumptions EvaGapAdapterInvariants.encode_eqk_binop_distinct.
-(* EvaGapFloatField.v (33 theorems) *)
+(* EvaGapFloatField.v (36 theorems) *)
 Print Assumptions EvaGapFloatField.numerors_classify_rejects_empty.
 Print Assumptions EvaGapFloatField.numerors_classify_detects_nan.
 Print Assumptions EvaGapFloatField.numerors_classify_detects_inf.
@@ -247,6 +265,9 @@ Print Assumptions EvaGapFloatField.numerors_guard_singleton_bounds.
 Print Assumptions EvaGapFloatField.fixed_rational_of_string_sound.
 Print Assumptions EvaGapFloatField.buggy_rational_of_string_hex_fails.
 Print Assumptions EvaGapFloatField.buggy_rational_of_string_zero_huge_exp_fails.
+Print Assumptions EvaGapFloatField.numerors_eval_constant_nonreal_top.
+Print Assumptions EvaGapFloatField.numerors_eval_constant_rejects_nonfinite.
+Print Assumptions EvaGapFloatField.numerors_eval_constant_exact_sound.
 Print Assumptions EvaGapFloatField.fval_long_double_fallback_wf.
 Print Assumptions EvaGapFloatField.fval_long_double_fallback_special_sound.
 Print Assumptions EvaGapFloatField.fval_long_double_fallback_finite_sound.
@@ -523,6 +544,7 @@ Extraction "eva_gap_core_rocq.ml"
   EvaGapApi.api_glue_fix_55
   EvaGapApi.api_glue_fix_68
   EvaGapApi.api_glue_fix_69
+  EvaGapApi.api_glue_fix_69_v2
   EvaGapApi.api_glue_fix_70
   EvaGapApi.api_glue_fix_71
   EvaGapApi.api_glue_fix_72
@@ -535,7 +557,9 @@ Extraction "eva_gap_core_rocq.ml"
   EvaGapApi.api_glue_fix_79
   EvaGapApi.api_glue_fix_83
   EvaGapApi.api_glue_fix_87
+  EvaGapApi.api_glue_fix_87_v2
   EvaGapApi.api_glue_fix_87_norm_bool
+  EvaGapApi.api_glue_fix_87_norm_bool_v2
   EvaGapApi.api_glue_fix_88
   EvaGapApi.api_glue_fix_90
   EvaGapApi.api_glue_fix_94
@@ -545,6 +569,7 @@ Extraction "eva_gap_core_rocq.ml"
   EvaGapApi.api_glue_fix_101
   EvaGapApi.api_glue_fix_103
   EvaGapApi.api_glue_fix_124
+  EvaGapApi.api_glue_fix_124_v2
   EvaGapApi.api_sl_extract_with_alarms
   EvaGapApi.api_sl_remove_bases
   EvaGapApi.api_sl_free_dispatch
@@ -556,6 +581,7 @@ Extraction "eva_gap_core_rocq.ml"
   EvaGapApi.api_numerors_classify_str_bytes
   EvaGapApi.api_num_literal_to_q
   EvaGapApi.api_numerors_rational_of_string_guard
+  EvaGapApi.api_numerors_eval_constant
   EvaGapApi.api_rational_of_string
   EvaGapApi.api_fi_between
   EvaGapApi.api_fi_is_included

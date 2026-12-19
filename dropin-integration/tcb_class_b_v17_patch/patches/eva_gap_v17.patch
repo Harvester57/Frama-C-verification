@@ -1,0 +1,565 @@
+diff --git a/plugins/eva/src/engine/transfer_logic.ml b/plugins/eva/src/engine/transfer_logic.ml
+index 3ab2af349f..404aa63af6 100644
+--- a/plugins/eva/src/engine/transfer_logic.ml
++++ b/plugins/eva/src/engine/transfer_logic.ml
+@@ -52,15 +52,17 @@ let is_leaf_postcondition = function
+   | _ -> false
+ 
+ let emit_postcond_status kind =
+-  (* LogicEvalExt_core (#124) upgraded via EvaGap_core api_glue_fix_124:
++  (* LogicEvalExt_core (#124) upgraded via EvaGap_core api_glue_fix_124_v2:
+      do not emit unconditional Valid (2) without hyps under -eva-use-spec. *)
+   let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-  match kind with
+-  | PostLeaf | PostBuiltin -> false
+-  | PostBody | PostUseSpec ->
+-    let is_use_spec = (kind = PostUseSpec) in
+-    let assumes_verified = not is_use_spec in
+-    Z.equal (EG.api_glue_fix_124 is_use_spec assumes_verified true) (Z.of_int 2)
++  let pk =
++    match kind with
++    | PostLeaf -> EG.PKLeaf
++    | PostBody -> EG.PKBody
++    | PostBuiltin -> EG.PKBuiltin
++    | PostUseSpec -> EG.PKUseSpec
++  in
++  Z.equal (EG.api_glue_fix_124_v2 pk (kind <> PostUseSpec) true) (Z.of_int 2)
+ 
+ let pp_p_kind fmt = function
+   | Precondition    -> Format.pp_print_string fmt "precondition"
+diff --git a/plugins/eva/src/legacy/eval_terms.ml b/plugins/eva/src/legacy/eval_terms.ml
+index f0bcfddc02..0f3f5981a2 100644
+--- a/plugins/eva/src/legacy/eval_terms.ml
++++ b/plugins/eva/src/legacy/eval_terms.ml
+@@ -546,69 +546,51 @@ let comes_from_fc_stdlib lvar =
+     Cil.is_in_libc vi.vattr
+ 
+ let is_noop_cast ~src_typ ~dst_typ =
+-  let src_typ_orig = src_typ in
+-  let src_typ = Ast_types.Acsl.plain_or_set
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let open Eval_typ in
++  let scalar_to_kind is_bool = function
++    | Some (TSInt { i_bits; i_signed }) ->
++      EG.LSKInt (Z.of_int i_bits, i_signed, is_bool)
++    | Some (TSFloat fk) -> EG.LSKFloat (Z.of_int (Cil.frank fk))
++    | Some (TSPtr _) -> EG.LSKPtr
++    | None -> EG.LSKOther
++  in
++  let src_scalar, src_is_bool =
++    Ast_types.Acsl.plain_or_set
+       (fun lt ->
+          match Ast_types.Acsl.unroll lt with
+-         | Ctype typ -> Eval_typ.classify_as_scalar typ
+-         | _ -> None
+-      ) (Ast_types.Acsl.unroll src_typ)
++         | Ctype t -> Eval_typ.classify_as_scalar t, Ast_types.C.is_bool t
++         | _ -> None, false)
++      (Ast_types.Acsl.unroll src_typ)
+   in
+-  let open Eval_typ in
+-  match src_typ, Eval_typ.classify_as_scalar dst_typ with
+-  | Some (TSInt rsrc), Some (TSInt rdst) ->
+-    (* LogicEval_core (#87) upgraded via EvaGap_core api_glue_fix_87:
+-       cast to _Bool from non-_Bool is never a no-op. *)
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-    let src_is_bool =
+-      match Ast_types.Acsl.plain_or_set (fun lt ->
+-          match Ast_types.Acsl.unroll lt with
+-          | Ctype t -> Some (Ast_types.C.is_bool t)
+-          | _ -> None) (Ast_types.Acsl.unroll src_typ_orig)
+-      with
+-      | Some b -> b
+-      | None -> false
+-    in
+-    let target_is_bool = Ast_types.C.is_bool dst_typ && not src_is_bool in
+-    let incl = Eval_typ.range_inclusion rsrc rdst in
+-    EG.api_glue_fix_87 target_is_bool incl incl
+-  | Some (TSFloat srckind), Some (TSFloat destkind) ->
+-    Cil.frank srckind <= Cil.frank destkind
+-  | Some (TSPtr _), Some (TSPtr _) -> true
+-  | _ -> false
+-
+-(* If casting [trm] to [typ] has no effect in terms of the values contained
+-   in [trm], do nothing. Otherwise, raise [exn]. Adapted from [pass_cast] *)
+-let pass_logic_cast exn typ trm =
+-  match Ast_types.Acsl.(unroll typ, unroll trm.term_type) with
+-  | Linteger, Ctype { tnode = (TInt _ | TEnum _) } -> () (* Always inclusion *)
+-  | Ctype ({ tnode = (TInt _ | TEnum _) } as typ),
+-    Ctype ({ tnode = (TInt _ | TEnum _) } as typeoftrm) ->
+-    let sztyp = Bit_utils.sizeof typ in
+-    let szexpr = Bit_utils.sizeof typeoftrm in
+-    let styp, sexpr =
+-      match sztyp, szexpr with
+-      | `Value styp, `Value sexpr -> styp, sexpr
+-      | _ -> raise exn
+-    in
+-    let sityp = Bit_utils.is_signed_int_enum_pointer typ in
+-    let sisexpr = Bit_utils.is_signed_int_enum_pointer typeoftrm in
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-    let target_is_bool = Ast_types.C.is_bool typ && not (Ast_types.C.is_bool typeoftrm) in
+-    let fits =
+-      (Z.geq styp sexpr && sityp = sisexpr) (* larger, same signedness *)
+-      || (Z.gt styp sexpr && sityp) (* strictly larger and signed *)
+-    in
+-    if EG.api_glue_fix_87 target_is_bool fits fits
+-    then ()
+-    else raise exn
+-
+-  | Lreal,  Ctype { tnode = (TFloat _) } -> () (* Always inclusion *)
+-  | Ctype { tnode = (TFloat f1) }, Ctype { tnode = (TFloat f2) } ->
+-    if Cil.frank f1 < Cil.frank f2
+-    then raise exn
++  let src_k = scalar_to_kind src_is_bool src_scalar in
++  let dst_k =
++    scalar_to_kind
++      (Ast_types.C.is_bool dst_typ)
++      (Eval_typ.classify_as_scalar dst_typ)
++  in
++  EG.api_glue_fix_87_v2 true src_k dst_k
+ 
+-  | _ -> raise exn (* Not a scalar type *)
++(* Returns true iff casting [trm] to [typ] has no effect in terms of the values
++   contained in [trm]. Adapted from [pass_cast]. *)
++let pass_logic_cast typ trm =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let classify_pass_type lt =
++    match Ast_types.Acsl.unroll lt with
++    | Linteger -> EG.LSKLInt
++    | Lreal -> EG.LSKLReal
++    | Ctype ({ tnode = (TInt _ | TEnum _) } as t) ->
++      (match Bit_utils.sizeof t with
++       | `Value sz ->
++         EG.LSKInt
++           (sz, Bit_utils.is_signed_int_enum_pointer t, Ast_types.C.is_bool t)
++       | _ -> EG.LSKOther)
++    | Ctype { tnode = TFloat fk } -> EG.LSKFloat (Z.of_int (Cil.frank fk))
++    | _ -> EG.LSKOther
++  in
++  let dst_k = classify_pass_type typ in
++  let src_k = classify_pass_type trm.term_type in
++  EG.api_glue_fix_87_v2 false src_k dst_k
+ 
+ let is_same_term_coerce t1 t2 =
+   match t1.term_node, t2.term_node with
+@@ -826,29 +808,21 @@ let cast ~src_typ ~dst_typ v =
+ (* V.cast_int_to_int is unsound when the destination type is _Bool.
+    Use this function instead. *)
+ let cast_to_bool r =
+-  (* LogicEval_core (#87) upgraded via EvaGap_core api_glue_fix_87_norm_bool:
++  (* LogicEval_core (#87) upgraded via EvaGap_core api_glue_fix_87_norm_bool_v2:
+      normalize nonzero integers to {0, 1}. *)
+   let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-  let eover =
++  let inp =
+     match
+       (try Ival.project_small_set (V.project_ival r.eover)
+        with V.Not_based_on_null -> None)
+     with
+-    | Some zs ->
+-      List.fold_left
+-        (fun acc z -> V.join acc (V.inject_int (EG.api_glue_fix_87_norm_bool z)))
+-        V.bottom zs
++    | Some zs -> EG.BCISet zs
+     | None ->
+-      let contains_zero = V.contains_zero r.eover
+-      and contains_non_zero = V.contains_non_zero r.eover in
+-      (* fix informed by a verified model (EvaGap_core, #87) *)
+-      let acc =
+-        if contains_zero then V.inject_int Z.zero
+-        else V.bottom
+-      in
+-      if contains_non_zero
+-      then V.join acc (V.inject_int Z.one)
+-      else acc
++      EG.BCIAbstract (V.contains_zero r.eover, V.contains_non_zero r.eover)
++  in
++  let bs = EG.api_glue_fix_87_norm_bool_v2 inp in
++  let eover =
++    List.fold_left (fun acc b -> V.join acc (V.inject_int b)) V.bottom bs
+   in
+   { eover; eunder = under_from_over eover; empty = r.empty;
+     ldeps = r.ldeps; etype = Cil_const.boolType }
+@@ -2003,7 +1977,7 @@ and eval_term_as_exact_locs ~alarm_mode env t =
+     eval_term_as_exact_locs ~alarm_mode env t
+ 
+   | TCast (false, ctype, t') ->
+-    pass_logic_cast Not_an_exact_loc ctype t';
++    if not (pass_logic_cast ctype t') then raise Not_an_exact_loc;
+     eval_term_as_exact_locs ~alarm_mode env t'
+ 
+   | Tunion [t] ->
+diff --git a/plugins/eva/src/partitioning/partitioning_parameters.ml b/plugins/eva/src/partitioning/partitioning_parameters.ml
+index c78909fae3..46295f2cd1 100644
+--- a/plugins/eva/src/partitioning/partitioning_parameters.ml
++++ b/plugins/eva/src/partitioning/partitioning_parameters.ml
+@@ -251,22 +251,28 @@ struct
+     let flow_actions =
+       VertexTable.find_default ~default:[] flow_annotations_table vertex
+     in
+-    let store_results, rationing_action =
+-      match Eva_automata.Vertex.stmt vertex with
+-      | None when vertex == automaton.return_point ->
+-        true, split_return_action
+-      | Some stmt
+-        when
+-          let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-          let is_skip = Cil.is_skip stmt.skind && flow_actions <> [] in
+-          EG.api_glue_fix_69 is_skip (not is_skip) (Eva_automata.is_wto_head vertex) ->
+-        (* A skip statement is created on each split annotation: delegate
+-           rationing preservation at WTO loop heads (#69) to api_glue_fix_69. *)
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let stmt_opt = Eva_automata.Vertex.stmt vertex in
++    let is_return_point = (stmt_opt = None && vertex == automaton.return_point) in
++    let has_stmt, is_skip =
++      match stmt_opt with
++      | Some stmt -> true, Cil.is_skip stmt.skind && flow_actions <> []
++      | None -> false, false
++    in
++    let is_wto_head = Eva_automata.is_wto_head vertex in
++    let store_results, mode =
++      EG.api_glue_fix_69_v2 is_return_point has_stmt is_skip is_wto_head
++    in
++    (* Delegate rationing mode & WTO loop-head preservation (#69) to
++       verified api_glue_fix_69_v2. *)
++    let rationing_action =
++      match mode, stmt_opt with
++      | EG.VRMReturnSplit, _ -> split_return_action
++      | EG.VRMStmtRation, Some stmt ->
+         let limit = slevel stmt and merge = merge stmt in
+-        true, Ration (Partition.new_rationing ~limit ~merge)
+-      | _ ->
+-        (* No rationing. *)
+-        false, Ration (Partition.new_rationing ~limit:max_int ~merge:false)
++        Ration (Partition.new_rationing ~limit ~merge)
++      | EG.VRMStmtRation, None | EG.VRMNoRation, _ ->
++        Ration (Partition.new_rationing ~limit:max_int ~merge:false)
+     in
+     let flow_actions =
+       rationing_action :: Update_dynamic_splits :: flow_actions
+diff --git a/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml b/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml
+index 10350f677b..55d89c145a 100644
+--- a/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml
++++ b/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml
+@@ -641,83 +641,98 @@ module Make (Model : Modeling) = struct
+         let relative = Relative.singleton relative in
+         Repr { exact ; absolute ; relative ; format = in_format }
+ 
+-  let constant _ _ = function
+-    | CInt64 _ | CTopInt _ | CChr _ | CEnum _ -> Top
+-    | CReal (f, fkind, None) ->
+-      let Format format = format_of_fkind fkind in
+-      let exact = Scalar.of_float f |> Exact.singleton in
+-      let absolute = Absolute.zero in
+-      let relative = Relative.zero in
+-      Self.debug ~level:2
+-        "No exact representation for constant %f. \
+-         Assuming its floating point representation \
+-         is exact in format %a."
+-        f Typed_float.pretty_format format ;
+-      Repr { exact ; absolute ; relative ; format }
+-    | CReal (_, fkind, Some str) ->
+-      (* EvaGap_core (#439): validate literal string through verified
+-         api_numerors_classify_str_bytes and api_numerors_rational_of_string_guard. *)
+-      let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-      let Format format = format_of_fkind fkind in
+-      let trimmed = String.trim str in
+-      let bytes =
+-        List.init (String.length trimmed) (fun i -> Z.of_int (Char.code trimmed.[i]))
+-      in
+-      if not (Z.equal (EG.api_numerors_classify_str_bytes bytes) Z.zero) then
+-        Top
+-      else
++  let constant _ _ c =
++    (* EvaGap_core (#439): route all constant forms through verified
++       api_numerors_eval_constant. *)
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let num_literal_of_q q =
++      match Q.classify q with
++      | Q.UNDEF -> EG.NLNaN
++      | Q.INF -> EG.NLInf false
++      | Q.MINF -> EG.NLInf true
++      | Q.ZERO | Q.NZERO ->
++        let neg = Stdlib.(<) (Q.sign q) 0 in
++        let aq = Q.abs q in
++        let num = Q.num aq and den = Q.den aq in
++        if Z.equal den Z.one then
++          EG.NLFinite (neg, num, false, Z.zero)
++        else if Z.equal (Z.logand den (Z.pred den)) Z.zero then
++          let exp2 = Z.trailing_zeros den in
++          EG.NLFinite (neg, num, true, Z.of_int (Stdlib.(~-) exp2))
++        else
++          let rec pow10_exp d k =
++            if Z.equal d Z.one then Some k
++            else
++              let q10, r10 = Z.ediv_rem d (Z.of_int 10) in
++              if Z.equal r10 Z.zero then pow10_exp q10 (Stdlib.(+) k 1) else None
++          in
++          match pow10_exp den 0 with
++          | Some k -> EG.NLFinite (neg, num, false, Z.of_int (Stdlib.(~-) k))
++          | None ->
++            let rec factor p d k =
++              let q', r' = Z.ediv_rem d p in
++              if Z.equal r' Z.zero then factor p q' (Stdlib.(+) k 1) else d, k
++            in
++            let d1, c2 = factor (Z.of_int 2) den 0 in
++            let d2, c5 = factor (Z.of_int 5) d1 0 in
++            if Z.equal d2 Z.one then
++              let k = Stdlib.max c2 c5 in
++              let scale =
++                Z.mul
++                  (Z.pow (Z.of_int 2) (Stdlib.(-) k c2))
++                  (Z.pow (Z.of_int 5) (Stdlib.(-) k c5))
++              in
++              EG.NLFinite (neg, Z.mul num scale, false, Z.of_int (Stdlib.(~-) k))
++            else EG.NLInvalid
++    in
++    let decode_numerors_const (type a) ~(in_format : a format) ?f_opt = function
++      | EG.NCRTop -> Top
++      | EG.NCRExactNoErr q ->
++        (match f_opt with
++         | Some f ->
++           Self.debug ~level:2
++             "No exact representation for constant %f. \
++              Assuming its floating point representation \
++              is exact in format %a."
++             f Typed_float.pretty_format in_format
++         | None -> ());
++        let exact = Model.of_q (Q.make q.EG.qnum q.EG.qden) |> Exact.singleton in
++        Repr { exact ; absolute = Absolute.zero ; relative = Relative.zero ; format = in_format }
++      | EG.NCRExactWithRound q ->
++        let exact = Model.of_q (Q.make q.EG.qnum q.EG.qden) in
++        represents ~exact ~in_format
++    in
++    let inp =
++      match c with
++      | CInt64 _ | CTopInt _ | CChr _ | CEnum _ -> EG.NCNonReal
++      | CReal (f, _, None) ->
++        let lit =
++          if Float.is_finite f then num_literal_of_q (Q.of_float f)
++          else if Float.is_nan f then EG.NLNaN
++          else EG.NLInf (Stdlib.(<) f 0.0)
++        in
++        EG.NCRealFloat lit
++      | CReal (_, _, Some str) ->
++        let trimmed = String.trim str in
++        let bytes =
++          List.init (String.length trimmed) (fun i -> Z.of_int (Char.code trimmed.[i]))
++        in
+         let lit =
+-          try
+-            let q = Rational.of_string trimmed in
+-            match Q.classify q with
+-            | Q.UNDEF -> EG.NLNaN
+-            | Q.INF -> EG.NLInf false
+-            | Q.MINF -> EG.NLInf true
+-            | Q.ZERO | Q.NZERO ->
+-              let neg = Stdlib.(<) (Q.sign q) 0 in
+-              let aq = Q.abs q in
+-              let num = Q.num aq and den = Q.den aq in
+-              if Z.equal den Z.one then
+-                EG.NLFinite (neg, num, false, Z.zero)
+-              else if Z.equal (Z.logand den (Z.pred den)) Z.zero then
+-                let exp2 = Z.trailing_zeros den in
+-                EG.NLFinite (neg, num, true, Z.of_int (Stdlib.(~-) exp2))
+-              else
+-                (* General decimal rational: check if den = 10^k *)
+-                let rec pow10_exp d k =
+-                  if Z.equal d Z.one then Some k
+-                  else
+-                    let q10, r10 = Z.ediv_rem d (Z.of_int 10) in
+-                    if Z.equal r10 Z.zero then pow10_exp q10 (Stdlib.(+) k 1) else None
+-                in
+-                match pow10_exp den 0 with
+-                | Some k -> EG.NLFinite (neg, num, false, Z.of_int (Stdlib.(~-) k))
+-                | None ->
+-                  (* Non-dyadic/non-decimal rational (e.g. reduced fraction from
+-                     scaled decimal): multiply num/den by powers of 2/5 to get
+-                     exact base-10 exponent if denominator has only 2,5 factors. *)
+-                  let rec factor p d k =
+-                    let q', r' = Z.ediv_rem d p in
+-                    if Z.equal r' Z.zero then factor p q' (Stdlib.(+) k 1) else d, k
+-                  in
+-                  let d1, c2 = factor (Z.of_int 2) den 0 in
+-                  let d2, c5 = factor (Z.of_int 5) d1 0 in
+-                  if Z.equal d2 Z.one then
+-                    let k = Stdlib.max c2 c5 in
+-                    let scale =
+-                      Z.mul
+-                        (Z.pow (Z.of_int 2) (Stdlib.(-) k c2))
+-                        (Z.pow (Z.of_int 5) (Stdlib.(-) k c5))
+-                    in
+-                    EG.NLFinite (neg, Z.mul num scale, false, Z.of_int (Stdlib.(~-) k))
+-                  else EG.NLInvalid
++          try num_literal_of_q (Rational.of_string trimmed)
+           with Failure _ | Invalid_argument _ -> EG.NLInvalid
+         in
+-        match EG.api_numerors_rational_of_string_guard lit with
+-        | Some (lo, _) ->
+-          let exact = Model.of_q (Q.make lo.EG.qnum lo.EG.qden) in
+-          represents ~exact ~in_format:format
+-        | None -> Top
++        EG.NCRealStr (bytes, lit)
++    in
++    let res = EG.api_numerors_eval_constant inp in
++    match c with
++    | CInt64 _ | CTopInt _ | CChr _ | CEnum _ ->
++      decode_numerors_const ~in_format:Double res
++    | CReal (f, fkind, None) ->
++      let Format format = format_of_fkind fkind in
++      decode_numerors_const ~in_format:format ~f_opt:f res
++    | CReal (_, fkind, Some _) ->
++      let Format format = format_of_fkind fkind in
++      decode_numerors_const ~in_format:format res
+ 
+   let forward_unop context _ unop value =
+     match unop with
+diff --git a/src/kernel/services/abstract_interp/addresses.ml b/src/kernel/services/abstract_interp/addresses.ml
+index e41aeafba5..f0c7b955ce 100644
+--- a/src/kernel/services/abstract_interp/addresses.ml
++++ b/src/kernel/services/abstract_interp/addresses.ml
+@@ -376,77 +376,76 @@ module Bits = struct
+   (* Converts integers bound to Null base into offsets of absolute ranges. *)
+   let convert_absolute_addresses loc =
+     let ival = find Base.null loc in
+-    (* Do nothing if the Null base is not present in [loc]. *)
+-    if Ival.is_bottom ival then
+-      loc
+-    else
+-      (* EvaGap_core (#432): delegate adjacent absolute-range disambiguation
+-         to verified api_convert_abs_targets so interior addresses of an
+-         adjacent range are never spuriously bound as 1-past-the-end OOB
+-         offsets of the preceding range. *)
+-      let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-      let absolute_list = Base.absolute_addresses () in
+-      if absolute_list = [] then loc
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let absolute_list = Base.absolute_addresses () in
++    let abs_ranges =
++      List.map
++        (fun (abs, base) ->
++           { EG.ar_base = Z.of_int (Base.id base);
++             ar_start = abs.Base.start;
++             ar_size = abs.Base.size })
++        absolute_list
++    in
++    let base_of_id bid =
++      let id_int = Z.to_int bid in
++      snd (List.find (fun (_, b) -> Base.id b = id_int) absolute_list)
++    in
++    let sc = Z.max Z.one (Z.of_int (Int_set.get_small_cardinal ())) in
++    let null_cv =
++      if Ival.is_bottom ival then EG.CVMap []
+       else
+-        let abs_ranges =
+-          List.map
+-            (fun (abs, base) ->
+-               { EG.ar_base = Z.of_int (Base.id base);
+-                 ar_start = abs.Base.start;
+-                 ar_size = abs.Base.size })
+-            absolute_list
++        let eg_iv =
++          match Ival.project_small_set ival with
++          | Some zs -> EG.ISet zs
++          | None ->
++            if Ival.is_int ival then
++              let min, max, rem, modu = Ival.min_max_r_mod ival in
++              EG.ITop { EG.min; max0 = max; rem; modu }
++            else
++              EG.ITop { EG.min = None; max0 = None; rem = Z.zero; modu = Z.one }
++        in
++        EG.CVMap [ (EG.base_null, eg_iv) ]
++    in
++    let ival_of_eg = function
++      | EG.ISet zs ->
++        List.fold_left
++          (fun acc z -> Ival.join acc (Ival.inject_singleton z))
++          Ival.bottom zs
++      | EG.ITop t ->
++        Ival.inject_interval ~min:t.EG.min ~max:t.EG.max0 ~rem:t.EG.rem ~modu:t.EG.modu
++      | EG.IFloat32 _ | EG.IFloat64 _ -> Ival.top
++    in
++    (* EvaGap_core (#432): delegate full absolute-range address conversion
++       to verified api_bits_convert_absolute. *)
++    let decode_abs_cv = function
++      | EG.CVTop (EG.BSTop, _) -> top_with_origin Origin.unknown
++      | EG.CVTop (EG.BSFin ids, _) ->
++        let bset =
++          List.fold_left
++            (fun acc bid ->
++               if Z.equal bid EG.base_null then Base.Hptset.add Base.null acc
++               else Base.Hptset.add (base_of_id bid) acc)
++            Base.Hptset.empty ids
+         in
+-        let base_of_id bid =
+-          let id_int = Z.to_int bid in
+-          snd (List.find (fun (_, b) -> Base.id b = id_int) absolute_list)
++        join loc (inject_top_origin Origin.unknown bset)
++      | EG.CVMap entries ->
++        let has_null =
++          List.exists (fun (bid, _) -> Z.equal bid EG.base_null) entries
+         in
+-        match Ival.project_small_set ival with
+-        | Some zs ->
+-          let acc, all_covered =
+-            List.fold_left
+-              (fun (acc, covered) addr ->
+-                 match EG.api_convert_abs_targets abs_ranges addr with
+-                 | [] -> acc, false
+-                 | targets ->
+-                   let acc =
+-                     List.fold_left
+-                       (fun acc (bid, ofs) ->
+-                          let b = base_of_id bid in
+-                          let cur = find b acc in
+-                          add b (Ival.join cur (Ival.inject_singleton ofs)) acc)
+-                       acc targets
+-                   in
+-                   acc, covered)
+-              (loc, true) zs
+-          in
+-          if all_covered then add Base.null Ival.bottom acc else acc
+-        | None ->
+-          let f acc (absolute, base) =
+-            let shift = Z.neg absolute.Base.start in
+-            let offset = Ival.add_singleton_int shift ival in
+-            let end_addr = Z.add absolute.Base.start absolute.Base.size in
+-            let end_targets = EG.api_convert_abs_targets abs_ranges end_addr in
+-            let bid = Z.of_int (Base.id base) in
+-            let adjacent_takes_end =
+-              Z.gt absolute.Base.size Z.zero
+-              && List.exists (fun (b', _) -> not (Z.equal b' bid)) end_targets
+-            in
+-            let range =
+-              if adjacent_takes_end then
+-                Ival.inject_range (Some Z.zero) (Some (Z.pred absolute.Base.size))
+-              else
+-                Base.valid_offset Object_pointer base
+-            in
+-            let valid_offset = Ival.narrow range offset in
+-            if Ival.is_bottom valid_offset then
+-              acc
+-            else
+-              let acc = add base valid_offset acc in
+-              if Ival.equal offset valid_offset
+-              then add Base.null Ival.bottom acc
+-              else acc
+-          in
+-          List.fold_left f loc absolute_list
++        let acc0 =
++          if has_null || Ival.is_bottom ival then loc
++          else add Base.null Ival.bottom loc
++        in
++        List.fold_left
++          (fun acc (bid, eg_iv) ->
++             if Z.equal bid EG.base_null then acc
++             else
++               let b = base_of_id bid in
++               let iv = ival_of_eg eg_iv in
++               add b (Ival.join (find b acc) iv) acc)
++          acc0 entries
++    in
++    decode_abs_cv (EG.api_bits_convert_absolute sc abs_ranges null_cv)
+ 
+   (* Converts offsets of absolute ranges into integers bound to Null base. *)
+   let remove_absolute_addresses loc =

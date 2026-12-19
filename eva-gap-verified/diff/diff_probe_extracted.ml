@@ -326,6 +326,50 @@ let () =
      && H.api_fi_backward_lt fi_a fi_b <> None
      && H.api_fi_backward_gt fi_b fi_a <> None);
 
+  (* --- Cluster A/B upgrades: 5 new v2/eval ops + bits_convert_absolute --- *)
+  let cv_abs_set = H.api_bits_convert_absolute (z 8) [ r1; r2 ] (mk_cv_int 32896) in
+  let has_base bid = function
+    | CVMap m -> List.exists (fun (b, _) -> BigZ.equal b bid) m
+    | CVTop _ -> true
+  in
+  let lookup_base bid = function
+    | CVMap m -> Option.map snd (List.find_opt (fun (b, _) -> BigZ.equal b bid) m)
+    | CVTop _ -> None
+  in
+  check "bits_abs_strict_interior_and_null_drop_set"
+    (not (has_base BigZ.zero cv_abs_set)
+     && not (has_base (z 10) cv_abs_set)
+     && lookup_base (z 11) cv_abs_set = Some (ISet [ BigZ.zero ]));
+  let cv_abs_itv = H.api_bits_convert_absolute (z 8) [ r1; r2 ] (CVMap [ (BigZ.zero, mk_ival_rng 32768 32895) ]) in
+  check "bits_abs_null_drop_itv"
+    (not (has_base BigZ.zero cv_abs_itv) && has_base (z 10) cv_abs_itv);
+  check "numerors_eval_constant"
+    (H.api_numerors_eval_constant NCNonReal = NCRTop
+     && H.api_numerors_eval_constant (NCRealFloat NLNaN) = NCRTop
+     && H.api_numerors_eval_constant (NCRealFloat nl_ok) = NCRExactNoErr (q_int 3)
+     && H.api_numerors_eval_constant (NCRealStr ([ z 48; z 46; z 53 ], nl_ok)) = NCRExactWithRound (q_int 3));
+  check "glue_69_v2"
+    (H.api_glue_fix_69_v2 false true false true = (true, VRMStmtRation)
+     && H.api_glue_fix_69_v2 false true true false = (false, VRMNoRation)
+     && H.api_glue_fix_69_v2 true false false false = (true, VRMReturnSplit)
+     && H.api_glue_fix_69_v2 false false false false = (false, VRMNoRation));
+  check "glue_87_v2"
+    (not (H.api_glue_fix_87_v2 true (LSKInt (z 8, true, false)) (LSKInt (z 32, true, true)))
+     && H.api_glue_fix_87_v2 true (LSKInt (z 8, true, false)) (LSKInt (z 32, true, false))
+     && H.api_glue_fix_87_v2 true LSKPtr LSKPtr
+     && not (H.api_glue_fix_87_v2 false LSKPtr LSKPtr)
+     && H.api_glue_fix_87_v2 true (LSKFloat (z 1)) LSKLReal);
+  check "glue_87_norm_bool_v2"
+    (H.api_glue_fix_87_norm_bool_v2 (BCISet [ BigZ.zero; z 5 ]) = [ BigZ.zero; BigZ.one ]
+     && H.api_glue_fix_87_norm_bool_v2 (BCIAbstract (false, true)) = [ BigZ.one ]
+     && H.api_glue_fix_87_norm_bool_v2 (BCIAbstract (true, true)) = [ BigZ.zero; BigZ.one ]);
+  check "glue_124_v2"
+    (BigZ.equal (H.api_glue_fix_124_v2 PKLeaf true true) BigZ.zero
+     && BigZ.equal (H.api_glue_fix_124_v2 PKBuiltin true true) BigZ.zero
+     && BigZ.equal (H.api_glue_fix_124_v2 PKBody false true) (z 2)
+     && BigZ.equal (H.api_glue_fix_124_v2 PKUseSpec true true) (z 2)
+     && BigZ.equal (H.api_glue_fix_124_v2 PKUseSpec false true) BigZ.one);
+
   (* =================================================================== *)
   (* 3. All 10 Confirmed Defects (EG-1..EG-10) Upstream vs Verified +    *)
   (*    13-Mutant Kill Suite                                             *)

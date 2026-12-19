@@ -1163,6 +1163,16 @@ let cmath_pow_simp_upstream a e =
   then Some Zarith_shim.z_one
   else if Zarith_shim.z_eqb e Zarith_shim.z_one then Some a else None
 
+(** val cmath_pow_simp_q :
+    bool -> 'a1 -> 'a1 -> Zarith_shim.z -> Zarith_shim.z -> 'a1 option **)
+
+let cmath_pow_simp_q a_pos_known one_val base_val e_num e_den =
+  if (&&) a_pos_known (negb (Zarith_shim.z_eqb e_den Zarith_shim.z_zero))
+  then if Zarith_shim.z_eqb e_num Zarith_shim.z_zero
+       then Some one_val
+       else if Zarith_shim.z_eqb e_num e_den then Some base_val else None
+  else None
+
 (** val z_lnot : Zarith_shim.z -> Zarith_shim.z **)
 
 let z_lnot =
@@ -1568,6 +1578,190 @@ let mask_bittest m k =
                  m.bm_unset k
             then Some false
             else None
+
+type lsl_cmp_op =
+| LslCmpEq
+| LslCmpLeq
+
+type lsl_cmp_input =
+| LCI_ZeroL of sign_val
+| LCI_ZeroR of sign_val
+| LCI_Both of lsl_cmp_op * bool * bool * sign_val * sign_val * sign_val
+   * Zarith_shim.z option * Zarith_shim.z option
+
+type lsl_cmp_action =
+| LCA_ZeroL
+| LCA_ZeroR
+| LCA_CmpBase
+| LCA_CmpShiftLR
+| LCA_CmpShiftRL
+| LCA_ConstBool of bool
+| LCA_ShiftR of Zarith_shim.z
+| LCA_ShiftL of Zarith_shim.z
+| LCA_NoSimp
+
+(** val lsl_cmp_shift_cancel :
+    Zarith_shim.z option -> Zarith_shim.z option -> lsl_cmp_action **)
+
+let lsl_cmp_shift_cancel p_const q_const =
+  match p_const with
+  | Some zp ->
+    (match q_const with
+     | Some zq ->
+       if (&&) (Zarith_shim.z_leb Zarith_shim.z_zero zp)
+            (Zarith_shim.z_leb Zarith_shim.z_zero zq)
+       then if Zarith_shim.z_ltb zp zq
+            then LCA_ShiftR (Zarith_shim.z_sub zq zp)
+            else if Zarith_shim.z_ltb zq zp
+                 then LCA_ShiftL (Zarith_shim.z_sub zp zq)
+                 else LCA_CmpBase
+       else LCA_NoSimp
+     | None -> LCA_NoSimp)
+  | None -> LCA_NoSimp
+
+(** val smp_cmp_with_lsl_dispatch : lsl_cmp_input -> lsl_cmp_action **)
+
+let smp_cmp_with_lsl_dispatch = function
+| LCI_ZeroL sq -> if sign_ge_zero sq then LCA_ZeroL else LCA_NoSimp
+| LCI_ZeroR sp -> if sign_ge_zero sp then LCA_ZeroR else LCA_NoSimp
+| LCI_Both (op, same_base, same_shift, sa, sp, sq, p_const, q_const) ->
+  if (&&) (sign_ge_zero sp) (sign_ge_zero sq)
+  then if same_shift
+       then LCA_CmpBase
+       else if same_base
+            then (match op with
+                  | LslCmpEq ->
+                    if negb sa.sv_zero
+                    then LCA_CmpShiftLR
+                    else lsl_cmp_shift_cancel p_const q_const
+                  | LslCmpLeq ->
+                    (match p_const with
+                     | Some zp ->
+                       (match q_const with
+                        | Some zq ->
+                          if (&&) (Zarith_shim.z_leb Zarith_shim.z_zero zp)
+                               (Zarith_shim.z_leb Zarith_shim.z_zero zq)
+                          then if sign_gt_zero sa
+                               then LCA_ConstBool (Zarith_shim.z_leb zp zq)
+                               else if sign_lt_zero sa
+                                    then LCA_ConstBool
+                                           (Zarith_shim.z_leb zq zp)
+                                    else lsl_cmp_shift_cancel p_const q_const
+                          else LCA_NoSimp
+                        | None ->
+                          if sign_gt_zero sa
+                          then LCA_CmpShiftLR
+                          else if sign_lt_zero sa
+                               then LCA_CmpShiftRL
+                               else lsl_cmp_shift_cancel p_const q_const)
+                     | None ->
+                       if sign_gt_zero sa
+                       then LCA_CmpShiftLR
+                       else if sign_lt_zero sa
+                            then LCA_CmpShiftRL
+                            else lsl_cmp_shift_cancel p_const q_const))
+            else lsl_cmp_shift_cancel p_const q_const
+  else LCA_NoSimp
+
+type tribool =
+| TB_Yes
+| TB_No
+| TB_Maybe
+
+type bitk_head =
+| BH_Pow2
+| BH_Kint of Zarith_shim.z
+| BH_Lsr of bool * Zarith_shim.z option
+| BH_Lsl of bool * Zarith_shim.z option * tribool
+| BH_Land
+| BH_Lor
+| BH_Lxor
+| BH_Lnot
+| BH_ToCint of cint * tribool * tribool
+| BH_Other
+
+type bitk_action =
+| BA_Pow2Eq
+| BA_ConstBool of bool
+| BA_LsrConst of Zarith_shim.z
+| BA_LsrSym
+| BA_LslConst of Zarith_shim.z
+| BA_LslSym
+| BA_Land
+| BA_Lor
+| BA_Lxor
+| BA_Lnot
+| BA_ToCintPass
+| BA_NoSimp
+
+(** val smp_bitk_dispatch :
+    bool -> Zarith_shim.z option -> bitk_head -> bitk_action **)
+
+let smp_bitk_dispatch k_nonneg k_const h =
+  if negb k_nonneg
+  then BA_NoSimp
+  else (match h with
+        | BH_Pow2 -> BA_Pow2Eq
+        | BH_Kint za ->
+          (match k_const with
+           | Some zk ->
+             if Zarith_shim.z_leb Zarith_shim.z_zero zk
+             then BA_ConstBool
+                    ((fun a k -> if Zarith_shim.z_ltb k Zarith_shim.z_zero then false else Zarith_shim.z_eqb (Zarith_shim.z_land (Zarith_shim.z_shiftr a k) Zarith_shim.z_one) Zarith_shim.z_one)
+                      za zk)
+             else BA_NoSimp
+           | None -> BA_NoSimp)
+        | BH_Lsr (n_nonneg, n_const) ->
+          if negb n_nonneg
+          then BA_NoSimp
+          else (match k_const with
+                | Some zk ->
+                  (match n_const with
+                   | Some zn ->
+                     (match smp_bitk_lsr zk zn with
+                      | Some k' -> BA_LsrConst k'
+                      | None -> BA_NoSimp)
+                   | None -> BA_LsrSym)
+                | None -> BA_LsrSym)
+        | BH_Lsl (n_nonneg, n_const, n_le_k) ->
+          if negb n_nonneg
+          then BA_NoSimp
+          else (match k_const with
+                | Some zk ->
+                  (match n_const with
+                   | Some zn ->
+                     (match smp_bitk_lsl zk zn with
+                      | Some o ->
+                        (match o with
+                         | Some k' -> BA_LslConst k'
+                         | None -> BA_ConstBool false)
+                      | None -> BA_NoSimp)
+                   | None ->
+                     (match n_le_k with
+                      | TB_Yes -> BA_LslSym
+                      | TB_No -> BA_ConstBool false
+                      | TB_Maybe -> BA_NoSimp))
+                | None ->
+                  (match n_le_k with
+                   | TB_Yes -> BA_LslSym
+                   | TB_No -> BA_ConstBool false
+                   | TB_Maybe -> BA_NoSimp))
+        | BH_Land -> BA_Land
+        | BH_Lor -> BA_Lor
+        | BH_Lxor -> BA_Lxor
+        | BH_Lnot -> BA_Lnot
+        | BH_ToCint (iota, k_le_smax, range_le_k) ->
+          if is_cbool iota
+          then BA_NoSimp
+          else if cint_signed iota
+               then (match k_le_smax with
+                     | TB_Yes -> BA_ToCintPass
+                     | _ -> BA_NoSimp)
+               else (match range_le_k with
+                     | TB_Yes -> BA_ConstBool false
+                     | TB_No -> BA_ToCintPass
+                     | TB_Maybe -> BA_NoSimp)
+        | BH_Other -> BA_NoSimp)
 
 type spec_float =
 | S754_zero of bool
@@ -3307,6 +3501,77 @@ let memvar_loc_lt_upstream same_var o1 o2 =
   then if Zarith_shim.z_ltb o1 o2 then CmpTrue else CmpFalse
   else CmpTrue
 
+type memvar_cmp_op =
+| MC_Eq
+| MC_Neq
+| MC_Lt
+| MC_Leq
+
+type memvar_loc_kind =
+| MLK_Loc
+| MLK_Ref
+| MLK_Val
+
+type memvar_cmp_action =
+| MCA_Const of bool
+| MCA_DelegateLoc
+| MCA_CmpOffset
+
+(** val memvar_distinct_action : memvar_cmp_op -> memvar_cmp_action **)
+
+let memvar_distinct_action = function
+| MC_Eq -> MCA_Const false
+| MC_Neq -> MCA_Const true
+| _ -> MCA_DelegateLoc
+
+(** val memvar_same_ref_action : memvar_cmp_op -> memvar_cmp_action **)
+
+let memvar_same_ref_action = function
+| MC_Eq -> MCA_Const true
+| MC_Leq -> MCA_Const true
+| _ -> MCA_Const false
+
+(** val memvar_cmp_const :
+    memvar_cmp_op -> Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+let memvar_cmp_const op z1 z2 =
+  match op with
+  | MC_Eq -> Zarith_shim.z_eqb z1 z2
+  | MC_Neq -> negb (Zarith_shim.z_eqb z1 z2)
+  | MC_Lt -> Zarith_shim.z_ltb z1 z2
+  | MC_Leq -> Zarith_shim.z_leb z1 z2
+
+(** val memvar_loc_compare :
+    memvar_cmp_op -> memvar_loc_kind -> memvar_loc_kind -> bool ->
+    Zarith_shim.z option -> Zarith_shim.z option -> memvar_cmp_action **)
+
+let memvar_loc_compare op k1 k2 same_var o1 o2 =
+  match k1 with
+  | MLK_Loc ->
+    (match k2 with
+     | MLK_Ref -> memvar_distinct_action op
+     | _ -> MCA_DelegateLoc)
+  | MLK_Ref ->
+    (match k2 with
+     | MLK_Ref ->
+       if same_var
+       then memvar_same_ref_action op
+       else memvar_distinct_action op
+     | _ -> memvar_distinct_action op)
+  | MLK_Val ->
+    (match k2 with
+     | MLK_Loc -> MCA_DelegateLoc
+     | MLK_Ref -> memvar_distinct_action op
+     | MLK_Val ->
+       if same_var
+       then (match o1 with
+             | Some z1 ->
+               (match o2 with
+                | Some z2 -> MCA_Const (memvar_cmp_const op z1 z2)
+                | None -> MCA_CmpOffset)
+             | None -> MCA_CmpOffset)
+       else memvar_distinct_action op)
+
 (** val memvar_loc_eq_nullable :
     bool -> bool -> bool -> bool -> bool -> cmp_res **)
 
@@ -3690,6 +3955,12 @@ let api_cmath_pow_simp =
 let api_cmath_pow_simp_upstream =
   cmath_pow_simp_upstream
 
+(** val api_cmath_pow_simp_q :
+    bool -> 'a1 -> 'a1 -> Zarith_shim.z -> Zarith_shim.z -> 'a1 option **)
+
+let api_cmath_pow_simp_q =
+  cmath_pow_simp_q
+
 (** val api_z_lnot : Zarith_shim.z -> Zarith_shim.z **)
 
 let api_z_lnot =
@@ -3891,6 +4162,17 @@ let api_mask_to_uint =
 
 let api_mask_bittest =
   mask_bittest
+
+(** val api_smp_cmp_with_lsl_dispatch : lsl_cmp_input -> lsl_cmp_action **)
+
+let api_smp_cmp_with_lsl_dispatch =
+  smp_cmp_with_lsl_dispatch
+
+(** val api_smp_bitk_dispatch :
+    bool -> Zarith_shim.z option -> bitk_head -> bitk_action **)
+
+let api_smp_bitk_dispatch =
+  smp_bitk_dispatch
 
 (** val api_f32_is_finite : Zarith_shim.z -> bool **)
 
@@ -4301,3 +4583,10 @@ let api_typed_cast_unsafe_upstream write_chunk read_chunk init_val new_val =
 let api_byte_heap_u32_to_s32 v =
   let p = { a_base = Zarith_shim.z_one; a_offset = Zarith_shim.z_zero } in
   bh_read_s32_le (bh_write_u32_le (fun _ -> Zarith_shim.z_zero) p v) p
+
+(** val api_memvar_loc_compare :
+    memvar_cmp_op -> memvar_loc_kind -> memvar_loc_kind -> bool ->
+    Zarith_shim.z option -> Zarith_shim.z option -> memvar_cmp_action **)
+
+let api_memvar_loc_compare =
+  memvar_loc_compare

@@ -105,6 +105,8 @@ val pt_replace_hc :
 val pt_replace :
   ('a1 option -> 'a1 option) -> Zarith_shim.z -> 'a1 ptree -> 'a1 ptree
 
+val pt_may_hold : 'a1 ptree -> 'a1 ptree -> Zarith_shim.z -> bool
+
 val pt_filter_map_hc :
   ('a2 ptree -> 'a2 ptree) -> (Zarith_shim.z -> 'a1 -> 'a2 option) -> 'a1
   ptree -> 'a2 ptree
@@ -380,3 +382,17 @@ type pt_prefix =
 val pt_comp_prefixes : 'a1 ptree -> 'a1 ptree -> pt_prefix
 
 val pt_prefix_match : Zarith_shim.z -> pt_prefix -> bool
+
+val pt_find_prefix_leaf :
+  Zarith_shim.z -> Zarith_shim.z -> 'a1 ptree -> 'a1 ptree option
+
+val pt_find_prefix_branch :
+  Zarith_shim.z -> Zarith_shim.z -> 'a1 ptree -> 'a1 ptree option
+
+val pt_find_prefix : pt_prefix -> 'a1 ptree -> 'a1 ptree option
+
+val pt_prefix_branch_to_list_acc :
+  Zarith_shim.z -> Zarith_shim.z -> 'a1 ptree -> (Zarith_shim.z * 'a1) list ->
+  (Zarith_shim.z * 'a1) list
+
+val pt_prefix_to_list : pt_prefix -> 'a1 ptree -> (Zarith_shim.z * 'a1) list

@@ -10,14 +10,14 @@ Stage 50 (`EvaGap_core`) closes the remaining unmodeled Frama-C Eva regions and 
 
 ## 2. Axiom and Assumption Audit
 
-[rocq/verify.sh](./rocq/verify.sh) Gate 1 enforces zero `Admitted`, zero `Axiom`/`Parameter`/`Conjecture`/`Abort`/`admit`, zero top-level `Variable`/`Hypothesis`/`Context`, pure ASCII, LF line endings, zero tabs, and zero solver `.cache` files across all 12 `.v` files (10,219 LoC).
+[rocq/verify.sh](./rocq/verify.sh) Gate 1 enforces zero `Admitted`, zero `Axiom`/`Parameter`/`Conjecture`/`Abort`/`admit`, zero top-level `Variable`/`Hypothesis`/`Context`, pure ASCII, LF line endings, zero tabs, and zero solver `.cache` files across all 12 `.v` files (11,633 LoC).
 
-Gate 3 audits one `Print Assumptions` directive in [Extract.v](./rocq/Extract.v) for every `Theorem` across all modules (**295 theorems, 118 lemmas, 413 proved statements**, 0 build warnings):
+Gate 3 audits one `Print Assumptions` directive in [Extract.v](./rocq/Extract.v) for every `Theorem` across all modules (**316 theorems, 132 lemmas, 448 proved statements**, 0 build warnings):
 
-- **Closed under the global context (291 / 295):** Every theorem in [EvaGapPointerMem.v](./rocq/EvaGapPointerMem.v) (43), [EvaGapOffsmValue.v](./rocq/EvaGapOffsmValue.v) (24), [EvaGapMthreadExt.v](./rocq/EvaGapMthreadExt.v) (26), [EvaGapEngineDomains.v](./rocq/EvaGapEngineDomains.v) (34), [EvaGapPartitionWto.v](./rocq/EvaGapPartitionWto.v) (33), [EvaGapGlueReplacements.v](./rocq/EvaGapGlueReplacements.v) (44), [EvaGapAdapterInvariants.v](./rocq/EvaGapAdapterInvariants.v) (16), [EvaGapFloatField.v](./rocq/EvaGapFloatField.v) (33), [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) (22), and 16/20 theorems in [EvaGapCompCertBridge.v](./rocq/EvaGapCompCertBridge.v).
-- **Stdlib Reals / FunctionalExtensionality only (4 / 295):** Confined strictly to the 4 `Memory.Mem.{load,store,free}` bridge theorems in [EvaGapCompCertBridge.v](./rocq/EvaGapCompCertBridge.v) (`Classical_Prop.classic` / `FunctionalExtensionality.functional_extensionality_dep` inherited from upstream `compcert.common.Memory`).
-- **CompCert `Events` parameters (0 / 295):** None.
-- **Custom or unexpected axioms (0 / 295):** None.
+- **Closed under the global context (312 / 316):** Every theorem in [EvaGapPointerMem.v](./rocq/EvaGapPointerMem.v) (45), [EvaGapOffsmValue.v](./rocq/EvaGapOffsmValue.v) (24), [EvaGapMthreadExt.v](./rocq/EvaGapMthreadExt.v) (26), [EvaGapEngineDomains.v](./rocq/EvaGapEngineDomains.v) (34), [EvaGapPartitionWto.v](./rocq/EvaGapPartitionWto.v) (33), [EvaGapGlueReplacements.v](./rocq/EvaGapGlueReplacements.v) (60), [EvaGapAdapterInvariants.v](./rocq/EvaGapAdapterInvariants.v) (16), [EvaGapFloatField.v](./rocq/EvaGapFloatField.v) (36), [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) (22), and 16/20 theorems in [EvaGapCompCertBridge.v](./rocq/EvaGapCompCertBridge.v).
+- **Stdlib Reals / FunctionalExtensionality only (4 / 316):** Confined strictly to the 4 `Memory.Mem.{load,store,free}` bridge theorems in [EvaGapCompCertBridge.v](./rocq/EvaGapCompCertBridge.v) (`Classical_Prop.classic` / `FunctionalExtensionality.functional_extensionality_dep` inherited from upstream `compcert.common.Memory`).
+- **CompCert `Events` parameters (0 / 316):** None.
+- **Custom or unexpected axioms (0 / 316):** None.
 
 ## 3. Scope and Modeling Boundaries
 
@@ -32,8 +32,8 @@ Gate 3 audits one `Print Assumptions` directive in [Extract.v](./rocq/Extract.v)
 ## 4. Extraction and OCaml Runtime Trust
 
 - Extraction targets OCaml 5.5.2 + Zarith 1.14 via [zarith_shim.ml](./rocq/zarith_shim.ml) (121 LoC, byte-identical to `fval-verified/rocq/zarith_shim.ml`). No floats are extracted to OCaml `float`, so no `float_shim.ml` is linked.
-- Gate 4 confirms fresh extraction is byte-identical to committed [extracted/eva_gap_core_rocq.ml](./rocq/extracted/eva_gap_core_rocq.ml) (6,337 LoC) and [extracted/eva_gap_core_rocq.mli](./rocq/extracted/eva_gap_core_rocq.mli) (1,553 LoC), with **0** `Obj.magic`, **0** `assert false`, **0** `==`, **0** mutable refs, **0** `Rdefinitions`, and **0** `Classical`.
-- Gate 5 compiles the extracted module with `zarith_shim.ml` and confirms exact 1-to-1 interface parity for all **148** `api_*` exports (135 verified + 13 `_upstream`).
+- Gate 4 confirms fresh extraction is byte-identical to committed [extracted/eva_gap_core_rocq.ml](./rocq/extracted/eva_gap_core_rocq.ml) (6,536 LoC) and [extracted/eva_gap_core_rocq.mli](./rocq/extracted/eva_gap_core_rocq.mli) (1,617 LoC), with **0** `Obj.magic`, **0** `assert false`, **0** `==`, **0** mutable refs, **0** `Rdefinitions`, and **0** `Classical`.
+- Gate 5 compiles the extracted module with `zarith_shim.ml` and confirms exact 1-to-1 interface parity for all **153** `api_*` exports (140 verified + 13 `_upstream`).
 
 ## 5. Differential Validation Assumptions
 
@@ -42,5 +42,5 @@ Gate 3 audits one `Print Assumptions` directive in [Extract.v](./rocq/Extract.v)
 - Part B reproduces all **10/10** confirmed live defects (`#430`--`#439`) with paired controls and C99 execution witnesses, cross-checked by `verify.sh` Gate 6 against [NegativeWitnesses.v](./rocq/NegativeWitnesses.v).
 - Part C validates 32 seeded C99 programs across 4 families (`ptr_bit`, `split_unroll`, `scope_inout`, `float_field`) 4-way + ASan/UBSan clean against live `frama-c -eva` (0 soundness disagreements).
 - Part D directly probes Frama-C's live `Int_set`, `Ival`, `Base`, `Cvalue.V`, `Eva__Alarmset`, and `Rational` OCaml modules (31/31 checks).
-- Part E exercises **148/148** extracted `api_*` exports, replays all 167 Part A oracle lines (0 disagreements), runs 3,588 randomized/algebraic property checks (0 failures), and kills **13/13** upstream defect mutants.
+- Part E exercises **153/153** extracted `api_*` exports, replays all 167 Part A oracle lines (0 disagreements), runs 3,595 randomized/algebraic property checks (0 failures), and kills **13/13** upstream defect mutants.
 - Full upstream audit dossier and module specifications live in [../docs/PLAN_EVA_GAP_VERIFIED.md](../docs/PLAN_EVA_GAP_VERIFIED.md).

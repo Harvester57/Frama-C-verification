@@ -331,3 +331,330 @@ Proof.
   - rewrite Z.eqb_refl. reflexivity.
   - rewrite !Z.eqb_refl. reflexivity.
 Qed.
+
+(** ** Subtree Lookup and Filtered Listing by Prefix ([pt_find_prefix], [pt_prefix_to_list]) *)
+
+Fixpoint pt_find_prefix_leaf {V : Type} (k0 u0 : Z) (t : ptree V) : option (ptree V) :=
+  match t with
+  | Empty => None
+  | Leaf k _ => if Z.eqb k k0 then Some t else None
+  | Branch p1 b1 l r =>
+      if match_prefix u0 p1 b1 then
+        if Z.testbit u0 b1 then pt_find_prefix_leaf k0 u0 r else pt_find_prefix_leaf k0 u0 l
+      else None
+  end.
+
+Fixpoint pt_find_prefix_branch {V : Type} (p b : Z) (t : ptree V) : option (ptree V) :=
+  match t with
+  | Empty | Leaf _ _ => None
+  | Branch p1 b1 l r =>
+      if Z.eqb b1 b && Z.eqb p1 p then Some t
+      else if b >? b1 then None
+      else if match_prefix p p1 b1 then
+        if Z.testbit p b1 then pt_find_prefix_branch p b r else pt_find_prefix_branch p b l
+      else None
+  end.
+
+Definition pt_find_prefix {V : Type} (pref : pt_prefix) (t : ptree V) : option (ptree V) :=
+  match pref with
+  | Prefix_Empty => None
+  | Prefix_Leaf k0 => pt_find_prefix_leaf k0 (encode_key k0) t
+  | Prefix_Branch p b => pt_find_prefix_branch p b t
+  end.
+
+Lemma pt_find_prefix_leaf_subtree : forall {V : Type} k0 (t sub : ptree V),
+  wf_ne t ->
+  pt_find_prefix_leaf k0 (encode_key k0) t = Some sub ->
+  pt_subtree sub t /\ exists v, sub = Leaf k0 v.
+Proof.
+  intros V k0 t sub Hwf. revert sub.
+  induction Hwf; intros sub Hfp; simpl in Hfp.
+  - destruct (Z.eqb k k0) eqn:Ek; [| discriminate].
+    inversion Hfp; subst. apply Z.eqb_eq in Ek; subst.
+    split; [constructor | exists v; reflexivity].
+  - destruct (match_prefix (encode_key k0) p b) eqn:Hmp; [| discriminate].
+    destruct (Z.testbit (encode_key k0) b) eqn:Hb.
+    + destruct (IHHwf2 sub Hfp) as [Hsub Hv].
+      split; [apply sub_right; exact Hsub | exact Hv].
+    + destruct (IHHwf1 sub Hfp) as [Hsub Hv].
+      split; [apply sub_left; exact Hsub | exact Hv].
+Qed.
+
+Lemma pt_find_prefix_branch_subtree : forall {V : Type} p b (t sub : ptree V),
+  wf_ne t ->
+  pt_find_prefix_branch p b t = Some sub ->
+  pt_subtree sub t /\ exists l' r', sub = Branch p b l' r'.
+Proof.
+  intros V p b t sub Hwf. revert sub.
+  induction Hwf; intros sub Hfp; simpl in Hfp.
+  - discriminate.
+  - destruct (Z.eqb b0 b && Z.eqb p0 p) eqn:Heq.
+    + apply andb_prop in Heq. destruct Heq as [Eb Ep].
+      apply Z.eqb_eq in Eb. apply Z.eqb_eq in Ep. subst.
+      inversion Hfp; subst.
+      split; [constructor | exists l, r; reflexivity].
+    + destruct (b >? b0) eqn:Hgt; [discriminate |].
+      destruct (match_prefix p p0 b0) eqn:Hmp; [| discriminate].
+      destruct (Z.testbit p b0) eqn:Hb.
+      * destruct (IHHwf2 sub Hfp) as [Hsub Hbr].
+        split; [apply sub_right; exact Hsub | exact Hbr].
+      * destruct (IHHwf1 sub Hfp) as [Hsub Hbr].
+        split; [apply sub_left; exact Hsub | exact Hbr].
+Qed.
+
+Lemma pt_find_prefix_subtree : forall {V : Type} (pref : pt_prefix) (t sub : ptree V),
+  wf_ptree t ->
+  pt_find_prefix pref t = Some sub ->
+  pt_subtree sub t.
+Proof.
+  intros V pref t sub Hwf Hfp.
+  destruct Hwf as [| t Hne]; [destruct pref; discriminate |].
+  destruct pref as [| k0 | p b]; simpl in Hfp.
+  - discriminate.
+  - exact (proj1 (pt_find_prefix_leaf_subtree k0 t sub Hne Hfp)).
+  - exact (proj1 (pt_find_prefix_branch_subtree p b t sub Hne Hfp)).
+Qed.
+
+Theorem pt_find_prefix_wf : forall {V : Type} (pref : pt_prefix) (t sub : ptree V),
+  wf_ptree t ->
+  pt_find_prefix pref t = Some sub ->
+  wf_ptree sub.
+Proof.
+  intros V pref t sub Hwf Hfp.
+  destruct Hwf as [| t Hne]; [destruct pref; discriminate |].
+  pose proof (pt_find_prefix_subtree pref t sub (wf_some t Hne) Hfp) as Hsub.
+  apply wf_some. exact (proj1 (wf_ne_subtree sub t Hne Hsub)).
+Qed.
+
+Theorem pt_find_prefix_find : forall {V : Type} (pref : pt_prefix) (t sub : ptree V),
+  wf_ptree t ->
+  pt_find_prefix pref t = Some sub ->
+  forall k, pt_find k sub = if pt_prefix_match k pref then pt_find k t else None.
+Proof.
+  intros V pref t sub Hwf Hfp k.
+  destruct Hwf as [| t Hne]; [destruct pref; discriminate |].
+  destruct pref as [| k0 | p b]; simpl in Hfp.
+  - discriminate.
+  - revert sub Hfp. induction Hne; intros sub Hfp; simpl in Hfp.
+    + destruct (Z.eqb k1 k0) eqn:Ek; [| discriminate].
+      inversion Hfp; subst. apply Z.eqb_eq in Ek. subst k1.
+      simpl. unfold pt_find. simpl.
+      destruct (Z.eqb k k0); reflexivity.
+    + assert (Hbr : wf_ne (Branch p b l r)) by (constructor; assumption).
+      destruct (match_prefix (encode_key k0) p b) eqn:Hmp; [| discriminate].
+      destruct (Z.testbit (encode_key k0) b) eqn:Hb.
+      * specialize (IHHne2 sub Hfp). rewrite IHHne2.
+        simpl. destruct (Z.eqb k k0) eqn:Ek; [| reflexivity].
+        apply Z.eqb_eq in Ek. subst k.
+        unfold pt_find. simpl. rewrite Hb. reflexivity.
+      * specialize (IHHne1 sub Hfp). rewrite IHHne1.
+        simpl. destruct (Z.eqb k k0) eqn:Ek; [| reflexivity].
+        apply Z.eqb_eq in Ek. subst k.
+        unfold pt_find. simpl. rewrite Hb. reflexivity.
+  - revert sub Hfp. induction Hne; intros sub Hfp; simpl in Hfp.
+    + discriminate.
+    + assert (Hbr : wf_ne (Branch p0 b0 l r)) by (constructor; assumption).
+      destruct (Z.eqb b0 b && Z.eqb p0 p) eqn:Heq.
+      * apply andb_prop in Heq. destruct Heq as [Eb Ep].
+        apply Z.eqb_eq in Eb. apply Z.eqb_eq in Ep. subst.
+        inversion Hfp; subst. simpl.
+        destruct (match_prefix (encode_key k) p b) eqn:Hmk; [reflexivity |].
+        apply wf_ne_find_outside_branch; assumption.
+      * destruct (b >? b0) eqn:Hgt; [discriminate |].
+        destruct (match_prefix p p0 b0) eqn:Hmp; [| discriminate].
+        destruct (Z.testbit p b0) eqn:Hb.
+        -- destruct (pt_find_prefix_branch_subtree p b r sub Hne2 Hfp) as [Hsub [l' [r' Hsubeq]]].
+           destruct (wf_ne_subtree sub r Hne2 Hsub) as [Hwfs Hbs].
+           rewrite Hsubeq in Hwfs, Hbs.
+           inversion Hwfs as [| ? ? ? ? Hbp ? ? ? ? ? ? ? ? ? ?]; subst.
+           simpl in Hbs. assert (Hlt : b < b0) by lia.
+           rewrite (IHHne2 _ Hfp). simpl.
+           destruct (match_prefix (encode_key k) p b) eqn:Hmk; [| reflexivity].
+           pose proof (match_prefix_testbit_above (encode_key k) p b b0 Hbp Hlt Hmk) as Hbit.
+           unfold pt_find. simpl. rewrite Hbit, Hb. reflexivity.
+        -- destruct (pt_find_prefix_branch_subtree p b l sub Hne1 Hfp) as [Hsub [l' [r' Hsubeq]]].
+           destruct (wf_ne_subtree sub l Hne1 Hsub) as [Hwfs Hbs].
+           rewrite Hsubeq in Hwfs, Hbs.
+           inversion Hwfs as [| ? ? ? ? Hbp ? ? ? ? ? ? ? ? ? ?]; subst.
+           simpl in Hbs. assert (Hlt : b < b0) by lia.
+           rewrite (IHHne1 _ Hfp). simpl.
+           destruct (match_prefix (encode_key k) p b) eqn:Hmk; [| reflexivity].
+           pose proof (match_prefix_testbit_above (encode_key k) p b b0 Hbp Hlt Hmk) as Hbit.
+           unfold pt_find. simpl. rewrite Hbit, Hb. reflexivity.
+Qed.
+
+Theorem pt_find_prefix_subtree_complete : forall {V : Type} (t s : ptree V),
+  wf_ptree t ->
+  pt_subtree s t ->
+  wf_ne s ->
+  pt_find_prefix (pt_root_prefix s) t = Some s.
+Proof.
+  intros V t s Hwf Hsub Hne_s.
+  destruct Hwf as [| t Hne_t].
+  - inversion Hsub; subst; exact (False_rect _ (wf_ne_not_empty Hne_s)).
+  - revert Hne_t.
+    induction Hsub as [t | p b l r s Hsub IH | p b l r s Hsub IH]; intro Hne_t.
+    + destruct Hne_t; simpl.
+      * rewrite Z.eqb_refl. reflexivity.
+      * rewrite !Z.eqb_refl. reflexivity.
+    + inversion Hne_t as [| ? ? ? ? Hb ? ? Hwfl Hwfr Hbl Hbr Hpl Hpr Htl Htr]; subst.
+      destruct (wf_ne_subtree s l Hwfl Hsub) as [_ Hbs].
+      pose proof (wf_ne_subtree_prefix s l p b Hwfl Hsub Hb Hbl Hpl) as Hmp.
+      pose proof (wf_ne_subtree_bit_above s l b Hwfl Hsub Hbl) as Hbit.
+      rewrite Htl in Hbit.
+      destruct s as [| k0 v0 | p0 b0 l0 r0]; [exact (False_rect _ (wf_ne_not_empty Hne_s)) | |].
+      * simpl in Hmp, Hbit |- *. rewrite Hmp, Hbit. exact (IH Hne_s Hwfl).
+      * simpl in Hbs, Hmp, Hbit |- *.
+        replace (b =? b0) with false by (symmetry; apply Z.eqb_neq; lia).
+        replace (b0 >? b) with false by (symmetry; rewrite Z.gtb_ltb; apply Z.ltb_ge; lia).
+        simpl. rewrite Hmp, Hbit. exact (IH Hne_s Hwfl).
+    + inversion Hne_t as [| ? ? ? ? Hb ? ? Hwfl Hwfr Hbl Hbr Hpl Hpr Htl Htr]; subst.
+      destruct (wf_ne_subtree s r Hwfr Hsub) as [_ Hbs].
+      pose proof (wf_ne_subtree_prefix s r p b Hwfr Hsub Hb Hbr Hpr) as Hmp.
+      pose proof (wf_ne_subtree_bit_above s r b Hwfr Hsub Hbr) as Hbit.
+      rewrite Htr in Hbit.
+      destruct s as [| k0 v0 | p0 b0 l0 r0]; [exact (False_rect _ (wf_ne_not_empty Hne_s)) | |].
+      * simpl in Hmp, Hbit |- *. rewrite Hmp, Hbit. exact (IH Hne_s Hwfr).
+      * simpl in Hbs, Hmp, Hbit |- *.
+        replace (b =? b0) with false by (symmetry; apply Z.eqb_neq; lia).
+        replace (b0 >? b) with false by (symmetry; rewrite Z.gtb_ltb; apply Z.ltb_ge; lia).
+        simpl. rewrite Hmp, Hbit. exact (IH Hne_s Hwfr).
+Qed.
+
+Fixpoint pt_prefix_branch_to_list_acc {V : Type} (p b : Z) (t : ptree V)
+    (acc : list (Z * V)) : list (Z * V) :=
+  match t with
+  | Empty => acc
+  | Leaf k v =>
+      if match_prefix (encode_key k) p b then (k, v) :: acc else acc
+  | Branch p1 b1 l r =>
+      if b1 <=? b then
+        if match_prefix p1 p b then pt_to_list_acc t acc else acc
+      else if match_prefix p p1 b1 then
+        if Z.testbit p b1
+        then pt_prefix_branch_to_list_acc p b r acc
+        else pt_prefix_branch_to_list_acc p b l acc
+      else acc
+  end.
+
+Definition pt_prefix_to_list {V : Type} (pref : pt_prefix) (t : ptree V) : list (Z * V) :=
+  match pref with
+  | Prefix_Empty => []
+  | Prefix_Leaf k0 =>
+      match pt_find k0 t with
+      | Some v => [(k0, v)]
+      | None => []
+      end
+  | Prefix_Branch p b => pt_prefix_branch_to_list_acc p b t []
+  end.
+
+Lemma mask_prefix_neg_b : forall u b,
+  b < 0 -> mask_prefix u b = u.
+Proof.
+  intros u b Hb. unfold mask_prefix.
+  destruct (Z.eq_dec (b + 1) 0) as [Hz | Hnz].
+  - rewrite Hz, Z.shiftr_0_r, Z.shiftl_0_r. reflexivity.
+  - assert (Hpos : 0 <= - (b + 1)) by lia.
+    replace (b + 1) with (- (- (b + 1))) by lia.
+    rewrite Z.shiftr_opp_r, Z.shiftl_opp_r.
+    rewrite Z.shiftr_shiftl_l by exact Hpos.
+    replace (- (b + 1) - - (b + 1)) with 0 by lia.
+    rewrite Z.shiftl_0_r. reflexivity.
+Qed.
+
+Lemma pt_prefix_branch_to_list_acc_In_iff : forall {V : Type} p b (t : ptree V),
+  wf_ne t ->
+  forall k v,
+    In (k, v) (pt_prefix_branch_to_list_acc p b t []) <->
+    (pt_find k t = Some v /\ match_prefix (encode_key k) p b = true).
+Proof.
+  intros V p b t Hwf.
+  induction Hwf; intros k0 v0; cbn [pt_prefix_branch_to_list_acc].
+  - unfold pt_find. simpl.
+    destruct (match_prefix (encode_key k) p b) eqn:Hmk; simpl; split.
+    + intros [Heq | []]. inversion Heq; subst.
+      rewrite Z.eqb_refl. split; [reflexivity | exact Hmk].
+    + intros [Hf Hm]. destruct (Z.eqb k0 k) eqn:Ek; [| discriminate].
+      apply Z.eqb_eq in Ek; subst. inversion Hf; subst. left; reflexivity.
+    + contradiction.
+    + intros [Hf Hm]. destruct (Z.eqb k0 k) eqn:Ek; [| discriminate].
+      apply Z.eqb_eq in Ek; subst. congruence.
+  - assert (Hbr : wf_ne (Branch p0 b0 l r)) by (constructor; assumption).
+    destruct (Z.leb_spec b0 b) as [Hle | Hgt].
+    + destruct (match_prefix p0 p b) eqn:Hmp.
+      * change (pt_to_list_acc (Branch p0 b0 l r) []) with (pt_to_list (Branch p0 b0 l r)).
+        rewrite pt_to_list_In_iff by (apply wf_some; exact Hbr).
+        split; [| intros [Hf _]; exact Hf].
+        intro Hf. split; [exact Hf |].
+        pose proof (wf_ne_find_branch_prefix p0 b0 l r Hbr k0 v0 Hf) as Hmk0.
+        destruct (Z.eq_dec b0 b) as [-> | Hneq].
+        -- rewrite match_prefix_iff in Hmk0, Hmp |- *.
+           rewrite <- Hmp, H1. exact Hmk0.
+        -- assert (Hlt : b0 < b) by lia.
+           apply match_prefix_trans_higher with (p2 := p0) (b2 := b0); assumption.
+      * simpl. split; [contradiction |].
+        intros [Hf Hmk].
+        pose proof (wf_ne_find_branch_prefix p0 b0 l r Hbr k0 v0 Hf) as Hmk0.
+        destruct (Z.eq_dec b0 b) as [-> | Hneq].
+        -- rewrite match_prefix_iff in Hmk0, Hmk.
+           unfold match_prefix in Hmp. rewrite H1, <- Hmk0, Hmk, Z.eqb_refl in Hmp. discriminate.
+        -- assert (Hlt : b0 < b) by lia.
+           pose proof (match_prefix_not_both (encode_key k0) p0 p b0 b H Hlt Hmk0 Hmp) as Hfalse.
+           congruence.
+    + destruct (match_prefix p p0 b0) eqn:Hmp.
+      * destruct (Z.testbit p b0) eqn:Hb.
+        -- rewrite IHHwf2.
+           destruct (Z_le_gt_dec 0 b) as [Hbnn | Hbneg].
+           ++ split; intros [Hf Hmk]; split; try assumption.
+              ** pose proof (wf_ne_find_r p0 b0 l r Hbr k0 v0 Hf) as [_ Hbit].
+                 unfold pt_find. simpl. rewrite Hbit. exact Hf.
+              ** pose proof (match_prefix_testbit_above (encode_key k0) p b b0 Hbnn Hgt Hmk) as Hbit.
+                 rewrite Hb in Hbit. unfold pt_find in Hf. simpl in Hf. rewrite Hbit in Hf. exact Hf.
+           ++ split; intros [Hf Hmk]; split; try assumption.
+              ** pose proof (wf_ne_find_r p0 b0 l r Hbr k0 v0 Hf) as [_ Hbit].
+                 unfold pt_find. simpl. rewrite Hbit. exact Hf.
+              ** rewrite match_prefix_iff, mask_prefix_neg_b in Hmk by lia.
+                 rewrite <- Hmk in Hb. unfold pt_find in Hf. simpl in Hf. rewrite Hb in Hf. exact Hf.
+        -- rewrite IHHwf1.
+           destruct (Z_le_gt_dec 0 b) as [Hbnn | Hbneg].
+           ++ split; intros [Hf Hmk]; split; try assumption.
+              ** pose proof (wf_ne_find_l p0 b0 l r Hbr k0 v0 Hf) as [_ Hbit].
+                 unfold pt_find. simpl. rewrite Hbit. exact Hf.
+              ** pose proof (match_prefix_testbit_above (encode_key k0) p b b0 Hbnn Hgt Hmk) as Hbit.
+                 rewrite Hb in Hbit. unfold pt_find in Hf. simpl in Hf. rewrite Hbit in Hf. exact Hf.
+           ++ split; intros [Hf Hmk]; split; try assumption.
+              ** pose proof (wf_ne_find_l p0 b0 l r Hbr k0 v0 Hf) as [_ Hbit].
+                 unfold pt_find. simpl. rewrite Hbit. exact Hf.
+              ** rewrite match_prefix_iff, mask_prefix_neg_b in Hmk by lia.
+                 rewrite <- Hmk in Hb. unfold pt_find in Hf. simpl in Hf. rewrite Hb in Hf. exact Hf.
+      * simpl. split; [contradiction |].
+        intros [Hf Hmk].
+        pose proof (wf_ne_find_branch_prefix p0 b0 l r Hbr k0 v0 Hf) as Hmk0.
+        destruct (Z_le_gt_dec 0 b) as [Hbnn | Hbneg].
+        -- pose proof (match_prefix_not_both (encode_key k0) p p0 b b0 Hbnn Hgt Hmk Hmp) as Hfalse.
+           congruence.
+        -- rewrite match_prefix_iff, mask_prefix_neg_b in Hmk by lia.
+           rewrite <- Hmk in Hmp. congruence.
+Qed.
+
+Theorem pt_prefix_to_list_In_iff : forall {V : Type} (pref : pt_prefix) (t : ptree V),
+  wf_ptree t ->
+  forall k v,
+    In (k, v) (pt_prefix_to_list pref t) <->
+    (pt_find k t = Some v /\ pt_prefix_match k pref = true).
+Proof.
+  intros V pref t Hwf k v.
+  destruct pref as [| k0 | p b]; simpl.
+  - split; [contradiction | intros [_ H]; discriminate].
+  - destruct (pt_find k0 t) as [v0|] eqn:Hf0; simpl.
+    + split.
+      * intros [Heq | []]. inversion Heq; subst.
+        rewrite Z.eqb_refl. split; [exact Hf0 | reflexivity].
+      * intros [Hf Ek]. apply Z.eqb_eq in Ek; subst k0.
+        rewrite Hf0 in Hf. inversion Hf; subst. left; reflexivity.
+    + split; [contradiction |].
+      intros [Hf Ek]. apply Z.eqb_eq in Ek; subst k0. congruence.
+  - destruct Hwf as [| t Hne].
+    + simpl. split; [contradiction | intros [H _]; discriminate].
+    + apply pt_prefix_branch_to_list_acc_In_iff; exact Hne.
+Qed.

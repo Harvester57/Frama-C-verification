@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 59.143,
+  "build_time_seconds": 56.598,
   "wp_qed_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -32,16 +32,16 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/wp_qed_core_rocq.ml": "4f87727a064fe4868e78b3e725908de81974a26ebf8994ba70984e2dd429c7f9",
-    "extracted/wp_qed_core_rocq.mli": "98aadaf888d1a4a8d8aab31f330acbf8849728647c0d8359436504a1c0e55477",
-    "extracted/wp_qed_diff_rocq.ml": "dd4f213e751caaf46f792cf7b35e3436a006bda208e3d75b03ed428739dd6ad6",
-    "extracted/wp_qed_diff_rocq.mli": "1a293e145e8944a4eeff6eea249b95e78d3d5fcf27638c34720006b056ec1e38"
+    "extracted/wp_qed_core_rocq.ml": "057fe1ecc529b0c4d2802325225a895a5cad372f5eda1776701a212ff3b36d4d",
+    "extracted/wp_qed_core_rocq.mli": "a76dfd7f996a36eef77dc8a7a33d15a9ad12c1494c97890c268aaa5ff84d139d",
+    "extracted/wp_qed_diff_rocq.ml": "eb2d18034f40e77f7f7c3241cbace4526145fccb49a62b67ffaecd7a38fc6223",
+    "extracted/wp_qed_diff_rocq.mli": "e860f96a4ad6ec48840705268a8baf86bd3b60800eb609e23a1a3a7623d0f3b5"
   },
-  "exported_operations_count": 148,
-  "verified_operations_count": 111,
+  "exported_operations_count": 152,
+  "verified_operations_count": 115,
   "upstream_operations_count": 37,
-  "assumptions_checked": 353,
-  "closed_under_global_context_count": 274,
+  "assumptions_checked": 357,
+  "closed_under_global_context_count": 278,
   "stdlib_reals_only_count": 77,
   "stdlib_reals_and_compcert_count": 2,
   "allowed_stdlib_reals_axioms": [
@@ -72,12 +72,12 @@
       "reals_compcert": 0
     },
     "WpArith.v": {
-      "closed": 14,
+      "closed": 15,
       "reals": 0,
       "reals_compcert": 0
     },
     "WpBitwise.v": {
-      "closed": 38,
+      "closed": 40,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -87,7 +87,7 @@
       "reals_compcert": 0
     },
     "WpMemory.v": {
-      "closed": 90,
+      "closed": 91,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -144,6 +144,7 @@
     "WpArith.cmath_abs_eq_neg_sound",
     "WpArith.cmath_abs_leq_zero_sound",
     "WpArith.cmath_pow_simp_sound",
+    "WpArith.cmath_pow_simp_q_sound",
     "WpBitwise.smp_cmp_with_lsl_sound",
     "WpBitwise.smp_bitk_lsr_sound",
     "WpBitwise.smp_bitk_lsl_sound",
@@ -182,6 +183,8 @@
     "WpBitwise.mask_lxor_sound",
     "WpBitwise.mask_to_uint_sound",
     "WpBitwise.mask_bittest_sound",
+    "WpBitwise.smp_cmp_with_lsl_dispatch_sound",
+    "WpBitwise.smp_bitk_dispatch_sound",
     "WpFloat.bits_of_f32_range",
     "WpFloat.bits_of_f64_range",
     "WpFloat.bits_of_f32_special_values",
@@ -304,6 +307,7 @@
     "WpMemory.typed_cast_read_after_write_sound",
     "WpMemory.bh_write_u32_read_s32_small",
     "WpMemory.typed_cast_unsafe_read_after_write_upstream_unsound",
+    "WpMemory.memvar_loc_compare_sound",
     "WpQedApi.api_op_counts_consistent",
     "WpQedApi.api_cint_downcast_bool_vs_upstream",
     "WpQedApi.api_typed_cast_u32_s32_diverges",
@@ -466,15 +470,15 @@
     "WpQedCompCertBridge.bridge_typed_ref_sassign_preserves_lifted",
     "WpQedCompCertBridge.bridge_clight_sequence_assign_ifthenelse_qed_guard"
   ],
-  "theorem_count": 353,
-  "lemma_count": 95,
-  "total_proved_statements": 448,
+  "theorem_count": 357,
+  "lemma_count": 104,
+  "total_proved_statements": 461,
   "theorems_by_file": {
     "QedCore.v": 22,
-    "WpArith.v": 14,
-    "WpBitwise.v": 38,
+    "WpArith.v": 15,
+    "WpBitwise.v": 40,
     "WpFloat.v": 75,
-    "WpMemory.v": 90,
+    "WpMemory.v": 91,
     "WpQedApi.v": 5,
     "WpQedCompCertBridge.v": 41,
     "NegativeWitnesses.v": 68,
@@ -483,37 +487,37 @@
   },
   "lemmas_by_file": {
     "QedCore.v": 28,
-    "WpArith.v": 11,
-    "WpBitwise.v": 23,
+    "WpArith.v": 12,
+    "WpBitwise.v": 30,
     "WpFloat.v": 10,
-    "WpMemory.v": 2,
+    "WpMemory.v": 3,
     "WpQedApi.v": 0,
     "WpQedCompCertBridge.v": 21,
     "NegativeWitnesses.v": 0,
     "Extract.v": 0,
     "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 7329,
+  "rocq_loc_total": 8040,
   "rocq_loc_by_file": {
     "QedCore.v": 892,
-    "WpArith.v": 432,
-    "WpBitwise.v": 866,
+    "WpArith.v": 475,
+    "WpBitwise.v": 1348,
     "WpFloat.v": 934,
-    "WpMemory.v": 1032,
-    "WpQedApi.v": 544,
+    "WpMemory.v": 1190,
+    "WpQedApi.v": 560,
     "WpQedCompCertBridge.v": 901,
     "NegativeWitnesses.v": 841,
-    "Extract.v": 566,
-    "ExtractDiff.v": 321
+    "Extract.v": 574,
+    "ExtractDiff.v": 325
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/wp_qed_core_rocq.ml": 1354,
-    "extracted/wp_qed_core_rocq.mli": 360,
-    "extracted/wp_qed_diff_rocq.ml": 4303,
-    "extracted/wp_qed_diff_rocq.mli": 1183
+    "extracted/wp_qed_core_rocq.ml": 1711,
+    "extracted/wp_qed_core_rocq.mli": 486,
+    "extracted/wp_qed_diff_rocq.ml": 4592,
+    "extracted/wp_qed_diff_rocq.mli": 1284
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -940,15 +944,15 @@
   "extraction_directives_identical": true,
   "extraction_directive_count": 112,
   "core_blocks_in_diff_module": {
-    "ml": 247,
-    "mli": 137
+    "ml": 294,
+    "mli": 167
   },
   "core_blocks_alpha_renamed": {
-    "ml": 6,
+    "ml": 0,
     "mli": 0
   },
-  "frama_c_facing_operations": 27,
-  "diff_harness_operations": 151,
+  "frama_c_facing_operations": 31,
+  "diff_harness_operations": 155,
   "extracted_files": [
     "extracted/wp_qed_core_rocq.ml",
     "extracted/wp_qed_core_rocq.mli",

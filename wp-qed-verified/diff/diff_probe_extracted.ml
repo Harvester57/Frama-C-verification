@@ -1,6 +1,6 @@
 (* Part E: Native OCaml harness linking `zarith_shim.ml` + `wp_qed_core_rocq`.
    Runs 5,000+ deterministic and seeded randomized checks covering:
-     1. ALL 148 exported operations (111 verified + 37 `_upstream` models).
+     1. ALL 152 exported operations (115 verified + 37 `_upstream` models).
      2. All 37 `_upstream` negative witnesses vs. their verified counterparts.
      3. Cross-check of all concrete C99 oracle records from Part A (`ARITH`,
         `BITWISE`, `F32`, `F64`) against extracted `Wp_qed_core_rocq`.
@@ -333,7 +333,15 @@ let test_wp_arith () =
     mark_v "api_cmath_pow_simp";
     let p_pos = E.api_cmath_pow_simp true (z 3) Z.zero in
     let p_unk = E.api_cmath_pow_simp false Z.zero Z.zero in
-    assert_check "cmath_pow_simp" (p_pos = Some Z.one && p_unk = None)
+    assert_check "cmath_pow_simp" (p_pos = Some Z.one && p_unk = None);
+
+    mark_v "api_cmath_pow_simp_q";
+    assert_check "cmath_pow_simp_q"
+      (E.api_cmath_pow_simp_q true (z 1) (z 3) Z.zero Z.one = Some (z 1)
+       && E.api_cmath_pow_simp_q true (z 1) (z 3) (z 2) (z 2) = Some (z 3)
+       && E.api_cmath_pow_simp_q true (z 1) (z 3) (z 2) Z.one = None
+       && E.api_cmath_pow_simp_q false (z 1) (z 3) Z.zero Z.one = None
+       && E.api_cmath_pow_simp_q true (z 1) (z 3) Z.zero Z.zero = None)
   done;
 
   (* 2 upstream negative witnesses in WpArith *)
@@ -473,7 +481,32 @@ let test_wp_bitwise () =
     check_mask_bt "mask_land_bt" mand (Z.logand a b);
     check_mask_bt "mask_lor_bt" mor (Z.logor a b);
     check_mask_bt "mask_lxor_bt" mxor (Z.logxor a b);
-    check_mask_bt "mask_to_uint_bt" mu (E.api_to_uint (z 8) a)
+    check_mask_bt "mask_to_uint_bt" mu (E.api_to_uint (z 8) a);
+
+    mark_v "api_smp_cmp_with_lsl_dispatch";
+    assert_check "smp_cmp_with_lsl_dispatch"
+      (E.api_smp_cmp_with_lsl_dispatch (E.LCI_ZeroL sv_ge_zero) = E.LCA_ZeroL
+       && E.api_smp_cmp_with_lsl_dispatch (E.LCI_ZeroR sv_ge_zero) = E.LCA_ZeroR
+       && E.api_smp_cmp_with_lsl_dispatch (E.LCI_Both (E.LslCmpEq, false, true, sv_top, sv_ge_zero, sv_ge_zero, None, None)) = E.LCA_CmpBase
+       && E.api_smp_cmp_with_lsl_dispatch (E.LCI_Both (E.LslCmpEq, true, false, sv_non_zero, sv_ge_zero, sv_ge_zero, None, None)) = E.LCA_CmpShiftLR
+       && E.api_smp_cmp_with_lsl_dispatch (E.LCI_Both (E.LslCmpLeq, true, false, sv_non_zero, sv_ge_zero, sv_ge_zero, Some (z 1), Some (z 2))) = E.LCA_ShiftR (z 1)
+       && E.api_smp_cmp_with_lsl_dispatch (E.LCI_Both (E.LslCmpLeq, false, false, sv_top, sv_ge_zero, sv_ge_zero, Some (z 3), Some (z 1))) = E.LCA_ShiftL (z 2));
+
+    mark_v "api_smp_bitk_dispatch";
+    assert_check "smp_bitk_dispatch"
+      (E.api_smp_bitk_dispatch false (Some Z.zero) E.BH_Pow2 = E.BA_NoSimp
+       && E.api_smp_bitk_dispatch true None E.BH_Pow2 = E.BA_Pow2Eq
+       && E.api_smp_bitk_dispatch true (Some (z 2)) (E.BH_Kint (z 5)) = E.BA_ConstBool true
+       && E.api_smp_bitk_dispatch true (Some (z 1)) (E.BH_Lsr (true, Some (z 3))) = E.BA_LsrConst (z 4)
+       && E.api_smp_bitk_dispatch true (Some (z 1)) (E.BH_Lsl (true, Some (z 3), E.TB_Maybe)) = E.BA_ConstBool false
+       && E.api_smp_bitk_dispatch true (Some (z 4)) (E.BH_Lsl (true, Some (z 1), E.TB_Maybe)) = E.BA_LslConst (z 3)
+       && E.api_smp_bitk_dispatch true None E.BH_Land = E.BA_Land
+       && E.api_smp_bitk_dispatch true None E.BH_Lor = E.BA_Lor
+       && E.api_smp_bitk_dispatch true None E.BH_Lxor = E.BA_Lxor
+       && E.api_smp_bitk_dispatch true None E.BH_Lnot = E.BA_Lnot
+       && E.api_smp_bitk_dispatch true None (E.BH_ToCint (E.CBool, E.TB_Yes, E.TB_No)) = E.BA_NoSimp
+       && E.api_smp_bitk_dispatch true None (E.BH_ToCint (E.SInt8, E.TB_Yes, E.TB_Maybe)) = E.BA_ToCintPass
+       && E.api_smp_bitk_dispatch true None (E.BH_ToCint (E.UInt8, E.TB_Maybe, E.TB_Yes)) = E.BA_ConstBool false)
   done;
 
   (* 7 upstream negative witnesses in WpBitwise *)
@@ -747,6 +780,18 @@ let test_wp_memory () =
     (E.api_memvar_loc_lt false Z.zero Z.zero = E.CmpUnknown
      && E.api_memvar_loc_lt true Z.zero Z.one = E.CmpTrue);
 
+  mark_v "api_memvar_loc_compare";
+  assert_check "memvar_loc_compare"
+    (E.api_memvar_loc_compare E.MC_Eq E.MLK_Loc E.MLK_Loc false None None = E.MCA_DelegateLoc
+     && E.api_memvar_loc_compare E.MC_Eq E.MLK_Ref E.MLK_Ref true None None = E.MCA_Const true
+     && E.api_memvar_loc_compare E.MC_Lt E.MLK_Ref E.MLK_Ref true None None = E.MCA_Const false
+     && E.api_memvar_loc_compare E.MC_Eq E.MLK_Ref E.MLK_Ref false None None = E.MCA_Const false
+     && E.api_memvar_loc_compare E.MC_Neq E.MLK_Ref E.MLK_Ref false None None = E.MCA_Const true
+     && E.api_memvar_loc_compare E.MC_Lt E.MLK_Val E.MLK_Val false None None = E.MCA_DelegateLoc
+     && E.api_memvar_loc_compare E.MC_Leq E.MLK_Val E.MLK_Val false None None = E.MCA_DelegateLoc
+     && E.api_memvar_loc_compare E.MC_Lt E.MLK_Val E.MLK_Val true (Some Z.zero) (Some Z.one) = E.MCA_Const true
+     && E.api_memvar_loc_compare E.MC_Eq E.MLK_Val E.MLK_Val true None (Some Z.one) = E.MCA_CmpOffset);
+
   mark_v "api_memvar_loc_eq_nullable";
   assert_check "memvar_loc_eq_nullable"
     (E.api_memvar_loc_eq_nullable true true false true true = E.CmpTrue);
@@ -981,9 +1026,9 @@ let () =
   let u_count = Hashtbl.length covered_upstream in
   let total_ops = v_count + u_count in
 
-  assert_check "all_111_verified_ops_covered" (v_count = 111);
+  assert_check "all_115_verified_ops_covered" (v_count = 115);
   assert_check "all_37_upstream_ops_covered" (u_count = 37);
-  assert_check "all_148_ops_covered" (total_ops = 148);
+  assert_check "all_152_ops_covered" (total_ops = 152);
   assert_check "all_mutants_caught" (mutants_caught = mutants_total);
   assert_check "minimum_5000_checks" (!total_checks >= 5000);
 
@@ -1015,6 +1060,6 @@ let () =
   output_string oc report;
   output_char oc '\n';
   close_out oc;
-  Printf.printf "[diff-E] ops=%d/148 (%d verified + %d upstream); checks=%d; oracle=%d records (%d field checks); mutants=%d/%d; failures=%d; passed=%b\n%!"
+  Printf.printf "[diff-E] ops=%d/152 (%d verified + %d upstream); checks=%d; oracle=%d records (%d field checks); mutants=%d/%d; failures=%d; passed=%b\n%!"
     total_ops v_count u_count !total_checks oracle_records oracle_checks mutants_caught mutants_total (List.length !failures) passed;
   if not passed then exit 1

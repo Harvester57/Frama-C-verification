@@ -20,7 +20,8 @@ for required in \
   "${ROCQ_DIR}/extracted/hptmap_diff_rocq.ml" \
   "${SCRIPT_DIR}/hc_hptmap.mli" \
   "${SCRIPT_DIR}/hc_hptmap.ml" \
-  "${SCRIPT_DIR}/diff_harness.ml"; do
+  "${SCRIPT_DIR}/diff_harness.ml" \
+  "${SCRIPT_DIR}/diff_prefix_checks.ml"; do
   if [[ ! -f "${required}" ]]; then
     echo "ERROR: required file missing: ${required}" >&2
     exit 2
@@ -36,6 +37,7 @@ cp "${ROCQ_DIR}/zarith_shim.ml" \
    "${SCRIPT_DIR}/hc_hptmap.mli" \
    "${SCRIPT_DIR}/hc_hptmap.ml" \
    "${SCRIPT_DIR}/diff_harness.ml" \
+   "${SCRIPT_DIR}/diff_prefix_checks.ml" \
    "${BUILD_DIR}/"
 
 FRAMAC_VER="$(frama-c -version)"
@@ -47,6 +49,9 @@ ocamlfind ocamlopt -package zarith -w -a -c hptmap_diff_rocq.mli hptmap_diff_roc
 ocamlfind ocamlopt -package zarith -w "${OCAML_WARN}" -c hc_hptmap.mli hc_hptmap.ml
 ocamlfind ocamlopt -package frama-c.kernel,zarith -w "${OCAML_WARN}" -linkpkg \
   zarith_shim.cmx hptmap_diff_rocq.cmx hc_hptmap.cmx diff_harness.ml -o diff_harness
+ocamlfind ocamlopt -package zarith -w "${OCAML_WARN}" -linkpkg \
+  zarith_shim.cmx hptmap_diff_rocq.cmx diff_prefix_checks.ml -o diff_prefix_checks
 
 DIFF_SEED="${DIFF_SEED}" DIFF_REPORT_OUT="${OUT_FILE}" ./diff_harness
+DIFF_SEED="${DIFF_SEED}" ./diff_prefix_checks
 echo "[diff] Report written to ${OUT_FILE}"

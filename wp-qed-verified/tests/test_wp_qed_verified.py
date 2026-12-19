@@ -48,6 +48,7 @@ FRAMA_C_API_ROOTS: tuple[str, ...] = (
     "api_qed_eq_acst_aset",
     "api_qed_subst_arr",
     "api_cmath_pow_simp",
+    "api_cmath_pow_simp_q",
     "api_smp_cmp_with_lsl",
     "api_smp_bitk_lsr",
     "api_smp_bitk_lsl",
@@ -55,6 +56,8 @@ FRAMA_C_API_ROOTS: tuple[str, ...] = (
     "api_smp_eq_with_lsl_cst",
     "api_smp_shift_lsl",
     "api_smp_shift_lsr",
+    "api_smp_cmp_with_lsl_dispatch",
+    "api_smp_bitk_dispatch",
     "api_f32_is_neg_zero",
     "api_f32_round_of_real",
     "api_f32_to_bool",
@@ -65,6 +68,7 @@ FRAMA_C_API_ROOTS: tuple[str, ...] = (
     "api_layout_fits_typed",
     "api_memvar_range_check_2d",
     "api_memvar_loc_lt",
+    "api_memvar_loc_compare",
     "api_memvar_cref_init",
     "api_memvar_valid_base",
     "api_typed_cast_sound",
@@ -273,18 +277,18 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
         assert "==" not in ml, f"physical equality (==) found in extracted {mod}.ml"
         assert not re.search(r"\bref\b|:=|\bmutable\b", ml), f"mutable state found in extracted {mod}.ml"
 
-    # Full 148 api_* surface in ExtractDiff.v / wp_qed_diff_rocq.mli
+    # Full 152 api_* surface in ExtractDiff.v / wp_qed_diff_rocq.mli
     diff_mli = DIFF_MLI.read_text(encoding="utf-8")
     api_defs = re.findall(r"^Definition\s+(api_[A-Za-z0-9_']+)", _rocq_source("WpQedApi.v"), re.M)
     diff_mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", diff_mli, re.M)
     assert set(api_defs) == set(diff_mli_vals)
-    assert len(diff_mli_vals) == 148
+    assert len(diff_mli_vals) == 152
     upstream_ops = [op for op in diff_mli_vals if op.endswith("_upstream")]
     verified_ops = [op for op in diff_mli_vals if not op.endswith("_upstream")]
-    assert len(verified_ops) == 111
+    assert len(verified_ops) == 115
     assert len(upstream_ops) == 37
 
-    # Frama-C-facing surface in Extract.v / wp_qed_core_rocq.mli (24 api_* + 3 helpers, 0 _upstream)
+    # Frama-C-facing surface in Extract.v / wp_qed_core_rocq.mli (28 api_* + 3 helpers, 0 _upstream)
     core_mli = EXTRACTED_MLI.read_text(encoding="utf-8")
     core_api_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", core_mli, re.M)
     assert set(core_api_vals) == set(FRAMA_C_API_ROOTS)
@@ -320,26 +324,26 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     # Statement counts must match actual Rocq sources and audited report.
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v not in EXTRACTION_V_FILES)
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v not in EXTRACTION_V_FILES)
-    assert total_thms == 353
-    assert total_lems == 95
-    assert rep["theorem_count"] == 353
-    assert rep["lemma_count"] == 95
-    assert rep["total_proved_statements"] == 448
-    assert rep["assumptions_checked"] == 353
+    assert total_thms == 357
+    assert total_lems == 104
+    assert rep["theorem_count"] == 357
+    assert rep["lemma_count"] == 104
+    assert rep["total_proved_statements"] == 461
+    assert rep["assumptions_checked"] == 357
     assert rep["unexpected_axioms"] == []
     assert (
         rep["closed_under_global_context_count"]
         + rep["stdlib_reals_only_count"]
         + rep["stdlib_reals_and_compcert_count"]
-        == 353
+        == 357
     )
 
     # Exported op counts and Extract.v / ExtractDiff.v split parity.
-    assert rep["exported_operations_count"] == 148
-    assert rep["verified_operations_count"] == 111
+    assert rep["exported_operations_count"] == 152
+    assert rep["verified_operations_count"] == 115
     assert rep["upstream_operations_count"] == 37
-    assert rep["frama_c_facing_operations"] == len(FRAMA_C_HELPER_ROOTS) + len(FRAMA_C_API_ROOTS) == 27
-    assert rep["diff_harness_operations"] == len(FRAMA_C_HELPER_ROOTS) + 148 == 151
+    assert rep["frama_c_facing_operations"] == len(FRAMA_C_HELPER_ROOTS) + len(FRAMA_C_API_ROOTS) == 31
+    assert rep["diff_harness_operations"] == len(FRAMA_C_HELPER_ROOTS) + 152 == 155
     assert rep["extraction_directives_identical"] is True
     assert rep["extraction_directive_count"] == 112
 
@@ -405,13 +409,13 @@ def test_diff_report_five_parts_passed() -> None:
     assert part_d["direct_comparisons"] == 1290
     assert part_d["direct_mismatches"] == []
 
-    # Part E: 148/148 exported ops, 13,425 checks, 8/8 mutants caught.
+    # Part E: 152/152 exported ops, 13,876 checks, 8/8 mutants caught.
     part_e = diff["part_e_extracted_replay"]
     assert part_e["passed"] is True
-    assert part_e["verified_ops_covered"] == 111
+    assert part_e["verified_ops_covered"] == 115
     assert part_e["upstream_ops_covered"] == 37
-    assert part_e["total_ops_covered"] == 148
-    assert part_e["total_checks"] == 13425
+    assert part_e["total_ops_covered"] == 152
+    assert part_e["total_checks"] == 13876
     assert part_e["oracle_failures"] == 0
     assert part_e["mutants_total"] == 8
     assert part_e["mutants_caught"] == 8

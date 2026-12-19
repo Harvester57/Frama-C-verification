@@ -548,7 +548,7 @@ def main() -> int:
             "part_c_seeded_programs": f"{part_c['wp_proved_all']}/{part_c['total_programs']} WP, {part_c['native_passed']}/{part_c['total_programs']} native, {part_c['crashes']} crashes",
             "part_d_ocaml_api_defects_reproduced": f"{part_d['api_defects_reproduced']}/{part_d['api_defects_tested']}",
             "part_d_direct_comparisons": part_d["direct_comparisons"],
-            "part_e_ops_covered": f"{part_e['total_ops_covered']}/148 ({part_e['verified_ops_covered']} verified + {part_e['upstream_ops_covered']} upstream)",
+            "part_e_ops_covered": f"{part_e['total_ops_covered']}/152 ({part_e['verified_ops_covered']} verified + {part_e['upstream_ops_covered']} upstream)",
             "part_e_total_checks": part_e["total_checks"],
             "part_e_mutants_caught": f"{part_e['mutants_caught']}/{part_e['mutants_total']}",
         },
@@ -565,7 +565,7 @@ def main() -> int:
     print(f"[diff] Part B: passed={part_b['passed']} ({part_b['defects_reproduced']}/{part_b['defects_tested']} live CLI defects, {part_b['controls_passed']}/{part_b['controls_tested']} controls)")
     print(f"[diff] Part C: passed={part_c['passed']} ({part_c['wp_proved_all']}/{part_c['total_programs']} WP, {part_c['native_passed']}/{part_c['total_programs']} native, {part_c['crashes']} crashes)")
     print(f"[diff] Part D: passed={part_d['passed']} ({part_d['api_defects_reproduced']}/{part_d['api_defects_tested']} OCaml API defects, {part_d['direct_comparisons']} direct comparisons)")
-    print(f"[diff] Part E: passed={part_e['passed']} ({part_e['total_ops_covered']}/148 ops, {part_e['total_checks']} checks, {part_e['mutants_caught']}/{part_e['mutants_total']} mutants)")
+    print(f"[diff] Part E: passed={part_e['passed']} ({part_e['total_ops_covered']}/152 ops, {part_e['total_checks']} checks, {part_e['mutants_caught']}/{part_e['mutants_total']} mutants)")
     print(f"[diff] OVERALL: passed={all_passed}")
     return 0 if all_passed else 1
 

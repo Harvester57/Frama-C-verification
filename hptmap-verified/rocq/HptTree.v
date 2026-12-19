@@ -1074,3 +1074,95 @@ Proof.
   intros V f k t k' Hwf. apply pt_find_replace_hc; auto.
 Qed.
 
+(** ** Subtree Containment & [pt_may_hold] *)
+
+Definition pt_may_hold {V : Type} (tr c : ptree V) (q : Z) : bool :=
+  match tr with
+  | Branch p b _ _ =>
+      (match c with
+       | Branch _ bc _ _ => bc <? b
+       | Leaf _ _ | Empty => true
+       end) && match_prefix q p b
+  | Empty | Leaf _ _ => false
+  end.
+
+Inductive pt_subtree {V : Type} : ptree V -> ptree V -> Prop :=
+| sub_refl : forall t, pt_subtree t t
+| sub_left : forall p b l r c, pt_subtree c l -> pt_subtree c (Branch p b l r)
+| sub_right : forall p b l r c, pt_subtree c r -> pt_subtree c (Branch p b l r).
+
+Inductive pt_proper_subtree {V : Type} : ptree V -> ptree V -> Prop :=
+| psub_left : forall p b l r c, pt_subtree c l -> pt_proper_subtree c (Branch p b l r)
+| psub_right : forall p b l r c, pt_subtree c r -> pt_proper_subtree c (Branch p b l r).
+
+Lemma wf_ne_subtree : forall {V : Type} (c t : ptree V),
+  wf_ne t -> pt_subtree c t ->
+  wf_ne c /\ ne_bit c <= ne_bit t.
+Proof.
+  intros V c t Hwf Hsub.
+  induction Hsub.
+  - split; [exact Hwf | lia].
+  - inversion Hwf as [| ? ? ? ? ? ? ? Hwfl Hwfr Hbl Hbr ? ? ? ?]; subst.
+    destruct (IHHsub Hwfl) as [Hwfc Hbc].
+    split; [exact Hwfc | simpl; lia].
+  - inversion Hwf as [| ? ? ? ? ? ? ? Hwfl Hwfr Hbl Hbr ? ? ? ?]; subst.
+    destruct (IHHsub Hwfr) as [Hwfc Hbc].
+    split; [exact Hwfc | simpl; lia].
+Qed.
+
+Lemma wf_ne_subtree_prefix : forall {V : Type} (c t : ptree V) p b,
+  wf_ne t -> pt_subtree c t ->
+  0 <= b ->
+  ne_bit t < b ->
+  match_prefix (ne_prefix t) p b = true ->
+  match_prefix (ne_prefix c) p b = true.
+Proof.
+  intros V c t p b Hwf Hsub Hb Hlt Hmp.
+  revert p b Hb Hlt Hmp.
+  induction Hsub; intros p0 b0 Hb0 Hlt0 Hmp0.
+  - exact Hmp0.
+  - inversion Hwf as [| ? ? ? ? Hb1 ? ? Hwfl Hwfr Hbl Hbr Hpl Hpr ? ?]; subst.
+    simpl in Hlt0, Hmp0.
+    apply IHHsub; try assumption; [lia |].
+    exact (match_prefix_trans_higher (ne_prefix l) p p0 b b0 Hb1 Hlt0 Hpl Hmp0).
+  - inversion Hwf as [| ? ? ? ? Hb1 ? ? Hwfl Hwfr Hbl Hbr Hpl Hpr ? ?]; subst.
+    simpl in Hlt0, Hmp0.
+    apply IHHsub; try assumption; [lia |].
+    exact (match_prefix_trans_higher (ne_prefix r) p p0 b b0 Hb1 Hlt0 Hpr Hmp0).
+Qed.
+
+Lemma wf_ne_subtree_bit_above : forall {V : Type} (c t : ptree V) i,
+  wf_ne t -> pt_subtree c t -> ne_bit t < i ->
+  Z.testbit (ne_prefix c) i = Z.testbit (ne_prefix t) i.
+Proof.
+  intros V c t i Hwf Hsub Hi.
+  induction Hsub.
+  - reflexivity.
+  - inversion Hwf as [| ? ? ? ? Hb1 ? ? Hwfl Hwfr Hbl Hbr Hpl Hpr ? ?]; subst.
+    simpl in Hi |- *.
+    rewrite IHHsub; [| exact Hwfl | lia].
+    apply match_prefix_testbit_above with (b := b); assumption.
+  - inversion Hwf as [| ? ? ? ? Hb1 ? ? Hwfl Hwfr Hbl Hbr Hpl Hpr ? ?]; subst.
+    simpl in Hi |- *.
+    rewrite IHHsub; [| exact Hwfr | lia].
+    apply match_prefix_testbit_above with (b := b); assumption.
+Qed.
+
+Theorem pt_may_hold_of_proper_subtree : forall {V : Type} (tr c : ptree V),
+  wf_ne tr ->
+  pt_proper_subtree c tr ->
+  pt_may_hold tr c (ne_prefix c) = true.
+Proof.
+  intros V tr c Hwf Hpsub.
+  destruct Hpsub as [p b l r c Hsub | p b l r c Hsub];
+  inversion Hwf as [| ? ? ? ? Hb ? ? Hwfl Hwfr Hbl Hbr Hpl Hpr ? ?]; subst.
+  - destruct (wf_ne_subtree c l Hwfl Hsub) as [Hwfc Hbc].
+    pose proof (wf_ne_subtree_prefix c l p b Hwfl Hsub Hb Hbl Hpl) as Hmp.
+    simpl. rewrite Hmp, Bool.andb_true_r.
+    destruct c; simpl in *; [inversion Hwfc | reflexivity | apply Z.ltb_lt; lia].
+  - destruct (wf_ne_subtree c r Hwfr Hsub) as [Hwfc Hbc].
+    pose proof (wf_ne_subtree_prefix c r p b Hwfr Hsub Hb Hbr Hpr) as Hmp.
+    simpl. rewrite Hmp, Bool.andb_true_r.
+    destruct c; simpl in *; [inversion Hwfc | reflexivity | apply Z.ltb_lt; lia].
+Qed.
+

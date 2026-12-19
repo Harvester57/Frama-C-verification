@@ -430,3 +430,46 @@ Proof.
   - destruct (Z.eqb_spec e 1) as [He1 | Hne1]; [| discriminate].
     inversion Hres; subst. symmetry. apply Hpow1. exact Hpos.
 Qed.
+
+(** Polymorphic rational-exponent [pow(a, e_num / e_den)] simplifier:
+    rewrites [pow a 0 -> Some one_val] and [pow a 1 -> Some base_val]
+    only when [a_pos_known = true] and [e_den <> 0]. *)
+Definition cmath_pow_simp_q {A : Type}
+  (a_pos_known : bool) (one_val base_val : A) (e_num e_den : Z) : option A :=
+  if a_pos_known && negb (Z.eqb e_den 0) then
+    if Z.eqb e_num 0 then Some one_val
+    else if Z.eqb e_num e_den then Some base_val
+    else None
+  else None.
+
+Lemma cmath_pow_simp_opt_eq_q : forall a_pos a e,
+  cmath_pow_simp_opt a_pos a e = cmath_pow_simp_q a_pos 1 a e 1.
+Proof.
+  intros a_pos a e. unfold cmath_pow_simp_opt, cmath_pow_simp_q.
+  destruct a_pos; [| reflexivity].
+  simpl. destruct (Z.eqb e 0); [reflexivity |].
+  destruct (Z.eqb e 1); reflexivity.
+Qed.
+
+Theorem cmath_pow_simp_q_sound :
+  forall {A V : Type} (denote : A -> V) (is_pos : V -> Prop)
+    (pow_sem : V -> Z -> Z -> V)
+    (a_pos_known : bool) (one_val base_val : A) (e_num e_den : Z) (res : A),
+    (forall x d, is_pos x -> d <> 0 -> pow_sem x 0 d = denote one_val) ->
+    (forall x d, is_pos x -> d <> 0 -> pow_sem x d d = x) ->
+    (a_pos_known = true -> is_pos (denote base_val)) ->
+    cmath_pow_simp_q a_pos_known one_val base_val e_num e_den = Some res ->
+    denote res = pow_sem (denote base_val) e_num e_den.
+Proof.
+  intros A V denote is_pos pow_sem a_pos_known one_val base_val e_num e_den res
+    Hpow0 Hpow1 Hpos Hres.
+  unfold cmath_pow_simp_q in Hres.
+  destruct a_pos_known; [| discriminate].
+  specialize (Hpos eq_refl).
+  destruct (Z.eqb_spec e_den 0) as [Hden0 | Hden_nz]; [simpl in Hres; discriminate |].
+  simpl in Hres.
+  destruct (Z.eqb_spec e_num 0) as [Hnum0 | Hnum_nz].
+  - inversion Hres; subst. symmetry. apply Hpow0; assumption.
+  - destruct (Z.eqb_spec e_num e_den) as [Hnum_den | Hnum_neq]; [| discriminate].
+    inversion Hres; subst. symmetry. apply Hpow1; assumption.
+Qed.

@@ -849,6 +849,164 @@ Theorem memvar_loc_lt_upstream_contradiction :
   memvar_loc_lt_upstream false 0 0 = CmpTrue /\ memvar_loc_lt false 0 0 = CmpUnknown.
 Proof. split; reflexivity. Qed.
 
+(** Total 11-arm dispatch for [MemVar.loc_compare] ([MemVar.ml:662-696]). *)
+Inductive memvar_cmp_op : Type := MC_Eq | MC_Neq | MC_Lt | MC_Leq.
+Inductive memvar_loc_kind : Type := MLK_Loc | MLK_Ref | MLK_Val.
+Inductive memvar_cmp_action : Type :=
+| MCA_Const (b : bool)
+| MCA_DelegateLoc
+| MCA_CmpOffset.
+
+Definition memvar_distinct_action (op : memvar_cmp_op) : memvar_cmp_action :=
+  match op with
+  | MC_Eq => MCA_Const false
+  | MC_Neq => MCA_Const true
+  | MC_Lt | MC_Leq => MCA_DelegateLoc
+  end.
+
+Definition memvar_same_ref_action (op : memvar_cmp_op) : memvar_cmp_action :=
+  match op with
+  | MC_Eq | MC_Leq => MCA_Const true
+  | MC_Neq | MC_Lt => MCA_Const false
+  end.
+
+Definition memvar_cmp_const (op : memvar_cmp_op) (z1 z2 : Z) : bool :=
+  match op with
+  | MC_Eq => Z.eqb z1 z2
+  | MC_Neq => negb (Z.eqb z1 z2)
+  | MC_Lt => Z.ltb z1 z2
+  | MC_Leq => Z.leb z1 z2
+  end.
+
+Definition memvar_loc_compare
+  (op : memvar_cmp_op) (k1 k2 : memvar_loc_kind) (same_var : bool)
+  (o1 o2 : option Z) : memvar_cmp_action :=
+  match k1, k2 with
+  | MLK_Loc, MLK_Loc | MLK_Loc, MLK_Val | MLK_Val, MLK_Loc => MCA_DelegateLoc
+  | MLK_Ref, MLK_Ref =>
+      if same_var then memvar_same_ref_action op else memvar_distinct_action op
+  | MLK_Val, MLK_Val =>
+      if same_var then
+        match o1, o2 with
+        | Some z1, Some z2 => MCA_Const (memvar_cmp_const op z1 z2)
+        | _, _ => MCA_CmpOffset
+        end
+      else memvar_distinct_action op
+  | MLK_Ref, (MLK_Loc | MLK_Val) | (MLK_Loc | MLK_Val), MLK_Ref =>
+      memvar_distinct_action op
+  end.
+
+Definition memvar_eval_op (op : memvar_cmp_op) (p1 p2 : wp_addr) : Prop :=
+  match op with
+  | MC_Eq => p1 = p2
+  | MC_Neq => p1 <> p2
+  | MC_Lt => a_base p1 = a_base p2 /\ a_offset p1 < a_offset p2
+  | MC_Leq => a_base p1 = a_base p2 /\ a_offset p1 <= a_offset p2
+  end.
+
+Lemma memvar_loc_compare_cmo_characterization :
+  forall op k1 k2 same_var o1 o2,
+    memvar_loc_compare op k1 k2 same_var o1 o2 = MCA_CmpOffset ->
+    k1 = MLK_Val /\ k2 = MLK_Val /\ same_var = true.
+Proof.
+  intros [] [] [] [] o1 o2 H; simpl in H;
+    try match type of H with
+        | (match o1 with Some _ => _ | None => _ end) = _ =>
+            destruct o1, o2; simpl in H
+        end;
+    try discriminate; repeat split; reflexivity.
+Qed.
+
+Theorem memvar_loc_compare_sound :
+  forall op k1 k2 same_var o1 o2 p1 p2,
+    (k1 = MLK_Ref -> k2 = MLK_Ref -> same_var = true -> p1 = p2) ->
+    (k1 = MLK_Val -> k2 = MLK_Val -> same_var = true -> a_base p1 = a_base p2) ->
+    ((k1 = MLK_Ref \/ k2 = MLK_Ref) ->
+     ~ (k1 = MLK_Ref /\ k2 = MLK_Ref /\ same_var = true) ->
+     a_base p1 <> a_base p2) ->
+    (k1 = MLK_Val -> k2 = MLK_Val -> same_var = false -> a_base p1 <> a_base p2) ->
+    (forall z1, o1 = Some z1 -> a_offset p1 = z1) ->
+    (forall z2, o2 = Some z2 -> a_offset p2 = z2) ->
+    match memvar_loc_compare op k1 k2 same_var o1 o2 with
+    | MCA_Const b => if b then memvar_eval_op op p1 p2 else ~ memvar_eval_op op p1 p2
+    | MCA_DelegateLoc => True
+    | MCA_CmpOffset =>
+        a_base p1 = a_base p2 /\
+        (memvar_eval_op op p1 p2 <->
+         match op with
+         | MC_Eq => a_offset p1 = a_offset p2
+         | MC_Neq => a_offset p1 <> a_offset p2
+         | MC_Lt => a_offset p1 < a_offset p2
+         | MC_Leq => a_offset p1 <= a_offset p2
+         end)
+    end.
+Proof.
+  intros op k1 k2 same_var o1 o2 [b1 off1] [b2 off2]
+    Href_eq Hval_same Href_diff Hval_diff Ho1 Ho2.
+  destruct k1, k2; simpl; try exact I.
+  - (* MLK_Loc, MLK_Ref *)
+    assert (Hneq : b1 <> b2) by (apply Href_diff; [right; reflexivity | intros [Hc _]; discriminate]).
+    destruct op; simpl; try exact I; intro Heq; inversion Heq; contradiction.
+  - (* MLK_Ref, MLK_Loc *)
+    assert (Hneq : b1 <> b2) by (apply Href_diff; [left; reflexivity | intros [_ [Hc _]]; discriminate]).
+    destruct op; simpl; try exact I; intro Heq; inversion Heq; contradiction.
+  - (* MLK_Ref, MLK_Ref *)
+    destruct same_var.
+    + pose proof (Href_eq eq_refl eq_refl eq_refl) as Heq.
+      destruct op; simpl; inversion Heq; subst.
+      * reflexivity.
+      * intro H; apply H; reflexivity.
+      * intros [_ Hlt]; lia.
+      * split; [reflexivity | lia].
+    + assert (Hneq : b1 <> b2) by (apply Href_diff; [left; reflexivity | intros [_ [_ Hc]]; discriminate]).
+      destruct op; simpl; try exact I; intro Heq; inversion Heq; contradiction.
+  - (* MLK_Ref, MLK_Val *)
+    assert (Hneq : b1 <> b2) by (apply Href_diff; [left; reflexivity | intros [_ [Hc _]]; discriminate]).
+    destruct op; simpl; try exact I; intro Heq; inversion Heq; contradiction.
+  - (* MLK_Val, MLK_Ref *)
+    assert (Hneq : b1 <> b2) by (apply Href_diff; [right; reflexivity | intros [Hc _]; discriminate]).
+    destruct op; simpl; try exact I; intro Heq; inversion Heq; contradiction.
+  - (* MLK_Val, MLK_Val *)
+    destruct same_var.
+    + pose proof (Hval_same eq_refl eq_refl eq_refl) as Hbase. simpl in Hbase. subst b2.
+      assert (Hcmo :
+        a_base {| a_base := b1; a_offset := off1 |} =
+        a_base {| a_base := b1; a_offset := off2 |} /\
+        (memvar_eval_op op {| a_base := b1; a_offset := off1 |}
+          {| a_base := b1; a_offset := off2 |} <->
+         match op with
+         | MC_Eq => a_offset {| a_base := b1; a_offset := off1 |} =
+                    a_offset {| a_base := b1; a_offset := off2 |}
+         | MC_Neq => a_offset {| a_base := b1; a_offset := off1 |} <>
+                     a_offset {| a_base := b1; a_offset := off2 |}
+         | MC_Lt => a_offset {| a_base := b1; a_offset := off1 |} <
+                    a_offset {| a_base := b1; a_offset := off2 |}
+         | MC_Leq => a_offset {| a_base := b1; a_offset := off1 |} <=
+                     a_offset {| a_base := b1; a_offset := off2 |}
+         end)).
+      { destruct op; simpl; split; try reflexivity; split;
+          try (intro H; inversion H; auto);
+          try (intro H; subst; reflexivity);
+          try (intro H; intro Heq; apply H; inversion Heq; auto);
+          try (intro H; intro Heq; inversion Heq; subst; contradiction);
+          try (intros [_ H]; exact H);
+          try (intro H; split; [reflexivity | exact H]). }
+      destruct o1 as [z1 |], o2 as [z2 |]; try exact Hcmo.
+      pose proof (Ho1 z1 eq_refl) as Hz1. pose proof (Ho2 z2 eq_refl) as Hz2.
+      simpl in Hz1, Hz2. subst z1 z2.
+      destruct op; simpl.
+      * destruct (Z.eqb_spec off1 off2);
+          [subst; reflexivity | intro Heq; inversion Heq; contradiction].
+      * destruct (Z.eqb_spec off1 off2); simpl;
+          [subst; intro H; apply H; reflexivity | intro Heq; inversion Heq; contradiction].
+      * destruct (Z.ltb_spec off1 off2);
+          [split; [reflexivity | lia] | intros [_ Hlt]; lia].
+      * destruct (Z.leb_spec off1 off2);
+          [split; [reflexivity | lia] | intros [_ Hle]; lia].
+    + assert (Hneq : b1 <> b2) by (apply Hval_diff; reflexivity).
+      destruct op; simpl; try exact I; intro Heq; inversion Heq; contradiction.
+Qed.
+
 Definition memvar_loc_eq_nullable (nullable1 nullable2 same_var is_null1 is_null2 : bool) : cmp_res :=
   if is_null1 && is_null2 then CmpTrue
   else if same_var then (if Bool.eqb is_null1 is_null2 then CmpTrue else CmpFalse)

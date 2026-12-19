@@ -11,9 +11,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 106.333,
+  "build_time_seconds": 47.817,
   "eva_gap_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -32,14 +32,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/eva_gap_core_rocq.ml": "80cb834b96a17ddc4e02cb617009284f9ce33dac0d35865e0d1b5611cb236c63",
-    "extracted/eva_gap_core_rocq.mli": "555ad6bada6c0ce41e225826214c95915742772fa081c126c5aa2a7b97430efc"
+    "extracted/eva_gap_core_rocq.ml": "ab7eece554462f963b8c60416d8e6750cf0a5bc50ad2a9e116580d93ebb1a388",
+    "extracted/eva_gap_core_rocq.mli": "1aab4b7701a5e12acf202efab11499b3aaf4746873063d2d06eeda629db1fa6b"
   },
-  "exported_operations_count": 148,
-  "verified_operations_count": 135,
+  "exported_operations_count": 153,
+  "verified_operations_count": 140,
   "upstream_operations_count": 13,
-  "assumptions_checked": 295,
-  "closed_under_global_context_count": 291,
+  "assumptions_checked": 316,
+  "closed_under_global_context_count": 312,
   "stdlib_reals_only_count": 4,
   "stdlib_reals_and_compcert_count": 0,
   "allowed_stdlib_reals_axioms": [
@@ -68,7 +68,7 @@
   },
   "assumption_class_counts_by_file": {
     "EvaGapPointerMem.v": {
-      "closed": 43,
+      "closed": 45,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -93,7 +93,7 @@
       "reals_compcert": 0
     },
     "EvaGapGlueReplacements.v": {
-      "closed": 44,
+      "closed": 60,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -103,7 +103,7 @@
       "reals_compcert": 0
     },
     "EvaGapFloatField.v": {
-      "closed": 33,
+      "closed": 36,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -118,25 +118,25 @@
       "reals_compcert": 0
     }
   },
-  "theorem_count": 295,
-  "lemma_count": 118,
-  "total_proved_statements": 413,
+  "theorem_count": 316,
+  "lemma_count": 132,
+  "total_proved_statements": 448,
   "theorems_by_file": {
-    "EvaGapPointerMem.v": 43,
+    "EvaGapPointerMem.v": 45,
     "EvaGapOffsmValue.v": 24,
     "EvaGapMthreadExt.v": 26,
     "EvaGapEngineDomains.v": 34,
     "EvaGapPartitionWto.v": 33,
-    "EvaGapGlueReplacements.v": 44,
+    "EvaGapGlueReplacements.v": 60,
     "EvaGapAdapterInvariants.v": 16,
-    "EvaGapFloatField.v": 33,
+    "EvaGapFloatField.v": 36,
     "EvaGapApi.v": 0,
     "EvaGapCompCertBridge.v": 20,
     "NegativeWitnesses.v": 22,
     "Extract.v": 0
   },
   "lemmas_by_file": {
-    "EvaGapPointerMem.v": 22,
+    "EvaGapPointerMem.v": 36,
     "EvaGapOffsmValue.v": 18,
     "EvaGapMthreadExt.v": 5,
     "EvaGapEngineDomains.v": 7,
@@ -149,25 +149,25 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 10219,
+  "rocq_loc_total": 11633,
   "rocq_loc_by_file": {
-    "EvaGapPointerMem.v": 1947,
+    "EvaGapPointerMem.v": 3062,
     "EvaGapOffsmValue.v": 1047,
     "EvaGapMthreadExt.v": 849,
     "EvaGapEngineDomains.v": 1036,
     "EvaGapPartitionWto.v": 1234,
-    "EvaGapGlueReplacements.v": 678,
+    "EvaGapGlueReplacements.v": 864,
     "EvaGapAdapterInvariants.v": 566,
-    "EvaGapFloatField.v": 1088,
-    "EvaGapApi.v": 506,
+    "EvaGapFloatField.v": 1158,
+    "EvaGapApi.v": 523,
     "EvaGapCompCertBridge.v": 331,
     "NegativeWitnesses.v": 353,
-    "Extract.v": 584
+    "Extract.v": 610
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/eva_gap_core_rocq.ml": 6337,
-    "extracted/eva_gap_core_rocq.mli": 1553
+    "extracted/eva_gap_core_rocq.ml": 6536,
+    "extracted/eva_gap_core_rocq.mli": 1617
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
