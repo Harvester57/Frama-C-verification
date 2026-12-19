@@ -167,7 +167,7 @@
     },
     "api_f64_bits_is_finite": {
      "calls": {
-      "analysis_default": 322
+      "analysis_default": 317
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -209,7 +209,7 @@
     },
     "api_pred_def_polarity": {
      "calls": {
-      "analysis_default": 3576
+      "analysis_default": 3574
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -246,7 +246,7 @@
     },
     "api_q_is_finite": {
      "calls": {
-      "analysis_default": 356
+      "analysis_default": 350
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -254,7 +254,7 @@
     },
     "api_q_to_float32": {
      "calls": {
-      "analysis_default": 78
+      "analysis_default": 73
      },
      "class": "A1",
      "reason": "default",
@@ -270,7 +270,7 @@
     },
     "api_q_truncate": {
      "calls": {
-      "analysis_default": 15
+      "analysis_default": 14
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -331,7 +331,7 @@
     },
     "api_void_fun_object_kind": {
      "calls": {
-      "analysis_default": 13
+      "analysis_default": 10
      },
      "class": "B",
      "reason": "hand_written_beside",

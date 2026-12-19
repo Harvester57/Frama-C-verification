@@ -3197,7 +3197,7 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 47,
+    "call_counts_differing": 46,
     "functions_compared": 11878,
     "taken_on": "2026-12-19"
    },
@@ -3260,12 +3260,12 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "387ab3c0aaa807c95e4f82c1836661514bffa722",
+    "commit": "efba91c0696e9383e5159dee657c88c286aafc05",
     "origin_verified_main": "5515eeb6da11721ce82d90cce880014995dbacde",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "387ab3c0aaa807c95e4f82c1836661514bffa722",
+    "commit": "efba91c0696e9383e5159dee657c88c286aafc05",
     "origin_verified_main": "5515eeb6da11721ce82d90cce880014995dbacde",
     "tracked_changes": 0
    }

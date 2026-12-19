@@ -135,7 +135,7 @@
     },
     "api_bo_single_interval_value": {
      "calls": {
-      "analysis_default": 22102,
+      "analysis_default": 22103,
       "analysis_test_module": 3233,
       "analysis_verified_domain": 479
      },
@@ -145,7 +145,7 @@
     },
     "api_lm_add_base_step": {
      "calls": {
-      "analysis_default": 471269,
+      "analysis_default": 471270,
       "analysis_test_module": 1524559,
       "analysis_verified_domain": 7030
      },
@@ -155,7 +155,7 @@
     },
     "api_lm_add_binding_step": {
      "calls": {
-      "analysis_default": 364307,
+      "analysis_default": 364308,
       "analysis_test_module": 1015850,
       "analysis_verified_domain": 6912
      },
@@ -176,7 +176,7 @@
     "api_lm_decide_is_included_base": {
      "calls": {
       "analysis_default": 603183,
-      "analysis_test_module": 1478349,
+      "analysis_test_module": 1478341,
       "analysis_verified_domain": 4380
      },
      "class": "A1",
@@ -185,8 +185,8 @@
     },
     "api_lm_decide_join_base": {
      "calls": {
-      "analysis_default": 450628,
-      "analysis_test_module": 94504,
+      "analysis_default": 450594,
+      "analysis_test_module": 94336,
       "analysis_verified_domain": 3663
      },
      "class": "A1",
@@ -223,7 +223,7 @@
     },
     "api_lm_finalize_binding": {
      "calls": {
-      "analysis_default": 381552,
+      "analysis_default": 381553,
       "analysis_test_module": 1054277,
       "analysis_verified_domain": 6947
      },
@@ -233,7 +233,7 @@
     },
     "api_lm_find_base_or_default": {
      "calls": {
-      "analysis_default": 258874,
+      "analysis_default": 258903,
       "analysis_test_module": 2457149,
       "analysis_verified_domain": 4085
      },
@@ -243,7 +243,7 @@
     },
     "api_lm_find_step": {
      "calls": {
-      "analysis_default": 841201,
+      "analysis_default": 841220,
       "analysis_test_module": 3933534,
       "analysis_verified_domain": 10041
      },
@@ -268,7 +268,7 @@
     },
     "api_lm_is_reachable": {
      "calls": {
-      "analysis_default": 680638,
+      "analysis_default": 680655,
       "analysis_test_module": 3196982,
       "analysis_verified_domain": 10623
      },
@@ -326,7 +326,7 @@
     },
     "api_lm_remove_base_step": {
      "calls": {
-      "analysis_default": 92621,
+      "analysis_default": 92620,
       "analysis_test_module": 760347,
       "analysis_verified_domain": 1135
      },
@@ -356,7 +356,7 @@
     },
     "api_lmb_find_base_step": {
      "calls": {
-      "analysis_default": 8105,
+      "analysis_default": 8106,
       "analysis_test_module": 437,
       "analysis_verified_domain": 479
      },
@@ -461,7 +461,7 @@
     },
     "api_loc_cardinal_zero_or_one_ext": {
      "calls": {
-      "analysis_default": 768916,
+      "analysis_default": 768918,
       "analysis_test_module": 1910155,
       "analysis_verified_domain": 16657
      },
@@ -471,7 +471,7 @@
     },
     "api_loc_enumerate_bits_ext": {
      "calls": {
-      "analysis_default": 163129,
+      "analysis_default": 163128,
       "analysis_test_module": 613848,
       "analysis_verified_domain": 9290
      },
@@ -490,7 +490,7 @@
     },
     "api_loc_enumerate_valid_bits_ext": {
      "calls": {
-      "analysis_default": 1498589,
+      "analysis_default": 1498599,
       "analysis_test_module": 4734925,
       "analysis_verified_domain": 24104
      },
@@ -500,7 +500,7 @@
     },
     "api_loc_enumerate_valid_bits_under_ext": {
      "calls": {
-      "analysis_default": 57614,
+      "analysis_default": 57611,
       "analysis_test_module": 544787,
       "analysis_verified_domain": 980
      },
@@ -518,7 +518,7 @@
     },
     "api_loc_is_valid_ext": {
      "calls": {
-      "analysis_default": 1638282,
+      "analysis_default": 1638316,
       "analysis_test_module": 4593790,
       "analysis_verified_domain": 21095
      },
@@ -543,7 +543,7 @@
     },
     "api_loc_valid_part_ext": {
      "calls": {
-      "analysis_default": 97330,
+      "analysis_default": 97331,
       "analysis_test_module": 814800,
       "analysis_verified_domain": 523
      },

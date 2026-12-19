@@ -133,7 +133,7 @@
     },
     "api_bits_convert_absolute": {
      "calls": {
-      "analysis_default": 374525,
+      "analysis_default": 374544,
       "analysis_test_module": 3792141,
       "analysis_verified_domain": 3175
      },
@@ -313,7 +313,7 @@
     },
     "api_glue_fix_124_v2": {
      "calls": {
-      "analysis_default": 14835,
+      "analysis_default": 14838,
       "analysis_test_module": 170547,
       "analysis_verified_domain": 128
      },
@@ -354,7 +354,7 @@
     },
     "api_glue_fix_69_v2": {
      "calls": {
-      "analysis_default": 226892,
+      "analysis_default": 226898,
       "analysis_test_module": 716943,
       "analysis_verified_domain": 7013
      },

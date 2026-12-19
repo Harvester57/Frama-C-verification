@@ -13,3 +13,9 @@
 # Fields: report (path of the report or digest), logged, why (what changed since it was made), until (what
 # removes the entry).
 
+[[stale]]
+report = "ledger/review/mutation/eacsl-verified.json"
+logged = "2026-12-19"
+why = "eacsl-verified Rocq sources updated in pipeline_compat_v18 (EacslFloat.v, EacslApi.v for #43/#52)"
+until = "re-run python tools/specreview/mutate.py run eacsl-verified --image ghcr.io/harvester57/frama-c-verification-track-b:latest"
+

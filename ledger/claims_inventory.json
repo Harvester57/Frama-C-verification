@@ -6448,7 +6448,7 @@
    "formula": "`fork_checkout.commit`",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": "387ab3c0aa"
+   "value": "efba91c069"
   },
   "liveness.coverage.fork_tracked_changes": {
    "formula": "`fork_checkout.tracked_changes`",
@@ -6502,7 +6502,7 @@
    "formula": "functions whose raw call counts differ between the two runs",
    "kind": "relayed",
    "source": "ledger/live_coverage.json",
-   "value": 47
+   "value": 46
   },
   "liveness.coverage.second_run.functions_compared": {
    "formula": "functions compared between the two runs",

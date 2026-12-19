@@ -122,7 +122,7 @@
     },
     "api_fits_in_int_width": {
      "calls": {
-      "analysis_default": 157067,
+      "analysis_default": 157060,
       "analysis_test_module": 88320,
       "analysis_verified_domain": 2235
      },
@@ -208,7 +208,7 @@
     },
     "api_numeric_coerce": {
      "calls": {
-      "analysis_default": 614,
+      "analysis_default": 617,
       "analysis_test_module": 47,
       "analysis_verified_domain": 8
      },
@@ -293,7 +293,7 @@
     },
     "api_truncate_int_width": {
      "calls": {
-      "analysis_default": 281773,
+      "analysis_default": 281765,
       "analysis_test_module": 194529,
       "analysis_verified_domain": 2984
      },
