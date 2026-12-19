@@ -19,10 +19,12 @@
     WITNESS stem=rem_int_min_overflow class=bug lines=analyses/interval.ml:340 diff=bug_rem_int_min_overflow
     WITNESS stem=exists_conjunct_dropped class=bug lines=analyses/bound_variables.ml:578-604,analyses/bound_variables.ml:613-640 diff=bug_exists_conjunct_dropped
     WITNESS stem=runtime_shadow_misaligned class=bug lines=e_acsl_segment_tracking.c:288-291,e_acsl_segment_tracking.c:485,e_acsl_segment_tracking.c:507 diff=bug_runtime_shadow_misaligned
+    WITNESS stem=real_const_notation class=bug lines=code_generator/gmp.ml:311-369 diff=dropin_real_const_notation
+    WITNESS stem=rational_cast_double_rounding class=bug lines=code_generator/gmp.ml:392-430 diff=dropin_rational_cast_double_rounding
 
     Zero custom axioms, zero admitted proofs. *)
 
-From Stdlib Require Import ZArith Reals Bool List Lia QArith.
+From Stdlib Require Import ZArith Reals Lra Bool List Lia QArith.
 From Flocq Require Import Core IEEE754.BinarySingleNaN.
 From EacslVerified Require Import EacslTypes EacslTyping EacslMemory EacslTranslate EacslFloat.
 
@@ -339,4 +341,72 @@ Proof.
   destruct (0 <=? i) eqn:H1; [|discriminate]; destruct (i <=? 1) eqn:H2; [|discriminate];
     destruct (Z.eqb i 100) eqn:H3; [|discriminate].
   apply Z.leb_le in H1; apply Z.leb_le in H2; apply Z.eqb_eq in H3; lia.
+Qed.
+
+(* ========================================================================= *)
+(* 11. Real constant notation and suffixed constants (#43)                   *)
+(* ========================================================================= *)
+
+Definition parse_real_upstream (bs : list Z) : real_const_status :=
+  match decimal_to_fractional_upstream bs with
+  | Some bs' =>
+      if existsb is_upstream_float_suffix_byte bs' then RCOk (0 # 1)%Q
+      else parse_real_constant bs'
+  | None => RCInvalid
+  end.
+
+Definition real_const_spec (p : list Z -> real_const_status) : Prop :=
+  p [48; 46; 49; 76] = RCSuffixed /\
+  p [49; 101; 45; 53] = RCOk (1 # 100000)%Q /\
+  p [48; 120; 49; 46; 56; 112; 45; 49] = RCOk (3 # 4)%Q.
+
+Theorem refute_buggy_real_const_notation : ~ real_const_spec parse_real_upstream.
+Proof.
+  intros [H _]. vm_compute in H. discriminate.
+Qed.
+
+Theorem fixed_real_const_notation_satisfies_spec : real_const_spec parse_real_constant.
+Proof.
+  repeat split; vm_compute; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* 12. Rational cast to float single nearest-even rounding (#52)             *)
+(* ========================================================================= *)
+
+Definition rational_cast_f32_spec (conv : Q -> f32) : Prop :=
+  forall q,
+    let r := round radix2 (SpecFloat.fexp 24 128) ZnearestE (Q2R q) in
+    Rlt_bool (Rabs r) (bpow radix2 128) = true -> B2R (conv q) = r.
+
+Theorem refute_buggy_rational_cast_double_rounding :
+  ~ rational_cast_f32_spec q_to_f32_double_round_upstream.
+Proof.
+  intros H.
+  assert (Hfin : Rlt_bool (Rabs (round radix2 (SpecFloat.fexp 24 128) ZnearestE (Q2R q_double_round_witness))) (bpow radix2 128) = true).
+  { pose proof (q_to_f32_correct q_double_round_witness) as Hc.
+    cbv zeta in Hc.
+    assert (Hf : BinarySingleNaN.is_finite (q_to_f32 q_double_round_witness) = true) by (vm_compute; reflexivity).
+    revert Hc.
+    destruct (Rlt_bool (Rabs (round radix2 (SpecFloat.fexp 24 128) ZnearestE (Q2R q_double_round_witness))) (bpow radix2 128));
+      [reflexivity | rewrite Hf; intros Hc; discriminate]. }
+  pose proof (H q_double_round_witness Hfin) as Hup.
+  pose proof (q_to_f32_correct q_double_round_witness) as Hfix.
+  cbv zeta in Hfix. rewrite Hfin in Hfix. destruct Hfix as [Hfix _].
+  assert (Heq : B2R (q_to_f32_double_round_upstream q_double_round_witness) = B2R (q_to_f32 q_double_round_witness))
+    by (rewrite Hup, Hfix; reflexivity).
+  assert (H1 : bf_sme (q_to_f32_double_round_upstream q_double_round_witness) = Some (false, 8388610%positive, 1%Z))
+    by (vm_compute; reflexivity).
+  assert (H2 : bf_sme (q_to_f32 q_double_round_witness) = Some (false, 8388609%positive, 1%Z))
+    by (vm_compute; reflexivity).
+  rewrite (bf_sme_B2R _ _ _ _ _ _ H1), (bf_sme_B2R _ _ _ _ _ _ H2) in Heq.
+  unfold F2R in Heq; simpl in Heq. lra.
+Qed.
+
+Theorem fixed_rational_cast_double_rounding_satisfies_spec :
+  rational_cast_f32_spec q_to_f32.
+Proof.
+  intros q r Hlt.
+  pose proof (q_to_f32_correct q) as Hc.
+  cbv zeta in Hc. fold r in Hc. rewrite Hlt in Hc. exact (proj1 Hc).
 Qed.
