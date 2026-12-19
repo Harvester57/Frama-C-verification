@@ -7,15 +7,18 @@
   "extracted_modules": [
    "Wp_backend_core_rocq"
   ],
-  "files_naming_a_module": 2,
+  "files_naming_a_module": 3,
   "layers": [
+   "pipeline_compat_v18_patch",
    "v4_patch",
    "wp_rte_ks_v12_patch"
   ]
  },
  "hook_tables": {
-  "functions_named": [],
-  "rows": 0
+  "functions_named": [
+   "Wp_backend_core_rocq.api_parse_literal"
+  ],
+  "rows": 1
  },
  "number": 42,
  "operations": {
@@ -65,7 +68,7 @@
     },
     "api_dead": {
      "calls": {
-      "analysis_default": 7212,
+      "analysis_default": 7465,
       "analysis_test_module": 18
      },
      "class": "A1",
@@ -102,7 +105,7 @@
     },
     "api_init_hyp": {
      "calls": {
-      "analysis_default": 104,
+      "analysis_default": 108,
       "analysis_test_module": 1
      },
      "class": "A1",
@@ -130,7 +133,7 @@
     },
     "api_parse_literal": {
      "calls": {
-      "analysis_default": 268
+      "analysis_default": 313
      },
      "class": "A1",
      "reason": "default",
@@ -148,7 +151,7 @@
     },
     "api_status": {
      "calls": {
-      "analysis_default": 2090
+      "analysis_default": 2300
      },
      "class": "A1",
      "reason": "default",
@@ -240,7 +243,7 @@
     },
     "api_terminates": {
      "calls": {
-      "analysis_default": 942
+      "analysis_default": 977
      },
      "class": "A1",
      "reason": "default",
@@ -248,7 +251,7 @@
     },
     "api_why3_name": {
      "calls": {
-      "analysis_default": 867,
+      "analysis_default": 1075,
       "analysis_test_module": 10
      },
      "class": "B",
@@ -328,17 +331,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 281,
+  "audited": 282,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 275,
+  "closed": 276,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "wp-backend-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 3,
   "stdlib_reals_only": 3,
-  "theorems_reported": 138,
+  "theorems_reported": 139,
   "unexpected": 0
  },
  "replay": {
@@ -350,15 +353,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-19"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-19"
   }
  },
  "scope": {
@@ -420,13 +423,13 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 275,
+  "closed_under_global_context_count": 276,
   "exported_operations_count": 47,
   "lemma_count": 143,
   "path": "wp-backend-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 3,
   "stdlib_reals_only_count": 3,
-  "theorem_count": 138,
+  "theorem_count": 139,
   "upstream_operations_count": 15,
   "verified_operations_count": 32
  },
@@ -446,19 +449,19 @@
   },
   "by_kind": {
    "Lemma": 143,
-   "Theorem": 138
+   "Theorem": 139
   },
   "ended_by": {
-   "Qed": 281
+   "Qed": 282
   },
   "files": 11,
-  "lines": 5658,
-  "no_quantifier_or_binder": 45,
+  "lines": 5674,
+  "no_quantifier_or_binder": 46,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 281
+  "total": 282
  }
 }

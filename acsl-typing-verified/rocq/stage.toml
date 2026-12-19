@@ -141,6 +141,16 @@ expected_api_ops = [
   "api_numeric_coerce",
   "api_numeric_coerce_upstream",
   "api_qeq",
+  "api_is_exact_float",
+  "api_is_exact_float_upstream",
+  "api_fits_in_int_width",
+  "api_fits_in_int_width_upstream",
+  "api_truncate_int_width",
+  "api_truncate_int_width_upstream",
+  "api_type_acsl_wchar",
+  "api_type_acsl_wchar_upstream",
+  "api_check_acsl_narrow_char_codes",
+  "api_check_acsl_narrow_char_codes_upstream",
   "api_is_same_behavior",
   "api_is_same_behavior_upstream",
   "api_merge_behavior",
@@ -207,6 +217,20 @@ let () =
     (match api_numeric_coerce ToReal c05 with CTReal _ -> true | _ -> false);
   check "bool cast upstream" (api_numeric_coerce_upstream ToInteger (CTCastI (IBool, z 2)) = CTInt (z 2));
   check "bool cast verified" (api_numeric_coerce ToInteger (CTCastI (IBool, z 2)) <> CTInt (z 2));
+  check "is_exact_float 0.1 false" (not (api_is_exact_float (api_c_literal FDouble (z 1) (z (-1)))));
+  check "is_exact_float_upstream 0.1 true" (api_is_exact_float_upstream (api_c_literal FDouble (z 1) (z (-1))));
+  check "fits_in_int_width bool 2 false" (not (api_fits_in_int_width true false (z 8) (z 2)));
+  check "fits_in_int_width_upstream bool 2 true" (api_fits_in_int_width_upstream true false (z 8) (z 2));
+  check "truncate_int_width bool 256 -> (1, true)"
+    (let v, fl = api_truncate_int_width true false (z 8) (z 256) in BigZ.equal v (z 1) && fl);
+  check "truncate_int_width_upstream bool 256 -> (0, true)"
+    (let v, fl = api_truncate_int_width_upstream true false (z 8) (z 256) in BigZ.equal v (z 0) && fl);
+  check "type_acsl_wchar 0xffffffff -> -1"
+    (BigZ.equal (api_type_acsl_wchar true (z 32) [ zs "4294967295" ]) (z (-1)));
+  check "type_acsl_wchar_upstream 0xffffffff -> 4294967295"
+    (BigZ.equal (api_type_acsl_wchar_upstream [ zs "4294967295" ]) (zs "4294967295"));
+  check "narrow char codes 256 rejected" (not (api_check_acsl_narrow_char_codes [ z 256 ]));
+  check "narrow char codes upstream accepts 256" (api_check_acsl_narrow_char_codes_upstream [ z 256 ]);
   (* 6. AcslSpec: #239 *)
   let bo = { b_name = 0; b_assumes = []; b_requires = [ 1 ]; b_post = [];
              b_assigns = Writes []; b_alloc = AllocAny } in

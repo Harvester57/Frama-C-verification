@@ -7,18 +7,30 @@
   "extracted_modules": [
    "Wp_gap_core_rocq"
   ],
-  "files_naming_a_module": 4,
+  "files_naming_a_module": 5,
   "layers": [
+   "pipeline_compat_v18_patch",
    "wp_gap_v9_patch",
    "wp_rte_ks_v12_patch"
   ]
  },
  "hook_tables": {
   "functions_named": [
+   "Wp_gap_core_rocq.api_allow_var_alloc_sizeof",
    "Wp_gap_core_rocq.api_bitrange_land_leq_cond",
    "Wp_gap_core_rocq.api_caveat_main_sep",
+   "Wp_gap_core_rocq.api_f64_bits_is_finite",
+   "Wp_gap_core_rocq.api_memvar_fun_uses_mem",
+   "Wp_gap_core_rocq.api_pred_def_polarity",
+   "Wp_gap_core_rocq.api_probe_vc_vars",
    "Wp_gap_core_rocq.api_ptr_comparable",
    "Wp_gap_core_rocq.api_ptr_subset",
+   "Wp_gap_core_rocq.api_q_is_finite",
+   "Wp_gap_core_rocq.api_q_to_float32",
+   "Wp_gap_core_rocq.api_q_to_float64",
+   "Wp_gap_core_rocq.api_q_truncate",
+   "Wp_gap_core_rocq.api_range_comb_action",
+   "Wp_gap_core_rocq.api_void_fun_object_kind",
    "Wp_gap_core_rocq.count_nat",
    "Wp_gap_core_rocq.driver_kind_fixed",
    "Wp_gap_core_rocq.place_of_access",
@@ -29,7 +41,7 @@
    "Wp_gap_core_rocq.wg_refusage_param_fixed",
    "Wp_gap_core_rocq.wprte_missing_fixed"
   ],
-  "rows": 9
+  "rows": 16
  },
  "number": 49,
  "operations": {
@@ -49,9 +61,9 @@
     "wprte_missing_fixed"
    ],
    "classes": {
-    "A1": 2,
+    "A1": 6,
     "A2": 0,
-    "B": 2,
+    "B": 9,
     "C": 28,
     "D": 0,
     "unmeasured": 1
@@ -63,8 +75,8 @@
     {
      "directory": "src/verified_wp_gap_cores",
      "files_are_those_measured": true,
-     "functions": 149,
-     "functions_called": 13,
+     "functions": 181,
+     "functions_called": 24,
      "instrumented": true,
      "library": "frama_c_verified_wp_gap_cores",
      "module": "wp_gap_core_rocq",
@@ -72,6 +84,15 @@
     }
    ],
    "operations": {
+    "api_allow_var_alloc_sizeof": {
+     "calls": {
+      "analysis_default": 304,
+      "analysis_test_module": 2
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
     "api_arctrig_domain_ok": {
      "class": "C",
      "reason": "not_called",
@@ -102,7 +123,7 @@
     },
     "api_caveat_main_sep": {
      "calls": {
-      "analysis_default": 1045,
+      "analysis_default": 1143,
       "analysis_test_module": 4
      },
      "class": "B",
@@ -144,6 +165,14 @@
      "reason": "not_called",
      "why": "no analysis calls it across its module's interface"
     },
+    "api_f64_bits_is_finite": {
+     "calls": {
+      "analysis_default": 317
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
     "api_float_guard": {
      "class": "C",
      "reason": "not_called",
@@ -159,6 +188,15 @@
      "reason": "not_called",
      "why": "no analysis calls it across its module's interface"
     },
+    "api_memvar_fun_uses_mem": {
+     "calls": {
+      "analysis_default": 14
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
     "api_pow_int": {
      "class": "C",
      "reason": "not_called",
@@ -168,6 +206,22 @@
      "class": "C",
      "reason": "not_called",
      "why": "no analysis calls it across its module's interface"
+    },
+    "api_pred_def_polarity": {
+     "calls": {
+      "analysis_default": 3574
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_probe_vc_vars": {
+     "calls": {
+      "analysis_default": 14
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_proofscript_pending": {
      "class": "C",
@@ -189,6 +243,46 @@
      "class": "B",
      "reason": "hand_written_beside",
      "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_q_is_finite": {
+     "calls": {
+      "analysis_default": 350
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
+    },
+    "api_q_to_float32": {
+     "calls": {
+      "analysis_default": 73
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_q_to_float64": {
+     "calls": {
+      "analysis_default": 247
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_q_truncate": {
+     "calls": {
+      "analysis_default": 14
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
+    "api_range_comb_action": {
+     "calls": {
+      "analysis_default": 8
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_rec_ddata_count": {
      "class": "C",
@@ -235,6 +329,14 @@
      "reason": "not_called",
      "why": "no analysis calls it across its module's interface"
     },
+    "api_void_fun_object_kind": {
+     "calls": {
+      "analysis_default": 10
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
     "api_vset_descr_is_empty": {
      "class": "C",
      "reason": "not_called",
@@ -251,11 +353,11 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 0,
+   "single_input": 1,
    "stale": false,
    "upstream_models_called": []
   },
-  "roots": 48,
+  "roots": 62,
   "roots_not_in_interface": [],
   "source": [
    "wp-gap-verified/rocq/Extract.v"
@@ -293,12 +395,23 @@
    "api_region_merge_size",
    "api_region_add_field_range_strict",
    "api_wpreached_por_false_is_dead",
-   "api_ctor_retained_globs"
+   "api_ctor_retained_globs",
+   "api_q_to_float32",
+   "api_q_to_float64",
+   "api_f64_bits_is_finite",
+   "api_q_is_finite",
+   "api_probe_vc_vars",
+   "api_void_fun_object_kind",
+   "api_allow_var_alloc_sizeof",
+   "api_memvar_fun_uses_mem",
+   "api_q_truncate",
+   "api_range_comb_action",
+   "api_pred_def_polarity"
   ],
   "target": [
    "wp_gap_core_rocq.ml"
   ],
-  "upstream_model_roots": 15,
+  "upstream_model_roots": 18,
   "upstream_models": [
    "api_float_guard_upstream",
    "api_refusage_288_is_heap_upstream",
@@ -314,7 +427,10 @@
    "api_bitwised_eq_upstream",
    "api_caveat_main_sep_upstream",
    "api_region_add_field_range_strict_upstream",
-   "api_wpreached_por_false_is_dead_upstream"
+   "api_wpreached_por_false_is_dead_upstream",
+   "api_q_to_float32_upstream",
+   "api_probe_vc_vars_upstream",
+   "api_q_truncate_upstream"
   ]
  },
  "relayed_audit": {
@@ -324,17 +440,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 173,
+  "audited": 207,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 160,
+  "closed": 194,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "wp-gap-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 0,
   "stdlib_reals_only": 13,
-  "theorems_reported": 173,
+  "theorems_reported": 207,
   "unexpected": 0
  },
  "replay": {
@@ -346,15 +462,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-19"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-18"
+   "taken_on": "2026-12-19"
   }
  },
  "scope": {
@@ -418,15 +534,15 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 160,
-  "exported_operations_count": 48,
-  "lemma_count": 167,
+  "closed_under_global_context_count": 194,
+  "exported_operations_count": 62,
+  "lemma_count": 176,
   "path": "wp-gap-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 0,
   "stdlib_reals_only_count": 13,
-  "theorem_count": 173,
-  "upstream_operations_count": 15,
-  "verified_operations_count": 33
+  "theorem_count": 207,
+  "upstream_operations_count": 18,
+  "verified_operations_count": 44
  },
  "shims": [
   {
@@ -443,20 +559,20 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 167,
-   "Theorem": 173
+   "Lemma": 176,
+   "Theorem": 207
   },
   "ended_by": {
-   "Qed": 340
+   "Qed": 383
   },
-  "files": 14,
-  "lines": 9754,
-  "no_quantifier_or_binder": 44,
+  "files": 15,
+  "lines": 11097,
+  "no_quantifier_or_binder": 62,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 2
   },
-  "total": 340
+  "total": 383
  }
 }

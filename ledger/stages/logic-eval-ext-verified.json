@@ -81,8 +81,8 @@
     },
     "api_behavior_clause": {
      "calls": {
-      "analysis_default": 23190,
-      "analysis_test_module": 520743,
+      "analysis_default": 23243,
+      "analysis_test_module": 522454,
       "analysis_verified_domain": 262
      },
      "class": "A1",
@@ -127,8 +127,8 @@
     },
     "api_for_behavior": {
      "calls": {
-      "analysis_default": 4394,
-      "analysis_test_module": 12837,
+      "analysis_default": 4397,
+      "analysis_test_module": 12860,
       "analysis_verified_domain": 502
      },
      "class": "A1",
@@ -138,7 +138,7 @@
     "api_freeable": {
      "calls": {
       "analysis_default": 486,
-      "analysis_test_module": 34,
+      "analysis_test_module": 36,
       "analysis_verified_domain": 8
      },
      "class": "B",
@@ -193,7 +193,7 @@
     "api_itv_range": {
      "calls": {
       "analysis_default": 531,
-      "analysis_test_module": 34,
+      "analysis_test_module": 36,
       "analysis_verified_domain": 8
      },
      "class": "B",
@@ -332,7 +332,7 @@
     },
     "api_under": {
      "calls": {
-      "analysis_default": 128
+      "analysis_default": 124
      },
      "class": "A1",
      "reason": "default",

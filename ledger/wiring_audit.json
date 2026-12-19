@@ -1,7 +1,7 @@
 {
  "fork_checkout": {
-  "commit": "5515eeb6da11721ce82d90cce880014995dbacde",
-  "origin_verified_main": "175f2b479d400ebf78d8e883beead7b70f6c86c7",
+  "commit": "efba91c0696e9383e5159dee657c88c286aafc05",
+  "origin_verified_main": "5515eeb6da11721ce82d90cce880014995dbacde",
   "tracked_changes": 0
  },
  "functions": [
@@ -18822,6 +18822,48 @@
    "references": 1
   },
   {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_check_acsl_narrow_char_codes",
+   "callers": [
+    {
+     "file": "src/kernel/services/ast_queries/logic_typing.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 2,
+     "sites": 1,
+     "value": "parseInt"
+    }
+   ],
+   "callers_with_a_native_result": 1,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_check_acsl_narrow_char_codes",
+   "module": "Acsl_typing_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_fits_in_int_width",
+   "callers": [
+    {
+     "file": "src/kernel/services/ast_queries/cil.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "fitsInInt"
+    }
+   ],
+   "callers_with_a_native_result": 0,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_fits_in_int_width",
+   "module": "Acsl_typing_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
    "call_sites": 2,
    "callee": "Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_fold",
    "callers": [
@@ -18841,6 +18883,27 @@
    "module": "Acsl_typing_core_rocq",
    "not_live_applications": 0,
    "references": 2
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_is_exact_float",
+   "callers": [
+    {
+     "file": "src/kernel/services/ast_queries/cil.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "isExactFloat"
+    }
+   ],
+   "callers_with_a_native_result": 0,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_is_exact_float",
+   "module": "Acsl_typing_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -18880,6 +18943,48 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_numeric_coerce",
+   "module": "Acsl_typing_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_truncate_int_width",
+   "callers": [
+    {
+     "file": "src/kernel/services/ast_queries/cil.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "truncateInteger64"
+    }
+   ],
+   "callers_with_a_native_result": 0,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_truncate_int_width",
+   "module": "Acsl_typing_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_type_acsl_wchar",
+   "callers": [
+    {
+     "file": "src/kernel/services/ast_queries/logic_typing.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 2,
+     "sites": 1,
+     "value": "parseInt"
+    }
+   ],
+   "callers_with_a_native_result": 1,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_type_acsl_wchar",
    "module": "Acsl_typing_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -21720,25 +21825,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Parser_core_rocq.api_acsl_char_list_value",
-   "callers": [
-    {
-     "file": "src/kernel/internals/parsing/logic_lexer.mll",
-     "references": 1,
-     "sites": 1,
-     "value": "__ocaml_lex_token_rec"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_acsl_char_list_value",
-   "module": "Parser_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.Parser_core_rocq.api_attach_ghost_spec",
    "callers": [
     {
@@ -21852,6 +21938,25 @@
   },
   {
    "call_sites": 1,
+   "callee": "Frama_c_verified_v4_cores.Parser_core_rocq.api_lex_acsl_hex_code",
+   "callers": [
+    {
+     "file": "src/kernel/internals/parsing/logic_lexer.mll",
+     "references": 1,
+     "sites": 1,
+     "value": "__ocaml_lex_chr_codes_rec"
+    }
+   ],
+   "callers_with_a_native_result": 0,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_lex_acsl_hex_code",
+   "module": "Parser_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.Parser_core_rocq.api_lex_acsl_hex_escape",
    "callers": [
     {
@@ -21865,6 +21970,25 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_lex_acsl_hex_escape",
+   "module": "Parser_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_v4_cores.Parser_core_rocq.api_lex_acsl_oct_code",
+   "callers": [
+    {
+     "file": "src/kernel/internals/parsing/logic_lexer.mll",
+     "references": 1,
+     "sites": 1,
+     "value": "__ocaml_lex_chr_codes_rec"
+    }
+   ],
+   "callers_with_a_native_result": 0,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_lex_acsl_oct_code",
    "module": "Parser_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -21889,9 +22013,15 @@
    "references": 1
   },
   {
-   "call_sites": 1,
+   "call_sites": 2,
    "callee": "Frama_c_verified_v4_cores.Parser_core_rocq.api_lex_acsl_simple_escape",
    "callers": [
+    {
+     "file": "src/kernel/internals/parsing/logic_lexer.mll",
+     "references": 1,
+     "sites": 1,
+     "value": "__ocaml_lex_chr_codes_rec"
+    },
     {
      "file": "src/kernel/internals/parsing/logic_lexer.mll",
      "references": 1,
@@ -21905,7 +22035,7 @@
    "function": "api_lex_acsl_simple_escape",
    "module": "Parser_core_rocq",
    "not_live_applications": 0,
-   "references": 1
+   "references": 2
   },
   {
    "call_sites": 1,
@@ -22895,6 +23025,48 @@
    "module": "Eacsl_core_rocq",
    "not_live_applications": 0,
    "references": 2
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_parse_real_constant",
+   "callers": [
+    {
+     "file": "plugins/e-acsl/src/code_generator/gmp.ml",
+     "references": 1,
+     "results_core": 2,
+     "results_native": 2,
+     "sites": 1,
+     "value": "normalize_str"
+    }
+   ],
+   "callers_with_a_native_result": 1,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_parse_real_constant",
+   "module": "Eacsl_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_q_cast_decision",
+   "callers": [
+    {
+     "file": "plugins/e-acsl/src/code_generator/gmp.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 6,
+     "sites": 1,
+     "value": "add_cast"
+    }
+   ],
+   "callers_with_a_native_result": 1,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_q_cast_decision",
+   "module": "Eacsl_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -23953,6 +24125,35 @@
    "references": 1
   },
   {
+   "call_sites": 2,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_allow_var_alloc_sizeof",
+   "callers": [
+    {
+     "file": "plugins/wp/src/MemBytes.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 2,
+     "sites": 1,
+     "value": "sizeof"
+    },
+    {
+     "file": "plugins/wp/src/MemTyped.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 2,
+     "sites": 1,
+     "value": "sizeof"
+    }
+   ],
+   "callers_with_a_native_result": 2,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_allow_var_alloc_sizeof",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 2
+  },
+  {
    "call_sites": 1,
    "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_bitrange_land_leq_cond",
    "callers": [
@@ -23995,6 +24196,98 @@
    "references": 2
   },
   {
+   "call_sites": 2,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_f64_bits_is_finite",
+   "callers": [
+    {
+     "file": "plugins/wp/src/Cfloat.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 7,
+     "sites": 1,
+     "value": "code_lit"
+    },
+    {
+     "file": "plugins/wp/src/Cfloat.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 2,
+     "sites": 1,
+     "value": "fmake"
+    }
+   ],
+   "callers_with_a_native_result": 2,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_f64_bits_is_finite",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 2
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_memvar_fun_uses_mem",
+   "callers": [
+    {
+     "file": "plugins/wp/src/MemVar.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 5,
+     "sites": 1,
+     "value": "block_length"
+    }
+   ],
+   "callers_with_a_native_result": 1,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_memvar_fun_uses_mem",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_pred_def_polarity",
+   "callers": [
+    {
+     "file": "plugins/wp/src/LogicCompiler.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 3,
+     "sites": 1,
+     "value": "polarity_of_core"
+    }
+   ],
+   "callers_with_a_native_result": 1,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_pred_def_polarity",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_probe_vc_vars",
+   "callers": [
+    {
+     "file": "plugins/wp/src/cfgWP.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "probe_vc"
+    }
+   ],
+   "callers_with_a_native_result": 0,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_probe_vc_vars",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
    "call_sites": 1,
    "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_ptr_comparable",
    "callers": [
@@ -24032,6 +24325,140 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ptr_subset",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 2,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_q_is_finite",
+   "callers": [
+    {
+     "file": "plugins/wp/src/Cfloat.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 2,
+     "sites": 1,
+     "value": "acsl_lit"
+    },
+    {
+     "file": "plugins/wp/src/Cfloat.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 7,
+     "sites": 1,
+     "value": "code_lit"
+    }
+   ],
+   "callers_with_a_native_result": 2,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_q_is_finite",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 2
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_q_to_float32",
+   "callers": [
+    {
+     "file": "plugins/wp/src/Cfloat.ml",
+     "references": 1,
+     "results_core": 2,
+     "results_native": 0,
+     "sites": 1,
+     "value": "ieee_round_of_q"
+    }
+   ],
+   "callers_with_a_native_result": 0,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_q_to_float32",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_q_to_float64",
+   "callers": [
+    {
+     "file": "plugins/wp/src/Cfloat.ml",
+     "references": 1,
+     "results_core": 2,
+     "results_native": 0,
+     "sites": 1,
+     "value": "ieee_round_of_q"
+    }
+   ],
+   "callers_with_a_native_result": 0,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_q_to_float64",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_q_truncate",
+   "callers": [
+    {
+     "file": "plugins/wp/src/Cmath.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 3,
+     "sites": 1,
+     "value": "builtin_truncate"
+    }
+   ],
+   "callers_with_a_native_result": 1,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_q_truncate",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_range_comb_action",
+   "callers": [
+    {
+     "file": "plugins/wp/src/Vset.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "range_comb_action"
+    }
+   ],
+   "callers_with_a_native_result": 0,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_range_comb_action",
+   "module": "Wp_gap_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 1,
+   "callee": "Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_void_fun_object_kind",
+   "callers": [
+    {
+     "file": "plugins/wp/src/ctypes.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 11,
+     "sites": 1,
+     "value": "object_of"
+    }
+   ],
+   "callers_with_a_native_result": 1,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "api_void_fun_object_kind",
    "module": "Wp_gap_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -24245,13 +24672,13 @@
   },
   "sources_by_origin": {
    "added": 41,
-   "patched": 237,
-   "upstream": 633
+   "patched": 244,
+   "upstream": 626
   },
   "typed_trees_read": 1033,
   "unreadable": []
  },
- "manifest_digest": "0807cac159e5c025e55c270f91a2cc2343f17adb996a47a5cf8dda17f47a65f6",
+ "manifest_digest": "c27e6731b1f2177acfccf2a4e33e54118f1c97af629b713366a26e424227ef83",
  "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
  "rules": {
   "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -24272,9 +24699,9 @@
  "sites": [],
  "taken_on": "2026-12-19",
  "totals": {
-  "call_sites": 1216,
-  "extracted_functions_applied": 1020,
-  "extracted_values_named": 1108,
+  "call_sites": 1239,
+  "extracted_functions_applied": 1039,
+  "extracted_values_named": 1127,
   "flagged_sites": 0,
   "flagged_sites_by_rule": {
    "constant_arguments": 0,
@@ -24293,10 +24720,10 @@
   },
   "functions_with_a_flagged_site": 0,
   "functions_with_every_site_flagged_not_live": 0,
-  "references": 1383,
-  "values_calling_an_extracted_function": 953,
-  "values_returning_only_core_results": 728,
-  "values_with_a_native_result": 225
+  "references": 1406,
+  "values_calling_an_extracted_function": 972,
+  "values_returning_only_core_results": 734,
+  "values_with_a_native_result": 238
  },
  "upstream_base_commit": "861727a35658592cf297e731a8f58af522c839fd",
  "values_calling_a_core": [
@@ -24425,7 +24852,7 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
    "has_try": true,
-   "line": 796,
+   "line": 810,
    "origin": "patched",
    "results_core": 0,
    "results_native": 4,
@@ -24436,12 +24863,34 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/gmp.ml",
    "has_try": true,
-   "line": 92,
+   "line": 93,
    "origin": "patched",
    "results_core": 0,
    "results_native": 3,
    "results_neutral": 0,
    "value": "init_set"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/e-acsl/src/code_generator/gmp.ml",
+   "has_try": false,
+   "line": 291,
+   "origin": "patched",
+   "results_core": 2,
+   "results_native": 2,
+   "results_neutral": 0,
+   "value": "normalize_str"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/e-acsl/src/code_generator/gmp.ml",
+   "has_try": false,
+   "line": 329,
+   "origin": "patched",
+   "results_core": 0,
+   "results_native": 6,
+   "results_neutral": 0,
+   "value": "add_cast"
   },
   {
    "core_calls": 1,
@@ -26141,7 +26590,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/values/cvalue_backward.ml",
    "has_try": false,
-   "line": 401,
+   "line": 474,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29317,10 +29766,32 @@
    "value": "run_termination_pass"
   },
   {
+   "core_calls": 2,
+   "file": "plugins/wp/src/Cfloat.ml",
+   "has_try": false,
+   "line": 127,
+   "origin": "patched",
+   "results_core": 2,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "ieee_round_of_q"
+  },
+  {
    "core_calls": 1,
    "file": "plugins/wp/src/Cfloat.ml",
    "has_try": false,
-   "line": 142,
+   "line": 143,
+   "origin": "patched",
+   "results_core": 0,
+   "results_native": 2,
+   "results_neutral": 0,
+   "value": "fmake"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/Cfloat.ml",
+   "has_try": false,
+   "line": 165,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29331,7 +29802,29 @@
    "core_calls": 1,
    "file": "plugins/wp/src/Cfloat.ml",
    "has_try": false,
-   "line": 294,
+   "line": 180,
+   "origin": "patched",
+   "results_core": 0,
+   "results_native": 2,
+   "results_neutral": 0,
+   "value": "acsl_lit"
+  },
+  {
+   "core_calls": 2,
+   "file": "plugins/wp/src/Cfloat.ml",
+   "has_try": false,
+   "line": 187,
+   "origin": "patched",
+   "results_core": 0,
+   "results_native": 7,
+   "results_neutral": 0,
+   "value": "code_lit"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/Cfloat.ml",
+   "has_try": false,
+   "line": 331,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29342,7 +29835,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/Cfloat.ml",
    "has_try": false,
-   "line": 324,
+   "line": 361,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29408,6 +29901,17 @@
    "core_calls": 1,
    "file": "plugins/wp/src/Cmath.ml",
    "has_try": false,
+   "line": 42,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 3,
+   "results_neutral": 2,
+   "value": "builtin_truncate"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/Cmath.ml",
+   "has_try": false,
    "line": 264,
    "origin": "patched",
    "results_core": 1,
@@ -29441,7 +29945,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/Cvalues.ml",
    "has_try": true,
-   "line": 969,
+   "line": 980,
    "origin": "patched",
    "results_core": 0,
    "results_native": 6,
@@ -29463,7 +29967,18 @@
    "core_calls": 1,
    "file": "plugins/wp/src/LogicCompiler.ml",
    "has_try": false,
-   "line": 610,
+   "line": 494,
+   "origin": "patched",
+   "results_core": 0,
+   "results_native": 3,
+   "results_neutral": 0,
+   "value": "polarity_of_core"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/LogicCompiler.ml",
+   "has_try": false,
+   "line": 618,
    "origin": "patched",
    "results_core": 0,
    "results_native": 2,
@@ -29516,6 +30031,17 @@
   },
   {
    "core_calls": 1,
+   "file": "plugins/wp/src/MemBytes.ml",
+   "has_try": false,
+   "line": 639,
+   "origin": "patched",
+   "results_core": 0,
+   "results_native": 2,
+   "results_neutral": 0,
+   "value": "sizeof"
+  },
+  {
+   "core_calls": 1,
    "file": "plugins/wp/src/MemTyped.ml",
    "has_try": false,
    "line": 141,
@@ -29526,10 +30052,21 @@
    "value": "rank"
   },
   {
+   "core_calls": 1,
+   "file": "plugins/wp/src/MemTyped.ml",
+   "has_try": false,
+   "line": 557,
+   "origin": "patched",
+   "results_core": 0,
+   "results_native": 2,
+   "results_neutral": 0,
+   "value": "sizeof"
+  },
+  {
    "core_calls": 5,
    "file": "plugins/wp/src/MemTyped.ml",
    "has_try": false,
-   "line": 971,
+   "line": 974,
    "origin": "patched",
    "results_core": 4,
    "results_native": 9,
@@ -29540,7 +30077,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/MemTyped.ml",
    "has_try": false,
-   "line": 1037,
+   "line": 1040,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29551,7 +30088,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/MemTyped.ml",
    "has_try": false,
-   "line": 1217,
+   "line": 1220,
    "origin": "patched",
    "results_core": 0,
    "results_native": 4,
@@ -29606,7 +30143,18 @@
    "core_calls": 1,
    "file": "plugins/wp/src/MemVar.ml",
    "has_try": false,
-   "line": 554,
+   "line": 486,
+   "origin": "patched",
+   "results_core": 0,
+   "results_native": 5,
+   "results_neutral": 0,
+   "value": "block_length"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/MemVar.ml",
+   "has_try": false,
+   "line": 560,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29617,7 +30165,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/MemVar.ml",
    "has_try": false,
-   "line": 667,
+   "line": 673,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29628,7 +30176,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/MemVar.ml",
    "has_try": false,
-   "line": 747,
+   "line": 753,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29639,7 +30187,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/MemVar.ml",
    "has_try": false,
-   "line": 822,
+   "line": 828,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29801,6 +30349,17 @@
    "value": "q_binder"
   },
   {
+   "core_calls": 1,
+   "file": "plugins/wp/src/Vset.ml",
+   "has_try": false,
+   "line": 369,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "range_comb_action"
+  },
+  {
    "core_calls": 2,
    "file": "plugins/wp/src/Why3Import.ml",
    "has_try": true,
@@ -29881,12 +30440,34 @@
    "core_calls": 1,
    "file": "plugins/wp/src/cfgWP.ml",
    "has_try": false,
-   "line": 942,
+   "line": 292,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "probe_vc"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/cfgWP.ml",
+   "has_try": false,
+   "line": 960,
    "origin": "patched",
    "results_core": 0,
    "results_native": 3,
    "results_neutral": 0,
    "value": "cc_case_values"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/wp/src/ctypes.ml",
+   "has_try": false,
+   "line": 283,
+   "origin": "patched",
+   "results_core": 0,
+   "results_native": 11,
+   "results_neutral": 0,
+   "value": "object_of"
   },
   {
    "core_calls": 1,
@@ -30131,12 +30712,12 @@
    "value": "_menhir_action_302"
   },
   {
-   "core_calls": 3,
+   "core_calls": 2,
    "file": "src/kernel/internals/parsing/logic_lexer.ml",
    "has_try": false,
-   "line": 1307,
+   "line": 1335,
    "origin": "generated",
-   "results_core": 2,
+   "results_core": 1,
    "results_native": 91,
    "results_neutral": 0,
    "value": "__ocaml_lex_token_rec"
@@ -30145,7 +30726,7 @@
    "core_calls": 4,
    "file": "src/kernel/internals/parsing/logic_lexer.ml",
    "has_try": false,
-   "line": 1908,
+   "line": 1915,
    "origin": "generated",
    "results_core": 4,
    "results_native": 10,
@@ -30156,12 +30737,23 @@
    "core_calls": 1,
    "file": "src/kernel/internals/parsing/logic_lexer.ml",
    "has_try": false,
-   "line": 2035,
+   "line": 2042,
    "origin": "generated",
    "results_core": 0,
    "results_native": 5,
    "results_neutral": 0,
    "value": "__ocaml_lex_file_rec"
+  },
+  {
+   "core_calls": 3,
+   "file": "src/kernel/internals/parsing/logic_lexer.ml",
+   "has_try": false,
+   "line": 2128,
+   "origin": "generated",
+   "results_core": 3,
+   "results_native": 7,
+   "results_neutral": 0,
+   "value": "__ocaml_lex_chr_codes_rec"
   },
   {
    "core_calls": 1,
@@ -30332,7 +30924,7 @@
    "core_calls": 2,
    "file": "src/kernel/internals/typing/cabs2cil.ml",
    "has_try": false,
-   "line": 7833,
+   "line": 7864,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -30343,7 +30935,7 @@
    "core_calls": 4,
    "file": "src/kernel/internals/typing/cabs2cil.ml",
    "has_try": true,
-   "line": 8169,
+   "line": 8200,
    "origin": "patched",
    "results_core": 0,
    "results_native": 17,
@@ -33929,7 +34521,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_printing/cil_printer.ml",
    "has_try": false,
-   "line": 1583,
+   "line": 1615,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -33940,7 +34532,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_printing/cil_printer.ml",
    "has_try": false,
-   "line": 2464,
+   "line": 2492,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -33951,7 +34543,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_printing/cil_printer.ml",
    "has_try": false,
-   "line": 2601,
+   "line": 2629,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -33962,7 +34554,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_printing/cil_printer.ml",
    "has_try": false,
-   "line": 2967,
+   "line": 2995,
    "origin": "patched",
    "results_core": 0,
    "results_native": 2,
@@ -33973,7 +34565,40 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_queries/cil.ml",
    "has_try": false,
-   "line": 3352,
+   "line": 2421,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "fitsInInt"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_queries/cil.ml",
+   "has_try": false,
+   "line": 2437,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "truncateInteger64"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_queries/cil.ml",
+   "has_try": false,
+   "line": 2607,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "isExactFloat"
+  },
+  {
+   "core_calls": 1,
+   "file": "src/kernel/services/ast_queries/cil.ml",
+   "has_try": false,
+   "line": 3506,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -33984,7 +34609,7 @@
    "core_calls": 3,
    "file": "src/kernel/services/ast_queries/cil.ml",
    "has_try": true,
-   "line": 3672,
+   "line": 3826,
    "origin": "patched",
    "results_core": 3,
    "results_native": 33,
@@ -33995,7 +34620,7 @@
    "core_calls": 12,
    "file": "src/kernel/services/ast_queries/cil.ml",
    "has_try": true,
-   "line": 3853,
+   "line": 4007,
    "origin": "patched",
    "results_core": 1,
    "results_native": 6,
@@ -34006,7 +34631,18 @@
    "core_calls": 2,
    "file": "src/kernel/services/ast_queries/logic_typing.ml",
    "has_try": true,
-   "line": 1663,
+   "line": 1167,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 2,
+   "results_neutral": 0,
+   "value": "parseInt"
+  },
+  {
+   "core_calls": 2,
+   "file": "src/kernel/services/ast_queries/logic_typing.ml",
+   "has_try": true,
+   "line": 1671,
    "origin": "patched",
    "results_core": 0,
    "results_native": 22,
@@ -34017,7 +34653,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_queries/logic_typing.ml",
    "has_try": true,
-   "line": 2675,
+   "line": 2683,
    "origin": "patched",
    "results_core": 0,
    "results_native": 81,
@@ -34028,7 +34664,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_queries/logic_typing.ml",
    "has_try": false,
-   "line": 4655,
+   "line": 4666,
    "origin": "patched",
    "results_core": 0,
    "results_native": 21,
@@ -34039,7 +34675,7 @@
    "core_calls": 2,
    "file": "src/kernel/services/ast_queries/logic_typing.ml",
    "has_try": false,
-   "line": 4711,
+   "line": 4722,
    "origin": "patched",
    "results_core": 0,
    "results_native": 15,
@@ -34050,7 +34686,7 @@
    "core_calls": 1,
    "file": "src/kernel/services/ast_queries/logic_typing.ml",
    "has_try": false,
-   "line": 4793,
+   "line": 4804,
    "origin": "patched",
    "results_core": 0,
    "results_native": 10,

@@ -16,9 +16,9 @@
  "stages": {
   "acsl-typing-verified": {
    "assumed_never_concluded": [],
-   "audited_statements_found": 109,
-   "audited_statements_named": 109,
-   "closed_statements": 29,
+   "audited_statements_found": 127,
+   "audited_statements_named": 127,
+   "closed_statements": 35,
    "core": "AcslTyping_core",
    "default_true_branches": {
     "concluded:constructor": 2
@@ -166,7 +166,7 @@
      "statements": 0
     }
    ],
-   "statements": 162,
+   "statements": 180,
    "tautological_clauses": []
   },
   "apron-glue-verified": {
@@ -1948,9 +1948,9 @@
      "name": "state_typed"
     }
    ],
-   "audited_statements_found": 168,
-   "audited_statements_named": 168,
-   "closed_statements": 44,
+   "audited_statements_found": 184,
+   "audited_statements_named": 184,
+   "closed_statements": 56,
    "core": "Eacsl_core",
    "default_true_branches": {
     "concluded:constructor": 1
@@ -2012,7 +2012,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 256,
+   "statements": 280,
    "tautological_clauses": []
   },
   "engine-verified": {
@@ -5199,9 +5199,9 @@
      "name": "wf_c_stmt"
     }
    ],
-   "audited_statements_found": 413,
-   "audited_statements_named": 413,
-   "closed_statements": 175,
+   "audited_statements_found": 431,
+   "audited_statements_named": 431,
+   "closed_statements": 189,
    "core": "KernelStdlibAux_core",
    "default_true_branches": {
     "concluded:constructor": 3,
@@ -5264,7 +5264,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 517,
+   "statements": 536,
    "tautological_clauses": []
   },
   "logic-eval-ext-verified": {
@@ -6756,16 +6756,16 @@
   },
   "parser-verified": {
    "assumed_never_concluded": [],
-   "audited_statements_found": 213,
-   "audited_statements_named": 213,
-   "closed_statements": 69,
+   "audited_statements_found": 225,
+   "audited_statements_named": 225,
+   "closed_statements": 74,
    "core": "Parser_core",
    "default_true_branches": {},
    "default_true_branches_cleared_by_rule": [],
    "hits": [],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 266,
+   "statements": 278,
    "tautological_clauses": []
   },
   "partitioning-verified": {
@@ -8280,9 +8280,9 @@
      "name": "is_jdelim"
     }
    ],
-   "audited_statements_found": 281,
-   "audited_statements_named": 282,
-   "closed_statements": 45,
+   "audited_statements_found": 282,
+   "audited_statements_named": 283,
+   "closed_statements": 46,
    "core": "WpBackend_core",
    "default_true_branches": {
     "concluded:top": 1,
@@ -8321,7 +8321,7 @@
    "hits": [],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 281,
+   "statements": 282,
    "tautological_clauses": []
   },
   "wp-gap-verified": {
@@ -8403,7 +8403,7 @@
      "first": [
       "WpGapApi.api_bitrange_land_leq_cond_sound"
      ],
-     "line": 486,
+     "line": 534,
      "name": "eval_land_leq_cond"
     },
     {
@@ -8469,7 +8469,7 @@
      "first": [
       "WpGapApi.api_ptr_comparable_sound"
      ],
-     "line": 401,
+     "line": 449,
      "name": "opt_bool_matches"
     },
     {
@@ -8498,13 +8498,13 @@
      "name": "zone_in_loc"
     }
    ],
-   "audited_statements_found": 173,
-   "audited_statements_named": 173,
-   "closed_statements": 44,
+   "audited_statements_found": 207,
+   "audited_statements_named": 207,
+   "closed_statements": 62,
    "core": "WpGap_core",
    "default_true_branches": {
     "concluded:base": 3,
-    "concluded:constructor": 4,
+    "concluded:constructor": 7,
     "not_concluded:absent": 2,
     "not_concluded:base": 1,
     "not_concluded:constructor": 2
@@ -8559,7 +8559,7 @@
      "branches": 1,
      "cleared_as": "not_concluded",
      "file": "rocq/WpGapApi.v",
-     "line": 401,
+     "line": 449,
      "name": "opt_bool_matches",
      "pattern": "None",
      "pattern_class": "absent"
@@ -8568,7 +8568,7 @@
      "branches": 1,
      "cleared_as": "not_concluded",
      "file": "rocq/WpGapApi.v",
-     "line": 480,
+     "line": 528,
      "name": "opt_z_matches",
      "pattern": "None",
      "pattern_class": "absent"
@@ -8577,7 +8577,7 @@
      "branches": 1,
      "cleared_as": "not_concluded",
      "file": "rocq/WpGapApi.v",
-     "line": 486,
+     "line": 534,
      "name": "eval_land_leq_cond",
      "pattern": "LAndTrue",
      "pattern_class": "constructor"
@@ -8638,6 +8638,36 @@
      "line": 669,
      "name": "fo_sat",
      "pattern": "FFTrue",
+     "pattern_class": "constructor"
+    },
+    {
+     "branches": 1,
+     "decision": null,
+     "file": "rocq/WgWpSoundness.v",
+     "kind": "default_true_branch",
+     "line": 279,
+     "name": "ieee_result_wf",
+     "pattern": "IRR_Inf _",
+     "pattern_class": "constructor"
+    },
+    {
+     "branches": 1,
+     "decision": null,
+     "file": "rocq/WgWpSoundness.v",
+     "kind": "default_true_branch",
+     "line": 279,
+     "name": "ieee_result_wf",
+     "pattern": "IRR_NaN",
+     "pattern_class": "constructor"
+    },
+    {
+     "branches": 1,
+     "decision": null,
+     "file": "rocq/WgWpSoundness.v",
+     "kind": "default_true_branch",
+     "line": 279,
+     "name": "ieee_result_wf",
+     "pattern": "IRR_Zero",
      "pattern_class": "constructor"
     }
    ],
@@ -8700,7 +8730,7 @@
      "statements": 6
     }
    ],
-   "statements": 340,
+   "statements": 383,
    "tautological_clauses": []
   },
   "wp-qed-verified": {
@@ -9287,7 +9317,7 @@
  },
  "totals": {
   "assumed_never_concluded": 211,
-  "closed_statements": 1778,
+  "closed_statements": 1834,
   "decided": {
    "default_true_branch": 107,
    "premise_about_the_conclusion": 12,
@@ -9308,7 +9338,7 @@
   "default_true_branches": {
    "concluded:absent": 22,
    "concluded:base": 24,
-   "concluded:constructor": 75,
+   "concluded:constructor": 78,
    "concluded:top": 44,
    "concluded:wildcard": 12,
    "not_concluded:absent": 5,
@@ -9318,7 +9348,7 @@
    "not_concluded:wildcard": 12
   },
   "hits": {
-   "default_true_branch": 107,
+   "default_true_branch": 110,
    "premise_about_the_conclusion": 12,
    "section_hypothesis": 13,
    "tautology": 0
@@ -9331,10 +9361,10 @@
   "sections_with_assumptions": 36,
   "stages": 51,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16709,
+  "statements": 16826,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
-   "default_true_branch": 0,
+   "default_true_branch": 3,
    "premise_about_the_conclusion": 0,
    "section_hypothesis": 0,
    "tautology": 0

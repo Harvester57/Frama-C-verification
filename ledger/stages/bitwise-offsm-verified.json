@@ -168,7 +168,7 @@
     },
     "api_ov_narrow_fast": {
      "calls": {
-      "analysis_verified_domain": 41022
+      "analysis_verified_domain": 41024
      },
      "class": "A2",
      "copies": {
@@ -333,7 +333,7 @@
     },
     "bw_cmp_offsm": {
      "calls": {
-      "analysis_verified_domain": 250
+      "analysis_verified_domain": 254
      },
      "class": "A2",
      "copies": {
@@ -357,7 +357,7 @@
     },
     "bw_enter_scope_hc": {
      "calls": {
-      "analysis_verified_domain": 898
+      "analysis_verified_domain": 918
      },
      "class": "A2",
      "copies": {

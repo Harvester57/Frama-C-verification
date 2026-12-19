@@ -134,6 +134,7 @@ Print Assumptions WbWhy3Export.hex_lit_text.
 Print Assumptions WbWhy3Export.hex_lit_value.
 Print Assumptions WbWhy3Export.parse_upstream_hex_lit.
 Print Assumptions WbWhy3Export.parse_fixed_hex_lit.
+Print Assumptions WbWhy3Export.parse_fixed_f32_f64_suffixes.
 Print Assumptions WbProofStatus.status_fixed_sound.
 Print Assumptions WbProofStatus.status_fixed_complete.
 Print Assumptions WbProofStatus.status_fixed_single.

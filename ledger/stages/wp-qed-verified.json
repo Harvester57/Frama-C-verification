@@ -86,7 +86,7 @@
     },
     "api_chunk_rank": {
      "calls": {
-      "analysis_default": 117595,
+      "analysis_default": 133988,
       "analysis_test_module": 8
      },
      "class": "A1",
@@ -139,7 +139,7 @@
     },
     "api_memvar_cref_init": {
      "calls": {
-      "analysis_default": 4704,
+      "analysis_default": 4868,
       "analysis_test_module": 35
      },
      "class": "A1",
@@ -148,7 +148,7 @@
     },
     "api_memvar_loc_compare": {
      "calls": {
-      "analysis_default": 575
+      "analysis_default": 852
      },
      "class": "A1",
      "reason": "default",
@@ -169,7 +169,7 @@
     },
     "api_memvar_valid_base": {
      "calls": {
-      "analysis_default": 1853
+      "analysis_default": 1890
      },
      "class": "A1",
      "reason": "default",
@@ -187,7 +187,7 @@
     },
     "api_qed_subst_arr": {
      "calls": {
-      "analysis_default": 19254,
+      "analysis_default": 19701,
       "analysis_test_module": 200
      },
      "class": "A1",

@@ -11,9 +11,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 74.962,
+  "build_time_seconds": 15.637,
   "acsl_typing_build_warning_count": 37,
   "admitted_count": 0,
   "section_scoped_declarations": 9,
@@ -31,14 +31,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/acsl_typing_core_rocq.ml": "d84e604a783b218671951ebd9917c1270e875964ea6f7cccadd6b4ed9bf39cfc",
-    "extracted/acsl_typing_core_rocq.mli": "85868408324a622d57a613c60f371e3261354ae21fec3a6d7779107b00f00bc4"
+    "extracted/acsl_typing_core_rocq.ml": "acfaef5eaf2c690486e92c86cf17b35cf5f9a89628983135b071cee0552db419",
+    "extracted/acsl_typing_core_rocq.mli": "c328facb1415d02d913acd768696d044dd898c97ef0817dcaabdceb1a4603a6b"
   },
-  "exported_operations_count": 47,
-  "verified_operations_count": 39,
-  "upstream_operations_count": 8,
-  "assumptions_checked": 109,
-  "closed_under_global_context_count": 103,
+  "exported_operations_count": 57,
+  "verified_operations_count": 44,
+  "upstream_operations_count": 13,
+  "assumptions_checked": 127,
+  "closed_under_global_context_count": 121,
   "stdlib_reals_only_count": 6,
   "stdlib_reals_and_compcert_count": 0,
   "allowed_stdlib_reals_axioms": [
@@ -84,7 +84,7 @@
       "reals_compcert": 0
     },
     "AcslCoerce.v": {
-      "closed": 4,
+      "closed": 16,
       "reals": 1,
       "reals_compcert": 0
     },
@@ -114,12 +114,12 @@
       "reals_compcert": 0
     },
     "NegativeWitnesses.v": {
-      "closed": 21,
+      "closed": 23,
       "reals": 2,
       "reals_compcert": 0
     },
     "AcslTypingApi.v": {
-      "closed": 10,
+      "closed": 14,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -156,6 +156,18 @@
     "AcslCoerce.numeric_coerce_refines_upstream",
     "AcslCoerce.numeric_coerce_upstream_ok_int",
     "AcslCoerce.numeric_coerce_upstream_ok_real",
+    "AcslCoerce.is_exact_float_spec",
+    "AcslCoerce.fits_in_width_agrees_fits_in_int",
+    "AcslCoerce.truncate_int_width_agrees_wrap",
+    "AcslCoerce.truncate_int_width_in_range",
+    "AcslCoerce.truncate_int_width_flag",
+    "AcslCoerce.truncate_int_width_bool_nonzero",
+    "AcslCoerce.type_acsl_wchar_in_range",
+    "AcslCoerce.check_acsl_narrow_char_codes_sound",
+    "AcslCoerce.refute_buggy_acsl_wchar_trunc",
+    "AcslCoerce.fixed_acsl_wchar_trunc_satisfies_spec",
+    "AcslCoerce.refute_buggy_acsl_narrow_char_range",
+    "AcslCoerce.fixed_acsl_narrow_char_range_satisfies_spec",
     "AcslSpec.merge_complete",
     "AcslSpec.merge_name",
     "AcslInductive.check_def_monotone",
@@ -211,6 +223,8 @@
     "NegativeWitnesses.fixed_ptr_minus_incompatible_satisfies_spec",
     "NegativeWitnesses.refute_buggy_implicit_int_sign",
     "NegativeWitnesses.fixed_implicit_int_sign_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_numeric_coerce_bool_cast_truncate_256",
+    "NegativeWitnesses.fixed_numeric_coerce_bool_cast_truncate_satisfies_spec",
     "AcslTypingApi.api_fold_spec",
     "AcslTypingApi.api_peval_spec",
     "AcslTypingApi.api_pxor_spec",
@@ -221,6 +235,10 @@
     "AcslTypingApi.api_type_ptr_sub_spec",
     "AcslTypingApi.api_implicit_int_spec",
     "AcslTypingApi.api_wrap_spec",
+    "AcslTypingApi.api_is_exact_float_spec",
+    "AcslTypingApi.api_truncate_int_width_spec",
+    "AcslTypingApi.api_type_acsl_wchar_spec",
+    "AcslTypingApi.api_check_acsl_narrow_char_codes_spec",
     "AcslCompCertBridge.bridge_wrap_int",
     "AcslCompCertBridge.bridge_wrap_uint",
     "AcslCompCertBridge.bridge_wrap_long",
@@ -243,22 +261,22 @@
     "AcslCompCertBridge.bridge_literal_01_inexact"
   ],
   "stdlib_reals_and_compcert_theorems": [],
-  "theorem_count": 109,
+  "theorem_count": 127,
   "lemma_count": 53,
-  "total_proved_statements": 162,
+  "total_proved_statements": 180,
   "theorems_by_file": {
     "AcslTypes.v": 0,
     "AcslUnify.v": 5,
     "AcslLogicConst.v": 14,
     "AcslFold.v": 3,
-    "AcslCoerce.v": 5,
+    "AcslCoerce.v": 17,
     "AcslSpec.v": 2,
     "AcslInductive.v": 5,
     "AcslTyping.v": 11,
     "AcslScope.v": 10,
     "AcslSame.v": 7,
-    "NegativeWitnesses.v": 23,
-    "AcslTypingApi.v": 10,
+    "NegativeWitnesses.v": 25,
+    "AcslTypingApi.v": 14,
     "AcslCompCertBridge.v": 14,
     "Extract.v": 0
   },
@@ -278,27 +296,27 @@
     "AcslCompCertBridge.v": 1,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3793,
+  "rocq_loc_total": 4094,
   "rocq_loc_by_file": {
     "AcslTypes.v": 327,
     "AcslUnify.v": 428,
     "AcslLogicConst.v": 418,
     "AcslFold.v": 198,
-    "AcslCoerce.v": 229,
+    "AcslCoerce.v": 426,
     "AcslSpec.v": 270,
     "AcslInductive.v": 290,
     "AcslTyping.v": 269,
     "AcslScope.v": 188,
     "AcslSame.v": 230,
-    "NegativeWitnesses.v": 262,
-    "AcslTypingApi.v": 135,
+    "NegativeWitnesses.v": 287,
+    "AcslTypingApi.v": 186,
     "AcslCompCertBridge.v": 203,
-    "Extract.v": 346
+    "Extract.v": 374
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/acsl_typing_core_rocq.ml": 2721,
-    "extracted/acsl_typing_core_rocq.mli": 739
+    "extracted/acsl_typing_core_rocq.ml": 2918,
+    "extracted/acsl_typing_core_rocq.mli": 787
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -396,10 +414,12 @@
       "diff_report_id": "bug_numeric_coerce_bool_cast",
       "live_status": "confirmed_live",
       "refutations": [
-        "refute_buggy_numeric_coerce_bool_cast"
+        "refute_buggy_numeric_coerce_bool_cast",
+        "refute_buggy_numeric_coerce_bool_cast_truncate_256"
       ],
       "fixed_theorems": [
-        "fixed_numeric_coerce_bool_cast_satisfies_spec"
+        "fixed_numeric_coerce_bool_cast_satisfies_spec",
+        "fixed_numeric_coerce_bool_cast_truncate_satisfies_spec"
       ],
       "companions": [
         "companion_numeric_coerce_bool_cast_value"

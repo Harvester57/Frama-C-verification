@@ -13,6 +13,7 @@ rocq_files = [
   "KsaLibcCore.v",
   "KsaLibcMath.v",
   "KsaLibcPosix.v",
+  "KsaLibcSoundnessV18.v",
   "NegativeWitnesses.v",
   "KsaApi.v",
   "KsaCompCertBridge.v",
@@ -69,6 +70,7 @@ KsaPrinting = "closed"
 KsaLibcCore = "closed"
 KsaLibcMath = "reals"
 KsaLibcPosix = "closed"
+KsaLibcSoundnessV18 = "closed"
 NegativeWitnesses = "closed"
 KsaApi = "closed"
 KsaCompCertBridge = "reals_compcert"
@@ -313,6 +315,20 @@ expected_api_ops = [
   "api_posix_pselect_const_pre_upstream",
   "api_posix_setrlimit_assigns",
   "api_posix_setrlimit_assigns_upstream",
+  "api_libc_strlcat_post",
+  "api_libc_strlcat_post_upstream",
+  "api_libc_pclose_assigns",
+  "api_libc_pclose_assigns_upstream",
+  "api_libc_realpath_disjoint_ok",
+  "api_libc_realpath_disjoint_ok_upstream",
+  "api_libc_freopen_post",
+  "api_libc_freopen_post_upstream",
+  "api_libc_iconv_assigns",
+  "api_libc_iconv_assigns_upstream",
+  "api_libc_format_length_reads",
+  "api_libc_format_length_reads_upstream",
+  "api_libc_wformat_length_reads",
+  "api_libc_wformat_length_reads_upstream",
 ]
 api_v_file = "KsaApi.v"
 sig_check_ml = '''
@@ -411,6 +427,36 @@ let () =
     (api_posix_dup_post (z 3));
   check "LibcPosix upstream dup(fildes=5 -> res=3) false"
     (not (api_posix_dup_post_upstream (z 5) (z 3)));
+
+  (* Pillar 6b: Wave 1D Libc Soundness (#44, #72, #93, #96, #97, #101, #102) *)
+  check "LibcV18 verified strlcat post ok"
+    (api_libc_strlcat_post (z 2) (z 2) (z 16) (z 4) (z 4));
+  check "LibcV18 upstream strlcat post false"
+    (not (api_libc_strlcat_post_upstream (z 2) (z 2) (z 16) (z 4) (z 4)));
+  check "LibcV18 verified pclose assigns pipe_status"
+    (api_zone_mem (z 30) (z 0) api_libc_pclose_assigns);
+  check "LibcV18 upstream pclose assigns empty"
+    (not (api_zone_mem (z 30) (z 0) api_libc_pclose_assigns_upstream));
+  check "LibcV18 verified realpath disjoint ok"
+    (api_libc_realpath_disjoint_ok true true true);
+  check "LibcV18 upstream realpath overlaps"
+    (not (api_libc_realpath_disjoint_ok_upstream true true true));
+  check "LibcV18 verified freopen accepts stdin"
+    (api_libc_freopen_post (z 31) (z 31));
+  check "LibcV18 upstream freopen rejects stdin"
+    (not (api_libc_freopen_post_upstream (z 31) (z 31)));
+  check "LibcV18 verified iconv assigns dst[5]"
+    (api_zone_mem (z 34) (z 5) (api_libc_iconv_assigns (z 8)));
+  check "LibcV18 upstream iconv omits dst[5]"
+    (not (api_zone_mem (z 34) (z 5) (api_libc_iconv_assigns_upstream (z 8))));
+  check "LibcV18 verified format_length reads fmt[0]"
+    (api_zone_mem (z 39) (z 0) (api_libc_format_length_reads (z 39) (z 2)));
+  check "LibcV18 upstream format_length reads nothing"
+    (not (api_zone_mem (z 39) (z 0) (api_libc_format_length_reads_upstream (z 39) (z 2))));
+  check "LibcV18 verified wformat_length reads wfmt[0]"
+    (api_zone_mem (z 40) (z 0) (api_libc_wformat_length_reads (z 40) (z 7)));
+  check "LibcV18 upstream wformat_length reads nothing"
+    (not (api_zone_mem (z 40) (z 0) (api_libc_wformat_length_reads_upstream (z 40) (z 7))));
 
   ignore (bs "ok");
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);

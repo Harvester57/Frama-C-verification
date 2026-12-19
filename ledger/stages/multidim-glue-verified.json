@@ -91,7 +91,7 @@
     },
     "api_glue_cexp_cloc_of_var_raw": {
      "calls": {
-      "analysis_verified_domain": 5822
+      "analysis_verified_domain": 5842
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -115,7 +115,7 @@
     },
     "api_glue_cexp_init_var_hc": {
      "calls": {
-      "analysis_verified_domain": 689
+      "analysis_verified_domain": 709
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -123,7 +123,7 @@
     },
     "api_glue_cexp_init_var_type_hc": {
      "calls": {
-      "analysis_verified_domain": 139
+      "analysis_verified_domain": 159
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -236,7 +236,7 @@
     },
     "api_glue_dom_enter_scope_hc": {
      "calls": {
-      "analysis_verified_domain": 922
+      "analysis_verified_domain": 942
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -252,7 +252,7 @@
     },
     "api_glue_mk_cm_hc": {
      "calls": {
-      "analysis_default": 844,
+      "analysis_default": 886,
       "analysis_verified_domain": 217
      },
      "class": "A2",
@@ -274,7 +274,7 @@
     },
     "api_mk_cfg": {
      "calls": {
-      "analysis_verified_domain": 7820
+      "analysis_verified_domain": 7880
      },
      "class": "A2",
      "reason": "opt_in_callers",

@@ -6,8 +6,8 @@
   "network": "none",
   "seed": 42,
   "extracted_sha256": {
-    "parser_core_rocq.ml": "c33e5e81551b84c0c003106cfb75b02e7821484b8d920c85d7bf0e75afc02f62",
-    "parser_core_rocq.mli": "0c45e972cf2f4bbe2534103411169c23cab20bebcf01e54c6561bd34d7ed8493"
+    "parser_core_rocq.ml": "6921eed8fbe406712da4ae553faa0daa9e0684e251dd5d7b7d5e2e20c6e0bda3",
+    "parser_core_rocq.mli": "488cd18ef0b47b713a017b8ead667950137904e38e4bcc4e54b376c02046d099"
   },
   "status": "passed",
   "parts_passed": 5,
@@ -358,7 +358,7 @@
         "bug_logic_parser_loop_ext_drop": true,
         "bug_logic_parser_unary_plus": true
       },
-      "sweep_checks": 19100,
+      "sweep_checks": 19600,
       "sweeps": {
         "pp_utf8_roundtrip": {
           "checks": 600,
@@ -495,6 +495,10 @@
         "lex_acsl_stream_upstream": {
           "checks": 500,
           "refuted": 500
+        },
+        "lex_acsl_code_and_wchar": {
+          "checks": 500,
+          "refuted": 0
         }
       },
       "mutants": {
@@ -513,10 +517,10 @@
       },
       "mutants_caught": 12,
       "mutants_total": 12,
-      "covered_api_ops": 93,
-      "total_api_ops": 93,
-      "exported_ops_covered": 93,
-      "exported_ops_total": 93,
+      "covered_api_ops": 97,
+      "total_api_ops": 97,
+      "exported_ops_covered": 97,
+      "exported_ops_total": 97,
       "uncovered_ops": [],
       "failures": []
     }
@@ -768,10 +772,10 @@
       "seeded_disagreements": 5
     }
   ],
-  "covered_api_ops": 93,
-  "total_api_ops": 93,
-  "exported_ops_covered": 93,
-  "exported_ops_total": 93,
+  "covered_api_ops": 97,
+  "total_api_ops": 97,
+  "exported_ops_covered": 97,
+  "exported_ops_total": 97,
   "summary": {
     "live_defects": 11,
     "live_defects_reproduced": 11,
@@ -793,11 +797,11 @@
     "seeded_unexplained_soundness_disagreements": 0,
     "partd_cases": 92,
     "partd_live_equals_upstream": 92,
-    "extracted_checks": 19100,
+    "extracted_checks": 19600,
     "mutants_caught": 12,
     "mutants_total": 12,
-    "covered_api_ops": 93,
-    "total_api_ops": 93
+    "covered_api_ops": 97,
+    "total_api_ops": 97
   },
   "ledger_defects": [
     {

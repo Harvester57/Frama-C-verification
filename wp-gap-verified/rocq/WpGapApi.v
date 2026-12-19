@@ -22,7 +22,8 @@
 From Stdlib Require Import ZArith Bool List Lia.
 From WpGapVerified Require Import
   WgWhy3Math WgWhy3MemBytes WgSigmaLowering WgCompilerLogic WgWhy3Import
-  WgSequent WgTacticalsA WgTacticalsB WgMemFrontier WgCfgFrontier.
+  WgSequent WgTacticalsA WgTacticalsB WgMemFrontier WgCfgFrontier
+  WgWpSoundness.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -382,6 +383,53 @@ Definition api_ctor_retained_globs
   map Z.of_nat (retained_inits_after_ctors (map Z.to_nat all_globs) is_const [(100, body)]).
 
 (* ========================================================================= *)
+(* Area 5: WP P0 Soundness APIs (#19, #64, #65, #66, #67, #68, #95)          *)
+(* ========================================================================= *)
+
+Definition api_q_to_float32 (num den : Z) : ieee_round_result :=
+  round_q_to_f32 num den.
+
+Definition api_q_to_float32_upstream (num den : Z) : ieee_round_result :=
+  round_q_to_f32_double_upstream num den.
+
+Definition api_q_to_float64 (num den : Z) : ieee_round_result :=
+  round_q_to_f64 num den.
+
+Definition api_f64_bits_is_finite (bits : Z) : bool :=
+  f64_bits_is_finite bits.
+
+Definition api_q_is_finite (num den : Z) : bool :=
+  q_is_finite num den.
+
+Definition api_probe_vc_vars (probe_vars vc_vars : list Z) : list Z :=
+  probe_vc_vars_fixed probe_vars vc_vars.
+
+Definition api_probe_vc_vars_upstream (probe_vars vc_vars : list Z) : list Z :=
+  probe_vc_vars_upstream probe_vars vc_vars.
+
+Definition api_void_fun_object_kind (is_void : bool) (sizeof_void sizeof_fun : Z)
+  : void_fun_obj :=
+  void_fun_object_kind is_void sizeof_void sizeof_fun.
+
+Definition api_allow_var_alloc_sizeof (is_fun : bool) : bool :=
+  allow_var_alloc_sizeof is_fun.
+
+Definition api_memvar_fun_uses_mem (is_fun : bool) : bool :=
+  memvar_fun_uses_mem is_fun.
+
+Definition api_q_truncate (op : trunc_op) (num den : Z) : option Z :=
+  q_truncate_fixed op num den.
+
+Definition api_q_truncate_upstream (op : trunc_op) (num den : Z) : option Z :=
+  q_truncate_upstream op num den.
+
+Definition api_range_comb_action (ne1 ne2 : option bool) : range_comb_action :=
+  range_comb_action_fixed ne1 ne2.
+
+Definition api_pred_def_polarity (is_def_or_ind_case : bool) : polarity :=
+  pred_def_polarity is_def_or_ind_case.
+
+(* ========================================================================= *)
 (* API Specification Theorems (all closed under the global context)          *)
 (* ========================================================================= *)
 
@@ -666,3 +714,48 @@ Proof.
   intros s1 s2. unfold api_region_merge_size.
   exact (rmerge_layout_gcd_divides Nat.min (RBlob s1) (RBlob s2)).
 Qed.
+
+Theorem api_q_to_float32_spec : ieee_single_round_spec 24 128 api_q_to_float32.
+Proof. exact (round_q_to_ieee_exact_spec 24 128 ltac:(lia) ltac:(lia)). Qed.
+
+Theorem api_q_to_float64_spec : ieee_single_round_spec 53 1024 api_q_to_float64.
+Proof. exact (round_q_to_ieee_exact_spec 53 1024 ltac:(lia) ltac:(lia)). Qed.
+
+Theorem api_f64_bits_is_finite_spec : forall bits : Z,
+  api_f64_bits_is_finite bits = true <-> Z.land (Z.shiftr bits 52) 2047 < 2047.
+Proof. exact f64_bits_is_finite_spec. Qed.
+
+Theorem api_q_is_finite_spec : forall num den : Z,
+  api_q_is_finite num den = true <-> den <> 0.
+Proof. exact q_is_finite_spec. Qed.
+
+Theorem api_probe_vc_vars_spec : probe_vars_spec api_probe_vc_vars.
+Proof. exact probe_vc_vars_fixed_spec. Qed.
+
+Theorem api_void_fun_object_kind_spec :
+  void_size_spec (fun sv _ => void_obj_size (api_void_fun_object_kind true sv 0)) /\
+  (forall sf, 0 < sf -> void_obj_size (api_void_fun_object_kind false 0 sf) = sf) /\
+  api_allow_var_alloc_sizeof true = false /\
+  api_memvar_fun_uses_mem true = true.
+Proof. exact void_fun_object_kind_spec. Qed.
+
+Theorem api_q_truncate_spec : forall op : trunc_op,
+  q_truncate_spec op (api_q_truncate op).
+Proof. exact q_truncate_fixed_spec. Qed.
+
+Theorem api_range_comb_action_spec : forall r1 r2 x,
+  (match api_range_comb_action (range_ne_status r1) (range_ne_status r2) with
+   | RC_Empty => false
+   | RC_Direct =>
+       range_mem (opt_bound_add (fst r1) (fst r2), opt_bound_add (snd r1) (snd r2)) x
+   | RC_GuardedDescr =>
+       range_non_empty_b r1 && range_non_empty_b r2 &&
+       range_mem (opt_bound_add (fst r1) (fst r2), opt_bound_add (snd r1) (snd r2)) x
+   end = true) <-> range_add_sem r1 r2 x.
+Proof. exact range_comb_add_fixed_iff. Qed.
+
+Theorem api_pred_def_polarity_spec : forall body call_pol b,
+  call_pred_in_ctx (pred_protected (api_pred_def_polarity true) body) call_pol = Some b ->
+  (call_pol = Pol_Negative -> forall u, lpred_eval u body = true -> b = true) /\
+  (call_pol = Pol_Positive -> forall u, b = true -> lpred_eval u body = true).
+Proof. exact call_pred_in_ctx_sound. Qed.

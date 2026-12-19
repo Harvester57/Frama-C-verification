@@ -233,6 +233,11 @@ let () =
   (* 6. #305 hexadecimal float literal + malformed & huge-exponent regressions *)
   check "hex upstream" (api_parse_literal_upstream "0x1.8p1f" = Some (z 0, z 1));
   check "hex fixed" (api_parse_literal "0x1.8p1f" = Some (z 24, z 8));
+  check "hex f32" (api_parse_literal "0x1.8p1f32" = Some (z 24, z 8));
+  check "hex F32" (api_parse_literal "0x1.8p1F32" = Some (z 24, z 8));
+  check "dec f64" (api_parse_literal "1.5f64" = Some (z 15, z 10));
+  check "dec F64" (api_parse_literal "1.5F64" = Some (z 15, z 10));
+  check "dec rejects f33" (api_parse_literal "1.5f33" = None);
   check "hex empty int part" (api_parse_literal "0x.8p1" = Some (z 8, z 8));
   check "decimal fixed" (api_parse_literal "1.5e1" = Some (z 15, z 1));
   check "decimal agrees" (api_parse_literal "1.5e1" = api_parse_literal_upstream "1.5e1");

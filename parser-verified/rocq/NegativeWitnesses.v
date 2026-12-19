@@ -530,6 +530,39 @@ Proof.
   exact lex_acsl_oct_escape_no_crash.
 Qed.
 
+(* #59: wide-character truncation to wchar_t and narrow-char escape bounds *)
+Definition acsl_wchar_trunc_spec (f : list Z -> Z) : Prop :=
+  forall cs, let v := f cs in - 2147483648 <= v <= 2147483647.
+
+Theorem refute_buggy_logic_lexer_hex_oct_ucn_wchar_trunc :
+  ~ acsl_wchar_trunc_spec (acsl_char_list_value true).
+Proof.
+  intro H. specialize (H [4294967295]).
+  cbn in H. lia.
+Qed.
+
+Theorem fixed_logic_lexer_hex_oct_ucn_wchar_trunc_satisfies_spec :
+  acsl_wchar_trunc_spec (acsl_wchar_trunc_value true 32).
+Proof.
+  intro cs. exact (acsl_wchar_trunc_value_range true 32 cs ltac:(lia)).
+Qed.
+
+Definition acsl_narrow_escape_spec (f : bstring -> res Z) : Prop :=
+  forall ds v, f ds = Ok v -> 0 <= v <= 255.
+
+Theorem refute_buggy_logic_lexer_hex_oct_ucn_narrow_hex_range :
+  ~ acsl_narrow_escape_spec (fun ds => lex_acsl_hex_code ds 9223372036854775807).
+Proof.
+  intro H. specialize (H [LogicLexerCore.ch_1; ch_0; ch_0] 256 eq_refl).
+  lia.
+Qed.
+
+Theorem fixed_logic_lexer_hex_oct_ucn_narrow_hex_range_satisfies_spec :
+  acsl_narrow_escape_spec (fun ds => lex_acsl_hex_code ds 255).
+Proof.
+  intros ds v H. exact (lex_acsl_hex_code_bounds ds 255 v H).
+Qed.
+
 Definition acsl_ucn_no_crash_spec (f : Z -> res Z) : Prop :=
   forall cp, f cp <> Err ErrCrash.
 

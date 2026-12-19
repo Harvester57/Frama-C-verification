@@ -80,7 +80,7 @@
     },
     "api_p_should_widen": {
      "calls": {
-      "analysis_default": 4163,
+      "analysis_default": 4169,
       "analysis_test_module": 1223,
       "analysis_verified_domain": 157
      },
@@ -90,7 +90,7 @@
     },
     "loop_marker_compare": {
      "calls": {
-      "analysis_default": 2752692,
+      "analysis_default": 2752786,
       "analysis_test_module": 2912229,
       "analysis_verified_domain": 7576
      },
@@ -100,8 +100,8 @@
     },
     "take_n": {
      "calls": {
-      "analysis_default": 32724,
-      "analysis_test_module": 225325,
+      "analysis_default": 32770,
+      "analysis_test_module": 231837,
       "analysis_verified_domain": 370
      },
      "class": "A1",

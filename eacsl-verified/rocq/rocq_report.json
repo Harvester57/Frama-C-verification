@@ -11,9 +11,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 66.735,
+  "build_time_seconds": 30.875,
   "eacsl_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -32,15 +32,15 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/eacsl_core_rocq.ml": "5e7febbcb4ad199dfd2c04881ff66a8f30723e8aa39ca228055e08e952f9710b",
-    "extracted/eacsl_core_rocq.mli": "b0e40b95921c5973c6df453bc0f84cc30140bc771abc978af5faf7079db230f1"
+    "extracted/eacsl_core_rocq.ml": "6627367da86ab822d0f9d40c40c379e2191027f9d51186f7fbc2a14fb2c69c51",
+    "extracted/eacsl_core_rocq.mli": "92ea5306e4884a216dfaa40f9f822425afc64b86da99035ca4844f327fdbb4ef"
   },
-  "exported_operations_count": 68,
-  "verified_operations_count": 54,
-  "upstream_operations_count": 14,
-  "assumptions_checked": 168,
-  "closed_under_global_context_count": 137,
-  "stdlib_reals_only_count": 25,
+  "exported_operations_count": 74,
+  "verified_operations_count": 58,
+  "upstream_operations_count": 16,
+  "assumptions_checked": 184,
+  "closed_under_global_context_count": 146,
+  "stdlib_reals_only_count": 32,
   "stdlib_reals_and_compcert_count": 6,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -85,12 +85,12 @@
       "reals_compcert": 0
     },
     "EacslFloat.v": {
-      "closed": 7,
-      "reals": 7,
+      "closed": 12,
+      "reals": 12,
       "reals_compcert": 0
     },
     "EacslApi.v": {
-      "closed": 6,
+      "closed": 8,
       "reals": 1,
       "reals_compcert": 0
     },
@@ -100,8 +100,8 @@
       "reals_compcert": 6
     },
     "NegativeWitnesses.v": {
-      "closed": 27,
-      "reals": 4,
+      "closed": 29,
+      "reals": 6,
       "reals_compcert": 0
     }
   },
@@ -186,12 +186,19 @@
     "EacslFloat.nan_has_no_real_value",
     "EacslFloat.emit_literal_exact",
     "EacslFloat.print_g12_0_1f",
+    "EacslFloat.parse_0_1",
+    "EacslFloat.parse_1e_minus_5",
+    "EacslFloat.parse_hex_0x1_8p_minus_1",
+    "EacslFloat.parse_0_1L_rejected",
+    "EacslFloat.q_cast_decision_single_no_double_round",
     "EacslApi.api_rac_exec_never_ub",
     "EacslApi.api_rac_exec_sound",
     "EacslApi.api_rac_exec_typed_never_ub",
     "EacslApi.api_rac_exec_typed_sound",
     "EacslApi.api_rac_initialized_matches_sem",
     "EacslApi.api_rac_valid_matches_sem",
+    "EacslApi.api_parse_real_constant_0_1L_suffixed",
+    "EacslApi.api_q_cast_decision_f32_f64",
     "EacslCompCertBridge.bridge_in_cint_int32",
     "EacslCompCertBridge.bridge_in_cint_int64",
     "EacslCompCertBridge.bridge_wrap_uint32",
@@ -242,7 +249,9 @@
     "NegativeWitnesses.fixed_runtime_shadow_misaligned_satisfies_spec",
     "NegativeWitnesses.refute_buggy_exists_conjunct_dropped",
     "NegativeWitnesses.fixed_exists_conjunct_dropped_satisfies_spec",
-    "NegativeWitnesses.companion_exists_conjunct_dropped_false_pass"
+    "NegativeWitnesses.companion_exists_conjunct_dropped_false_pass",
+    "NegativeWitnesses.refute_buggy_real_const_notation",
+    "NegativeWitnesses.fixed_real_const_notation_satisfies_spec"
   ],
   "stdlib_reals_only_theorems": [
     "EacslFloat.bf_to_Q_exact",
@@ -252,6 +261,11 @@
     "EacslFloat.float_trunc_exact",
     "EacslFloat.emit_literal_cmp_sound",
     "EacslFloat.f64_0_1f_value",
+    "EacslFloat.eval_scaled_q_exact",
+    "EacslFloat.q_to_bf_correct",
+    "EacslFloat.q_to_f64_correct",
+    "EacslFloat.q_to_f32_correct",
+    "EacslFloat.double_rounding_differs",
     "EacslApi.api_emit_literal_identity",
     "EacslCompCertBridge.bridge_sem_div_mod_overflow_undefined",
     "EacslCompCertBridge.bridge_sem_div_mod_defined",
@@ -269,7 +283,9 @@
     "NegativeWitnesses.refute_buggy_float_literal_trunc",
     "NegativeWitnesses.fixed_float_literal_trunc_satisfies_spec",
     "NegativeWitnesses.companion_float_literal_trunc_false_pass",
-    "NegativeWitnesses.companion_float_literal_trunc_pi"
+    "NegativeWitnesses.companion_float_literal_trunc_pi",
+    "NegativeWitnesses.refute_buggy_rational_cast_double_rounding",
+    "NegativeWitnesses.fixed_rational_cast_double_rounding_satisfies_spec"
   ],
   "stdlib_reals_and_compcert_theorems": [
     "EacslCompCertBridge.bridge_exec_guarded_div_zero",
@@ -279,18 +295,18 @@
     "EacslCompCertBridge.bridge_exec_empty_quantifier_loop",
     "EacslCompCertBridge.bridge_exec_nonempty_quantifier_loop"
   ],
-  "theorem_count": 168,
-  "lemma_count": 88,
-  "total_proved_statements": 256,
+  "theorem_count": 184,
+  "lemma_count": 96,
+  "total_proved_statements": 280,
   "theorems_by_file": {
     "EacslTypes.v": 13,
     "EacslTyping.v": 11,
     "EacslMemory.v": 23,
     "EacslTranslate.v": 26,
-    "EacslFloat.v": 14,
-    "EacslApi.v": 7,
+    "EacslFloat.v": 24,
+    "EacslApi.v": 9,
     "EacslCompCertBridge.v": 43,
-    "NegativeWitnesses.v": 31,
+    "NegativeWitnesses.v": 35,
     "Extract.v": 0
   },
   "lemmas_by_file": {
@@ -298,30 +314,30 @@
     "EacslTyping.v": 23,
     "EacslMemory.v": 7,
     "EacslTranslate.v": 24,
-    "EacslFloat.v": 5,
+    "EacslFloat.v": 13,
     "EacslApi.v": 0,
     "EacslCompCertBridge.v": 24,
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 5258,
+  "rocq_loc_total": 6082,
   "rocq_loc_by_file": {
     "EacslTypes.v": 496,
     "EacslTyping.v": 687,
     "EacslMemory.v": 482,
     "EacslTranslate.v": 1195,
-    "EacslFloat.v": 267,
-    "EacslApi.v": 295,
+    "EacslFloat.v": 969,
+    "EacslApi.v": 325,
     "EacslCompCertBridge.v": 1083,
-    "NegativeWitnesses.v": 342,
-    "Extract.v": 411
+    "NegativeWitnesses.v": 412,
+    "Extract.v": 433
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/eacsl_core_rocq.ml": 4062,
-    "extracted/eacsl_core_rocq.mli": 1030
+    "extracted/eacsl_core_rocq.ml": 71569,
+    "extracted/eacsl_core_rocq.mli": 1122
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -329,7 +345,7 @@
     "precond": "documented precondition (guard of the source), total answer of the model",
     "cand": "rejected candidate"
   },
-  "negative_witness_count": 10,
+  "negative_witness_count": 12,
   "negative_witness_ids_by_class": {
     "bug": [
       "bug_exists_conjunct_dropped",
@@ -337,7 +353,9 @@
       "bug_initialized_empty_range",
       "bug_quantif_guard_stale_bound",
       "bug_range_size_stale_n2",
+      "bug_rational_cast_double_rounding",
       "bug_real_cast_arith_crash",
+      "bug_real_const_notation",
       "bug_rem_int_min_overflow",
       "bug_runtime_shadow_misaligned",
       "bug_tif_register_unguarded",
@@ -514,6 +532,36 @@
       ],
       "fixed_theorems": [
         "fixed_runtime_shadow_misaligned_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_real_const_notation",
+      "stem": "real_const_notation",
+      "classification": "bug",
+      "upstream_lines": "code_generator/gmp.ml:311-369",
+      "diff_report_id": "dropin_real_const_notation",
+      "live_status": "confirmed_live_dropin",
+      "refutations": [
+        "refute_buggy_real_const_notation"
+      ],
+      "fixed_theorems": [
+        "fixed_real_const_notation_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_rational_cast_double_rounding",
+      "stem": "rational_cast_double_rounding",
+      "classification": "bug",
+      "upstream_lines": "code_generator/gmp.ml:392-430",
+      "diff_report_id": "dropin_rational_cast_double_rounding",
+      "live_status": "confirmed_live_dropin",
+      "refutations": [
+        "refute_buggy_rational_cast_double_rounding"
+      ],
+      "fixed_theorems": [
+        "fixed_rational_cast_double_rounding_satisfies_spec"
       ],
       "companions": []
     }

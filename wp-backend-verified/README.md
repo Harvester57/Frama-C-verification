@@ -14,7 +14,7 @@
 >
 > **Operations:** `32` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `15` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `9` class A1, `3` class B, `20` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `3` of the operations that analyses call received the same arguments in every counted call. Analyses also call `4` functions of the extracted module that the `Extraction` command does not name.
 >
-> **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-17` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-19`. The differential script passed on `2026-12-19` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->
@@ -75,7 +75,7 @@ the trusted base is [TCB_AUDIT.md](./TCB_AUDIT.md).
   `Mem.alloc` + `Mem.store`); the `goto` cycle of #309 diverges silently in
   Clight small-step (`forever_silent`) and a loop in ClightBigstep
   (`execinf_stmt`).
-- 138 theorems, 143 lemmas (281 proved statements, all 281 audited by
+- 139 theorems, 143 lemmas (282 proved statements, all 282 audited by
   `Print Assumptions`), 0 `Admitted`, 0 custom axioms, 0 build warnings; 47
   extracted operations (32 verified, each with an `api_*_spec` theorem, plus
   15 `_upstream`).
@@ -99,7 +99,7 @@ the trusted base is [TCB_AUDIT.md](./TCB_AUDIT.md).
 | [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | refutation / fixed pairs for the 12 live defects and one candidate |
 | [rocq/WpBackendApi.v](./rocq/WpBackendApi.v) | 47 extracted operations and their specifications |
 | [rocq/WpBackendCompCertBridge.v](./rocq/WpBackendCompCertBridge.v) | CompCert 3.18 bridge (`Integers`, `Cop`, `Memory`, `Clight`, `ClightBigstep`) |
-| [rocq/Extract.v](./rocq/Extract.v) | 281-statement assumption audit and OCaml extraction |
+| [rocq/Extract.v](./rocq/Extract.v) | 282-statement assumption audit and OCaml extraction |
 
 ## Confirmed defects
 

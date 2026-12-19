@@ -24,13 +24,21 @@
     WITNESS stem=vset_is_empty_descr class=design lines=plugins/wp/src/Vset.ml:182,plugins/wp/src/Vset.ml:105 diff=none
     WITNESS stem=wpreached_por_const class=cand lines=plugins/wp/src/wpReached.ml:60-63 diff=none
     WITNESS stem=region_add_field_range_strict class=design lines=plugins/region/src/memory.ml:500-516 diff=none
+    WITNESS stem=cfloat_double_rounding class=bug lines=plugins/wp/src/Cfloat.ml:131 diff=dropin_wp_67_double_rounding
+    WITNESS stem=non_finite_const class=bug lines=plugins/wp/src/Cfloat.ml:127-162 diff=dropin_wp_68_non_finite
+    WITNESS stem=probe_drops_frame class=bug lines=plugins/wp/src/cfgWP.ml:291 diff=dropin_wp_19_probe_frame
+    WITNESS stem=void_object_size class=bug lines=plugins/wp/src/ctypes.ml:318,plugins/wp/src/MemBytes.ml:638,plugins/wp/src/MemTyped.ml:556,plugins/wp/src/MemVar.ml:484 diff=dropin_wp_64_void_size
+    WITNESS stem=floor_ceil_truncate class=bug lines=plugins/wp/src/Cmath.ml:51 diff=dropin_wp_65_floor_ceil_truncate
+    WITNESS stem=empty_range_add_sub class=bug lines=plugins/wp/src/Vset.ml:363,377,plugins/wp/src/Cvalues.ml:808 diff=dropin_wp_66_empty_range
+    WITNESS stem=dangling_in_predicate class=bug lines=plugins/wp/src/LogicCompiler.ml:660,695,730 diff=dropin_wp_95_dangling_pred
 
     Zero custom axioms, zero admitted proofs. *)
 
 From Stdlib Require Import ZArith Bool List Lia.
 From WpGapVerified Require Import
   WgWhy3MemBytes WgCompilerLogic WgWhy3Import
-  WgSequent WgTacticalsA WgTacticalsB WgMemFrontier WgCfgFrontier.
+  WgSequent WgTacticalsA WgTacticalsB WgMemFrontier WgCfgFrontier
+  WgWpSoundness.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -392,4 +400,143 @@ Proof.
   destruct H as (_ & _ & Hstrict).
   destruct (Hstrict (mkrrange 0 64 0%nat) (or_introl eq_refl)) as (_ & _ & _ & Hne).
   apply Hne. split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* #67: cfloat_double_rounding (Cfloat.ml:131)                               *)
+(* ========================================================================= *)
+
+Theorem fixed_cfloat_double_rounding_satisfies_spec :
+  ieee_single_round_spec 24 128 round_q_to_f32.
+Proof.
+  apply round_q_to_ieee_exact_spec; lia.
+Qed.
+
+(** [x = 1152921573326323713 = 2^60 + 2^36 + 1]: strictly above midpoint
+    [2^60 + 2^36], so single-rounding rounds up to [2^60 + 2^37], while
+    double-rounding through binary64 drops [+1] and ties down to [2^60]. *)
+Theorem refute_buggy_cfloat_double_rounding :
+  ~ ieee_single_round_spec 24 128 round_q_to_f32_double_upstream.
+Proof.
+  intro H.
+  destruct (H 1152921573326323713 1 ltac:(lia)) as [_ Hfin].
+  destruct (Hfin false 8388608 37 eq_refl) as (_ & Hulp & _).
+  vm_compute in Hulp. congruence.
+Qed.
+
+(* ========================================================================= *)
+(* #68: non_finite_const (Cfloat.ml:127-162)                                 *)
+(* ========================================================================= *)
+
+Definition finite_const_guard_spec (g : Z -> Z -> bool) : Prop :=
+  forall num den, g num den = true -> den <> 0.
+
+Theorem fixed_non_finite_const_satisfies_spec :
+  finite_const_guard_spec q_is_finite.
+Proof.
+  intros num den H. apply (proj1 (q_is_finite_spec num den) H).
+Qed.
+
+Theorem refute_buggy_non_finite_const :
+  ~ finite_const_guard_spec (fun _ _ => true).
+Proof.
+  intro H. exact (H 1 0 eq_refl eq_refl).
+Qed.
+
+(* ========================================================================= *)
+(* #19: probe_drops_frame (cfgWP.ml:291)                                     *)
+(* ========================================================================= *)
+
+Theorem fixed_probe_drops_frame_satisfies_spec :
+  probe_vars_spec probe_vc_vars_fixed.
+Proof.
+  exact probe_vc_vars_fixed_spec.
+Qed.
+
+Theorem refute_buggy_probe_drops_frame :
+  ~ probe_vars_spec probe_vc_vars_upstream.
+Proof.
+  intro H.
+  pose proof (proj1 (H [1] [2] 2) (or_introl eq_refl)) as Hin.
+  simpl in Hin. destruct Hin as [H12 | []]. discriminate H12.
+Qed.
+
+(* ========================================================================= *)
+(* #64: void_object_size (ctypes.ml:318, MemBytes/MemTyped/MemVar)           *)
+(* ========================================================================= *)
+
+Theorem fixed_void_object_size_satisfies_spec :
+  void_size_spec (fun sv _ => void_obj_size (void_fun_object_kind true sv 0)).
+Proof.
+  exact (proj1 void_fun_object_kind_spec).
+Qed.
+
+Theorem refute_buggy_void_object_size :
+  ~ void_size_spec (fun _ si => void_obj_size_upstream si).
+Proof.
+  intro H.
+  specialize (H 0 4 ltac:(lia)).
+  unfold void_obj_size_upstream in H. simpl in H. lia.
+Qed.
+
+(* ========================================================================= *)
+(* #65: floor_ceil_truncate (Cmath.ml:51)                                    *)
+(* ========================================================================= *)
+
+Theorem fixed_floor_ceil_truncate_satisfies_spec :
+  q_truncate_spec TR_Floor (q_truncate_fixed TR_Floor).
+Proof.
+  exact (q_truncate_fixed_spec TR_Floor).
+Qed.
+
+(** [\floor(9007199254740993.5)]: binary64 rounds [18014398509481987 / 2] up
+    to [9007199254740994], violating [z * 2 <= 18014398509481987]. *)
+Theorem refute_buggy_floor_ceil_truncate :
+  ~ q_truncate_spec TR_Floor (q_truncate_upstream TR_Floor).
+Proof.
+  intro H.
+  destruct (H 18014398509481987 2 ltac:(lia)) as [z [Hz Hbound]].
+  vm_compute in Hz. injection Hz as <-. simpl in Hbound. lia.
+Qed.
+
+(* ========================================================================= *)
+(* #66: empty_range_add_sub (Vset.ml:363,377, Cvalues.ml:808)                *)
+(* ========================================================================= *)
+
+Definition range_add_spec
+    (f : (option Z * option Z) -> (option Z * option Z) -> Z -> bool) : Prop :=
+  forall r1 r2 x, f r1 r2 x = true <-> range_add_sem r1 r2 x.
+
+Theorem fixed_empty_range_add_sub_satisfies_spec :
+  range_add_spec range_comb_add_fixed.
+Proof.
+  exact range_comb_add_fixed_iff.
+Qed.
+
+Theorem refute_buggy_empty_range_add_sub :
+  ~ range_add_spec range_comb_add_upstream.
+Proof.
+  intro H.
+  pose proof (proj1 (H (Some 5, Some 3) (Some 0, Some 10) 8) eq_refl)
+    as [x1 [x2 [Hx1 _]]].
+  unfold range_mem, opt_lo_mem, opt_hi_mem in Hx1. simpl in Hx1.
+  rewrite andb_true_iff, !Z.leb_le in Hx1. lia.
+Qed.
+
+(* ========================================================================= *)
+(* #95: dangling_in_predicate (LogicCompiler.ml:660,695,730)                 *)
+(* ========================================================================= *)
+
+Theorem fixed_dangling_in_predicate_satisfies_spec :
+  pred_def_sound (pred_protected (pred_def_polarity true)).
+Proof.
+  exact pred_protected_nopol_exact.
+Qed.
+
+Theorem refute_buggy_dangling_in_predicate :
+  ~ pred_def_sound (pred_protected Pol_Positive).
+Proof.
+  intro H.
+  specialize (H (LP_Not LP_Unsupported) false eq_refl false).
+  discriminate H.
 Qed.

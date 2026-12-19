@@ -60,6 +60,16 @@ let api_denote t = mk "api_denote"; M.api_denote t
 let api_numeric_coerce lt t = mk "api_numeric_coerce"; M.api_numeric_coerce lt t
 let api_numeric_coerce_upstream lt t = mk "api_numeric_coerce_upstream"; M.api_numeric_coerce_upstream lt t
 let api_qeq a b = mk "api_qeq"; M.api_qeq a b
+let api_is_exact_float r = mk "api_is_exact_float"; M.api_is_exact_float r
+let api_is_exact_float_upstream r = mk "api_is_exact_float_upstream"; M.api_is_exact_float_upstream r
+let api_fits_in_int_width ib s b v = mk "api_fits_in_int_width"; M.api_fits_in_int_width ib s b v
+let api_fits_in_int_width_upstream ib s b v = mk "api_fits_in_int_width_upstream"; M.api_fits_in_int_width_upstream ib s b v
+let api_truncate_int_width ib s b v = mk "api_truncate_int_width"; M.api_truncate_int_width ib s b v
+let api_truncate_int_width_upstream ib s b v = mk "api_truncate_int_width_upstream"; M.api_truncate_int_width_upstream ib s b v
+let api_type_acsl_wchar s b cs = mk "api_type_acsl_wchar"; M.api_type_acsl_wchar s b cs
+let api_type_acsl_wchar_upstream cs = mk "api_type_acsl_wchar_upstream"; M.api_type_acsl_wchar_upstream cs
+let api_check_acsl_narrow_char_codes cs = mk "api_check_acsl_narrow_char_codes"; M.api_check_acsl_narrow_char_codes cs
+let api_check_acsl_narrow_char_codes_upstream cs = mk "api_check_acsl_narrow_char_codes_upstream"; M.api_check_acsl_narrow_char_codes_upstream cs
 let api_is_same_behavior a b = mk "api_is_same_behavior"; M.api_is_same_behavior a b
 let api_is_same_behavior_upstream a b = mk "api_is_same_behavior_upstream"; M.api_is_same_behavior_upstream a b
 let api_merge_behavior o f = mk "api_merge_behavior"; M.api_merge_behavior o f
@@ -718,7 +728,38 @@ let run_sweeps () =
       check (not (api_label_ok KLemma LPre));
       check (api_label_ok KLoopInvariant LLoopEntry);
       check (not (api_label_ok KEnsures LLoopEntry));
-      (!checks, !refuted))
+      (!checks, !refuted));
+  record "is_exact_float" (run_count 25 (fun () ->
+      let lr = api_c_literal FDouble (rz 1 9) (z (-1)) in
+      let ok = (not (api_is_exact_float lr)) || api_qeq lr.r_lit lr.r_nearest in
+      let ls = api_suffixed_literal FDouble (rz 1 9) (z (-1)) in
+      Some (ok && api_is_exact_float ls)));
+  up "is_exact_float" (run_count 25 (fun () ->
+      let lr = api_c_literal FDouble (z 1) (z (-1)) in
+      Some ((not (api_is_exact_float_upstream lr)) || api_qeq lr.r_lit lr.r_nearest)));
+  record "truncate_int_width" (run_count 26 (fun () ->
+      let k = pick all_ik in
+      let is_b = (k = IBool) in
+      let s = ik_signed k and b = z (ik_bits k) in
+      let v = rz (-300) 300 in
+      let v', fl = api_truncate_int_width is_b s b v in
+      Some (api_fits_in_int_width is_b s b v'
+            && BigZ.equal v' (ref_wrap k v)
+            && fl = not (api_fits_in_int_width is_b s b v))));
+  up "truncate_int_width" (run_count 26 (fun () ->
+      let v = z (ri 2 256) in
+      let v', _ = api_truncate_int_width_upstream true false (z 8) v in
+      Some (not (api_fits_in_int_width_upstream true false (z 8) (z 2))
+            && BigZ.equal v' BigZ.one)));
+  record "acsl_char_typing" (run_count 27 (fun () ->
+      let w = api_type_acsl_wchar true (z 32) [ zs "4294967295" ] in
+      let n_bad = not (api_check_acsl_narrow_char_codes [ z (ri 256 512) ]) in
+      let n_ok = api_check_acsl_narrow_char_codes [ z (ri 0 255) ] in
+      Some (BigZ.equal w (z (-1)) && n_bad && n_ok)));
+  up "acsl_char_typing" (run_count 27 (fun () ->
+      let w = api_type_acsl_wchar_upstream [ zs "4294967295" ] in
+      let n_ok = api_check_acsl_narrow_char_codes_upstream [ z 256 ] in
+      Some (api_fits_in_int_width false true (z 32) w && not n_ok)))
 
 (* ------------------------------------------------------------------ *)
 (* 4. Mutants                                                          *)

@@ -7,24 +7,30 @@
   "extracted_modules": [
    "Acsl_typing_core_rocq"
   ],
-  "files_naming_a_module": 4,
+  "files_naming_a_module": 5,
   "layers": [
    "cil_acsl_full_v8_patch",
    "glue_v10_patch",
-   "non_eva_patch"
+   "non_eva_patch",
+   "pipeline_compat_v18_patch"
   ]
  },
  "hook_tables": {
   "functions_named": [
+   "Acsl_typing_core_rocq.api_check_acsl_narrow_char_codes",
+   "Acsl_typing_core_rocq.api_fits_in_int_width",
+   "Acsl_typing_core_rocq.api_is_exact_float",
    "Acsl_typing_core_rocq.api_is_same_behavior",
    "Acsl_typing_core_rocq.api_numeric_coerce",
+   "Acsl_typing_core_rocq.api_truncate_int_width",
+   "Acsl_typing_core_rocq.api_type_acsl_wchar",
    "Acsl_typing_core_rocq.check_concl",
    "Acsl_typing_core_rocq.check_hyp",
    "Acsl_typing_core_rocq.dec_value",
    "Acsl_typing_core_rocq.q_of_mant_exp",
    "Acsl_typing_core_rocq.type_ptr_sub"
   ],
-  "rows": 4
+  "rows": 7
  },
  "number": 40,
  "operations": {
@@ -41,9 +47,9 @@
     "q_of_mant_exp"
    ],
    "classes": {
-    "A1": 1,
+    "A1": 4,
     "A2": 0,
-    "B": 3,
+    "B": 5,
     "C": 35,
     "D": 0,
     "unmeasured": 0
@@ -55,8 +61,8 @@
     {
      "directory": "src/verified_non_eva_cores",
      "files_are_those_measured": true,
-     "functions": 201,
-     "functions_called": 11,
+     "functions": 220,
+     "functions_called": 16,
      "instrumented": true,
      "library": "frama_c_verified_non_eva_cores",
      "module": "acsl_typing_core_rocq",
@@ -78,6 +84,16 @@
      "class": "C",
      "reason": "not_called",
      "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+    },
+    "api_check_acsl_narrow_char_codes": {
+     "calls": {
+      "analysis_default": 7839,
+      "analysis_test_module": 4385,
+      "analysis_verified_domain": 584
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_check_def": {
      "class": "C",
@@ -103,6 +119,16 @@
      "class": "C",
      "reason": "not_called",
      "why": "no analysis calls it across its module's interface"
+    },
+    "api_fits_in_int_width": {
+     "calls": {
+      "analysis_default": 157060,
+      "analysis_test_module": 88320,
+      "analysis_verified_domain": 2235
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_fold": {
      "calls": {
@@ -137,6 +163,15 @@
      "reason": "not_called",
      "why": "no analysis calls it across its module's interface"
     },
+    "api_is_exact_float": {
+     "calls": {
+      "analysis_test_module": 1
+     },
+     "class": "A1",
+     "reason": "default",
+     "single_input": true,
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
     "api_is_instance": {
      "class": "C",
      "reason": "not_called",
@@ -144,8 +179,8 @@
     },
     "api_is_same_behavior": {
      "calls": {
-      "analysis_default": 9141,
-      "analysis_test_module": 226
+      "analysis_default": 9284,
+      "analysis_test_module": 224
      },
      "class": "A1",
      "reason": "default",
@@ -173,7 +208,7 @@
     },
     "api_numeric_coerce": {
      "calls": {
-      "analysis_default": 607,
+      "analysis_default": 617,
       "analysis_test_module": 47,
       "analysis_verified_domain": 8
      },
@@ -256,9 +291,29 @@
      "reason": "not_called",
      "why": "no analysis calls it across its module's interface"
     },
+    "api_truncate_int_width": {
+     "calls": {
+      "analysis_default": 281765,
+      "analysis_test_module": 194529,
+      "analysis_verified_domain": 2984
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_type_acsl_wchar": {
+     "calls": {
+      "analysis_default": 5017,
+      "analysis_test_module": 3240,
+      "analysis_verified_domain": 480
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
+    },
     "api_type_ptr_sub": {
      "calls": {
-      "analysis_default": 40,
+      "analysis_default": 42,
       "analysis_test_module": 1
      },
      "class": "B",
@@ -279,11 +334,11 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 0,
+   "single_input": 1,
    "stale": false,
    "upstream_models_called": []
   },
-  "roots": 47,
+  "roots": 57,
   "roots_not_in_interface": [],
   "source": [
    "acsl-typing-verified/rocq/Extract.v"
@@ -315,6 +370,11 @@
    "api_denote",
    "api_numeric_coerce",
    "api_qeq",
+   "api_is_exact_float",
+   "api_fits_in_int_width",
+   "api_truncate_int_width",
+   "api_type_acsl_wchar",
+   "api_check_acsl_narrow_char_codes",
    "api_is_same_behavior",
    "api_merge_behavior",
    "api_merge_allocation",
@@ -332,11 +392,16 @@
   "target": [
    "acsl_typing_core_rocq.ml"
   ],
-  "upstream_model_roots": 8,
+  "upstream_model_roots": 13,
   "upstream_models": [
    "api_pxor_upstream",
    "api_fold_upstream",
    "api_numeric_coerce_upstream",
+   "api_is_exact_float_upstream",
+   "api_fits_in_int_width_upstream",
+   "api_truncate_int_width_upstream",
+   "api_type_acsl_wchar_upstream",
+   "api_check_acsl_narrow_char_codes_upstream",
    "api_is_same_behavior_upstream",
    "api_merge_behavior_upstream",
    "api_check_def_upstream",
@@ -351,17 +416,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 109,
+  "audited": 127,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 103,
+  "closed": 121,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "acsl-typing-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 0,
   "stdlib_reals_only": 6,
-  "theorems_reported": 109,
+  "theorems_reported": 127,
   "unexpected": 0
  },
  "replay": {
@@ -373,15 +438,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-19"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-19"
   }
  },
  "scope": {
@@ -389,7 +454,7 @@
    {
     "at": "api_arith_binop_type",
     "file": "rocq/AcslTypingApi.v",
-    "line": 74,
+    "line": 92,
     "text": "No function takes an annotation syntax tree and returns a typed term; typing rules are separate functions from types to types."
    },
    {
@@ -445,15 +510,15 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 103,
-  "exported_operations_count": 47,
+  "closed_under_global_context_count": 121,
+  "exported_operations_count": 57,
   "lemma_count": 53,
   "path": "acsl-typing-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 0,
   "stdlib_reals_only_count": 6,
-  "theorem_count": 109,
-  "upstream_operations_count": 8,
-  "verified_operations_count": 39
+  "theorem_count": 127,
+  "upstream_operations_count": 13,
+  "verified_operations_count": 44
  },
  "shims": [
   {
@@ -471,19 +536,19 @@
   },
   "by_kind": {
    "Lemma": 53,
-   "Theorem": 109
+   "Theorem": 127
   },
   "ended_by": {
-   "Qed": 162
+   "Qed": 180
   },
   "files": 14,
-  "lines": 3793,
-  "no_quantifier_or_binder": 29,
+  "lines": 4094,
+  "no_quantifier_or_binder": 35,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 8,
    "Variable": 1
   },
-  "total": 162
+  "total": 180
  }
 }

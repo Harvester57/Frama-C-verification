@@ -195,7 +195,7 @@
     },
     "api_lval_assertion": {
      "calls": {
-      "analysis_default": 2334,
+      "analysis_default": 2348,
       "analysis_test_module": 107
      },
      "class": "A1",

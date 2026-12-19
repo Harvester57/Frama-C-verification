@@ -260,3 +260,28 @@ Qed.
 
 Theorem fixed_implicit_int_sign_satisfies_spec : implicit_spec implicit_int.
 Proof. intros t1 t2 v. apply implicit_ok_preserves. Qed.
+
+(* ========================================================================= *)
+(* #57 / #240: Cil.truncateInteger64 on _Bool wraps 256 -> 0 instead of 1    *)
+(* ========================================================================= *)
+
+Definition truncate_bool_spec (f : bool -> bool -> Z -> Z -> Z * bool) : Prop :=
+  forall signed bits v,
+    0 < bits ->
+    fits_in_width true signed bits (fst (f true signed bits v)) = true /\
+    (v <> 0 -> fst (f true signed bits v) = 1).
+
+Theorem refute_buggy_numeric_coerce_bool_cast_truncate_256 :
+  ~ truncate_bool_spec truncate_int_width_upstream.
+Proof.
+  intros H. destruct (H false 8 256 ltac:(lia)) as [_ Hnz].
+  specialize (Hnz ltac:(lia)). vm_compute in Hnz. discriminate.
+Qed.
+
+Theorem fixed_numeric_coerce_bool_cast_truncate_satisfies_spec :
+  truncate_bool_spec truncate_int_width.
+Proof.
+  intros signed bits v Hbits. split.
+  - apply truncate_int_width_in_range. exact Hbits.
+  - apply truncate_int_width_bool_nonzero.
+Qed.

@@ -81,6 +81,7 @@ LAYERS = [
     ("s3_kernel_non_eva_v15_patch", []),
     ("s4_eva_ext_gap_v16_patch", []),
     ("tcb_class_b_v17_patch", []),
+    ("pipeline_compat_v18_patch", []),
     ("eva_domains", ["eva_domains"]),
 ]
 COMPARE_RULES = """\

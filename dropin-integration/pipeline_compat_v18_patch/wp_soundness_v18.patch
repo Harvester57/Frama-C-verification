@@ -1,0 +1,668 @@
+diff --git a/plugins/eva/src/values/cvalue_backward.ml b/plugins/eva/src/values/cvalue_backward.ml
+index cd0b49c..685f3ba 100644
+--- a/plugins/eva/src/values/cvalue_backward.ml
++++ b/plugins/eva/src/values/cvalue_backward.ml
+@@ -173,15 +173,88 @@ let convert default = function
+   | `Value None -> default
+   | `Value (Some v) -> v
+ 
+-(* Correct only when no overflow occurs. *)
+-let _backward_mult typ v1 v2 res_value =
+-  let result = res_value in
+-  let v1' = Cvalue.V.backward_mult_int_left ~right:v2 ~result
+-  and v2' = Cvalue.V.backward_mult_int_left ~right:v1 ~result in
+-  let v1 = convert v1 v1'
+-  and v2 = convert v2 v2' in
+-  Cvalue_forward.reinterpret typ v1,
+-  Cvalue_forward.reinterpret typ v2
++(* does [v] fits in the integer type corresponding to [ik]? *)
++let fits_in_ikind ik v =
++  let size = Cil.bitsSizeOfInt ik in
++  let signed = Cil.isSigned ik in
++  let all_values = V.create_all_values ~size ~signed in
++  V.is_included v all_values
++
++(* Sound only when no wraparound can occur: either overflow alarms are enabled
++   for [ik], or the unbounded product [V.mul v1 v2] fits in [ik]. *)
++let backward_mult ik v1 v2 res_value =
++  let signed = Cil.isSigned ik in
++  let no_overflow =
++    (signed && Kernel.SignedOverflow.get ())
++    || (not signed && Kernel.UnsignedOverflow.get ())
++    || fits_in_ikind ik (V.mul v1 v2)
++  in
++  if not no_overflow then
++    None
++  else
++    match V.project_ival res_value with
++    | exception V.Not_based_on_null -> None
++    | ires when not (Ival.is_int ires) -> None
++    | _ ->
++      let v1' = V.backward_mult_int_left ~right:v2 ~result:res_value
++      and v2' = V.backward_mult_int_left ~right:v1 ~result:res_value in
++      match v1', v2' with
++      | `Value None, `Value None -> None
++      | _, _ ->
++        Some (convert v1 v1', convert v2 v2')
++
++let backward_shiftlt ~typ ~v1 ~v2 ~res =
++  try
++    let i1 = V.project_ival v1 in
++    let i2 = V.project_ival v2 in
++    let ires = V.project_ival res in
++    if not (Ival.is_int i1 && Ival.is_int i2 && Ival.is_int ires) then None
++    else
++      let size = Cil.bitsSizeOf typ in
++      let signed = Bit_utils.is_signed_int_enum_pointer typ in
++      let no_ovf =
++        (signed && Kernel.SignedOverflow.get ())
++        || (not signed && Kernel.UnsignedOverflow.get ())
++      in
++      let max_shift = Z.of_int (size - 1) in
++      let valid_s =
++        Ival.narrow i2 (Ival.inject_range (Some Z.zero) (Some max_shift))
++      in
++      if Ival.is_bottom valid_s then Some (V.bottom, V.bottom)
++      else
++        let acc1, acc2 =
++          Ival.fold_int
++            (fun s (a1, a2) ->
++               let s_int = Z.to_int s in
++               let pow2s = Z.shift_left Z.one s_int in
++               let ires_s =
++                 Ival.narrow ires
++                   (Ival.inject_interval ~min:None ~max:None ~rem:Z.zero ~modu:pow2s)
++               in
++               if Ival.is_bottom ires_s then a1, a2
++               else
++                 let i1_s =
++                   if no_ovf then
++                     Ival.narrow i1 (Ival.scale_div ~pos:true pow2s ires_s)
++                   else if Ival.is_singleton_int ires_s then
++                     let y = Ival.project_int ires_s in
++                     let modu = Z.shift_left Z.one (size - s_int) in
++                     let rem = Z.erem (Z.divexact y pow2s) modu in
++                     Ival.narrow i1
++                       (Ival.inject_interval ~min:None ~max:None ~rem ~modu)
++                   else
++                     match not signed, Ival.min_and_max i1 with
++                     | true, (Some _, Some hi1)
++                       when Z.lt hi1 (Z.shift_left Z.one (size - s_int)) ->
++                       Ival.narrow i1 (Ival.scale_div ~pos:true pow2s ires_s)
++                     | _ -> i1
++                 in
++                 if Ival.is_bottom i1_s then a1, a2
++                 else Ival.join a1 i1_s, Ival.join a2 (Ival.inject_singleton s))
++            valid_s (Ival.bottom, Ival.bottom)
++        in
++        Some (V.inject_ival acc1, V.inject_ival acc2)
++  with V.Not_based_on_null -> None
+ 
+ let backward_band ~v1 ~v2 ~res typ =
+   let size = Cil.bitsSizeOf typ in
+@@ -459,6 +532,7 @@ let backward_binop ~typ_res ~res_value ~typ_e1 v1 binop v2 =
+     end
+ 
+   | (Shiftrt | Shiftlt), TFloat _ -> None
++  | Shiftlt, TInt _ -> backward_shiftlt ~typ ~v1 ~v2 ~res:res_value
+   | Shiftrt, _
+   | Shiftlt, _ -> None
+ 
+@@ -491,9 +565,7 @@ let backward_binop ~typ_res ~res_value ~typ_e1 v1 binop v2 =
+       in
+       Some (v1', v2')
+ 
+-(*
+-  | Mult, TInt _ -> Some (backward_mult typ v1 v2 res_value)
+-*)
++  | Mult, TInt ik -> backward_mult ik v1 v2 res_value
+ 
+   | BAnd, TInt _ -> Some (backward_band ~v1 ~v2 ~res:res_value typ)
+ 
+@@ -528,13 +600,6 @@ let ikind t =
+   | TPtr _ -> Machine.uintptr_kind ()
+   | _ -> assert false
+ 
+-(* does [v] fits in the integer type corresponding to [ik]? *)
+-let fits_in_ikind ik v =
+-  let size = Cil.bitsSizeOfInt ik in
+-  let signed = Cil.isSigned ik in
+-  let all_values = V.create_all_values ~size ~signed in
+-  V.is_included v all_values
+-
+ let downcast_enabled ~ik_src ~ik_dst =
+   if Cil.isSigned ik_dst
+   then
+diff --git a/plugins/wp/src/Cfloat.ml b/plugins/wp/src/Cfloat.ml
+index c2f713c..8f5bf45 100644
+--- a/plugins/wp/src/Cfloat.ml
++++ b/plugins/wp/src/Cfloat.ml
+@@ -124,17 +124,40 @@ let () = Context.register
+ 
+ let rfloat = Floating_point.round_to_single_precision
+ 
+-let fmake ulp value = match ulp with
+-  | Float32 -> F.e_fun !@fq32 [F.e_float (rfloat value)]
+-  | Float64 -> F.e_fun !@fq64 [F.e_float value]
+-
+-let qmake ulp q = fmake ulp (Q.to_float q)
+-
+-let re_float = Str.regexp ".*[fldFLD]$"
+-
+-(* Verified drop-in (WpBackend_core, issue #305): parse both C99
+-   hexadecimal and decimal floating constants exactly via
+-   Wp_backend_core_rocq.api_parse_literal. *)
++let ieee_round_of_q ulp q =
++  let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++  match ulp with
++  | Float32 -> Wg.api_q_to_float32 q.Q.num q.Q.den
++  | Float64 -> Wg.api_q_to_float64 q.Q.num q.Q.den
++
++let float_of_round_result =
++  let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++  function
++  | Wg.IRR_Zero -> 0.0
++  | Wg.IRR_Finite (neg, mant, shift) ->
++    let v = ldexp (Z.to_float mant) (Z.to_int shift) in
++    if neg then -. v else v
++  | Wg.IRR_Inf neg -> if neg then neg_infinity else infinity
++  | Wg.IRR_NaN -> nan
++
++let fmake ulp value =
++  let v = match ulp with
++    | Float32 -> rfloat value
++    | Float64 -> value
++  in
++  if not (Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_f64_bits_is_finite
++            (Z.of_int64 (Int64.bits_of_float v)))
++  then raise Not_found ;
++  match ulp with
++  | Float32 -> F.e_fun !@fq32 [F.e_float v]
++  | Float64 -> F.e_fun !@fq64 [F.e_float v]
++
++let qmake ulp q =
++  fmake ulp (float_of_round_result (ieee_round_of_q ulp q))
++
++(* Verified drop-in (WpBackend_core, issue #305 + #42): parse both C99
++   hexadecimal and decimal floating constants (including f32/f64 suffixes)
++   exactly via Wp_backend_core_rocq.api_parse_literal. *)
+ let decode_rat_opt = function
+   | Some (num, den) -> Q.make num den
+   | None -> raise Not_found
+@@ -145,21 +168,42 @@ let parse_real_literal r =
+ 
+ let parse_literal ~model v r =
+   try
+-    if model = Float && Str.string_match re_float r 0 then Q.of_float v
++    let suffix = match Floating_point.extract_suffix r with
++      | Some (_, suffix, _) -> suffix
++      | None -> raise Not_found
++    in
++    if model = Float && suffix <> "" then Q.of_float v
+     else parse_real_literal r
+   with Failure _ | Not_found | Invalid_argument _ ->
+     Warning.error "Unexpected constant literal %S" r
+ 
+ let acsl_lit l =
+   let open Cil_types in
+-  F.e_real (parse_literal ~model:(Context.get model) l.r_nearest l.r_literal)
++  let q = parse_literal ~model:(Context.get model) l.r_nearest l.r_literal in
++  if Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_q_is_finite q.Q.num q.Q.den
++  then F.e_real q
++  else Warning.error "Unexpected constant literal %S" l.r_literal
+ 
+ let code_lit ulp value original =
++  let is_fin =
++    Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_f64_bits_is_finite
++      (Z.of_int64 (Int64.bits_of_float value))
++  in
+   match Context.get model , ulp , original with
+-  | Float , Float32 , _ -> F.e_fun ~result:!@f32 !@fq32 [F.e_float value]
+-  | Float , Float64 , _ -> F.e_fun ~result:!@f64 !@fq64 [F.e_float value]
+-  | Real , _ , None -> F.e_float value
+-  | Real , _ , Some r -> F.e_real (parse_literal ~model:Real value r)
++  | Float , Float32 , _ when is_fin ->
++    F.e_fun ~result:!@f32 !@fq32 [F.e_float value]
++  | Float , Float64 , _ when is_fin ->
++    F.e_fun ~result:!@f64 !@fq64 [F.e_float value]
++  | Float , _ , _ ->
++    Warning.error "Non-finite floating-point constant"
++  | Real , _ , None when is_fin -> F.e_float value
++  | Real , _ , None ->
++    Warning.error "Non-finite floating-point constant"
++  | Real , _ , Some r ->
++    let q = parse_literal ~model:Real value r in
++    if Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_q_is_finite q.Q.num q.Q.den
++    then F.e_real q
++    else Warning.error "Unexpected constant literal %S" r
+ 
+ (* -------------------------------------------------------------------------- *)
+ (* --- Literal Output                                                     --- *)
+@@ -192,9 +236,7 @@ let force_float r =
+   else r
+ 
+ let float_lit ulp (q : Q.t) =
+-  let v = match ulp with
+-    | Float32 -> rfloat @@ Q.to_float q
+-    | Float64 -> Q.to_float q in
++  let v = float_of_round_result (ieee_round_of_q ulp q) in
+   let reparse ulp r =
+     match ulp with
+     | Float32 -> rfloat @@ float_of_string r
+@@ -217,12 +259,7 @@ let re_float = Str.regexp
+ 
+ let const_float env fk q =
+   let use_hex = true in
+-  let qf = Q.to_float q in
+-  let qf =
+-    match fk with
+-    | Ctypes.Float64 -> qf
+-    | Ctypes.Float32 -> Floating_point.round_to_single_precision qf
+-  in
++  let qf = float_of_round_result (ieee_round_of_q fk q) in
+   let s = Pretty_utils.to_string (Floating_point.pretty_normal ~use_hex) qf in
+   let s = String.lowercase_ascii s in
+   if Str.string_match re_float s 0 then
+diff --git a/plugins/wp/src/Cmath.ml b/plugins/wp/src/Cmath.ml
+index bf66f62..9cce34d 100644
+--- a/plugins/wp/src/Cmath.ml
++++ b/plugins/wp/src/Cmath.ml
+@@ -44,18 +44,18 @@ let builtin_truncate f e =
+   match F.repr e with
+   | Kint _ -> e
+   | Kreal r when Q.(equal r zero) -> e_zero
++  (* Verified drop-in (WpGap_core, #65): exact Zarith floor/ceil/truncate via
++     Wp_gap_core_rocq.api_q_truncate instead of int_of_float (Q.to_float r). *)
+   | Kreal r ->
+-    begin
+-      try
+-        (* Waiting for Z-Arith to have truncation to big-int *)
+-        let truncated = int_of_float (Q.to_float r) in
+-        let reversed = Q.of_int truncated in
+-        let base = F.e_int truncated in
+-        if Q.equal r reversed then base else
+-        if f == f_ceil && Q.(lt zero r) then F.(e_add base e_one) else
+-        if f == f_floor && Q.(lt r zero) then F.(e_sub base e_one) else
+-          base
+-      with _ -> raise Not_found
++    let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++    let op =
++      if f == f_floor then Wg.TR_Floor
++      else if f == f_ceil then Wg.TR_Ceil
++      else Wg.TR_Truncate
++    in
++    begin match Wg.api_q_truncate op r.Q.num r.Q.den with
++    | Some z -> F.e_zint z
++    | None -> raise Not_found
+     end
+   | Fun( f , [e] ) when f_real_of_int @= f -> e
+   | _ -> raise Not_found
+diff --git a/plugins/wp/src/Cvalues.ml b/plugins/wp/src/Cvalues.ml
+index 286e122..5b668fe 100644
+--- a/plugins/wp/src/Cvalues.ml
++++ b/plugins/wp/src/Cvalues.ml
+@@ -805,7 +805,18 @@ struct
+         when Ctypes.equal obj0 obj ->
+         let a = Vset.bound_add a0 a1 in
+         let b = Vset.bound_add b0 b1 in
+-        srange l obj0 size a b
++        (match Vset.range_comb_action a0 b0 a1 b1 with
++         | Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.RC_Empty ->
++           srange l obj0 size (Some e_one) (Some e_zero)
++         | Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.RC_Direct ->
++           srange l obj0 size a b
++         | Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.RC_GuardedDescr ->
++           let k = Lang.freshvar ~basename:"k" Logic.Int in
++           let tk = e_var k in
++           Sdescr([k], M.shift l obj0 tk,
++                  p_conj [ Vset.non_empty_range a0 b0 ;
++                           Vset.non_empty_range a1 b1 ;
++                           Vset.in_range tk a b ]))
+       | _ ->
+         let xs,l,p = rdescr sloc in
+         let ys,k,q = Vset.descr kset in
+diff --git a/plugins/wp/src/LogicCompiler.ml b/plugins/wp/src/LogicCompiler.ml
+index b75037c..723a28a 100644
+--- a/plugins/wp/src/LogicCompiler.ml
++++ b/plugins/wp/src/LogicCompiler.ml
+@@ -42,6 +42,7 @@ struct
+   type signature =
+     | CST of Z.t
+     | SIG of sig_param list
++    | ERR of string * string
+   and sig_param =
+     | Sig_value of logic_var (* to be replaced by the value *)
+     | Sig_chunk of chunk * c_label (* to be replaced by the chunk variable *)
+@@ -490,10 +491,17 @@ struct
+     | Pforall(qs,q) -> strip_forall (xs @ qs) q
+     | _ -> xs , p
+ 
+-  let compile_lemma cluster name ~kind types labels lemma =
++  let polarity_of_core is_def_or_ind_case =
++    let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++    match Wg.api_pred_def_polarity is_def_or_ind_case with
++    | Wg.Pol_Positive -> `Positive
++    | Wg.Pol_Negative -> `Negative
++    | Wg.Pol_NoPolarity -> `NoPolarity
++
++  let compile_lemma ?(polarity = polarity_of_core false) cluster name ~kind types labels lemma =
+     let qs,prop = strip_forall [] lemma in
+     let _,xs,tgs,domain,prop,_ =
+-      let cc_pred = pred `Positive in
++      let cc_pred = pred polarity in
+       compile_step None name types qs labels cc_pred in_pred prop in
+     let weak = Wp_parameters.WeakIntModel.get () in
+     let lemma = if weak then prop else F.p_hyps domain prop in
+@@ -657,7 +665,7 @@ struct
+   let compile_lbpred cluster l p =
+     let lfun = Lang.acsl l in
+     let name = l.l_var_info.lv_name in
+-    let cc_pred = pred `Positive in
++    let cc_pred = pred (polarity_of_core true) in
+     let _,xs,_,_,r,s = compile_rec name l cc_pred in_pred p in
+     let ldef = {
+       d_lfun = lfun ;
+@@ -692,7 +700,7 @@ struct
+     let support = List.fold_left
+         (fun support (case,labels,types,lemma) ->
+            let _,_,_,_,_,s =
+-             let cc_pred = pred `Positive in
++             let cc_pred = pred (polarity_of_core true) in
+              compile_step l.l_type case types [] labels cc_pred in_pred lemma in
+            let labels_used = LogicUsage.get_induction_labels l case in
+            List.fold_left (heap_case labels_used) support s)
+@@ -727,7 +735,8 @@ struct
+     (* Re-compile final cases *)
+     let cases = List.map
+         (fun (case,labels,types,lemma) ->
+-           compile_lemma cluster ~kind:Admit case types labels lemma)
++           compile_lemma
++             ~polarity:(polarity_of_core true) cluster ~kind:Admit case types labels lemma)
+         cases in
+     Definitions.update_symbol { ldef with d_definition = Inductive cases } ;
+     type_for_signature l ldef sigp (* sufficient *) ; SIG sigm
+@@ -735,20 +744,23 @@ struct
+   let compile_logic cluster section l =
+     let s_rec = List.map (fun x -> Sig_value x) l.l_profile in
+     Signature.update l (SIG s_rec) ;
+-    match l.l_body with
+-    | LBnone ->
+-      let vars = match section with
+-        | Toplevel _ -> []
+-        | Axiomatic a -> Varinfo.Set.elements a.ax_reads
+-      in if l.l_labels <> [] && vars = [] then
+-        Wp_parameters.warning ~once:true ~current:false
+-          "No definition for '%s' interpreted as reads nothing"
+-          l.l_var_info.lv_name ;
+-      compile_lbnone cluster l vars
+-    | LBterm t -> compile_lbterm cluster l t
+-    | LBpred p -> compile_lbpred cluster l p
+-    | LBreads ts -> compile_lbreads cluster l ts
+-    | LBinductive cases -> compile_lbinduction cluster l cases
++    try
++      match l.l_body with
++      | LBnone ->
++        let vars = match section with
++          | Toplevel _ -> []
++          | Axiomatic a -> Varinfo.Set.elements a.ax_reads
++        in if l.l_labels <> [] && vars = [] then
++          Wp_parameters.warning ~once:true ~current:false
++            "No definition for '%s' interpreted as reads nothing"
++            l.l_var_info.lv_name ;
++        compile_lbnone cluster l vars
++      | LBterm t -> compile_lbterm cluster l t
++      | LBpred p -> compile_lbpred cluster l p
++      | LBreads ts -> compile_lbreads cluster l ts
++      | LBinductive cases -> compile_lbinduction cluster l cases
++    with Warning.Error(source, reason) ->
++      ERR(source, reason)
+ 
+   (* -------------------------------------------------------------------------- *)
+   (* --- Retrieving Signature                                               --- *)
+@@ -913,6 +925,7 @@ struct
+       (parameters:F.term list) : F.term =
+     match signature phi with
+     | CST c -> e_zint c
++    | ERR(source, reason) -> Warning.error ~source "%s" reason
+     | SIG sparam ->
+       let es = call_params env phi labels sparam parameters in
+       F.e_fun ~result (Lang.acsl phi) es
+@@ -923,6 +936,7 @@ struct
+       (parameters:F.term list) : F.pred =
+     match signature phi with
+     | CST _ -> assert false
++    | ERR(source, reason) -> Warning.error ~source "%s" reason
+     | SIG sparam ->
+       let es = call_params env phi labels sparam parameters in
+       F.p_call (Lang.acsl phi) es
+diff --git a/plugins/wp/src/MemBytes.ml b/plugins/wp/src/MemBytes.ml
+index 7245ebd..e2c91f8 100644
+--- a/plugins/wp/src/MemBytes.ml
++++ b/plugins/wp/src/MemBytes.ml
+@@ -635,12 +635,15 @@ module BASE = WpContext.Generator(Cil_datatype.Varinfo)
+             l_cluster = cluster_globals () ;
+           }
+ 
++      (* Verified drop-in (WpGap_core, #64): omit fixed allocation size for functions. *)
+       let sizeof x =
+-        Warning.handle
+-          ~handler:(fun _ -> None)
+-          ~fallback:(Printf.sprintf "No allocation size for variable '%s'" x.vname)
+-          (fun obj -> Some (protected_sizeof_object obj))
+-          (Ctypes.object_of x.vtype)
++        let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++        if not (Wg.api_allow_var_alloc_sizeof (Ast_types.C.is_fun x.vtype)) then None else
++          Warning.handle
++            ~handler:(fun _ -> None)
++            ~fallback:(Printf.sprintf "No allocation size for variable '%s'" x.vname)
++            (fun obj -> Some (protected_sizeof_object obj))
++            (Ctypes.object_of x.vtype)
+ 
+       let alloc prefix x base =
+         let name = prefix ^ "_linked" in
+diff --git a/plugins/wp/src/MemTyped.ml b/plugins/wp/src/MemTyped.ml
+index c6b134f..55ac3a8 100644
+--- a/plugins/wp/src/MemTyped.ml
++++ b/plugins/wp/src/MemTyped.ml
+@@ -553,12 +553,15 @@ module BASE = WpContext.Generator(Varinfo)
+           l_cluster = cluster_globals () ;
+         }
+ 
++      (* Verified drop-in (WpGap_core, #64): omit fixed allocation size for functions. *)
+       let sizeof x =
+-        Warning.handle
+-          ~handler:(fun _ -> None)
+-          ~fallback:(Printf.sprintf "No allocation size for variable '%s'" x.vname)
+-          (fun t -> Some (length_of_object @@ Ctypes.object_of t))
+-          x.vtype
++        let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++        if not (Wg.api_allow_var_alloc_sizeof (Ast_types.C.is_fun x.vtype)) then None else
++          Warning.handle
++            ~handler:(fun _ -> None)
++            ~fallback:(Printf.sprintf "No allocation size for variable '%s'" x.vname)
++            (fun t -> Some (length_of_object @@ Ctypes.object_of t))
++            x.vtype
+ 
+       let linked prefix x base =
+         let name = prefix ^ "_linked" in
+diff --git a/plugins/wp/src/MemVar.ml b/plugins/wp/src/MemVar.ml
+index 3b52be9..6b437bc 100644
+--- a/plugins/wp/src/MemVar.ml
++++ b/plugins/wp/src/MemVar.ml
+@@ -481,9 +481,15 @@ struct
+     | Ref x -> noref ~op:"offset address of" x (* ??? ~suggest:ByValue *)
+     | Val(_,_,ofs) -> List.fold_left byte_offset e_zero ofs
+ 
++  (* Verified drop-in (WpGap_core, #64): delegate function Val symbols in
++     block_length via Wp_gap_core_rocq.api_memvar_fun_uses_mem. *)
+   let block_length sigma obj = function
+     | Loc l -> M.block_length sigma obj l
+     | Ref x -> noref ~op:"block-length of" x
++    | Val(m,x,_) as l
++      when Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_memvar_fun_uses_mem
++             (Ast_types.C.is_fun (vtype m x)) ->
++      M.block_length sigma obj (mloc_of_loc l)
+     | Val(m,x,_) ->
+       begin match Ctypes.object_of (vtype m x) with
+         | C_comp ({ cfields = None } as c) ->
+diff --git a/plugins/wp/src/Vset.ml b/plugins/wp/src/Vset.ml
+index d293514..dd0138a 100644
+--- a/plugins/wp/src/Vset.ml
++++ b/plugins/wp/src/Vset.ml
+@@ -352,6 +352,41 @@ let bound_sub a b =
+   | None,_ | _,None -> None
+   | Some x , Some y -> Some (e_sub x y)
+ 
++let non_empty_range a b =
++  match a,b with
++  | Some x , Some y -> p_leq x y
++  | _ -> p_true
++
++let classify_non_empty_range a b =
++  match F.is_ptrue (non_empty_range a b) with
++  | Qed.Logic.Yes -> Some true
++  | Qed.Logic.No -> Some false
++  | Qed.Logic.Maybe -> None
++
++let is_non_empty_range a b =
++  F.is_ptrue (non_empty_range a b) = Qed.Logic.Yes
++
++let range_comb_action a b c d =
++  Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_range_comb_action
++    (classify_non_empty_range a b)
++    (classify_non_empty_range c d)
++
++let empty_range = Range(Some e_one, Some e_zero)
++
++let range_comb a b c d lo hi =
++  match range_comb_action a b c d with
++  | Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.RC_Empty ->
++    empty_range
++  | Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.RC_Direct ->
++    Range(lo, hi)
++  | Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.RC_GuardedDescr ->
++    let k = Lang.freshvar ~basename:"k" Logic.Int in
++    let tk = e_var k in
++    Descr([k], tk,
++          p_conj [ non_empty_range a b ;
++                   non_empty_range c d ;
++                   in_range tk lo hi ])
++
+ let lift_add xs ys =
+   cartesian
+     (fun x y ->
+@@ -360,7 +395,7 @@ let lift_add xs ys =
+        | Singleton u , Range(a,b) | Range(a,b) , Singleton u ->
+          Range(map_opt (e_add u) a, map_opt (e_add u) b)
+        | Range(a,b) , Range(c,d) ->
+-         Range(bound_add a c,bound_add b d)
++         range_comb a b c d (bound_add a c) (bound_add b d)
+        | _ -> lift_vset e_add x y
+     ) xs ys
+ 
+@@ -374,7 +409,7 @@ let lift_sub xs ys =
+        | Range(a,b) , Singleton u ->
+          Range(bound_sub a (Some u) , bound_sub b (Some u))
+        | Range(a,b) , Range(c,d) ->
+-         Range(bound_sub a d , bound_sub b c)
++         range_comb a b c d (bound_sub a d) (bound_sub b c)
+        | _ -> lift_vset e_sub x y
+     ) xs ys
+ 
+diff --git a/plugins/wp/src/Vset.mli b/plugins/wp/src/Vset.mli
+index beddd25..59fa503 100644
+--- a/plugins/wp/src/Vset.mli
++++ b/plugins/wp/src/Vset.mli
+@@ -46,6 +46,11 @@ val concretize : set -> term
+ val bound_shift : term option -> term -> term option
+ val bound_add : term option -> term option -> term option
+ val bound_sub : term option -> term option -> term option
++val non_empty_range : term option -> term option -> pred
++val is_non_empty_range : term option -> term option -> bool
++val range_comb_action :
++  term option -> term option -> term option -> term option ->
++  Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.range_comb_action
+ 
+ (** {3 Pretty} *)
+ 
+diff --git a/plugins/wp/src/cfgWP.ml b/plugins/wp/src/cfgWP.ml
+index 7e46a7c..4deb951 100644
+--- a/plugins/wp/src/cfgWP.ml
++++ b/plugins/wp/src/cfgWP.ml
+@@ -287,8 +287,26 @@ struct
+         path = path ;
+       }
+ 
++  (* Verified drop-in (WpGap_core, #19): merge probed variables with vc.vars
++     via Wp_gap_core_rocq.api_probe_vc_vars so probes do not drop frame equalities. *)
+   let probe_vc ~loc ?descr ?stmt ?warn ~name term vc =
+-    let vars = F.vars term in
++    let pvars = F.vars term in
++    let vars =
++      let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++      let all = Array.of_list (V.elements (V.union pvars vc.vars)) in
++      let indexed = Array.mapi (fun i v -> (Z.of_int i, v)) all in
++      let ids_of s =
++        Array.fold_right
++          (fun (zi, v) acc -> if V.mem v s then zi :: acc else acc)
++          indexed []
++      in
++      let merged_ids = Wg.api_probe_vc_vars (ids_of pvars) (ids_of vc.vars) in
++      List.fold_left
++        (fun acc id ->
++           let idx = Z.to_int id in
++           if idx >= 0 && idx < Array.length all then V.add all.(idx) acc else acc)
++        V.empty merged_ids
++    in
+     let hyps = Conditions.probe ~loc ?descr ?stmt ~name term vc.hyps in
+     let wrns = match warn with
+       | None -> vc.warn
+diff --git a/plugins/wp/src/ctypes.ml b/plugins/wp/src/ctypes.ml
+index 7a7442a..a7329eb 100644
+--- a/plugins/wp/src/ctypes.ml
++++ b/plugins/wp/src/ctypes.ml
+@@ -278,7 +278,24 @@ let is_pointer = function
+   | C_pointer _ -> true
+   | C_int _ | C_float _ | C_array _ | C_comp _ -> false
+ 
++(* Verified drop-in (WpGap_core, #64): size TVoid and TFun objects via
++   Wp_gap_core_rocq.api_void_fun_object_kind (char rather than int). *)
+ let rec object_of typ =
++  let void_or_fun_obj ~is_void =
++    let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++    match Wg.api_void_fun_object_kind is_void
++            (Z.of_int (Machine.Sizeof.void ()))
++            (Z.of_int (Machine.Sizeof.func ()))
++    with
++    | Wg.VFO_Char -> C_int (c_char ())
++    | Wg.VFO_WarnChar ->
++      WpLog.warning ~current:true "void object" ;
++      C_int (c_char ())
++    | Wg.VFO_CharArray n ->
++      let size = Cil.integer ~loc:Wp_parameters.gen_loc (Z.to_int n) in
++      object_of (Cil_const.mk_tarray Cil_const.charType (Some size))
++    | Wg.VFO_FunPtr -> C_pointer Cil_const.voidType
++  in
+   match typ.tnode with
+   | TInt i -> C_int (c_int i)
+   | TFloat f -> C_float (c_float f)
+@@ -287,7 +304,7 @@ let rec object_of typ =
+       if Ast_types.C.is_void typ then Cil_const.charType else typ
+     in
+     C_pointer typ'
+-  | TFun _ -> C_pointer Cil_const.voidType
++  | TFun _ -> void_or_fun_obj ~is_void:false
+   | TEnum {ekind=i} -> C_int (c_int i)
+   | TComp comp -> C_comp comp
+   | TArray (typ_elt,e_opt) ->
+@@ -313,9 +330,7 @@ let rec object_of typ =
+   | TBuiltin_va_list ->
+     WpLog.warning ~current:true ~once:true "variadyc type (considered as void*)" ;
+     C_pointer (Cil_const.voidType)
+-  | TVoid ->
+-    WpLog.warning ~current:true "void object" ;
+-    C_int (c_int IInt)
++  | TVoid -> void_or_fun_obj ~is_void:true
+   | TNamed r -> object_of r.ttype
+ 
+ (* ------------------------------------------------------------------------ *)

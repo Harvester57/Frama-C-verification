@@ -97,6 +97,10 @@ let api_lex_acsl_hex_escape_upstream ds w = mk "api_lex_acsl_hex_escape_upstream
 let api_acsl_char_list_value w cs = mk "api_acsl_char_list_value"; M.api_acsl_char_list_value w cs
 let api_lex_acsl_oct_escape ds = mk "api_lex_acsl_oct_escape"; M.api_lex_acsl_oct_escape ds
 let api_lex_acsl_oct_escape_upstream ds = mk "api_lex_acsl_oct_escape_upstream"; M.api_lex_acsl_oct_escape_upstream ds
+let api_lex_acsl_hex_code ds mv = mk "api_lex_acsl_hex_code"; M.api_lex_acsl_hex_code ds mv
+let api_lex_acsl_oct_code ds mv = mk "api_lex_acsl_oct_code"; M.api_lex_acsl_oct_code ds mv
+let api_acsl_char_code_in_range w v = mk "api_acsl_char_code_in_range"; M.api_acsl_char_code_in_range w v
+let api_acsl_wchar_trunc_value s b cs = mk "api_acsl_wchar_trunc_value"; M.api_acsl_wchar_trunc_value s b cs
 let api_lex_acsl_simple_escape c = mk "api_lex_acsl_simple_escape"; M.api_lex_acsl_simple_escape c
 let api_lex_acsl_simple_escape_upstream c = mk "api_lex_acsl_simple_escape_upstream"; M.api_lex_acsl_simple_escape_upstream c
 let api_lex_acsl_ucn cp = mk "api_lex_acsl_ucn"; M.api_lex_acsl_ucn cp
@@ -859,7 +863,17 @@ let run_sweeps () =
   record "parse_inductive_cases" (sweep_inductive_cases 18 api_parse_inductive_cases);
   up "parse_inductive_cases" (sweep_inductive_cases 18 api_parse_inductive_cases_upstream);
   record "lex_acsl_stream" (sweep_acsl_stream 19 ~upstream:false);
-  up "lex_acsl_stream" (sweep_acsl_stream 19 ~upstream:true)
+  up "lex_acsl_stream" (sweep_acsl_stream 19 ~upstream:true);
+  record "lex_acsl_code_and_wchar" (run_sweep 20 500 (fun () ->
+      let v = ri 0 255 in
+      let hex = Printf.sprintf "%x" v in
+      let oct = Printf.sprintf "%o" v in
+      let w_trunc = api_acsl_wchar_trunc_value true (z 32) [ zs "4294967295" ] in
+      Some (api_lex_acsl_hex_code (bs hex) (z 255) = Ok (z v)
+            && api_lex_acsl_oct_code (bs oct) (z 255) = Ok (z v)
+            && api_acsl_char_code_in_range false (z v)
+            && not (api_acsl_char_code_in_range false (z 256))
+            && BigZ.equal w_trunc (z (-1)))))
 
 (* ------------------------------------------------------------------ *)
 (* 4. Mutants (12 mutants, every mutant must be caught)                *)

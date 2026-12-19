@@ -189,6 +189,12 @@ expected_api_ops = [
   "api_emit_literal",
   "api_emit_literal_upstream",
   "api_c_feq",
+  "api_parse_real_constant",
+  "api_parse_real_constant_upstream",
+  "api_q_to_f64",
+  "api_q_to_f32",
+  "api_q_to_f32_double_round_upstream",
+  "api_q_cast_decision",
 ]
 api_v_file = "EacslApi.v"
 sig_check_ml = '''
@@ -340,6 +346,17 @@ let () =
   check "lt real" (zeq (api_f64_lt_real (z 0) (zs "4607182418800017408")) (z 1));
   check "nan" (api_f64_is_nan (zs "9221120237041090560") && not (api_f64_is_finite (zs "9221120237041090560")));
   check "trunc" (zeq (api_q_trunc (z (-27)) (z 10)) (z (-2)));
+  let bytes_of s = List.init (String.length s) (fun i -> z (Char.code s.[i])) in
+  check "parse 0.1" (let (st, (n, d)) = api_parse_real_constant (bytes_of "0.1") in zeq st (z 0) && zeq n (z 1) && zeq d (z 10));
+  check "parse 1e-5" (let (st, (n, d)) = api_parse_real_constant (bytes_of "1e-5") in zeq st (z 0) && zeq n (z 1) && zeq d (z 100000));
+  check "parse hex" (let (st, (n, d)) = api_parse_real_constant (bytes_of "0x1.8p-1") in zeq st (z 0) && zeq n (z 3) && zeq d (z 4));
+  check "parse 0.1L rejected" (let (st, _) = api_parse_real_constant (bytes_of "0.1L") in zeq st (z 1));
+  check "parse upstream 0.1L" (api_parse_real_constant_upstream (bytes_of "0.1L") <> None);
+  check "q_to_f64 0.5" (zeq (api_q_to_f64 (z 1) (z 2)) (zs "4602678819172646912"));
+  check "q_to_f32 double round differs"
+    (let wn = BigZ.sub (BigZ.mul (zs "16777219") (zs "1073741824")) (z 1) and wd = zs "1073741824" in
+     not (zeq (api_q_to_f32 wn wd) (api_q_to_f32_double_round_upstream wn wd)));
+  check "q_cast_decision" (zeq (api_q_cast_decision true (z 24)) (z 0) && zeq (api_q_cast_decision true (z 53)) (z 1));
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
   print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);

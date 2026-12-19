@@ -1,0 +1,1801 @@
+diff --git a/plugins/e-acsl/scripts/e-acsl-gcc b/plugins/e-acsl/scripts/e-acsl-gcc
+index 81e8f8a..a5a945f 100644
+--- a/plugins/e-acsl/scripts/e-acsl-gcc
++++ b/plugins/e-acsl/scripts/e-acsl-gcc
+@@ -438,10 +438,12 @@ fi
+ # Set all options in $@ before -- and other after
+ eval set -- "$ARGS"
+ 
+-# Switch statements for other options
+-for i in $@
++# Switch statements for other options. Loop on the positional parameters
++# themselves: each branch shifts its option (and its argument), so the words
++# of an option argument are never read again as options.
++while [ $# -gt 0 ]
+ do
+-  case "$i" in
++  case "$1" in
+     # Do compile instrumented code
+     --help|-h)
+       shift;
+@@ -809,9 +811,16 @@ $zone_help_msg"
+       OPTION_MBITS="$1"
+       shift;
+     ;;
++    # End of the options normalized by getopt: the input files follow
++    --)
++      shift;
++      break;
++    ;;
++    *)
++      error "unexpected argument '$1'";
++    ;;
+   esac
+ done
+-shift;
+ 
+ # Bail if no files to translate are given and we're not trying to only compile
+ # dlmalloc
+@@ -890,7 +899,7 @@ fi
+ # Gcc and related flags
+ CC="$OPTION_CC"
+ CFLAGS="$OPTION_CFLAGS
+-  -std=c99 $GCCMACHDEP $OPT_CFLAGS
++  -std=c99 -D_DEFAULT_SOURCE $GCCMACHDEP $OPT_CFLAGS
+   -fno-builtin -fno-merge-constants
+   -Wall \
+   -Wno-long-long \
+@@ -909,7 +918,7 @@ CFLAGS="$OPTION_CFLAGS
+ 
+ # Disable extra warning for clang
+ if [ "`basename $CC`" = 'clang' ]; then
+-  CFLAGS="-Wno-unknown-warning-option \
++  CFLAGS="$CFLAGS -Wno-unknown-warning-option \
+     -Wno-extra-semi \
+     -Wno-tautological-compare \
+     -Wno-gnu-empty-struct \
+diff --git a/plugins/e-acsl/share/e-acsl/libc_replacements/e_acsl_stdio.c b/plugins/e-acsl/share/e-acsl/libc_replacements/e_acsl_stdio.c
+index 0e96245..cb69132 100644
+--- a/plugins/e-acsl/share/e-acsl/libc_replacements/e_acsl_stdio.c
++++ b/plugins/e-acsl/share/e-acsl/libc_replacements/e_acsl_stdio.c
+@@ -689,6 +689,29 @@ static abbrev_t infer_n_abbr(format_directive *dir) {
+   return '\0';
+ }
+ 
++/** \brief Return a true value if an argument of abbreviated type `actual_t`
++   is accepted by a directive that expects an argument of abbreviated type
++   `expected_t`.
++
++   Arguments of integer types smaller than `int` are promoted to `int`. The
++   instrumentation describes the signed ones as `int` ('d'), and the unsigned
++   ones by their type before promotion: 'C' for `unsigned char`, `_Bool` and
++   `char` where it is unsigned, 'H' for `unsigned short`. Besides the expected
++   type itself, such an unsigned argument is accepted for `int` and
++   `unsigned int`: each of its values is representable in both types, so
++   reading it as either type gives its value (C11 7.16.1.1p2). */
++static int compatible_abbr(abbrev_t expected_t, abbrev_t actual_t) {
++  if (actual_t == expected_t)
++    return 1;
++  switch (actual_t) {
++  case IUChar:
++  case IUShort:
++    return expected_t == IInt || expected_t == IUInt;
++  default:
++    return 0;
++  }
++}
++
+ /** \brief Check that a given abbreviated type (`expected_t`) matches the
+    abbreviated type in the format description (`fmtdesc`) and abort the
+    execution if it is not so.
+@@ -699,7 +722,7 @@ static abbrev_t infer_n_abbr(format_directive *dir) {
+ static void validate_format_type(abbrev_t expected_t, const char *fmtdesc,
+                                  format_directive *dir, const char *func) {
+   abbrev_t actual_t = fmtdesc[dir->arg.index];
+-  if (actual_t != expected_t) {
++  if (!compatible_abbr(expected_t, actual_t)) {
+     private_abort("%s: directive %d ('%s') expects argument of type '%s'"
+                   " but the corresponding argument has type '%s'\n",
+                   func, dir->arg.index + 1, dir->directive,
+@@ -753,6 +776,88 @@ static void validate_overlapping_buffer(char *buffer, size_t buf_sz, void *arg,
+   }
+ }
+ 
++/** \brief Read the variadic arguments described by `fmtdesc` from `ap`, each
++   with its own type, and store the value of each argument promoted to `int`
++   in `ints` (0 for the other arguments). A field width or a precision given
++   as '*' is such an argument. */
++static void fetch_int_arguments(const char *fmtdesc, va_list ap, int *ints) {
++  for (int i = 0; fmtdesc[i] != '\0'; i++) {
++    ints[i] = 0;
++    switch (fmtdesc[i]) {
++    case FFloat: /* promoted to double */
++    case FDouble:
++      (void)va_arg(ap, double);
++      break;
++    case FLongDouble:
++      (void)va_arg(ap, long double);
++      break;
++    case ILong:
++    case IULong:
++      (void)va_arg(ap, long);
++      break;
++    case ILongLong:
++    case IULongLong:
++      (void)va_arg(ap, long long);
++      break;
++    case PChar:
++    case PUChar:
++    case PShort:
++    case PUShort:
++    case PInt:
++    case PUInt:
++    case PLong:
++    case PULong:
++    case PLongLong:
++    case PULongLong:
++    case PVoid:
++      (void)va_arg(ap, void *);
++      break;
++    default: /* int, unsigned int and the types promoted to int */
++      ints[i] = va_arg(ap, int);
++    }
++  }
++}
++
++/** \brief A field width or a precision given as '*' takes an `int` argument
++   before the argument of the directive itself. Check the type of these
++   arguments, take the value of a '*' precision into account, and count them
++   in `*stars`, the number of such arguments taken by the directives before
++   (and now including) `dir`. The argument of a directive that is not
++   numbered is then the one at index `dir->arg.index + *stars`.
++
++   `ordinal` is the index of `dir` among the directives of the format. */
++static void fetch_star_arguments(format_directive *dir, int ordinal, int *stars,
++                                 const char *fmtdesc, const int *ints,
++                                 int arglen, const char *func) {
++  if (dir->arg.expl) {
++    /* Numbered '*' arguments ('*m$') are not supported */
++    if (dir->field_width == -1 || dir->precision == -1)
++      private_abort(FMT_ERROR "\"%s\": numbered and non-numbered arguments "
++                              "cannot be mixed\n",
++                    dir->format);
++    return;
++  }
++  /* A directive starting with the flag '0' is not given an index when it is
++     parsed (see ::fetch_format_argno) */
++  dir->arg.index = ordinal;
++  int is_star[2] = {dir->field_width == -1, dir->precision == -1};
++  for (int k = 0; k < 2; k++) {
++    if (is_star[k]) {
++      if (ordinal + *stars >= arglen)
++        private_abort("%s: directive %d (%s) in format \"%s\" has no argument "
++                      "for '*'\n",
++                      func, ordinal + 1, dir->directive, dir->format);
++      validate_format_type(IInt, fmtdesc + *stars, dir, func);
++      if (k == 1) {
++        /* A negative precision is taken as if it were omitted */
++        int precision = ints[ordinal + *stars];
++        dir->precision = precision >= 0 ? precision : INT_MIN;
++      }
++      (*stars)++;
++    }
++  }
++}
++
+ /** \brief Main format validation function that parses the format string and
+    validates each format directive against the provided format description.
+    If any of the requirements are violated the the program is aborted.
+@@ -767,6 +872,8 @@ static void validate_overlapping_buffer(char *buffer, size_t buf_sz, void *arg,
+    @param buffer - buffer limit */
+ static void validate_format(const char *fmtdesc, const char *fmt, va_list ap,
+                             const char *func, char *buffer, size_t buf_size) {
++  va_list ap_ints; /* to read the values of '*' field widths and precisions */
++  va_copy(ap_ints, ap);
+ 
+   /* Check that format string is valid first */
+   if (valid_string((char *)fmt, 0) < 0)
+@@ -777,31 +884,74 @@ static void validate_format(const char *fmtdesc, const char *fmt, va_list ap,
+   format_directive **dirs = get_format_directives((char *)fmt);
+   format_directive **dirs_c = dirs; /* extra alias for passing it to `free` */
+ 
+-  /* Track addresses of variadic arguments */
++  /* Track addresses of variadic arguments. Each argument is read with its own
++     type, given by `fmtdesc`: reading an argument with a type of another size
++     or class (e.g., a `double` as a `void *`) would not consume it, and every
++     argument after it would be read from the wrong place. */
+   int arglen = strlen(fmtdesc); /* number of variadic arguments */
+   void *args[arglen];
+   int i;
+-  for (int i = 0; i < arglen; i++)
+-    args[i] = va_arg(ap, void *);
++  for (int i = 0; i < arglen; i++) {
++    args[i] = NULL;
++    switch (fmtdesc[i]) {
++    case PChar:
++    case PUChar:
++    case PShort:
++    case PUShort:
++    case PInt:
++    case PUInt:
++    case PLong:
++    case PULong:
++    case PLongLong:
++    case PULongLong:
++    case PVoid:
++      args[i] = va_arg(ap, void *);
++      break;
++    case FFloat: /* promoted to double */
++    case FDouble:
++      (void)va_arg(ap, double);
++      break;
++    case FLongDouble:
++      (void)va_arg(ap, long double);
++      break;
++    case ILong:
++    case IULong:
++      (void)va_arg(ap, long);
++      break;
++    case ILongLong:
++    case IULongLong:
++      (void)va_arg(ap, long long);
++      break;
++    default: /* int, unsigned int and the types promoted to int */
++      (void)va_arg(ap, int);
++    }
++  }
+   va_end(ap);
+ 
+   /* Validate each generated directive */
++  int ints[arglen]; /* values of the `int` arguments, for '*' */
++  fetch_int_arguments(fmtdesc, ap_ints, ints);
++  va_end(ap_ints);
++  int ordinal = 0; /* index of the directive */
++  int stars = 0;   /* number of arguments taken by '*' so far */
+   while (*dirs) {
+     format_directive *dir = *dirs;
+     validate_applications(dir); /* Check that the directive is well formed */
++    fetch_star_arguments(dir, ordinal++, &stars, fmtdesc, ints, arglen, func);
+     int argno = dir->arg.index;
+ 
+     /* Make sure there is a sufficient number of arguments provided: for each
+        format directive in the format string there should be a corresponding
+        argument except for literal directive `%%` */
+-    if (argno >= arglen)
++    if (argno + stars >= arglen)
+       private_abort("%s: directive %d (%s) in format \"%s\" has no argument\n",
+                     func, dir->arg.index + 1, dir->directive, dir->format);
+ 
+ /* Shortcut for `validate_format_type` function */
+-#  define validate_type(_t) validate_format_type(_t, fmtdesc, dir, func)
++#  define validate_type(_t) validate_format_type(_t, fmtdesc + stars, dir, func)
+ 
+-    uintptr_t addr = (uintptr_t)args[argno]; /* Address of the argument */
++    /* Address of the argument */
++    uintptr_t addr = (uintptr_t)args[argno + stars];
+     char expected_t; /* Placeholder for the type expected by the directive */
+ 
+     switch (dir->specifier) {
+diff --git a/plugins/e-acsl/share/e-acsl/numerical_model/e_acsl_floating_point.c b/plugins/e-acsl/share/e-acsl/numerical_model/e_acsl_floating_point.c
+index e2e224c..2f893a5 100644
+--- a/plugins/e-acsl/share/e-acsl/numerical_model/e_acsl_floating_point.c
++++ b/plugins/e-acsl/share/e-acsl/numerical_model/e_acsl_floating_point.c
+@@ -13,6 +13,7 @@
+ #include "../internals/e_acsl_rtl_io.h"
+ 
+ #include "e_acsl_floating_point.h"
++#include "e_acsl_gmp_api.h"
+ 
+ // Initialization
+ double eacsl_math_HUGE_VAL = 0.0;
+@@ -52,3 +53,116 @@ void eacsl_floating_point_exception(const char *exp) {
+   }
+   feclearexcept(FE_ALL_EXCEPT);
+ }
++
++extern void __gmpz_add_ui(eacsl_mpz_t rop, const eacsl_mpz_t op1,
++                          unsigned long int op2);
++extern double __gmpz_get_d(const eacsl_mpz_t op);
++extern size_t __gmpz_sizeinbase(const eacsl_mpz_t op, int base);
++extern void __gmpz_tdiv_qr(eacsl_mpz_t q, eacsl_mpz_t r, const eacsl_mpz_t n,
++                           const eacsl_mpz_t d);
++extern int __gmpz_tstbit(const eacsl_mpz_t op, eacsl_mp_bitcnt_t bit_index);
++
++/* Convert a GMP rational q = num / den to an IEEE 754 binary floating-point
++   value with `prec` significand bits and exponent range [emin, emax], using
++   round-to-nearest, ties-to-even. Because prec <= 53, the returned double is
++   already exact in the target format (so casting to float for prec == 24
++   performs no second rounding). */
++static double eacsl_mpq_get_ieee(const eacsl_mpq_t q, int prec, int emin,
++                                 int emax) {
++  int sgn = q->_mp_num._mp_size;
++  if (sgn == 0)
++    return 0.0;
++  int neg = sgn < 0;
++  if (q->_mp_den._mp_size < 0)
++    neg = !neg;
++
++  eacsl_mpz_t a, b;
++  __gmpz_init_set(a, &q->_mp_num);
++  __gmpz_init_set(b, &q->_mp_den);
++  if (a->_mp_size < 0)
++    __gmpz_neg(a, a);
++  if (b->_mp_size < 0)
++    __gmpz_neg(b, b);
++
++  /* sizeinbase(x, 2) gives k >= 1 with 2^(k-1) <= x < 2^k,
++     so 2^(na - nb - 1) < a / b < 2^(na - nb + 1). */
++  size_t na = __gmpz_sizeinbase(a, 2);
++  size_t nb = __gmpz_sizeinbase(b, 2);
++  int esub = emin - (prec - 1);
++
++  if (na > nb && (na - nb - 1) > (size_t)emax) {
++    __gmpz_clear(a);
++    __gmpz_clear(b);
++    return neg ? -INFINITY : INFINITY;
++  }
++  if (nb > na && (nb - na) > (size_t)(2 - esub)) {
++    __gmpz_clear(a);
++    __gmpz_clear(b);
++    return neg ? -0.0 : 0.0;
++  }
++
++  int e = (na >= nb) ? (int)(na - nb) : -(int)(nb - na);
++  eacsl_mpz_t tmp;
++  __gmpz_init(tmp);
++  if (e >= 0) {
++    __gmpz_mul_2exp(tmp, b, (eacsl_mp_bitcnt_t)e);
++    if (__gmpz_cmp(a, tmp) < 0)
++      e--;
++  } else {
++    __gmpz_mul_2exp(tmp, a, (eacsl_mp_bitcnt_t)(-e));
++    if (__gmpz_cmp(tmp, b) < 0)
++      e--;
++  }
++
++  if (e > emax) {
++    __gmpz_clear(tmp);
++    __gmpz_clear(a);
++    __gmpz_clear(b);
++    return neg ? -INFINITY : INFINITY;
++  }
++
++  int shift = (e >= emin) ? (e - (prec - 1)) : esub;
++  eacsl_mpz_t quot, rem;
++  __gmpz_init(quot);
++  __gmpz_init(rem);
++  if (shift >= 0) {
++    __gmpz_mul_2exp(tmp, b, (eacsl_mp_bitcnt_t)shift);
++    __gmpz_tdiv_qr(quot, rem, a, tmp);
++    __gmpz_mul_2exp(rem, rem, 1);
++    int cmp = __gmpz_cmp(rem, tmp);
++    if (cmp > 0 || (cmp == 0 && __gmpz_tstbit(quot, 0)))
++      __gmpz_add_ui(quot, quot, 1UL);
++  } else {
++    __gmpz_mul_2exp(tmp, a, (eacsl_mp_bitcnt_t)(-shift));
++    __gmpz_tdiv_qr(quot, rem, tmp, b);
++    __gmpz_mul_2exp(rem, rem, 1);
++    int cmp = __gmpz_cmp(rem, b);
++    if (cmp > 0 || (cmp == 0 && __gmpz_tstbit(quot, 0)))
++      __gmpz_add_ui(quot, quot, 1UL);
++  }
++
++  double res;
++  if (e >= emin && __gmpz_tstbit(quot, (eacsl_mp_bitcnt_t)prec)) {
++    if (e + 1 > emax)
++      res = INFINITY;
++    else
++      res = ldexp(1.0, e + 1);
++  } else {
++    res = ldexp(__gmpz_get_d(quot), shift);
++  }
++
++  __gmpz_clear(quot);
++  __gmpz_clear(rem);
++  __gmpz_clear(tmp);
++  __gmpz_clear(a);
++  __gmpz_clear(b);
++  return neg ? -res : res;
++}
++
++double eacsl_mpq_get_d(const eacsl_mpq_t q) {
++  return eacsl_mpq_get_ieee(q, 53, -1022, 1023);
++}
++
++float eacsl_mpq_get_f(const eacsl_mpq_t q) {
++  return (float)eacsl_mpq_get_ieee(q, 24, -126, 127);
++}
+diff --git a/plugins/e-acsl/share/e-acsl/numerical_model/e_acsl_gmp_api.h b/plugins/e-acsl/share/e-acsl/numerical_model/e_acsl_gmp_api.h
+index 340e495..bf89337 100644
+--- a/plugins/e-acsl/share/e-acsl/numerical_model/e_acsl_gmp_api.h
++++ b/plugins/e-acsl/share/e-acsl/numerical_model/e_acsl_gmp_api.h
+@@ -28,6 +28,8 @@
+ #define eacsl_mpq_struct  export_alias(mpq_struct)
+ #define eacsl_mpq_t       export_alias(mpq_t)
+ #define eacsl_mp_bitcnt_t export_alias(mp_bitcnt_t)
++#define eacsl_mpq_get_d   export_alias(mpq_get_d)
++#define eacsl_mpq_get_f   export_alias(mpq_get_f)
+ 
+ struct eacsl_mpz_struct {
+   int _mp_alloc;
+@@ -374,6 +376,16 @@ extern long __gmpz_get_si(const eacsl_mpz_t z) __attribute__((FC_BUILTIN));
+   @ assigns \result \from *q; */
+ extern double __gmpq_get_d(const eacsl_mpq_t q) __attribute__((FC_BUILTIN));
+ 
++/** Convert rational q to double with IEEE 754 round-to-nearest-even */
++/*@ requires \valid_read(q);
++  @ assigns \result \from *q; */
++extern double eacsl_mpq_get_d(const eacsl_mpq_t q) __attribute__((FC_BUILTIN));
++
++/** Convert rational q to float with IEEE 754 round-to-nearest-even */
++/*@ requires \valid_read(q);
++  @ assigns \result \from *q; */
++extern float eacsl_mpq_get_f(const eacsl_mpq_t q) __attribute__((FC_BUILTIN));
++
+ /*@ requires \valid_read(z);
+   @ assigns \result \from *z; */
+ extern unsigned long __gmpz_get_ui(const eacsl_mpz_t z)
+diff --git a/plugins/e-acsl/share/e-acsl/observation_model/bittree_model/e_acsl_bittree_observation_model.c b/plugins/e-acsl/share/e-acsl/observation_model/bittree_model/e_acsl_bittree_observation_model.c
+index 455b63f..b73b947 100644
+--- a/plugins/e-acsl/share/e-acsl/observation_model/bittree_model/e_acsl_bittree_observation_model.c
++++ b/plugins/e-acsl/share/e-acsl/observation_model/bittree_model/e_acsl_bittree_observation_model.c
+@@ -628,7 +628,9 @@ extern char **environ;
+ static void argv_alloca(int *argc_ref, char ***argv_ref) {
+   /* Track a top-level containers */
+   eacsl_store_block((void *)argc_ref, sizeof(int));
++  eacsl_initialize((void *)argc_ref, sizeof(int));
+   eacsl_store_block((void *)argv_ref, sizeof(char **));
++  eacsl_initialize((void *)argv_ref, sizeof(char **));
+   int argc = *argc_ref;
+   char **argv = *argv_ref;
+   /* Track argv */
+@@ -652,11 +654,14 @@ static void argv_alloca(int *argc_ref, char ***argv_ref) {
+     eacsl_temporal_store_nblock(argv + i, *(argv + i));
+ #endif
+ 
+-  while (*environ) {
+-    size_t envlen = strlen(*environ) + 1;
+-    eacsl_store_block(*environ, envlen);
+-    eacsl_initialize(*environ, envlen);
+-    environ++;
++  /* Track environment strings. Iterate with a local cursor: `environ` itself
++     must not be modified. */
++  char **env = environ;
++  while (*env) {
++    size_t envlen = strlen(*env) + 1;
++    eacsl_store_block(*env, envlen);
++    eacsl_initialize(*env, envlen);
++    env++;
+   }
+ }
+ 
+diff --git a/plugins/e-acsl/share/e-acsl/observation_model/e_acsl_observation_model.h b/plugins/e-acsl/share/e-acsl/observation_model/e_acsl_observation_model.h
+index 4b16364..1d65a8e 100644
+--- a/plugins/e-acsl/share/e-acsl/observation_model/e_acsl_observation_model.h
++++ b/plugins/e-acsl/share/e-acsl/observation_model/e_acsl_observation_model.h
+@@ -329,25 +329,30 @@ int eacsl_valid(void *ptr, size_t size, void *base, void *addrof_base)
+   @ */
+ int eacsl_aligned(void *ptr, size_t alignment) __attribute__((FC_BUILTIN));
+ 
++/*! \brief Implementation of the \b \\object_pointer predicate of E-ACSL.
++ *
++ * Returns `true` if the `size` bytes from `ptr`, or the `size` bytes before
++ * `ptr` (one past the end of an object), are allocated, as in
++ * ::eacsl_valid_read: the object does not need to be writable. */
+ /*@ assigns \result \from *(((char*)ptr)+(-size..size-1)), ptr, size;
+   @ behavior valid:
+-  @   assumes \valid(((char *)ptr)+(0..size-1));
++  @   assumes \valid_read(((char *)ptr)+(0..size-1));
+   @   assumes
+   @     size <= 0 ||
+   @     ! \separated(((char *)ptr)+(0..size-1),
+   @                  ((char *)\base_addr(base))+(0..\block_length(base)-1));
+   @   ensures \result == 1;
+   @ behavior minus_one:
+-  @   assumes \valid(((char *)ptr)+(-size..-1));
+-  @   assumes ! \valid(((char *)ptr)+(0..size-1));
++  @   assumes \valid_read(((char *)ptr)+(-size..-1));
++  @   assumes ! \valid_read(((char *)ptr)+(0..size-1));
+   @   assumes
+   @     size <= 0 ||
+   @     ! \separated(((char *)ptr)+(-size..-1),
+   @                  ((char *)\base_addr(base))+(0..\block_length(base)-1));
+   @   ensures \result == 1;
+   @ behavior invalid_pointer_ptr:
+-  @   assumes ! \valid(((char *)ptr)+(-size..-1));
+-  @   assumes ! \valid(((char *)ptr)+(0..size-1));
++  @   assumes ! \valid_read(((char *)ptr)+(-size..-1));
++  @   assumes ! \valid_read(((char *)ptr)+(0..size-1));
+   @   ensures \result == 0;
+   @ behavior separated_ptr:
+   @   assumes size > 0;
+diff --git a/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_segment_observation_model.c b/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_segment_observation_model.c
+index 66eebe9..6bf69a9 100644
+--- a/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_segment_observation_model.c
++++ b/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_segment_observation_model.c
+@@ -254,7 +254,9 @@ extern char **environ;
+ static void argv_alloca(int *argc_ref, char ***argv_ref) {
+   /* Track a top-level containers */
+   shadow_alloca((void *)argc_ref, sizeof(int));
++  initialize_static_region((uintptr_t)argc_ref, sizeof(int));
+   shadow_alloca((void *)argv_ref, sizeof(char **));
++  initialize_static_region((uintptr_t)argv_ref, sizeof(char **));
+   int argc = *argc_ref;
+   char **argv = *argv_ref;
+   /* Track argv */
+@@ -293,15 +295,18 @@ static void argv_alloca(int *argc_ref, char ***argv_ref) {
+     eacsl_temporal_store_nblock(argv + i, *(argv + i));
+ #endif
+ 
+-  while (*environ) {
+-    size_t envlen = strlen(*environ) + 1;
++  /* Track environment strings. Iterate with a local cursor: `environ` itself
++     must not be modified. */
++  char **env = environ;
++  while (*env) {
++    size_t envlen = strlen(*env) + 1;
+ #ifdef E_ACSL_TEMPORAL
+-    *environ = shadow_copy(*environ, envlen, 1);
++    *env = shadow_copy(*env, envlen, 1);
+ #else
+-    shadow_alloca(*environ, envlen);
+-    initialize_static_region((uintptr_t)*environ, envlen);
++    shadow_alloca(*env, envlen);
++    initialize_static_region((uintptr_t)*env, envlen);
+ #endif
+-    environ++;
++    env++;
+   }
+ }
+ /* }}} */
+@@ -333,7 +338,7 @@ void do_eacsl_memory_init(int *argc_ref, char ***argv_ref, size_t ptr_size) {
+   /* Initialize report file with debug logs (only in debug mode). */
+   initialize_report_file(argc_ref, argv_ref);
+   /* Lift stack limit to account for extra stack memory overhead.  */
+-  increase_stack_limit(E_ACSL_STACK_SIZE * MB);
++  increase_stack_limit((size_t)E_ACSL_STACK_SIZE * MB);
+   /* Allocate and log shadow memory layout of the execution. Case of the
+        segments available after main. */
+   init_shadow_layout_main(argc_ref, argv_ref);
+diff --git a/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_shadow_concurrency.c b/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_shadow_concurrency.c
+index 97a4875..00d067b 100644
+--- a/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_shadow_concurrency.c
++++ b/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_shadow_concurrency.c
+@@ -334,10 +334,10 @@ int eacsl_pthread_create(pthread_t *restrict thread,
+   // already greater than the default value of E-ACSL
+   size_t original_stack_size;
+   pthread_attr_getstacksize(pattr, &original_stack_size);
+-  if (original_stack_size >= E_ACSL_THREAD_STACK_SIZE * MB) {
++  if (original_stack_size >= (size_t)E_ACSL_THREAD_STACK_SIZE * MB) {
+     wrapped->stack_size = original_stack_size * 2;
+   } else {
+-    wrapped->stack_size = E_ACSL_THREAD_STACK_SIZE * MB;
++    wrapped->stack_size = (size_t)E_ACSL_THREAD_STACK_SIZE * MB;
+   }
+   pthread_attr_setstacksize(pattr, wrapped->stack_size);
+ 
+diff --git a/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_shadow_layout.h b/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_shadow_layout.h
+index 216139b..0beefa3 100644
+--- a/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_shadow_layout.h
++++ b/plugins/e-acsl/share/e-acsl/observation_model/segment_model/e_acsl_shadow_layout.h
+@@ -56,7 +56,7 @@
+ 
+ /** Hardcoded sizes of tracked program segments {{{ */
+ /*! \brief Size of a program's heap */
+-#define PGM_HEAP_SIZE (E_ACSL_HEAP_SIZE * MB)
++#define PGM_HEAP_SIZE ((size_t)(E_ACSL_HEAP_SIZE) * MB)
+ 
+ /*! \brief Size of a program's Thread-local storage (TLS).
+   Standard streams stdin, stdout and stderr are put here.
+@@ -66,7 +66,7 @@
+   However since the TLS is next to the VDSO segment in the program layout, the
+   default size is small enough so that both segments do not overlap. */
+ #ifndef PGM_TLS_SIZE
+-#  define PGM_TLS_SIZE (E_ACSL_TLS_SIZE * MB)
++#  define PGM_TLS_SIZE ((size_t)(E_ACSL_TLS_SIZE) * MB)
+ #endif
+ 
+ /*! \brief Mspace padding used by shadow segments. This is to make sure that
+diff --git a/plugins/e-acsl/src/analyses/bound_variables.ml b/plugins/e-acsl/src/analyses/bound_variables.ml
+index bdc4a24..e388e46 100644
+--- a/plugins/e-acsl/src/analyses/bound_variables.ml
++++ b/plugins/e-acsl/src/analyses/bound_variables.ml
+@@ -561,13 +561,17 @@ let extract_constraint ctxt t1 r t2 =
+     in
+     Constraints.raise_error msg ctxt
+ 
+-(** [visit_quantif_relations ~is_forall ctxt p] traverses the predicate [p] of
+-    the quantification being analyzed in the context [ctxt] from left to right
+-    as long as the predicate is [Pimplies], [Pand] or [Prel(Rlt | Rle)], and
+-    calls [extract_constraint] on each relation [Rlt] or [Rle] it encounters
++(** [visit_quantif_relations ~is_forall ?in_lhs ctxt p] traverses the predicate
++    [p] of the quantification being analyzed in the context [ctxt] from left to
++    right as long as the predicate is [Pimplies], [Pand] or [Prel(Rlt | Rle)],
++    and calls [extract_constraint] on each relation [Rlt] or [Rle] it encounters
+     until all the guards of the quantification have been found or the predicate
+     is finished. If [is_forall] is [true] then the predicate being traversed is
+     a universal quantification, otherwise it is an existential quantification.
++    If [in_lhs] is [true] then [p] is inside the hypothesis of an implication in
++    a universal quantification, where conjunctions of guards are expected and
++    nested implications are rejected; otherwise, in a universal quantification,
++    only right-nested implications may guard the variables.
+     The function returns a tuple [ctxt, goal_opt] where [ctxt] is the
+     quantification context and [goal_opt] is either [None] if the goal of the
+     quantification has not been found yet or [Some goal] if [goal] is the
+@@ -575,11 +579,22 @@ let extract_constraint ctxt t1 r t2 =
+     @raises Typing_error if the predicate contains something other than
+     [Pimplies], [Pand] or [Prel] with a relation that is neither [Rlt] nor
+     [Rle]. *)
+-let rec visit_quantif_relations ~is_forall ctxt p =
++let rec visit_quantif_relations ~is_forall ?(in_lhs=false) ctxt p =
+   match p.pred_content with
+   | Pimplies(lhs, rhs) ->
+-    let ctxt, _ = visit_quantif_relations ~is_forall ctxt lhs in
+-    if is_forall then begin
++    if in_lhs then begin
++      (* An implication inside the hypothesis of an implication, as in
++         [(0 <= i < n ==> p) ==> q] or [(0 <= i < n ==> 0 <= j < m) ==> q],
++         does not guard the whole quantification. *)
++      let msg =
++        Format.asprintf
++          "@[invalid quantification guard, found '%t'@ \
++           inside the hypothesis of an implication@]"
++          Unicode.pp_implies
++      in
++      Constraints.raise_error msg ctxt
++    end else if is_forall then begin
++      let ctxt, _ = visit_quantif_relations ~is_forall ~in_lhs:true ctxt lhs in
+       if Constraints.has_unguarded_bounded_vars ctxt then
+         visit_quantif_relations ~is_forall ctxt rhs
+       else
+@@ -593,25 +608,41 @@ let rec visit_quantif_relations ~is_forall ctxt p =
+       in
+       Constraints.raise_error msg ctxt
+   | Pand(lhs, rhs) ->
+-    let ctxt, goal_lhs = visit_quantif_relations ~is_forall ctxt lhs in
+-    if Constraints.has_unguarded_bounded_vars ctxt then
+-      visit_quantif_relations ~is_forall ctxt rhs
+-    else if not is_forall then
+-      (* fix informed by a verified model (Eacsl_core, #191) *)
+-      let goal =
+-        match goal_lhs with
+-        | Some g -> Logic_const.pand ~loc:p.pred_loc (g, rhs)
+-        | None -> rhs
+-      in
+-      ctxt, Some goal
+-    else
++    if is_forall && not in_lhs then
++      (* A conjunction outside the hypothesis of an implication in a universal
++         quantification, as in
++         [\forall integer i, j; 0 <= i < n ==> 0 <= j && (j < m ==> q)],
++         does not guard the quantification. *)
+       let msg =
+         Format.asprintf
+-          "@[invalid quantification predicate, expecting '%t' to@ \
++          "@[invalid quantification guard, expecting '%t' to@ \
+            separate the hypotheses from the goal, found '%t'@]"
+           Unicode.pp_implies Unicode.pp_and
+       in
+       Constraints.raise_error msg ctxt
++    else begin
++      let ctxt, goal_lhs =
++        visit_quantif_relations ~is_forall ~in_lhs ctxt lhs
++      in
++      if Constraints.has_unguarded_bounded_vars ctxt then
++        visit_quantif_relations ~is_forall ~in_lhs ctxt rhs
++      else if not is_forall then
++        (* fix informed by a verified model (Eacsl_core, #191) *)
++        let goal =
++          match goal_lhs with
++          | Some g -> Logic_const.pand ~loc:p.pred_loc (g, rhs)
++          | None -> rhs
++        in
++        ctxt, Some goal
++      else
++        let msg =
++          Format.asprintf
++            "@[invalid quantification predicate, expecting '%t' to@ \
++             separate the hypotheses from the goal, found '%t'@]"
++            Unicode.pp_implies Unicode.pp_and
++        in
++        Constraints.raise_error msg ctxt
++    end
+   | Prel((Rlt | Rle) as r, t1, t2) ->
+     let ctxt = extract_constraint ctxt t1 r t2 in
+     ctxt, None
+diff --git a/plugins/e-acsl/src/analyses/interval.ml b/plugins/e-acsl/src/analyses/interval.ml
+index dc4f4e2..9f01298 100644
+--- a/plugins/e-acsl/src/analyses/interval.ml
++++ b/plugins/e-acsl/src/analyses/interval.ml
+@@ -550,7 +550,7 @@ let rec infer ~force ~logic_env t =
+       let i2 = recurse n2 in
+       Error.map2 join i1 i2
+     | Trange(None, _) | Trange(_, None) ->
+-      Options.abort ~current:true "unbounded ranges are not part of E-ACSl"
++      Error.untypable "unbounded range"
+ 
+     | Tlet (li,t) ->
+       let li_t = Terms.of_li li in
+@@ -561,7 +561,11 @@ let rec infer ~force ~logic_env t =
+       in
+       get_res (recurse ~logic_env t)
+     | TConst (LReal lr) ->
+-      if lr.r_lower = lr.r_upper then Float(FDouble, Some lr.r_nearest)
++      if lr.r_lower = lr.r_upper then
++        if Floating_point.is_finite lr.r_nearest then
++          Float(FDouble, Some lr.r_nearest)
++        else
++          Error.not_yet "non-finite floating-point constant"
+       else Rational
+     | Tlambda ([ _ ],lt) ->
+       get_res (recurse lt)
+diff --git a/plugins/e-acsl/src/analyses/memory_tracking.ml b/plugins/e-acsl/src/analyses/memory_tracking.ml
+index 1fef88b..39fc818 100644
+--- a/plugins/e-acsl/src/analyses/memory_tracking.ml
++++ b/plugins/e-acsl/src/analyses/memory_tracking.ml
+@@ -391,7 +391,7 @@ module rec Transfer
+       let varinfos = register_term kf varinfos t1 in
+       register_term kf varinfos t2
+     | Trange(None, _) | Trange(_, None) ->
+-      Options.abort "unbounded ranges are not part of E-ACSL"
++      Error.untypable "unbounded range"
+ 
+   and register_body kf varinfos = function
+     | LBnone | LBreads _ -> varinfos
+@@ -674,6 +674,20 @@ module rec Transfer
+              | _ -> state
+           )
+           state args
++      else if Options.Validate_format_strings.get ()
++           && Functions.Libc.is_printf_name (Kernel_function.get_name kf) then
++        (* format functions are replaced by RTL functions which check that
++           the format string and the pointers passed for "%s", "%p" and "%n"
++           point to monitored memory: monitor the blocks of every pointer
++           argument, string literals included. *)
++        List.fold_left
++          (fun state arg ->
++             if is_ptr_or_array_exp arg then
++               match base_addr arg with
++               | Some vi -> Varinfos.add vi state
++               | None -> state
++             else state)
++          state args
+       else
+         state
+     in
+diff --git a/plugins/e-acsl/src/analyses/rte_analysis.ml b/plugins/e-acsl/src/analyses/rte_analysis.ml
+index b2e0347..d202d4a 100644
+--- a/plugins/e-acsl/src/analyses/rte_analysis.ml
++++ b/plugins/e-acsl/src/analyses/rte_analysis.ml
+@@ -566,8 +566,9 @@ module Rte_visitor = E_acsl_visitor.Specialize (struct
+           | TVar { lv_origin = Some vi }, TNoOffset ->
+             not (vi.vglob || vi.vformal || vi.vtemp) &&
+             not (Ast_types.C.is_struct_or_union typ)
+-          (* Frama-C kernel ensures that '__retres' is always initialized. *)
+-          | TResult _, TNoOffset -> false
++          (* Frama-C kernel ensures that '__retres' is always initialized,
++             and so are its fields. *)
++          | TResult _, _ -> false
+           | _ -> not Ast_types.C.(is_fun typ || is_struct_or_union typ)
+         in
+         if Flags.needs_initialized self#current_kf && needs_guard lv then
+diff --git a/plugins/e-acsl/src/analyses/typing.ml b/plugins/e-acsl/src/analyses/typing.ml
+index 20cebeb..450ad22 100644
+--- a/plugins/e-acsl/src/analyses/typing.ml
++++ b/plugins/e-acsl/src/analyses/typing.ml
+@@ -16,6 +16,13 @@ open Analyses_datatype
+ let dkey = Options.Dkey.typing
+ module Error = Error.Make(struct let phase = dkey end)
+ 
++(* An incomplete non-void, non-function type has no size nor alignment:
++   [sizeof] or [alignof] of such a type would not compile. *)
++let is_incomplete_type ty =
++  not (Ast_types.C.is_void ty
++       || Ast_types.C.is_fun ty
++       || Cil.isCompleteType ty)
++
+ (* In order to properly handle recursive functions the typing method has to
+    store the result of the fixpoint algorithm on intervals before typing
+    the inner block of the function. To this end, we stop the recursive
+@@ -327,6 +334,37 @@ let type_offset ~profile t =
+ 
+ (* type the term [t] in a context [ctx] by taking --e-acsl-O-gmp-only into account
+    iff [use_gmp_opt] is true. *)
++(* Run [f] and [g] so that an E-ACSL typing/unsupported error in [f] still
++   allows [g] to run, re-raising the first exception. *)
++let do_both f g =
++  match f () with
++  | () -> g ()
++  | exception ((Error.Not_yet _ | Error.Typing_error _) as exn) ->
++    (try g () with Error.Not_yet _ | Error.Typing_error _ -> ());
++    raise exn
++
++let do_all f xs =
++  let exn_o = ref None in
++  List.iter
++    (fun x ->
++       try f x
++       with (Error.Not_yet _ | Error.Typing_error _) as exn ->
++         if Option.is_none !exn_o then exn_o := Some exn)
++    xs;
++  Option.iter raise !exn_o
++
++(* Compute a typing context [mk_ctx ()], catching E-ACSL typing/unsupported
++   errors so that [type_children] still types every subterm before the error is
++   re-raised. *)
++let with_opt_ctx mk_ctx type_children =
++  match mk_ctx () with
++  | ctx ->
++    type_children (Some ctx);
++    ctx
++  | exception ((Error.Not_yet _ | Error.Typing_error _) as exn) ->
++    (try type_children None with Error.Not_yet _ | Error.Typing_error _ -> ());
++    raise exn
++
+ let rec type_term
+     ~use_gmp_opt
+     ?(under_lambda=false)
+@@ -345,6 +383,8 @@ let rec type_term
+        (and of course also covers the missing cases). Also enforce the invariant
+        that every subterm is typed, even if it is not an integer. *)
+     match t.term_node with
++    | TSizeOf ty | TAlignOf ty when is_incomplete_type ty ->
++      Error.not_yet "sizeof or alignof of an incomplete type"
+     | TConst (Boolean _ | Integer _ | LChr _ | LEnum _ | LReal _)
+     | TSizeOf _
+     | TAlignOf _ ->
+@@ -363,14 +403,23 @@ let rec type_term
+       ty_of_interv ?ctx ~use_gmp_opt:under_lambda i
+ 
+     | Toffset(_, t')
+-    | Tblock_length(_, t')
+-    | TSizeOfE t'
+-    | TAlignOfE t' ->
++    | Tblock_length(_, t') ->
+       let i = Interval.get_from_profile ~profile t in
+       (* [t'] must be typed, but it is a pointer *)
+       ignore (type_term ~use_gmp_opt:true ~ctx:Nan ~profile t');
+       ty_of_interv ?ctx i
+ 
++    | TSizeOfE t'
++    | TAlignOfE t' ->
++      begin match Ast_types.Acsl.unroll t'.term_type with
++        | Ctype ty when is_incomplete_type ty ->
++          Error.not_yet "sizeof or alignof of an incomplete type"
++        | _ ->
++          let i = Interval.get_from_profile ~profile t in
++          ignore (type_term ~use_gmp_opt:true ~ctx:Nan ~profile t');
++          ty_of_interv ?ctx i
++      end
++
+     | TBinOp (MinusPP, t1, t2) ->
+       let i = Interval.get_from_profile ~profile t in
+       (* [t1] and [t2] must be typed, but they are pointers *)
+@@ -395,22 +444,17 @@ let rec type_term
+       c_int (* converted into [t == 0] in case of GMP *)
+ 
+     | TUnOp ((Neg | BNot), t') ->
+-      let ctx =
+-        mk_ctx ~use_gmp_opt:true @@
+-        ty_of_interv @@
+-        Interval.joins_from_profile ~profile [t'; t]
+-      in
+-      ignore (type_term ~use_gmp_opt:true ~arith_operand:true ~ctx ~profile t');
+-      ctx
++      with_opt_ctx
++        (fun () ->
++           mk_ctx ~use_gmp_opt:true @@
++           ty_of_interv @@
++           Interval.joins_from_profile ~profile [t'; t])
++        (fun ctx ->
++           ignore (type_term ~use_gmp_opt:true ~arith_operand:true ?ctx ~profile t'))
+ 
+     | TBinOp ((PlusA | MinusA | Mult | Div | Mod | Shiftrt | BAnd
+               | BOr | BXor), t1, t2)
+       ->
+-      let ctx =
+-        mk_ctx ~use_gmp_opt:true @@
+-        ty_of_interv @@
+-        Interval.joins_from_profile ~profile [t2; t1; t]
+-      in
+       (* it is enough to explicitly coerce when required one operand to [ctx]
+          (through [arith_operand]) in order to force the type of the
+          operation.  Heuristic: coerce the operand which is not a lval in
+@@ -421,24 +465,34 @@ let rec type_term
+         | _ -> true
+       in
+       let cast_first = cast_first t1 t2 in
+-      ignore
+-        (type_term ~use_gmp_opt:true ~arith_operand:cast_first ~ctx ~profile t1);
+-      ignore
+-        (type_term ~use_gmp_opt:true ~arith_operand:(not cast_first) ~ctx ~profile t2);
+-      ctx
++      with_opt_ctx
++        (fun () ->
++           mk_ctx ~use_gmp_opt:true @@
++           ty_of_interv @@
++           Interval.joins_from_profile ~profile [t2; t1; t])
++        (fun ctx ->
++           do_both
++             (fun () ->
++                ignore
++                  (type_term ~use_gmp_opt:true ~arith_operand:cast_first ?ctx ~profile t1))
++             (fun () ->
++                ignore
++                  (type_term ~use_gmp_opt:true ~arith_operand:(not cast_first) ?ctx ~profile t2)))
+ 
+     | TBinOp(Shiftlt, t1, t2) ->
+-      let ctx =
+-        mk_ctx ~use_gmp_opt:true @@
+-        ty_of_interv @@
+-        Interval.joins_from_profile ~profile [t2; t1; t]
+-      in
+       (* For left-shift, the first operand must always be coerced to the largest
+          type, Frama-C issue #1800 (case e-acsl-shift-left-narrow) *)
+-      ignore (type_term ~use_gmp_opt:true ~arith_operand:true ~ctx ~profile t1);
+-      ignore
+-        (type_term ~use_gmp_opt:true ~arith_operand:false ~ctx ~profile t2);
+-      ctx
++      with_opt_ctx
++        (fun () ->
++           mk_ctx ~use_gmp_opt:true @@
++           ty_of_interv @@
++           Interval.joins_from_profile ~profile [t2; t1; t])
++        (fun ctx ->
++           do_both
++             (fun () ->
++                ignore (type_term ~use_gmp_opt:true ~arith_operand:true ?ctx ~profile t1))
++             (fun () ->
++                ignore (type_term ~use_gmp_opt:true ~arith_operand:false ?ctx ~profile t2)))
+ 
+ 
+     | TBinOp ((Lt | Gt | Le | Ge | Eq | Ne), t1, t2) ->
+@@ -446,46 +500,65 @@ let rec type_term
+         (match ctx with
+          | None -> true
+          | Some c -> Number_ty.compare c c_int >= 0);
+-      let ctx, arith_operand = ctx_relation ~profile t1 t2 in
+-      ignore (type_term ~use_gmp_opt:true ~ctx ~arith_operand ~profile t1);
+-      ignore (type_term ~use_gmp_opt:true ~ctx ~arith_operand ~profile t2);
++      ignore
++        (with_opt_ctx
++           (fun () -> ctx_relation ~profile t1 t2)
++           (fun ctx_opt ->
++              let ctx, arith_operand =
++                match ctx_opt with
++                | Some (c, f) -> Some c, f
++                | None -> None, false
++              in
++              do_both
++                (fun () ->
++                   ignore
++                     (type_term ~use_gmp_opt:true ?ctx ~arith_operand ~profile t1))
++                (fun () ->
++                   ignore
++                     (type_term ~use_gmp_opt:true ?ctx ~arith_operand ~profile t2))));
+       c_int
+ 
+     | TBinOp ((LAnd | LOr), t1, t2) ->
+-      let
+-        ty = ty_of_interv ?ctx (Interval.joins_from_profile ~profile [t2; t1])
+-      in
+       (* both operands fit in an int. *)
+-      ignore (type_term ~use_gmp_opt:true ~ctx:c_int ~profile t1);
+-      ignore (type_term ~use_gmp_opt:true ~ctx:c_int ~profile t2);
+-      ty
++      with_opt_ctx
++        (fun () ->
++           ty_of_interv ?ctx (Interval.joins_from_profile ~profile [t2; t1]))
++        (fun _ ->
++           do_both
++             (fun () -> ignore (type_term ~use_gmp_opt:true ~ctx:c_int ~profile t1))
++             (fun () -> ignore (type_term ~use_gmp_opt:true ~ctx:c_int ~profile t2)))
+ 
+     | TCast (false, Ctype _, t') ->
+       (* compute the smallest interval from the whole term [t] *)
+-      let i = Interval.get_from_profile ~profile t in
+       (* nothing more to do: [i] is already more precise than what we could
+          infer from the arguments of the cast. *)
+-      let ctx = ty_of_interv ?ctx i in
+-      ignore (type_term ~use_gmp_opt:true ~ctx ~profile t');
+-      ctx
++      with_opt_ctx
++        (fun () -> ty_of_interv ?ctx (Interval.get_from_profile ~profile t))
++        (fun ctx -> ignore (type_term ~use_gmp_opt:true ?ctx ~profile t'))
+ 
+     | TCast (true, _, t') ->
+-      let i = Interval.get_from_profile ~profile t in
+-      ignore (type_term ~use_gmp_opt ~arith_operand ?ctx ~profile t');
+-      ty_of_interv ~use_gmp_opt i
++      with_opt_ctx
++        (fun () -> ty_of_interv ~use_gmp_opt (Interval.get_from_profile ~profile t))
++        (fun _ -> ignore (type_term ~use_gmp_opt ~arith_operand ?ctx ~profile t'))
+     (* TODO (NB) : Maybe can be merged ? *)
+ 
+     | TCast (false, _,_) -> assert false
+ 
+     | Tif (cond, t1, t2) ->
+-      ignore (type_predicate ~profile cond);
+-      let ctx =
+-        ty_of_interv ?ctx (Interval.joins_from_profile ~profile [t2; t1; t])
+-      in
+-      let ctx = mk_ctx ~use_gmp_opt:true ctx in
+-      ignore (type_term ~use_gmp_opt:true ~ctx ~profile t1);
+-      ignore (type_term ~use_gmp_opt:true ~ctx ~profile t2);
+-      ctx
++      let res = ref None in
++      do_both
++        (fun () -> type_predicate ~profile cond)
++        (fun () ->
++           res := Some
++               (with_opt_ctx
++                  (fun () ->
++                     mk_ctx ~use_gmp_opt:true @@
++                     ty_of_interv ?ctx (Interval.joins_from_profile ~profile [t2; t1; t]))
++                  (fun ctx ->
++                     do_both
++                       (fun () -> ignore (type_term ~use_gmp_opt:true ?ctx ~profile t1))
++                       (fun () -> ignore (type_term ~use_gmp_opt:true ?ctx ~profile t2)))));
++      Option.get !res
+ 
+     | Tat (t, _) ->
+       (type_term ~use_gmp_opt ~arith_operand ?ctx ~profile t).ty
+@@ -503,9 +576,13 @@ let rec type_term
+ 
+     | TBinOp ((PlusPI | MinusPI), t1, t2) ->
+       (* both [t1] and [t2] must be typed. *)
+-      ignore (type_term ~use_gmp_opt:true ~ctx:Nan ~profile t1);
+-      let ctx = type_offset ~profile t2 in
+-      ignore (type_term ~use_gmp_opt:false ~ctx ~profile t2);
++      do_both
++        (fun () -> ignore (type_term ~use_gmp_opt:true ~ctx:Nan ~profile t1))
++        (fun () ->
++           ignore
++             (with_opt_ctx
++                (fun () -> type_offset ~profile t2)
++                (fun ctx -> ignore (type_term ~use_gmp_opt:false ?ctx ~profile t2))));
+       Nan
+ 
+     | Tapp(li, _, args) ->
+@@ -667,17 +744,21 @@ let rec type_term
+     | Tcomprehension (_,_,_) -> Error.not_yet "tset comprehension"
+ 
+     | Trange(None, _) | Trange(_, None) ->
+-      Options.abort ~current:true "unbounded ranges are not part of E-ACSl"
++      Error.untypable "unbounded range"
+     | Trange(Some n1, Some n2) ->
+-      ignore (type_term ~use_gmp_opt ~profile n1);
+-      ignore (type_term ~use_gmp_opt ~profile n2);
++      do_both
++        (fun () -> ignore (type_term ~use_gmp_opt ~profile n1))
++        (fun () -> ignore (type_term ~use_gmp_opt ~profile n2));
+       let i = Interval.get_from_profile ~profile t in
+       ty_of_interv ?ctx i
+ 
+     | Tlet(li, t) ->
+       let li_t = Terms.of_li li in
+-      ignore (type_term ~use_gmp_opt:true ~profile li_t);
+-      (type_term ~use_gmp_opt:true ?ctx ~profile t).ty
++      let res = ref None in
++      do_both
++        (fun () -> ignore (type_term ~use_gmp_opt:true ~profile li_t))
++        (fun () -> res := Some (type_term ~use_gmp_opt:true ?ctx ~profile t).ty);
++      Option.get !res
+     | Tlambda ([ _ ],lt) ->
+       (type_term ~use_gmp_opt:true ~under_lambda:true ?ctx ~profile lt).ty
+     | Tlambda (_,_) -> Error.not_yet "lambda"
+@@ -777,17 +858,18 @@ and number_ty_bound_variable ~profile (t1, lv, t2) =
+       Printer.pp_logic_var lv
+ 
+ and type_bound_variables ~profile (t1, lv, t2) =
+-  let ctx = number_ty_bound_variable ~profile (t1, lv, t2) in
+-  (* forcing when typing bounds prevents to generate an extra useless
+-     GMP variable when --e-acsl-O-gmp-only *)
+-  ignore(type_term ~use_gmp_opt:false ~ctx ~profile t1);
+-  ignore(type_term ~use_gmp_opt:false ~ctx ~profile t2)
++  ignore
++    (with_opt_ctx
++       (fun () -> number_ty_bound_variable ~profile (t1, lv, t2))
++       (fun ctx ->
++          (* forcing when typing bounds prevents to generate an extra useless
++             GMP variable when --e-acsl-O-gmp-only *)
++          do_both
++            (fun () -> ignore (type_term ~use_gmp_opt:false ?ctx ~profile t1))
++            (fun () -> ignore (type_term ~use_gmp_opt:false ?ctx ~profile t2))))
+ 
+ and type_predicate ~profile p =
+   Options.debug ~dkey ~level:3 "typing predicate: %a" Printer.pp_predicate p;
+-  let
+-    do_both f g = (try f() with e -> try g(); raise e with | _ -> raise e); g()
+-  in
+   let p = Logic_normalizer.get_pred p in
+   let open Current_loc.Operators in
+   let<> UpdatedCurrentLoc = p.pred_loc in
+@@ -797,7 +879,7 @@ and type_predicate ~profile p =
+     | Pfalse | Ptrue -> ()
+     | Papp(li, _, args) ->
+       begin
+-        List.iter
++        do_all
+           (fun x -> ignore (type_term ~use_gmp_opt: true ~profile x))
+           args;
+         match li.l_body with
+@@ -844,22 +926,24 @@ and type_predicate ~profile p =
+     | Pnot p ->
+       type_predicate ~profile p
+     | Pif(c, p1, p2) ->
+-      ignore (type_predicate ~profile c);
+-      let on p  () = type_predicate ~profile p in
+-      do_both (on p1) (on p2)
++      let on p () = type_predicate ~profile p in
++      do_both (on c) (fun () -> do_both (on p1) (on p2))
+     | Plet(li, p) ->
+       let li_t = Terms.of_li li in
+-      ignore (type_term ~use_gmp_opt:true ~profile li_t);
+-      type_predicate ~profile p
++      do_both
++        (fun () -> ignore (type_term ~use_gmp_opt:true ~profile li_t))
++        (fun () -> type_predicate ~profile p)
+     | Pforall _
+     | Pexists _ ->
+       let guards, goal = Bound_variables.get_preprocessed_quantifier p in
+-      List.iter
+-        (fun (t1, x, t2) -> type_bound_variables ~profile (t1, x, t2))
+-        guards;
+-      type_predicate ~profile goal
++      do_both
++        (fun () ->
++           do_all
++             (fun (t1, x, t2) -> type_bound_variables ~profile (t1, x, t2))
++             guards)
++        (fun () -> type_predicate ~profile goal)
+     | Pseparated tlist ->
+-      List.iter
++      do_all
+         (fun t -> ignore (type_term ~use_gmp_opt:false ~ctx:Nan ~profile t))
+         tlist
+     | Pinitialized(_, t)
+@@ -873,8 +957,9 @@ and type_predicate ~profile p =
+     | Paligned (t, n) ->
+       let sizet_kind = Machine.sizeof_kind () in
+       let size_t = C_integer sizet_kind in
+-      ignore (type_term ~use_gmp_opt:false ~ctx:Nan ~profile t);
+-      ignore (type_term ~use_gmp_opt:true ~ctx:size_t ~profile n)
++      do_both
++        (fun () -> ignore (type_term ~use_gmp_opt:false ~ctx:Nan ~profile t))
++        (fun () -> ignore (type_term ~use_gmp_opt:true ~ctx:size_t ~profile n))
+     | Pat(p, _) -> type_predicate ~profile p
+     | Pfresh _ -> Error.not_yet "\\fresh"
+   in
+@@ -937,9 +1022,15 @@ let unsafe_set t ?ctx ~logic_env ty =
+ (** {2 Getters} *)
+ (******************************************************************************)
+ 
+-let get_number_ty ~logic_env t =
++(* [type_term] memoizes the information of the normalized form of a term (see
++   {!Logic_normalizer.get_term}), so look it up under the same key, as
++   {!Interval.get_from_profile} does. *)
++let get_info ~logic_env t =
++  let t = Logic_normalizer.get_term t in
+   let profile = Logic_env.get_profile logic_env in
+-  (Error.retrieve_preprocessing "typing" (Memo.get ~profile) t Printer.pp_term).ty
++  Error.retrieve_preprocessing "typing" (Memo.get ~profile) t Printer.pp_term
++
++let get_number_ty ~logic_env t = (get_info ~logic_env t).ty
+ 
+ (* {!typ_of_integer}, but handle the not-integer cases. *)
+ let extract_typ t ty =
+@@ -957,18 +1048,12 @@ let get_typ ~logic_env t =
+   extract_typ t (get_number_ty ~logic_env t)
+ 
+ let get_cast ~logic_env t =
+-  let profile = Logic_env.get_profile logic_env in
+-  let info =
+-    Error.retrieve_preprocessing "typing" (Memo.get ~profile) t Printer.pp_term
+-  in
++  let info = get_info ~logic_env t in
+   try Option.map typ_of_number_ty info.cast
+   with Not_a_number -> None
+ 
+ let get_effective_ty ~logic_env t =
+-  let profile = Logic_env.get_profile logic_env in
+-  let info =
+-    Error.retrieve_preprocessing "typing" (Memo.get ~profile) t Printer.pp_term
+-  in
++  let info = get_info ~logic_env t in
+   match info.cast with
+   | Some ty -> ty
+   | None -> info.ty
+diff --git a/plugins/e-acsl/src/code_generator/global_observer.ml b/plugins/e-acsl/src/code_generator/global_observer.ml
+index 5276819..3e1331b 100644
+--- a/plugins/e-acsl/src/code_generator/global_observer.ml
++++ b/plugins/e-acsl/src/code_generator/global_observer.ml
+@@ -120,22 +120,19 @@ let mk_init_function () =
+            let loc = vi.vdecl in
+            let rec mark_readonly ty = match ty.tnode with
+              | TNamed {ttype} -> mark_readonly ttype
+-             | TComp {cstruct = true; cfields = Some fields} ->
+-               List.map
+-                 (fun field ->
+-                    let lval = Var vi, Field (field, NoOffset) in
+-                    Smart_stmt.mark_readonly ~loc @@ Cil.mkAddrOf ~loc lval)
+-
+-                 fields
++             | TArray _ ->
++               (* the array decays to its address *)
++               Smart_stmt.mark_readonly ~loc @@ Cil.evar ~loc vi
+              | _ ->
+-               (* fix informed by a verified model (EacslExt_core, #268) *)
+-               let arg = Cil.mkAddrOrStartOf ~loc (Cil.var vi) in
+-               [Smart_stmt.mark_readonly ~loc arg]
++               (* fix informed by a verified model (EacslExt_core, #268):
++                  scalars, pointers, unions and structs: the runtime expects
++                  the base address of the global block *)
++               Smart_stmt.mark_readonly ~loc @@ Cil.mkAddrOfVi vi
+            in
+            let stmts =
+              if Ast_types.C.is_const vi.vtype then
+                (* a const global can't be modified after initialization. *)
+-               mark_readonly vi.vtype @ stmts
++               mark_readonly vi.vtype :: stmts
+              else stmts
+            in
+            (* a global is both allocated and initialized *)
+diff --git a/plugins/e-acsl/src/code_generator/gmp.ml b/plugins/e-acsl/src/code_generator/gmp.ml
+index cffbeb4..59bdc0e 100644
+--- a/plugins/e-acsl/src/code_generator/gmp.ml
++++ b/plugins/e-acsl/src/code_generator/gmp.ml
+@@ -9,6 +9,7 @@
+ open Cil_types
+ open Analyses_types
+ module Error = Translation_error
++module BigZ = Z
+ 
+ (**************************************************************************)
+ (************************* Calls to builtins ******************************)
+@@ -284,88 +285,24 @@ module Q = struct
+         "Operation '%a' not supported on GMP rationals"
+         Printer.pp_binop bop
+ 
+-  exception Not_a_decimal of string
+-  exception Is_a_float
+-
+-  (* The possible float suffixes (ISO C 6.4.4.2) are lLfF.
+-     dD is a GNU extension accepted by Frama-C (only!) in the logic *)
+-  let float_suffixes = [ 'f'; 'F'; 'l'; 'L'; 'd'; 'D' ]
+-
+-  (* Computes the fractional representation of a decimal number.
+-     Does NOT perform reduction.
+-     Example: [dec_to_frac "43.567"] evaluates to ["43567/1000"]
+-     Complexity: Linear
+-     Original Author: Frédéric Recoules
+-
+-     It iterates **once** over [str] during which three cases are distinguished,
+-     example for "43.567":
+-     Case1: pre: no '.' has been found yet ==> copy current char into buf
+-      buf: | 4 |   |   |   |   |   |   |   |   |   |   |   |
+-           | 4 | 3 |   |   |   |   |   |   |   |   |   |   |
+-     Case2: mid: current char is '.' ==> put "/1" into buf at [(length str) - 1]
+-      buf: | 4 | 3 |   |   |   | / | 1 |   |   |   |   |   |
+-     Case3: post: a '.' was found ==> put current char in numerator AND '0' in den
+-      buf: | 4 | 3 | 5 |   |   | / | 1 | 0 |   |   |   |   |
+-           | 4 | 3 | 5 | 6 |   | / | 1 | 0 | 0 |   |   |   |
+-           | 4 | 3 | 5 | 6 | 7 | / | 1 | 0 | 0 | 0 |   |   | *)
+-  let decimal_to_fractional str =
+-    let rec post str len buf len' i =
+-      if i = len then
+-        Bytes.sub_string buf 0 len'
+-      else
+-        match String.unsafe_get str i with
+-        | c when '0' <= c && c <= '9' ->
+-          Bytes.unsafe_set buf (i - 1) c;
+-          Bytes.unsafe_set buf len' '0';
+-          post str len buf (len' + 1) (i + 1)
+-        | c when List.mem c float_suffixes ->
+-          (* [JS] a suffix denoting a C type is possible *)
+-          assert (i = len - 1);
+-          raise Is_a_float
+-        | _ ->
+-          raise (Not_a_decimal str)
+-    in
+-    let mid buf len =
+-      Bytes.unsafe_set buf (len - 1) '/';
+-      Bytes.unsafe_set buf len '1'
+-    in
+-    let rec pre str len buf i =
+-      if i = len then
+-        str
+-      else
+-        match String.unsafe_get str i with
+-        | '-' when i = 0 ->
+-          Bytes.unsafe_set buf i '-';
+-          pre str len buf (i + 1)
+-        | '.' ->
+-          mid buf len;
+-          post str len buf (len + 1) (i + 1)
+-        | c when '0' <= c && c <= '9' ->
+-          Bytes.unsafe_set buf i c;
+-          pre str len buf (i + 1)
+-        | c when List.mem c float_suffixes ->
+-          (* [JS] a suffix denoting a C type is possible *)
+-          assert (i = len - 1);
+-          raise Is_a_float
+-        | _ ->
+-          raise (Not_a_decimal str)
+-    in
+-    let strlen = String.length str in
+-    let buflen =
+-      (* The fractional representation is at most twice as lengthy
+-         as the decimal one. *)
+-      2 * strlen
+-    in
+-    try pre str strlen (Bytes.create buflen) 0
+-    with Is_a_float -> str (* just left it unchanged *)
+-
+   (* ACSL considers strings written in decimal expansion to be reals.
+      Yet GMPQ considers them to be double:
+      they MUST be converted into fractional representation. *)
+   let normalize_str str =
+-    try
+-      decimal_to_fractional str
+-    with Invalid_argument _ ->
++    let bytes =
++      List.init (String.length str) (fun i -> BigZ.of_int (Char.code str.[i]))
++    in
++    let status, (num, den) =
++      Frama_c_verified_v5_cores.Eacsl_core_rocq.api_parse_real_constant bytes
++    in
++    if BigZ.equal status BigZ.zero then
++      if BigZ.equal den BigZ.one then BigZ.to_string num
++      else BigZ.to_string num ^ "/" ^ BigZ.to_string den
++    else if BigZ.equal status BigZ.one then
++      (* A suffixed constant only comes here when it is not exactly a double:
++         in practice a long double, whose value depends on the target. *)
++      Error.not_yet "suffixed floating-point constant that is not a double"
++    else
+       Error.not_yet "number not written in decimal expansion"
+ 
+   let create ~loc ?name t_opt env kf e =
+@@ -390,11 +327,8 @@ module Q = struct
+     Error.not_yet "reals: cast from R to Z"
+ 
+   let add_cast ~loc ?name env kf ty e =
+-    (* TODO: The best solution would actually be to directly write all the
+-       needed functions as C builtins then just call them here depending on the
+-       situation at hand. *)
+     assert (Gmp_types.Q.is_t (Cil.typeOf e));
+-    let get_double e env =
++    let get_float fname fty e env =
+       let _, e, env =
+         Env.new_var
+           ~loc
+@@ -402,41 +336,45 @@ module Q = struct
+           env
+           kf
+           None
+-          Cil_const.doubleType
++          fty
+           (fun v _ ->
+              [ Smart_stmt.rtl_call ~loc
+                  ~result:(Cil.var v)
+-                 ~prefix:""
+-                 "__gmpq_get_d"
++                 fname
+                  [ e ] ])
+       in
+       e, env
+     in
+-    match Ast_types.C.unroll_node ty with
+-    | TFloat FLongDouble ->
+-      (* The biggest floating-point type we can extract from GMPQ is double *)
+-      Error.not_yet "R to long double"
+-    | TFloat FDouble ->
+-      get_double e env
+-    | TFloat FFloat ->
+-      (* No "get_float" in GMPQ, but fortunately, [float] \subset [double].
+-         HOWEVER: going through double as intermediate step might be unsound
+-         since it could cause double rounding. See: [Boldo2013, Sec 2.2]
+-         https://hal.inria.fr/hal-00777639/document *)
+-      let e, env = get_double e env in
+-      Options.warning
+-        ~once:true "R to float: double rounding might cause unsoundness";
+-      Cil.mkCastT ~force:false ~oldt:Cil_const.doubleType ~newt:ty e, env
+-    | TInt IULongLong ->
+-      (* The biggest C integer type we can extract from GMP is ulong *)
+-      Error.not_yet "R to unsigned long long"
+-    | TInt _ ->
+-      (* 1) Cast R to Z using cast_to_z
+-         2) Extract ulong from Z
+-         3) Potentially cast ulong to ty *)
+-      Error.not_yet "R to Int"
+-    | _ ->
+-      Error.not_yet "R to <typ>"
++    let unrolled = Ast_types.C.unroll_node ty in
++    let is_float, prec =
++      match unrolled with
++      | TFloat (FFloat | FFloat32) -> true, BigZ.of_int 24
++      | TFloat (FDouble | FFloat64) -> true, BigZ.of_int 53
++      | TFloat FLongDouble -> true, BigZ.of_int 80
++      | _ -> false, BigZ.zero
++    in
++    let decision =
++      Frama_c_verified_v5_cores.Eacsl_core_rocq.api_q_cast_decision is_float prec
++    in
++    if BigZ.equal decision BigZ.zero then
++      get_float "mpq_get_f" Cil_const.floatType e env
++    else if BigZ.equal decision BigZ.one then
++      get_float "mpq_get_d" Cil_const.doubleType e env
++    else
++      match unrolled with
++      | TFloat FLongDouble ->
++        (* The biggest floating-point type we can extract from GMPQ is double *)
++        Error.not_yet "R to long double"
++      | TInt IULongLong ->
++        (* The biggest C integer type we can extract from GMP is ulong *)
++        Error.not_yet "R to unsigned long long"
++      | TInt _ ->
++        (* 1) Cast R to Z using cast_to_z
++           2) Extract ulong from Z
++           3) Potentially cast ulong to ty *)
++        Error.not_yet "R to Int"
++      | _ ->
++        Error.not_yet "R to <typ>"
+ 
+   let new_var ~loc ?scope ?name env kf t_opt mk_stmts =
+     let _, e, env = Env.new_var
+diff --git a/plugins/e-acsl/src/code_generator/gmp.mli b/plugins/e-acsl/src/code_generator/gmp.mli
+index 695127c..33685ca 100644
+--- a/plugins/e-acsl/src/code_generator/gmp.mli
++++ b/plugins/e-acsl/src/code_generator/gmp.mli
+@@ -77,7 +77,8 @@ module Q : sig
+       underlying real library. For example, "0.1" is a real number in ACSL
+       whereas it is considered as a double by [libgmp] because it is written in
+       decimal expansion. In order to make [libgmp] consider it to be a rational,
+-      it must be converted into "1/10". *)
++      it must be converted into "1/10". A constant with an exponent or in
++      hexadecimal notation is converted as well. *)
+ 
+   val create:
+     loc:Fileloc.t -> ?name:string -> term option ->  Env.t -> kernel_function ->
+diff --git a/plugins/e-acsl/src/code_generator/injector.ml b/plugins/e-acsl/src/code_generator/injector.ml
+index bf99399..cf21ab8 100644
+--- a/plugins/e-acsl/src/code_generator/injector.ml
++++ b/plugins/e-acsl/src/code_generator/injector.ml
+@@ -465,7 +465,8 @@ and inject_in_stmt env kf stmt =
+           env
+         else
+           let env =
+-            Memory_observer.store env kf (Kernel_function.get_formals kf)
++            Memory_observer.store_formals
++              env kf (Kernel_function.get_formals kf)
+           in
+           Temporal.handle_function_parameters kf env
+       in
+@@ -621,6 +622,15 @@ let inject_in_fundec main fundec =
+     vi.vattr <- Ast_attributes.(drop frama_c_ghost_formal vi.vattr)
+   in
+   List.iter unghost_formal fundec.sformals;
++  (* E-ACSL observes variables through their address ([__e_acsl_store_block],
++     [__e_acsl_full_init], [\initialized(&x)], ...), which C forbids for a
++     [register] variable. This storage class has no other effect on the
++     program, so drop it. *)
++  let unregister vi =
++    if vi.vstorage = Register then vi.vstorage <- NoStorage
++  in
++  List.iter unregister fundec.slocals;
++  List.iter unregister fundec.sformals;
+   (* update environments *)
+   (* TODO: do it only for built-ins *)
+   Builtins.update vi.vname vi;
+@@ -845,7 +855,26 @@ let inject_mtracking_handler main =
+     Option.iter handle_main main
+   end
+ 
++(* With -e-acsl-full-mtracking, every global is registered as a block,
++   including the variables that represent string literals. A registered
++   literal must be printed as a variable of its own, not as a literal: two
++   literals may share their storage (a linker may store a literal at the end
++   of a longer one), and their registered blocks would then overlap. Without
++   full tracking, the memory tracking analysis demotes the literals that it
++   monitors. *)
++let demote_monitored_string_literals file =
++  if Options.Full_mtracking.get () then
++    Demote_string_literal.demote_list
++      (List.filter_map
++         (function
++           | GVar (vi, _, _)
++             when Ast_info.is_string_literal vi
++               && Memory_tracking.must_monitor_vi vi -> Some vi
++           | _ -> None)
++         file.globals)
++
+ let inject_in_file file =
++  demote_monitored_string_literals file;
+   let main =
+     List.fold_left inject_in_global None file.globals
+   in
+diff --git a/plugins/e-acsl/src/code_generator/memory_observer.ml b/plugins/e-acsl/src/code_generator/memory_observer.ml
+index 7bb49c5..1b37c48 100644
+--- a/plugins/e-acsl/src/code_generator/memory_observer.ml
++++ b/plugins/e-acsl/src/code_generator/memory_observer.ml
+@@ -29,6 +29,19 @@ let store env kf vars =
+     kf
+     vars
+ 
++let store_formals env kf formals =
++  tracking_stmt
++    List.fold_right (* small list *)
++    (fun vi ->
++       (* on function entry, a formal is both allocated and initialized (with
++          the value of the corresponding argument) *)
++       Smart_stmt.block_from_stmts
++         [ Smart_stmt.store_stmt vi;
++           Smart_stmt.initialize ~loc:vi.vdecl (Cil.var vi) ])
++    env
++    kf
++    formals
++
+ let duplicate_store env kf vars =
+   tracking_stmt
+     Varinfo.Set.fold
+diff --git a/plugins/e-acsl/src/code_generator/memory_observer.mli b/plugins/e-acsl/src/code_generator/memory_observer.mli
+index bcd8bb7..ef4cb44 100644
+--- a/plugins/e-acsl/src/code_generator/memory_observer.mli
++++ b/plugins/e-acsl/src/code_generator/memory_observer.mli
+@@ -16,6 +16,10 @@ val store: Env.t -> kernel_function -> varinfo list -> Env.t
+ (** For each variable of the given list, if necessary according to the mtracking
+     analysis, add a call to [__e_acsl_store_block] in the given environment. *)
+ 
++val store_formals: Env.t -> kernel_function -> varinfo list -> Env.t
++(** Same as [store] for the formals of a function, which are also marked as
++    initialized with a call to [__e_acsl_full_init]. *)
++
+ val duplicate_store: Env.t -> kernel_function -> Varinfo.Set.t -> Env.t
+ (** Same as [store], with a call to [__e_acsl_duplicate_store_block]. *)
+ 
+diff --git a/plugins/e-acsl/src/code_generator/memory_translate.ml b/plugins/e-acsl/src/code_generator/memory_translate.ml
+index f3d5e35..1066a0b 100644
+--- a/plugins/e-acsl/src/code_generator/memory_translate.ml
++++ b/plugins/e-acsl/src/code_generator/memory_translate.ml
+@@ -182,6 +182,15 @@ let gmp_to_sizet ~adata ~loc ?pp kf env size _p =
+     env
+     size
+ 
++(* The memory built-ins take the size of the pointed type, which an incomplete
++   non-void, non-function type does not have: [sizeof] of it would not
++   compile. *)
++let check_complete_pointee ty =
++  if not (Ast_types.C.is_void ty
++          || Ast_types.C.is_fun ty
++          || Cil.isCompleteType ty)
++  then Error.not_yet "memory predicate on a pointer to an incomplete type"
++
+ (* Take a term of the form [ptr + r] where [ptr] is an address and [r] a range
+    offset, and return a tuple [(ptr, size, env)] where [ptr] is the address of
+    the start of the range, [size] is the size of the range in bytes and [env] is
+@@ -192,7 +201,7 @@ let range_to_ptr_and_size ~adata ~loc kf env ptr r p =
+     | Trange(Some n1, Some n2) ->
+       n1, n2
+     | Trange(None, _) | Trange(_, None) ->
+-      Options.abort ~current:true "unbounded ranges are not part of E-ACSL"
++      Error.untypable "unbounded range"
+     | _ ->
+       assert false
+   in
+@@ -201,6 +210,7 @@ let range_to_ptr_and_size ~adata ~loc kf env ptr r p =
+     | TPtr ty | TArray (ty, _) -> ty
+     | _ -> assert false
+   in
++  check_complete_pointee ty;
+   let rec deep_copy_preserving_at t =
+     match t.term_node with
+     | Tat _ -> t
+@@ -300,12 +310,13 @@ let range_to_ptr_and_size ~adata ~loc kf env ptr r p =
+    [ptr] is an expression representing [t], [sizeof] is the size of the
+    expression in bytes. [adata] and [env] as usual. *)
+ let term_to_ptr_and_size ~adata ~loc kf env t =
++  let ty = Misc.unghost_type @@ Misc.cty t.term_type in
++  check_complete_pointee (Ast_types.C.direct_pointed ty);
+   let (e, adata), env =
+     Env.with_params_and_result ~env (fun env ->
+         let e, adata, env = Translate_terms.to_exp ~adata kf env t in
+         (e, adata), env)
+   in
+-  let ty = Misc.unghost_type @@ Misc.cty t.term_type in
+   let sizeof = Smart_exp.ptr_sizeof ~loc ty in
+   let adata =
+     Assert.register
+diff --git a/plugins/e-acsl/src/code_generator/translate_predicates.ml b/plugins/e-acsl/src/code_generator/translate_predicates.ml
+index acce09e..53ebe4f 100644
+--- a/plugins/e-acsl/src/code_generator/translate_predicates.ml
++++ b/plugins/e-acsl/src/code_generator/translate_predicates.ml
+@@ -196,17 +196,15 @@ let rec predicate_content_to_exp_old ?(inplace=false) ?name ~loc ~adata ~env ~kf
+     Typing.preprocess_predicate ~logic_env rewritten;
+     to_exp ~adata ~name:"implies" kf env rewritten
+   | Piff(p1, p2) ->
+-    let rewritten = (* (p1 <==> p2) <==> (p1 ==> p2 && p2 ==> p1) *)
+-      let p1' = Terms.Id.deep_copy_predicate p1 in
+-      let p2' = Terms.Id.deep_copy_predicate p2 in
+-      Rte_analysis.preprocess_predicate ~kf p1';
+-      Rte_analysis.preprocess_predicate ~kf p2';
+-      Logic_const.pand ~loc
+-        (Logic_const.pimplies ~loc (p1, p2),
+-         Logic_const.pimplies ~loc (p2', p1'))
+-    in
+-    Typing.preprocess_predicate ~logic_env rewritten;
+-    to_exp ~adata ~name:"equiv" kf env rewritten
++    (* (p1 <==> p2) <==> (!p1 == !p2). Both operands are always evaluated, so
++       translate each of them once, as the interlang translation does. Do not
++       rewrite the predicate with copies of [p1] and [p2]: the labels
++       pre-analysis does not know the labelled terms of the copies. *)
++    let e1, adata, env = to_exp ~adata kf env p1 in
++    let e2, adata, env = to_exp ~adata kf env p2 in
++    Misc.make_binop ~loc Eq (Smart_exp.lnot ~loc e1) (Smart_exp.lnot ~loc e2),
++    adata,
++    env
+   | Pnot p ->
+     let e, adata, env = to_exp ~adata kf env p in
+     Smart_exp.lnot ~loc e, adata, env
+diff --git a/plugins/e-acsl/src/code_generator/translate_terms.ml b/plugins/e-acsl/src/code_generator/translate_terms.ml
+index 951785d..e957e8a 100644
+--- a/plugins/e-acsl/src/code_generator/translate_terms.ml
++++ b/plugins/e-acsl/src/code_generator/translate_terms.ml
+@@ -145,8 +145,11 @@ let constant_to_exp_old ~loc env t c =
+   | LStr _ | LWStr _ -> Options.not_yet_implemented "ACSL String literals"
+   | LChr c -> Cil.new_exp ~loc (Const (CChr c)), Analyses_types.C_number
+   | LReal lr ->
+-    if lr.r_lower = lr.r_upper
+-    then verified_kfloat ~loc FDouble lr.r_nearest, Analyses_types.C_number
++    if lr.r_lower = lr.r_upper then
++      if Floating_point.is_finite lr.r_nearest then
++        verified_kfloat ~loc FDouble lr.r_nearest, Analyses_types.C_number
++      else
++        Error.not_yet "non-finite floating-point constant"
+     else mk_real lr.r_literal
+   | LEnum e -> Cil.new_exp ~loc (Const (CEnum e)), Analyses_types.C_number
+ 
+diff --git a/plugins/e-acsl/src/libraries/functions.ml b/plugins/e-acsl/src/libraries/functions.ml
+index 953d896..77b3bc1 100644
+--- a/plugins/e-acsl/src/libraries/functions.ml
++++ b/plugins/e-acsl/src/libraries/functions.ml
+@@ -105,8 +105,20 @@ module Libc = struct
+       else
+         l
+     in
++    (* get a character representing an unsigned integer type smaller than
++       [int], if [k] is one. An argument of such a type is promoted to [int],
++       and each of its values is representable in both [int] and
++       [unsigned int]: the runtime accepts it for directives expecting either
++       type. *)
++    let get_small_unsigned_ikind_str = function
++      | IUChar -> Some "C" (* [unsigned char] *)
++      | IBool -> Some "C" (* [_Bool], checked as [unsigned char] *)
++      | IChar when Machine.char_is_unsigned () -> Some "C" (* [char] *)
++      | IUShort -> Some "H" (* [unsigned short] *)
++      | _ -> None
++    in
+     (* get a character representing an integer type *)
+-    let get_ikind_str = function
++    let get_ikind_str k = match k with
+       | IInt -> "d" (* [int] *)
+       | IUInt -> "D" (* [unsigned int] *)
+       | ILong -> "l" (* [long] *)
+@@ -116,7 +128,18 @@ module Libc = struct
+       | IInt128 | IUInt128 -> Error.not_yet "functions.ml: 128-bit integers"
+       (* _Bool, char and short (either signed or unsigned are promoted to
+          int) *)
+-      | IBool | IChar | ISChar | IUChar | IShort | IUShort -> "d"
++      | IBool | IChar | ISChar | IUChar | IShort | IUShort ->
++        Option.value ~default:"d" (get_small_unsigned_ikind_str k)
++    in
++    (* the default argument promotions cast an argument of an unsigned type
++       smaller than [int] to [int]: look through that cast to get its type *)
++    let get_promoted_ikind_str exp = match exp.enode with
++      | CastE (ty, e) ->
++        (match Ast_types.C.unroll_node ty,
++               Ast_types.C.unroll_node (Cil.typeOf e) with
++        | TInt IInt, TInt k -> get_small_unsigned_ikind_str k
++        | _ -> None)
++      | _ -> None
+     in
+     (* get a character representing a floating point type *)
+     let get_fkind_str = function
+@@ -128,7 +151,7 @@ module Libc = struct
+       | FLongDouble -> "E" (* [long double] *)
+     in
+     (* get a character representing a pointer type *)
+-    let get_pkind_str a ty = match ty.tnode with
++    let rec get_pkind_str a ty = match ty.tnode with
+       | TInt IChar | TInt ISChar -> "s" (* [char*] *)
+       | TInt IUChar -> "S" (* [unsigned char*] *)
+       | TInt IShort -> "q" (* [short*] *)
+@@ -139,6 +162,7 @@ module Libc = struct
+       | TInt IULong -> "Z" (* [unsigned long int*] *)
+       | TInt ILongLong -> "w" (* [long int*] *)
+       | TInt IULongLong -> "W" (* [unsigned long int*] *)
++      | TEnum { ekind } -> get_pkind_str a (Cil_const.mk_tint ekind)
+       | TVoid -> "p" (* [void*] *)
+       | _ ->
+         Options.fatal "unexpected argument type in printf: type %a of arg %a@."
+@@ -149,10 +173,16 @@ module Libc = struct
+     let param_str =
+       List.fold_right
+         (fun exp acc -> match Cil.(Ast_types.C.unroll_node (typeOf exp)) with
+-           | TInt k -> get_ikind_str k ^ acc
++           | TInt k ->
++             let str =
++               Option.value ~default:(get_ikind_str k)
++                 (get_promoted_ikind_str exp)
++             in
++             str ^ acc
+            | TFloat k -> get_fkind_str k ^ acc
+            | TPtr ty -> get_pkind_str exp (Ast_types.C.unroll ty) ^ acc
+-           | TVoid | TArray _ | TFun _ | TNamed _ | TComp _ | TEnum _
++           | TEnum { ekind } -> get_ikind_str ekind ^ acc
++           | TVoid | TArray _ | TFun _ | TNamed _ | TComp _
+            | TBuiltin_va_list -> assert false)
+         exps
+         ""
+diff --git a/src/kernel/services/ast_transformations/demote_string_literal.ml b/src/kernel/services/ast_transformations/demote_string_literal.ml
+index 6c8f999..cfc0a3e 100644
+--- a/src/kernel/services/ast_transformations/demote_string_literal.ml
++++ b/src/kernel/services/ast_transformations/demote_string_literal.ml
+@@ -55,24 +55,34 @@ let mk_array_init loc dest src =
+   let l = Seq.map2 (init_idx loc) idx elts in
+   CompoundInit (dest.vtype,List.of_seq l)
+ 
+-class demote vi =
++class demote vis =
+   object
+     inherit Visitor.frama_c_inplace
+ 
++    val mutable changed = false
++    method changed = changed
++
+     method! vinst i =
+       match i with
+       | Local_init(
+           dest,AssignInit(SingleInit { enode = Lval(Var src,NoOffset) }),loc)
+-        when Cil_datatype.Varinfo.equal vi src ->
++        when Cil_datatype.Varinfo.Set.mem src vis ->
+         let new_init = mk_array_init loc dest src in
+-        Ast.mark_as_changed();
++        changed <- true;
+         Cil.ChangeTo [Local_init(dest,AssignInit new_init,loc)]
+       | _ -> Cil.SkipChildren
+   end
+ 
+-let demote vi =
+-  if Ast_info.is_string_literal vi then begin
+-    let vis = new demote vi in
+-    Visitor.visitFramacFileSameGlobals vis (Ast.get());
+-    vi.vattr <- Ast_attributes.(drop fc_literal vi.vattr)
++let demote_list vis =
++  let vis = List.filter Ast_info.is_string_literal vis in
++  if vis <> [] then begin
++    let vis' = new demote (Cil_datatype.Varinfo.Set.of_list vis) in
++    Visitor.visitFramacFileSameGlobals
++      (vis' :> Visitor.frama_c_visitor) (Ast.get());
++    if vis'#changed then Ast.mark_as_changed ();
++    List.iter
++      (fun vi -> vi.vattr <- Ast_attributes.(drop fc_literal vi.vattr))
++      vis
+   end
++
++let demote vi = demote_list [vi]
+diff --git a/src/kernel/services/ast_transformations/demote_string_literal.mli b/src/kernel/services/ast_transformations/demote_string_literal.mli
+index b0bb701..16c955d 100644
+--- a/src/kernel/services/ast_transformations/demote_string_literal.mli
++++ b/src/kernel/services/ast_transformations/demote_string_literal.mli
+@@ -16,3 +16,11 @@
+    @since 32.0-Germanium
+ *)
+ val demote : Cil_types.varinfo -> unit
++
++(**
++   same as {!demote} on each variable of the list, in a single traversal of
++   the AST.
++
++   @since Frama-C+dev
++*)
++val demote_list : Cil_types.varinfo list -> unit

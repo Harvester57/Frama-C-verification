@@ -83,7 +83,7 @@
     },
     "api_alias_inst_summary": {
      "calls": {
-      "analysis_default": 7706
+      "analysis_default": 7726
      },
      "class": "A1",
      "reason": "default",

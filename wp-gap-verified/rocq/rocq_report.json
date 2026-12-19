@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 23.641,
+  "build_time_seconds": 41.081,
   "wp_gap_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 2,
@@ -31,14 +31,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/wp_gap_core_rocq.ml": "a6d65e29623aca49d5c8d8a2666c1c1e5739de37d3adf580574f396e42f50bf3",
-    "extracted/wp_gap_core_rocq.mli": "8b0425919ec143a2a0c4c22de6b5338e250110ec60ac9e4483a299f1ec9cdae3"
+    "extracted/wp_gap_core_rocq.ml": "74c3dc4ee44c2ea721e45587087bcc3499fcfe0321fd711a257e1a372fb839b8",
+    "extracted/wp_gap_core_rocq.mli": "c37be342ea108047eba1e8617566a3565a111cbf1a1174b0a3fe1236a45eff2d"
   },
-  "exported_operations_count": 48,
-  "verified_operations_count": 33,
-  "upstream_operations_count": 15,
-  "assumptions_checked": 173,
-  "closed_under_global_context_count": 160,
+  "exported_operations_count": 62,
+  "verified_operations_count": 44,
+  "upstream_operations_count": 18,
+  "assumptions_checked": 207,
+  "closed_under_global_context_count": 194,
   "stdlib_reals_only_count": 13,
   "stdlib_reals_and_compcert_count": 0,
   "allowed_stdlib_reals_axioms": [
@@ -63,6 +63,7 @@
     "WgTacticalsB.v": "closed",
     "WgMemFrontier.v": "closed",
     "WgCfgFrontier.v": "closed",
+    "WgWpSoundness.v": "closed",
     "NegativeWitnesses.v": "closed",
     "WpGapApi.v": "closed",
     "WpGapCompCertBridge.v": "reals_compcert"
@@ -118,13 +119,18 @@
       "reals": 0,
       "reals_compcert": 0
     },
+    "WgWpSoundness.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
     "NegativeWitnesses.v": {
-      "closed": 31,
+      "closed": 45,
       "reals": 0,
       "reals_compcert": 0
     },
     "WpGapApi.v": {
-      "closed": 6,
+      "closed": 15,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -243,6 +249,17 @@
     "WgCfgFrontier.is_pred_const_fixed_sound",
     "WgCfgFrontier.compute_reachable_fixed_complete",
     "WgCfgFrontier.ctor_cfg_init_hyps_sound",
+    "WgWpSoundness.round_q_to_ieee_exact_spec",
+    "WgWpSoundness.f64_bits_is_finite_spec",
+    "WgWpSoundness.q_is_finite_spec",
+    "WgWpSoundness.probe_frame_preservation",
+    "WgWpSoundness.probe_vc_vars_fixed_spec",
+    "WgWpSoundness.void_fun_object_kind_spec",
+    "WgWpSoundness.q_truncate_fixed_spec",
+    "WgWpSoundness.range_comb_add_fixed_iff",
+    "WgWpSoundness.range_comb_sub_fixed_iff",
+    "WgWpSoundness.pred_protected_nopol_exact",
+    "WgWpSoundness.call_pred_in_ctx_sound",
     "NegativeWitnesses.fixed_caveat_nullable_missing_sep_satisfies_spec",
     "NegativeWitnesses.refute_buggy_caveat_nullable_missing_sep",
     "NegativeWitnesses.fixed_wp_subset_union_satisfies_spec",
@@ -274,12 +291,35 @@
     "NegativeWitnesses.refute_buggy_wpreached_por_const",
     "NegativeWitnesses.fixed_region_add_field_range_strict_satisfies_spec",
     "NegativeWitnesses.refute_buggy_region_add_field_range_strict",
+    "NegativeWitnesses.fixed_cfloat_double_rounding_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cfloat_double_rounding",
+    "NegativeWitnesses.fixed_non_finite_const_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_non_finite_const",
+    "NegativeWitnesses.fixed_probe_drops_frame_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_probe_drops_frame",
+    "NegativeWitnesses.fixed_void_object_size_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_void_object_size",
+    "NegativeWitnesses.fixed_floor_ceil_truncate_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_floor_ceil_truncate",
+    "NegativeWitnesses.fixed_empty_range_add_sub_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_empty_range_add_sub",
+    "NegativeWitnesses.fixed_dangling_in_predicate_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_dangling_in_predicate",
     "WpGapApi.api_encode_decode_uint_spec",
     "WpGapApi.api_ptr_comparable_sound",
     "WpGapApi.api_bitrange_land_leq_cond_sound",
     "WpGapApi.api_bitwised_eq_sound",
     "WpGapApi.api_heap_malloc_free_roundtrip_sound",
     "WpGapApi.api_region_merge_size_divides",
+    "WpGapApi.api_q_to_float32_spec",
+    "WpGapApi.api_q_to_float64_spec",
+    "WpGapApi.api_f64_bits_is_finite_spec",
+    "WpGapApi.api_q_is_finite_spec",
+    "WpGapApi.api_probe_vc_vars_spec",
+    "WpGapApi.api_void_fun_object_kind_spec",
+    "WpGapApi.api_q_truncate_spec",
+    "WpGapApi.api_range_comb_action_spec",
+    "WpGapApi.api_pred_def_polarity_spec",
     "WpGapCompCertBridge.bridge_to_uint32_compcert",
     "WpGapCompCertBridge.bridge_to_uint64_compcert",
     "WpGapCompCertBridge.bridge_to_sint32_compcert",
@@ -312,9 +352,9 @@
     "WpGapCompCertBridge.bridge_free_compcert_free"
   ],
   "stdlib_reals_and_compcert_theorems": [],
-  "theorem_count": 173,
-  "lemma_count": 167,
-  "total_proved_statements": 340,
+  "theorem_count": 207,
+  "lemma_count": 176,
+  "total_proved_statements": 383,
   "theorems_by_file": {
     "WgWhy3Math.v": 12,
     "WgWhy3MemBytes.v": 17,
@@ -326,8 +366,9 @@
     "WgTacticalsB.v": 12,
     "WgMemFrontier.v": 16,
     "WgCfgFrontier.v": 6,
-    "NegativeWitnesses.v": 31,
-    "WpGapApi.v": 6,
+    "WgWpSoundness.v": 11,
+    "NegativeWitnesses.v": 45,
+    "WpGapApi.v": 15,
     "WpGapCompCertBridge.v": 18,
     "Extract.v": 0
   },
@@ -342,12 +383,13 @@
     "WgTacticalsB.v": 39,
     "WgMemFrontier.v": 4,
     "WgCfgFrontier.v": 9,
+    "WgWpSoundness.v": 9,
     "NegativeWitnesses.v": 0,
     "WpGapApi.v": 9,
     "WpGapCompCertBridge.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 9754,
+  "rocq_loc_total": 11097,
   "rocq_loc_by_file": {
     "WgWhy3Math.v": 281,
     "WgWhy3MemBytes.v": 890,
@@ -359,15 +401,16 @@
     "WgTacticalsB.v": 1199,
     "WgMemFrontier.v": 712,
     "WgCfgFrontier.v": 575,
-    "NegativeWitnesses.v": 395,
-    "WpGapApi.v": 668,
+    "WgWpSoundness.v": 1054,
+    "NegativeWitnesses.v": 542,
+    "WpGapApi.v": 761,
     "WpGapCompCertBridge.v": 304,
-    "Extract.v": 387
+    "Extract.v": 436
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/wp_gap_core_rocq.ml": 2023,
-    "extracted/wp_gap_core_rocq.mli": 565
+    "extracted/wp_gap_core_rocq.ml": 2411,
+    "extracted/wp_gap_core_rocq.mli": 670
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -375,13 +418,20 @@
     "precond": "documented precondition (guard of the source), total answer of the model",
     "cand": "rejected candidate"
   },
-  "negative_witness_count": 15,
+  "negative_witness_count": 22,
   "negative_witness_ids_by_class": {
     "bug": [
       "bug_caveat_nullable_missing_sep",
+      "bug_cfloat_double_rounding",
+      "bug_dangling_in_predicate",
       "bug_driver_boolean_kind",
+      "bug_empty_range_add_sub",
+      "bug_floor_ceil_truncate",
+      "bug_non_finite_const",
+      "bug_probe_drops_frame",
       "bug_refusage_param_byaddr",
       "bug_tac_bitrange_land_any",
+      "bug_void_object_size",
       "bug_why3import_recursive_ddata",
       "bug_wp_from_nothing_typed",
       "bug_wp_pointer_comparable",
@@ -624,6 +674,111 @@
       ],
       "fixed_theorems": [
         "fixed_region_add_field_range_strict_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cfloat_double_rounding",
+      "stem": "cfloat_double_rounding",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/Cfloat.ml:131",
+      "diff_report_id": "dropin_wp_67_double_rounding",
+      "live_status": "confirmed_live_dropin",
+      "refutations": [
+        "refute_buggy_cfloat_double_rounding"
+      ],
+      "fixed_theorems": [
+        "fixed_cfloat_double_rounding_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_non_finite_const",
+      "stem": "non_finite_const",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/Cfloat.ml:127-162",
+      "diff_report_id": "dropin_wp_68_non_finite",
+      "live_status": "confirmed_live_dropin",
+      "refutations": [
+        "refute_buggy_non_finite_const"
+      ],
+      "fixed_theorems": [
+        "fixed_non_finite_const_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_probe_drops_frame",
+      "stem": "probe_drops_frame",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/cfgWP.ml:291",
+      "diff_report_id": "dropin_wp_19_probe_frame",
+      "live_status": "confirmed_live_dropin",
+      "refutations": [
+        "refute_buggy_probe_drops_frame"
+      ],
+      "fixed_theorems": [
+        "fixed_probe_drops_frame_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_void_object_size",
+      "stem": "void_object_size",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/ctypes.ml:318,plugins/wp/src/MemBytes.ml:638,plugins/wp/src/MemTyped.ml:556,plugins/wp/src/MemVar.ml:484",
+      "diff_report_id": "dropin_wp_64_void_size",
+      "live_status": "confirmed_live_dropin",
+      "refutations": [
+        "refute_buggy_void_object_size"
+      ],
+      "fixed_theorems": [
+        "fixed_void_object_size_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_floor_ceil_truncate",
+      "stem": "floor_ceil_truncate",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/Cmath.ml:51",
+      "diff_report_id": "dropin_wp_65_floor_ceil_truncate",
+      "live_status": "confirmed_live_dropin",
+      "refutations": [
+        "refute_buggy_floor_ceil_truncate"
+      ],
+      "fixed_theorems": [
+        "fixed_floor_ceil_truncate_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_empty_range_add_sub",
+      "stem": "empty_range_add_sub",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/Vset.ml:363,377,plugins/wp/src/Cvalues.ml:808",
+      "diff_report_id": "dropin_wp_66_empty_range",
+      "live_status": "confirmed_live_dropin",
+      "refutations": [
+        "refute_buggy_empty_range_add_sub"
+      ],
+      "fixed_theorems": [
+        "fixed_empty_range_add_sub_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_dangling_in_predicate",
+      "stem": "dangling_in_predicate",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/LogicCompiler.ml:660,695,730",
+      "diff_report_id": "dropin_wp_95_dangling_pred",
+      "live_status": "confirmed_live_dropin",
+      "refutations": [
+        "refute_buggy_dangling_in_predicate"
+      ],
+      "fixed_theorems": [
+        "fixed_dangling_in_predicate_satisfies_spec"
       ],
       "companions": []
     }

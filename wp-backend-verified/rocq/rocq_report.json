@@ -11,9 +11,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 29.926,
+  "build_time_seconds": 16.789,
   "wp_backend_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -31,14 +31,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/wp_backend_core_rocq.ml": "7f3dc869f1f8139525e9d0f773f53da87b0cb870f19be264312f1f8f9430e630",
+    "extracted/wp_backend_core_rocq.ml": "877ffed84997721ce3deecdb3ce9da94fb326d476b8bc29de9b033e8571bedf8",
     "extracted/wp_backend_core_rocq.mli": "ed41ddeeedbd97106d7c64451339c33b364928ab28b3fdf183c44df2582d13b8"
   },
   "exported_operations_count": 47,
   "verified_operations_count": 32,
   "upstream_operations_count": 15,
-  "assumptions_checked": 281,
-  "closed_under_global_context_count": 275,
+  "assumptions_checked": 282,
+  "closed_under_global_context_count": 276,
   "stdlib_reals_only_count": 3,
   "stdlib_reals_and_compcert_count": 3,
   "allowed_stdlib_reals_axioms": [
@@ -81,7 +81,7 @@
       "reals_compcert": 0
     },
     "WbWhy3Export.v": {
-      "closed": 45,
+      "closed": 46,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -235,6 +235,7 @@
     "WbWhy3Export.hex_lit_value",
     "WbWhy3Export.parse_upstream_hex_lit",
     "WbWhy3Export.parse_fixed_hex_lit",
+    "WbWhy3Export.parse_fixed_f32_f64_suffixes",
     "WbProofStatus.status_fixed_sound",
     "WbProofStatus.status_fixed_complete",
     "WbProofStatus.status_fixed_single",
@@ -403,14 +404,14 @@
     "WpBackendCompCertBridge.bridge_goto_spin_forever",
     "WpBackendCompCertBridge.bridge_loop_execinf"
   ],
-  "theorem_count": 138,
+  "theorem_count": 139,
   "lemma_count": 143,
-  "total_proved_statements": 281,
+  "total_proved_statements": 282,
   "theorems_by_file": {
     "WbSequent.v": 1,
     "WbTactics.v": 15,
     "WbTacticsInt.v": 7,
-    "WbWhy3Export.v": 15,
+    "WbWhy3Export.v": 16,
     "WbProofStatus.v": 10,
     "WbCfg.v": 8,
     "WbPipeline.v": 9,
@@ -432,23 +433,23 @@
     "WpBackendCompCertBridge.v": 2,
     "Extract.v": 0
   },
-  "rocq_loc_total": 5658,
+  "rocq_loc_total": 5674,
   "rocq_loc_by_file": {
     "WbSequent.v": 721,
     "WbTactics.v": 423,
     "WbTacticsInt.v": 379,
-    "WbWhy3Export.v": 1085,
+    "WbWhy3Export.v": 1100,
     "WbProofStatus.v": 787,
     "WbCfg.v": 451,
     "WbPipeline.v": 248,
     "NegativeWitnesses.v": 372,
     "WpBackendApi.v": 445,
     "WpBackendCompCertBridge.v": 246,
-    "Extract.v": 501
+    "Extract.v": 502
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/wp_backend_core_rocq.ml": 5760,
+    "extracted/wp_backend_core_rocq.ml": 5920,
     "extracted/wp_backend_core_rocq.mli": 766
   },
   "negative_witness_classes": {

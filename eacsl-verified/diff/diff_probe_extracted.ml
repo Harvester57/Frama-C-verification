@@ -51,7 +51,9 @@ let all_ops = [
   "api_shadow_access_ok_upstream"; "api_f64_to_q"; "api_f32_to_q"; "api_f64_eq_real"; "api_f64_lt_real";
   "api_f64_is_finite"; "api_f64_is_nan"; "api_q_trunc"; "api_print_g12"; "api_emit_literal";
   "api_emit_literal_upstream"; "api_c_feq"; "api_rac_exists_conj"; "api_rac_exists_conj_upstream";
-  "api_rac_exists_ast"; "api_rac_exists_ast_upstream" ]
+  "api_rac_exists_ast"; "api_rac_exists_ast_upstream";
+  "api_parse_real_constant"; "api_parse_real_constant_upstream";
+  "api_q_to_f64"; "api_q_to_f32"; "api_q_to_f32_double_round_upstream"; "api_q_cast_decision" ]
 
 let eval_binop op a b = use "api_eval_binop"; api_eval_binop op a b
 let eval_pred v p m x = use "api_eval_pred"; api_eval_pred v p [] m x
@@ -408,6 +410,19 @@ let () =
 let () =
   use "api_cint_min"; use "api_cint_max"; use "api_in_cint"; use "api_wrap"; use "api_type_of_itv";
   use "api_freeable"; use "api_temporal_reuse"; use "api_q_trunc"; use "api_c_div_overflow";
+  use "api_parse_real_constant"; use "api_parse_real_constant_upstream";
+  use "api_q_to_f64"; use "api_q_to_f32"; use "api_q_to_f32_double_round_upstream"; use "api_q_cast_decision";
+  let bytes_of s = List.init (String.length s) (fun i -> z (Char.code s.[i])) in
+  check "parse 0.1" (let (st, (n, d)) = api_parse_real_constant (bytes_of "0.1") in zeq st (z 0) && zeq n (z 1) && zeq d (z 10));
+  check "parse 1e-5" (let (st, (n, d)) = api_parse_real_constant (bytes_of "1e-5") in zeq st (z 0) && zeq n (z 1) && zeq d (z 100000));
+  check "parse hex" (let (st, (n, d)) = api_parse_real_constant (bytes_of "0x1.8p-1") in zeq st (z 0) && zeq n (z 3) && zeq d (z 4));
+  check "parse 0.1L" (let (st, _) = api_parse_real_constant (bytes_of "0.1L") in zeq st (z 1));
+  check "parse upstream 0.1L" (api_parse_real_constant_upstream (bytes_of "0.1L") <> None);
+  check "q_to_f64 0.5" (zeq (api_q_to_f64 (z 1) (z 2)) (zs "4602678819172646912"));
+  check "q_to_f32 double round"
+    (let wn = BigZ.sub (BigZ.mul (zs "16777219") (zs "1073741824")) (z 1) and wd = zs "1073741824" in
+     not (zeq (api_q_to_f32 wn wd) (api_q_to_f32_double_round_upstream wn wd)));
+  check "q_cast_decision" (zeq (api_q_cast_decision true (z 24)) (z 0) && zeq (api_q_cast_decision true (z 53)) (z 1));
   for _ = 1 to 500 do
     let v = rnd_val () in
     let fits = api_in_cint (z 32) true v in

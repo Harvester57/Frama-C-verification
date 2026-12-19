@@ -92,7 +92,14 @@ CITED_THEOREMS = {
         "pxor_sound",
     ],
     "AcslFold.v": ["fold_sound", "fold_div_mod_zero_none"],
-    "AcslCoerce.v": ["numeric_coerce_preserves", "suffixed_literal_exact"],
+    "AcslCoerce.v": [
+        "numeric_coerce_preserves",
+        "suffixed_literal_exact",
+        "is_exact_float_spec",
+        "truncate_int_width_in_range",
+        "type_acsl_wchar_in_range",
+        "check_acsl_narrow_char_codes_sound",
+    ],
     "AcslSpec.v": ["merge_complete"],
     "AcslInductive.v": ["check_def_monotone", "check_def_has_lfp", "lfp_fixpoint", "lfp_least"],
     "AcslTyping.v": ["implicit_ok_preserves", "type_ptr_sub_compatible", "cast_bool_is_ne_zero"],
@@ -110,6 +117,10 @@ CITED_THEOREMS = {
         "api_type_ptr_sub_spec",
         "api_implicit_int_spec",
         "api_wrap_spec",
+        "api_is_exact_float_spec",
+        "api_truncate_int_width_spec",
+        "api_type_acsl_wchar_spec",
+        "api_check_acsl_narrow_char_codes_spec",
     ],
     "AcslCompCertBridge.v": [
         "bridge_cast_bool_two",
@@ -272,9 +283,9 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     )
     mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli_bytes.decode("utf-8"), re.M)
     assert set(api_defs) == set(mli_vals)
-    assert len(mli_vals) == len(set(mli_vals)) == 47
+    assert len(mli_vals) == len(set(mli_vals)) == 57
     upstream = [op for op in mli_vals if op.endswith("_upstream")]
-    assert len(upstream) == 8
+    assert len(upstream) == 13
     harness = (DIFF_DIR / "diff_probe_extracted.ml").read_text(encoding="utf-8")
     for op in mli_vals:
         assert f"let {op} " in harness and f'mk "{op}"' in harness, f"{op} not recorded by the Part E harness"
@@ -308,19 +319,19 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 109
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 127
     assert total_lems == rep["lemma_count"] == 53
-    assert rep["total_proved_statements"] == 162
+    assert rep["total_proved_statements"] == 180
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 103
+    assert rep["closed_under_global_context_count"] == 121
     assert rep["stdlib_reals_only_count"] == 6
     assert rep["stdlib_reals_and_compcert_count"] == 0
     for t in rep["stdlib_reals_only_theorems"]:
         assert t.split(".")[0] in ("AcslCoerce", "AcslSame", "NegativeWitnesses", "AcslCompCertBridge"), t
 
-    assert rep["exported_operations_count"] == 47
-    assert rep["verified_operations_count"] == 39
-    assert rep["upstream_operations_count"] == 8
+    assert rep["exported_operations_count"] == 57
+    assert rep["verified_operations_count"] == 44
+    assert rep["upstream_operations_count"] == 13
 
     assert rep["extracted_sha256"]["extracted/acsl_typing_core_rocq.ml"] == _sha256(EXTRACTED_ML)
     assert rep["extracted_sha256"]["extracted/acsl_typing_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
@@ -421,8 +432,8 @@ def test_diff_report_five_parts_passed() -> None:
     assert e["failures"] == [] and e["oracle_disagreements"] == 0 and e["oracle_lines"] == oracle_lines
     assert e["mutants_caught"] == e["mutants_total"] == len(e["mutants"]) >= 7
     assert all(e["mutants"].values())
-    assert e["exported_ops_covered"] == e["exported_ops_total"] == 47 and e["uncovered_ops"] == []
-    assert diff["exported_ops_covered"] == diff["exported_ops_total"] == 47
+    assert e["exported_ops_covered"] == e["exported_ops_total"] == 57 and e["uncovered_ops"] == []
+    assert diff["exported_ops_covered"] == diff["exported_ops_total"] == 57
     for name, st in e["sweeps"].items():
         assert st["checks"] > 0, name
         if not name.endswith("_upstream"):

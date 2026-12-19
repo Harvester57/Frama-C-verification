@@ -726,12 +726,13 @@ Definition suffix_ok (rest : list ascii) : bool :=
   | _ => is_suffix (last rest " ")
   end.
 
-(* Strict single-character floating-constant suffix (C99 f/F/l/L plus
-   WP's d/D spelling), rejecting all trailing garbage. *)
+(* Strict floating-constant suffix (C99 f/F/l/L, WP's d/D, and
+   C23/Frama-C f32/F32/f64/F64), rejecting all trailing garbage. *)
 Definition float_suffix_ok (rest : list ascii) : bool :=
   match rest with
   | [] => true
   | [c] => is_suffix c
+  | ["f"; "3"; "2"] | ["F"; "3"; "2"] | ["f"; "6"; "4"] | ["F"; "6"; "4"] => true
   | _ => false
   end.
 
@@ -954,19 +955,22 @@ Proof.
   exact (sign_of_digit c (ed ++ rest) (proj1 Hd)).
 Qed.
 
-Definition hex_sfx : list (list ascii) := [[]; ["f"]; ["F"]; ["l"]; ["L"]; ["d"]; ["D"]].
+Definition hex_sfx : list (list ascii) :=
+  [[]; ["f"]; ["F"]; ["l"]; ["L"]; ["d"]; ["D"];
+   ["f"; "3"; "2"]; ["F"; "3"; "2"]; ["f"; "6"; "4"]; ["F"; "6"; "4"]].
 
 Lemma hex_sfx_ok : forall sfx, In sfx hex_sfx -> float_suffix_ok sfx = true.
 Proof.
   intros sfx H.
-  destruct H as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]; reflexivity.
+  destruct H as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]]]]]; reflexivity.
 Qed.
 
 Lemma hex_sfx_not_dec : forall sfx,
   In sfx hex_sfx -> match sfx with [] => True | c :: _ => is_dec c = false end.
 Proof.
   intros sfx H.
-  destruct H as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]; simpl; try exact I; reflexivity.
+  destruct H as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]]]]];
+    simpl; try exact I; reflexivity.
 Qed.
 
 (* Covers both non-empty integer part (0x1.8p1) and empty integer part (0x.8p1). *)
@@ -1081,5 +1085,16 @@ Proof. vm_compute. reflexivity. Qed.
 
 Theorem parse_fixed_hex_lit : exists q, parse_fixed hex_lit = Some q /\ (q == 3)%Q.
 Proof. exists (24 # 8)%Q. split; [vm_compute; reflexivity|vm_compute; reflexivity]. Qed.
+
+(* C23/Frama-C f32/F32/f64/F64 suffixes are accepted while malformed
+   multi-character suffixes are rejected. *)
+Theorem parse_fixed_f32_f64_suffixes :
+  parse_fixed (list_ascii_of_string "0x1.8p1f32"%string) = Some (24 # 8)%Q /\
+  parse_fixed (list_ascii_of_string "0x1.8p1F32"%string) = Some (24 # 8)%Q /\
+  parse_fixed (list_ascii_of_string "1.5f64"%string) = Some (15 # 10)%Q /\
+  parse_fixed (list_ascii_of_string "1.5F64"%string) = Some (15 # 10)%Q /\
+  parse_fixed (list_ascii_of_string "1.5f33"%string) = None /\
+  parse_fixed (list_ascii_of_string "1.5f32x"%string) = None.
+Proof. repeat split; vm_compute; reflexivity. Qed.
 
 Close Scope char_scope.

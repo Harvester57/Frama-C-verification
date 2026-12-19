@@ -230,6 +230,20 @@ let api_posix_pselect_const_pre a1 a2 a3 a4 = mk "api_posix_pselect_const_pre"; 
 let api_posix_pselect_const_pre_upstream a1 a2 a3 a4 = mk "api_posix_pselect_const_pre_upstream"; M.api_posix_pselect_const_pre_upstream a1 a2 a3 a4
 let api_posix_setrlimit_assigns a1 = mk "api_posix_setrlimit_assigns"; M.api_posix_setrlimit_assigns a1
 let api_posix_setrlimit_assigns_upstream a1 a2 = mk "api_posix_setrlimit_assigns_upstream"; M.api_posix_setrlimit_assigns_upstream a1 a2
+let api_libc_strlcat_post a1 a2 a3 a4 a5 = mk "api_libc_strlcat_post"; M.api_libc_strlcat_post a1 a2 a3 a4 a5
+let api_libc_strlcat_post_upstream a1 a2 a3 a4 a5 = mk "api_libc_strlcat_post_upstream"; M.api_libc_strlcat_post_upstream a1 a2 a3 a4 a5
+let get_api_libc_pclose_assigns () = mk "api_libc_pclose_assigns"; M.api_libc_pclose_assigns
+let get_api_libc_pclose_assigns_upstream () = mk "api_libc_pclose_assigns_upstream"; M.api_libc_pclose_assigns_upstream
+let api_libc_realpath_disjoint_ok a1 a2 a3 = mk "api_libc_realpath_disjoint_ok"; M.api_libc_realpath_disjoint_ok a1 a2 a3
+let api_libc_realpath_disjoint_ok_upstream a1 a2 a3 = mk "api_libc_realpath_disjoint_ok_upstream"; M.api_libc_realpath_disjoint_ok_upstream a1 a2 a3
+let api_libc_freopen_post a1 a2 = mk "api_libc_freopen_post"; M.api_libc_freopen_post a1 a2
+let api_libc_freopen_post_upstream a1 a2 = mk "api_libc_freopen_post_upstream"; M.api_libc_freopen_post_upstream a1 a2
+let api_libc_iconv_assigns a1 = mk "api_libc_iconv_assigns"; M.api_libc_iconv_assigns a1
+let api_libc_iconv_assigns_upstream a1 = mk "api_libc_iconv_assigns_upstream"; M.api_libc_iconv_assigns_upstream a1
+let api_libc_format_length_reads a1 a2 = mk "api_libc_format_length_reads"; M.api_libc_format_length_reads a1 a2
+let api_libc_format_length_reads_upstream a1 a2 = mk "api_libc_format_length_reads_upstream"; M.api_libc_format_length_reads_upstream a1 a2
+let api_libc_wformat_length_reads a1 a2 = mk "api_libc_wformat_length_reads"; M.api_libc_wformat_length_reads a1 a2
+let api_libc_wformat_length_reads_upstream a1 a2 = mk "api_libc_wformat_length_reads_upstream"; M.api_libc_wformat_length_reads_upstream a1 a2
 
 (* ------------------------------------------------------------------ *)
 (* Helpers                                                             *)
@@ -1700,9 +1714,26 @@ let () =
   let kinds = Hashtbl.fold (fun k v acc -> Printf.sprintf "%s:%d" (js k) v :: acc) oracle_by_kind [] in
   if bad_or > 0 then fail (Printf.sprintf "oracle replay: %d / %d lines disagree" bad_or n_or);
   Printf.printf "[diff-E] oracle replay: %d lines, %d disagreements\n" n_or bad_or;
-  (* 2. All 38 defect witnesses *)
+  (* 2. All 38 defect witnesses + Wave 1D libc soundness checks *)
   let wit = witnesses () in
   List.iter (fun (id, ok) -> if not ok then fail (id ^ ": model witness check failed")) wit;
+  let v18_ok =
+    api_libc_strlcat_post (z 2) (z 2) (z 16) (z 4) (z 4)
+    && not (api_libc_strlcat_post_upstream (z 2) (z 2) (z 16) (z 4) (z 4))
+    && api_zone_mem (z 30) (z 0) (get_api_libc_pclose_assigns ())
+    && not (api_zone_mem (z 30) (z 0) (get_api_libc_pclose_assigns_upstream ()))
+    && api_libc_realpath_disjoint_ok true true true
+    && not (api_libc_realpath_disjoint_ok_upstream true true true)
+    && api_libc_freopen_post (z 31) (z 31)
+    && not (api_libc_freopen_post_upstream (z 31) (z 31))
+    && api_zone_mem (z 34) (z 5) (api_libc_iconv_assigns (z 8))
+    && not (api_zone_mem (z 34) (z 5) (api_libc_iconv_assigns_upstream (z 8)))
+    && api_zone_mem (z 39) (z 0) (api_libc_format_length_reads (z 39) (z 2))
+    && not (api_zone_mem (z 39) (z 0) (api_libc_format_length_reads_upstream (z 39) (z 2)))
+    && api_zone_mem (z 40) (z 0) (api_libc_wformat_length_reads (z 40) (z 7))
+    && not (api_zone_mem (z 40) (z 0) (api_libc_wformat_length_reads_upstream (z 40) (z 7)))
+  in
+  if not v18_ok then fail "v18 libc soundness model check failed";
   let wit_ok = List.length (List.filter snd wit) in
   Printf.printf "[diff-E] defect witnesses: %d/%d passed\n" wit_ok (List.length wit);
   (* 3. Seeded property sweeps *)
@@ -1744,7 +1775,7 @@ let () =
     model_d
     (String.concat "," (List.map js (List.rev !fails)));
   close_out oc;
-  Printf.printf "[diff-E] %d sweep checks (%d verified), %d/%d mutants caught, %d/203 operations called, %d failures\n"
+  Printf.printf "[diff-E] %d sweep checks (%d verified), %d/%d mutants caught, %d/217 operations called, %d failures\n"
     total_checks verified_checks (List.length (List.filter snd muts)) (List.length muts) (List.length ops) (List.length !fails);
   if !fails <> [] then (
     List.iter (fun f -> Printf.printf "[diff-E] FAIL %s\n" f) (List.rev !fails);

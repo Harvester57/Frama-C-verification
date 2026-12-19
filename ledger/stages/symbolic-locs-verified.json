@@ -72,7 +72,7 @@
     },
     "api_enter_scope_hc": {
      "calls": {
-      "analysis_verified_domain": 963
+      "analysis_verified_domain": 988
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -286,7 +286,7 @@
     },
     "sym_expr_hash": {
      "calls": {
-      "analysis_verified_domain": 4728
+      "analysis_verified_domain": 4727
      },
      "class": "A2",
      "reason": "opt_in_callers",

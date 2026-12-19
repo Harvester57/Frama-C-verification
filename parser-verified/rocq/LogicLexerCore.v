@@ -230,6 +230,111 @@ Proof.
     destruct (Z.leb _ 255); discriminate.
 Qed.
 
+(* ------------------------------------------------------------------ *)
+(* 2b. Arbitrary-bound ACSL hex/octal codes & wchar truncation (#59).  *)
+(* ------------------------------------------------------------------ *)
+
+Definition lex_acsl_hex_code (digits : bstring) (max_val : Z) : res Z :=
+  match digits with
+  | [] => Err ErrInvalidEscape
+  | _ :: _ =>
+    match parse_hex_digits_go 0 digits with
+    | None => Err ErrInvalidEscape
+    | Some v =>
+      if Z.leb v max_val then Ok v else Err ErrHexOverflow
+    end
+  end.
+
+Definition lex_acsl_oct_code (digits : bstring) (max_val : Z) : res Z :=
+  match digits with
+  | [_] | [_; _] | [_; _; _] =>
+    match parse_oct_digits_go 0 digits with
+    | None => Err ErrInvalidEscape
+    | Some v =>
+      if Z.leb v max_val then Ok v else Err ErrOctalOverflow
+    end
+  | _ => Err ErrInvalidEscape
+  end.
+
+Definition acsl_char_code_in_range (is_wide : bool) (v : Z) : bool :=
+  if is_wide then (0 <=? v) && (v <=? 9223372036854775807)
+  else (0 <=? v) && (v <=? 255).
+
+Definition acsl_wchar_trunc_value (signed : bool) (bits : Z) (cs : list Z) : Z :=
+  if Z.ltb 0 bits then
+    let m := 2 ^ bits in
+    let raw := acsl_char_list_value_go m 0 cs in
+    let r := raw mod m in
+    if signed then
+      if r <=? (2 ^ (bits - 1) - 1) then r else r - m
+    else r
+  else 0.
+
+Theorem lex_acsl_hex_code_bounds : forall digits max_val v,
+  lex_acsl_hex_code digits max_val = Ok v ->
+  0 <= v <= max_val.
+Proof.
+  intros digits max_val v H. unfold lex_acsl_hex_code in H.
+  destruct digits as [| d tl]; [discriminate |].
+  destruct (parse_hex_digits_go 0 (d :: tl)) as [val |] eqn:Ep; [| discriminate].
+  destruct (Z.leb val max_val) eqn:Eb; [| discriminate].
+  inversion H; subst. apply Z.leb_le in Eb.
+  pose proof (parse_hex_digits_go_nonneg (d :: tl) 0 v ltac:(lia) Ep) as Hnn.
+  lia.
+Qed.
+
+Theorem lex_acsl_hex_code_no_crash : forall digits max_val,
+  lex_acsl_hex_code digits max_val <> Err ErrCrash.
+Proof.
+  intros digits max_val. unfold lex_acsl_hex_code.
+  destruct digits; [discriminate |].
+  destruct (parse_hex_digits_go 0 _); [| discriminate].
+  destruct (Z.leb _ _); discriminate.
+Qed.
+
+Theorem lex_acsl_oct_code_bounds : forall digits max_val v,
+  lex_acsl_oct_code digits max_val = Ok v ->
+  0 <= v <= max_val.
+Proof.
+  intros digits max_val v H. unfold lex_acsl_oct_code in H.
+  destruct digits as [| d1 [| d2 [| d3 [| d4 r]]]]; try discriminate;
+    destruct (parse_oct_digits_go 0 _) as [val |] eqn:Ep; try discriminate;
+    destruct (Z.leb val max_val) eqn:Eb; try discriminate;
+    inversion H; subst; apply Z.leb_le in Eb;
+    pose proof (parse_oct_digits_go_nonneg _ 0 v ltac:(lia) Ep) as Hnn; lia.
+Qed.
+
+Theorem lex_acsl_oct_code_no_crash : forall digits max_val,
+  lex_acsl_oct_code digits max_val <> Err ErrCrash.
+Proof.
+  intros digits max_val. unfold lex_acsl_oct_code.
+  destruct digits as [| d1 [| d2 [| d3 [| d4 r]]]]; try discriminate;
+    destruct (parse_oct_digits_go 0 _); try discriminate;
+    destruct (Z.leb _ _); discriminate.
+Qed.
+
+Theorem acsl_wchar_trunc_value_range : forall signed bits cs,
+  0 < bits ->
+  let v := acsl_wchar_trunc_value signed bits cs in
+  (if signed then - 2 ^ (bits - 1) <= v <= 2 ^ (bits - 1) - 1
+   else 0 <= v <= 2 ^ bits - 1).
+Proof.
+  intros signed bits cs Hbits v. subst v. unfold acsl_wchar_trunc_value.
+  assert (Hlt : (0 <? bits) = true) by (apply Z.ltb_lt; lia).
+  rewrite Hlt.
+  assert (Hm : 2 ^ bits = 2 * 2 ^ (bits - 1)).
+  { rewrite <- Z.pow_succ_r by lia. f_equal; lia. }
+  assert (Hh : 0 < 2 ^ (bits - 1)) by (apply Z.pow_pos_nonneg; lia).
+  pose proof (Z.mod_pos_bound (acsl_char_list_value_go (2 ^ bits) 0 cs) (2 ^ bits) ltac:(lia)) as Hr.
+  destruct signed; [| lia].
+  destruct (Z.leb_spec ((acsl_char_list_value_go (2 ^ bits) 0 cs) mod (2 ^ bits)) (2 ^ (bits - 1) - 1));
+    lia.
+Qed.
+
+Theorem acsl_wchar_trunc_value_ffffffff :
+  acsl_wchar_trunc_value true 32 [4294967295] = -1.
+Proof. reflexivity. Qed.
+
 Definition lex_acsl_simple_escape_opt (c : Z) : option Z :=
   if Z.eqb c ch_a then Some ch_bel
   else if Z.eqb c ch_b then Some ch_bs

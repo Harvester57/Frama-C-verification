@@ -7,8 +7,8 @@ From EacslVerified Require
   EacslCompCertBridge NegativeWitnesses.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of Eacsl_core (168 theorems).
-    EacslTypes (13), EacslTyping (11), EacslMemory (23), EacslTranslate (26), EacslFloat (14), EacslApi (7), EacslCompCertBridge (43), NegativeWitnesses (31). *)
+(** Axiom audit: every top-level Theorem of Eacsl_core (184 theorems).
+    EacslTypes (13), EacslTyping (11), EacslMemory (23), EacslTranslate (26), EacslFloat (24), EacslApi (9), EacslCompCertBridge (43), NegativeWitnesses (35). *)
 (** ========================================================================= *)
 
 (* EacslTypes (13 theorems) *)
@@ -92,7 +92,7 @@ Print Assumptions EacslTranslate.tr_exists_ast_sound.
 Print Assumptions EacslTranslate.exists_goal_correct.
 Print Assumptions EacslTranslate.exists_goal_single_conjunct.
 
-(* EacslFloat (14 theorems) *)
+(* EacslFloat (24 theorems) *)
 Print Assumptions EacslFloat.bf_to_Q_exact.
 Print Assumptions EacslFloat.is_finite_q_spec.
 Print Assumptions EacslFloat.is_nan_not_finite.
@@ -107,8 +107,18 @@ Print Assumptions EacslFloat.emit_literal_exact.
 Print Assumptions EacslFloat.emit_literal_cmp_sound.
 Print Assumptions EacslFloat.f64_0_1f_value.
 Print Assumptions EacslFloat.print_g12_0_1f.
+Print Assumptions EacslFloat.eval_scaled_q_exact.
+Print Assumptions EacslFloat.parse_0_1.
+Print Assumptions EacslFloat.parse_1e_minus_5.
+Print Assumptions EacslFloat.parse_hex_0x1_8p_minus_1.
+Print Assumptions EacslFloat.parse_0_1L_rejected.
+Print Assumptions EacslFloat.q_to_bf_correct.
+Print Assumptions EacslFloat.q_to_f64_correct.
+Print Assumptions EacslFloat.q_to_f32_correct.
+Print Assumptions EacslFloat.double_rounding_differs.
+Print Assumptions EacslFloat.q_cast_decision_single_no_double_round.
 
-(* EacslApi (7 theorems) *)
+(* EacslApi (9 theorems) *)
 Print Assumptions EacslApi.api_rac_exec_never_ub.
 Print Assumptions EacslApi.api_rac_exec_sound.
 Print Assumptions EacslApi.api_rac_exec_typed_never_ub.
@@ -116,6 +126,8 @@ Print Assumptions EacslApi.api_rac_exec_typed_sound.
 Print Assumptions EacslApi.api_rac_initialized_matches_sem.
 Print Assumptions EacslApi.api_rac_valid_matches_sem.
 Print Assumptions EacslApi.api_emit_literal_identity.
+Print Assumptions EacslApi.api_parse_real_constant_0_1L_suffixed.
+Print Assumptions EacslApi.api_q_cast_decision_f32_f64.
 
 (* EacslCompCertBridge (43 theorems) *)
 Print Assumptions EacslCompCertBridge.bridge_in_cint_int32.
@@ -162,7 +174,7 @@ Print Assumptions EacslCompCertBridge.bridge_registered_deref_null_stuck.
 Print Assumptions EacslCompCertBridge.bridge_exec_empty_quantifier_loop.
 Print Assumptions EacslCompCertBridge.bridge_exec_nonempty_quantifier_loop.
 
-(* NegativeWitnesses (31 theorems) *)
+(* NegativeWitnesses (35 theorems) *)
 Print Assumptions NegativeWitnesses.refute_buggy_float_literal_trunc.
 Print Assumptions NegativeWitnesses.fixed_float_literal_trunc_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_float_literal_trunc_false_pass.
@@ -194,6 +206,10 @@ Print Assumptions NegativeWitnesses.fixed_runtime_shadow_misaligned_satisfies_sp
 Print Assumptions NegativeWitnesses.refute_buggy_exists_conjunct_dropped.
 Print Assumptions NegativeWitnesses.fixed_exists_conjunct_dropped_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_exists_conjunct_dropped_false_pass.
+Print Assumptions NegativeWitnesses.refute_buggy_real_const_notation.
+Print Assumptions NegativeWitnesses.fixed_real_const_notation_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_rational_cast_double_rounding.
+Print Assumptions NegativeWitnesses.fixed_rational_cast_double_rounding_satisfies_spec.
 
 (** ========================================================================= *)
 (** Native OCaml + Zarith_shim extraction directives (semantically faithful)  *)
@@ -339,7 +355,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* EACSL_CORE: 68 operations (54 verified + 14 _upstream). *)
+(* EACSL_CORE: 74 operations (58 verified + 16 _upstream). *)
 Extraction "eacsl_core_rocq.ml"
   EacslApi.api_cint_min
   EacslApi.api_cint_max
@@ -408,4 +424,10 @@ Extraction "eacsl_core_rocq.ml"
   EacslApi.api_print_g12
   EacslApi.api_emit_literal
   EacslApi.api_emit_literal_upstream
-  EacslApi.api_c_feq.
+  EacslApi.api_c_feq
+  EacslApi.api_parse_real_constant
+  EacslApi.api_parse_real_constant_upstream
+  EacslApi.api_q_to_f64
+  EacslApi.api_q_to_f32
+  EacslApi.api_q_to_f32_double_round_upstream
+  EacslApi.api_q_cast_decision.
