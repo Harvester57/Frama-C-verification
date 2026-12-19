@@ -1272,3 +1272,43 @@ pattern = "_, EQPosInf"
 resolution = "no_issue"
 read = "definition"
 reason = "An order fact: every value that is not NaN is below plus infinity."
+
+[[decision]]
+stage = "gauges-term-verified"
+kind = "default_true_branch"
+file = "rocq/TermTypes.v"
+name = "gamma_verdict"
+pattern = "TV_NonTerm, None"
+resolution = "no_issue"
+read = "definition"
+reason = "`TV_NonTerm` concretizes solely to diverging executions (`None`); terminating executions (`TV_NonTerm, Some _`) give `False` on the next line."
+
+[[decision]]
+stage = "gauges-term-verified"
+kind = "default_true_branch"
+file = "rocq/TermTypes.v"
+name = "tv_le"
+pattern = "TV_NonTerm, TV_NonTerm"
+resolution = "no_issue"
+read = "definition"
+reason = "Reflexivity of the verdict preorder on `TV_NonTerm`; incomparable pairs (`TV_NonTerm` vs `TV_Terminates _`) give `False`."
+
+[[decision]]
+stage = "wp-qed-verified"
+kind = "default_true_branch"
+file = "rocq/WpBitwise.v"
+name = "lsl_cmp_action_holds"
+pattern = "LCA_NoSimp"
+resolution = "no_issue"
+read = "definition_and_use"
+reason = "`LCA_NoSimp` instructs the simplifier to leave the comparison unchanged (sound by reflexivity); all eight rewriting constructors state exact `lsl_cmp_eval` equalities."
+
+[[decision]]
+stage = "wp-qed-verified"
+kind = "default_true_branch"
+file = "rocq/WpBitwise.v"
+name = "bitk_action_holds"
+pattern = "BA_NoSimp"
+resolution = "no_issue"
+read = "definition_and_use"
+reason = "`BA_NoSimp` instructs the simplifier to leave the `bittest` term unchanged (sound by reflexivity); all eleven rewriting constructors state exact `bittest_sem` equalities."

@@ -6489,6 +6489,18 @@
    "source": "ledger/live_coverage.json",
    "value": 11
   },
+  "liveness.coverage.second_run.call_counts_differing": {
+   "formula": "functions whose raw call counts differ between the two runs",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": 58
+  },
+  "liveness.coverage.second_run.functions_compared": {
+   "formula": "functions compared between the two runs",
+   "kind": "relayed",
+   "source": "ledger/live_coverage.json",
+   "value": 11762
+  },
   "liveness.coverage.sections_identical": {
    "formula": "sections of the fork assessment whose tallies equal those of the uninstrumented build",
    "kind": "relayed",

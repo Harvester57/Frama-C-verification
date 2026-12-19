@@ -132,6 +132,17 @@
    "survived": 0,
    "survivors_unexplained": []
   },
+  "pt_find_prefix": {
+   "compared_with_itself_on_the_grid": "not run",
+   "definition": "NegativeWitnesses.pt_find_prefix",
+   "killed": 6,
+   "least_precise_value_survives": false,
+   "mutants_of_definitions_it_uses": 14,
+   "mutants_of_its_definition": 0,
+   "not_counted": 8,
+   "survived": 0,
+   "survivors_unexplained": []
+  },
   "pt_fold": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "HptTreeOps.pt_fold",
@@ -242,6 +253,17 @@
    "survived": 0,
    "survivors_unexplained": []
   },
+  "pt_may_hold": {
+   "compared_with_itself_on_the_grid": "not run",
+   "definition": "HptTree.pt_may_hold",
+   "killed": 4,
+   "least_precise_value_survives": false,
+   "mutants_of_definitions_it_uses": 0,
+   "mutants_of_its_definition": 4,
+   "not_counted": 0,
+   "survived": 0,
+   "survivors_unexplained": []
+  },
   "pt_mem": {
    "compared_with_itself_on_the_grid": "not run",
    "definition": "HptTree.pt_mem",
@@ -305,6 +327,17 @@
    "mutants_of_definitions_it_uses": 0,
    "mutants_of_its_definition": 2,
    "not_counted": 0,
+   "survived": 0,
+   "survivors_unexplained": []
+  },
+  "pt_prefix_to_list": {
+   "compared_with_itself_on_the_grid": "not run",
+   "definition": "NegativeWitnesses.pt_prefix_to_list",
+   "killed": 5,
+   "least_precise_value_survives": false,
+   "mutants_of_definitions_it_uses": 7,
+   "mutants_of_its_definition": 0,
+   "not_counted": 2,
    "survived": 0,
    "survivors_unexplained": []
   },
@@ -376,19 +409,19 @@
  },
  "coverage": {
   "definitions_never_mutated_by_rule": 6,
-  "definitions_reached_from_the_operations": 47,
-  "definitions_with_a_mutant_killed_or_survived": 30,
-  "definitions_with_no_mutant": 8,
-  "mutants_in_the_plan": 122,
-  "mutants_killed_or_survived": 87,
-  "mutants_run": 122,
-  "operations": 32,
+  "definitions_reached_from_the_operations": 54,
+  "definitions_with_a_mutant_killed_or_survived": 34,
+  "definitions_with_no_mutant": 10,
+  "mutants_in_the_plan": 147,
+  "mutants_killed_or_survived": 102,
+  "mutants_run": 147,
+  "operations": 35,
   "operations_never_mutated_by_rule": [
    "encode_key",
    "pt_find",
    "pt_mem"
   ],
-  "operations_with_a_mutant_of_their_own_definition_killed_or_survived": 19,
+  "operations_with_a_mutant_of_their_own_definition_killed_or_survived": 20,
   "operations_with_no_mutant_killed_or_survived_in_what_they_use": [
    "encode_key",
    "pt_find",
@@ -415,7 +448,7 @@
   "HptTree.pt_find_aux",
   "HptTree.pt_mem"
  ],
- "definitions_reached": 47,
+ "definitions_reached": 54,
  "definitions_that_under_approximate": [],
  "definitions_whose_direction_is_that_of_what_they_wrap": {},
  "definitions_with_no_declared_direction": [],
@@ -427,11 +460,13 @@
   "HptTreeOps.pt_map_hc",
   "HptTreeOps.pt_mapi",
   "HptTreeOps.pt_mapi_hc",
-  "HptTreeOps.pt_of_list_hc"
+  "HptTreeOps.pt_of_list_hc",
+  "NegativeWitnesses.pt_find_prefix",
+  "NegativeWitnesses.pt_prefix_to_list"
  ],
  "image": {
-  "id": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017",
-  "name": "rte-rocq:local"
+  "id": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45",
+  "name": "frama-c-verification-track-b:local"
  },
  "mutants": [
   {
@@ -465,7 +500,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 1.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -501,7 +536,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 1.2,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -536,7 +571,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 1.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -571,7 +606,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 3.2,
+   "seconds": 1.1,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -597,7 +632,7 @@
    "refuted": [],
    "replacement": "(Z.succ v1)",
    "searches": {},
-   "seconds": 3.1,
+   "seconds": 1.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -623,7 +658,7 @@
    "refuted": [],
    "replacement": "(Z.succ v2)",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 1.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -649,7 +684,7 @@
    "refuted": [],
    "replacement": "(Z.pred v1)",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 1.1,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -675,7 +710,7 @@
    "refuted": [],
    "replacement": "(Z.pred v2)",
    "searches": {},
-   "seconds": 3.1,
+   "seconds": 1.1,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -716,7 +751,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 1.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -757,7 +792,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 2.7,
+   "seconds": 0.9,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -798,7 +833,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 3.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -839,7 +874,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 2.1,
+   "seconds": 3.4,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -880,7 +915,7 @@
    "refuted": [],
    "replacement": "(match decide_both k1 v1 v2 with | None => Empty | Some c => intern (Leaf k1 c) end)",
    "searches": {},
-   "seconds": 2.4,
+   "seconds": 0.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -921,7 +956,7 @@
    "refuted": [],
    "replacement": "(if Z.testbit u2 b1 then mk_branch_hc intern p1 b1 (on_left l1) (pt_generic_merge_hc r1 t2) else mk_branch_hc intern p1 b1 (pt_generic_merge_hc l1 t2) (on_left r1))",
    "searches": {},
-   "seconds": 9.0,
+   "seconds": 3.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -962,7 +997,7 @@
    "refuted": [],
    "replacement": "(if (b1 <? b2) && match_prefix p1 p2 b2 then if Z.testbit p1 b2 then mk_branch_hc intern p2 b2 (on_right l2) (go2 r2) else mk_branch_hc intern p2 b2 (go2 l2) (on_right r2) else join_opt_hc intern p1 (on_left t1) p2 (on_right t2))",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 0.9,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -1003,7 +1038,7 @@
    "refuted": [],
    "replacement": "(mk_branch_hc intern p2 b2 (go2 l2) (on_right r2))",
    "searches": {},
-   "seconds": 2.4,
+   "seconds": 1.0,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -1038,7 +1073,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 1.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -1073,7 +1108,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 1.1,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -1099,7 +1134,7 @@
    "refuted": [],
    "replacement": "(Z.succ a)",
    "searches": {},
-   "seconds": 3.1,
+   "seconds": 1.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1125,7 +1160,7 @@
    "refuted": [],
    "replacement": "(Z.pred a)",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 1.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1151,7 +1186,7 @@
    "refuted": [],
    "replacement": "(Z.succ v1)",
    "searches": {},
-   "seconds": 3.1,
+   "seconds": 1.1,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -1177,7 +1212,7 @@
    "refuted": [],
    "replacement": "(Z.pred v1)",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 1.1,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -1212,7 +1247,7 @@
    "refuted": [],
    "replacement": "(Some a)",
    "searches": {},
-   "seconds": 3.3,
+   "seconds": 1.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1247,7 +1282,7 @@
    "refuted": [],
    "replacement": "(None)",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 1.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1282,7 +1317,7 @@
    "refuted": [],
    "replacement": "(Some v1)",
    "searches": {},
-   "seconds": 3.1,
+   "seconds": 1.1,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -1317,7 +1352,7 @@
    "refuted": [],
    "replacement": "(decide k v1 v2)",
    "searches": {},
-   "seconds": 2.7,
+   "seconds": 1.1,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -1353,7 +1388,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 3.2,
+   "seconds": 1.2,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -1380,7 +1415,7 @@
    "refuted": [],
    "replacement": "(Z.succ b)",
    "searches": {},
-   "seconds": 3.0,
+   "seconds": 1.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1407,7 +1442,7 @@
    "refuted": [],
    "replacement": "(Z.pred b)",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 1.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1442,7 +1477,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 1.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -1477,7 +1512,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 3.3,
+   "seconds": 1.1,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -1503,7 +1538,7 @@
    "refuted": [],
    "replacement": "(Z.succ a)",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 1.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1529,7 +1564,7 @@
    "refuted": [],
    "replacement": "(Z.pred a)",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 1.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1555,7 +1590,7 @@
    "refuted": [],
    "replacement": "(Z.succ (if val_fast_eq v1 v2 then v1 else decide k v1 v2))",
    "searches": {},
-   "seconds": 3.0,
+   "seconds": 1.2,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -1581,7 +1616,7 @@
    "refuted": [],
    "replacement": "(Z.pred (if val_fast_eq v1 v2 then v1 else decide k v1 v2))",
    "searches": {},
-   "seconds": 2.4,
+   "seconds": 1.1,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -1616,7 +1651,7 @@
    "refuted": [],
    "replacement": "(Some a)",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 1.2,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1651,7 +1686,7 @@
    "refuted": [],
    "replacement": "(None)",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 1.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1686,7 +1721,7 @@
    "refuted": [],
    "replacement": "(v1)",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 1.1,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -1721,7 +1756,7 @@
    "refuted": [],
    "replacement": "(decide k v1 v2)",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 1.1,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -1757,7 +1792,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 2.3,
+   "seconds": 1.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -1793,7 +1828,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 2.8,
+   "seconds": 1.2,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -1829,7 +1864,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 3.5,
+   "seconds": 1.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1856,7 +1891,7 @@
    "refuted": [],
    "replacement": "(Z.succ a)",
    "searches": {},
-   "seconds": 3.9,
+   "seconds": 1.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1883,7 +1918,7 @@
    "refuted": [],
    "replacement": "(Z.pred a)",
    "searches": {},
-   "seconds": 2.7,
+   "seconds": 1.3,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -1919,7 +1954,7 @@
    "refuted": [],
    "replacement": "(Some a)",
    "searches": {},
-   "seconds": 3.1,
+   "seconds": 1.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -1955,7 +1990,7 @@
    "refuted": [],
    "replacement": "(None)",
    "searches": {},
-   "seconds": 3.0,
+   "seconds": 1.2,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2000,7 +2035,7 @@
    "refuted": [],
    "replacement": "p1",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 0.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2045,7 +2080,7 @@
    "refuted": [],
    "replacement": "p2",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 0.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2080,7 +2115,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 5.0,
+   "seconds": 1.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2115,7 +2150,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 4.2,
+   "seconds": 1.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2150,7 +2185,7 @@
    "refuted": [],
    "replacement": "b1",
    "searches": {},
-   "seconds": 4.3,
+   "seconds": 1.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2185,7 +2220,7 @@
    "refuted": [],
    "replacement": "b2",
    "searches": {},
-   "seconds": 4.4,
+   "seconds": 1.7,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2220,7 +2255,7 @@
    "refuted": [],
    "replacement": "(FD_True)",
    "searches": {},
-   "seconds": 4.8,
+   "seconds": 2.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2255,7 +2290,7 @@
    "refuted": [],
    "replacement": "(match t1 with | Empty => FD_True | _ => FD_Unknown end)",
    "searches": {},
-   "seconds": 5.1,
+   "seconds": 2.0,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2290,7 +2325,7 @@
    "refuted": [],
    "replacement": "(FD_True)",
    "searches": {},
-   "seconds": 5.0,
+   "seconds": 2.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2325,7 +2360,7 @@
    "refuted": [],
    "replacement": "(FD_Unknown)",
    "searches": {},
-   "seconds": 4.6,
+   "seconds": 2.2,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2360,7 +2395,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 7.8,
+   "seconds": 2.4,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2386,7 +2421,7 @@
    "refuted": [],
    "replacement": "(Z.succ v)",
    "searches": {},
-   "seconds": 7.6,
+   "seconds": 2.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2412,7 +2447,7 @@
    "refuted": [],
    "replacement": "(Z.pred v)",
    "searches": {},
-   "seconds": 4.6,
+   "seconds": 3.3,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2438,7 +2473,7 @@
    "refuted": [],
    "replacement": "(Z.succ (combine k v0 v))",
    "searches": {},
-   "seconds": 4.0,
+   "seconds": 3.1,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -2464,7 +2499,7 @@
    "refuted": [],
    "replacement": "(Z.pred (combine k v0 v))",
    "searches": {},
-   "seconds": 4.4,
+   "seconds": 1.5,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -2499,7 +2534,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 4.7,
+   "seconds": 1.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2534,7 +2569,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 4.8,
+   "seconds": 2.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2569,7 +2604,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 5.3,
+   "seconds": 2.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2604,7 +2639,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 4.9,
+   "seconds": 1.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2639,7 +2674,7 @@
    "refuted": [],
    "replacement": "(decide_both k1 v1 v2)",
    "searches": {},
-   "seconds": 4.8,
+   "seconds": 1.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -2674,7 +2709,7 @@
    "refuted": [],
    "replacement": "(if Z.testbit u2 b1 then combine_mode mode (decide_left l1) (pt_binary_predicate r1 t2) else combine_mode mode (pt_binary_predicate l1 t2) (decide_left r1))",
    "searches": {},
-   "seconds": 4.9,
+   "seconds": 1.9,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -2709,7 +2744,7 @@
    "refuted": [],
    "replacement": "(if (b1 <? b2) && match_prefix p1 p2 b2 then if Z.testbit p1 b2 then combine_mode mode (decide_right l2) (go2 r2) else combine_mode mode (go2 l2) (decide_right r2) else combine_mode mode (decide_left t1) (decide_right t2))",
    "searches": {},
-   "seconds": 4.9,
+   "seconds": 2.0,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -2744,7 +2779,7 @@
    "refuted": [],
    "replacement": "(combine_mode mode (go2 l2) (decide_right r2))",
    "searches": {},
-   "seconds": 4.7,
+   "seconds": 1.9,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -2770,7 +2805,7 @@
    "refuted": [],
    "replacement": "(Eq)",
    "searches": {},
-   "seconds": 7.0,
+   "seconds": 2.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2805,7 +2840,7 @@
    "refuted": [],
    "replacement": "(match t1, t2 with | Empty, Empty => Eq | Empty, _ => Lt | _, Empty => Gt | Leaf k1 v1, Leaf k2 v2 => match Z.compare k1 k2 with | Eq => val_cmp v1 v2 | c => c end | Leaf _ _, Branch _ _ _ _ => Lt | Branch _ _ _ _, Leaf _ _ => Gt | Branch p1 b1 l1 r1, Branch p2 b2 l2 r2 => match Z.compare p1 p2 with | Eq => match Z.compare b1 b2 with | Eq => match pt_compare fast_eq val_cmp l1 l2 with | Eq => pt_c",
    "searches": {},
-   "seconds": 6.4,
+   "seconds": 2.5,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2840,7 +2875,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 4.2,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2885,7 +2920,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 0.8,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -2930,7 +2965,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.0,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -2975,7 +3010,7 @@
    "refuted": [],
    "replacement": "(intern (Branch p b t2 t1))",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 0.8,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3020,7 +3055,7 @@
    "refuted": [],
    "replacement": "(intern (Branch p b t1 t2))",
    "searches": {},
-   "seconds": 2.3,
+   "seconds": 0.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3061,7 +3096,7 @@
    "refuted": [],
    "replacement": "t1",
    "searches": {},
-   "seconds": 4.9,
+   "seconds": 2.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3102,7 +3137,7 @@
    "refuted": [],
    "replacement": "t2",
    "searches": {},
-   "seconds": 4.9,
+   "seconds": 1.9,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3148,7 +3183,7 @@
    "refuted": [],
    "replacement": "l",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 0.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3194,7 +3229,7 @@
    "refuted": [],
    "replacement": "r",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 0.9,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3221,7 +3256,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 2.4,
+   "seconds": 1.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3257,7 +3292,7 @@
    "refuted": [],
    "replacement": "(intern (Leaf k v))",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 0.8,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3293,7 +3328,7 @@
    "refuted": [],
    "replacement": "(if Z.testbit u b then intern (Branch p b l (pt_add_aux intern k u v r)) else intern (Branch p b (pt_add_aux intern k u v l) r))",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 1.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3320,7 +3355,7 @@
    "refuted": [],
    "replacement": "(join_ne_hc intern u (intern (Leaf k v)) p t)",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 1.0,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -3356,7 +3391,7 @@
    "refuted": [],
    "replacement": "(intern (Branch p b (pt_add_aux intern k u v l) r))",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.0,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -3392,7 +3427,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 2.0,
+   "seconds": 0.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3427,7 +3462,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 3.3,
+   "seconds": 1.9,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3462,7 +3497,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 3.2,
+   "seconds": 1.4,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -3488,7 +3523,7 @@
    "refuted": [],
    "replacement": "(Z.succ (k, v))",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 0.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3514,8 +3549,148 @@
    "refuted": [],
    "replacement": "(Z.pred (k, v))",
    "searches": {},
+   "seconds": 0.5,
+   "site": 1,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "constant",
+   "definition": "pt_may_hold",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "HptTree.v",
+   "id": "661c7eb3214d",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "HptTree.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_may_hold_of_proper_subtree"
+    }
+   ],
+   "line": 1079,
+   "not_searched": [],
+   "operations": [
+    "pt_may_hold"
+   ],
+   "operator": "const",
+   "original": "match tr with | Branch p b _ _ => (match c with | Branch _ bc _ _ => bc <? b | Leaf _ _ | Empty => true end) && match_prefix q p b | Empty | Leaf _ _ => false end",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "true",
+   "searches": {},
+   "seconds": 1.1,
+   "site": 0,
+   "whole": true,
+   "witness_seconds": 0
+  },
+  {
+   "class": "constant",
+   "definition": "pt_may_hold",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "HptTree.v",
+   "id": "c4f030b15d7c",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "HptTree.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_may_hold_of_proper_subtree"
+    }
+   ],
+   "line": 1079,
+   "not_searched": [],
+   "operations": [
+    "pt_may_hold"
+   ],
+   "operator": "const",
+   "original": "match tr with | Branch p b _ _ => (match c with | Branch _ bc _ _ => bc <? b | Leaf _ _ | Empty => true end) && match_prefix q p b | Empty | Leaf _ _ => false end",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "false",
+   "searches": {},
    "seconds": 1.2,
    "site": 1,
+   "whole": true,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_may_hold",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "HptTree.v",
+   "id": "fdb3fdc6d471",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "HptTree.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_may_hold_of_proper_subtree"
+    }
+   ],
+   "line": 1083,
+   "not_searched": [],
+   "operations": [
+    "pt_may_hold"
+   ],
+   "operator": "cmp",
+   "original": "<?",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "<=?",
+   "searches": {},
+   "seconds": 1.0,
+   "site": 0,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_may_hold",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "HptTree.v",
+   "id": "e5ca1b88772a",
+   "killed_by": [
+    {
+     "audited": true,
+     "file": "HptTree.v",
+     "kill_kind": "statement",
+     "kind": "Theorem",
+     "statement": "pt_may_hold_of_proper_subtree"
+    }
+   ],
+   "line": 1085,
+   "not_searched": [],
+   "operations": [
+    "pt_may_hold"
+   ],
+   "operator": "logic",
+   "original": "&&",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "||",
+   "searches": {},
+   "seconds": 1.1,
+   "site": 0,
    "whole": false,
    "witness_seconds": 0
   },
@@ -3540,7 +3715,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 2.1,
+   "seconds": 1.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3575,7 +3750,7 @@
    "refuted": [],
    "replacement": "(Empty)",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 0.9,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3610,7 +3785,7 @@
    "refuted": [],
    "replacement": "(if Z.testbit u b then mk_branch_hc intern p b l (pt_remove_aux intern k u r) else mk_branch_hc intern p b (pt_remove_aux intern k u l) r)",
    "searches": {},
-   "seconds": 1.6,
+   "seconds": 1.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3636,7 +3811,7 @@
    "refuted": [],
    "replacement": "(t)",
    "searches": {},
-   "seconds": 2.0,
+   "seconds": 1.0,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -3671,7 +3846,7 @@
    "refuted": [],
    "replacement": "(mk_branch_hc intern p b (pt_remove_aux intern k u l) r)",
    "searches": {},
-   "seconds": 2.5,
+   "seconds": 1.0,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -3706,7 +3881,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 2.5,
+   "seconds": 1.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3733,7 +3908,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 2.6,
+   "seconds": 1.0,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3760,7 +3935,7 @@
    "refuted": [],
    "replacement": "(Z.succ v')",
    "searches": {},
-   "seconds": 2.5,
+   "seconds": 1.1,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3787,7 +3962,7 @@
    "refuted": [],
    "replacement": "(Z.pred v')",
    "searches": {},
-   "seconds": 2.4,
+   "seconds": 0.9,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3823,7 +3998,7 @@
    "refuted": [],
    "replacement": "(match f (Some v') with | None => Empty | Some v => intern (Leaf k v) end)",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 1.0,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -3859,7 +4034,7 @@
    "refuted": [],
    "replacement": "(if Z.testbit u b then mk_branch_hc intern p b l (pt_replace_aux intern f k u r) else mk_branch_hc intern p b (pt_replace_aux intern f k u l) r)",
    "searches": {},
-   "seconds": 2.7,
+   "seconds": 1.1,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -3886,7 +4061,7 @@
    "refuted": [],
    "replacement": "(match f None with | None => t | Some v => join_ne_hc intern u (intern (Leaf k v)) p t end)",
    "searches": {},
-   "seconds": 2.5,
+   "seconds": 1.1,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -3922,7 +4097,7 @@
    "refuted": [],
    "replacement": "(mk_branch_hc intern p b (pt_replace_aux intern f k u l) r)",
    "searches": {},
-   "seconds": 2.2,
+   "seconds": 0.9,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -3958,7 +4133,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 2.5,
+   "seconds": 1.1,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -3993,7 +4168,7 @@
    "refuted": [],
    "replacement": "1",
    "searches": {},
-   "seconds": 1.9,
+   "seconds": 0.8,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4028,7 +4203,7 @@
    "refuted": [],
    "replacement": "2",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 0.7,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4054,7 +4229,7 @@
    "refuted": [],
    "replacement": "t",
    "searches": {},
-   "seconds": 3.0,
+   "seconds": 1.5,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4089,7 +4264,7 @@
    "refuted": [],
    "replacement": "(t)",
    "searches": {},
-   "seconds": 2.9,
+   "seconds": 1.5,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4124,7 +4299,7 @@
    "refuted": [],
    "replacement": "(Empty)",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 1.6,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4151,7 +4326,7 @@
    "refuted": [],
    "replacement": "acc",
    "searches": {},
-   "seconds": 1.7,
+   "seconds": 1.6,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4177,7 +4352,7 @@
    "refuted": [],
    "replacement": "(Z.succ (k, v))",
    "searches": {},
-   "seconds": 1.8,
+   "seconds": 0.6,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4203,9 +4378,35 @@
    "refuted": [],
    "replacement": "(Z.pred (k, v))",
    "searches": {},
-   "seconds": 1.4,
+   "seconds": 0.7,
    "site": 1,
    "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_to_list_acc",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "file": "HptTreeOps.v",
+   "id": "35c5fff09b5f",
+   "line": 301,
+   "not_searched": [],
+   "operations": [
+    "pt_prefix_to_list"
+   ],
+   "operator": "arg",
+   "original": "match t with | Empty => acc | Leaf k v => (k, v) :: acc | Branch _ _ l r => pt_to_list_acc l (pt_to_list_acc r acc) end",
+   "outcome": "invalid",
+   "reason": "the mutated definition is rejected: File \"./hptmap-verified/HptTreeOps.v\", line 301, characters 0-92: Warning: Not a truly recursive fixpoint. [non-recursive,fixpoints,default] File \"./hptmap-verified/HptTreeOps.v\", line 371, characters 4-22: Error: Found no subterm matching \"pt_to_list_acc t1 ?M1511\" in the current goal.",
+   "refuted": [],
+   "replacement": "acc",
+   "searches": {},
+   "seconds": 0.8,
+   "site": 0,
+   "whole": true,
    "witness_seconds": 0
   },
   {
@@ -4238,7 +4439,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 0.7,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4273,7 +4474,7 @@
    "refuted": [],
    "replacement": "<=?",
    "searches": {},
-   "seconds": 1.5,
+   "seconds": 0.8,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4308,7 +4509,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 0.8,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4343,7 +4544,7 @@
    "refuted": [],
    "replacement": "||",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 1.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4378,7 +4579,7 @@
    "refuted": [],
    "replacement": "(Prefix_Leaf k1)",
    "searches": {},
-   "seconds": 11.2,
+   "seconds": 5.3,
    "site": 0,
    "whole": false,
    "witness_seconds": 0
@@ -4413,7 +4614,7 @@
    "refuted": [],
    "replacement": "(Prefix_Leaf k2)",
    "searches": {},
-   "seconds": 11.1,
+   "seconds": 4.0,
    "site": 1,
    "whole": false,
    "witness_seconds": 0
@@ -4448,7 +4649,7 @@
    "refuted": [],
    "replacement": "(if (b2 <? b1) && match_prefix p2 p1 b1 then Prefix_Branch p2 b2 else if (b1 <? b2) && match_prefix p1 p2 b2 then Prefix_Branch p1 b1 else Prefix_Empty)",
    "searches": {},
-   "seconds": 1.1,
+   "seconds": 4.1,
    "site": 2,
    "whole": false,
    "witness_seconds": 0
@@ -4483,7 +4684,626 @@
    "refuted": [],
    "replacement": "(Prefix_Empty)",
    "searches": {},
-   "seconds": 1.2,
+   "seconds": 3.9,
+   "site": 3,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_branch",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "1d72df019237",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_find_prefix_branch_subtree"
+    }
+   ],
+   "line": 352,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "cmp",
+   "original": ">?",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": ">=?",
+   "searches": {},
+   "seconds": 0.9,
+   "site": 0,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_branch",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "7f6e99c48e12",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_find_prefix_branch_subtree"
+    }
+   ],
+   "line": 351,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "logic",
+   "original": "&&",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "||",
+   "searches": {},
+   "seconds": 0.8,
+   "site": 0,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_branch",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "file": "NegativeWitnesses.v",
+   "id": "5d95457ef76b",
+   "line": 351,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "bound",
+   "original": "t",
+   "outcome": "invalid",
+   "reason": "the mutated definition is rejected: ied/NegativeWitnesses.v\", line 351, characters 52-53: Error: In environment pt_find_prefix_branch : forall V : Type, Z -> Z -> ptree V -> option (ptree V) V : Type p : Z b : Z t : ptree V p1 : Z b1 : Z l : ptree V r : ptree V The term \"t\" has type \"ptree V\" while it is expected to have type \"Z\".",
+   "refuted": [],
+   "replacement": "(Z.succ t)",
+   "searches": {},
+   "seconds": 0.6,
+   "site": 0,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_branch",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "file": "NegativeWitnesses.v",
+   "id": "26f6a4996453",
+   "line": 351,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "bound",
+   "original": "t",
+   "outcome": "invalid",
+   "reason": "the mutated definition is rejected: ied/NegativeWitnesses.v\", line 351, characters 52-53: Error: In environment pt_find_prefix_branch : forall V : Type, Z -> Z -> ptree V -> option (ptree V) V : Type p : Z b : Z t : ptree V p1 : Z b1 : Z l : ptree V r : ptree V The term \"t\" has type \"ptree V\" while it is expected to have type \"Z\".",
+   "refuted": [],
+   "replacement": "(Z.pred t)",
+   "searches": {},
+   "seconds": 0.6,
+   "site": 1,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_branch",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "file": "NegativeWitnesses.v",
+   "id": "c23a39c4a19b",
+   "line": 351,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "guard",
+   "original": "if Z.eqb b1 b && Z.eqb p1 p then Some t else if b >? b1 then None else if match_prefix p p1 b1 then if Z.testbit p b1 then pt_find_prefix_branch p b r else pt_find_prefix_branch p b l else None",
+   "outcome": "invalid",
+   "reason": "the mutated definition is rejected: File \"./hptmap-verified/NegativeWitnesses.v\", line 347, characters 0-174: Warning: Not a truly recursive fixpoint. [non-recursive,fixpoints,default] File \"./hptmap-verified/NegativeWitnesses.v\", line 385, characters 4-16: Error: No primitive equality found.",
+   "refuted": [],
+   "replacement": "(Some t)",
+   "searches": {},
+   "seconds": 0.8,
+   "site": 0,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_branch",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "file": "NegativeWitnesses.v",
+   "id": "9ff1169b3253",
+   "line": 352,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "guard",
+   "original": "if b >? b1 then None else if match_prefix p p1 b1 then if Z.testbit p b1 then pt_find_prefix_branch p b r else pt_find_prefix_branch p b l else None",
+   "outcome": "invalid",
+   "reason": "the mutated definition is rejected: File \"./hptmap-verified/NegativeWitnesses.v\", line 347, characters 0-223: Warning: Not a truly recursive fixpoint. [non-recursive,fixpoints,default] File \"./hptmap-verified/NegativeWitnesses.v\", line 386, characters 4-16: Error: No primitive equality found.",
+   "refuted": [],
+   "replacement": "(None)",
+   "searches": {},
+   "seconds": 0.8,
+   "site": 1,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_branch",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "file": "NegativeWitnesses.v",
+   "id": "ae20765c22fc",
+   "line": 353,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "guard",
+   "original": "if match_prefix p p1 b1 then if Z.testbit p b1 then pt_find_prefix_branch p b r else pt_find_prefix_branch p b l else None",
+   "outcome": "invalid",
+   "reason": "the mutated definition is rejected: File \"./hptmap-verified/NegativeWitnesses.v\", line 347, characters 0-255: Warning: Not a truly recursive fixpoint. [non-recursive,fixpoints,default] File \"./hptmap-verified/NegativeWitnesses.v\", line 387, characters 4-16: Error: No primitive equality found.",
+   "refuted": [],
+   "replacement": "(None)",
+   "searches": {},
+   "seconds": 0.8,
+   "site": 2,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_branch",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "32ca49028c42",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_find_prefix_branch_subtree"
+    }
+   ],
+   "line": 354,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "guard",
+   "original": "if Z.testbit p b1 then pt_find_prefix_branch p b r else pt_find_prefix_branch p b l",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "(pt_find_prefix_branch p b l)",
+   "searches": {},
+   "seconds": 0.7,
+   "site": 3,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_leaf",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "file": "NegativeWitnesses.v",
+   "id": "7d87e4b698e7",
+   "line": 340,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "bound",
+   "original": "t",
+   "outcome": "invalid",
+   "reason": "the mutated definition is rejected: File \"./hptmap-verified/NegativeWitnesses.v\", line 340, characters 48-49: Error: In environment pt_find_prefix_leaf : forall V : Type, Z -> Z -> ptree V -> option (ptree V) V : Type k0 : Z u0 : Z t : ptree V k : Z v : V The term \"t\" has type \"ptree V\" while it is expected to have type \"Z\".",
+   "refuted": [],
+   "replacement": "(Z.succ t)",
+   "searches": {},
+   "seconds": 0.8,
+   "site": 0,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_leaf",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "file": "NegativeWitnesses.v",
+   "id": "314abbdc9048",
+   "line": 340,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "bound",
+   "original": "t",
+   "outcome": "invalid",
+   "reason": "the mutated definition is rejected: File \"./hptmap-verified/NegativeWitnesses.v\", line 340, characters 48-49: Error: In environment pt_find_prefix_leaf : forall V : Type, Z -> Z -> ptree V -> option (ptree V) V : Type k0 : Z u0 : Z t : ptree V k : Z v : V The term \"t\" has type \"ptree V\" while it is expected to have type \"Z\".",
+   "refuted": [],
+   "replacement": "(Z.pred t)",
+   "searches": {},
+   "seconds": 0.7,
+   "site": 1,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_leaf",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "171d9230e996",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_find_prefix_leaf_subtree"
+    }
+   ],
+   "line": 340,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "guard",
+   "original": "if Z.eqb k k0 then Some t else None",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "(Some t)",
+   "searches": {},
+   "seconds": 0.6,
+   "site": 0,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_leaf",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "43ac4c053069",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_find_prefix_leaf_subtree"
+    }
+   ],
+   "line": 342,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "guard",
+   "original": "if match_prefix u0 p1 b1 then if Z.testbit u0 b1 then pt_find_prefix_leaf k0 u0 r else pt_find_prefix_leaf k0 u0 l else None",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "(if Z.testbit u0 b1 then pt_find_prefix_leaf k0 u0 r else pt_find_prefix_leaf k0 u0 l)",
+   "searches": {},
+   "seconds": 0.7,
+   "site": 1,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_leaf",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "file": "NegativeWitnesses.v",
+   "id": "2789c6426e92",
+   "line": 342,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "guard",
+   "original": "if match_prefix u0 p1 b1 then if Z.testbit u0 b1 then pt_find_prefix_leaf k0 u0 r else pt_find_prefix_leaf k0 u0 l else None",
+   "outcome": "invalid",
+   "reason": "the mutated definition is rejected: File \"./hptmap-verified/NegativeWitnesses.v\", line 337, characters 0-213: Warning: Not a truly recursive fixpoint. [non-recursive,fixpoints,default] File \"./hptmap-verified/NegativeWitnesses.v\", line 369, characters 37-49: Error: No primitive equality found.",
+   "refuted": [],
+   "replacement": "(None)",
+   "searches": {},
+   "seconds": 0.8,
+   "site": 2,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_find_prefix_leaf",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "aad296e8bdaa",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_find_prefix_leaf_subtree"
+    }
+   ],
+   "line": 343,
+   "not_searched": [],
+   "operations": [
+    "pt_find_prefix"
+   ],
+   "operator": "guard",
+   "original": "if Z.testbit u0 b1 then pt_find_prefix_leaf k0 u0 r else pt_find_prefix_leaf k0 u0 l",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "(pt_find_prefix_leaf k0 u0 l)",
+   "searches": {},
+   "seconds": 0.8,
+   "site": 3,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_prefix_branch_to_list_acc",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "file": "NegativeWitnesses.v",
+   "id": "36be4ed0f355",
+   "line": 525,
+   "not_searched": [],
+   "operations": [
+    "pt_prefix_to_list"
+   ],
+   "operator": "arg",
+   "original": "match t with | Empty => acc | Leaf k v => if match_prefix (encode_key k) p b then (k, v) :: acc else acc | Branch p1 b1 l r => if b1 <=? b then if match_prefix p1 p b then pt_to_list_acc t acc else acc else if match_prefix p p1 b1 then if Z.testbit p b1 then pt_prefix_branch_to_list_acc p b r acc else pt_prefix_branch_to_list_acc p b l acc else acc end",
+   "outcome": "invalid",
+   "reason": "the mutated definition is rejected: File \"./hptmap-verified/NegativeWitnesses.v\", line 524, characters 0-120: Warning: Not a truly recursive fixpoint. [non-recursive,fixpoints,default] File \"./hptmap-verified/NegativeWitnesses.v\", line 562, characters 6-23: Error: Not an inductive product.",
+   "refuted": [],
+   "replacement": "acc",
+   "searches": {},
+   "seconds": 0.7,
+   "site": 0,
+   "whole": true,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_prefix_branch_to_list_acc",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "30d6c9bac19c",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_prefix_branch_to_list_acc_In_iff"
+    }
+   ],
+   "line": 531,
+   "not_searched": [],
+   "operations": [
+    "pt_prefix_to_list"
+   ],
+   "operator": "cmp",
+   "original": "<=?",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "<?",
+   "searches": {},
+   "seconds": 0.8,
+   "site": 0,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_prefix_branch_to_list_acc",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "df308db4984f",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_prefix_branch_to_list_acc_In_iff"
+    }
+   ],
+   "line": 529,
+   "not_searched": [],
+   "operations": [
+    "pt_prefix_to_list"
+   ],
+   "operator": "guard",
+   "original": "if match_prefix (encode_key k) p b then (k, v) :: acc else acc",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "((k, v) :: acc)",
+   "searches": {},
+   "seconds": 0.7,
+   "site": 0,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_prefix_branch_to_list_acc",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "a8b007aa769a",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_prefix_branch_to_list_acc_In_iff"
+    }
+   ],
+   "line": 531,
+   "not_searched": [],
+   "operations": [
+    "pt_prefix_to_list"
+   ],
+   "operator": "guard",
+   "original": "if b1 <=? b then if match_prefix p1 p b then pt_to_list_acc t acc else acc else if match_prefix p p1 b1 then if Z.testbit p b1 then pt_prefix_branch_to_list_acc p b r acc else pt_prefix_branch_to_list_acc p b l acc else acc",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "(if match_prefix p p1 b1 then if Z.testbit p b1 then pt_prefix_branch_to_list_acc p b r acc else pt_prefix_branch_to_list_acc p b l acc else acc)",
+   "searches": {},
+   "seconds": 1.0,
+   "site": 1,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_prefix_branch_to_list_acc",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "9d00d835a39b",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_prefix_branch_to_list_acc_In_iff"
+    }
+   ],
+   "line": 533,
+   "not_searched": [],
+   "operations": [
+    "pt_prefix_to_list"
+   ],
+   "operator": "guard",
+   "original": "if match_prefix p p1 b1 then if Z.testbit p b1 then pt_prefix_branch_to_list_acc p b r acc else pt_prefix_branch_to_list_acc p b l acc else acc",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "(if Z.testbit p b1 then pt_prefix_branch_to_list_acc p b r acc else pt_prefix_branch_to_list_acc p b l acc)",
+   "searches": {},
+   "seconds": 0.8,
+   "site": 2,
+   "whole": false,
+   "witness_seconds": 0
+  },
+  {
+   "class": "soundness-breaking",
+   "definition": "pt_prefix_branch_to_list_acc",
+   "difference": {
+    "reason": "the stage has no grid: nothing was compared",
+    "verdict": "not_computed"
+   },
+   "errors_outside_statements": [],
+   "file": "NegativeWitnesses.v",
+   "id": "98f4e8b3d0b9",
+   "killed_by": [
+    {
+     "audited": false,
+     "file": "NegativeWitnesses.v",
+     "kill_kind": "statement",
+     "kind": "Lemma",
+     "statement": "pt_prefix_branch_to_list_acc_In_iff"
+    }
+   ],
+   "line": 534,
+   "not_searched": [],
+   "operations": [
+    "pt_prefix_to_list"
+   ],
+   "operator": "guard",
+   "original": "if Z.testbit p b1 then pt_prefix_branch_to_list_acc p b r acc else pt_prefix_branch_to_list_acc p b l acc",
+   "outcome": "killed",
+   "refuted": [],
+   "replacement": "(pt_prefix_branch_to_list_acc p b l acc)",
+   "searches": {},
+   "seconds": 0.8,
    "site": 3,
    "whole": false,
    "witness_seconds": 0
@@ -4518,7 +5338,7 @@
    "refuted": [],
    "replacement": "true",
    "searches": {},
-   "seconds": 1.3,
+   "seconds": 0.7,
    "site": 0,
    "whole": true,
    "witness_seconds": 0
@@ -4553,7 +5373,7 @@
    "refuted": [],
    "replacement": "false",
    "searches": {},
-   "seconds": 1.0,
+   "seconds": 0.6,
    "site": 1,
    "whole": true,
    "witness_seconds": 0
@@ -4563,21 +5383,21 @@
   "HptCombine.v": 46,
   "HptKeyBits.v": 2,
   "HptPredicates.v": 24,
-  "HptTree.v": 32,
-  "HptTreeOps.v": 8,
-  "NegativeWitnesses.v": 10
+  "HptTree.v": 36,
+  "HptTreeOps.v": 9,
+  "NegativeWitnesses.v": 30
  },
  "mutants_by_operator": {
-  "arg": 31,
-  "bound": 28,
-  "cmp": 6,
-  "const": 6,
-  "guard": 44,
-  "logic": 7
+  "arg": 33,
+  "bound": 32,
+  "cmp": 9,
+  "const": 8,
+  "guard": 56,
+  "logic": 9
  },
- "mutants_selected": 122,
+ "mutants_selected": 147,
  "note": "Generated by tools/specreview/mutate.py run. One run in one image; see `controls` and `coverage` before reading any count.",
- "operations": 32,
+ "operations": 35,
  "operations_not_found_as_a_definition": [],
  "operators": {
   "arg": "the body is replaced by an argument of the result type",
@@ -4590,37 +5410,39 @@
   "top": "the body is replaced by the least precise value of the result type"
  },
  "partial": false,
- "plan_digest": "9870ccc19c65434de46c2a9afbb2699fdb654a3464096cc68124d3075a9a3e14",
+ "plan_digest": "3bcce257863676d2b3ddd4f7102737fa1a584473aa0192b2db27856be984b295",
  "rules_naming_no_definition": [],
  "run": {
-  "build_jobs_per_container": 4,
+  "build_jobs_per_container": 6,
   "copy_timeout_seconds": 300,
-  "date": "2026-12-15",
+  "date": "2026-12-19",
   "docker_host_memory_bytes": 37848911872,
   "generated_file_memory_limit_kb": 2097152,
   "phase_seconds": {
-   "baseline_builds": 9.8,
-   "comment_only_controls": 30.6,
-   "full_rebuilds": 9.5,
-   "rebuilds": 209.2
+   "baseline_builds": 9.1,
+   "comment_only_controls": 16.3,
+   "full_rebuilds": 7.2,
+   "rebuilds": 55.3
   },
   "rebuild_seconds": {
-   "count": 122,
-   "max": 11.2,
-   "median": 2.8,
-   "total": 384.4
+   "count": 147,
+   "max": 5.3,
+   "median": 1.1,
+   "total": 193.1
   },
   "rebuild_seconds_after_a_comment_only_edit": {
-   "HptCombine.v": 9.7,
-   "HptKeyBits.v": 2.5,
-   "HptPredicates.v": 3.7,
-   "HptTree.v": 5.3,
-   "HptTreeOps.v": 4.5,
-   "NegativeWitnesses.v": 3.8
+   "HptCombine.v": 6.5,
+   "HptKeyBits.v": 1.9,
+   "HptPredicates.v": 2.1,
+   "HptTree.v": 2.4,
+   "HptTreeOps.v": 1.4,
+   "NegativeWitnesses.v": 1.6
   },
   "rebuild_seconds_of_the_whole_stage": [
-   9.2,
-   9.3
+   6.9,
+   7.0,
+   6.8,
+   6.9
   ],
   "rebuild_timeout_seconds": {
    "HptCombine.v": 120,
@@ -4630,17 +5452,17 @@
    "HptTreeOps.v": 120,
    "NegativeWitnesses.v": 120
   },
-  "seconds": 259,
+  "seconds": 88,
   "witness_file_exit_codes": {},
-  "witness_files_at_once": 8,
+  "witness_files_at_once": 11,
   "witness_seconds": {
    "count": 0
   },
   "witness_timeout_seconds": 60,
-  "workers": 2
+  "workers": 4
  },
- "selection_digest": "9870ccc19c65434de46c2a9afbb2699fdb654a3464096cc68124d3075a9a3e14",
- "source_digest": "5ca659028a2fa9555b7e8c566714c688e64e751689d18f3381e95b8de0b9b306",
+ "selection_digest": "3bcce257863676d2b3ddd4f7102737fa1a584473aa0192b2db27856be984b295",
+ "source_digest": "e71145944cca015ddef1e3b0df8ebbbb6398bbc00ca408b98e5e8469dda20d25",
  "stage": "hptmap-verified",
  "tool": {
   "tools/specreview/mutate.py": "8d43d1e634e0ed57726af8610918a99e38e6d24400e3156db03af2c5273581d1",
@@ -4650,32 +5472,32 @@
   "argument_survivors_not_compared": [],
   "by_class": {
    "constant": {
-    "killed": 6,
+    "killed": 8,
     "survived": 0
    },
    "soundness-breaking": {
-    "killed": 81,
+    "killed": 94,
     "survived": 0
    }
   },
-  "counted": 87,
+  "counted": 102,
   "difference_from_the_original": {
    "killed": {
-    "not_computed": 87
+    "not_computed": 102
    },
    "survived": {}
   },
-  "killed": 87,
+  "killed": 102,
   "killed_and_refuting_a_statement_about_concrete_values_on_the_grid": 0,
   "killed_and_refuting_an_audited_statement_on_the_grid": 0,
   "killed_only_by_closed_statements_or_unfolding_lemmas": 2,
-  "killed_with_an_audited_statement_among_the_first_failures": 60,
-  "mutants": 122,
+  "killed_with_an_audited_statement_among_the_first_failures": 64,
+  "mutants": 147,
   "mutants_with_an_operation_that_does_not_compute_in_rocq": 0,
   "other_survivors_without_an_explanation": [],
   "outcomes": {
-   "invalid": 35,
-   "killed": 87
+   "invalid": 45,
+   "killed": 102
   },
   "soundness_breaking_survivors": [],
   "soundness_breaking_survivors_without_an_explanation": [],

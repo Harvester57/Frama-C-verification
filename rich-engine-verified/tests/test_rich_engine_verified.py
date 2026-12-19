@@ -736,7 +736,7 @@ def test_api_surface_is_counted_consistently() -> None:
 
     probe_src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
     assert "module R = Rich_engine_core_rocq" in probe_src
-    assert "module E = Engine_core_rocq" in probe_src
+    assert "module E = Engine_diff_rocq" in probe_src
     for op in ("rich_analyze", "rich_ret_obs", "rich_alarm_kinds", "rich_alarms_all_but"):
         assert f"R.{op}" in probe_src, f"diff_probe.ml does not call R.{op}"
 

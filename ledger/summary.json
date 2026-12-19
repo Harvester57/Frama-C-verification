@@ -3195,7 +3195,11 @@
     "loaded_code": "any other frama-c process loading OCaml code from the command line (a probe)",
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
-   "second_run": null,
+   "second_run": {
+    "call_counts_differing": 58,
+    "functions_compared": 11762,
+    "taken_on": "2026-12-19"
+   },
    "suites": {
     "harness": {
      "distinct_command_lines": {

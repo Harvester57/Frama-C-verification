@@ -2440,9 +2440,9 @@
      "name": "wf_subst_pairs"
     }
    ],
-   "audited_statements_found": 295,
-   "audited_statements_named": 295,
-   "closed_statements": 37,
+   "audited_statements_found": 316,
+   "audited_statements_named": 316,
+   "closed_statements": 39,
    "core": "EvaGap_core",
    "default_true_branches": {
     "concluded:constructor": 2,
@@ -2489,7 +2489,7 @@
      },
      "file": "rocq/EvaGapFloatField.v",
      "kind": "default_true_branch",
-     "line": 454,
+     "line": 524,
      "name": "eq_le",
      "pattern": "EQNegInf, _",
      "pattern_class": "constructor"
@@ -2503,7 +2503,7 @@
      },
      "file": "rocq/EvaGapFloatField.v",
      "kind": "default_true_branch",
-     "line": 454,
+     "line": 524,
      "name": "eq_le",
      "pattern": "_, EQPosInf",
      "pattern_class": "constructor"
@@ -2511,7 +2511,7 @@
    ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 413,
+   "statements": 448,
    "tautological_clauses": []
   },
   "eva-glue-verified": {
@@ -3544,7 +3544,11 @@
    "hits": [
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "`TV_NonTerm` concretizes solely to diverging executions (`None`); terminating executions (`TV_NonTerm, Some _`) give `False` on the next line.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/TermTypes.v",
      "kind": "default_true_branch",
      "line": 164,
@@ -3554,7 +3558,11 @@
     },
     {
      "branches": 1,
-     "decision": null,
+     "decision": {
+      "read": "definition",
+      "reason": "Reflexivity of the verdict preorder on `TV_NonTerm`; incomparable pairs (`TV_NonTerm` vs `TV_Terminates _`) give `False`.",
+      "resolution": "no_issue"
+     },
      "file": "rocq/TermTypes.v",
      "kind": "default_true_branch",
      "line": 175,
@@ -3904,9 +3912,21 @@
    "tautological_clauses": []
   },
   "hptmap-verified": {
-   "assumed_never_concluded": [],
-   "audited_statements_found": 133,
-   "audited_statements_named": 138,
+   "assumed_never_concluded": [
+    {
+     "about_the_conclusion": false,
+     "audited_statements_assuming": 1,
+     "defined_by": "Inductive",
+     "file": "rocq/HptTree.v",
+     "first": [
+      "HptTree.pt_may_hold_of_proper_subtree"
+     ],
+     "line": 1094,
+     "name": "pt_proper_subtree"
+    }
+   ],
+   "audited_statements_found": 138,
+   "audited_statements_named": 143,
    "closed_statements": 12,
    "core": "Hptmap_core",
    "default_true_branches": {
@@ -4211,7 +4231,7 @@
      "statements": 4
     }
    ],
-   "statements": 194,
+   "statements": 207,
    "tautological_clauses": []
   },
   "init-scoping-verified": {
@@ -8685,16 +8705,47 @@
   },
   "wp-qed-verified": {
    "assumed_never_concluded": [],
-   "audited_statements_found": 353,
-   "audited_statements_named": 353,
+   "audited_statements_found": 357,
+   "audited_statements_named": 357,
    "closed_statements": 88,
    "core": "WpQed_core",
-   "default_true_branches": {},
+   "default_true_branches": {
+    "concluded:constructor": 2
+   },
    "default_true_branches_cleared_by_rule": [],
-   "hits": [],
+   "hits": [
+    {
+     "branches": 1,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "`LCA_NoSimp` instructs the simplifier to leave the comparison unchanged (sound by reflexivity); all eight rewriting constructors state exact `lsl_cmp_eval` equalities.",
+      "resolution": "no_issue"
+     },
+     "file": "rocq/WpBitwise.v",
+     "kind": "default_true_branch",
+     "line": 963,
+     "name": "lsl_cmp_action_holds",
+     "pattern": "LCA_NoSimp",
+     "pattern_class": "constructor"
+    },
+    {
+     "branches": 1,
+     "decision": {
+      "read": "definition_and_use",
+      "reason": "`BA_NoSimp` instructs the simplifier to leave the `bittest` term unchanged (sound by reflexivity); all eleven rewriting constructors state exact `bittest_sem` equalities.",
+      "resolution": "no_issue"
+     },
+     "file": "rocq/WpBitwise.v",
+     "kind": "default_true_branch",
+     "line": 1238,
+     "name": "bitk_action_holds",
+     "pattern": "BA_NoSimp",
+     "pattern_class": "constructor"
+    }
+   ],
    "section_commands": {},
    "sections_with_assumptions": [],
-   "statements": 448,
+   "statements": 461,
    "tautological_clauses": [
     {
      "audited": true,
@@ -9235,10 +9286,10 @@
   }
  },
  "totals": {
-  "assumed_never_concluded": 210,
-  "closed_statements": 1776,
+  "assumed_never_concluded": 211,
+  "closed_statements": 1778,
   "decided": {
-   "default_true_branch": 103,
+   "default_true_branch": 107,
    "premise_about_the_conclusion": 12,
    "section_hypothesis": 13,
    "tautology": 0
@@ -9247,17 +9298,17 @@
    "example": 0,
    "fix_pending": 0,
    "limitation": 27,
-   "no_issue": 101
+   "no_issue": 105
   },
   "decisions_by_what_was_read": {
-   "definition": 62,
-   "definition_and_use": 31,
+   "definition": 64,
+   "definition_and_use": 33,
    "definition_use_from_review": 35
   },
   "default_true_branches": {
    "concluded:absent": 22,
    "concluded:base": 24,
-   "concluded:constructor": 73,
+   "concluded:constructor": 75,
    "concluded:top": 44,
    "concluded:wildcard": 12,
    "not_concluded:absent": 5,
@@ -9267,7 +9318,7 @@
    "not_concluded:wildcard": 12
   },
   "hits": {
-   "default_true_branch": 105,
+   "default_true_branch": 107,
    "premise_about_the_conclusion": 12,
    "section_hypothesis": 13,
    "tautology": 0
@@ -9280,10 +9331,10 @@
   "sections_with_assumptions": 36,
   "stages": 51,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16648,
+  "statements": 16709,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
-   "default_true_branch": 2,
+   "default_true_branch": 0,
    "premise_about_the_conclusion": 0,
    "section_hypothesis": 0,
    "tautology": 0

@@ -30189,7 +30189,11 @@
   "other": "any other executable, or frama-c without a C source or a saved analysis"
  },
  "schema": 1,
- "second_run": null,
+ "second_run": {
+  "call_counts_differing": 58,
+  "functions_compared": 11762,
+  "taken_on": "2026-12-19"
+ },
  "source": "tools/ledger/coverage_run.py on a checkout of the fork; reduced by tools/ledger/live_coverage.py",
  "suites": {
   "harness": {
