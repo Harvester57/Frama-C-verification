@@ -67,6 +67,10 @@ LIVE_DEFECT_ISSUES = {
     "bug_exists_conjunct_dropped": 191,
 }
 SOUNDNESS_DEFECTS = {"bug_float_literal_trunc", "bug_initialized_empty_range", "bug_exists_conjunct_dropped"}
+V18_DROPIN_WITNESSES = {
+    "bug_real_const_notation": "dropin_real_const_notation",
+    "bug_rational_cast_double_rounding": "dropin_rational_cast_double_rounding",
+}
 
 EMOJI_RE = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e0-\U0001f1ff\U0000fe0f]")
 DOCKER_TESTS_ENABLED = os.environ.get("FRAMAC_DOCKER_TESTS") == "1"
@@ -186,8 +190,8 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     )
     mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli_bytes.decode("utf-8"), re.M)
     assert set(api_defs) == set(mli_vals)
-    assert len(mli_vals) == 68
-    assert len([op for op in mli_vals if op.endswith("_upstream")]) == 14
+    assert len(mli_vals) == 74
+    assert len([op for op in mli_vals if op.endswith("_upstream")]) == 16
     harness = (DIFF_DIR / "diff_probe_extracted.ml").read_text(encoding="utf-8")
     for op in mli_vals:
         assert f'"{op}"' in harness, f"{op} not listed in the Part E harness"
@@ -219,18 +223,18 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 168
-    assert total_lems == rep["lemma_count"] == 88
-    assert rep["total_proved_statements"] == 256
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 184
+    assert total_lems == rep["lemma_count"] == 96
+    assert rep["total_proved_statements"] == 280
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 137
-    assert rep["stdlib_reals_only_count"] == 25
+    assert rep["closed_under_global_context_count"] == 146
+    assert rep["stdlib_reals_only_count"] == 32
     assert rep["stdlib_reals_and_compcert_count"] == 6
     assert all(t.startswith("EacslCompCertBridge.") for t in rep["stdlib_reals_and_compcert_theorems"])
 
-    assert rep["exported_operations_count"] == 68
-    assert rep["verified_operations_count"] == 54
-    assert rep["upstream_operations_count"] == 14
+    assert rep["exported_operations_count"] == 74
+    assert rep["verified_operations_count"] == 58
+    assert rep["upstream_operations_count"] == 16
 
     assert rep["extracted_sha256"]["extracted/eacsl_core_rocq.ml"] == _sha256(EXTRACTED_ML)
     assert rep["extracted_sha256"]["extracted/eacsl_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
@@ -246,15 +250,24 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 def test_negative_witness_catalogue_matches_issues() -> None:
     rep = _rocq_report()
     assert rep["notes"] == []
-    assert rep["negative_witness_count"] == len(LIVE_DEFECT_ISSUES)
+    assert rep["negative_witness_count"] == len(LIVE_DEFECT_ISSUES) + len(V18_DROPIN_WITNESSES)
     by_id = {w["id"]: w for w in rep["negative_witnesses"]}
-    assert set(by_id) == set(LIVE_DEFECT_ISSUES)
+    assert set(by_id) == set(LIVE_DEFECT_ISSUES) | set(V18_DROPIN_WITNESSES)
     thms = set(_theorems("NegativeWitnesses.v"))
-    for defect, w in by_id.items():
+    for defect in LIVE_DEFECT_ISSUES:
+        w = by_id[defect]
         stem = defect[len("bug_") :]
         assert w["classification"] == "bug"
         assert w["live_status"] == "confirmed_live", defect
         assert w["diff_report_id"] == defect
+        assert f"refute_buggy_{stem}" in thms and f"fixed_{stem}_satisfies_spec" in thms
+        assert w["refutations"] and w["fixed_theorems"]
+    for defect, diff_id in V18_DROPIN_WITNESSES.items():
+        w = by_id[defect]
+        stem = defect[len("bug_") :]
+        assert w["classification"] == "bug"
+        assert w["live_status"] == "confirmed_live_dropin", defect
+        assert w["diff_report_id"] == diff_id
         assert f"refute_buggy_{stem}" in thms and f"fixed_{stem}_satisfies_spec" in thms
         assert w["refutations"] and w["fixed_theorems"]
     assert not any(t.startswith("NegativeWitnesses.") for t in rep["stdlib_reals_and_compcert_theorems"])
@@ -294,8 +307,8 @@ def test_diff_report_five_parts_passed() -> None:
 
     e = parts["E"]
     assert e["passed"] and e["failures"] == []
-    assert e["ops_exercised"] == e["ops_declared"] == 68
-    assert e["checks"] == 38124
+    assert e["ops_exercised"] == e["ops_declared"] == 74
+    assert e["checks"] == 38132
     assert e["seeded_model_agree"] == e["seeded_cases"] == 1000
     assert len(e["mutants"]) == 4 and all(m["caught"] for m in e["mutants"])
     assert e["live_model_agreement"] and all(x["agrees"] for x in e["live_model_agreement"])

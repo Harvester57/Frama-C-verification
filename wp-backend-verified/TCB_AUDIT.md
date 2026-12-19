@@ -25,10 +25,10 @@ lists what the results rely on and what they do not cover.
 
 Gate 3 runs `Print Assumptions` on every proved statement (`Theorem`,
 `Corollary`, `Lemma`, `Proposition`, `Fact`, `Remark`, `Example`) of
-every file (281 proved statements: 138 theorems and 143 lemmas) and
+every file (282 proved statements: 139 theorems and 143 lemmas) and
 sorts them into three classes:
 
-- `closed`: no axiom (275 statements, every file outside the bridge and
+- `closed`: no axiom (276 statements, every file outside the bridge and
   all integer/bitvector lemmas inside the bridge);
 - `reals`: Stdlib.Reals axioms only (`Classical_Prop.classic`,
   `FunctionalExtensionality.functional_extensionality_dep`,

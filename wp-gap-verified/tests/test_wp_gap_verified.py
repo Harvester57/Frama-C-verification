@@ -34,6 +34,7 @@ V_FILES = [
     "WgTacticalsB.v",
     "WgMemFrontier.v",
     "WgCfgFrontier.v",
+    "WgWpSoundness.v",
     "NegativeWitnesses.v",
     "WpGapApi.v",
     "WpGapCompCertBridge.v",
@@ -75,6 +76,15 @@ LIVE_DEFECT_ISSUES = {
     "bug_wp_from_nothing_typed": 288,
 }
 CRASH_DEFECTS = {"bug_refusage_param_byaddr", "bug_why3import_recursive_ddata"}
+V18_DROPIN_WITNESSES = {
+    "bug_cfloat_double_rounding": "dropin_wp_67_double_rounding",
+    "bug_non_finite_const": "dropin_wp_68_non_finite",
+    "bug_probe_drops_frame": "dropin_wp_19_probe_frame",
+    "bug_void_object_size": "dropin_wp_64_void_size",
+    "bug_floor_ceil_truncate": "dropin_wp_65_floor_ceil_truncate",
+    "bug_empty_range_add_sub": "dropin_wp_66_empty_range",
+    "bug_dangling_in_predicate": "dropin_wp_95_dangling_pred",
+}
 NON_LIVE_WITNESSES = {
     "design_membytes_float_admit": "design",
     "design_membytes_addr_pigeonhole": "design",
@@ -282,9 +292,9 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     )
     mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli_bytes.decode("utf-8"), re.M)
     assert set(api_defs) == set(mli_vals)
-    assert len(mli_vals) == 48
+    assert len(mli_vals) == 62
     upstream = [op for op in mli_vals if op.endswith("_upstream")]
-    assert len(upstream) == 15
+    assert len(upstream) == 18
     harness = (DIFF_DIR / "diff_probe_extracted.ml").read_text(encoding="utf-8")
     for op in mli_vals:
         assert f"W.{op}" in harness, f"{op} not called by the Part E harness"
@@ -333,9 +343,9 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     assert all(t.startswith(("WpGapCompCertBridge.", "WgWhy3Math.")) for t in not_closed), not_closed
     assert not any(t.startswith("NegativeWitnesses.") for t in not_closed)
 
-    assert rep["exported_operations_count"] == 48
-    assert rep["verified_operations_count"] == 33
-    assert rep["upstream_operations_count"] == 15
+    assert rep["exported_operations_count"] == 62
+    assert rep["verified_operations_count"] == 44
+    assert rep["upstream_operations_count"] == 18
 
     assert rep["extracted_sha256"]["extracted/wp_gap_core_rocq.ml"] == _sha256(EXTRACTED_ML)
     assert rep["extracted_sha256"]["extracted/wp_gap_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
@@ -363,7 +373,8 @@ def test_negative_witness_catalogue_matches_issues() -> None:
     assert len(entries) == len(re.findall(r"^\s*WITNESS\b", raw, re.M))
     by_witness = {f"{cls}_{stem}": (cls, diff) for stem, cls, diff in entries}
     bug_entries = {k: v for k, v in by_witness.items() if v[0] == "bug"}
-    assert {k: v[1] for k, v in bug_entries.items()} == {k: k for k in LIVE_DEFECT_ISSUES}
+    expected_bugs = {**{k: k for k in LIVE_DEFECT_ISSUES}, **V18_DROPIN_WITNESSES}
+    assert {k: v[1] for k, v in bug_entries.items()} == expected_bugs
     assert {k: v[0] for k, v in by_witness.items() if v[0] != "bug"} == NON_LIVE_WITNESSES
     assert all(v[1] == "none" for k, v in by_witness.items() if v[0] != "bug")
 
@@ -382,6 +393,14 @@ def test_negative_witness_catalogue_matches_issues() -> None:
         assert w["diff_report_id"] == defect
         assert defect in diff_confirmed, defect
         assert w["live_status"] == "confirmed_live", defect
+        assert f"refute_buggy_{stem}" in thms and f"fixed_{stem}_satisfies_spec" in thms
+        assert w["refutations"] and w["fixed_theorems"]
+    for defect, diff_id in V18_DROPIN_WITNESSES.items():
+        w = by_id[defect]
+        stem = defect[len("bug_") :]
+        assert w["classification"] == "bug"
+        assert w["diff_report_id"] == diff_id
+        assert w["live_status"] == "confirmed_live_dropin", defect
         assert f"refute_buggy_{stem}" in thms and f"fixed_{stem}_satisfies_spec" in thms
         assert w["refutations"] and w["fixed_theorems"]
     for wid, cls in NON_LIVE_WITNESSES.items():
@@ -416,8 +435,8 @@ def test_diff_report_five_parts_passed() -> None:
     assert e["failures"] == []
     assert e["oracle_lines"] == oracle_lines and e["oracle_disagreements"] == 0
     assert e["mutants_caught"] == e["mutants_total"] >= 15
-    assert e["api_ops_exercised"] == e["api_ops_total"] == 48
-    assert len(e["api_calls"]) == 48 and all(n > 0 for n in e["api_calls"].values())
+    assert e["api_ops_exercised"] == e["api_ops_total"] == 62
+    assert len(e["api_calls"]) == 62 and all(n > 0 for n in e["api_calls"].values())
     for name, st in e["sweeps"].items():
         assert st["checks"] > 0 and st["applied"] > 0 and st["applied"] + st["skipped"] == st["checks"], name
         if name.endswith("_upstream"):
@@ -436,7 +455,7 @@ def test_diff_report_five_parts_passed() -> None:
     assert s["github_issues"] == sorted(LIVE_DEFECT_ISSUES.values())
     assert s["live_defects"] == s["live_defects_reproduced"] == 9
     assert s["seeded_soundness_disagreements"] == 0
-    assert s["mutants_caught"] >= 15 and s["api_ops_exercised"] == 48
+    assert s["mutants_caught"] >= 15 and s["api_ops_exercised"] == 62
 
 
 def test_live_manifest_files_exist() -> None:

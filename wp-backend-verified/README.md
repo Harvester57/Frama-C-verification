@@ -75,7 +75,7 @@ the trusted base is [TCB_AUDIT.md](./TCB_AUDIT.md).
   `Mem.alloc` + `Mem.store`); the `goto` cycle of #309 diverges silently in
   Clight small-step (`forever_silent`) and a loop in ClightBigstep
   (`execinf_stmt`).
-- 138 theorems, 143 lemmas (281 proved statements, all 281 audited by
+- 139 theorems, 143 lemmas (282 proved statements, all 282 audited by
   `Print Assumptions`), 0 `Admitted`, 0 custom axioms, 0 build warnings; 47
   extracted operations (32 verified, each with an `api_*_spec` theorem, plus
   15 `_upstream`).
@@ -99,7 +99,7 @@ the trusted base is [TCB_AUDIT.md](./TCB_AUDIT.md).
 | [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | refutation / fixed pairs for the 12 live defects and one candidate |
 | [rocq/WpBackendApi.v](./rocq/WpBackendApi.v) | 47 extracted operations and their specifications |
 | [rocq/WpBackendCompCertBridge.v](./rocq/WpBackendCompCertBridge.v) | CompCert 3.18 bridge (`Integers`, `Cop`, `Memory`, `Clight`, `ClightBigstep`) |
-| [rocq/Extract.v](./rocq/Extract.v) | 281-statement assumption audit and OCaml extraction |
+| [rocq/Extract.v](./rocq/Extract.v) | 282-statement assumption audit and OCaml extraction |
 
 ## Confirmed defects
 

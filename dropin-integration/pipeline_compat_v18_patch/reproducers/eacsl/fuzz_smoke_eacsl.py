@@ -47,25 +47,14 @@ def gen_real_cases(rng: random.Random, n: int) -> list[tuple[str, str]]:
             # Hex real constant requiring exact rational path (> 53 bits)
             tail = rng.randint(1, 15)
             lit = f"0x1.0000000000000{tail:x}p0"
-            prog = (
-                "int main(void) {\n"
-                f"  /*@ assert {lit} > 1; */\n"
-                f"  /*@ assert {lit} < 2; */\n"
-                "  return 0;\n"
-                "}\n"
-            )
+            prog = f"int main(void) {{\n  /*@ assert {lit} > 1; */\n  /*@ assert {lit} < 2; */\n  return 0;\n}}\n"
         else:
             # Nearest-even rational to double/float cast
             a = rng.randint(1, 200)
             b = rng.choice([3, 5, 7, 9, 11])
             q = fractions.Fraction(a, b)
             d_exact = float(q)
-            prog = (
-                "int main(void) {\n"
-                f"  /*@ assert (double)({a}.0 / {b}) == {d_exact!r}d; */\n"
-                "  return 0;\n"
-                "}\n"
-            )
+            prog = f"int main(void) {{\n  /*@ assert (double)({a}.0 / {b}) == {d_exact!r}d; */\n  return 0;\n}}\n"
         out.append((f"fuzz_real_{i:02d}", prog))
     return out
 
@@ -88,7 +77,7 @@ def gen_bucket4_cases() -> list[tuple[str, str]]:
             "int main(void) {\n"
             "  unsigned char uc = 65;\n"
             "  enum E ev = E1;\n"
-            "  printf(\"%*d %d\\n\", 4, uc, (int)ev);\n"
+            '  printf("%*d %d\\n", 4, uc, (int)ev);\n'
             "  return 0;\n"
             "}\n",
         ),
@@ -122,7 +111,13 @@ def run_case(cid: str, code: str, work: Path, eacsl_gcc: str, share: str | None)
     p_gen = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=180)
     exe = work / f"{cid}.e-acsl"
     if not exe.exists():
-        return {"id": cid, "ok": False, "stage": "compile", "rc": p_gen.returncode, "log": (p_gen.stdout + p_gen.stderr)[-400:]}
+        return {
+            "id": cid,
+            "ok": False,
+            "stage": "compile",
+            "rc": p_gen.returncode,
+            "log": (p_gen.stdout + p_gen.stderr)[-400:],
+        }
     p_run = subprocess.run([str(exe)], cwd=work, capture_output=True, text=True, timeout=30)
     ok = p_run.returncode == 0 and "Assertion failed" not in (p_run.stdout + p_run.stderr)
     return {"id": cid, "ok": ok, "stage": "run", "rc": p_run.returncode}
