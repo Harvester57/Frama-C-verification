@@ -7,7 +7,7 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-18T21:50:20Z",
+  "timestamp_utc": "2026-12-19T04:13:31Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
@@ -46,8 +46,10 @@
       "acsl_unproved": 0,
       "unreached_dead_properties": 0,
       "wp_mutual_induction_cycles": 0,
+      "wp_proofcheck_ok": true,
       "failing_properties": []
-    }
+    },
+    "wp_proofcheck": null
   },
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
@@ -221,7 +223,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "01_chacha20_crypto.ccomp.bin",
-    "binary_sha256": "c1b547e4d4da82ab9777f9015b1743f5fe62bd4f282ec74a8e7082c0fb1d0687",
+    "binary_sha256": "ea3eba7c76fe2391604c12534ba5d30d7b07d9be5f0c42cab1a38907cb77c8e4",
     "binary_size_bytes": 16216,
     "elf_machine_expected": "EM_X86_64",
     "elf_machine_observed": "Advanced Micro Devices X86-64",

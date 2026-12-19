@@ -32,6 +32,8 @@ ARG ROCQ_STAGE=frama-c-verification-track-b:local
 ARG FRAMAC_STAGE=framac-dropin-src:local
 ARG PREBUILT_BASE=framac-certc:v2-38core-base
 ARG BASE_MODE=fresh
+ARG FRAMAC_MODE=build
+ARG CERTC_PREBUILT_BASE=framac-certc:pre-wp-tcb
 
 # Stage 1: Build stock CompCert 3.18 cross-compilers (aarch64-linux, riscv64-linux)
 # from the exact upstream v3.18 source tarball (SHA-256 verified, zero forks).
@@ -80,6 +82,27 @@ RUN set -euo pipefail \
     && rm -rf /tmp/cc-aarch64 /tmp/cc-riscv64
 
 FROM ${ROCQ_STAGE} AS rocq_compcert
+
+# Independent Ethos 0.3.0 + CVC5 1.5.0 (CPC proof emitter + Eunoia signature)
+# for Tier-2 SMT proof verification; /usr/bin/cvc5 (1.1.2) remains untouched for Why3 1.8.2.
+FROM ${ROCQ_STAGE} AS ethos_tools
+
+USER opam
+RUN set -euo pipefail \
+    && sudo mkdir -p /opt/cvc5-cpc/bin /opt/ethos/bin /opt/ethos/cpc \
+    && sudo chown -R opam:opam /opt/cvc5-cpc /opt/ethos \
+    && curl -fsSL https://github.com/cvc5/cvc5/releases/download/cvc5-1.5.0/cvc5-Linux-x86_64-static.zip -o /tmp/cvc5-1.5.0.zip \
+    && echo "1627d6a1debbb64d1f7ae3659233d8e14e1ac53db22c1f4e5663da8972ddd6a6  /tmp/cvc5-1.5.0.zip" | sha256sum -c - \
+    && curl -fsSL https://github.com/cvc5/cvc5/archive/refs/tags/cvc5-1.5.0.tar.gz -o /tmp/cvc5-1.5.0.tar.gz \
+    && echo "3a3b2de68c7600acafa5cb11af441f0055c6d338c97ac1266a48fd4e7da9b57f  /tmp/cvc5-1.5.0.tar.gz" | sha256sum -c - \
+    && curl -fsSL https://github.com/cvc5/ethos/releases/download/ethos-0.3.0/ethos-linux-x86_64.zip -o /tmp/ethos-0.3.0.zip \
+    && echo "b275223b2823b30117c9ad8a8080470634d48920c13d5b807f338c919242dcf8  /tmp/ethos-0.3.0.zip" | sha256sum -c - \
+    && python3 -c 'import pathlib, zipfile; z1 = zipfile.ZipFile("/tmp/cvc5-1.5.0.zip"); pathlib.Path("/opt/cvc5-cpc/bin/cvc5").write_bytes(z1.read("cvc5-Linux-x86_64-static/bin/cvc5")); z2 = zipfile.ZipFile("/tmp/ethos-0.3.0.zip"); pathlib.Path("/opt/ethos/bin/ethos").write_bytes(z2.read("ethos"))' \
+    && chmod +x /opt/cvc5-cpc/bin/cvc5 /opt/ethos/bin/ethos \
+    && tar -xzf /tmp/cvc5-1.5.0.tar.gz -C /opt/ethos/cpc --strip-components=4 cvc5-cvc5-1.5.0/proofs/eo/cpc \
+    && test -f /opt/ethos/cpc/Cpc.eo \
+    && test -f /opt/ethos/cpc/expert/CpcExpert.eo \
+    && rm -f /tmp/cvc5-1.5.0.zip /tmp/cvc5-1.5.0.tar.gz /tmp/ethos-0.3.0.zip
 
 # Base path A: Fresh build from framac-dropin-src:local + apt cross-toolchains + CompCert cross.
 FROM ${FRAMAC_STAGE} AS base_fresh
@@ -206,9 +229,11 @@ RUN set -euo pipefail \
     && /home/opam/.opam/5.5/bin/frama-c-verified -no-unicode -verified-heuristic-help | grep -q -- "-verified-heuristic-mode" \
     && rm -rf /tmp/domains.txt /tmp/frama-c-verified-src
 
-# Stage 3: Layer fc-certc OCaml bridge tools AFTER Frama-C install so Wave 2/3
-# tool rebuilds reuse the cached 50-core Frama-C layer cleanly and quickly.
-FROM framac_50core AS final
+# Stage 3: Layer fc-certc OCaml bridge tools, Ethos/CVC5-CPC, and wp-why3-proofcheck
+# AFTER Frama-C install so rebuilds reuse the cached 50-core Frama-C layer cleanly.
+FROM framac_50core AS framac_build
+FROM ${CERTC_PREBUILT_BASE} AS framac_prebuilt
+FROM framac_${FRAMAC_MODE} AS final
 
 ENV OPAM_SWITCH_PREFIX="/home/opam/.opam/5.5" \
     PATH="/home/opam/.opam/5.5/bin:${PATH}"
@@ -234,6 +259,33 @@ RUN set -euo pipefail \
     && opam exec -- /opt/fc-certc/fc_certc/build_tools.sh /opt/fc-certc/rocq /opt/fc-certc/fc_certc/_bin \
     && printf '#!/usr/bin/env bash\nset -euo pipefail\nexec /opt/fc-certc/fc_certc/fc-certc "$@"\n' > /home/opam/.opam/5.5/bin/fc-certc \
     && chmod +x /home/opam/.opam/5.5/bin/fc-certc
+
+COPY --from=ethos_tools --chown=opam:opam /opt/cvc5-cpc /opt/cvc5-cpc
+COPY --from=ethos_tools --chown=opam:opam /opt/ethos /opt/ethos
+
+RUN set -euo pipefail \
+    && ln -sf /opt/ethos/bin/ethos /home/opam/.opam/5.5/bin/ethos \
+    && sudo mkdir -p /opt/wp-why3-proofcheck \
+    && sudo chown -R opam:opam /opt/wp-why3-proofcheck
+
+COPY --chown=opam:opam wp-why3-proofcheck/mlw_sync /opt/wp-why3-proofcheck/mlw_sync
+COPY --chown=opam:opam wp-why3-proofcheck/smt_cert /opt/wp-why3-proofcheck/smt_cert
+COPY --chown=opam:opam wp-why3-proofcheck/rocq /opt/wp-why3-proofcheck/rocq
+COPY --chown=opam:opam wp-why3-proofcheck/verker_stress /opt/wp-why3-proofcheck/verker_stress
+
+ENV ETHOS_BIN="/opt/ethos/bin/ethos" \
+    ETHOS_CPC_DIR="/opt/ethos/cpc" \
+    CVC5_CPC_BIN="/opt/cvc5-cpc/bin/cvc5" \
+    WP_WHY3_PROOFCHECK_ROOT="/opt/wp-why3-proofcheck"
+
+RUN set -euo pipefail \
+    && (cd /opt/wp-why3-proofcheck/rocq/realizations_int_mem && opam exec -- dune build) \
+    && (cd /opt/wp-why3-proofcheck/rocq/realizations_float_math && opam exec -- dune build) \
+    && find /opt/wp-why3-proofcheck \( -name '*.lia.cache' -o -name '*.nia.cache' -o -name '*.nra.cache' \) -delete \
+    && /opt/ethos/bin/ethos --show-config \
+    && /opt/cvc5-cpc/bin/cvc5 --version \
+    && /usr/bin/cvc5 --version | grep -q "1.1.2" \
+    && python3 -c 'import pathlib, shutil, subprocess, tempfile; smt2 = "(set-logic ALL)\n(declare-fun x () Int)\n(assert (<= 0 x))\n(assert (< x 0))\n(check-sat)\n"; d = tempfile.mkdtemp(); p = pathlib.Path(d) / "smoke.smt2"; p.write_text(smt2, encoding="utf-8"); out = subprocess.check_output(["/opt/cvc5-cpc/bin/cvc5", "--produce-proofs", "--dump-proofs", "--proof-format-mode=cpc", "--proof-granularity=dsl-rewrite", "--check-proofs", str(p)], text=True); lines = [ln for ln in out.splitlines() if ln.strip()]; assert lines and lines[0].strip() == "unsat", lines[:3]; body = lines[1:]; body = body[1:-1] if len(body) >= 2 and body[0].strip() == "(" and body[-1].strip() == ")" else body; eo = pathlib.Path(d) / "smoke.cpc"; eo.write_text("(include \"/opt/ethos/cpc/Cpc.eo\")\n(include \"/opt/ethos/cpc/expert/CpcExpert.eo\")\n" + "\n".join(body) + "\n", encoding="utf-8"); v = subprocess.check_output(["/opt/ethos/bin/ethos", "--require-proof-of-false", str(eo)], text=True).strip(); shutil.rmtree(d, ignore_errors=True); assert v == "correct", f"Unexpected ethos verdict: {v!r}"'
 
 LABEL description="Unified offline fc-certc v3 toolchain: Frama-C 35.0~~dev 50-core verified fork (Drop-In v11 + verified-heuristic) + Track B Rocq 9.2.1 + Flocq 4.2.2 + Stock CompCert 3.18 (x86_64/aarch64/riscv64) + QEMU user-mode + Why3/Alt-Ergo + GCC/Clang"
 

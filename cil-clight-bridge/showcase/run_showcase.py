@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline runner for the fc-certc v4 showcase, real-world corpus, Multi-TU projects,
-3-architecture cross-compilation matrix, 57-case adversarial suite, and
+3-architecture cross-compilation matrix, 59-case adversarial suite, and
 positive glue/Tier B regression checks.
 
 Runs strictly offline inside framac-certc:local (--network=none):
@@ -11,7 +11,7 @@ Runs strictly offline inside framac-certc:local (--network=none):
     riscv64-linux) across 4 modules with ELF verification, QEMU user-mode
     execution, and bit-exact cross-architecture parity against native 4-way
     and cross-GCC oracles
-  - 57 adversarial rejection cases (0 binaries emitted)
+  - 59 adversarial rejection cases (0 binaries emitted)
   - Positive `tmp_user` local-variable classification & Tier B certification checks
 Writes cil-clight-bridge/reports/certc_report.json and Assurance Certificates.
 """
@@ -242,6 +242,27 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
         "target": "x86_64-linux",
         "machdep": None,
         "wp": False,
+    },
+    {
+        "id": "ub_07_wp_unsound_postcondition",
+        "sources": ["adversarial/ub_07_wp_unsound_postcondition.c"],
+        "category": "ub_gate",
+        "expected_gate": "ub_and_spec_gate",
+        "expected_diagnostic": None,
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": True,
+    },
+    {
+        "id": "ub_08_wp_tampered_mlw_axiom",
+        "sources": ["adversarial/ub_08_wp_tampered_mlw_axiom.c"],
+        "mode": "tampered_mlw_dir",
+        "category": "ub_gate",
+        "expected_gate": "ub_and_spec_gate",
+        "expected_diagnostic": None,
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": True,
     },
     {
         "id": "bridge_01_machdep_char_signedness",
@@ -911,20 +932,38 @@ def run_certified_module(
                 "median_ms": oms,
             }
 
-    ub_gate = cert_data.get("framac_verification", {}).get("ub_and_spec_gate", {})
+    fc_ver = cert_data.get("framac_verification", {})
+    ub_gate = fc_ver.get("ub_and_spec_gate", {})
+    wp_pc = fc_ver.get("wp_proofcheck")
+    wp_proofcheck_ok = True
+    if mod["wp"]:
+        wp_proofcheck_ok = (
+            isinstance(wp_pc, dict)
+            and wp_pc.get("ok") is True
+            and wp_pc.get("mlw_preflight_passed") is True
+            and int(wp_pc.get("uncertified_vcs", -1)) == 0
+            and int(wp_pc.get("tier1_rocq_certified", -1)) + int(wp_pc.get("tier2_ethos_certified", -1))
+            == int(wp_pc.get("vcs_emitted", -2))
+        )
     br = cert_data.get("bridge_validation", {})
     cc = cert_data.get("compcert_compilation", {})
     gcc_ms = oracle_outcomes.get("gcc_O2", {}).get("median_ms", 0.0)
     clang_ms = oracle_outcomes.get("clang_O2", {}).get("median_ms", 0.0)
-    mod_passed = certified and parity_ok and bool(cc.get("elf_arch_verified", False))
+    mod_passed = certified and parity_ok and bool(cc.get("elf_arch_verified", False)) and wp_proofcheck_ok
     if not mod_passed:
-        print(f"  [FAIL] {mod_id}: rc={res.returncode} stderr={res.stderr.strip()}")
+        print(f"  [FAIL] {mod_id}: rc={res.returncode} wp_proofcheck_ok={wp_proofcheck_ok} stderr={res.stderr.strip()}")
     else:
+        wp_note = ""
+        if mod["wp"] and isinstance(wp_pc, dict):
+            wp_note = (
+                f" wp_vcs={wp_pc.get('tier1_rocq_certified', 0)}+{wp_pc.get('tier2_ethos_certified', 0)}"
+                f"/{wp_pc.get('vcs_emitted', 0)}"
+            )
         print(
             f"  [PASS] {mod_id}: tus={len(srcs)} digest={ccomp_digest} "
             f"ccomp={ccomp_ms}ms gcc-O2={gcc_ms}ms clang-O2={clang_ms}ms "
             f"fns={br.get('functions_checked', 0)} "
-            f"cert_eva={br.get('certified_eva_functions', 0)}/{br.get('functions_checked', 0)}"
+            f"cert_eva={br.get('certified_eva_functions', 0)}/{br.get('functions_checked', 0)}{wp_note}"
         )
 
     entry: dict[str, Any] = {
@@ -934,6 +973,7 @@ def run_certified_module(
         "tu_count": len(srcs),
         "description": str(mod["description"]),
         "wp_enabled": bool(mod["wp"]),
+        "wp_proofcheck": wp_pc if mod["wp"] else None,
         "passed": mod_passed,
         "certified": certified,
         "pipeline_seconds": elapsed_s,
@@ -1109,10 +1149,70 @@ def run_adversarial_case(
     actual_gate: str | None = None
     actual_diag: str | None = None
     actual_error_detail: str | None = None
+    mlw_preflight_passed: bool | None = None
     rc = 0
     stderr = ""
 
-    if mode == "malformed_clight":
+    if mode == "tampered_mlw_dir":
+        case_dir = tmp / cid
+        case_dir.mkdir(parents=True, exist_ok=True)
+        cert_json = tmp / f"{cid}.cert.json"
+        env_wp = os.environ.get("WP_WHY3_PROOFCHECK_ROOT", "").strip()
+        wp_candidates = [
+            pathlib.Path(env_wp) if env_wp else None,
+            pathlib.Path("/opt/wp-why3-proofcheck"),
+            showcase_dir.parent.parent / "wp-why3-proofcheck",
+        ]
+        wp_root = next(
+            (p for p in wp_candidates if p is not None and (p / "mlw_sync" / "canonical_mlw").is_dir()),
+            None,
+        )
+        if wp_root is None:
+            rc = 1
+            stderr = "wp-why3-proofcheck root not found for tampered_mlw_dir test"
+        else:
+            tampered_mlw = case_dir / "tampered_mlw"
+            if tampered_mlw.exists():
+                shutil.rmtree(tampered_mlw)
+            shutil.copytree(wp_root / "mlw_sync" / "canonical_mlw", tampered_mlw)
+            cint_path = tampered_mlw / "cint.mlw"
+            cint_orig = cint_path.read_text(encoding="utf-8")
+            cint_tampered = cint_orig.replace("end\n", "  axiom injected_unsound : false\nend\n", 1)
+            if cint_tampered == cint_orig:
+                raise RuntimeError("Failed to inject axiom into cint.mlw")
+            cint_path.write_text(cint_tampered, encoding="utf-8", newline="\n")
+
+            cmd = [
+                sys.executable,
+                str(fc_certc_py),
+                "--target",
+                str(case["target"]),
+                "--tools-dir",
+                str(tools_dir),
+                "--rocq-report",
+                str(rocq_report),
+                "--wp",
+                "--wp-proofcheck-root",
+                str(wp_root),
+                "--wp-mlw-dir",
+                str(tampered_mlw),
+                "-o",
+                str(out_bin),
+                "--cert",
+                str(cert_json),
+                *(str(s) for s in srcs),
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+            rc = res.returncode
+            stderr = res.stderr.strip()
+            cert_data = json.loads(cert_json.read_text(encoding="utf-8")) if cert_json.is_file() else {}
+            actual_gate = cert_data.get("failed_gate")
+            wp_pc = cert_data.get("framac_verification", {}).get("wp_proofcheck")
+            if isinstance(wp_pc, dict):
+                mlw_preflight_passed = wp_pc.get("mlw_preflight_passed")
+                errs = wp_pc.get("errors") or []
+                actual_error_detail = "; ".join(str(e) for e in errs) if errs else None
+    elif mode == "malformed_clight":
         case_dir = tmp / cid
         case_dir.mkdir(parents=True, exist_ok=True)
         cil_json = case_dir / "cil.json"
@@ -1321,12 +1421,14 @@ def run_adversarial_case(
     diag_match = case["expected_diagnostic"] is None or actual_diag == case["expected_diagnostic"]
     exp_sub = case.get("expected_error_substring")
     sub_match = exp_sub is None or (isinstance(actual_error_detail, str) and str(exp_sub) in actual_error_detail)
-    case_passed = rc != 0 and no_binary and gate_match and diag_match and sub_match
+    tamper_match = mode != "tampered_mlw_dir" or (mlw_preflight_passed is False)
+    case_passed = rc != 0 and no_binary and gate_match and diag_match and sub_match and tamper_match
     if not case_passed:
         print(
             f"  [FAIL] {cid}: rc={rc} no_bin={no_binary} "
             f"gate={actual_gate} (exp {case['expected_gate']}) "
             f"diag={actual_diag} (exp {case['expected_diagnostic']}) "
+            f"mlw_preflight={mlw_preflight_passed} "
             f"detail={actual_error_detail} (exp_sub {exp_sub}) "
             f"stderr={stderr}"
         )
@@ -1346,6 +1448,8 @@ def run_adversarial_case(
         "exit_code": rc,
         "passed": case_passed,
     }
+    if mlw_preflight_passed is not None:
+        result_entry["mlw_preflight_passed"] = mlw_preflight_passed
     if actual_error_detail is not None:
         result_entry["error_detail"] = actual_error_detail
     return case_passed, result_entry

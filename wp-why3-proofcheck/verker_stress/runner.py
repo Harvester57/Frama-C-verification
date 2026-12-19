@@ -51,6 +51,12 @@ WP_UNSOUND_PATTERNS: tuple[str, ...] = (
 )
 _WP_UNSOUND_RE = re.compile("|".join(WP_UNSOUND_PATTERNS))
 
+_UNSUPPORTED_OP_RE = re.compile(
+    r"(?:Unsupported (?:SMT2 Prop|bool-level SMT2|indexed term|atomic SMT2|compound SMT2) (?:operator|sort)\s+`?([^`\s:]+)`?"
+    r"|Unknown SMT2 term atom:\s*'([^']+)'"
+    r"|Unsupported SMT2 term operator `([^`]+)`)"
+)
+
 VERKER_PROVED_FUNCTIONS: tuple[str, ...] = (
     "_parse_integer_fixup_radix",
     "hex2bin",
@@ -177,6 +183,17 @@ def classify_tier1_failure(tier1_result: dict[str, Any]) -> str:
     return stage
 
 
+def _extract_unsupported_operator(error_text: str) -> str | None:
+    """Extract the failing SMT2 operator or sort token from a Tier-1 translation error."""
+    match = _UNSUPPORTED_OP_RE.search(error_text)
+    if not match:
+        return None
+    for grp in match.groups():
+        if grp:
+            return grp
+    return None
+
+
 def _find_alt_ergo_sibling(smt_path: Path) -> Path | None:
     """Locate the matching Alt-Ergo ``.ergo``/``.ae`` VC file alongside a CVC5 ``.smt2`` file."""
     prefix = smt_path.name.split("_CVC5", 1)[0]
@@ -247,9 +264,54 @@ def _run_one_verker_file(
     uncertified = 0
     cvc5_cert_ok = 0
     z3_cert_ok = 0
+    ethos_checked = 0
+    ethos_passed = 0
+    ethos_rejected = 0
+    ethos_incomplete = 0
+    trust_step_count = 0
+    tier2_ethos_certified = 0
+    tier2_ethos_incomplete = 0
+    tier2_z3_fallback_only = 0
+    user_definitions_inlined_vcs = 0
+    user_recursive_defs_vcs = 0
     tier1_failures: Counter[str] = Counter()
+    unsupported_ops: Counter[str] = Counter()
+    tier1_failure_samples: list[dict[str, str]] = []
     vc_work = work_dir / "vc_work" / fn_id
     vc_work.mkdir(parents=True, exist_ok=True)
+
+    def _record_tier2(t2: dict[str, Any], *, is_fallback: bool) -> None:
+        nonlocal tier2_ok, uncertified, cvc5_cert_ok, z3_cert_ok
+        nonlocal ethos_checked, ethos_passed, ethos_rejected, ethos_incomplete, trust_step_count
+        nonlocal tier2_ethos_certified, tier2_ethos_incomplete, tier2_z3_fallback_only
+
+        c_info = t2["cvc5_alf"]
+        z_info = t2["z3_proof"]
+        if c_info.get("ok"):
+            cvc5_cert_ok += 1
+        if z_info.get("ok"):
+            z3_cert_ok += 1
+        if c_info.get("ethos_checked"):
+            ethos_checked += 1
+        if c_info.get("ethos_passed"):
+            ethos_passed += 1
+        if c_info.get("ethos_rejected"):
+            ethos_rejected += 1
+        if c_info.get("ethos_verdict") == "incomplete":
+            ethos_incomplete += 1
+        trust_step_count += int(c_info.get("trust_step_count", c_info.get("trust_steps", 0)))
+
+        if is_fallback:
+            if t2["ok"]:
+                tier2_ok += 1
+                if c_info.get("ethos_passed"):
+                    tier2_ethos_certified += 1
+                elif t2.get("z3_fallback_only"):
+                    tier2_z3_fallback_only += 1
+            else:
+                uncertified += 1
+                if c_info.get("ethos_verdict") == "incomplete":
+                    tier2_ethos_incomplete += 1
 
     t_vc0 = time.monotonic()
     for smt_p in smt_files:
@@ -262,27 +324,53 @@ def _run_one_verker_file(
             float_math_vo,
             config.coqc_timeout_sec,
         )
+        if t1.get("user_definitions_inlined"):
+            user_definitions_inlined_vcs += 1
+        if t1.get("user_recursive_defs"):
+            user_recursive_defs_vcs += 1
+
         if t1["ok"]:
             tier1_ok += 1
             if not config.tier2_fallback_only:
                 ae_sib = _find_alt_ergo_sibling(smt_p)
-                t2 = _certify_single_vc_tier2_smt(smt_text, smt_p.stem, vc_work, ae_sib, config.smt_timeout_sec)
-                if t2["cvc5_alf"]["ok"]:
-                    cvc5_cert_ok += 1
-                if t2["z3_proof"]["ok"]:
-                    z3_cert_ok += 1
+                t2 = _certify_single_vc_tier2_smt(
+                    smt_text,
+                    smt_p.stem,
+                    vc_work,
+                    ae_sib,
+                    config.smt_timeout_sec,
+                    require_ethos=True,
+                    allow_incomplete=False,
+                    allow_z3_fallback=False,
+                )
+                _record_tier2(t2, is_fallback=False)
         else:
-            tier1_failures[classify_tier1_failure(t1)] += 1
+            cat = classify_tier1_failure(t1)
+            tier1_failures[cat] += 1
+            err_msg = str(t1.get("error", ""))
+            op_tok = _extract_unsupported_operator(err_msg)
+            if op_tok is not None:
+                unsupported_ops[op_tok] += 1
+            if len(tier1_failure_samples) < 5:
+                tier1_failure_samples.append(
+                    {
+                        "vc": smt_p.stem,
+                        "category": cat,
+                        "error": err_msg[:240],
+                    }
+                )
             ae_sib = _find_alt_ergo_sibling(smt_p)
-            t2 = _certify_single_vc_tier2_smt(smt_text, smt_p.stem, vc_work, ae_sib, config.smt_timeout_sec)
-            if t2["cvc5_alf"]["ok"]:
-                cvc5_cert_ok += 1
-            if t2["z3_proof"]["ok"]:
-                z3_cert_ok += 1
-            if t2["ok"]:
-                tier2_ok += 1
-            else:
-                uncertified += 1
+            t2 = _certify_single_vc_tier2_smt(
+                smt_text,
+                smt_p.stem,
+                vc_work,
+                ae_sib,
+                config.smt_timeout_sec,
+                require_ethos=True,
+                allow_incomplete=False,
+                allow_z3_fallback=False,
+            )
+            _record_tier2(t2, is_fallback=True)
 
     cert_elapsed = round(time.monotonic() - t_vc0, 3)
     return {
@@ -300,10 +388,22 @@ def _run_one_verker_file(
         "vcs_truncated": vcs_truncated,
         "tier1_rocq_certified": tier1_ok,
         "tier2_smt_certified": tier2_ok,
+        "tier2_ethos_certified": tier2_ethos_certified,
+        "tier2_ethos_incomplete": tier2_ethos_incomplete,
+        "tier2_z3_fallback_only": tier2_z3_fallback_only,
         "uncertified": uncertified,
         "cvc5_alf_passed": cvc5_cert_ok,
         "z3_proof_passed": z3_cert_ok,
+        "ethos_checked": ethos_checked,
+        "ethos_passed": ethos_passed,
+        "ethos_rejected": ethos_rejected,
+        "ethos_incomplete": ethos_incomplete,
+        "trust_step_count": trust_step_count,
+        "user_definitions_inlined_vcs": user_definitions_inlined_vcs,
+        "user_recursive_defs_vcs": user_recursive_defs_vcs,
         "tier1_failure_categories": dict(sorted(tier1_failures.items())),
+        "unsupported_smt2_operators": dict(sorted(unsupported_ops.items())),
+        "tier1_failure_samples": tier1_failure_samples,
         "certification_elapsed_seconds": cert_elapsed,
     }
 
@@ -344,16 +444,22 @@ def run_verker_stress(config: VerkerStressConfig) -> dict[str, Any]:
         work_root = Path(cleanup_ctx.name)
 
     try:
-        patched_wp_share = _prepare_patched_wp_share(config.active_mlw_dir, work_root)
+        patched_wp_share = _prepare_patched_wp_share(config.active_mlw_dir, work_root, framac_bin=config.fc_bin)
         int_mem_vo, float_math_vo, rocq_precompile_s = _precompile_wave1_rocq_libs(config.rocq_root, work_root)
 
         results: list[dict[str, Any]] = []
         agg_failures: Counter[str] = Counter()
+        agg_unsupported_ops: Counter[str] = Counter()
+        agg_failure_samples: list[dict[str, str]] = []
         for idx, target in enumerate(targets, 1):
             print(f"[verker-stress] ({idx}/{len(targets)}) {target['id']}...")
             res = _run_one_verker_file(target, config, patched_wp_share, int_mem_vo, float_math_vo, work_root)
             results.append(res)
             agg_failures.update(res["tier1_failure_categories"])
+            agg_unsupported_ops.update(res["unsupported_smt2_operators"])
+            for sample in res["tier1_failure_samples"]:
+                if len(agg_failure_samples) < 25:
+                    agg_failure_samples.append({"target": res["id"], **sample})
             print(
                 f"  wp={res['wp_summary']['proved']}/{res['wp_summary']['total']} "
                 f"vcs={res['vcs_checked']}/{res['vcs_emitted_total']} "
@@ -387,12 +493,24 @@ def run_verker_stress(config: VerkerStressConfig) -> dict[str, Any]:
         "vcs_certified_total": certified_total,
         "tier1_rocq_certified": tier1_total,
         "tier2_smt_certified": tier2_total,
+        "tier2_ethos_certified": sum(r["tier2_ethos_certified"] for r in results),
+        "tier2_ethos_incomplete": sum(r["tier2_ethos_incomplete"] for r in results),
+        "tier2_z3_fallback_only": sum(r["tier2_z3_fallback_only"] for r in results),
         "uncertified_vcs": uncert_total,
         "cvc5_alf_passed": sum(r["cvc5_alf_passed"] for r in results),
         "z3_proof_passed": sum(r["z3_proof_passed"] for r in results),
+        "ethos_checked": sum(r["ethos_checked"] for r in results),
+        "ethos_passed": sum(r["ethos_passed"] for r in results),
+        "ethos_rejected": sum(r["ethos_rejected"] for r in results),
+        "ethos_incomplete": sum(r["ethos_incomplete"] for r in results),
+        "trust_step_count": sum(r["trust_step_count"] for r in results),
+        "user_definitions_inlined_vcs": sum(r["user_definitions_inlined_vcs"] for r in results),
+        "user_recursive_defs_vcs": sum(r["user_recursive_defs_vcs"] for r in results),
         "certification_rate_checked": round(certified_total / vcs_checked, 4) if vcs_checked > 0 else 0.0,
         "tier1_rate_checked": round(tier1_total / vcs_checked, 4) if vcs_checked > 0 else 0.0,
         "tier1_failure_categories": dict(sorted(agg_failures.items())),
+        "unsupported_smt2_operators": dict(sorted(agg_unsupported_ops.items())),
+        "tier1_failure_samples": agg_failure_samples,
         "wave1_rocq_precompile_seconds": rocq_precompile_s,
         "total_elapsed_seconds": round(time.monotonic() - t_start, 3),
     }

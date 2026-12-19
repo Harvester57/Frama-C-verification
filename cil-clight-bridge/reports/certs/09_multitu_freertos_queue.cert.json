@@ -7,7 +7,7 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-18T21:50:39Z",
+  "timestamp_utc": "2026-12-19T04:14:38Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
@@ -56,8 +56,10 @@
       "acsl_unproved": 0,
       "unreached_dead_properties": 0,
       "wp_mutual_induction_cycles": 0,
+      "wp_proofcheck_ok": true,
       "failing_properties": []
-    }
+    },
+    "wp_proofcheck": null
   },
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",

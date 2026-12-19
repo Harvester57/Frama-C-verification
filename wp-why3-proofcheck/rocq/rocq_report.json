@@ -25,7 +25,7 @@
     "Classical_Prop.classic",
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "compile_time_seconds": 27.719,
+  "compile_time_seconds": 35.783,
   "soundness_findings": [
     {
       "issue": 441,
@@ -139,7 +139,7 @@
       "status": "passed",
       "total_theorems_audited": 1213,
       "all_closed_under_global_context": true,
-      "compile_time_seconds": 4.361
+      "compile_time_seconds": 12.984
     },
     "float_math": {
       "library": "WpWhy3FloatMath",
@@ -147,7 +147,7 @@
       "audited_total": 67,
       "closed_count": 5,
       "reals_axioms_count": 62,
-      "build_seconds": 23.358
+      "build_seconds": 22.799
     }
   }
 }

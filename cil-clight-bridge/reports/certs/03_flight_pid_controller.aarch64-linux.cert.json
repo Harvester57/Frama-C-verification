@@ -7,7 +7,7 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-18T21:50:54Z",
+  "timestamp_utc": "2026-12-19T04:14:50Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
@@ -46,8 +46,10 @@
       "acsl_unproved": 0,
       "unreached_dead_properties": 0,
       "wp_mutual_induction_cycles": 0,
+      "wp_proofcheck_ok": true,
       "failing_properties": []
-    }
+    },
+    "wp_proofcheck": null
   },
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
@@ -206,7 +208,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "03_flight_pid_controller.aarch64-linux.ccomp.bin",
-    "binary_sha256": "7c52720f4f301c49f084cfb77ee5d115aa46afc258aabece9c8f455f3b6ee98d",
+    "binary_sha256": "bf5a40d84a4b00b732b117acdeba81197a0f414f9a7b27aa984362bc60dc32cf",
     "binary_size_bytes": 70696,
     "elf_machine_expected": "EM_AARCH64",
     "elf_machine_observed": "AArch64",

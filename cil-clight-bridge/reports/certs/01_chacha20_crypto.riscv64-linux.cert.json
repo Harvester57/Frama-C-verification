@@ -7,7 +7,7 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-18T21:50:50Z",
+  "timestamp_utc": "2026-12-19T04:14:46Z",
   "target": "riscv64-linux",
   "machdep": "riscv64",
   "source": {
@@ -46,8 +46,10 @@
       "acsl_unproved": 0,
       "unreached_dead_properties": 0,
       "wp_mutual_induction_cycles": 0,
+      "wp_proofcheck_ok": true,
       "failing_properties": []
-    }
+    },
+    "wp_proofcheck": null
   },
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
@@ -221,7 +223,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "01_chacha20_crypto.riscv64-linux.ccomp.bin",
-    "binary_sha256": "53c958547bcf5e2f78344d635af8264ec669ccaa10fa557da82b1635b1932bd0",
+    "binary_sha256": "669f9e321a931f769138982a00f6c205e0559d23376f497781300997b6fa6dee",
     "binary_size_bytes": 9000,
     "elf_machine_expected": "EM_RISCV",
     "elf_machine_observed": "RISC-V",

@@ -29,9 +29,14 @@ Validates SMT solver refutation certificates emitted on Frama-C WP ``.smt2`` VCs
 from __future__ import annotations
 
 import hashlib
+import os
 import re
+import shutil
+import subprocess
+import tempfile
 from collections import Counter
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from .sexpr import (
@@ -181,6 +186,218 @@ _Z3_REWRITE_QUANT_RULES: frozenset[str] = frozenset(
 
 
 @dataclass(frozen=True)
+class EthosCheckResult:
+    """Result of validating a CVC5 CPC proof certificate with Ethos."""
+
+    checked: bool
+    passed: bool
+    rejected: bool
+    verdict: str
+    stdout: str = ""
+    stderr: str = ""
+    errors: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "checked": self.checked,
+            "passed": self.passed,
+            "rejected": self.rejected,
+            "verdict": self.verdict,
+            "errors": list(self.errors),
+        }
+
+
+def find_ethos_installation(
+    ethos_bin: str | Path | None = None,
+    cpc_dir: str | Path | None = None,
+) -> tuple[Path | None, Path | None]:
+    """Locate the ``ethos`` proof checker binary and CPC Eunoia signature directory."""
+    resolved_bin: Path | None = None
+    bin_candidates: list[str | Path | None] = [
+        ethos_bin,
+        os.environ.get("ETHOS_BIN"),
+        shutil.which("ethos"),
+        "/opt/ethos/bin/ethos",
+    ]
+    for cand in bin_candidates:
+        if not cand:
+            continue
+        p = Path(cand)
+        if not p.is_file():
+            w = shutil.which(str(cand))
+            if w:
+                p = Path(w)
+        if p.is_file():
+            resolved_bin = p
+            break
+
+    resolved_cpc: Path | None = None
+    cpc_candidates: list[str | Path | None] = [
+        cpc_dir,
+        os.environ.get("ETHOS_CPC_DIR"),
+        "/opt/ethos/cpc",
+        (resolved_bin.parent.parent / "cpc") if resolved_bin is not None else None,
+    ]
+    for cand in cpc_candidates:
+        if not cand:
+            continue
+        p = Path(cand)
+        if p.is_dir() and (p / "Cpc.eo").is_file():
+            resolved_cpc = p
+            break
+
+    return resolved_bin, resolved_cpc
+
+
+def find_cvc5_cpc_bin(cvc5_bin: str | Path | None = None) -> Path | None:
+    """Locate the CVC5 binary used for CPC proof emission (prefers ``CVC5_CPC_BIN``)."""
+    candidates: list[str | Path | None] = [
+        cvc5_bin,
+        os.environ.get("CVC5_CPC_BIN"),
+        "/opt/cvc5-cpc/bin/cvc5",
+        shutil.which("cvc5"),
+    ]
+    for cand in candidates:
+        if not cand:
+            continue
+        p = Path(cand)
+        if not p.is_file():
+            w = shutil.which(str(cand))
+            if w:
+                p = Path(w)
+        if p.is_file():
+            return p
+    return None
+
+
+def _strip_cvc5_cpc_wrapper(proof_text: str) -> tuple[str | None, str | None]:
+    """Strip leading ``unsat`` line and optional outer ``( ... )`` wrapper from CVC5 CPC output."""
+    lines = proof_text.splitlines()
+    first_idx: int | None = None
+    first_val = ""
+    for i, ln in enumerate(lines):
+        s = ln.strip()
+        if s and not s.startswith(";"):
+            first_idx = i
+            first_val = s
+            break
+    if first_idx is None:
+        return None, "empty_proof_output"
+
+    if first_val == "unsat":
+        body_lines = lines[first_idx + 1 :]
+    elif first_val.startswith("("):
+        body_lines = lines[first_idx:]
+    else:
+        return None, f"non_unsat_verdict:{first_val}"
+
+    non_empty = [i for i, ln in enumerate(body_lines) if ln.strip() and not ln.strip().startswith(";")]
+    if len(non_empty) >= 2:
+        i0, i1 = non_empty[0], non_empty[-1]
+        if body_lines[i0].strip() == "(" and body_lines[i1].strip() == ")":
+            body_lines = body_lines[i0 + 1 : i1]
+
+    return "\n".join(body_lines).strip(), None
+
+
+def run_ethos_check(
+    proof_text: str,
+    *,
+    ethos_bin: str | Path | None = None,
+    cpc_dir: str | Path | None = None,
+    timeout_sec: int = 10,
+    allow_incomplete: bool = False,
+) -> EthosCheckResult:
+    """Validate a CVC5 CPC proof certificate fail-closed using Ethos."""
+    eb, cd = find_ethos_installation(ethos_bin=ethos_bin, cpc_dir=cpc_dir)
+    if eb is None or cd is None:
+        return EthosCheckResult(
+            checked=False,
+            passed=False,
+            rejected=True,
+            verdict="missing",
+            errors=("ethos_or_cpc_signature_missing",),
+        )
+
+    body, strip_err = _strip_cvc5_cpc_wrapper(proof_text)
+    if strip_err is not None or not body:
+        return EthosCheckResult(
+            checked=True,
+            passed=False,
+            rejected=True,
+            verdict="error",
+            errors=(strip_err or "empty_proof_body",),
+        )
+
+    cpc_main = (cd / "Cpc.eo").as_posix()
+    cpc_expert = (cd / "expert" / "CpcExpert.eo").as_posix()
+    header_lines: list[str] = []
+    if "Cpc.eo" not in body:
+        header_lines.append(f'(include "{cpc_main}")')
+    if "CpcExpert.eo" not in body:
+        header_lines.append(f'(include "{cpc_expert}")')
+    eo_input = ("\n".join(header_lines) + "\n" + body + "\n") if header_lines else (body + "\n")
+
+    with tempfile.TemporaryDirectory(prefix="ethos_chk_") as tmp_dir:
+        # Ethos forbids *.eo for proof files (reserved for signatures); use *.cpc.
+        proof_path = Path(tmp_dir) / "proof.cpc"
+        proof_path.write_text(eo_input, encoding="utf-8")
+        try:
+            proc = subprocess.run(
+                [str(eb), "--require-proof-of-false", str(proof_path)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout_sec,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            out = exc.stdout if isinstance(exc.stdout, str) else ""
+            err = exc.stderr if isinstance(exc.stderr, str) else ""
+            return EthosCheckResult(
+                checked=True,
+                passed=False,
+                rejected=True,
+                verdict="timeout",
+                stdout=out,
+                stderr=err,
+                errors=(f"ethos_timeout_after_{timeout_sec}s",),
+            )
+
+    out_s = proc.stdout.strip()
+    if proc.returncode == 0 and out_s == "correct":
+        return EthosCheckResult(
+            checked=True,
+            passed=True,
+            rejected=False,
+            verdict="correct",
+            stdout=proc.stdout,
+            stderr=proc.stderr,
+        )
+    if proc.returncode == 0 and out_s == "incomplete":
+        return EthosCheckResult(
+            checked=True,
+            passed=False,
+            rejected=(not allow_incomplete),
+            verdict="incomplete",
+            stdout=proc.stdout,
+            stderr=proc.stderr,
+            errors=() if allow_incomplete else ("ethos_incomplete_trust_steps",),
+        )
+    err_detail = (proc.stderr.strip() or proc.stdout.strip() or f"rc={proc.returncode}")[:400]
+    return EthosCheckResult(
+        checked=True,
+        passed=False,
+        rejected=True,
+        verdict="error",
+        stdout=proc.stdout,
+        stderr=proc.stderr,
+        errors=(f"ethos_error:rc={proc.returncode}:{err_detail}",),
+    )
+
+
+@dataclass(frozen=True)
 class SmtProofCheckResult:
     """Result of independently validating an SMT solver proof certificate."""
 
@@ -198,9 +415,15 @@ class SmtProofCheckResult:
     theory_steps: int = 0
     rewrite_quant_steps: int = 0
     trust_steps: int = 0
+    trust_step_count: int = 0
     trust_rule_breakdown: dict[str, int] = field(default_factory=dict)
     theory_breakdown: dict[str, int] = field(default_factory=dict)
     final_false_derived: bool = False
+    ethos_checked: bool = False
+    ethos_passed: bool = False
+    ethos_rejected: bool = False
+    ethos_verdict: str = "not_run"
+    ethos_errors: tuple[str, ...] = ()
     errors: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
@@ -219,9 +442,15 @@ class SmtProofCheckResult:
             "theory_steps": self.theory_steps,
             "rewrite_quant_steps": self.rewrite_quant_steps,
             "trust_steps": self.trust_steps,
+            "trust_step_count": self.trust_step_count,
             "trust_rule_breakdown": dict(self.trust_rule_breakdown),
             "theory_breakdown": dict(self.theory_breakdown),
             "final_false_derived": self.final_false_derived,
+            "ethos_checked": self.ethos_checked,
+            "ethos_passed": self.ethos_passed,
+            "ethos_rejected": self.ethos_rejected,
+            "ethos_verdict": self.ethos_verdict,
+            "ethos_errors": list(self.ethos_errors),
             "errors": list(self.errors),
         }
 
@@ -244,7 +473,9 @@ def _subst_sexpr(node: SExpr, env: dict[str, SExpr]) -> SExpr:
     if isinstance(head, SExprAtom) and head.value in ("forall", "exists", "lambda") and len(node) == 3:
         binders = node[1]
         if isinstance(binders, SExprList):
-            bound = {b[0].value for b in binders if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom)}
+            bound = {
+                b[0].value for b in binders if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom)
+            }
             inner_env = {k: v for k, v in env.items() if k not in bound}
             return SExprList((head, binders, _subst_sexpr(node[2], inner_env)))
 
@@ -270,6 +501,7 @@ def _canonicalize_formula(
     defs: dict[str, SExpr] | None = None,
     fun_defs: dict[str, tuple[tuple[str, ...], SExpr]] | None = None,
     alpha_env: dict[str, str] | None = None,
+    var_env: dict[str, str] | None = None,
     depth: int = 0,
 ) -> SExpr:
     """Alpha-canonicalize an SMT2 formula for sound assumption matching.
@@ -281,16 +513,25 @@ def _canonicalize_formula(
     - ``(define @tN () e)`` abbreviations expanded when ``defs`` is supplied
     - Optional ``define-fun`` inlining when ``fun_defs`` is supplied
     - De Bruijn alpha-renaming of bound variables in ``forall`` / ``exists`` / ``lambda``
+      (including CVC5 CPC ``(@list (@var "x" Sort) ...)`` binder lists)
     - Numeric float/real equivalents like ``10.0`` vs ``(/ 10 1)`` kept consistent
     """
     a_env = alpha_env if alpha_env is not None else {}
+    v_env = var_env if var_env is not None else {}
 
     if isinstance(node, SExprAtom):
         v = node.value
         if v in a_env:
             return SExprAtom(a_env[v])
         if defs and v in defs:
-            return _canonicalize_formula(defs[v], defs=defs, fun_defs=fun_defs, alpha_env=a_env, depth=depth)
+            return _canonicalize_formula(
+                defs[v],
+                defs=defs,
+                fun_defs=fun_defs,
+                alpha_env=a_env,
+                var_env=v_env,
+                depth=depth,
+            )
         # Normalize SMT-LIB2 binary/hex bitvector literals (#b0111 -> (_ bv7 4)) to match Z3/CVC5 ALF
         if v.startswith("#b") and len(v) > 2 and all(c in "01" for c in v[2:]):
             bits = v[2:]
@@ -316,7 +557,33 @@ def _canonicalize_formula(
 
         # Strip (! term :pattern ... :qid ... :named ...)
         if h == "!" and len(node) >= 2:
-            return _canonicalize_formula(node[1], defs=defs, fun_defs=fun_defs, alpha_env=a_env, depth=depth)
+            return _canonicalize_formula(
+                node[1],
+                defs=defs,
+                fun_defs=fun_defs,
+                alpha_env=a_env,
+                var_env=v_env,
+                depth=depth,
+            )
+
+        # Normalize CVC5 CPC bound variable reference (@var "name" Sort)
+        if h == "@var" and len(node) == 3:
+            canon_sort = _canonicalize_formula(
+                node[2],
+                defs=defs,
+                fun_defs=fun_defs,
+                alpha_env=a_env,
+                var_env=v_env,
+                depth=depth,
+            )
+            var_key = format_sexpr(SExprList((head, node[1], canon_sort)))
+            if var_key in v_env:
+                return SExprAtom(v_env[var_key])
+            return SExprList((head, node[1], canon_sort))
+
+        # Normalize CVC5 CPC (@bv val width) -> (_ bv<val> <width>)
+        if h == "@bv" and len(node) == 3 and isinstance(node[1], SExprAtom) and isinstance(node[2], SExprAtom):
+            return SExprList((SExprAtom("_"), SExprAtom(f"bv{node[1].value}"), node[2]))
 
         # Normalize unary negation on numeric literal: (- 100) -> -100, (- 10.0) -> -10.0
         if h == "-" and len(node) == 2 and isinstance(node[1], SExprAtom):
@@ -331,43 +598,146 @@ def _canonicalize_formula(
                 if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
                     bname = b[0].value
                     let_map[bname] = _canonicalize_formula(
-                        b[1], defs=defs, fun_defs=fun_defs, alpha_env=a_env, depth=depth
+                        b[1],
+                        defs=defs,
+                        fun_defs=fun_defs,
+                        alpha_env=a_env,
+                        var_env=v_env,
+                        depth=depth,
                     )
             expanded_body = _subst_sexpr(node[2], let_map)
-            return _canonicalize_formula(expanded_body, defs=defs, fun_defs=fun_defs, alpha_env=a_env, depth=depth)
+            return _canonicalize_formula(
+                expanded_body,
+                defs=defs,
+                fun_defs=fun_defs,
+                alpha_env=a_env,
+                var_env=v_env,
+                depth=depth,
+            )
 
-        # Alpha-rename bound variables in forall / exists / lambda
-        if h in ("forall", "exists", "lambda") and len(node) == 3 and isinstance(node[1], SExprList):
-            new_a_env = dict(a_env)
-            new_binders: list[SExpr] = []
-            cur_d = depth
-            for b in node[1]:
-                if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
-                    orig = b[0].value
-                    canon_v = f"$bv{cur_d}"
-                    cur_d += 1
-                    new_a_env[orig] = canon_v
-                    canon_sort = _canonicalize_formula(b[1], defs=defs, fun_defs=fun_defs, alpha_env=a_env, depth=depth)
-                    new_binders.append(SExprList((SExprAtom(canon_v), canon_sort)))
+        # Alpha-rename bound variables in forall / exists / lambda (SMT2 and CVC5 CPC @list)
+        if h in ("forall", "exists", "lambda") and len(node) == 3:
+            binders_expr: SExpr = node[1]
+            seen_defs: set[str] = set()
+            while (
+                isinstance(binders_expr, SExprAtom)
+                and defs
+                and binders_expr.value in defs
+                and binders_expr.value not in seen_defs
+            ):
+                seen_defs.add(binders_expr.value)
+                binders_expr = defs[binders_expr.value]
+
+            if isinstance(binders_expr, SExprList):
+                new_a_env = dict(a_env)
+                new_v_env = dict(v_env)
+                new_binders: list[SExpr] = []
+                cur_d = depth
+                if len(binders_expr) >= 1 and is_atom(binders_expr[0], "@list"):
+                    for b_raw in binders_expr.items[1:]:
+                        alias_name: str | None = None
+                        b_res: SExpr = b_raw
+                        seen_b: set[str] = set()
+                        while (
+                            isinstance(b_res, SExprAtom) and defs and b_res.value in defs and b_res.value not in seen_b
+                        ):
+                            if alias_name is None:
+                                alias_name = b_res.value
+                            seen_b.add(b_res.value)
+                            b_res = defs[b_res.value]
+                        if is_list(b_res, "@var") and len(b_res) == 3:
+                            canon_v = f"$bv{cur_d}"
+                            cur_d += 1
+                            canon_sort = _canonicalize_formula(
+                                b_res[2],
+                                defs=defs,
+                                fun_defs=fun_defs,
+                                alpha_env=a_env,
+                                var_env=v_env,
+                                depth=depth,
+                            )
+                            if alias_name is not None:
+                                new_a_env[alias_name] = canon_v
+                            var_key = format_sexpr(SExprList((SExprAtom("@var"), b_res[1], canon_sort)))
+                            new_v_env[var_key] = canon_v
+                            new_binders.append(SExprList((SExprAtom(canon_v), canon_sort)))
+                        else:
+                            new_binders.append(
+                                _canonicalize_formula(
+                                    b_res,
+                                    defs=defs,
+                                    fun_defs=fun_defs,
+                                    alpha_env=a_env,
+                                    var_env=v_env,
+                                    depth=depth,
+                                )
+                            )
                 else:
-                    new_binders.append(b)
-            canon_body = _canonicalize_formula(node[2], defs=defs, fun_defs=fun_defs, alpha_env=new_a_env, depth=cur_d)
-            return SExprList((head, SExprList(tuple(new_binders)), canon_body))
+                    for b in binders_expr:
+                        if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
+                            orig = b[0].value
+                            canon_v = f"$bv{cur_d}"
+                            cur_d += 1
+                            new_a_env[orig] = canon_v
+                            canon_sort = _canonicalize_formula(
+                                b[1],
+                                defs=defs,
+                                fun_defs=fun_defs,
+                                alpha_env=a_env,
+                                var_env=v_env,
+                                depth=depth,
+                            )
+                            new_binders.append(SExprList((SExprAtom(canon_v), canon_sort)))
+                        else:
+                            new_binders.append(b)
+                canon_body = _canonicalize_formula(
+                    node[2],
+                    defs=defs,
+                    fun_defs=fun_defs,
+                    alpha_env=new_a_env,
+                    var_env=new_v_env,
+                    depth=cur_d,
+                )
+                return SExprList((head, SExprList(tuple(new_binders)), canon_body))
 
         # Normalize (fp.to_real ...) / CVC5 ALF @list / etc., or inline define-fun
         if fun_defs and h in fun_defs:
             params, fbody = fun_defs[h]
             if len(params) == len(node) - 1:
                 canon_args = [
-                    _canonicalize_formula(a, defs=defs, fun_defs=fun_defs, alpha_env=a_env, depth=depth)
+                    _canonicalize_formula(
+                        a,
+                        defs=defs,
+                        fun_defs=fun_defs,
+                        alpha_env=a_env,
+                        var_env=v_env,
+                        depth=depth,
+                    )
                     for a in node.items[1:]
                 ]
                 sub = dict(zip(params, canon_args, strict=True))
                 inlined = _subst_sexpr(fbody, sub)
-                return _canonicalize_formula(inlined, defs=defs, fun_defs=fun_defs, alpha_env=a_env, depth=depth)
+                return _canonicalize_formula(
+                    inlined,
+                    defs=defs,
+                    fun_defs=fun_defs,
+                    alpha_env=a_env,
+                    var_env=v_env,
+                    depth=depth,
+                )
 
     return SExprList(
-        tuple(_canonicalize_formula(c, defs=defs, fun_defs=fun_defs, alpha_env=a_env, depth=depth) for c in node.items)
+        tuple(
+            _canonicalize_formula(
+                c,
+                defs=defs,
+                fun_defs=fun_defs,
+                alpha_env=a_env,
+                var_env=v_env,
+                depth=depth,
+            )
+            for c in node.items
+        )
     )
 
 
@@ -450,6 +820,10 @@ def extract_smt2_assertions(smt2_text: str) -> tuple[set[str], dict[str, tuple[t
                 def_eq = SExprList((SExprAtom("="), SExprAtom(fname), lam))
                 signatures.add(_strip_var_sorts_signature(_canonicalize_formula(def_eq)))
                 signatures.add(_strip_var_sorts_signature(_canonicalize_formula(def_eq, fun_defs=fun_defs)))
+                app = SExprList((SExprAtom(fname), *(SExprAtom(p) for p in params)))
+                forall_def = SExprList((SExprAtom("forall"), cmd[2], SExprList((SExprAtom("="), app, body))))
+                signatures.add(_strip_var_sorts_signature(_canonicalize_formula(forall_def)))
+                signatures.add(_strip_var_sorts_signature(_canonicalize_formula(forall_def, fun_defs=fun_defs)))
             else:
                 def_eq = SExprList((SExprAtom("="), SExprAtom(fname), body))
                 signatures.add(_strip_var_sorts_signature(_canonicalize_formula(def_eq)))
@@ -535,8 +909,14 @@ def _parse_step_kv(step_expr: SExprList) -> tuple[str, SExpr | None, str, list[s
 def check_cvc5_alf_proof(
     proof_text: str,
     smt2_text: str,
+    *,
+    require_ethos: bool = False,
+    allow_incomplete: bool = False,
+    ethos_bin: str | Path | None = None,
+    cpc_dir: str | Path | None = None,
+    ethos_timeout_sec: int = 10,
 ) -> SmtProofCheckResult:
-    """Independently parse and DAG-check a CVC5 1.1.2 ALF/CPC proof certificate.
+    """Independently parse, DAG-check, and optionally Ethos-verify a CVC5 ALF/CPC proof certificate.
 
     Fail-closed on:
     - non-``unsat`` verdict or ``(error ...)`` responses
@@ -545,6 +925,7 @@ def check_cvc5_alf_proof(
     - unbalanced ``assume-push`` / ``step-pop`` scopes
     - ANY top-level ``(assume @pN F)`` not bound to an input ``.smt2`` assertion or ``define-fun``
     - missing final ``false`` derivation in the empty assumption scope
+    - when ``require_ethos=True``: Ethos rejection, missing Ethos, or ``incomplete`` (unless ``allow_incomplete=True``)
     """
     cert_sha = hashlib.sha256(proof_text.encode("utf-8")).hexdigest()
     smt2_sha = hashlib.sha256(smt2_text.encode("utf-8")).hexdigest()
@@ -559,6 +940,9 @@ def check_cvc5_alf_proof(
             verdict="empty",
             certificate_sha256=cert_sha,
             smt2_sha256=smt2_sha,
+            ethos_rejected=require_ethos,
+            ethos_verdict="error" if require_ethos else "not_run",
+            ethos_errors=("empty_proof_output",) if require_ethos else (),
             errors=("empty_proof_output",),
         )
 
@@ -571,6 +955,9 @@ def check_cvc5_alf_proof(
             verdict=verdict,
             certificate_sha256=cert_sha,
             smt2_sha256=smt2_sha,
+            ethos_rejected=require_ethos,
+            ethos_verdict="error" if require_ethos else "not_run",
+            ethos_errors=(f"non_unsat_verdict:{verdict}",) if require_ethos else (),
             errors=(f"non_unsat_verdict:{verdict}",),
         )
 
@@ -589,8 +976,19 @@ def check_cvc5_alf_proof(
             verdict=verdict,
             certificate_sha256=cert_sha,
             smt2_sha256=smt2_sha,
+            ethos_rejected=require_ethos,
+            ethos_verdict="error" if require_ethos else "not_run",
+            ethos_errors=(f"sexpr_parse_error:{exc}",) if require_ethos else (),
             errors=(f"sexpr_parse_error:{exc}",),
         )
+
+    # CVC5 >= 1.2 CPC --dump-proofs wraps the proof commands inside an outer `(...)` list.
+    if (
+        len(commands) == 1
+        and isinstance(commands[0], SExprList)
+        and (len(commands[0]) == 0 or isinstance(commands[0][0], SExprList))
+    ):
+        commands = list(commands[0].items)
 
     trust_comments = _extract_cvc5_trust_comments(proof_text)
     defs: dict[str, SExpr] = {}
@@ -600,6 +998,8 @@ def check_cvc5_alf_proof(
     assume_ids: set[str] = set()
     # Active `assume-push` scope stack (stores canonicalized pushed formula signatures)
     scope_stack: list[str] = []
+    # Lexical step-ID sets introduced inside each active `assume-push` scope (popped on `step-pop`)
+    scoped_ids: list[set[str]] = []
 
     assumptions_checked = 0
     assumptions_matched = 0
@@ -626,13 +1026,19 @@ def check_cvc5_alf_proof(
             continue
 
         if head in (
+            "include",
+            "reference",
             "declare-const",
             "declare-fun",
             "declare-var",
             "declare-sort",
+            "declare-type",
             "declare-datatypes",
             "declare-parameterized-const",
             "declare-datatype",
+            "declare-consts",
+            "declare-rule",
+            "program",
             "define-fun",
         ):
             continue
@@ -641,7 +1047,8 @@ def check_cvc5_alf_proof(
             if len(cmd) != 4 or not isinstance(cmd[1], SExprAtom):
                 errors.append(f"malformed_define:{format_sexpr(cmd)[:100]}")
                 continue
-            defs[cmd[1].value] = cmd[3]
+            if isinstance(cmd[2], SExprList) and len(cmd[2]) == 0:
+                defs[cmd[1].value] = cmd[3]
             continue
 
         if head == "assume":
@@ -671,9 +1078,13 @@ def check_cvc5_alf_proof(
                 errors.append(f"malformed_assume_push:{format_sexpr(cmd)[:100]}")
                 continue
             aid = cmd[1].value
+            if aid in open_deps:
+                errors.append(f"duplicate_assume_push_id:{aid}")
+                continue
             pushed_sig = _strip_var_sorts_signature(_canonicalize_formula(cmd[2], defs=defs))
             open_deps[aid] = frozenset({pushed_sig})
             scope_stack.append(pushed_sig)
+            scoped_ids.append({aid})
             continue
 
         if head in ("step", "step-pop"):
@@ -681,6 +1092,10 @@ def check_cvc5_alf_proof(
                 step_id, conclusion, rule_name, premises, args = _parse_step_kv(cmd)
             except SExprError as exc:
                 errors.append(f"malformed_step:{exc}")
+                continue
+
+            if step_id in open_deps or step_id in assume_ids:
+                errors.append(f"duplicate_step_id:{step_id}")
                 continue
 
             # Validate all premises were already defined earlier in the DAG (strict acyclicity)
@@ -703,8 +1118,13 @@ def check_cvc5_alf_proof(
                 else:
                     popped_sig = scope_stack.pop()
                     combined_deps.discard(popped_sig)
+                    expired_ids = scoped_ids.pop()
+                    for eid in expired_ids:
+                        open_deps.pop(eid, None)
 
             open_deps[step_id] = frozenset(combined_deps)
+            if scoped_ids:
+                scoped_ids[-1].add(step_id)
             total_steps += 1
 
             # Classify rule
@@ -736,7 +1156,34 @@ def check_cvc5_alf_proof(
     else:
         final_false_derived = True
 
-    ok = len(errors) == 0 and final_false_derived and unmatched_assumptions == 0
+    structural_ok = len(errors) == 0 and final_false_derived and unmatched_assumptions == 0
+
+    ethos_checked = False
+    ethos_passed = False
+    ethos_rejected = False
+    ethos_verdict = "not_run"
+    ethos_errors: tuple[str, ...] = ()
+    ok = structural_ok
+
+    if require_ethos:
+        ethos_res = run_ethos_check(
+            proof_text,
+            ethos_bin=ethos_bin,
+            cpc_dir=cpc_dir,
+            timeout_sec=ethos_timeout_sec,
+            allow_incomplete=allow_incomplete,
+        )
+        ethos_checked = ethos_res.checked
+        ethos_passed = ethos_res.passed
+        ethos_rejected = ethos_res.rejected
+        ethos_verdict = ethos_res.verdict
+        ethos_errors = ethos_res.errors
+        if ethos_errors:
+            errors.extend(ethos_errors)
+        ok = structural_ok and (
+            ethos_res.passed or (allow_incomplete and ethos_res.verdict == "incomplete" and not ethos_res.rejected)
+        )
+
     return SmtProofCheckResult(
         ok=ok,
         solver="cvc5",
@@ -751,9 +1198,15 @@ def check_cvc5_alf_proof(
         syntactic_steps=syntactic_steps,
         theory_steps=theory_steps,
         trust_steps=trust_steps,
+        trust_step_count=trust_steps,
         trust_rule_breakdown=dict(trust_counts),
         theory_breakdown=dict(theory_counts),
         final_false_derived=final_false_derived,
+        ethos_checked=ethos_checked,
+        ethos_passed=ethos_passed,
+        ethos_rejected=ethos_rejected,
+        ethos_verdict=ethos_verdict,
+        ethos_errors=ethos_errors,
         errors=tuple(errors[:25]),
     )
 
@@ -1143,6 +1596,7 @@ def check_z3_proof(
         theory_steps=theory_steps,
         rewrite_quant_steps=rewrite_quant_steps,
         trust_steps=trust_steps,
+        trust_step_count=trust_steps,
         theory_breakdown=dict(theory_counts),
         final_false_derived=final_false_derived,
         errors=tuple(errors[:25]),

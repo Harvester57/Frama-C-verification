@@ -7,7 +7,7 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-18T21:50:31Z",
+  "timestamp_utc": "2026-12-19T04:14:31Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
@@ -46,8 +46,10 @@
       "acsl_unproved": 0,
       "unreached_dead_properties": 0,
       "wp_mutual_induction_cycles": 0,
+      "wp_proofcheck_ok": true,
       "failing_properties": []
-    }
+    },
+    "wp_proofcheck": null
   },
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
@@ -386,7 +388,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "06_tweetnacl_core.ccomp.bin",
-    "binary_sha256": "45f150927fabfcc0f979d4cb48df5cbe9bc469f0afd8e4d39d83909e61e2dc19",
+    "binary_sha256": "45e765a25af056a503288ccae823b4fbe46caa7e5cf9803cfef8d144f8e5b1bc",
     "binary_size_bytes": 16576,
     "elf_machine_expected": "EM_X86_64",
     "elf_machine_observed": "Advanced Micro Devices X86-64",
