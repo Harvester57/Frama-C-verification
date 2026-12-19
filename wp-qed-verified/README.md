@@ -12,9 +12,9 @@
 > - Memory is a function from an address (a base and an offset) to an integer. (`typed_mem` in [`WpMemory.v`](./rocq/WpMemory.v))
 > - Floating-point values use a representation with a single NaN; NaN payloads are not modelled. (`f32` in [`WpFloat.v`](./rocq/WpFloat.v))
 >
-> **Operations:** `27` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `11` class A1, `8` class B, `8` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `5` of the operations that analyses call received the same arguments in every counted call.
+> **Operations:** `31` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `15` class A1, `1` class B, `15` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `2` of the operations that analyses call received the same arguments in every counted call.
 >
-> **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-17` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
+> **Last offline replay:** The proof script passed on `2026-12-19`. The differential script passed on `2026-12-19` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >
 > The counts are computed from this directory by `tools/ledger/build_ledger.py`. The sentences are a description written by hand in [`scope.toml`](../ledger/scope.toml); the ledger checks that each declaration they name exists, not that they describe it fairly.
 <!-- END GENERATED: scope -->

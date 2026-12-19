@@ -11,7 +11,7 @@
 > - The origin of an imprecise value is one integer tag; the type does not distinguish kinds of origin. (`origin` in [`CvalTypes.v`](./rocq/CvalTypes.v))
 > - The type descriptor has integer, float and pointer cases; struct, union, array and function types have no constructor. (`ctype` in [`CvalTypes.v`](./rocq/CvalTypes.v))
 >
-> **Operations:** `91` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `76` class A1, `10` class C; `5` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `2` of the operations that analyses call received the same arguments in every counted call.
+> **Operations:** `91` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `77` class A1, `9` class C; `5` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `2` of the operations that analyses call received the same arguments in every counted call.
 >
 > **Last offline replay:** The proof script passed on `2026-12-18`. The differential script passed on `2026-12-18` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

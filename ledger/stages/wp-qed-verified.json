@@ -2,16 +2,17 @@
  "audit_document": "wp-qed-verified/TCB_AUDIT.md",
  "core": "WpQed_core",
  "differences_from_self_report": [
-  "extraction roots 27 vs self-reported exported_operations_count 148"
+  "extraction roots 31 vs self-reported exported_operations_count 152"
  ],
  "dir": "wp-qed-verified",
  "dropin": {
   "extracted_modules": [
    "Wp_qed_core_rocq"
   ],
-  "files_naming_a_module": 2,
+  "files_naming_a_module": 3,
   "layers": [
    "non_eva_patch",
+   "tcb_class_b_v17_patch",
    "wp_full_v8_patch"
   ]
  },
@@ -55,10 +56,10 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 11,
+    "A1": 15,
     "A2": 0,
-    "B": 8,
-    "C": 8,
+    "B": 1,
+    "C": 15,
     "D": 0,
     "unmeasured": 0
    },
@@ -69,8 +70,8 @@
     {
      "directory": "src/verified_non_eva_cores",
      "files_are_those_measured": true,
-     "functions": 103,
-     "functions_called": 23,
+     "functions": 117,
+     "functions_called": 20,
      "instrumented": true,
      "library": "frama_c_verified_non_eva_cores",
      "module": "wp_qed_core_rocq",
@@ -93,12 +94,17 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cmath_pow_simp": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_cmath_pow_simp_q": {
      "calls": {
-      "analysis_default": 4
+      "analysis_default": 5
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_f32_is_neg_zero": {
      "calls": {
@@ -140,14 +146,18 @@
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
-    "api_memvar_loc_lt": {
+    "api_memvar_loc_compare": {
      "calls": {
-      "analysis_default": 1
+      "analysis_default": 575
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_memvar_loc_lt": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_memvar_range_check_2d": {
      "calls": {
@@ -184,21 +194,23 @@
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
-    "api_smp_bitk_lsl": {
+    "api_smp_bitk_dispatch": {
      "calls": {
-      "analysis_default": 6
+      "analysis_default": 69
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_smp_bitk_lsl": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_smp_bitk_lsr": {
-     "calls": {
-      "analysis_default": 73
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_smp_bitk_power2": {
      "calls": {
@@ -210,12 +222,17 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_smp_cmp_with_lsl": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_smp_cmp_with_lsl_dispatch": {
      "calls": {
-      "analysis_default": 3
+      "analysis_default": 4
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_smp_eq_with_lsl_cst": {
      "calls": {
@@ -261,29 +278,21 @@
      "why": "no analysis calls it across its module's interface"
     },
     "sign_gt_zero": {
-     "calls": {
-      "analysis_default": 1
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "sign_lt_zero": {
-     "calls": {
-      "analysis_default": 1
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 5,
+   "single_input": 2,
    "stale": false,
    "upstream_models_called": []
   },
-  "roots": 27,
+  "roots": 31,
   "roots_not_in_interface": [],
   "source": [
    "wp-qed-verified/rocq/Extract.v"
@@ -296,6 +305,7 @@
    "api_qed_eq_acst_aset",
    "api_qed_subst_arr",
    "api_cmath_pow_simp",
+   "api_cmath_pow_simp_q",
    "api_smp_cmp_with_lsl",
    "api_smp_bitk_lsr",
    "api_smp_bitk_lsl",
@@ -303,6 +313,8 @@
    "api_smp_eq_with_lsl_cst",
    "api_smp_shift_lsl",
    "api_smp_shift_lsr",
+   "api_smp_cmp_with_lsl_dispatch",
+   "api_smp_bitk_dispatch",
    "api_f32_is_neg_zero",
    "api_f32_round_of_real",
    "api_f32_to_bool",
@@ -313,6 +325,7 @@
    "api_layout_fits_typed",
    "api_memvar_range_check_2d",
    "api_memvar_loc_lt",
+   "api_memvar_loc_compare",
    "api_memvar_cref_init",
    "api_memvar_valid_base",
    "api_typed_cast_sound"
@@ -330,17 +343,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 353,
+  "audited": 357,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 274,
+  "closed": 278,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "wp-qed-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 2,
   "stdlib_reals_only": 77,
-  "theorems_reported": 353,
+  "theorems_reported": 357,
   "unexpected": 0
  },
  "replay": {
@@ -352,15 +365,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-19"
   },
   "proof": {
    "images": {
-    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-19"
   }
  },
  "scope": {
@@ -424,15 +437,15 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 274,
-  "exported_operations_count": 148,
-  "lemma_count": 95,
+  "closed_under_global_context_count": 278,
+  "exported_operations_count": 152,
+  "lemma_count": 104,
   "path": "wp-qed-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 2,
   "stdlib_reals_only_count": 77,
-  "theorem_count": 353,
+  "theorem_count": 357,
   "upstream_operations_count": 37,
-  "verified_operations_count": 111
+  "verified_operations_count": 115
  },
  "shims": [
   {
@@ -459,20 +472,20 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 95,
-   "Theorem": 353
+   "Lemma": 104,
+   "Theorem": 357
   },
   "ended_by": {
-   "Qed": 448
+   "Qed": 461
   },
   "files": 10,
-  "lines": 7329,
+  "lines": 8040,
   "no_quantifier_or_binder": 88,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 448
+  "total": 461
  }
 }

@@ -7,11 +7,12 @@
   "extracted_modules": [
    "Eva_gap_core_rocq"
   ],
-  "files_naming_a_module": 10,
+  "files_naming_a_module": 11,
   "layers": [
    "eva_gap_v9_patch",
    "kernel_v11_patch",
-   "s4_eva_ext_gap_v16_patch"
+   "s4_eva_ext_gap_v16_patch",
+   "tcb_class_b_v17_patch"
   ]
  },
  "hook_tables": {
@@ -67,10 +68,10 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 8,
+    "A1": 14,
     "A2": 0,
-    "B": 28,
-    "C": 99,
+    "B": 21,
+    "C": 105,
     "D": 0,
     "unmeasured": 0
    },
@@ -81,8 +82,8 @@
     {
      "directory": "src/verified_eva_gap_cores",
      "files_are_those_measured": true,
-     "functions": 481,
-     "functions_called": 39,
+     "functions": 494,
+     "functions_called": 42,
      "instrumented": true,
      "library": "frama_c_verified_eva_gap_cores",
      "module": "eva_gap_core_rocq",
@@ -131,9 +132,14 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_bits_convert_absolute": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 373654,
+      "analysis_test_module": 3782103,
+      "analysis_verified_domain": 3175
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_bits_remove_absolute": {
      "class": "C",
@@ -161,12 +167,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_convert_abs_targets": {
-     "calls": {
-      "analysis_default": 8008
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_domain_mode_pretty": {
      "calls": {
@@ -304,13 +307,19 @@
      "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_glue_fix_124": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by other processes"
+    },
+    "api_glue_fix_124_v2": {
      "calls": {
-      "analysis_default": 159,
-      "analysis_test_module": 524
+      "analysis_default": 14816,
+      "analysis_test_module": 169210,
+      "analysis_verified_domain": 128
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_49": {
      "calls": {
@@ -339,14 +348,19 @@
      "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_glue_fix_69": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by other processes"
+    },
+    "api_glue_fix_69_v2": {
      "calls": {
-      "analysis_default": 116568,
-      "analysis_test_module": 468673,
-      "analysis_verified_domain": 3637
+      "analysis_default": 226578,
+      "analysis_test_module": 705289,
+      "analysis_verified_domain": 7013
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_70": {
      "calls": {
@@ -441,22 +455,32 @@
      "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_glue_fix_87": {
-     "calls": {
-      "analysis_default": 1316,
-      "analysis_test_module": 1658,
-      "analysis_verified_domain": 24
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by other processes"
     },
     "api_glue_fix_87_norm_bool": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by other processes"
+    },
+    "api_glue_fix_87_norm_bool_v2": {
      "calls": {
       "analysis_default": 4
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
+    "api_glue_fix_87_v2": {
+     "calls": {
+      "analysis_default": 15123,
+      "analysis_test_module": 101171,
+      "analysis_verified_domain": 72
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_88": {
      "calls": {
@@ -605,20 +629,22 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_numerors_classify_str_bytes": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_numerors_eval_constant": {
      "calls": {
-      "analysis_default": 289
+      "analysis_default": 382
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_numerors_rational_of_string_guard": {
-     "calls": {
-      "analysis_default": 289
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_ov_backward_binop": {
      "class": "C",
@@ -903,7 +929,7 @@
    "stale": false,
    "upstream_models_called": []
   },
-  "roots": 148,
+  "roots": 153,
   "roots_not_in_interface": [],
   "source": [
    "eva-gap-verified/rocq/Extract.v"
@@ -998,6 +1024,7 @@
    "api_glue_fix_55",
    "api_glue_fix_68",
    "api_glue_fix_69",
+   "api_glue_fix_69_v2",
    "api_glue_fix_70",
    "api_glue_fix_71",
    "api_glue_fix_72",
@@ -1010,7 +1037,9 @@
    "api_glue_fix_79",
    "api_glue_fix_83",
    "api_glue_fix_87",
+   "api_glue_fix_87_v2",
    "api_glue_fix_87_norm_bool",
+   "api_glue_fix_87_norm_bool_v2",
    "api_glue_fix_88",
    "api_glue_fix_90",
    "api_glue_fix_94",
@@ -1020,6 +1049,7 @@
    "api_glue_fix_101",
    "api_glue_fix_103",
    "api_glue_fix_124",
+   "api_glue_fix_124_v2",
    "api_sl_extract_with_alarms",
    "api_sl_remove_bases",
    "api_sl_free_dispatch",
@@ -1031,6 +1061,7 @@
    "api_numerors_classify_str_bytes",
    "api_num_literal_to_q",
    "api_numerors_rational_of_string_guard",
+   "api_numerors_eval_constant",
    "api_rational_of_string",
    "api_fi_between",
    "api_fi_is_included",
@@ -1072,17 +1103,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 295,
+  "audited": 316,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 291,
+  "closed": 312,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "eva-gap-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 0,
   "stdlib_reals_only": 4,
-  "theorems_reported": 295,
+  "theorems_reported": 316,
   "unexpected": 0
  },
  "replay": {
@@ -1094,15 +1125,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-19"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-19"
   }
  },
  "scope": {
@@ -1164,15 +1195,15 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 291,
-  "exported_operations_count": 148,
-  "lemma_count": 118,
+  "closed_under_global_context_count": 312,
+  "exported_operations_count": 153,
+  "lemma_count": 132,
   "path": "eva-gap-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 0,
   "stdlib_reals_only_count": 4,
-  "theorem_count": 295,
+  "theorem_count": 316,
   "upstream_operations_count": 13,
-  "verified_operations_count": 135
+  "verified_operations_count": 140
  },
  "shims": [
   {
@@ -1189,20 +1220,20 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 118,
-   "Theorem": 295
+   "Lemma": 132,
+   "Theorem": 316
   },
   "ended_by": {
-   "Qed": 413
+   "Qed": 448
   },
   "files": 12,
-  "lines": 10219,
-  "no_quantifier_or_binder": 37,
+  "lines": 11633,
+  "no_quantifier_or_binder": 39,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 413
+  "total": 448
  }
 }

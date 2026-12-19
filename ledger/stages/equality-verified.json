@@ -258,7 +258,7 @@
     },
     "api_zone_eqb": {
      "calls": {
-      "analysis_verified_domain": 2150
+      "analysis_verified_domain": 2143
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -375,11 +375,11 @@
   },
   "proof": {
    "images": {
-    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-19"
   }
  },
  "scope": {

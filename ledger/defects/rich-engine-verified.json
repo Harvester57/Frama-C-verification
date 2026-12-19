@@ -22,7 +22,7 @@
   "runs_no_frama_c_on_a_source_file": false,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
-  "taken_on": "2026-12-16",
+  "taken_on": "2026-12-19",
   "verdicts_computed_by_the_run": null
  }
 }

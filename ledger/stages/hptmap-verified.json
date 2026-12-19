@@ -62,10 +62,10 @@
     "match_prefix"
    ],
    "classes": {
-    "A1": 32,
+    "A1": 34,
     "A2": 0,
     "B": 0,
-    "C": 0,
+    "C": 1,
     "D": 0,
     "unmeasured": 0
    },
@@ -76,8 +76,8 @@
     {
      "directory": "src/lib/utils/verified_hptmap_kernel",
      "files_are_those_measured": true,
-     "functions": 47,
-     "functions_called": 33,
+     "functions": 54,
+     "functions_called": 35,
      "instrumented": true,
      "library": "frama_c_verified_hptmap_kernel",
      "module": "hptmap_core_rocq",
@@ -87,7 +87,7 @@
    "operations": {
     "decide_fast_inclusion": {
      "calls": {
-      "analysis_default": 954
+      "analysis_default": 949
      },
      "class": "A1",
      "reason": "default",
@@ -95,8 +95,8 @@
     },
     "decide_fast_intersection": {
      "calls": {
-      "analysis_default": 36258,
-      "analysis_test_module": 62192,
+      "analysis_default": 36231,
+      "analysis_test_module": 61718,
       "analysis_verified_domain": 780
      },
      "class": "A1",
@@ -105,9 +105,9 @@
     },
     "encode_key": {
      "calls": {
-      "analysis_default": 13697897,
-      "analysis_test_module": 32951160,
-      "analysis_verified_domain": 229904
+      "analysis_default": 13692837,
+      "analysis_test_module": 32951235,
+      "analysis_verified_domain": 229910
      },
      "class": "A1",
      "reason": "default",
@@ -115,8 +115,8 @@
     },
     "pt_add_hc": {
      "calls": {
-      "analysis_default": 3926295,
-      "analysis_test_module": 10588970,
+      "analysis_default": 3921878,
+      "analysis_test_module": 10588974,
       "analysis_verified_domain": 72284
      },
      "class": "A1",
@@ -125,9 +125,9 @@
     },
     "pt_binary_predicate": {
      "calls": {
-      "analysis_default": 314133,
-      "analysis_test_module": 2426309,
-      "analysis_verified_domain": 11261
+      "analysis_default": 312829,
+      "analysis_test_module": 2423802,
+      "analysis_verified_domain": 11231
      },
      "class": "A1",
      "reason": "default",
@@ -153,7 +153,7 @@
     },
     "pt_compare": {
      "calls": {
-      "analysis_default": 79368,
+      "analysis_default": 79679,
       "analysis_test_module": 144672,
       "analysis_verified_domain": 235
      },
@@ -191,7 +191,7 @@
     },
     "pt_find": {
      "calls": {
-      "analysis_default": 4081871,
+      "analysis_default": 4079391,
       "analysis_test_module": 19431635,
       "analysis_verified_domain": 42727
      },
@@ -199,11 +199,21 @@
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
+    "pt_find_prefix": {
+     "calls": {
+      "analysis_default": 103893,
+      "analysis_test_module": 83144,
+      "analysis_verified_domain": 356
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
     "pt_fold": {
      "calls": {
-      "analysis_default": 5305758,
-      "analysis_test_module": 9404564,
-      "analysis_verified_domain": 70379
+      "analysis_default": 5305721,
+      "analysis_test_module": 9404566,
+      "analysis_verified_domain": 70394
      },
      "class": "A1",
      "reason": "default",
@@ -219,9 +229,9 @@
     },
     "pt_inter_hc": {
      "calls": {
-      "analysis_default": 55953,
-      "analysis_test_module": 50771,
-      "analysis_verified_domain": 2453
+      "analysis_default": 55716,
+      "analysis_test_module": 51701,
+      "analysis_verified_domain": 2476
      },
      "class": "A1",
      "reason": "default",
@@ -230,7 +240,7 @@
     "pt_inter_with_shape_hc": {
      "calls": {
       "analysis_default": 30753,
-      "analysis_test_module": 9206,
+      "analysis_test_module": 9209,
       "analysis_verified_domain": 1236
      },
      "class": "A1",
@@ -239,8 +249,8 @@
     },
     "pt_is_empty": {
      "calls": {
-      "analysis_default": 1948642,
-      "analysis_test_module": 9251352,
+      "analysis_default": 1951048,
+      "analysis_test_module": 9255960,
       "analysis_verified_domain": 25553
      },
      "class": "A1",
@@ -249,8 +259,8 @@
     },
     "pt_is_singleton": {
      "calls": {
-      "analysis_default": 19679867,
-      "analysis_test_module": 59096956,
+      "analysis_default": 19667663,
+      "analysis_test_module": 59098186,
       "analysis_verified_domain": 339244
      },
      "class": "A1",
@@ -259,9 +269,9 @@
     },
     "pt_join_hc": {
      "calls": {
-      "analysis_default": 897499,
-      "analysis_test_module": 891076,
-      "analysis_verified_domain": 20602
+      "analysis_default": 901628,
+      "analysis_test_module": 906615,
+      "analysis_verified_domain": 20589
      },
      "class": "A1",
      "reason": "default",
@@ -297,9 +307,19 @@
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
+    "pt_may_hold": {
+     "calls": {
+      "analysis_default": 15696293,
+      "analysis_test_module": 54668968,
+      "analysis_verified_domain": 123975
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+    },
     "pt_mem": {
      "calls": {
-      "analysis_default": 1669935,
+      "analysis_default": 1669986,
       "analysis_test_module": 738301,
       "analysis_verified_domain": 23724
      },
@@ -309,8 +329,8 @@
     },
     "pt_merge_hc": {
      "calls": {
-      "analysis_default": 68291,
-      "analysis_test_module": 38538,
+      "analysis_default": 68345,
+      "analysis_test_module": 38215,
       "analysis_verified_domain": 2394
      },
      "class": "A1",
@@ -346,12 +366,16 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_prefix_match": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "pt_prefix_to_list": {
      "calls": {
       "analysis_default": 16
      },
      "class": "A1",
      "reason": "default",
-     "single_input": true,
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "pt_remove_hc": {
@@ -384,20 +408,20 @@
     },
     "pt_singleton_hc": {
      "calls": {
-      "analysis_default": 9034854,
-      "analysis_test_module": 20770174,
-      "analysis_verified_domain": 147457
+      "analysis_default": 9033473,
+      "analysis_test_module": 20770239,
+      "analysis_verified_domain": 147461
      },
      "class": "A1",
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
-   "single_input": 1,
+   "single_input": 0,
    "stale": false,
    "upstream_models_called": []
   },
-  "roots": 32,
+  "roots": 35,
   "roots_not_in_interface": [],
   "source": [
    "hptmap-verified/rocq/Extract.v"
@@ -433,8 +457,11 @@
    "decide_fast_intersection",
    "pt_binary_predicate",
    "pt_compare",
+   "pt_may_hold",
    "pt_comp_prefixes",
-   "pt_prefix_match"
+   "pt_prefix_match",
+   "pt_find_prefix",
+   "pt_prefix_to_list"
   ],
   "target": [
    "hptmap_core_rocq.ml"
@@ -444,17 +471,17 @@
  },
  "relayed_audit": {
   "allowed_axioms": null,
-  "audited": 133,
+  "audited": 138,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 133,
+  "closed": 138,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "hptmap-verified/diff/rocq_report.json",
   "stdlib_reals_and_compcert": null,
   "stdlib_reals_only": null,
-  "theorems_reported": 133,
+  "theorems_reported": 138,
   "unexpected": 0
  },
  "replay": {
@@ -466,7 +493,7 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-18"
+   "taken_on": "2026-12-19"
   },
   "proof": {
    "images": {
@@ -475,7 +502,7 @@
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-15"
+   "taken_on": "2026-12-19"
   }
  },
  "scope": {
@@ -520,10 +547,10 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 133,
-  "lemma_count": 61,
+  "closed_under_global_context_count": 138,
+  "lemma_count": 69,
   "path": "hptmap-verified/diff/rocq_report.json",
-  "theorem_count": 133
+  "theorem_count": 138
  },
  "shims": [
   {
@@ -540,20 +567,20 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 61,
-   "Theorem": 133
+   "Lemma": 69,
+   "Theorem": 138
   },
   "ended_by": {
-   "Qed": 194
+   "Qed": 207
   },
   "files": 11,
-  "lines": 6481,
+  "lines": 6914,
   "no_quantifier_or_binder": 12,
   "section_assumptions": {
    "Context": 2,
    "Hypothesis": 0,
    "Variable": 10
   },
-  "total": 194
+  "total": 207
  }
 }

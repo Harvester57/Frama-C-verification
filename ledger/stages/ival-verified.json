@@ -9,10 +9,11 @@
   "extracted_modules": [
    "Ival_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 4,
   "layers": [
    "kernel_patch",
-   "kernel_v11_patch"
+   "kernel_v11_patch",
+   "tcb_class_b_v17_patch"
   ]
  },
  "hook_tables": {
@@ -155,8 +156,8 @@
     },
     "make_or_bottom": {
      "calls": {
-      "analysis_default": 1084114,
-      "analysis_test_module": 2179996,
+      "analysis_default": 1080849,
+      "analysis_test_module": 2180425,
       "analysis_verified_domain": 13146
      },
      "class": "A1",
@@ -225,8 +226,8 @@
     },
     "wf_bool": {
      "calls": {
-      "analysis_default": 1501525,
-      "analysis_test_module": 8789031,
+      "analysis_default": 1500714,
+      "analysis_test_module": 8789032,
       "analysis_verified_domain": 19868
      },
      "class": "A1",

@@ -51,7 +51,7 @@
    "operations": {
     "api_bit_ranges_eqb": {
      "calls": {
-      "analysis_verified_domain": 1082
+      "analysis_verified_domain": 1080
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -221,7 +221,7 @@
     },
     "api_omz_of_list_hc": {
      "calls": {
-      "analysis_verified_domain": 1640
+      "analysis_verified_domain": 1633
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -237,7 +237,7 @@
     },
     "api_ov_eqb": {
      "calls": {
-      "analysis_verified_domain": 3134
+      "analysis_verified_domain": 3136
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -438,15 +438,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-18"
+   "taken_on": "2026-12-19"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-19"
   }
  },
  "scope": {
