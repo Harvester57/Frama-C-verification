@@ -40,12 +40,24 @@ Print Assumptions AcslFold.fold_sound.
 Print Assumptions AcslFold.fold_div_mod_zero_none.
 Print Assumptions AcslFold.upstream_agrees_nonneg.
 
-(* AcslCoerce (5 theorems) *)
+(* AcslCoerce (17 theorems) *)
 Print Assumptions AcslCoerce.numeric_coerce_preserves.
 Print Assumptions AcslCoerce.numeric_coerce_refines_upstream.
 Print Assumptions AcslCoerce.numeric_coerce_upstream_ok_int.
 Print Assumptions AcslCoerce.numeric_coerce_upstream_ok_real.
 Print Assumptions AcslCoerce.suffixed_literal_exact.
+Print Assumptions AcslCoerce.is_exact_float_spec.
+Print Assumptions AcslCoerce.fits_in_width_agrees_fits_in_int.
+Print Assumptions AcslCoerce.truncate_int_width_agrees_wrap.
+Print Assumptions AcslCoerce.truncate_int_width_in_range.
+Print Assumptions AcslCoerce.truncate_int_width_flag.
+Print Assumptions AcslCoerce.truncate_int_width_bool_nonzero.
+Print Assumptions AcslCoerce.type_acsl_wchar_in_range.
+Print Assumptions AcslCoerce.check_acsl_narrow_char_codes_sound.
+Print Assumptions AcslCoerce.refute_buggy_acsl_wchar_trunc.
+Print Assumptions AcslCoerce.fixed_acsl_wchar_trunc_satisfies_spec.
+Print Assumptions AcslCoerce.refute_buggy_acsl_narrow_char_range.
+Print Assumptions AcslCoerce.fixed_acsl_narrow_char_range_satisfies_spec.
 
 (* AcslSpec (2 theorems) *)
 Print Assumptions AcslSpec.merge_complete.
@@ -92,7 +104,7 @@ Print Assumptions AcslSame.is_same_literal_suffix.
 Print Assumptions AcslSame.expr_to_term_correct.
 Print Assumptions AcslSame.expr_to_term_cast_needed.
 
-(* NegativeWitnesses (23 theorems) *)
+(* NegativeWitnesses (25 theorems) *)
 Print Assumptions NegativeWitnesses.refute_buggy_numeric_coerce_inexact_literal.
 Print Assumptions NegativeWitnesses.fixed_numeric_coerce_inexact_literal_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_numeric_coerce_inexact_literal_c_compare.
@@ -116,8 +128,10 @@ Print Assumptions NegativeWitnesses.refute_buggy_ptr_minus_incompatible.
 Print Assumptions NegativeWitnesses.fixed_ptr_minus_incompatible_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_implicit_int_sign.
 Print Assumptions NegativeWitnesses.fixed_implicit_int_sign_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_numeric_coerce_bool_cast_truncate_256.
+Print Assumptions NegativeWitnesses.fixed_numeric_coerce_bool_cast_truncate_satisfies_spec.
 
-(* AcslTypingApi (10 theorems) *)
+(* AcslTypingApi (14 theorems) *)
 Print Assumptions AcslTypingApi.api_fold_spec.
 Print Assumptions AcslTypingApi.api_peval_spec.
 Print Assumptions AcslTypingApi.api_pxor_spec.
@@ -128,6 +142,10 @@ Print Assumptions AcslTypingApi.api_unify_spec.
 Print Assumptions AcslTypingApi.api_type_ptr_sub_spec.
 Print Assumptions AcslTypingApi.api_implicit_int_spec.
 Print Assumptions AcslTypingApi.api_wrap_spec.
+Print Assumptions AcslTypingApi.api_is_exact_float_spec.
+Print Assumptions AcslTypingApi.api_truncate_int_width_spec.
+Print Assumptions AcslTypingApi.api_type_acsl_wchar_spec.
+Print Assumptions AcslTypingApi.api_check_acsl_narrow_char_codes_spec.
 
 (* AcslCompCertBridge (14 theorems) *)
 Print Assumptions AcslCompCertBridge.bridge_wrap_int.
@@ -295,7 +313,7 @@ Extract Inlined Constant Init.Nat.add => "(+)".
 Extract Constant Flocq.IEEE754.Binary.BSN2B' =>
   "(fun _ _ x -> match x with B754_zero s -> B754_zero0 s | B754_infinity s -> B754_infinity0 s | B754_nan -> B754_nan0 (false, Zarith_shim.z_one) | B754_finite (s, m, e) -> B754_finite0 (s, m, e))".
 
-(* ACSL_TYPING_CORE: 47 operations (39 verified + 8 _upstream). *)
+(* ACSL_TYPING_CORE: 57 operations (45 verified + 12 _upstream). *)
 Extraction "acsl_typing_core_rocq.ml"
   AcslTypingApi.api_ik_min
   AcslTypingApi.api_ik_max
@@ -326,6 +344,16 @@ Extraction "acsl_typing_core_rocq.ml"
   AcslTypingApi.api_numeric_coerce
   AcslTypingApi.api_numeric_coerce_upstream
   AcslTypingApi.api_qeq
+  AcslTypingApi.api_is_exact_float
+  AcslTypingApi.api_is_exact_float_upstream
+  AcslTypingApi.api_fits_in_int_width
+  AcslTypingApi.api_fits_in_int_width_upstream
+  AcslTypingApi.api_truncate_int_width
+  AcslTypingApi.api_truncate_int_width_upstream
+  AcslTypingApi.api_type_acsl_wchar
+  AcslTypingApi.api_type_acsl_wchar_upstream
+  AcslTypingApi.api_check_acsl_narrow_char_codes
+  AcslTypingApi.api_check_acsl_narrow_char_codes_upstream
   AcslTypingApi.api_is_same_behavior
   AcslTypingApi.api_is_same_behavior_upstream
   AcslTypingApi.api_merge_behavior

@@ -6,8 +6,8 @@
   "network": "none",
   "seed": 42,
   "extracted_sha256": {
-    "acsl_typing_core_rocq.ml": "d84e604a783b218671951ebd9917c1270e875964ea6f7cccadd6b4ed9bf39cfc",
-    "acsl_typing_core_rocq.mli": "85868408324a622d57a613c60f371e3261354ae21fec3a6d7779107b00f00bc4"
+    "acsl_typing_core_rocq.ml": "acfaef5eaf2c690486e92c86cf17b35cf5f9a89628983135b071cee0552db419",
+    "acsl_typing_core_rocq.mli": "c328facb1415d02d913acd768696d044dd898c97ef0817dcaabdceb1a4603a6b"
   },
   "status": "passed",
   "parts_passed": 5,
@@ -241,7 +241,7 @@
         "bug_ptr_minus_incompatible": true,
         "design_implicit_int_sign": true
       },
-      "sweep_checks": 104862,
+      "sweep_checks": 128862,
       "sweeps": {
         "wrap": {
           "checks": 4000,
@@ -374,6 +374,30 @@
         "labels": {
           "checks": 28,
           "refuted": 0
+        },
+        "is_exact_float": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "is_exact_float_upstream": {
+          "checks": 4000,
+          "refuted": 4000
+        },
+        "truncate_int_width": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "truncate_int_width_upstream": {
+          "checks": 4000,
+          "refuted": 4000
+        },
+        "acsl_char_typing": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "acsl_char_typing_upstream": {
+          "checks": 4000,
+          "refuted": 4000
         }
       },
       "mutants": {
@@ -390,8 +414,8 @@
       },
       "mutants_caught": 10,
       "mutants_total": 10,
-      "exported_ops_covered": 47,
-      "exported_ops_total": 47,
+      "exported_ops_covered": 57,
+      "exported_ops_total": 57,
       "uncovered_ops": [],
       "failures": []
     }
@@ -543,8 +567,8 @@
       "seeded_disagreements": null
     }
   ],
-  "exported_ops_covered": 47,
-  "exported_ops_total": 47,
+  "exported_ops_covered": 57,
+  "exported_ops_total": 57,
   "summary": {
     "live_defects": 7,
     "live_defects_reproduced": 7,
@@ -560,7 +584,7 @@
     "oracle_lines": 4157,
     "seeded_programs": 40,
     "seeded_unexplained_soundness_disagreements": 0,
-    "extracted_checks": 104862,
+    "extracted_checks": 128862,
     "mutants_caught": 10,
     "mutants_total": 10
   },

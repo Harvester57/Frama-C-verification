@@ -75,6 +75,12 @@ Print Assumptions LogicLexerCore.lex_acsl_hex_041_is_65.
 Print Assumptions LogicLexerCore.lex_acsl_hex_wide_1234_is_4660.
 Print Assumptions LogicLexerCore.lex_acsl_oct_escape_bounds.
 Print Assumptions LogicLexerCore.lex_acsl_oct_escape_no_crash.
+Print Assumptions LogicLexerCore.lex_acsl_hex_code_bounds.
+Print Assumptions LogicLexerCore.lex_acsl_hex_code_no_crash.
+Print Assumptions LogicLexerCore.lex_acsl_oct_code_bounds.
+Print Assumptions LogicLexerCore.lex_acsl_oct_code_no_crash.
+Print Assumptions LogicLexerCore.acsl_wchar_trunc_value_range.
+Print Assumptions LogicLexerCore.acsl_wchar_trunc_value_ffffffff.
 Print Assumptions LogicLexerCore.lex_acsl_simple_escape_rejects_unknown.
 Print Assumptions LogicLexerCore.lex_acsl_simple_escape_upstream_falls_through.
 Print Assumptions LogicLexerCore.lex_acsl_ucn_valid_scalar.
@@ -175,6 +181,10 @@ Print Assumptions NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_hex_wid
 Print Assumptions NegativeWitnesses.fixed_logic_lexer_hex_oct_ucn_hex_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_oct_crash.
 Print Assumptions NegativeWitnesses.fixed_logic_lexer_hex_oct_ucn_oct_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_wchar_trunc.
+Print Assumptions NegativeWitnesses.fixed_logic_lexer_hex_oct_ucn_wchar_trunc_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_narrow_hex_range.
+Print Assumptions NegativeWitnesses.fixed_logic_lexer_hex_oct_ucn_narrow_hex_range_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_ucn_crash.
 Print Assumptions NegativeWitnesses.fixed_logic_lexer_hex_oct_ucn_ucn_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_utf8_greedy.
@@ -208,6 +218,8 @@ Print Assumptions ParserApi.api_attach_decl_spec_spec.
 Print Assumptions ParserApi.api_pp_utf8_roundtrip_spec.
 Print Assumptions ParserApi.api_pp_emit_oneline_spec.
 Print Assumptions ParserApi.api_lex_acsl_hex_escape_spec.
+Print Assumptions ParserApi.api_lex_acsl_hex_code_spec.
+Print Assumptions ParserApi.api_acsl_wchar_trunc_value_spec.
 Print Assumptions ParserApi.api_lex_acsl_stream_spec.
 Print Assumptions ParserApi.api_concat_loop_assigns_alloc_spec.
 Print Assumptions ParserApi.api_unary_plus_sizeof_spec.
@@ -387,7 +399,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* PARSER_CORE: 93 operations (56 verified + 37 _upstream). *)
+(* PARSER_CORE: 97 operations (60 verified + 37 _upstream). *)
 Extraction "parser_core_rocq.ml"
   ParserApi.api_env_of_list
   ParserApi.api_ty_of_list
@@ -456,6 +468,10 @@ Extraction "parser_core_rocq.ml"
   ParserApi.api_acsl_char_list_value
   ParserApi.api_lex_acsl_oct_escape
   ParserApi.api_lex_acsl_oct_escape_upstream
+  ParserApi.api_lex_acsl_hex_code
+  ParserApi.api_lex_acsl_oct_code
+  ParserApi.api_acsl_char_code_in_range
+  ParserApi.api_acsl_wchar_trunc_value
   ParserApi.api_lex_acsl_simple_escape
   ParserApi.api_lex_acsl_simple_escape_upstream
   ParserApi.api_lex_acsl_ucn

@@ -54,6 +54,24 @@ Definition api_numeric_coerce (lt : ltarget) (t : cterm) : cterm := numeric_coer
 Definition api_numeric_coerce_upstream (lt : ltarget) (t : cterm) : cterm :=
   numeric_coerce_upstream lt t.
 Definition api_qeq (a b : Q) : bool := Qeq_bool a b.
+Definition api_is_exact_float (r : lreal) : bool := is_exact_float r.
+Definition api_is_exact_float_upstream (r : lreal) : bool := is_exact_float_upstream r.
+Definition api_fits_in_int_width (is_bool signed : bool) (bits v : Z) : bool :=
+  fits_in_width is_bool signed bits v.
+Definition api_fits_in_int_width_upstream (is_bool signed : bool) (bits v : Z) : bool :=
+  fits_in_width_upstream is_bool signed bits v.
+Definition api_truncate_int_width (is_bool signed : bool) (bits v : Z) : Z * bool :=
+  truncate_int_width is_bool signed bits v.
+Definition api_truncate_int_width_upstream (is_bool signed : bool) (bits v : Z) : Z * bool :=
+  truncate_int_width_upstream is_bool signed bits v.
+Definition api_type_acsl_wchar (signed : bool) (bits : Z) (codes : list Z) : Z :=
+  type_acsl_wchar signed bits codes.
+Definition api_type_acsl_wchar_upstream (codes : list Z) : Z :=
+  type_acsl_wchar_upstream codes.
+Definition api_check_acsl_narrow_char_codes (codes : list Z) : bool :=
+  check_acsl_narrow_char_codes codes.
+Definition api_check_acsl_narrow_char_codes_upstream (codes : list Z) : bool :=
+  check_acsl_narrow_char_codes_upstream codes.
 
 (* Contract merging *)
 Definition api_is_same_behavior (b1 b2 : behavior) : bool := is_same_behavior b1 b2.
@@ -133,3 +151,36 @@ Proof. exact implicit_ok_preserves. Qed.
 
 Theorem api_wrap_spec : forall k z, api_in_range k (api_wrap k z) = true.
 Proof. exact wrap_in_range. Qed.
+
+Theorem api_is_exact_float_spec : forall r,
+  api_is_exact_float r = true ->
+  api_qeq (lit_denote r) (r_nearest r) = true /\
+  api_qeq (r_upper r) (r_lower r) = true /\
+  r_finite r = true.
+Proof.
+  intros r H. apply is_exact_float_spec in H as [H1 [H2 H3]].
+  unfold api_qeq. rewrite !Qeq_bool_iff. auto.
+Qed.
+
+Theorem api_truncate_int_width_spec : forall is_bool signed bits v,
+  0 < bits ->
+  api_fits_in_int_width is_bool signed bits
+    (fst (api_truncate_int_width is_bool signed bits v)) = true.
+Proof.
+  exact truncate_int_width_in_range.
+Qed.
+
+Theorem api_type_acsl_wchar_spec : forall signed bits codes,
+  0 < bits ->
+  api_fits_in_int_width false signed bits
+    (api_type_acsl_wchar signed bits codes) = true.
+Proof.
+  exact type_acsl_wchar_in_range.
+Qed.
+
+Theorem api_check_acsl_narrow_char_codes_spec : forall codes,
+  api_check_acsl_narrow_char_codes codes = true ->
+  Forall (fun v => 0 <= v <= 255) codes.
+Proof.
+  exact check_acsl_narrow_char_codes_sound.
+Qed.

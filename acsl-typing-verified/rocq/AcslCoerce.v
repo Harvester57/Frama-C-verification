@@ -227,3 +227,200 @@ Proof.
   destruct (round_literal fk m e) as [v|]; cbn -[Qeq_bool];
     rewrite Qeq_bool_refl, andb_true_r; reflexivity.
 Qed.
+
+Theorem is_exact_float_spec : forall r,
+  is_exact_float r = true ->
+  (lit_denote r == r_nearest r)%Q /\
+  (r_upper r == r_lower r)%Q /\
+  r_finite r = true.
+Proof.
+  intros r H. unfold is_exact_float, is_exact_float_upstream in H.
+  apply andb_prop in H as [Hu Hlit].
+  apply andb_prop in Hu as [Hul Hfin].
+  apply Qeq_bool_eq in Hlit. apply Qeq_bool_eq in Hul.
+  repeat split; assumption.
+Qed.
+
+(* ------------------------------------------------------------------ *)
+(* Machdep-aware integer range and truncation (#57 / #240) and        *)
+(* ACSL wide/narrow character constant typing (#59).                  *)
+(* ------------------------------------------------------------------ *)
+
+Definition fits_in_width (is_bool signed : bool) (bits v : Z) : bool :=
+  if is_bool then Z.eqb v 0 || Z.eqb v 1
+  else if Z.ltb 0 bits then
+    if signed then
+      ((- 2 ^ (bits - 1)) <=? v) && (v <=? (2 ^ (bits - 1) - 1))
+    else
+      (0 <=? v) && (v <=? (2 ^ bits - 1))
+  else false.
+
+Definition truncate_int_width (is_bool signed : bool) (bits v : Z) : Z * bool :=
+  if fits_in_width is_bool signed bits v then (v, false)
+  else if is_bool then (1, true)
+  else if Z.ltb 0 bits then
+    let m := 2 ^ bits in
+    let r := v mod m in
+    let v' :=
+      if signed then
+        (if r <=? (2 ^ (bits - 1) - 1) then r else r - m)
+      else r
+    in (v', true)
+  else (0, true).
+
+Definition fits_in_width_upstream (is_bool signed : bool) (bits v : Z) : bool :=
+  if is_bool then (0 <=? v) && (v <=? 255)
+  else fits_in_width false signed bits v.
+
+Definition truncate_int_width_upstream (is_bool signed : bool) (bits v : Z) : Z * bool :=
+  if fits_in_width_upstream is_bool signed bits v then (v, false)
+  else if Z.ltb 0 bits then
+    let m := 2 ^ bits in
+    let r := v mod m in
+    let v' :=
+      if is_bool then r
+      else if signed then
+        (if r <=? (2 ^ (bits - 1) - 1) then r else r - m)
+      else r
+    in (v', true)
+  else (0, true).
+
+Theorem fits_in_width_agrees_fits_in_int : forall k v,
+  fits_in_width (match k with IBool => true | _ => false end) (ik_signed k) (ik_bits k) v =
+  fits_in_int k v.
+Proof.
+  intros k v. unfold fits_in_width, fits_in_int, in_range.
+  destruct k; simpl; try reflexivity.
+  - destruct (Z.eqb_spec v 0), (Z.eqb_spec v 1); subst; try reflexivity.
+    destruct (Z.leb_spec 0 v), (Z.leb_spec v 1); simpl; try lia; reflexivity.
+Qed.
+
+Theorem truncate_int_width_agrees_wrap : forall k v,
+  fst (truncate_int_width (match k with IBool => true | _ => false end) (ik_signed k) (ik_bits k) v) =
+  wrap k v.
+Proof.
+  intros k v.
+  assert (Hfits : fits_in_width (match k with IBool => true | _ => false end) (ik_signed k) (ik_bits k) v = in_range k v).
+  { rewrite fits_in_width_agrees_fits_in_int. reflexivity. }
+  unfold truncate_int_width. rewrite Hfits.
+  destruct (in_range k v) eqn:E.
+  - simpl. symmetry. apply wrap_id. exact E.
+  - destruct (ikind_eq_dec k IBool) as [-> | Hk].
+    + simpl in *. destruct (Z.eqb_spec v 0); [discriminate | reflexivity].
+    + replace (match k with IBool => true | _ => false end) with false by (destruct k; congruence).
+      pose proof (ik_bits_pos k) as Hb.
+      assert (Hlt : (0 <? ik_bits k) = true) by (apply Z.ltb_lt; lia).
+      rewrite Hlt. simpl. rewrite (wrap_eq k Hk).
+      destruct (pow_bits k) as [Hm Hh].
+      unfold wrap_s. rewrite <- Hm.
+      destruct (ik_signed k); reflexivity.
+Qed.
+
+Theorem truncate_int_width_in_range : forall is_bool signed bits v,
+  0 < bits ->
+  fits_in_width is_bool signed bits (fst (truncate_int_width is_bool signed bits v)) = true.
+Proof.
+  intros is_bool signed bits v Hbits.
+  unfold truncate_int_width.
+  destruct (fits_in_width is_bool signed bits v) eqn:E; [simpl; exact E |].
+  destruct is_bool; [reflexivity |].
+  assert (Hlt : (0 <? bits) = true) by (apply Z.ltb_lt; lia).
+  rewrite Hlt. simpl. unfold fits_in_width. rewrite Hlt.
+  assert (Hm : 2 ^ bits = 2 * 2 ^ (bits - 1)).
+  { rewrite <- Z.pow_succ_r by lia. f_equal; lia. }
+  assert (Hh : 0 < 2 ^ (bits - 1)) by (apply Z.pow_pos_nonneg; lia).
+  destruct signed.
+  - pose proof (wrap_s_range (2 ^ (bits - 1)) v Hh) as Hr.
+    unfold wrap_s in Hr. rewrite <- Hm in Hr.
+    destruct (Z.leb_spec (v mod 2 ^ bits) (2 ^ (bits - 1) - 1));
+      apply andb_true_intro; split; apply Z.leb_le; lia.
+  - pose proof (Z.mod_pos_bound v (2 ^ bits) ltac:(lia)) as Hr.
+    apply andb_true_intro; split; apply Z.leb_le; lia.
+Qed.
+
+Theorem truncate_int_width_flag : forall is_bool signed bits v,
+  snd (truncate_int_width is_bool signed bits v) =
+  negb (fits_in_width is_bool signed bits v).
+Proof.
+  intros is_bool signed bits v. unfold truncate_int_width.
+  destruct (fits_in_width is_bool signed bits v); simpl;
+    [reflexivity | destruct is_bool; [reflexivity | destruct (0 <? bits); reflexivity]].
+Qed.
+
+Theorem truncate_int_width_bool_nonzero : forall signed bits v,
+  v <> 0 ->
+  fst (truncate_int_width true signed bits v) = 1.
+Proof.
+  intros signed bits v Hv. unfold truncate_int_width, fits_in_width.
+  destruct (Z.eqb_spec v 0); [contradiction |].
+  destruct (Z.eqb_spec v 1); subst; reflexivity.
+Qed.
+
+Fixpoint multichar_reduce_go (radix acc : Z) (codes : list Z) : Z :=
+  match codes with
+  | nil => acc
+  | cons c tl => multichar_reduce_go radix (acc * radix + c) tl
+  end.
+
+Definition type_acsl_wchar (signed : bool) (bits : Z) (codes : list Z) : Z :=
+  let raw := if Z.ltb 0 bits then multichar_reduce_go (2 ^ bits) 0 codes else 0 in
+  fst (truncate_int_width false signed bits raw).
+
+Definition type_acsl_wchar_upstream (codes : list Z) : Z :=
+  multichar_reduce_go (2 ^ 32) 0 codes.
+
+Definition check_acsl_narrow_char_codes (codes : list Z) : bool :=
+  forallb (fun v => (0 <=? v) && (v <=? 255)) codes.
+
+Definition check_acsl_narrow_char_codes_upstream (_ : list Z) : bool := true.
+
+Theorem type_acsl_wchar_in_range : forall signed bits codes,
+  0 < bits ->
+  fits_in_width false signed bits (type_acsl_wchar signed bits codes) = true.
+Proof.
+  intros signed bits codes Hbits. unfold type_acsl_wchar.
+  apply truncate_int_width_in_range. exact Hbits.
+Qed.
+
+Theorem check_acsl_narrow_char_codes_sound : forall codes,
+  check_acsl_narrow_char_codes codes = true ->
+  Forall (fun v => 0 <= v <= 255) codes.
+Proof.
+  intros codes H. unfold check_acsl_narrow_char_codes in H.
+  rewrite forallb_forall in H. apply Forall_forall.
+  intros x Hin. specialize (H x Hin).
+  apply andb_prop in H as [H1 H2].
+  apply Z.leb_le in H1. apply Z.leb_le in H2. lia.
+Qed.
+
+Definition acsl_wchar_spec (f : list Z -> Z) : Prop :=
+  forall codes, fits_in_width false true 32 (f codes) = true.
+
+Theorem refute_buggy_acsl_wchar_trunc :
+  ~ acsl_wchar_spec type_acsl_wchar_upstream.
+Proof.
+  intros H. specialize (H (cons 4294967295 nil)).
+  vm_compute in H. discriminate.
+Qed.
+
+Theorem fixed_acsl_wchar_trunc_satisfies_spec :
+  acsl_wchar_spec (type_acsl_wchar true 32).
+Proof.
+  intros codes. apply type_acsl_wchar_in_range. lia.
+Qed.
+
+Definition acsl_narrow_char_spec (f : list Z -> bool) : Prop :=
+  forall codes, f codes = true -> Forall (fun v => 0 <= v <= 255) codes.
+
+Theorem refute_buggy_acsl_narrow_char_range :
+  ~ acsl_narrow_char_spec check_acsl_narrow_char_codes_upstream.
+Proof.
+  intros H. specialize (H (cons 256 nil) eq_refl).
+  inversion H; subst. lia.
+Qed.
+
+Theorem fixed_acsl_narrow_char_range_satisfies_spec :
+  acsl_narrow_char_spec check_acsl_narrow_char_codes.
+Proof.
+  exact check_acsl_narrow_char_codes_sound.
+Qed.

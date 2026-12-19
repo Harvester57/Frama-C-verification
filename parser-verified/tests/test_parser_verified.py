@@ -122,6 +122,9 @@ CITED_THEOREMS = {
         "lex_utf8_step_splits_consecutive_ops",
         "lex_acsl_stream_fresh_state_no_leak",
         "lex_acsl_stream_preserves_requires_var_in_expr",
+        "lex_acsl_hex_code_bounds",
+        "lex_acsl_oct_code_bounds",
+        "acsl_wchar_trunc_value_range",
     ],
     "LogicParserCore.v": [
         "acsl_prec_and_over_or",
@@ -148,6 +151,8 @@ CITED_THEOREMS = {
         "api_lex_acsl_stream_spec",
         "api_concat_loop_assigns_alloc_spec",
         "api_unary_plus_sizeof_spec",
+        "api_lex_acsl_hex_code_spec",
+        "api_acsl_wchar_trunc_value_spec",
     ],
     "ParserCompCertBridge.v": [
         "bridge_lex_c_int_u64_exact",
@@ -316,7 +321,7 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     )
     mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli_bytes.decode("utf-8"), re.M)
     assert set(api_defs) == set(mli_vals)
-    assert len(mli_vals) == len(set(mli_vals)) == 93
+    assert len(mli_vals) == len(set(mli_vals)) == 97
     upstream = [op for op in mli_vals if op.endswith("_upstream")]
     assert len(upstream) == 37
     harness = (DIFF_DIR / "diff_probe_extracted.ml").read_text(encoding="utf-8")
@@ -352,18 +357,18 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 213
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 225
     assert total_lems == rep["lemma_count"] == 53
-    assert rep["total_proved_statements"] == 266
+    assert rep["total_proved_statements"] == 278
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 206
+    assert rep["closed_under_global_context_count"] == 218
     assert rep["stdlib_reals_only_count"] == 7
     assert rep["stdlib_reals_and_compcert_count"] == 0
     for t in rep["stdlib_reals_only_theorems"]:
         assert t.startswith("ParserCompCertBridge."), t
 
-    assert rep["exported_operations_count"] == 93
-    assert rep["verified_operations_count"] == 56
+    assert rep["exported_operations_count"] == 97
+    assert rep["verified_operations_count"] == 60
     assert rep["upstream_operations_count"] == 37
 
     assert rep["extracted_sha256"]["extracted/parser_core_rocq.ml"] == _sha256(EXTRACTED_ML)
@@ -452,8 +457,8 @@ def test_diff_report_five_parts_passed() -> None:
     assert e["failures"] == [] and e["oracle_disagreements"] == 0 and e["oracle_lines"] == oracle_lines
     assert e["mutants_caught"] == e["mutants_total"] == len(e["mutants"]) == 12
     assert all(e["mutants"].values())
-    assert e["exported_ops_covered"] == e["exported_ops_total"] == 93 and e["uncovered_ops"] == []
-    assert diff["exported_ops_covered"] == diff["exported_ops_total"] == 93
+    assert e["exported_ops_covered"] == e["exported_ops_total"] == 97 and e["uncovered_ops"] == []
+    assert diff["exported_ops_covered"] == diff["exported_ops_total"] == 97
     assert e["sweep_checks"] >= 19000
     for name, st in e["sweeps"].items():
         assert st["checks"] > 0, name

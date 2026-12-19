@@ -1,0 +1,617 @@
+diff --git a/src/kernel/internals/parsing/logic_lexer.mli b/src/kernel/internals/parsing/logic_lexer.mli
+index b07acd1..f3936fa 100644
+--- a/src/kernel/internals/parsing/logic_lexer.mli
++++ b/src/kernel/internals/parsing/logic_lexer.mli
+@@ -15,6 +15,7 @@ val token : Lexing.lexbuf -> Logic_parser.token
+ (** For plugins that need to call functions of [Logic_parser] themselves *)
+ 
+ val chr : Lexing.lexbuf -> string
++val chr_codes : Lexing.lexbuf -> int64 list
+ val is_acsl_keyword : string -> bool
+ 
+ 
+diff --git a/src/kernel/internals/parsing/logic_lexer.mll b/src/kernel/internals/parsing/logic_lexer.mll
+index 9011559..ca86eff 100644
+--- a/src/kernel/internals/parsing/logic_lexer.mll
++++ b/src/kernel/internals/parsing/logic_lexer.mll
+@@ -511,21 +511,10 @@ rule token = parse
+   | '0' rD+ rIS?            { at_header := false; INT_CONSTANT (lexeme lexbuf) }
+   | rD+                     { at_header := false; INT_CONSTANT (lexeme lexbuf) }
+   | rD+ rIS                 { at_header := false; INT_CONSTANT (lexeme lexbuf) }
+-  | ('L'? "'" as prelude) (([^ '\\' '\'' '\n']|("\\"[^ '\n']))+ as content) "'"
++  | 'L'? "'" ([^ '\\' '\'' '\n']|("\\"[^ '\n']))+ "'"
+       {
+         at_header := false;
+-        let is_wide = prelude.[0] = 'L' in
+-        let lbf = Lexing.from_string content in
+-        let vals = chr_vals is_wide [] lbf in
+-        if is_wide then
+-          let v = PC.api_acsl_char_list_value true vals in
+-          INT_CONSTANT (Z.to_string v)
+-        else
+-          let b = Buffer.create (List.length vals + 2) in
+-          Buffer.add_string b prelude;
+-          List.iter (fun z -> Buffer.add_char b (Char.chr (Z.to_int z))) vals;
+-          Buffer.add_char b '\'';
+-          INT_CONSTANT (Buffer.contents b)
++        INT_CONSTANT (lexeme lexbuf)
+       }
+ (* floating-point literals, both decimal and hexadecimal *)
+   | rD+ rE rFS?
+@@ -753,6 +742,37 @@ and comment = parse
+   | eof  { lex_error lexbuf "non-terminating block-comment" }
+   | _    { comment lexbuf}
+ 
++and chr_codes = parse
++  | hex_escape
++      { let s = lexeme lexbuf in
++        if s.[1] <> 'x' then
++          lex_error lexbuf ("invalid hexadecimal escape sequence: " ^ s);
++        let digits = bstring_of_string (String.sub s 2 (String.length s - 2)) in
++        match PC.api_lex_acsl_hex_code digits (Z.of_int64 Int64.max_int) with
++        | PC.Ok v -> Z.to_int64 v :: chr_codes lexbuf
++        | PC.Err PC.ErrHexOverflow ->
++          lex_error lexbuf
++            (Format.asprintf "hexadecimal escape sequence out of range: %s" s)
++        | PC.Err _ ->
++          lex_error lexbuf ("invalid hexadecimal escape sequence: " ^ s)
++      }
++  | oct_escape
++      { let s = lexeme lexbuf in
++        let digits = bstring_of_string (String.sub s 1 (String.length s - 1)) in
++        match PC.api_lex_acsl_oct_code digits (Z.of_int 511) with
++        | PC.Ok v -> Z.to_int64 v :: chr_codes lexbuf
++        | PC.Err _ ->
++          lex_error lexbuf ("invalid octal escape sequence: " ^ s)
++      }
++  | '\\' (_ as c)
++      { match PC.api_lex_acsl_simple_escape (Z.of_int (Char.code c)) with
++        | PC.Ok v -> Z.to_int64 v :: chr_codes lexbuf
++        | PC.Err _ ->
++          lex_error lexbuf (Printf.sprintf "invalid escape sequence \\%c" c)
++      }
++  | eof { [] }
++  | _ as c { let code = Int64.of_int (Char.code c) in code :: chr_codes lexbuf }
++
+ {
+   (* When Ocaml 4.11+ becomes mandatory, we can probably replace this with
+      Lexing.set_position. *)
+diff --git a/src/kernel/internals/typing/cabs2cil.ml b/src/kernel/internals/typing/cabs2cil.ml
+index 8405789..1890a11 100644
+--- a/src/kernel/internals/typing/cabs2cil.ml
++++ b/src/kernel/internals/typing/cabs2cil.ml
+@@ -7114,14 +7114,45 @@ and doExp local_env
+                 | [{ enode = CastE (_, {enode = AddrOf (host, offset)}) } as e] ->
+                   begin
+                     piscall := false;
+-                    prestype := Machine.sizeof_type ();
++                    let size_t = Machine.sizeof_type () in
++                    prestype := size_t;
+                     let typ = Cil.typeOfLhost host in
++                    (* GCC extension: the designator may contain array
++                       indexes that are not constant ([offsetof(t, a[i])]).
++                       Each of them is replaced by 0 in the designator, which
++                       has then a constant offset, and contributes
++                       [(size_t)i * sizeof(elt)] to the result. *)
++                    let rec split typ = function
++                      | NoOffset -> NoOffset, []
++                      | Field (fi, off) ->
++                        let off, idx = split fi.ftype off in
++                        Field (fi, off), idx
++                      | Index (i, off) ->
++                        let elt = Ast_types.C.direct_array_element typ in
++                        let off, idx = split elt off in
++                        match Cil.constFoldToInt i with
++                        | Some _ -> Index (i, off), idx
++                        | None ->
++                          Index (Cil.zero ~loc:i.eloc, off), (i, elt) :: idx
++                    in
+                     try
+-                      let start, _width = Cil.bitsOffset typ offset in
++                      let cst_offset, indexes = split typ offset in
++                      let start, _width = Cil.bitsOffset typ cst_offset in
+                       if start mod 8 <> 0 then
+                         Kernel.error ~current:true "Using offset of bitfield";
+                       let kind = Machine.sizeof_kind () in
+-                      pres := Cil.kinteger ~loc:e.eloc kind (start / 8);
++                      let loc = e.eloc in
++                      let add acc (i, elt) =
++                        let size =
++                          Cil.kinteger ~loc kind (Cil.bytesSizeOf elt) in
++                        let i = Cil.mkCast ~newt:size_t i in
++                        let i =
++                          Cil.new_exp ~loc (BinOp (Mult, i, size, size_t)) in
++                        Cil.new_exp ~loc (BinOp (PlusA, acc, i, size_t))
++                      in
++                      pres :=
++                        List.fold_left add
++                          (Cil.kinteger ~loc kind (start / 8)) indexes
+                     with Cil.SizeOfError (s, _) ->
+                       pres := e;
+                       Kernel.error ~once:true ~current:true
+diff --git a/src/kernel/services/ast_printing/cil_printer.ml b/src/kernel/services/ast_printing/cil_printer.ml
+index 929111e..61524ae 100644
+--- a/src/kernel/services/ast_printing/cil_printer.ml
++++ b/src/kernel/services/ast_printing/cil_printer.ml
+@@ -198,6 +198,46 @@ let print_std_includes fmt globs =
+     Datatype.String.Set.iter print_one_include includes
+   end
+ 
++let pretty_c_real fmt f fsize =
++  let suffix = match fsize with
++    | FFloat -> "f"
++    | FFloat32 -> "f32"
++    | FFloat64 -> "f64"
++    | FDouble -> ""
++    | FLongDouble -> "L"
++  in
++  if Floating_point.is_infinite f then
++    Format.fprintf fmt "(%s1.0%s / 0.0%s)"
++      (if f < 0. then "-" else "") suffix suffix
++  else if Floating_point.is_nan f then
++    Format.fprintf fmt "(0.0%s / 0.0%s)" suffix suffix
++  else
++    match Kernel.FloatPrint.get () with
++    | Floating_point.Default ->
++      let old_mode = Floating_point.get_rounding_mode () in
++      let finally () = Floating_point.set_rounding_mode old_mode in
++      let work () =
++        Floating_point.set_rounding_mode Floating_point.Nearest_even;
++        let round = Floating_point.round_if_single_precision fsize in
++        let target = Int64.bits_of_float (round f) in
++        let rec find_prec p =
++          let s = Format.sprintf "%.*g" p f in
++          if p >= 17 ||
++             Int64.equal (Int64.bits_of_float (round (float_of_string s))) target
++          then s
++          else find_prec (p + 1)
++        in
++        let r = find_prec 12 in
++        let is_not_integer =
++          String.contains r '.' || String.contains r 'e' || String.contains r 'E'
++        in
++        let dot = if is_not_integer then "" else "." in
++        Format.fprintf fmt "%s%s%s" r dot suffix
++      in
++      Fun.protect ~finally work
++    | Floating_point.NormDec | Floating_point.NormHex ->
++      Format.fprintf fmt "%a%s" Floating_point.pretty f suffix
++
+ let pretty_C_constant suffix k fmt i =
+   let nb_signed_bits =
+     Z.pred (Z.of_int (8 * (Cil.bytesSizeOfInt k)))
+@@ -693,15 +733,7 @@ class cil_printer () = object (self)
+ 
+     | CChr(c) -> fprintf fmt "'%s'" (Escape.escape_char c)
+     | CReal(_, _, Some s) -> fprintf fmt "%s" s
+-    | CReal(f, fsize, None) ->
+-      fprintf fmt "%a%s"
+-        Floating_point.pretty f
+-        (match fsize with
+-         | FFloat   -> "f"
+-         | FFloat32 -> "f32"
+-         | FFloat64 -> "f64"
+-         | FDouble  -> ""
+-         | FLongDouble -> "L")
++    | CReal(f, fsize, None) -> pretty_c_real fmt f fsize
+     | CEnum {einame = s} -> self#varname fmt s
+ 
+   (*** VARIABLES ***)
+@@ -2035,13 +2067,12 @@ class cil_printer () = object (self)
+           fprintf fmt "%s@\n" s
+ 
+   method fieldinfo fmt fi =
+-    fprintf fmt "%a%a %s%a;"
+-      (self#typ
++    fprintf fmt "%a %s%a;"
++      (self#typ ?alignas:fi.falignas
+          (Some (fun fmt ->
+               if fi.fname <> Cil.missingFieldName then
+                 self#varname fmt fi.fname)))
+       fi.ftype
+-      (self#alignas ~space:true) fi.falignas
+       (match fi.fbitfield with
+        | None -> ""
+        | Some i -> ": " ^ string_of_int i ^ " ")
+@@ -2210,11 +2241,7 @@ class cil_printer () = object (self)
+       in
+       let name' =
+         fun fmt ->
+-        let attr = t.tattr <> [] in
+-        fprintf fmt "*%a%a%a"
+-          printAttributes t.tattr
+-          palignas attr
+-          pname (attr || alignas <> None)
++        fprintf fmt "*%a%a" printAttributes t.tattr pname (t.tattr <> [])
+       in
+       let name'' =
+         fun fmt ->
+@@ -2223,7 +2250,9 @@ class cil_printer () = object (self)
+         | Some p -> fprintf fmt "%t%t)" p name'
+         | None -> fprintf fmt "%t" name'
+       in
+-      self#typ (Some name'') fmt bt'
++      (* _Alignas is a declaration specifier: it cannot appear inside the
++         declarator, it is printed with the base type. *)
++      self#typ ?alignas (Some name'') fmt bt'
+ 
+     | TArray (elemt, lo) ->
+       let atts_elem, a = Ast_attributes.split_array_attributes t.tattr in
+@@ -2252,14 +2281,12 @@ class cil_printer () = object (self)
+         | _ -> ()
+       in
+       let name' fmt =
+-        if filter_printing_attributes a = [] then
+-          fprintf fmt "%a%a" palignas true pname false
+-        else if nameOpt = None then
+-          fprintf fmt "%a%a" printAttributes a palignas true
+-        else
+-          fprintf fmt "(%a%a%a)" printAttributes a palignas true pname true
++        if filter_printing_attributes a = [] then pname fmt false
++        else if nameOpt = None then printAttributes fmt a
++        else fprintf fmt "(%a%a)" printAttributes a pname true
+       in
+-      self#typ
++      (* As for pointers, _Alignas is printed with the base type. *)
++      self#typ ?alignas
+         (Some (fun fmt ->
+              fprintf fmt "%t[%t]"
+                name'
+@@ -2272,7 +2299,8 @@ class cil_printer () = object (self)
+         elemt
+ 
+     | TFun (restyp, args, isvararg) ->
+-      (* Note: no printing of _Alignas here, since it does not make sense. *)
++      (* Note: a function cannot have an _Alignas. If [alignas] is given, we are
++         printing a pointer to a function: it goes with the return type. *)
+       let name' fmt =
+         if filter_printing_attributes t.tattr = [] then pname fmt false
+         else if nameOpt = None then printAttributes fmt t.tattr
+@@ -2323,7 +2351,7 @@ class cil_printer () = object (self)
+           let p = partition_ghosts Cil.isGhostFormalVarinfo args in
+           pp_params fmt p self#vdecl
+       in
+-      self#typ (Some pp_params) fmt restyp
++      self#typ ?alignas (Some pp_params) fmt restyp
+ 
+     | TNamed ti ->
+       fprintf fmt "%a%a%a%a"
+@@ -2333,9 +2361,9 @@ class cil_printer () = object (self)
+         pname true
+ 
+     | TBuiltin_va_list ->
+-      (* Note: no printing of _Alignas here, since it does not make sense. *)
+-      fprintf fmt "__builtin_va_list%a%a"
++      fprintf fmt "__builtin_va_list%a%a%a"
+         self#attributes t.tattr
++        palignas true
+         pname true
+ 
+   (**** PRINTING ATTRIBUTES *********)
+diff --git a/src/kernel/services/ast_queries/cil.ml b/src/kernel/services/ast_queries/cil.ml
+index 7c75070..e23b6b0 100644
+--- a/src/kernel/services/ast_queries/cil.ml
++++ b/src/kernel/services/ast_queries/cil.ml
+@@ -2415,59 +2415,37 @@ let min_signed_number nrBits =
+ 
+ let debugTruncation = false
+ 
+-(* True if the integer fits within the kind's range *)
++(* Verified drop-in (AcslTyping_core, issues #57 / #240): delegate integer
++   kind range check (including IBool = {0, 1}) to
++   Acsl_typing_core_rocq.api_fits_in_int_width. *)
+ let fitsInInt k i =
++  let is_bool = match k with IBool -> true | _ -> false in
+   let signed = isSigned k in
+-  let nrBits =
+-    let unsignedbits = 8 * (bytesSizeOfInt k) in
+-    if signed then
+-      unsignedbits-1
+-    else
+-      unsignedbits
+-  in
+-  let max_strict_bound =
+-    Z.(shift_left one nrBits)
+-  in
+-  let min_bound = if signed then Z.neg max_strict_bound
+-    else Z.zero
++  let bits = Z.of_int (8 * bytesSizeOfInt k) in
++  let fits =
++    Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_fits_in_int_width
++      is_bool signed bits i
+   in
+-  let fits = Z.leq min_bound i && Z.lt i max_strict_bound in
+   if debugTruncation then
+     Kernel.debug "Fits in %a %a : %b@."
+       !pp_ikind_ref k Z.pretty i fits;
+   fits
+ 
+-(* Represents an integer as for a given kind.
+-   Returns a flag saying whether the value was changed
+-   during truncation (because it was too large to fit in k). *)
++(* Verified drop-in (AcslTyping_core, issues #57 / #240): delegate modular
++   integer truncation (including IBool -> 1 for nonzero) to
++   Acsl_typing_core_rocq.api_truncate_int_width. *)
+ let truncateInteger64 (k: ikind) i =
+-  if fitsInInt k i then
+-    i, false
+-  else
+-    let i' =
+-      let nrBits = 8 * (bytesSizeOfInt k) in
+-      let max_strict_bound = Z.(shift_left one nrBits) in
+-      let modulo = Z.erem i max_strict_bound in
+-      let signed = isSigned k in
+-      if signed then
+-        let max_signed_strict_bound =
+-          Z.shift_right max_strict_bound 1
+-        in
+-        if Z.geq modulo max_signed_strict_bound then
+-          Z.sub modulo max_strict_bound
+-        else if Z.lt modulo (Z.neg max_signed_strict_bound)
+-        then Z.add modulo max_strict_bound
+-        else modulo
+-      else
+-      if Z.lt modulo Z.zero then
+-        Z.add modulo max_strict_bound
+-      else
+-        modulo
+-    in
+-    if debugTruncation then
+-      Kernel.debug ~level:3 "Truncate %a to %a: %a"
+-        Z.pretty i !pp_ikind_ref k Z.pretty i';
+-    i', true
++  let is_bool = match k with IBool -> true | _ -> false in
++  let signed = isSigned k in
++  let bits = Z.of_int (8 * bytesSizeOfInt k) in
++  let i', truncated =
++    Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.api_truncate_int_width
++      is_bool signed bits i
++  in
++  if debugTruncation && truncated then
++    Kernel.debug ~level:3 "Truncate %a to %a: %a"
++      Z.pretty i !pp_ikind_ref k Z.pretty i';
++  i', truncated
+ 
+ exception Not_representable
+ let intKindForValue i (unsigned: bool) =
+@@ -2491,8 +2469,184 @@ let isFiniteFloat fk f =
+   let f = Floating_point.round_if_single_precision fk f in
+   Floating_point.is_finite f
+ 
++let cil_q_of_mant_exp sign mant exp =
++  let n = if sign then Z.neg mant else mant in
++  if exp = 0 then n, Z.one
++  else if exp > 0 then Z.mul n (Z.shift_left Z.one exp), Z.one
++  else n, Z.shift_left Z.one (-exp)
++
++let cil_q_of_finite_float x =
++  if not (Float.is_finite x) then None
++  else
++    let bits = Int64.bits_of_float x in
++    let sign = Int64.shift_right_logical bits 63 <> 0L in
++    let exp_bits =
++      Int64.to_int (Int64.logand (Int64.shift_right_logical bits 52) 0x7ffL)
++    in
++    let frac_bits = Int64.logand bits 0xfffffffffffffL in
++    if exp_bits = 0 then
++      if frac_bits = 0L then Some (Z.zero, Z.one)
++      else Some (cil_q_of_mant_exp sign (Z.of_int64 frac_bits) (-1074))
++    else
++      let mant = Z.of_int64 (Int64.logor frac_bits 0x10000000000000L) in
++      Some (cil_q_of_mant_exp sign mant (exp_bits - 1075))
++
++let cil_parse_literal_q raw =
++  let s = String.trim raw in
++  let len = String.length s in
++  if len = 0 then None
++  else
++    let neg, start =
++      match s.[0] with
++      | '-' -> true, 1
++      | '+' -> false, 1
++      | _ -> false, 0
++    in
++    let strip_suffix str =
++      let u = String.uppercase_ascii str in
++      let drop n = String.sub str 0 (String.length str - n) in
++      if String.ends_with ~suffix:"F32" u || String.ends_with ~suffix:"F64" u then drop 3
++      else if String.ends_with ~suffix:"F" u || String.ends_with ~suffix:"D" u
++              || String.ends_with ~suffix:"L" u then drop 1
++      else str
++    in
++    let body = strip_suffix (String.sub s start (len - start)) in
++    let blen = String.length body in
++    let apply_sign (qn, qd) = if neg then Z.neg qn, qd else qn, qd in
++    if blen >= 2 && body.[0] = '0' && (body.[1] = 'x' || body.[1] = 'X') then begin
++      let rec find_p i =
++        if i >= blen then None
++        else if body.[i] = 'p' || body.[i] = 'P' then Some i
++        else find_p (i + 1)
++      in
++      match find_p 2 with
++      | None -> None
++      | Some pi ->
++        let mant_s = String.sub body 2 (pi - 2) in
++        let exp_s = String.sub body (pi + 1) (blen - pi - 1) in
++        match int_of_string_opt exp_s with
++        | None -> None
++        | Some exp_val ->
++          let rec scan i seen_dot digits frac_digits acc =
++            if i >= String.length mant_s then Some (digits, frac_digits, acc)
++            else
++              let ch = mant_s.[i] in
++              if ch = '.' then
++                if seen_dot then None
++                else scan (i + 1) true digits frac_digits acc
++              else
++                let d =
++                  if ch >= '0' && ch <= '9' then Char.code ch - Char.code '0'
++                  else if ch >= 'a' && ch <= 'f' then 10 + Char.code ch - Char.code 'a'
++                  else if ch >= 'A' && ch <= 'F' then 10 + Char.code ch - Char.code 'A'
++                  else -1
++                in
++                if d < 0 then None
++                else
++                  let acc' = Z.add (Z.shift_left acc 4) (Z.of_int d) in
++                  let frac' = if seen_dot then frac_digits + 1 else frac_digits in
++                  scan (i + 1) seen_dot (digits + 1) frac' acc'
++          in
++          match scan 0 false 0 0 Z.zero with
++          | None -> None
++          | Some (0, _, _) -> None
++          | Some (_, _, m) when Z.equal m Z.zero -> Some (Z.zero, Z.one)
++          | Some (_, frac_digits, m) ->
++            let bin_exp = exp_val - 4 * frac_digits in
++            if abs bin_exp > 2000 then None
++            else Some (cil_q_of_mant_exp neg m bin_exp)
++    end else begin
++      let rec find_e i =
++        if i >= blen then None
++        else if body.[i] = 'e' || body.[i] = 'E' then Some i
++        else find_e (i + 1)
++      in
++      let mant_s, exp_opt =
++        match find_e 0 with
++        | None -> body, Some 0
++        | Some ei ->
++          String.sub body 0 ei,
++          int_of_string_opt (String.sub body (ei + 1) (blen - ei - 1))
++      in
++      match exp_opt with
++      | None -> None
++      | Some exp_val ->
++        let rec scan i seen_dot digits frac_digits acc =
++          if i >= String.length mant_s then Some (digits, frac_digits, acc)
++          else
++            let ch = mant_s.[i] in
++            if ch = '.' then
++              if seen_dot then None
++              else scan (i + 1) true digits frac_digits acc
++            else if ch >= '0' && ch <= '9' then
++              let d = Char.code ch - Char.code '0' in
++              let acc' = Z.add (Z.mul acc (Z.of_int 10)) (Z.of_int d) in
++              let frac' = if seen_dot then frac_digits + 1 else frac_digits in
++              scan (i + 1) seen_dot (digits + 1) frac' acc'
++            else None
++        in
++        match scan 0 false 0 0 Z.zero with
++        | None -> None
++        | Some (0, _, _) -> None
++        | Some (_, _, m) when Z.equal m Z.zero -> Some (Z.zero, Z.one)
++        | Some (_, frac_digits, m) ->
++          let dec_exp = exp_val - frac_digits in
++          if abs dec_exp > 1100 then None
++          else
++            let ten = Z.of_int 10 in
++            let q =
++              if dec_exp >= 0 then Z.mul m (Z.pow ten dec_exp), Z.one
++              else m, Z.pow ten (-dec_exp)
++            in
++            Some (apply_sign q)
++    end
++
++(* Verified drop-in (AcslTyping_core, issues #56 / #236): check single-precision
++   rounding exactness and literal value equality via
++   Acsl_typing_core_rocq.api_is_exact_float. *)
+ let isExactFloat fk r =
+-  r.r_upper = r.r_lower && isFiniteFloat fk r.r_nearest
++  let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++  let has_suffix suffixes s =
++    let u = String.uppercase_ascii s in
++    List.exists (fun suffix -> String.ends_with ~suffix u) suffixes
++  in
++  let is_single_suf = has_suffix ["F"; "F32"] r.r_literal in
++  let is_double_suf = has_suffix ["D"; "F64"] r.r_literal in
++  let is_single_fk = match fk with FFloat | FFloat32 -> true | _ -> false in
++  let r_suffixed =
++    (is_single_suf && is_single_fk) || (is_double_suf && not is_single_fk)
++  in
++  let f = Floating_point.round_if_single_precision fk r.r_nearest in
++  let r_near_opt = cil_q_of_finite_float f in
++  let r_raw_opt = cil_q_of_finite_float r.r_nearest in
++  let r_low_opt = cil_q_of_finite_float r.r_lower in
++  let r_up_opt = cil_q_of_finite_float r.r_upper in
++  let lit_pair_opt =
++    if is_single_suf || is_double_suf then r_raw_opt
++    else cil_parse_literal_q r.r_literal
++  in
++  let r_finite =
++    Floating_point.is_finite f
++    && Float.equal f r.r_nearest
++    && Option.is_some r_near_opt
++    && Option.is_some r_low_opt
++    && Option.is_some r_up_opt
++    && (r.r_literal = "" || Option.is_some lit_pair_opt)
++  in
++  let q_of_opt = function
++    | Some (qnum, qden) -> { AT.qnum; qden }
++    | None -> { AT.qnum = Z.zero; qden = Z.one }
++  in
++  let r_lit =
++    q_of_opt (if r.r_literal = "" then r_raw_opt else lit_pair_opt)
++  in
++  let r_lower = q_of_opt r_low_opt in
++  let r_nearest = q_of_opt r_near_opt in
++  let r_upper = q_of_opt r_up_opt in
++  let lr : AT.lreal =
++    { r_lit; r_suffixed; r_lower; r_nearest; r_upper; r_finite }
++  in
++  AT.api_is_exact_float lr
+ 
+ (* Construct an integer constant with possible truncation if the kind is not
+    specified  *)
+diff --git a/src/kernel/services/ast_queries/logic_typing.ml b/src/kernel/services/ast_queries/logic_typing.ml
+index 87bd88f..32cfa9f 100644
+--- a/src/kernel/services/ast_queries/logic_typing.ml
++++ b/src/kernel/services/ast_queries/logic_typing.ml
+@@ -1165,21 +1165,29 @@ struct
+       C.error loc "not a C type"
+ 
+   let parseInt loc s =
+-    let explode s =
+-      let l = ref [] in
+-      String.iter (fun c -> l:=Int64.of_int (Char.code c) :: !l) s;
+-      List.rev !l
++    let decode content =
++      try Logic_lexer.chr_codes (Lexing.from_string content)
++      with Logic_lexer.Error (_, msg) -> C.error loc "%s" msg
+     in
+     match String.get s 0 with
+     | 'L' -> (* L'wide_char' *)
+       let content = String.sub s 2 (String.length s - 3) in
+-      let tokens = explode content in
+-      let value = Cil.reduce_multichar (Machine.wchar_type ()) tokens
+-      in
+-      tinteger_s64 ~loc value
++      let tokens = decode content in
++      let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++      let signed = Cil.isSigned (Machine.wchar_kind ()) in
++      let bits = Z.of_int (Cil.bitsSizeOf (Machine.wchar_type ())) in
++      let value = AT.api_type_acsl_wchar signed bits (List.map Z.of_int64 tokens) in
++      term ~loc (TConst (Integer (value, None))) Linteger
+     | '\'' -> (* 'char' *)
+       let content = String.sub s 1 (String.length s - 2) in
+-      let tokens = explode content in
++      let tokens = decode content in
++      let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++      if not (AT.api_check_acsl_narrow_char_codes (List.map Z.of_int64 tokens)) then
++        List.iter
++          (fun v ->
++             if Int64.compare v 0L < 0 || Int64.compare v 255L > 0 then
++               C.error loc "escape sequence out of range: 0x%Lx" v)
++          tokens;
+       let value,_= Cil.interpret_character_constant tokens in
+       term ~loc (TConst (constant_to_lconstant value)) Linteger
+     | _ -> Cil.parseIntLogic ~loc s
+@@ -3583,7 +3591,10 @@ struct
+       let t = ctxt.type_term ctxt env t in
+       { t with term_name = name :: t.term_name }
+     | _ ->
+-      let t', ty = term_node ctxt env t.lexpr_loc t.lexpr_node in
++      let t', ty =
++        try term_node ctxt env t.lexpr_loc t.lexpr_node
++        with Logic_lexer.Error (_, msg) -> ctxt.error t.lexpr_loc "%s" msg
++      in
+       { term_node = t'; term_loc=t.lexpr_loc; term_type=ty; term_name = [] }
+ 
+   let predicate ctxt env p0 =

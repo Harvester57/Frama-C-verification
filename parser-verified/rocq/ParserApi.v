@@ -276,6 +276,18 @@ Definition api_lex_acsl_oct_escape (digits : bstring) : res Z :=
 Definition api_lex_acsl_oct_escape_upstream (digits : bstring) : res Z :=
   lex_acsl_oct_escape_upstream digits.
 
+Definition api_lex_acsl_hex_code (digits : bstring) (max_val : Z) : res Z :=
+  lex_acsl_hex_code digits max_val.
+
+Definition api_lex_acsl_oct_code (digits : bstring) (max_val : Z) : res Z :=
+  lex_acsl_oct_code digits max_val.
+
+Definition api_acsl_char_code_in_range (is_wide : bool) (v : Z) : bool :=
+  acsl_char_code_in_range is_wide v.
+
+Definition api_acsl_wchar_trunc_value (signed : bool) (bits : Z) (cs : list Z) : Z :=
+  acsl_wchar_trunc_value signed bits cs.
+
 Definition api_lex_acsl_simple_escape (c : Z) : res Z :=
   lex_acsl_simple_escape c.
 
@@ -438,6 +450,21 @@ Theorem api_lex_acsl_hex_escape_spec : forall digits is_wide cs,
   exists v, cs = [v] /\ 0 <= v <= max_hex_val is_wide.
 Proof.
   exact lex_acsl_hex_single_char.
+Qed.
+
+Theorem api_lex_acsl_hex_code_spec : forall digits max_val v,
+  api_lex_acsl_hex_code digits max_val = Ok v -> 0 <= v <= max_val.
+Proof.
+  exact lex_acsl_hex_code_bounds.
+Qed.
+
+Theorem api_acsl_wchar_trunc_value_spec : forall signed bits cs,
+  0 < bits ->
+  let v := api_acsl_wchar_trunc_value signed bits cs in
+  (if signed then - 2 ^ (bits - 1) <= v <= 2 ^ (bits - 1) - 1
+   else 0 <= v <= 2 ^ bits - 1).
+Proof.
+  exact acsl_wchar_trunc_value_range.
 Qed.
 
 Theorem api_lex_acsl_stream_spec : forall x,

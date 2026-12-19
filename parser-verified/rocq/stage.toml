@@ -169,6 +169,10 @@ expected_api_ops = [
   "api_acsl_char_list_value",
   "api_lex_acsl_oct_escape",
   "api_lex_acsl_oct_escape_upstream",
+  "api_lex_acsl_hex_code",
+  "api_lex_acsl_oct_code",
+  "api_acsl_char_code_in_range",
+  "api_acsl_wchar_trunc_value",
   "api_lex_acsl_simple_escape",
   "api_lex_acsl_simple_escape_upstream",
   "api_lex_acsl_ucn",
@@ -273,6 +277,10 @@ let () =
   check "D8 upstream \\400 crash" (api_lex_acsl_oct_escape_upstream (bs "400") = Err ErrCrash);
   check "D8 verified \\uD800 error" (api_lex_acsl_ucn (z 0xD800) = Err ErrInvalidUCN);
   check "D8 upstream \\uD800 crash" (api_lex_acsl_ucn_upstream (z 0xD800) = Err ErrCrash);
+  check "D8/#59 hex_code 041" (api_lex_acsl_hex_code (bs "041") (z 255) = Ok (z 65));
+  check "D8/#59 oct_code 400 max 511" (api_lex_acsl_oct_code (bs "400") (z 511) = Ok (z 256));
+  check "D8/#59 narrow range rejects 256" (not (api_acsl_char_code_in_range false (z 256)));
+  check "D8/#59 wchar trunc 0xffffffff" (BigZ.equal (api_acsl_wchar_trunc_value true (z 32) [ BigZ.of_string "4294967295" ]) (z (-1)));
 
   (* D9: check requires - x < 0 & state_stack leak *)
   let toks_d9 = [ ATokCheck; ATokRequires; ATokMinus; ATokIdent (z 1); ATokLt; ATokInt (z 0) ] in
