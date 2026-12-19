@@ -98,8 +98,8 @@
     "total_files": 645
    },
    "cil-clight-bridge/reports/certc_report.json": {
-    "adversarial_passed": 57,
-    "adversarial_total": 57,
+    "adversarial_passed": 59,
+    "adversarial_total": 59,
     "certified_eva_summary.certified_eva_functions": 30,
     "certified_eva_summary.total_functions_validated": 30,
     "cross_arch_matrix_passed": 12,
@@ -157,8 +157,8 @@
    },
    "wp-why3-proofcheck/rocq/rocq_report.json": {
     "admitted_count": 0,
-    "audited_theorems_total": 1280,
-    "closed_under_global_context": 1218,
+    "audited_theorems_total": 1291,
+    "closed_under_global_context": 1229,
     "mlw_files_covered": 12,
     "mlw_files_total": 12,
     "status": "passed",

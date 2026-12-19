@@ -3144,13 +3144,13 @@
    "formula": "field `adversarial_passed`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_report.json",
-   "value": 57
+   "value": 59
   },
   "companion.cil-clight-bridge/reports/certc_report.json:adversarial_total": {
    "formula": "field `adversarial_total`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_report.json",
-   "value": 57
+   "value": 59
   },
   "companion.cil-clight-bridge/reports/certc_report.json:certified_eva_summary.certified_eva_functions": {
    "formula": "field `certified_eva_summary.certified_eva_functions`",
@@ -3438,13 +3438,13 @@
    "formula": "field `audited_theorems_total`",
    "kind": "relayed",
    "source": "wp-why3-proofcheck/rocq/rocq_report.json",
-   "value": 1280
+   "value": 1291
   },
   "companion.wp-why3-proofcheck/rocq/rocq_report.json:closed_under_global_context": {
    "formula": "field `closed_under_global_context`",
    "kind": "relayed",
    "source": "wp-why3-proofcheck/rocq/rocq_report.json",
-   "value": 1218
+   "value": 1229
   },
   "companion.wp-why3-proofcheck/rocq/rocq_report.json:mlw_files_covered": {
    "formula": "field `mlw_files_covered`",
@@ -12970,7 +12970,7 @@
    "recorded": "none"
   },
   "cil-clight-bridge/**/*.md": {
-   "figures": 603,
+   "figures": 610,
    "files": 4,
    "flagged_wording": {
     "100%": 13,
@@ -13067,14 +13067,13 @@
    "recorded": "counted"
   },
   "wp-why3-proofcheck/**/*.md": {
-   "figures": 324,
+   "figures": 396,
    "files": 2,
    "flagged_wording": {
-    "100%": 7,
+    "100%": 5,
     "confirmed": 1,
-    "eliminated": 7,
-    "eliminates": 1,
-    "elimination": 1
+    "eliminated": 8,
+    "eliminates": 1
    },
    "note": "the root README relays named fields of this directory's committed reports; its own documents are not recomputed",
    "recorded": "counted"
