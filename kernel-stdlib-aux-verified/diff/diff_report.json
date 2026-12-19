@@ -6,8 +6,8 @@
   "network": "none",
   "seed": 42,
   "extracted_sha256": {
-    "kernel_stdlib_aux_core_rocq.ml": "83628c36888d767137d87367815f733265d8c9be3b184fca0117d9e341ddc3f5",
-    "kernel_stdlib_aux_core_rocq.mli": "d916d5b250388634f16b6f8f8a60b17ae34300127f288c75f4eb5205257e9cf9"
+    "kernel_stdlib_aux_core_rocq.ml": "0e44c9fd4af1a4fd8cb7c71e73eedc75f2708d88663e94dbfd001f930bb92e9a",
+    "kernel_stdlib_aux_core_rocq.mli": "34466f02d8a873f979fc5dbdcde849173f1192092316154d416dc58554df459d"
   },
   "status": "passed",
   "parts_passed": 5,
@@ -541,7 +541,7 @@
     },
     "E": {
       "passed": true,
-      "description": "extracted Kernel_stdlib_aux_core_rocq harness: 49-line oracle replay, 38 defect witnesses, sweeps, 24 mutants, 203/203 coverage",
+      "description": "extracted Kernel_stdlib_aux_core_rocq harness: 49-line oracle replay, 38 defect witnesses, sweeps, 24 mutants, 217/217 coverage",
       "oracle_lines": 49,
       "oracle_disagreements": 0,
       "witnesses": {
@@ -818,10 +818,10 @@
       },
       "mutants_caught": 24,
       "mutants_total": 24,
-      "covered_api_ops": 203,
-      "total_api_ops": 203,
-      "exported_ops_covered": 203,
-      "exported_ops_total": 203,
+      "covered_api_ops": 217,
+      "total_api_ops": 217,
+      "exported_ops_covered": 217,
+      "exported_ops_total": 217,
       "uncovered_ops": [],
       "failures": []
     }
@@ -1627,10 +1627,10 @@
       "seeded_disagreements": null
     }
   ],
-  "covered_api_ops": 203,
-  "total_api_ops": 203,
-  "exported_ops_covered": 203,
-  "exported_ops_total": 203,
+  "covered_api_ops": 217,
+  "total_api_ops": 217,
+  "exported_ops_covered": 217,
+  "exported_ops_total": 217,
   "summary": {
     "live_defects": 38,
     "live_defects_reproduced": 38,
@@ -1682,8 +1682,8 @@
     "extracted_checks": 17400,
     "mutants_caught": 24,
     "mutants_total": 24,
-    "covered_api_ops": 203,
-    "total_api_ops": 203
+    "covered_api_ops": 217,
+    "total_api_ops": 217
   },
   "ledger_defects": [
     {

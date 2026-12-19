@@ -11,9 +11,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 119.905,
+  "build_time_seconds": 46.761,
   "ksa_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -31,14 +31,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/kernel_stdlib_aux_core_rocq.ml": "83628c36888d767137d87367815f733265d8c9be3b184fca0117d9e341ddc3f5",
-    "extracted/kernel_stdlib_aux_core_rocq.mli": "d916d5b250388634f16b6f8f8a60b17ae34300127f288c75f4eb5205257e9cf9"
+    "extracted/kernel_stdlib_aux_core_rocq.ml": "0e44c9fd4af1a4fd8cb7c71e73eedc75f2708d88663e94dbfd001f930bb92e9a",
+    "extracted/kernel_stdlib_aux_core_rocq.mli": "34466f02d8a873f979fc5dbdcde849173f1192092316154d416dc58554df459d"
   },
-  "exported_operations_count": 203,
-  "verified_operations_count": 116,
-  "upstream_operations_count": 87,
-  "assumptions_checked": 413,
-  "closed_under_global_context_count": 387,
+  "exported_operations_count": 217,
+  "verified_operations_count": 123,
+  "upstream_operations_count": 94,
+  "assumptions_checked": 431,
+  "closed_under_global_context_count": 405,
   "stdlib_reals_only_count": 24,
   "stdlib_reals_and_compcert_count": 2,
   "allowed_stdlib_reals_axioms": [
@@ -62,6 +62,7 @@
     "KsaLibcCore.v": "closed",
     "KsaLibcMath.v": "reals",
     "KsaLibcPosix.v": "closed",
+    "KsaLibcSoundnessV18.v": "closed",
     "NegativeWitnesses.v": "closed",
     "KsaApi.v": "closed",
     "KsaCompCertBridge.v": "reals_compcert"
@@ -112,13 +113,18 @@
       "reals": 0,
       "reals_compcert": 0
     },
+    "KsaLibcSoundnessV18.v": {
+      "closed": 17,
+      "reals": 0,
+      "reals_compcert": 0
+    },
     "NegativeWitnesses.v": {
       "closed": 76,
       "reals": 0,
       "reals_compcert": 0
     },
     "KsaApi.v": {
-      "closed": 26,
+      "closed": 27,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -400,6 +406,23 @@
     "KsaLibcPosix.setrlimit_upstream_unsound_const_rlp_assigns",
     "KsaLibcPosix.setrlimit_verified_frame_sound",
     "KsaLibcPosix.ksa_libc_posix_all_clusters_refute_upstream",
+    "KsaLibcSoundnessV18.refute_buggy_libc_44_strlcat",
+    "KsaLibcSoundnessV18.fixed_libc_44_strlcat_satisfies_spec",
+    "KsaLibcSoundnessV18.refute_buggy_libc_72_pclose",
+    "KsaLibcSoundnessV18.fixed_libc_72_pclose_satisfies_spec",
+    "KsaLibcSoundnessV18.refute_buggy_libc_93_realpath",
+    "KsaLibcSoundnessV18.fixed_libc_93_realpath_satisfies_spec",
+    "KsaLibcSoundnessV18.realpath_disjoint_ok_verified_all",
+    "KsaLibcSoundnessV18.realpath_disjoint_ok_upstream_overlap",
+    "KsaLibcSoundnessV18.refute_buggy_libc_96_freopen",
+    "KsaLibcSoundnessV18.fixed_libc_96_freopen_satisfies_spec",
+    "KsaLibcSoundnessV18.refute_buggy_libc_97_iconv",
+    "KsaLibcSoundnessV18.refute_buggy_libc_97_iconv_assigns",
+    "KsaLibcSoundnessV18.fixed_libc_97_iconv_satisfies_spec",
+    "KsaLibcSoundnessV18.refute_buggy_libc_101_format_length",
+    "KsaLibcSoundnessV18.fixed_libc_101_format_length_satisfies_spec",
+    "KsaLibcSoundnessV18.refute_buggy_libc_102_wformat_length",
+    "KsaLibcSoundnessV18.fixed_libc_102_wformat_length_satisfies_spec",
     "NegativeWitnesses.refute_buggy_ksa_var_01_scanf_assigns",
     "NegativeWitnesses.fixed_ksa_var_01_scanf_assigns_satisfies_spec",
     "NegativeWitnesses.refute_buggy_ksa_var_02_static_string",
@@ -502,6 +525,7 @@
     "KsaApi.api_math_frexp_and_fmod_spec",
     "KsaApi.api_fenv_and_atomic_spec",
     "KsaApi.api_posix_contracts_spec",
+    "KsaApi.api_libc_v18_soundness_spec",
     "KsaCompCertBridge.bridge_c_int_size_compcert_sizeof",
     "KsaCompCertBridge.bridge_var_ctype_size_compcert_sizeof",
     "KsaCompCertBridge.bridge_c_int_promote_compcert_typeconv",
@@ -547,9 +571,9 @@
     "KsaCompCertBridge.bridge_undef_seq_clight_bigstep_assign_frame",
     "KsaCompCertBridge.bridge_dangling_else_clight_bigstep"
   ],
-  "theorem_count": 413,
-  "lemma_count": 104,
-  "total_proved_statements": 517,
+  "theorem_count": 431,
+  "lemma_count": 105,
+  "total_proved_statements": 536,
   "theorems_by_file": {
     "KsaBase.v": 13,
     "KsaVariadic.v": 70,
@@ -560,8 +584,9 @@
     "KsaLibcCore.v": 20,
     "KsaLibcMath.v": 52,
     "KsaLibcPosix.v": 70,
+    "KsaLibcSoundnessV18.v": 17,
     "NegativeWitnesses.v": 76,
-    "KsaApi.v": 26,
+    "KsaApi.v": 27,
     "KsaCompCertBridge.v": 29,
     "Extract.v": 0
   },
@@ -575,12 +600,13 @@
     "KsaLibcCore.v": 18,
     "KsaLibcMath.v": 12,
     "KsaLibcPosix.v": 8,
+    "KsaLibcSoundnessV18.v": 1,
     "NegativeWitnesses.v": 0,
     "KsaApi.v": 0,
     "KsaCompCertBridge.v": 7,
     "Extract.v": 0
   },
-  "rocq_loc_total": 14674,
+  "rocq_loc_total": 15412,
   "rocq_loc_by_file": {
     "KsaBase.v": 390,
     "KsaVariadic.v": 1398,
@@ -591,15 +617,16 @@
     "KsaLibcCore.v": 1402,
     "KsaLibcMath.v": 1493,
     "KsaLibcPosix.v": 1341,
+    "KsaLibcSoundnessV18.v": 621,
     "NegativeWitnesses.v": 1487,
-    "KsaApi.v": 992,
+    "KsaApi.v": 1074,
     "KsaCompCertBridge.v": 1125,
-    "Extract.v": 801
+    "Extract.v": 836
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/kernel_stdlib_aux_core_rocq.ml": 12526,
-    "extracted/kernel_stdlib_aux_core_rocq.mli": 2384
+    "extracted/kernel_stdlib_aux_core_rocq.ml": 12790,
+    "extracted/kernel_stdlib_aux_core_rocq.mli": 2478
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
