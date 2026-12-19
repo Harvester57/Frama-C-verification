@@ -234,7 +234,8 @@ Fixpoint validate_stmt_core (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
         VErr (VolatileMismatch 3)
       else if negb (Z.gtb kid 0 && tm_clight_free tm kid &&
                     negb (expr_has_clight_temp kid sub) &&
-                    negb (expr_has_clight_temp kid lhs')) then
+                    negb (expr_has_clight_temp kid lhs') &&
+                    expr_has_clight_temp kid rhs') then
         VErr (ControlFlowMismatch 5)
       else
         vbind (validate_lval tm lv lhs') (fun _ =>
@@ -302,7 +303,8 @@ Fixpoint validate_stmt_core (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
       vbind (validate_expr tm e1 e2) (fun _ => VOk tm)
   | CSReturn (Some e1), KSSeq (KSSet kid sub) (KSReturn (Some e2)) =>
       if negb (Z.gtb kid 0 && tm_clight_free tm kid &&
-               negb (expr_has_clight_temp kid sub)) then
+               negb (expr_has_clight_temp kid sub) &&
+               expr_has_clight_temp kid e2) then
         VErr (ControlFlowMismatch 9)
       else
         vbind (validate_expr tm e1 (inline_clight_temp kid sub e2)) (fun _ => VOk tm)
@@ -1249,7 +1251,8 @@ Fixpoint validate_stmt_ctx (ce_cil ce_clight : list comp_desc) (decl_lbls : list
         VErr (VolatileMismatch 3)
       else if negb (Z.gtb kid 0 && tm_clight_free tm kid &&
                     negb (expr_has_clight_temp kid sub) &&
-                    negb (expr_has_clight_temp kid lhs')) then
+                    negb (expr_has_clight_temp kid lhs') &&
+                    expr_has_clight_temp kid rhs') then
         VErr (ControlFlowMismatch 5)
       else
         vbind (validate_lval tm lv lhs') (fun _ =>
@@ -1386,7 +1389,8 @@ Fixpoint validate_stmt_ctx (ce_cil ce_clight : list comp_desc) (decl_lbls : list
       match sret_ctx with
       | None =>
           if negb (Z.gtb kid 0 && tm_clight_free tm kid &&
-                   negb (expr_has_clight_temp kid sub)) then
+                   negb (expr_has_clight_temp kid sub) &&
+                   expr_has_clight_temp kid e2) then
             VErr (ControlFlowMismatch 9)
           else
             vbind (validate_expr tm e1 (inline_clight_temp kid sub e2)) (fun _ => VOk tm)
@@ -1397,7 +1401,8 @@ Fixpoint validate_stmt_ctx (ce_cil ce_clight : list comp_desc) (decl_lbls : list
   | CSReturn (Some e1),
     KSSeq (KSSet kid sub) (KSSeq (KSAssign (KEDeref (KEVar rid pty) st2) e2) (KSReturn None)) =>
       if negb (Z.gtb kid 0 && tm_clight_free tm kid &&
-               negb (expr_has_clight_temp kid sub)) then
+               negb (expr_has_clight_temp kid sub) &&
+               expr_has_clight_temp kid e2) then
         VErr (ControlFlowMismatch 9)
       else
         validate_sret_return_assign sret_ctx tm e1 rid pty st2 (inline_clight_temp kid sub e2)

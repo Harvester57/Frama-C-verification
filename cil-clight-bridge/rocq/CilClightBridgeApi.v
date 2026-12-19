@@ -8,7 +8,7 @@ From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator
   MultiTuIdExtern MultiTuLink CilClightExprNorm CilClightStmtNorm
   CilClightTierBNorm CilClightNestedSc CilClightPreInc CilClightTierBPolish
-  CilClightTierBPolish2
+  CilClightTierBPolish2 CilClightTierCExpr CilClightTierCCfgInit CilClightTierC
   CertifiedEvaDomain CertifiedEvaMemSound
   CertifiedEvaChecker CertifiedEvaFlowChecker
   CertifiedEvaRelState CertifiedEvaRelTransfer
@@ -66,44 +66,44 @@ Definition api_validate_lval (tm : temp_map) (lv : cil_lval) (ke : clight_expr)
 
 Definition norm_clight_fn_for_cil (cf : cil_function) (kf : clight_function)
   : clight_function :=
-  match cf_return cf, kf_return kf with
-  | BTstruct _ false, BTvoid =>
-      mk_clight_function (kf_id kf) (kf_return kf) (kf_params kf) (kf_vars kf) (kf_temps kf)
-        (norm_clight_stmt_tierb3_keep_ret (kf_return kf) (kf_body kf))
-  | _, _ => norm_clight_function_tierb3 kf
-  end.
+  norm_clight_fn_for_cil_tierc cf kf.
 
-Fixpoint norm_clight_fns_for_cil (cfs : list cil_function) (kfs : list clight_function)
+Definition norm_clight_fns_for_cil (cfs : list cil_function) (kfs : list clight_function)
   : list clight_function :=
-  match cfs, kfs with
-  | cf :: ctl, kf :: ktl =>
-      norm_clight_fn_for_cil cf kf :: norm_clight_fns_for_cil ctl ktl
-  | _, _ => map norm_clight_function_tierb3 kfs
-  end.
+  norm_clight_fns_for_cil_tierc cfs kfs.
 
 Definition norm_clight_prog_for_cil (cp : cil_program) (kp : clight_program)
   : clight_program :=
-  mk_clight_program (kp_target kp) (kp_composites kp) (kp_globals kp)
-    (norm_clight_fns_for_cil (cp_functions cp) (kp_functions kp)) (kp_main kp).
+  norm_clight_prog_for_cil_tierc cp kp.
 
 Definition api_validate_expr (tm : temp_map) (ce : cil_expr) (ke : clight_expr)
   : validation_result unit :=
-  validate_expr tm (norm_cil_expr_tierb ce) (norm_clight_expr_tierb3 ke).
+  validate_expr tm (norm_cil_expr_tierc ce) (norm_clight_expr_tierc ke).
 
 Definition api_validate_stmt (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
   : validation_result temp_map :=
-  validate_stmt tm (norm_cil_stmt_tierb3 BTvoid cs) (norm_clight_stmt_tierb3 BTvoid ks).
+  validate_stmt tm (norm_cil_stmt_tierc BTvoid cs) (norm_clight_stmt_tierc BTvoid ks).
 
 Definition api_validate_global (g1 g2 : global_var_desc) : validation_result unit :=
   validate_global g1 g2.
 
 Definition api_validate_function (cf : cil_function) (kf : clight_function)
   : validation_result unit :=
-  validate_function_tierb nil nil (norm_cil_function_tierb3 cf) (norm_clight_fn_for_cil cf kf).
+  validate_function_tierb nil nil (norm_cil_function_tierc cf) (norm_clight_fn_for_cil cf kf).
 
 Definition api_validate_program (cp : cil_program) (kp : clight_program)
   : validation_result unit :=
-  validate_program_tierb (norm_cil_program_tierb3 cp) (norm_clight_prog_for_cil cp kp).
+  validate_program_tierb (norm_cil_program_tierc cp) (norm_clight_prog_for_cil cp kp).
+
+Definition api_validate_program_tierc (public_ids : list Z)
+  (cp : cil_program) (kp : clight_program) : validation_result unit :=
+  validate_program_tierc public_ids cp kp.
+
+Definition api_validate_unreferenced_cil_only_static
+  (f_id main_id : Z) (public_ids : list Z) (validated_fns : list cil_function)
+  (globals : list global_var_desc) : bool :=
+  validate_unreferenced_cil_only_static f_id main_id public_ids
+    (map norm_cil_function_tierc validated_fns) globals.
 
 Fixpoint check_all_tus_valid_tierb (md0 : cil_machdep) (cfg0 : compcert_target_cfg)
   (main0 : Z) (tus : list tu_unit) : validation_result unit :=
@@ -117,7 +117,7 @@ Fixpoint check_all_tus_valid_tierb (md0 : cil_machdep) (cfg0 : compcert_target_c
       else if negb (Z.eqb (cp_main (tu_cil u)) main0) then
         VErr (ControlFlowMismatch 91)
       else
-        vbind (api_validate_program (tu_cil u) (tu_clight u)) (fun _ =>
+        vbind (api_validate_program_tierc (map ss_id (tu_exports u)) (tu_cil u) (tu_clight u)) (fun _ =>
           vbind (check_exports_match_tu (tu_cil u) (tu_exports u)) (fun _ =>
             check_all_tus_valid_tierb md0 cfg0 main0 tl))
   end.
@@ -167,7 +167,7 @@ Definition api_validate_multi_tu_checked
     api_validate_multi_tu wl tus)))))).
 
 Definition api_norm_cil_body (ret_ty : btype) (s : cil_stmt) : cil_stmt :=
-  norm_cil_stmt_tierb3 ret_ty s.
+  norm_cil_stmt_tierc ret_ty s.
 
 Definition api_norm_clight_body (s : clight_stmt) : clight_stmt :=
   norm_clight_body s.
@@ -261,7 +261,7 @@ Definition api_validate_struct_pass_param (ce_cil ce_clight : list comp_desc)
 Definition api_validate_struct_return_lowering (ce_cil ce_clight : list comp_desc)
   (cf : cil_function) (kf : clight_function) : validation_result unit :=
   validate_struct_return_lowering ce_cil ce_clight
-    (norm_cil_function_tierb3 cf) (norm_clight_fn_for_cil cf kf).
+    (norm_cil_function_tierc cf) (norm_clight_fn_for_cil cf kf).
 
 Definition api_validate_wstrlit_global (g1 g2 : global_var_desc)
   : validation_result unit :=
@@ -290,14 +290,15 @@ Qed.
 Lemma check_all_tus_valid_tierb_in : forall md0 cfg0 main0 tus u,
   check_all_tus_valid_tierb md0 cfg0 main0 tus = VOk tt ->
   In u tus ->
-  api_validate_program (tu_cil u) (tu_clight u) = VOk tt.
+  api_validate_program_tierc (map ss_id (tu_exports u)) (tu_cil u) (tu_clight u) = VOk tt.
 Proof.
   induction tus as [|hd tl IH]; intros u H Hin; [inversion Hin|].
   simpl in H.
   destruct (cil_machdep_eqb (cp_machdep (tu_cil hd)) md0); [|discriminate].
   destruct (compcert_target_cfg_eqb (kp_target (tu_clight hd)) cfg0); [|discriminate].
   destruct (Z.eqb (cp_main (tu_cil hd)) main0); [|discriminate].
-  destruct (api_validate_program (tu_cil hd) (tu_clight hd)) as [[]|] eqn:Hp; [|discriminate].
+  destruct (api_validate_program_tierc (map ss_id (tu_exports hd)) (tu_cil hd) (tu_clight hd))
+    as [[]|] eqn:Hp; [|discriminate].
   destruct (check_exports_match_tu (tu_cil hd) (tu_exports hd)) as [[]|]; [|discriminate].
   destruct Hin as [<- | Htl]; [exact Hp | apply IH; assumption].
 Qed.
@@ -305,7 +306,7 @@ Qed.
 Theorem api_validate_multi_tu_checks_each_tu : forall wl tus u,
   api_validate_multi_tu wl tus = VOk tt ->
   In u tus ->
-  api_validate_program (tu_cil u) (tu_clight u) = VOk tt.
+  api_validate_program_tierc (map ss_id (tu_exports u)) (tu_cil u) (tu_clight u) = VOk tt.
 Proof.
   intros wl [|u0 tl] u Hchk Hin; [inversion Hin|].
   unfold api_validate_multi_tu, vbind in Hchk.
@@ -323,9 +324,28 @@ Theorem api_validate_program_checks_machdep : forall cp kp,
   api_validate_program cp kp = VOk tt ->
   check_machdep (cp_machdep cp) (kp_target kp) = VOk tt.
 Proof.
-  intros cp kp H. unfold api_validate_program, norm_cil_program_tierb3,
-    norm_clight_prog_for_cil, validate_program_tierb in H; cbn [cp_machdep kp_target] in H.
+  intros cp kp H. unfold api_validate_program, norm_cil_program_tierc,
+    norm_clight_prog_for_cil, norm_clight_prog_for_cil_tierc, validate_program_tierb in H;
+    cbn [cp_machdep kp_target] in H.
   destruct (check_machdep (cp_machdep cp) (kp_target kp)) as [[]|]; [reflexivity | discriminate].
+Qed.
+
+Theorem api_validate_program_tierc_checks_machdep : forall pub cp kp,
+  api_validate_program_tierc pub cp kp = VOk tt ->
+  check_machdep (cp_machdep cp) (kp_target kp) = VOk tt.
+Proof.
+  intros pub cp kp H. unfold api_validate_program_tierc, validate_program_tierc,
+    norm_cil_program_tierc, norm_clight_prog_for_cil_tierc in H;
+    cbn [cp_machdep kp_target] in H.
+  destruct (check_machdep (cp_machdep cp) (kp_target kp)) as [[]|]; [reflexivity | discriminate].
+Qed.
+
+Theorem api_validate_program_tierc_rejects_extra_clight_fn : forall pub cp kp,
+  (length (cp_functions cp) < length (kp_functions kp))%nat ->
+  api_validate_program_tierc pub cp kp <> VOk tt.
+Proof.
+  intros pub cp kp Hlt.
+  exact (validate_program_tierc_rejects_extra_clight_fn pub cp kp Hlt).
 Qed.
 
 Theorem api_check_id_bijection_injective : forall err_ctor tbl e1 e2,
@@ -340,7 +360,7 @@ Theorem api_validate_multi_tu_checked_checks_each_tu :
   forall gsyms gcomps tsyms tcomps especs tus u,
   api_validate_multi_tu_checked gsyms gcomps tsyms tcomps especs tus = VOk tt ->
   In u tus ->
-  api_validate_program (tu_cil u) (tu_clight u) = VOk tt.
+  api_validate_program_tierc (map ss_id (tu_exports u)) (tu_cil u) (tu_clight u) = VOk tt.
 Proof.
   intros gsyms gcomps tsyms tcomps especs tus u Hchk Hin.
   unfold api_validate_multi_tu_checked, vbind in Hchk.
@@ -453,8 +473,8 @@ Theorem api_validate_struct_return_lowering_rejects_nonvoid :
     VErr (TypeOrSignednessMismatch 30).
 Proof.
   intros ce1 ce2 fid cid params vars kparams kvars temps cb kb Hfid.
-  unfold api_validate_struct_return_lowering, norm_cil_function_tierb3,
-    norm_clight_fn_for_cil, norm_clight_function_tierb3,
+  unfold api_validate_struct_return_lowering, norm_cil_function_tierc,
+    norm_clight_fn_for_cil, norm_clight_fn_for_cil_tierc, norm_clight_function_tierc,
     validate_struct_return_lowering, validate_sret_fn_core;
   cbn [cf_id kf_id cf_return kf_return].
   assert (H1 : Z.gtb fid 0 = true) by (apply Z.gtb_lt; lia).
