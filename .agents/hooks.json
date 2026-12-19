@@ -1,0 +1,11 @@
+{
+  "verification-stop-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python hooks/stop_check.py",
+        "timeout": 120
+      }
+    ]
+  }
+}
