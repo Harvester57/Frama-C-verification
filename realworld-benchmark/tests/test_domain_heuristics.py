@@ -1009,9 +1009,17 @@ def test_verker_and_sparse_label_expansion_manifests_and_project_isolation() -> 
     assert CORPUS_MANIFEST_PROJECT_IDS.isdisjoint(exp_projs)
     assert canonical_project_id("verker_strscpy", family="verker") == "verker_linux"
 
-    # Confirm all repo-local case-study and probe source files exist on disk.
+    # Confirm all repo-local probe source files exist on disk, and verify migrated
+    # crypto case-study sources against the sibling Frama-C-case-studies repo when present.
+    case_studies_root = REPO_ROOT.parent / "Frama-C-case-studies"
     for tgt in expansion["targets"]:
         if tgt["family"] == "verker":
+            continue
+        if tgt["family"] == "crypto_case_study":
+            assert tgt["source_repo"] == "Harvester57/Frama-C-case-studies"
+            if case_studies_root.is_dir():
+                for rel_src in tgt["sources_files"]:
+                    assert (case_studies_root / rel_src).is_file(), f"missing case-study source {rel_src}"
             continue
         for rel_src in tgt["sources_files"]:
             assert (REPO_ROOT / rel_src).is_file(), f"missing sparse-label source {rel_src}"

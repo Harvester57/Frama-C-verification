@@ -2253,9 +2253,9 @@ def build_sparse_label_expansion_manifest(
 
     Combines:
       - VerKer Linux kernel bitwise/mem/string targets (single ``project_id="verker_linux"``),
-      - Verified crypto case studies (``case_aes128``, ``case_sha3_kdf``,
-        ``case_mlkem1024``, ``case_ecgdsa``, ``case_p384``),
-      - Dedicated bitwise, sign, and taint-annotation-aware probes
+      - Verified crypto case studies hosted in ``Harvester57/Frama-C-case-studies``
+        (``case_aes128``, ``case_sha3_kdf``, ``case_mlkem1024``, ``case_ecgdsa``, ``case_p384``),
+      - Dedicated repo-local bitwise, sign, and taint-annotation-aware probes
         (``probe_bitwise_oracle``, ``probe_sign_oracle``, ``probe_taint_live``).
     """
     root = pathlib.Path(repo_root)
@@ -2334,6 +2334,7 @@ def build_sparse_label_expansion_manifest(
                     "id": pid,
                     "project_id": pid,
                     "family": "crypto_case_study",
+                    "source_repo": "Harvester57/Frama-C-case-studies",
                     "docker_image": "framac-dropin-src:local",
                     "workdir": rel_dir,
                     "machdep": "x86_64",
