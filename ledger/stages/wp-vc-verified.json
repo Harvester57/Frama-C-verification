@@ -90,7 +90,7 @@
     },
     "api_dead_exit": {
      "calls": {
-      "analysis_default": 1262,
+      "analysis_default": 1313,
       "analysis_test_module": 2
      },
      "class": "B",

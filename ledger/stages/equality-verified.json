@@ -75,7 +75,7 @@
     },
     "api_eq_zone_of_vars": {
      "calls": {
-      "analysis_verified_domain": 1318
+      "analysis_verified_domain": 1347
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -104,7 +104,7 @@
     },
     "api_eqd_enter_scope_fast_hc": {
      "calls": {
-      "analysis_verified_domain": 991
+      "analysis_verified_domain": 1020
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -236,7 +236,7 @@
     },
     "api_mk_eq_hc_hooks": {
      "calls": {
-      "analysis_default": 844,
+      "analysis_default": 886,
       "analysis_verified_domain": 217
      },
      "class": "A2",
@@ -250,7 +250,7 @@
     },
     "api_sym_expr_eqb": {
      "calls": {
-      "analysis_verified_domain": 8253
+      "analysis_verified_domain": 8092
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -258,7 +258,7 @@
     },
     "api_zone_eqb": {
      "calls": {
-      "analysis_verified_domain": 2143
+      "analysis_verified_domain": 2144
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -266,7 +266,7 @@
     },
     "binop_tag": {
      "calls": {
-      "analysis_verified_domain": 13817
+      "analysis_verified_domain": 13827
      },
      "class": "A2",
      "reason": "opt_in_callers",

@@ -15,9 +15,12 @@
  },
  "hook_tables": {
   "functions_named": [
+   "Parser_core_rocq.api_lex_acsl_hex_code",
+   "Parser_core_rocq.api_lex_acsl_oct_code",
+   "Parser_core_rocq.api_lex_acsl_simple_escape",
    "Parser_core_rocq.pop_lex_state"
   ],
-  "rows": 1
+  "rows": 2
  },
  "number": 45,
  "operations": {
@@ -33,7 +36,7 @@
     "A1": 7,
     "A2": 0,
     "B": 24,
-    "C": 24,
+    "C": 28,
     "D": 0,
     "unmeasured": 1
    },
@@ -44,7 +47,7 @@
     {
      "directory": "src/verified_v4_cores",
      "files_are_those_measured": true,
-     "functions": 319,
+     "functions": 327,
      "functions_called": 35,
      "instrumented": true,
      "library": "frama_c_verified_v4_cores",
@@ -53,15 +56,15 @@
     }
    ],
    "operations": {
+    "api_acsl_char_code_in_range": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
     "api_acsl_char_list_value": {
-     "calls": {
-      "analysis_default": 4875,
-      "analysis_test_module": 3230,
-      "analysis_verified_domain": 480
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_acsl_expr_type": {
      "class": "C",
@@ -69,6 +72,11 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_acsl_sizeof_expr": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_acsl_wchar_trunc_value": {
      "class": "C",
      "reason": "not_called",
      "why": "no analysis calls it across its module's interface"
@@ -116,7 +124,7 @@
     },
     "api_decode_utf8_codepoints": {
      "calls": {
-      "analysis_default": 65773,
+      "analysis_default": 65778,
       "analysis_test_module": 96
      },
      "class": "B",
@@ -176,7 +184,7 @@
      "reason": "not_called",
      "why": "no analysis calls it across its module's interface"
     },
-    "api_lex_acsl_hex_escape": {
+    "api_lex_acsl_hex_code": {
      "calls": {
       "analysis_default": 9
      },
@@ -184,11 +192,24 @@
      "reason": "hand_written_beside",
      "why": "passed on as a function by 1 values"
     },
+    "api_lex_acsl_hex_escape": {
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
+    },
+    "api_lex_acsl_oct_code": {
+     "calls": {
+      "analysis_default": 10537,
+      "analysis_test_module": 6804,
+      "analysis_verified_domain": 1008
+     },
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
+    },
     "api_lex_acsl_oct_escape": {
      "calls": {
-      "analysis_default": 10247,
-      "analysis_test_module": 6783,
-      "analysis_verified_domain": 1008
+      "analysis_default": 3
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -196,12 +217,12 @@
     },
     "api_lex_acsl_simple_escape": {
      "calls": {
-      "analysis_default": 110,
-      "analysis_test_module": 32
+      "analysis_default": 59,
+      "analysis_test_module": 16
      },
      "class": "B",
      "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "why": "passed on as a function by 2 values"
     },
     "api_lex_acsl_stream": {
      "class": "C",
@@ -228,8 +249,8 @@
     },
     "api_lex_utf8_step": {
      "calls": {
-      "analysis_default": 39162,
-      "analysis_test_module": 35049,
+      "analysis_default": 40198,
+      "analysis_test_module": 35117,
       "analysis_verified_domain": 3424
      },
      "class": "B",
@@ -238,9 +259,9 @@
     },
     "api_lh_add_ident": {
      "calls": {
-      "analysis_default": 400985,
-      "analysis_test_module": 402306,
-      "analysis_verified_domain": 17295
+      "analysis_default": 414558,
+      "analysis_test_module": 406584,
+      "analysis_verified_domain": 17335
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -248,8 +269,8 @@
     },
     "api_lh_add_type": {
      "calls": {
-      "analysis_default": 44806,
-      "analysis_test_module": 22979,
+      "analysis_default": 46487,
+      "analysis_test_module": 23640,
       "analysis_verified_domain": 2292
      },
      "class": "B",
@@ -258,9 +279,9 @@
     },
     "api_lh_classify": {
      "calls": {
-      "analysis_default": 888906,
-      "analysis_test_module": 708384,
-      "analysis_verified_domain": 35672
+      "analysis_default": 920649,
+      "analysis_test_module": 718951,
+      "analysis_verified_domain": 35752
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -273,9 +294,9 @@
     },
     "api_lh_enter_typedef": {
      "calls": {
-      "analysis_default": 351064,
-      "analysis_test_module": 288668,
-      "analysis_verified_domain": 15124
+      "analysis_default": 361982,
+      "analysis_test_module": 292205,
+      "analysis_verified_domain": 15164
      },
      "class": "A1",
      "reason": "default",
@@ -293,9 +314,9 @@
     },
     "api_lh_exit_typedef": {
      "calls": {
-      "analysis_default": 351004,
-      "analysis_test_module": 288666,
-      "analysis_verified_domain": 15124
+      "analysis_default": 361923,
+      "analysis_test_module": 292203,
+      "analysis_verified_domain": 15164
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -303,9 +324,9 @@
     },
     "api_lh_is_typedef": {
      "calls": {
-      "analysis_default": 381303,
-      "analysis_test_module": 317185,
-      "analysis_verified_domain": 17686
+      "analysis_default": 394408,
+      "analysis_test_module": 321699,
+      "analysis_verified_domain": 17766
      },
      "class": "A1",
      "reason": "default",
@@ -313,9 +334,9 @@
     },
     "api_lh_pop": {
      "calls": {
-      "analysis_default": 310486,
-      "analysis_test_module": 266596,
-      "analysis_verified_domain": 13049
+      "analysis_default": 319772,
+      "analysis_test_module": 269474,
+      "analysis_verified_domain": 13089
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -323,9 +344,9 @@
     },
     "api_lh_push": {
      "calls": {
-      "analysis_default": 310546,
-      "analysis_test_module": 266598,
-      "analysis_verified_domain": 13049
+      "analysis_default": 319831,
+      "analysis_test_module": 269476,
+      "analysis_verified_domain": 13089
      },
      "class": "A1",
      "reason": "default",
@@ -343,7 +364,7 @@
     },
     "api_parse_inductive_cases": {
      "calls": {
-      "analysis_default": 45,
+      "analysis_default": 46,
       "analysis_test_module": 40
      },
      "class": "B",
@@ -360,9 +381,9 @@
     },
     "api_pp_close_annot_comment": {
      "calls": {
-      "analysis_default": 28807,
-      "analysis_test_module": 29062,
-      "analysis_verified_domain": 2134
+      "analysis_default": 29552,
+      "analysis_test_module": 28845,
+      "analysis_verified_domain": 2022
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -370,9 +391,9 @@
     },
     "api_pp_decode_utf8": {
      "calls": {
-      "analysis_default": 98745,
-      "analysis_test_module": 123879,
-      "analysis_verified_domain": 6483
+      "analysis_default": 102069,
+      "analysis_test_module": 125447,
+      "analysis_verified_domain": 6523
      },
      "class": "A1",
      "reason": "default",
@@ -380,8 +401,8 @@
     },
     "api_pp_emit_oneline": {
      "calls": {
-      "analysis_default": 6143,
-      "analysis_test_module": 1338,
+      "analysis_default": 6218,
+      "analysis_test_module": 1349,
       "analysis_verified_domain": 208
      },
      "class": "B",
@@ -390,8 +411,8 @@
     },
     "api_pp_encode_utf8": {
      "calls": {
-      "analysis_default": 114031,
-      "analysis_test_module": 71616,
+      "analysis_default": 117233,
+      "analysis_test_module": 72032,
       "analysis_verified_domain": 10392
      },
      "class": "A1",
@@ -405,9 +426,9 @@
     },
     "api_pp_strip_line_directive": {
      "calls": {
-      "analysis_default": 98745,
-      "analysis_test_module": 123879,
-      "analysis_verified_domain": 6483
+      "analysis_default": 102069,
+      "analysis_test_module": 125447,
+      "analysis_verified_domain": 6523
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -441,8 +462,8 @@
     },
     "api_scan_linedir_filename": {
      "calls": {
-      "analysis_default": 276893,
-      "analysis_test_module": 137193,
+      "analysis_default": 290056,
+      "analysis_test_module": 140109,
       "analysis_verified_domain": 16388
      },
      "class": "B",
@@ -451,7 +472,7 @@
     },
     "api_step_oneline_ghost": {
      "calls": {
-      "analysis_default": 7625,
+      "analysis_default": 7640,
       "analysis_test_module": 739,
       "analysis_verified_domain": 160
      },
@@ -475,7 +496,7 @@
    "stale": false,
    "upstream_models_called": []
   },
-  "roots": 93,
+  "roots": 97,
   "roots_not_in_interface": [],
   "source": [
    "parser-verified/rocq/Extract.v"
@@ -521,6 +542,10 @@
    "api_lex_acsl_hex_escape",
    "api_acsl_char_list_value",
    "api_lex_acsl_oct_escape",
+   "api_lex_acsl_hex_code",
+   "api_lex_acsl_oct_code",
+   "api_acsl_char_code_in_range",
+   "api_acsl_wchar_trunc_value",
    "api_lex_acsl_simple_escape",
    "api_lex_acsl_ucn",
    "api_lex_utf8_step",
@@ -589,17 +614,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 213,
+  "audited": 225,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 206,
+  "closed": 218,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "parser-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 0,
   "stdlib_reals_only": 7,
-  "theorems_reported": 213,
+  "theorems_reported": 225,
   "unexpected": 0
  },
  "replay": {
@@ -611,15 +636,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-14"
+   "taken_on": "2026-12-19"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-19"
   }
  },
  "scope": {
@@ -683,15 +708,15 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 206,
-  "exported_operations_count": 93,
+  "closed_under_global_context_count": 218,
+  "exported_operations_count": 97,
   "lemma_count": 53,
   "path": "parser-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 0,
   "stdlib_reals_only_count": 7,
-  "theorem_count": 213,
+  "theorem_count": 225,
   "upstream_operations_count": 37,
-  "verified_operations_count": 56
+  "verified_operations_count": 60
  },
  "shims": [
   {
@@ -709,19 +734,19 @@
   },
   "by_kind": {
    "Lemma": 53,
-   "Theorem": 213
+   "Theorem": 225
   },
   "ended_by": {
-   "Qed": 266
+   "Qed": 278
   },
   "files": 11,
-  "lines": 7628,
-  "no_quantifier_or_binder": 69,
+  "lines": 7809,
+  "no_quantifier_or_binder": 74,
   "section_assumptions": {
    "Context": 0,
    "Hypothesis": 0,
    "Variable": 0
   },
-  "total": 266
+  "total": 278
  }
 }
