@@ -43,7 +43,13 @@ let api_names =
     "api_heap_malloc_free_roundtrip"; "api_heap_free_region_allowed";
     "api_region_merge_size"; "api_region_add_field_range_strict";
     "api_region_add_field_range_strict_upstream"; "api_wpreached_por_false_is_dead";
-    "api_wpreached_por_false_is_dead_upstream"; "api_ctor_retained_globs" ]
+    "api_wpreached_por_false_is_dead_upstream"; "api_ctor_retained_globs";
+    "api_q_to_float32"; "api_q_to_float32_upstream"; "api_q_to_float64";
+    "api_f64_bits_is_finite"; "api_q_is_finite"; "api_probe_vc_vars";
+    "api_probe_vc_vars_upstream"; "api_void_fun_object_kind";
+    "api_allow_var_alloc_sizeof"; "api_memvar_fun_uses_mem";
+    "api_q_truncate"; "api_q_truncate_upstream"; "api_range_comb_action";
+    "api_pred_def_polarity" ]
 
 let calls : (string, int) Hashtbl.t = Hashtbl.create 96
 let tick n = Hashtbl.replace calls n (1 + try Hashtbl.find calls n with Not_found -> 0)
@@ -108,6 +114,20 @@ let wpreached_por_false_is_dead a b = tick "api_wpreached_por_false_is_dead"; W.
 let wpreached_por_false_is_dead_upstream a b =
   tick "api_wpreached_por_false_is_dead_upstream"; W.api_wpreached_por_false_is_dead_upstream a b
 let ctor_retained_globs all cst wr ind = tick "api_ctor_retained_globs"; W.api_ctor_retained_globs all cst wr ind
+let q_to_float32 n d = tick "api_q_to_float32"; W.api_q_to_float32 n d
+let q_to_float32_upstream n d = tick "api_q_to_float32_upstream"; W.api_q_to_float32_upstream n d
+let q_to_float64 n d = tick "api_q_to_float64"; W.api_q_to_float64 n d
+let f64_bits_is_finite b = tick "api_f64_bits_is_finite"; W.api_f64_bits_is_finite b
+let q_is_finite n d = tick "api_q_is_finite"; W.api_q_is_finite n d
+let probe_vc_vars p v = tick "api_probe_vc_vars"; W.api_probe_vc_vars p v
+let probe_vc_vars_upstream p v = tick "api_probe_vc_vars_upstream"; W.api_probe_vc_vars_upstream p v
+let void_fun_object_kind iv sv sf = tick "api_void_fun_object_kind"; W.api_void_fun_object_kind iv sv sf
+let allow_var_alloc_sizeof ifn = tick "api_allow_var_alloc_sizeof"; W.api_allow_var_alloc_sizeof ifn
+let memvar_fun_uses_mem ifn = tick "api_memvar_fun_uses_mem"; W.api_memvar_fun_uses_mem ifn
+let q_truncate op n d = tick "api_q_truncate"; W.api_q_truncate op n d
+let q_truncate_upstream op n d = tick "api_q_truncate_upstream"; W.api_q_truncate_upstream op n d
+let range_comb_action a b = tick "api_range_comb_action"; W.api_range_comb_action a b
+let pred_def_polarity d = tick "api_pred_def_polarity"; W.api_pred_def_polarity d
 
 let seg b lo hi = ((z b, z lo), z hi)
 
@@ -278,6 +298,23 @@ let run_witnesses () =
   let w_288 =
     refusage_288_is_heap () && not (refusage_288_is_heap_upstream ())
   in
+  let w_p0_wp =
+    let dr = zs "1152921573326323713" in
+    q_to_float32 dr BigZ.one = W.IRR_Finite (false, z 8388609, z 37)
+    && q_to_float32_upstream dr BigZ.one = W.IRR_Finite (false, z 8388608, z 37)
+    && q_to_float64 (z 3) (z 2) = W.IRR_Finite (false, BigZ.shift_left (z 3) 51, z (-52))
+    && f64_bits_is_finite (z 0) && not (f64_bits_is_finite (BigZ.shift_left (z 2047) 52))
+    && q_is_finite (z 1) (z 2) && not (q_is_finite (z 1) (z 0))
+    && List.mem (z 2) (probe_vc_vars [ z 1 ] [ z 2 ])
+    && not (List.mem (z 2) (probe_vc_vars_upstream [ z 1 ] [ z 2 ]))
+    && void_fun_object_kind true (z 0) (z 0) = W.VFO_WarnChar
+    && not (allow_var_alloc_sizeof true) && memvar_fun_uses_mem true
+    && q_truncate W.TR_Floor (zs "18014398509481987") (z 2) = Some (zs "9007199254740993")
+    && q_truncate_upstream W.TR_Floor (zs "18014398509481987") (z 2) = Some (zs "9007199254740994")
+    && range_comb_action (Some false) (Some true) = W.RC_Empty
+    && pred_def_polarity true = W.Pol_NoPolarity
+  in
+  if not w_p0_wp then fail "p0_wp_soundness check failed";
   let witnesses =
     [
       ("bug_caveat_nullable_missing_sep", w_422, "api_caveat_main_sep vs api_caveat_main_sep_upstream");

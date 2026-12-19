@@ -5,6 +5,7 @@ From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From WpGapVerified Require
   WgWhy3Math WgWhy3MemBytes WgSigmaLowering WgCompilerLogic WgWhy3Import
   WgSequent WgTacticalsA WgTacticalsB WgMemFrontier WgCfgFrontier
+  WgWpSoundness
   NegativeWitnesses WpGapApi WpGapCompCertBridge.
 Import WpGapApi.
 
@@ -131,6 +132,17 @@ Print Assumptions WgCfgFrontier.elim_dumb_gotos_sound.
 Print Assumptions WgCfgFrontier.is_pred_const_fixed_sound.
 Print Assumptions WgCfgFrontier.compute_reachable_fixed_complete.
 Print Assumptions WgCfgFrontier.ctor_cfg_init_hyps_sound.
+Print Assumptions WgWpSoundness.round_q_to_ieee_exact_spec.
+Print Assumptions WgWpSoundness.f64_bits_is_finite_spec.
+Print Assumptions WgWpSoundness.q_is_finite_spec.
+Print Assumptions WgWpSoundness.probe_frame_preservation.
+Print Assumptions WgWpSoundness.probe_vc_vars_fixed_spec.
+Print Assumptions WgWpSoundness.void_fun_object_kind_spec.
+Print Assumptions WgWpSoundness.q_truncate_fixed_spec.
+Print Assumptions WgWpSoundness.range_comb_add_fixed_iff.
+Print Assumptions WgWpSoundness.range_comb_sub_fixed_iff.
+Print Assumptions WgWpSoundness.pred_protected_nopol_exact.
+Print Assumptions WgWpSoundness.call_pred_in_ctx_sound.
 Print Assumptions NegativeWitnesses.fixed_caveat_nullable_missing_sep_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_caveat_nullable_missing_sep.
 Print Assumptions NegativeWitnesses.fixed_wp_subset_union_satisfies_spec.
@@ -162,12 +174,35 @@ Print Assumptions NegativeWitnesses.fixed_wpreached_por_const_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_wpreached_por_const.
 Print Assumptions NegativeWitnesses.fixed_region_add_field_range_strict_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_region_add_field_range_strict.
+Print Assumptions NegativeWitnesses.fixed_cfloat_double_rounding_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_cfloat_double_rounding.
+Print Assumptions NegativeWitnesses.fixed_non_finite_const_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_non_finite_const.
+Print Assumptions NegativeWitnesses.fixed_probe_drops_frame_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_probe_drops_frame.
+Print Assumptions NegativeWitnesses.fixed_void_object_size_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_void_object_size.
+Print Assumptions NegativeWitnesses.fixed_floor_ceil_truncate_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_floor_ceil_truncate.
+Print Assumptions NegativeWitnesses.fixed_empty_range_add_sub_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_empty_range_add_sub.
+Print Assumptions NegativeWitnesses.fixed_dangling_in_predicate_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_dangling_in_predicate.
 Print Assumptions WpGapApi.api_encode_decode_uint_spec.
 Print Assumptions WpGapApi.api_ptr_comparable_sound.
 Print Assumptions WpGapApi.api_bitrange_land_leq_cond_sound.
 Print Assumptions WpGapApi.api_bitwised_eq_sound.
 Print Assumptions WpGapApi.api_heap_malloc_free_roundtrip_sound.
 Print Assumptions WpGapApi.api_region_merge_size_divides.
+Print Assumptions WpGapApi.api_q_to_float32_spec.
+Print Assumptions WpGapApi.api_q_to_float64_spec.
+Print Assumptions WpGapApi.api_f64_bits_is_finite_spec.
+Print Assumptions WpGapApi.api_q_is_finite_spec.
+Print Assumptions WpGapApi.api_probe_vc_vars_spec.
+Print Assumptions WpGapApi.api_void_fun_object_kind_spec.
+Print Assumptions WpGapApi.api_q_truncate_spec.
+Print Assumptions WpGapApi.api_range_comb_action_spec.
+Print Assumptions WpGapApi.api_pred_def_polarity_spec.
 Print Assumptions WpGapCompCertBridge.bridge_to_uint32_compcert.
 Print Assumptions WpGapCompCertBridge.bridge_to_uint64_compcert.
 Print Assumptions WpGapCompCertBridge.bridge_to_sint32_compcert.
@@ -335,7 +370,7 @@ Extract Inlined Constant Init.Nat.min => "(fun a b -> Stdlib.min (Stdlib.max 0 a
 Extract Inlined Constant Nat.eqb => "(=)".
 Extract Inlined Constant Nat.ltb => "(<)".
 
-(* WP_GAP_CORE: 48 operations (33 verified + 15 _upstream). *)
+(* WP_GAP_CORE: 62 operations (44 verified + 18 _upstream). *)
 Extraction "wp_gap_core_rocq.ml"
   api_cabs
   api_pow_int_ok
@@ -384,4 +419,18 @@ Extraction "wp_gap_core_rocq.ml"
   api_region_add_field_range_strict_upstream
   api_wpreached_por_false_is_dead
   api_wpreached_por_false_is_dead_upstream
-  api_ctor_retained_globs.
+  api_ctor_retained_globs
+  api_q_to_float32
+  api_q_to_float32_upstream
+  api_q_to_float64
+  api_f64_bits_is_finite
+  api_q_is_finite
+  api_probe_vc_vars
+  api_probe_vc_vars_upstream
+  api_void_fun_object_kind
+  api_allow_var_alloc_sizeof
+  api_memvar_fun_uses_mem
+  api_q_truncate
+  api_q_truncate_upstream
+  api_range_comb_action
+  api_pred_def_polarity.

@@ -14,6 +14,7 @@ rocq_files = [
   "WgTacticalsB.v",
   "WgMemFrontier.v",
   "WgCfgFrontier.v",
+  "WgWpSoundness.v",
   "NegativeWitnesses.v",
   "WpGapApi.v",
   "WpGapCompCertBridge.v",
@@ -71,6 +72,7 @@ WgTacticalsA = "closed"
 WgTacticalsB = "closed"
 WgMemFrontier = "closed"
 WgCfgFrontier = "closed"
+WgWpSoundness = "closed"
 NegativeWitnesses = "closed"
 WpGapApi = "closed"
 WpGapCompCertBridge = "reals_compcert"
@@ -156,6 +158,20 @@ expected_api_ops = [
   "api_wpreached_por_false_is_dead",
   "api_wpreached_por_false_is_dead_upstream",
   "api_ctor_retained_globs",
+  "api_q_to_float32",
+  "api_q_to_float32_upstream",
+  "api_q_to_float64",
+  "api_f64_bits_is_finite",
+  "api_q_is_finite",
+  "api_probe_vc_vars",
+  "api_probe_vc_vars_upstream",
+  "api_void_fun_object_kind",
+  "api_allow_var_alloc_sizeof",
+  "api_memvar_fun_uses_mem",
+  "api_q_truncate",
+  "api_q_truncate_upstream",
+  "api_range_comb_action",
+  "api_pred_def_polarity",
 ]
 api_v_file = "WpGapApi.v"
 sig_check_ml = '''
@@ -236,6 +252,24 @@ let () =
   check "wpreached fixed" (not (api_wpreached_por_false_is_dead true false) && api_wpreached_por_false_is_dead true true);
   check "wpreached upstream" (api_wpreached_por_false_is_dead_upstream true false);
   check "ctor retained" (List.map BigZ.to_int (api_ctor_retained_globs [ z 0; z 1; z 2 ] [ z 0 ] [ z 1 ] false) = [ 0; 2 ]);
+  (* Area 5: WP P0 soundness fixes (#19, #64, #65, #66, #67, #68, #95) *)
+  let dr_num = BigZ.of_string "1152921573326323713" in
+  check "#67 fixed" (api_q_to_float32 dr_num BigZ.one = IRR_Finite (false, z 8388609, z 37));
+  check "#67 upstream" (api_q_to_float32_upstream dr_num BigZ.one = IRR_Finite (false, z 8388608, z 37));
+  check "#67 f64" (api_q_to_float64 (z 3) (z 2) = IRR_Finite (false, BigZ.shift_left (z 3) 51, z (-52)));
+  check "#68 f64_bits" (api_f64_bits_is_finite (z 0) && not (api_f64_bits_is_finite (BigZ.shift_left (z 2047) 52)));
+  check "#68 q_finite" (api_q_is_finite (z 1) (z 2) && not (api_q_is_finite (z 1) (z 0)));
+  check "#19 fixed" (List.mem (z 2) (api_probe_vc_vars [ z 1 ] [ z 2 ]));
+  check "#19 upstream" (not (List.mem (z 2) (api_probe_vc_vars_upstream [ z 1 ] [ z 2 ])));
+  check "#64 void" (api_void_fun_object_kind true (z 0) (z 0) = VFO_WarnChar);
+  check "#64 gnu void" (api_void_fun_object_kind true (z 1) (z 0) = VFO_Char);
+  check "#64 sizeof" (not (api_allow_var_alloc_sizeof true) && api_allow_var_alloc_sizeof false);
+  check "#64 memvar" (api_memvar_fun_uses_mem true && not (api_memvar_fun_uses_mem false));
+  let n_big = BigZ.of_string "18014398509481987" in
+  check "#65 fixed" (api_q_truncate TR_Floor n_big (z 2) = Some (BigZ.of_string "9007199254740993"));
+  check "#65 upstream" (api_q_truncate_upstream TR_Floor n_big (z 2) = Some (BigZ.of_string "9007199254740994"));
+  check "#66 range" (api_range_comb_action (Some false) (Some true) = RC_Empty && api_range_comb_action (Some true) (Some true) = RC_Direct && api_range_comb_action None (Some true) = RC_GuardedDescr);
+  check "#95 polarity" (api_pred_def_polarity true = Pol_NoPolarity && api_pred_def_polarity false = Pol_Positive);
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
   print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
