@@ -432,9 +432,9 @@
     "E": {
       "part": "E_extracted_differential",
       "passed": true,
-      "ops_declared": 68,
-      "ops_exercised": 68,
-      "checks": 38124,
+      "ops_declared": 74,
+      "ops_exercised": 74,
+      "checks": 38132,
       "failures": [],
       "oracle_records_checked": 1125,
       "seeded_cases": 1000,
@@ -813,7 +813,7 @@
     ],
     "oracle_lines": 1125,
     "seeded_checks": 1000,
-    "extracted_checks": 38124,
+    "extracted_checks": 38132,
     "mutants_caught": 4
   },
   "ledger_defects": [

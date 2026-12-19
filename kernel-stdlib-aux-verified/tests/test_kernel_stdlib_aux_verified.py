@@ -33,6 +33,7 @@ V_FILES = [
     "KsaLibcCore.v",
     "KsaLibcMath.v",
     "KsaLibcPosix.v",
+    "KsaLibcSoundnessV18.v",
     "NegativeWitnesses.v",
     "KsaApi.v",
     "KsaCompCertBridge.v",
@@ -182,6 +183,15 @@ CITED_THEOREMS = {
         "strftime_verified_sound",
         "clock_gettime_verified_sound",
     ],
+    "KsaLibcSoundnessV18.v": [
+        "fixed_libc_44_strlcat_satisfies_spec",
+        "fixed_libc_72_pclose_satisfies_spec",
+        "fixed_libc_93_realpath_satisfies_spec",
+        "fixed_libc_96_freopen_satisfies_spec",
+        "fixed_libc_97_iconv_satisfies_spec",
+        "fixed_libc_101_format_length_satisfies_spec",
+        "fixed_libc_102_wformat_length_satisfies_spec",
+    ],
     "KsaApi.v": [
         "api_var_scanf_arg_dir_spec",
         "api_ana_may_overlap_lval_spec",
@@ -189,6 +199,7 @@ CITED_THEOREMS = {
         "api_libc_memset_memchr_spec",
         "api_math_frexp_and_fmod_spec",
         "api_posix_contracts_spec",
+        "api_libc_v18_soundness_spec",
     ],
     "KsaCompCertBridge.v": [
         "bridge_c_int_size_compcert_sizeof",
@@ -370,9 +381,9 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     )
     mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli_bytes.decode("utf-8"), re.M)
     assert set(api_defs) == set(mli_vals)
-    assert len(mli_vals) == len(set(mli_vals)) == 203
+    assert len(mli_vals) == len(set(mli_vals)) == 217
     upstream = [op for op in mli_vals if op.endswith("_upstream")]
-    assert len(upstream) == 87
+    assert len(upstream) == 94
     harness = (DIFF_DIR / "diff_probe_extracted.ml").read_text(encoding="utf-8")
     for op in mli_vals:
         assert f'"{op}"' in harness, f"{op} not recorded by the Part E harness"
@@ -406,11 +417,11 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 413
-    assert total_lems == rep["lemma_count"] == 104
-    assert rep["total_proved_statements"] == 517
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 431
+    assert total_lems == rep["lemma_count"] == 105
+    assert rep["total_proved_statements"] == 536
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 387
+    assert rep["closed_under_global_context_count"] == 405
     assert rep["stdlib_reals_only_count"] == 24
     assert rep["stdlib_reals_and_compcert_count"] == 2
     for t in rep["stdlib_reals_only_theorems"]:
@@ -418,9 +429,9 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     for t in rep["stdlib_reals_and_compcert_theorems"]:
         assert t.startswith("KsaCompCertBridge."), t
 
-    assert rep["exported_operations_count"] == 203
-    assert rep["verified_operations_count"] == 116
-    assert rep["upstream_operations_count"] == 87
+    assert rep["exported_operations_count"] == 217
+    assert rep["verified_operations_count"] == 123
+    assert rep["upstream_operations_count"] == 94
 
     assert rep["extracted_sha256"]["extracted/kernel_stdlib_aux_core_rocq.ml"] == _sha256(EXTRACTED_ML)
     assert rep["extracted_sha256"]["extracted/kernel_stdlib_aux_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
@@ -508,8 +519,8 @@ def test_diff_report_five_parts_passed() -> None:
     assert e["failures"] == [] and e["oracle_disagreements"] == 0 and e["oracle_lines"] == oracle_lines
     assert e["mutants_caught"] == e["mutants_total"] == len(e["mutants"]) >= 18
     assert all(e["mutants"].values())
-    assert e["exported_ops_covered"] == e["exported_ops_total"] == 203 and e["uncovered_ops"] == []
-    assert diff["exported_ops_covered"] == diff["exported_ops_total"] == 203
+    assert e["exported_ops_covered"] == e["exported_ops_total"] == 217 and e["uncovered_ops"] == []
+    assert diff["exported_ops_covered"] == diff["exported_ops_total"] == 217
     assert e["sweep_checks"] >= 5000
     for name, st in e["sweeps"].items():
         assert st["checks"] > 0, name

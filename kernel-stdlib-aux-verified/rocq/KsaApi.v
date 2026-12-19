@@ -15,7 +15,7 @@ From compcert.lib Require Integers.
 From KernelStdlibAuxVerified Require Import KsaBase.
 From KernelStdlibAuxVerified Require
   KsaVariadic KsaAnalysisCore KsaAnalysis KsaPrintingCore KsaPrinting
-  KsaLibcCore KsaLibcMath KsaLibcPosix.
+  KsaLibcCore KsaLibcMath KsaLibcPosix KsaLibcSoundnessV18.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -734,6 +734,52 @@ Definition api_posix_setrlimit_assigns_upstream (rlim_state_loc rlp_loc : loc_id
   KsaLibcPosix.setrlimit_assigns_upstream rlim_state_loc rlp_loc.
 
 (* ========================================================================= *)
+(* 6b. Wave 1D share/libc Soundness Models (#44, #72, #93, #96, #97, #101, #102) *)
+(* ========================================================================= *)
+
+Definition api_libc_strlcat_post (d0 s0 n d_post res : Z) : bool :=
+  KsaLibcSoundnessV18.strlcat_post_verified d0 s0 n d_post res.
+
+Definition api_libc_strlcat_post_upstream (d0 s0 n d_post res : Z) : bool :=
+  KsaLibcSoundnessV18.strlcat_post_upstream d0 s0 n d_post res.
+
+Definition api_libc_pclose_assigns : zone :=
+  KsaLibcSoundnessV18.pclose_assigns_verified.
+
+Definition api_libc_pclose_assigns_upstream : zone :=
+  KsaLibcSoundnessV18.pclose_assigns_upstream.
+
+Definition api_libc_realpath_disjoint_ok (file_nonnull res_nonnull allocable : bool) : bool :=
+  KsaLibcSoundnessV18.realpath_disjoint_ok_verified file_nonnull res_nonnull allocable.
+
+Definition api_libc_realpath_disjoint_ok_upstream (file_nonnull res_nonnull allocable : bool) : bool :=
+  KsaLibcSoundnessV18.realpath_disjoint_ok_upstream file_nonnull res_nonnull allocable.
+
+Definition api_libc_freopen_post (stream_loc res_loc : loc_id) : bool :=
+  KsaLibcSoundnessV18.freopen_post_verified stream_loc res_loc.
+
+Definition api_libc_freopen_post_upstream (stream_loc res_loc : loc_id) : bool :=
+  KsaLibcSoundnessV18.freopen_post_upstream stream_loc res_loc.
+
+Definition api_libc_iconv_assigns (outlen : Z) : zone :=
+  KsaLibcSoundnessV18.iconv_assigns_verified outlen.
+
+Definition api_libc_iconv_assigns_upstream (outlen : Z) : zone :=
+  KsaLibcSoundnessV18.iconv_assigns_upstream outlen.
+
+Definition api_libc_format_length_reads (fmt : loc_id) (len : Z) : zone :=
+  KsaLibcSoundnessV18.format_length_reads_verified fmt len.
+
+Definition api_libc_format_length_reads_upstream (fmt : loc_id) (len : Z) : zone :=
+  KsaLibcSoundnessV18.format_length_reads_upstream fmt len.
+
+Definition api_libc_wformat_length_reads (fmt : loc_id) (wlen : Z) : zone :=
+  KsaLibcSoundnessV18.wformat_length_reads_verified fmt wlen.
+
+Definition api_libc_wformat_length_reads_upstream (fmt : loc_id) (wlen : Z) : zone :=
+  KsaLibcSoundnessV18.wformat_length_reads_upstream fmt wlen.
+
+(* ========================================================================= *)
 (* 7. Interface Specification Theorems (100% Closed under global context)    *)
 (* ========================================================================= *)
 
@@ -989,4 +1035,40 @@ Proof.
   split; [exact KsaLibcPosix.dup_verified_sound |
   split; [exact KsaLibcPosix.pthread_sigmask_verified_sound |
           exact KsaLibcPosix.msgrcv_verified_covers_mtype_and_mtext]]]].
+Qed.
+
+Theorem api_libc_v18_soundness_spec :
+  (forall d0 s0 n,
+     0 <= d0 -> 0 <= s0 -> 0 <= n ->
+     let '(d_post, res) := KsaLibcSoundnessV18.strlcat_step_c99 d0 s0 n in
+     api_libc_strlcat_post d0 s0 n d_post res = true) /\
+  (forall s,
+     KsaLibcSoundnessV18.is_open_pipe_c99 s = true ->
+     frame_sound api_libc_pclose_assigns s (KsaLibcSoundnessV18.pclose_step_c99 s)) /\
+  (forall f r a, api_libc_realpath_disjoint_ok f r a = true) /\
+  (forall stream_loc,
+     api_libc_freopen_post stream_loc 0 = true /\
+     api_libc_freopen_post stream_loc stream_loc = true) /\
+  (forall outlen,
+     0 < outlen ->
+     zone_sub (KsaLibcSoundnessV18.iconv_written_c99 outlen) (api_libc_iconv_assigns outlen)) /\
+  (forall fmt len off,
+     0 <= len -> 0 <= off <= len ->
+     api_zone_mem fmt off (api_libc_format_length_reads fmt len) = true) /\
+  (forall fmt wlen idx,
+     0 <= wlen -> 0 <= idx <= wlen ->
+     api_zone_mem fmt (4 * idx) (api_libc_wformat_length_reads fmt wlen) = true).
+Proof.
+  pose proof KsaLibcSoundnessV18.fixed_libc_44_strlcat_satisfies_spec as [H44 _].
+  pose proof KsaLibcSoundnessV18.fixed_libc_72_pclose_satisfies_spec as [_ [H72 _]].
+  pose proof KsaLibcSoundnessV18.fixed_libc_96_freopen_satisfies_spec as [H96 _].
+  pose proof KsaLibcSoundnessV18.fixed_libc_97_iconv_satisfies_spec as [_ [_ [H97 _]]].
+  pose proof KsaLibcSoundnessV18.fixed_libc_101_format_length_satisfies_spec as [H101 _].
+  pose proof KsaLibcSoundnessV18.fixed_libc_102_wformat_length_satisfies_spec as [H102 _].
+  split; [exact H44 |
+  split; [intros s Hs; exact (proj2 (H72 s Hs)) |
+  split; [exact KsaLibcSoundnessV18.realpath_disjoint_ok_verified_all |
+  split; [exact H96 |
+  split; [exact H97 |
+  split; [exact H101 | exact H102]]]]]].
 Qed.

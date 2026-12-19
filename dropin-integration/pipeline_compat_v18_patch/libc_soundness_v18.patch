@@ -1,0 +1,1026 @@
+diff --git a/share/libc/__fc_define_file.h b/share/libc/__fc_define_file.h
+index 90d4272..14db573 100644
+--- a/share/libc/__fc_define_file.h
++++ b/share/libc/__fc_define_file.h
+@@ -24,6 +24,10 @@ typedef struct __fc_FILE FILE;
+ #define __FILE_defined 1
+ #endif
+ 
++__FC_EXTERN_FOR_MACRO(stderr) FILE * __fc_stderr;
++__FC_EXTERN_FOR_MACRO(stdin) FILE * __fc_stdin;
++__FC_EXTERN_FOR_MACRO(stdout) FILE * __fc_stdout;
++
+ __END_DECLS
+ __POP_FC_STDLIB
+ #endif
+diff --git a/share/libc/__fc_inet.h b/share/libc/__fc_inet.h
+index dfe70de..4bb2ec1 100644
+--- a/share/libc/__fc_inet.h
++++ b/share/libc/__fc_inet.h
+@@ -40,6 +40,8 @@ struct sockaddr_in {
+   sa_family_t     sin_family;
+   in_port_t       sin_port;
+   struct in_addr  sin_addr;
++  // Non-POSIX: padding to the size of struct sockaddr, as in glibc
++  unsigned char   sin_zero[8];
+ };
+ 
+ struct in6_addr {
+@@ -76,6 +78,19 @@ struct ipv6_mreq {
+   unsigned         ipv6mr_interface;
+ };
+ 
++// Non-POSIX: IPv4 multicast requests (IP_ADD_MEMBERSHIP, IP_DROP_MEMBERSHIP
++// and the *_SOURCE_MEMBERSHIP / *_BLOCK_SOURCE options below)
++struct ip_mreq {
++  struct in_addr imr_multiaddr; /* IP multicast address of group */
++  struct in_addr imr_interface; /* local IP address of interface */
++};
++
++struct ip_mreq_source {
++  struct in_addr imr_multiaddr; /* IP multicast address of group */
++  struct in_addr imr_interface; /* IP address of interface */
++  struct in_addr imr_sourceaddr; /* IP address of source */
++};
++
+ 
+ struct in6_pktinfo
+   {
+diff --git a/share/libc/__fc_libc.h b/share/libc/__fc_libc.h
+index 6cc3b0e..6bb6679 100644
+--- a/share/libc/__fc_libc.h
++++ b/share/libc/__fc_libc.h
+@@ -80,7 +80,9 @@
+ #include "string.h"
+ #include "strings.h"
+ #include "stropts.h"
++#include "sys/epoll.h"
+ #include "sys/file.h"
++#include "sys/inotify.h"
+ #include "sys/ioctl.h"
+ #include "sys/ipc.h"
+ #include "syslog.h"
+diff --git a/share/libc/iconv.h b/share/libc/iconv.h
+index 729bdc3..778dc52 100644
+--- a/share/libc/iconv.h
++++ b/share/libc/iconv.h
+@@ -17,17 +17,115 @@ __BEGIN_DECLS
+ 
+ typedef void * iconv_t;
+ 
+-/*@ assigns *outbuf[0 .. *outbytesleft-1] \from *inbuf[0 .. *inbytesleft-1];
+-  assigns errno ; */
+-extern size_t  iconv(iconv_t cd, char **restrict inbuf, size_t *restrict inbytesleft,
+-            char **restrict outbuf, size_t *restrict outbytesleft);
++/*@
++  requires valid_or_null_inbuf_ptr: inbuf == \null || \valid_read(inbuf);
++  requires initialization:inbuf_ptr: inbuf == \null || \initialized(inbuf);
++  requires valid_or_null_outbuf_ptr: outbuf == \null || \valid_read(outbuf);
++  requires initialization:outbuf_ptr: outbuf == \null || \initialized(outbuf);
++  assigns (*outbuf)[0 .. *outbytesleft-1]
++    \from indirect:cd, (*inbuf)[0 .. *inbytesleft-1],
++          indirect:inbuf, indirect:*inbuf,
++          indirect:inbytesleft, indirect:*inbytesleft,
++          indirect:outbuf, indirect:*outbuf,
++          indirect:outbytesleft, indirect:*outbytesleft;
++  assigns *inbuf
++    \from *inbuf, indirect:cd, indirect:(*inbuf)[0 .. *inbytesleft-1],
++          indirect:inbuf, indirect:inbytesleft, indirect:*inbytesleft,
++          indirect:outbuf, indirect:outbytesleft, indirect:*outbytesleft;
++  assigns *outbuf
++    \from *outbuf, indirect:cd, indirect:(*inbuf)[0 .. *inbytesleft-1],
++          indirect:inbuf, indirect:inbytesleft, indirect:*inbytesleft,
++          indirect:outbuf, indirect:outbytesleft, indirect:*outbytesleft;
++  assigns *inbytesleft, *outbytesleft, \result, errno
++    \from indirect:cd, indirect:(*inbuf)[0 .. *inbytesleft-1],
++          indirect:inbuf, indirect:*inbuf,
++          indirect:inbytesleft, indirect:*inbytesleft,
++          indirect:outbuf, indirect:*outbuf,
++          indirect:outbytesleft, indirect:*outbytesleft;
+ 
+-/*@ assigns errno;
+-  ensures result_zero_or_neg: \result == 0 || \result == -1 ; */
+-extern int     iconv_close(iconv_t);
++  behavior convert:
++    assumes has_input: inbuf != \null && *inbuf != \null;
++    requires valid_inbuf_ptr: \valid(inbuf);
++    requires valid_inbytesleft: \valid(inbytesleft);
++    requires initialization:inbytesleft: \initialized(inbytesleft);
++    requires valid_outbuf_ptr: \valid(outbuf);
++    requires valid_outbytesleft: \valid(outbytesleft);
++    requires initialization:outbytesleft: \initialized(outbytesleft);
++    requires valid_inbuf: \valid_read((*inbuf) + (0 .. *inbytesleft-1));
++    requires valid_outbuf: \valid((*outbuf) + (0 .. *outbytesleft-1));
++    assigns (*outbuf)[0 .. *outbytesleft-1]
++      \from indirect:cd, (*inbuf)[0 .. *inbytesleft-1],
++            indirect:*inbuf, indirect:*inbytesleft,
++            indirect:*outbuf, indirect:*outbytesleft;
++    assigns *inbuf
++      \from *inbuf, indirect:cd, indirect:(*inbuf)[0 .. *inbytesleft-1],
++            indirect:*inbytesleft, indirect:*outbytesleft;
++    assigns *outbuf
++      \from *outbuf, indirect:cd, indirect:(*inbuf)[0 .. *inbytesleft-1],
++            indirect:*inbytesleft, indirect:*outbytesleft;
++    assigns *inbytesleft, *outbytesleft, \result, errno
++      \from indirect:cd, indirect:(*inbuf)[0 .. *inbytesleft-1],
++            indirect:*inbytesleft, indirect:*outbytesleft;
++    ensures inbytesleft_bound: *inbytesleft <= \old(*inbytesleft);
++    ensures outbytesleft_bound: *outbytesleft <= \old(*outbytesleft);
++    ensures inbuf_bound:
++      \subset(*inbuf, \old(*inbuf) + (0 .. \old(*inbytesleft)));
++    ensures outbuf_bound:
++      \subset(*outbuf, \old(*outbuf) + (0 .. \old(*outbytesleft)));
++    ensures inbuf_advanced:
++      *inbuf == \old(*inbuf) + (\old(*inbytesleft) - *inbytesleft);
++    ensures outbuf_advanced:
++      *outbuf == \old(*outbuf) + (\old(*outbytesleft) - *outbytesleft);
++    ensures initialization:output_written:
++      \initialized(\old(*outbuf) +
++                   (0 .. \old(*outbytesleft) - *outbytesleft - 1));
+ 
+-/*@ assigns \result \from tocode[..],fromcode[..];
+-  assigns errno; */
++  behavior flush_shift:
++    assumes no_input_with_output:
++      (inbuf == \null || *inbuf == \null) &&
++      outbuf != \null && *outbuf != \null;
++    requires valid_outbuf_ptr: \valid(outbuf);
++    requires valid_outbytesleft: \valid(outbytesleft);
++    requires initialization:outbytesleft: \initialized(outbytesleft);
++    requires valid_outbuf: \valid((*outbuf) + (0 .. *outbytesleft-1));
++    assigns (*outbuf)[0 .. *outbytesleft-1]
++      \from indirect:cd, indirect:*outbuf, indirect:*outbytesleft;
++    assigns *outbuf
++      \from *outbuf, indirect:cd, indirect:*outbytesleft;
++    assigns *outbytesleft, \result, errno
++      \from indirect:cd, indirect:*outbytesleft;
++    ensures outbytesleft_bound: *outbytesleft <= \old(*outbytesleft);
++    ensures outbuf_bound:
++      \subset(*outbuf, \old(*outbuf) + (0 .. \old(*outbytesleft)));
++    ensures outbuf_advanced:
++      *outbuf == \old(*outbuf) + (\old(*outbytesleft) - *outbytesleft);
++    ensures initialization:output_written:
++      \initialized(\old(*outbuf) +
++                   (0 .. \old(*outbytesleft) - *outbytesleft - 1));
++
++  behavior reset_shift:
++    assumes no_input_no_output:
++      (inbuf == \null || *inbuf == \null) &&
++      (outbuf == \null || *outbuf == \null);
++    assigns \result, errno \from indirect:cd;
++
++  complete behaviors;
++  disjoint behaviors;
++*/
++extern size_t iconv(iconv_t cd, char **restrict inbuf,
++                    size_t *restrict inbytesleft,
++                    char **restrict outbuf,
++                    size_t *restrict outbytesleft);
++
++/*@
++  assigns \result, errno \from indirect:cd;
++  ensures result_zero_or_neg: \result == 0 || \result == -1;
++*/
++extern int iconv_close(iconv_t cd);
++
++/*@
++  assigns \result, errno \from indirect:tocode[0..], indirect:fromcode[0..];
++*/
+ extern iconv_t iconv_open(const char *tocode, const char *fromcode);
+ 
+ __END_DECLS
+diff --git a/share/libc/pwd.h b/share/libc/pwd.h
+index 5ff889c..f537f96 100644
+--- a/share/libc/pwd.h
++++ b/share/libc/pwd.h
+@@ -65,7 +65,8 @@ extern struct passwd *getpwuid(uid_t uid);
+   requires valid_result: \valid(result);
+   assigns \result \from indirect:&__fc_pwd, indirect:name[0..];
+   assigns __fc_pwd \from indirect:name[0..];
+-  assigns *pwd, *result \from &__fc_pwd;
++  assigns *pwd \from __fc_pwd, buf, indirect:buflen;
++  assigns *result \from pwd, indirect:__fc_pwd;
+   assigns buf[0 .. buflen-1] \from indirect:__fc_pwd;
+   ensures result_null_or_assigned:
+     *result == \null || *result == pwd;
+@@ -82,7 +83,8 @@ extern int getpwnam_r(const char *name, struct passwd *pwd,
+   requires valid_result: \valid(result);
+   assigns \result \from indirect:&__fc_pwd;
+   assigns __fc_pwd \from indirect:uid;
+-  assigns *pwd, *result \from &__fc_pwd;
++  assigns *pwd \from __fc_pwd, buf, indirect:buflen;
++  assigns *result \from pwd, indirect:__fc_pwd;
+   assigns buf[0 .. buflen-1] \from indirect:__fc_pwd;
+   ensures result_null_or_assigned:
+     *result == \null || *result == pwd;
+diff --git a/share/libc/sched.h b/share/libc/sched.h
+index 67b6860..95cda22 100644
+--- a/share/libc/sched.h
++++ b/share/libc/sched.h
+@@ -13,6 +13,7 @@ __PUSH_FC_STDLIB
+ 
+ #include "__fc_define_timespec.h"
+ #include "__fc_define_pid_t.h"
++#include "__fc_define_size_t.h"
+ #include <errno.h>
+ 
+ __BEGIN_DECLS
+@@ -78,6 +79,190 @@ extern int sched_setscheduler(pid_t pid, int policy,
+ */
+ extern int sched_yield(void);
+ 
++
++// Non-POSIX; GNU extensions (glibc <sched.h> / <bits/cpu-set.h>)
++
++#define __CPU_SETSIZE 1024
++#define __NCPUBITS (8 * sizeof(__cpu_mask))
++
++typedef unsigned long int __cpu_mask;
++
++#define __CPUELT(cpu) ((cpu) / __NCPUBITS)
++#define __CPUMASK(cpu) ((__cpu_mask)1 << ((cpu) % __NCPUBITS))
++#define __FC_CPU_WORD(cpusetp, cpu) ((&(cpusetp)->__bits[0])[__CPUELT(cpu)])
++
++typedef struct __fc_cpu_set_t {
++  __cpu_mask __bits[__CPU_SETSIZE / __NCPUBITS];
++} cpu_set_t;
++
++#define CPU_SETSIZE __CPU_SETSIZE
++
++#if __FC_ULONG_MAX == 18446744073709551615ULL
++#define __FC_CPU_ZERO_INIT {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}
++#elif __FC_ULONG_MAX == 4294967295ULL
++#define __FC_CPU_ZERO_INIT                                                     \
++  {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,                            \
++    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}
++#else
++#define __FC_CPU_ZERO_INIT {{0}}
++#endif
++
++/*@
++  requires whole_words: setsize % sizeof(__cpu_mask) == 0;
++  requires valid_set:
++    \valid(setp->__bits + (0 .. setsize / sizeof(__cpu_mask) - 1));
++  assigns setp->__bits[0 .. setsize / sizeof(__cpu_mask) - 1] \from \nothing;
++  ensures zeroed:
++    \forall integer k; 0 <= k < setsize / sizeof(__cpu_mask) ==>
++      setp->__bits[k] == 0;
++  ensures zeroed_values:
++    \subset(setp->__bits[0 .. setsize / sizeof(__cpu_mask) - 1], {0});
++  ensures initialization:set:
++    \initialized(setp->__bits + (0 .. setsize / sizeof(__cpu_mask) - 1));
++*/
++__FC_EXTERN_FOR_MACRO(CPU_ZERO_S)
++void __fc_cpu_zero_s(size_t setsize, cpu_set_t *setp);
++
++/*@
++  requires valid_set:
++    \valid_read(setp->__bits + (0 .. setsize / sizeof(__cpu_mask) - 1));
++  requires initialization:set:
++    \initialized(setp->__bits + (0 .. setsize / sizeof(__cpu_mask) - 1));
++  assigns \result
++    \from setp->__bits[0 .. setsize / sizeof(__cpu_mask) - 1],
++          indirect:setsize;
++  ensures count_range: 0 <= \result <= 8 * setsize;
++*/
++extern int __sched_cpucount(size_t setsize, const cpu_set_t *setp);
++
++#define __CPU_ZERO_S(setsize, cpusetp)                                         \
++  do {                                                                         \
++    size_t __fc_setsize = (setsize);                                           \
++    cpu_set_t *__fc_cpusetp = (cpusetp);                                       \
++    if (__fc_setsize == sizeof(cpu_set_t))                                     \
++      CPU_ZERO(__fc_cpusetp);                                                  \
++    else                                                                       \
++      __fc_cpu_zero_s(__fc_setsize, __fc_cpusetp);                             \
++  } while (0)
++
++#define __CPU_SET_S(cpu, setsize, cpusetp)                                     \
++  (__extension__({                                                             \
++    size_t __fc_cpu = (cpu);                                                   \
++    __fc_cpu / 8 < (setsize)                                                   \
++      ? (__FC_CPU_WORD(cpusetp, __fc_cpu) |= __CPUMASK(__fc_cpu))              \
++      : 0;                                                                     \
++  }))
++
++#define __CPU_CLR_S(cpu, setsize, cpusetp)                                     \
++  (__extension__({                                                             \
++    size_t __fc_cpu = (cpu);                                                   \
++    __fc_cpu / 8 < (setsize)                                                   \
++      ? (__FC_CPU_WORD(cpusetp, __fc_cpu) &= ~__CPUMASK(__fc_cpu))             \
++      : 0;                                                                     \
++  }))
++
++#define __CPU_ISSET_S(cpu, setsize, cpusetp)                                   \
++  (__extension__({                                                             \
++    size_t __fc_cpu = (cpu);                                                   \
++    __fc_cpu / 8 < (setsize)                                                   \
++      ? (__FC_CPU_WORD(cpusetp, __fc_cpu) & __CPUMASK(__fc_cpu)) != 0          \
++      : 0;                                                                     \
++  }))
++
++#define __CPU_COUNT_S(setsize, cpusetp) __sched_cpucount(setsize, cpusetp)
++
++#define __CPU_EQUAL_S(setsize, cpusetp1, cpusetp2)                             \
++  (__extension__({                                                             \
++    const __cpu_mask *__fc_arr1 = &(cpusetp1)->__bits[0];                      \
++    const __cpu_mask *__fc_arr2 = &(cpusetp2)->__bits[0];                      \
++    size_t __fc_imax = (setsize) / sizeof(__cpu_mask);                         \
++    size_t __fc_i;                                                             \
++    for (__fc_i = 0; __fc_i < __fc_imax; ++__fc_i)                             \
++      if (__fc_arr1[__fc_i] != __fc_arr2[__fc_i])                              \
++        break;                                                                 \
++    __fc_i == __fc_imax;                                                       \
++  }))
++
++#define __CPU_OP_S(setsize, destset, srcset1, srcset2, op)                     \
++  (__extension__({                                                             \
++    cpu_set_t *__fc_dest = (destset);                                          \
++    const __cpu_mask *__fc_arr1 = &(srcset1)->__bits[0];                       \
++    const __cpu_mask *__fc_arr2 = &(srcset2)->__bits[0];                       \
++    size_t __fc_imax = (setsize) / sizeof(__cpu_mask);                         \
++    size_t __fc_i;                                                             \
++    for (__fc_i = 0; __fc_i < __fc_imax; ++__fc_i)                             \
++      (&__fc_dest->__bits[0])[__fc_i] = __fc_arr1[__fc_i] op __fc_arr2[__fc_i];\
++    __fc_dest;                                                                 \
++  }))
++
++#define __CPU_ALLOC_SIZE(count)                                                \
++  ((((count) + __NCPUBITS - 1) / __NCPUBITS) * sizeof(__cpu_mask))
++
++#define CPU_ZERO(cpusetp)                                                      \
++  do {                                                                         \
++    *(cpusetp) = (cpu_set_t)__FC_CPU_ZERO_INIT;                                \
++  } while (0)
++#define CPU_SET(cpu, cpusetp) __CPU_SET_S(cpu, sizeof(cpu_set_t), cpusetp)
++#define CPU_CLR(cpu, cpusetp) __CPU_CLR_S(cpu, sizeof(cpu_set_t), cpusetp)
++#define CPU_ISSET(cpu, cpusetp) __CPU_ISSET_S(cpu, sizeof(cpu_set_t), cpusetp)
++#define CPU_COUNT(cpusetp) __CPU_COUNT_S(sizeof(cpu_set_t), cpusetp)
++
++#define CPU_ZERO_S(setsize, cpusetp) __CPU_ZERO_S(setsize, cpusetp)
++#define CPU_SET_S(cpu, setsize, cpusetp) __CPU_SET_S(cpu, setsize, cpusetp)
++#define CPU_CLR_S(cpu, setsize, cpusetp) __CPU_CLR_S(cpu, setsize, cpusetp)
++#define CPU_ISSET_S(cpu, setsize, cpusetp) __CPU_ISSET_S(cpu, setsize, cpusetp)
++#define CPU_COUNT_S(setsize, cpusetp) __CPU_COUNT_S(setsize, cpusetp)
++
++#define CPU_EQUAL(cpusetp1, cpusetp2)                                          \
++  __CPU_EQUAL_S(sizeof(cpu_set_t), cpusetp1, cpusetp2)
++#define CPU_EQUAL_S(setsize, cpusetp1, cpusetp2)                               \
++  __CPU_EQUAL_S(setsize, cpusetp1, cpusetp2)
++
++#define CPU_AND(destset, srcset1, srcset2)                                     \
++  __CPU_OP_S(sizeof(cpu_set_t), destset, srcset1, srcset2, &)
++#define CPU_OR(destset, srcset1, srcset2)                                      \
++  __CPU_OP_S(sizeof(cpu_set_t), destset, srcset1, srcset2, |)
++#define CPU_XOR(destset, srcset1, srcset2)                                     \
++  __CPU_OP_S(sizeof(cpu_set_t), destset, srcset1, srcset2, ^)
++#define CPU_AND_S(setsize, destset, srcset1, srcset2)                          \
++  __CPU_OP_S(setsize, destset, srcset1, srcset2, &)
++#define CPU_OR_S(setsize, destset, srcset1, srcset2)                           \
++  __CPU_OP_S(setsize, destset, srcset1, srcset2, |)
++#define CPU_XOR_S(setsize, destset, srcset1, srcset2)                          \
++  __CPU_OP_S(setsize, destset, srcset1, srcset2, ^)
++
++#define CPU_ALLOC_SIZE(count) __CPU_ALLOC_SIZE(count)
++
++/*@
++  //missing: assigns 'process cpu affinity'
++  requires valid_mask:
++    \valid_read(mask->__bits +
++                (0 .. (cpusetsize + sizeof(__cpu_mask) - 1) / sizeof(__cpu_mask) - 1));
++  requires initialization:mask:
++    \initialized(mask->__bits +
++                 (0 .. (cpusetsize + sizeof(__cpu_mask) - 1) / sizeof(__cpu_mask) - 1));
++  assigns \result, errno
++    \from indirect:pid, indirect:cpusetsize,
++          indirect:mask->__bits[0 .. (cpusetsize + sizeof(__cpu_mask) - 1) / sizeof(__cpu_mask) - 1];
++  ensures result_ok_or_error: \result == 0 || \result == -1;
++*/
++extern int sched_setaffinity(pid_t pid, size_t cpusetsize,
++                             const cpu_set_t *mask);
++
++/*@
++  //missing: \from 'process cpu affinity'
++  requires valid_mask:
++    \valid(mask->__bits + (0 .. cpusetsize / sizeof(__cpu_mask) - 1));
++  assigns mask->__bits[0 .. cpusetsize / sizeof(__cpu_mask) - 1]
++    \from indirect:pid, indirect:cpusetsize;
++  assigns \result, errno \from indirect:pid, indirect:cpusetsize;
++  ensures result_ok_or_error: \result == 0 || \result == -1;
++  ensures initialization:mask:
++    \result == 0 ==>
++      \initialized(mask->__bits + (0 .. cpusetsize / sizeof(__cpu_mask) - 1));
++*/
++extern int sched_getaffinity(pid_t pid, size_t cpusetsize, cpu_set_t *mask);
++
+ __END_DECLS
+ __POP_FC_STDLIB
+ #endif
+diff --git a/share/libc/signal.h b/share/libc/signal.h
+index 5f89ba8..4254bf8 100644
+--- a/share/libc/signal.h
++++ b/share/libc/signal.h
+@@ -244,13 +244,13 @@ __FC_EXTERN struct sigaction __fc_sigaction[SIGRTMAX+1];
+   requires valid_oldact_or_null: oldact == \null || \valid(oldact);
+   requires valid_read_act_or_null: act == \null || \valid_read(act);
+   requires separation:separated_acts: \separated(act, oldact);
+-  assigns *oldact \from &__fc_sigaction;
++  assigns *oldact \from __fc_sigaction[signum], indirect:signum;
+   assigns __fc_sigaction[signum] \from *act;
+   assigns \result \from indirect:signum, indirect:act, indirect:*act,
+                         indirect:oldact, indirect:*oldact;
+   ensures act_changed: act == \null || \subset(__fc_sigaction[signum], *act);
+   ensures oldact_assigned: oldact == \null ||
+-                           \subset({*oldact}, __fc_sigaction[signum]);
++                           \subset({*oldact}, \old(__fc_sigaction[signum]));
+   ensures result_ok_or_error: \result == 0 || \result == -1;
+  */
+ extern int sigaction(int signum, const struct sigaction *restrict act,
+diff --git a/share/libc/stdio.h b/share/libc/stdio.h
+index c8429d6..90aef1c 100644
+--- a/share/libc/stdio.h
++++ b/share/libc/stdio.h
+@@ -49,13 +49,13 @@ __PUSH_FC_STDLIB
+ 
+ __BEGIN_DECLS
+ 
+-__FC_EXTERN_FOR_MACRO(stderr) FILE * __fc_stderr;
++/* __fc_stderr, __fc_stdin and __fc_stdout are declared in __fc_define_file.h
++   so that <wchar.h> can use them without exposing these ISO C macros. */
++
+ #define stderr (__fc_stderr)
+ 
+-__FC_EXTERN_FOR_MACRO(stdin) FILE * __fc_stdin;
+ #define stdin (__fc_stdin)
+ 
+-__FC_EXTERN_FOR_MACRO(stdout) FILE * __fc_stdout;
+ #define stdout (__fc_stdout)
+ 
+ /*
+@@ -186,9 +186,12 @@ extern FILE *fopen(const char * restrict filename,
+ 
+ /*@
+   requires valid_mode: valid_read_string(mode);
+-  assigns \result, __fc_fopen[fd] \from indirect:fd,
+-                                        indirect:mode[0..strlen(mode)],
+-                                        indirect:__fc_fopen[fd], &__fc_fopen;
++  assigns \result \from indirect:fd,
++                        indirect:mode[0..strlen(mode)],
++                        indirect:__fc_fopen[fd], &__fc_fopen;
++  assigns __fc_fopen[fd] \from indirect:fd,
++                               indirect:mode[0..strlen(mode)],
++                               indirect:__fc_fopen[fd];
+   ensures result_null_or_valid_fd:
+     \result == \null || (\subset(\result,&__fc_fopen[0 .. __FC_FOPEN_MAX-1])) ;
+  */
+@@ -198,14 +201,11 @@ extern FILE *fdopen(int fd, const char *mode);
+   requires valid_filename: valid_read_string(filename);
+   requires valid_mode: valid_read_string(mode);
+   requires valid_stream: \valid(stream);
+-  assigns \result \from indirect:filename[..], indirect:mode[..], &__fc_fopen,
+-                        indirect:stream;
+-  assigns *stream \from indirect:filename[..], indirect:mode[..], &__fc_fopen,
+-                        indirect:stream;
+-  ensures result_null_or_valid_fd:
+-    \result==\null || \result \in &__fc_fopen[0 .. __FC_FOPEN_MAX-1];
+-  ensures stream_opened:
+-    *stream \in __fc_fopen[0 .. __FC_FOPEN_MAX-1];
++  assigns \result \from indirect:filename[..], indirect:mode[..], stream;
++  assigns *stream \from indirect:filename[..], indirect:mode[..],
++                        indirect:*stream, indirect:stream;
++  ensures result_null_or_stream:
++    \result == \null || \result == stream;
+ */
+ extern FILE *freopen(const char * restrict filename,
+               const char * restrict mode,
+@@ -225,9 +225,9 @@ extern int setvbuf(FILE * restrict stream,
+   // for some functions, e.g. snprintf().
+   axiomatic format_length {
+     //TODO: this logic function will be extended to handle variadic formats
+-    logic integer format_length{L}(char *format);
+-  }
+-*/
++    logic integer format_length{L}(char *format)
++      reads format[0..strlen(format)];
++  } */
+ 
+ // Direct specifications for variadic functions are unsupported;
+ // use the Variadic module instead.
+@@ -609,20 +609,19 @@ extern int fputs_unlocked(const char *s, FILE *stream);
+ 
+ extern int dprintf(int fd, const char *restrict format, ...);
+ 
++/*@ ghost __FC_EXTERN int __fc_pipe_status; */
+ /*@ axiomatic pipe_streams {
+-  predicate is_open_pipe{L}(FILE *stream); // is stream an open pipe?
+-  // Logic label L is not used, but must be present because the
+-  // predicate depends on the memory state
+-  }
+-*/
++  predicate is_open_pipe{L}(FILE *stream) reads __fc_pipe_status;
++} */
+ 
+ /*@
+   requires valid_command: valid_read_string(command);
+   requires valid_mode: valid_read_string(mode);
+-  assigns \result \from indirect:*command, indirect:*mode,
+-    &__fc_fopen;
++  assigns \result \from indirect:*command, indirect:*mode, &__fc_fopen;
+   assigns __fc_fopen[0..] \from indirect:*command, indirect:*mode,
+     __fc_fopen[0..];
++  assigns __fc_pipe_status \from indirect:*command, indirect:*mode,
++    __fc_pipe_status;
+   ensures result_error_or_valid_open_pipe:
+     \result == \null ||
+     (\subset(\result,&__fc_fopen[0 .. __FC_FOPEN_MAX-1]) &&
+@@ -634,6 +633,7 @@ extern FILE *popen(const char *command, const char *mode);
+   requires valid_stream: \valid(stream);
+   requires open_pipe: is_open_pipe(stream);
+   assigns \result \from indirect:*stream;
++  assigns __fc_pipe_status \from indirect:*stream, __fc_pipe_status;
+   ensures closed_stream: !is_open_pipe(stream);
+ */
+ extern int pclose(FILE *stream);
+diff --git a/share/libc/stdlib.h b/share/libc/stdlib.h
+index bc03d1a..fb00193 100644
+--- a/share/libc/stdlib.h
++++ b/share/libc/stdlib.h
+@@ -1196,57 +1196,74 @@ extern int mkostemps(char *templat, int suffixlen, int flags);
+     file_name == \null || valid_read_string(file_name);
+   requires resolved_name_null_or_allocated:
+     resolved_name == \null || \valid(resolved_name+(0 .. PATH_MAX-1));
+-  assigns __fc_heap_status \from indirect:resolved_name, __fc_heap_status;
+-  assigns \result[0 .. PATH_MAX-1], resolved_name[0 .. PATH_MAX-1] \from
+-    indirect:__fc_heap_status,
+-    indirect:resolved_name,
++  assigns __fc_heap_status \from
++    indirect:resolved_name, indirect:file_name,
++    indirect:file_name[0 .. strlen(file_name)], __fc_heap_status;
++  assigns \result \from
++    indirect:__fc_heap_status, resolved_name, indirect:file_name,
+     indirect:file_name[0 .. strlen(file_name)];
++  assigns resolved_name[0 .. PATH_MAX-1] \from
++    indirect:resolved_name, indirect:file_name[0 .. strlen(file_name)];
+   assigns errno \from
+-    indirect:file_name,
+-    indirect:file_name[0 .. strlen(file_name)],
+-    indirect:resolved_name,
+-    indirect:__fc_heap_status;
++    indirect:file_name, indirect:file_name[0 .. strlen(file_name)],
++    indirect:resolved_name, indirect:__fc_heap_status;
+   behavior null_file_name:
+     assumes null_file_name: file_name == \null;
++    allocates \nothing;
+     assigns \result, errno \from indirect:file_name;
+     ensures null_result: \result == \null;
+     ensures errno_set: errno == EINVAL;
+   behavior allocate_resolved_name:
+-    assumes valid_file_name: valid_read_string(file_name);
++    assumes nonnull_file_name: file_name != \null;
+     assumes resolved_name_null: resolved_name == \null;
+     assumes can_allocate: is_allocable(PATH_MAX);
+-    assigns __fc_heap_status \from __fc_heap_status;
+-    assigns \result \from indirect:__fc_heap_status;
+-    ensures allocation: \fresh(\result,PATH_MAX);
++    assigns __fc_heap_status \from
++      __fc_heap_status, indirect:file_name[0 .. strlen(file_name)];
++    assigns \result \from
++      indirect:__fc_heap_status, indirect:file_name[0 .. strlen(file_name)];
++    assigns errno \from
++      indirect:file_name[0 .. strlen(file_name)], indirect:__fc_heap_status;
++    // missing: assigns \result, errno \from indirect:'filesystem';
++    ensures allocation: \result != \null ==> \fresh(\result,PATH_MAX);
++    ensures valid_string_result:
++      \result != \null ==>
++      (valid_string(\result) && strlen(\result) < PATH_MAX);
++    ensures errno_set:
++      \result == \null ==>
++      errno \in {EACCES, EIO, ELOOP, ENAMETOOLONG, ENOENT, ENOTDIR};
+   behavior not_enough_memory:
+-    assumes valid_file_name: valid_read_string(file_name);
++    assumes nonnull_file_name: file_name != \null;
+     assumes resolved_name_null: resolved_name == \null;
+     assumes cannot_allocate: !is_allocable(PATH_MAX);
+     allocates \nothing;
+     assigns \result \from \nothing;
++    assigns errno \from
++      indirect:file_name[0 .. strlen(file_name)], indirect:__fc_heap_status;
++    // missing: assigns errno \from indirect:'filesystem';
+     ensures null_result: \result == \null;
+-    ensures errno_set: errno == ENOMEM;
++    ensures errno_set:
++      errno \in {ENOMEM, EACCES, EIO, ELOOP, ENAMETOOLONG, ENOENT, ENOTDIR};
+   behavior resolved_name_buffer:
+-    assumes valid_file_name: valid_read_string(file_name);
+-    assumes allocated_resolved_name_or_fail:
+-      \valid(resolved_name+(0 .. PATH_MAX-1));
++    assumes nonnull_file_name: file_name != \null;
++    assumes nonnull_resolved_name: resolved_name != \null;
+     allocates \nothing;
+-    assigns \result \from resolved_name;
++    assigns \result \from
++      resolved_name, indirect:file_name[0 .. strlen(file_name)];
+     assigns resolved_name[0 .. PATH_MAX-1]
+       \from indirect:file_name[0 .. strlen(file_name)];
+-    ensures valid_string_resolved_name: valid_string(resolved_name)
+-                                        && strlen(resolved_name) < PATH_MAX;
+-    // missing: assigns \result,
+-    //                  resolved_name[0 .. PATH_MAX-1] \from 'filesystem';
+-    ensures resolved_result: \result == resolved_name;
+-  behavior filesystem_error:
+-    assumes valid_file_name: valid_read_string(file_name);
+-    allocates \nothing;
+-    assigns \result, errno
+-      \from indirect:file_name[0 .. strlen(file_name)]; // missing: indirect:'filesystem';
+-    ensures null_result: \result == \null;
++    assigns errno \from indirect:file_name[0 .. strlen(file_name)];
++    // missing: assigns \result, resolved_name[0 .. PATH_MAX-1], errno
++    //                  \from indirect:'filesystem';
++    ensures resolved_or_null:
++      \result == resolved_name || \result == \null;
++    ensures valid_string_resolved_name:
++      \result == resolved_name ==>
++      (valid_string(resolved_name) && strlen(resolved_name) < PATH_MAX);
+     ensures errno_set:
++      \result == \null ==>
+       errno \in {EACCES, EIO, ELOOP, ENAMETOOLONG, ENOENT, ENOTDIR};
++  complete behaviors;
++  disjoint behaviors;
+ */
+ extern char *realpath(const char *restrict file_name,
+                       char *restrict resolved_name);
+diff --git a/share/libc/string.h b/share/libc/string.h
+index 59e124f..dbd7229 100644
+--- a/share/libc/string.h
++++ b/share/libc/string.h
+@@ -551,10 +551,12 @@ extern char *strncat(char *restrict dest, const char *restrict src, size_t n);
+   @ requires room_nstring: \valid(dest+(0..n-1));
+   @ requires separation:
+   @   \separated(dest+(0..\min(n-1, strlen(dest)+strlen(src))),
+-  @              src+(0..strnlen(src, n-1)));
+-  @ assigns dest[strlen(dest)..n] \from indirect:n, src[0..strlen(src)];
+-  @ assigns \result \from indirect:src, indirect:src[0..n-1], indirect:n;
+-  @ ensures bounded_result: \result == strlen(dest) + strlen(src);
++  @              src+(0..strlen(src)));
++  @ assigns dest[strlen(dest)..\min(n-1, strlen(dest)+strlen(src))]
++  @   \from indirect:n, src[0..strlen(src)];
++  @ assigns \result \from indirect:dest[0..], indirect:src[0..], indirect:n;
++  @ ensures bounded_result:
++  @   \result == \old(\min(strlen(dest), n) + strlen(src));
+   @*/
+ extern size_t strlcat(char *restrict dest, const char *restrict src, size_t n);
+ 
+diff --git a/share/libc/sys/epoll.h b/share/libc/sys/epoll.h
+new file mode 100644
+index 0000000..faea968
+--- /dev/null
++++ b/share/libc/sys/epoll.h
+@@ -0,0 +1,147 @@
++/**************************************************************************/
++/*                                                                        */
++/*  SPDX-License-Identifier LGPL-2.1                                      */
++/*  Copyright (C)                                                         */
++/*  CEA (Commissariat à l'énergie atomique et aux énergies alternatives)  */
++/*                                                                        */
++/**************************************************************************/
++
++// Non-POSIX; Linux-specific
++
++#ifndef __FC_SYS_EPOLL_H
++#define __FC_SYS_EPOLL_H
++#include "../features.h"
++#include <stdint.h>
++__PUSH_FC_STDLIB
++__BEGIN_DECLS
++
++#include "../__fc_define_max_open_files.h"
++#include "../__fc_define_sigset_t.h"
++#include <errno.h>
++
++extern volatile int Frama_C_entropy_source;
++
++// The values used below are based on Linux.
++#define EPOLLIN 0x001
++#define EPOLLPRI 0x002
++#define EPOLLOUT 0x004
++#define EPOLLERR 0x008
++#define EPOLLHUP 0x010
++#define EPOLLRDNORM 0x040
++#define EPOLLRDBAND 0x080
++#define EPOLLWRNORM 0x100
++#define EPOLLWRBAND 0x200
++#define EPOLLMSG 0x400
++#define EPOLLRDHUP 0x2000
++#define EPOLLEXCLUSIVE (1u << 28)
++#define EPOLLWAKEUP (1u << 29)
++#define EPOLLONESHOT (1u << 30)
++#define EPOLLET (1u << 31)
++
++// Same value as O_CLOEXEC
++#define EPOLL_CLOEXEC 0x80000
++
++#define EPOLL_CTL_ADD 1
++#define EPOLL_CTL_DEL 2
++#define EPOLL_CTL_MOD 3
++
++typedef union epoll_data {
++  void *ptr;
++  int fd;
++  uint32_t u32;
++  uint64_t u64;
++} epoll_data_t;
++
++// On x86_64, Linux packs this structure (12 bytes instead of 16).
++struct epoll_event {
++  uint32_t events;
++  epoll_data_t data;
++}
++#ifdef __x86_64__
++  __attribute__((__packed__))
++#endif
++  ;
++
++/*@
++  requires valid_size: size > 0;
++  assigns \result, errno \from indirect:size;
++  ensures valid_fd_or_error: \result == -1 || 0 <= \result < __FC_MAX_OPEN_FILES;
++*/
++extern int epoll_create(int size);
++
++/*@
++  assigns \result, errno \from indirect:flags;
++  ensures valid_fd_or_error: \result == -1 || 0 <= \result < __FC_MAX_OPEN_FILES;
++*/
++extern int epoll_create1(int flags);
++
++/*@
++  requires valid_epfd: 0 <= epfd < __FC_MAX_OPEN_FILES;
++  requires valid_fd: 0 <= fd < __FC_MAX_OPEN_FILES;
++  requires valid_op:
++    op == EPOLL_CTL_ADD || op == EPOLL_CTL_DEL || op == EPOLL_CTL_MOD;
++  requires valid_event: op == EPOLL_CTL_DEL || \valid_read(event);
++  //missing: assigns 'interest list of epfd' \from fd, op, event->events, event->data;
++  assigns \result, errno \from indirect:epfd, indirect:op, indirect:fd,
++                               indirect:event, indirect:event->events,
++                               indirect:Frama_C_entropy_source;
++  ensures result_ok_or_error: \result == 0 || \result == -1;
++*/
++extern int epoll_ctl(int epfd, int op, int fd, struct epoll_event *event);
++
++/*@
++  requires valid_epfd: 0 <= epfd < __FC_MAX_OPEN_FILES;
++  requires valid_maxevents: maxevents > 0;
++  requires valid_events: \valid(events + (0 .. maxevents - 1));
++  assigns \result, errno \from indirect:epfd, indirect:maxevents,
++                               indirect:timeout,
++                               indirect:Frama_C_entropy_source;
++  assigns events[0 .. maxevents - 1]
++    \from indirect:epfd, indirect:maxevents, indirect:timeout,
++          indirect:Frama_C_entropy_source;
++  behavior full:
++    assumes nondet_full: Frama_C_entropy_source != 0;
++    ensures result_full: \result == maxevents;
++    ensures initialization:events: \initialized(events + (0 .. maxevents - 1));
++  behavior partial_timeout_or_error:
++    assumes nondet_partial: Frama_C_entropy_source == 0;
++    ensures error_timeout_or_bounded: -1 <= \result < maxevents;
++    ensures initialization:events: \initialized(events + (0 .. \result - 1));
++    //note: for \result <= 0, the above range is empty, as intended
++  disjoint behaviors;
++  complete behaviors;
++*/
++extern int epoll_wait(int epfd, struct epoll_event *events,
++                      int maxevents, int timeout);
++
++/*@
++  requires valid_epfd: 0 <= epfd < __FC_MAX_OPEN_FILES;
++  requires valid_maxevents: maxevents > 0;
++  requires valid_events: \valid(events + (0 .. maxevents - 1));
++  requires valid_sigmask_or_null: sigmask == \null || \valid_read(sigmask);
++  requires initialization:sigmask: sigmask == \null || \initialized(sigmask);
++  assigns \result, errno \from indirect:epfd, indirect:maxevents,
++                               indirect:timeout, indirect:sigmask,
++                               indirect:*sigmask,
++                               indirect:Frama_C_entropy_source;
++  assigns events[0 .. maxevents - 1]
++    \from indirect:epfd, indirect:maxevents, indirect:timeout,
++          indirect:sigmask, indirect:*sigmask,
++          indirect:Frama_C_entropy_source;
++  behavior full:
++    assumes nondet_full: Frama_C_entropy_source != 0;
++    ensures result_full: \result == maxevents;
++    ensures initialization:events: \initialized(events + (0 .. maxevents - 1));
++  behavior partial_timeout_or_error:
++    assumes nondet_partial: Frama_C_entropy_source == 0;
++    ensures error_timeout_or_bounded: -1 <= \result < maxevents;
++    ensures initialization:events: \initialized(events + (0 .. \result - 1));
++  disjoint behaviors;
++  complete behaviors;
++*/
++extern int epoll_pwait(int epfd, struct epoll_event *events,
++                       int maxevents, int timeout, const sigset_t *sigmask);
++
++__END_DECLS
++__POP_FC_STDLIB
++#endif
+diff --git a/share/libc/sys/inotify.h b/share/libc/sys/inotify.h
+new file mode 100644
+index 0000000..8604c34
+--- /dev/null
++++ b/share/libc/sys/inotify.h
+@@ -0,0 +1,96 @@
++/**************************************************************************/
++/*                                                                        */
++/*  SPDX-License-Identifier LGPL-2.1                                      */
++/*  Copyright (C)                                                         */
++/*  CEA (Commissariat à l'énergie atomique et aux énergies alternatives)  */
++/*                                                                        */
++/**************************************************************************/
++
++// Non-POSIX; Linux-specific
++
++#ifndef __FC_SYS_INOTIFY_H
++#define __FC_SYS_INOTIFY_H
++#include "../features.h"
++#include <stdint.h>
++__PUSH_FC_STDLIB
++__BEGIN_DECLS
++
++#include "../__fc_define_max_open_files.h"
++#include "../__fc_string_axiomatic.h"
++#include <errno.h>
++
++struct inotify_event {
++  int wd;
++  uint32_t mask;
++  uint32_t cookie;
++  uint32_t len; // size of name, including the terminating null bytes
++  char name[];
++};
++
++// The values used below are based on Linux.
++#define IN_ACCESS 0x00000001
++#define IN_MODIFY 0x00000002
++#define IN_ATTRIB 0x00000004
++#define IN_CLOSE_WRITE 0x00000008
++#define IN_CLOSE_NOWRITE 0x00000010
++#define IN_CLOSE (IN_CLOSE_WRITE | IN_CLOSE_NOWRITE)
++#define IN_OPEN 0x00000020
++#define IN_MOVED_FROM 0x00000040
++#define IN_MOVED_TO 0x00000080
++#define IN_MOVE (IN_MOVED_FROM | IN_MOVED_TO)
++#define IN_CREATE 0x00000100
++#define IN_DELETE 0x00000200
++#define IN_DELETE_SELF 0x00000400
++#define IN_MOVE_SELF 0x00000800
++#define IN_UNMOUNT 0x00002000
++#define IN_Q_OVERFLOW 0x00004000
++#define IN_IGNORED 0x00008000
++#define IN_ONLYDIR 0x01000000
++#define IN_DONT_FOLLOW 0x02000000
++#define IN_EXCL_UNLINK 0x04000000
++#define IN_MASK_CREATE 0x10000000
++#define IN_MASK_ADD 0x20000000
++#define IN_ISDIR 0x40000000
++#define IN_ONESHOT 0x80000000
++#define IN_ALL_EVENTS                                                    \
++  (IN_ACCESS | IN_MODIFY | IN_ATTRIB | IN_CLOSE_WRITE | IN_CLOSE_NOWRITE \
++   | IN_OPEN | IN_MOVED_FROM | IN_MOVED_TO | IN_CREATE | IN_DELETE       \
++   | IN_DELETE_SELF | IN_MOVE_SELF)
++
++// Flags for inotify_init1; same values as O_CLOEXEC and O_NONBLOCK
++#define IN_CLOEXEC 0x80000
++#define IN_NONBLOCK 0x800
++
++/*@
++  assigns \result, errno \from \nothing;
++  ensures valid_fd_or_error: \result == -1 || 0 <= \result < __FC_MAX_OPEN_FILES;
++*/
++extern int inotify_init(void);
++
++/*@
++  assigns \result, errno \from indirect:flags;
++  ensures valid_fd_or_error: \result == -1 || 0 <= \result < __FC_MAX_OPEN_FILES;
++*/
++extern int inotify_init1(int flags);
++
++/*@
++  requires valid_fd: 0 <= fd < __FC_MAX_OPEN_FILES;
++  requires valid_pathname: valid_read_string(pathname);
++  //missing: assigns 'watch list of fd' \from pathname[0 ..], mask;
++  assigns \result, errno \from indirect:fd, indirect:pathname[0 ..],
++                               indirect:mask;
++  ensures watch_descriptor_or_error: \result == -1 || \result >= 0;
++*/
++extern int inotify_add_watch(int fd, const char *pathname, uint32_t mask);
++
++/*@
++  requires valid_fd: 0 <= fd < __FC_MAX_OPEN_FILES;
++  //missing: assigns 'watch list of fd' \from wd;
++  assigns \result, errno \from indirect:fd, indirect:wd;
++  ensures result_ok_or_error: \result == 0 || \result == -1;
++*/
++extern int inotify_rm_watch(int fd, int wd);
++
++__END_DECLS
++__POP_FC_STDLIB
++#endif
+diff --git a/share/libc/sys/ioctl.h b/share/libc/sys/ioctl.h
+index 5b72f77..7187883 100644
+--- a/share/libc/sys/ioctl.h
++++ b/share/libc/sys/ioctl.h
+@@ -196,6 +196,20 @@ struct winsize
+ 
+ #define TIOCSER_TEMT 0x01
+ 
++// Modem lines, read and written by TIOCMGET, TIOCMBIS, TIOCMBIC and TIOCMSET
++// (definitions from ioctl-types.h)
++#define TIOCM_LE 0x001
++#define TIOCM_DTR 0x002
++#define TIOCM_RTS 0x004
++#define TIOCM_ST 0x008
++#define TIOCM_SR 0x010
++#define TIOCM_CTS 0x020
++#define TIOCM_CAR 0x040
++#define TIOCM_RNG 0x080
++#define TIOCM_DSR 0x100
++#define TIOCM_CD TIOCM_CAR
++#define TIOCM_RI TIOCM_RNG
++
+ __END_DECLS
+ __POP_FC_STDLIB
+ 
+diff --git a/share/libc/sys/socket.h b/share/libc/sys/socket.h
+index 45fc152..6f78fb9 100644
+--- a/share/libc/sys/socket.h
++++ b/share/libc/sys/socket.h
+@@ -13,6 +13,8 @@ __PUSH_FC_STDLIB
+ __BEGIN_DECLS
+ 
+ #include <errno.h>
++// Non-POSIX: as in glibc, <sys/socket.h> includes <sys/types.h>
++#include <sys/types.h>
+ 
+ // Note: most constants used here are based on Linux, independently of the
+ // chosen machdep. If using other OSs (e.g. MacOS), consider redefining them.
+diff --git a/share/libc/sys/types.h b/share/libc/sys/types.h
+index c4e3609..a1270bc 100644
+--- a/share/libc/sys/types.h
++++ b/share/libc/sys/types.h
+@@ -48,6 +48,10 @@ typedef unsigned char u_char;
+ typedef char *caddr_t;
+ #endif
+ 
++// Non-POSIX: in its default mode, glibc makes fd_set and select() visible
++// from <sys/types.h>
++#include <sys/select.h>
++
+ __END_DECLS
+ __POP_FC_STDLIB
+ #endif
+diff --git a/share/libc/utmp.h b/share/libc/utmp.h
+index b4a8b88..d3efbf6 100644
+--- a/share/libc/utmp.h
++++ b/share/libc/utmp.h
+@@ -121,14 +121,16 @@ extern struct utmp *pututline (const struct utmp *utmp_ptr);
+ /*@
+   assigns \result \from indirect:__fc_utmp;
+   assigns *ubuf \from __fc_utmp;
+-  assigns *ubufp \from &__fc_utmp;
++  assigns *ubufp \from ubuf;
++  ensures result_null_or_ubuf: *ubufp == \null || *ubufp == ubuf;
+ */
+ extern int getutent_r (struct utmp *ubuf, struct utmp **ubufp);
+ 
+ /*@
+   assigns \result \from indirect:*ut, indirect:__fc_utmp;
+   assigns *ubuf \from indirect:*ut, __fc_utmp;
+-  assigns *ubufp \from indirect:*ut, &__fc_utmp;
++  assigns *ubufp \from ubuf, indirect:*ut;
++  ensures result_null_or_ubuf: *ubufp == \null || *ubufp == ubuf;
+ */
+ extern int getutid_r (const struct utmp *ut, struct utmp *ubuf,
+                       struct utmp **ubufp);
+@@ -136,7 +138,8 @@ extern int getutid_r (const struct utmp *ut, struct utmp *ubuf,
+ /*@
+   assigns \result \from indirect:*ut, indirect:__fc_utmp;
+   assigns *ubuf \from indirect:*ut, __fc_utmp;
+-  assigns *ubufp \from indirect:*ut, &__fc_utmp;
++  assigns *ubufp \from ubuf, indirect:*ut;
++  ensures result_null_or_ubuf: *ubufp == \null || *ubufp == ubuf;
+ */
+ extern int getutline_r (const struct utmp *ut,
+                         struct utmp *ubuf, struct utmp **ubufp);
+diff --git a/share/libc/wchar.h b/share/libc/wchar.h
+index 2e6f7d5..c46a0b6 100644
+--- a/share/libc/wchar.h
++++ b/share/libc/wchar.h
+@@ -243,7 +243,7 @@ extern wchar_t *fgetws(wchar_t * restrict ws, int n, FILE * restrict stream);
+   // for some functions, e.g. swprintf().
+   axiomatic wformat_length {
+     //TODO: this logic function will be extended to handle variadic formats
+-    logic integer wformat_length{L}(wchar_t *format);
++    logic integer wformat_length{L}(wchar_t *format) reads format[0..];
+   }
+ */
+ 

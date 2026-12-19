@@ -4,7 +4,8 @@ From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From KernelStdlibAuxVerified Require
   KsaBase KsaVariadic KsaAnalysisCore KsaAnalysis KsaPrintingCore KsaPrinting
-  KsaLibcCore KsaLibcMath KsaLibcPosix NegativeWitnesses KsaApi KsaCompCertBridge.
+  KsaLibcCore KsaLibcMath KsaLibcPosix KsaLibcSoundnessV18
+  NegativeWitnesses KsaApi KsaCompCertBridge.
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level Theorem of KernelStdlibAux_core (412 theorems).
@@ -313,6 +314,25 @@ Print Assumptions KsaLibcPosix.setrlimit_upstream_unsound_const_rlp_assigns.
 Print Assumptions KsaLibcPosix.setrlimit_verified_frame_sound.
 Print Assumptions KsaLibcPosix.ksa_libc_posix_all_clusters_refute_upstream.
 
+(* KsaLibcSoundnessV18 (17 theorems) *)
+Print Assumptions KsaLibcSoundnessV18.refute_buggy_libc_44_strlcat.
+Print Assumptions KsaLibcSoundnessV18.fixed_libc_44_strlcat_satisfies_spec.
+Print Assumptions KsaLibcSoundnessV18.refute_buggy_libc_72_pclose.
+Print Assumptions KsaLibcSoundnessV18.fixed_libc_72_pclose_satisfies_spec.
+Print Assumptions KsaLibcSoundnessV18.refute_buggy_libc_93_realpath.
+Print Assumptions KsaLibcSoundnessV18.fixed_libc_93_realpath_satisfies_spec.
+Print Assumptions KsaLibcSoundnessV18.realpath_disjoint_ok_verified_all.
+Print Assumptions KsaLibcSoundnessV18.realpath_disjoint_ok_upstream_overlap.
+Print Assumptions KsaLibcSoundnessV18.refute_buggy_libc_96_freopen.
+Print Assumptions KsaLibcSoundnessV18.fixed_libc_96_freopen_satisfies_spec.
+Print Assumptions KsaLibcSoundnessV18.refute_buggy_libc_97_iconv.
+Print Assumptions KsaLibcSoundnessV18.refute_buggy_libc_97_iconv_assigns.
+Print Assumptions KsaLibcSoundnessV18.fixed_libc_97_iconv_satisfies_spec.
+Print Assumptions KsaLibcSoundnessV18.refute_buggy_libc_101_format_length.
+Print Assumptions KsaLibcSoundnessV18.fixed_libc_101_format_length_satisfies_spec.
+Print Assumptions KsaLibcSoundnessV18.refute_buggy_libc_102_wformat_length.
+Print Assumptions KsaLibcSoundnessV18.fixed_libc_102_wformat_length_satisfies_spec.
+
 (* NegativeWitnesses (76 theorems) *)
 Print Assumptions NegativeWitnesses.refute_buggy_ksa_var_01_scanf_assigns.
 Print Assumptions NegativeWitnesses.fixed_ksa_var_01_scanf_assigns_satisfies_spec.
@@ -418,6 +438,7 @@ Print Assumptions KsaApi.api_libc_imaxdiv_spec.
 Print Assumptions KsaApi.api_math_frexp_and_fmod_spec.
 Print Assumptions KsaApi.api_fenv_and_atomic_spec.
 Print Assumptions KsaApi.api_posix_contracts_spec.
+Print Assumptions KsaApi.api_libc_v18_soundness_spec.
 
 (* KsaCompCertBridge (29 theorems) *)
 Print Assumptions KsaCompCertBridge.bridge_c_int_size_compcert_sizeof.
@@ -594,7 +615,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* KERNEL_STDLIB_AUX_CORE: 203 operations (116 verified + 87 _upstream). *)
+(* KERNEL_STDLIB_AUX_CORE: 217 operations (123 verified + 94 _upstream). *)
 Extraction "kernel_stdlib_aux_core_rocq.ml"
   KsaApi.api_zone_mem
   KsaApi.api_c_int_in_range
@@ -798,4 +819,18 @@ Extraction "kernel_stdlib_aux_core_rocq.ml"
   KsaApi.api_posix_pselect_const_pre
   KsaApi.api_posix_pselect_const_pre_upstream
   KsaApi.api_posix_setrlimit_assigns
-  KsaApi.api_posix_setrlimit_assigns_upstream.
+  KsaApi.api_posix_setrlimit_assigns_upstream
+  KsaApi.api_libc_strlcat_post
+  KsaApi.api_libc_strlcat_post_upstream
+  KsaApi.api_libc_pclose_assigns
+  KsaApi.api_libc_pclose_assigns_upstream
+  KsaApi.api_libc_realpath_disjoint_ok
+  KsaApi.api_libc_realpath_disjoint_ok_upstream
+  KsaApi.api_libc_freopen_post
+  KsaApi.api_libc_freopen_post_upstream
+  KsaApi.api_libc_iconv_assigns
+  KsaApi.api_libc_iconv_assigns_upstream
+  KsaApi.api_libc_format_length_reads
+  KsaApi.api_libc_format_length_reads_upstream
+  KsaApi.api_libc_wformat_length_reads
+  KsaApi.api_libc_wformat_length_reads_upstream.

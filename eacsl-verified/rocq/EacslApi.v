@@ -246,6 +246,28 @@ Definition api_emit_literal (bits : Z) : Z := bits_of_f64 (emit_literal (f64_of_
 Definition api_emit_literal_upstream (bits : Z) : Z := bits_of_f64 (emit_literal_upstream (f64_of_bits bits)).
 Definition api_c_feq (a b : Z) : bool := c_feq (f64_of_bits a) (f64_of_bits b).
 
+Definition api_parse_real_constant (bs : list Z) : Z * (Z * Z) :=
+  match parse_real_constant bs with
+  | RCOk q => (0, q_pair q)
+  | RCSuffixed => (1, (0, 1))
+  | RCInvalid => (2, (0, 1))
+  end.
+
+Definition api_parse_real_constant_upstream (bs : list Z) : option (list Z) :=
+  decimal_to_fractional_upstream bs.
+
+Definition api_q_to_f64 (num den : Z) : Z :=
+  bits_of_f64 (q_to_f64 (Qmake num (Z.to_pos den))).
+
+Definition api_q_to_f32 (num den : Z) : Z :=
+  bits_of_f32 (q_to_f32 (Qmake num (Z.to_pos den))).
+
+Definition api_q_to_f32_double_round_upstream (num den : Z) : Z :=
+  bits_of_f32 (q_to_f32_double_round_upstream (Qmake num (Z.to_pos den))).
+
+Definition api_q_cast_decision (is_float : bool) (prec : Z) : Z :=
+  q_cast_decision is_float prec.
+
 (** ------------------------------------------------------------------------- *)
 (** Sanity theorems on the encodings                                          *)
 (** ------------------------------------------------------------------------- *)
@@ -293,3 +315,11 @@ Proof. intros; apply rac_valid_correct. Qed.
 
 Theorem api_emit_literal_identity : forall bits, api_emit_literal bits = bits_of_f64 (f64_of_bits bits).
 Proof. reflexivity. Qed.
+
+Theorem api_parse_real_constant_0_1L_suffixed :
+  fst (api_parse_real_constant [48; 46; 49; 76]) = 1.
+Proof. vm_compute. reflexivity. Qed.
+
+Theorem api_q_cast_decision_f32_f64 :
+  api_q_cast_decision true 24 = 0 /\ api_q_cast_decision true 53 = 1.
+Proof. split; reflexivity. Qed.
