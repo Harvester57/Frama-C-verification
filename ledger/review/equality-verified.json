@@ -87,7 +87,7 @@
   {
    "evidence": [],
    "id": "C15",
-   "note": "Extract.v:501-548 extracts 36 roots (29 EqApi plus unop_tag, binop_tag, IntIntervals.insert_itv, IntIntervals.itv_of_list, MemoryZone.z_bottom, z_top, z_join) and ExtractDiff.v:163-313 extracts 145 roots (those 7 plus 138 EqApi); none is named after reduce_further, coop_eval, extract_expr, extract_lval, show_expr, logic_assign or overwrite.",
+   "note": "Extract.v:501-545 extracts 33 roots (29 EqApi plus unop_tag, binop_tag, MemoryZone.z_bottom, z_top) and ExtractDiff.v:163-313 extracts 145 roots (those 4 plus IntIntervals.insert_itv, IntIntervals.itv_of_list, MemoryZone.z_join and 138 EqApi); none is named after reduce_further, coop_eval, extract_expr, extract_lval, show_expr, logic_assign or overwrite.",
    "verdict": "upheld"
   },
   {
@@ -957,7 +957,7 @@
    "verdict": "upheld"
   }
  ],
- "digest_sha256": "f2a9293335fe7d30316909e92cb86294fff2446b90eaad9a6de5f7cf3bfaf439",
+ "digest_sha256": "0db91beffeb08a8e459150d47200613d61d4ea274789b46fe7143583cc2f0777",
  "findings": [
   {
    "claims": [
@@ -1242,7 +1242,7 @@
   }
  ],
  "group": "S2",
- "reviewer_note": "Second review of the digest, refreshed after Phase 4 S2 resolved F1 (dep_map_sound restricted to non-negative bases with dep_empty_sound, gamma_eq_domain_empty_total and gamma_eq_domain_top_total), added seven Frama-C-facing EqApi compositions, and split Extract.v (36 roots) from ExtractDiff.v (145 roots). F1 was removed from findings, leaving F2-F17.",
+ "reviewer_note": "Second review of the digest, refreshed after Phase 4 S2 resolved F1 (dep_map_sound restricted to non-negative bases with dep_empty_sound, gamma_eq_domain_empty_total and gamma_eq_domain_top_total), added seven Frama-C-facing EqApi compositions, and split Extract.v (now 33 roots after Track 2 dropped insert_itv/itv_of_list/z_join) from ExtractDiff.v (145 roots). F1 was removed from findings, leaving F2-F17.",
  "schema_version": 1,
  "stage": "equality-verified",
  "totals": {

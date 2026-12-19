@@ -44,7 +44,7 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 33 | **`Eacsl_core`** | [`../eacsl-verified/TCB_AUDIT.md`](../eacsl-verified/TCB_AUDIT.md) | 168 | 168 | 137 | 25 | 6 | 0 | same | 607 |
 | 34 | **`Cil_core`** | [`../cil-verified/TCB_AUDIT.md`](../cil-verified/TCB_AUDIT.md) | 121 | 121 | 86 | 32 | 3 | 0 | same | 607 |
 | 35 | **`Rte_core`** | [`../rte-verified/TCB_AUDIT.md`](../rte-verified/TCB_AUDIT.md) | 80 | 80 | 19 | 57 | 4 | 0 | same | 607 |
-| 36 | **`EvaGlue_core`** | [`../eva-glue-verified/TCB_AUDIT.md`](../eva-glue-verified/TCB_AUDIT.md) | 95 | 95 | 82 | 11 | 2 | 0 | differs in 2 files | 121 |
+| 36 | **`EvaGlue_core`** | [`../eva-glue-verified/TCB_AUDIT.md`](../eva-glue-verified/TCB_AUDIT.md) | 95 | 95 | 82 | 11 | 2 | 0 | same | 121 |
 | 37 | **`KernelSpec_core`** | [`../kernel-spec-verified/TCB_AUDIT.md`](../kernel-spec-verified/TCB_AUDIT.md) | 82 | 82 | 53 | 27 | 2 | 0 | same | 121 |
 | 38 | **`WpVc_core`** | [`../wp-vc-verified/TCB_AUDIT.md`](../wp-vc-verified/TCB_AUDIT.md) | 81 | 81 | 76 | 4 | 1 | 0 | same | 121 |
 | 39 | **`WpRegionWhy3_core`** | [`../wp-region-why3-verified/TCB_AUDIT.md`](../wp-region-why3-verified/TCB_AUDIT.md) | 153 | 153 | 148 | 5 | 0 | 0 | same | 121 |
@@ -54,13 +54,13 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 43 | **`FromPdgSlicing_core`** | [`../from-pdg-slicing-verified/TCB_AUDIT.md`](../from-pdg-slicing-verified/TCB_AUDIT.md) | 87 | 87 | 83 | 1 | 3 | 0 | same | 121 |
 | 44 | **`EacslExt_core`** | [`../eacsl-ext-verified/TCB_AUDIT.md`](../eacsl-ext-verified/TCB_AUDIT.md) | 130 | 130 | 123 | 5 | 2 | 0 | same | 607 |
 | 45 | **`Parser_core`** | [`../parser-verified/TCB_AUDIT.md`](../parser-verified/TCB_AUDIT.md) | 213 | 213 | 206 | 7 | 0 | 0 | same | 121 |
-| 46 | **`SpecializedPlugins_core`** | [`../specialized-plugins-verified/TCB_AUDIT.md`](../specialized-plugins-verified/TCB_AUDIT.md) | 212 | 212 | 203 | 4 | 5 | 0 | differs in 6 files | 121 |
+| 46 | **`SpecializedPlugins_core`** | [`../specialized-plugins-verified/TCB_AUDIT.md`](../specialized-plugins-verified/TCB_AUDIT.md) | 212 | 212 | 203 | 4 | 5 | 0 | same | 121 |
 | 47 | **`Hptmap_core`** | [`../hptmap-verified/TCB_AUDIT.md`](../hptmap-verified/TCB_AUDIT.md) | 133 | 133 | 133 | n/r | n/r | 0 | same | 121 |
 | 48 | **`KernelStdlibAux_core`** | [`../kernel-stdlib-aux-verified/TCB_AUDIT.md`](../kernel-stdlib-aux-verified/TCB_AUDIT.md) | 413 | 413 | 387 | 24 | 2 | 0 | same | 121 |
-| 49 | **`WpGap_core`** | [`../wp-gap-verified/TCB_AUDIT.md`](../wp-gap-verified/TCB_AUDIT.md) | 173 | 173 | 160 | 13 | 0 | 0 | differs in 1 file | 121 |
+| 49 | **`WpGap_core`** | [`../wp-gap-verified/TCB_AUDIT.md`](../wp-gap-verified/TCB_AUDIT.md) | 173 | 173 | 160 | 13 | 0 | 0 | same | 121 |
 | 50 | **`EvaGap_core`** | [`../eva-gap-verified/TCB_AUDIT.md`](../eva-gap-verified/TCB_AUDIT.md) | 295 | 295 | 291 | 4 | 0 | 0 | same | 121 |
 | 51 | **`GaugesTerm_core`** | [`../gauges-term-verified/TCB_AUDIT.md`](../gauges-term-verified/TCB_AUDIT.md) | 110 | 203 | 192 | 1 | 10 | 0 | same | 121 |
-| | **Sum** | | `9,303` | `9,497` | `7,984` | `1,310` | `203` | `0` | `3` reports differ | |
+| | **Sum** | | `9,303` | `9,497` | `7,984` | `1,310` | `203` | `0` | `0` reports differ | |
 
 How to read the relayed columns:
 
@@ -94,7 +94,7 @@ Shim files (computed). A stage links the files of this name found in its `rocq/`
 <!-- BEGIN GENERATED: self-reports (python tools/ledger/render_docs.py) -->
 ### Counts stated by the stage reports
 
-The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `46` of the `51` reports state an operation count, and those sum to `3,761` against `2,815` extraction roots. The `31` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
+The operation and statement counts printed in this repository are computed from the sources: the identifiers named in the `Extraction` command of `rocq/Extract.v`, and a keyword census of the `.v` files. Each stage's `rocq_report.json` also states counts of its own, written by its `verify.sh`. `46` of the `51` reports state an operation count, and those sum to `3,761` against `2,815` extraction roots. The `28` stages below state an operation or `Theorem` count other than the computed one, or state no operation count. The ledger does not say which of two differing counts is right: a report may count by another rule, or may describe an earlier state of the sources.
 
 | # | Core | Extraction roots (computed) | Report: `exported_operations_count` | `Theorem` statements (computed) | Report: `theorem_count` |
 | :-: | :--- | ---: | ---: | ---: | ---: |
@@ -124,10 +124,7 @@ The operation and statement counts printed in this repository are computed from 
 | 28 | **`ApronGlue_core`** | 43 | not stated | 78 | not stated |
 | 30 | **`Numerors_core`** | 51 | 50 | 89 | 89 |
 | 32 | **`WpQed_core`** | 27 | 148 | 353 | 353 |
-| 36 | **`EvaGlue_core`** | 54 | 54 | 93 | 95 |
-| 46 | **`SpecializedPlugins_core`** | 116 | 116 | 193 | 212 |
 | 47 | **`Hptmap_core`** | 32 | not stated | 133 | 133 |
-| 49 | **`WpGap_core`** | 48 | 48 | 172 | 173 |
 | 51 | **`GaugesTerm_core`** | 14 | 28 | 110 | 110 |
 <!-- END GENERATED: self-reports -->
 
@@ -191,16 +188,16 @@ Names that no extracted interface of this repository declares (a table that no l
 <!-- BEGIN GENERATED: liveness (python tools/ledger/render_docs.py) -->
 ### Use of the extracted code inside the verified fork
 
-What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) does with each stage operation was measured on one state of it (manifest content digest `2a9dd8cd4891`, image `sha256:4df42b12398b`, Frama-C `35.0~~dev (Bromine)`), in two ways. The records name commit `abe52aae3d` of the fork with `0` tracked files changed from it, or two different commits: the measured state is not the fork's published branch `verified-main`. `python3 tools/ledger/coverage_instrument.py digest --root TREE` prints the digest of another tree, to compare.
+What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) does with each stage operation was measured on one state of it (manifest content digest `53c6831a5257`, image `sha256:4df42b12398b`, Frama-C `35.0~~dev (Bromine)`), in two ways. That state is commit `fc5438d974` of the fork with no tracked file changed, which was the head of `origin/verified-main` in the checkout that was measured; both records name it.
 
-**Calls** ([`../ledger/live_coverage.json`](../ledger/live_coverage.json), taken `2026-12-18` by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every extracted module counted the calls that cross its interface while the fork's assessment and the upstream test suites ran. The `52` extracted interfaces declare `12,533` top-level functions in `14` directories. `813` of them, in a directory that the fork does not build with dune (`verified/fc_certc`) and that no run instrumented, are not counted. The `1,344` values declared in nested modules have no entry. Processes that wrote counts, by distinct command line:
+**Calls** ([`../ledger/live_coverage.json`](../ledger/live_coverage.json), taken `2026-12-18` by [`../tools/ledger/coverage_run.py`](../tools/ledger/coverage_run.py)). A generated wrapper around every extracted module counted the calls that cross its interface while the fork's assessment and the upstream test suites ran. The `52` extracted interfaces declare `12,661` top-level functions in `14` directories. `941` of them, in a directory that the fork does not build with dune (`verified/fc_certc`) and that no run instrumented, are not counted. The `1,344` values declared in nested modules have no entry. Processes that wrote counts, by distinct command line:
 
 | Suite | Analyses asking for no verified domain | Analyses asking for a verified domain | Analyses driven by an upstream test module | Processes loading other OCaml code (probes) | Other processes |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | The fork's assessment | 835 | 217 | 0 | 41 | 194 |
 | The upstream test suites | 2,865 | 0 | 492 | 0 | 47 |
 
-Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `11` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `19` sections of the assessment and on each of the `3,317` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `11,720` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `60` functions differed.
+Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `11` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `19` sections of the assessment and on each of the `3,317` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `11,720` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `57` functions differed.
 
 **Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-18` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,033`) were read for what `911` hand-written sources do with extracted functions: `1,227` applications of `1,022` functions, `0` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `243` of `955` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
 

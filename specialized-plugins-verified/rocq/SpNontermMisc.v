@@ -1056,7 +1056,7 @@ Proof.
   - contradiction.
 Qed.
 
-Corollary security_slicing_secret_disjoint_noninterference :
+Theorem security_slicing_secret_disjoint_noninterference :
   forall g node_sem sink secrets s1 s2 k,
     ipdg_wf g ->
     ipdg_sem_sound g node_sem ->

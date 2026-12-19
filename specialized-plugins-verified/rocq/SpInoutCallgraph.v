@@ -405,7 +405,7 @@ Proof.
     rewrite z_subset_spec in Hsub. apply Hsub. exact Hbin.
 Qed.
 
-Corollary inout_nonterm_subcall_upstream_unsound :
+Theorem inout_nonterm_subcall_upstream_unsound :
   let st := mkOpState [] [] [1] [] in
   z_mem 1 (op_state_all_over_in (inout_nonterm_subcall_upstream st [1])) = false /\
   z_mem 1 (op_state_all_over_in (inout_nonterm_subcall st [1])) = true.
@@ -463,7 +463,7 @@ Proof.
   destruct (z_mem v st1.(os_under_out)) eqn:Hmem; [specialize (Hdisj1 v Hmem); congruence | reflexivity].
 Qed.
 
-Corollary inout_add_out_upstream_unsound :
+Theorem inout_add_out_upstream_unsound :
   let st_bug := inout_add_read [7] (inout_add_out_upstream true [7] [] op_state_init) in
   let st_ok  := inout_add_read [7] (inout_add_out [7] [] true [7] [] op_state_init) in
   z_mem 7 st_bug.(os_over_in) = false /\ z_mem 7 st_ok.(os_over_in) = true.
@@ -529,7 +529,7 @@ Proof.
       [apply z_intersects_diff_sub, z_intersects_diff_self | apply z_intersects_diff_self].
 Qed.
 
-Corollary inout_compound_init_upstream_unsound :
+Theorem inout_compound_init_upstream_unsound :
   let fi := mkInitField [10] [99] true in
   let res_bug := inout_compound_init_upstream [] [11] false [10; 11] [fi] op_state_init in
   let res_ok := inout_compound_init [] [11] false [10; 11] [fi] op_state_init in
@@ -591,7 +591,7 @@ Proof.
     rewrite !z_mem_union, !orb_true_iff, IHs1, IHs2; reflexivity.
 Qed.
 
-Corollary inout_derefs_upstream_unsound :
+Theorem inout_derefs_upstream_unsound :
   let env := [(1, [42])] in
   z_mem 4 (inout_derefs_upstream (DSReadMem 0 4 4%nat)) = false /\
   z_mem 4 (inout_derefs env (DSReadMem 0 4 4%nat)) = true /\
@@ -1256,7 +1256,7 @@ Proof.
   - intros u v. unfold sg, cg_subgraph. simpl. rewrite filter_In, andb_true_iff. reflexivity.
 Qed.
 
-Corollary cg_subgraph_upstream_unsound :
+Theorem cg_subgraph_upstream_unsound :
   let g_leaf := mkDGraph [1; 2] [(1, 2)] in
   let g_dead := mkDGraph [1] [] in
   cg_subgraph_upstream g_leaf [2] = Some (mkDGraph [] []) /\
@@ -1292,7 +1292,7 @@ Proof.
     rewrite dg_step_mem. exists r. split; [rewrite z_mem_inter, Hr, Hn; reflexivity | exact He].
 Qed.
 
-Corollary cg_service_roots_upstream_unsound :
+Theorem cg_service_roots_upstream_unsound :
   let g := mkDGraph [1] [] in
   cg_service_roots_upstream g [2] = None /\ cg_service_roots g [2] = [].
 Proof. simpl. split; reflexivity. Qed.
@@ -1373,7 +1373,7 @@ Proof.
   change (cg_subgraph g [entry]) with pg. rewrite !Hnode_iff. reflexivity.
 Qed.
 
-Corollary cg_prune_uncalled_upstream_unsound :
+Theorem cg_prune_uncalled_upstream_unsound :
   let g_dead := mkDGraph [0; 1; 2; 3; 4] [(1, 2); (3, 4); (4, 3)] in
   z_mem 2 (dg_nodes (cg_prune_uncalled_upstream g_dead 0)) = true /\
   z_mem 3 (dg_nodes (cg_prune_uncalled_upstream g_dead 0)) = true /\
@@ -1438,7 +1438,7 @@ Proof.
   intro Hnd. unfold cg_nb_calls. rewrite dedup_edges_id_nodup; [reflexivity | exact Hnd].
 Qed.
 
-Corollary cg_nb_calls_upstream_unsound :
+Theorem cg_nb_calls_upstream_unsound :
   let g1 := mkDGraph [1; 2] [(1, 2)] in
   cg_nb_calls_upstream g1 = 0%nat /\ cg_nb_calls g1 = 1%nat.
 Proof. simpl. split; reflexivity. Qed.

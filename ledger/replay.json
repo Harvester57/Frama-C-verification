@@ -693,12 +693,12 @@
   },
   "eva-glue-verified": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
-   "inputs": "e0895b1ea02de8877c44d5968562ef8efc2eab6270e835069f2bce0bd5a9e0d0",
+   "inputs": "e0b888ff621f9d99c521a77fa734f05f4510ce4fbc6d779f44d34e3355fa0d9c",
    "script": "eva-glue-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-18"
   },
   "eva-infra-verified": {
    "images": {
@@ -937,12 +937,12 @@
   },
   "specialized-plugins-verified": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:2a259cfeb0630cefd5f0803e2267b60b61a3a1c92d5837025c0fb2fa05ae6017"
+    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
-   "inputs": "f4008c624868e6fd0f8945008c943f1bf6ffad89f7b6da5005a4a71f5b69e54d",
+   "inputs": "0907261e47798bca50ad4fa87a5711f6e5c0cd20bb07445c8ea99b2569bc7647",
    "script": "specialized-plugins-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-16"
+   "taken_on": "2026-12-18"
   },
   "subdivided-eval-verified": {
    "images": {
@@ -993,10 +993,10 @@
    "images": {
     "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
-   "inputs": "06134cb50aa6f24083b652792bddab85e6d120269a5873033c914cf2d773987b",
+   "inputs": "3859af74960f569a36a17cacf525939d9adc40afe69d6f82e5fd90830454007e",
    "script": "wp-gap-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-18"
   },
   "wp-qed-verified": {
    "images": {

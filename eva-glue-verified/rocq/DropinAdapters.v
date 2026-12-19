@@ -216,7 +216,7 @@ Theorem bit_to_byte_sound : forall lo hi bit, lo <= bit <= hi ->
 Proof. intros lo hi bit [H1 H2]; simpl; split; apply Z.div_le_mono; lia. Qed.
 
 (** A bit-field [bit, bit+w) lies in the byte zone of its bit interval. *)
-Corollary bitfield_bytes_covered : forall start w k, 0 < w -> 0 <= k < w ->
+Theorem bitfield_bytes_covered : forall start w k, 0 < w -> 0 <= k < w ->
   fst (byte_itv start (start + w - 1)) <= (start + k) / 8 <= snd (byte_itv start (start + w - 1)).
 Proof. intros; apply bit_to_byte_sound; lia. Qed.
 
