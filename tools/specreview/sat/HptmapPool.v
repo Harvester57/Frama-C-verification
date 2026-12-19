@@ -13,7 +13,7 @@
     shortcut on two trees, the action on an empty side) get the constant that decides nothing. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From HptmapVerified Require Import HptKeyBits HptTree HptCombine HptPredicates.
+From HptmapVerified Require Import HptKeyBits HptTree HptCombine HptPredicates NegativeWitnesses.
 From SpecGrid Require Import SpecSat.
 Import ListNotations.
 Open Scope Z_scope.
@@ -23,6 +23,7 @@ Open Scope Z_scope.
 Definition maps : list (ptree Z) :=
   [ @Empty Z;
     @Leaf Z 0 2;
+    @Leaf Z 0 10;
     pt_add 0 10 (@Leaf Z 2 10);
     pt_add 0 100 (@Leaf Z 2 30);
     pt_add 0 10 (@Leaf Z 2 25) ].
@@ -58,9 +59,11 @@ Definition maps : list (ptree Z) :=
 #[export] Instance pool_pred_mode : Pool pred_mode := {| pool := [Pred_Universal; Pred_Existential] |}.
 #[export] Instance pool_homo_empty_action : Pool (homo_empty_action Z) :=
   {| pool := [HEA_Neutral; HEA_Absorbing; HEA_Traversing (fun _ v => Some v)] |}.
+#[export] Instance pool_pt_prefix : Pool pt_prefix :=
+  {| pool := [Prefix_Empty; Prefix_Leaf 0; Prefix_Branch 0 1] |}.
 
-(** Well-formedness of a fixed tree, constructor by constructor; the side conditions compute. *)
-#[export] Hint Constructors wf_ptree wf_ne : specreview_sat.
+(** Well-formedness and subtree relations of a fixed tree, constructor by constructor; the side conditions compute. *)
+#[export] Hint Constructors wf_ptree wf_ne pt_subtree pt_proper_subtree : specreview_sat.
 (** The laws of the value equalities and orders above. *)
 #[export] Hint Resolve Z.compare_refl Z.eqb_eq Z.compare_eq_iff Z.leb_refl : specreview_sat.
 #[export] Hint Resolve -> Z.eqb_eq : specreview_sat.
