@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-19T04:14:43Z",
+  "timestamp_utc": "2026-12-19T13:22:37Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
     "path": "chacha20.c",
     "sha256": "e7c47580758ad8cf79f60d266f8e82472c48d1c0872b2b0a86e4a32585a49277",
-    "preprocessed_sha256": "a0dfce921b34f59c488c650f479ed97661096269f9f4ebede85e34d84732a6da",
+    "preprocessed_sha256": "c1f1cf84c091fbaf56cef0f73d526f13b2d5fc3c493583d0e2f3dcebc14b5da0",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "chacha20.c",
         "sha256": "e7c47580758ad8cf79f60d266f8e82472c48d1c0872b2b0a86e4a32585a49277",
-        "preprocessed_sha256": "a0dfce921b34f59c488c650f479ed97661096269f9f4ebede85e34d84732a6da"
+        "preprocessed_sha256": "c1f1cf84c091fbaf56cef0f73d526f13b2d5fc3c493583d0e2f3dcebc14b5da0"
       }
     ]
   },
@@ -223,7 +223,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "01_chacha20_crypto.aarch64-linux.ccomp.bin",
-    "binary_sha256": "cf9d1f2f5a5ea387e19957e73f87bbfec7b1c50033cc931cb39452527ca75bf5",
+    "binary_sha256": "a1cae3e8376ebe14efe11c3bdd4cf2de2bc7725e75f7519ba214c02e5b2a7167",
     "binary_size_bytes": 70800,
     "elf_machine_expected": "EM_AARCH64",
     "elf_machine_observed": "AArch64",

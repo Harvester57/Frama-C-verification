@@ -65,9 +65,9 @@ All metrics below are directly measured by running [run_wp_proofcheck.sh](./smt_
 
 Evaluated offline without vendoring GPL code using [run_verker_stress.sh](./verker_stress/run_verker_stress.sh) and [runner.py](./verker_stress/runner.py) across all 35 `evdenis/verker` targets (`6,713` total WP goals, **`1,789 / 1,789`** emitted non-trivial VCs with `max_vcs_per_file=None`, persisted in [verker_stress_report.json](./reports/verker_stress_report.json)):
 
-- **Tier 1 — Direct Rocq `9.2.1` Replay (zero SMT trust)**: **`667 / 1,789` (`37.28%`)**, up from **`56 / 641` (`8.74%`)** on the baseline `max_vcs_per_file=20` slice (`translation_unsupported_op` reduced from `571/641` = `89.1%` to `170/1,789` = `9.5%`; `429` VCs conservatively translated user ACSL `P_*`/`L_*` preamble definitions).
-- **Tier 2 — Independent `ethos 0.3.0` CPC**: **`1,051 / 1,789` (`58.75%`)** fail-closed certified (`1,077 / 1,077` generated CPC proofs passed `ethos 0.3.0` with **`0` `ethos_incomplete`** and **`0` `:rule trust` steps**; `26` extra CPC proofs failed the structural assumption-binding audit and `45` VCs had non-`unsat`/timed-out CVC5 `1.5.0` runs -> `uncertified_vcs=71`, **`0` Z3-only fallbacks accepted**).
-- **Combined Fail-Closed Certified VCs**: **`1,718 / 1,789` (`96.03%`)** (`35/35` targets with zero unsound Frama-C WP diagnostics).
+- **Tier 1 — Direct Rocq `9.2.1` Replay (zero SMT trust)**: **`202 / 1,789` (`11.29%`)**, up from **`56 / 641` (`8.74%`)** on the baseline `max_vcs_per_file=20` slice (`96` VCs conservatively translated acyclic Class-1/2 user ACSL `P_*`/`L_*` preamble definitions; `0` Class-3 unverified recursive definitions accepted; `1,494` VCs with Class-3 recursive or uninterpreted user ACSL symbols routed fail-closed to Tier 2, `91` `coqc_proof_failed`, `2` `coqc_timeout`).
+- **Tier 2 — Independent `ethos 0.3.0` CPC**: **`1,542 / 1,789` (`86.19%`)** fail-closed certified (`1,542 / 1,542` generated CPC proofs passed both `ethos 0.3.0` and the hardened `.smt2` assumption-binding audit with **`0` `ethos_incomplete`** and **`0` `:rule trust` steps**; `45` VCs had non-`unsat`/timed-out CVC5 `1.5.0` runs -> `uncertified_vcs=45`, **`0` Z3-only fallbacks accepted**).
+- **Combined Fail-Closed Certified VCs**: **`1,744 / 1,789` (`97.48%`)** (`35/35` targets with zero unsound Frama-C WP diagnostics; `835.01s` total with `--jobs 8`).
 
 ### Per-Benchmark Breakdown
 

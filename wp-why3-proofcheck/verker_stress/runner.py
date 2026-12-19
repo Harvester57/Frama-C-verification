@@ -18,6 +18,7 @@ import sys
 import tempfile
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -119,6 +120,7 @@ class VerkerStressConfig:
     limit: int | None = None
     max_vcs_per_file: int | None = None
     work_dir: Path | None = None
+    jobs: int = 1
 
 
 def scan_wp_unsound_diagnostics(log_text: str) -> list[str]:
@@ -313,17 +315,55 @@ def _run_one_verker_file(
                 if c_info.get("ethos_verdict") == "incomplete":
                     tier2_ethos_incomplete += 1
 
-    t_vc0 = time.monotonic()
-    for smt_p in smt_files:
+    def _eval_one_vc(smt_p: Path) -> tuple[Path, dict[str, Any], dict[str, Any] | None]:
+        vc_sub = vc_work / smt_p.stem
+        vc_sub.mkdir(parents=True, exist_ok=True)
         smt_text = smt_p.read_text(encoding="utf-8", errors="replace")
         t1 = _certify_single_vc_tier1_rocq(
             smt_text,
             smt_p.stem,
-            vc_work,
+            vc_sub,
             int_mem_vo,
             float_math_vo,
             config.coqc_timeout_sec,
         )
+        t2: dict[str, Any] | None = None
+        if t1["ok"]:
+            if not config.tier2_fallback_only:
+                ae_sib = _find_alt_ergo_sibling(smt_p)
+                t2 = _certify_single_vc_tier2_smt(
+                    smt_text,
+                    smt_p.stem,
+                    vc_sub,
+                    ae_sib,
+                    config.smt_timeout_sec,
+                    require_ethos=True,
+                    allow_incomplete=False,
+                    allow_z3_fallback=False,
+                )
+        else:
+            ae_sib = _find_alt_ergo_sibling(smt_p)
+            t2 = _certify_single_vc_tier2_smt(
+                smt_text,
+                smt_p.stem,
+                vc_sub,
+                ae_sib,
+                config.smt_timeout_sec,
+                require_ethos=True,
+                allow_incomplete=False,
+                allow_z3_fallback=False,
+            )
+        return smt_p, t1, t2
+
+    t_vc0 = time.monotonic()
+    n_jobs = max(1, int(config.jobs))
+    if n_jobs > 1 and len(smt_files) > 1:
+        with ThreadPoolExecutor(max_workers=n_jobs) as pool:
+            vc_outcomes = list(pool.map(_eval_one_vc, smt_files))
+    else:
+        vc_outcomes = [_eval_one_vc(smt_p) for smt_p in smt_files]
+
+    for smt_p, t1, t2 in vc_outcomes:
         if t1.get("user_definitions_inlined"):
             user_definitions_inlined_vcs += 1
         if t1.get("user_recursive_defs"):
@@ -331,18 +371,7 @@ def _run_one_verker_file(
 
         if t1["ok"]:
             tier1_ok += 1
-            if not config.tier2_fallback_only:
-                ae_sib = _find_alt_ergo_sibling(smt_p)
-                t2 = _certify_single_vc_tier2_smt(
-                    smt_text,
-                    smt_p.stem,
-                    vc_work,
-                    ae_sib,
-                    config.smt_timeout_sec,
-                    require_ethos=True,
-                    allow_incomplete=False,
-                    allow_z3_fallback=False,
-                )
+            if t2 is not None:
                 _record_tier2(t2, is_fallback=False)
         else:
             cat = classify_tier1_failure(t1)
@@ -359,17 +388,7 @@ def _run_one_verker_file(
                         "error": err_msg[:240],
                     }
                 )
-            ae_sib = _find_alt_ergo_sibling(smt_p)
-            t2 = _certify_single_vc_tier2_smt(
-                smt_text,
-                smt_p.stem,
-                vc_work,
-                ae_sib,
-                config.smt_timeout_sec,
-                require_ethos=True,
-                allow_incomplete=False,
-                allow_z3_fallback=False,
-            )
+            assert t2 is not None
             _record_tier2(t2, is_fallback=True)
 
     cert_elapsed = round(time.monotonic() - t_vc0, 3)
@@ -560,6 +579,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--axiom-free-only", action="store_true")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--max-vcs-per-file", type=int, default=None)
+    parser.add_argument("--jobs", type=int, default=1, help="Parallel VC worker threads per target")
     args = parser.parse_args(argv)
 
     cfg = VerkerStressConfig(
@@ -572,6 +592,7 @@ def main(argv: list[str] | None = None) -> int:
         axiom_free_only=args.axiom_free_only,
         limit=args.limit,
         max_vcs_per_file=args.max_vcs_per_file,
+        jobs=args.jobs,
     )
     res = run_verker_stress(cfg)
     return 0 if res.get("status") == "completed" else 1

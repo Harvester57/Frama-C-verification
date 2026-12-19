@@ -39,4 +39,5 @@ timeout -k 10 "${VERKER_OVERALL_TIMEOUT:-3600}" python3 -u -m verker_stress.runn
   --wp-timeout "${VERKER_WP_TIMEOUT:-10}" \
   --coqc-timeout "${VERKER_COQC_TIMEOUT:-10}" \
   --smt-timeout "${VERKER_SMT_TIMEOUT:-10}" \
+  --jobs "${VERKER_JOBS:-8}" \
   "${EXTRA_ARGS[@]}"

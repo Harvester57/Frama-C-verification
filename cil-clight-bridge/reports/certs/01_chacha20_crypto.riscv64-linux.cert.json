@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-19T04:14:46Z",
+  "timestamp_utc": "2026-12-19T13:22:41Z",
   "target": "riscv64-linux",
   "machdep": "riscv64",
   "source": {
     "path": "chacha20.c",
     "sha256": "e7c47580758ad8cf79f60d266f8e82472c48d1c0872b2b0a86e4a32585a49277",
-    "preprocessed_sha256": "439d199d45fdbbec9f6733f76a943a5e874a06ff483cc4309ce80cbf481bd37b",
+    "preprocessed_sha256": "e041e5cba09573e033e00e8527be28c9f72da674a517d84de63391e326fb1493",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "chacha20.c",
         "sha256": "e7c47580758ad8cf79f60d266f8e82472c48d1c0872b2b0a86e4a32585a49277",
-        "preprocessed_sha256": "439d199d45fdbbec9f6733f76a943a5e874a06ff483cc4309ce80cbf481bd37b"
+        "preprocessed_sha256": "e041e5cba09573e033e00e8527be28c9f72da674a517d84de63391e326fb1493"
       }
     ]
   },
@@ -223,7 +223,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "01_chacha20_crypto.riscv64-linux.ccomp.bin",
-    "binary_sha256": "669f9e321a931f769138982a00f6c205e0559d23376f497781300997b6fa6dee",
+    "binary_sha256": "e320c4c0fd206d31555eb2139f24755774db384aec2ea8b9e0d4517d6ebc5d35",
     "binary_size_bytes": 9000,
     "elf_machine_expected": "EM_RISCV",
     "elf_machine_observed": "RISC-V",
