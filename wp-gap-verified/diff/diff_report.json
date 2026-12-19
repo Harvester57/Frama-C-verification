@@ -319,10 +319,24 @@
         "api_region_add_field_range_strict_upstream": 200,
         "api_wpreached_por_false_is_dead": 1200,
         "api_wpreached_por_false_is_dead_upstream": 600,
-        "api_ctor_retained_globs": 1200
+        "api_ctor_retained_globs": 1200,
+        "api_q_to_float32": 1,
+        "api_q_to_float32_upstream": 1,
+        "api_q_to_float64": 1,
+        "api_f64_bits_is_finite": 2,
+        "api_q_is_finite": 2,
+        "api_probe_vc_vars": 1,
+        "api_probe_vc_vars_upstream": 1,
+        "api_void_fun_object_kind": 1,
+        "api_allow_var_alloc_sizeof": 1,
+        "api_memvar_fun_uses_mem": 1,
+        "api_q_truncate": 1,
+        "api_q_truncate_upstream": 1,
+        "api_range_comb_action": 1,
+        "api_pred_def_polarity": 1
       },
-      "api_ops_exercised": 48,
-      "api_ops_total": 48,
+      "api_ops_exercised": 62,
+      "api_ops_total": 62,
       "failures": []
     }
   },
@@ -702,7 +716,7 @@
     "inprocess_checks_passed": 10,
     "extracted_checks": 15200,
     "mutants_caught": 15,
-    "api_ops_exercised": 48
+    "api_ops_exercised": 62
   },
   "ledger_defects": [
     {
