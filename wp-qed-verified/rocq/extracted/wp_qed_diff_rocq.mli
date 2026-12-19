@@ -239,6 +239,9 @@ val cmath_pow_simp_opt :
 val cmath_pow_simp_upstream :
   Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option
 
+val cmath_pow_simp_q :
+  bool -> 'a1 -> 'a1 -> Zarith_shim.z -> Zarith_shim.z -> 'a1 option
+
 val z_lnot : Zarith_shim.z -> Zarith_shim.z
 
 val z_land : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
@@ -346,6 +349,66 @@ val mask_lxor : bw_mask -> bw_mask -> bw_mask
 val mask_to_uint : Zarith_shim.z -> bw_mask -> bw_mask
 
 val mask_bittest : bw_mask -> Zarith_shim.z -> bool option
+
+type lsl_cmp_op =
+| LslCmpEq
+| LslCmpLeq
+
+type lsl_cmp_input =
+| LCI_ZeroL of sign_val
+| LCI_ZeroR of sign_val
+| LCI_Both of lsl_cmp_op * bool * bool * sign_val * sign_val * sign_val
+   * Zarith_shim.z option * Zarith_shim.z option
+
+type lsl_cmp_action =
+| LCA_ZeroL
+| LCA_ZeroR
+| LCA_CmpBase
+| LCA_CmpShiftLR
+| LCA_CmpShiftRL
+| LCA_ConstBool of bool
+| LCA_ShiftR of Zarith_shim.z
+| LCA_ShiftL of Zarith_shim.z
+| LCA_NoSimp
+
+val lsl_cmp_shift_cancel :
+  Zarith_shim.z option -> Zarith_shim.z option -> lsl_cmp_action
+
+val smp_cmp_with_lsl_dispatch : lsl_cmp_input -> lsl_cmp_action
+
+type tribool =
+| TB_Yes
+| TB_No
+| TB_Maybe
+
+type bitk_head =
+| BH_Pow2
+| BH_Kint of Zarith_shim.z
+| BH_Lsr of bool * Zarith_shim.z option
+| BH_Lsl of bool * Zarith_shim.z option * tribool
+| BH_Land
+| BH_Lor
+| BH_Lxor
+| BH_Lnot
+| BH_ToCint of cint * tribool * tribool
+| BH_Other
+
+type bitk_action =
+| BA_Pow2Eq
+| BA_ConstBool of bool
+| BA_LsrConst of Zarith_shim.z
+| BA_LsrSym
+| BA_LslConst of Zarith_shim.z
+| BA_LslSym
+| BA_Land
+| BA_Lor
+| BA_Lxor
+| BA_Lnot
+| BA_ToCintPass
+| BA_NoSimp
+
+val smp_bitk_dispatch :
+  bool -> Zarith_shim.z option -> bitk_head -> bitk_action
 
 type spec_float =
 | S754_zero of bool
@@ -807,6 +870,32 @@ val memvar_loc_lt : bool -> Zarith_shim.z -> Zarith_shim.z -> cmp_res
 
 val memvar_loc_lt_upstream : bool -> Zarith_shim.z -> Zarith_shim.z -> cmp_res
 
+type memvar_cmp_op =
+| MC_Eq
+| MC_Neq
+| MC_Lt
+| MC_Leq
+
+type memvar_loc_kind =
+| MLK_Loc
+| MLK_Ref
+| MLK_Val
+
+type memvar_cmp_action =
+| MCA_Const of bool
+| MCA_DelegateLoc
+| MCA_CmpOffset
+
+val memvar_distinct_action : memvar_cmp_op -> memvar_cmp_action
+
+val memvar_same_ref_action : memvar_cmp_op -> memvar_cmp_action
+
+val memvar_cmp_const : memvar_cmp_op -> Zarith_shim.z -> Zarith_shim.z -> bool
+
+val memvar_loc_compare :
+  memvar_cmp_op -> memvar_loc_kind -> memvar_loc_kind -> bool -> Zarith_shim.z
+  option -> Zarith_shim.z option -> memvar_cmp_action
+
 val memvar_loc_eq_nullable : bool -> bool -> bool -> bool -> bool -> cmp_res
 
 val memvar_loc_eq_nullable_upstream :
@@ -929,6 +1018,9 @@ val api_cmath_pow_simp :
 val api_cmath_pow_simp_upstream :
   Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option
 
+val api_cmath_pow_simp_q :
+  bool -> 'a1 -> 'a1 -> Zarith_shim.z -> Zarith_shim.z -> 'a1 option
+
 val api_z_lnot : Zarith_shim.z -> Zarith_shim.z
 
 val api_z_land : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
@@ -1015,6 +1107,11 @@ val api_mask_lxor : bw_mask -> bw_mask -> bw_mask
 val api_mask_to_uint : Zarith_shim.z -> bw_mask -> bw_mask
 
 val api_mask_bittest : bw_mask -> Zarith_shim.z -> bool option
+
+val api_smp_cmp_with_lsl_dispatch : lsl_cmp_input -> lsl_cmp_action
+
+val api_smp_bitk_dispatch :
+  bool -> Zarith_shim.z option -> bitk_head -> bitk_action
 
 val api_f32_is_finite : Zarith_shim.z -> bool
 
@@ -1181,3 +1278,7 @@ val api_typed_cast_unsafe_upstream :
   chunk_kind -> chunk_kind -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
 
 val api_byte_heap_u32_to_s32 : Zarith_shim.z -> Zarith_shim.z
+
+val api_memvar_loc_compare :
+  memvar_cmp_op -> memvar_loc_kind -> memvar_loc_kind -> bool -> Zarith_shim.z
+  option -> Zarith_shim.z option -> memvar_cmp_action

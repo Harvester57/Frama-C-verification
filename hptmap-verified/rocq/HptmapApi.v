@@ -73,6 +73,9 @@ Definition api_pt_compare := @pt_compare.
 Definition api_pt_intersects := @pt_intersects.
 Definition api_pt_comp_prefixes := @pt_comp_prefixes.
 Definition api_pt_prefix_match := pt_prefix_match.
+Definition api_pt_may_hold := @pt_may_hold.
+Definition api_pt_find_prefix := @pt_find_prefix.
+Definition api_pt_prefix_to_list := @pt_prefix_to_list.
 
 (* Set specialization (Hptset) *)
 Definition api_ps_empty := ps_empty.

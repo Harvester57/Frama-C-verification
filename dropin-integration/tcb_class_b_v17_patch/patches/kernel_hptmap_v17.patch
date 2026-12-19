@@ -1,0 +1,230 @@
+diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/abstract_interp/ival.ml
+index 10b7c78c43..44241a810d 100644
+--- a/src/kernel/services/abstract_interp/ival.ml
++++ b/src/kernel/services/abstract_interp/ival.ml
+@@ -229,12 +229,8 @@ let project_small_set = function
+   | Int i -> Int_val.project_small_set i
+   | Float _ -> None
+ 
+-let cardinal = function
+-  | Bottom -> Some Z.zero
+-  | Int i -> Int_val.cardinal i
+-  | Float f ->
+-    CV_ival.CV.api_ival_cardinal
+-      (CV_ival.CV.IFloat64 (CV_ival.to_cv_fval f))
++let cardinal v =
++  CV_ival.CV.api_ival_cardinal (CV_ival.to_cv v)
+ 
+ let cardinal_estimate v ~size =
+   match v with
+@@ -396,11 +392,7 @@ let meet v1 v2 =
+ (* Verified exact concretization intersection (fixes #444: Bottom/Bottom,
+    distinct Float NaN allocations, and {-0.0} vs {+0.0}). *)
+ let intersects v1 v2 =
+-  match v1, v2 with
+-  | Bottom, _ | _, Bottom -> false
+-  | Int i1, Int i2 -> Int_val.intersects i1 i2
+-  | Float _, _ | _, Float _ ->
+-    CV_ival.CV.api_ival_intersects_v2 (CV_ival.to_cv v1) (CV_ival.to_cv v2)
++  CV_ival.CV.api_ival_intersects_v2 (CV_ival.to_cv v1) (CV_ival.to_cv v2)
+ 
+ let share_if_equal orig res =
+   if equal res orig then orig else res
+@@ -632,21 +624,26 @@ let interp_boolean ~contains_zero ~contains_non_zero =
+    the reduction is computed by Ival_core.backward_mult_int_left (extracted
+    from ival-verified/). [right] and [result] are abstracted by their integer
+    bounds, as the native function does through [min_and_max]. *)
++let of_ival_core_ob_opt
++    (res : Frama_c_verified_cores.Ival_core_rocq.itv option
++        Frama_c_verified_cores.Ival_core_rocq.or_bottom)
++  : t option Lattice_bounds.or_bottom =
++  let module V = Frama_c_verified_cores.Ival_core_rocq in
++  match res with
++  | V.Bottom -> `Bottom
++  | V.Value None -> `Value None
++  | V.Value (Some v) ->
++    `Value (Some (inject_interval ~min:v.V.min ~max:v.V.max
++                    ~rem:v.V.rem ~modu:v.V.modu))
++
+ let backward_mult_int_left ~right ~result =
+   let module V = Frama_c_verified_cores.Ival_core_rocq in
+   let itv_of v =
+     let min, max = min_and_max v in
+     { V.min; max; rem = Z.zero; modu = Z.one }
+   in
+-  match min_and_max right with
+-  | None, None -> `Value None
+-  | _ ->
+-    match V.backward_mult_int_left (itv_of right) (itv_of result) with
+-    | V.Bottom -> `Bottom
+-    | V.Value None -> `Value None
+-    | V.Value (Some v) ->
+-      `Value (Some (inject_interval ~min:v.V.min ~max:v.V.max
+-                      ~rem:v.V.rem ~modu:v.V.modu))
++  of_ival_core_ob_opt
++    (V.backward_mult_int_left (itv_of right) (itv_of result))
+ 
+ let diff_if_one value rem =
+   match value, rem with
+@@ -704,22 +701,10 @@ let backward_comp_float_left_false op fkind f1 f2  =
+ 
+ 
+ let extract_bits ~start ~stop ~size v =
+-  match v with
+-  | Bottom -> bottom
+-  | Int i -> inject_int (Int_val.extract_bits ~start ~stop i)
+-  | Float f ->
+-    if Z.equal size big_int_64 then
+-      CV_ival.of_cv
+-        (CV_ival.CV.api_ival_extract_bits_v2
+-           (CV_ival.sc ()) start stop size
+-           (CV_ival.CV.IFloat64 (CV_ival.to_cv_fval f)))
+-    else if Z.equal size big_int_32 then
+-      CV_ival.of_cv
+-        (CV_ival.CV.api_ival_extract_bits_v2
+-           (CV_ival.sc ()) start stop size
+-           (CV_ival.CV.IFloat32 (CV_ival.to_cv_fval f)))
+-    else (* long double *)
+-      top
++  CV_ival.of_cv
++    (CV_ival.CV.api_ival_extract_bits_v2
++       (CV_ival.sc ()) start stop size
++       (CV_ival.to_cv ~single:(Z.equal size big_int_32) v))
+ 
+ let all_values ~size v =
+   if Z.lt big_int_64 size then false
+diff --git a/src/lib/utils/hptmap.ml b/src/lib/utils/hptmap.ml
+index 21b7dbaf62..b78ce4c037 100644
+--- a/src/lib/utils/hptmap.ml
++++ b/src/lib/utils/hptmap.ml
+@@ -37,10 +37,8 @@ let debug_msg msg =
+   if !debug then Format.printf msg
+   else Pretty_utils.nullprintf msg
+ 
+-(* A prefix computed by [H.pt_comp_prefixes], with the position of the subtree
+-   it was computed on (the encoded key of a leaf, the prefix of a branch), so
+-   that [find_prefix] and [pretty_prefix] navigate without re-encoding keys. *)
+-type prefix = { pref : H.pt_prefix; ppos : Core_z.t }
++(* A prefix computed by [H.pt_comp_prefixes]. *)
++type prefix = { pref : H.pt_prefix }
+ 
+ (*i ------------------------------------------------------------------------ i*)
+ (*s \mysection{Patricia-tree-based maps backed by Hptmap\_core\_rocq} *)
+@@ -883,13 +881,7 @@ struct
+   (* Whether the subtree [tr] covers the position [q] of the raw node [c],
+      with room below it for [c]. *)
+   let may_hold (tr : t) (c : raw_t) (q : Core_z.t) : bool =
+-    match tr with
+-    | TBranch (_, p, b, _, _, _, _) ->
+-      (match c with
+-       | H.Branch (_, bc, _, _) -> Core_z.lt bc b
+-       | H.Leaf _ | H.Empty -> true)
+-      && H.match_prefix q p b
+-    | TEmpty _ | TLeaf _ -> false
++    H.pt_may_hold (core_of tr) c q
+ 
+   (* Walks from [tr], whose ancestors are [up], towards position [q] until it
+      meets the subtree whose raw tree is [c]. *)
+@@ -1257,41 +1249,16 @@ struct
+          (H.pt_replace_key_hc Fun.id decide' zshape) map_rekeyed)
+     end
+ 
+-  (* Prefix printing and prefix comparison routed through H.pt_prefix_match
++  (* Prefix printing and prefix comparison routed through H.pt_prefix_to_list
+      and H.pt_comp_prefixes (fixes HPT-04 / #419). *)
+-  let leaf_matches_prefix kz (pr : prefix) =
+-    H.pt_prefix_match kz pr.pref
+-
+   let pretty_prefix (pr : prefix) fmt tree =
+-    let prettykv fmt (k, v) =
+-      Format.fprintf fmt "[@[%a@] -> @[%a@]@]@ " Key.pretty k V.pretty v
++    let entries = H.pt_prefix_to_list pr.pref (core_of tree) in
++    let prettykv fmt (_, ld) =
++      Format.fprintf fmt "[@[%a@] -> @[%a@]@]@ " Key.pretty ld.lk V.pretty ld.lv
+     in
+-    let rec pretty_prefix_aux t =
+-      match t with
+-      | H.Empty -> ()
+-      | H.Leaf (kz, ld) ->
+-        if leaf_matches_prefix kz pr then prettykv fmt (ld.lk, ld.lv)
+-      | H.Branch (p1, b1, l, r) ->
+-        (match pr.pref with
+-         | H.Prefix_Empty -> ()
+-         | H.Prefix_Leaf _ ->
+-           let u0 = pr.ppos in
+-           if H.match_prefix u0 p1 b1 then begin
+-             if testbit_z u0 b1 then pretty_prefix_aux r
+-             else pretty_prefix_aux l
+-           end
+-         | H.Prefix_Branch (p, b) ->
+-           if Core_z.leq b1 b then begin
+-             if H.match_prefix p1 p b then
+-               iter_raw (fun k v -> prettykv fmt (k, v)) t
+-           end else if H.match_prefix p p1 b1 then begin
+-             if testbit_z p b1 then pretty_prefix_aux r
+-             else pretty_prefix_aux l
+-           end)
+-    in
+-    Format.fprintf fmt "@[<v 2>[[";
+-    pretty_prefix_aux (core_of tree);
+-    Format.fprintf fmt "]]@]"
++    Format.fprintf fmt "@[<v 2>[[%a]]@]"
++      (Format.pp_print_list ~pp_sep:(fun _ () -> ()) prettykv)
++      entries
+ 
+   type subtree = t
+   exception Found_prefix of prefix * subtree * subtree
+@@ -1301,9 +1268,9 @@ struct
+     let rec go s1 s2 =
+       let all_comp () = compositional_bool s1 && compositional_bool s2 in
+       match s1, s2 with
+-      | TLeaf (c1, k1, ld1, _, _), TLeaf (c2, k2, _, _, _) ->
++      | TLeaf (c1, k1, _, _, _), TLeaf (c2, k2, _, _, _) ->
+         if Core_z.equal k1 k2 && all_comp () then begin
+-          let pref = { pref = H.pt_comp_prefixes c1 c2; ppos = ld1.lu } in
++          let pref = { pref = H.pt_comp_prefixes c1 c2 } in
+           debug_msg "PREF leaves:@\n%a@\n%a@."
+             (pretty_prefix pref) s1 (pretty_prefix pref) s2;
+           raise (Found_prefix (pref, s1, s2))
+@@ -1311,7 +1278,7 @@ struct
+       | TBranch (c1, p1, b1, l1, r1, _, _), TBranch (c2, p2, b2, l2, r2, _, _) ->
+         if Core_z.equal b1 b2 && Core_z.equal p1 p2 then begin
+           if all_comp () then begin
+-            let pref = { pref = H.pt_comp_prefixes c1 c2; ppos = p1 } in
++            let pref = { pref = H.pt_comp_prefixes c1 c2 } in
+             debug_msg "PREF subtree:@\n%a@\n%a@."
+               (pretty_prefix pref) s1 (pretty_prefix pref) s2;
+             raise (Found_prefix (pref, s1, s2))
+@@ -1342,27 +1309,11 @@ struct
+     go t1 t2
+ 
+   let find_prefix (t : t) (pr : prefix) =
+-    let rec go s =
+-      match pr.pref, s with
+-      | H.Prefix_Empty, _ -> None
+-      | _, TEmpty _ -> None
+-      | H.Prefix_Leaf k0, TLeaf (_, k, _, _, _) ->
+-        if Core_z.equal k k0 && compositional_bool s then Some s else None
+-      | H.Prefix_Leaf _, TBranch (_, p1, b1, l, r, _, _) ->
+-        let u0 = pr.ppos in
+-        if H.match_prefix u0 p1 b1 then
+-          go (if testbit_z u0 b1 then r else l)
+-        else None
+-      | H.Prefix_Branch _, TLeaf _ -> None
+-      | H.Prefix_Branch (p, b), TBranch (_, p1, b1, l, r, _, _) ->
+-        if Core_z.equal b1 b && Core_z.equal p1 p then
+-          if compositional_bool s then Some s else None
+-        else if Core_z.gt b b1 then None
+-        else if H.match_prefix p p1 b1 then
+-          go (if testbit_z p b1 then r else l)
+-        else None
+-    in
+-    go t
++    Option.bind
++      (fun raw ->
++         let sub = descend_from_root t raw in
++         if compositional_bool sub then Some sub else None)
++      (H.pt_find_prefix pr.pref (core_of t))
+   let hash_subtree = hash
+ 
+   let equal_subtree = equal

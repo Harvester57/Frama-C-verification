@@ -136,8 +136,8 @@ smoke_ok_substring = "smoke checks passed"
 sig_check_ml = '''
 module M = Eva_gap_core_rocq
 let () =
-  Printf.printf "API_EXPORTED_OPS=%d\n" 148;
-  Printf.printf "API_VERIFIED_OPS=%d\n" 135;
+  Printf.printf "API_EXPORTED_OPS=%d\n" 153;
+  Printf.printf "API_VERIFIED_OPS=%d\n" 140;
   Printf.printf "API_UPSTREAM_OPS=%d\n" 13;
   print_endline "OCaml EVA_GAP_CORE interface + smoke checks passed."
 '''

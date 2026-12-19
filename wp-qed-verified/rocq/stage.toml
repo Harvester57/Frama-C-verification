@@ -168,6 +168,7 @@ expected_api_ops = [
   "api_cmath_iabs",
   "api_cmath_pow_simp",
   "api_cmath_pow_simp_upstream",
+  "api_cmath_pow_simp_q",
   "api_z_lnot",
   "api_z_land",
   "api_z_lor",
@@ -204,6 +205,8 @@ expected_api_ops = [
   "api_mask_lxor",
   "api_mask_to_uint",
   "api_mask_bittest",
+  "api_smp_cmp_with_lsl_dispatch",
+  "api_smp_bitk_dispatch",
   "api_f32_is_finite",
   "api_f32_is_nan",
   "api_f32_is_inf",
@@ -276,6 +279,7 @@ expected_api_ops = [
   "api_typed_cast_sound",
   "api_typed_cast_unsafe_upstream",
   "api_byte_heap_u32_to_s32",
+  "api_memvar_loc_compare",
 ]
 api_v_file = "WpQedApi.v"
 sig_check_ml = '''
@@ -291,6 +295,7 @@ module type WP_QED_CORE = sig
   val api_qed_eq_acst_aset : qarr -> qint -> qint -> qint -> qbool
   val api_qed_subst_arr : Zarith_shim.z -> qint -> qarr -> qarr
   val api_cmath_pow_simp : bool -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option
+  val api_cmath_pow_simp_q : bool -> 'a -> 'a -> Zarith_shim.z -> Zarith_shim.z -> 'a option
   val api_smp_cmp_with_lsl : sign_val -> Zarith_shim.z -> Zarith_shim.z -> bool option
   val api_smp_bitk_lsr : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option
   val api_smp_bitk_lsl : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option option
@@ -298,6 +303,8 @@ module type WP_QED_CORE = sig
   val api_smp_eq_with_lsl_cst : sign_val -> Zarith_shim.z -> Zarith_shim.z -> bool option
   val api_smp_shift_lsl : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option
   val api_smp_shift_lsr : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option
+  val api_smp_cmp_with_lsl_dispatch : lsl_cmp_input -> lsl_cmp_action
+  val api_smp_bitk_dispatch : bool -> Zarith_shim.z option -> bitk_head -> bitk_action
   val api_f32_is_neg_zero : Zarith_shim.z -> bool
   val api_f32_round_of_real : Zarith_shim.z -> Zarith_shim.z option
   val api_f32_to_bool : Zarith_shim.z -> bool
@@ -308,6 +315,7 @@ module type WP_QED_CORE = sig
   val api_layout_fits_typed : Zarith_shim.z -> Zarith_shim.z -> typed_field list -> typed_field list -> bool
   val api_memvar_range_check_2d : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool
   val api_memvar_loc_lt : bool -> Zarith_shim.z -> Zarith_shim.z -> cmp_res
+  val api_memvar_loc_compare : memvar_cmp_op -> memvar_loc_kind -> memvar_loc_kind -> bool -> Zarith_shim.z option -> Zarith_shim.z option -> memvar_cmp_action
   val api_memvar_cref_init : bool -> bool
   val api_memvar_valid_base : bool -> bool -> bool -> bool
   val api_typed_cast_sound : chunk_kind -> chunk_kind -> bool
@@ -366,7 +374,11 @@ let () =
                      BigZ.equal (api_cint_cmod (z (-7)) (z 2)) (z (-1)));
   check "iabs" (BigZ.equal (api_cmath_iabs (z (-42))) (z 42));
   check "pow_simp_fx" (api_cmath_pow_simp false (z 0) (z 0) = None &&
-                       api_cmath_pow_simp true (z 5) (z 0) = Some (z 1));
+                       api_cmath_pow_simp true (z 5) (z 0) = Some (z 1) &&
+                       api_cmath_pow_simp_q true "one" "base" (z 0) (z 1) = Some "one" &&
+                       api_cmath_pow_simp_q true "one" "base" (z 2) (z 2) = Some "base" &&
+                       api_cmath_pow_simp_q false "one" "base" (z 0) (z 1) = None &&
+                       api_cmath_pow_simp_q true "one" "base" (z 0) (z 0) = None);
   check "pow_simp_up" (api_cmath_pow_simp_upstream (z 0) (z 0) = Some (z 1));
 
   (* 3. WpBitwise: Cint bitwise/shifts + Bitrange + Masks *)
@@ -378,7 +390,11 @@ let () =
   );
   let s_nz = { sv_neg = true; sv_zero = false; sv_pos = true } in
   check "cmp_lsl" (api_smp_cmp_with_lsl s_nz (z 1) (z 2) = None &&
-                   api_smp_cmp_with_lsl_upstream s_nz (z 1) (z 2) = Some true);
+                   api_smp_cmp_with_lsl_upstream s_nz (z 1) (z 2) = Some true &&
+                   api_smp_cmp_with_lsl_dispatch (LCI_Both (LslCmpLeq, true, false, s_nz, { sv_neg = false; sv_zero = true; sv_pos = true }, { sv_neg = false; sv_zero = true; sv_pos = true }, Some (z 1), Some (z 2))) = LCA_ShiftR (z 1));
+  check "bitk_dispatch" (api_smp_bitk_dispatch true (Some (z 2)) (BH_Kint (z 5)) = BA_ConstBool true &&
+                         api_smp_bitk_dispatch true None (BH_ToCint (CBool, TB_Yes, TB_No)) = BA_NoSimp &&
+                         api_smp_bitk_dispatch true None (BH_ToCint (UInt8, TB_Maybe, TB_Yes)) = BA_ConstBool false);
   check "bitk_lsr" (api_smp_bitk_lsr (z (-1)) (z 2) = None &&
                     api_smp_bitk_lsr_upstream (z (-1)) (z 2) = Some (z 1));
   check "bitk_lsl" (api_smp_bitk_lsl (z (-1)) (z 2) = None &&
@@ -523,6 +539,9 @@ let () =
     api_memvar_range_check_2d_upstream (z 2) (z 3) (z 0) (z 0) (z 5) &&
     api_memvar_loc_lt false (z 0) (z 0) = CmpUnknown &&
     api_memvar_loc_lt_upstream false (z 0) (z 0) = CmpTrue &&
+    api_memvar_loc_compare MC_Lt MLK_Val MLK_Val false None None = MCA_DelegateLoc &&
+    api_memvar_loc_compare MC_Eq MLK_Val MLK_Val false None None = MCA_Const false &&
+    api_memvar_loc_compare MC_Leq MLK_Val MLK_Val true (Some (z 3)) (Some (z 5)) = MCA_Const true &&
     api_memvar_loc_eq_nullable true true false true true = CmpTrue &&
     api_memvar_loc_eq_nullable_upstream true true false true true = CmpFalse &&
     not (api_memvar_cref_init false) && api_memvar_cref_init_upstream false &&

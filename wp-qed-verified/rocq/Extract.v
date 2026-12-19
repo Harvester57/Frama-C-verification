@@ -7,8 +7,8 @@ From WpQedVerified Require
   WpQedCompCertBridge NegativeWitnesses.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of WpQed_core (353 theorems).        *)
-(** QedCore (22), WpArith (14), WpBitwise (38), WpFloat (75), WpMemory (90),  *)
+(** Axiom audit: every top-level Theorem of WpQed_core (357 theorems).        *)
+(** QedCore (22), WpArith (15), WpBitwise (40), WpFloat (75), WpMemory (91),  *)
 (** WpQedApi (5), WpQedCompCertBridge (41), NegativeWitnesses (68).           *)
 (** ========================================================================= *)
 
@@ -36,7 +36,7 @@ Print Assumptions QedCore.qed_subst_int_sound.
 Print Assumptions QedCore.qed_subst_arr_sound.
 Print Assumptions QedCore.qed_subst_bool_sound.
 
-(* WpArith (14 theorems) *)
+(* WpArith (15 theorems) *)
 Print Assumptions WpArith.to_cint_in_range.
 Print Assumptions WpArith.to_cint_is_cint.
 Print Assumptions WpArith.to_cint_idempotent.
@@ -51,8 +51,9 @@ Print Assumptions WpArith.cmath_iabs_nonneg.
 Print Assumptions WpArith.cmath_abs_eq_neg_sound.
 Print Assumptions WpArith.cmath_abs_leq_zero_sound.
 Print Assumptions WpArith.cmath_pow_simp_sound.
+Print Assumptions WpArith.cmath_pow_simp_q_sound.
 
-(* WpBitwise (38 theorems) *)
+(* WpBitwise (40 theorems) *)
 Print Assumptions WpBitwise.smp_cmp_with_lsl_sound.
 Print Assumptions WpBitwise.smp_bitk_lsr_sound.
 Print Assumptions WpBitwise.smp_bitk_lsl_sound.
@@ -91,6 +92,8 @@ Print Assumptions WpBitwise.mask_lor_sound.
 Print Assumptions WpBitwise.mask_lxor_sound.
 Print Assumptions WpBitwise.mask_to_uint_sound.
 Print Assumptions WpBitwise.mask_bittest_sound.
+Print Assumptions WpBitwise.smp_cmp_with_lsl_dispatch_sound.
+Print Assumptions WpBitwise.smp_bitk_dispatch_sound.
 
 (* WpFloat (75 theorems) *)
 Print Assumptions WpFloat.bits_of_f32_range.
@@ -169,7 +172,7 @@ Print Assumptions WpFloat.membytes_f32_roundtrip_int_non_nan.
 Print Assumptions WpFloat.membytes_codec_upstream_oob_breaks_roundtrip.
 Print Assumptions WpFloat.membytes_upstream_axioms_inconsistent.
 
-(* WpMemory (90 theorems) *)
+(* WpMemory (91 theorems) *)
 Print Assumptions WpMemory.addr_shift_0.
 Print Assumptions WpMemory.addr_shift_add.
 Print Assumptions WpMemory.addr_eqb_spec.
@@ -260,6 +263,7 @@ Print Assumptions WpMemory.typed_cast_sound_spec.
 Print Assumptions WpMemory.typed_cast_read_after_write_sound.
 Print Assumptions WpMemory.bh_write_u32_read_s32_small.
 Print Assumptions WpMemory.typed_cast_unsafe_read_after_write_upstream_unsound.
+Print Assumptions WpMemory.memvar_loc_compare_sound.
 
 (* WpQedApi (5 theorems) *)
 Print Assumptions WpQedApi.api_op_counts_consistent.
@@ -525,7 +529,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* WP_QED_CORE: 27 Frama-C-facing operations called by dropin-integration
+(* WP_QED_CORE: 31 Frama-C-facing operations called by dropin-integration
    (plugins/wp/src/{Cfloat,Cint,Cmath,CodeSemantics,MemAddr,MemTyped,MemVar}.ml
    and src/lib/qed/term.ml). The differential harness links wp_qed_diff_rocq.ml,
    extracted by ExtractDiff.v under the exact same directives, which adds the
@@ -539,9 +543,10 @@ Extraction "wp_qed_core_rocq.ml"
   WpQedApi.api_qed_consequence
   WpQedApi.api_qed_eq_acst_aset
   WpQedApi.api_qed_subst_arr
-  (* WpArith: 1 op *)
+  (* WpArith: 2 ops *)
   WpQedApi.api_cmath_pow_simp
-  (* WpBitwise: 7 ops *)
+  WpQedApi.api_cmath_pow_simp_q
+  (* WpBitwise: 9 ops *)
   WpQedApi.api_smp_cmp_with_lsl
   WpQedApi.api_smp_bitk_lsr
   WpQedApi.api_smp_bitk_lsl
@@ -549,11 +554,13 @@ Extraction "wp_qed_core_rocq.ml"
   WpQedApi.api_smp_eq_with_lsl_cst
   WpQedApi.api_smp_shift_lsl
   WpQedApi.api_smp_shift_lsr
+  WpQedApi.api_smp_cmp_with_lsl_dispatch
+  WpQedApi.api_smp_bitk_dispatch
   (* WpFloat: 3 ops *)
   WpQedApi.api_f32_is_neg_zero
   WpQedApi.api_f32_round_of_real
   WpQedApi.api_f32_to_bool
-  (* WpMemory: 10 ops *)
+  (* WpMemory: 11 ops *)
   WpQedApi.api_valid_obj
   WpQedApi.api_addr_of_int_trunc
   WpQedApi.api_int_of_addr_trunc
@@ -561,6 +568,7 @@ Extraction "wp_qed_core_rocq.ml"
   WpQedApi.api_layout_fits_typed
   WpQedApi.api_memvar_range_check_2d
   WpQedApi.api_memvar_loc_lt
+  WpQedApi.api_memvar_loc_compare
   WpQedApi.api_memvar_cref_init
   WpQedApi.api_memvar_valid_base
   WpQedApi.api_typed_cast_sound.

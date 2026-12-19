@@ -13,8 +13,8 @@
     "part_c_seeded_programs": "44/44 WP, 44/44 native, 0 crashes",
     "part_d_ocaml_api_defects_reproduced": "10/10",
     "part_d_direct_comparisons": 1290,
-    "part_e_ops_covered": "148/148 (111 verified + 37 upstream)",
-    "part_e_total_checks": 13425,
+    "part_e_ops_covered": "152/152 (115 verified + 37 upstream)",
+    "part_e_total_checks": 13876,
     "part_e_mutants_caught": "8/8"
   },
   "part_a_c99_oracle": {
@@ -884,10 +884,10 @@
   "part_e_extracted_replay": {
     "part": "E_extracted_replay",
     "seed": 42,
-    "verified_ops_covered": 111,
+    "verified_ops_covered": 115,
     "upstream_ops_covered": 37,
-    "total_ops_covered": 148,
-    "total_checks": 13425,
+    "total_ops_covered": 152,
+    "total_checks": 13876,
     "oracle_records_checked": 519,
     "oracle_field_checks": 1845,
     "oracle_failures": 0,

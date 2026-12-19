@@ -329,6 +329,11 @@ Definition api_glue_fix_68 (has_incoming : bool) (part_size idx_size : Z) : Z * 
 Definition api_glue_fix_69 (is_skip has_loop_annot is_wto_head : bool) : bool :=
   glue_fix_69 is_skip has_loop_annot is_wto_head.
 
+Definition api_glue_fix_69_v2
+  (is_return_point has_stmt is_skip_annot is_wto_head : bool)
+  : bool * vertex_rationing_mode :=
+  glue_fix_69_v2 is_return_point has_stmt is_skip_annot is_wto_head.
+
 Definition api_glue_fix_70 (visited : list (Z * Z)) (key : Z * Z)
   : bool * list (Z * Z) :=
   glue_fix_70 visited key.
@@ -369,8 +374,14 @@ Definition api_glue_fix_83 (positive is_exists : bool) : bool :=
 Definition api_glue_fix_87 (target_is_bool same_signed same_width : bool) : bool :=
   glue_fix_87 target_is_bool same_signed same_width.
 
+Definition api_glue_fix_87_v2 (allow_ptr : bool) (src dst : logic_scalar_kind) : bool :=
+  glue_fix_87_v2 allow_ptr src dst.
+
 Definition api_glue_fix_87_norm_bool (v : Z) : Z :=
   glue_fix_87_norm_bool v.
+
+Definition api_glue_fix_87_norm_bool_v2 (inp : bool_cast_input) : list Z :=
+  glue_fix_87_norm_bool_v2 inp.
 
 Definition api_glue_fix_88 (is_block_length fallback_is_ctype : bool) : bool :=
   glue_fix_88 is_block_length fallback_is_ctype.
@@ -398,6 +409,9 @@ Definition api_glue_fix_103 (candidate_tids existing : list Z) : list Z :=
 
 Definition api_glue_fix_124 (is_use_spec assumes_verified holds : bool) : Z :=
   glue_fix_124 is_use_spec assumes_verified holds.
+
+Definition api_glue_fix_124_v2 (k : postcond_kf_kind) (assumes_verified holds : bool) : Z :=
+  glue_fix_124_v2 k assumes_verified holds.
 
 (** ========================================================================= *)
 (** Area 4b: Track 1 Adapter Invariants (symbolic_locs & equality)            *)
@@ -435,6 +449,9 @@ Definition api_num_literal_to_q (lit : num_literal) : option Q :=
 Definition api_numerors_rational_of_string_guard (lit : num_literal)
   : option (Q * Q) :=
   numerors_rational_of_string_guard lit.
+
+Definition api_numerors_eval_constant (inp : numerors_const_input) : numerors_const_res :=
+  numerors_eval_constant inp.
 
 Definition api_rational_of_string (lit : rat_str_lit) : option Q :=
   fixed_rational_of_string lit.

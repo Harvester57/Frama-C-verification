@@ -258,6 +258,76 @@ Proof.
   simpl. intros [q [Hq _]]. discriminate.
 Qed.
 
+Inductive numerors_const_input : Type :=
+| NCNonReal
+| NCRealFloat (lit : num_literal)
+| NCRealStr (bs : list Z) (lit : num_literal).
+
+Inductive numerors_const_res : Type :=
+| NCRTop
+| NCRExactNoErr (q : Q)
+| NCRExactWithRound (q : Q).
+
+Definition numerors_eval_constant (inp : numerors_const_input) : numerors_const_res :=
+  match inp with
+  | NCNonReal => NCRTop
+  | NCRealFloat lit =>
+      match numerors_rational_of_string_guard lit with
+      | Some (q, _) => NCRExactNoErr q
+      | None => NCRTop
+      end
+  | NCRealStr bs lit =>
+      if negb (numerors_classify_str_bytes bs =? 0) then NCRTop
+      else
+        match numerors_rational_of_string_guard lit with
+        | Some (q, _) => NCRExactWithRound q
+        | None => NCRTop
+        end
+  end.
+
+Theorem numerors_eval_constant_nonreal_top :
+  numerors_eval_constant NCNonReal = NCRTop.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem numerors_eval_constant_rejects_nonfinite : forall bs neg,
+  numerors_eval_constant (NCRealFloat NLNaN) = NCRTop /\
+  numerors_eval_constant (NCRealFloat (NLInf neg)) = NCRTop /\
+  numerors_eval_constant (NCRealFloat NLInvalid) = NCRTop /\
+  numerors_eval_constant (NCRealStr bs NLNaN) = NCRTop /\
+  numerors_eval_constant (NCRealStr bs (NLInf neg)) = NCRTop /\
+  numerors_eval_constant (NCRealStr bs NLInvalid) = NCRTop /\
+  (forall lit, numerors_classify_str_bytes bs <> 0 ->
+    numerors_eval_constant (NCRealStr bs lit) = NCRTop).
+Proof.
+  intros bs neg.
+  repeat split; try reflexivity;
+    try (unfold numerors_eval_constant;
+         destruct (numerors_classify_str_bytes bs =? 0); reflexivity).
+  intros lit Hne. unfold numerors_eval_constant.
+  assert (Hz : (numerors_classify_str_bytes bs =? 0) = false)
+    by (apply Z.eqb_neq; exact Hne).
+  rewrite Hz. reflexivity.
+Qed.
+
+Theorem numerors_eval_constant_exact_sound : forall lit q,
+  (numerors_eval_constant (NCRealFloat lit) = NCRExactNoErr q ->
+   num_literal_to_q lit = Some q) /\
+  (forall bs, numerors_eval_constant (NCRealStr bs lit) = NCRExactWithRound q ->
+   numerors_classify_str_bytes bs = 0 /\ num_literal_to_q lit = Some q).
+Proof.
+  intros lit q. split.
+  - intro H. unfold numerors_eval_constant, numerors_rational_of_string_guard in H.
+    destruct (num_literal_to_q lit) as [q0 |] eqn:Hq; [| discriminate].
+    inversion H; subst. reflexivity.
+  - intros bs H. unfold numerors_eval_constant, numerors_rational_of_string_guard in H.
+    destruct (numerors_classify_str_bytes bs =? 0) eqn:Hcls; simpl in H; [| discriminate].
+    apply Z.eqb_eq in Hcls.
+    destruct (num_literal_to_q lit) as [q0 |] eqn:Hq; [| discriminate].
+    inversion H; subst. split; [exact Hcls | reflexivity].
+Qed.
+
 (** ========================================================================= *)
 (** Section 2: long double / fma Fallback Soundness (Fval / Flocq Bridge)     *)
 (** ========================================================================= *)

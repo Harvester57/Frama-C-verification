@@ -32,13 +32,13 @@ Full audit dossier and specification: [../docs/PLAN_EVA_GAP_VERIFIED.md](../docs
 
 | Gate / Campaign | Result |
 | :--- | :--- |
-| [rocq/verify.sh](./rocq/verify.sh) | **6/6 gates passed** (`eva-gap-rocq:local`, `--network=none`, 41.017s clean multi-theory build, 0 warnings) |
-| Rocq proofs | **12 `.v` files**, **10,219 LoC**, **295 theorems, 118 lemmas** (**413 proved statements**), 0 `Admitted`, 0 custom axioms |
-| `Print Assumptions` (295/295) | **291** `Closed under the global context`, **4** `Stdlib.Reals`-only (`EvaGapCompCertBridge.v` `Mem.{load,store,free}`), **0** CompCert parameters, **0** unexpected axioms |
-| Extracted OCaml | [extracted/eva_gap_core_rocq.ml](./rocq/extracted/eva_gap_core_rocq.ml) (6,337 LoC) + [.mli](./rocq/extracted/eva_gap_core_rocq.mli) (1,553 LoC), byte-identical to fresh extraction; **0** `Obj.magic`, **0** `assert false`, **0** `==`, **0** mutable refs, **0** `Rdefinitions`, **0** `Classical` |
-| API surface | **148 `api_*` operations** (**135** verified across Areas 1--4 + all 24 Section 3B glue replacements + **13** `*_upstream` mutant-kill models) |
+| [rocq/verify.sh](./rocq/verify.sh) | **6/6 gates passed** (`frama-c-verification-track-b:local`, `--network=none`, 49.63s clean multi-theory build, 0 warnings) |
+| Rocq proofs | **12 `.v` files**, **11,633 LoC**, **316 theorems, 132 lemmas** (**448 proved statements**), 0 `Admitted`, 0 custom axioms |
+| `Print Assumptions` (316/316) | **312** `Closed under the global context`, **4** `Stdlib.Reals`-only (`EvaGapCompCertBridge.v` `Mem.{load,store,free}`), **0** CompCert parameters, **0** unexpected axioms |
+| Extracted OCaml | [extracted/eva_gap_core_rocq.ml](./rocq/extracted/eva_gap_core_rocq.ml) (6,536 LoC) + [.mli](./rocq/extracted/eva_gap_core_rocq.mli) (1,617 LoC), byte-identical to fresh extraction; **0** `Obj.magic`, **0** `assert false`, **0** `==`, **0** mutable refs, **0** `Rdefinitions`, **0** `Classical` |
+| API surface | **153 `api_*` operations** (**140** verified across Areas 1--4 + all 24 Section 3B glue replacements + v2/constant upgrades + **13** `*_upstream` mutant-kill models) |
 | Shim | [zarith_shim.ml](./rocq/zarith_shim.ml) (121 LoC), byte-identical to `fval-verified/rocq/zarith_shim.ml` |
-| [diff/run_diff.sh](./diff/run_diff.sh) | **5/5 parts passed** (`framac-dropin-src:local`, `--network=none`): Part A 167 lines 4-way + ASan/UBSan clean; Part B **10/10** live defects (`#430`--`#439`) reproduced with controls + C99 exec; Part C **32/32** seeded programs clean (0 soundness misses); Part D **31/31** direct Frama-C API checks; Part E **148/148** `api_*` ops, 167/167 oracle replay (0 disagreements), **3,588** property checks, **13/13** mutants killed |
+| [diff/run_diff.sh](./diff/run_diff.sh) | **5/5 parts passed** (`framac-dropin-src:local`, `--network=none`): Part A 167 lines 4-way + ASan/UBSan clean; Part B **10/10** live defects (`#430`--`#439`) reproduced with controls + C99 exec; Part C **32/32** seeded programs clean (0 soundness misses); Part D **31/31** direct Frama-C API checks; Part E **153/153** `api_*` ops, 167/167 oracle replay (0 disagreements), **3,595** property checks, **13/13** mutants killed |
 
 ## Confirmed Live Defects (`#430`--`#439`, Vanilla Frama-C `35.0~~dev`)
 
@@ -69,18 +69,18 @@ All 24 structural OCaml glue fixes from [../dropin-integration/eva_ext_patch/TCB
 ## Module and File Index
 
 - [docker/Dockerfile.rocq](./docker/Dockerfile.rocq): Track B image `eva-gap-rocq:local`.
-- [rocq/EvaGapPointerMem.v](./rocq/EvaGapPointerMem.v): 1,947 LoC, 43 theorems, 22 lemmas (Area 1a + `EG-1`..`EG-4` models).
+- [rocq/EvaGapPointerMem.v](./rocq/EvaGapPointerMem.v): 3,062 LoC, 45 theorems, 36 lemmas (Area 1a + `EG-1`..`EG-4` models).
 - [rocq/EvaGapOffsmValue.v](./rocq/EvaGapOffsmValue.v): 1,047 LoC, 24 theorems, 18 lemmas (Area 1b `Offsm_value` + `Cvalue x Offsm_value` reduction).
 - [rocq/EvaGapMthreadExt.v](./rocq/EvaGapMthreadExt.v): 849 LoC, 26 theorems, 5 lemmas (Area 2a concurrency/mqueue/IRQ/pthread/fixpoint + `EG-5` models).
 - [rocq/EvaGapEngineDomains.v](./rocq/EvaGapEngineDomains.v): 1,036 LoC, 34 theorems, 7 lemmas (Area 2b engine/domains + `EG-6`..`EG-9` models).
 - [rocq/EvaGapPartitionWto.v](./rocq/EvaGapPartitionWto.v): 1,234 LoC, 33 theorems, 26 lemmas (Area 3 partitioning, basic pre-analysis, Bourdoncle WTO, widening).
-- [rocq/EvaGapGlueReplacements.v](./rocq/EvaGapGlueReplacements.v): 678 LoC, 44 theorems, 5 lemmas (Area 4a all 24 Section 3B glue replacements).
+- [rocq/EvaGapGlueReplacements.v](./rocq/EvaGapGlueReplacements.v): 864 LoC, 60 theorems, 5 lemmas (Area 4a all 24 Section 3B glue replacements + `_v2` upgrades).
 - [rocq/EvaGapAdapterInvariants.v](./rocq/EvaGapAdapterInvariants.v): 566 LoC, 16 theorems, 8 lemmas (Area 4b Track 1 adapter invariants).
-- [rocq/EvaGapFloatField.v](./rocq/EvaGapFloatField.v): 1,088 LoC, 33 theorems, 26 lemmas (Area 4c Numerors/float/FMA/`field_interval` + `EG-10` models).
-- [rocq/EvaGapApi.v](./rocq/EvaGapApi.v): 506 LoC, 148 `api_*` exports (135 verified + 13 `_upstream`).
+- [rocq/EvaGapFloatField.v](./rocq/EvaGapFloatField.v): 1,158 LoC, 36 theorems, 26 lemmas (Area 4c Numerors/float/FMA/`field_interval` + `EG-10` models).
+- [rocq/EvaGapApi.v](./rocq/EvaGapApi.v): 523 LoC, 153 `api_*` exports (140 verified + 13 `_upstream`).
 - [rocq/EvaGapCompCertBridge.v](./rocq/EvaGapCompCertBridge.v): 331 LoC, 20 theorems, 1 lemma (direct upstream CompCert 3.18 bridge).
 - [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v): 353 LoC, 22 theorems (all 10 `EG-1`..`EG-10` refutations + verified-fix specs).
-- [rocq/Extract.v](./rocq/Extract.v): 584 LoC, 295/295 `Print Assumptions` + OCaml extraction.
+- [rocq/Extract.v](./rocq/Extract.v): 610 LoC, 316/316 `Print Assumptions` + OCaml extraction.
 - [rocq/verify.sh](./rocq/verify.sh), [rocq/rocq_report.json](./rocq/rocq_report.json), [rocq/zarith_shim.ml](./rocq/zarith_shim.ml).
 - [diff/run_diff.sh](./diff/run_diff.sh), [diff/diff_driver.py](./diff/diff_driver.py), [diff/c99_eva_gap_oracle.c](./diff/c99_eva_gap_oracle.c), [diff/seeded_programs.py](./diff/seeded_programs.py), [diff/diff_probe_upstream.ml](./diff/diff_probe_upstream.ml), [diff/diff_probe_extracted.ml](./diff/diff_probe_extracted.ml), [diff/live/manifest.json](./diff/live/manifest.json), [diff/diff_report.json](./diff/diff_report.json).
 - [tests/test_eva_gap_verified.py](./tests/test_eva_gap_verified.py): host unit and offline Docker integration test suite.

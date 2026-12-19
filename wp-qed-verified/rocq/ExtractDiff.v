@@ -1,6 +1,6 @@
-(** Extraction for the differential harness (diff/): the 27 Frama-C-facing
-    values of Extract.v together with the 124 remaining operations (111
-    verified + 37 _upstream + 3 helper roots = 151 total), in one module so
+(** Extraction for the differential harness (diff/): the 31 Frama-C-facing
+    values of Extract.v together with the 124 remaining operations (115
+    verified + 37 _upstream + 3 helper roots = 155 total), in one module so
     that they share their types. Frama-C links wp_qed_core_rocq.ml only. The
     directives below are identical to Extract.v (verify.sh gate 4 checks that
     both files state the same directives and that every definition of
@@ -160,7 +160,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* WP_QED_DIFF: 3 helper roots + 148 WpQedApi ops (111 verified + 37 _upstream) = 151 roots. *)
+(* WP_QED_DIFF: 3 helper roots + 152 WpQedApi ops (115 verified + 37 _upstream) = 155 roots. *)
 Extraction "wp_qed_diff_rocq.ml"
   (* Frama-C-facing helper roots (3) *)
   WpBitwise.sign_gt_zero
@@ -190,7 +190,7 @@ Extraction "wp_qed_diff_rocq.ml"
   WpQedApi.api_qed_eq_acst_aset_upstream
   WpQedApi.api_qed_subst_arr
   WpQedApi.api_qed_subst_arr_upstream
-  (* WpArith: 17 ops *)
+  (* WpArith: 18 ops *)
   WpQedApi.api_cint_min
   WpQedApi.api_cint_max
   WpQedApi.api_is_cint
@@ -208,7 +208,8 @@ Extraction "wp_qed_diff_rocq.ml"
   WpQedApi.api_cmath_iabs
   WpQedApi.api_cmath_pow_simp
   WpQedApi.api_cmath_pow_simp_upstream
-  (* WpBitwise: 36 ops *)
+  WpQedApi.api_cmath_pow_simp_q
+  (* WpBitwise: 38 ops *)
   WpQedApi.api_z_lnot
   WpQedApi.api_z_land
   WpQedApi.api_z_lor
@@ -245,6 +246,8 @@ Extraction "wp_qed_diff_rocq.ml"
   WpQedApi.api_mask_lxor
   WpQedApi.api_mask_to_uint
   WpQedApi.api_mask_bittest
+  WpQedApi.api_smp_cmp_with_lsl_dispatch
+  WpQedApi.api_smp_bitk_dispatch
   (* WpFloat: 30 ops *)
   WpQedApi.api_f32_is_finite
   WpQedApi.api_f32_is_nan
@@ -276,7 +279,7 @@ Extraction "wp_qed_diff_rocq.ml"
   WpQedApi.api_membytes_f32_of_int
   WpQedApi.api_membytes_int_of_f32
   WpQedApi.api_membytes_codec_upstream
-  (* WpMemory: 42 ops *)
+  (* WpMemory: 43 ops *)
   WpQedApi.api_addr_shift
   WpQedApi.api_r_eq_shift
   WpQedApi.api_valid_rd
@@ -318,4 +321,5 @@ Extraction "wp_qed_diff_rocq.ml"
   WpQedApi.api_memvar_valid_base_upstream
   WpQedApi.api_typed_cast_sound
   WpQedApi.api_typed_cast_unsafe_upstream
-  WpQedApi.api_byte_heap_u32_to_s32.
+  WpQedApi.api_byte_heap_u32_to_s32
+  WpQedApi.api_memvar_loc_compare.

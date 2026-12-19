@@ -178,6 +178,47 @@ Proof.
   intros [] []; reflexivity.
 Qed.
 
+Inductive vertex_rationing_mode : Type :=
+| VRMReturnSplit
+| VRMStmtRation
+| VRMNoRation.
+
+Definition glue_fix_69_v2
+  (is_return_point has_stmt is_skip_annot is_wto_head : bool)
+  : bool * vertex_rationing_mode :=
+  if has_stmt then
+    if glue_fix_69 is_skip_annot (negb is_skip_annot) is_wto_head
+    then (true, VRMStmtRation)
+    else (false, VRMNoRation)
+  else if is_return_point then (true, VRMReturnSplit)
+  else (false, VRMNoRation).
+
+Definition api_glue_fix_69_v2 := glue_fix_69_v2.
+
+Theorem glue_fix_69_v2_return_split : forall is_skip is_head,
+  glue_fix_69_v2 true false is_skip is_head = (true, VRMReturnSplit).
+Proof.
+  intros [] []; reflexivity.
+Qed.
+
+Theorem glue_fix_69_v2_wto_head_stmt_ration : forall is_ret is_skip,
+  glue_fix_69_v2 is_ret true is_skip true = (true, VRMStmtRation).
+Proof.
+  intros [] []; reflexivity.
+Qed.
+
+Theorem glue_fix_69_v2_non_skip_stmt_ration : forall is_ret is_head,
+  glue_fix_69_v2 is_ret true false is_head = (true, VRMStmtRation).
+Proof.
+  intros [] []; reflexivity.
+Qed.
+
+Theorem glue_fix_69_v2_skip_non_head_no_ration : forall is_ret,
+  glue_fix_69_v2 is_ret true true false = (false, VRMNoRation).
+Proof.
+  intros []; reflexivity.
+Qed.
+
 (** Issue #70 (partitioning_parameters.ml, find_next_branches):
     Track visited [(stmt_sid, label_id)] keys during CFG traversal so cyclic
     goto loops terminate without diverging. *)
@@ -493,6 +534,111 @@ Proof.
   destruct (Z.eqb_spec v 0); [contradiction | reflexivity].
 Qed.
 
+Inductive logic_scalar_kind : Type :=
+| LSKInt (bits : Z) (signed is_bool : bool)
+| LSKFloat (rank : Z)
+| LSKPtr
+| LSKLInt
+| LSKLReal
+| LSKOther.
+
+Definition glue_fix_87_v2 (allow_ptr : bool) (src dst : logic_scalar_kind) : bool :=
+  match src, dst with
+  | LSKInt b1 s1 is_b1, LSKInt b2 s2 is_b2 =>
+      if is_b2 && negb is_b1 then false
+      else
+        match s1, s2 with
+        | true, true | false, false => b1 <=? b2
+        | true, false => false
+        | false, true => b1 <? b2
+        end
+  | LSKInt _ _ _, LSKLInt => true
+  | LSKLInt, LSKLInt => true
+  | LSKFloat r1, LSKFloat r2 => r1 <=? r2
+  | LSKFloat _, LSKLReal => true
+  | LSKLReal, LSKLReal => true
+  | LSKPtr, LSKPtr => allow_ptr
+  | _, _ => false
+  end.
+
+Definition api_glue_fix_87_v2 := glue_fix_87_v2.
+
+Theorem bool_never_noop : forall allow_ptr b1 s1 b2 s2,
+  glue_fix_87_v2 allow_ptr (LSKInt b1 s1 false) (LSKInt b2 s2 true) = false.
+Proof.
+  intros allow_ptr b1 s1 b2 s2. reflexivity.
+Qed.
+
+Theorem int_range_sound : forall allow_ptr b1 s1 ib1 b2 s2,
+  glue_fix_87_v2 allow_ptr (LSKInt b1 s1 ib1) (LSKInt b2 s2 false) = true <->
+  (match s1, s2 with
+   | true, true | false, false => b1 <= b2
+   | true, false => False
+   | false, true => b1 < b2
+   end).
+Proof.
+  intros allow_ptr b1 [] ib1 b2 []; simpl;
+    try rewrite Z.leb_le; try rewrite Z.ltb_lt;
+    try (split; [discriminate | intros []]); reflexivity.
+Qed.
+
+Theorem float_rank_iff : forall allow_ptr r1 r2,
+  glue_fix_87_v2 allow_ptr (LSKFloat r1) (LSKFloat r2) = true <-> r1 <= r2.
+Proof.
+  intros allow_ptr r1 r2. simpl. apply Z.leb_le.
+Qed.
+
+Theorem logic_supertypes : forall allow_ptr b s ib r,
+  glue_fix_87_v2 allow_ptr (LSKInt b s ib) LSKLInt = true /\
+  glue_fix_87_v2 allow_ptr (LSKFloat r) LSKLReal = true /\
+  glue_fix_87_v2 allow_ptr (LSKInt b s ib) LSKLReal = false.
+Proof.
+  intros allow_ptr b s ib r. repeat split; reflexivity.
+Qed.
+
+Theorem ptr_gated : forall allow_ptr,
+  glue_fix_87_v2 allow_ptr LSKPtr LSKPtr = allow_ptr.
+Proof.
+  intro allow_ptr; reflexivity.
+Qed.
+
+Inductive bool_cast_input : Type :=
+| BCISet (zs : list Z)
+| BCIAbstract (has_zero has_nonzero : bool).
+
+Definition glue_fix_87_norm_bool_v2 (inp : bool_cast_input) : list Z :=
+  match inp with
+  | BCISet zs => map glue_fix_87_norm_bool zs
+  | BCIAbstract has_zero has_nonzero =>
+      (if has_zero then [glue_fix_87_norm_bool 0] else []) ++
+      (if has_nonzero then [glue_fix_87_norm_bool 1] else [])
+  end.
+
+Definition api_glue_fix_87_norm_bool_v2 := glue_fix_87_norm_bool_v2.
+
+Theorem glue_fix_87_norm_bool_v2_range : forall inp b,
+  In b (glue_fix_87_norm_bool_v2 inp) -> b = 0 \/ b = 1.
+Proof.
+  intros [zs | [] []] b Hin; simpl in Hin;
+    try (apply in_map_iff in Hin; destruct Hin as [z [<- _]]; apply glue_fix_87_norm_bool_range);
+    simpl in Hin; intuition.
+Qed.
+
+Theorem glue_fix_87_norm_bool_v2_set_sound : forall zs z,
+  In z zs ->
+  In (glue_fix_87_norm_bool z) (glue_fix_87_norm_bool_v2 (BCISet zs)).
+Proof.
+  intros zs z Hin. simpl. apply in_map. exact Hin.
+Qed.
+
+Theorem glue_fix_87_norm_bool_v2_abstract_sound : forall hz hnz,
+  (hz = true <-> In 0 (glue_fix_87_norm_bool_v2 (BCIAbstract hz hnz))) /\
+  (hnz = true <-> In 1 (glue_fix_87_norm_bool_v2 (BCIAbstract hz hnz))).
+Proof.
+  intros [] []; simpl; split; split; intros; try reflexivity; try discriminate;
+    intuition discriminate.
+Qed.
+
 (** Issue #88 (eval_terms.ml, Tblock_length):
     Use unbounded mathematical [Linteger] ([is_ctype = false]) rather than
     [Ctype] for [\block_length]. *)
@@ -675,4 +821,44 @@ Theorem glue_fix_124_verified_use_spec_valid :
   glue_fix_124 true true true = 2.
 Proof.
   reflexivity.
+Qed.
+
+Inductive postcond_kf_kind : Type :=
+| PKLeaf
+| PKBody
+| PKBuiltin
+| PKUseSpec.
+
+Definition glue_fix_124_v2 (k : postcond_kf_kind) (assumes_verified clause_holds : bool) : Z :=
+  match k with
+  | PKLeaf | PKBuiltin => 0
+  | PKBody => if clause_holds then 2 else 0
+  | PKUseSpec => glue_fix_124 true assumes_verified clause_holds
+  end.
+
+Definition api_glue_fix_124_v2 := glue_fix_124_v2.
+
+Theorem leaf_builtin_never_valid : forall av ch,
+  glue_fix_124_v2 PKLeaf av ch <> 2 /\
+  glue_fix_124_v2 PKBuiltin av ch <> 2.
+Proof.
+  intros av ch. simpl. split; discriminate.
+Qed.
+
+Theorem unverified_use_spec_not_unconditional : forall ch,
+  glue_fix_124_v2 PKUseSpec false ch <> 2.
+Proof.
+  intros []; simpl; discriminate.
+Qed.
+
+Theorem verified_use_spec_valid :
+  glue_fix_124_v2 PKUseSpec true true = 2.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem body_valid_iff : forall av ch,
+  glue_fix_124_v2 PKBody av ch = 2 <-> ch = true.
+Proof.
+  intros av []; simpl; split; intro H; try reflexivity; discriminate.
 Qed.

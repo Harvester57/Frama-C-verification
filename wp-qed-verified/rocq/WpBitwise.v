@@ -5,6 +5,7 @@
    faithful `_upstream` bug models, and the 3-valued `Masks` bitmask domain. *)
 
 From Stdlib Require Import ZArith Bool List Lia.
+From WpQedVerified Require Import WpArith.
 Import ListNotations.
 
 Open Scope Z_scope.
@@ -863,4 +864,485 @@ Proof.
   rewrite mask_gamma_bits in Hx; specialize (Hx k Hneg) as [Hs Hu].
   destruct (Z.testbit (bm_set m) k); [injection Hbt as <-; apply Hs; reflexivity |].
   destruct (Z.testbit (bm_unset m) k); [injection Hbt as <-; apply Hu; reflexivity | discriminate].
+Qed.
+
+(* ========================================================================= *)
+(* 5. Total Dispatchers for [Cint.smp_cmp_with_lsl] & [smp_bitk_positive]    *)
+(* ========================================================================= *)
+
+Definition list_lor (es : list Z) : Z := fold_right z_lor 0 es.
+
+Lemma list_land_testbit :
+  forall es k, 0 <= k ->
+    Z.testbit (list_land es) k = forallb (fun v => Z.testbit v k) es.
+Proof.
+  induction es as [| e rest IH]; intros k Hk; simpl.
+  - apply Z.bits_m1; exact Hk.
+  - unfold z_land; rewrite Z.land_spec, IH by exact Hk; reflexivity.
+Qed.
+
+Lemma list_lor_testbit :
+  forall es k, 0 <= k ->
+    Z.testbit (list_lor es) k = existsb (fun v => Z.testbit v k) es.
+Proof.
+  induction es as [| e rest IH]; intros k Hk; simpl.
+  - apply Z.bits_0.
+  - unfold z_lor; rewrite Z.lor_spec, IH by exact Hk; reflexivity.
+Qed.
+
+(* 5.1 smp_cmp_with_lsl_dispatch *)
+
+Inductive lsl_cmp_op : Type :=
+| LslCmpEq
+| LslCmpLeq.
+
+Inductive lsl_cmp_input : Type :=
+| LCI_ZeroL (sq : sign_val)
+| LCI_ZeroR (sp : sign_val)
+| LCI_Both (op : lsl_cmp_op) (same_base same_shift : bool)
+           (sa sp sq : sign_val) (p_const q_const : option Z).
+
+Inductive lsl_cmp_action : Type :=
+| LCA_ZeroL
+| LCA_ZeroR
+| LCA_CmpBase
+| LCA_CmpShiftLR
+| LCA_CmpShiftRL
+| LCA_ConstBool (b : bool)
+| LCA_ShiftR (d : Z)
+| LCA_ShiftL (d : Z)
+| LCA_NoSimp.
+
+Definition lsl_cmp_shift_cancel (p_const q_const : option Z) : lsl_cmp_action :=
+  match p_const, q_const with
+  | Some zp, Some zq =>
+      if (0 <=? zp) && (0 <=? zq) then
+        if zp <? zq then LCA_ShiftR (zq - zp)
+        else if zq <? zp then LCA_ShiftL (zp - zq)
+        else LCA_CmpBase
+      else LCA_NoSimp
+  | _, _ => LCA_NoSimp
+  end.
+
+Definition smp_cmp_with_lsl_dispatch (inp : lsl_cmp_input) : lsl_cmp_action :=
+  match inp with
+  | LCI_ZeroL sq => if sign_ge_zero sq then LCA_ZeroL else LCA_NoSimp
+  | LCI_ZeroR sp => if sign_ge_zero sp then LCA_ZeroR else LCA_NoSimp
+  | LCI_Both op same_base same_shift sa sp sq p_const q_const =>
+      if sign_ge_zero sp && sign_ge_zero sq then
+        if same_shift then LCA_CmpBase
+        else if same_base then
+          match op with
+          | LslCmpEq =>
+              if negb (sv_zero sa) then LCA_CmpShiftLR
+              else lsl_cmp_shift_cancel p_const q_const
+          | LslCmpLeq =>
+              match p_const, q_const with
+              | Some zp, Some zq =>
+                  if (0 <=? zp) && (0 <=? zq) then
+                    if sign_gt_zero sa then LCA_ConstBool (zp <=? zq)
+                    else if sign_lt_zero sa then LCA_ConstBool (zq <=? zp)
+                    else lsl_cmp_shift_cancel p_const q_const
+                  else LCA_NoSimp
+              | _, _ =>
+                  if sign_gt_zero sa then LCA_CmpShiftLR
+                  else if sign_lt_zero sa then LCA_CmpShiftRL
+                  else lsl_cmp_shift_cancel p_const q_const
+              end
+          end
+        else lsl_cmp_shift_cancel p_const q_const
+      else LCA_NoSimp
+  end.
+
+Definition lsl_cmp_eval (op : lsl_cmp_op) (x y : Z) : bool :=
+  match op with
+  | LslCmpEq => Z.eqb x y
+  | LslCmpLeq => Z.leb x y
+  end.
+
+Definition lsl_cmp_action_holds
+  (undef : Z -> Z -> Z) (op : lsl_cmp_op) (a b p q : Z) (act : lsl_cmp_action) : Prop :=
+  match act with
+  | LCA_ZeroL => lsl_cmp_eval op 0 (lsl_sem undef b q) = lsl_cmp_eval op 0 b
+  | LCA_ZeroR => lsl_cmp_eval op (lsl_sem undef a p) 0 = lsl_cmp_eval op a 0
+  | LCA_CmpBase => lsl_cmp_eval op (lsl_sem undef a p) (lsl_sem undef b q) = lsl_cmp_eval op a b
+  | LCA_CmpShiftLR => lsl_cmp_eval op (lsl_sem undef a p) (lsl_sem undef b q) = lsl_cmp_eval op p q
+  | LCA_CmpShiftRL => lsl_cmp_eval op (lsl_sem undef a p) (lsl_sem undef b q) = lsl_cmp_eval op q p
+  | LCA_ConstBool res => lsl_cmp_eval op (lsl_sem undef a p) (lsl_sem undef b q) = res
+  | LCA_ShiftR d =>
+      0 < d /\ lsl_cmp_eval op (lsl_sem undef a p) (lsl_sem undef b q) = lsl_cmp_eval op a (lsl_sem undef b d)
+  | LCA_ShiftL d =>
+      0 < d /\ lsl_cmp_eval op (lsl_sem undef a p) (lsl_sem undef b q) = lsl_cmp_eval op (lsl_sem undef a d) b
+  | LCA_NoSimp => True
+  end.
+
+Lemma lsl_cmp_eval_mul_pow2_pos :
+  forall op x y k, 0 < k -> lsl_cmp_eval op (x * k) (y * k) = lsl_cmp_eval op x y.
+Proof.
+  intros [] x y k Hk; simpl; apply eq_true_iff_eq.
+  - rewrite !Z.eqb_eq. nia.
+  - rewrite !Z.leb_le. nia.
+Qed.
+
+Lemma lsl_cmp_shift_cancel_sound :
+  forall undef op a b p q p_const q_const,
+    (forall zp, p_const = Some zp -> p = zp) ->
+    (forall zq, q_const = Some zq -> q = zq) ->
+    lsl_cmp_action_holds undef op a b p q (lsl_cmp_shift_cancel p_const q_const).
+Proof.
+  intros undef op a b p q [zp |] [zq |] Hp Hq; unfold lsl_cmp_shift_cancel; try exact I.
+  pose proof (Hp zp eq_refl) as ->; pose proof (Hq zq eq_refl) as ->.
+  destruct ((0 <=? zp) && (0 <=? zq)) eqn:Hpq; [| exact I].
+  apply andb_true_iff in Hpq as [Hzp Hzq].
+  pose proof (Z.leb_le 0 zp) as [Hzp_le _]; specialize (Hzp_le Hzp).
+  pose proof (Z.leb_le 0 zq) as [Hzq_le _]; specialize (Hzq_le Hzq).
+  destruct (zp <? zq) eqn:Hlt1.
+  - apply Z.ltb_lt in Hlt1. split; [lia |].
+    unfold lsl_sem; rewrite Hzp, Hzq, (proj2 (Z.leb_le 0 (zq - zp)) ltac:(lia)).
+    rewrite !Z.shiftl_mul_pow2 by lia.
+    replace (2 ^ zq) with (2 ^ (zq - zp) * 2 ^ zp) by (rewrite <- Z.pow_add_r by lia; f_equal; lia).
+    replace (b * (2 ^ (zq - zp) * 2 ^ zp)) with ((b * 2 ^ (zq - zp)) * 2 ^ zp) by lia.
+    apply lsl_cmp_eval_mul_pow2_pos; apply Z.pow_pos_nonneg; lia.
+  - destruct (zq <? zp) eqn:Hlt2.
+    + apply Z.ltb_lt in Hlt2. split; [lia |].
+      unfold lsl_sem; rewrite Hzp, Hzq, (proj2 (Z.leb_le 0 (zp - zq)) ltac:(lia)).
+      rewrite !Z.shiftl_mul_pow2 by lia.
+      replace (2 ^ zp) with (2 ^ (zp - zq) * 2 ^ zq) by (rewrite <- Z.pow_add_r by lia; f_equal; lia).
+      replace (a * (2 ^ (zp - zq) * 2 ^ zq)) with ((a * 2 ^ (zp - zq)) * 2 ^ zq) by lia.
+      apply lsl_cmp_eval_mul_pow2_pos; apply Z.pow_pos_nonneg; lia.
+    + apply Z.ltb_ge in Hlt1; apply Z.ltb_ge in Hlt2.
+      assert (zp = zq) by lia; subst zq.
+      simpl; unfold lsl_sem; rewrite Hzp, !Z.shiftl_mul_pow2 by lia.
+      apply lsl_cmp_eval_mul_pow2_pos; apply Z.pow_pos_nonneg; lia.
+Qed.
+
+Theorem smp_cmp_with_lsl_dispatch_sound :
+  forall undef op_ctx a b p q inp,
+    match inp with
+    | LCI_ZeroL sq => sign_gamma sq q ->
+        lsl_cmp_action_holds undef op_ctx 0 b 0 q (smp_cmp_with_lsl_dispatch inp)
+    | LCI_ZeroR sp => sign_gamma sp p ->
+        lsl_cmp_action_holds undef op_ctx a 0 p 0 (smp_cmp_with_lsl_dispatch inp)
+    | LCI_Both op same_base same_shift sa sp sq p_const q_const =>
+        (same_base = true -> a = b) ->
+        (same_shift = true -> p = q) ->
+        sign_gamma sa a ->
+        sign_gamma sp p ->
+        sign_gamma sq q ->
+        (forall zp, p_const = Some zp -> p = zp) ->
+        (forall zq, q_const = Some zq -> q = zq) ->
+        lsl_cmp_action_holds undef op a b p q (smp_cmp_with_lsl_dispatch inp)
+    end.
+Proof.
+  intros undef op_ctx a b p q [sq | sp | op same_base same_shift sa sp sq p_const q_const]; simpl.
+  - intro Hsq; destruct (sign_ge_zero sq) eqn:Hge; [| exact I].
+    pose proof (sign_gamma_ge_zero sq q Hge Hsq) as Hq0.
+    unfold lsl_cmp_action_holds, lsl_sem; rewrite (proj2 (Z.leb_le 0 q) Hq0), Z.shiftl_mul_pow2 by exact Hq0.
+    assert (Hpow : 0 < 2 ^ q) by (apply Z.pow_pos_nonneg; lia).
+    replace 0 with (0 * 2 ^ q) at 1 by lia; apply lsl_cmp_eval_mul_pow2_pos; exact Hpow.
+  - intro Hsp; destruct (sign_ge_zero sp) eqn:Hge; [| exact I].
+    pose proof (sign_gamma_ge_zero sp p Hge Hsp) as Hp0.
+    unfold lsl_cmp_action_holds, lsl_sem; rewrite (proj2 (Z.leb_le 0 p) Hp0), Z.shiftl_mul_pow2 by exact Hp0.
+    assert (Hpow : 0 < 2 ^ p) by (apply Z.pow_pos_nonneg; lia).
+    replace 0 with (0 * 2 ^ p) at 1 by lia; apply lsl_cmp_eval_mul_pow2_pos; exact Hpow.
+  - intros Hbase Hshift Hsa Hsp Hsq Hp Hq.
+    destruct (sign_ge_zero sp && sign_ge_zero sq) eqn:Hpq; [| exact I].
+    apply andb_true_iff in Hpq as [Hsp0 Hsq0].
+    pose proof (sign_gamma_ge_zero sp p Hsp0 Hsp) as Hp0.
+    pose proof (sign_gamma_ge_zero sq q Hsq0 Hsq) as Hq0.
+    destruct same_shift.
+    + specialize (Hshift eq_refl); subst q.
+      unfold lsl_cmp_action_holds, lsl_sem; rewrite (proj2 (Z.leb_le 0 p) Hp0), !Z.shiftl_mul_pow2 by exact Hp0.
+      apply lsl_cmp_eval_mul_pow2_pos; apply Z.pow_pos_nonneg; lia.
+    + destruct same_base; [| apply lsl_cmp_shift_cancel_sound; assumption].
+      specialize (Hbase eq_refl); subst b.
+      assert (Hgt_lr : sign_gt_zero sa = true ->
+                       lsl_cmp_eval LslCmpLeq (lsl_sem undef a p) (lsl_sem undef a q) =
+                       lsl_cmp_eval LslCmpLeq p q).
+      { intro Hgt. pose proof (sign_gamma_gt_zero sa a Hgt Hsa) as Ha.
+        unfold lsl_sem; rewrite (proj2 (Z.leb_le 0 p) Hp0), (proj2 (Z.leb_le 0 q) Hq0), !Z.shiftl_mul_pow2 by lia.
+        simpl; apply eq_true_iff_eq; rewrite !Z.leb_le; split; intro Hle;
+          [apply Z.mul_le_mono_pos_l in Hle; [| exact Ha]; apply (Z.pow_le_mono_r_iff 2 p q); lia |
+           apply Z.mul_le_mono_pos_l; [exact Ha | apply Z.pow_le_mono_r; lia]]. }
+      assert (Hlt_rl : sign_lt_zero sa = true ->
+                       lsl_cmp_eval LslCmpLeq (lsl_sem undef a p) (lsl_sem undef a q) =
+                       lsl_cmp_eval LslCmpLeq q p).
+      { intro Hlt. pose proof (sign_gamma_lt_zero sa a Hlt Hsa) as Ha.
+        unfold lsl_sem; rewrite (proj2 (Z.leb_le 0 p) Hp0), (proj2 (Z.leb_le 0 q) Hq0), !Z.shiftl_mul_pow2 by lia.
+        simpl; apply eq_true_iff_eq; rewrite !Z.leb_le; split; intro Hle;
+          [assert (Hneg : (- a) * 2 ^ q <= (- a) * 2 ^ p) by lia;
+           apply Z.mul_le_mono_pos_l in Hneg; [| lia]; apply (Z.pow_le_mono_r_iff 2 q p); lia |
+           assert (Hpow : 2 ^ q <= 2 ^ p) by (apply Z.pow_le_mono_r; lia);
+           assert (Hmul : (- a) * 2 ^ q <= (- a) * 2 ^ p) by (apply Z.mul_le_mono_pos_l; lia); lia]. }
+      destruct op.
+      * destruct (negb (sv_zero sa)) eqn:Hnz;
+          [| apply lsl_cmp_shift_cancel_sound; assumption].
+        apply negb_true_iff in Hnz.
+        assert (Ha0 : a <> 0) by (intro Heq; destruct Hsa as [_ [Hz _]]; rewrite (Hz Heq) in Hnz; discriminate).
+        unfold lsl_cmp_action_holds, lsl_sem; rewrite (proj2 (Z.leb_le 0 p) Hp0), (proj2 (Z.leb_le 0 q) Hq0).
+        rewrite !Z.shiftl_mul_pow2 by lia; simpl.
+        apply eq_true_iff_eq; rewrite !Z.eqb_eq; split; intro Heq.
+        -- apply Z.mul_cancel_l in Heq; [| exact Ha0].
+           destruct (Z.lt_trichotomy p q) as [Hlt | [Heqpq | Hgt]]; [| exact Heqpq |].
+           ++ pose proof (Z.pow_lt_mono_r 2 p q ltac:(lia) ltac:(lia) Hlt); lia.
+           ++ pose proof (Z.pow_lt_mono_r 2 q p ltac:(lia) ltac:(lia) Hgt); lia.
+        -- subst q; reflexivity.
+      * destruct p_const as [zp |], q_const as [zq |].
+        -- destruct ((0 <=? zp) && (0 <=? zq)) eqn:Hzpq; [| exact I].
+           pose proof (Hp zp eq_refl) as ->; pose proof (Hq zq eq_refl) as ->.
+           destruct (sign_gt_zero sa) eqn:Hgt.
+           ++ exact (smp_cmp_with_lsl_sound undef sa a zp zq (zp <=? zq) Hsa
+                       ltac:(unfold smp_cmp_with_lsl; rewrite Hzpq, Hgt; reflexivity)).
+           ++ destruct (sign_lt_zero sa) eqn:Hlt.
+              ** exact (smp_cmp_with_lsl_sound undef sa a zp zq (zq <=? zp) Hsa
+                          ltac:(unfold smp_cmp_with_lsl; rewrite Hzpq, Hgt, Hlt; reflexivity)).
+              ** apply lsl_cmp_shift_cancel_sound; assumption.
+        -- destruct (sign_gt_zero sa) eqn:Hgt; [exact (Hgt_lr eq_refl) |].
+           destruct (sign_lt_zero sa) eqn:Hlt; [exact (Hlt_rl eq_refl) | apply lsl_cmp_shift_cancel_sound; assumption].
+        -- destruct (sign_gt_zero sa) eqn:Hgt; [exact (Hgt_lr eq_refl) |].
+           destruct (sign_lt_zero sa) eqn:Hlt; [exact (Hlt_rl eq_refl) | apply lsl_cmp_shift_cancel_sound; assumption].
+        -- destruct (sign_gt_zero sa) eqn:Hgt; [exact (Hgt_lr eq_refl) |].
+           destruct (sign_lt_zero sa) eqn:Hlt; [exact (Hlt_rl eq_refl) | apply lsl_cmp_shift_cancel_sound; assumption].
+Qed.
+
+(* 5.2 smp_bitk_dispatch *)
+
+Inductive tribool : Type :=
+| TB_Yes
+| TB_No
+| TB_Maybe.
+
+Inductive bitk_head : Type :=
+| BH_Pow2
+| BH_Kint (za : Z)
+| BH_Lsr (n_nonneg : bool) (n_const : option Z)
+| BH_Lsl (n_nonneg : bool) (n_const : option Z) (n_le_k : tribool)
+| BH_Land
+| BH_Lor
+| BH_Lxor
+| BH_Lnot
+| BH_ToCint (iota : cint) (k_le_smax : tribool) (range_le_k : tribool)
+| BH_Other.
+
+Inductive bitk_action : Type :=
+| BA_Pow2Eq
+| BA_ConstBool (b : bool)
+| BA_LsrConst (k' : Z)
+| BA_LsrSym
+| BA_LslConst (k' : Z)
+| BA_LslSym
+| BA_Land
+| BA_Lor
+| BA_Lxor
+| BA_Lnot
+| BA_ToCintPass
+| BA_NoSimp.
+
+Definition smp_bitk_dispatch
+  (k_nonneg : bool) (k_const : option Z) (h : bitk_head) : bitk_action :=
+  if negb k_nonneg then BA_NoSimp
+  else
+    match h with
+    | BH_Pow2 => BA_Pow2Eq
+    | BH_Kint za =>
+        match k_const with
+        | Some zk => if 0 <=? zk then BA_ConstBool (Z.testbit za zk) else BA_NoSimp
+        | None => BA_NoSimp
+        end
+    | BH_Lsr n_nonneg n_const =>
+        if negb n_nonneg then BA_NoSimp
+        else
+          match k_const, n_const with
+          | Some zk, Some zn =>
+              match smp_bitk_lsr zk zn with
+              | Some k' => BA_LsrConst k'
+              | None => BA_NoSimp
+              end
+          | _, _ => BA_LsrSym
+          end
+    | BH_Lsl n_nonneg n_const n_le_k =>
+        if negb n_nonneg then BA_NoSimp
+        else
+          match k_const, n_const with
+          | Some zk, Some zn =>
+              match smp_bitk_lsl zk zn with
+              | Some None => BA_ConstBool false
+              | Some (Some k') => BA_LslConst k'
+              | None => BA_NoSimp
+              end
+          | _, _ =>
+              match n_le_k with
+              | TB_Yes => BA_LslSym
+              | TB_No => BA_ConstBool false
+              | TB_Maybe => BA_NoSimp
+              end
+          end
+    | BH_Land => BA_Land
+    | BH_Lor => BA_Lor
+    | BH_Lxor => BA_Lxor
+    | BH_Lnot => BA_Lnot
+    | BH_ToCint iota k_le_smax range_le_k =>
+        if is_cbool iota then BA_NoSimp
+        else if cint_signed iota then
+          match k_le_smax with
+          | TB_Yes => BA_ToCintPass
+          | TB_No | TB_Maybe => BA_NoSimp
+          end
+        else
+          match range_le_k with
+          | TB_Yes => BA_ConstBool false
+          | TB_No => BA_ToCintPass
+          | TB_Maybe => BA_NoSimp
+          end
+    | BH_Other => BA_NoSimp
+    end.
+
+Lemma to_cint_unsigned_testbit_high :
+  forall iota x k,
+    is_cbool iota = false -> cint_signed iota = false ->
+    cint_bits iota <= k ->
+    Z.testbit (to_cint iota x) k = false.
+Proof.
+  intros iota x k Hnb Hs Hk.
+  destruct iota; simpl in Hnb, Hs, Hk; try discriminate;
+    unfold to_cint; simpl cint_signed; simpl cint_bits;
+    apply Z.mod_pow2_bits_high; lia.
+Qed.
+
+Lemma to_cint_unsigned_testbit_low :
+  forall iota x k,
+    is_cbool iota = false -> cint_signed iota = false ->
+    0 <= k < cint_bits iota ->
+    Z.testbit (to_cint iota x) k = Z.testbit x k.
+Proof.
+  intros iota x k Hnb Hs Hk.
+  destruct iota; simpl in Hnb, Hs, Hk; try discriminate;
+    unfold to_cint; simpl cint_signed; simpl cint_bits;
+    apply Z.mod_pow2_bits_low; lia.
+Qed.
+
+Lemma to_cint_signed_testbit_low :
+  forall iota x k,
+    is_cbool iota = false -> cint_signed iota = true ->
+    0 <= k < cint_bits iota ->
+    Z.testbit (to_cint iota x) k = Z.testbit x k.
+Proof.
+  intros iota x k Hnb Hs Hk.
+  pose proof (to_cint_nonbool_diff_mul iota x Hnb) as [q Hq].
+  assert (Hy : to_cint iota x = x + q * 2 ^ cint_bits iota) by lia.
+  rewrite <- (Z.mod_pow2_bits_low (to_cint iota x) (cint_bits iota) k ltac:(lia)).
+  rewrite Hy, Z.mod_add by (pose proof (Z_pow2_pos (cint_bits iota) ltac:(pose proof (cint_bits_pos iota); lia)); lia).
+  apply Z.mod_pow2_bits_low; lia.
+Qed.
+
+Definition bitk_action_holds
+  (undef_lsl undef_lsr : Z -> Z -> Z) (undef_bt : Z -> Z -> bool)
+  (a k p e n x y : Z) (es : list Z) (act : bitk_action) : Prop :=
+  match act with
+  | BA_Pow2Eq => bittest_sem undef_bt a k = (p =? k)
+  | BA_ConstBool b => bittest_sem undef_bt a k = b
+  | BA_LsrConst k' => bittest_sem undef_bt a k = bittest_sem undef_bt e k'
+  | BA_LsrSym => bittest_sem undef_bt a k = bittest_sem undef_bt e (k + n)
+  | BA_LslConst k' => bittest_sem undef_bt a k = bittest_sem undef_bt e k'
+  | BA_LslSym => bittest_sem undef_bt a k = bittest_sem undef_bt e (k - n)
+  | BA_Land => bittest_sem undef_bt a k = forallb (fun v => bittest_sem undef_bt v k) es
+  | BA_Lor => bittest_sem undef_bt a k = existsb (fun v => bittest_sem undef_bt v k) es
+  | BA_Lxor => bittest_sem undef_bt a k = xorb (bittest_sem undef_bt x k) (bittest_sem undef_bt y k)
+  | BA_Lnot => bittest_sem undef_bt a k = negb (bittest_sem undef_bt x k)
+  | BA_ToCintPass => bittest_sem undef_bt a k = bittest_sem undef_bt x k
+  | BA_NoSimp => True
+  end.
+
+Theorem smp_bitk_dispatch_sound :
+  forall undef_lsl undef_lsr undef_bt a k p e n x y es k_nonneg k_const h,
+    (k_nonneg = true -> 0 <= k) ->
+    (forall zk, k_const = Some zk -> k = zk) ->
+    match h with
+    | BH_Pow2 => 0 <= p /\ a = Z.pow 2 p
+    | BH_Kint za => a = za
+    | BH_Lsr n_nonneg n_const =>
+        a = lsr_sem undef_lsr e n /\ (n_nonneg = true -> 0 <= n) /\
+        (forall zn, n_const = Some zn -> n = zn)
+    | BH_Lsl n_nonneg n_const n_le_k =>
+        a = lsl_sem undef_lsl e n /\ (n_nonneg = true -> 0 <= n) /\
+        (forall zn, n_const = Some zn -> n = zn) /\
+        (n_le_k = TB_Yes -> n <= k) /\ (n_le_k = TB_No -> k < n)
+    | BH_Land => a = list_land es
+    | BH_Lor => a = list_lor es
+    | BH_Lxor => a = z_lxor x y
+    | BH_Lnot => a = z_lnot x
+    | BH_ToCint iota k_le_smax range_le_k =>
+        a = to_cint iota x /\
+        (k_le_smax = TB_Yes -> k <= cint_bits iota - 2) /\
+        (range_le_k = TB_Yes -> cint_bits iota <= k) /\
+        (range_le_k = TB_No -> k < cint_bits iota)
+    | BH_Other => True
+    end ->
+    bitk_action_holds undef_lsl undef_lsr undef_bt a k p e n x y es
+      (smp_bitk_dispatch k_nonneg k_const h).
+Proof.
+  intros undef_lsl undef_lsr undef_bt a k p e n x y es k_nonneg k_const h Hkn Hkc Hh.
+  unfold smp_bitk_dispatch; destruct k_nonneg; simpl; [| exact I].
+  specialize (Hkn eq_refl).
+  assert (Hk0 : (0 <=? k) = true) by (apply Z.leb_le; exact Hkn).
+  destruct h; simpl in *.
+  - destruct Hh as [Hp ->]. unfold bittest_sem; rewrite Hk0.
+    destruct (p =? k) eqn:Heq;
+      [apply Z.eqb_eq in Heq; subst; apply Z.pow2_bits_true; exact Hkn |
+       apply Z.eqb_neq in Heq; apply Z.pow2_bits_false; exact Heq].
+  - subst a; destruct k_const as [zk |]; [| exact I].
+    pose proof (Hkc zk eq_refl) as ->. rewrite Hk0; simpl.
+    unfold bittest_sem; rewrite Hk0; reflexivity.
+  - destruct Hh as [-> [Hnn Hnc]].
+    destruct n_nonneg; simpl; [| exact I].
+    specialize (Hnn eq_refl).
+    assert (Hn0 : (0 <=? n) = true) by (apply Z.leb_le; exact Hnn).
+    destruct k_const as [zk |], n_const as [zn |];
+      try (simpl; unfold bittest_sem, lsr_sem; rewrite Hk0, Hn0;
+           rewrite (proj2 (Z.leb_le 0 (k + n)) ltac:(lia)); apply Z.shiftr_spec; exact Hkn).
+    pose proof (Hkc zk eq_refl) as ->; pose proof (Hnc zn eq_refl) as ->.
+    unfold smp_bitk_lsr; rewrite Hk0, Hn0; simpl.
+    unfold bittest_sem, lsr_sem; rewrite Hk0, Hn0.
+    rewrite (proj2 (Z.leb_le 0 (zk + zn)) ltac:(lia)); apply Z.shiftr_spec; exact Hkn.
+  - destruct Hh as [-> [Hnn [Hnc [Hyes Hno]]]].
+    destruct n_nonneg; simpl; [| exact I].
+    specialize (Hnn eq_refl).
+    assert (Hn0 : (0 <=? n) = true) by (apply Z.leb_le; exact Hnn).
+    destruct k_const as [zk |], n_const as [zn |].
+    + pose proof (Hkc zk eq_refl) as ->; pose proof (Hnc zn eq_refl) as ->.
+      unfold smp_bitk_lsl; rewrite Hk0, Hn0; simpl.
+      destruct (zk <? zn) eqn:Hlt; simpl; unfold bittest_sem, lsl_sem; rewrite Hk0, Hn0;
+        rewrite Z.shiftl_spec by exact Hkn.
+      * apply Z.ltb_lt in Hlt; apply Z.testbit_neg_r; lia.
+      * apply Z.ltb_ge in Hlt; rewrite (proj2 (Z.leb_le 0 (zk - zn)) ltac:(lia)); reflexivity.
+    + destruct n_le_k; [| | exact I]; simpl; unfold bittest_sem, lsl_sem; rewrite Hk0, Hn0;
+        rewrite Z.shiftl_spec by exact Hkn.
+      * specialize (Hyes eq_refl); rewrite (proj2 (Z.leb_le 0 (k - n)) ltac:(lia)); reflexivity.
+      * specialize (Hno eq_refl); apply Z.testbit_neg_r; lia.
+    + destruct n_le_k; [| | exact I]; simpl; unfold bittest_sem, lsl_sem; rewrite Hk0, Hn0;
+        rewrite Z.shiftl_spec by exact Hkn.
+      * specialize (Hyes eq_refl); rewrite (proj2 (Z.leb_le 0 (k - n)) ltac:(lia)); reflexivity.
+      * specialize (Hno eq_refl); apply Z.testbit_neg_r; lia.
+    + destruct n_le_k; [| | exact I]; simpl; unfold bittest_sem, lsl_sem; rewrite Hk0, Hn0;
+        rewrite Z.shiftl_spec by exact Hkn.
+      * specialize (Hyes eq_refl); rewrite (proj2 (Z.leb_le 0 (k - n)) ltac:(lia)); reflexivity.
+      * specialize (Hno eq_refl); apply Z.testbit_neg_r; lia.
+  - subst a; simpl; unfold bittest_sem; rewrite Hk0, list_land_testbit by exact Hkn.
+    induction es as [| v rest IH]; simpl; [reflexivity | f_equal; exact IH].
+  - subst a; simpl; unfold bittest_sem; rewrite Hk0, list_lor_testbit by exact Hkn.
+    induction es as [| v rest IH]; simpl; [reflexivity | f_equal; exact IH].
+  - subst a; simpl; apply smp_bitk_lxor_sound; unfold smp_bitk_lnot_guard; exact Hk0.
+  - subst a; simpl; apply smp_bitk_lnot_sound; unfold smp_bitk_lnot_guard; exact Hk0.
+  - destruct Hh as [-> [Hsmax [Hrhi Hrlo]]].
+    destruct (is_cbool iota) eqn:Hcb; [exact I |].
+    destruct (cint_signed iota) eqn:Hsgn.
+    + destruct k_le_smax; [| exact I | exact I]; simpl.
+      specialize (Hsmax eq_refl); unfold bittest_sem; rewrite Hk0.
+      apply to_cint_signed_testbit_low; [exact Hcb | exact Hsgn | lia].
+    + destruct range_le_k; [| | exact I]; simpl.
+      * specialize (Hrhi eq_refl); unfold bittest_sem; rewrite Hk0.
+        apply to_cint_unsigned_testbit_high; assumption.
+      * specialize (Hrlo eq_refl); unfold bittest_sem; rewrite Hk0.
+        apply to_cint_unsigned_testbit_low; [exact Hcb | exact Hsgn | lia].
+  - exact I.
 Qed.

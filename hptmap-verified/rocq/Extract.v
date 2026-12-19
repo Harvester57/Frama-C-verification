@@ -25,6 +25,7 @@ Print Assumptions HptTree.wf_pt_replace_hc.
 Print Assumptions HptTree.wf_pt_replace.
 Print Assumptions HptTree.pt_find_replace_hc.
 Print Assumptions HptTree.pt_find_replace.
+Print Assumptions HptTree.pt_may_hold_of_proper_subtree.
 Print Assumptions HptTreeOps.wf_pt_filter_map.
 Print Assumptions HptTreeOps.pt_find_filter_map.
 Print Assumptions HptTreeOps.wf_pt_filter.
@@ -144,6 +145,10 @@ Print Assumptions NegativeWitnesses.fixed_hptmap_prefix_match_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_hptmap_pretty_prefix_values.
 Print Assumptions NegativeWitnesses.pt_comp_prefixes_match_iff.
 Print Assumptions NegativeWitnesses.pt_comp_prefixes_self.
+Print Assumptions NegativeWitnesses.pt_find_prefix_wf.
+Print Assumptions NegativeWitnesses.pt_find_prefix_find.
+Print Assumptions NegativeWitnesses.pt_find_prefix_subtree_complete.
+Print Assumptions NegativeWitnesses.pt_prefix_to_list_In_iff.
 (* AUDIT_END *)
 
 Extraction Language OCaml.
@@ -321,5 +326,8 @@ Extraction "hptmap_core_rocq.ml"
   HptPredicates.decide_fast_intersection
   HptPredicates.pt_binary_predicate
   HptPredicates.pt_compare
+  HptTree.pt_may_hold
   NegativeWitnesses.pt_comp_prefixes
-  NegativeWitnesses.pt_prefix_match.
+  NegativeWitnesses.pt_prefix_match
+  NegativeWitnesses.pt_find_prefix
+  NegativeWitnesses.pt_prefix_to_list.

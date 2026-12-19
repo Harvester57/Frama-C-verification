@@ -13,7 +13,7 @@
     with zero [Obj.magic] and zero [assert false]. *)
 
 From Stdlib Require Import ZArith Lia Bool List.
-From IvalVerified Require Import IvalSpec.
+From IvalVerified Require Import IvalSpec IvalLattice.
 From CvalueVerified Require Import CvalTypes IntSet IvalUnified CvalLattice.
 From ModelVerified Require Import ModelTypes.
 
@@ -755,22 +755,116 @@ Proof.
       rewrite Z.add_mod_idemp_r by lia. reflexivity.
 Qed.
 
-(** [bits_convert_absolute_addresses]: for each absolute range [r], shifts
-    [NULL] offsets by [- ar_start r], narrows against [0 .. ar_size r], and
-    joins the valid offsets onto [ar_base r]. Keeping [NULL] preserves every
-    concrete address (and matches upstream's sound retention when partial). *)
-Definition bits_convert_one (sc : Z) (iv_null : CvalTypes.ival)
-  (acc : CvalTypes.cval) (r : abs_range) : CvalTypes.cval :=
+Definition iv_equal (v1 v2 : CvalTypes.ival) : bool :=
+  CvalLattice.iv_is_included v1 v2 && CvalLattice.iv_is_included v2 v1.
+
+Definition cval_remove_base (b : CvalTypes.base_id) (loc : CvalTypes.cval)
+  : CvalTypes.cval :=
+  match loc with
+  | CvalTypes.CVTop _ _ => loc
+  | CvalTypes.CVMap m =>
+      CvalTypes.CVMap (CvalSpec.cv_map_filter (fun k => negb (Z.eqb k b)) m)
+  end.
+
+Definition fixed_convert_abs_targets (abs : list abs_range) (addr : Z)
+  : list (CvalTypes.base_id * Z) :=
+  let interior :=
+    flat_map (fun r =>
+      let ofs := addr - ar_start r in
+      if (0 <=? ofs) && (ofs <? ar_size r) then [(ar_base r, ofs)] else []) abs in
+  match interior with
+  | _ :: _ => interior
+  | [] =>
+      flat_map (fun r =>
+        let ofs := addr - ar_start r in
+        if ofs =? ar_size r then [(ar_base r, ofs)] else []) abs
+  end.
+
+Theorem fixed_convert_abs_targets_strict_interior_sound : forall abs addr b ofs,
+  In (b, ofs) (fixed_convert_abs_targets abs addr) ->
+  (exists r, In r abs /\ ar_start r <= addr < ar_start r + ar_size r) ->
+  exists r, In r abs /\ ar_base r = b /\ ofs = addr - ar_start r /\ 0 <= ofs < ar_size r.
+Proof.
+  intros abs addr b ofs Hin [r0 [Hr0 Hrng0]].
+  unfold fixed_convert_abs_targets in Hin.
+  set (interior := flat_map (fun r =>
+    let o := addr - ar_start r in
+    if (0 <=? o) && (o <? ar_size r) then [(ar_base r, o)] else []) abs) in *.
+  assert (Hnonempty : interior <> []).
+  { intros Hemp.
+    assert (Hin0 : In (ar_base r0, addr - ar_start r0) interior).
+    { unfold interior. apply in_flat_map. exists r0. split; [exact Hr0 |].
+      replace (0 <=? addr - ar_start r0) with true by (symmetry; apply Z.leb_le; lia).
+      replace (addr - ar_start r0 <? ar_size r0) with true by (symmetry; apply Z.ltb_lt; lia).
+      left; reflexivity. }
+    rewrite Hemp in Hin0. contradiction. }
+  destruct interior as [| x xs] eqn:Hint; [contradiction |].
+  assert (Hin_i : In (b, ofs) (x :: xs)) by exact Hin.
+  rewrite <- Hint in Hin_i. unfold interior in Hin_i.
+  apply in_flat_map in Hin_i. destruct Hin_i as [r [Hr Hcond]].
+  destruct ((0 <=? addr - ar_start r) && (addr - ar_start r <? ar_size r)) eqn:Hc;
+    [| contradiction].
+  rewrite andb_true_iff, Z.leb_le, Z.ltb_lt in Hc.
+  destruct Hcond as [Heq | []]. inversion Heq; subst.
+  exists r. repeat split; try assumption; lia.
+Qed.
+
+(** [bits_convert_absolute_addresses]: for [ISet zs], disambiguates each
+    integer via [fixed_convert_abs_targets] and drops [NULL] iff every
+    integer is covered; for [ITop itv], shifts [NULL] by [- ar_start r],
+    narrows against [0 .. ar_size r - 1] when an adjacent range claims the
+    end address (or [0 .. ar_size r] otherwise), and drops [NULL] whenever
+    the narrowed offsets equal the shifted interval. *)
+Definition bits_convert_set_targets (sc : Z) (abs : list abs_range)
+  (zs : list Z) (loc : CvalTypes.cval) : CvalTypes.cval :=
+  let acc :=
+    fold_left
+      (fun st z =>
+         fold_left
+           (fun st' (p : CvalTypes.base_id * Z) =>
+              cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st')
+           (fixed_convert_abs_targets abs z) st)
+      zs loc in
+  let all_covered :=
+    forallb (fun z =>
+      match fixed_convert_abs_targets abs z with
+      | [] => false
+      | _ :: _ => true
+      end) zs in
+  if all_covered then cval_remove_base CvalTypes.base_null acc else acc.
+
+Definition bits_convert_itv_one (sc : Z) (abs : list abs_range)
+  (iv_null : CvalTypes.ival) (acc : CvalTypes.cval) (r : abs_range)
+  : CvalTypes.cval :=
   let shifted := ival_shift_const sc (- ar_start r) iv_null in
-  let valid_rng := CvalTypes.ITop (IvalSpec.mk_itv (Some 0) (Some (ar_size r)) 0 1) in
+  let adj_takes_end :=
+    (0 <? ar_size r) &&
+    existsb (fun p => negb (fst p =? ar_base r))
+      (fixed_convert_abs_targets abs (ar_start r + ar_size r)) in
+  let hi := if adj_takes_end then ar_size r - 1 else ar_size r in
+  let valid_rng := CvalTypes.ITop (IvalSpec.mk_itv (Some 0) (Some hi) 0 1) in
   let valid_ofs := CvalLattice.iv_narrow valid_rng shifted in
-  cval_add_base_ival sc (ar_base r) valid_ofs acc.
+  if IvalUnified.iv_is_bottom valid_ofs then acc
+  else
+    let acc1 := cval_add_base_ival sc (ar_base r) valid_ofs acc in
+    if iv_equal shifted valid_ofs
+    then cval_remove_base CvalTypes.base_null acc1
+    else acc1.
 
 Definition bits_convert_absolute_addresses (sc : Z) (abs : list abs_range)
   (loc : CvalTypes.cval) : CvalTypes.cval :=
-  let iv_null := cval_find_base CvalTypes.base_null loc in
-  if IvalUnified.iv_is_bottom iv_null then loc
-  else fold_left (bits_convert_one sc iv_null) abs loc.
+  match abs with
+  | [] => loc
+  | _ :: _ =>
+      let iv_null := cval_find_base CvalTypes.base_null loc in
+      if IvalUnified.iv_is_bottom iv_null then loc
+      else
+        match iv_null with
+        | CvalTypes.ISet zs => bits_convert_set_targets sc abs zs loc
+        | CvalTypes.ITop _ | CvalTypes.IFloat32 _ | CvalTypes.IFloat64 _ =>
+            fold_left (bits_convert_itv_one sc abs iv_null) abs loc
+        end
+  end.
 
 (** [bits_remove_absolute_addresses]: folds each absolute base back into
     [NULL] by shifting its offsets by [+ ar_start r]. *)
@@ -879,11 +973,154 @@ Proof.
 Qed.
 
 Lemma wf_valid_rng : forall sc sz,
-  0 < sz ->
+  0 <= sz ->
   CvalTypes.wf_ival sc (CvalTypes.ITop (IvalSpec.mk_itv (Some 0) (Some sz) 0 1)).
 Proof.
   intros sc sz Hsz. unfold CvalTypes.wf_ival, IvalSpec.wf; simpl.
   repeat split; try lia; apply Z.mod_1_r.
+Qed.
+
+Lemma cval_remove_base_wf : forall sc b loc,
+  CvalTypes.wf_cval sc loc ->
+  CvalTypes.wf_cval sc (cval_remove_base b loc).
+Proof.
+  intros sc b [bs org | m] Hwf; simpl in *; [exact Hwf |].
+  destruct Hwf as [Hsort Hfor]. split.
+  - apply CvalSpec.cv_map_filter_sorted. exact Hsort.
+  - apply CvalSpec.cv_map_filter_Forall. exact Hfor.
+Qed.
+
+Lemma cval_remove_null_preserves_ptr : forall sc loc b ofs,
+  CvalTypes.wf_cval sc loc ->
+  CvalTypes.gamma_cval loc (CvalTypes.CCPtr b ofs) ->
+  CvalTypes.gamma_cval (cval_remove_base CvalTypes.base_null loc) (CvalTypes.CCPtr b ofs).
+Proof.
+  intros sc [bs org | m] b ofs Hwf Hg; simpl in *; [exact Hg |].
+  destruct Hwf as [Hsort _]. destruct Hg as [Hb Hlk].
+  split; [exact Hb |].
+  rewrite CvalSpec.cv_map_filter_lookup by exact Hsort.
+  replace (negb (b =? CvalTypes.base_null)) with true
+    by (symmetry; rewrite negb_true_iff, Z.eqb_neq; unfold CvalTypes.base_null; lia).
+  exact Hlk.
+Qed.
+
+Lemma cval_remove_null_preserves_f32 : forall sc loc f,
+  CvalTypes.wf_cval sc loc ->
+  CvalTypes.gamma_cval (cval_remove_base CvalTypes.base_null loc) (CvalTypes.CCFloat32 f) ->
+  CvalTypes.gamma_cval loc (CvalTypes.CCFloat32 f).
+Proof.
+  intros sc [bs org | m] f Hwf Hg; simpl in *; [exact Hg |].
+  destruct Hwf as [Hsort _].
+  rewrite CvalSpec.cv_map_filter_lookup in Hg by exact Hsort.
+  rewrite Z.eqb_refl in Hg. simpl in Hg. contradiction.
+Qed.
+
+Lemma cval_add_base_ival_adds_ptr : forall sc b iv loc ofs,
+  1 <= sc -> 0 < b ->
+  CvalTypes.wf_ival sc iv ->
+  CvalTypes.ival_is_int_only iv ->
+  CvalTypes.wf_cval sc loc ->
+  CvalTypes.gamma_ival_int iv ofs ->
+  CvalTypes.gamma_cval (cval_add_base_ival sc b iv loc) (CvalTypes.CCPtr b ofs).
+Proof.
+  intros sc b iv loc ofs Hsc Hb Hiv Hint Hloc Hg.
+  unfold cval_add_base_ival.
+  destruct (IvalUnified.iv_is_bottom iv) eqn:Hbot.
+  - destruct iv as [s | | |]; simpl in *; try discriminate; try contradiction.
+    destruct s; [contradiction | discriminate].
+  - apply (CvalLattice.cv_join_sound sc); [exact Hloc | | right].
+    + simpl. split; [exact I |]. constructor; [| constructor].
+      unfold CvalTypes.wf_cval_entry; simpl.
+      repeat split; try lia; try exact Hiv; [| intros _; exact Hint].
+      destruct iv as [s | | |]; simpl in *; try contradiction; try exact I.
+      destruct s; [discriminate | exact I].
+    + simpl. rewrite Z.eqb_refl. split; [exact Hb | exact Hg].
+Qed.
+
+Lemma fixed_convert_abs_targets_in_range : forall abs addr b ofs,
+  Forall wf_abs_range abs ->
+  In (b, ofs) (fixed_convert_abs_targets abs addr) ->
+  exists r, In r abs /\ ar_base r = b /\ ofs = addr - ar_start r /\ 0 <= ofs <= ar_size r.
+Proof.
+  intros abs addr b ofs Habs Hin.
+  unfold fixed_convert_abs_targets in Hin.
+  destruct (flat_map (fun r =>
+    let o := addr - ar_start r in
+    if (0 <=? o) && (o <? ar_size r) then [(ar_base r, o)] else []) abs) as [| p ps] eqn:Hint.
+  - apply in_flat_map in Hin. destruct Hin as [r [Hr Hc]].
+    rewrite Forall_forall in Habs. destruct (Habs r Hr) as [Hb [Hs Hsz]].
+    destruct (addr - ar_start r =? ar_size r) eqn:Heq; [| contradiction].
+    apply Z.eqb_eq in Heq. destruct Hc as [Hp | []]. inversion Hp; subst.
+    exists r. repeat split; try assumption; lia.
+  - assert (Hin_i : In (b, ofs) (p :: ps)) by exact Hin.
+    rewrite <- Hint in Hin_i.
+    apply in_flat_map in Hin_i. destruct Hin_i as [r [Hr Hc]].
+    cbv zeta in Hc.
+    destruct ((0 <=? addr - ar_start r) && (addr - ar_start r <? ar_size r)) eqn:Hbnd;
+      [| contradiction].
+    rewrite andb_true_iff, Z.leb_le, Z.ltb_lt in Hbnd.
+    destruct Hc as [Hp | []]. inversion Hp; subst.
+    exists r. repeat split; try assumption; lia.
+Qed.
+
+Lemma fixed_convert_abs_targets_nonempty_of_covered : forall abs addr r,
+  In r abs ->
+  0 <= addr - ar_start r <= ar_size r ->
+  fixed_convert_abs_targets abs addr <> [].
+Proof.
+  intros abs addr r Hr Hrng.
+  unfold fixed_convert_abs_targets.
+  destruct (flat_map (fun r0 =>
+    let ofs := addr - ar_start r0 in
+    if (0 <=? ofs) && (ofs <? ar_size r0) then [(ar_base r0, ofs)] else []) abs)
+    as [| p ps] eqn:Hint.
+  - assert (Hin_end : In (ar_base r, addr - ar_start r)
+      (flat_map (fun r0 =>
+        let ofs := addr - ar_start r0 in
+        if ofs =? ar_size r0 then [(ar_base r0, ofs)] else []) abs)).
+    { apply in_flat_map. exists r. split; [exact Hr |]. simpl.
+      destruct (Z.eq_dec (addr - ar_start r) (ar_size r)) as [Heq | Hne].
+      - rewrite Heq, Z.eqb_refl. left; reflexivity.
+      - exfalso.
+        assert (Hin_i : In (ar_base r, addr - ar_start r)
+          (flat_map (fun r0 =>
+            let ofs := addr - ar_start r0 in
+            if (0 <=? ofs) && (ofs <? ar_size r0) then [(ar_base r0, ofs)] else []) abs)).
+        { apply in_flat_map. exists r. split; [exact Hr |]. simpl.
+          replace (0 <=? addr - ar_start r) with true by (symmetry; apply Z.leb_le; lia).
+          replace (addr - ar_start r <? ar_size r) with true by (symmetry; apply Z.ltb_lt; lia).
+          left; reflexivity. }
+        rewrite Hint in Hin_i. contradiction. }
+    intro Hemp. cbv zeta in Hemp, Hin_end. rewrite Hemp in Hin_end. contradiction.
+  - discriminate.
+Qed.
+
+Lemma bits_convert_itv_one_wf : forall sc abs iv_null acc r,
+  1 <= sc ->
+  Forall wf_abs_range abs ->
+  wf_abs_range r ->
+  CvalTypes.wf_ival sc iv_null ->
+  CvalTypes.wf_cval sc acc ->
+  CvalTypes.wf_cval sc (bits_convert_itv_one sc abs iv_null acc r).
+Proof.
+  intros sc abs iv_null acc r Hsc Habs [Hb [Hs Hsz]] Hiv Hacc.
+  unfold bits_convert_itv_one.
+  set (adj := (0 <? ar_size r) &&
+    existsb (fun p => negb (fst p =? ar_base r))
+      (fixed_convert_abs_targets abs (ar_start r + ar_size r))).
+  set (hi := if adj then ar_size r - 1 else ar_size r).
+  assert (Hhi : 0 <= hi) by (unfold hi; destruct adj; lia).
+  destruct (IvalUnified.iv_is_bottom _); [exact Hacc |].
+  assert (Hacc1 : CvalTypes.wf_cval sc
+    (cval_add_base_ival sc (ar_base r)
+      (CvalLattice.iv_narrow (CvalTypes.ITop (IvalSpec.mk_itv (Some 0) (Some hi) 0 1))
+        (ival_shift_const sc (- ar_start r) iv_null)) acc)).
+  { apply cval_add_base_ival_wf; [exact Hsc | lia | | | exact Hacc].
+    - exact (proj1 (CvalLattice.iv_narrow_wf sc _ _ ltac:(lia)
+        (wf_valid_rng sc hi Hhi)
+        (ival_shift_const_wf sc (- ar_start r) iv_null ltac:(lia) Hiv))).
+    - intros _. apply ival_narrow_int_only; [simpl; exact I | apply ival_shift_const_int_only]. }
+  destruct (iv_equal _ _); [apply cval_remove_base_wf; exact Hacc1 | exact Hacc1].
 Qed.
 
 Theorem bits_convert_absolute_addresses_wf : forall sc abs loc,
@@ -894,22 +1131,102 @@ Theorem bits_convert_absolute_addresses_wf : forall sc abs loc,
 Proof.
   intros sc abs loc Hsc Habs Hloc.
   unfold bits_convert_absolute_addresses.
-  destruct (IvalUnified.iv_is_bottom (cval_find_base CvalTypes.base_null loc));
+  destruct abs as [| r0 rs0]; [exact Hloc |].
+  destruct (IvalUnified.iv_is_bottom (cval_find_base CvalTypes.base_null loc)) eqn:Hbot;
     [exact Hloc |].
   assert (Hiv : CvalTypes.wf_ival sc (cval_find_base CvalTypes.base_null loc))
     by (apply cval_find_base_wf; [lia | exact Hloc]).
   set (iv0 := cval_find_base CvalTypes.base_null loc) in *.
-  clearbody iv0.
-  revert loc Hloc.
-  induction abs as [| r rs IH]; intros loc Hloc; simpl; [exact Hloc |].
-  inversion Habs as [| ? ? [Hb [Hs Hsz]] Hrest]; subst.
-  apply IH; [exact Hrest |].
-  unfold bits_convert_one.
-  apply cval_add_base_ival_wf; [exact Hsc | lia | | | exact Hloc].
-  - exact (proj1 (CvalLattice.iv_narrow_wf sc _ _ ltac:(lia)
-      (wf_valid_rng sc (ar_size r) Hsz)
-      (ival_shift_const_wf sc (- ar_start r) iv0 ltac:(lia) Hiv))).
-  - intros _. apply ival_narrow_int_only; [simpl; exact I | apply ival_shift_const_int_only].
+  destruct iv0 eqn:Eiv0.
+  - unfold bits_convert_set_targets.
+    assert (Hfold_wf : forall zs0 st,
+      CvalTypes.wf_cval sc st ->
+      CvalTypes.wf_cval sc
+        (fold_left
+           (fun st0 z =>
+              fold_left
+                (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st')
+                (fixed_convert_abs_targets (r0 :: rs0) z) st0)
+           zs0 st)).
+    { induction zs0 as [| z zs' IHz]; intros st Hst; simpl; [exact Hst |].
+      apply IHz.
+      assert (Hinner : forall ps st0,
+        Forall (fun p => 0 < fst p) ps ->
+        CvalTypes.wf_cval sc st0 ->
+        CvalTypes.wf_cval sc
+          (fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st') ps st0)).
+      { induction ps as [| [b ofs] ps' IHp]; intros st0 Hps Hst0; simpl; [exact Hst0 |].
+        inversion Hps as [| ? ? Hbp Hprest]; subst. simpl in Hbp.
+        apply IHp; [exact Hprest |].
+        apply cval_add_base_ival_wf; [exact Hsc | lia | | simpl; auto | exact Hst0].
+        split; [simpl; exact I | simpl; lia]. }
+      apply Hinner; [| exact Hst].
+      apply Forall_forall. intros [b ofs] Hin.
+      destruct (fixed_convert_abs_targets_in_range (r0 :: rs0) z b ofs Habs Hin)
+        as [r [Hr [Hb_eq _]]].
+      rewrite Forall_forall in Habs. destruct (Habs r Hr) as [Hb_pos _]. simpl. lia. }
+    specialize (Hfold_wf s loc Hloc).
+    destruct (forallb _ s); [apply cval_remove_base_wf; exact Hfold_wf | exact Hfold_wf].
+  - assert (Hfold_itv : forall rs st,
+      Forall wf_abs_range rs ->
+      CvalTypes.wf_cval sc st ->
+      CvalTypes.wf_cval sc (fold_left (bits_convert_itv_one sc (r0 :: rs0) (CvalTypes.IFloat32 fv)) rs st)).
+    { induction rs as [| r rs' IH]; intros st Hrs Hst; simpl; [exact Hst |].
+      inversion Hrs as [| ? ? Hr Hrest]; subst.
+      apply IH; [exact Hrest |].
+      apply bits_convert_itv_one_wf; assumption. }
+    apply Hfold_itv; assumption.
+  - assert (Hfold_itv : forall rs st,
+      Forall wf_abs_range rs ->
+      CvalTypes.wf_cval sc st ->
+      CvalTypes.wf_cval sc (fold_left (bits_convert_itv_one sc (r0 :: rs0) (CvalTypes.IFloat64 fv)) rs st)).
+    { induction rs as [| r rs' IH]; intros st Hrs Hst; simpl; [exact Hst |].
+      inversion Hrs as [| ? ? Hr Hrest]; subst.
+      apply IH; [exact Hrest |].
+      apply bits_convert_itv_one_wf; assumption. }
+    apply Hfold_itv; assumption.
+  - assert (Hfold_itv : forall rs st,
+      Forall wf_abs_range rs ->
+      CvalTypes.wf_cval sc st ->
+      CvalTypes.wf_cval sc (fold_left (bits_convert_itv_one sc (r0 :: rs0) (CvalTypes.ITop iv)) rs st)).
+    { induction rs as [| r rs' IH]; intros st Hrs Hst; simpl; [exact Hst |].
+      inversion Hrs as [| ? ? Hr Hrest]; subst.
+      apply IH; [exact Hrest |].
+      apply bits_convert_itv_one_wf; assumption. }
+    apply Hfold_itv; assumption.
+Qed.
+
+Lemma bits_convert_itv_one_preserves_ptr : forall sc abs iv_null acc r b ofs,
+  1 <= sc ->
+  Forall wf_abs_range abs ->
+  wf_abs_range r ->
+  CvalTypes.wf_ival sc iv_null ->
+  CvalTypes.wf_cval sc acc ->
+  CvalTypes.gamma_cval acc (CvalTypes.CCPtr b ofs) ->
+  CvalTypes.gamma_cval (bits_convert_itv_one sc abs iv_null acc r) (CvalTypes.CCPtr b ofs).
+Proof.
+  intros sc abs iv_null acc r b ofs Hsc Habs [Hb [Hs Hsz]] Hiv Hacc Hg.
+  unfold bits_convert_itv_one.
+  set (adj := (0 <? ar_size r) &&
+    existsb (fun p => negb (fst p =? ar_base r))
+      (fixed_convert_abs_targets abs (ar_start r + ar_size r))).
+  set (hi := if adj then ar_size r - 1 else ar_size r).
+  assert (Hhi : 0 <= hi) by (unfold hi; destruct adj; lia).
+  set (valid_ofs := CvalLattice.iv_narrow
+    (CvalTypes.ITop (IvalSpec.mk_itv (Some 0) (Some hi) 0 1))
+    (ival_shift_const sc (- ar_start r) iv_null)).
+  destruct (IvalUnified.iv_is_bottom valid_ofs); [exact Hg |].
+  assert (Hvo_wf : CvalTypes.wf_ival sc valid_ofs).
+  { exact (proj1 (CvalLattice.iv_narrow_wf sc _ _ ltac:(lia)
+      (wf_valid_rng sc hi Hhi)
+      (ival_shift_const_wf sc (- ar_start r) iv_null ltac:(lia) Hiv))). }
+  assert (Hvo_int : CvalTypes.ival_is_int_only valid_ofs).
+  { apply ival_narrow_int_only; [simpl; exact I | apply ival_shift_const_int_only]. }
+  assert (Hacc1_wf : CvalTypes.wf_cval sc (cval_add_base_ival sc (ar_base r) valid_ofs acc)).
+  { apply cval_add_base_ival_wf; [exact Hsc | lia | exact Hvo_wf | intros _; exact Hvo_int | exact Hacc]. }
+  assert (Hacc1_g : CvalTypes.gamma_cval (cval_add_base_ival sc (ar_base r) valid_ofs acc) (CvalTypes.CCPtr b ofs)).
+  { apply cval_add_base_ival_preserves; [exact Hsc | lia | exact Hvo_wf | intros _; exact Hvo_int | exact Hacc | exact Hg]. }
+  destruct (iv_equal _ _); [apply (cval_remove_null_preserves_ptr sc); assumption | exact Hacc1_g].
 Qed.
 
 Theorem bits_convert_absolute_addresses_sound : forall sc abs loc addr,
@@ -921,35 +1238,876 @@ Theorem bits_convert_absolute_addresses_sound : forall sc abs loc addr,
 Proof.
   intros sc abs loc addr Hsc Habs Hloc Haddr.
   unfold bits_convert_absolute_addresses.
-  destruct (IvalUnified.iv_is_bottom (cval_find_base CvalTypes.base_null loc));
+  destruct abs as [| r0 rs0]; [exact Haddr |].
+  set (abs_all := r0 :: rs0) in *.
+  destruct (IvalUnified.iv_is_bottom (cval_find_base CvalTypes.base_null loc)) eqn:Hbot;
     [exact Haddr |].
   assert (Hiv : CvalTypes.wf_ival sc (cval_find_base CvalTypes.base_null loc))
     by (apply cval_find_base_wf; [lia | exact Hloc]).
-  assert (Hmono : forall rs st c,
-    Forall wf_abs_range rs ->
-    CvalTypes.wf_cval sc st ->
-    CvalTypes.gamma_cval st c ->
-    CvalTypes.gamma_cval
-      (fold_left (bits_convert_one sc (cval_find_base CvalTypes.base_null loc)) rs st) c).
-  { induction rs as [| r rs' IH]; intros st c Hrs Hst Hgc; simpl; [exact Hgc |].
-    inversion Hrs as [| ? ? [Hb [Hs Hsz]] Hrest]; subst.
-    apply IH; [exact Hrest | |].
-    - unfold bits_convert_one.
-      apply cval_add_base_ival_wf; [exact Hsc | lia | | | exact Hst].
-      + exact (proj1 (CvalLattice.iv_narrow_wf sc _ _ ltac:(lia)
-          (wf_valid_rng sc (ar_size r) Hsz)
-          (ival_shift_const_wf sc (- ar_start r) _ ltac:(lia) Hiv))).
-      + intros _. apply ival_narrow_int_only; [simpl; exact I | apply ival_shift_const_int_only].
-    - unfold bits_convert_one.
-      apply cval_add_base_ival_preserves; [exact Hsc | lia | | | exact Hst | exact Hgc].
-      + exact (proj1 (CvalLattice.iv_narrow_wf sc _ _ ltac:(lia)
-          (wf_valid_rng sc (ar_size r) Hsz)
-          (ival_shift_const_wf sc (- ar_start r) _ ltac:(lia) Hiv))).
-      + intros _. apply ival_narrow_int_only; [simpl; exact I | apply ival_shift_const_int_only]. }
-  destruct Haddr as [Hint | [r [ofs [Hin [Hofs [Heq Hptr]]]]]].
-  - left. apply Hmono; assumption.
-  - right. exists r, ofs.
-    split; [exact Hin | split; [exact Hofs | split; [exact Heq | apply Hmono; assumption]]].
+  destruct (cval_find_base CvalTypes.base_null loc) as [zs | fv32 | fv64 | itv] eqn:Eiv0.
+  - (* ISet zs branch *)
+    unfold bits_convert_set_targets.
+    assert (Hfold_inner : forall ps st,
+      Forall (fun p => 0 < fst p) ps ->
+      CvalTypes.wf_cval sc st ->
+      CvalTypes.wf_cval sc
+        (fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st') ps st) /\
+      (forall c, CvalTypes.gamma_cval st c ->
+         CvalTypes.gamma_cval
+           (fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st') ps st) c) /\
+      (forall b ofs, In (b, ofs) ps ->
+         CvalTypes.gamma_cval
+           (fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st') ps st)
+           (CvalTypes.CCPtr b ofs))).
+    { induction ps as [| [b ofs] ps' IHp]; intros st Hps Hst; simpl.
+      - split; [exact Hst | split; [intros c Hc; exact Hc | intros ? ? []]].
+      - inversion Hps as [| ? ? Hbp Hprest]; subst. simpl in Hbp.
+        assert (Hwf1 : CvalTypes.wf_cval sc (cval_add_base_ival sc b (CvalTypes.ISet [ofs]) st)).
+        { apply cval_add_base_ival_wf; [exact Hsc | lia | split; [simpl; exact I | simpl; lia] | simpl; auto | exact Hst]. }
+        destruct (IHp _ Hprest Hwf1) as [Hwf_rest [Hpres_rest Hin_rest]].
+        split; [exact Hwf_rest | split].
+        + intros c Hc. apply Hpres_rest.
+          apply cval_add_base_ival_preserves;
+            [exact Hsc | lia | split; [simpl; exact I | simpl; lia] | simpl; auto | exact Hst | exact Hc].
+        + intros b0 ofs0 [Heq | Hin'].
+          * inversion Heq; subst b0 ofs0.
+            apply Hpres_rest.
+            apply cval_add_base_ival_adds_ptr;
+              [exact Hsc | exact Hbp | split; [simpl; exact I | simpl; lia] | simpl; auto | exact Hst | left; reflexivity].
+          * apply Hin_rest. exact Hin'. }
+    assert (Hfold_zs : forall zs0 st,
+      CvalTypes.wf_cval sc st ->
+      CvalTypes.wf_cval sc
+        (fold_left (fun st0 z =>
+          fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st')
+            (fixed_convert_abs_targets abs_all z) st0) zs0 st) /\
+      (forall c, CvalTypes.gamma_cval st c ->
+         CvalTypes.gamma_cval
+           (fold_left (fun st0 z =>
+             fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st')
+               (fixed_convert_abs_targets abs_all z) st0) zs0 st) c) /\
+      (forall z b ofs, In z zs0 -> In (b, ofs) (fixed_convert_abs_targets abs_all z) ->
+         CvalTypes.gamma_cval
+           (fold_left (fun st0 z =>
+             fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st')
+               (fixed_convert_abs_targets abs_all z) st0) zs0 st)
+           (CvalTypes.CCPtr b ofs))).
+    { induction zs0 as [| z zs' IHz]; intros st Hst; simpl.
+      - split; [exact Hst | split; [intros c Hc; exact Hc | intros ? ? ? []]].
+      - assert (Hps_wf : Forall (fun p => 0 < fst p) (fixed_convert_abs_targets abs_all z)).
+        { apply Forall_forall. intros [b ofs] Hin.
+          destruct (fixed_convert_abs_targets_in_range abs_all z b ofs Habs Hin)
+            as [r [Hr [Hb_eq _]]].
+          rewrite Forall_forall in Habs. destruct (Habs r Hr) as [Hb_pos _]. simpl. lia. }
+        destruct (Hfold_inner (fixed_convert_abs_targets abs_all z) st Hps_wf Hst)
+          as [Hwf1 [Hpres1 Hin1]].
+        destruct (IHz _ Hwf1) as [Hwf2 [Hpres2 Hin2]].
+        split; [exact Hwf2 | split].
+        + intros c Hc. apply Hpres2. apply Hpres1. exact Hc.
+        + intros z0 b ofs [<- | Hinz] Hin_t.
+          * apply Hpres2. apply Hin1. exact Hin_t.
+          * apply (Hin2 z0); assumption. }
+    destruct (Hfold_zs zs loc Hloc) as [Hwf_acc [Hpres_acc Hin_acc]].
+    destruct Haddr as [Hint | [r [ofs [Hin_r [Hofs [Heq Hptr]]]]]].
+    + destruct (forallb _ zs) eqn:Hcov.
+      * (* All covered: base_null was dropped, so addr must be in one of the targets. *)
+        destruct loc as [bs org | m]; simpl in *.
+        -- inversion Eiv0.
+        -- destruct (CvalTypes.map_lookup CvalTypes.base_null m) as [ivn |] eqn:Hlk;
+             [| contradiction].
+           rewrite Eiv0 in Hint.
+           rewrite forallb_forall in Hcov.
+           specialize (Hcov addr Hint).
+           destruct (fixed_convert_abs_targets abs_all addr) as [| [b ofs] rest] eqn:Htarg;
+             [discriminate |].
+           assert (Hin_t : In (b, ofs) (fixed_convert_abs_targets abs_all addr))
+             by (rewrite Htarg; left; reflexivity).
+           destruct (fixed_convert_abs_targets_in_range abs_all addr b ofs Habs Hin_t)
+             as [r [Hr [Hb_eq [Hofs_eq Hofs_rng]]]].
+           right. exists r, ofs.
+           split; [exact Hr | split; [exact Hofs_rng | split; [lia |]]].
+           apply (cval_remove_null_preserves_ptr sc); [exact Hwf_acc |].
+           rewrite Hb_eq. eapply (Hin_acc addr); [exact Hint | exact Hin_t].
+      * left. apply Hpres_acc. exact Hint.
+    + right. exists r, ofs.
+      split; [exact Hin_r | split; [exact Hofs | split; [exact Heq |]]].
+      destruct (forallb (fun z => match fixed_convert_abs_targets abs_all z with [] => false | _ :: _ => true end) zs).
+      * apply (cval_remove_null_preserves_ptr sc); [exact Hwf_acc | apply Hpres_acc; exact Hptr].
+      * apply Hpres_acc. exact Hptr.
+  - (* IFloat32: gamma_cval loc (CCInt addr) is False when loc is CVMap with IFloat32 *)
+    assert (Hfold_ptr : forall rs st b ofs,
+      Forall wf_abs_range rs ->
+      CvalTypes.wf_cval sc st ->
+      CvalTypes.gamma_cval st (CvalTypes.CCPtr b ofs) ->
+      CvalTypes.gamma_cval (fold_left (bits_convert_itv_one sc abs_all (CvalTypes.IFloat32 fv32)) rs st)
+        (CvalTypes.CCPtr b ofs)).
+    { induction rs as [| r rs' IH]; intros st b ofs Hrs Hst Hg; simpl; [exact Hg |].
+      inversion Hrs as [| ? ? Hr Hrest]; subst.
+      apply IH; [exact Hrest | apply bits_convert_itv_one_wf; assumption |
+        apply bits_convert_itv_one_preserves_ptr; assumption]. }
+    destruct Haddr as [Hint | [r [ofs [Hin_r [Hofs [Heq Hptr]]]]]].
+    + destruct loc as [bs org | m]; simpl in *; [inversion Eiv0 |].
+      destruct (CvalTypes.map_lookup CvalTypes.base_null m); [rewrite Eiv0 in Hint; contradiction | discriminate].
+    + right. exists r, ofs. split; [exact Hin_r | split; [exact Hofs | split; [exact Heq |]]].
+      apply Hfold_ptr; assumption.
+  - (* IFloat64: same *)
+    assert (Hfold_ptr : forall rs st b ofs,
+      Forall wf_abs_range rs ->
+      CvalTypes.wf_cval sc st ->
+      CvalTypes.gamma_cval st (CvalTypes.CCPtr b ofs) ->
+      CvalTypes.gamma_cval (fold_left (bits_convert_itv_one sc abs_all (CvalTypes.IFloat64 fv64)) rs st)
+        (CvalTypes.CCPtr b ofs)).
+    { induction rs as [| r rs' IH]; intros st b ofs Hrs Hst Hg; simpl; [exact Hg |].
+      inversion Hrs as [| ? ? Hr Hrest]; subst.
+      apply IH; [exact Hrest | apply bits_convert_itv_one_wf; assumption |
+        apply bits_convert_itv_one_preserves_ptr; assumption]. }
+    destruct Haddr as [Hint | [r [ofs [Hin_r [Hofs [Heq Hptr]]]]]].
+    + destruct loc as [bs org | m]; simpl in *; [inversion Eiv0 |].
+      destruct (CvalTypes.map_lookup CvalTypes.base_null m); [rewrite Eiv0 in Hint; contradiction | discriminate].
+    + right. exists r, ofs. split; [exact Hin_r | split; [exact Hofs | split; [exact Heq |]]].
+      apply Hfold_ptr; assumption.
+  - (* ITop itv branch *)
+    assert (Hfold_ptr : forall rs st b ofs,
+      Forall wf_abs_range rs ->
+      CvalTypes.wf_cval sc st ->
+      CvalTypes.gamma_cval st (CvalTypes.CCPtr b ofs) ->
+      CvalTypes.gamma_cval (fold_left (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv)) rs st)
+        (CvalTypes.CCPtr b ofs)).
+    { induction rs as [| r rs' IH]; intros st b ofs Hrs Hst Hg; simpl; [exact Hg |].
+      inversion Hrs as [| ? ? Hr Hrest]; subst.
+      apply IH; [exact Hrest | apply bits_convert_itv_one_wf; assumption |
+        apply bits_convert_itv_one_preserves_ptr; assumption]. }
+    destruct Haddr as [Hint | [r [ofs [Hin_r [Hofs [Heq Hptr]]]]]].
+    + (* Case CCInt addr *)
+      assert (Hg_iv0 : CvalTypes.gamma_ival_int (CvalTypes.ITop itv) addr).
+      { destruct loc as [bs org | m]; simpl in *.
+        - inversion Eiv0. unfold IvalSpec.gamma, IvalSpec.top, IvalSpec.bound_le, IvalSpec.bound_ge; simpl.
+          repeat split; try exact I; try lia. apply Z.mod_1_r.
+        - destruct (CvalTypes.map_lookup CvalTypes.base_null m); [rewrite Eiv0 in Hint; exact Hint | contradiction]. }
+      assert (Hfold_int : forall rs st,
+        (forall r, In r rs -> In r abs_all) ->
+        CvalTypes.wf_cval sc st ->
+        gamma_addr_space abs_all st addr ->
+        gamma_addr_space abs_all (fold_left (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv)) rs st) addr).
+      { induction rs as [| r rs' IH]; intros st Hsub Hst Hgas; simpl; [exact Hgas |].
+        assert (Hr_in : In r abs_all) by (apply Hsub; left; reflexivity).
+        assert (Hr_wf : wf_abs_range r) by (rewrite Forall_forall in Habs; apply Habs; exact Hr_in).
+        assert (Hsub' : forall r', In r' rs' -> In r' abs_all) by (intros r' Hr'; apply Hsub; right; exact Hr').
+        apply IH; [exact Hsub' | apply bits_convert_itv_one_wf; assumption |].
+        destruct Hgas as [Hint' | [r1 [ofs1 [Hin1 [Hofs1 [Heq1 Hptr1]]]]]].
+        - unfold bits_convert_itv_one.
+          set (shifted := ival_shift_const sc (- ar_start r) (CvalTypes.ITop itv)).
+          set (adj := (0 <? ar_size r) &&
+            existsb (fun p => negb (fst p =? ar_base r))
+              (fixed_convert_abs_targets abs_all (ar_start r + ar_size r))).
+          set (hi := if adj then ar_size r - 1 else ar_size r).
+          destruct Hr_wf as [Hb_r [Hs_r Hsz_r]].
+          assert (Hhi : 0 <= hi) by (unfold hi; destruct adj; lia).
+          set (valid_rng := CvalTypes.ITop (IvalSpec.mk_itv (Some 0) (Some hi) 0 1)).
+          set (valid_ofs := CvalLattice.iv_narrow valid_rng shifted).
+          assert (Hvo_wf : CvalTypes.wf_ival sc valid_ofs).
+          { exact (proj1 (CvalLattice.iv_narrow_wf sc _ _ ltac:(lia)
+              (wf_valid_rng sc hi Hhi)
+              (ival_shift_const_wf sc (- ar_start r) (CvalTypes.ITop itv) ltac:(lia) Hiv))). }
+          assert (Hvo_int : CvalTypes.ival_is_int_only valid_ofs).
+          { apply ival_narrow_int_only; [simpl; exact I | apply ival_shift_const_int_only]. }
+          destruct (IvalUnified.iv_is_bottom valid_ofs) eqn:Hbot_vo; [left; exact Hint' |].
+          assert (Hacc1_wf : CvalTypes.wf_cval sc (cval_add_base_ival sc (ar_base r) valid_ofs st)).
+          { apply cval_add_base_ival_wf; [exact Hsc | lia | exact Hvo_wf | intros _; exact Hvo_int | exact Hst]. }
+          destruct (iv_equal shifted valid_ofs) eqn:Heq_sv.
+          + unfold iv_equal in Heq_sv. apply andb_true_iff in Heq_sv. destruct Heq_sv as [Hinc_sv _].
+            assert (Hsh_wf : CvalTypes.wf_ival sc shifted)
+              by (apply ival_shift_const_wf; [lia | exact Hiv]).
+            assert (Hg_sh : CvalTypes.gamma_ival_int shifted (addr - ar_start r)).
+            { replace (addr - ar_start r) with (addr + (- ar_start r)) by lia.
+              apply ival_shift_const_sound with (sc := sc); [exact Hiv | exact Hg_iv0]. }
+            assert (Hg_vo : CvalTypes.gamma_ival_int valid_ofs (addr - ar_start r)).
+            { exact (CvalLattice.iv_is_included_sound sc shifted valid_ofs Hsh_wf Hvo_wf Hinc_sv
+                (CvalTypes.CSInt (addr - ar_start r)) Hg_sh). }
+            assert (Hg_rng : IvalSpec.gamma (IvalSpec.mk_itv (Some 0) (Some hi) 0 1) (addr - ar_start r)).
+            { unfold valid_ofs, valid_rng, shifted, ival_shift_const,
+                CvalLattice.iv_narrow, IvalUnified.iv_narrow in Hg_vo; simpl in Hg_vo.
+              assert (Hsh_itv : IvalSpec.wf
+                {| IvalSpec.min := match IvalSpec.min itv with Some a => Some (a + - ar_start r) | None => None end;
+                   IvalSpec.max := match IvalSpec.max itv with Some b => Some (b + - ar_start r) | None => None end;
+                   IvalSpec.rem := (IvalSpec.rem itv + - ar_start r) mod IvalSpec.modu itv;
+                   IvalSpec.modu := IvalSpec.modu itv |}).
+              { exact Hsh_wf. }
+              destruct (IvalLattice.narrow (IvalSpec.mk_itv (Some 0) (Some hi) 0 1)
+                {| IvalSpec.min := match IvalSpec.min itv with Some a => Some (a + - ar_start r) | None => None end;
+                   IvalSpec.max := match IvalSpec.max itv with Some b => Some (b + - ar_start r) | None => None end;
+                   IvalSpec.rem := (IvalSpec.rem itv + - ar_start r) mod IvalSpec.modu itv;
+                   IvalSpec.modu := IvalSpec.modu itv |}) as [| vo_itv] eqn:En;
+                [simpl in Hg_vo; contradiction |].
+              pose proof (IvalLattice.narrow_complete (IvalSpec.mk_itv (Some 0) (Some hi) 0 1) _ vo_itv
+                (wf_valid_rng sc hi Hhi) Hsh_itv En (addr - ar_start r) Hg_vo) as [H1 _].
+              exact H1. }
+            destruct Hg_rng as [Hlo_rng [Hhi_rng _]].
+            unfold IvalSpec.bound_le, IvalSpec.bound_ge in *; simpl in *.
+            right. exists r, (addr - ar_start r).
+            split; [exact Hr_in | split; [split; [exact Hlo_rng | unfold hi in Hhi_rng; destruct adj; lia] | split; [lia |]]].
+            apply (cval_remove_null_preserves_ptr sc); [exact Hacc1_wf |].
+            apply cval_add_base_ival_adds_ptr;
+              [exact Hsc | exact Hb_r | exact Hvo_wf | exact Hvo_int | exact Hst | exact Hg_vo].
+          + left. apply cval_add_base_ival_preserves;
+              [exact Hsc | lia | exact Hvo_wf | intros _; exact Hvo_int | exact Hst | exact Hint'].
+        - right. exists r1, ofs1. split; [exact Hin1 | split; [exact Hofs1 | split; [exact Heq1 |]]].
+          apply bits_convert_itv_one_preserves_ptr; assumption. }
+      apply Hfold_int; [intros r Hr; exact Hr | exact Hloc | left; exact Hint].
+    + right. exists r, ofs. split; [exact Hin_r | split; [exact Hofs | split; [exact Heq |]]].
+      apply Hfold_ptr; assumption.
+Qed.
+
+Lemma cv_map_merge_single_int : forall sc m (b : CvalTypes.base_id) iv,
+  0 < b ->
+  CvalTypes.ival_is_int_only iv ->
+  Forall (CvalTypes.wf_cval_entry sc) m ->
+  exists m', CvalLattice.cv_map_merge_opt (CvalLattice.cv_lat_iv_join sc) m [(b, iv)] = Some m'.
+Proof.
+  intros sc m b iv Hb Hint Hf.
+  induction m as [| [k1 v1] r1 IH]; simpl.
+  - eexists; reflexivity.
+  - inversion Hf as [| ? ? Hkv1 Hrest1]; subst.
+    destruct (Z.ltb_spec k1 b).
+    + match goal with |- context [match ?e with Some _ => _ | None => _ end] =>
+        change e with (CvalLattice.cv_map_merge_opt (CvalLattice.cv_lat_iv_join sc) r1 [(b, iv)]) end.
+      destruct (IH Hrest1) as [m' Hm']. rewrite Hm'. eexists; reflexivity.
+    + destruct (Z.eqb_spec k1 b).
+      * subst k1. destruct Hkv1 as [_ [_ [_ Hio1]]]. specialize (Hio1 Hb).
+        destruct v1 as [s1 | | | t1], iv as [s2 | | | t2]; simpl in *; try contradiction;
+          destruct r1 as [| [? ?] ?];
+          try (destruct s1); try (destruct s2);
+          repeat match goal with |- context [if ?c then _ else _] => destruct c end;
+          simpl; eexists; reflexivity.
+      * eexists; reflexivity.
+Qed.
+
+Lemma cval_add_base_ival_map_lookup_other : forall sc b iv m k,
+  1 <= sc -> 0 < b -> k <> b ->
+  CvalTypes.wf_ival sc iv ->
+  CvalTypes.ival_is_int_only iv ->
+  CvalTypes.wf_cval sc (CvalTypes.CVMap m) ->
+  match cval_add_base_ival sc b iv (CvalTypes.CVMap m) with
+  | CvalTypes.CVTop _ _ => Logic.False
+  | CvalTypes.CVMap m' => CvalTypes.map_lookup k m' = CvalTypes.map_lookup k m
+  end.
+Proof.
+  intros sc b iv m k Hsc Hb Hne Hiv Hint Hwf.
+  unfold cval_add_base_ival.
+  destruct (IvalUnified.iv_is_bottom iv) eqn:Hbot; [reflexivity |].
+  destruct m as [| p rest]; [simpl; destruct (Z.eqb_spec b k); [lia | destruct (k <? b); reflexivity] |].
+  unfold CvalLattice.cv_join. cbv beta iota.
+  assert (Hsingle_wf : CvalTypes.wf_cval sc (CvalTypes.CVMap [(b, iv)])).
+  { split; [simpl; exact I | constructor; [| constructor]].
+    unfold CvalTypes.wf_cval_entry; simpl.
+    repeat split; try lia; try exact Hiv; [| intros _; exact Hint].
+    destruct iv as [s | | |]; simpl in *; try contradiction; try exact I.
+    destruct s; [discriminate | exact I]. }
+  destruct Hwf as [Hs1 Hf1].
+  destruct (cv_map_merge_single_int sc (p :: rest) b iv Hb Hint Hf1) as [m' Hm'].
+  rewrite Hm'.
+  pose proof (CvalLattice.cv_map_merge_opt_lookup (CvalLattice.cv_lat_iv_join sc) (p :: rest) [(b, iv)] m' k
+    Hs1 ltac:(simpl; exact I) Hm') as Hlk.
+  destruct (CvalTypes.map_lookup k (p :: rest)) as [v1 |]; simpl in Hlk;
+    replace (b =? k) with false in Hlk by (symmetry; apply Z.eqb_neq; lia);
+    destruct (Z.ltb k b); exact Hlk.
+Qed.
+
+Lemma cval_add_base_ival_map_lookup_eq_none : forall sc b iv m,
+  1 <= sc -> 0 < b ->
+  CvalTypes.wf_ival sc iv ->
+  CvalTypes.ival_is_int_only iv ->
+  CvalTypes.wf_cval sc (CvalTypes.CVMap m) ->
+  CvalTypes.map_lookup b m = None ->
+  match cval_add_base_ival sc b iv (CvalTypes.CVMap m) with
+  | CvalTypes.CVTop _ _ => Logic.False
+  | CvalTypes.CVMap m' =>
+      CvalTypes.map_lookup b m' =
+      if IvalUnified.iv_is_bottom iv then None else Some iv
+  end.
+Proof.
+  intros sc b iv m Hsc Hb Hiv Hint Hwf Hnone.
+  unfold cval_add_base_ival.
+  destruct (IvalUnified.iv_is_bottom iv) eqn:Hbot; [exact Hnone |].
+  destruct m as [| p rest]; [simpl; rewrite Z.eqb_refl; reflexivity |].
+  unfold CvalLattice.cv_join. cbv beta iota.
+  destruct Hwf as [Hs1 Hf1].
+  destruct (cv_map_merge_single_int sc (p :: rest) b iv Hb Hint Hf1) as [m' Hm'].
+  rewrite Hm'.
+  pose proof (CvalLattice.cv_map_merge_opt_lookup (CvalLattice.cv_lat_iv_join sc) (p :: rest) [(b, iv)] m' b
+    Hs1 ltac:(simpl; exact I) Hm') as Hlk.
+  rewrite Hnone in Hlk. simpl in Hlk. rewrite Z.eqb_refl in Hlk. exact Hlk.
+Qed.
+
+Lemma bits_convert_itv_one_lookup_other : forall sc abs iv_null m r k,
+  1 <= sc ->
+  Forall wf_abs_range abs ->
+  wf_abs_range r ->
+  CvalTypes.wf_ival sc iv_null ->
+  CvalTypes.wf_cval sc (CvalTypes.CVMap m) ->
+  k <> ar_base r -> k <> CvalTypes.base_null ->
+  match bits_convert_itv_one sc abs iv_null (CvalTypes.CVMap m) r with
+  | CvalTypes.CVTop _ _ => Logic.False
+  | CvalTypes.CVMap m' => CvalTypes.map_lookup k m' = CvalTypes.map_lookup k m
+  end.
+Proof.
+  intros sc abs iv_null m r k Hsc Habs [Hb [Hs Hsz]] Hiv Hwf Hneb Hnen.
+  unfold bits_convert_itv_one.
+  set (adj := (0 <? ar_size r) &&
+    existsb (fun p => negb (fst p =? ar_base r))
+      (fixed_convert_abs_targets abs (ar_start r + ar_size r))).
+  set (hi := if adj then ar_size r - 1 else ar_size r).
+  assert (Hhi : 0 <= hi) by (unfold hi; destruct adj; lia).
+  set (valid_ofs := CvalLattice.iv_narrow
+    (CvalTypes.ITop (IvalSpec.mk_itv (Some 0) (Some hi) 0 1))
+    (ival_shift_const sc (- ar_start r) iv_null)).
+  destruct (IvalUnified.iv_is_bottom valid_ofs) eqn:Hbot; [reflexivity |].
+  assert (Hvo_wf : CvalTypes.wf_ival sc valid_ofs).
+  { exact (proj1 (CvalLattice.iv_narrow_wf sc _ _ ltac:(lia)
+      (wf_valid_rng sc hi Hhi)
+      (ival_shift_const_wf sc (- ar_start r) iv_null ltac:(lia) Hiv))). }
+  assert (Hvo_int : CvalTypes.ival_is_int_only valid_ofs).
+  { apply ival_narrow_int_only; [simpl; exact I | apply ival_shift_const_int_only]. }
+  pose proof (cval_add_base_ival_map_lookup_other sc (ar_base r) valid_ofs m k
+    Hsc Hb Hneb Hvo_wf Hvo_int Hwf) as Hadd.
+  assert (Hacc1_wf : CvalTypes.wf_cval sc (cval_add_base_ival sc (ar_base r) valid_ofs (CvalTypes.CVMap m))).
+  { apply cval_add_base_ival_wf; [exact Hsc | lia | exact Hvo_wf | intros _; exact Hvo_int | exact Hwf]. }
+  destruct (cval_add_base_ival sc (ar_base r) valid_ofs (CvalTypes.CVMap m)) as [| m1]; [contradiction |].
+  destruct (iv_equal _ _); [| exact Hadd].
+  simpl. destruct Hacc1_wf as [Hs1 _].
+  rewrite CvalSpec.cv_map_filter_lookup by exact Hs1.
+  replace (negb (k =? CvalTypes.base_null)) with true
+    by (symmetry; rewrite negb_true_iff, Z.eqb_neq; exact Hnen).
+  exact Hadd.
+Qed.
+
+Definition ival_upper_lt (B : Z) (iv : CvalTypes.ival) : Prop :=
+  match iv with
+  | CvalTypes.ISet s => Forall (fun z => z < B) s
+  | CvalTypes.ITop t => exists mx, IvalSpec.max t = Some mx /\ mx < B
+  | CvalTypes.IFloat32 _ | CvalTypes.IFloat64 _ => Logic.False
+  end.
+
+Lemma ival_upper_lt_not_gamma : forall B iv,
+  ival_upper_lt B iv -> ~ CvalTypes.gamma_ival_int iv B.
+Proof.
+  intros B [s | | | t] Hup Hg; simpl in *; try contradiction.
+  - rewrite Forall_forall in Hup. specialize (Hup B Hg). lia.
+  - destruct Hup as [mx [Hmx Hlt]]. destruct Hg as [_ [Hge _]].
+    unfold IvalSpec.bound_ge in Hge. rewrite Hmx in Hge. lia.
+Qed.
+
+Lemma ival_upper_lt_join : forall sc B v1 v2 r,
+  ival_upper_lt B v1 -> ival_upper_lt B v2 ->
+  CvalLattice.cv_lat_iv_join sc v1 v2 = Some r ->
+  ival_upper_lt B r.
+Proof.
+  intros sc B [[| x1 xs1] | | | t1] [[| x2 xs2] | | | t2] r H1 H2 Heq;
+    unfold CvalLattice.cv_lat_iv_join in Heq; cbv beta iota in Heq; simpl in H1, H2;
+    try contradiction; try discriminate;
+    try (inversion Heq; subst; simpl; assumption).
+  - destruct (Z.leb _ sc); inversion Heq; subst; simpl.
+    + apply Forall_forall. intros z Hz.
+      change (CvalSpec.sorted_union (x1 :: xs1) (x2 :: xs2)) in Hz ||
+        match type of Hz with In _ ?u => change u with (CvalSpec.sorted_union (x1 :: xs1) (x2 :: xs2)) in Hz end.
+      apply CvalSpec.sorted_union_In in Hz.
+      rewrite Forall_forall in H1, H2. destruct Hz; [apply H1 | apply H2]; assumption.
+    + unfold IvalLattice.join; simpl.
+      exists (Z.max (CvalSpec.list_last_Z x1 xs1) (CvalSpec.list_last_Z x2 xs2)).
+      split; [reflexivity |].
+      assert (Hin1 : In (CvalSpec.list_last_Z x1 xs1) (x1 :: xs1))
+        by (clear; induction xs1 as [| y ys IH] in x1 |- *; simpl; [left; reflexivity | right; apply IH]).
+      assert (Hin2 : In (CvalSpec.list_last_Z x2 xs2) (x2 :: xs2))
+        by (clear; induction xs2 as [| y ys IH] in x2 |- *; simpl; [left; reflexivity | right; apply IH]).
+      rewrite Forall_forall in H1, H2. specialize (H1 _ Hin1). specialize (H2 _ Hin2). lia.
+  - inversion Heq; subst; simpl. destruct H2 as [mx2 [Hmx2 Hlt2]].
+    unfold IvalLattice.join; simpl. rewrite Hmx2.
+    exists (Z.max (CvalSpec.list_last_Z x1 xs1) mx2). split; [reflexivity |].
+    assert (Hin1 : In (CvalSpec.list_last_Z x1 xs1) (x1 :: xs1))
+      by (clear; induction xs1 as [| y ys IH] in x1 |- *; simpl; [left; reflexivity | right; apply IH]).
+    rewrite Forall_forall in H1. specialize (H1 _ Hin1). lia.
+  - inversion Heq; subst; simpl. destruct H1 as [mx1 [Hmx1 Hlt1]].
+    unfold IvalLattice.join; simpl. rewrite Hmx1.
+    exists (Z.max mx1 (CvalSpec.list_last_Z x2 xs2)). split; [reflexivity |].
+    assert (Hin2 : In (CvalSpec.list_last_Z x2 xs2) (x2 :: xs2))
+      by (clear; induction xs2 as [| y ys IH] in x2 |- *; simpl; [left; reflexivity | right; apply IH]).
+    rewrite Forall_forall in H2. specialize (H2 _ Hin2). lia.
+  - inversion Heq; subst; simpl.
+    destruct H1 as [mx1 [Hmx1 Hlt1]], H2 as [mx2 [Hmx2 Hlt2]].
+    unfold IvalLattice.join; simpl. rewrite Hmx1, Hmx2.
+    exists (Z.max mx1 mx2). split; [reflexivity | lia].
+Qed.
+
+Theorem bits_convert_absolute_strict_interior : forall sc abs iv_null r1 r2,
+  1 <= sc ->
+  Forall wf_abs_range abs ->
+  NoDup (map ar_base abs) ->
+  CvalTypes.wf_ival sc iv_null ->
+  CvalTypes.ival_is_int_only iv_null ->
+  CvalTypes.ival_non_bottom iv_null ->
+  In r1 abs -> In r2 abs ->
+  ar_base r1 <> ar_base r2 ->
+  ar_start r2 <= ar_start r1 + ar_size r1 < ar_start r2 + ar_size r2 ->
+  ~ CvalTypes.gamma_cval
+      (bits_convert_absolute_addresses sc abs (CvalTypes.CVMap [(CvalTypes.base_null, iv_null)]))
+      (CvalTypes.CCPtr (ar_base r1) (ar_size r1)).
+Proof.
+  intros sc abs iv_null r1 r2 Hsc Habs Hnodup Hiv Hio Hnb Hin1 Hin2 Hne Hrng Hg.
+  assert (Hloc_wf : CvalTypes.wf_cval sc (CvalTypes.CVMap [(CvalTypes.base_null, iv_null)])).
+  { split; [simpl; exact I | constructor; [| constructor]].
+    unfold CvalTypes.wf_cval_entry; simpl. repeat split; try unfold CvalTypes.base_null; try lia; assumption. }
+  assert (Hr1_wf : wf_abs_range r1) by (rewrite Forall_forall in Habs; apply Habs; exact Hin1).
+  destruct Hr1_wf as [Hb1 [Hs1 Hsz1]].
+  unfold bits_convert_absolute_addresses in Hg.
+  destruct abs as [| r0 rs0]; [exact Hin1 |].
+  set (abs_all := r0 :: rs0) in *.
+  assert (Hbot_f : IvalUnified.iv_is_bottom iv_null = false).
+  { destruct iv_null as [[| x xs] | | |]; simpl in *; try contradiction; reflexivity. }
+  simpl cval_find_base in Hg. try rewrite Z.eqb_refl in Hg. rewrite Hbot_f in Hg.
+  destruct iv_null as [zs | fv32 | fv64 | itv] eqn:Eiv; try contradiction.
+  - (* ISet zs *)
+    unfold bits_convert_set_targets in Hg.
+    set (map_up_lt := fun m =>
+      match CvalTypes.map_lookup (ar_base r1) m with
+      | None => Logic.True
+      | Some iv => ival_upper_lt (ar_size r1) iv
+      end).
+    assert (Hnot_acc : forall zs0 m,
+      CvalTypes.wf_cval sc (CvalTypes.CVMap m) ->
+      map_up_lt m ->
+      match fold_left (fun st z =>
+        fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st')
+          (fixed_convert_abs_targets abs_all z) st) zs0 (CvalTypes.CVMap m) with
+      | CvalTypes.CVTop _ _ => Logic.False
+      | CvalTypes.CVMap m' =>
+          CvalTypes.wf_cval sc (CvalTypes.CVMap m') /\ map_up_lt m'
+      end).
+    { induction zs0 as [| z zs' IHz]; intros m Hm Hup; simpl; [split; assumption |].
+      assert (Hinner : forall ps m0,
+        Forall (fun p => 0 < fst p) ps ->
+        (forall ofs, In (ar_base r1, ofs) ps -> ofs < ar_size r1) ->
+        CvalTypes.wf_cval sc (CvalTypes.CVMap m0) ->
+        map_up_lt m0 ->
+        match fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st') ps (CvalTypes.CVMap m0) with
+        | CvalTypes.CVTop _ _ => Logic.False
+        | CvalTypes.CVMap m' =>
+            CvalTypes.wf_cval sc (CvalTypes.CVMap m') /\ map_up_lt m'
+        end).
+      { induction ps as [| [b ofs] ps' IHp]; intros m0 Hps Hno_p Hm0 Hup0; simpl; [split; assumption |].
+        inversion Hps as [| ? ? Hbp Hprest]; subst. simpl in Hbp.
+        assert (Hwf1 : CvalTypes.wf_cval sc (cval_add_base_ival sc b (CvalTypes.ISet [ofs]) (CvalTypes.CVMap m0))).
+        { apply cval_add_base_ival_wf; [exact Hsc | lia | split; [simpl; exact I | simpl; lia] | simpl; auto | exact Hm0]. }
+        destruct (Z.eq_dec b (ar_base r1)) as [Heqb | Hneb].
+        - subst b.
+          assert (Hofs_lt : ofs < ar_size r1) by (apply Hno_p; left; reflexivity).
+          unfold cval_add_base_ival in *. simpl in *.
+          destruct Hm0 as [Hs_m0 Hf_m0].
+          destruct (cv_map_merge_single_int sc m0 (ar_base r1) (CvalTypes.ISet [ofs]) Hb1 ltac:(simpl; exact I) Hf_m0) as [m1 Hm1].
+          destruct m0 as [| p0 rest0].
+          + simpl in Hm1. inversion Hm1; subst m1.
+            apply IHp; [exact Hprest | intros o Ho; apply Hno_p; right; exact Ho | exact Hwf1 |].
+            unfold map_up_lt. simpl. rewrite Z.eqb_refl. constructor; [exact Hofs_lt | constructor].
+          + assert (Hwf_m1 : CvalTypes.wf_cval sc (CvalTypes.CVMap m1)).
+            { unfold CvalLattice.cv_join in Hwf1. cbv beta iota in Hwf1. rewrite Hm1 in Hwf1. exact Hwf1. }
+            unfold CvalLattice.cv_join. cbv beta iota. rewrite Hm1.
+            apply IHp; [exact Hprest | intros o Ho; apply Hno_p; right; exact Ho | exact Hwf_m1 |].
+            unfold map_up_lt in *.
+            pose proof (CvalLattice.cv_map_merge_opt_lookup (CvalLattice.cv_lat_iv_join sc) (p0 :: rest0)
+              [(ar_base r1, CvalTypes.ISet [ofs])] m1 (ar_base r1) Hs_m0 ltac:(simpl; exact I) Hm1) as Hlk_sp.
+            destruct (CvalTypes.map_lookup (ar_base r1) (p0 :: rest0)) as [iv_old |] eqn:Hold;
+              simpl in Hlk_sp; rewrite Z.eqb_refl in Hlk_sp.
+            * destruct Hlk_sp as [iv_new [Hj Hlk_new]]. rewrite Hlk_new.
+              eapply ival_upper_lt_join; [exact Hup0 | | exact Hj].
+              simpl; constructor; [exact Hofs_lt | constructor].
+            * rewrite Hlk_sp. simpl; constructor; [exact Hofs_lt | constructor].
+        - pose proof (cval_add_base_ival_map_lookup_other sc b (CvalTypes.ISet [ofs]) m0 (ar_base r1)
+            Hsc Hbp ltac:(lia) ltac:(split; [simpl; exact I | simpl; lia]) ltac:(simpl; exact I) Hm0) as Hlk_o.
+          destruct (cval_add_base_ival sc b (CvalTypes.ISet [ofs]) (CvalTypes.CVMap m0)) as [| m1];
+            [contradiction |].
+          apply IHp; [exact Hprest | intros o Ho; apply Hno_p; right; exact Ho | exact Hwf1 |].
+          unfold map_up_lt in *. rewrite Hlk_o. exact Hup0. }
+      assert (Hps_wf : Forall (fun p => 0 < fst p) (fixed_convert_abs_targets abs_all z)).
+      { apply Forall_forall. intros [b ofs] Hin.
+        destruct (fixed_convert_abs_targets_in_range abs_all z b ofs Habs Hin) as [r [Hr [Hb_eq _]]].
+        rewrite Forall_forall in Habs. destruct (Habs r Hr) as [Hb_pos _]. simpl. lia. }
+      assert (Hps_lt : forall ofs, In (ar_base r1, ofs) (fixed_convert_abs_targets abs_all z) -> ofs < ar_size r1).
+      { intros ofs Hin_t.
+        destruct (fixed_convert_abs_targets_in_range abs_all z (ar_base r1) ofs Habs Hin_t)
+          as [r' [Hr' [Hb_eq [Hofs_eq Hofs_rng]]]].
+        assert (Heq_r : r' = r1).
+        { clear -Hnodup Hr' Hin1 Hb_eq.
+          induction abs_all as [| x xs IH]; simpl in *; [contradiction |].
+          inversion Hnodup as [| ? ? Hnin Hnd]; subst.
+          destruct Hr' as [-> | Hx'], Hin1 as [-> | Hy']; try reflexivity.
+          - exfalso. apply Hnin. rewrite Hb_eq. apply in_map. exact Hy'.
+          - exfalso. apply Hnin. rewrite <- Hb_eq. apply in_map. exact Hx'.
+          - apply IH; assumption. }
+        subst r'.
+        destruct (Z.eq_dec ofs (ar_size r1)) as [Heq_sz | Hne_sz]; [| lia].
+        subst ofs.
+        assert (Hz_eq : z = ar_start r1 + ar_size r1) by lia.
+        subst z.
+        rewrite Heq_sz in Hin_t.
+        assert (Hstr : exists r, In r abs_all /\ ar_start r <= ar_start r1 + ar_size r1 < ar_start r + ar_size r)
+          by (exists r2; split; assumption).
+        destruct (fixed_convert_abs_targets_strict_interior_sound abs_all (ar_start r1 + ar_size r1)
+          (ar_base r1) (ar_size r1) Hin_t Hstr) as [r'' [Hr'' [Hb'' [Hofs'' Hlt'']]]].
+        assert (Heq_r'' : r'' = r1).
+        { clear -Hnodup Hr'' Hin1 Hb''.
+          induction abs_all as [| x xs IH]; simpl in *; [contradiction |].
+          inversion Hnodup as [| ? ? Hnin Hnd]; subst.
+          destruct Hr'' as [-> | Hx'], Hin1 as [-> | Hy']; try reflexivity.
+          - exfalso. apply Hnin. rewrite Hb''. apply in_map. exact Hy'.
+          - exfalso. apply Hnin. rewrite <- Hb''. apply in_map. exact Hx'.
+          - apply IH; assumption. }
+        subst r''. lia. }
+      specialize (Hinner (fixed_convert_abs_targets abs_all z) m Hps_wf Hps_lt Hm Hup).
+      destruct (fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st')
+        (fixed_convert_abs_targets abs_all z) (CvalTypes.CVMap m)) as [| m1];
+        [contradiction | destruct Hinner as [Hm1 Hup1]].
+      apply IHz; assumption. }
+    assert (Hup_init : map_up_lt [(CvalTypes.base_null, CvalTypes.ISet zs)]).
+    { unfold map_up_lt. simpl.
+      destruct (ar_base r1) eqn:Eb; try lia; destruct (Z.ltb _ _); exact I. }
+    specialize (Hnot_acc zs [(CvalTypes.base_null, CvalTypes.ISet zs)] Hloc_wf Hup_init).
+    destruct (fold_left (fun st z =>
+      fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st')
+        (fixed_convert_abs_targets abs_all z) st) zs (CvalTypes.CVMap [(CvalTypes.base_null, CvalTypes.ISet zs)]))
+      as [| m']; [contradiction |].
+    destruct Hnot_acc as [Hwf_m' Hup_m'].
+    assert (Hg_m' : CvalTypes.gamma_cval (CvalTypes.CVMap m') (CvalTypes.CCPtr (ar_base r1) (ar_size r1))).
+    { destruct (forallb (fun z => match fixed_convert_abs_targets abs_all z with [] => false | _ :: _ => true end) zs); [| exact Hg].
+      destruct Hwf_m' as [Hsm' _]. simpl in *. destruct Hg as [Hb' Hlk'].
+      split; [exact Hb' |].
+      rewrite CvalSpec.cv_map_filter_lookup in Hlk' by exact Hsm'.
+      replace (negb (ar_base r1 =? CvalTypes.base_null)) with true in Hlk'
+        by (symmetry; rewrite negb_true_iff, Z.eqb_neq; unfold CvalTypes.base_null; lia).
+      exact Hlk'. }
+    simpl in Hg_m'. destruct Hg_m' as [_ Hlk'].
+    unfold map_up_lt in Hup_m'.
+    destruct (CvalTypes.map_lookup (ar_base r1) m') as [iv_r1 |]; [| contradiction].
+    exact (ival_upper_lt_not_gamma (ar_size r1) iv_r1 Hup_m' Hlk').
+  - (* ITop itv *)
+    assert (Habs_sub : forall rs,
+      (forall r, In r rs -> In r abs_all) ->
+      NoDup (map ar_base rs) ->
+      forall m,
+      CvalTypes.wf_cval sc (CvalTypes.CVMap m) ->
+      (In r1 rs /\ CvalTypes.map_lookup (ar_base r1) m = None \/
+       ~ In r1 rs /\
+       match CvalTypes.map_lookup (ar_base r1) m with
+       | None => Logic.True
+       | Some iv => ival_upper_lt (ar_size r1) iv
+       end) ->
+      match fold_left (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv)) rs (CvalTypes.CVMap m) with
+      | CvalTypes.CVTop _ _ => Logic.False
+      | CvalTypes.CVMap m' =>
+          match CvalTypes.map_lookup (ar_base r1) m' with
+          | None => Logic.True
+          | Some iv => ival_upper_lt (ar_size r1) iv
+          end
+      end).
+    { induction rs as [| r rs' IH]; intros Hsub Hnd m Hm Hcase; simpl.
+      - destruct Hcase as [[[] _] | [_ Hlk]]; exact Hlk.
+      - inversion Hnd as [| ? ? Hnin_b Hnd']; subst.
+        assert (Hr_in : In r abs_all) by (apply Hsub; left; reflexivity).
+        assert (Hr_wf : wf_abs_range r) by (rewrite Forall_forall in Habs; apply Habs; exact Hr_in).
+        assert (Hwf1 : CvalTypes.wf_cval sc (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv) (CvalTypes.CVMap m) r))
+          by (apply bits_convert_itv_one_wf; assumption).
+        assert (Hsub' : forall r', In r' rs' -> In r' abs_all) by (intros r' Hr'; apply Hsub; right; exact Hr').
+        destruct (Z.eq_dec (ar_base r) (ar_base r1)) as [Heqb | Hneb].
+        + assert (Heq_r : r = r1).
+          { clear -Hnodup Hr_in Hin1 Heqb.
+            induction abs_all as [| x xs IHa]; simpl in *; [contradiction |].
+            inversion Hnodup as [| ? ? Hnin Hnd]; subst.
+            destruct Hr_in as [-> | Hx'], Hin1 as [-> | Hy']; try reflexivity.
+            - exfalso. apply Hnin. rewrite Heqb. apply in_map. exact Hy'.
+            - exfalso. apply Hnin. rewrite <- Heqb. apply in_map. exact Hx'.
+            - apply IHa; assumption. }
+          subst r.
+          assert (Hnin_r1 : ~ In r1 rs') by (intro Hc; apply Hnin_b; apply in_map; exact Hc).
+          assert (Hnone : CvalTypes.map_lookup (ar_base r1) m = None).
+          { destruct Hcase as [[_ Hlk] | [Hnin _]]; [exact Hlk | exfalso; apply Hnin; left; reflexivity]. }
+          unfold bits_convert_itv_one in *.
+          assert (Hadj : (0 <? ar_size r1) &&
+            existsb (fun p => negb (fst p =? ar_base r1))
+              (fixed_convert_abs_targets abs_all (ar_start r1 + ar_size r1)) = true).
+          { rewrite andb_true_iff. split; [apply Z.ltb_lt; exact Hsz1 |].
+            apply existsb_exists.
+            assert (Hne_t : fixed_convert_abs_targets abs_all (ar_start r1 + ar_size r1) <> []).
+            { eapply fixed_convert_abs_targets_nonempty_of_covered; [exact Hin2 | lia]. }
+            destruct (fixed_convert_abs_targets abs_all (ar_start r1 + ar_size r1)) as [| p ps] eqn:Et;
+              [contradiction |].
+            exists p. split; [left; reflexivity |].
+            assert (Hp_in : In p (fixed_convert_abs_targets abs_all (ar_start r1 + ar_size r1)))
+              by (rewrite Et; left; reflexivity).
+            destruct p as [bp op].
+            assert (Hstr : exists r, In r abs_all /\ ar_start r <= ar_start r1 + ar_size r1 < ar_start r + ar_size r)
+              by (exists r2; split; assumption).
+            destruct (fixed_convert_abs_targets_strict_interior_sound abs_all (ar_start r1 + ar_size r1)
+              bp op Hp_in Hstr) as [r' [Hr' [Hbp [Hop Hlt']]]].
+            simpl. rewrite negb_true_iff, Z.eqb_neq. intro Heqb'. subst bp.
+            assert (Heq_r' : r' = r1).
+            { clear -Hnodup Hr' Hin1 Heqb'.
+              induction abs_all as [| x xs IHa]; simpl in *; [contradiction |].
+              inversion Hnodup as [| ? ? Hnin Hnd]; subst.
+              destruct Hr' as [-> | Hx'], Hin1 as [-> | Hy']; try reflexivity.
+              - exfalso. apply Hnin. rewrite Heqb'. apply in_map. exact Hy'.
+              - exfalso. apply Hnin. rewrite <- Heqb'. apply in_map. exact Hx'.
+              - apply IHa; assumption. }
+            subst r'. lia. }
+          rewrite Hadj in *.
+          set (hi := ar_size r1 - 1).
+          assert (Hhi : 0 <= hi) by (unfold hi; lia).
+          set (valid_rng := CvalTypes.ITop (IvalSpec.mk_itv (Some 0) (Some hi) 0 1)).
+          set (shifted := ival_shift_const sc (- ar_start r1) (CvalTypes.ITop itv)).
+          set (valid_ofs := CvalLattice.iv_narrow valid_rng shifted).
+          assert (Hvo_wf : CvalTypes.wf_ival sc valid_ofs).
+          { exact (proj1 (CvalLattice.iv_narrow_wf sc _ _ ltac:(lia)
+              (wf_valid_rng sc hi Hhi)
+              (ival_shift_const_wf sc (- ar_start r1) (CvalTypes.ITop itv) ltac:(lia) Hiv))). }
+          assert (Hvo_int : CvalTypes.ival_is_int_only valid_ofs)
+            by (apply ival_narrow_int_only; [simpl; exact I | apply ival_shift_const_int_only]).
+          destruct (IvalUnified.iv_is_bottom valid_ofs) eqn:Hbot_vo.
+          { apply IH; [exact Hsub' | exact Hnd' | exact Hm | right; split; [exact Hnin_r1 | rewrite Hnone; exact I]]. }
+          pose proof (cval_add_base_ival_map_lookup_eq_none sc (ar_base r1) valid_ofs m
+            Hsc Hb1 Hvo_wf Hvo_int Hm Hnone) as Hlk_eq.
+          assert (Hacc1_wf : CvalTypes.wf_cval sc (cval_add_base_ival sc (ar_base r1) valid_ofs (CvalTypes.CVMap m))).
+          { apply cval_add_base_ival_wf; [exact Hsc | lia | exact Hvo_wf | intros _; exact Hvo_int | exact Hm]. }
+          destruct (cval_add_base_ival sc (ar_base r1) valid_ofs (CvalTypes.CVMap m)) as [| m1]; [contradiction |].
+          rewrite Hbot_vo in Hlk_eq.
+          assert (Hup_vo : ival_upper_lt (ar_size r1) valid_ofs).
+          { unfold valid_ofs, valid_rng, shifted.
+            assert (Hsh_wf : CvalTypes.wf_ival sc (ival_shift_const sc (- ar_start r1) (CvalTypes.ITop itv)))
+              by (apply ival_shift_const_wf; [lia | exact Hiv]).
+            destruct (ival_shift_const sc (- ar_start r1) (CvalTypes.ITop itv)) as [? | ? | ? | sh_itv] eqn:Esh;
+              try (simpl in Esh; discriminate).
+            unfold CvalLattice.iv_narrow, IvalUnified.iv_narrow; simpl.
+            destruct (IvalLattice.narrow (IvalSpec.mk_itv (Some 0) (Some hi) 0 1) sh_itv) as [| vo_itv] eqn:En;
+              [simpl; constructor |].
+            assert (Hpos_sh : 0 < IvalSpec.modu sh_itv)
+              by (simpl in Hsh_wf; exact (proj1 Hsh_wf)).
+            unfold IvalLattice.narrow in En; cbn [IvalSpec.min IvalSpec.max IvalSpec.rem IvalSpec.modu] in En.
+            destruct (IvalLattice.euclid_ext 1 (IvalSpec.modu sh_itv)) as [g [u _]].
+            destruct (Z.eqb ((IvalSpec.rem sh_itv - 0) mod g) 0) eqn:Emod; [| discriminate].
+            set (m_lcm := Z.lcm 1 (IvalSpec.modu sh_itv)) in *.
+            assert (Hm_pos : 0 < m_lcm) by (unfold m_lcm; apply IvalLattice.lcm_pos; lia).
+            set (r_mod := ((0 + u * ((IvalSpec.rem sh_itv - 0) / g) * 1) mod m_lcm)) in *.
+            unfold IvalSpec.make_or_bottom, IvalLattice.compute_last_common in En; cbv beta iota in En.
+            destruct (IvalLattice.compute_first_common (Some 0) (IvalSpec.min sh_itv) r_mod m_lcm) as [a |];
+              destruct (IvalSpec.max sh_itv) as [b |].
+            - destruct (Z.gtb_spec a (IvalSpec.round_down_to_r (Z.min hi b) r_mod m_lcm)); [discriminate |].
+              inversion En; subst vo_itv; simpl.
+              pose proof (IvalSpec.round_down_to_r_bounds (Z.min hi b) r_mod m_lcm Hm_pos).
+              exists (IvalSpec.round_down_to_r (Z.min hi b) r_mod m_lcm). split; [reflexivity | unfold hi in *; lia].
+            - destruct (Z.gtb_spec a (IvalSpec.round_down_to_r hi r_mod m_lcm)); [discriminate |].
+              inversion En; subst vo_itv; simpl.
+              pose proof (IvalSpec.round_down_to_r_bounds hi r_mod m_lcm Hm_pos).
+              exists (IvalSpec.round_down_to_r hi r_mod m_lcm). split; [reflexivity | unfold hi in *; lia].
+            - inversion En; subst vo_itv; simpl.
+              pose proof (IvalSpec.round_down_to_r_bounds (Z.min hi b) r_mod m_lcm Hm_pos).
+              exists (IvalSpec.round_down_to_r (Z.min hi b) r_mod m_lcm).
+              split; [reflexivity | unfold hi in *; lia].
+            - inversion En; subst vo_itv; simpl.
+              pose proof (IvalSpec.round_down_to_r_bounds hi r_mod m_lcm Hm_pos).
+              exists (IvalSpec.round_down_to_r hi r_mod m_lcm).
+              split; [reflexivity | unfold hi in *; lia]. }
+          destruct (iv_equal shifted valid_ofs).
+          { assert (Hwf2 : CvalTypes.wf_cval sc (cval_remove_base CvalTypes.base_null (CvalTypes.CVMap m1)))
+              by (apply cval_remove_base_wf; exact Hacc1_wf).
+            simpl cval_remove_base in *.
+            apply IH; [exact Hsub' | exact Hnd' | exact Hwf2 |].
+            right. split; [exact Hnin_r1 |].
+            destruct Hacc1_wf as [Hsm1 _].
+            rewrite CvalSpec.cv_map_filter_lookup by exact Hsm1.
+            rewrite Hlk_eq.
+            replace (negb (ar_base r1 =? CvalTypes.base_null)) with true
+              by (symmetry; rewrite negb_true_iff, Z.eqb_neq; unfold CvalTypes.base_null; lia).
+            exact Hup_vo. }
+          { apply IH; [exact Hsub' | exact Hnd' | exact Hacc1_wf |].
+            right. split; [exact Hnin_r1 | rewrite Hlk_eq; exact Hup_vo]. }
+        + pose proof (bits_convert_itv_one_lookup_other sc abs_all (CvalTypes.ITop itv) m r (ar_base r1)
+            Hsc Habs Hr_wf Hiv Hm ltac:(lia) ltac:(unfold CvalTypes.base_null; lia)) as Hlk_o.
+          destruct (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv) (CvalTypes.CVMap m) r) as [| m1];
+            [contradiction |].
+          apply IH; [exact Hsub' | exact Hnd' | exact Hwf1 |].
+          destruct Hcase as [[Hin_rs Hlk_n] | [Hnin_rs Hup_m]].
+          * left. split; [destruct Hin_rs; [subst r; exfalso; apply Hneb; reflexivity | assumption] |].
+            rewrite Hlk_o. exact Hlk_n.
+          * right. split; [intro Hc; apply Hnin_rs; right; exact Hc | rewrite Hlk_o; exact Hup_m]. }
+    assert (Hnone0 : CvalTypes.map_lookup (ar_base r1) [(CvalTypes.base_null, CvalTypes.ITop itv)] = None).
+    { simpl. destruct (ar_base r1) eqn:Eb; try lia; destruct (Z.ltb _ _); reflexivity. }
+    specialize (Habs_sub abs_all (fun r Hr => Hr) Hnodup [(CvalTypes.base_null, CvalTypes.ITop itv)]
+      Hloc_wf (or_introl (conj Hin1 Hnone0))).
+    cbv zeta.
+    destruct (fold_left (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv)) abs_all
+      (CvalTypes.CVMap [(CvalTypes.base_null, CvalTypes.ITop itv)])) as [| m']; [contradiction |].
+    simpl in Hg. destruct Hg as [_ Hlk'].
+    destruct (CvalTypes.map_lookup (ar_base r1) m') as [iv_r1 |]; [| contradiction].
+    exact (ival_upper_lt_not_gamma (ar_size r1) iv_r1 Habs_sub Hlk').
+Qed.
+
+Theorem bits_convert_absolute_drops_covered_null : forall sc abs iv_null,
+  1 <= sc ->
+  abs <> [] ->
+  Forall wf_abs_range abs ->
+  CvalTypes.wf_ival sc iv_null ->
+  CvalTypes.ival_is_int_only iv_null ->
+  CvalTypes.ival_non_bottom iv_null ->
+  (match iv_null with
+   | CvalTypes.ISet zs =>
+       forall z, In z zs -> exists r, In r abs /\ ar_start r <= z <= ar_start r + ar_size r
+   | CvalTypes.ITop _ =>
+       exists r, In r abs /\
+         let shifted := ival_shift_const sc (- ar_start r) iv_null in
+         let adj_takes_end :=
+           (0 <? ar_size r) &&
+           existsb (fun p => negb (fst p =? ar_base r))
+             (fixed_convert_abs_targets abs (ar_start r + ar_size r)) in
+         let hi := if adj_takes_end then ar_size r - 1 else ar_size r in
+         let valid_rng := CvalTypes.ITop (IvalSpec.mk_itv (Some 0) (Some hi) 0 1) in
+         iv_equal shifted (CvalLattice.iv_narrow valid_rng shifted) = true
+   | _ => Logic.False
+   end) ->
+  cval_find_base CvalTypes.base_null
+    (bits_convert_absolute_addresses sc abs (CvalTypes.CVMap [(CvalTypes.base_null, iv_null)])) =
+  IvalUnified.iv_bottom.
+Proof.
+  intros sc abs iv_null Hsc Hne Habs Hiv Hio Hnb Hcov.
+  assert (Hloc_wf : CvalTypes.wf_cval sc (CvalTypes.CVMap [(CvalTypes.base_null, iv_null)])).
+  { split; [simpl; exact I | constructor; [| constructor]].
+    unfold CvalTypes.wf_cval_entry; simpl. repeat split; try unfold CvalTypes.base_null; try lia; assumption. }
+  unfold bits_convert_absolute_addresses.
+  destruct abs as [| r0 rs0]; [contradiction |].
+  set (abs_all := r0 :: rs0) in *.
+  assert (Hbot_f : IvalUnified.iv_is_bottom iv_null = false).
+  { destruct iv_null as [[| x xs] | | |]; simpl in *; try contradiction; reflexivity. }
+  simpl cval_find_base. try rewrite Z.eqb_refl. rewrite Hbot_f.
+  destruct iv_null as [zs | fv32 | fv64 | itv] eqn:Eiv; try contradiction.
+  - (* ISet zs *)
+    unfold bits_convert_set_targets.
+    assert (Hall : forallb (fun z =>
+      match fixed_convert_abs_targets abs_all z with [] => false | _ :: _ => true end) zs = true).
+    { apply forallb_forall. intros z Hz.
+      destruct (Hcov z Hz) as [r [Hr Hrng]].
+      pose proof (fixed_convert_abs_targets_nonempty_of_covered abs_all z r Hr ltac:(lia)) as Hne_t.
+      destruct (fixed_convert_abs_targets abs_all z); [contradiction | reflexivity]. }
+    rewrite Hall.
+    assert (Hfold_map : forall zs0 m,
+      CvalTypes.wf_cval sc (CvalTypes.CVMap m) ->
+      match fold_left (fun st0 z =>
+        fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st')
+          (fixed_convert_abs_targets abs_all z) st0) zs0 (CvalTypes.CVMap m) with
+      | CvalTypes.CVTop _ _ => Logic.False
+      | CvalTypes.CVMap m' => CvalTypes.wf_cval sc (CvalTypes.CVMap m')
+      end).
+    { induction zs0 as [| z zs' IHz]; intros m Hm; simpl; [exact Hm |].
+      assert (Hinner : forall ps m0,
+        Forall (fun p => 0 < fst p) ps ->
+        CvalTypes.wf_cval sc (CvalTypes.CVMap m0) ->
+        match fold_left (fun st' p => cval_add_base_ival sc (fst p) (CvalTypes.ISet [snd p]) st') ps (CvalTypes.CVMap m0) with
+        | CvalTypes.CVTop _ _ => Logic.False
+        | CvalTypes.CVMap m' => CvalTypes.wf_cval sc (CvalTypes.CVMap m')
+        end).
+      { induction ps as [| [b ofs] ps' IHp]; intros m0 Hps Hm0; simpl; [exact Hm0 |].
+        inversion Hps as [| ? ? Hbp Hprest]; subst. simpl in Hbp.
+        assert (Hwf1 : CvalTypes.wf_cval sc (cval_add_base_ival sc b (CvalTypes.ISet [ofs]) (CvalTypes.CVMap m0))).
+        { apply cval_add_base_ival_wf; [exact Hsc | lia | split; [simpl; exact I | simpl; lia] | simpl; auto | exact Hm0]. }
+        destruct (cval_add_base_ival sc b (CvalTypes.ISet [ofs]) (CvalTypes.CVMap m0)) as [| m1] eqn:Eadd.
+        - unfold cval_add_base_ival in Eadd. simpl in Eadd.
+          destruct Hm0 as [_ Hf_m0].
+          destruct m0 as [| p0 rest0]; [simpl in Eadd; discriminate |].
+          unfold CvalLattice.cv_join in Eadd. cbv beta iota in Eadd.
+          destruct (cv_map_merge_single_int sc (p0 :: rest0) b (CvalTypes.ISet [ofs]) Hbp ltac:(simpl; exact I) Hf_m0) as [m2 Hm2].
+          rewrite Hm2 in Eadd. discriminate.
+        - apply IHp; assumption. }
+      assert (Hps_wf : Forall (fun p => 0 < fst p) (fixed_convert_abs_targets abs_all z)).
+      { apply Forall_forall. intros [b ofs] Hin.
+        destruct (fixed_convert_abs_targets_in_range abs_all z b ofs Habs Hin) as [r [Hr [Hb_eq _]]].
+        rewrite Forall_forall in Habs. destruct (Habs r Hr) as [Hb_pos _]. simpl. lia. }
+      specialize (Hinner (fixed_convert_abs_targets abs_all z) m Hps_wf Hm).
+      destruct (fold_left _ (fixed_convert_abs_targets abs_all z) (CvalTypes.CVMap m)) as [| m1]; [contradiction |].
+      apply IHz; exact Hinner. }
+    specialize (Hfold_map zs [(CvalTypes.base_null, CvalTypes.ISet zs)] Hloc_wf).
+    destruct (fold_left _ zs _) as [| m']; [contradiction |].
+    destruct Hfold_map as [Hs_m' _].
+    simpl. rewrite CvalSpec.cv_map_filter_lookup by exact Hs_m'.
+    rewrite Z.eqb_refl. reflexivity.
+  - (* ITop itv *)
+    destruct Hcov as [r_cov [Hin_cov Heq_cov]].
+    assert (Hfold_drop : forall rs,
+      (forall r, In r rs -> In r abs_all) ->
+      forall m,
+      CvalTypes.wf_cval sc (CvalTypes.CVMap m) ->
+      (In r_cov rs \/ CvalTypes.map_lookup CvalTypes.base_null m = None) ->
+      match fold_left (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv)) rs (CvalTypes.CVMap m) with
+      | CvalTypes.CVTop _ _ => Logic.False
+      | CvalTypes.CVMap m' => CvalTypes.map_lookup CvalTypes.base_null m' = None
+      end).
+    { induction rs as [| r rs' IH]; intros Hsub m Hm Hdisj; simpl.
+      - destruct Hdisj as [[] | Hnone]; exact Hnone.
+      - assert (Hr_in : In r abs_all) by (apply Hsub; left; reflexivity).
+        assert (Hr_wf : wf_abs_range r) by (rewrite Forall_forall in Habs; apply Habs; exact Hr_in).
+        assert (Hsub' : forall r', In r' rs' -> In r' abs_all) by (intros r' Hr'; apply Hsub; right; exact Hr').
+        assert (Hwf1 : CvalTypes.wf_cval sc (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv) (CvalTypes.CVMap m) r))
+          by (apply bits_convert_itv_one_wf; assumption).
+        unfold bits_convert_itv_one in *.
+        destruct Hr_wf as [Hb_r [Hs_r Hsz_r]].
+        set (adj := (0 <? ar_size r) &&
+          existsb (fun p => negb (fst p =? ar_base r))
+            (fixed_convert_abs_targets abs_all (ar_start r + ar_size r))).
+        set (hi := if adj then ar_size r - 1 else ar_size r).
+        assert (Hhi : 0 <= hi) by (unfold hi; destruct adj; lia).
+        set (valid_rng := CvalTypes.ITop (IvalSpec.mk_itv (Some 0) (Some hi) 0 1)).
+        set (shifted := ival_shift_const sc (- ar_start r) (CvalTypes.ITop itv)).
+        set (valid_ofs := CvalLattice.iv_narrow valid_rng shifted).
+        assert (Hvo_wf : CvalTypes.wf_ival sc valid_ofs).
+        { exact (proj1 (CvalLattice.iv_narrow_wf sc _ _ ltac:(lia)
+            (wf_valid_rng sc hi Hhi)
+            (ival_shift_const_wf sc (- ar_start r) (CvalTypes.ITop itv) ltac:(lia) Hiv))). }
+        assert (Hvo_int : CvalTypes.ival_is_int_only valid_ofs)
+          by (apply ival_narrow_int_only; [simpl; exact I | apply ival_shift_const_int_only]).
+        destruct (IvalUnified.iv_is_bottom valid_ofs) eqn:Hbot_vo.
+        + destruct Hdisj as [[Heq_r | Hin_rs'] | Hnone].
+          * subst r. exfalso.
+            assert (Hcov_eq : iv_equal shifted valid_ofs = true) by exact Heq_cov.
+            destruct shifted as [? | ? | ? | sh_itv] eqn:Esh;
+              try (unfold shifted in Esh; simpl in Esh; discriminate).
+            destruct valid_ofs as [[| ? ?] | | |]; simpl in Hbot_vo; try discriminate.
+          * apply IH; [exact Hsub' | exact Hm | left; exact Hin_rs'].
+          * apply IH; [exact Hsub' | exact Hm | right; exact Hnone].
+        + pose proof (cval_add_base_ival_map_lookup_other sc (ar_base r) valid_ofs m CvalTypes.base_null
+            Hsc Hb_r ltac:(unfold CvalTypes.base_null; lia) Hvo_wf Hvo_int Hm) as Hlk_n.
+          assert (Hacc1_wf : CvalTypes.wf_cval sc (cval_add_base_ival sc (ar_base r) valid_ofs (CvalTypes.CVMap m))).
+          { apply cval_add_base_ival_wf; [exact Hsc | lia | exact Hvo_wf | intros _; exact Hvo_int | exact Hm]. }
+          destruct (cval_add_base_ival sc (ar_base r) valid_ofs (CvalTypes.CVMap m)) as [| m1];
+            [contradiction |].
+          destruct (iv_equal shifted valid_ofs) eqn:Heq_sv.
+          * assert (Hwf2 : CvalTypes.wf_cval sc (cval_remove_base CvalTypes.base_null (CvalTypes.CVMap m1)))
+              by (apply cval_remove_base_wf; exact Hacc1_wf).
+            simpl cval_remove_base in *.
+            apply IH; [exact Hsub' | exact Hwf2 | right].
+            destruct Hacc1_wf as [Hsm1 _].
+            rewrite CvalSpec.cv_map_filter_lookup by exact Hsm1.
+            rewrite Z.eqb_refl. reflexivity.
+          * apply IH; [exact Hsub' | exact Hacc1_wf |].
+            destruct Hdisj as [[Heq_r | Hin_rs'] | Hnone].
+            -- subst r. exfalso.
+               assert (Hcov_eq : iv_equal shifted valid_ofs = true) by exact Heq_cov.
+               congruence.
+            -- left; exact Hin_rs'.
+            -- right; rewrite Hlk_n; exact Hnone. }
+    specialize (Hfold_drop abs_all (fun r Hr => Hr) [(CvalTypes.base_null, CvalTypes.ITop itv)]
+      Hloc_wf (or_introl Hin_cov)).
+    cbv zeta.
+    change (fold_left (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv)) rs0
+      (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv)
+        (CvalTypes.CVMap [(CvalTypes.base_null, CvalTypes.ITop itv)]) r0))
+      with (fold_left (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv)) abs_all
+        (CvalTypes.CVMap [(CvalTypes.base_null, CvalTypes.ITop itv)])).
+    destruct (fold_left (bits_convert_itv_one sc abs_all (CvalTypes.ITop itv)) abs_all
+      (CvalTypes.CVMap [(CvalTypes.base_null, CvalTypes.ITop itv)])) as [| m']; [contradiction |].
+    cbn [cval_find_base]. rewrite Hfold_drop. reflexivity.
 Qed.
 
 Theorem bits_remove_absolute_addresses_wf : forall sc abs loc,
@@ -1683,49 +2841,6 @@ Definition buggy_convert_abs_targets (abs : list abs_range) (addr : Z)
   flat_map (fun r =>
     let ofs := addr - ar_start r in
     if (0 <=? ofs) && (ofs <=? ar_size r) then [(ar_base r, ofs)] else []) abs.
-
-Definition fixed_convert_abs_targets (abs : list abs_range) (addr : Z)
-  : list (CvalTypes.base_id * Z) :=
-  let interior :=
-    flat_map (fun r =>
-      let ofs := addr - ar_start r in
-      if (0 <=? ofs) && (ofs <? ar_size r) then [(ar_base r, ofs)] else []) abs in
-  match interior with
-  | _ :: _ => interior
-  | [] =>
-      flat_map (fun r =>
-        let ofs := addr - ar_start r in
-        if ofs =? ar_size r then [(ar_base r, ofs)] else []) abs
-  end.
-
-Theorem fixed_convert_abs_targets_strict_interior_sound : forall abs addr b ofs,
-  In (b, ofs) (fixed_convert_abs_targets abs addr) ->
-  (exists r, In r abs /\ ar_start r <= addr < ar_start r + ar_size r) ->
-  exists r, In r abs /\ ar_base r = b /\ ofs = addr - ar_start r /\ 0 <= ofs < ar_size r.
-Proof.
-  intros abs addr b ofs Hin [r0 [Hr0 Hrng0]].
-  unfold fixed_convert_abs_targets in Hin.
-  set (interior := flat_map (fun r =>
-    let o := addr - ar_start r in
-    if (0 <=? o) && (o <? ar_size r) then [(ar_base r, o)] else []) abs) in *.
-  assert (Hnonempty : interior <> []).
-  { intros Hemp.
-    assert (Hin0 : In (ar_base r0, addr - ar_start r0) interior).
-    { unfold interior. apply in_flat_map. exists r0. split; [exact Hr0 |].
-      replace (0 <=? addr - ar_start r0) with true by (symmetry; apply Z.leb_le; lia).
-      replace (addr - ar_start r0 <? ar_size r0) with true by (symmetry; apply Z.ltb_lt; lia).
-      left; reflexivity. }
-    rewrite Hemp in Hin0. contradiction. }
-  destruct interior as [| x xs] eqn:Hint; [contradiction |].
-  assert (Hin_i : In (b, ofs) (x :: xs)) by exact Hin.
-  rewrite <- Hint in Hin_i. unfold interior in Hin_i.
-  apply in_flat_map in Hin_i. destruct Hin_i as [r [Hr Hcond]].
-  destruct ((0 <=? addr - ar_start r) && (addr - ar_start r <? ar_size r)) eqn:Hc;
-    [| contradiction].
-  rewrite andb_true_iff, Z.leb_le, Z.ltb_lt in Hc.
-  destruct Hcond as [Heq | []]. inversion Heq; subst.
-  exists r. repeat split; try assumption; lia.
-Qed.
 
 (** EG-4 (#433, int_set.ml:594-615,647-655): [complement_under] and [scale]. *)
 Definition buggy_int_set_complement_under (mn mx : Z) (s : CvalTypes.int_set)

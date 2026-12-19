@@ -237,7 +237,7 @@ def test_rocq_source_and_extracted_hygiene() -> None:
     assert not re.search(r"\bref\b|:=|\bmutable\b", ml)
 
     mli_ops = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli, re.M)
-    assert len(mli_ops) == 148
+    assert len(mli_ops) == 153
     for glue_id in GLUE_FIX_ISSUES:
         assert f"api_glue_fix_{glue_id}" in mli_ops, f"Missing api_glue_fix_{glue_id} in .mli"
 
@@ -261,12 +261,12 @@ def test_rocq_report_passes_six_gates() -> None:
     assert rep["zero_classical_extracted"] is True
     assert rep["extraction_identical_to_committed"] is True
     assert rep["unexpected_axioms"] == []
-    assert rep["assumptions_checked"] == rep["theorem_count"] == 295
-    assert rep["closed_under_global_context_count"] == 291
+    assert rep["assumptions_checked"] == rep["theorem_count"] == 316
+    assert rep["closed_under_global_context_count"] == 312
     assert rep["stdlib_reals_only_count"] == 4
     assert rep["stdlib_reals_and_compcert_count"] == 0
-    assert rep["exported_operations_count"] == 148
-    assert rep["verified_operations_count"] == 135
+    assert rep["exported_operations_count"] == 153
+    assert rep["verified_operations_count"] == 140
     assert rep["upstream_operations_count"] == 13
     assert rep["negative_witness_count"] == len(LIVE_DEFECT_ISSUES)
     assert all(w["live_status"] == "confirmed_live" for w in rep["negative_witnesses"])
@@ -298,7 +298,7 @@ def test_diff_report_five_parts_passed() -> None:
     assert parts["D"]["failures"] == []
     assert parts["E"]["failures"] == []
     assert parts["E"]["oracle_disagreements"] == 0
-    assert parts["E"]["api_ops_exercised"] == parts["E"]["api_ops_total"] == 148
+    assert parts["E"]["api_ops_exercised"] == parts["E"]["api_ops_total"] == 153
     assert parts["E"]["api_ops_missing"] == []
     assert parts["E"]["mutants_caught"] == parts["E"]["mutants_total"] == 13
     assert parts["E"]["property_checks"] >= 3500
