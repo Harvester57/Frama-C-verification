@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-18T21:50:54Z",
+  "timestamp_utc": "2026-12-19T13:22:45Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
     "path": "flight_pid.c",
     "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
-    "preprocessed_sha256": "cd4977e043e8e60f2ef716f00b09f2fa83371ed82e52b6c9414359f561e1c056",
+    "preprocessed_sha256": "fd67c7e696cee4d666808ce02a4e1b9d98f84b4cfbe3a8890c5f5ec08c93193e",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "flight_pid.c",
         "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
-        "preprocessed_sha256": "cd4977e043e8e60f2ef716f00b09f2fa83371ed82e52b6c9414359f561e1c056"
+        "preprocessed_sha256": "fd67c7e696cee4d666808ce02a4e1b9d98f84b4cfbe3a8890c5f5ec08c93193e"
       }
     ]
   },
@@ -46,8 +46,10 @@
       "acsl_unproved": 0,
       "unreached_dead_properties": 0,
       "wp_mutual_induction_cycles": 0,
+      "wp_proofcheck_ok": true,
       "failing_properties": []
-    }
+    },
+    "wp_proofcheck": null
   },
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
@@ -206,7 +208,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "03_flight_pid_controller.aarch64-linux.ccomp.bin",
-    "binary_sha256": "7c52720f4f301c49f084cfb77ee5d115aa46afc258aabece9c8f455f3b6ee98d",
+    "binary_sha256": "ce1d75f51e446d23ff92a877c61fd65cded6c27f174f059d88ad738d07ae2221",
     "binary_size_bytes": 70696,
     "elf_machine_expected": "EM_AARCH64",
     "elf_machine_observed": "AArch64",

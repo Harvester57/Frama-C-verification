@@ -94,18 +94,116 @@ Module ComputerDivision.
 
   Lemma mod_nonneg : forall x y : Z, 0 <= x -> 0 < y -> cmod x y = x mod y.
   Proof. intros x y Hx Hy. unfold cmod. apply Z.rem_mod_nonneg; lia. Qed.
+
+  Definition cdiv_safe (cdiv0 : Z -> Z) (x y : Z) : Z :=
+    if Z.eqb y 0 then cdiv0 x else div x y.
+
+  Definition cmod_safe (cmod0 : Z -> Z) (x y : Z) : Z :=
+    if Z.eqb y 0 then cmod0 x else cmod x y.
+
+  Lemma cdiv_safe_nz : forall (cdiv0 : Z -> Z) (x y : Z),
+    y <> 0 -> cdiv_safe cdiv0 x y = div x y.
+  Proof.
+    intros cdiv0 x y Hy. unfold cdiv_safe.
+    destruct (Z.eqb_spec y 0); [lia | reflexivity].
+  Qed.
+
+  Lemma cmod_safe_nz : forall (cmod0 : Z -> Z) (x y : Z),
+    y <> 0 -> cmod_safe cmod0 x y = cmod x y.
+  Proof.
+    intros cmod0 x y Hy. unfold cmod_safe.
+    destruct (Z.eqb_spec y 0); [lia | reflexivity].
+  Qed.
 End ComputerDivision.
 
 (* ========================================================================= *)
-(* Why3 int.EuclideanDivision                                                *)
+(* Why3 int.EuclideanDivision / SMT-LIB2 Ints Euclidean div & mod            *)
 (* ========================================================================= *)
 
 Module EuclideanDivision.
-  Definition div (x y : Z) : Z := Z.div x y.
-  Definition emod (x y : Z) : Z := Z.modulo x y.
+  Definition smt_ediv (x y : Z) : Z :=
+    if 0 <? y then Z.div x y else - Z.div x (- y).
+
+  Definition smt_emod (x y : Z) : Z :=
+    if 0 <? y then Z.modulo x y else Z.modulo x (- y).
+
+  Definition div (x y : Z) : Z := smt_ediv x y.
+  Definition emod (x y : Z) : Z := smt_emod x y.
+
+  Definition smt_ediv_safe (div0 : Z -> Z) (x y : Z) : Z :=
+    if Z.eqb y 0 then div0 x else smt_ediv x y.
+
+  Definition smt_emod_safe (mod0 : Z -> Z) (x y : Z) : Z :=
+    if Z.eqb y 0 then mod0 x else smt_emod x y.
+
+  Lemma smt_ediv_pos : forall x y : Z, 0 < y -> smt_ediv x y = Z.div x y.
+  Proof.
+    intros x y Hy. unfold smt_ediv.
+    destruct (Z.ltb_spec 0 y); [reflexivity | lia].
+  Qed.
+
+  Lemma smt_emod_pos : forall x y : Z, 0 < y -> smt_emod x y = Z.modulo x y.
+  Proof.
+    intros x y Hy. unfold smt_emod.
+    destruct (Z.ltb_spec 0 y); [reflexivity | lia].
+  Qed.
+
+  Lemma smt_ediv_neg : forall x y : Z, y < 0 -> smt_ediv x y = - Z.div x (- y).
+  Proof.
+    intros x y Hy. unfold smt_ediv.
+    destruct (Z.ltb_spec 0 y); [lia | reflexivity].
+  Qed.
+
+  Lemma smt_emod_neg : forall x y : Z, y < 0 -> smt_emod x y = Z.modulo x (- y).
+  Proof.
+    intros x y Hy. unfold smt_emod.
+    destruct (Z.ltb_spec 0 y); [lia | reflexivity].
+  Qed.
 
   Lemma div_mod : forall x y : Z, y <> 0 -> x = y * div x y + emod x y.
-  Proof. intros x y Hy. unfold div, emod. apply Z.div_mod. exact Hy. Qed.
+  Proof.
+    intros x y Hy. unfold div, emod, smt_ediv, smt_emod.
+    destruct (Z.ltb_spec 0 y) as [Hp | Hnp].
+    - apply Z.div_mod. exact Hy.
+    - rewrite Z.mul_opp_r, <- Z.mul_opp_l.
+      apply Z.div_mod. lia.
+  Qed.
+
+  Lemma mod_bounds : forall x y : Z, y <> 0 -> 0 <= emod x y < Z.abs y.
+  Proof.
+    intros x y Hy. unfold emod, smt_emod.
+    destruct (Z.ltb_spec 0 y) as [Hp | Hnp].
+    - pose proof (Z.mod_pos_bound x y Hp). lia.
+    - pose proof (Z.mod_pos_bound x (- y) ltac:(lia)). lia.
+  Qed.
+
+  Lemma smt_ediv_safe_nz : forall (div0 : Z -> Z) (x y : Z),
+    y <> 0 -> smt_ediv_safe div0 x y = smt_ediv x y.
+  Proof.
+    intros div0 x y Hy. unfold smt_ediv_safe.
+    destruct (Z.eqb_spec y 0); [lia | reflexivity].
+  Qed.
+
+  Lemma smt_emod_safe_nz : forall (mod0 : Z -> Z) (x y : Z),
+    y <> 0 -> smt_emod_safe mod0 x y = smt_emod x y.
+  Proof.
+    intros mod0 x y Hy. unfold smt_emod_safe.
+    destruct (Z.eqb_spec y 0); [lia | reflexivity].
+  Qed.
+
+  Lemma smt_ediv_safe_pos : forall (div0 : Z -> Z) (x y : Z),
+    0 < y -> smt_ediv_safe div0 x y = Z.div x y.
+  Proof.
+    intros div0 x y Hy. rewrite smt_ediv_safe_nz by lia.
+    apply smt_ediv_pos. exact Hy.
+  Qed.
+
+  Lemma smt_emod_safe_pos : forall (mod0 : Z -> Z) (x y : Z),
+    0 < y -> smt_emod_safe mod0 x y = Z.modulo x y.
+  Proof.
+    intros mod0 x y Hy. rewrite smt_emod_safe_nz by lia.
+    apply smt_emod_pos. exact Hy.
+  Qed.
 End EuclideanDivision.
 
 (* ========================================================================= *)

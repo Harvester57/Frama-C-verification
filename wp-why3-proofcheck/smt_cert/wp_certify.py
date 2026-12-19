@@ -8,10 +8,11 @@ Pipeline stages:
    - Tier 1 (Primary, zero SMT trust): translate exact SMT2 goal to Rocq 9.2, compile
      with ``coqc`` against ``WpWhy3IntMem`` / ``WpWhy3FloatMath``, audit hygiene and
      ``Print Assumptions``.
-   - Tier 2 (Secondary / Cross-check): run CVC5 1.1.2 ALF/CPC and Z3 4.13.3 proof
-     emission + Alt-Ergo 2.6.4 agreement, and independently validate every proof DAG
-     and assumption binding via ``smt_proof_checker``.
-4. Execute all 7 adversarial negative cases live and verify 100% fail-closed rejection.
+   - Tier 2 (Secondary / Cross-check): run CVC5 1.5.0 CPC + Ethos 0.3.0 independent
+     checker (with Z3 4.13.3 proof emission + Alt-Ergo 2.6.4 cross-check telemetry),
+     and independently validate every proof DAG and assumption binding via
+     ``smt_proof_checker``.
+4. Execute all 8 adversarial negative cases live and verify 100% fail-closed rejection.
 5. Emit ``wp_proofcheck_report.json`` with full cryptographic bindings and honest metrics.
 """
 
@@ -46,6 +47,8 @@ from .smt_proof_checker import (  # noqa: E402
     SmtProofCheckResult,
     check_cvc5_alf_proof,
     check_z3_proof,
+    find_cvc5_cpc_bin,
+    find_ethos_installation,
 )
 from .vc_to_rocq import (  # noqa: E402
     audit_rocq_assumptions,
@@ -209,6 +212,18 @@ def _collect_tool_versions() -> dict[str, str]:
         ("alt_ergo", ["alt-ergo", "--version"]),
         ("rocq", ["rocq", "--version"]),
     ]
+    cvc5_cpc_bin = find_cvc5_cpc_bin()
+    if cvc5_cpc_bin is not None:
+        probes.append(("cvc5_cpc", [str(cvc5_cpc_bin), "--version"]))
+    else:
+        versions["cvc5_cpc"] = "unavailable"
+
+    ethos_bin, _ = find_ethos_installation()
+    if ethos_bin is not None:
+        probes.append(("ethos", [str(ethos_bin), "--show-config"]))
+    else:
+        versions["ethos"] = "unavailable"
+
     for key, cmd in probes:
         rc, out, err, _ = _run_cmd(cmd, timeout_sec=15)
         text = (out or err).strip().splitlines()
@@ -216,11 +231,15 @@ def _collect_tool_versions() -> dict[str, str]:
     return versions
 
 
-def _prepare_patched_wp_share(active_mlw_dir: Path, work_dir: Path) -> Path:
+def _prepare_patched_wp_share(
+    active_mlw_dir: Path,
+    work_dir: Path,
+    framac_bin: str = "frama-c",
+) -> Path:
     """Copy Frama-C WP share dir into ``work_dir`` and inject canonical 12 ``.mlw`` files."""
-    rc, out, err, _ = _run_cmd(["frama-c", "-print-share-path"], timeout_sec=15)
+    rc, out, err, _ = _run_cmd([framac_bin, "-print-share-path"], timeout_sec=15)
     if rc != 0:
-        raise RuntimeError(f"frama-c -print-share-path failed: {err}")
+        raise RuntimeError(f"{framac_bin} -print-share-path failed: {err}")
     share_root = Path(out.strip())
     src_wp = share_root / "wp"
     dst_wp = work_dir / "wp_share"
@@ -298,12 +317,16 @@ def _certify_single_vc_tier1_rocq(
 ) -> dict[str, Any]:
     """Run Tier 1 Direct Rocq 9.2 VC Replay with hygiene + Print Assumptions audit."""
     tr = translate_smt2_vc_to_rocq(smt2_text, vc_name)
+    user_defs_inlined = list(tr.user_definitions_inlined)
+    user_rec_defs = list(tr.user_recursive_defs_assumed)
     if not tr.ok:
         return {
             "ok": False,
             "stage": "translation",
             "theorem_name": tr.theorem_name,
             "uses_reals_or_floats": tr.uses_reals_or_floats,
+            "user_definitions_inlined": user_defs_inlined,
+            "user_recursive_defs": user_rec_defs,
             "error": tr.error,
         }
 
@@ -352,6 +375,8 @@ def _certify_single_vc_tier1_rocq(
         "target_invariance_checked": True,
         "uses_reals_or_floats": tr.uses_reals_or_floats,
         "uninterpreted_params": list(tr.uninterpreted_params),
+        "user_definitions_inlined": user_defs_inlined,
+        "user_recursive_defs": user_rec_defs,
         "compile_seconds": elapsed,
         "assumption_class": assump["assumption_class"],
         "axioms_used": assump["axioms_used"],
@@ -361,30 +386,78 @@ def _certify_single_vc_tier1_rocq(
     }
 
 
+_CVC5_CPC_SUPPORT_CACHE: dict[str, bool] = {}
+
+
+def _cvc5_supports_cpc(cvc5_bin: Path | str) -> bool:
+    """Return True when ``cvc5_bin`` reports version >= 1.2 (supporting ``--proof-format-mode=cpc``)."""
+    key = str(cvc5_bin)
+    if key in _CVC5_CPC_SUPPORT_CACHE:
+        return _CVC5_CPC_SUPPORT_CACHE[key]
+    rc, out, err, _ = _run_cmd([key, "--version"], timeout_sec=10)
+    text = out + "\n" + err
+    m = re.search(r"version\s+(\d+)\.(\d+)", text)
+    supported = rc == 0 and m is not None and (int(m.group(1)), int(m.group(2))) >= (1, 2)
+    _CVC5_CPC_SUPPORT_CACHE[key] = supported
+    return supported
+
+
+def _cvc5_proof_flags(cvc5_bin: Path | str) -> list[str]:
+    """Return CVC5 proof-emission CLI flags for CPC (>= 1.2) or legacy ALF."""
+    if _cvc5_supports_cpc(cvc5_bin):
+        return [
+            "--produce-proofs",
+            "--dump-proofs",
+            "--proof-format-mode=cpc",
+            "--proof-granularity=dsl-rewrite",
+            "--check-proofs",
+        ]
+    return [
+        "--produce-proofs",
+        "--dump-proofs",
+        "--proof-format-mode=alf",
+        "--check-proofs",
+    ]
+
+
+def _find_alt_ergo_sibling(smt_path: Path) -> Path | None:
+    """Locate a sibling Alt-Ergo VC file emitted alongside a CVC5 ``.smt2`` file."""
+    prefix = smt_path.name.split("_CVC5", 1)[0]
+    for pattern in (f"{prefix}*Alt*Ergo*.psmt2", f"{prefix}*Alt*Ergo*.ergo", f"{prefix}*Alt*Ergo*.ae"):
+        matches = sorted(smt_path.parent.glob(pattern))
+        if matches:
+            return matches[0]
+    return None
+
+
 def _certify_single_vc_tier2_smt(
     smt2_text: str,
     vc_name: str,
     vc_work_dir: Path,
     alt_ergo_psmt2: Path | None,
     smt_timeout_sec: int,
+    *,
+    require_ethos: bool = True,
+    allow_incomplete: bool = False,
+    allow_z3_fallback: bool = False,
 ) -> dict[str, Any]:
-    """Run Tier 2 CVC5 ALF/CPC + Z3 proof production and independent certificate checking."""
+    """Run Tier 2 CVC5 CPC + Ethos checking and Z3/Alt-Ergo cross-check telemetry."""
     clean_smt2 = _strip_get_info_reason_unknown(smt2_text)
     clean_path = vc_work_dir / f"{vc_name}_clean.smt2"
     clean_path.write_text(clean_smt2, encoding="utf-8")
 
-    # 1. CVC5 1.1.2 ALF/CPC proof production + self-check + independent Python checker
-    cvc5_cmd = [
-        "cvc5",
-        "--produce-proofs",
-        "--dump-proofs",
-        "--proof-format-mode=alf",
-        "--check-proofs",
-        str(clean_path),
-    ]
+    # 1. CVC5 proof production + structural DAG check + independent Ethos verification
+    cvc5_bin = find_cvc5_cpc_bin()
+    cvc5_exe = str(cvc5_bin) if cvc5_bin is not None else "cvc5"
+    cvc5_cmd = [cvc5_exe, *_cvc5_proof_flags(cvc5_exe), str(clean_path)]
     c_rc, c_out, c_err, c_elapsed = _run_cmd(cvc5_cmd, timeout_sec=smt_timeout_sec)
     if c_rc == 0 and c_out.strip():
-        cvc5_res: SmtProofCheckResult = check_cvc5_alf_proof(c_out, clean_smt2)
+        cvc5_res: SmtProofCheckResult = check_cvc5_alf_proof(
+            c_out,
+            clean_smt2,
+            require_ethos=require_ethos,
+            allow_incomplete=allow_incomplete,
+        )
     else:
         cvc5_res = SmtProofCheckResult(
             ok=False,
@@ -393,6 +466,8 @@ def _certify_single_vc_tier2_smt(
             verdict=f"rc={c_rc}",
             certificate_sha256=sha256_bytes(c_out.encode("utf-8")),
             smt2_sha256=sha256_bytes(clean_smt2.encode("utf-8")),
+            ethos_rejected=require_ethos,
+            ethos_verdict="not_run",
             errors=(f"cvc5_exec_failed:rc={c_rc}:{(c_err or c_out).strip()[:200]}",),
         )
 
@@ -424,9 +499,25 @@ def _certify_single_vc_tier2_smt(
         else:
             alt_ergo_verdict = f"non_valid(rc={ae_rc})"
 
-    ok = cvc5_res.ok or z3_res.ok
+    # Fail-closed Tier 2 decision: Z3 NEVER overrides an Ethos rejection.
+    if cvc5_res.ethos_rejected and cvc5_res.ethos_verdict not in ("incomplete", "not_run"):
+        ok = False
+    elif require_ethos:
+        if allow_incomplete:
+            cvc5_ok = cvc5_res.ok and (cvc5_res.ethos_passed or cvc5_res.ethos_verdict == "incomplete")
+        else:
+            cvc5_ok = cvc5_res.ok and cvc5_res.ethos_passed
+        ok = cvc5_ok
+        if not ok and allow_z3_fallback and not cvc5_res.ethos_rejected:
+            ok = z3_res.ok
+    else:
+        ok = cvc5_res.ok or (allow_z3_fallback and z3_res.ok)
+
+    z3_fallback_only = bool(ok and not cvc5_res.ok and z3_res.ok)
     return {
         "ok": ok,
+        "ethos_verdict": cvc5_res.ethos_verdict,
+        "z3_fallback_only": z3_fallback_only,
         "cvc5_alf": {**cvc5_res.to_dict(), "elapsed_seconds": c_elapsed},
         "z3_proof": {**z3_res.to_dict(), "elapsed_seconds": z_elapsed},
         "alt_ergo_verdict": alt_ergo_verdict,
@@ -462,7 +553,7 @@ def _run_negative_cases(
     sample_valid_cvc5_proof: tuple[str, str] | None,
     sample_valid_z3_proof: tuple[str, str] | None,
 ) -> list[dict[str, Any]]:
-    """Execute all 7 adversarial negative cases live and verify 100% fail-closed rejection."""
+    """Execute all 8 adversarial negative cases live and verify 100% fail-closed rejection."""
     neg_results: list[dict[str, Any]] = []
     neg_work = work_dir / "negative_runs"
     neg_work.mkdir(parents=True, exist_ok=True)
@@ -616,12 +707,67 @@ def _run_negative_cases(
         forged_z3 = re.sub(r"\(asserted\s+[^\)]+\)", "(asserted (= 0 1))", z3_cert, count=1)
         r_z3_forged = check_z3_proof(forged_z3, z3_smt2)
 
-        rejected_smt = (not r_cvc5_forged.ok) and (not r_cvc5_root.ok) and (not r_z3_forged.ok)
+        def _replace_last_cvc5_step(proof_txt: str, replacement_step: str) -> str:
+            idx = proof_txt.rfind("(step ")
+            if idx < 0:
+                idx = proof_txt.rfind("(step-pop ")
+            if idx < 0:
+                return proof_txt
+            depth = 0
+            in_str = False
+            end_idx = len(proof_txt)
+            for pos in range(idx, len(proof_txt)):
+                ch = proof_txt[pos]
+                if ch == '"' and (pos == 0 or proof_txt[pos - 1] != "\\"):
+                    in_str = not in_str
+                elif not in_str:
+                    if ch == "(":
+                        depth += 1
+                    elif ch == ")":
+                        depth -= 1
+                        if depth == 0:
+                            end_idx = pos + 1
+                            break
+            return proof_txt[:idx] + replacement_step + proof_txt[end_idx:]
+
+        # 6d. Mutate a valid CPC proof's inference step (:rule) while keeping valid assumptions, DAG, and final false
+        tampered_rule_cvc5 = _replace_last_cvc5_step(
+            cvc5_cert,
+            "(step @p999998 false :rule refl :args (false))",
+        )
+        r_cvc5_tampered_rule = check_cvc5_alf_proof(
+            tampered_rule_cvc5,
+            cvc5_smt2,
+            require_ethos=True,
+        )
+
+        # 6e. Inject :rule trust into a valid CPC proof and assert strict mode rejects (incomplete)
+        trust_injected_cvc5 = _replace_last_cvc5_step(
+            cvc5_cert,
+            "(step @p999998 false :rule trust :args (false))",
+        )
+        r_cvc5_trust = check_cvc5_alf_proof(
+            trust_injected_cvc5,
+            cvc5_smt2,
+            require_ethos=True,
+            allow_incomplete=False,
+        )
+
+        rejected_smt = (
+            (not r_cvc5_forged.ok)
+            and (not r_cvc5_root.ok)
+            and (not r_z3_forged.ok)
+            and (not r_cvc5_tampered_rule.ok and r_cvc5_tampered_rule.ethos_rejected)
+            and (not r_cvc5_trust.ok and r_cvc5_trust.ethos_rejected)
+        )
         neg_results.append(
             {
                 "case_id": "neg_tampered_smt_cert",
                 "category": "smt_certificate_tamper",
-                "description": "Tampered CVC5 ALF and Z3 proof certificates (forged assumption & altered conclusion)",
+                "description": (
+                    "Tampered CVC5 CPC/ALF and Z3 proof certificates "
+                    "(forged assumption, altered conclusion, invalid rule, injected :rule trust)"
+                ),
                 "rejected": rejected_smt,
                 "cvc5_forged_assumption_rejected": not r_cvc5_forged.ok,
                 "cvc5_forged_errors": list(r_cvc5_forged.errors[:3]),
@@ -629,7 +775,16 @@ def _run_negative_cases(
                 "cvc5_root_errors": list(r_cvc5_root.errors[:3]),
                 "z3_forged_asserted_rejected": not r_z3_forged.ok,
                 "z3_forged_errors": list(r_z3_forged.errors[:3]),
-                "reason": "Independent CVC5 ALF and Z3 DAG checkers rejected all forged assumptions and non-false conclusions fail-closed.",
+                "cvc5_tampered_rule_ethos_rejected": (
+                    not r_cvc5_tampered_rule.ok and r_cvc5_tampered_rule.ethos_rejected
+                ),
+                "cvc5_tampered_rule_verdict": r_cvc5_tampered_rule.ethos_verdict,
+                "cvc5_trust_injected_ethos_rejected": (not r_cvc5_trust.ok and r_cvc5_trust.ethos_rejected),
+                "cvc5_trust_injected_verdict": r_cvc5_trust.ethos_verdict,
+                "reason": (
+                    "Independent CVC5 CPC/Ethos and Z3 DAG checkers rejected forged assumptions, "
+                    "non-false conclusions, tampered inference rules, and injected :rule trust fail-closed."
+                ),
             }
         )
 
@@ -773,6 +928,10 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
         # Tier 2 cross-check aggregate metrics
         t2_cvc5_checked = 0
         t2_cvc5_passed = 0
+        t2_ethos_checked = 0
+        t2_ethos_passed = 0
+        t2_ethos_rejected = 0
+        t2_ethos_incomplete = 0
         t2_z3_checked = 0
         t2_z3_passed = 0
         t2_alt_ergo_valid = 0
@@ -780,6 +939,7 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
         t2_cvc5_syntactic_steps = 0
         t2_cvc5_theory_steps = 0
         t2_cvc5_trust_steps = 0
+        t2_trust_step_count = 0
         t2_z3_total_steps = 0
         t2_z3_syntactic_steps = 0
         t2_z3_rewrite_steps = 0
@@ -823,7 +983,7 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
             wp_all_proved = wp_rc == 0 and wp_sum["total"] > 0 and wp_sum["proved"] == wp_sum["total"]
 
             typed_dir = wp_out / "typed"
-            smt_files = sorted(typed_dir.glob("*_Why3_CVC5_1_1_2.smt2")) if typed_dir.is_dir() else []
+            smt_files = sorted(typed_dir.glob("*CVC5*.smt2")) if typed_dir.is_dir() else []
 
             vc_reports: list[dict[str, Any]] = []
             b_rocq = 0
@@ -831,12 +991,14 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
             b_uncert = 0
 
             for smt_path in smt_files:
-                vc_name = smt_path.name.replace("_Why3_CVC5_1_1_2.smt2", "")
+                vc_name = re.sub(r"_Why3_CVC5[^.]*\.smt2$", "", smt_path.name)
+                if vc_name == smt_path.name:
+                    vc_name = smt_path.stem
                 smt_text = smt_path.read_text(encoding="utf-8")
                 smt_sha = sha256_bytes(smt_text.encode("utf-8"))
 
                 # Corresponding Alt-Ergo file if emitted
-                ae_path = typed_dir / f"{vc_name}_Why3_Alt_Ergo_2_6_4.psmt2"
+                ae_path = _find_alt_ergo_sibling(smt_path)
 
                 # Tier 1: Direct Rocq 9.2 VC Replay
                 t1 = _certify_single_vc_tier1_rocq(
@@ -856,13 +1018,22 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                         smt_text,
                         vc_name,
                         vc_work,
-                        ae_path if ae_path.is_file() else None,
+                        ae_path if ae_path is not None and ae_path.is_file() else None,
                         config.smt_timeout_sec,
                     )
                     c_info = t2["cvc5_alf"]
                     z_info = t2["z3_proof"]
                     t2_cvc5_checked += 1
                     t2_z3_checked += 1
+                    if c_info.get("ethos_checked"):
+                        t2_ethos_checked += 1
+                    if c_info.get("ethos_passed"):
+                        t2_ethos_passed += 1
+                    if c_info.get("ethos_rejected"):
+                        t2_ethos_rejected += 1
+                    if c_info.get("ethos_verdict") == "incomplete":
+                        t2_ethos_incomplete += 1
+                    t2_trust_step_count += int(c_info.get("trust_step_count", c_info.get("trust_steps", 0)))
                     if c_info["ok"]:
                         t2_cvc5_passed += 1
                         t2_cvc5_total_steps += int(c_info["total_steps"])
@@ -887,15 +1058,10 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                 if sample_valid_cvc5_proof is None and t2 is not None and t2["cvc5_alf"]["ok"]:
                     clean_smt = _strip_get_info_reason_unknown(smt_text)
                     clean_p = vc_work / f"{vc_name}_clean.smt2"
+                    cvc5_bin = find_cvc5_cpc_bin()
+                    cvc5_exe = str(cvc5_bin) if cvc5_bin is not None else "cvc5"
                     _, c_raw, _, _ = _run_cmd(
-                        [
-                            "cvc5",
-                            "--produce-proofs",
-                            "--dump-proofs",
-                            "--proof-format-mode=alf",
-                            "--check-proofs",
-                            str(clean_p),
-                        ],
+                        [cvc5_exe, *_cvc5_proof_flags(cvc5_exe), str(clean_p)],
                         timeout_sec=config.smt_timeout_sec,
                     )
                     sample_valid_cvc5_proof = (c_raw, clean_smt)
@@ -959,7 +1125,7 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                 }
             )
 
-        # Stage 4: Execute all 7 adversarial negative cases
+        # Stage 4: Execute all 8 adversarial negative cases
         negative_reports = _run_negative_cases(
             config=config,
             patched_wp_share=patched_wp_share,
@@ -999,15 +1165,15 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
             "notes": {
                 "carcara_status": (
                     "carcara is not installed in the offline framac-certc:local image; "
-                    "CVC5 1.1.2 --proof-format-mode=alethe crashes on Skolem terms, so Tier 2 "
-                    "uses CVC5 1.1.2 --proof-format-mode=alf --check-proofs (ALF/CPC) plus Z3 4.13.3 "
-                    "S-expression proof trees independently parsed and DAG-checked in smt_proof_checker.py."
+                    "Tier 2 uses CVC5 1.5.0 --proof-format-mode=cpc --proof-granularity=dsl-rewrite "
+                    "--check-proofs independently verified by Ethos 0.3.0 against Cpc.eo + CpcExpert.eo, "
+                    "plus Z3 4.13.3 S-expression proof trees checked in smt_proof_checker.py as telemetry."
                 ),
                 "tier_policy": (
                     "Tier 1 (rocq_replayed) discharges VCs directly in the Rocq 9.2 kernel against Wave 1's "
                     "verified WpWhy3IntMem and WpWhy3FloatMath realizations with ZERO SMT solver trust. "
-                    "Tier 2 (smt_proof_checked) independently checks CVC5 ALF/CPC and Z3 proof DAGs and "
-                    "assumption bindings, explicitly accounting for solver trust/th-lemma steps."
+                    "Tier 2 (smt_proof_checked) requires independent Ethos 0.3.0 CPC verification with zero "
+                    ":rule trust steps (incomplete proofs and Ethos rejections fail closed; Z3 never overrides Ethos)."
                 ),
             },
             "summary": {
@@ -1031,6 +1197,11 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                 "tier2_crosscheck": {
                     "cvc5_alf_checked": t2_cvc5_checked,
                     "cvc5_alf_passed": t2_cvc5_passed,
+                    "ethos_checked": t2_ethos_checked,
+                    "ethos_passed": t2_ethos_passed,
+                    "ethos_rejected": t2_ethos_rejected,
+                    "ethos_incomplete": t2_ethos_incomplete,
+                    "trust_step_count": t2_trust_step_count,
                     "cvc5_total_steps": t2_cvc5_total_steps,
                     "cvc5_syntactic_steps": t2_cvc5_syntactic_steps,
                     "cvc5_theory_steps": t2_cvc5_theory_steps,

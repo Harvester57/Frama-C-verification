@@ -14,8 +14,8 @@
     "goals": 2,
     "total": 1102
   },
-  "audited_theorems_total": 1280,
-  "closed_under_global_context": 1218,
+  "audited_theorems_total": 1291,
+  "closed_under_global_context": 1229,
   "stdlib_reals_only": 62,
   "admitted_count": 0,
   "unexpected_axioms": [],
@@ -25,7 +25,7 @@
     "Classical_Prop.classic",
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "compile_time_seconds": 27.719,
+  "compile_time_seconds": 26.378,
   "soundness_findings": [
     {
       "issue": 441,
@@ -137,9 +137,9 @@
     "int_mem": {
       "library": "WpWhy3IntMem",
       "status": "passed",
-      "total_theorems_audited": 1213,
+      "total_theorems_audited": 1224,
       "all_closed_under_global_context": true,
-      "compile_time_seconds": 4.361
+      "compile_time_seconds": 4.211
     },
     "float_math": {
       "library": "WpWhy3FloatMath",
@@ -147,7 +147,7 @@
       "audited_total": 67,
       "closed_count": 5,
       "reals_axioms_count": 62,
-      "build_seconds": 23.358
+      "build_seconds": 22.167
     }
   }
 }

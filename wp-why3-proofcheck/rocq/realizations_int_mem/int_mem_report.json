@@ -3,9 +3,9 @@
   "tool": "rocq",
   "library": "WpWhy3IntMem",
   "status": "passed",
-  "compile_time_seconds": 4.19,
+  "compile_time_seconds": 4.211,
   "total_files": 12,
-  "total_theorems_audited": 1213,
+  "total_theorems_audited": 1224,
   "all_closed_under_global_context": true,
   "non_closed_theorems": [],
   "missing_from_audit_output": [],
@@ -26,9 +26,9 @@
         "WhyList",
         "PSet"
       ],
-      "total_theorems_and_lemmas": 12,
+      "total_theorems_and_lemmas": 23,
       "named_theorem_count": 0,
-      "lemma_count": 12,
+      "lemma_count": 23,
       "all_closed": true
     },
     "CdivRealization.v": {

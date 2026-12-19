@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-18T21:50:26Z",
+  "timestamp_utc": "2026-12-19T13:21:31Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "ring_buffer.c",
     "sha256": "f0bad4997c8bff7287549973bafc67dbf842f22548bb04b0c2331c189718110e",
-    "preprocessed_sha256": "18674fe3d3083a7da54570363169829979d9a1cea663fb03b577890c7a3fda6a",
+    "preprocessed_sha256": "beb446e288a109a60246848d98a0ad355a8a6c80e4cd3fa718d356cfd9f1abc2",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "ring_buffer.c",
         "sha256": "f0bad4997c8bff7287549973bafc67dbf842f22548bb04b0c2331c189718110e",
-        "preprocessed_sha256": "18674fe3d3083a7da54570363169829979d9a1cea663fb03b577890c7a3fda6a"
+        "preprocessed_sha256": "beb446e288a109a60246848d98a0ad355a8a6c80e4cd3fa718d356cfd9f1abc2"
       }
     ]
   },
@@ -46,7 +46,164 @@
       "acsl_unproved": 0,
       "unreached_dead_properties": 0,
       "wp_mutual_induction_cycles": 0,
+      "wp_proofcheck_ok": true,
       "failing_properties": []
+    },
+    "wp_proofcheck": {
+      "enabled": true,
+      "ok": true,
+      "mlw_preflight_passed": true,
+      "preflight_mlw_gate": {
+        "ok": true,
+        "mlw_dir": "/opt/wp-why3-proofcheck/mlw_sync/canonical_mlw",
+        "mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
+        "files_checked": 12,
+        "manifest_ok": true,
+        "rocq_realization_ok": true,
+        "manifest_error_count": 0,
+        "rocq_error_count": 0,
+        "errors": []
+      },
+      "wp_goals_total": 84,
+      "wp_trivial_qed_goals": 73,
+      "non_trivial_expected": 11,
+      "vcs_emitted": 11,
+      "tier1_rocq_certified": 10,
+      "tier2_ethos_certified": 1,
+      "uncertified_vcs": 0,
+      "ethos_checked": 1,
+      "ethos_passed": 1,
+      "ethos_rejected": 0,
+      "trust_step_count": 0,
+      "admitted_count": 0,
+      "unexpected_axioms_count": 0,
+      "unsound_diagnostics": [
+        "[wp] Warning: Missing RTE guards"
+      ],
+      "errors": [],
+      "vcs": [
+        {
+          "vc_name": "typed_emit_hex32_loop_invariant_preserved_Why3_CVC5_1_1_2",
+          "smt2_sha256": "743240d6c0e405f730e8a29bbe65514b8ad80f611980913da8a93b4d59b0e013",
+          "tier": "tier1_rocq",
+          "ok": true,
+          "tier1_stage": "verified",
+          "tier1_error": "",
+          "ethos_checked": false,
+          "ethos_ok": null,
+          "trust_steps": 0
+        },
+        {
+          "vc_name": "typed_main_loop_invariant_3_preserved_Why3_CVC5_1_1_2",
+          "smt2_sha256": "9bb2079daae4508a2e626f7276174ccfead968f29d8ddf8413676b37fcbe0c16",
+          "tier": "tier2_ethos",
+          "ok": true,
+          "tier1_stage": "translation",
+          "tier1_error": "Unsupported atomic SMT2 sort: 'RingBuf'",
+          "ethos_checked": true,
+          "ethos_ok": true,
+          "trust_steps": 0
+        },
+        {
+          "vc_name": "typed_main_loop_invariant_preserved_Why3_CVC5_1_1_2",
+          "smt2_sha256": "ee6fbedde8023041c8fbbfb50ecc0579c00e77eddaa205947f8d6f211f8a262a",
+          "tier": "tier1_rocq",
+          "ok": true,
+          "tier1_stage": "verified",
+          "tier1_error": "",
+          "ethos_checked": false,
+          "ethos_ok": null,
+          "trust_steps": 0
+        },
+        {
+          "vc_name": "typed_ring_pop_ensures_2_Why3_CVC5_1_1_2",
+          "smt2_sha256": "f2adb5c98f5d20bba28341f819a7ba8f21028f3650644c174a119842dce53ef0",
+          "tier": "tier1_rocq",
+          "ok": true,
+          "tier1_stage": "verified",
+          "tier1_error": "",
+          "ethos_checked": false,
+          "ethos_ok": null,
+          "trust_steps": 0
+        },
+        {
+          "vc_name": "typed_ring_pop_ensures_3_Why3_CVC5_1_1_2",
+          "smt2_sha256": "d3afb00fe45a6f6518a0722de57b157764ae988b71afc4914eb8073af75f6efa",
+          "tier": "tier1_rocq",
+          "ok": true,
+          "tier1_stage": "verified",
+          "tier1_error": "",
+          "ethos_checked": false,
+          "ethos_ok": null,
+          "trust_steps": 0
+        },
+        {
+          "vc_name": "typed_ring_pop_ensures_4_Why3_CVC5_1_1_2",
+          "smt2_sha256": "fe79b78070212d151f015cedbc127333a7cd84ccf1904a73fbfb5db2d6971025",
+          "tier": "tier1_rocq",
+          "ok": true,
+          "tier1_stage": "verified",
+          "tier1_error": "",
+          "ethos_checked": false,
+          "ethos_ok": null,
+          "trust_steps": 0
+        },
+        {
+          "vc_name": "typed_ring_pop_ensures_Why3_CVC5_1_1_2",
+          "smt2_sha256": "aff93a3c0658d909f04df53589973452b82b3ce701599b128bb8383f429c3962",
+          "tier": "tier1_rocq",
+          "ok": true,
+          "tier1_stage": "verified",
+          "tier1_error": "",
+          "ethos_checked": false,
+          "ethos_ok": null,
+          "trust_steps": 0
+        },
+        {
+          "vc_name": "typed_ring_push_ensures_2_Why3_CVC5_1_1_2",
+          "smt2_sha256": "3af7fef9d6cb97a2dd6afd58b4bfe0f1f7e5521267ee02d54949d1a4a660ff91",
+          "tier": "tier1_rocq",
+          "ok": true,
+          "tier1_stage": "verified",
+          "tier1_error": "",
+          "ethos_checked": false,
+          "ethos_ok": null,
+          "trust_steps": 0
+        },
+        {
+          "vc_name": "typed_ring_push_ensures_3_Why3_CVC5_1_1_2",
+          "smt2_sha256": "0dbb57bd4e2f47a9fe8c4ae674f116e3ff735dafc25c04c79861872cf0052206",
+          "tier": "tier1_rocq",
+          "ok": true,
+          "tier1_stage": "verified",
+          "tier1_error": "",
+          "ethos_checked": false,
+          "ethos_ok": null,
+          "trust_steps": 0
+        },
+        {
+          "vc_name": "typed_ring_push_ensures_4_Why3_CVC5_1_1_2",
+          "smt2_sha256": "c28f649aa616b36ec09110c571bfe5d956ba20f29042fca537df59b55b0f14dd",
+          "tier": "tier1_rocq",
+          "ok": true,
+          "tier1_stage": "verified",
+          "tier1_error": "",
+          "ethos_checked": false,
+          "ethos_ok": null,
+          "trust_steps": 0
+        },
+        {
+          "vc_name": "typed_ring_push_ensures_Why3_CVC5_1_1_2",
+          "smt2_sha256": "5c85fc7c77a888b71e56ef8038d69fed985103950821cf0025619370146f379d",
+          "tier": "tier1_rocq",
+          "ok": true,
+          "tier1_stage": "verified",
+          "tier1_error": "",
+          "ethos_checked": false,
+          "ethos_ok": null,
+          "trust_steps": 0
+        }
+      ]
     }
   },
   "rocq_bridge_core": {

@@ -32,11 +32,12 @@ echo "VerKer dir  : ${VERKER_DIR}"
 echo "Frama-C bin : ${FC_BIN}"
 echo "Report out  : ${REPORT_OUT}"
 
-timeout -k 10 1800 python3 -m verker_stress.runner \
+timeout -k 10 "${VERKER_OVERALL_TIMEOUT:-3600}" python3 -u -m verker_stress.runner \
   --verker-dir "${VERKER_DIR}" \
   --report "${REPORT_OUT}" \
   --fc-bin "${FC_BIN}" \
   --wp-timeout "${VERKER_WP_TIMEOUT:-10}" \
   --coqc-timeout "${VERKER_COQC_TIMEOUT:-10}" \
   --smt-timeout "${VERKER_SMT_TIMEOUT:-10}" \
+  --jobs "${VERKER_JOBS:-8}" \
   "${EXTRA_ARGS[@]}"
