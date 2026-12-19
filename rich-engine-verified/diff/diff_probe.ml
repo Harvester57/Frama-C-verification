@@ -19,7 +19,7 @@
 
 module BigZ = Z
 module R = Rich_engine_core_rocq
-module E = Engine_core_rocq
+module E = Engine_diff_rocq
 
 type unop = R.mini_unop = MUnotbool | MUnotint | MUneg | MUabsfloat
 

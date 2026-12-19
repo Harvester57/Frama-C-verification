@@ -229,10 +229,14 @@ val is_included : itv -> itv -> bool
 type fprec =
 | Single
 | Double
+| Long_Double
+| Real
 
 val prec_of : fprec -> Zarith_shim.z
 
 val emax_of : fprec -> Zarith_shim.z
+
+val is_exact_prec : fprec -> bool
 
 type flt = float
 
@@ -519,6 +523,10 @@ val forward_cast_d2s : fval -> fval
 val forward_cast_id : Zarith_shim.z -> Zarith_shim.z -> fval -> fval
 
 val cast_int_to_float :
+  Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option -> Zarith_shim.z
+  option -> fval
+
+val cast_int_to_float_outward :
   Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option -> Zarith_shim.z
   option -> fval
 
@@ -1861,6 +1869,20 @@ val div_pp :
   Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> flt -> flt -> fval
 
 val div0 : Zarith_shim.z -> Zarith_shim.z -> fval -> fval -> fval
+
+val add_outward : Zarith_shim.z -> Zarith_shim.z -> fval -> fval -> fval
+
+val sub_outward : Zarith_shim.z -> Zarith_shim.z -> fval -> fval -> fval
+
+val mul_pp_outward :
+  Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> flt -> flt -> fval
+
+val mul_outward : Zarith_shim.z -> Zarith_shim.z -> fval -> fval -> fval
+
+val div_pp_outward :
+  Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> flt -> flt -> fval
+
+val div_outward : Zarith_shim.z -> Zarith_shim.z -> fval -> fval -> fval
 
 val cv_of_ctruth : Zarith_shim.z -> ctruth -> cval
 

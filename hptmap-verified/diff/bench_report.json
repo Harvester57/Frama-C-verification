@@ -4,54 +4,54 @@
   "workload": "1pct_mutated_join",
   "o_changed_scaling_confirmed": true,
   "summary_n4096": {
-    "speedup_pure_phys_vs_ocaml_avl": 14.62,
-    "speedup_hc_vs_ocaml_avl": 2.51,
-    "speedup_pure_phys_vs_no_fast_eq": 28.79,
+    "speedup_pure_phys_vs_ocaml_avl": 13.70,
+    "speedup_hc_vs_ocaml_avl": 2.44,
+    "speedup_pure_phys_vs_no_fast_eq": 27.63,
     "alloc_reduction_pure_phys_vs_ocaml_avl": 7.46,
     "alloc_reduction_hc_vs_ocaml_avl": 5.18,
-    "revert_workload_hc_speedup_vs_pure": 3.32,
+    "revert_workload_hc_speedup_vs_pure": 3.33,
     "revert_workload_hc_alloc_reduction_vs_pure": 10.74
   },
   "rows": [
     {
       "n": 64,
       "mutated": 1,
-      "hptmap_core_pure_phys": {"us_per_op": 0.152, "minor_words_per_op": 196.6, "major_words_per_op": 15.6, "total_words_per_op": 212.2, "iters": 4000},
-      "hptmap_core_hc": {"us_per_op": 0.807, "minor_words_per_op": 262.1, "major_words_per_op": 0.1, "total_words_per_op": 262.2, "iters": 4000},
-      "hptmap_core_no_fast_eq": {"us_per_op": 1.898, "minor_words_per_op": 1835.0, "major_words_per_op": 2.3, "total_words_per_op": 1837.3, "iters": 2000},
-      "framac_hptmap_nocache": {"us_per_op": 0.357, "minor_words_per_op": 327.7, "major_words_per_op": 0.1, "total_words_per_op": 327.8, "iters": 4000},
-      "ocaml_map_avl": {"us_per_op": 1.162, "minor_words_per_op": 786.4, "major_words_per_op": 0.6, "total_words_per_op": 787.0, "iters": 2000}
+      "hptmap_core_pure_phys": {"us_per_op": 0.146, "minor_words_per_op": 196.6, "major_words_per_op": 15.6, "total_words_per_op": 212.2, "iters": 4000},
+      "hptmap_core_hc": {"us_per_op": 0.793, "minor_words_per_op": 262.1, "major_words_per_op": 0.1, "total_words_per_op": 262.2, "iters": 4000},
+      "hptmap_core_no_fast_eq": {"us_per_op": 1.835, "minor_words_per_op": 1835.0, "major_words_per_op": 2.3, "total_words_per_op": 1837.3, "iters": 2000},
+      "framac_hptmap_nocache": {"us_per_op": 0.343, "minor_words_per_op": 327.7, "major_words_per_op": 0.1, "total_words_per_op": 327.8, "iters": 4000},
+      "ocaml_map_avl": {"us_per_op": 1.114, "minor_words_per_op": 786.4, "major_words_per_op": 0.6, "total_words_per_op": 787.0, "iters": 2000}
     },
     {
       "n": 256,
       "mutated": 2,
-      "hptmap_core_pure_phys": {"us_per_op": 0.368, "minor_words_per_op": 393.2, "major_words_per_op": 0.2, "total_words_per_op": 393.4, "iters": 2000},
-      "hptmap_core_hc": {"us_per_op": 2.413, "minor_words_per_op": 524.3, "major_words_per_op": 0.2, "total_words_per_op": 524.5, "iters": 2000},
-      "hptmap_core_no_fast_eq": {"us_per_op": 7.693, "minor_words_per_op": 7602.1, "major_words_per_op": 28.6, "total_words_per_op": 7630.7, "iters": 1000},
-      "framac_hptmap_nocache": {"us_per_op": 0.811, "minor_words_per_op": 655.4, "major_words_per_op": 0.1, "total_words_per_op": 655.5, "iters": 2000},
-      "ocaml_map_avl": {"us_per_op": 4.777, "minor_words_per_op": 3407.9, "major_words_per_op": 2.9, "total_words_per_op": 3410.7, "iters": 1000}
+      "hptmap_core_pure_phys": {"us_per_op": 0.344, "minor_words_per_op": 393.2, "major_words_per_op": 0.2, "total_words_per_op": 393.4, "iters": 2000},
+      "hptmap_core_hc": {"us_per_op": 2.368, "minor_words_per_op": 524.3, "major_words_per_op": 0.2, "total_words_per_op": 524.5, "iters": 2000},
+      "hptmap_core_no_fast_eq": {"us_per_op": 7.294, "minor_words_per_op": 7602.1, "major_words_per_op": 28.6, "total_words_per_op": 7630.7, "iters": 1000},
+      "framac_hptmap_nocache": {"us_per_op": 0.782, "minor_words_per_op": 655.4, "major_words_per_op": 0.1, "total_words_per_op": 655.5, "iters": 2000},
+      "ocaml_map_avl": {"us_per_op": 4.383, "minor_words_per_op": 3407.9, "major_words_per_op": 2.9, "total_words_per_op": 3410.7, "iters": 1000}
     },
     {
       "n": 1024,
       "mutated": 10,
-      "hptmap_core_pure_phys": {"us_per_op": 1.679, "minor_words_per_op": 1966.0, "major_words_per_op": 3.0, "total_words_per_op": 1969.1, "iters": 800},
-      "hptmap_core_hc": {"us_per_op": 8.200, "minor_words_per_op": 2949.1, "major_words_per_op": 0.9, "total_words_per_op": 2950.0, "iters": 800},
-      "hptmap_core_no_fast_eq": {"us_per_op": 36.647, "minor_words_per_op": 30146.3, "major_words_per_op": 514.6, "total_words_per_op": 30660.9, "iters": 400},
-      "framac_hptmap_nocache": {"us_per_op": 3.637, "minor_words_per_op": 2949.1, "major_words_per_op": 0.7, "total_words_per_op": 2949.8, "iters": 800},
-      "ocaml_map_avl": {"us_per_op": 20.510, "minor_words_per_op": 14090.1, "major_words_per_op": 157.1, "total_words_per_op": 14247.2, "iters": 400}
+      "hptmap_core_pure_phys": {"us_per_op": 1.613, "minor_words_per_op": 1966.0, "major_words_per_op": 3.0, "total_words_per_op": 1969.1, "iters": 800},
+      "hptmap_core_hc": {"us_per_op": 7.921, "minor_words_per_op": 2949.1, "major_words_per_op": 0.9, "total_words_per_op": 2950.0, "iters": 800},
+      "hptmap_core_no_fast_eq": {"us_per_op": 34.587, "minor_words_per_op": 30146.3, "major_words_per_op": 514.6, "total_words_per_op": 30660.9, "iters": 400},
+      "framac_hptmap_nocache": {"us_per_op": 3.631, "minor_words_per_op": 2949.1, "major_words_per_op": 0.7, "total_words_per_op": 2949.8, "iters": 800},
+      "ocaml_map_avl": {"us_per_op": 19.147, "minor_words_per_op": 14090.1, "major_words_per_op": 157.1, "total_words_per_op": 14247.2, "iters": 400}
     },
     {
       "n": 4096,
       "mutated": 40,
-      "hptmap_core_pure_phys": {"us_per_op": 6.400, "minor_words_per_op": 7864.1, "major_words_per_op": 26.6, "total_words_per_op": 7890.8, "iters": 300},
-      "hptmap_core_hc": {"us_per_op": 37.270, "minor_words_per_op": 11359.4, "major_words_per_op": 4.4, "total_words_per_op": 11363.8, "iters": 300},
-      "hptmap_core_no_fast_eq": {"us_per_op": 184.280, "minor_words_per_op": 122332.4, "major_words_per_op": 7561.0, "total_words_per_op": 129893.3, "iters": 150},
-      "framac_hptmap_nocache": {"us_per_op": 18.636, "minor_words_per_op": 12233.1, "major_words_per_op": 2.6, "total_words_per_op": 12235.7, "iters": 300},
-      "ocaml_map_avl": {"us_per_op": 93.586, "minor_words_per_op": 55923.7, "major_words_per_op": 2951.0, "total_words_per_op": 58874.7, "iters": 150}
+      "hptmap_core_pure_phys": {"us_per_op": 6.649, "minor_words_per_op": 7864.1, "major_words_per_op": 26.6, "total_words_per_op": 7890.8, "iters": 300},
+      "hptmap_core_hc": {"us_per_op": 37.353, "minor_words_per_op": 11359.4, "major_words_per_op": 4.4, "total_words_per_op": 11363.8, "iters": 300},
+      "hptmap_core_no_fast_eq": {"us_per_op": 183.719, "minor_words_per_op": 122332.4, "major_words_per_op": 7561.0, "total_words_per_op": 129893.3, "iters": 150},
+      "framac_hptmap_nocache": {"us_per_op": 18.873, "minor_words_per_op": 12233.1, "major_words_per_op": 2.6, "total_words_per_op": 12235.7, "iters": 300},
+      "ocaml_map_avl": {"us_per_op": 91.087, "minor_words_per_op": 55923.7, "major_words_per_op": 2951.0, "total_words_per_op": 58874.7, "iters": 150}
     }
   ],
   "revert_workload_n4096": {
-    "pure_phys_broken_sharing": {"us_per_op": 146.215, "minor_words_per_op": 115997.0, "major_words_per_op": 6054.9, "total_words_per_op": 122051.9, "iters": 200},
-    "hc_recovered_sharing": {"us_per_op": 44.050, "minor_words_per_op": 11359.4, "major_words_per_op": 4.5, "total_words_per_op": 11364.0, "iters": 300}
+    "pure_phys_broken_sharing": {"us_per_op": 140.769, "minor_words_per_op": 115997.0, "major_words_per_op": 6054.9, "total_words_per_op": 122051.9, "iters": 200},
+    "hc_recovered_sharing": {"us_per_op": 42.317, "minor_words_per_op": 11359.4, "major_words_per_op": 4.5, "total_words_per_op": 11364.0, "iters": 300}
   }
 }

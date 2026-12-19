@@ -1,9 +1,9 @@
 {
   "track": "B",
   "tool": "rocq",
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 234.35,
+  "build_time_seconds": 134.074,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -68,10 +68,10 @@
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/octagons_core_rocq.ml": 4284,
-    "extracted/octagons_core_rocq.mli": 1084,
-    "extracted/octagons_diff_rocq.ml": 5588,
-    "extracted/octagons_diff_rocq.mli": 1545
+    "extracted/octagons_core_rocq.ml": 4286,
+    "extracted/octagons_core_rocq.mli": 1086,
+    "extracted/octagons_diff_rocq.ml": 5590,
+    "extracted/octagons_diff_rocq.mli": 1547
   },
   "negative_witnesses": {
     "refute_buggy_self_indirect_sub_delta": "refuted",

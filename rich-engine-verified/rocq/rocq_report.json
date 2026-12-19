@@ -11,9 +11,9 @@
     "negative_witnesses_and_report"
   ],
   "gates_passed": 6,
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 155.695,
+  "build_time_seconds": 86.173,
   "rich_engine_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -24,8 +24,8 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/rich_engine_core_rocq.ml": "79ee6d0c501fe8cd2d522db7bcbe0404b5d16439a61178226161ba26668b655c",
-    "extracted/rich_engine_core_rocq.mli": "85a6a1dd085403c77e6577a292c857f3e799338debc202542633dbaf01ddf736"
+    "extracted/rich_engine_core_rocq.ml": "bac336d46c4c844f06cae6155b69b9eccd743f7115403c5ecf87b5a6eb681d1b",
+    "extracted/rich_engine_core_rocq.mli": "1f539b13ce3f547934f617ec51df67006449ed81105472ea7fc6640ff751a2d8"
   },
   "exported_operations_count": 12,
   "assumptions_checked": 104,
@@ -255,8 +255,8 @@
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/rich_engine_core_rocq.ml": 15037,
-    "extracted/rich_engine_core_rocq.mli": 3613
+    "extracted/rich_engine_core_rocq.ml": 15195,
+    "extracted/rich_engine_core_rocq.mli": 3635
   },
   "negative_witnesses": {},
   "design_trap_theorems": [

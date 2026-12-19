@@ -942,6 +942,8 @@ let is_included t1 t2 =
 type fprec =
 | Single
 | Double
+| Long_Double
+| Real
 
 (** val prec_of : fprec -> Zarith_shim.z **)
 
@@ -949,7 +951,7 @@ let prec_of = function
 | Single ->
   (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
     Zarith_shim.z_one))))
-| Double ->
+| _ ->
   (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
     (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
 
@@ -960,10 +962,17 @@ let emax_of = function
   (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
     (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
     Zarith_shim.z_one)))))))
-| Double ->
+| _ ->
   (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
     (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
     (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))))))))))
+
+(** val is_exact_prec : fprec -> bool **)
+
+let is_exact_prec = function
+| Single -> true
+| Double -> true
+| _ -> false
 
 type flt = float
 
@@ -2701,6 +2710,23 @@ let cast_int_to_float prec emax lo_opt hi_opt =
   let hi =
     match hi_opt with
     | Some z0 -> Float_shim.f_of_Z prec emax Float_shim.NE z0
+    | None -> flt_pos_inf prec emax
+  in
+  FItv (lo, hi, false)
+
+(** val cast_int_to_float_outward :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z option -> Zarith_shim.z
+    option -> fval **)
+
+let cast_int_to_float_outward prec emax lo_opt hi_opt =
+  let lo =
+    match lo_opt with
+    | Some z0 -> Float_shim.f_of_Z prec emax Float_shim.DN z0
+    | None -> flt_neg_inf prec emax
+  in
+  let hi =
+    match hi_opt with
+    | Some z0 -> Float_shim.f_of_Z prec emax Float_shim.UP z0
     | None -> flt_pos_inf prec emax
   in
   FItv (lo, hi, false)
@@ -7760,6 +7786,117 @@ let div_pp prec emax a b c d =
 let div0 prec emax v1 v2 =
   combine_quadrants prec emax (div_pp prec emax) v1 v2
 
+(** val add_outward :
+    Zarith_shim.z -> Zarith_shim.z -> fval -> fval -> fval **)
+
+let add_outward prec emax v1 v2 =
+  match v1 with
+  | FNaN -> FNaN
+  | FItv (b1, e1, n1) ->
+    (match v2 with
+     | FNaN -> FNaN
+     | FItv (b2, e2, n2) ->
+       let b1_ni = flt_eqb prec emax b1 (flt_neg_inf prec emax) in
+       let e1_ni = flt_eqb prec emax e1 (flt_neg_inf prec emax) in
+       let b1_pi = flt_eqb prec emax b1 (flt_pos_inf prec emax) in
+       let e1_pi = flt_eqb prec emax e1 (flt_pos_inf prec emax) in
+       let b2_ni = flt_eqb prec emax b2 (flt_neg_inf prec emax) in
+       let e2_ni = flt_eqb prec emax e2 (flt_neg_inf prec emax) in
+       let b2_pi = flt_eqb prec emax b2 (flt_pos_inf prec emax) in
+       let e2_pi = flt_eqb prec emax e2 (flt_pos_inf prec emax) in
+       if (||) ((&&) b1_pi e2_ni) ((&&) e1_ni b2_pi)
+       then FNaN
+       else let hn =
+              (||) ((||) ((||) n1 n2) ((&&) b1_ni e2_pi)) ((&&) e1_pi b2_ni)
+            in
+            let lo =
+              if (||) ((&&) b1_ni b2_pi) ((&&) b1_pi b2_ni)
+              then flt_pos_inf prec emax
+              else Float_shim.f_add prec emax Float_shim.DN b1 b2
+            in
+            let hi =
+              if (||) ((&&) e1_ni e2_pi) ((&&) e1_pi e2_ni)
+              then flt_neg_inf prec emax
+              else Float_shim.f_add prec emax Float_shim.UP e1 e2
+            in
+            FItv (lo, hi, hn))
+
+(** val sub_outward :
+    Zarith_shim.z -> Zarith_shim.z -> fval -> fval -> fval **)
+
+let sub_outward prec emax v1 v2 =
+  add_outward prec emax v1 (neg0 prec emax v2)
+
+(** val mul_pp_outward :
+    Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> flt -> flt -> fval **)
+
+let mul_pp_outward prec emax a b c d =
+  let a_z = flt_eqb prec emax a (flt_pos_zero prec emax) in
+  let b_z = flt_eqb prec emax b (flt_pos_zero prec emax) in
+  let a_i = flt_eqb prec emax a (flt_pos_inf prec emax) in
+  let b_i = flt_eqb prec emax b (flt_pos_inf prec emax) in
+  let c_z = flt_eqb prec emax c (flt_pos_zero prec emax) in
+  let d_z = flt_eqb prec emax d (flt_pos_zero prec emax) in
+  let c_i = flt_eqb prec emax c (flt_pos_inf prec emax) in
+  let d_i = flt_eqb prec emax d (flt_pos_inf prec emax) in
+  if (||) ((&&) b_z c_i) ((&&) a_i d_z)
+  then FNaN
+  else let hn = (||) ((&&) a_z d_i) ((&&) b_i c_z) in
+       let lo =
+         if (||) b_z d_z
+         then flt_pos_zero prec emax
+         else if (||) a_i c_i
+              then flt_pos_inf prec emax
+              else Float_shim.f_mul prec emax Float_shim.DN a c
+       in
+       let hi =
+         if (||) b_z d_z
+         then flt_pos_zero prec emax
+         else if (||) a_i c_i
+              then flt_pos_inf prec emax
+              else Float_shim.f_mul prec emax Float_shim.UP b d
+       in
+       FItv (lo, hi, hn)
+
+(** val mul_outward :
+    Zarith_shim.z -> Zarith_shim.z -> fval -> fval -> fval **)
+
+let mul_outward prec emax v1 v2 =
+  combine_quadrants prec emax (mul_pp_outward prec emax) v1 v2
+
+(** val div_pp_outward :
+    Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> flt -> flt -> fval **)
+
+let div_pp_outward prec emax a b c d =
+  let a_z = flt_eqb prec emax a (flt_pos_zero prec emax) in
+  let b_z = flt_eqb prec emax b (flt_pos_zero prec emax) in
+  let a_i = flt_eqb prec emax a (flt_pos_inf prec emax) in
+  let b_i = flt_eqb prec emax b (flt_pos_inf prec emax) in
+  let c_z = flt_eqb prec emax c (flt_pos_zero prec emax) in
+  let d_z = flt_eqb prec emax d (flt_pos_zero prec emax) in
+  let c_i = flt_eqb prec emax c (flt_pos_inf prec emax) in
+  let d_i = flt_eqb prec emax d (flt_pos_inf prec emax) in
+  if (||) ((&&) b_z d_z) ((&&) a_i c_i)
+  then FNaN
+  else let hn = (||) ((&&) a_z c_z) ((&&) b_i d_i) in
+       let lo =
+         if (||) ((&&) a_z d_z) ((&&) a_i d_i)
+         then flt_pos_inf prec emax
+         else Float_shim.f_div prec emax Float_shim.DN a d
+       in
+       let hi =
+         if (||) ((&&) b_z c_z) ((&&) b_i c_i)
+         then flt_pos_zero prec emax
+         else Float_shim.f_div prec emax Float_shim.UP b c
+       in
+       FItv (lo, hi, hn)
+
+(** val div_outward :
+    Zarith_shim.z -> Zarith_shim.z -> fval -> fval -> fval **)
+
+let div_outward prec emax v1 v2 =
+  combine_quadrants prec emax (div_pp_outward prec emax) v1 v2
+
 (** val cv_of_ctruth : Zarith_shim.z -> ctruth -> cval **)
 
 let cv_of_ctruth sc = function
@@ -8173,22 +8310,30 @@ let abs0 p v =
 (** val add1 : fprec -> fval -> fval -> fval **)
 
 let add1 p v1 v2 =
-  add0 (prec_of p) (emax_of p) v1 v2
+  if is_exact_prec p
+  then add0 (prec_of p) (emax_of p) v1 v2
+  else add_outward (prec_of p) (emax_of p) v1 v2
 
 (** val sub1 : fprec -> fval -> fval -> fval **)
 
 let sub1 p v1 v2 =
-  sub0 (prec_of p) (emax_of p) v1 v2
+  if is_exact_prec p
+  then sub0 (prec_of p) (emax_of p) v1 v2
+  else sub_outward (prec_of p) (emax_of p) v1 v2
 
 (** val mul1 : fprec -> fval -> fval -> fval **)
 
 let mul1 p v1 v2 =
-  mul0 (prec_of p) (emax_of p) v1 v2
+  if is_exact_prec p
+  then mul0 (prec_of p) (emax_of p) v1 v2
+  else mul_outward (prec_of p) (emax_of p) v1 v2
 
 (** val div1 : fprec -> fval -> fval -> fval **)
 
 let div1 p v1 v2 =
-  div0 (prec_of p) (emax_of p) v1 v2
+  if is_exact_prec p
+  then div0 (prec_of p) (emax_of p) v1 v2
+  else div_outward (prec_of p) (emax_of p) v1 v2
 
 (** val forward_comp1 : relation0 -> fval -> fval -> truth0 **)
 
@@ -8201,18 +8346,31 @@ let forward_cast src dst v =
   match src with
   | Single ->
     (match dst with
-     | Single -> forward_cast_id (prec_of Single) (emax_of Single) v
-     | Double -> forward_cast_s2d v)
-  | Double ->
+     | Single ->
+       forward_cast_id (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+         (Zarith_shim.z_2p1 Zarith_shim.z_one)))) (Zarith_shim.z_2p
+         (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+         (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+         Zarith_shim.z_one))))))) v
+     | _ -> forward_cast_s2d v)
+  | _ ->
     (match dst with
      | Single -> forward_cast_d2s v
-     | Double -> forward_cast_id (prec_of Double) (emax_of Double) v)
+     | _ ->
+       forward_cast_id (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+         (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one)))))
+         (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+         (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+         (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+         (Zarith_shim.z_2p Zarith_shim.z_one)))))))))) v)
 
 (** val cast_int_to_float0 :
     fprec -> Zarith_shim.z option -> Zarith_shim.z option -> fval **)
 
 let cast_int_to_float0 p lo_opt hi_opt =
-  cast_int_to_float (prec_of p) (emax_of p) lo_opt hi_opt
+  if is_exact_prec p
+  then cast_int_to_float (prec_of p) (emax_of p) lo_opt hi_opt
+  else cast_int_to_float_outward (prec_of p) (emax_of p) lo_opt hi_opt
 
 (** val cast_float_to_int0 :
     fprec -> bool -> Zarith_shim.z -> fval -> (Zarith_shim.z * Zarith_shim.z)

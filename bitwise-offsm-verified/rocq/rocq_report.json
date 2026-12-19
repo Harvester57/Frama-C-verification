@@ -1,9 +1,9 @@
 {
   "track": "B",
   "tool": "rocq",
-  "rocq_version": "The Rocq Prover, version 9.2",
+  "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 154.54,
+  "build_time_seconds": 69.863,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -12,10 +12,10 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/bitwise_offsm_rocq.ml": "146c60e8074b2c8ed9f66ac13c17198847844aff706515267a453709cd8832d2",
-    "extracted/bitwise_offsm_rocq.mli": "37bc6d0104a3ce9c3e895a5a7635374af19630a1cd7bce9c15edc8118c44ff6d",
-    "extracted/bitwise_offsm_diff_rocq.ml": "a5db10e8c2ab82e8c4bd3eef6e1653ab142644c22afb0dbb0a8fbb8921bf2e8d",
-    "extracted/bitwise_offsm_diff_rocq.mli": "7bfdae40fa52d96c28928dc9cb82e4f192054001031a0345b143265612aca677"
+    "extracted/bitwise_offsm_rocq.ml": "881ebd54690e82e68f1b374ecd31545ec3ccf96979d1be242c0d7f960ebbbe2a",
+    "extracted/bitwise_offsm_rocq.mli": "e33e019b1bce031caeadc8830f0ab7f27f7095b68cb4c89f2dba440bbc8ea48c",
+    "extracted/bitwise_offsm_diff_rocq.ml": "fb8b75d5901d6b931c724c303b500537cbb15015a917f51dcb97c095a1e9212e",
+    "extracted/bitwise_offsm_diff_rocq.mli": "2d59d2d8bb7a453eceea49d158db7d9de33ada956c251be05864c2a366fb8f3c"
   },
   "exported_operations_count": 124,
   "api_exported_ops": 65,
@@ -128,10 +128,10 @@
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/bitwise_offsm_rocq.ml": 7105,
-    "extracted/bitwise_offsm_rocq.mli": 1402,
-    "extracted/bitwise_offsm_diff_rocq.ml": 7930,
-    "extracted/bitwise_offsm_diff_rocq.mli": 1695
+    "extracted/bitwise_offsm_rocq.ml": 7220,
+    "extracted/bitwise_offsm_rocq.mli": 1418,
+    "extracted/bitwise_offsm_diff_rocq.ml": 8045,
+    "extracted/bitwise_offsm_diff_rocq.mli": 1711
   },
   "negative_witnesses": {
     "bug_offsm_merge_list_negative_rem": "refuted",
@@ -263,8 +263,8 @@
   "extraction_directives_identical": true,
   "extraction_directive_count": 93,
   "core_blocks_in_diff_module": {
-    "ml": 995,
-    "mli": 535
+    "ml": 1004,
+    "mli": 540
   },
   "frama_c_facing_operations": 55,
   "diff_harness_operations": 124,

@@ -40,8 +40,8 @@ for required in \
   "${ROOT_DIR}/rocq/float_shim_stubs.c" \
   "${ROCQ_EXTRACTED_DIR}/rich_engine_core_rocq.ml" \
   "${ROCQ_EXTRACTED_DIR}/rich_engine_core_rocq.mli" \
-  "${ENGINE_DIR}/engine_core_rocq.ml" \
-  "${ENGINE_DIR}/engine_core_rocq.mli" \
+  "${ENGINE_DIR}/engine_diff_rocq.ml" \
+  "${ENGINE_DIR}/engine_diff_rocq.mli" \
   "${SCRIPT_DIR}/diff_probe.ml" \
   "${C99_ORACLE_C}"; do
   if [[ ! -f "${required}" ]]; then
@@ -60,7 +60,7 @@ fi
 cp "${ROOT_DIR}/rocq/zarith_shim.ml" "${ROOT_DIR}/rocq/float_shim.ml" \
   "${ROOT_DIR}/rocq/float_shim_stubs.c" "${BUILD_DIR}/"
 cp "${ROCQ_EXTRACTED_DIR}/rich_engine_core_rocq.ml" "${ROCQ_EXTRACTED_DIR}/rich_engine_core_rocq.mli" "${BUILD_DIR}/"
-cp "${ENGINE_DIR}/engine_core_rocq.ml" "${ENGINE_DIR}/engine_core_rocq.mli" "${BUILD_DIR}/"
+cp "${ENGINE_DIR}/engine_diff_rocq.ml" "${ENGINE_DIR}/engine_diff_rocq.mli" "${BUILD_DIR}/"
 cp "${SCRIPT_DIR}/diff_probe.ml" "${BUILD_DIR}/"
 cp "${C99_ORACLE_C}" "${BUILD_DIR}/committed_oracle.c"
 
@@ -75,11 +75,11 @@ ocamlfind ocamlopt -package zarith -c zarith_shim.ml
 ocamlfind ocamlopt -package zarith -c float_shim.ml
 ocamlfind ocamlopt -package zarith -c rich_engine_core_rocq.mli
 ocamlfind ocamlopt -package zarith -w -a -c rich_engine_core_rocq.ml
-ocamlfind ocamlopt -package zarith -c engine_core_rocq.mli
-ocamlfind ocamlopt -package zarith -w -a -c engine_core_rocq.ml
+ocamlfind ocamlopt -package zarith -c engine_diff_rocq.mli
+ocamlfind ocamlopt -package zarith -w -a -c engine_diff_rocq.ml
 ocamlfind ocamlopt -package zarith -w +a-4-9-40-41-42-44-45-70 -c diff_probe.ml
 ocamlfind ocamlopt -package zarith -linkpkg \
-  zarith_shim.cmx float_shim.cmx rich_engine_core_rocq.cmx engine_core_rocq.cmx diff_probe.cmx \
+  zarith_shim.cmx float_shim.cmx rich_engine_core_rocq.cmx engine_diff_rocq.cmx diff_probe.cmx \
   float_shim_stubs.o -cclib -lm -o diff_probe
 
 echo "[diff] Generating the C99 oracle and the snippets (seed ${DIFF_SEED})..."
