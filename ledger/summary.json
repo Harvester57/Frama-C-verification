@@ -3178,8 +3178,8 @@
     ],
     "sections_identical": 19,
     "upstream_suites": {
-     "classified_precision_diffs": 113,
-     "classified_soundness_fixes": 129,
+     "classified_precision_diffs": 110,
+     "classified_soundness_fixes": 132,
      "identical_cases": 3045,
      "total_cases": 3317,
      "unexpected_diffs": 0
@@ -3196,9 +3196,9 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 57,
+    "call_counts_differing": 55,
     "functions_compared": 11720,
-    "taken_on": "2026-12-18"
+    "taken_on": "2026-12-19"
    },
    "suites": {
     "harness": {
@@ -3241,7 +3241,7 @@
    "totals": {
     "directories": 14,
     "directories_instrumented": 13,
-    "functions": 12661,
+    "functions": 12908,
     "functions_called_in_a_default_analysis": 660,
     "functions_called_in_an_analysis": 896,
     "functions_called_in_an_analysis_only_with_a_test_module": 11,
@@ -3249,9 +3249,9 @@
     "functions_called_only_by_loaded_code_or_other": 76,
     "functions_called_only_with_a_verified_domain": 225,
     "functions_never_called": 10748,
-    "functions_not_instrumented": 941,
+    "functions_not_instrumented": 1188,
     "modules": 52,
-    "values": 756,
+    "values": 758,
     "values_in_nested_modules": 1344
    },
    "upstream_test_files_naming_extracted_code": []
@@ -3259,13 +3259,13 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "fc5438d974f394e952d2b4001d548ab60b0c1840",
-    "origin_verified_main": "fc5438d974f394e952d2b4001d548ab60b0c1840",
+    "commit": "175f2b479d400ebf78d8e883beead7b70f6c86c7",
+    "origin_verified_main": "175f2b479d400ebf78d8e883beead7b70f6c86c7",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "fc5438d974f394e952d2b4001d548ab60b0c1840",
-    "origin_verified_main": "fc5438d974f394e952d2b4001d548ab60b0c1840",
+    "commit": "175f2b479d400ebf78d8e883beead7b70f6c86c7",
+    "origin_verified_main": "175f2b479d400ebf78d8e883beead7b70f6c86c7",
     "tracked_changes": 0
    }
   },
@@ -3274,7 +3274,7 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "53c6831a5257abecccedfeb283dffabc0b27ee7582db876789c9233d3c5db1b2",
+  "manifest_digest": "4597c421ad3c6e2b505750ca9b2d4039457b76d456397aa891000f91c951c80f",
   "measured": true,
   "reasons": {
    "A1": {
@@ -3298,8 +3298,8 @@
   "stages_in_the_fork": 49,
   "stages_stale": [],
   "taken_on": {
-   "coverage": "2026-12-18",
-   "wiring": "2026-12-18"
+   "coverage": "2026-12-19",
+   "wiring": "2026-12-19"
   },
   "upstream_models_called": 0,
   "wiring": {

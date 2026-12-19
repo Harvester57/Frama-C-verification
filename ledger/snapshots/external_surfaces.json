@@ -1,13 +1,13 @@
 {
  "fork_readme": {
   "branch": "verified-main",
-  "commit": "b528c611dd58fef450cddf0e0cfe77f0d01f1252",
+  "commit": "175f2b479d400ebf78d8e883beead7b70f6c86c7",
   "figures": 0,
   "file": "README.md",
   "flagged_wording": {},
   "lines": 216,
   "repository": "Harvester57/Frama-C-verified-fork",
-  "sha256": "b153f624daa618333a562b9c270f6e5af49e8e830fd4b0e51078eefc98e99e26",
+  "sha256": "557617369b7d2e30929b8d7c350cc0ede6efff552ba59ad02ab13ef7322f03ea",
   "uncommitted_changes": false
  },
  "github_issues": {
@@ -1894,7 +1894,7 @@
   }
  },
  "note": "Read once on the day stated and not recomputed by the ledger build. Counts use tools/ledger/claims.py.",
- "taken_on": "2026-12-18",
+ "taken_on": "2026-12-19",
  "upstream_packages": {
   "commit": "a8e354c39a77a882436370cf6f9ea27b527f3800",
   "documents": 201,
