@@ -23,5 +23,22 @@
 # approved_by = "owner"
 # date = "2026-12-15"
 
-operation_waivers = []
+[[operation_waivers]]
+stage = "cvalue-verified"
+operation = "api_iv_intersects"
+from_class = "A1"
+to_class = "C"
+reason = "Superseded 1-for-1 in Ival.intersects by broader verified Cvalue_core_rocq.api_ival_intersects_v2 (now covering Bottom, Int, and Float without native fallback branches)."
+approved_by = "owner"
+date = "2026-12-19"
+
+[[operation_waivers]]
+stage = "hptmap-verified"
+operation = "pt_prefix_match"
+from_class = "A1"
+to_class = "C"
+reason = "Superseded 1-for-1 in Hptmap.pretty_prefix by broader verified Hptmap_core_rocq.pt_prefix_to_list (replacing the entire hand-written OCaml pretty_prefix_aux tree traversal)."
+approved_by = "owner"
+date = "2026-12-19"
+
 count_waivers = []
