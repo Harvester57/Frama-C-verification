@@ -115,6 +115,22 @@ The checked-in **Unified Drop-in v4 baseline** ([`./reports/realworld_bench_repo
 
 *(Resolved since v4: `oscs_microstrain full-domains-eva-no-multidim` OOM -> `exit 0` in `53.9232s` / `569.03 MiB`; `oscs_genann full-domains-eva` Timeout -> `exit 0` in `13.5455s`; `oscs_libyaml full-domains-eva` Timeout -> `exit 0` in `88.7124s`.)*
 
+## CIL-Native Verified-Domain and Partitioning Heuristics (Phase 2 Strictly Out-of-Sample Evaluation)
+
+The offline v2.0 dataset ([`./reports/cil_heuristics_dataset.json`](./reports/cil_heuristics_dataset.json): `2,869` functions across `24` projects, `32` native CIL features, `62` domain positives, `51` joint partitioning positives) and the symmetric, strictly out-of-sample 19-target evaluation ([`./reports/cil_heuristics_eval_report.json`](./reports/cil_heuristics_eval_report.json), fork `fc5438d974`, `--network=none`) are summarized below (full forensics, per-domain allowlists, nested inner-CV results, and Tier 2 GNN `ARCHIVE_NO_GO` rationale in [`../docs/PLAN_CIL_NATIVE_HEURISTICS.md`](../docs/PLAN_CIL_NATIVE_HEURISTICS.md)):
+
+| Config | Split Protocol | Completed | Timeouts | Median Wall (all 19, s) | Total Wall (all 19, s) | Capped Retention vs `full-domains-eva` (%) | Total Alarm Red. (completed) | Cov. Drops (total / unexp.) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `cvalue` | `baseline_or_tier0` | `19/19` | `0` | `3.77` | `219.14` | `0.00` | `0` | `0 / 0` |
+| `eva-precision-1` | `baseline_or_tier0` | `19/19` | `0` | `6.56` | `327.71` | `98.33` | `3571` | `11 / 2` |
+| `full-domains-eva` | `baseline_or_tier0` | `15/19` | `4` | `19.22` | `2386.76` | `100.00` | `240` | `4 / 2` |
+| `tier0-apply` | `baseline_or_tier0` | `17/19` | `2` | `9.87` | `1438.80` | `81.67` | `3486` | `8 / 0` |
+| `tier1-apply` | `strictly_out_of_sample` | `19/19` | `0` | `4.07` | `244.69` | `37.50` | `2585` | `7 / 0` |
+| `tier1-combine` | `strictly_out_of_sample` | `19/19` | `0` | `4.22` | `304.22` | `56.67` | `2656` | `7 / 0` |
+| `tier1-apply-in-sample` | `in_sample_reference_only` | `19/19` | `0` | `5.55` | `240.38` | `55.42` | `2637` | `6 / 0` |
+
+Strictly out-of-sample `tier1-apply` and `tier1-combine` eliminated all timeouts (`0/19`), achieved `0` unexplained coverage drops, and ran `3.993x` faster at median than `full-domains-eva` (`244.69s` vs `327.71s` total wall vs `eva-precision-1`), but did not clear the `80%` capped retention gate (`37.50%` OOS) or match `eva-precision-1` on alarm count (`2,585` vs `3,571`). `-verified-heuristic-mode off` (with `-eva-precision 1` as primary practical baseline and `suggest`/`tier0` for opt-in advisory use) remains the recommended default.
+
 ## Reproducing the Offline Campaign
 
 1. Build the deterministic corpus image layer once (verifies all archive SHA-256 checksums):
