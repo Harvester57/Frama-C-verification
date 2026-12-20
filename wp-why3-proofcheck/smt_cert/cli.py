@@ -10,7 +10,7 @@ from pathlib import Path
 from .external_stress import ExternalStressConfig, run_external_stress
 from .smt_proof_checker import check_cvc5_alf_proof, check_z3_proof
 from .vc_to_rocq import translate_smt2_file_to_rocq
-from .wp_certify import CertificationConfig, run_full_certification, run_preflight_mlw_gate
+from .wp_certify import CertificationConfig, certify_wp_out_dir, run_full_certification, run_preflight_mlw_gate
 
 
 def _cmd_certify(args: argparse.Namespace) -> int:
@@ -71,6 +71,38 @@ def _cmd_check_smt_cert(args: argparse.Namespace) -> int:
         res = check_z3_proof(proof_text, smt2_text)
     print(json.dumps(res.to_dict(), indent=2))
     return 0 if res.ok else 1
+
+
+def _cmd_certify_wp_out(args: argparse.Namespace) -> int:
+    wp_out_dir = Path(args.wp_out).resolve()
+    mlw_dir = Path(args.mlw_dir).resolve()
+    rocq_root = Path(args.rocq_root).resolve()
+    manifest_path = Path(args.manifest).resolve()
+    out_json = Path(args.out_json).resolve()
+    wp_report_json = Path(args.wp_report_json).resolve() if args.wp_report_json else None
+
+    report, exit_code = certify_wp_out_dir(
+        wp_out_dir=wp_out_dir,
+        mlw_dir=mlw_dir,
+        rocq_root=rocq_root,
+        manifest_path=manifest_path,
+        out_json=out_json,
+        wp_report_json=wp_report_json,
+        coqc_timeout_sec=args.coqc_timeout,
+        smt_timeout_sec=args.smt_timeout,
+        tier2_fallback_only=args.tier2_fallback_only,
+        strict=args.strict,
+    )
+    print(
+        f"[wp-certify-out] status={report['status']} "
+        f"preflight_ok={report['preflight']['ok']} "
+        f"vcs={report['vcs_total']} "
+        f"(tier1_rocq={report['vcs_tier1_rocq']}, "
+        f"tier2_smt={report['vcs_tier2_smt']}, "
+        f"uncertified={report['vcs_uncertified']}, "
+        f"missing={len(report['missing_vc_goals'])})"
+    )
+    return exit_code
 
 
 def _cmd_stress_external(args: argparse.Namespace) -> int:
@@ -138,6 +170,26 @@ def main(argv: list[str] | None = None) -> int:
     p_chk.add_argument("--smt2", required=True)
     p_chk.add_argument("--proof", required=True)
     p_chk.set_defaults(func=_cmd_check_smt_cert)
+
+    p_out = sub.add_parser(
+        "certify-wp-out",
+        help="Certify emitted *.smt2 VCs inside an existing Frama-C -wp-out directory (fail-closed).",
+    )
+    p_out.add_argument("--wp-out", required=True, help="Path to Frama-C -wp-out directory.")
+    p_out.add_argument("--mlw-dir", required=True, help="Path to active frama_c_wp .mlw directory.")
+    p_out.add_argument("--rocq-root", required=True, help="Path to wp-why3-proofcheck rocq directory.")
+    p_out.add_argument("--manifest", required=True, help="Path to canonical mlw_manifest.json.")
+    p_out.add_argument("--out-json", required=True, help="Output JSON report path.")
+    p_out.add_argument(
+        "--wp-report-json",
+        default=None,
+        help="Optional Frama-C -wp-report-json file for solver-goal completeness cross-checking.",
+    )
+    p_out.add_argument("--coqc-timeout", type=int, default=10)
+    p_out.add_argument("--smt-timeout", type=int, default=10)
+    p_out.add_argument("--tier2-fallback-only", action="store_true")
+    p_out.add_argument("--strict", action="store_true")
+    p_out.set_defaults(func=_cmd_certify_wp_out)
 
     p_ext = sub.add_parser(
         "stress-external",

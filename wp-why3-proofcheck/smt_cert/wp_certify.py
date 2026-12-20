@@ -146,9 +146,56 @@ def run_preflight_mlw_gate(
             errors=(f"active_mlw_dir_missing:{active_mlw_dir}",),
         )
 
-    manifest = load_manifest(manifest_path)
-    m_report = audit_mlw_against_manifest(active_mlw_dir, manifest=manifest, check_sha256=True)
-    r_report = audit_mlw_against_rocq(active_mlw_dir, rocq_root, manifest=manifest)
+    try:
+        manifest = load_manifest(manifest_path)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        return PreflightResult(
+            ok=False,
+            mlw_dir=str(active_mlw_dir),
+            mlw_dir_sha256=compute_mlw_dir_sha256(active_mlw_dir),
+            files_checked=0,
+            manifest_ok=False,
+            rocq_realization_ok=False,
+            manifest_error_count=1,
+            rocq_error_count=0,
+            errors=(f"manifest_load_error:{manifest_path}:{exc}",),
+        )
+
+    dir_sha = compute_mlw_dir_sha256(active_mlw_dir)
+
+    try:
+        m_report = audit_mlw_against_manifest(active_mlw_dir, manifest=manifest, check_sha256=True)
+    except (ValueError, OSError) as exc:
+        return PreflightResult(
+            ok=False,
+            mlw_dir=str(active_mlw_dir),
+            mlw_dir_sha256=dir_sha,
+            files_checked=len(list(active_mlw_dir.glob("*.mlw"))),
+            manifest_ok=False,
+            rocq_realization_ok=False,
+            manifest_error_count=1,
+            rocq_error_count=0,
+            errors=(f"[manifest:parse_error] {exc}",),
+        )
+
+    try:
+        r_report = audit_mlw_against_rocq(active_mlw_dir, rocq_root, manifest=manifest)
+    except (ValueError, OSError) as exc:
+        err_list = [
+            f"[manifest:{f.category}] {f.file}: {f.message}" for f in m_report.findings if f.severity == "ERROR"
+        ]
+        err_list.append(f"[rocq:parse_error] {exc}")
+        return PreflightResult(
+            ok=False,
+            mlw_dir=str(active_mlw_dir),
+            mlw_dir_sha256=dir_sha,
+            files_checked=m_report.files_checked,
+            manifest_ok=m_report.ok,
+            rocq_realization_ok=False,
+            manifest_error_count=m_report.error_count,
+            rocq_error_count=1,
+            errors=tuple(err_list[:30]),
+        )
 
     errors: list[str] = []
     for f in m_report.findings:
@@ -158,7 +205,6 @@ def run_preflight_mlw_gate(
         if f.severity == "ERROR":
             errors.append(f"[rocq:{f.category}] {f.file}: {f.message}")
 
-    dir_sha = compute_mlw_dir_sha256(active_mlw_dir)
     ok = m_report.ok and r_report.ok and len(errors) == 0
     return PreflightResult(
         ok=ok,
@@ -250,6 +296,20 @@ def _prepare_patched_wp_share(
     for mlw_file in sorted(active_mlw_dir.glob("*.mlw")):
         shutil.copy2(mlw_file, target_mlw_dir / mlw_file.name)
     return dst_wp
+
+
+def _has_precompiled_vo_files(vo_dir: Path) -> bool:
+    """Return True if ``vo_dir`` exists and contains at least one compiled ``.vo`` file."""
+    return vo_dir.is_dir() and any(vo_dir.rglob("*.vo"))
+
+
+def _resolve_wave1_rocq_libs(rocq_root: Path, work_dir: Path) -> tuple[Path, Path, float]:
+    """Reuse precompiled Wave 1 ``.vo`` libraries read-only if present, else build via dune."""
+    int_mem_vo = rocq_root / "realizations_int_mem" / "_build" / "default"
+    float_math_vo = rocq_root / "realizations_float_math" / "_build" / "default"
+    if _has_precompiled_vo_files(int_mem_vo) and _has_precompiled_vo_files(float_math_vo):
+        return int_mem_vo, float_math_vo, 0.0
+    return _precompile_wave1_rocq_libs(rocq_root, work_dir)
 
 
 def _precompile_wave1_rocq_libs(rocq_root: Path, work_dir: Path) -> tuple[Path, Path, float]:
@@ -421,8 +481,11 @@ def _cvc5_proof_flags(cvc5_bin: Path | str) -> list[str]:
 
 
 def _find_alt_ergo_sibling(smt_path: Path) -> Path | None:
-    """Locate a sibling Alt-Ergo VC file emitted alongside a CVC5 ``.smt2`` file."""
-    prefix = smt_path.name.split("_CVC5", 1)[0]
+    """Locate a sibling Alt-Ergo VC file emitted alongside a CVC5 or Z3 ``.smt2`` file."""
+    if "_Why3_" in smt_path.name:
+        prefix = smt_path.name.split("_Why3_", 1)[0]
+    else:
+        prefix = smt_path.name.split("_CVC5", 1)[0]
     for pattern in (f"{prefix}*Alt*Ergo*.psmt2", f"{prefix}*Alt*Ergo*.ergo", f"{prefix}*Alt*Ergo*.ae"):
         matches = sorted(smt_path.parent.glob(pattern))
         if matches:
@@ -1220,8 +1283,406 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
         }
 
         config.report_path.parent.mkdir(parents=True, exist_ok=True)
-        config.report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        config.report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
         return report
     finally:
         if tmp_ctx is not None:
             tmp_ctx.cleanup()
+
+
+_VC_WHY3_SOLVER_RE = re.compile(r"_Why3_(?:CVC5|Z3|Alt[-_]?Ergo).*\.smt2$", re.IGNORECASE)
+_VC_WHY3_GENERIC_RE = re.compile(r"_Why3_.*\.smt2$", re.IGNORECASE)
+_TRIVIAL_WP_PROVERS = frozenset({"", "qed", "trivial", "script", "unreached"})
+_WP_MODEL_PREFIX_ONLY_RE = re.compile(
+    r"^(?:typed|hoare|bytes|region|raw|zero)(?:_(?:ref|caveat|cast|var|int|nat|cint|real|float|external|init))*$"
+)
+
+
+def _canonical_vc_name(smt_path: Path) -> str:
+    """Derive canonical VC name by stripping Why3 prover suffixes from an ``.smt2`` filename."""
+    name = smt_path.name
+    stripped = _VC_WHY3_SOLVER_RE.sub("", name)
+    if stripped != name and stripped:
+        return stripped
+    stripped = _VC_WHY3_GENERIC_RE.sub("", name)
+    if stripped != name and stripped:
+        return stripped
+    return smt_path.stem
+
+
+def _smt2_solver_priority(smt_path: Path) -> int:
+    """Rank solver variants deterministically: CVC5 (0) > Z3 (1) > other (2)."""
+    lower = smt_path.name.lower()
+    if "_why3_cvc5" in lower or "_cvc5" in lower:
+        return 0
+    if "_why3_z3" in lower or "_z3" in lower:
+        return 1
+    return 2
+
+
+def _discover_wp_out_vcs(wp_out_dir: Path) -> list[tuple[str, Path]]:
+    """Recursively discover and deduplicate ``*.smt2`` VCs under ``wp_out_dir``.
+
+    Prefers CVC5 over Z3 over other ``.smt2`` files for the same canonical VC name,
+    breaking ties by POSIX relative path. Returns ``(vc_name, path)`` sorted by ``vc_name``.
+    """
+    candidates: dict[str, tuple[int, str, Path]] = {}
+    all_smt2 = sorted(
+        (p for p in wp_out_dir.rglob("*.smt2") if p.is_file()),
+        key=lambda p: p.relative_to(wp_out_dir).as_posix(),
+    )
+    for smt_path in all_smt2:
+        vc_name = _canonical_vc_name(smt_path)
+        prio = _smt2_solver_priority(smt_path)
+        rel_posix = smt_path.relative_to(wp_out_dir).as_posix()
+        prev = candidates.get(vc_name)
+        if prev is None or (prio, rel_posix) < (prev[0], prev[1]):
+            candidates[vc_name] = (prio, rel_posix, smt_path)
+    return [(vc_name, entry[2]) for vc_name, entry in sorted(candidates.items(), key=lambda kv: kv[0])]
+
+
+def _load_wp_report_solver_goals(wp_report_json: Path) -> list[str]:
+    """Parse Frama-C ``-wp-report-json`` and return sorted non-trivial solver-discharged goals.
+
+    Raises ``FileNotFoundError``, ``OSError``, ``json.JSONDecodeError``, or ``ValueError`` on invalid input.
+    """
+    if not wp_report_json.is_file():
+        raise FileNotFoundError(f"wp_report_json_missing:{wp_report_json}")
+    raw = json.loads(wp_report_json.read_text(encoding="utf-8"))
+    if isinstance(raw, list):
+        goals_list = raw
+    elif isinstance(raw, dict) and isinstance(raw.get("goals"), list):
+        goals_list = raw["goals"]
+    else:
+        raise ValueError("wp_report_json must be a JSON list of goal dicts or a dict with a 'goals' list")
+
+    solver_goals: set[str] = set()
+    for idx, entry in enumerate(goals_list):
+        if not isinstance(entry, dict):
+            raise ValueError(f"wp_report_json goal entry at index {idx} is not a JSON object")
+        if entry.get("smoke") is True:
+            continue
+        passed = (entry.get("passed") is True) or (str(entry.get("verdict", "")).strip().lower() == "valid")
+        if not passed:
+            continue
+
+        provers_raw = entry.get("provers")
+        prover_names: list[str] = []
+        if isinstance(provers_raw, list):
+            for p in provers_raw:
+                if isinstance(p, dict):
+                    prover_names.append(str(p.get("prover", "")).strip().lower())
+                elif isinstance(p, str):
+                    prover_names.append(p.strip().lower())
+        elif isinstance(entry.get("prover"), str):
+            prover_names.append(str(entry["prover"]).strip().lower())
+
+        has_non_trivial_prover = any(p not in _TRIVIAL_WP_PROVERS for p in prover_names)
+        if not has_non_trivial_prover:
+            continue
+
+        goal_val = entry.get("goal")
+        if not isinstance(goal_val, str) or not goal_val.strip():
+            raise ValueError(f"wp_report_json solver goal entry at index {idx} is missing a non-empty 'goal' string")
+        solver_goals.add(goal_val.strip())
+
+    return sorted(solver_goals)
+
+
+def _goal_matches_discovered_vc(
+    goal_name: str,
+    discovered_vcs: list[tuple[str, Path]],
+    wp_out_dir: Path,
+) -> bool:
+    """Return True if a WP report goal name matches a discovered ``.smt2`` VC."""
+    for vc_name, smt_path in discovered_vcs:
+        if goal_name == vc_name:
+            return True
+        rel_parent = smt_path.parent.relative_to(wp_out_dir)
+        if str(rel_parent) != ".":
+            model_prefix = rel_parent.as_posix().replace("/", "_")
+            if goal_name == f"{model_prefix}_{vc_name}":
+                return True
+        suffix = f"_{vc_name}"
+        if goal_name.endswith(suffix):
+            prefix = goal_name[: -len(suffix)]
+            if _WP_MODEL_PREFIX_ONLY_RE.match(prefix):
+                return True
+    return False
+
+
+def _write_json_lf(path: Path, payload: dict[str, Any]) -> None:
+    """Write deterministic UTF-8 JSON with LF line endings and a trailing newline."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def _empty_assumptions_summary() -> dict[str, int]:
+    return {
+        "closed_under_the_global_context": 0,
+        "reals_axioms_only": 0,
+        "unexpected_axioms": 0,
+    }
+
+
+def _build_wp_out_report(
+    *,
+    status: str,
+    preflight: PreflightResult,
+    wp_out_dir: Path,
+    wp_report_json: Path | None,
+    vcs_total: int,
+    vcs_tier1_rocq: int,
+    vcs_tier2_smt: int,
+    vcs_uncertified: int,
+    missing_vc_goals: list[str],
+    assumptions_summary: dict[str, int],
+    vcs: list[dict[str, Any]],
+    elapsed_seconds: float,
+) -> dict[str, Any]:
+    return {
+        "status": status,
+        "preflight": preflight.to_dict(),
+        "mlw_dir_sha256": preflight.mlw_dir_sha256,
+        "wp_out_dir": str(wp_out_dir),
+        "wp_report_json": str(wp_report_json) if wp_report_json is not None else None,
+        "vcs_total": vcs_total,
+        "vcs_tier1_rocq": vcs_tier1_rocq,
+        "vcs_tier2_smt": vcs_tier2_smt,
+        "vcs_uncertified": vcs_uncertified,
+        "missing_vc_goals": missing_vc_goals,
+        "assumptions_summary": assumptions_summary,
+        "vcs": vcs,
+        "elapsed_seconds": elapsed_seconds,
+    }
+
+
+def certify_wp_out_dir(
+    wp_out_dir: Path,
+    mlw_dir: Path,
+    rocq_root: Path,
+    manifest_path: Path = DEFAULT_MANIFEST_PATH,
+    out_json: Path | None = None,
+    *,
+    wp_report_json: Path | None = None,
+    coqc_timeout_sec: int = 10,
+    smt_timeout_sec: int = 10,
+    tier2_fallback_only: bool = False,
+    strict: bool = False,
+    work_dir: Path | None = None,
+) -> tuple[dict[str, Any], int]:
+    """Certify all emitted ``*.smt2`` VCs inside an existing Frama-C ``-wp-out`` directory.
+
+    Fail-closed guarantees:
+    - Runs the Wave 1 ``mlw_sync`` preflight gate first before touching any VC.
+    - Rejects missing ``wp_out_dir`` or missing/malformed ``wp_report_json`` with exit code 2.
+    - Reuses precompiled Wave 1 ``.vo`` libraries read-only when present.
+    - Cross-checks all non-trivial solver-discharged goals in ``wp_report_json`` against
+      discovered ``.smt2`` VCs and records missing goals as uncertified.
+    - Returns ``(report_dict, exit_code)`` where ``exit_code`` is 2 on preflight/input failure,
+      1 if ``strict`` and (``vcs_uncertified > 0`` or ``status != "certified"``), else 0.
+    """
+    run_t0 = time.monotonic()
+
+    # 1. Preflight gate FIRST (always) before touching any VC.
+    preflight = run_preflight_mlw_gate(mlw_dir, rocq_root, manifest_path)
+    if not preflight.ok:
+        report = _build_wp_out_report(
+            status="failed",
+            preflight=preflight,
+            wp_out_dir=wp_out_dir,
+            wp_report_json=wp_report_json,
+            vcs_total=0,
+            vcs_tier1_rocq=0,
+            vcs_tier2_smt=0,
+            vcs_uncertified=0,
+            missing_vc_goals=[],
+            assumptions_summary=_empty_assumptions_summary(),
+            vcs=[],
+            elapsed_seconds=round(time.monotonic() - run_t0, 3),
+        )
+        if out_json is not None:
+            _write_json_lf(out_json, report)
+        return report, 2
+
+    # 2. Input validation (fail closed, exit code 2).
+    if not wp_out_dir.is_dir():
+        print(f"Error: --wp-out directory does not exist: {wp_out_dir}", file=sys.stderr)
+        report = _build_wp_out_report(
+            status="failed",
+            preflight=preflight,
+            wp_out_dir=wp_out_dir,
+            wp_report_json=wp_report_json,
+            vcs_total=0,
+            vcs_tier1_rocq=0,
+            vcs_tier2_smt=0,
+            vcs_uncertified=0,
+            missing_vc_goals=[],
+            assumptions_summary=_empty_assumptions_summary(),
+            vcs=[],
+            elapsed_seconds=round(time.monotonic() - run_t0, 3),
+        )
+        if out_json is not None:
+            _write_json_lf(out_json, report)
+        return report, 2
+
+    solver_goals: list[str] | None = None
+    if wp_report_json is not None:
+        try:
+            solver_goals = _load_wp_report_solver_goals(wp_report_json)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            print(f"Error: invalid --wp-report-json ({wp_report_json}): {exc}", file=sys.stderr)
+            report = _build_wp_out_report(
+                status="failed",
+                preflight=preflight,
+                wp_out_dir=wp_out_dir,
+                wp_report_json=wp_report_json,
+                vcs_total=0,
+                vcs_tier1_rocq=0,
+                vcs_tier2_smt=0,
+                vcs_uncertified=0,
+                missing_vc_goals=[],
+                assumptions_summary=_empty_assumptions_summary(),
+                vcs=[],
+                elapsed_seconds=round(time.monotonic() - run_t0, 3),
+            )
+            if out_json is not None:
+                _write_json_lf(out_json, report)
+            return report, 2
+
+    # 3. Discover and deduplicate VCs under wp_out_dir.
+    discovered_vcs = _discover_wp_out_vcs(wp_out_dir)
+
+    # 4. Goal completeness cross-check against --wp-report-json (if provided).
+    missing_vc_goals: list[str] = []
+    if solver_goals is not None:
+        missing_vc_goals = sorted(
+            goal for goal in solver_goals if not _goal_matches_discovered_vc(goal, discovered_vcs, wp_out_dir)
+        )
+
+    vcs_entries: list[dict[str, Any]] = []
+    vcs_tier1_rocq = 0
+    vcs_tier2_smt = 0
+    vcs_uncertified = 0
+    assumptions_summary = _empty_assumptions_summary()
+
+    # 5. Certify discovered VCs (Tier 1 Rocq + Tier 2 SMT).
+    if discovered_vcs:
+        tmp_ctx = tempfile.TemporaryDirectory(prefix="wp_certify_out_") if work_dir is None else None
+        active_work_dir = work_dir if work_dir is not None else Path(tmp_ctx.name)  # type: ignore[union-attr]
+        active_work_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            int_mem_vo, float_math_vo, _ = _resolve_wave1_rocq_libs(rocq_root, active_work_dir)
+
+            for idx, (vc_name, smt_path) in enumerate(discovered_vcs):
+                vc_work = active_work_dir / "vc_check" / f"vc_{idx:04d}"
+                vc_work.mkdir(parents=True, exist_ok=True)
+
+                smt_text = smt_path.read_text(encoding="utf-8")
+                smt_sha = sha256_bytes(smt_text.encode("utf-8"))
+                rel_smt = smt_path.relative_to(wp_out_dir).as_posix()
+                ae_path = _find_alt_ergo_sibling(smt_path)
+
+                t1 = _certify_single_vc_tier1_rocq(
+                    smt_text,
+                    vc_name,
+                    vc_work,
+                    int_mem_vo,
+                    float_math_vo,
+                    coqc_timeout_sec,
+                )
+
+                if t1.get("ok"):
+                    aclass = t1.get("assumption_class")
+                    if aclass == "closed":
+                        assumptions_summary["closed_under_the_global_context"] += 1
+                    elif aclass == "stdlib_reals_only":
+                        assumptions_summary["reals_axioms_only"] += 1
+                    else:
+                        assumptions_summary["unexpected_axioms"] += 1
+                elif t1.get("stage") == "assumptions" or t1.get("unexpected_axioms"):
+                    assumptions_summary["unexpected_axioms"] += 1
+
+                run_t2 = (not t1.get("ok")) or (not tier2_fallback_only)
+                t2: dict[str, Any] | None = None
+                if run_t2:
+                    t2 = _certify_single_vc_tier2_smt(
+                        smt_text,
+                        vc_name,
+                        vc_work,
+                        ae_path if ae_path is not None and ae_path.is_file() else None,
+                        smt_timeout_sec,
+                    )
+
+                if t1.get("ok"):
+                    cert_label = "tier1_rocq"
+                    vcs_tier1_rocq += 1
+                    vc_error = ""
+                elif t2 is not None and t2.get("ok"):
+                    cert_label = "tier2_smt"
+                    vcs_tier2_smt += 1
+                    vc_error = ""
+                else:
+                    cert_label = "uncertified"
+                    vcs_uncertified += 1
+                    t1_err = str(t1.get("error", "") or "")
+                    vc_error = t1_err or "tier1_and_tier2_failed"
+
+                vcs_entries.append(
+                    {
+                        "vc_name": vc_name,
+                        "smt2_file": rel_smt,
+                        "smt2_sha256": smt_sha,
+                        "certification": cert_label,
+                        "tier1_rocq": t1,
+                        "tier2_smt": t2,
+                        "error": vc_error,
+                    }
+                )
+        finally:
+            if tmp_ctx is not None:
+                tmp_ctx.cleanup()
+
+    # 6. Record missing solver-discharged goals as uncertified.
+    for missing_goal in missing_vc_goals:
+        vcs_uncertified += 1
+        vcs_entries.append(
+            {
+                "vc_name": missing_goal,
+                "smt2_file": None,
+                "smt2_sha256": None,
+                "certification": "uncertified",
+                "tier1_rocq": None,
+                "tier2_smt": None,
+                "error": "missing_smt2_vc",
+            }
+        )
+
+    vcs_total = vcs_tier1_rocq + vcs_tier2_smt + vcs_uncertified
+    if preflight.ok and vcs_uncertified == 0 and len(missing_vc_goals) == 0:
+        status = "certified"
+    elif preflight.ok and (vcs_tier1_rocq + vcs_tier2_smt) > 0 and vcs_uncertified > 0:
+        status = "partial"
+    else:
+        status = "failed"
+
+    report = _build_wp_out_report(
+        status=status,
+        preflight=preflight,
+        wp_out_dir=wp_out_dir,
+        wp_report_json=wp_report_json,
+        vcs_total=vcs_total,
+        vcs_tier1_rocq=vcs_tier1_rocq,
+        vcs_tier2_smt=vcs_tier2_smt,
+        vcs_uncertified=vcs_uncertified,
+        missing_vc_goals=missing_vc_goals,
+        assumptions_summary=assumptions_summary,
+        vcs=vcs_entries,
+        elapsed_seconds=round(time.monotonic() - run_t0, 3),
+    )
+
+    if out_json is not None:
+        _write_json_lf(out_json, report)
+
+    exit_code = 1 if (strict and (vcs_uncertified > 0 or status != "certified")) else 0
+    return report, exit_code
