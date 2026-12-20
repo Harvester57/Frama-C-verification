@@ -19,6 +19,7 @@ Pipeline stages:
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import re
 import shutil
@@ -26,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -50,11 +52,18 @@ from .smt_proof_checker import (  # noqa: E402
     find_cvc5_cpc_bin,
     find_ethos_installation,
 )
+from .strategy_selector import (  # noqa: E402
+    VALID_POLICIES,
+    StrategyDecision,
+    select_strategy,
+)
 from .vc_to_rocq import (  # noqa: E402
+    ExternalRocqProofResult,
     audit_rocq_assumptions,
     audit_rocq_source_hygiene,
     build_target_invariance_harness,
     translate_smt2_vc_to_rocq,
+    verify_external_rocq_proof,
 )
 
 
@@ -102,6 +111,8 @@ class CertificationConfig:
     coqc_timeout_sec: int = 10
     smt_timeout_sec: int = 10
     cross_check_tier2_on_all: bool = True
+    rocq_proofs_dir: Path | None = None
+    strategy_policy: str = "rules"
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -367,6 +378,242 @@ def _parse_wp_summary(wp_output: str) -> dict[str, int]:
     return summary
 
 
+def load_external_rocq_proof_index(rocq_proofs_dir: Path | None) -> dict[str, list[dict[str, Any]]]:
+    """Scan ``rocq_proofs_dir`` for external Rocq proof JSON files indexed by ``smt2_sha256``.
+
+    Zero-trust rule: only extracts input bindings (``smt2_sha256``, ``helper_block``,
+    ``proof_body``, and optional ``vc_relpath`` / ``vc_name`` / ``theorem_name``).
+    Never reads or trusts any cached verdict field.
+    """
+    if rocq_proofs_dir is None:
+        return {}
+    root = Path(rocq_proofs_dir).resolve()
+    if not root.is_dir():
+        return {}
+
+    index: dict[str, list[dict[str, Any]]] = {}
+    json_files = sorted(
+        (p for p in root.rglob("*.json") if p.is_file()),
+        key=lambda p: p.relative_to(root).as_posix(),
+    )
+    for p in json_files:
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            continue
+        if not isinstance(raw, dict):
+            continue
+        smt2_sha = raw.get("smt2_sha256")
+        helper_block = raw.get("helper_block")
+        proof_body = raw.get("proof_body")
+        if (
+            not isinstance(smt2_sha, str)
+            or not smt2_sha.strip()
+            or not isinstance(helper_block, str)
+            or not isinstance(proof_body, str)
+        ):
+            continue
+        sha_key = smt2_sha.strip()
+        vc_name_raw = raw.get("vc_name")
+        thm_raw = raw.get("theorem_name")
+        rel_raw = raw.get("vc_relpath")
+        entry: dict[str, Any] = {
+            "smt2_sha256": sha_key,
+            "helper_block": helper_block,
+            "proof_body": proof_body,
+            "vc_name": vc_name_raw.strip() if isinstance(vc_name_raw, str) and vc_name_raw.strip() else None,
+            "theorem_name": thm_raw.strip() if isinstance(thm_raw, str) and thm_raw.strip() else None,
+            "vc_relpath": rel_raw.strip() if isinstance(rel_raw, str) and rel_raw.strip() else None,
+            "proof_file": str(p),
+        }
+        index.setdefault(sha_key, []).append(entry)
+    return index
+
+
+def _try_external_rocq_proofs(
+    smt2_text: str,
+    vc_name: str,
+    vc_sha: str,
+    proof_index: dict[str, list[dict[str, Any]]],
+    int_mem_vo: Path,
+    float_math_vo: Path,
+    *,
+    coqc_timeout_sec: int,
+    verify_fn: Any = None,
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, list[str]]:
+    """Replay matching external Rocq proofs from scratch; return ``(t1_dict, audit_entry, warnings)``."""
+    candidates = proof_index.get(vc_sha)
+    if not candidates:
+        return None, None, []
+
+    verifier = verify_fn if verify_fn is not None else verify_external_rocq_proof
+    warnings: list[str] = []
+    timeout_budget = max(int(coqc_timeout_sec), 30)
+
+    for cand in candidates:
+        eff_vc_name = cand.get("vc_name") or vc_name
+        expected_thm = cand.get("theorem_name")
+        try:
+            res: ExternalRocqProofResult = verifier(
+                smt2_text,
+                eff_vc_name,
+                cand["helper_block"],
+                cand["proof_body"],
+                int_mem_vo,
+                float_math_vo,
+                timeout_sec=timeout_budget,
+                expected_smt2_sha256=vc_sha,
+                expected_theorem_name=expected_thm,
+            )
+        except Exception as exc:
+            warnings.append(f"external_rocq_proof_exception:{vc_name}:{cand['proof_file']}:{exc}")
+            continue
+
+        if res.ok:
+            t1_dict: dict[str, Any] = {
+                "ok": True,
+                "stage": "verified",
+                "theorem_name": res.theorem_name,
+                "rocq_sha256": res.rocq_sha256,
+                "target_invariance_checked": True,
+                "uses_reals_or_floats": res.assumption_class == "stdlib_reals_only",
+                "uninterpreted_params": [],
+                "user_definitions_inlined": [],
+                "user_recursive_defs": [],
+                "compile_seconds": round(res.elapsed_ms / 1000.0, 4),
+                "assumption_class": res.assumption_class,
+                "axioms_used": list(res.assumptions),
+                "unexpected_axioms": list(res.unexpected_axioms),
+                "admitted_count": 0,
+                "proof_origin": "external_rocq_verified",
+                "winning_strategy": "external_rocq_manual",
+                "proof_file": cand["proof_file"],
+                "error": "",
+            }
+            audit_entry: dict[str, Any] = {
+                "vc_name": vc_name,
+                "smt2_sha256": vc_sha,
+                "proof_file": cand["proof_file"],
+                "theorem_name": res.theorem_name,
+                "rocq_sha256": res.rocq_sha256,
+                "assumption_class": res.assumption_class,
+                "elapsed_ms": res.elapsed_ms,
+            }
+            return t1_dict, audit_entry, warnings
+
+        detail = res.coqc_error or ",".join(res.hygiene_violations) or "verification_failed"
+        warnings.append(
+            f"external_rocq_proof_rejected:{vc_name}:{cand['proof_file']}:stage={res.stage_failed}:{detail[:240]}"
+        )
+
+    return None, None, warnings
+
+
+def _invoke_tier1_rocq(
+    tier1_fn: Any,
+    smt2_text: str,
+    vc_name: str,
+    vc_work_dir: Path,
+    int_mem_vo: Path,
+    float_math_vo: Path,
+    coqc_timeout_sec: int,
+    *,
+    strategy: str = "default",
+) -> dict[str, Any]:
+    """Invoke ``tier1_fn``, passing ``strategy=`` only when supported by its signature."""
+    params = inspect.signature(tier1_fn).parameters
+    accepts_strategy = "strategy" in params or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+    if accepts_strategy:
+        return dict(
+            tier1_fn(
+                smt2_text,
+                vc_name,
+                vc_work_dir,
+                int_mem_vo,
+                float_math_vo,
+                coqc_timeout_sec,
+                strategy=strategy,
+            )
+        )
+    return dict(
+        tier1_fn(
+            smt2_text,
+            vc_name,
+            vc_work_dir,
+            int_mem_vo,
+            float_math_vo,
+            coqc_timeout_sec,
+        )
+    )
+
+
+def _run_tier1_with_selector(
+    smt2_text: str,
+    vc_name: str,
+    vc_work_dir: Path,
+    int_mem_vo: Path,
+    float_math_vo: Path,
+    *,
+    strategy_policy: str,
+    coqc_timeout_sec: int,
+    smt_timeout_sec: int,
+    tier1_fn: Any = None,
+    select_fn: Any = None,
+) -> tuple[dict[str, Any], StrategyDecision]:
+    """Select and execute Tier-1 Rocq strategies in scheduled order for one VC."""
+    selector = select_fn if select_fn is not None else select_strategy
+    t1_runner = tier1_fn if tier1_fn is not None else _certify_single_vc_tier1_rocq
+
+    decision: StrategyDecision = selector(
+        smt2_text,
+        policy=strategy_policy,
+        coqc_timeout_sec=coqc_timeout_sec,
+        smt_timeout_sec=smt_timeout_sec,
+        allow_z3_fallback=False,
+    )
+    tier1_steps = [s for s in decision.steps if s.tier == 1]
+
+    if decision.tier1_skipped_reason or not tier1_steps:
+        reason = decision.tier1_skipped_reason or "no_tier1_steps"
+        skipped_t1: dict[str, Any] = {
+            "ok": False,
+            "stage": "selector_skipped",
+            "theorem_name": "vc_" + re.sub(r"[^A-Za-z0-9_]", "_", vc_name),
+            "uses_reals_or_floats": False,
+            "strategy_attempts": [],
+            "tier1_skipped_reason": reason,
+            "error": f"tier1_skipped:{reason}",
+        }
+        return skipped_t1, decision
+
+    attempts: list[str] = []
+    last_t1: dict[str, Any] | None = None
+    for step in tier1_steps:
+        attempts.append(step.strategy)
+        t1 = _invoke_tier1_rocq(
+            t1_runner,
+            smt2_text,
+            vc_name,
+            vc_work_dir,
+            int_mem_vo,
+            float_math_vo,
+            step.timeout_sec,
+            strategy=step.strategy,
+        )
+        t1["strategy"] = step.strategy
+        t1["strategy_attempts"] = list(attempts)
+        last_t1 = t1
+        if t1.get("ok"):
+            t1.setdefault("proof_origin", "auto_rocq")
+            t1["winning_strategy"] = step.strategy
+            return t1, decision
+        if t1.get("stage") == "translation":
+            break
+
+    assert last_t1 is not None
+    return last_t1, decision
+
+
 def _certify_single_vc_tier1_rocq(
     smt2_text: str,
     vc_name: str,
@@ -374,15 +621,18 @@ def _certify_single_vc_tier1_rocq(
     int_mem_vo: Path,
     float_math_vo: Path,
     coqc_timeout_sec: int,
+    *,
+    strategy: str = "default",
 ) -> dict[str, Any]:
     """Run Tier 1 Direct Rocq 9.2 VC Replay with hygiene + Print Assumptions audit."""
-    tr = translate_smt2_vc_to_rocq(smt2_text, vc_name)
+    tr = translate_smt2_vc_to_rocq(smt2_text, vc_name, strategy=strategy)
     user_defs_inlined = list(tr.user_definitions_inlined)
     user_rec_defs = list(tr.user_recursive_defs_assumed)
     if not tr.ok:
         return {
             "ok": False,
             "stage": "translation",
+            "strategy": strategy,
             "theorem_name": tr.theorem_name,
             "uses_reals_or_floats": tr.uses_reals_or_floats,
             "user_definitions_inlined": user_defs_inlined,
@@ -395,6 +645,7 @@ def _certify_single_vc_tier1_rocq(
         return {
             "ok": False,
             "stage": "hygiene",
+            "strategy": strategy,
             "theorem_name": tr.theorem_name,
             "uses_reals_or_floats": tr.uses_reals_or_floats,
             "hygiene_violations": hygiene_violations,
@@ -402,7 +653,7 @@ def _certify_single_vc_tier1_rocq(
         }
 
     v_path = vc_work_dir / f"{tr.theorem_name}.v"
-    v_path.write_text(tr.rocq_source, encoding="utf-8")
+    v_path.write_text(tr.rocq_source, encoding="utf-8", newline="\n")
 
     cmd = [
         "coqc",
@@ -420,6 +671,7 @@ def _certify_single_vc_tier1_rocq(
         return {
             "ok": False,
             "stage": "coqc",
+            "strategy": strategy,
             "theorem_name": tr.theorem_name,
             "uses_reals_or_floats": tr.uses_reals_or_floats,
             "compile_seconds": elapsed,
@@ -430,6 +682,9 @@ def _certify_single_vc_tier1_rocq(
     return {
         "ok": bool(assump["ok"]),
         "stage": "verified" if assump["ok"] else "assumptions",
+        "strategy": strategy,
+        "proof_origin": "auto_rocq" if assump["ok"] else "",
+        "winning_strategy": strategy if assump["ok"] else "",
         "theorem_name": tr.theorem_name,
         "rocq_sha256": sha256_bytes(tr.rocq_source.encode("utf-8")),
         "target_invariance_checked": True,
@@ -931,6 +1186,8 @@ def _run_negative_cases(
 
 def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
     """Execute the complete offline proof-checked WP VC certification pipeline."""
+    if config.strategy_policy not in VALID_POLICIES:
+        raise ValueError(f"Invalid strategy_policy {config.strategy_policy!r}; expected one of {VALID_POLICIES}")
     run_t0 = time.monotonic()
 
     # Stage 1: Fail-closed Pre-flight `.mlw` Gate
@@ -938,20 +1195,31 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
     if not preflight.ok:
         report: dict[str, Any] = {
             "status": "rejected_preflight",
+            "strategy_policy": config.strategy_policy,
+            "selector_overhead_ms_total": 0.0,
+            "tier1_skipped_unsupported": 0,
+            "winning_strategy_counts": {},
+            "vcs_tier1_rocq_manual": 0,
+            "manual_rocq_proofs": [],
             "preflight_mlw_gate": preflight.to_dict(),
             "summary": {
                 "benchmarks_total": 0,
                 "benchmarks_certified": 0,
                 "vcs_emitted_total": 0,
                 "vcs_rocq_replayed": 0,
+                "vcs_tier1_rocq_manual": 0,
                 "vcs_smt_proof_checked": 0,
                 "vcs_uncertified": 0,
+                "strategy_policy": config.strategy_policy,
+                "selector_overhead_ms_total": 0.0,
+                "tier1_skipped_unsupported": 0,
+                "winning_strategy_counts": {},
             },
             "benchmarks": [],
             "negative_cases": [],
         }
         config.report_path.parent.mkdir(parents=True, exist_ok=True)
-        config.report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        config.report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
         return report
 
     tool_versions = _collect_tool_versions()
@@ -974,6 +1242,7 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
 
         # Stage 2: Precompile Wave 1 Rocq `.vo` libraries once
         int_mem_vo, float_math_vo, lib_compile_sec = _precompile_wave1_rocq_libs(config.rocq_root, work_dir)
+        proof_index = load_external_rocq_proof_index(config.rocq_proofs_dir)
 
         # Stage 3: Certify all positive benchmarks
         pos_files = sorted(config.bench_positive_dir.glob("*.c"), key=lambda p: p.name)
@@ -981,12 +1250,17 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
 
         total_vcs_emitted = 0
         total_rocq_replayed = 0
+        total_rocq_manual = 0
         total_rocq_closed = 0
         total_rocq_reals = 0
         total_smt_proof_checked = 0
         total_uncertified = 0
         total_wp_goals = 0
         total_wp_qed_trivial = 0
+        selector_overhead_ms_total = 0.0
+        tier1_skipped_unsupported = 0
+        winning_strategy_counts: Counter[str] = Counter()
+        manual_rocq_proofs: list[dict[str, Any]] = []
 
         # Tier 2 cross-check aggregate metrics
         t2_cvc5_checked = 0
@@ -1050,6 +1324,7 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
 
             vc_reports: list[dict[str, Any]] = []
             b_rocq = 0
+            b_rocq_manual = 0
             b_smt = 0
             b_uncert = 0
 
@@ -1063,15 +1338,39 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                 # Corresponding Alt-Ergo file if emitted
                 ae_path = _find_alt_ergo_sibling(smt_path)
 
-                # Tier 1: Direct Rocq 9.2 VC Replay
-                t1 = _certify_single_vc_tier1_rocq(
+                # Tier 1a: Zero-trust external manual Rocq proof replay (if indexed)
+                manual_t1, manual_audit, manual_warnings = _try_external_rocq_proofs(
                     smt_text,
                     vc_name,
-                    vc_work,
+                    smt_sha,
+                    proof_index,
                     int_mem_vo,
                     float_math_vo,
-                    config.coqc_timeout_sec,
+                    coqc_timeout_sec=config.coqc_timeout_sec,
                 )
+                for w in manual_warnings:
+                    print(f"  [warn] {w}", file=sys.stderr)
+
+                if manual_t1 is not None and manual_audit is not None:
+                    t1 = manual_t1
+                    b_rocq_manual += 1
+                    total_rocq_manual += 1
+                    manual_rocq_proofs.append(manual_audit)
+                else:
+                    # Tier 1b: Direct Rocq 9.2 VC Replay via strategy selector
+                    t1, decision = _run_tier1_with_selector(
+                        smt_text,
+                        vc_name,
+                        vc_work,
+                        int_mem_vo,
+                        float_math_vo,
+                        strategy_policy=config.strategy_policy,
+                        coqc_timeout_sec=config.coqc_timeout_sec,
+                        smt_timeout_sec=config.smt_timeout_sec,
+                    )
+                    selector_overhead_ms_total += decision.selector_overhead_ms
+                    if decision.tier1_skipped_reason:
+                        tier1_skipped_unsupported += 1
 
                 # Tier 2: Proof-Producing SMT Certificate Checking
                 run_t2 = (not t1["ok"]) or config.cross_check_tier2_on_all
@@ -1134,10 +1433,13 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                     _, z_raw, _, _ = _run_cmd(["z3", str(z3_p)], timeout_sec=config.smt_timeout_sec)
                     sample_valid_z3_proof = (z_raw, clean_smt)
 
+                winning_strategy = ""
                 if t1["ok"]:
                     tier = "rocq_replayed"
                     b_rocq += 1
                     total_rocq_replayed += 1
+                    winning_strategy = str(t1.get("winning_strategy") or t1.get("strategy") or "default")
+                    winning_strategy_counts[winning_strategy] += 1
                     if t1.get("assumption_class") == "closed":
                         total_rocq_closed += 1
                     else:
@@ -1146,6 +1448,8 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                     tier = "smt_proof_checked"
                     b_smt += 1
                     total_smt_proof_checked += 1
+                    winning_strategy = "z3_proof" if t2.get("z3_fallback_only") else "cvc5_cpc_ethos"
+                    winning_strategy_counts[winning_strategy] += 1
                 else:
                     tier = "uncertified"
                     b_uncert += 1
@@ -1157,14 +1461,21 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                         "vc_name": vc_name,
                         "smt2_sha256": smt_sha,
                         "certification_tier": tier,
+                        "proof_origin": t1.get("proof_origin", "") if t1["ok"] else "",
+                        "winning_strategy": winning_strategy,
                         "tier1_rocq": t1,
                         "tier2_smt_cert": t2,
+                        "manual_proof_warnings": manual_warnings,
                     }
                 )
 
             total_wp_goals += wp_sum["total"]
             total_wp_qed_trivial += wp_sum["qed"] + wp_sum["terminating"] + wp_sum["unreachable"]
-            b_certified = wp_all_proved and b_uncert == 0 and len(smt_files) > 0
+            b_certified = (
+                (wp_all_proved or (config.rocq_proofs_dir is not None and b_rocq_manual > 0))
+                and b_uncert == 0
+                and len(smt_files) > 0
+            )
             print(
                 f"  [bench] {bname:28s} vcs={len(smt_files):2d} rocq={b_rocq:2d} smt={b_smt:2d} uncert={b_uncert:2d}",
                 flush=True,
@@ -1221,6 +1532,12 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
             "schema_version": "1.0.0",
             "status": "passed" if overall_ok else "failed",
             "execution_mode": "offline_docker_framac_certc",
+            "strategy_policy": config.strategy_policy,
+            "selector_overhead_ms_total": round(selector_overhead_ms_total, 4),
+            "tier1_skipped_unsupported": tier1_skipped_unsupported,
+            "winning_strategy_counts": dict(sorted(winning_strategy_counts.items())),
+            "vcs_tier1_rocq_manual": total_rocq_manual,
+            "manual_rocq_proofs": manual_rocq_proofs,
             "total_elapsed_seconds": round(time.monotonic() - run_t0, 3),
             "wave1_rocq_lib_compile_seconds": lib_compile_sec,
             "tool_versions": tool_versions,
@@ -1246,12 +1563,17 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                 "wp_trivial_qed_cfg_goals": total_wp_qed_trivial,
                 "vcs_emitted_total": total_vcs_emitted,
                 "vcs_rocq_replayed": total_rocq_replayed,
+                "vcs_tier1_rocq_manual": total_rocq_manual,
                 "vcs_rocq_closed_under_global_context": total_rocq_closed,
                 "vcs_rocq_stdlib_reals_only": total_rocq_reals,
                 "vcs_smt_proof_checked": total_smt_proof_checked,
                 "vcs_uncertified": total_uncertified,
                 "tier1_rocq_replay_percent": rocq_rate,
                 "total_vc_certification_percent": cert_rate,
+                "strategy_policy": config.strategy_policy,
+                "selector_overhead_ms_total": round(selector_overhead_ms_total, 4),
+                "tier1_skipped_unsupported": tier1_skipped_unsupported,
+                "winning_strategy_counts": dict(sorted(winning_strategy_counts.items())),
                 "admitted_count": 0,
                 "unexpected_axioms_count": 0,
                 "negative_cases_total": neg_total,
@@ -1439,6 +1761,12 @@ def _build_wp_out_report(
     assumptions_summary: dict[str, int],
     vcs: list[dict[str, Any]],
     elapsed_seconds: float,
+    strategy_policy: str = "rules",
+    selector_overhead_ms_total: float = 0.0,
+    tier1_skipped_unsupported: int = 0,
+    winning_strategy_counts: dict[str, int] | None = None,
+    vcs_tier1_rocq_manual: int = 0,
+    manual_rocq_proofs: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     return {
         "status": status,
@@ -1448,10 +1776,16 @@ def _build_wp_out_report(
         "wp_report_json": str(wp_report_json) if wp_report_json is not None else None,
         "vcs_total": vcs_total,
         "vcs_tier1_rocq": vcs_tier1_rocq,
+        "vcs_tier1_rocq_manual": vcs_tier1_rocq_manual,
         "vcs_tier2_smt": vcs_tier2_smt,
         "vcs_uncertified": vcs_uncertified,
         "missing_vc_goals": missing_vc_goals,
         "assumptions_summary": assumptions_summary,
+        "strategy_policy": strategy_policy,
+        "selector_overhead_ms_total": round(selector_overhead_ms_total, 4),
+        "tier1_skipped_unsupported": tier1_skipped_unsupported,
+        "winning_strategy_counts": dict(sorted((winning_strategy_counts or {}).items())),
+        "manual_rocq_proofs": list(manual_rocq_proofs or []),
         "vcs": vcs,
         "elapsed_seconds": elapsed_seconds,
     }
@@ -1470,6 +1804,8 @@ def certify_wp_out_dir(
     tier2_fallback_only: bool = False,
     strict: bool = False,
     work_dir: Path | None = None,
+    rocq_proofs_dir: Path | None = None,
+    strategy_policy: str = "rules",
 ) -> tuple[dict[str, Any], int]:
     """Certify all emitted ``*.smt2`` VCs inside an existing Frama-C ``-wp-out`` directory.
 
@@ -1482,6 +1818,8 @@ def certify_wp_out_dir(
     - Returns ``(report_dict, exit_code)`` where ``exit_code`` is 2 on preflight/input failure,
       1 if ``strict`` and (``vcs_uncertified > 0`` or ``status != "certified"``), else 0.
     """
+    if strategy_policy not in VALID_POLICIES:
+        raise ValueError(f"Invalid strategy_policy {strategy_policy!r}; expected one of {VALID_POLICIES}")
     run_t0 = time.monotonic()
 
     # 1. Preflight gate FIRST (always) before touching any VC.
@@ -1500,6 +1838,7 @@ def certify_wp_out_dir(
             assumptions_summary=_empty_assumptions_summary(),
             vcs=[],
             elapsed_seconds=round(time.monotonic() - run_t0, 3),
+            strategy_policy=strategy_policy,
         )
         if out_json is not None:
             _write_json_lf(out_json, report)
@@ -1521,6 +1860,7 @@ def certify_wp_out_dir(
             assumptions_summary=_empty_assumptions_summary(),
             vcs=[],
             elapsed_seconds=round(time.monotonic() - run_t0, 3),
+            strategy_policy=strategy_policy,
         )
         if out_json is not None:
             _write_json_lf(out_json, report)
@@ -1545,6 +1885,7 @@ def certify_wp_out_dir(
                 assumptions_summary=_empty_assumptions_summary(),
                 vcs=[],
                 elapsed_seconds=round(time.monotonic() - run_t0, 3),
+                strategy_policy=strategy_policy,
             )
             if out_json is not None:
                 _write_json_lf(out_json, report)
@@ -1562,11 +1903,17 @@ def certify_wp_out_dir(
 
     vcs_entries: list[dict[str, Any]] = []
     vcs_tier1_rocq = 0
+    vcs_tier1_rocq_manual = 0
     vcs_tier2_smt = 0
     vcs_uncertified = 0
     assumptions_summary = _empty_assumptions_summary()
+    selector_overhead_ms_total = 0.0
+    tier1_skipped_unsupported = 0
+    winning_strategy_counts: Counter[str] = Counter()
+    manual_rocq_proofs: list[dict[str, Any]] = []
+    proof_index = load_external_rocq_proof_index(rocq_proofs_dir)
 
-    # 5. Certify discovered VCs (Tier 1 Rocq + Tier 2 SMT).
+    # 5. Certify discovered VCs (Manual Rocq replay + Tier 1 Rocq + Tier 2 SMT).
     if discovered_vcs:
         tmp_ctx = tempfile.TemporaryDirectory(prefix="wp_certify_out_") if work_dir is None else None
         active_work_dir = work_dir if work_dir is not None else Path(tmp_ctx.name)  # type: ignore[union-attr]
@@ -1583,14 +1930,36 @@ def certify_wp_out_dir(
                 rel_smt = smt_path.relative_to(wp_out_dir).as_posix()
                 ae_path = _find_alt_ergo_sibling(smt_path)
 
-                t1 = _certify_single_vc_tier1_rocq(
+                manual_t1, manual_audit, manual_warnings = _try_external_rocq_proofs(
                     smt_text,
                     vc_name,
-                    vc_work,
+                    smt_sha,
+                    proof_index,
                     int_mem_vo,
                     float_math_vo,
-                    coqc_timeout_sec,
+                    coqc_timeout_sec=coqc_timeout_sec,
                 )
+                for w in manual_warnings:
+                    print(f"Warning: {w}", file=sys.stderr)
+
+                if manual_t1 is not None and manual_audit is not None:
+                    t1 = manual_t1
+                    vcs_tier1_rocq_manual += 1
+                    manual_rocq_proofs.append(manual_audit)
+                else:
+                    t1, decision = _run_tier1_with_selector(
+                        smt_text,
+                        vc_name,
+                        vc_work,
+                        int_mem_vo,
+                        float_math_vo,
+                        strategy_policy=strategy_policy,
+                        coqc_timeout_sec=coqc_timeout_sec,
+                        smt_timeout_sec=smt_timeout_sec,
+                    )
+                    selector_overhead_ms_total += decision.selector_overhead_ms
+                    if decision.tier1_skipped_reason:
+                        tier1_skipped_unsupported += 1
 
                 if t1.get("ok"):
                     aclass = t1.get("assumption_class")
@@ -1614,13 +1983,18 @@ def certify_wp_out_dir(
                         smt_timeout_sec,
                     )
 
+                winning_strategy = ""
                 if t1.get("ok"):
                     cert_label = "tier1_rocq"
                     vcs_tier1_rocq += 1
+                    winning_strategy = str(t1.get("winning_strategy") or t1.get("strategy") or "default")
+                    winning_strategy_counts[winning_strategy] += 1
                     vc_error = ""
                 elif t2 is not None and t2.get("ok"):
                     cert_label = "tier2_smt"
                     vcs_tier2_smt += 1
+                    winning_strategy = "z3_proof" if t2.get("z3_fallback_only") else "cvc5_cpc_ethos"
+                    winning_strategy_counts[winning_strategy] += 1
                     vc_error = ""
                 else:
                     cert_label = "uncertified"
@@ -1634,8 +2008,11 @@ def certify_wp_out_dir(
                         "smt2_file": rel_smt,
                         "smt2_sha256": smt_sha,
                         "certification": cert_label,
+                        "proof_origin": t1.get("proof_origin", "") if t1.get("ok") else "",
+                        "winning_strategy": winning_strategy,
                         "tier1_rocq": t1,
                         "tier2_smt": t2,
+                        "manual_proof_warnings": manual_warnings,
                         "error": vc_error,
                     }
                 )
@@ -1652,8 +2029,11 @@ def certify_wp_out_dir(
                 "smt2_file": None,
                 "smt2_sha256": None,
                 "certification": "uncertified",
+                "proof_origin": "",
+                "winning_strategy": "",
                 "tier1_rocq": None,
                 "tier2_smt": None,
+                "manual_proof_warnings": [],
                 "error": "missing_smt2_vc",
             }
         )
@@ -1679,6 +2059,12 @@ def certify_wp_out_dir(
         assumptions_summary=assumptions_summary,
         vcs=vcs_entries,
         elapsed_seconds=round(time.monotonic() - run_t0, 3),
+        strategy_policy=strategy_policy,
+        selector_overhead_ms_total=selector_overhead_ms_total,
+        tier1_skipped_unsupported=tier1_skipped_unsupported,
+        winning_strategy_counts=dict(winning_strategy_counts),
+        vcs_tier1_rocq_manual=vcs_tier1_rocq_manual,
+        manual_rocq_proofs=manual_rocq_proofs,
     )
 
     if out_json is not None:

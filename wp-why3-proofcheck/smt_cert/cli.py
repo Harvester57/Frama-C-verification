@@ -5,12 +5,23 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
+from typing import Any
 
 from .external_stress import ExternalStressConfig, run_external_stress
 from .smt_proof_checker import check_cvc5_alf_proof, check_z3_proof
-from .vc_to_rocq import translate_smt2_file_to_rocq
-from .wp_certify import CertificationConfig, certify_wp_out_dir, run_full_certification, run_preflight_mlw_gate
+from .strategy_selector import VALID_POLICIES
+from .vc_to_rocq import export_rocq_skeleton, translate_smt2_file_to_rocq, verify_external_rocq_proof
+from .wp_certify import (
+    CertificationConfig,
+    _canonical_vc_name,
+    _resolve_wave1_rocq_libs,
+    _write_json_lf,
+    certify_wp_out_dir,
+    run_full_certification,
+    run_preflight_mlw_gate,
+)
 
 
 def _cmd_certify(args: argparse.Namespace) -> int:
@@ -27,6 +38,8 @@ def _cmd_certify(args: argparse.Namespace) -> int:
         coqc_timeout_sec=args.coqc_timeout,
         smt_timeout_sec=args.smt_timeout,
         cross_check_tier2_on_all=not args.tier2_fallback_only,
+        rocq_proofs_dir=Path(args.rocq_proofs_dir).resolve() if args.rocq_proofs_dir else None,
+        strategy_policy=args.strategy_policy,
     )
     report = run_full_certification(cfg)
     s = report.get("summary", {})
@@ -73,6 +86,127 @@ def _cmd_check_smt_cert(args: argparse.Namespace) -> int:
     return 0 if res.ok else 1
 
 
+def _cmd_export_rocq_skeleton(args: argparse.Namespace) -> int:
+    smt2_path = Path(args.smt2).resolve()
+    out_v = Path(args.out_v).resolve()
+    out_json = Path(args.out_json).resolve()
+    vc_name = args.vc_name if args.vc_name else _canonical_vc_name(smt2_path)
+    if not smt2_path.is_file():
+        payload: dict[str, Any] = {
+            "ok": False,
+            "vc_name": vc_name,
+            "theorem_name": "",
+            "smt2_sha256": "",
+            "skeleton_v": "",
+            "metadata": {},
+            "error": f"smt2_file_not_found:{smt2_path}",
+        }
+        _write_json_lf(out_json, payload)
+        print(f"Error: SMT2 file not found: {smt2_path}", file=sys.stderr)
+        return 1
+
+    smt2_text = smt2_path.read_text(encoding="utf-8")
+    res = export_rocq_skeleton(smt2_text, vc_name)
+    if res.ok:
+        out_v.parent.mkdir(parents=True, exist_ok=True)
+        out_v.write_text(res.skeleton_v, encoding="utf-8", newline="\n")
+    _write_json_lf(out_json, res.to_dict())
+    if not res.ok:
+        print(f"Skeleton export failed: {res.error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _cmd_verify_rocq_proof(args: argparse.Namespace) -> int:
+    smt2_path = Path(args.smt2).resolve()
+    proof_json_path = Path(args.proof_json).resolve()
+    rocq_root = Path(args.rocq_root).resolve()
+    out_json = Path(args.out_json).resolve()
+
+    def _fail_payload(stage: str, msg: str, *, vc_name: str = "") -> int:
+        payload: dict[str, Any] = {
+            "ok": False,
+            "vc_name": vc_name,
+            "theorem_name": "",
+            "smt2_sha256": "",
+            "rocq_sha256": "",
+            "assumption_class": "invalid",
+            "assumptions": [],
+            "unexpected_axioms": [],
+            "elapsed_ms": 0.0,
+            "coqc_error": msg,
+            "stage_failed": stage,
+            "hygiene_violations": [],
+        }
+        _write_json_lf(out_json, payload)
+        print(f"Error: {msg}", file=sys.stderr)
+        return 1
+
+    if not smt2_path.is_file():
+        return _fail_payload("smt2_missing", f"SMT2 file not found: {smt2_path}")
+    if not proof_json_path.is_file():
+        return _fail_payload("proof_json_missing", f"Proof JSON file not found: {proof_json_path}")
+
+    try:
+        proof_data = json.loads(proof_json_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+        return _fail_payload("invalid_proof_json", f"Invalid proof JSON ({proof_json_path}): {exc}")
+
+    if not isinstance(proof_data, dict):
+        return _fail_payload("invalid_proof_json", "Proof JSON must be a JSON object")
+
+    proof_sha = proof_data.get("smt2_sha256")
+    helper_block = proof_data.get("helper_block")
+    proof_body = proof_data.get("proof_body")
+    if not isinstance(proof_sha, str) or not proof_sha.strip():
+        return _fail_payload("invalid_proof_json", "Proof JSON missing required string field 'smt2_sha256'")
+    if not isinstance(helper_block, str):
+        return _fail_payload("invalid_proof_json", "Proof JSON missing required string field 'helper_block'")
+    if not isinstance(proof_body, str):
+        return _fail_payload("invalid_proof_json", "Proof JSON missing required string field 'proof_body'")
+
+    vc_name_raw = proof_data.get("vc_name")
+    vc_name = (
+        vc_name_raw.strip() if isinstance(vc_name_raw, str) and vc_name_raw.strip() else _canonical_vc_name(smt2_path)
+    )
+    thm_raw = proof_data.get("theorem_name")
+    proof_thm = thm_raw.strip() if isinstance(thm_raw, str) and thm_raw.strip() else None
+
+    smt2_text = smt2_path.read_text(encoding="utf-8")
+
+    explicit_int_vo = Path(args.int_mem_vo).resolve() if args.int_mem_vo else None
+    explicit_float_vo = Path(args.float_math_vo).resolve() if args.float_math_vo else None
+
+    tmp_ctx = tempfile.TemporaryDirectory(prefix="wp_verify_rocq_")
+    try:
+        if explicit_int_vo is not None and explicit_float_vo is not None:
+            int_mem_vo, float_math_vo = explicit_int_vo, explicit_float_vo
+        else:
+            try:
+                resolved_int, resolved_float, _ = _resolve_wave1_rocq_libs(rocq_root, Path(tmp_ctx.name))
+            except Exception as exc:
+                return _fail_payload("rocq_libs", f"Failed to resolve/compile Wave 1 Rocq libs: {exc}", vc_name=vc_name)
+            int_mem_vo = explicit_int_vo if explicit_int_vo is not None else resolved_int
+            float_math_vo = explicit_float_vo if explicit_float_vo is not None else resolved_float
+
+        res = verify_external_rocq_proof(
+            smt2_text,
+            vc_name,
+            helper_block,
+            proof_body,
+            int_mem_vo,
+            float_math_vo,
+            timeout_sec=args.coqc_timeout,
+            expected_smt2_sha256=proof_sha.strip(),
+            expected_theorem_name=proof_thm,
+        )
+    finally:
+        tmp_ctx.cleanup()
+
+    _write_json_lf(out_json, res.to_dict())
+    return 0 if res.ok else 1
+
+
 def _cmd_certify_wp_out(args: argparse.Namespace) -> int:
     wp_out_dir = Path(args.wp_out).resolve()
     mlw_dir = Path(args.mlw_dir).resolve()
@@ -80,6 +214,7 @@ def _cmd_certify_wp_out(args: argparse.Namespace) -> int:
     manifest_path = Path(args.manifest).resolve()
     out_json = Path(args.out_json).resolve()
     wp_report_json = Path(args.wp_report_json).resolve() if args.wp_report_json else None
+    rocq_proofs_dir = Path(args.rocq_proofs_dir).resolve() if args.rocq_proofs_dir else None
 
     report, exit_code = certify_wp_out_dir(
         wp_out_dir=wp_out_dir,
@@ -92,6 +227,8 @@ def _cmd_certify_wp_out(args: argparse.Namespace) -> int:
         smt_timeout_sec=args.smt_timeout,
         tier2_fallback_only=args.tier2_fallback_only,
         strict=args.strict,
+        rocq_proofs_dir=rocq_proofs_dir,
+        strategy_policy=args.strategy_policy,
     )
     print(
         f"[wp-certify-out] status={report['status']} "
@@ -122,6 +259,8 @@ def _cmd_stress_external(args: argparse.Namespace) -> int:
         coqc_timeout_sec=args.coqc_timeout,
         smt_timeout_sec=args.smt_timeout,
         tier2_fallback_only=not args.cross_check_tier2,
+        rocq_proofs_dir=Path(args.rocq_proofs_dir).resolve() if args.rocq_proofs_dir else None,
+        strategy_policy=args.strategy_policy,
     )
     report = run_external_stress(cfg)
     s = report.get("summary", {})
@@ -152,6 +291,8 @@ def main(argv: list[str] | None = None) -> int:
     p_cert.add_argument("--coqc-timeout", type=int, default=10)
     p_cert.add_argument("--smt-timeout", type=int, default=10)
     p_cert.add_argument("--tier2-fallback-only", action="store_true")
+    p_cert.add_argument("--rocq-proofs-dir", default=None, help="Optional directory of external manual Rocq proof JSONs.")
+    p_cert.add_argument("--strategy-policy", choices=list(VALID_POLICIES), default="rules")
     p_cert.set_defaults(func=_cmd_certify)
 
     p_pre = sub.add_parser("preflight", help="Run fail-closed Wave 1 mlw_sync pre-flight gate.")
@@ -189,7 +330,32 @@ def main(argv: list[str] | None = None) -> int:
     p_out.add_argument("--smt-timeout", type=int, default=10)
     p_out.add_argument("--tier2-fallback-only", action="store_true")
     p_out.add_argument("--strict", action="store_true")
+    p_out.add_argument("--rocq-proofs-dir", default=None, help="Optional directory of external manual Rocq proof JSONs.")
+    p_out.add_argument("--strategy-policy", choices=list(VALID_POLICIES), default="rules")
     p_out.set_defaults(func=_cmd_certify_wp_out)
+
+    p_skel = sub.add_parser(
+        "export-rocq-skeleton",
+        help="Export a read-only Rocq 9.2 skeleton and cryptographic metadata JSON for one WP SMT2 VC.",
+    )
+    p_skel.add_argument("--smt2", required=True, help="Input WP SMT2 VC file.")
+    p_skel.add_argument("--out-v", required=True, help="Output read-only Rocq skeleton .v path.")
+    p_skel.add_argument("--out-json", required=True, help="Output skeleton metadata JSON path.")
+    p_skel.add_argument("--vc-name", default=None, help="Optional explicit VC name.")
+    p_skel.set_defaults(func=_cmd_export_rocq_skeleton)
+
+    p_ver = sub.add_parser(
+        "verify-rocq-proof",
+        help="Zero-trust verify an externally supplied Rocq 9.2 proof JSON against one WP SMT2 VC.",
+    )
+    p_ver.add_argument("--smt2", required=True, help="Input WP SMT2 VC file.")
+    p_ver.add_argument("--proof-json", required=True, help="Input external Rocq proof JSON file.")
+    p_ver.add_argument("--rocq-root", required=True, help="Path to wp-why3-proofcheck rocq directory.")
+    p_ver.add_argument("--out-json", required=True, help="Output verification verdict JSON path.")
+    p_ver.add_argument("--coqc-timeout", type=int, default=30)
+    p_ver.add_argument("--int-mem-vo", default=None, help="Optional precompiled WpWhy3IntMem .vo directory.")
+    p_ver.add_argument("--float-math-vo", default=None, help="Optional precompiled WpWhy3FloatMath .vo directory.")
+    p_ver.set_defaults(func=_cmd_verify_rocq_proof)
 
     p_ext = sub.add_parser(
         "stress-external",
@@ -208,6 +374,8 @@ def main(argv: list[str] | None = None) -> int:
     p_ext.add_argument("--coqc-timeout", type=int, default=10)
     p_ext.add_argument("--smt-timeout", type=int, default=10)
     p_ext.add_argument("--cross-check-tier2", action="store_true")
+    p_ext.add_argument("--rocq-proofs-dir", default=None, help="Optional directory of external manual Rocq proof JSONs.")
+    p_ext.add_argument("--strategy-policy", choices=list(VALID_POLICIES), default="rules")
     p_ext.set_defaults(func=_cmd_stress_external)
 
     ns = parser.parse_args(argv)

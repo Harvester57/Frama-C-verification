@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0.0",
+  "model_type": "decision_tree_v1",
+  "max_depth": 4,
+  "min_samples_leaf": 5,
+  "min_confidence": 0.55,
+  "min_skip_tier1_confidence": 0.98,
+  "training_samples": 378,
+  "training_groups": 28,
+  "tree": {
+    "type": "split",
+    "feature": "has_static_tier1_blocker",
+    "threshold": 0.5,
+    "left": {
+      "type": "split",
+      "feature": "has_mem_shift",
+      "threshold": 0.5,
+      "left": {
+        "type": "split",
+        "feature": "sexpr_node_count",
+        "threshold": 126.0,
+        "left": {
+          "type": "split",
+          "feature": "sexpr_node_count",
+          "threshold": 55.0,
+          "left": {
+            "type": "leaf",
+            "label": "rocq_flocq",
+            "confidence": 0.48,
+            "samples": 25,
+            "class_counts": {
+              "cvc5_cpc_ethos": 1,
+              "default": 1,
+              "rocq_cbits": 2,
+              "rocq_cdiv_nia": 1,
+              "rocq_flocq": 12,
+              "rocq_lia": 4,
+              "rocq_mem": 4
+            }
+          },
+          "right": {
+            "type": "leaf",
+            "label": "rocq_cdiv_nia",
+            "confidence": 0.36,
+            "samples": 25,
+            "class_counts": {
+              "cvc5_cpc_ethos": 3,
+              "default": 4,
+              "rocq_cbits": 4,
+              "rocq_cdiv_nia": 9,
+              "rocq_flocq": 2,
+              "rocq_mem": 3
+            }
+          }
+        },
+        "right": {
+          "type": "leaf",
+          "label": "cvc5_cpc_ethos",
+          "confidence": 0.875,
+          "samples": 8,
+          "class_counts": {
+            "cvc5_cpc_ethos": 7,
+            "rocq_flocq": 1
+          }
+        }
+      },
+      "right": {
+        "type": "split",
+        "feature": "sexpr_node_count",
+        "threshold": 89.5,
+        "left": {
+          "type": "split",
+          "feature": "sexpr_node_count",
+          "threshold": 75.5,
+          "left": {
+            "type": "leaf",
+            "label": "rocq_mem",
+            "confidence": 0.6,
+            "samples": 5,
+            "class_counts": {
+              "default": 1,
+              "rocq_cdiv_nia": 1,
+              "rocq_mem": 3
+            }
+          },
+          "right": {
+            "type": "leaf",
+            "label": "rocq_mem",
+            "confidence": 1.0,
+            "samples": 6,
+            "class_counts": {
+              "rocq_mem": 6
+            }
+          }
+        },
+        "right": {
+          "type": "split",
+          "feature": "forall_count",
+          "threshold": 4.5,
+          "left": {
+            "type": "leaf",
+            "label": "default",
+            "confidence": 0.477273,
+            "samples": 88,
+            "class_counts": {
+              "cvc5_cpc_ethos": 1,
+              "default": 42,
+              "rocq_cbits": 2,
+              "rocq_cdiv_nia": 4,
+              "rocq_flocq": 9,
+              "rocq_lia": 8,
+              "rocq_mem": 22
+            }
+          },
+          "right": {
+            "type": "leaf",
+            "label": "rocq_mem",
+            "confidence": 0.444444,
+            "samples": 9,
+            "class_counts": {
+              "cvc5_cpc_ethos": 3,
+              "rocq_cbits": 1,
+              "rocq_cdiv_nia": 1,
+              "rocq_mem": 4
+            }
+          }
+        }
+      }
+    },
+    "right": {
+      "type": "leaf",
+      "label": "cvc5_cpc_ethos",
+      "confidence": 1.0,
+      "samples": 121,
+      "class_counts": {
+        "cvc5_cpc_ethos": 121
+      }
+    }
+  }
+}
