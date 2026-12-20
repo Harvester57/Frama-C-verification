@@ -39,7 +39,7 @@ unexpected = sorted(used_reals - allowed_reals)
 assert not unexpected, f"Unexpected axioms in float_math: {unexpected}"
 
 per_mlw_summary = {
-    "cbits.mlw": {"rocq_file": "realizations_int_mem/CbitsRealization.v", "axioms": 125, "lemmas": 36, "goals": 0, "obligations": 161, "assumption_class": "closed"},
+    "cbits.mlw": {"rocq_file": "realizations_int_mem/CbitsRealization.v", "axioms": 125, "lemmas": 38, "goals": 0, "obligations": 163, "assumption_class": "closed"},
     "cdiv.mlw": {"rocq_file": "realizations_int_mem/CdivRealization.v", "axioms": 0, "lemmas": 5, "goals": 0, "obligations": 5, "assumption_class": "closed"},
     "cfloat.mlw": {"rocq_file": "realizations_float_math/CfloatRealization.v", "axioms": 18, "lemmas": 2, "goals": 0, "obligations": 20, "assumption_class": "stdlib_reals"},
     "cint.mlw": {"rocq_file": "realizations_int_mem/CintRealization.v", "axioms": 0, "lemmas": 37, "goals": 0, "obligations": 37, "assumption_class": "closed"},
@@ -103,5 +103,5 @@ unified = {
 }
 
 out_path.write_text(json.dumps(unified, indent=2) + "\n", encoding="utf-8")
-print(f"Wrote unified report to {out_path}: {unified['audited_theorems_total']} theorems audited, {total_obligations}/1102 Why3 obligations (100%).")
+print(f"Wrote unified report to {out_path}: {unified['audited_theorems_total']} theorems audited, {total_obligations}/1104 Why3 obligations (100%).")
 PY

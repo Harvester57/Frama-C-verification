@@ -159,6 +159,19 @@ let () =
   check "cycle upstream A then D" (api_consolidate_upstream db [ z 1 ] (z 4) = CValid);
   check "cycle upstream D first" (api_consolidate_upstream db [] (z 4) = CValidUnderHyp);
   check "cycle verified" (api_consolidate db (z 4) = CValidUnderHyp);
+  (* 50-node cyclic diamond Valid_under_hyp regression *)
+  let db_diam =
+    List.init 50 (fun i ->
+        let id = i + 1 in
+        let hyps = if id < 50 then [ id + 1; min 50 (id + 2) ] else [ 1; 51 ] in
+        pe id KNormal [ em 10 ETrue hyps ])
+    @ [ pe 51 KNormal [] ]
+  in
+  let t0 = Sys.time () in
+  let s_diam = api_consolidate db_diam (z 1) in
+  let dt_ms = (Sys.time () -. t0) *. 1000.0 in
+  check "50-node cyclic diamond ValidUnderHyp" (s_diam = CValidUnderHyp);
+  check "50-node cyclic diamond < 50ms" (dt_ms < 50.0);
   let db2 = [ pe 1 KNormal [ em 10 ETrue [ 2 ] ]; pe 2 KNormal [ em 11 ETrue [] ] ] in
   check "acyclic agree" (api_consolidate db2 (z 1) = CValid && api_consolidate_upstream db2 [] (z 1) = CValid);
   check "admitted" (api_consolidate [ pe 5 KAdmitted [] ] (z 5) = CConsideredValid);

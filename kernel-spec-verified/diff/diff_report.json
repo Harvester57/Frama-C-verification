@@ -7,8 +7,8 @@
  "seed": 42,
  "jobs": 4,
  "extracted_sha256": {
-  "extracted/kernel_spec_core_rocq.ml": "132e324c0f3f29b1ebbf0cbc97258ac8a5fa2bdc8a2f32c283baf0512dcdbbc8",
-  "extracted/kernel_spec_core_rocq.mli": "fea53be93dc4ee1062cc719a2b84095614281404ecc070632fb51fc9fb8d8468",
+  "extracted/kernel_spec_core_rocq.ml": "85429d8ee2663a6b6ce0bc11406a2b45a6632c739151d86230b6f412679cfd18",
+  "extracted/kernel_spec_core_rocq.mli": "5c4f0315ecedc19974985052e57a2dacb419e5be874d2ee2856261b4e416efef",
   "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
  },
  "status": "passed",
@@ -1556,12 +1556,12 @@
     "api_reduce": 8498,
     "api_merge": 3490,
     "api_merge_upstream": 1498,
-    "api_consolidate": 6902,
+    "api_consolidate": 6905,
     "api_consolidate_upstream": 6902,
     "api_dump": 4811,
     "api_classify": 1948,
     "api_classify_upstream": 750,
-    "api_rsev": 606,
+    "api_rsev": 611,
     "api_proxy": 4003,
     "api_proxy_upstream": 2003,
     "api_ghost_check": 9179,
@@ -1588,10 +1588,18 @@
     "api_ext_bits": 9296,
     "api_q12": 7793
    },
-   "checks": 6788,
+   "checks": 6797,
    "failures": [],
    "oracle_records_checked": 1062,
    "model_cases_evaluated": 1355,
+   "scale_regression": {
+    "nodes": 50,
+    "elapsed_ms": 0.748000000000193,
+    "threshold_ms": 50.0,
+    "cyclic_status": "CValidUnderHyp",
+    "acyclic_status": "CValid",
+    "passed": true
+   },
    "sweeps": {
     "consolidation_graphs": 400,
     "consolidation_verified_unsound": 0,
@@ -2496,7 +2504,7 @@
   "seeded_programs": 48,
   "live_probe_consolidation_queries": 842,
   "live_probe_literals": 481,
-  "extracted_checks": 6788,
+  "extracted_checks": 6797,
   "mutants_caught": 10,
   "model_vs_live_mismatches": 0
  },

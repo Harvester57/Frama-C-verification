@@ -75,6 +75,9 @@ CITED_THEOREMS = {
         "consolidation_sound",
         "justified_consolidated_valid",
         "false_reachable_reported",
+        "consolidation_iter_sound",
+        "justified_iter_valid",
+        "false_reachable_iter_reported",
         "classify_sound",
         "dump_valid_exact",
         "merge_dead_requires_invalid_hyp",
@@ -296,11 +299,11 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 82
-    assert total_lems == rep["lemma_count"] == 92
-    assert rep["total_proved_statements"] == 174
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 85
+    assert total_lems == rep["lemma_count"] == 116
+    assert rep["total_proved_statements"] == 201
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 53
+    assert rep["closed_under_global_context_count"] == 56
     assert rep["stdlib_reals_only_count"] == 27
     assert rep["stdlib_reals_and_compcert_count"] == 2
     assert all(t.startswith("KernelSpecCompCertBridge.") for t in rep["stdlib_reals_and_compcert_theorems"])
@@ -399,6 +402,12 @@ def test_diff_report_five_parts_passed() -> None:
     assert e["op_calls"]["api_dump"] >= 100
     assert e["op_calls"]["api_classify"] >= 100
     assert len(e["mutants"]) >= 10 and all(m["caught"] for m in e["mutants"])
+    scale = e["scale_regression"]
+    assert scale["nodes"] == 50
+    assert scale["cyclic_status"] == "CValidUnderHyp"
+    assert scale["acyclic_status"] == "CValid"
+    assert scale["elapsed_ms"] < 50.0
+    assert scale["passed"] is True
 
     live = {x["id"]: x for x in diff["live_defects"]}
     assert set(live) == set(LIVE_DEFECT_ISSUES) | (DESIGN_WITNESSES - {"design_allocates_nothing"})
@@ -408,6 +417,28 @@ def test_diff_report_five_parts_passed() -> None:
         assert live[defect]["github_issue"] == issue
     assert diff["summary"]["github_issues"] == sorted(LIVE_DEFECT_ISSUES.values())
     assert diff["summary"]["model_vs_live_mismatches"] == 0
+
+
+def test_cyclic_diamond_50_regression() -> None:
+    src = _rocq_source("PropertyConsolidation.v")
+    for ident in (
+        "pos_of_Z",
+        "dedup_db",
+        "cstatus_eqb",
+        "env_get",
+        "step_entry",
+        "step_all",
+        "iter_fix",
+        "consolidate_iter",
+    ):
+        assert re.search(rf"\b{ident}\b", src), f"missing {ident} in PropertyConsolidation.v"
+    assert "Definition consolidate (db : pdb) (p : Z) : cstatus := consolidate_iter db p." in src
+    scale = _diff_report()["parts"]["E"]["scale_regression"]
+    assert scale["nodes"] == 50
+    assert scale["cyclic_status"] == "CValidUnderHyp"
+    assert scale["acyclic_status"] == "CValid"
+    assert scale["elapsed_ms"] < 50.0
+    assert scale["passed"] is True
 
 
 def test_live_reproducers_cover_every_defect() -> None:
