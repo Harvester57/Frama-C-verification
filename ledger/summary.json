@@ -3157,14 +3157,14 @@
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "liveness": {
-  "called_not_exported": 92,
+  "called_not_exported": 94,
   "classes": {
-   "A1": 431,
+   "A1": 440,
    "A2": 209,
    "B": 171,
-   "C": 1416,
+   "C": 1432,
    "D": 0,
-   "unmeasured": 166
+   "unmeasured": 141
   },
   "counted_under_another_name": 28,
   "coverage": {
@@ -3196,11 +3196,7 @@
     "loaded_code": "any other frama-c process loading OCaml code from the command line (a probe)",
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
-   "second_run": {
-    "call_counts_differing": 46,
-    "functions_compared": 11878,
-    "taken_on": "2026-12-19"
-   },
+   "second_run": null,
    "suites": {
     "harness": {
      "distinct_command_lines": {
@@ -3242,30 +3238,30 @@
    "totals": {
     "directories": 14,
     "directories_instrumented": 13,
-    "functions": 13066,
+    "functions": 13074,
     "functions_called_in_a_default_analysis": 677,
     "functions_called_in_an_analysis": 914,
     "functions_called_in_an_analysis_only_with_a_test_module": 12,
     "functions_called_in_an_analysis_with_one_input": 61,
     "functions_called_only_by_loaded_code_or_other": 78,
     "functions_called_only_with_a_verified_domain": 225,
-    "functions_never_called": 10886,
+    "functions_never_called": 10894,
     "functions_not_instrumented": 1188,
     "modules": 52,
     "values": 770,
-    "values_in_nested_modules": 1355
+    "values_in_nested_modules": 1361
    },
    "upstream_test_files_naming_extracted_code": []
   },
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "efba91c0696e9383e5159dee657c88c286aafc05",
+    "commit": "5f7c271e7e7d4bd6bfeab709ca34da6284478c74",
     "origin_verified_main": "5515eeb6da11721ce82d90cce880014995dbacde",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "efba91c0696e9383e5159dee657c88c286aafc05",
+    "commit": "5f7c271e7e7d4bd6bfeab709ca34da6284478c74",
     "origin_verified_main": "5515eeb6da11721ce82d90cce880014995dbacde",
     "tracked_changes": 0
    }
@@ -3275,11 +3271,11 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "c27e6731b1f2177acfccf2a4e33e54118f1c97af629b713366a26e424227ef83",
+  "manifest_digest": "58747fcf81f3bf56f629a79dcb40ad211e970c62c169e75bca6ba1fea5a48545",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 431
+    "default": 440
    },
    "A2": {
     "opt_in_callers": 209
@@ -3289,21 +3285,18 @@
    },
    "C": {
     "absent": 81,
-    "not_called": 1335
+    "not_called": 1351
    },
    "unmeasured": {
-    "constant": 141,
-    "not_measured": 25
+    "constant": 141
    }
   },
   "single_input": 54,
   "stages_in_the_fork": 49,
-  "stages_stale": [
-   "kernel-spec-verified"
-  ],
+  "stages_stale": [],
   "taken_on": {
-   "coverage": "2026-12-19",
-   "wiring": "2026-12-19"
+   "coverage": "2026-12-20",
+   "wiring": "2026-12-20"
   },
   "upstream_models_called": 0,
   "wiring": {
@@ -3371,12 +3364,12 @@
  },
  "operations": {
   "liveness_class": {
-   "A1": 431,
+   "A1": 440,
    "A2": 209,
    "B": 171,
-   "C": 1416,
+   "C": 1432,
    "D": 0,
-   "unmeasured": 166
+   "unmeasured": 141
   },
   "roots": 2875,
   "roots_not_in_interface": 0,

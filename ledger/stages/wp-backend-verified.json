@@ -151,7 +151,7 @@
     },
     "api_status": {
      "calls": {
-      "analysis_default": 2300
+      "analysis_default": 2297
      },
      "class": "A1",
      "reason": "default",
