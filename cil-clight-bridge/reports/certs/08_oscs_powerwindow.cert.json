@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-19T13:22:31Z",
+  "timestamp_utc": "2026-12-20T11:23:40Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "powerwindow_harness.c",
     "sha256": "ddd92394976d0da076b7e53e22e0c16a1efdc6dc00c952fe80f31ada0ab89668",
-    "preprocessed_sha256": "8360c706dc9cc59695cc9b5f2158c15075ebc386fa33df7db2810c13263c1b1c",
+    "preprocessed_sha256": "7bae5fc1b51dfb9f35a8b4d10dd58794f24f5dd89f2044bb50d7e159bdda52e7",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "powerwindow_harness.c",
         "sha256": "ddd92394976d0da076b7e53e22e0c16a1efdc6dc00c952fe80f31ada0ab89668",
-        "preprocessed_sha256": "8360c706dc9cc59695cc9b5f2158c15075ebc386fa33df7db2810c13263c1b1c"
+        "preprocessed_sha256": "7bae5fc1b51dfb9f35a8b4d10dd58794f24f5dd89f2044bb50d7e159bdda52e7"
       }
     ]
   },

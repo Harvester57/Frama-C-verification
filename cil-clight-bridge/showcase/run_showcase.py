@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import statistics
 import subprocess
@@ -1633,6 +1634,215 @@ def run_tier_b_positive_check(
     }
 
 
+def run_embedded_nul_strlit_positive_check(
+    *,
+    showcase_dir: pathlib.Path,
+    fc_certc_py: pathlib.Path,
+    tools_dir: pathlib.Path,
+    rocq_report: pathlib.Path,
+    tmp: pathlib.Path,
+) -> tuple[bool, dict[str, Any]]:
+    src = showcase_dir / "adversarial" / "positive_embedded_nul_strlit.c"
+    case_dir = tmp / "positive_embedded_nul_strlit"
+    case_dir.mkdir(parents=True, exist_ok=True)
+    out_bin = case_dir / "embedded_nul_strlit.bin"
+    cert_json = case_dir / "embedded_nul_strlit.cert.json"
+
+    cmd = [
+        sys.executable,
+        str(fc_certc_py),
+        "--target",
+        "x86_64-linux",
+        "--cert-eva",
+        "--tools-dir",
+        str(tools_dir),
+        "--rocq-report",
+        str(rocq_report),
+        "-o",
+        str(out_bin),
+        "--cert",
+        str(cert_json),
+        str(src),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+    cert_data = json.loads(cert_json.read_text(encoding="utf-8")) if cert_json.is_file() else {}
+    certified = res.returncode == 0 and out_bin.is_file() and cert_data.get("status") == "certified"
+    bridge_status = str(cert_data.get("bridge_validation", {}).get("status", "error"))
+    run_rc = -1
+    if certified:
+        exec_res = subprocess.run([str(out_bin)], capture_output=True, text=True, timeout=30, check=False)
+        run_rc = exec_res.returncode
+
+    # Also directly verify parse_clight.ml braced /* skip N */ forms for both
+    # hoisted narrow __stringlit_* and non-hoisted byte array globals, and
+    # confirm tampered payloads are still rejected fail-closed with GlobalInitMismatch.
+    exporter_cmxs = tools_dir / "export_cil_sexp.cmxs"
+    validator_exe = tools_dir / "cil_clight_validator.exe"
+    framac_bin = shutil.which("frama-c-verified") or "frama-c-verified"
+    ccomp_bin = shutil.which("ccomp") or "ccomp"
+    cil_json = case_dir / "embedded_nul.cil.json"
+    fc_env = os.environ.copy()
+    fc_env["FC_CERTC_EXPORT_JSON"] = str(cil_json)
+    fc_res = subprocess.run(
+        [framac_bin, "-machdep", "gcc_x86_64", "-load-module", str(exporter_cmxs), str(src)],
+        cwd=str(case_dir),
+        env=fc_env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    cc_res = subprocess.run(
+        [ccomp_bin, "-dclight", "-c", str(src), "-o", str(case_dir / "embedded_nul.o")],
+        cwd=str(case_dir),
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    light_c_path = case_dir / f"{src.stem}.light.c"
+    braced_skip_ok = False
+    tampered_strlit_rejected = False
+    tampered_ranges2_rejected = False
+    if fc_res.returncode == 0 and cc_res.returncode == 0 and cil_json.is_file() and light_c_path.is_file():
+        raw_light = light_c_path.read_text(encoding="utf-8")
+        strlit_pat = re.compile(r"signed char const __stringlit_1\[7\] = [^;]+;")
+        ranges2_pat = re.compile(r"signed char const ranges2\[16\] = \{[^}]+\};")
+        if strlit_pat.search(raw_light) and ranges2_pat.search(raw_light):
+            braced_valid = strlit_pat.sub(
+                "signed char const __stringlit_1[7] = { /* skip 3 */ 1, /* skip 1 */ 1, /* skip 1 */ };",
+                raw_light,
+                count=1,
+            )
+            braced_valid = ranges2_pat.sub(
+                "signed char const ranges2[16] = { /* skip 1 */ 32, 127, 127, /* skip 12 */ };",
+                braced_valid,
+                count=1,
+            )
+            braced_path = case_dir / "braced_valid.light.c"
+            braced_path.write_text(braced_valid, encoding="utf-8", newline="\n")
+            v_valid_out = case_dir / "verdict_braced_valid.json"
+            v_valid = subprocess.run(
+                [
+                    str(validator_exe),
+                    "--cil",
+                    str(cil_json),
+                    "--clight",
+                    str(braced_path),
+                    "--target",
+                    "x86_64-linux",
+                    "--out",
+                    str(v_valid_out),
+                ],
+                cwd=str(case_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            if v_valid.returncode == 0 and v_valid_out.is_file():
+                v_valid_data = json.loads(v_valid_out.read_text(encoding="utf-8"))
+                braced_skip_ok = v_valid_data.get("status") == "ok"
+
+            tampered_strlit = strlit_pat.sub(
+                "signed char const __stringlit_1[7] = { /* skip 2 */ 1, /* skip 2 */ 1, /* skip 1 */ };",
+                braced_valid,
+                count=1,
+            )
+            tampered_strlit_path = case_dir / "tampered_strlit.light.c"
+            tampered_strlit_path.write_text(tampered_strlit, encoding="utf-8", newline="\n")
+            v_tstr_out = case_dir / "verdict_tampered_strlit.json"
+            v_tstr = subprocess.run(
+                [
+                    str(validator_exe),
+                    "--cil",
+                    str(cil_json),
+                    "--clight",
+                    str(tampered_strlit_path),
+                    "--target",
+                    "x86_64-linux",
+                    "--out",
+                    str(v_tstr_out),
+                ],
+                cwd=str(case_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            if v_tstr.returncode != 0 and v_tstr_out.is_file():
+                v_tstr_data = json.loads(v_tstr_out.read_text(encoding="utf-8"))
+                tampered_strlit_rejected = v_tstr_data.get("error_kind") == "GlobalInitMismatch"
+
+            tampered_ranges2 = ranges2_pat.sub(
+                "signed char const ranges2[16] = { /* skip 1 */ 33, 127, 127, /* skip 12 */ };",
+                braced_valid,
+                count=1,
+            )
+            tampered_ranges2_path = case_dir / "tampered_ranges2.light.c"
+            tampered_ranges2_path.write_text(tampered_ranges2, encoding="utf-8", newline="\n")
+            v_trng_out = case_dir / "verdict_tampered_ranges2.json"
+            v_trng = subprocess.run(
+                [
+                    str(validator_exe),
+                    "--cil",
+                    str(cil_json),
+                    "--clight",
+                    str(tampered_ranges2_path),
+                    "--target",
+                    "x86_64-linux",
+                    "--out",
+                    str(v_trng_out),
+                ],
+                cwd=str(case_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            if v_trng.returncode != 0 and v_trng_out.is_file():
+                v_trng_data = json.loads(v_trng_out.read_text(encoding="utf-8"))
+                tampered_ranges2_rejected = v_trng_data.get("error_kind") == "GlobalInitMismatch"
+
+    passed = (
+        certified
+        and bridge_status == "ok"
+        and run_rc == 0
+        and braced_skip_ok
+        and tampered_strlit_rejected
+        and tampered_ranges2_rejected
+    )
+    if passed:
+        print(
+            "  [PASS] positive_embedded_nul_strlit: "
+            f"certified=True bridge=OK braced_skip_ok={braced_skip_ok} "
+            f"tampered_strlit_rej={tampered_strlit_rejected} "
+            f"tampered_ranges2_rej={tampered_ranges2_rejected} run_rc={run_rc}"
+        )
+    else:
+        print(
+            "  [FAIL] positive_embedded_nul_strlit: "
+            f"certified={certified} bridge={bridge_status} braced_skip_ok={braced_skip_ok} "
+            f"tampered_strlit_rej={tampered_strlit_rejected} "
+            f"tampered_ranges2_rej={tampered_ranges2_rejected} run_rc={run_rc} "
+            f"stderr={res.stderr.strip()}"
+        )
+
+    return passed, {
+        "id": "positive_embedded_nul_strlit",
+        "source": "adversarial/positive_embedded_nul_strlit.c",
+        "passed": passed,
+        "certified": certified,
+        "bridge_status": bridge_status,
+        "braced_skip_validation_ok": braced_skip_ok,
+        "tampered_strlit_skip_rejected_global_init_mismatch": tampered_strlit_rejected,
+        "tampered_ranges2_skip_rejected_global_init_mismatch": tampered_ranges2_rejected,
+        "functions_validated": cert_data.get("bridge_validation", {}).get("functions_checked", 0),
+        "certified_eva_functions": cert_data.get("bridge_validation", {}).get("certified_eva_functions", 0),
+        "run_exit_code": run_rc,
+    }
+
+
 def main() -> int:
     showcase_dir = pathlib.Path(__file__).resolve().parent
     root_dir = showcase_dir.parent
@@ -1794,6 +2004,17 @@ def main() -> int:
         if not tier_b_pos_ok:
             all_ok = False
 
+        print("\n=== Running Positive Embedded-NUL String Literal Regression Check (token_char_map + ranges2) ===")
+        embedded_nul_pos_ok, embedded_nul_pos_entry = run_embedded_nul_strlit_positive_check(
+            showcase_dir=showcase_dir,
+            fc_certc_py=fc_certc_py,
+            tools_dir=tools_dir,
+            rocq_report=rocq_report,
+            tmp=tmp,
+        )
+        if not embedded_nul_pos_ok:
+            all_ok = False
+
     total_fns = sum(int(m["functions_validated"]) for m in showcase_results)
     total_cert_eva = sum(int(m["certified_eva_functions"]) for m in showcase_results)
     rw_total_fns = sum(int(m["functions_validated"]) for m in realworld_results)
@@ -1870,6 +2091,7 @@ def main() -> int:
         "adversarial_cross_arch_gate_passed": sum(1 for c in xa_cases if c["passed"]),
         "tmp_user_positive_check": tmp_user_entry,
         "tier_b_positive_check": tier_b_pos_entry,
+        "embedded_nul_strlit_positive_check": embedded_nul_pos_entry,
         "showcase_modules": showcase_results,
         "realworld_modules": realworld_results,
         "multitu_modules": multitu_results,

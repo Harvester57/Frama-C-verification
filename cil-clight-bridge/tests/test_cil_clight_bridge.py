@@ -426,6 +426,16 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
     assert tier_b_pos["bridge_status"] == "ok"
     assert tier_b_pos["run_exit_code"] == 0
 
+    emb_nul_pos = report.get("embedded_nul_strlit_positive_check")
+    assert isinstance(emb_nul_pos, dict), "Missing embedded_nul_strlit_positive_check in certc_report.json"
+    assert emb_nul_pos["passed"] is True
+    assert emb_nul_pos["certified"] is True
+    assert emb_nul_pos["bridge_status"] == "ok"
+    assert emb_nul_pos["braced_skip_validation_ok"] is True
+    assert emb_nul_pos["tampered_strlit_skip_rejected_global_init_mismatch"] is True
+    assert emb_nul_pos["tampered_ranges2_skip_rejected_global_init_mismatch"] is True
+    assert emb_nul_pos["run_exit_code"] == 0
+
     for case in cases:
         assert isinstance(case, dict)
         assert case["passed"] is True
@@ -656,6 +666,8 @@ def test_glue_hardening_static_hygiene() -> None:
     assert "| TStrLit _ -> EConstInt" not in parser_ml
     assert "parse_clight: unsupported string literal" in parser_ml
     assert "parse_clight: undeclared temporary" in parser_ml
+    assert "let is_hoisted_str =" in parser_ml
+    assert "let normalize_byte_array_inits" in parser_ml
 
     # 3. cil_clight_validator.ml: no silent JSON wildcards, no 900001 temp fabrication,
     #    range-guarded constant retagging, and structured ValidateGlueError emission
@@ -731,6 +743,7 @@ def test_glue_hardening_static_hygiene() -> None:
         "bridge_29_undeclared_goto_label/undeclared_goto.light.c",
         "positive_tmp_user.c",
         "positive_tier_b_fnptr_struct.c",
+        "positive_embedded_nul_strlit.c",
     ):
         assert (adv_dir / rel_fixture).is_file(), f"Missing regression fixture: {rel_fixture}"
 
