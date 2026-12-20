@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-19T13:22:26Z",
+  "timestamp_utc": "2026-12-20T11:23:31Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "tweetnacl_harness.c",
     "sha256": "0c380f9aefd967518d9ee519af215c4a5c40fdfb13e11d235ec4a41900109acc",
-    "preprocessed_sha256": "373906ece17a2b90f7cb3f813a03437ae290963ea8f2d4461e469103c08a2555",
+    "preprocessed_sha256": "7192d829f618b4ae7ddf881e25b83b6e592de244731ee52831fb242b38d15ffa",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "tweetnacl_harness.c",
         "sha256": "0c380f9aefd967518d9ee519af215c4a5c40fdfb13e11d235ec4a41900109acc",
-        "preprocessed_sha256": "373906ece17a2b90f7cb3f813a03437ae290963ea8f2d4461e469103c08a2555"
+        "preprocessed_sha256": "7192d829f618b4ae7ddf881e25b83b6e592de244731ee52831fb242b38d15ffa"
       }
     ]
   },
@@ -388,7 +388,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "06_tweetnacl_core.ccomp.bin",
-    "binary_sha256": "c6f47d203819ab1b19dba4a71aceefbee0fc68a9bbc6c791071540f9404556d7",
+    "binary_sha256": "81abcc1b0325d3e61f096740d55762b33c3d32909bc9ea08a3b7d8e536870600",
     "binary_size_bytes": 16576,
     "elf_machine_expected": "EM_X86_64",
     "elf_machine_observed": "Advanced Micro Devices X86-64",

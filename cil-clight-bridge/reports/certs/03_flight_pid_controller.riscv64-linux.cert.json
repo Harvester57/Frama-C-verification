@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-19T13:22:46Z",
+  "timestamp_utc": "2026-12-20T11:23:56Z",
   "target": "riscv64-linux",
   "machdep": "riscv64",
   "source": {
     "path": "flight_pid.c",
     "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
-    "preprocessed_sha256": "acec773ffccb5aaa9b425559d2a2fbda43e91919c2e62b5553cc3439c3b22fa2",
+    "preprocessed_sha256": "238b03fe6fa110aa1c5afd27f1d5e11501371c3bbdd70f098aa1fd876f0004e0",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "flight_pid.c",
         "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
-        "preprocessed_sha256": "acec773ffccb5aaa9b425559d2a2fbda43e91919c2e62b5553cc3439c3b22fa2"
+        "preprocessed_sha256": "238b03fe6fa110aa1c5afd27f1d5e11501371c3bbdd70f098aa1fd876f0004e0"
       }
     ]
   },
@@ -208,7 +208,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "03_flight_pid_controller.riscv64-linux.ccomp.bin",
-    "binary_sha256": "fd18a3c30ec9955a43314013a44676320555aebdc9c2b4c7aa3085a308e40ec7",
+    "binary_sha256": "828db5826f210abe99f2e557f6cf6cbd0fdeef569d62e0dfc0bdaee36c0497c7",
     "binary_size_bytes": 8888,
     "elf_machine_expected": "EM_RISCV",
     "elf_machine_observed": "RISC-V",

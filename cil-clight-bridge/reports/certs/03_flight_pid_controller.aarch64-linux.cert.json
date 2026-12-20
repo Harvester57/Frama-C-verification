@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-19T13:22:45Z",
+  "timestamp_utc": "2026-12-20T11:23:55Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
     "path": "flight_pid.c",
     "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
-    "preprocessed_sha256": "fd67c7e696cee4d666808ce02a4e1b9d98f84b4cfbe3a8890c5f5ec08c93193e",
+    "preprocessed_sha256": "1177810c11ee171496ca714b7fd73a5237034858bdf3e248082593181eba1429",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "flight_pid.c",
         "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
-        "preprocessed_sha256": "fd67c7e696cee4d666808ce02a4e1b9d98f84b4cfbe3a8890c5f5ec08c93193e"
+        "preprocessed_sha256": "1177810c11ee171496ca714b7fd73a5237034858bdf3e248082593181eba1429"
       }
     ]
   },
@@ -208,7 +208,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "03_flight_pid_controller.aarch64-linux.ccomp.bin",
-    "binary_sha256": "ce1d75f51e446d23ff92a877c61fd65cded6c27f174f059d88ad738d07ae2221",
+    "binary_sha256": "9610a6b79fe7f4d1a7e1fc12ef9e37e253c0b7fd97b3388e2a8656ec71a06a78",
     "binary_size_bytes": 70696,
     "elf_machine_expected": "EM_AARCH64",
     "elf_machine_observed": "AArch64",
