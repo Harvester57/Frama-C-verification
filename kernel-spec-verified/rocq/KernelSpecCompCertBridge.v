@@ -285,7 +285,7 @@ Theorem bridge_consolidation_clight :
   forall p, valid_like (consolidate db p) = true ->
   forall t le m out, exec_stmt function_entry2 ge e le0 m0 s t le m out -> asrt p le m.
 Proof.
-  intros T F A U p V; exact (proj1 (consolidation_sound db clight_tv T F A U (S (length db)) [] p) V).
+  intros T F A U p V; exact (proj1 (consolidation_iter_sound db clight_tv T F A U p) V).
 Qed.
 
 End CONSOLIDATION_CLIGHT.

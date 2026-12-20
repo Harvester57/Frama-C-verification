@@ -3,9 +3,9 @@
   "tool": "rocq",
   "library": "WpWhy3IntMem",
   "status": "passed",
-  "compile_time_seconds": 4.211,
+  "compile_time_seconds": 5.802,
   "total_files": 12,
-  "total_theorems_audited": 1224,
+  "total_theorems_audited": 1226,
   "all_closed_under_global_context": true,
   "non_closed_theorems": [],
   "missing_from_audit_output": [],
@@ -55,8 +55,8 @@
         "CbitsHelpers",
         "Cbits"
       ],
-      "total_theorems_and_lemmas": 191,
-      "named_theorem_count": 161,
+      "total_theorems_and_lemmas": 193,
+      "named_theorem_count": 163,
       "lemma_count": 30,
       "all_closed": true
     },

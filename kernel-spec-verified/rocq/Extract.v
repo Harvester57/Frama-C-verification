@@ -14,6 +14,9 @@ From KernelSpecVerified Require
 Print Assumptions PropertyConsolidation.consolidation_sound.
 Print Assumptions PropertyConsolidation.justified_consolidated_valid.
 Print Assumptions PropertyConsolidation.false_reachable_reported.
+Print Assumptions PropertyConsolidation.consolidation_iter_sound.
+Print Assumptions PropertyConsolidation.justified_iter_valid.
+Print Assumptions PropertyConsolidation.false_reachable_iter_reported.
 Print Assumptions PropertyConsolidation.classify_sound.
 Print Assumptions PropertyConsolidation.dump_valid_exact.
 Print Assumptions PropertyConsolidation.merge_dead_requires_invalid_hyp.

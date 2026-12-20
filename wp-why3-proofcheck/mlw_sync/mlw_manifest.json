@@ -17,15 +17,15 @@
     "axioms": 164,
     "ac_clones": 3,
     "ac_axioms": 6,
-    "lemmas": 930,
+    "lemmas": 932,
     "goals": 2,
-    "total_obligations": 1102
+    "total_obligations": 1104
   },
   "files": {
     "cbits.mlw": {
-      "sha256": "6743e2af2015c3cd2a6568776dd6e1e64cebe6fea11057bddffeb69e3ce00b2a",
-      "size_bytes": 18956,
-      "line_count": 487,
+      "sha256": "e1305d2662c86efb1efd3498e3084642ea6133ffeb437a97ceb1dcc2631d1b97",
+      "size_bytes": 19134,
+      "line_count": 491,
       "rocq_realization": "realizations_int_mem/CbitsRealization.v",
       "provenance": {
         "source": "host ../frama-c-verified/plugins/wp/share/why3/frama_c_wp/cbits.mlw"
@@ -44,9 +44,9 @@
         "axioms": 119,
         "ac_clones": 3,
         "ac_axioms": 6,
-        "lemmas": 36,
+        "lemmas": 38,
         "goals": 0,
-        "total_obligations": 161
+        "total_obligations": 163
       },
       "obligations": [
         {
@@ -1019,9 +1019,107 @@
           "file": "cbits.mlw",
           "theory": "Cbits",
           "container_kind": "theory",
+          "kind": "lemma",
+          "name": "land_nonneg_bound",
+          "line": 67,
+          "is_obligation": true,
+          "fingerprint_digest": "0cef62a168129802",
+          "fingerprint": {
+            "quantifier_count": 2,
+            "exists_count": 0,
+            "binder_types": [
+              "int",
+              "int"
+            ],
+            "implication_count": 1,
+            "iff_count": 0,
+            "conj_count": 1,
+            "disj_count": 0,
+            "neg_count": 0,
+            "if_count": 0,
+            "match_count": 0,
+            "match_branch_count": 0,
+            "comparisons": {
+              "<=": 3
+            },
+            "comparison_directions": [
+              "0<=v",
+              "0<=e",
+              "e<=v"
+            ],
+            "guards": [
+              "nonneg_guard",
+              "nonneg_guard"
+            ],
+            "symbols": {
+              "land": 1
+            },
+            "numeric_constants": [
+              "0",
+              "0"
+            ],
+            "byte_offsets": [],
+            "constructors": [],
+            "field_accesses": [],
+            "has_false_literal": false
+          }
+        },
+        {
+          "file": "cbits.mlw",
+          "theory": "Cbits",
+          "container_kind": "theory",
+          "kind": "lemma",
+          "name": "land_nonneg_bound_bis",
+          "line": 69,
+          "is_obligation": true,
+          "fingerprint_digest": "0cef62a168129802",
+          "fingerprint": {
+            "quantifier_count": 2,
+            "exists_count": 0,
+            "binder_types": [
+              "int",
+              "int"
+            ],
+            "implication_count": 1,
+            "iff_count": 0,
+            "conj_count": 1,
+            "disj_count": 0,
+            "neg_count": 0,
+            "if_count": 0,
+            "match_count": 0,
+            "match_branch_count": 0,
+            "comparisons": {
+              "<=": 3
+            },
+            "comparison_directions": [
+              "0<=v",
+              "0<=e",
+              "e<=v"
+            ],
+            "guards": [
+              "nonneg_guard",
+              "nonneg_guard"
+            ],
+            "symbols": {
+              "land": 1
+            },
+            "numeric_constants": [
+              "0",
+              "0"
+            ],
+            "byte_offsets": [],
+            "constructors": [],
+            "field_accesses": [],
+            "has_false_literal": false
+          }
+        },
+        {
+          "file": "cbits.mlw",
+          "theory": "Cbits",
+          "container_kind": "theory",
           "kind": "axiom",
           "name": "lor_idemp",
-          "line": 69,
+          "line": 73,
           "is_obligation": true,
           "fingerprint_digest": "a5f509f0bcec68a9",
           "fingerprint": {
@@ -1061,7 +1159,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lor_idemp_bis",
-          "line": 70,
+          "line": 74,
           "is_obligation": true,
           "fingerprint_digest": "046d425220304a2b",
           "fingerprint": {
@@ -1102,7 +1200,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lor_1",
-          "line": 71,
+          "line": 75,
           "is_obligation": true,
           "fingerprint_digest": "6e728ac783b21539",
           "fingerprint": {
@@ -1145,7 +1243,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lor_1bis",
-          "line": 72,
+          "line": 76,
           "is_obligation": true,
           "fingerprint_digest": "6e728ac783b21539",
           "fingerprint": {
@@ -1188,7 +1286,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lor_0",
-          "line": 73,
+          "line": 77,
           "is_obligation": true,
           "fingerprint_digest": "d574feb0c1ab039a",
           "fingerprint": {
@@ -1230,7 +1328,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lor_0bis",
-          "line": 74,
+          "line": 78,
           "is_obligation": true,
           "fingerprint_digest": "d574feb0c1ab039a",
           "fingerprint": {
@@ -1272,7 +1370,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lxor_nilpotent",
-          "line": 77,
+          "line": 81,
           "is_obligation": true,
           "fingerprint_digest": "7cd7bd08c4fb5e19",
           "fingerprint": {
@@ -1314,7 +1412,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lxor_nilpotent_bis",
-          "line": 78,
+          "line": 82,
           "is_obligation": true,
           "fingerprint_digest": "cd3afb729138165e",
           "fingerprint": {
@@ -1355,7 +1453,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lxor_1",
-          "line": 79,
+          "line": 83,
           "is_obligation": true,
           "fingerprint_digest": "b4431d422ee117d8",
           "fingerprint": {
@@ -1398,7 +1496,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lxor_1bis",
-          "line": 80,
+          "line": 84,
           "is_obligation": true,
           "fingerprint_digest": "b4431d422ee117d8",
           "fingerprint": {
@@ -1441,7 +1539,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lxor_0",
-          "line": 81,
+          "line": 85,
           "is_obligation": true,
           "fingerprint_digest": "d3581e50f678dc0a",
           "fingerprint": {
@@ -1483,7 +1581,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lxor_0bis",
-          "line": 82,
+          "line": 86,
           "is_obligation": true,
           "fingerprint_digest": "d3581e50f678dc0a",
           "fingerprint": {
@@ -1525,7 +1623,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsl_0",
-          "line": 86,
+          "line": 90,
           "is_obligation": true,
           "fingerprint_digest": "03cc12f6c5c601c6",
           "fingerprint": {
@@ -1567,7 +1665,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsl_1",
-          "line": 87,
+          "line": 91,
           "is_obligation": true,
           "fingerprint_digest": "b14906244aff99c7",
           "fingerprint": {
@@ -1611,7 +1709,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsl_add",
-          "line": 88,
+          "line": 92,
           "is_obligation": true,
           "fingerprint_digest": "d34b8f1d61ff1431",
           "fingerprint": {
@@ -1663,7 +1761,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsr_0",
-          "line": 92,
+          "line": 96,
           "is_obligation": true,
           "fingerprint_digest": "2f2013a7c260194a",
           "fingerprint": {
@@ -1705,7 +1803,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsr_1",
-          "line": 93,
+          "line": 97,
           "is_obligation": true,
           "fingerprint_digest": "e086e8182db07661",
           "fingerprint": {
@@ -1754,7 +1852,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsr_add",
-          "line": 94,
+          "line": 98,
           "is_obligation": true,
           "fingerprint_digest": "6f0b720b0cadaf0c",
           "fingerprint": {
@@ -1806,7 +1904,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsl_lsr_add",
-          "line": 98,
+          "line": 102,
           "is_obligation": true,
           "fingerprint_digest": "a53aa3f39c010f34",
           "fingerprint": {
@@ -1857,7 +1955,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "bit_test_extraction",
-          "line": 106,
+          "line": 110,
           "is_obligation": true,
           "fingerprint_digest": "f34bfcc72b643546",
           "fingerprint": {
@@ -1909,7 +2007,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsl_1_0",
-          "line": 109,
+          "line": 113,
           "is_obligation": true,
           "fingerprint_digest": "2afa332793368f98",
           "fingerprint": {
@@ -1951,7 +2049,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "bit_test_extraction_bis",
-          "line": 111,
+          "line": 115,
           "is_obligation": true,
           "fingerprint_digest": "2df70667ad70527a",
           "fingerprint": {
@@ -1998,7 +2096,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "bit_test_extraction_bis_eq",
-          "line": 113,
+          "line": 117,
           "is_obligation": true,
           "fingerprint_digest": "3cc8ff9aa568a246",
           "fingerprint": {
@@ -2043,7 +2141,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lnot_extraction",
-          "line": 116,
+          "line": 120,
           "is_obligation": true,
           "fingerprint_digest": "db0d9e60a50535f2",
           "fingerprint": {
@@ -2089,7 +2187,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "land_extraction",
-          "line": 119,
+          "line": 123,
           "is_obligation": true,
           "fingerprint_digest": "010e79c5043eeb02",
           "fingerprint": {
@@ -2136,7 +2234,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lor_extraction",
-          "line": 122,
+          "line": 126,
           "is_obligation": true,
           "fingerprint_digest": "a3ae8316425a4d1f",
           "fingerprint": {
@@ -2183,7 +2281,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lxor_extraction",
-          "line": 125,
+          "line": 129,
           "is_obligation": true,
           "fingerprint_digest": "907d772b1eecc4c0",
           "fingerprint": {
@@ -2230,7 +2328,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "land_1_lsl_1",
-          "line": 130,
+          "line": 134,
           "is_obligation": true,
           "fingerprint_digest": "559cd53bee11afc5",
           "fingerprint": {
@@ -2287,7 +2385,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsl_extraction_sup",
-          "line": 133,
+          "line": 137,
           "is_obligation": true,
           "fingerprint_digest": "db2ab37306b49aa5",
           "fingerprint": {
@@ -2339,7 +2437,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsl_extraction_inf",
-          "line": 136,
+          "line": 140,
           "is_obligation": true,
           "fingerprint_digest": "cbb55f11e1b49114",
           "fingerprint": {
@@ -2391,7 +2489,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsr_extractionl",
-          "line": 139,
+          "line": 143,
           "is_obligation": true,
           "fingerprint_digest": "d8019c6c4f48aaf2",
           "fingerprint": {
@@ -2442,7 +2540,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lsl1_extraction",
-          "line": 142,
+          "line": 146,
           "is_obligation": true,
           "fingerprint_digest": "c0e01c2215f0a9ea",
           "fingerprint": {
@@ -2494,7 +2592,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_uint8_extraction_sup",
-          "line": 148,
+          "line": 152,
           "is_obligation": true,
           "fingerprint_digest": "ee48c8caea4315cd",
           "fingerprint": {
@@ -2540,7 +2638,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_uint8_extraction_inf",
-          "line": 151,
+          "line": 155,
           "is_obligation": true,
           "fingerprint_digest": "413aeeaf26b0efc1",
           "fingerprint": {
@@ -2589,7 +2687,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_uint16_extraction_sup",
-          "line": 155,
+          "line": 159,
           "is_obligation": true,
           "fingerprint_digest": "84e5af0a98aea623",
           "fingerprint": {
@@ -2635,7 +2733,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_uint16_extraction_inf",
-          "line": 158,
+          "line": 162,
           "is_obligation": true,
           "fingerprint_digest": "6214e6464a01917a",
           "fingerprint": {
@@ -2684,7 +2782,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_uint32_extraction_sup",
-          "line": 162,
+          "line": 166,
           "is_obligation": true,
           "fingerprint_digest": "fc362cf7ce0fa684",
           "fingerprint": {
@@ -2730,7 +2828,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_uint32_extraction_inf",
-          "line": 165,
+          "line": 169,
           "is_obligation": true,
           "fingerprint_digest": "33b9458a860484a4",
           "fingerprint": {
@@ -2779,7 +2877,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_uint64_extraction_sup",
-          "line": 169,
+          "line": 173,
           "is_obligation": true,
           "fingerprint_digest": "dcf24a8a38f1ff47",
           "fingerprint": {
@@ -2825,7 +2923,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_uint64_extraction_inf",
-          "line": 172,
+          "line": 176,
           "is_obligation": true,
           "fingerprint_digest": "658c314be2fe91c9",
           "fingerprint": {
@@ -2874,7 +2972,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_sint8_extraction_sup",
-          "line": 176,
+          "line": 180,
           "is_obligation": true,
           "fingerprint_digest": "8e7cce7051207531",
           "fingerprint": {
@@ -2923,7 +3021,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_sint8_extraction_inf",
-          "line": 179,
+          "line": 183,
           "is_obligation": true,
           "fingerprint_digest": "061c5403443d5488",
           "fingerprint": {
@@ -2972,7 +3070,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_sint16_extraction_sup",
-          "line": 183,
+          "line": 187,
           "is_obligation": true,
           "fingerprint_digest": "d56e7d25414a545e",
           "fingerprint": {
@@ -3021,7 +3119,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_sint16_extraction_inf",
-          "line": 186,
+          "line": 190,
           "is_obligation": true,
           "fingerprint_digest": "19fc70f65fff55c7",
           "fingerprint": {
@@ -3070,7 +3168,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_sint32_extraction_sup",
-          "line": 190,
+          "line": 194,
           "is_obligation": true,
           "fingerprint_digest": "b2c572bcc3ba0f7e",
           "fingerprint": {
@@ -3119,7 +3217,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_sint32_extraction_inf",
-          "line": 193,
+          "line": 197,
           "is_obligation": true,
           "fingerprint_digest": "c0c242c626d5104a",
           "fingerprint": {
@@ -3168,7 +3266,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_sint64_extraction_sup",
-          "line": 197,
+          "line": 201,
           "is_obligation": true,
           "fingerprint_digest": "c0d262c71d40724d",
           "fingerprint": {
@@ -3217,7 +3315,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "to_sint64_extraction_inf",
-          "line": 200,
+          "line": 204,
           "is_obligation": true,
           "fingerprint_digest": "6e5bde60fd3b954a",
           "fingerprint": {
@@ -3266,7 +3364,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint_lxor",
-          "line": 205,
+          "line": 209,
           "is_obligation": true,
           "fingerprint_digest": "7d2fafa5f16b9c8a",
           "fingerprint": {
@@ -3313,7 +3411,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint8_lxor_closure",
-          "line": 209,
+          "line": 213,
           "is_obligation": true,
           "fingerprint_digest": "9b68b2d2cce69a5e",
           "fingerprint": {
@@ -3355,7 +3453,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint8_lxor",
-          "line": 212,
+          "line": 216,
           "is_obligation": true,
           "fingerprint_digest": "d6e5bb9349e06d46",
           "fingerprint": {
@@ -3401,7 +3499,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint8_lor_closure",
-          "line": 215,
+          "line": 219,
           "is_obligation": true,
           "fingerprint_digest": "7133585b73948f8e",
           "fingerprint": {
@@ -3443,7 +3541,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint8_lor",
-          "line": 218,
+          "line": 222,
           "is_obligation": true,
           "fingerprint_digest": "d7897ced64e2f15a",
           "fingerprint": {
@@ -3489,7 +3587,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint8_land_closure",
-          "line": 221,
+          "line": 225,
           "is_obligation": true,
           "fingerprint_digest": "ad1ef76e8d2bafea",
           "fingerprint": {
@@ -3531,7 +3629,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint8_land",
-          "line": 224,
+          "line": 228,
           "is_obligation": true,
           "fingerprint_digest": "ec2623b5560cf278",
           "fingerprint": {
@@ -3577,7 +3675,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint8_lsr_closure",
-          "line": 227,
+          "line": 231,
           "is_obligation": true,
           "fingerprint_digest": "018ec7631fe71580",
           "fingerprint": {
@@ -3625,7 +3723,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint8_lsr",
-          "line": 230,
+          "line": 234,
           "is_obligation": true,
           "fingerprint_digest": "6d353512854364e3",
           "fingerprint": {
@@ -3675,7 +3773,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint8_lsl1_inf",
-          "line": 233,
+          "line": 237,
           "is_obligation": true,
           "fingerprint_digest": "8464169b2d0aefee",
           "fingerprint": {
@@ -3727,7 +3825,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint8_lsl1_sup",
-          "line": 236,
+          "line": 240,
           "is_obligation": true,
           "fingerprint_digest": "df4f23cc0693c334",
           "fingerprint": {
@@ -3774,7 +3872,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint16_lxor_closure",
-          "line": 240,
+          "line": 244,
           "is_obligation": true,
           "fingerprint_digest": "5027b08d330144cb",
           "fingerprint": {
@@ -3816,7 +3914,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint16_lxor",
-          "line": 243,
+          "line": 247,
           "is_obligation": true,
           "fingerprint_digest": "0c77826a96b0958c",
           "fingerprint": {
@@ -3862,7 +3960,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint16_lor_closure",
-          "line": 246,
+          "line": 250,
           "is_obligation": true,
           "fingerprint_digest": "5466b438d131af83",
           "fingerprint": {
@@ -3904,7 +4002,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint16_lor",
-          "line": 249,
+          "line": 253,
           "is_obligation": true,
           "fingerprint_digest": "93f545e11b37fb56",
           "fingerprint": {
@@ -3950,7 +4048,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint16_land_closure",
-          "line": 252,
+          "line": 256,
           "is_obligation": true,
           "fingerprint_digest": "3be531145baad6b0",
           "fingerprint": {
@@ -3992,7 +4090,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint16_land",
-          "line": 255,
+          "line": 259,
           "is_obligation": true,
           "fingerprint_digest": "c437746bc9494039",
           "fingerprint": {
@@ -4038,7 +4136,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint16_lsr_closure",
-          "line": 258,
+          "line": 262,
           "is_obligation": true,
           "fingerprint_digest": "1016614bece3e6db",
           "fingerprint": {
@@ -4086,7 +4184,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint16_lsr",
-          "line": 261,
+          "line": 265,
           "is_obligation": true,
           "fingerprint_digest": "80167d7193a82561",
           "fingerprint": {
@@ -4136,7 +4234,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint16_lsl1_inf",
-          "line": 264,
+          "line": 268,
           "is_obligation": true,
           "fingerprint_digest": "8c4c05ca714d9b83",
           "fingerprint": {
@@ -4188,7 +4286,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint16_lsl1_sup",
-          "line": 267,
+          "line": 271,
           "is_obligation": true,
           "fingerprint_digest": "87ea6c6aee98c19d",
           "fingerprint": {
@@ -4235,7 +4333,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint32_lxor_closure",
-          "line": 271,
+          "line": 275,
           "is_obligation": true,
           "fingerprint_digest": "3d45a09f34a46586",
           "fingerprint": {
@@ -4277,7 +4375,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint32_lxor",
-          "line": 274,
+          "line": 278,
           "is_obligation": true,
           "fingerprint_digest": "767bc4e36cf44b47",
           "fingerprint": {
@@ -4323,7 +4421,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint32_lor_closure",
-          "line": 277,
+          "line": 281,
           "is_obligation": true,
           "fingerprint_digest": "1cedb284271c634f",
           "fingerprint": {
@@ -4365,7 +4463,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint32_lor",
-          "line": 280,
+          "line": 284,
           "is_obligation": true,
           "fingerprint_digest": "ee064e8c39f927d3",
           "fingerprint": {
@@ -4411,7 +4509,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint32_land_closure",
-          "line": 283,
+          "line": 287,
           "is_obligation": true,
           "fingerprint_digest": "c0042a41b7d3122b",
           "fingerprint": {
@@ -4453,7 +4551,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint32_land",
-          "line": 286,
+          "line": 290,
           "is_obligation": true,
           "fingerprint_digest": "e0b4b4d29d279b0d",
           "fingerprint": {
@@ -4499,7 +4597,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint32_lsr_closure",
-          "line": 289,
+          "line": 293,
           "is_obligation": true,
           "fingerprint_digest": "8946b72303710398",
           "fingerprint": {
@@ -4547,7 +4645,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint32_lsr",
-          "line": 292,
+          "line": 296,
           "is_obligation": true,
           "fingerprint_digest": "d0d2bf767aee3c13",
           "fingerprint": {
@@ -4597,7 +4695,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint32_lsl1_inf",
-          "line": 295,
+          "line": 299,
           "is_obligation": true,
           "fingerprint_digest": "c4097c4f657765a5",
           "fingerprint": {
@@ -4649,7 +4747,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint32_lsl1_sup",
-          "line": 298,
+          "line": 302,
           "is_obligation": true,
           "fingerprint_digest": "922b09d055fba342",
           "fingerprint": {
@@ -4696,7 +4794,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint64_lxor_closure",
-          "line": 302,
+          "line": 306,
           "is_obligation": true,
           "fingerprint_digest": "77944fab3995bd1a",
           "fingerprint": {
@@ -4738,7 +4836,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint64_lxor",
-          "line": 305,
+          "line": 309,
           "is_obligation": true,
           "fingerprint_digest": "886a4663334c3d3a",
           "fingerprint": {
@@ -4784,7 +4882,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint64_lor_closure",
-          "line": 308,
+          "line": 312,
           "is_obligation": true,
           "fingerprint_digest": "50a97ca58169b7a9",
           "fingerprint": {
@@ -4826,7 +4924,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint64_lor",
-          "line": 311,
+          "line": 315,
           "is_obligation": true,
           "fingerprint_digest": "3f84a8ccf6e9c20c",
           "fingerprint": {
@@ -4872,7 +4970,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint64_land_closure",
-          "line": 314,
+          "line": 318,
           "is_obligation": true,
           "fingerprint_digest": "b78a105b216d6ce8",
           "fingerprint": {
@@ -4914,7 +5012,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint64_land",
-          "line": 317,
+          "line": 321,
           "is_obligation": true,
           "fingerprint_digest": "91878df0ae3fa2db",
           "fingerprint": {
@@ -4960,7 +5058,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint64_lsr_closure",
-          "line": 320,
+          "line": 324,
           "is_obligation": true,
           "fingerprint_digest": "2b729d096ff619ad",
           "fingerprint": {
@@ -5008,7 +5106,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_uint64_lsr",
-          "line": 323,
+          "line": 327,
           "is_obligation": true,
           "fingerprint_digest": "cd1fc7f88de6314c",
           "fingerprint": {
@@ -5058,7 +5156,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint64_lsl1_inf",
-          "line": 326,
+          "line": 330,
           "is_obligation": true,
           "fingerprint_digest": "429ee48f6ef13e88",
           "fingerprint": {
@@ -5110,7 +5208,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_uint64_lsl1_sup",
-          "line": 329,
+          "line": 333,
           "is_obligation": true,
           "fingerprint_digest": "a105058ffb12981f",
           "fingerprint": {
@@ -5157,7 +5255,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint8_lnot",
-          "line": 333,
+          "line": 337,
           "is_obligation": true,
           "fingerprint_digest": "1c82217a3a38c5d4",
           "fingerprint": {
@@ -5201,7 +5299,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint8_lxor_closure",
-          "line": 336,
+          "line": 340,
           "is_obligation": true,
           "fingerprint_digest": "e6ca1a146ec4ae72",
           "fingerprint": {
@@ -5243,7 +5341,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint8_lxor",
-          "line": 339,
+          "line": 343,
           "is_obligation": true,
           "fingerprint_digest": "0218c338271a08ee",
           "fingerprint": {
@@ -5289,7 +5387,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint8_lor_closure",
-          "line": 342,
+          "line": 346,
           "is_obligation": true,
           "fingerprint_digest": "581f0114e4f01808",
           "fingerprint": {
@@ -5331,7 +5429,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint8_lor",
-          "line": 345,
+          "line": 349,
           "is_obligation": true,
           "fingerprint_digest": "bfcbecc844633148",
           "fingerprint": {
@@ -5377,7 +5475,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint8_land_closure",
-          "line": 348,
+          "line": 352,
           "is_obligation": true,
           "fingerprint_digest": "fe0cd5fbadf48da1",
           "fingerprint": {
@@ -5419,7 +5517,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint8_land",
-          "line": 351,
+          "line": 355,
           "is_obligation": true,
           "fingerprint_digest": "c5ae10d7ad5817e3",
           "fingerprint": {
@@ -5465,7 +5563,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint8_lsr_closure",
-          "line": 354,
+          "line": 358,
           "is_obligation": true,
           "fingerprint_digest": "8feb66461ca6f465",
           "fingerprint": {
@@ -5513,7 +5611,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint8_lsr",
-          "line": 357,
+          "line": 361,
           "is_obligation": true,
           "fingerprint_digest": "32f0963a133702a5",
           "fingerprint": {
@@ -5563,7 +5661,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint8_lsl1",
-          "line": 360,
+          "line": 364,
           "is_obligation": true,
           "fingerprint_digest": "cf3185ac6b54d56a",
           "fingerprint": {
@@ -5605,7 +5703,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint8_lsl1_inf",
-          "line": 363,
+          "line": 367,
           "is_obligation": true,
           "fingerprint_digest": "4bdca50530a5d1bc",
           "fingerprint": {
@@ -5657,7 +5755,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint8_lsl1_sup",
-          "line": 366,
+          "line": 370,
           "is_obligation": true,
           "fingerprint_digest": "d449fcaf0e45ed22",
           "fingerprint": {
@@ -5704,7 +5802,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint16_lnot",
-          "line": 370,
+          "line": 374,
           "is_obligation": true,
           "fingerprint_digest": "c528af8f05aaa820",
           "fingerprint": {
@@ -5748,7 +5846,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint16_lxor_closure",
-          "line": 373,
+          "line": 377,
           "is_obligation": true,
           "fingerprint_digest": "c5a08ffb9b033f5d",
           "fingerprint": {
@@ -5790,7 +5888,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint16_lxor",
-          "line": 376,
+          "line": 380,
           "is_obligation": true,
           "fingerprint_digest": "253229cdfe938e2c",
           "fingerprint": {
@@ -5836,7 +5934,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint16_lor_closure",
-          "line": 379,
+          "line": 383,
           "is_obligation": true,
           "fingerprint_digest": "8ef585679b41c02d",
           "fingerprint": {
@@ -5878,7 +5976,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint16_lor",
-          "line": 382,
+          "line": 386,
           "is_obligation": true,
           "fingerprint_digest": "dcc0c1dc053557da",
           "fingerprint": {
@@ -5924,7 +6022,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint16_land_closure",
-          "line": 385,
+          "line": 389,
           "is_obligation": true,
           "fingerprint_digest": "f5140c40257b4bf9",
           "fingerprint": {
@@ -5966,7 +6064,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint16_land",
-          "line": 388,
+          "line": 392,
           "is_obligation": true,
           "fingerprint_digest": "19cf92654b1b2f0c",
           "fingerprint": {
@@ -6012,7 +6110,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint16_lsr_closure",
-          "line": 391,
+          "line": 395,
           "is_obligation": true,
           "fingerprint_digest": "1e2a489b213caaed",
           "fingerprint": {
@@ -6060,7 +6158,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint16_lsr",
-          "line": 394,
+          "line": 398,
           "is_obligation": true,
           "fingerprint_digest": "64439e4eb7a0c7cf",
           "fingerprint": {
@@ -6110,7 +6208,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint16_lsl1",
-          "line": 397,
+          "line": 401,
           "is_obligation": true,
           "fingerprint_digest": "0ddb8391395d16cb",
           "fingerprint": {
@@ -6152,7 +6250,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint16_lsl1_inf",
-          "line": 400,
+          "line": 404,
           "is_obligation": true,
           "fingerprint_digest": "1a020e07cb3b9d87",
           "fingerprint": {
@@ -6204,7 +6302,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint16_lsl1_sup",
-          "line": 403,
+          "line": 407,
           "is_obligation": true,
           "fingerprint_digest": "95c4e2aabd0e740a",
           "fingerprint": {
@@ -6251,7 +6349,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint32_lnot",
-          "line": 407,
+          "line": 411,
           "is_obligation": true,
           "fingerprint_digest": "5c06e05bb9980a0c",
           "fingerprint": {
@@ -6295,7 +6393,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint32_lxor_closure",
-          "line": 410,
+          "line": 414,
           "is_obligation": true,
           "fingerprint_digest": "883426cb945b4606",
           "fingerprint": {
@@ -6337,7 +6435,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint32_lxor",
-          "line": 413,
+          "line": 417,
           "is_obligation": true,
           "fingerprint_digest": "6080a00f065bb4a7",
           "fingerprint": {
@@ -6383,7 +6481,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint32_lor_closure",
-          "line": 416,
+          "line": 420,
           "is_obligation": true,
           "fingerprint_digest": "25b93ad6049a1ac5",
           "fingerprint": {
@@ -6425,7 +6523,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint32_lor",
-          "line": 419,
+          "line": 423,
           "is_obligation": true,
           "fingerprint_digest": "70b4a6561dd7b939",
           "fingerprint": {
@@ -6471,7 +6569,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint32_land_closure",
-          "line": 422,
+          "line": 426,
           "is_obligation": true,
           "fingerprint_digest": "f865c11770b933a7",
           "fingerprint": {
@@ -6513,7 +6611,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint32_land",
-          "line": 425,
+          "line": 429,
           "is_obligation": true,
           "fingerprint_digest": "91dab45cb6c1b71c",
           "fingerprint": {
@@ -6559,7 +6657,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint32_lsr_closure",
-          "line": 428,
+          "line": 432,
           "is_obligation": true,
           "fingerprint_digest": "04c38ee267ce5bf3",
           "fingerprint": {
@@ -6607,7 +6705,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint32_lsr",
-          "line": 431,
+          "line": 435,
           "is_obligation": true,
           "fingerprint_digest": "9643664cc55bc5fa",
           "fingerprint": {
@@ -6657,7 +6755,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint32_lsl1",
-          "line": 434,
+          "line": 438,
           "is_obligation": true,
           "fingerprint_digest": "94c0d5fd45e05258",
           "fingerprint": {
@@ -6699,7 +6797,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint32_lsl1_inf",
-          "line": 437,
+          "line": 441,
           "is_obligation": true,
           "fingerprint_digest": "6690bd868a9a78c8",
           "fingerprint": {
@@ -6751,7 +6849,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint32_lsl1_sup",
-          "line": 440,
+          "line": 444,
           "is_obligation": true,
           "fingerprint_digest": "0550ff4b99e5d659",
           "fingerprint": {
@@ -6798,7 +6896,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint64_lnot",
-          "line": 444,
+          "line": 448,
           "is_obligation": true,
           "fingerprint_digest": "331ffe37ef5fdfa4",
           "fingerprint": {
@@ -6842,7 +6940,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint64_lxor_closure",
-          "line": 447,
+          "line": 451,
           "is_obligation": true,
           "fingerprint_digest": "d349f0e8280b7b22",
           "fingerprint": {
@@ -6884,7 +6982,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint64_lxor",
-          "line": 450,
+          "line": 454,
           "is_obligation": true,
           "fingerprint_digest": "4a9f670ec6213bdb",
           "fingerprint": {
@@ -6930,7 +7028,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint64_lor_closure",
-          "line": 453,
+          "line": 457,
           "is_obligation": true,
           "fingerprint_digest": "e58cc9b1e8c19307",
           "fingerprint": {
@@ -6972,7 +7070,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint64_lor",
-          "line": 456,
+          "line": 460,
           "is_obligation": true,
           "fingerprint_digest": "f0901628b5b11576",
           "fingerprint": {
@@ -7018,7 +7116,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint64_land_closure",
-          "line": 459,
+          "line": 463,
           "is_obligation": true,
           "fingerprint_digest": "0241631d518de913",
           "fingerprint": {
@@ -7060,7 +7158,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint64_land",
-          "line": 462,
+          "line": 466,
           "is_obligation": true,
           "fingerprint_digest": "0ec6e9dbbc5f7846",
           "fingerprint": {
@@ -7106,7 +7204,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint64_lsr_closure",
-          "line": 465,
+          "line": 469,
           "is_obligation": true,
           "fingerprint_digest": "6118f4acc28b7571",
           "fingerprint": {
@@ -7154,7 +7252,7 @@
           "container_kind": "theory",
           "kind": "lemma",
           "name": "is_sint64_lsr",
-          "line": 468,
+          "line": 472,
           "is_obligation": true,
           "fingerprint_digest": "e121a84d81e10ba8",
           "fingerprint": {
@@ -7204,7 +7302,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint64_lsl1",
-          "line": 471,
+          "line": 475,
           "is_obligation": true,
           "fingerprint_digest": "038d7c8088c078cc",
           "fingerprint": {
@@ -7246,7 +7344,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint64_lsl1_inf",
-          "line": 474,
+          "line": 478,
           "is_obligation": true,
           "fingerprint_digest": "7d714b36f87bb7a5",
           "fingerprint": {
@@ -7298,7 +7396,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "is_sint64_lsl1_sup",
-          "line": 477,
+          "line": 481,
           "is_obligation": true,
           "fingerprint_digest": "dbf24f8207ff1ecb",
           "fingerprint": {
@@ -7345,7 +7443,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lor_addition",
-          "line": 481,
+          "line": 485,
           "is_obligation": true,
           "fingerprint_digest": "d3f753268c1e52b3",
           "fingerprint": {
@@ -7391,7 +7489,7 @@
           "container_kind": "theory",
           "kind": "axiom",
           "name": "lxor_addition",
-          "line": 484,
+          "line": 488,
           "is_obligation": true,
           "fingerprint_digest": "3390835bc6e9ce1c",
           "fingerprint": {

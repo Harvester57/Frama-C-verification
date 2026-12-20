@@ -10,12 +10,12 @@
   "mlw_coverage_percent": 100.0,
   "why3_obligations": {
     "axioms_including_6_ac": 170,
-    "lemmas": 930,
+    "lemmas": 932,
     "goals": 2,
-    "total": 1102
+    "total": 1104
   },
-  "audited_theorems_total": 1291,
-  "closed_under_global_context": 1229,
+  "audited_theorems_total": 1293,
+  "closed_under_global_context": 1231,
   "stdlib_reals_only": 62,
   "admitted_count": 0,
   "unexpected_axioms": [],
@@ -25,7 +25,7 @@
     "Classical_Prop.classic",
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "compile_time_seconds": 26.378,
+  "compile_time_seconds": 30.224,
   "soundness_findings": [
     {
       "issue": 441,
@@ -39,9 +39,9 @@
     "cbits.mlw": {
       "rocq_file": "realizations_int_mem/CbitsRealization.v",
       "axioms": 125,
-      "lemmas": 36,
+      "lemmas": 38,
       "goals": 0,
-      "obligations": 161,
+      "obligations": 163,
       "assumption_class": "closed"
     },
     "cdiv.mlw": {
@@ -137,9 +137,9 @@
     "int_mem": {
       "library": "WpWhy3IntMem",
       "status": "passed",
-      "total_theorems_audited": 1224,
+      "total_theorems_audited": 1226,
       "all_closed_under_global_context": true,
-      "compile_time_seconds": 4.211
+      "compile_time_seconds": 5.802
     },
     "float_math": {
       "library": "WpWhy3FloatMath",
@@ -147,7 +147,7 @@
       "audited_total": 67,
       "closed_count": 5,
       "reals_axioms_count": 62,
-      "build_seconds": 22.167
+      "build_seconds": 24.422
     }
   }
 }

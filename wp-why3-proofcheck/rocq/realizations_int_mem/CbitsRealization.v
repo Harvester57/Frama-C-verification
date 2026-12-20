@@ -5,8 +5,8 @@
     - 3 [algebra.AC] clones (6 named theorems: [land_assoc], [land_comm],
       [lxor_assoc], [lxor_comm], [lor_assoc], [lor_comm])
     - All 119 [axiom] declarations as individual named [Theorem]s
-    - All 36 [lemma] declarations as individual named [Theorem]s
-    Total: 161 named theorems inside [Module Cbits], all strictly
+    - All 38 [lemma] declarations as individual named [Theorem]s
+    Total: 163 named theorems inside [Module Cbits], all strictly
     [Closed under the global context]. *)
 
 From WpWhy3IntMem Require Import IntMemPrelude CdivRealization CintRealization.
@@ -356,6 +356,30 @@ Module Cbits.
 
   Theorem land_uint64_maskbis : forall x : Z, is_uint64 x -> land x 18446744073709551615 = x.
   Proof. intros x Hx. exact (CbitsHelpers.land_uint_w_mask_r 64 x ltac:(lia) Hx). Qed.
+
+  Theorem land_nonneg_bound : forall x y : Z, 0 <= x -> 0 <= land x y <= x.
+  Proof.
+    intros x y Hx. unfold land. split.
+    - apply Z.land_nonneg. left. exact Hx.
+    - assert (Hdisj : Z.land (Z.land x y) (Z.ldiff x y) = 0).
+      { apply Z.bits_inj'; intros i Hi.
+        rewrite Z.land_spec, Z.land_spec, Z.ldiff_spec, Z.bits_0 by exact Hi.
+        destruct (Z.testbit x i), (Z.testbit y i); reflexivity. }
+      assert (Hxor : Z.lxor (Z.land x y) (Z.ldiff x y) = x).
+      { apply Z.bits_inj'; intros i Hi.
+        rewrite Z.lxor_spec, Z.land_spec, Z.ldiff_spec by exact Hi.
+        destruct (Z.testbit x i), (Z.testbit y i); reflexivity. }
+      assert (Hsum : Z.land x y + Z.ldiff x y = x).
+      { rewrite (Z.add_nocarry_lxor _ _ Hdisj). exact Hxor. }
+      assert (Hdiff : 0 <= Z.ldiff x y).
+      { apply Z.ldiff_nonneg. left. exact Hx. }
+      lia.
+  Qed.
+
+  Theorem land_nonneg_bound_bis : forall x y : Z, 0 <= y -> 0 <= land x y <= y.
+  Proof.
+    intros x y Hy. rewrite land_comm. apply land_nonneg_bound. exact Hy.
+  Qed.
 
   (** ** lor identities *)
 

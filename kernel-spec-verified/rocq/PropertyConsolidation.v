@@ -34,6 +34,7 @@
     Zero axioms, zero admitted proofs. *)
 
 From Stdlib Require Import ZArith Bool List Lia.
+From compcert Require Import Maps.
 From KernelSpecVerified Require Import KernelSpecTypes.
 Import ListNotations.
 Open Scope Z_scope.
@@ -169,9 +170,105 @@ Fixpoint cons_v (db : pdb) (fuel : nat) (path : list Z) (p : Z) {struct fuel} : 
     end
   end.
 
-(** Default fuel: one more than the number of properties (a path never
-    repeats a property). *)
-Definition consolidate (db : pdb) (p : Z) : cstatus := cons_v db (S (length db)) [] p.
+(* ========================================================================= *)
+(* Bounded synchronous iterative fixed-point consolidation (polynomial time) *)
+(* ========================================================================= *)
+
+Definition pos_of_Z (z : Z) : positive :=
+  match z with
+  | Z0 => xH
+  | Zpos p => xO p
+  | Zneg p => xI p
+  end.
+
+Lemma pos_of_Z_inj : forall a b : Z, pos_of_Z a = pos_of_Z b -> a = b.
+Proof. intros [|a|a] [|b|b] H; simpl in H; congruence. Qed.
+
+Fixpoint dedup_db_aux (seen : PTree.t unit) (db : pdb) : pdb :=
+  match db with
+  | [] => []
+  | pe :: rest =>
+    let k := pos_of_Z (pe_id pe) in
+    match PTree.get k seen with
+    | Some _ => dedup_db_aux seen rest
+    | None => pe :: dedup_db_aux (PTree.set k tt seen) rest
+    end
+  end.
+
+Definition dedup_db (db : pdb) : pdb :=
+  dedup_db_aux (PTree.empty unit) db.
+
+Definition cstatus_eqb (a b : cstatus) : bool :=
+  match a, b with
+  | CNeverTried, CNeverTried
+  | CConsideredValid, CConsideredValid
+  | CValid, CValid
+  | CValidUnderHyp, CValidUnderHyp
+  | CUnknown, CUnknown
+  | CInvalid, CInvalid
+  | CInvalidUnderHyp, CInvalidUnderHyp
+  | CInvalidButDead, CInvalidButDead
+  | CValidButDead, CValidButDead
+  | CUnknownButDead, CUnknownButDead
+  | CInconsistent, CInconsistent => true
+  | _, _ => false
+  end.
+
+Lemma cstatus_eqb_eq : forall a b, cstatus_eqb a b = true <-> a = b.
+Proof. intros [] []; simpl; split; congruence. Qed.
+
+Definition env_get (env : PTree.t cstatus) (p : Z) : cstatus :=
+  match PTree.get (pos_of_Z p) env with
+  | Some s => s
+  | None => CUnknown
+  end.
+
+Definition step_entry (env : PTree.t cstatus) (pe : pentry) : cstatus :=
+  let l := local_status (pe_ems pe) in
+  match pe_kind pe, l with
+  | KAdmitted, _ => CConsideredValid
+  | KUnverifiable, LNeverTried => CConsideredValid
+  | _, LNeverTried => CNeverTried
+  | _, _ =>
+    merge true
+      (map (fun e =>
+        (e, hyp_fold_v (map (fun h => reduce (env_get env h)) (em_hyps e))))
+        (em_list l))
+      l
+  end.
+
+Fixpoint step_all (entries : pdb) (prev : PTree.t cstatus)
+    (next : PTree.t cstatus) (changed : bool)
+    : PTree.t cstatus * bool :=
+  match entries with
+  | [] => (next, changed)
+  | pe :: rest =>
+    let s := step_entry prev pe in
+    let old := env_get prev (pe_id pe) in
+    let ch := changed || negb (cstatus_eqb old s) in
+    step_all rest prev (PTree.set (pos_of_Z (pe_id pe)) s next) ch
+  end.
+
+Fixpoint iter_fix (fuel : nat) (entries : pdb) (env : PTree.t cstatus)
+    : PTree.t cstatus :=
+  match fuel with
+  | O => env
+  | S f =>
+    let '(next, changed) := step_all entries env (PTree.empty cstatus) false in
+    if changed then iter_fix f entries next else next
+  end.
+
+Definition consolidate_iter (db : pdb) (p : Z) : cstatus :=
+  match db_find db p with
+  | None => CNeverTried
+  | Some _ =>
+    let entries := dedup_db db in
+    env_get (iter_fix (S (length entries)) entries (PTree.empty cstatus)) p
+  end.
+
+(** Default verified consolidation: bounded synchronous iterative fixed-point
+    consolidation over [PTree], polynomial time in [|db|]. *)
+Definition consolidate (db : pdb) (p : Z) : cstatus := consolidate_iter db p.
 
 (* ========================================================================= *)
 (* Upstream consolidation (memo + cycle assumption)                          *)
@@ -769,4 +866,433 @@ Proof.
   { clear Ne; induction (s :: sites) as [|c r IH]; simpl in *; auto.
     apply andb_true_iff in H; destruct H as [H1 H2]; rewrite H1, IH; auto. }
   rewrite E; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Soundness, non-vacuity and false-reachable reporting for consolidate_iter *)
+(* ========================================================================= *)
+
+Lemma dedup_db_aux_not_seen : forall db seen pe,
+  In pe (dedup_db_aux seen db) -> PTree.get (pos_of_Z (pe_id pe)) seen = None.
+Proof.
+  induction db as [|x rest IH]; simpl; intros seen pe Hin; [contradiction|].
+  destruct (PTree.get (pos_of_Z (pe_id x)) seen) eqn:Hs.
+  - eapply IH; eauto.
+  - destruct Hin as [<- | Hin]; [exact Hs|].
+    apply IH in Hin.
+    destruct (Z.eq_dec (pe_id pe) (pe_id x)) as [Heq|Hne].
+    + rewrite Heq, PTree.gss in Hin; discriminate.
+    + rewrite PTree.gso in Hin; [exact Hin | intro Hc; apply Hne, pos_of_Z_inj; exact Hc].
+Qed.
+
+Lemma dedup_db_aux_nodup : forall db seen,
+  NoDup (map pe_id (dedup_db_aux seen db)).
+Proof.
+  induction db as [|x rest IH]; simpl; intros seen; [constructor|].
+  destruct (PTree.get (pos_of_Z (pe_id x)) seen) eqn:Hs; [apply IH|].
+  simpl; constructor; [|apply IH].
+  intro Hin; apply in_map_iff in Hin; destruct Hin as (y & Hy & Iy).
+  apply dedup_db_aux_not_seen in Iy.
+  rewrite Hy, PTree.gss in Iy; discriminate.
+Qed.
+
+Lemma dedup_db_nodup : forall db, NoDup (map pe_id (dedup_db db)).
+Proof. intro db; apply dedup_db_aux_nodup. Qed.
+
+Lemma dedup_db_aux_iff : forall db seen p pe,
+  PTree.get (pos_of_Z p) seen = None ->
+  (db_find db p = Some pe <-> In pe (dedup_db_aux seen db) /\ pe_id pe = p).
+Proof.
+  induction db as [|x rest IH]; simpl; intros seen p pe Hseen.
+  - split; [discriminate | intros [[] _]].
+  - destruct (PTree.get (pos_of_Z (pe_id x)) seen) eqn:Hx.
+    + assert (Hne : Z.eqb (pe_id x) p = false).
+      { apply Z.eqb_neq; intro Heq; subst; congruence. }
+      rewrite Hne; apply IH; exact Hseen.
+    + destruct (Z.eqb (pe_id x) p) eqn:Heq.
+      * apply Z.eqb_eq in Heq; subst.
+        split.
+        -- intro H; inversion H; subst; split; [left; reflexivity | reflexivity].
+        -- intros [[<- | Hin] Hid]; [reflexivity|].
+           apply dedup_db_aux_not_seen in Hin.
+           rewrite Hid, PTree.gss in Hin; discriminate.
+      * apply Z.eqb_neq in Heq.
+        assert (Hseen' : PTree.get (pos_of_Z p) (PTree.set (pos_of_Z (pe_id x)) tt seen) = None).
+        { rewrite PTree.gso; [exact Hseen | intro Hc; apply Heq; symmetry; apply pos_of_Z_inj; exact Hc]. }
+        rewrite (IH _ p pe Hseen').
+        split.
+        -- intros [Hin Hid]; split; [right; exact Hin | exact Hid].
+        -- intros [[<- | Hin] Hid]; [congruence | split; assumption].
+Qed.
+
+Lemma dedup_db_iff : forall db p pe,
+  db_find db p = Some pe <-> In pe (dedup_db db) /\ pe_id pe = p.
+Proof.
+  intros db p pe; apply dedup_db_aux_iff; apply PTree.gempty.
+Qed.
+
+Lemma step_all_fst_notin : forall entries prev next ch q,
+  ~ In q (map pe_id entries) ->
+  PTree.get (pos_of_Z q) (fst (step_all entries prev next ch)) =
+  PTree.get (pos_of_Z q) next.
+Proof.
+  induction entries as [|pe rest IH]; simpl; intros prev next ch q Hni; [reflexivity|].
+  assert (Hne : pe_id pe <> q) by (intro H; apply Hni; left; exact H).
+  assert (Hni' : ~ In q (map pe_id rest)) by (intro H; apply Hni; right; exact H).
+  rewrite IH by exact Hni'.
+  rewrite PTree.gso; [reflexivity | intro Hc; apply Hne; symmetry; apply pos_of_Z_inj; exact Hc].
+Qed.
+
+Lemma step_all_fst_in : forall entries prev next ch pe,
+  NoDup (map pe_id entries) ->
+  In pe entries ->
+  PTree.get (pos_of_Z (pe_id pe)) (fst (step_all entries prev next ch)) =
+  Some (step_entry prev pe).
+Proof.
+  induction entries as [|x rest IH]; simpl; intros prev next ch pe ND Hin; [contradiction|].
+  inversion ND as [|? ? Hni ND']; subst.
+  destruct Hin as [<- | Hin].
+  - rewrite step_all_fst_notin by exact Hni.
+    apply PTree.gss.
+  - apply IH; assumption.
+Qed.
+
+Lemma step_all_snd_false : forall entries prev next ch,
+  snd (step_all entries prev next ch) = false ->
+  ch = false /\
+  forall pe, In pe entries -> env_get prev (pe_id pe) = step_entry prev pe.
+Proof.
+  induction entries as [|pe rest IH]; simpl; intros prev next ch H.
+  - split; [exact H | intros _ []].
+  - apply IH in H; destruct H as [Hch Hrest].
+    apply orb_false_iff in Hch; destruct Hch as [Hch Hneg].
+    apply negb_false_iff in Hneg; apply cstatus_eqb_eq in Hneg.
+    split; [exact Hch | intros x [<- | Ix]; [exact Hneg | apply Hrest; exact Ix]].
+Qed.
+
+Definition step_env (entries : pdb) (env : PTree.t cstatus) : PTree.t cstatus :=
+  fst (step_all entries env (PTree.empty cstatus) false).
+
+Fixpoint iter_raw (fuel : nat) (entries : pdb) (env : PTree.t cstatus) : PTree.t cstatus :=
+  match fuel with
+  | O => env
+  | S f => iter_raw f entries (step_env entries env)
+  end.
+
+Lemma iter_raw_S_r : forall k entries env,
+  iter_raw (S k) entries env = step_env entries (iter_raw k entries env).
+Proof.
+  induction k as [|k IH]; intros entries env; simpl; [reflexivity | apply IH].
+Qed.
+
+Lemma step_env_get_in : forall entries env pe,
+  NoDup (map pe_id entries) ->
+  In pe entries ->
+  env_get (step_env entries env) (pe_id pe) = step_entry env pe.
+Proof.
+  intros entries env pe ND Hin; unfold env_get, step_env.
+  rewrite (step_all_fst_in entries env (PTree.empty cstatus) false pe ND Hin); reflexivity.
+Qed.
+
+Lemma step_env_get_notin : forall entries env q,
+  ~ In q (map pe_id entries) ->
+  env_get (step_env entries env) q = CUnknown.
+Proof.
+  intros entries env q Hni; unfold env_get, step_env.
+  rewrite step_all_fst_notin by exact Hni; rewrite PTree.gempty; reflexivity.
+Qed.
+
+Lemma step_entry_ext : forall e1 e2 pe,
+  (forall q, env_get e1 q = env_get e2 q) ->
+  step_entry e1 pe = step_entry e2 pe.
+Proof.
+  intros e1 e2 pe Hext; unfold step_entry.
+  destruct (pe_kind pe), (local_status (pe_ems pe)); try reflexivity;
+  f_equal; apply map_ext; intro e; f_equal; f_equal; apply map_ext; intro h;
+  rewrite Hext; reflexivity.
+Qed.
+
+Lemma step_env_ext : forall entries e1 e2,
+  NoDup (map pe_id entries) ->
+  (forall q, env_get e1 q = env_get e2 q) ->
+  forall q, env_get (step_env entries e1) q = env_get (step_env entries e2) q.
+Proof.
+  intros entries e1 e2 ND Hext q.
+  destruct (in_dec Z.eq_dec q (map pe_id entries)) as [Hin|Hni].
+  - apply in_map_iff in Hin; destruct Hin as (pe & <- & Ipe).
+    rewrite !step_env_get_in by assumption.
+    apply step_entry_ext; exact Hext.
+  - rewrite !step_env_get_notin by exact Hni; reflexivity.
+Qed.
+
+Lemma iter_raw_ext : forall k entries e1 e2,
+  NoDup (map pe_id entries) ->
+  (forall q, env_get e1 q = env_get e2 q) ->
+  forall q, env_get (iter_raw k entries e1) q = env_get (iter_raw k entries e2) q.
+Proof.
+  induction k as [|k IH]; intros entries e1 e2 ND Hext q; simpl; [apply Hext|].
+  apply IH; [exact ND | apply step_env_ext; assumption].
+Qed.
+
+Lemma iter_raw_fixpoint : forall k entries env,
+  NoDup (map pe_id entries) ->
+  (forall q, env_get (step_env entries env) q = env_get env q) ->
+  forall q, env_get (iter_raw k entries env) q = env_get env q.
+Proof.
+  induction k as [|k IH]; intros entries env ND Hfp q; simpl; [reflexivity|].
+  rewrite (iter_raw_ext k entries (step_env entries env) env ND Hfp q).
+  apply IH; assumption.
+Qed.
+
+Lemma iter_fix_eq_iter_raw : forall fuel entries env,
+  NoDup (map pe_id entries) ->
+  (forall q, ~ In q (map pe_id entries) -> env_get env q = CUnknown) ->
+  forall q, env_get (iter_fix fuel entries env) q = env_get (iter_raw fuel entries env) q.
+Proof.
+  induction fuel as [|f IH]; intros entries env ND Hdom q; simpl; [reflexivity|].
+  destruct (step_all entries env (PTree.empty cstatus) false) as [next ch] eqn:Hstep.
+  assert (Hnext : next = step_env entries env).
+  { unfold step_env; rewrite Hstep; reflexivity. }
+  subst next.
+  destruct ch.
+  - apply IH; [exact ND|].
+    intros x Hni; apply step_env_get_notin; exact Hni.
+  - assert (Hsnd : snd (step_all entries env (PTree.empty cstatus) false) = false).
+    { rewrite Hstep; reflexivity. }
+    destruct (step_all_snd_false _ _ _ _ Hsnd) as [_ Hunch].
+    assert (Heq : forall x, env_get (step_env entries env) x = env_get env x).
+    { intro x; destruct (in_dec Z.eq_dec x (map pe_id entries)) as [Hin|Hni].
+      - apply in_map_iff in Hin; destruct Hin as (pe & <- & Ipe).
+        rewrite step_env_get_in by assumption; symmetry; apply Hunch; exact Ipe.
+      - rewrite step_env_get_notin by exact Hni; symmetry; apply Hdom; exact Hni. }
+    assert (Hfp : forall x, env_get (step_env entries (step_env entries env)) x = env_get (step_env entries env) x).
+    { intro x; rewrite (step_env_ext entries (step_env entries env) env ND Heq x); reflexivity. }
+    symmetry; apply iter_raw_fixpoint; assumption.
+Qed.
+
+Section SOUNDNESS_ITER.
+
+Variable db : pdb.
+Variable tv : Z -> Prop.
+
+Hypothesis emit_true_sound : forall p e, In e (db_ems db p) -> em_status e = ETrue ->
+  (forall h, In h (em_hyps e) -> tv h) -> tv p.
+Hypothesis emit_false_sound : forall p e, In e (db_ems db p) -> is_false_em e = true ->
+  (forall h, In h (em_hyps e) -> tv h) -> ~ tv p.
+Hypothesis admitted_hold : forall p, db_kind db p = KAdmitted -> tv p.
+Hypothesis unverifiable_hold : forall p, db_kind db p = KUnverifiable -> db_ems db p = [] -> tv p.
+
+Definition env_sound (env : PTree.t cstatus) : Prop :=
+  forall p,
+    (valid_like (env_get env p) = true -> tv p) /\
+    (env_get env p = CInvalid -> ~ tv p).
+
+Lemma step_entry_sound : forall env pe,
+  env_sound env ->
+  db_find db (pe_id pe) = Some pe ->
+  (valid_like (step_entry env pe) = true -> tv (pe_id pe)) /\
+  (step_entry env pe = CInvalid -> ~ tv (pe_id pe)).
+Proof.
+  intros env pe Henv Hfind; unfold step_entry; cbv zeta.
+  assert (Hkind : db_kind db (pe_id pe) = pe_kind pe) by (unfold db_kind; rewrite Hfind; reflexivity).
+  assert (Hems : db_ems db (pe_id pe) = pe_ems pe) by (unfold db_ems; rewrite Hfind; reflexivity).
+  set (res := map (fun e => (e, hyp_fold_v (map (fun h => reduce (env_get env h)) (em_hyps e))))
+                  (em_list (local_status (pe_ems pe)))).
+  assert (HR : forall eh, In eh res -> In (fst eh) (em_list (local_status (pe_ems pe)))).
+  { intros eh I; apply in_res_map in I; tauto. }
+  assert (HH : forall eh, In eh res -> snd eh = HValid -> forall h, In h (em_hyps (fst eh)) -> tv h).
+  { intros eh I V h Ih; apply in_res_map in I; destruct I as [_ E]; rewrite V in E.
+    symmetry in E; apply fold_hconj_v_valid in E; destruct E as [_ E].
+    assert (Rv : reduce (env_get env h) = HValid).
+    { apply E, in_map_iff; eauto. }
+    apply reduce_valid in Rv; exact (proj1 (Henv h) Rv). }
+  assert (Hmerge :
+    (valid_like (merge true res (local_status (pe_ems pe))) = true -> tv (pe_id pe)) /\
+    (merge true res (local_status (pe_ems pe)) = CInvalid -> ~ tv (pe_id pe))).
+  { split; intro V.
+    - apply valid_like_merge in V.
+      destruct (merge_valid _ _ HR V) as (eh & I & Hv & T).
+      apply (emit_true_sound (pe_id pe) (fst eh));
+        [ rewrite Hems; apply em_list_in, HR, I
+        | unfold is_true_em in T; destruct (em_status (fst eh)); congruence
+        | apply (HH eh I Hv) ].
+    - destruct (merge_invalid _ _ HR V) as (eh & I & Hv & Fe).
+      apply (emit_false_sound (pe_id pe) (fst eh));
+        [ rewrite Hems; apply em_list_in, HR, I | exact Fe | apply (HH eh I Hv) ]. }
+  destruct (pe_kind pe) eqn:K; destruct (local_status (pe_ems pe)) eqn:L.
+  all: first
+    [ exact Hmerge
+    | split; [intros _; apply admitted_hold; exact Hkind | intro V; discriminate V]
+    | split; [intros _; apply unverifiable_hold; [exact Hkind | rewrite Hems; apply local_status_nil; exact L]
+             | intro V; discriminate V]
+    | split; intro V; discriminate V ].
+Qed.
+
+Lemma iter_raw_sound : forall k, env_sound (iter_raw k (dedup_db db) (PTree.empty cstatus)).
+Proof.
+  induction k as [|k IH]; intro p.
+  - simpl; unfold env_get; rewrite PTree.gempty; split; discriminate.
+  - rewrite iter_raw_S_r.
+    destruct (in_dec Z.eq_dec p (map pe_id (dedup_db db))) as [Hin|Hni].
+    + apply in_map_iff in Hin; destruct Hin as (pe & <- & Ipe).
+      rewrite step_env_get_in by (auto using dedup_db_nodup).
+      apply step_entry_sound; [exact IH|].
+      apply dedup_db_iff; auto.
+    + rewrite step_env_get_notin by exact Hni; split; discriminate.
+Qed.
+
+Theorem consolidation_iter_sound : forall p,
+  (valid_like (consolidate_iter db p) = true -> tv p) /\
+  (consolidate_iter db p = CInvalid -> ~ tv p).
+Proof.
+  intro p; unfold consolidate_iter.
+  destruct (db_find db p) as [pe|] eqn:Hfind; [|split; discriminate].
+  rewrite iter_fix_eq_iter_raw;
+    [ apply iter_raw_sound
+    | apply dedup_db_nodup
+    | intros q _; unfold env_get; rewrite PTree.gempty; reflexivity ].
+Qed.
+
+End SOUNDNESS_ITER.
+
+Lemma justified_weaken_path : forall db n path p,
+  justified db n path p ->
+  forall path', (forall x, In x path' -> In x path) ->
+  justified db n path' p.
+Proof.
+  intros db n path p J; induction J as [n path p NI K | n path p NI K NE HT HJ IH];
+    intros path' Hsub.
+  - apply J_admit; [intro Hin; apply NI, Hsub; exact Hin | exact K].
+  - apply J_true; try assumption.
+    + intro Hin; apply NI, Hsub; exact Hin.
+    + intros e h Ie Ih; apply (IH e h Ie Ih).
+      intros x [<- | Ix]; [left; reflexivity | right; apply Hsub; exact Ix].
+Qed.
+
+Lemma justified_in_dedup : forall db n path p,
+  justified db n path p ->
+  exists pe, db_find db p = Some pe /\ In pe (dedup_db db) /\ pe_id pe = p.
+Proof.
+  intros db n path p J; inversion J as [n' path' p' NI K | n' path' p' NI K NE HT HJ]; subst.
+  - unfold db_kind in K; destruct (db_find db p) as [pe|] eqn:E; [|discriminate].
+    pose proof (proj1 (dedup_db_iff db p pe) E) as [Hin Hid].
+    exists pe; auto.
+  - unfold db_ems in NE; destruct (db_find db p) as [pe|] eqn:E; [|congruence].
+    pose proof (proj1 (dedup_db_iff db p pe) E) as [Hin Hid].
+    exists pe; auto.
+Qed.
+
+Lemma justified_rebound : forall db n path p,
+  justified db n path p ->
+  NoDup path ->
+  (forall x, In x path -> In x (map pe_id (dedup_db db))) ->
+  justified db (length (dedup_db db) - length path) path p.
+Proof.
+  intros db n path p J; induction J as [n path p NI K | n path p NI K NE HT HJ IH];
+    intros ND Hin.
+  - assert (Hp : In p (map pe_id (dedup_db db))).
+    { destruct (justified_in_dedup _ _ _ _ (J_admit db n path p NI K)) as (pe & _ & Ipe & Hid).
+      apply in_map_iff; exists pe; auto. }
+    assert (Hlen : (S (length path) <= length (dedup_db db))%nat).
+    { rewrite <- (length_map pe_id (dedup_db db)).
+      change (S (length path)) with (length (p :: path)).
+      apply NoDup_incl_length; [constructor; assumption|].
+      intros x [<- | Ix]; [exact Hp | apply Hin; exact Ix]. }
+    replace (length (dedup_db db) - length path)%nat
+      with (S (length (dedup_db db) - S (length path)))%nat by lia.
+    apply J_admit; assumption.
+  - assert (Hp : In p (map pe_id (dedup_db db))).
+    { destruct (justified_in_dedup _ _ _ _ (J_true db n path p NI K NE HT HJ)) as (pe & _ & Ipe & Hid).
+      apply in_map_iff; exists pe; auto. }
+    assert (Hlen : (S (length path) <= length (dedup_db db))%nat).
+    { rewrite <- (length_map pe_id (dedup_db db)).
+      change (S (length path)) with (length (p :: path)).
+      apply NoDup_incl_length; [constructor; assumption|].
+      intros x [<- | Ix]; [exact Hp | apply Hin; exact Ix]. }
+    replace (length (dedup_db db) - length path)%nat
+      with (S (length (dedup_db db) - length (p :: path)))%nat by (simpl; lia).
+    apply J_true; try assumption.
+    intros e h Ie Ih.
+    apply (IH e h Ie Ih).
+    + constructor; assumption.
+    + intros x [<- | Ix]; [exact Hp | apply Hin; exact Ix].
+Qed.
+
+Lemma justified_iter_raw_valid : forall db n path p,
+  justified db n path p ->
+  forall k, (n <= k)%nat ->
+  valid_like (env_get (iter_raw k (dedup_db db) (PTree.empty cstatus)) p) = true.
+Proof.
+  intros db n; induction n as [|n IH]; intros path p J;
+    inversion J as [n' path' p' NI K | n' path' p' NI K NE HT HJ]; subst.
+  - intros [|f] Hf; [lia|].
+    destruct (justified_in_dedup _ _ _ _ J) as (pe & Hfind & Ipe & Hid).
+    rewrite iter_raw_S_r, <- Hid, step_env_get_in by (auto using dedup_db_nodup).
+    unfold step_entry; unfold db_kind in K; rewrite Hfind in K; rewrite K; reflexivity.
+  - intros [|f] Hf; [lia|].
+    destruct (justified_in_dedup _ _ _ _ J) as (pe & Hfind & Ipe & Hid).
+    rewrite iter_raw_S_r, <- Hid, step_env_get_in by (auto using dedup_db_nodup).
+    assert (Hkind : pe_kind pe = db_kind db p) by (unfold db_kind; rewrite Hfind; reflexivity).
+    assert (Hems : pe_ems pe = db_ems db p) by (unfold db_ems; rewrite Hfind; reflexivity).
+    unfold step_entry; cbv zeta; rewrite Hems, local_status_all_true by auto.
+    set (res := map _ _).
+    assert (HV : forall eh, In eh res -> snd eh = HValid).
+    { intros eh I; apply in_res_map in I; destruct I as [I ->].
+      apply fold_hconj_v_all_valid; auto; intros x Ix.
+      apply in_map_iff in Ix; destruct Ix as (h & <- & Ih).
+      pose proof (IH _ _ (HJ (fst eh) h I Ih) f ltac:(lia)) as V.
+      destruct (env_get (iter_raw f (dedup_db db) (PTree.empty cstatus)) h); simpl in *; congruence. }
+    assert (NR : res <> []).
+    { unfold res; simpl; destruct (db_ems db p); [congruence|discriminate]. }
+    destruct (hyps_of_all_valid res NR HV) as [l E].
+    destruct (pe_kind pe) eqn:Kp; try congruence;
+      unfold merge; fold res; rewrite E; reflexivity.
+Qed.
+
+Theorem justified_iter_valid : forall db n path p,
+  justified db n path p ->
+  valid_like (consolidate_iter db p) = true.
+Proof.
+  intros db n path p J.
+  destruct (justified_in_dedup _ _ _ _ J) as (pe & Hfind & Ipe & Hid).
+  unfold consolidate_iter; rewrite Hfind.
+  rewrite iter_fix_eq_iter_raw;
+    [| apply dedup_db_nodup
+     | intros q _; unfold env_get; rewrite PTree.gempty; reflexivity ].
+  assert (J0 : justified db n [] p).
+  { eapply justified_weaken_path; [exact J | intros _ []]. }
+  pose proof (justified_rebound db n [] p J0 (NoDup_nil _) (fun _ H => match H with end)) as Jb.
+  simpl in Jb.
+  apply (justified_iter_raw_valid db (length (dedup_db db) - 0) [] p Jb).
+  lia.
+Qed.
+
+Theorem false_reachable_iter_reported : forall db p e,
+  db_kind db p <> KAdmitted -> In e (db_ems db p) ->
+  em_status e = EFalseAndReach -> em_hyps e = [] ->
+  consolidate_iter db p = CInvalid \/ consolidate_iter db p = CInconsistent.
+Proof.
+  intros db p e K I S Hy.
+  assert (Hfind_ex : exists pe, db_find db p = Some pe).
+  { unfold db_ems in I; destruct (db_find db p) as [pe|]; [exists pe; reflexivity | contradiction]. }
+  destruct Hfind_ex as [pe Hfind].
+  pose proof (proj1 (dedup_db_iff db p pe) Hfind) as [Ipe Hid].
+  unfold consolidate_iter; rewrite Hfind.
+  rewrite iter_fix_eq_iter_raw;
+    [| apply dedup_db_nodup
+     | intros q _; unfold env_get; rewrite PTree.gempty; reflexivity ].
+  rewrite iter_raw_S_r, <- Hid, step_env_get_in by (auto using dedup_db_nodup).
+  assert (Hkind : pe_kind pe = db_kind db p) by (unfold db_kind; rewrite Hfind; reflexivity).
+  assert (Hems : pe_ems pe = db_ems db p) by (unfold db_ems; rewrite Hfind; reflexivity).
+  unfold step_entry; cbv zeta; rewrite Hems.
+  assert (Fe : is_far_em e = true) by (unfold is_far_em; rewrite S; auto).
+  pose proof (local_status_far _ _ I Fe) as LF; revert LF.
+  destruct (local_status (db_ems db p)) as [|[] l|ts fs]; intro LF; try contradiction;
+  destruct (pe_kind pe) eqn:Kp; try congruence; apply merge_far; auto.
+  all: first
+    [ exists (e, HValid); split; auto; apply in_map_iff; exists e; split;
+        [rewrite Hy; reflexivity | simpl; auto using in_or_app]
+    | apply existsb_exists; exists (e, HValid); split;
+        [ apply in_map_iff; exists e; split; [rewrite Hy; reflexivity | simpl; auto using in_or_app]
+        | unfold is_false_em; simpl; rewrite S; reflexivity ] ].
 Qed.

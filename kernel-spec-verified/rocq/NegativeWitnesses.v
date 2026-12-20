@@ -96,7 +96,7 @@ Qed.
 Theorem fixed_cycle_memo_order_satisfies_spec : forall db, consolidation_spec (consolidate db) db.
 Proof.
   intros db tv p (T & F & A & U) V; unfold consolidate in V.
-  exact (proj1 (consolidation_sound db tv T F A U (S (length db)) [] p) V).
+  exact (proj1 (consolidation_iter_sound db tv T F A U p) V).
 Qed.
 
 (** The upstream status of D depends on the query order; the verified one
@@ -165,7 +165,7 @@ Qed.
 Theorem fixed_false_reachable_dead_satisfies_spec : forall db, reported_spec (consolidate db) db.
 Proof.
   intros db p e K I S Hy; unfold consolidate.
-  exact (false_reachable_reported db (length db) [] p e (fun x => x) K I S Hy).
+  exact (false_reachable_iter_reported db p e K I S Hy).
 Qed.
 
 Theorem companion_false_reachable_dead_values :

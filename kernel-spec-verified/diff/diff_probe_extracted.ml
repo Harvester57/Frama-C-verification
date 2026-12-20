@@ -1113,6 +1113,46 @@ let () =
 (* Report                                                                    *)
 (* ------------------------------------------------------------------------- *)
 
+let cyclic_diamond_elapsed_ms = ref 0.0
+let cyclic_diamond_status = ref ""
+let acyclic_diamond_status = ref ""
+
+let () =
+  let n_diam = 50 in
+  let db_cyclic_diamond =
+    List.init n_diam (fun i ->
+        let id = i + 1 in
+        let hyps =
+          if id < n_diam then [ id + 1; min n_diam (id + 2) ]
+          else [ 1; n_diam + 1 ]
+        in
+        pe id KNormal [ em 10 ETrue hyps ])
+    @ [ pe (n_diam + 1) KNormal [] ]
+  in
+  let db_acyclic_diamond =
+    List.init n_diam (fun i ->
+        let id = i + 1 in
+        let hyps =
+          if id < n_diam then [ id + 1; min n_diam (id + 2) ]
+          else []
+        in
+        pe id KNormal [ em 10 ETrue hyps ])
+  in
+  let t0 = Sys.time () in
+  let s_cyc = api_consolidate db_cyclic_diamond (z 1) in
+  let s_cyc_tail = api_consolidate db_cyclic_diamond (z n_diam) in
+  let s_acyc = api_consolidate db_acyclic_diamond (z 1) in
+  let dt_ms = (Sys.time () -. t0) *. 1000.0 in
+  cyclic_diamond_elapsed_ms := dt_ms;
+  cyclic_diamond_status := cstatus_name s_cyc;
+  acyclic_diamond_status := cstatus_name s_acyc;
+  check "scale 50-node cyclic diamond root" (s_cyc = CValidUnderHyp);
+  check "scale 50-node cyclic diamond tail" (s_cyc_tail = CValidUnderHyp);
+  check "scale 50-node acyclic diamond root" (s_acyc = CValid);
+  check "scale 50-node cyclic diamond < 50ms" (dt_ms < 50.0);
+  Printf.printf "[diff-E] 50-node cyclic diamond: %.3f ms (cyclic=%s, acyclic=%s)\n"
+    dt_ms !cyclic_diamond_status !acyclic_diamond_status
+
 let () =
   let exercised = List.filter (fun n -> Hashtbl.mem calls n) ops_declared in
   List.iter (fun n -> if not (Hashtbl.mem calls n) then check ("op exercised " ^ n) false) ops_declared;
@@ -1127,6 +1167,15 @@ let () =
       ("failures", `List (List.map (fun s -> `String s) (List.rev !failures)));
       ("oracle_records_checked", i !oracle_records);
       ("model_cases_evaluated", i !model_cases);
+      ("scale_regression", `Assoc [
+          ("nodes", i 50);
+          ("elapsed_ms", `Float !cyclic_diamond_elapsed_ms);
+          ("threshold_ms", `Float 50.0);
+          ("cyclic_status", `String !cyclic_diamond_status);
+          ("acyclic_status", `String !acyclic_diamond_status);
+          ("passed", `Bool (!cyclic_diamond_status = "CValidUnderHyp"
+                            && !acyclic_diamond_status = "CValid"
+                            && !cyclic_diamond_elapsed_ms < 50.0)) ]);
       ("sweeps", `Assoc [
           ("consolidation_graphs", i (List.length cons_dbs));
           ("consolidation_verified_unsound", i cons_v_unsound);
