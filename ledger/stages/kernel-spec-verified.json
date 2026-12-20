@@ -23,17 +23,14 @@
    "kernel-spec-verified/rocq/extracted/kernel_spec_core_rocq.mli"
   ],
   "liveness": {
-   "called_not_exported": [
-    "hconj_up",
-    "hconj_v"
-   ],
+   "called_not_exported": [],
    "classes": {
-    "A1": 9,
+    "A1": 0,
     "A2": 0,
     "B": 0,
-    "C": 16,
+    "C": 0,
     "D": 0,
-    "unmeasured": 0
+    "unmeasured": 25
    },
    "counted_under_another_name": 0,
    "has_differential_report": true,
@@ -41,7 +38,7 @@
    "modules": [
     {
      "directory": "src/verified_v4_cores",
-     "files_are_those_measured": true,
+     "files_are_those_measured": false,
      "functions": 172,
      "functions_called": 11,
      "instrumented": true,
@@ -52,167 +49,133 @@
    ],
    "operations": {
     "api_asm_assigns": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_asm_covers": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_classify": {
-     "calls": {
-      "analysis_default": 37
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_consolidate": {
-     "calls": {
-      "analysis_default": 79
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_covers": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_dump": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_eval_pred": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ext_bits": {
-     "calls": {
-      "analysis_default": 108
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_agree_on": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_check": {
-     "calls": {
-      "analysis_default": 3
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_check_term": {
-     "calls": {
-      "analysis_default": 19,
-      "analysis_test_module": 180
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_erase": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_eval": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_ghost_exec": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_in_gamma": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_infer_assigns": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_local_status": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_merge": {
-     "calls": {
-      "analysis_default": 5124,
-      "analysis_test_module": 1158,
-      "analysis_verified_domain": 2768
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_populate_allocates": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_populate_assigns": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_proxy": {
-     "calls": {
-      "analysis_default": 2511,
-      "analysis_test_module": 3170,
-      "analysis_verified_domain": 105
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_q12": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_reduce": {
-     "calls": {
-      "analysis_default": 7619,
-      "analysis_test_module": 804,
-      "analysis_verified_domain": 6621
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_rsev": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     },
     "api_value2acsl": {
-     "calls": {
-      "analysis_default": 130
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "unmeasured",
+     "reason": "not_measured",
+     "why": "the stage's extracted files are not those measured, or were not built"
     }
    },
    "single_input": 0,
-   "stale": false,
+   "stale": true,
    "upstream_models_called": []
   },
   "roots": 35,
@@ -271,17 +234,17 @@
    "Classical_Prop.classic",
    "FunctionalExtensionality.functional_extensionality_dep"
   ],
-  "audited": 82,
+  "audited": 85,
   "audited_is_class_sum": false,
   "classes_sum_to_audited": true,
-  "closed": 53,
+  "closed": 56,
   "differences_sample": [],
   "files_differing_from_sources": 0,
   "layout": "counts",
   "path": "kernel-spec-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert": 2,
   "stdlib_reals_only": 27,
-  "theorems_reported": 82,
+  "theorems_reported": 85,
   "unexpected": 0
  },
  "replay": {
@@ -293,7 +256,7 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-18"
+   "taken_on": "2026-12-20"
   },
   "proof": {
    "images": {
@@ -301,7 +264,7 @@
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-20"
   }
  },
  "scope": {
@@ -371,13 +334,13 @@
  },
  "self_report": {
   "admitted_count": 0,
-  "closed_under_global_context_count": 53,
+  "closed_under_global_context_count": 56,
   "exported_operations_count": 35,
-  "lemma_count": 92,
+  "lemma_count": 116,
   "path": "kernel-spec-verified/rocq/rocq_report.json",
   "stdlib_reals_and_compcert_count": 2,
   "stdlib_reals_only_count": 27,
-  "theorem_count": 82,
+  "theorem_count": 85,
   "upstream_operations_count": 10,
   "verified_operations_count": 25
  },
@@ -396,20 +359,20 @@
    "Parameter": 0
   },
   "by_kind": {
-   "Lemma": 92,
-   "Theorem": 82
+   "Lemma": 116,
+   "Theorem": 85
   },
   "ended_by": {
-   "Qed": 174
+   "Qed": 201
   },
   "files": 9,
-  "lines": 4181,
+  "lines": 4710,
   "no_quantifier_or_binder": 38,
   "section_assumptions": {
    "Context": 0,
-   "Hypothesis": 4,
-   "Variable": 14
+   "Hypothesis": 8,
+   "Variable": 16
   },
-  "total": 174
+  "total": 201
  }
 }

@@ -1594,7 +1594,7 @@
    "model_cases_evaluated": 1355,
    "scale_regression": {
     "nodes": 50,
-    "elapsed_ms": 0.748000000000193,
+    "elapsed_ms": 0.7079999999999309,
     "threshold_ms": 50.0,
     "cyclic_status": "CValidUnderHyp",
     "acyclic_status": "CValid",

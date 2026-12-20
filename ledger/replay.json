@@ -281,11 +281,11 @@
    "images": {
     "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
    },
-   "inputs": "851c810bb19de0f6faaa75f867cbee4a9066176ccb6a4b87336745a3b8dd4c5a",
-   "report": "0ccb417c232ef139e1860c99703a02a13f9b17c8857339ec6320aac01372bf9c",
+   "inputs": "d935600ecc97b0520da08c11b52b15a706e0e130d0a626df562a65109d723410",
+   "report": "c2975125c6ca2b55245a6facdce576980e0e26b45a98955c40fd3fcc9ade5a5b",
    "script": "kernel-spec-verified/diff/run_diff.sh",
    "status": "passed",
-   "taken_on": "2026-12-18"
+   "taken_on": "2026-12-20"
   },
   "kernel-stdlib-aux-verified": {
    "frama_c": "35.0~~dev (Bromine)",
@@ -795,10 +795,10 @@
    "images": {
     "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
-   "inputs": "df7f8b135a010650f235588c247dcd4df1035ce9c41a3c19ac3da2d2536077b6",
+   "inputs": "c4a07c9eba49eef1a9df91cbd23fb10299d6ebf0aa7307f7f9ee385ca0143995",
    "script": "kernel-spec-verified/rocq/verify.sh",
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-20"
   },
   "kernel-stdlib-aux-verified": {
    "images": {

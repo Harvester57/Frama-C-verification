@@ -157,13 +157,13 @@
    },
    "wp-why3-proofcheck/rocq/rocq_report.json": {
     "admitted_count": 0,
-    "audited_theorems_total": 1291,
-    "closed_under_global_context": 1229,
+    "audited_theorems_total": 1293,
+    "closed_under_global_context": 1231,
     "mlw_files_covered": 12,
     "mlw_files_total": 12,
     "status": "passed",
     "stdlib_reals_only": 62,
-    "why3_obligations.total": 1102
+    "why3_obligations.total": 1104
    }
   }
  },
@@ -3157,14 +3157,14 @@
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "liveness": {
-  "called_not_exported": 94,
+  "called_not_exported": 92,
   "classes": {
-   "A1": 440,
+   "A1": 431,
    "A2": 209,
    "B": 171,
-   "C": 1432,
+   "C": 1416,
    "D": 0,
-   "unmeasured": 141
+   "unmeasured": 166
   },
   "counted_under_another_name": 28,
   "coverage": {
@@ -3279,7 +3279,7 @@
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 440
+    "default": 431
    },
    "A2": {
     "opt_in_callers": 209
@@ -3289,15 +3289,18 @@
    },
    "C": {
     "absent": 81,
-    "not_called": 1351
+    "not_called": 1335
    },
    "unmeasured": {
-    "constant": 141
+    "constant": 141,
+    "not_measured": 25
    }
   },
   "single_input": 54,
   "stages_in_the_fork": 49,
-  "stages_stale": [],
+  "stages_stale": [
+   "kernel-spec-verified"
+  ],
   "taken_on": {
    "coverage": "2026-12-19",
    "wiring": "2026-12-19"
@@ -3368,12 +3371,12 @@
  },
  "operations": {
   "liveness_class": {
-   "A1": 440,
+   "A1": 431,
    "A2": 209,
    "B": 171,
-   "C": 1432,
+   "C": 1416,
    "D": 0,
-   "unmeasured": 141
+   "unmeasured": 166
   },
   "roots": 2875,
   "roots_not_in_interface": 0,
@@ -3393,8 +3396,8 @@
    "FunctionalExtensionality.functional_extensionality_dep": 46,
    "ProofIrrelevance.proof_irrelevance": 2
   },
-  "audited": 9626,
-  "closed": 8106,
+  "audited": 9629,
+  "closed": 8109,
   "kind": "relayed from each stage's rocq_report.json; the ledger does not run Rocq",
   "stages_auditing_fewer_theorems_than_reported": [
    "fval-verified"
@@ -3413,7 +3416,7 @@
   "stages_whose_report_differs_from_sources": [],
   "stdlib_reals_and_compcert": 203,
   "stdlib_reals_only": 1317,
-  "theorems_reported": 9432,
+  "theorems_reported": 9435,
   "unexpected": 0
  },
  "replay": {
@@ -3425,7 +3428,8 @@
      "2026-12-16",
      "2026-12-17",
      "2026-12-18",
-     "2026-12-19"
+     "2026-12-19",
+     "2026-12-20"
     ],
     "frama_c": [
      "35.0~~dev (Bromine)"
@@ -3450,7 +3454,8 @@
      "2026-12-16",
      "2026-12-17",
      "2026-12-18",
-     "2026-12-19"
+     "2026-12-19",
+     "2026-12-20"
     ],
     "frama_c": [],
     "images": {
@@ -3551,19 +3556,19 @@
   "by_kind": {
    "Corollary": 13,
    "Example": 19,
-   "Lemma": 7361,
+   "Lemma": 7385,
    "Remark": 1,
-   "Theorem": 9432
+   "Theorem": 9435
   },
   "files": 532,
-  "lines": 414595,
+  "lines": 415124,
   "no_quantifier_or_binder": 1834,
   "scope": "tracked .v files under the stage directories",
   "section_assumptions": {
    "Context": 7,
-   "Hypothesis": 21,
-   "Variable": 69
+   "Hypothesis": 25,
+   "Variable": 71
   },
-  "total": 16826
+  "total": 16853
  }
 }

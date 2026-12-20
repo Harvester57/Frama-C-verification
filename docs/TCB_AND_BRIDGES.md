@@ -45,7 +45,7 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 34 | **`Cil_core`** | [`../cil-verified/TCB_AUDIT.md`](../cil-verified/TCB_AUDIT.md) | 121 | 121 | 86 | 32 | 3 | 0 | same | 607 |
 | 35 | **`Rte_core`** | [`../rte-verified/TCB_AUDIT.md`](../rte-verified/TCB_AUDIT.md) | 80 | 80 | 19 | 57 | 4 | 0 | same | 607 |
 | 36 | **`EvaGlue_core`** | [`../eva-glue-verified/TCB_AUDIT.md`](../eva-glue-verified/TCB_AUDIT.md) | 95 | 95 | 82 | 11 | 2 | 0 | same | 121 |
-| 37 | **`KernelSpec_core`** | [`../kernel-spec-verified/TCB_AUDIT.md`](../kernel-spec-verified/TCB_AUDIT.md) | 82 | 82 | 53 | 27 | 2 | 0 | same | 121 |
+| 37 | **`KernelSpec_core`** | [`../kernel-spec-verified/TCB_AUDIT.md`](../kernel-spec-verified/TCB_AUDIT.md) | 85 | 85 | 56 | 27 | 2 | 0 | same | 121 |
 | 38 | **`WpVc_core`** | [`../wp-vc-verified/TCB_AUDIT.md`](../wp-vc-verified/TCB_AUDIT.md) | 81 | 81 | 76 | 4 | 1 | 0 | same | 121 |
 | 39 | **`WpRegionWhy3_core`** | [`../wp-region-why3-verified/TCB_AUDIT.md`](../wp-region-why3-verified/TCB_AUDIT.md) | 153 | 153 | 148 | 5 | 0 | 0 | same | 121 |
 | 40 | **`AcslTyping_core`** | [`../acsl-typing-verified/TCB_AUDIT.md`](../acsl-typing-verified/TCB_AUDIT.md) | 127 | 127 | 121 | 6 | 0 | 0 | same | 121 |
@@ -60,7 +60,7 @@ Each row links a stage's audit document and gives its `Print Assumptions` audit.
 | 49 | **`WpGap_core`** | [`../wp-gap-verified/TCB_AUDIT.md`](../wp-gap-verified/TCB_AUDIT.md) | 207 | 207 | 194 | 13 | 0 | 0 | same | 121 |
 | 50 | **`EvaGap_core`** | [`../eva-gap-verified/TCB_AUDIT.md`](../eva-gap-verified/TCB_AUDIT.md) | 316 | 316 | 312 | 4 | 0 | 0 | same | 121 |
 | 51 | **`GaugesTerm_core`** | [`../gauges-term-verified/TCB_AUDIT.md`](../gauges-term-verified/TCB_AUDIT.md) | 110 | 203 | 192 | 1 | 10 | 0 | same | 121 |
-| | **Sum** | | `9,432` | `9,626` | `8,106` | `1,317` | `203` | `0` | `0` reports differ | |
+| | **Sum** | | `9,435` | `9,629` | `8,109` | `1,317` | `203` | `0` | `0` reports differ | |
 
 How to read the relayed columns:
 
@@ -135,8 +135,8 @@ Each stage has a proof script (Rocq build, `Print Assumptions` audit, extraction
 
 | Script | Stages that have one | Passed | Did not pass | Inputs changed since the replay | Not replayed | Day | Images (id) | Stock Frama-C |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
-| Proof script (`rocq/verify.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-16`, `2026-12-17`, `2026-12-18`, `2026-12-19` | `frama-c-verification-track-b:local` (`11c492a07cdb`, `2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `ghcr.io/harvester57/frama-c-verification-track-b:latest` (`11c492a07cdb`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
-| Differential script (`diff/run_diff.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-14`, `2026-12-15`, `2026-12-16`, `2026-12-17`, `2026-12-18`, `2026-12-19` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`) | `35.0~~dev (Bromine)` |
+| Proof script (`rocq/verify.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-16`, `2026-12-17`, `2026-12-18`, `2026-12-19`, `2026-12-20` | `frama-c-verification-track-b:local` (`11c492a07cdb`, `2a259cfeb063`); `framac-dropin-src:local` (`4df42b12398b`); `ghcr.io/harvester57/frama-c-verification-track-b:latest` (`11c492a07cdb`); `hptmap-rocq:local` (`f70b3d2f110b`) | - |
+| Differential script (`diff/run_diff.sh`) | `51` | `51` | `0` | `0` | `0` | `2026-12-14`, `2026-12-15`, `2026-12-16`, `2026-12-17`, `2026-12-18`, `2026-12-19`, `2026-12-20` | `cil-transform-rocq:local` (`97d8d7044db0`); `framac-dropin-src:local` (`4df42b12398b`) | `35.0~~dev (Bromine)` |
 
 A proof script also checks that a fresh extraction equals the committed one; the replay tool reports a difference as `stale` for the scripts that do not. A differential script that does not pass leaves the stage's committed `diff_report.json` as it was: that report comes from an earlier run, on the Frama-C version it names, and the tree and image of the replay do not reproduce it. The digest covers the stage's own files only, not the sibling theories it builds on or the image.
 
@@ -205,16 +205,16 @@ The class of a stage operation is computed from both records by [`../tools/ledge
 
 | Class | Stage operations | Rule |
 | :-: | ---: | :--- |
-| A1 | `440` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
+| A1 | `431` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
 | A2 | `209` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
 | B | `171` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
-| C | `1,432` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
+| C | `1,416` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
 | D | `0` | The same, in a stage that has no differential report. |
-| - | `141` | Not classified: constants, which a call counter cannot see. |
+| - | `166` | Not classified: constants, which a call counter cannot see; operations of a stage whose extracted files are not those measured. |
 
-Of the class C operations, `1,351` are not called by any analysis across their module's interface, `0` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
+Of the class C operations, `1,335` are not called by any analysis across their module's interface, `0` are called by analyses but only from call sites that pass constants or made-up data or drop the result, and `81` belong to the `2` stages of which the fork holds no module.
 
-Class C says that the stage has a differential report, not that the report tests the operation. Of the `48` stages with class C operations, the differential script of `0` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)).
+Class C says that the stage has a differential report, not that the report tests the operation. Of the `47` stages with class C operations, the differential script of `0` has no passed offline replay on its current inputs ([Replay of the stage scripts](#replay-of-the-stage-scripts)).
 
 What the classes do not say:
 
@@ -224,7 +224,7 @@ What the classes do not say:
 - The audit reads each call site on its own. A value built from constants under a name and then passed to an operation is not recognised as a constant. `54` operations of classes A1, A2 and B received the same arguments in every counted call (a process keeps at most `64` distinct argument hashes per function).
 - Models of upstream behaviour (extraction roots whose name contains `upstream` or `buggy`) are not classified; `0` of them are called by an analysis.
 
-`28` operations were counted under another name of the same function: extraction defines `api_f` as `f`, and the fork calls `f`. Analyses also call `94` functions of the extracted modules that no `Extraction` command names; they are listed per stage in `ledger/stages/*.json` (`operations.liveness.called_not_exported`) and have no class.
+`28` operations were counted under another name of the same function: extraction defines `api_f` as `f`, and the fork calls `f`. Analyses also call `92` functions of the extracted modules that no `Extraction` command names; they are listed per stage in `ledger/stages/*.json` (`operations.liveness.called_not_exported`) and have no class.
 
 | # | Core | Stage operations | A1 | A2 | B | C | D | Not classified | Same arguments in every call | Called, not exported |
 | :-: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -264,7 +264,7 @@ What the classes do not say:
 | 34 | `Cil_core` | 36 | 1 | 0 | 6 | 29 | 0 | 0 | 1 | 8 |
 | 35 | `Rte_core` | 35 | 6 | 0 | 1 | 26 | 0 | 2 | 0 | 1 |
 | 36 | `EvaGlue_core` | 48 | 3 | 0 | 0 | 41 | 0 | 4 | 1 | 1 |
-| 37 | `KernelSpec_core` | 25 | 9 | 0 | 0 | 16 | 0 | 0 | 0 | 2 |
+| 37 | `KernelSpec_core` (files changed since the measurement) | 25 | 0 | 0 | 0 | 0 | 0 | 25 | 0 | 0 |
 | 38 | `WpVc_core` | 52 | 4 | 0 | 3 | 45 | 0 | 0 | 3 | 3 |
 | 39 | `WpRegionWhy3_core` | 37 | 5 | 0 | 3 | 29 | 0 | 0 | 1 | 2 |
 | 40 | `AcslTyping_core` | 44 | 4 | 0 | 5 | 35 | 0 | 0 | 1 | 6 |
