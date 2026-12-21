@@ -404,7 +404,7 @@ def load_external_rocq_proof_index(rocq_proofs_dir: Path | None) -> dict[str, li
     for p in json_files:
         try:
             raw = json.loads(p.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        except OSError, json.JSONDecodeError, UnicodeDecodeError:
             continue
         if not isinstance(raw, dict):
             continue

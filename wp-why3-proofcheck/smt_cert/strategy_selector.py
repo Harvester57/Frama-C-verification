@@ -107,12 +107,7 @@ def _build_schedule_for_primary(
 
 
 def _select_rules_primary(features: VcFeatures) -> str:
-    has_mem = (
-        features.has_memory
-        or features.has_mem_shift
-        or features.has_map_get_set
-        or features.has_separated
-    )
+    has_mem = features.has_memory or features.has_mem_shift or features.has_map_get_set or features.has_separated
     has_float_math = features.has_cfloat or features.has_cmath
     has_div_nia = features.has_cdiv or features.has_nonlinear_mul
     has_bits = features.has_cbits
@@ -151,7 +146,7 @@ def _load_model_json(model_path: Path) -> dict[str, Any] | None:
         return cached[2]
     try:
         raw = json.loads(resolved.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+    except OSError, json.JSONDecodeError, UnicodeDecodeError:
         _MODEL_CACHE[key] = (st.st_mtime_ns, st.st_size, None)
         return None
     parsed = raw if isinstance(raw, dict) else None
@@ -178,7 +173,7 @@ def evaluate_decision_tree(tree: dict[str, Any], feat_vec: dict[str, float]) -> 
                 min_conf = float(tree["min_confidence"])
             if "min_skip_tier1_confidence" in tree:
                 min_skip_conf = float(tree["min_skip_tier1_confidence"])
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return "abstain"
 
     depth = 0
@@ -195,7 +190,7 @@ def evaluate_decision_tree(tree: dict[str, Any], feat_vec: dict[str, float]) -> 
             conf_raw = node.get("confidence", 1.0)
             try:
                 conf = float(conf_raw)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 return "abstain"
             if conf < min_conf:
                 return "abstain"
@@ -213,10 +208,12 @@ def evaluate_decision_tree(tree: dict[str, Any], feat_vec: dict[str, float]) -> 
         right = node.get("right")
         if not isinstance(feat_name, str) or not isinstance(left, dict) or not isinstance(right, dict):
             return "abstain"
+        if thresh_raw is None:
+            return "abstain"
         try:
             threshold = float(thresh_raw)
             val = float(feat_vec.get(feat_name, 0.0))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return "abstain"
         node = left if val <= threshold else right
 
@@ -286,9 +283,7 @@ def select_strategy(
                     model_used=True,
                 )
             if pred in TIER1_STRATEGIES:
-                steps = _build_schedule_for_primary(
-                    pred, coqc_timeout_sec, smt_timeout_sec, allow_z3_fallback
-                )
+                steps = _build_schedule_for_primary(pred, coqc_timeout_sec, smt_timeout_sec, allow_z3_fallback)
                 overhead_ms = round((time.perf_counter() - t0) * 1000.0, 4)
                 return StrategyDecision(
                     policy="learned",
@@ -301,9 +296,7 @@ def select_strategy(
 
         # Clean fallback to deterministic rules when model is absent, invalid, or abstains
         primary = _select_rules_primary(features)
-        steps = _build_schedule_for_primary(
-            primary, coqc_timeout_sec, smt_timeout_sec, allow_z3_fallback
-        )
+        steps = _build_schedule_for_primary(primary, coqc_timeout_sec, smt_timeout_sec, allow_z3_fallback)
         overhead_ms = round((time.perf_counter() - t0) * 1000.0, 4)
         return StrategyDecision(
             policy="learned",

@@ -362,9 +362,7 @@ def _classify_wp_report_property(
             return ("other", "lemma", prop_id.split("_lemma_", 1)[1])
         return ("", "", "")
 
-    if any(f"_{function}_call_" in g for g in goals) and (
-        prop_id.endswith("_requires") or "_requires_" in prop_id
-    ):
+    if any(f"_{function}_call_" in g for g in goals) and (prop_id.endswith("_requires") or "_requires_" in prop_id):
         return ("other", "call_requires", "")
 
     fn_prefix = f"{function}_"
@@ -388,12 +386,7 @@ def _classify_wp_report_property(
         return ("acsl_assert", "assert", "")
     if rest == "check" or rest.startswith("check_"):
         return ("acsl_assert", "check", "")
-    if (
-        rest == "loop_assigns"
-        or rest.startswith("loop_assigns_")
-        or rest == "assigns"
-        or rest.startswith("assigns_")
-    ):
+    if rest == "loop_assigns" or rest.startswith("loop_assigns_") or rest == "assigns" or rest.startswith("assigns_"):
         return ("acsl_assigns", "assigns", "")
     if rest == "terminates" or rest.startswith("terminates_"):
         return ("acsl_terminates", "terminates", "")
@@ -412,12 +405,7 @@ def _classify_wp_report_property(
         return ("acsl_behavior", "disjoint", "")
     if rest == "from" or rest.startswith("from_"):
         return ("acsl_from", "from", "")
-    if (
-        rest == "allocates"
-        or rest.startswith("allocates_")
-        or rest == "frees"
-        or rest.startswith("frees_")
-    ):
+    if rest == "allocates" or rest.startswith("allocates_") or rest == "frees" or rest.startswith("frees_"):
         return ("acsl_allocates", "allocates", "")
     return ("", "", "")
 
@@ -668,12 +656,8 @@ def evaluate_ub_and_spec_gate(
     wp_discharged_properties: list[dict[str, Any]] = []
     wp_manual_rocq_discharged = False
     if wp_enabled and wp_proofcheck_ok and wp_proofcheck_result is not None:
-        t1_cnt = int(
-            wp_proofcheck_result.get("vcs_tier1_rocq", wp_proofcheck_result.get("tier1_rocq_certified", 0))
-        )
-        t2_cnt = int(
-            wp_proofcheck_result.get("vcs_tier2_smt", wp_proofcheck_result.get("tier2_ethos_certified", 0))
-        )
+        t1_cnt = int(wp_proofcheck_result.get("vcs_tier1_rocq", wp_proofcheck_result.get("tier1_rocq_certified", 0)))
+        t2_cnt = int(wp_proofcheck_result.get("vcs_tier2_smt", wp_proofcheck_result.get("tier2_ethos_certified", 0)))
         wp_tot = int(wp_proofcheck_result.get("wp_goals_total", 0))
         wp_triv = int(wp_proofcheck_result.get("wp_trivial_qed_goals", 0))
         raw_discharged = wp_proofcheck_result.get("wp_discharged_properties")

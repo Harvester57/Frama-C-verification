@@ -158,7 +158,15 @@ def test_cli_help_lists_option_c_commands_and_flags() -> None:
 
     ver_h = _run_smt_cert("verify-rocq-proof", "--help")
     assert ver_h.returncode == 0, ver_h.stderr
-    for flag in ("--smt2", "--proof-json", "--rocq-root", "--out-json", "--coqc-timeout", "--int-mem-vo", "--float-math-vo"):
+    for flag in (
+        "--smt2",
+        "--proof-json",
+        "--rocq-root",
+        "--out-json",
+        "--coqc-timeout",
+        "--int-mem-vo",
+        "--float-math-vo",
+    ):
         assert flag in ver_h.stdout
 
 
@@ -358,17 +366,16 @@ def test_cli_verify_rocq_proof_rejects_malformed_and_mismatched_offline(tmp_path
         assert v_fvc["stage_failed"] == "vc_name_mismatch"
 
     # 5. Forged theorem_name (with matching or omitted vc_name) -> rc=1, stage_failed=theorem_name_mismatch
-    for idx_t, (vc_field, forged_thm) in enumerate(
-        (
-            ("tri_even", "vc_forged_thm"),
-            (None, "vc_forged_thm"),
-            ("tri_even", ""),
-            ("tri_even", 99),
-        )
-    ):
+    forged_thm_cases: tuple[tuple[str | None, Any], ...] = (
+        ("tri_even", "vc_forged_thm"),
+        (None, "vc_forged_thm"),
+        ("tri_even", ""),
+        ("tri_even", 99),
+    )
+    for idx_t, (vc_field, forged_thm_val) in enumerate(forged_thm_cases):
         payload_thm: dict[str, Any] = {
             "smt2_sha256": sha,
-            "theorem_name": forged_thm,
+            "theorem_name": forged_thm_val,
             "helper_block": _INDUCTIVE_HELPER_BLOCK,
             "proof_body": _INDUCTIVE_PROOF_BODY,
         }
@@ -629,7 +636,9 @@ def test_selector_stops_immediately_on_translation_failure(
         return {"ok": False, "stage": "translation", "error": "unsupported_construct"}
 
     monkeypatch.setattr(wp_certify, "_certify_single_vc_tier1_rocq", _fail_translation)
-    monkeypatch.setattr(wp_certify, "_certify_single_vc_tier2_smt", lambda *a, **kw: {"ok": True, "z3_fallback_only": False})
+    monkeypatch.setattr(
+        wp_certify, "_certify_single_vc_tier2_smt", lambda *a, **kw: {"ok": True, "z3_fallback_only": False}
+    )
 
     report, rc = certify_wp_out_dir(
         wp_out_dir=wp_out,

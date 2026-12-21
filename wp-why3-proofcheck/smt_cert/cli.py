@@ -305,7 +305,9 @@ def main(argv: list[str] | None = None) -> int:
     p_cert.add_argument("--coqc-timeout", type=int, default=10)
     p_cert.add_argument("--smt-timeout", type=int, default=10)
     p_cert.add_argument("--tier2-fallback-only", action="store_true")
-    p_cert.add_argument("--rocq-proofs-dir", default=None, help="Optional directory of external manual Rocq proof JSONs.")
+    p_cert.add_argument(
+        "--rocq-proofs-dir", default=None, help="Optional directory of external manual Rocq proof JSONs."
+    )
     p_cert.add_argument("--strategy-policy", choices=list(VALID_POLICIES), default="rules")
     p_cert.set_defaults(func=_cmd_certify)
 
@@ -344,7 +346,9 @@ def main(argv: list[str] | None = None) -> int:
     p_out.add_argument("--smt-timeout", type=int, default=10)
     p_out.add_argument("--tier2-fallback-only", action="store_true")
     p_out.add_argument("--strict", action="store_true")
-    p_out.add_argument("--rocq-proofs-dir", default=None, help="Optional directory of external manual Rocq proof JSONs.")
+    p_out.add_argument(
+        "--rocq-proofs-dir", default=None, help="Optional directory of external manual Rocq proof JSONs."
+    )
     p_out.add_argument("--strategy-policy", choices=list(VALID_POLICIES), default="rules")
     p_out.set_defaults(func=_cmd_certify_wp_out)
 
@@ -388,7 +392,9 @@ def main(argv: list[str] | None = None) -> int:
     p_ext.add_argument("--coqc-timeout", type=int, default=10)
     p_ext.add_argument("--smt-timeout", type=int, default=10)
     p_ext.add_argument("--cross-check-tier2", action="store_true")
-    p_ext.add_argument("--rocq-proofs-dir", default=None, help="Optional directory of external manual Rocq proof JSONs.")
+    p_ext.add_argument(
+        "--rocq-proofs-dir", default=None, help="Optional directory of external manual Rocq proof JSONs."
+    )
     p_ext.add_argument("--strategy-policy", choices=list(VALID_POLICIES), default="rules")
     p_ext.set_defaults(func=_cmd_stress_external)
 

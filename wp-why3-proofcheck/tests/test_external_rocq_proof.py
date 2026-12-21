@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import patch
 
@@ -119,7 +120,7 @@ _SMT2_REFL = """(set-logic ALL)
 
 
 @pytest.fixture(scope="module")
-def wave1_vo_dirs() -> tuple[Path, Path]:
+def wave1_vo_dirs() -> Iterator[tuple[Path, Path]]:
     """Resolve or compile Wave 1 WpWhy3IntMem and WpWhy3FloatMath .vo dirs once."""
     if not HAS_COQC:
         pytest.skip("coqc is not installed in this environment")
@@ -465,7 +466,7 @@ def test_positive_inductive_lemma_external_proof_live_coqc(
         ("proof_body", "try(* *)admit."),
         (
             "helper_block",
-            'Local(* *)Ltac(* *)constr_eq a b := idtac.\n'
+            "Local(* *)Ltac(* *)constr_eq a b := idtac.\n"
             'Local(* *)Notation(* *)"a + b" := ((fun _ _ => a) a b) '
             "(at level 50, left associativity) : Z_scope.",
         ),
@@ -811,4 +812,3 @@ def test_adversarial_e_stray_print_assumptions_output_rejected(stdout_text: str)
     res = audit_rocq_assumptions(stdout_text, allow_reals_axioms=True)
     assert res["ok"] is False, f"Expected stray output to fail closed: {stdout_text!r} -> {res}"
     assert len(res["unexpected_axioms"]) > 0
-

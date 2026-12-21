@@ -149,9 +149,7 @@ VC_MEMORY_LARGE = (
     "(assert\n"
     "  (not\n"
     "    (forall ((m (Array addr Int)) (a addr) (b addr) (i Int))\n"
-    "      (=> (and "
-    + " ".join(f"(= (select m (shift a {k})) (select m (shift a {k})))" for k in range(25))
-    + ")\n"
+    "      (=> (and " + " ".join(f"(= (select m (shift a {k})) (select m (shift a {k})))" for k in range(25)) + ")\n"
     "          (= (select (store m (shift a i) 7) (shift b i)) (select m (shift b i)))))))\n"
     "(check-sat)\n"
 )
@@ -714,11 +712,7 @@ def test_select_strategy_learned_valid_abstain_missing_malformed(tmp_path: Path)
 
 
 def test_group_kfold_splits_zero_target_leakage() -> None:
-    records = [
-        {"vc_name": f"vc_{g}_{j}", "target_group": f"file_{g}.c"}
-        for g in range(6)
-        for j in range(3 + (g % 2))
-    ]
+    records = [{"vc_name": f"vc_{g}_{j}", "target_group": f"file_{g}.c"} for g in range(6) for j in range(3 + (g % 2))]
     splits = group_kfold_splits(records, k=4)
     assert len(splits) == 4
 
@@ -742,14 +736,24 @@ def test_decision_tree_train_export_reload_roundtrip(tmp_path: Path) -> None:
         samples.append(({"has_cbits": 0.0, "has_cfloat": 0.0, "sexpr_node_count": float(10 + i)}, "rocq_lia"))
 
     tree = train_decision_tree(samples, max_depth=4, min_samples_leaf=5)
-    payload = build_model_payload(tree, max_depth=4, min_samples_leaf=5, training_samples=len(samples), training_groups=6)
+    payload = build_model_payload(
+        tree, max_depth=4, min_samples_leaf=5, training_samples=len(samples), training_groups=6
+    )
     model_file = tmp_path / "roundtrip_model.json"
     model_file.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
     reloaded = json.loads(model_file.read_text(encoding="utf-8"))
 
-    assert evaluate_decision_tree(reloaded, {"has_cbits": 1.0, "has_cfloat": 0.0, "sexpr_node_count": 30.0}) == "rocq_cbits"
-    assert evaluate_decision_tree(reloaded, {"has_cbits": 0.0, "has_cfloat": 1.0, "sexpr_node_count": 30.0}) == "rocq_flocq"
-    assert evaluate_decision_tree(reloaded, {"has_cbits": 0.0, "has_cfloat": 0.0, "sexpr_node_count": 15.0}) == "rocq_lia"
+    assert (
+        evaluate_decision_tree(reloaded, {"has_cbits": 1.0, "has_cfloat": 0.0, "sexpr_node_count": 30.0})
+        == "rocq_cbits"
+    )
+    assert (
+        evaluate_decision_tree(reloaded, {"has_cbits": 0.0, "has_cfloat": 1.0, "sexpr_node_count": 30.0})
+        == "rocq_flocq"
+    )
+    assert (
+        evaluate_decision_tree(reloaded, {"has_cbits": 0.0, "has_cfloat": 0.0, "sexpr_node_count": 15.0}) == "rocq_lia"
+    )
 
 
 def test_ab_evaluation_and_cli_dry_run_smoke(tmp_path: Path) -> None:
@@ -765,9 +769,7 @@ def test_ab_evaluation_and_cli_dry_run_smoke(tmp_path: Path) -> None:
             fdict["sexpr_node_count"] = 500 if is_large else 20
             fvec = dict(f.to_numeric_vector())
             fvec["sexpr_node_count"] = 500.0 if is_large else 20.0
-            t1_outcomes = {
-                s: {"ok": True, "translated": True, "elapsed_ms": 800.0} for s in TIER1_STRATEGIES
-            }
+            t1_outcomes = {s: {"ok": True, "translated": True, "elapsed_ms": 800.0} for s in TIER1_STRATEGIES}
             if is_large:
                 t1_outcomes["rocq_mem"] = {"ok": True, "translated": True, "elapsed_ms": 80.0}
                 t1_outcomes["rocq_lia"] = {"ok": True, "translated": True, "elapsed_ms": 600.0}
@@ -839,8 +841,7 @@ def test_derive_oracle_label_simplicity_tie_breaking() -> None:
     chain = ("rocq_lia", "rocq_cdiv_nia", "rocq_cbits", "rocq_mem", "rocq_flocq", "default")
     for idx, expected in enumerate(chain):
         subset = {
-            strat: {"ok": True, "elapsed_ms": 100.0 + (0.0 if strat != expected else 5.0)}
-            for strat in chain[idx:]
+            strat: {"ok": True, "elapsed_ms": 100.0 + (0.0 if strat != expected else 5.0)} for strat in chain[idx:]
         }
         assert _derive_oracle_label(subset, t2) == expected
 
@@ -900,9 +901,7 @@ def test_evaluate_ab_policies_promotion_requires_5pct_margin_or_strict_tier1_gai
                 fdict["extraction_ms"] = 0.0
                 fvec = dict(f.to_numeric_vector())
                 fvec["sexpr_node_count"] = 500.0 if is_large else 20.0
-                t1_outcomes = {
-                    s: {"ok": True, "translated": True, "elapsed_ms": 1000.0} for s in TIER1_STRATEGIES
-                }
+                t1_outcomes = {s: {"ok": True, "translated": True, "elapsed_ms": 1000.0} for s in TIER1_STRATEGIES}
                 if is_large:
                     t1_outcomes["rocq_lia"] = {"ok": lia_large_ok, "translated": True, "elapsed_ms": lia_large_ms}
                     t1_outcomes["default"] = {"ok": lia_large_ok, "translated": True, "elapsed_ms": lia_large_ms}
@@ -931,14 +930,18 @@ def test_evaluate_ab_policies_promotion_requires_5pct_margin_or_strict_tier1_gai
     small_gain_recs = _make_corpus(lia_large_ms=200.0, mem_large_ms=194.0, lia_large_ok=True)
     rep_small, _ = evaluate_ab_policies(small_gain_recs, k_folds=3, max_depth=3, min_samples_leaf=4)
     assert rep_small["held_out_ab"]["learned"]["total_wall_ms"] < rep_small["held_out_ab"]["rules"]["total_wall_ms"]
-    assert rep_small["held_out_ab"]["learned"]["tier1_certified"] == rep_small["held_out_ab"]["rules"]["tier1_certified"]
+    assert (
+        rep_small["held_out_ab"]["learned"]["tier1_certified"] == rep_small["held_out_ab"]["rules"]["tier1_certified"]
+    )
     assert rep_small["promote_learned"] is False
 
     # 2. >=5% wall-time speedup (exact 5% or better, zero regressions) -> MUST promote
     # rules wall: 18*100 + 18*200 = 5400ms; learned wall: 18*100 + 18*180 = 5040ms (~0.933 * rules)
     real_gain_recs = _make_corpus(lia_large_ms=200.0, mem_large_ms=180.0, lia_large_ok=True)
     rep_real, _ = evaluate_ab_policies(real_gain_recs, k_folds=3, max_depth=3, min_samples_leaf=4)
-    assert rep_real["held_out_ab"]["learned"]["total_wall_ms"] <= 0.95 * rep_real["held_out_ab"]["rules"]["total_wall_ms"]
+    assert (
+        rep_real["held_out_ab"]["learned"]["total_wall_ms"] <= 0.95 * rep_real["held_out_ab"]["rules"]["total_wall_ms"]
+    )
     assert rep_real["promote_learned"] is True
 
     # 3. Strict Tier-1 certification increase (even with slower wall time than Tier-2 fallback) -> MUST promote

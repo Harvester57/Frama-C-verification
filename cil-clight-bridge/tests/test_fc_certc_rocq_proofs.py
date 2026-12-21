@@ -156,7 +156,14 @@ def test_evaluate_wp_proofcheck_acceptance_exact_seven_conditions() -> None:
 def test_ub_gate_with_and_without_rocq_proofs_dir() -> None:
     fc_mod = _load_fc_certc()
     props_with_unknown_acsl = [
-        {"kind": "alarm", "status": "valid", "function": "tri_double", "file": "/tmp/p.c:10", "line": 10, "user_loc": True},
+        {
+            "kind": "alarm",
+            "status": "valid",
+            "function": "tri_double",
+            "file": "/tmp/p.c:10",
+            "line": 10,
+            "user_loc": True,
+        },
         {
             "kind": "acsl_ensures",
             "status": "unknown",
@@ -247,7 +254,14 @@ def test_ub_gate_with_and_without_rocq_proofs_dir() -> None:
 
     # Unproved RTE alarm MUST STILL fail closed even with --rocq-proofs-dir!
     props_bad_alarm = [
-        {"kind": "alarm", "status": "unknown", "function": "tri_double", "file": "/tmp/p.c:10", "line": 10, "user_loc": True},
+        {
+            "kind": "alarm",
+            "status": "unknown",
+            "function": "tri_double",
+            "file": "/tmp/p.c:10",
+            "line": 10,
+            "user_loc": True,
+        },
         props_with_unknown_acsl[1],
     ]
     ok_alarm, _ = fc_mod.evaluate_ub_and_spec_gate(
@@ -552,7 +566,13 @@ def test_run_wp_vc_proofcheck_uses_canonical_vc_name_and_rejects_forged_bindings
         "certify_tier1_rocq": lambda *_a, **_kw: {"ok": False, "stage": "coqc"},
         "certify_tier2_smt": lambda *_a, require_ethos=True, allow_incomplete=False, allow_z3_fallback=False: {
             "ok": False,
-            "cvc5_alf": {"ok": False, "ethos_checked": True, "ethos_passed": False, "ethos_rejected": True, "trust_steps": 0},
+            "cvc5_alf": {
+                "ok": False,
+                "ethos_checked": True,
+                "ethos_passed": False,
+                "ethos_rejected": True,
+                "trust_steps": 0,
+            },
         },
         "load_external_rocq_proof_index": wp_certify.load_external_rocq_proof_index,
         "try_external_rocq_proofs": wp_certify._try_external_rocq_proofs,
@@ -629,10 +649,11 @@ def test_run_framac_ub_gate_without_proofs_dir_rejects_unproved_wp_goals(
                 '(set-logic ALL)\n;; Goal "wp"\n(assert (not (forall ((x Int)) (= x x))))\n(check-sat)\n',
                 encoding="utf-8",
             )
-            return subprocess.CompletedProcess(
-                cmd, 0, stdout="[wp] Proved goals:    0 / 1\n  Timeout: 1\n", stderr=""
-            )
-        cil_json.write_text(json.dumps({"properties": [{"kind": "acsl_ensures", "status": "unknown", "user_loc": True}]}), encoding="utf-8")
+            return subprocess.CompletedProcess(cmd, 0, stdout="[wp] Proved goals:    0 / 1\n  Timeout: 1\n", stderr="")
+        cil_json.write_text(
+            json.dumps({"properties": [{"kind": "acsl_ensures", "status": "unknown", "user_loc": True}]}),
+            encoding="utf-8",
+        )
         return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
 
     vc_check_called = False
@@ -739,20 +760,28 @@ def test_run_framac_ub_gate_with_proofs_dir_proceeds_and_certifies(
                                 "smoke": False,
                                 "passed": False,
                                 "verdict": "timeout",
-                                "provers": [{"prover": "qed", "success": 0}, {"prover": "Alt-Ergo:2.6.4", "success": 0}],
+                                "provers": [
+                                    {"prover": "qed", "success": 0},
+                                    {"prover": "Alt-Ergo:2.6.4", "success": 0},
+                                ],
                             }
                         ]
                     ),
                     encoding="utf-8",
                 )
-            return subprocess.CompletedProcess(
-                cmd, 0, stdout="[wp] Proved goals:    0 / 1\n  Timeout: 1\n", stderr=""
-            )
+            return subprocess.CompletedProcess(cmd, 0, stdout="[wp] Proved goals:    0 / 1\n  Timeout: 1\n", stderr="")
         cil_json.write_text(
             json.dumps(
                 {
                     "properties": [
-                        {"kind": "alarm", "status": "valid", "function": "main", "file": f"{dummy_c}:10", "line": 10, "user_loc": True},
+                        {
+                            "kind": "alarm",
+                            "status": "valid",
+                            "function": "main",
+                            "file": f"{dummy_c}:10",
+                            "line": 10,
+                            "user_loc": True,
+                        },
                         {
                             "kind": "other",
                             "status": "unknown",
@@ -904,9 +933,7 @@ def test_run_framac_ub_gate_with_proofs_dir_rejects_unproved_main_requires(
                 ),
                 encoding="utf-8",
             )
-            return subprocess.CompletedProcess(
-                cmd, 0, stdout="[wp] Proved goals:    0 / 1\n  Timeout: 1\n", stderr=""
-            )
+            return subprocess.CompletedProcess(cmd, 0, stdout="[wp] Proved goals:    0 / 1\n  Timeout: 1\n", stderr="")
         cil_json.write_text(
             json.dumps(
                 {
@@ -1206,7 +1233,9 @@ def test_e2e_fc_certc_inductive_lemma_fails_without_and_passes_with_rocq_proofs_
         text=True,
         check=False,
     )
-    assert res_ok.returncode == 0, f"Expected certified ELF with --rocq-proofs-dir:\nSTDOUT:{res_ok.stdout}\nSTDERR:{res_ok.stderr}"
+    assert res_ok.returncode == 0, (
+        f"Expected certified ELF with --rocq-proofs-dir:\nSTDOUT:{res_ok.stdout}\nSTDERR:{res_ok.stderr}"
+    )
     assert elf_ok.is_file()
     cert_ok = json.loads(cert_ok_path.read_text(encoding="utf-8"))
     assert cert_ok["status"] == "certified"

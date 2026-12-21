@@ -216,13 +216,9 @@ _BITVEC_FEATURE_OPS: frozenset[str] = frozenset(
     }
 )
 
-_SUPPORTED_ATOMIC_SORTS: frozenset[str] = frozenset(
-    {"Int", "Real", "Bool", "addr", "Float32", "Float64", "sign"}
-)
+_SUPPORTED_ATOMIC_SORTS: frozenset[str] = frozenset({"Int", "Real", "Bool", "addr", "Float32", "Float64", "sign"})
 
-_SUPPORTED_ATOMS: frozenset[str] = frozenset(
-    {"true", "false", "null", "Positive", "Negative", "NaN_Sign"}
-)
+_SUPPORTED_ATOMS: frozenset[str] = frozenset({"true", "false", "null", "Positive", "Negative", "NaN_Sign"})
 
 # Exact set of built-in list heads translated by vc_to_rocq.py.
 _SUPPORTED_HEADS: frozenset[str] = (
@@ -323,6 +319,7 @@ _WHY3_GLUE_RE = re.compile(
 _MEMCPY_EQMEM_RE = re.compile(r"^(?:memcpy|eqmem)\d*$")
 _INT_LITERAL_RE = re.compile(r"^[0-9]+$")
 _REAL_LITERAL_RE = re.compile(r"^[0-9]+\.[0-9]+$")
+
 
 def _count_top_level_decls(text: str) -> tuple[int, int, int]:
     """Count top-level `(declare-fun`, `(declare-const`, and `(assert` commands fast."""
@@ -789,11 +786,16 @@ def _walk_expr(
             # Indexed operator in term/prop position such as `((_ to_fp 11 53) ...)` or `((_ extract 7 0) ...)`
             if is_list(head_node, "_"):
                 op_name = (
-                    head_node[1].value
-                    if len(head_node) >= 2 and isinstance(head_node[1], SExprAtom)
-                    else "indexed"
+                    head_node[1].value if len(head_node) >= 2 and isinstance(head_node[1], SExprAtom) else "indexed"
                 )
-                if op_name in ("extract", "zero_extend", "sign_extend", "rotate_left", "rotate_right", "repeat") or op_name.startswith("bv"):
+                if op_name in (
+                    "extract",
+                    "zero_extend",
+                    "sign_extend",
+                    "rotate_left",
+                    "rotate_right",
+                    "repeat",
+                ) or op_name.startswith("bv"):
                     has_bitvec = True
                 elif "fp" in op_name or op_name.startswith("to_fp"):
                     has_cfloat = True

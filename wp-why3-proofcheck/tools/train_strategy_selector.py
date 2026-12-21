@@ -872,7 +872,10 @@ def main(argv: list[str] | None = None) -> int:
                 smt2_dirs.append(_generate_benchmark_positive_vcs(tmp_bench_dir))
             entries = discover_vc_entries(smt2_dirs=smt2_dirs, manifest_path=args.manifest)
             if not entries:
-                print("Error: no .smt2 VCs discovered (pass --smt2-dir, --manifest, --benchmark-positive, or --labels-in).", file=sys.stderr)
+                print(
+                    "Error: no .smt2 VCs discovered (pass --smt2-dir, --manifest, --benchmark-positive, or --labels-in).",
+                    file=sys.stderr,
+                )
                 return 2
             records = label_vcs(
                 entries,
