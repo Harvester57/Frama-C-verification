@@ -21,15 +21,15 @@
     "why3": "Why3 platform, version 1.8.2",
     "cvc5": "This is cvc5 version 1.1.2",
     "z3": "Z3 version 4.13.3 - 64 bit",
-    "alt_ergo": "v2.6.4",
+    "alt_ergo": "v2.6.4-1-g997f541",
     "rocq": "The Rocq Prover, version 9.2.1",
     "cvc5_cpc": "cvc5 1.5.0 [git 2a078f0 on branch HEAD]",
     "ethos": "This is ethos version 0.3.0."
   },
   "preflight": {
     "ok": true,
-    "mlw_dir": "/tmp/work/mlw_sync/canonical_mlw",
-    "mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
+    "mlw_dir": "/tmp/work/wp-why3-proofcheck/mlw_sync/canonical_mlw",
+    "mlw_dir_sha256": "ca4cae6b9e60cfc0d3351dda644550dbb4821fbbb9794005745c27c7e7218b37",
     "files_checked": 12,
     "manifest_ok": true,
     "rocq_realization_ok": true,
@@ -42,195 +42,194 @@
     "targets_axiom_free": 30,
     "targets_axiom_bearing": 5,
     "targets_zero_unsound_diagnostics": 35,
-    "targets_fully_certified_checked_vcs": 9,
+    "targets_fully_certified_checked_vcs": 24,
     "wp_goals_proved_total": 6708,
     "wp_goals_total": 6713,
     "vcs_emitted_total": 1789,
     "vcs_checked_total": 1789,
-    "vcs_certified_total": 1744,
-    "tier1_rocq_certified": 202,
-    "tier2_smt_certified": 1542,
-    "tier2_ethos_certified": 1542,
+    "vcs_certified_total": 1769,
+    "tier1_rocq_certified": 1301,
+    "tier2_smt_certified": 468,
+    "tier2_ethos_certified": 468,
     "tier2_ethos_incomplete": 0,
     "tier2_z3_fallback_only": 0,
-    "uncertified_vcs": 45,
-    "cvc5_alf_passed": 1542,
-    "z3_proof_passed": 1513,
-    "ethos_checked": 1542,
-    "ethos_passed": 1542,
-    "ethos_rejected": 45,
+    "uncertified_vcs": 20,
+    "cvc5_alf_passed": 468,
+    "z3_proof_passed": 416,
+    "ethos_checked": 468,
+    "ethos_passed": 468,
+    "ethos_rejected": 20,
     "ethos_incomplete": 0,
     "trust_step_count": 0,
-    "user_definitions_inlined_vcs": 96,
-    "user_recursive_defs_vcs": 0,
-    "certification_rate_checked": 0.9748,
-    "tier1_rate_checked": 0.1129,
+    "user_definitions_inlined_vcs": 1540,
+    "user_recursive_defs_vcs": 1178,
+    "certification_rate_checked": 0.9888,
+    "tier1_rate_checked": 0.7272,
     "tier1_failure_categories": {
-      "coqc_proof_failed": 91,
-      "coqc_timeout": 2,
-      "translation_unsupported_op": 1494
+      "coqc_proof_failed": 270,
+      "coqc_timeout": 218
     },
     "unsupported_smt2_operators": {},
     "tier1_failure_samples": [
       {
         "target": "_parse_integer_fixup_radix",
-        "vc": "parse_integer_fixup_radix_assert_rte_mem_access_4_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported uninterpreted user symbol `L_tolower` (missing definitional 'def/_def assertion)"
-      },
-      {
-        "target": "_parse_integer_fixup_radix",
         "vc": "parse_integer_fixup_radix_guess_ensures_2_part01_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported uninterpreted user symbol `L_tolower` (missing definitional 'def/_def assertion)"
-      },
-      {
-        "target": "_parse_integer_fixup_radix",
-        "vc": "parse_integer_fixup_radix_guess_ensures_2_part16_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported uninterpreted user symbol `L_tolower` (missing definitional 'def/_def assertion)"
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
       },
       {
         "target": "_parse_integer_fixup_radix",
         "vc": "parse_integer_fixup_radix_guess_ensures_3_part01_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported uninterpreted user symbol `L_tolower` (missing definitional 'def/_def assertion)"
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
       },
       {
         "target": "_parse_integer_fixup_radix",
         "vc": "parse_integer_fixup_radix_guess_ensures_3_part08_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported uninterpreted user symbol `L_tolower` (missing definitional 'def/_def assertion)"
-      },
-      {
-        "target": "hex2bin",
-        "vc": "hex2bin_assert_2_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported uninterpreted user symbol `L_hex_to_bin` (missing definitional 'def/_def assertion)"
-      },
-      {
-        "target": "hex2bin",
-        "vc": "hex2bin_assert_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported uninterpreted user symbol `L_hex_to_bin` (missing definitional 'def/_def assertion)"
-      },
-      {
-        "target": "hex2bin",
-        "vc": "hex2bin_assert_rte_mem_access_2_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported uninterpreted user symbol `L_hex_to_bin` (missing definitional 'def/_def assertion)"
-      },
-      {
-        "target": "hex2bin",
-        "vc": "hex2bin_assert_rte_mem_access_3_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported uninterpreted user symbol `L_hex_to_bin` (missing definitional 'def/_def assertion)"
-      },
-      {
-        "target": "hex2bin",
-        "vc": "hex2bin_assert_rte_signed_overflow_3_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported uninterpreted user symbol `L_hex_to_bin` (missing definitional 'def/_def assertion)"
-      },
-      {
-        "target": "kstrtobool",
-        "vc": "kstrtobool_CORRECT_ensures_2_part4_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_kstrtobool_fmt_false"
-      },
-      {
-        "target": "kstrtobool",
-        "vc": "kstrtobool_CORRECT_ensures_2_part5_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_kstrtobool_fmt_false"
-      },
-      {
-        "target": "kstrtobool",
-        "vc": "kstrtobool_CORRECT_ensures_2_part6_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_kstrtobool_fmt_false"
-      },
-      {
-        "target": "kstrtobool",
-        "vc": "kstrtobool_CORRECT_ensures_2_part7_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_kstrtobool_fmt_false"
-      },
-      {
-        "target": "kstrtobool",
-        "vc": "kstrtobool_CORRECT_ensures_3_part5_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_kstrtobool_fmt_false"
-      },
-      {
-        "target": "match_string",
-        "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
-        "category": "coqc_proof_failed",
-        "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/match_string/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_"
-      },
-      {
-        "target": "match_string",
-        "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
-        "category": "coqc_proof_failed",
-        "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/match_string/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_varia"
-      },
-      {
-        "target": "match_string",
-        "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-      },
-      {
-        "target": "match_string",
-        "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-      },
-      {
-        "target": "match_string",
-        "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-        "category": "translation_unsupported_op",
-        "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-      },
-      {
-        "target": "memchr",
-        "vc": "memchr_loop_invariant_nomatch_preserved_Why3_CVC5_1_1_2",
-        "category": "coqc_proof_failed",
-        "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/memchr/memchr_loop_invariant_nomatch_preserved_Why3_CVC5_1_1_2/vc_memchr_loop_invariant_nomatch_preserved_Why3_CVC5_1_1_2.v\", line 542, characters 0-4:\nError:\n (in proof vc_memchr_loop_invariant_nom"
-      },
-      {
-        "target": "memcpy",
-        "vc": "memcpy_loop_invariant_copied_preserved_Why3_CVC5_1_1_2",
-        "category": "coqc_proof_failed",
-        "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/memcpy/memcpy_loop_invariant_copied_preserved_Why3_CVC5_1_1_2/vc_memcpy_loop_invariant_copied_preserved_Why3_CVC5_1_1_2.v\", line 542, characters 0-4:\nError:\n (in proof vc_memcpy_loop_invariant_copie"
-      },
-      {
-        "target": "memmove",
-        "vc": "memmove_assert_Why3_CVC5_1_1_2",
-        "category": "coqc_proof_failed",
-        "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/memmove/memmove_assert_Why3_CVC5_1_1_2/vc_memmove_assert_Why3_CVC5_1_1_2.v\", line 542, characters 0-4:\nError:\n (in proof vc_memmove_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(ther"
-      },
-      {
-        "target": "memmove",
-        "vc": "memmove_loop_invariant_unread_2_preserved_Why3_CVC5_1_1_2",
         "category": "coqc_timeout",
         "error": "TIMEOUT after 10s"
       },
       {
-        "target": "memmove",
-        "vc": "memmove_loop_invariant_unread_preserved_Why3_CVC5_1_1_2",
+        "target": "_parse_integer_fixup_radix",
+        "vc": "parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2",
+        "category": "coqc_proof_failed",
+        "error": "File \"/tmp/work/verker_work/vc_work/_parse_integer_fixup_radix/parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2/vc_parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2.v\", line 812, characters 0-4:\nError:\n (in pr"
+      },
+      {
+        "target": "_parse_integer_fixup_radix",
+        "vc": "parse_integer_fixup_radix_guess_ensures_5_part01_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "hex2bin",
+        "vc": "hex2bin_err_ok_ensures_part1_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "hex2bin",
+        "vc": "hex2bin_err_ok_ensures_part2_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "hex2bin",
+        "vc": "hex2bin_loop_invariant_hexdig_preserved_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "hex2bin",
+        "vc": "hex_to_bin_fail_ensures_part2_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "hex2bin",
+        "vc": "hex_to_bin_to_digit_ensures_2_part1_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "kstrtobool",
+        "vc": "kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2",
+        "category": "coqc_proof_failed",
+        "error": "File \"/tmp/work/verker_work/vc_work/kstrtobool/kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_complete_CORRECT_INVAL_Why3_"
+      },
+      {
+        "target": "kstrtobool",
+        "vc": "kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2",
+        "category": "coqc_proof_failed",
+        "error": "File \"/tmp/work/verker_work/vc_work/kstrtobool/kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_disjoint_CORRECT_INVAL_Why3_"
+      },
+      {
+        "target": "match_string",
+        "vc": "lemma_at_end_Why3_CVC5_1_1_2",
+        "category": "coqc_proof_failed",
+        "error": "File \"/tmp/work/verker_work/vc_work/match_string/lemma_at_end_Why3_CVC5_1_1_2/vc_lemma_at_end_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_at_end_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are r"
+      },
+      {
+        "target": "match_string",
+        "vc": "lemma_iter_one_Why3_CVC5_1_1_2",
+        "category": "coqc_proof_failed",
+        "error": "File \"/tmp/work/verker_work/vc_work/match_string/lemma_iter_one_Why3_CVC5_1_1_2/vc_lemma_iter_one_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_iter_one_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there"
+      },
+      {
+        "target": "match_string",
+        "vc": "match_string_assert_end_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "match_string",
+        "vc": "match_string_assert_next_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "match_string",
+        "vc": "match_string_assert_rte_mem_access_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "skip_spaces",
+        "vc": "skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2",
+        "category": "coqc_proof_failed",
+        "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2/vc_skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_skip_s"
+      },
+      {
+        "target": "skip_spaces",
+        "vc": "skip_spaces_defn_ensures_part1_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "skip_spaces",
+        "vc": "skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2",
+        "category": "coqc_proof_failed",
+        "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2/vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1"
+      },
+      {
+        "target": "skip_spaces",
+        "vc": "skip_spaces_ensures_3_Why3_CVC5_1_1_2",
+        "category": "coqc_proof_failed",
+        "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_ensures_3_Why3_CVC5_1_1_2/vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2): Attempt to save an inc"
+      },
+      {
+        "target": "skip_spaces",
+        "vc": "skip_spaces_ensures_5_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "stpcpy",
+        "vc": "stpcpy_assert_Why3_CVC5_1_1_2",
+        "category": "coqc_proof_failed",
+        "error": "File \"/tmp/work/verker_work/vc_work/stpcpy/stpcpy_assert_Why3_CVC5_1_1_2/vc_stpcpy_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_stpcpy_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are rema"
+      },
+      {
+        "target": "stpcpy",
+        "vc": "stpcpy_assert_rte_mem_access_2_Why3_CVC5_1_1_2",
+        "category": "coqc_timeout",
+        "error": "TIMEOUT after 10s"
+      },
+      {
+        "target": "stpcpy",
+        "vc": "stpcpy_assigns_normal_part09_Why3_CVC5_1_1_2",
         "category": "coqc_timeout",
         "error": "TIMEOUT after 10s"
       }
     ],
-    "wave1_rocq_precompile_seconds": 26.283,
-    "total_elapsed_seconds": 835.011
+    "wave1_rocq_precompile_seconds": 26.261,
+    "total_elapsed_seconds": 1229.588
   },
   "targets": [
     {
       "id": "_parse_integer_fixup_radix",
       "source": "src/_parse_integer_fixup_radix.c",
-      "source_sha256": "ecc5c464734d92bb86fa3fa991faddfaeec8995d91df6c5b99406bfee25cd357",
+      "source_sha256": "2ba1c8f31162d9f5e572a530100d04ec140d3adba6ad2e085aca21e5777c9c5a",
       "uses_unproved_axioms": true,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -242,64 +241,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.5798,
+      "wp_elapsed_seconds": 3.5874,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 18,
       "vcs_checked": 18,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 5,
-      "tier2_smt_certified": 13,
-      "tier2_ethos_certified": 13,
+      "tier1_rocq_certified": 13,
+      "tier2_smt_certified": 5,
+      "tier2_ethos_certified": 5,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
       "uncertified": 0,
-      "cvc5_alf_passed": 13,
-      "z3_proof_passed": 13,
-      "ethos_checked": 13,
-      "ethos_passed": 13,
+      "cvc5_alf_passed": 5,
+      "z3_proof_passed": 5,
+      "ethos_checked": 5,
+      "ethos_passed": 5,
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 0,
+      "user_definitions_inlined_vcs": 13,
       "user_recursive_defs_vcs": 0,
       "tier1_failure_categories": {
-        "translation_unsupported_op": 13
+        "coqc_proof_failed": 1,
+        "coqc_timeout": 4
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "parse_integer_fixup_radix_assert_rte_mem_access_4_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported uninterpreted user symbol `L_tolower` (missing definitional 'def/_def assertion)"
-        },
-        {
           "vc": "parse_integer_fixup_radix_guess_ensures_2_part01_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported uninterpreted user symbol `L_tolower` (missing definitional 'def/_def assertion)"
-        },
-        {
-          "vc": "parse_integer_fixup_radix_guess_ensures_2_part16_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported uninterpreted user symbol `L_tolower` (missing definitional 'def/_def assertion)"
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
           "vc": "parse_integer_fixup_radix_guess_ensures_3_part01_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported uninterpreted user symbol `L_tolower` (missing definitional 'def/_def assertion)"
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
           "vc": "parse_integer_fixup_radix_guess_ensures_3_part08_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported uninterpreted user symbol `L_tolower` (missing definitional 'def/_def assertion)"
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/_parse_integer_fixup_radix/parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2/vc_parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2.v\", line 812, characters 0-4:\nError:\n (in pr"
+        },
+        {
+          "vc": "parse_integer_fixup_radix_guess_ensures_5_part01_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 1.497
+      "certification_elapsed_seconds": 11.756
     },
     {
       "id": "hex2bin",
       "source": "src/hex2bin.c",
-      "source_sha256": "5273e1972a2b01ec966b3ccc1cddaa442a54c42d64b846e7d393c847778e61af",
+      "source_sha256": "9a7d96aefcca307bd8647f99978b86f060017ffe6bcba9f92893c868c410f823",
       "uses_unproved_axioms": true,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -311,64 +311,64 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.9392,
+      "wp_elapsed_seconds": 3.9408,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 30,
       "vcs_checked": 30,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 27,
-      "tier2_ethos_certified": 27,
+      "tier1_rocq_certified": 20,
+      "tier2_smt_certified": 10,
+      "tier2_ethos_certified": 10,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
       "uncertified": 0,
-      "cvc5_alf_passed": 27,
-      "z3_proof_passed": 27,
-      "ethos_checked": 27,
-      "ethos_passed": 27,
+      "cvc5_alf_passed": 10,
+      "z3_proof_passed": 10,
+      "ethos_checked": 10,
+      "ethos_passed": 10,
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
+      "user_definitions_inlined_vcs": 30,
       "user_recursive_defs_vcs": 0,
       "tier1_failure_categories": {
-        "translation_unsupported_op": 27
+        "coqc_timeout": 10
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "hex2bin_assert_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported uninterpreted user symbol `L_hex_to_bin` (missing definitional 'def/_def assertion)"
+          "vc": "hex2bin_err_ok_ensures_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "hex2bin_assert_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported uninterpreted user symbol `L_hex_to_bin` (missing definitional 'def/_def assertion)"
+          "vc": "hex2bin_err_ok_ensures_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "hex2bin_assert_rte_mem_access_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported uninterpreted user symbol `L_hex_to_bin` (missing definitional 'def/_def assertion)"
+          "vc": "hex2bin_loop_invariant_hexdig_preserved_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "hex2bin_assert_rte_mem_access_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported uninterpreted user symbol `L_hex_to_bin` (missing definitional 'def/_def assertion)"
+          "vc": "hex_to_bin_fail_ensures_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "hex2bin_assert_rte_signed_overflow_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported uninterpreted user symbol `L_hex_to_bin` (missing definitional 'def/_def assertion)"
+          "vc": "hex_to_bin_to_digit_ensures_2_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 3.928
+      "certification_elapsed_seconds": 23.806
     },
     {
       "id": "kstrtobool",
       "source": "src/kstrtobool.c",
-      "source_sha256": "0aa94123fae34ccf25e5ca69b2fb6fea2141822f100e545e5307e619cc03b9ea",
+      "source_sha256": "e24521504506d68c33c6db0b17063d0456d9a2b221434c7061ecad90566469a3",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -380,64 +380,49 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 2.0992,
+      "wp_elapsed_seconds": 2.0352,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 22,
       "vcs_checked": 22,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 2,
-      "tier2_smt_certified": 20,
-      "tier2_ethos_certified": 20,
+      "tier1_rocq_certified": 20,
+      "tier2_smt_certified": 2,
+      "tier2_ethos_certified": 2,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
       "uncertified": 0,
-      "cvc5_alf_passed": 20,
-      "z3_proof_passed": 20,
-      "ethos_checked": 20,
-      "ethos_passed": 20,
+      "cvc5_alf_passed": 2,
+      "z3_proof_passed": 2,
+      "ethos_checked": 2,
+      "ethos_passed": 2,
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 0,
+      "user_definitions_inlined_vcs": 20,
       "user_recursive_defs_vcs": 0,
       "tier1_failure_categories": {
-        "translation_unsupported_op": 20
+        "coqc_proof_failed": 2
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "kstrtobool_CORRECT_ensures_2_part4_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_kstrtobool_fmt_false"
+          "vc": "kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/kstrtobool/kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_complete_CORRECT_INVAL_Why3_"
         },
         {
-          "vc": "kstrtobool_CORRECT_ensures_2_part5_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_kstrtobool_fmt_false"
-        },
-        {
-          "vc": "kstrtobool_CORRECT_ensures_2_part6_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_kstrtobool_fmt_false"
-        },
-        {
-          "vc": "kstrtobool_CORRECT_ensures_2_part7_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_kstrtobool_fmt_false"
-        },
-        {
-          "vc": "kstrtobool_CORRECT_ensures_3_part5_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_kstrtobool_fmt_false"
+          "vc": "kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/kstrtobool/kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_disjoint_CORRECT_INVAL_Why3_"
         }
       ],
-      "certification_elapsed_seconds": 2.28
+      "certification_elapsed_seconds": 6.239
     },
     {
       "id": "match_string",
       "source": "src/match_string.c",
-      "source_sha256": "529ffd566af5e8f057589f7f4185e54965e2e1969efc83cb9e8fd946f729b414",
+      "source_sha256": "38c40c12238b91d04de0c3f93cb718af02fa559e6d55a5c8ac80407d04f42399",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -449,65 +434,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.9896,
+      "wp_elapsed_seconds": 5.8069,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 78,
       "vcs_checked": 78,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 22,
-      "tier2_smt_certified": 55,
-      "tier2_ethos_certified": 55,
+      "tier1_rocq_certified": 47,
+      "tier2_smt_certified": 31,
+      "tier2_ethos_certified": 31,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 55,
-      "z3_proof_passed": 56,
-      "ethos_checked": 55,
-      "ethos_passed": 55,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 31,
+      "z3_proof_passed": 28,
+      "ethos_checked": 31,
+      "ethos_passed": 31,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 52,
+      "user_recursive_defs_vcs": 50,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 5,
-        "translation_unsupported_op": 51
+        "coqc_proof_failed": 20,
+        "coqc_timeout": 11
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "lemma_at_end_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/match_string/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_"
+          "error": "File \"/tmp/work/verker_work/vc_work/match_string/lemma_at_end_Why3_CVC5_1_1_2/vc_lemma_at_end_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_at_end_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are r"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "lemma_iter_one_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/match_string/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_varia"
+          "error": "File \"/tmp/work/verker_work/vc_work/match_string/lemma_iter_one_Why3_CVC5_1_1_2/vc_lemma_iter_one_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_iter_one_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "match_string_assert_end_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "match_string_assert_next_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "match_string_assert_rte_mem_access_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 15.335
+      "certification_elapsed_seconds": 35.53
     },
     {
       "id": "memchr",
       "source": "src/memchr.c",
-      "source_sha256": "8b2eab452348082099e721bdc549db94cd14838c86e3fa0d7dac0d8fe35f87eb",
+      "source_sha256": "87ae20131caf00fa026a8ce3ae1ca8ebd9b6838420f211cec527697126a98b74",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -519,44 +504,36 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 1.5594,
+      "wp_elapsed_seconds": 1.4867,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 10,
       "vcs_checked": 10,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 9,
-      "tier2_smt_certified": 1,
-      "tier2_ethos_certified": 1,
+      "tier1_rocq_certified": 10,
+      "tier2_smt_certified": 0,
+      "tier2_ethos_certified": 0,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
       "uncertified": 0,
-      "cvc5_alf_passed": 1,
-      "z3_proof_passed": 1,
-      "ethos_checked": 1,
-      "ethos_passed": 1,
+      "cvc5_alf_passed": 0,
+      "z3_proof_passed": 0,
+      "ethos_checked": 0,
+      "ethos_passed": 0,
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
       "user_definitions_inlined_vcs": 0,
       "user_recursive_defs_vcs": 0,
-      "tier1_failure_categories": {
-        "coqc_proof_failed": 1
-      },
+      "tier1_failure_categories": {},
       "unsupported_smt2_operators": {},
-      "tier1_failure_samples": [
-        {
-          "vc": "memchr_loop_invariant_nomatch_preserved_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/memchr/memchr_loop_invariant_nomatch_preserved_Why3_CVC5_1_1_2/vc_memchr_loop_invariant_nomatch_preserved_Why3_CVC5_1_1_2.v\", line 542, characters 0-4:\nError:\n (in proof vc_memchr_loop_invariant_nom"
-        }
-      ],
-      "certification_elapsed_seconds": 1.713
+      "tier1_failure_samples": [],
+      "certification_elapsed_seconds": 1.845
     },
     {
       "id": "memcmp",
       "source": "src/memcmp.c",
-      "source_sha256": "c1e1ac0ec99b20d04ac4d83c9116129d9b7ab83cfa4e26c4372092ea93642686",
+      "source_sha256": "341c54e810a1ede8f503c0871461bf00f022e9ab78181651fbc6f16d0ad317a4",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -568,7 +545,7 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 1.5492,
+      "wp_elapsed_seconds": 1.5127,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 11,
@@ -592,12 +569,12 @@
       "tier1_failure_categories": {},
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [],
-      "certification_elapsed_seconds": 2.107
+      "certification_elapsed_seconds": 2.053
     },
     {
       "id": "memcpy",
       "source": "src/memcpy.c",
-      "source_sha256": "2b55e7d073121f6be21c43605c876b929873f67685878296d5e499a2fee9df97",
+      "source_sha256": "f7f758a466f103dfcaa75168fb1f16736709f7ec770571e8f7fed2e73105ada8",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -609,165 +586,7 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 1.2374,
-      "unsound_diagnostic_count": 0,
-      "unsound_diagnostics": [],
-      "vcs_emitted_total": 7,
-      "vcs_checked": 7,
-      "vcs_truncated": false,
-      "tier1_rocq_certified": 6,
-      "tier2_smt_certified": 1,
-      "tier2_ethos_certified": 1,
-      "tier2_ethos_incomplete": 0,
-      "tier2_z3_fallback_only": 0,
-      "uncertified": 0,
-      "cvc5_alf_passed": 1,
-      "z3_proof_passed": 1,
-      "ethos_checked": 1,
-      "ethos_passed": 1,
-      "ethos_rejected": 0,
-      "ethos_incomplete": 0,
-      "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 0,
-      "user_recursive_defs_vcs": 0,
-      "tier1_failure_categories": {
-        "coqc_proof_failed": 1
-      },
-      "unsupported_smt2_operators": {},
-      "tier1_failure_samples": [
-        {
-          "vc": "memcpy_loop_invariant_copied_preserved_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/memcpy/memcpy_loop_invariant_copied_preserved_Why3_CVC5_1_1_2/vc_memcpy_loop_invariant_copied_preserved_Why3_CVC5_1_1_2.v\", line 542, characters 0-4:\nError:\n (in proof vc_memcpy_loop_invariant_copie"
-        }
-      ],
-      "certification_elapsed_seconds": 4.68
-    },
-    {
-      "id": "memmove",
-      "source": "src/memmove.c",
-      "source_sha256": "6934e94301e0859f56f42195037317cbcfa5e386bb5b14f2bb36006f6ff2017c",
-      "uses_unproved_axioms": false,
-      "wp_exit_code": 0,
-      "wp_summary": {
-        "proved": 86,
-        "total": 86,
-        "terminating": 1,
-        "unreachable": 1,
-        "qed": 64,
-        "timeout": 0,
-        "unknown": 0
-      },
-      "wp_elapsed_seconds": 2.6435,
-      "unsound_diagnostic_count": 0,
-      "unsound_diagnostics": [],
-      "vcs_emitted_total": 20,
-      "vcs_checked": 20,
-      "vcs_truncated": false,
-      "tier1_rocq_certified": 17,
-      "tier2_smt_certified": 3,
-      "tier2_ethos_certified": 3,
-      "tier2_ethos_incomplete": 0,
-      "tier2_z3_fallback_only": 0,
-      "uncertified": 0,
-      "cvc5_alf_passed": 3,
-      "z3_proof_passed": 3,
-      "ethos_checked": 3,
-      "ethos_passed": 3,
-      "ethos_rejected": 0,
-      "ethos_incomplete": 0,
-      "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 0,
-      "user_recursive_defs_vcs": 0,
-      "tier1_failure_categories": {
-        "coqc_proof_failed": 1,
-        "coqc_timeout": 2
-      },
-      "unsupported_smt2_operators": {},
-      "tier1_failure_samples": [
-        {
-          "vc": "memmove_assert_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/memmove/memmove_assert_Why3_CVC5_1_1_2/vc_memmove_assert_Why3_CVC5_1_1_2.v\", line 542, characters 0-4:\nError:\n (in proof vc_memmove_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(ther"
-        },
-        {
-          "vc": "memmove_loop_invariant_unread_2_preserved_Why3_CVC5_1_1_2",
-          "category": "coqc_timeout",
-          "error": "TIMEOUT after 10s"
-        },
-        {
-          "vc": "memmove_loop_invariant_unread_preserved_Why3_CVC5_1_1_2",
-          "category": "coqc_timeout",
-          "error": "TIMEOUT after 10s"
-        }
-      ],
-      "certification_elapsed_seconds": 13.077
-    },
-    {
-      "id": "memscan",
-      "source": "src/memscan.c",
-      "source_sha256": "90c7e29c5d7139fb9653584fb7059f87a62544e5741820acaf4547d3b173ddcb",
-      "uses_unproved_axioms": false,
-      "wp_exit_code": 0,
-      "wp_summary": {
-        "proved": 32,
-        "total": 32,
-        "terminating": 1,
-        "unreachable": 1,
-        "qed": 22,
-        "timeout": 0,
-        "unknown": 0
-      },
-      "wp_elapsed_seconds": 1.23,
-      "unsound_diagnostic_count": 0,
-      "unsound_diagnostics": [],
-      "vcs_emitted_total": 8,
-      "vcs_checked": 8,
-      "vcs_truncated": false,
-      "tier1_rocq_certified": 7,
-      "tier2_smt_certified": 1,
-      "tier2_ethos_certified": 1,
-      "tier2_ethos_incomplete": 0,
-      "tier2_z3_fallback_only": 0,
-      "uncertified": 0,
-      "cvc5_alf_passed": 1,
-      "z3_proof_passed": 1,
-      "ethos_checked": 1,
-      "ethos_passed": 1,
-      "ethos_rejected": 0,
-      "ethos_incomplete": 0,
-      "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 0,
-      "user_recursive_defs_vcs": 0,
-      "tier1_failure_categories": {
-        "coqc_proof_failed": 1
-      },
-      "unsupported_smt2_operators": {},
-      "tier1_failure_samples": [
-        {
-          "vc": "memscan_loop_invariant_nomatch_preserved_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/memscan/memscan_loop_invariant_nomatch_preserved_Why3_CVC5_1_1_2/vc_memscan_loop_invariant_nomatch_preserved_Why3_CVC5_1_1_2.v\", line 542, characters 0-4:\nError:\n (in proof vc_memscan_loop_invariant"
-        }
-      ],
-      "certification_elapsed_seconds": 1.647
-    },
-    {
-      "id": "memset",
-      "source": "src/memset.c",
-      "source_sha256": "730edcb6c91dcb9e4626ca42ca30047a3608007213a120d4009ce1db632cc41e",
-      "uses_unproved_axioms": false,
-      "wp_exit_code": 0,
-      "wp_summary": {
-        "proved": 22,
-        "total": 22,
-        "terminating": 1,
-        "unreachable": 1,
-        "qed": 13,
-        "timeout": 0,
-        "unknown": 0
-      },
-      "wp_elapsed_seconds": 1.1686,
+      "wp_elapsed_seconds": 1.2114,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 7,
@@ -791,12 +610,135 @@
       "tier1_failure_categories": {},
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [],
-      "certification_elapsed_seconds": 1.067
+      "certification_elapsed_seconds": 1.656
+    },
+    {
+      "id": "memmove",
+      "source": "src/memmove.c",
+      "source_sha256": "dec10088fab6da72ab5eb6f0670fea459c84d71f0fd7c56b1c851a595fccbcbb",
+      "uses_unproved_axioms": false,
+      "wp_exit_code": 0,
+      "wp_summary": {
+        "proved": 86,
+        "total": 86,
+        "terminating": 1,
+        "unreachable": 1,
+        "qed": 64,
+        "timeout": 0,
+        "unknown": 0
+      },
+      "wp_elapsed_seconds": 2.6304,
+      "unsound_diagnostic_count": 0,
+      "unsound_diagnostics": [],
+      "vcs_emitted_total": 20,
+      "vcs_checked": 20,
+      "vcs_truncated": false,
+      "tier1_rocq_certified": 20,
+      "tier2_smt_certified": 0,
+      "tier2_ethos_certified": 0,
+      "tier2_ethos_incomplete": 0,
+      "tier2_z3_fallback_only": 0,
+      "uncertified": 0,
+      "cvc5_alf_passed": 0,
+      "z3_proof_passed": 0,
+      "ethos_checked": 0,
+      "ethos_passed": 0,
+      "ethos_rejected": 0,
+      "ethos_incomplete": 0,
+      "trust_step_count": 0,
+      "user_definitions_inlined_vcs": 0,
+      "user_recursive_defs_vcs": 0,
+      "tier1_failure_categories": {},
+      "unsupported_smt2_operators": {},
+      "tier1_failure_samples": [],
+      "certification_elapsed_seconds": 4.353
+    },
+    {
+      "id": "memscan",
+      "source": "src/memscan.c",
+      "source_sha256": "4fba63fe368cc61599a038ebedd17d9dc348a2c407966e40592536bd0ae653d7",
+      "uses_unproved_axioms": false,
+      "wp_exit_code": 0,
+      "wp_summary": {
+        "proved": 32,
+        "total": 32,
+        "terminating": 1,
+        "unreachable": 1,
+        "qed": 22,
+        "timeout": 0,
+        "unknown": 0
+      },
+      "wp_elapsed_seconds": 1.2231,
+      "unsound_diagnostic_count": 0,
+      "unsound_diagnostics": [],
+      "vcs_emitted_total": 8,
+      "vcs_checked": 8,
+      "vcs_truncated": false,
+      "tier1_rocq_certified": 8,
+      "tier2_smt_certified": 0,
+      "tier2_ethos_certified": 0,
+      "tier2_ethos_incomplete": 0,
+      "tier2_z3_fallback_only": 0,
+      "uncertified": 0,
+      "cvc5_alf_passed": 0,
+      "z3_proof_passed": 0,
+      "ethos_checked": 0,
+      "ethos_passed": 0,
+      "ethos_rejected": 0,
+      "ethos_incomplete": 0,
+      "trust_step_count": 0,
+      "user_definitions_inlined_vcs": 0,
+      "user_recursive_defs_vcs": 0,
+      "tier1_failure_categories": {},
+      "unsupported_smt2_operators": {},
+      "tier1_failure_samples": [],
+      "certification_elapsed_seconds": 1.449
+    },
+    {
+      "id": "memset",
+      "source": "src/memset.c",
+      "source_sha256": "bde06332e473e17fc285bb5389ae2e6b98d4c1d76e0fa1b24ecd4e15eb339b96",
+      "uses_unproved_axioms": false,
+      "wp_exit_code": 0,
+      "wp_summary": {
+        "proved": 22,
+        "total": 22,
+        "terminating": 1,
+        "unreachable": 1,
+        "qed": 13,
+        "timeout": 0,
+        "unknown": 0
+      },
+      "wp_elapsed_seconds": 1.1605,
+      "unsound_diagnostic_count": 0,
+      "unsound_diagnostics": [],
+      "vcs_emitted_total": 7,
+      "vcs_checked": 7,
+      "vcs_truncated": false,
+      "tier1_rocq_certified": 7,
+      "tier2_smt_certified": 0,
+      "tier2_ethos_certified": 0,
+      "tier2_ethos_incomplete": 0,
+      "tier2_z3_fallback_only": 0,
+      "uncertified": 0,
+      "cvc5_alf_passed": 0,
+      "z3_proof_passed": 0,
+      "ethos_checked": 0,
+      "ethos_passed": 0,
+      "ethos_rejected": 0,
+      "ethos_incomplete": 0,
+      "trust_step_count": 0,
+      "user_definitions_inlined_vcs": 0,
+      "user_recursive_defs_vcs": 0,
+      "tier1_failure_categories": {},
+      "unsupported_smt2_operators": {},
+      "tier1_failure_samples": [],
+      "certification_elapsed_seconds": 1.062
     },
     {
       "id": "skip_spaces",
       "source": "src/skip_spaces.c",
-      "source_sha256": "d7124d51973a0456587c36f82320e0f64f3a48ddfca3e5a73fe97aa2b3fc728e",
+      "source_sha256": "ee84d6276d27590f1dadd8b4463ebcc13d5bf4224f6ee7a21adb79ddbae3a647",
       "uses_unproved_axioms": true,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -808,65 +750,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 4.6134,
+      "wp_elapsed_seconds": 4.5694,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 60,
       "vcs_checked": 60,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 10,
-      "tier2_smt_certified": 49,
-      "tier2_ethos_certified": 49,
+      "tier1_rocq_certified": 46,
+      "tier2_smt_certified": 14,
+      "tier2_ethos_certified": 14,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 49,
-      "z3_proof_passed": 50,
-      "ethos_checked": 49,
-      "ethos_passed": 49,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 14,
+      "z3_proof_passed": 14,
+      "ethos_checked": 14,
+      "ethos_passed": 14,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 10,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 55,
+      "user_recursive_defs_vcs": 47,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 47
+        "coqc_proof_failed": 9,
+        "coqc_timeout": 5
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/skip_spaces/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_l"
+          "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2/vc_skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_skip_s"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "skip_spaces_defn_ensures_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/skip_spaces/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_varian"
+          "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2/vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "skip_spaces_ensures_3_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_ensures_3_Why3_CVC5_1_1_2/vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2): Attempt to save an inc"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "skip_spaces_ensures_5_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 11.358
+      "certification_elapsed_seconds": 25.146
     },
     {
       "id": "stpcpy",
       "source": "src/stpcpy.c",
-      "source_sha256": "6722ad511a17ec6d90176ebf44dda86bbae9381ea5c55485d7492800d18d60b0",
+      "source_sha256": "2aea073dbffa04e95326b8d4e6180d720c9880ddf811e0b2a099a010f0ce0f19",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -878,65 +820,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.6501,
+      "wp_elapsed_seconds": 3.6998,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 38,
       "vcs_checked": 38,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 34,
-      "tier2_ethos_certified": 34,
+      "tier1_rocq_certified": 31,
+      "tier2_smt_certified": 7,
+      "tier2_ethos_certified": 7,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 34,
-      "z3_proof_passed": 35,
-      "ethos_checked": 34,
-      "ethos_passed": 34,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 7,
+      "z3_proof_passed": 7,
+      "ethos_checked": 7,
+      "ethos_passed": 7,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 33,
+      "user_recursive_defs_vcs": 32,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 32
+        "coqc_proof_failed": 4,
+        "coqc_timeout": 3
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "stpcpy_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/stpcpy/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_i"
+          "error": "File \"/tmp/work/verker_work/vc_work/stpcpy/stpcpy_assert_Why3_CVC5_1_1_2/vc_stpcpy_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_stpcpy_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are rema"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "stpcpy_assert_rte_mem_access_2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "stpcpy_assigns_normal_part09_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "stpcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/stpcpy/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_dec"
+          "error": "File \"/tmp/work/verker_work/vc_work/stpcpy/stpcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_stpcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_stpcpy_call_intro_val"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "stpcpy_ensures_3_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 8.899
+      "certification_elapsed_seconds": 15.816
     },
     {
       "id": "strcasecmp",
       "source": "src/strcasecmp.c",
-      "source_sha256": "ca5b52695d39c5fa17fee2163156b608844548793b02448f163576b40de64bdd",
+      "source_sha256": "dcb1f7b6eb54aa5b43a70b5b22900fd9b2411292059c9638626ecd1d01e8a903",
       "uses_unproved_axioms": true,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -948,65 +890,64 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 4.9258,
+      "wp_elapsed_seconds": 4.9316,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 34,
       "vcs_checked": 34,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 30,
-      "tier2_ethos_certified": 30,
+      "tier1_rocq_certified": 28,
+      "tier2_smt_certified": 6,
+      "tier2_ethos_certified": 6,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 30,
-      "z3_proof_passed": 31,
-      "ethos_checked": 30,
-      "ethos_passed": 30,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 6,
+      "z3_proof_passed": 6,
+      "ethos_checked": 6,
+      "ethos_passed": 6,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 29,
+      "user_recursive_defs_vcs": 28,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 28
+        "coqc_timeout": 6
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strcasecmp/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_lo"
+          "vc": "strcasecmp_assert_rte_mem_access_2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strcasecmp/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant"
+          "vc": "strcasecmp_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strcasecmp_loop_invariant_lower_preserved_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strcasecmp_not_equal_ensures_2_part3_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strcasecmp_not_equal_ensures_2_part6_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 7.864
+      "certification_elapsed_seconds": 17.542
     },
     {
       "id": "strcat",
       "source": "src/strcat.c",
-      "source_sha256": "2e1b385169aea0225ed947ef7604df1f65812602a74d2268654415db4b61b7ab",
+      "source_sha256": "38b288d3d88d407a30cc3935083aa0ef7d82bdb8e2cb8b787b054b199cfc7cec",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1018,65 +959,64 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 4.8517,
+      "wp_elapsed_seconds": 4.8385,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 44,
       "vcs_checked": 44,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 39,
-      "tier2_ethos_certified": 39,
+      "tier1_rocq_certified": 30,
+      "tier2_smt_certified": 13,
+      "tier2_ethos_certified": 13,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 2,
-      "cvc5_alf_passed": 39,
-      "z3_proof_passed": 40,
-      "ethos_checked": 39,
-      "ethos_passed": 39,
-      "ethos_rejected": 2,
+      "uncertified": 1,
+      "cvc5_alf_passed": 13,
+      "z3_proof_passed": 13,
+      "ethos_checked": 13,
+      "ethos_passed": 13,
+      "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 39,
+      "user_recursive_defs_vcs": 38,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 38
+        "coqc_timeout": 14
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strcat/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_i"
+          "vc": "strcat_assert_2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strcat/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_dec"
+          "vc": "strcat_assert_rte_mem_access_3_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strcat_assigns_normal_part05_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strcat_assigns_normal_part11_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strcat_call_intro_valid_str_len_3_requires_2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 26.799
+      "certification_elapsed_seconds": 40.483
     },
     {
       "id": "strchr",
       "source": "src/strchr.c",
-      "source_sha256": "fa0e8d1c403f700ba691502d07b47c695e5f2009c2b0f540dd45bbb4c3d00a24",
+      "source_sha256": "af64988502b22631fed121524def22cfd8439a14c7733a21ebb3a9dfbaafa3d6",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1088,65 +1028,64 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.2442,
+      "wp_elapsed_seconds": 5.0725,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 66,
       "vcs_checked": 66,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 62,
-      "tier2_ethos_certified": 62,
+      "tier1_rocq_certified": 45,
+      "tier2_smt_certified": 21,
+      "tier2_ethos_certified": 21,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 62,
-      "z3_proof_passed": 59,
-      "ethos_checked": 62,
-      "ethos_passed": 62,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 21,
+      "z3_proof_passed": 20,
+      "ethos_checked": 21,
+      "ethos_passed": 21,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 59,
+      "user_recursive_defs_vcs": 60,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 60
+        "coqc_proof_failed": 21
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "strchr_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strchr/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_i"
+          "error": "File \"/tmp/work/verker_work/vc_work/strchr/strchr_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2/vc_strchr_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strchr_defn_call_valid_"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strchr_defn_ensures_part1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strchr/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_dec"
+          "error": "File \"/tmp/work/verker_work/vc_work/strchr/strchr_defn_ensures_part1_Why3_CVC5_1_1_2/vc_strchr_defn_ensures_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_defn_ensures_part1_Why3_CVC5_1_1_2): Attempt to save"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strchr_defn_ensures_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strchr/strchr_defn_ensures_part2_Why3_CVC5_1_1_2/vc_strchr_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_defn_ensures_part2_Why3_CVC5_1_1_2): Attempt to save"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strchr_ensures_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strchr/strchr_ensures_part1_Why3_CVC5_1_1_2/vc_strchr_ensures_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_ensures_part1_Why3_CVC5_1_1_2): Attempt to save an incomplete "
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strchr/strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2/vc_strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2): Att"
         }
       ],
-      "certification_elapsed_seconds": 15.163
+      "certification_elapsed_seconds": 18.403
     },
     {
       "id": "strchrnul",
       "source": "src/strchrnul.c",
-      "source_sha256": "2a8556f4f7fa85bb46c89df7aaf891c79f33a9fe5c78bf5131bb62bb8eb7f41e",
+      "source_sha256": "87113129cce9aef48033f3be88635fb70435a5b86512747cc23fcb640b01e625",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1158,65 +1097,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.5387,
+      "wp_elapsed_seconds": 5.4708,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 71,
       "vcs_checked": 71,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 67,
-      "tier2_ethos_certified": 67,
+      "tier1_rocq_certified": 49,
+      "tier2_smt_certified": 22,
+      "tier2_ethos_certified": 22,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 67,
-      "z3_proof_passed": 66,
-      "ethos_checked": 67,
-      "ethos_passed": 67,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 22,
+      "z3_proof_passed": 20,
+      "ethos_checked": 22,
+      "ethos_passed": 22,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 65,
+      "user_recursive_defs_vcs": 65,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 65
+        "coqc_proof_failed": 20,
+        "coqc_timeout": 2
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "strchrnul_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strchrnul/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loo"
+          "error": "File \"/tmp/work/verker_work/vc_work/strchrnul/strchrnul_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2/vc_strchrnul_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strchrnul_defn"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strchrnul_defn_ensures_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strchrnul/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strchrnul/strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2/vc_strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2): Att"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strchrnul_ensures_2_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strchrnul/strchrnul_ensures_2_part1_Why3_CVC5_1_1_2/vc_strchrnul_ensures_2_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchrnul_ensures_2_part1_Why3_CVC5_1_1_2): Attempt to s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strchrnul_ensures_2_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strchrnul/strchrnul_ensures_2_part2_Why3_CVC5_1_1_2/vc_strchrnul_ensures_2_part2_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchrnul_ensures_2_part2_Why3_CVC5_1_1_2): Attempt to s"
         }
       ],
-      "certification_elapsed_seconds": 19.823
+      "certification_elapsed_seconds": 31.737
     },
     {
       "id": "strcmp",
       "source": "src/strcmp.c",
-      "source_sha256": "ce5c03a576073e802bba77d63b658ef3a081c2c5f893ec37ecba66abb6fa128d",
+      "source_sha256": "53ce193f4bf5c6f1f861c31067bfd070a04d3e73a6e57abe90097e1ea7aa6324",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1228,65 +1167,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 7.557,
+      "wp_elapsed_seconds": 7.7446,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 81,
       "vcs_checked": 81,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 22,
-      "tier2_smt_certified": 58,
-      "tier2_ethos_certified": 58,
+      "tier1_rocq_certified": 55,
+      "tier2_smt_certified": 26,
+      "tier2_ethos_certified": 26,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 58,
-      "z3_proof_passed": 57,
-      "ethos_checked": 58,
-      "ethos_passed": 58,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 26,
+      "z3_proof_passed": 24,
+      "ethos_checked": 26,
+      "ethos_passed": 26,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 55,
+      "user_recursive_defs_vcs": 54,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 5,
-        "translation_unsupported_op": 54
+        "coqc_proof_failed": 22,
+        "coqc_timeout": 4
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "lemma_at_end_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strcmp/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_i"
+          "error": "File \"/tmp/work/verker_work/vc_work/strcmp/lemma_at_end_Why3_CVC5_1_1_2/vc_lemma_at_end_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_at_end_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are remaini"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "lemma_iter_one_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strcmp/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_dec"
+          "error": "File \"/tmp/work/verker_work/vc_work/strcmp/lemma_iter_one_Why3_CVC5_1_1_2/vc_lemma_iter_one_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_iter_one_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are r"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strcmp_call_strncmp_defn_equal_requires_2_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strcmp/strcmp_call_strncmp_defn_equal_requires_2_Why3_CVC5_1_1_2/vc_strcmp_call_strncmp_defn_equal_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strcmp_call_strncmp_defn_eq"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strcmp_call_strncmp_defn_equal_requires_3_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strcmp_ensures_part3_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "Addr.shift ct 0)))\n  else\n   __f\n     (Mchar, MemAddr.shift cs 1, MemAddr.shift ct 1,\n      match n with\n      | 0 => -1\n      | Z.pos p~1 => Z.pos p~0\n      | Z.pos p~0 => Z.pos (PosDef.Pos.pred_double p)\n      | 1 => 0\n      | Z.neg y' =>"
         }
       ],
-      "certification_elapsed_seconds": 22.117
+      "certification_elapsed_seconds": 30.225
     },
     {
       "id": "strcpy",
       "source": "src/strcpy.c",
-      "source_sha256": "15b889f5f1038445f29111b191b8a7cf625b126a42f91449e7c0e03b4896b00c",
+      "source_sha256": "9f082e860f4c5dfe3dbc5d4fb0d7df796a7c20bd5bb31aa060c0d4d04538a956",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1298,65 +1237,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.553,
+      "wp_elapsed_seconds": 3.415,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 36,
       "vcs_checked": 36,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 32,
-      "tier2_ethos_certified": 32,
+      "tier1_rocq_certified": 29,
+      "tier2_smt_certified": 7,
+      "tier2_ethos_certified": 7,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 32,
-      "z3_proof_passed": 33,
-      "ethos_checked": 32,
-      "ethos_passed": 32,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 7,
+      "z3_proof_passed": 7,
+      "ethos_checked": 7,
+      "ethos_passed": 7,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 31,
+      "user_recursive_defs_vcs": 30,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 30
+        "coqc_proof_failed": 4,
+        "coqc_timeout": 3
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "strcpy_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strcpy/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_i"
+          "error": "File \"/tmp/work/verker_work/vc_work/strcpy/strcpy_assert_Why3_CVC5_1_1_2/vc_strcpy_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strcpy_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are rema"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strcpy_assert_rte_mem_access_2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "strcpy_assigns_normal_part9_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "strcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strcpy/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_dec"
+          "error": "File \"/tmp/work/verker_work/vc_work/strcpy/strcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_strcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strcpy_call_intro_val"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strcpy_ensures_2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 8.345
+      "certification_elapsed_seconds": 15.024
     },
     {
       "id": "strcspn",
       "source": "src/strcspn.c",
-      "source_sha256": "87a560c0438d9f927276d426f1e164682f71536b3dac35db2371a9446b47be67",
+      "source_sha256": "8583f65fe1b453fd5b9d268b4c0018eccfcfc92c4cacbb26180e20b58db5dcd9",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1368,65 +1307,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 7.4105,
+      "wp_elapsed_seconds": 7.241,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 81,
       "vcs_checked": 81,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 75,
-      "tier2_ethos_certified": 75,
+      "tier1_rocq_certified": 53,
+      "tier2_smt_certified": 26,
+      "tier2_ethos_certified": 26,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 3,
-      "cvc5_alf_passed": 75,
-      "z3_proof_passed": 71,
-      "ethos_checked": 75,
-      "ethos_passed": 75,
-      "ethos_rejected": 3,
+      "uncertified": 2,
+      "cvc5_alf_passed": 26,
+      "z3_proof_passed": 21,
+      "ethos_checked": 26,
+      "ethos_passed": 26,
+      "ethos_rejected": 2,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 76,
+      "user_recursive_defs_vcs": 75,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 75
+        "coqc_proof_failed": 18,
+        "coqc_timeout": 10
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strcspn/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strcspn/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in_array"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "in_array_true_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strcspn/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "error": "File \"/tmp/work/verker_work/vc_work/strcspn/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete"
         },
         {
-          "vc": "in_array_elim_assert_missing_return_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strcspn_shift1_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strcspn/lemma_strcspn_shift1_Why3_CVC5_1_1_2/vc_lemma_strcspn_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strcspn_shift1_Why3_CVC5_1_1_2): Attempt to save an incomplete"
         },
         {
-          "vc": "in_array_elim_assert_rte_mem_access_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strcspn/lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2/vc_lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2): Attem"
         },
         {
-          "vc": "in_array_elim_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strcspn_strend_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strcspn/lemma_strcspn_strend_Why3_CVC5_1_1_2/vc_lemma_strcspn_strend_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strcspn_strend_Why3_CVC5_1_1_2): Attempt to save an incomplete"
         }
       ],
-      "certification_elapsed_seconds": 27.836
+      "certification_elapsed_seconds": 48.17
     },
     {
       "id": "strim",
       "source": "src/strim.c",
-      "source_sha256": "3ae2770013cf7cf2f9c9e577d70d7b8bfd6f2a2a0173d95de0bbe6e648831357",
+      "source_sha256": "6a51f18af37156ceaf6b04affaecf84db5ed067aa5466d4a357ce5a6ad85906f",
       "uses_unproved_axioms": true,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1438,65 +1377,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 8.6359,
+      "wp_elapsed_seconds": 8.6214,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 93,
       "vcs_checked": 93,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 10,
-      "tier2_smt_certified": 82,
-      "tier2_ethos_certified": 82,
+      "tier1_rocq_certified": 68,
+      "tier2_smt_certified": 25,
+      "tier2_ethos_certified": 25,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 82,
-      "z3_proof_passed": 71,
-      "ethos_checked": 82,
-      "ethos_passed": 82,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 25,
+      "z3_proof_passed": 13,
+      "ethos_checked": 25,
+      "ethos_passed": 25,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 10,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 88,
+      "user_recursive_defs_vcs": 80,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 80
+        "coqc_proof_failed": 8,
+        "coqc_timeout": 17
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strim/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_in"
+          "error": "File \"/tmp/work/verker_work/vc_work/strim/skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2/vc_skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_skip_spaces_"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "skip_spaces_defn_ensures_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strim/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_decr"
+          "error": "File \"/tmp/work/verker_work/vc_work/strim/skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2/vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2): A"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "skip_spaces_range_ensures_2_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strim/skip_spaces_range_ensures_2_part2_Why3_CVC5_1_1_2/vc_skip_spaces_range_ensures_2_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_range_ensures_2_part2_Why3_CVC5_"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "skip_spaces_range_ensures_3_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 48.413
+      "certification_elapsed_seconds": 73.93
     },
     {
       "id": "strlcat",
       "source": "src/strlcat.c",
-      "source_sha256": "eeb6f1fbe27d727b9349f40a2f527f94e26b8491e230fc269feec799f69ab95a",
+      "source_sha256": "6f7e4adeb3224ed33c8891d9e524f88e114a5c705de06000dbcb8023bc964be4",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1508,65 +1447,64 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.9796,
+      "wp_elapsed_seconds": 5.9458,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 60,
       "vcs_checked": 60,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 52,
-      "tier2_ethos_certified": 52,
+      "tier1_rocq_certified": 47,
+      "tier2_smt_certified": 9,
+      "tier2_ethos_certified": 9,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 5,
-      "cvc5_alf_passed": 52,
-      "z3_proof_passed": 53,
-      "ethos_checked": 52,
-      "ethos_passed": 52,
-      "ethos_rejected": 5,
+      "uncertified": 4,
+      "cvc5_alf_passed": 9,
+      "z3_proof_passed": 9,
+      "ethos_checked": 9,
+      "ethos_passed": 9,
+      "ethos_rejected": 4,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 55,
+      "user_recursive_defs_vcs": 54,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 54
+        "coqc_timeout": 13
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strlcat/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "vc": "strlcat_assert_copied_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strlcat/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "vc": "strlcat_assert_copied_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strlcat_call_intro_valid_str_len_2_requires_3_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strlcat_call_intro_valid_str_len_2_requires_3_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strlcat_call_intro_valid_str_len_requires_3_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 38.862
+      "certification_elapsed_seconds": 54.25
     },
     {
       "id": "strlcpy",
       "source": "src/strlcpy.c",
-      "source_sha256": "148c47a5ee788c331e7a86fdd844968850a845e27b1b2d4291cf7b1e53eb7306",
+      "source_sha256": "2b9f131ee7a879b84980ce2b87578242a6ba33b22e70e89322d1063727b84138",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1578,65 +1516,60 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 4.1347,
+      "wp_elapsed_seconds": 4.3249,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 46,
       "vcs_checked": 46,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 42,
-      "tier2_ethos_certified": 42,
+      "tier1_rocq_certified": 42,
+      "tier2_smt_certified": 4,
+      "tier2_ethos_certified": 4,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 42,
-      "z3_proof_passed": 43,
-      "ethos_checked": 42,
-      "ethos_passed": 42,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 4,
+      "z3_proof_passed": 4,
+      "ethos_checked": 4,
+      "ethos_passed": 4,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 41,
+      "user_recursive_defs_vcs": 40,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 40
+        "coqc_proof_failed": 2,
+        "coqc_timeout": 2
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "strlcpy_call_intro_valid_str_len_requires_3_part1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strlcpy/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strlcpy/strlcpy_call_intro_valid_str_len_requires_3_part1_Why3_CVC5_1_1_2/vc_strlcpy_call_intro_valid_str_len_requires_3_part1_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strlcpy_ca"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strlcpy_call_intro_valid_str_len_requires_3_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strlcpy/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "error": "File \"/tmp/work/verker_work/vc_work/strlcpy/strlcpy_call_intro_valid_str_len_requires_3_part2_Why3_CVC5_1_1_2/vc_strlcpy_call_intro_valid_str_len_requires_3_part2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strlcpy_ca"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strlcpy_size_is_greater_src_ensures_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strlcpy_size_is_lower_src_ensures_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 9.838
+      "certification_elapsed_seconds": 19.28
     },
     {
       "id": "strlen",
       "source": "src/strlen.c",
-      "source_sha256": "7bc7d0ac43215abc3797b79359d830a78714c3eb0c5f8fedfaf5c9a912c7c383",
+      "source_sha256": "0474029b9d5ca0f79279bbb218b71a3fb53ab8c6cc22776a30991e4b802e2643",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1648,65 +1581,49 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 2.5224,
+      "wp_elapsed_seconds": 2.6167,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 27,
       "vcs_checked": 27,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 23,
-      "tier2_ethos_certified": 23,
+      "tier1_rocq_certified": 25,
+      "tier2_smt_certified": 2,
+      "tier2_ethos_certified": 2,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 23,
-      "z3_proof_passed": 24,
-      "ethos_checked": 23,
-      "ethos_passed": 23,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 2,
+      "z3_proof_passed": 2,
+      "ethos_checked": 2,
+      "ethos_passed": 2,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 22,
+      "user_recursive_defs_vcs": 21,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 21
+        "coqc_proof_failed": 2
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "strlen_ensures_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strlen/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_i"
+          "error": "File \"/tmp/work/verker_work/vc_work/strlen/strlen_ensures_2_Why3_CVC5_1_1_2/vc_strlen_ensures_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strlen_ensures_2_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strlen_ensures_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strlen/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_dec"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "error": "File \"/tmp/work/verker_work/vc_work/strlen/strlen_ensures_Why3_CVC5_1_1_2/vc_strlen_ensures_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strlen_ensures_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are r"
         }
       ],
-      "certification_elapsed_seconds": 3.763
+      "certification_elapsed_seconds": 5.438
     },
     {
       "id": "strncat",
       "source": "src/strncat.c",
-      "source_sha256": "ed925ea555ff9696721d8e55c3eb8ddd910c9237f08bf72ad917f0ccb2b8fc24",
+      "source_sha256": "2732e0befc2a6a1ac37957cf4cf4dea9e31b7de725e5b9f4b6bb96af2d97ca5f",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1718,65 +1635,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 11.941,
+      "wp_elapsed_seconds": 12.5146,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 105,
       "vcs_checked": 105,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 98,
-      "tier2_ethos_certified": 98,
+      "tier1_rocq_certified": 71,
+      "tier2_smt_certified": 30,
+      "tier2_ethos_certified": 30,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
       "uncertified": 4,
-      "cvc5_alf_passed": 98,
-      "z3_proof_passed": 99,
-      "ethos_checked": 98,
-      "ethos_passed": 98,
+      "cvc5_alf_passed": 30,
+      "z3_proof_passed": 31,
+      "ethos_checked": 30,
+      "ethos_passed": 30,
       "ethos_rejected": 4,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 100,
+      "user_recursive_defs_vcs": 60,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 4,
-        "translation_unsupported_op": 98
+        "coqc_proof_failed": 10,
+        "coqc_timeout": 24
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strncat/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strncat/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2): At"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strncat/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "vc": "strncat_assert_copied_all_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_strn_assert_rte_mem_access_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strncat_assert_copied_bound_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_strn_ensures_2_part1_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strncat_assert_nul_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_strn_ensures_2_part2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strncat_assert_rte_mem_access_3_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 77.776
+      "certification_elapsed_seconds": 102.805
     },
     {
       "id": "strnchr",
       "source": "src/strnchr.c",
-      "source_sha256": "dcb5c75c1b199fe6b5756a81378e989b526398ae50949ffcccb74d211f660e2d",
+      "source_sha256": "ac4c8143366f7fcf6e15022a98644b1e466042abce341c35e1de18ef42504857",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1788,65 +1705,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 7.23,
+      "wp_elapsed_seconds": 7.2504,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 86,
       "vcs_checked": 86,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 81,
-      "tier2_ethos_certified": 81,
+      "tier1_rocq_certified": 70,
+      "tier2_smt_certified": 15,
+      "tier2_ethos_certified": 15,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 2,
-      "cvc5_alf_passed": 81,
-      "z3_proof_passed": 82,
-      "ethos_checked": 81,
-      "ethos_passed": 81,
-      "ethos_rejected": 2,
+      "uncertified": 1,
+      "cvc5_alf_passed": 15,
+      "z3_proof_passed": 15,
+      "ethos_checked": 15,
+      "ethos_passed": 15,
+      "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 81,
+      "user_recursive_defs_vcs": 19,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 4,
-        "translation_unsupported_op": 79
+        "coqc_proof_failed": 11,
+        "coqc_timeout": 5
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strnchr/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strnchr/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2): At"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strnchr_assert_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "strnchr_call_valid_strn_shift_2_requires_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strnchr/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "error": "File \"/tmp/work/verker_work/vc_work/strnchr/strnchr_call_valid_strn_shift_2_requires_Why3_CVC5_1_1_2/vc_strnchr_call_valid_strn_shift_2_requires_Why3_CVC5_1_1_2.v\", line 781, characters 0-4:\nError:\n (in proof vc_strnchr_call_valid_strn_shif"
         },
         {
-          "vc": "elim_valid_strn_assert_rte_mem_access_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strnchr_call_valid_strn_shift_requires_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strnchr/strnchr_call_valid_strn_shift_requires_Why3_CVC5_1_1_2/vc_strnchr_call_valid_strn_shift_requires_Why3_CVC5_1_1_2.v\", line 781, characters 0-4:\nError:\n (in proof vc_strnchr_call_valid_strn_shift_re"
         },
         {
-          "vc": "elim_valid_strn_ensures_2_part1_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
-        },
-        {
-          "vc": "elim_valid_strn_ensures_2_part2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strnchr_exists_ensures_2_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 24.608
+      "certification_elapsed_seconds": 37.022
     },
     {
       "id": "strncmp",
       "source": "src/strncmp.c",
-      "source_sha256": "f341f49d9b61ba42c96ad196db0bafafbbd4d72cc560950a06e11efb78461455",
+      "source_sha256": "36281147dac567fd7f0d02a8b47018eaa5fa69fcf7461044eba8d758bfa9c0da",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1858,65 +1775,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 9.6713,
+      "wp_elapsed_seconds": 9.7369,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 99,
       "vcs_checked": 99,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 7,
-      "tier2_smt_certified": 90,
-      "tier2_ethos_certified": 90,
+      "tier1_rocq_certified": 61,
+      "tier2_smt_certified": 37,
+      "tier2_ethos_certified": 37,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 2,
-      "cvc5_alf_passed": 90,
-      "z3_proof_passed": 91,
-      "ethos_checked": 90,
-      "ethos_passed": 90,
-      "ethos_rejected": 2,
+      "uncertified": 1,
+      "cvc5_alf_passed": 37,
+      "z3_proof_passed": 37,
+      "ethos_checked": 37,
+      "ethos_passed": 37,
+      "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 90,
+      "user_recursive_defs_vcs": 23,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 4,
-        "translation_unsupported_op": 88
+        "coqc_proof_failed": 14,
+        "coqc_timeout": 24
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strncmp/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strncmp/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2): At"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strncmp/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "vc": "strncmp_assert_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_strn_assert_rte_mem_access_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strncmp_assert_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_strn_ensures_2_part1_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strncmp_assert_rte_mem_access_2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_strn_ensures_2_part2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strncmp_assert_rte_mem_access_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 46.733
+      "certification_elapsed_seconds": 87.13
     },
     {
       "id": "strncpy",
       "source": "src/strncpy.c",
-      "source_sha256": "1491f155304ce6ef031fb4c263790292b8054861988cabdf5b03907e4b4989f4",
+      "source_sha256": "e0f9a8d1dbf07f983cd44019c7cd06d0525d5710f1cc20b65d1e4937ab0319c4",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1928,65 +1845,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 8.6309,
+      "wp_elapsed_seconds": 8.2219,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 97,
       "vcs_checked": 97,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 92,
-      "tier2_ethos_certified": 92,
+      "tier1_rocq_certified": 69,
+      "tier2_smt_certified": 27,
+      "tier2_ethos_certified": 27,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 2,
-      "cvc5_alf_passed": 92,
-      "z3_proof_passed": 79,
-      "ethos_checked": 92,
-      "ethos_passed": 92,
-      "ethos_rejected": 2,
+      "uncertified": 1,
+      "cvc5_alf_passed": 27,
+      "z3_proof_passed": 16,
+      "ethos_checked": 27,
+      "ethos_passed": 27,
+      "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 92,
+      "user_recursive_defs_vcs": 52,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 4,
-        "translation_unsupported_op": 90
+        "coqc_proof_failed": 16,
+        "coqc_timeout": 12
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strncpy/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strncpy/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2): At"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strncpy_assert_rte_mem_access_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "strncpy_call_intro_valid_str_len_2_requires_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strncpy/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "error": "File \"/tmp/work/verker_work/vc_work/strncpy/strncpy_call_intro_valid_str_len_2_requires_2_Why3_CVC5_1_1_2/vc_strncpy_call_intro_valid_str_len_2_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strncpy_call_intro"
         },
         {
-          "vc": "elim_valid_strn_assert_rte_mem_access_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strncpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strncpy/strncpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_strncpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strncpy_call_intro"
         },
         {
-          "vc": "elim_valid_strn_ensures_2_part1_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
-        },
-        {
-          "vc": "elim_valid_strn_ensures_2_part2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strncpy_exceed_ensures_2_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 49.214
+      "certification_elapsed_seconds": 76.1
     },
     {
       "id": "strnlen",
       "source": "src/strnlen.c",
-      "source_sha256": "a423199252d8125c3db84b366063208db3dc186fc199fe2df48d70415e7a70b3",
+      "source_sha256": "19a7bdf008be85659b630d9fcd8020b518e9adb604ec830ea18366c67621f09b",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -1998,65 +1915,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 6.3305,
+      "wp_elapsed_seconds": 6.3986,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 80,
       "vcs_checked": 80,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 75,
-      "tier2_ethos_certified": 75,
+      "tier1_rocq_certified": 64,
+      "tier2_smt_certified": 15,
+      "tier2_ethos_certified": 15,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 2,
-      "cvc5_alf_passed": 75,
-      "z3_proof_passed": 76,
-      "ethos_checked": 75,
-      "ethos_passed": 75,
-      "ethos_rejected": 2,
+      "uncertified": 1,
+      "cvc5_alf_passed": 15,
+      "z3_proof_passed": 15,
+      "ethos_checked": 15,
+      "ethos_passed": 15,
+      "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 75,
+      "user_recursive_defs_vcs": 19,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 4,
-        "translation_unsupported_op": 73
+        "coqc_proof_failed": 12,
+        "coqc_timeout": 4
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strnlen/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strnlen/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2): At"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strnlen_call_valid_strn_shift_requires_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strnlen/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "error": "File \"/tmp/work/verker_work/vc_work/strnlen/strnlen_call_valid_strn_shift_requires_Why3_CVC5_1_1_2/vc_strnlen_call_valid_strn_shift_requires_Why3_CVC5_1_1_2.v\", line 781, characters 0-4:\nError:\n (in proof vc_strnlen_call_valid_strn_shift_re"
         },
         {
-          "vc": "elim_valid_strn_assert_rte_mem_access_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strnlen_count_len_ensures_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_strn_ensures_2_part1_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strnlen_ensures_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_strn_ensures_2_part2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: P_valid_strn"
+          "vc": "strnlen_loop_invariant_nz_preserved_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 24.415
+      "certification_elapsed_seconds": 34.9
     },
     {
       "id": "strnstr",
       "source": "src/strnstr.c",
-      "source_sha256": "85f4b9960792341f2ec57442ff487df92b7fd30c299235b2f44a739dc33aac76",
+      "source_sha256": "0bbe7cf98dd13177500298e238611f2b6d77ec7ccea383c81ff916eede9b3b2b",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -2068,65 +1985,60 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.4421,
+      "wp_elapsed_seconds": 3.4602,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 35,
       "vcs_checked": 35,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 31,
-      "tier2_ethos_certified": 31,
+      "tier1_rocq_certified": 31,
+      "tier2_smt_certified": 4,
+      "tier2_ethos_certified": 4,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 31,
-      "z3_proof_passed": 32,
-      "ethos_checked": 31,
-      "ethos_passed": 31,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 4,
+      "z3_proof_passed": 4,
+      "ethos_checked": 4,
+      "ethos_passed": 4,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 30,
+      "user_recursive_defs_vcs": 29,
       "tier1_failure_categories": {
         "coqc_proof_failed": 3,
-        "translation_unsupported_op": 29
+        "coqc_timeout": 1
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "strnstr_assert_matched_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strnstr/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strnstr/strnstr_assert_matched_Why3_CVC5_1_1_2/vc_strnstr_assert_matched_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_strnstr_assert_matched_Why3_CVC5_1_1_2): Attempt to save an inco"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strnstr_loop_invariant_skipped_preserved_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "strnstr_nonempty_ensures_found_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strnstr/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "error": "File \"/tmp/work/verker_work/vc_work/strnstr/strnstr_nonempty_ensures_found_part2_Why3_CVC5_1_1_2/vc_strnstr_nonempty_ensures_found_part2_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_strnstr_nonempty_ensures_found_part2"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strnstr_nonempty_ensures_missing_part3_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strnstr/strnstr_nonempty_ensures_missing_part3_Why3_CVC5_1_1_2/vc_strnstr_nonempty_ensures_missing_part3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_strnstr_nonempty_ensures_missing"
         }
       ],
-      "certification_elapsed_seconds": 5.06
+      "certification_elapsed_seconds": 14.487
     },
     {
       "id": "strpbrk",
       "source": "src/strpbrk.c",
-      "source_sha256": "f1352d8332a3bdbbcb0ffb696f9a453d96f184f7a681dfc34df6933afd75b02f",
+      "source_sha256": "9ad6534b76192bae5882bd2ff9668c5734259c64f3799393e0076fb1a9c56399",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -2138,65 +2050,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 7.4084,
+      "wp_elapsed_seconds": 7.4753,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 84,
       "vcs_checked": 84,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 78,
-      "tier2_ethos_certified": 78,
+      "tier1_rocq_certified": 43,
+      "tier2_smt_certified": 39,
+      "tier2_ethos_certified": 39,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 3,
-      "cvc5_alf_passed": 78,
-      "z3_proof_passed": 70,
-      "ethos_checked": 78,
-      "ethos_passed": 78,
-      "ethos_rejected": 3,
+      "uncertified": 2,
+      "cvc5_alf_passed": 39,
+      "z3_proof_passed": 29,
+      "ethos_checked": 39,
+      "ethos_passed": 39,
+      "ethos_rejected": 2,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 79,
+      "user_recursive_defs_vcs": 78,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 78
+        "coqc_proof_failed": 26,
+        "coqc_timeout": 15
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strpbrk/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strpbrk/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in_array"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "in_array_true_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strpbrk/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "error": "File \"/tmp/work/verker_work/vc_work/strpbrk/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete"
         },
         {
-          "vc": "in_array_elim_assert_missing_return_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strpbrk_shift1_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strpbrk/lemma_strpbrk_shift1_Why3_CVC5_1_1_2/vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2): Attempt to save an incomplete"
         },
         {
-          "vc": "in_array_elim_assert_rte_mem_access_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strpbrk/lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2/vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2): Attempt to save a"
         },
         {
-          "vc": "in_array_elim_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strpbrk_strend_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strpbrk/lemma_strpbrk_strend_Why3_CVC5_1_1_2/vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2): Attempt to save an incomplete"
         }
       ],
-      "certification_elapsed_seconds": 30.821
+      "certification_elapsed_seconds": 57.194
     },
     {
       "id": "strrchr",
       "source": "src/strrchr.c",
-      "source_sha256": "1751554dfcb82149c9d8a4c939b1ff45a072fa115a599e013cc91047eb6fa34e",
+      "source_sha256": "d7ab5ba79c9e568197844b26e03a453970f7a172baf93e2fc27e0d83e5f4d7dc",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -2208,65 +2120,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.6693,
+      "wp_elapsed_seconds": 5.7739,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 39,
       "vcs_checked": 39,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 35,
-      "tier2_ethos_certified": 35,
+      "tier1_rocq_certified": 31,
+      "tier2_smt_certified": 8,
+      "tier2_ethos_certified": 8,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 35,
-      "z3_proof_passed": 36,
-      "ethos_checked": 35,
-      "ethos_passed": 35,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 8,
+      "z3_proof_passed": 8,
+      "ethos_checked": 8,
+      "ethos_passed": 8,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 34,
+      "user_recursive_defs_vcs": 33,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 33
+        "coqc_proof_failed": 5,
+        "coqc_timeout": 3
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "strrchr_found_ensures_2_part8_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "strrchr_found_ensures_3_part4_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strrchr/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_"
+          "error": "File \"/tmp/work/verker_work/vc_work/strrchr/strrchr_found_ensures_3_part4_Why3_CVC5_1_1_2/vc_strrchr_found_ensures_3_part4_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strrchr_found_ensures_3_part4_Why3_CVC5_1_1_2): At"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strrchr_found_ensures_3_part8_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
+        },
+        {
+          "vc": "strrchr_found_ensures_part4_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strrchr/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_de"
+          "error": "File \"/tmp/work/verker_work/vc_work/strrchr/strrchr_found_ensures_part4_Why3_CVC5_1_1_2/vc_strrchr_found_ensures_part4_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strrchr_found_ensures_part4_Why3_CVC5_1_1_2): Attempt "
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
-        },
-        {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strrchr_found_ensures_part8_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 6.923
+      "certification_elapsed_seconds": 14.704
     },
     {
       "id": "strreplace",
       "source": "src/strreplace.c",
-      "source_sha256": "12f7b08517e00aca4bfb626b31f256d3b6e132d82163b26fe2af32145a0fec1f",
+      "source_sha256": "ec68a73dbfbaae5e399b995cb959766450669e7a04f347b0c2c0eeafb47a7535",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -2278,65 +2190,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 4.1235,
+      "wp_elapsed_seconds": 4.3258,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 49,
       "vcs_checked": 49,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 45,
-      "tier2_ethos_certified": 45,
+      "tier1_rocq_certified": 36,
+      "tier2_smt_certified": 13,
+      "tier2_ethos_certified": 13,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 45,
-      "z3_proof_passed": 45,
-      "ethos_checked": 45,
-      "ethos_passed": 45,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 13,
+      "z3_proof_passed": 12,
+      "ethos_checked": 13,
+      "ethos_passed": 13,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 44,
+      "user_recursive_defs_vcs": 43,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 43
+        "coqc_proof_failed": 11,
+        "coqc_timeout": 2
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "strreplace_assert_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strreplace/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_lo"
+          "error": "File \"/tmp/work/verker_work/vc_work/strreplace/strreplace_assert_2_Why3_CVC5_1_1_2/vc_strreplace_assert_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplace_assert_2_Why3_CVC5_1_1_2): Attempt to save an incomplete"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "strreplace_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strreplace/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant"
+          "error": "File \"/tmp/work/verker_work/vc_work/strreplace/strreplace_assert_Why3_CVC5_1_1_2/vc_strreplace_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplace_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strreplace_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strreplace/strreplace_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_strreplace_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplac"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strreplace_ensures_2_part1_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "strreplace_ensures_2_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strreplace/strreplace_ensures_2_part2_Why3_CVC5_1_1_2/vc_strreplace_ensures_2_part2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplace_ensures_2_part2_Why3_CVC5_1_1_2): Attempt "
         }
       ],
-      "certification_elapsed_seconds": 12.501
+      "certification_elapsed_seconds": 22.187
     },
     {
       "id": "strsep",
       "source": "src/strsep.c",
-      "source_sha256": "c713e38e515b7a025d9595c1f760e0a446980e598917665a45fef55141860adb",
+      "source_sha256": "f227481d0fdfa115e63beb8ddc34a5f0c7780b40b9d033596f34a429fb448981",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -2348,65 +2260,64 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.0885,
+      "wp_elapsed_seconds": 5.1558,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 60,
       "vcs_checked": 60,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 4,
-      "tier2_smt_certified": 53,
-      "tier2_ethos_certified": 53,
+      "tier1_rocq_certified": 42,
+      "tier2_smt_certified": 16,
+      "tier2_ethos_certified": 16,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 3,
-      "cvc5_alf_passed": 53,
-      "z3_proof_passed": 50,
-      "ethos_checked": 53,
-      "ethos_passed": 53,
-      "ethos_rejected": 3,
+      "uncertified": 2,
+      "cvc5_alf_passed": 16,
+      "z3_proof_passed": 12,
+      "ethos_checked": 16,
+      "ethos_passed": 16,
+      "ethos_rejected": 2,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 4,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 55,
+      "user_recursive_defs_vcs": 53,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 53
+        "coqc_proof_failed": 18
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strsep/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_i"
+          "error": "File \"/tmp/work/verker_work/vc_work/strsep/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in_array_"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "in_array_true_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strsep/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_dec"
+          "error": "File \"/tmp/work/verker_work/vc_work/strsep/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete "
         },
         {
-          "vc": "in_array_elim_assert_missing_return_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strpbrk_shift1_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strsep/lemma_strpbrk_shift1_Why3_CVC5_1_1_2/vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2): Attempt to save an incomplete "
         },
         {
-          "vc": "in_array_elim_assert_rte_mem_access_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strsep/lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2/vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2): Attempt to save an"
         },
         {
-          "vc": "in_array_elim_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strpbrk_strend_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strsep/lemma_strpbrk_strend_Why3_CVC5_1_1_2/vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2): Attempt to save an incomplete "
         }
       ],
-      "certification_elapsed_seconds": 23.783
+      "certification_elapsed_seconds": 25.713
     },
     {
       "id": "strspn",
       "source": "src/strspn.c",
-      "source_sha256": "ab66fc6820ba59fe62c2ddd385182962ed11dc43c0afaf79043c6efc96723028",
+      "source_sha256": "da20d5535d684a3b1e6d9bc10babfc958d4317204272a3e0f612a281444ed1b3",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -2418,65 +2329,65 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 6.3888,
+      "wp_elapsed_seconds": 6.3466,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 68,
       "vcs_checked": 68,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 63,
-      "tier2_ethos_certified": 63,
+      "tier1_rocq_certified": 49,
+      "tier2_smt_certified": 18,
+      "tier2_ethos_certified": 18,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 2,
-      "cvc5_alf_passed": 63,
-      "z3_proof_passed": 62,
-      "ethos_checked": 63,
-      "ethos_passed": 63,
-      "ethos_rejected": 2,
+      "uncertified": 1,
+      "cvc5_alf_passed": 18,
+      "z3_proof_passed": 16,
+      "ethos_checked": 18,
+      "ethos_passed": 18,
+      "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 63,
+      "user_recursive_defs_vcs": 62,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 62
+        "coqc_proof_failed": 11,
+        "coqc_timeout": 8
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+          "vc": "in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strspn/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_i"
+          "error": "File \"/tmp/work/verker_work/vc_work/strspn/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in_array_"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
+          "vc": "in_array_true_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/strspn/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_variant_dec"
+          "error": "File \"/tmp/work/verker_work/vc_work/strspn/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete "
         },
         {
-          "vc": "in_array_elim_assert_missing_return_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strspn_empty_accept_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strspn/lemma_strspn_empty_accept_Why3_CVC5_1_1_2/vc_lemma_strspn_empty_accept_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strspn_empty_accept_Why3_CVC5_1_1_2): Attempt to save"
         },
         {
-          "vc": "in_array_elim_assert_rte_mem_access_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strspn_shift1_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strspn/lemma_strspn_shift1_Why3_CVC5_1_1_2/vc_lemma_strspn_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strspn_shift1_Why3_CVC5_1_1_2): Attempt to save an incomplete pro"
         },
         {
-          "vc": "in_array_elim_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "lemma_strspn_stop_not_in_accept_Why3_CVC5_1_1_2",
+          "category": "coqc_proof_failed",
+          "error": "File \"/tmp/work/verker_work/vc_work/strspn/lemma_strspn_stop_not_in_accept_Why3_CVC5_1_1_2/vc_lemma_strspn_stop_not_in_accept_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strspn_stop_not_in_accept_Why3_CVC5_1_1_2"
         }
       ],
-      "certification_elapsed_seconds": 23.812
+      "certification_elapsed_seconds": 39.206
     },
     {
       "id": "sysfs_streq",
       "source": "src/sysfs_streq.c",
-      "source_sha256": "9e15dc7579dea448a0258ff1c48f3369fd8e06b5ca4b7b799f32466a6e9df7f4",
+      "source_sha256": "e7d31dd1e94a09232b504ebf6558241fcbc8b3c111a34e904161d1d2d74c6c81",
       "uses_unproved_axioms": false,
       "wp_exit_code": 0,
       "wp_summary": {
@@ -2488,60 +2399,59 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.7507,
+      "wp_elapsed_seconds": 3.7263,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 39,
       "vcs_checked": 39,
       "vcs_truncated": false,
-      "tier1_rocq_certified": 3,
-      "tier2_smt_certified": 35,
-      "tier2_ethos_certified": 35,
+      "tier1_rocq_certified": 23,
+      "tier2_smt_certified": 16,
+      "tier2_ethos_certified": 16,
       "tier2_ethos_incomplete": 0,
       "tier2_z3_fallback_only": 0,
-      "uncertified": 1,
-      "cvc5_alf_passed": 35,
-      "z3_proof_passed": 36,
-      "ethos_checked": 35,
-      "ethos_passed": 35,
-      "ethos_rejected": 1,
+      "uncertified": 0,
+      "cvc5_alf_passed": 16,
+      "z3_proof_passed": 16,
+      "ethos_checked": 16,
+      "ethos_passed": 16,
+      "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 3,
-      "user_recursive_defs_vcs": 0,
+      "user_definitions_inlined_vcs": 34,
+      "user_recursive_defs_vcs": 33,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 3,
-        "translation_unsupported_op": 33
+        "coqc_timeout": 16
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
-          "vc": "elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/sysfs_streq/elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_invariant_2_preserved_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_l"
+          "vc": "sysfs_streq_assert_rte_mem_access_10_part3_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2",
-          "category": "coqc_proof_failed",
-          "error": "File \"/tmp/verker_stress_ttkhr_16/vc_work/sysfs_streq/elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2/vc_elim_valid_str_loop_variant_decrease_Why3_CVC5_1_1_2.v\", line 544, characters 0-4:\nError:\n (in proof vc_elim_valid_str_loop_varian"
+          "vc": "sysfs_streq_assert_rte_mem_access_3_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_2_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "sysfs_streq_assert_rte_mem_access_5_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_3_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "sysfs_streq_assert_rte_mem_access_8_part2_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         },
         {
-          "vc": "intro_valid_str_len_call_intro_valid_str_len_requires_Why3_CVC5_1_1_2",
-          "category": "translation_unsupported_op",
-          "error": "Unsupported Class-3 recursive user symbol(s) in Tier 1: L_strlen"
+          "vc": "sysfs_streq_assert_rte_mem_access_Why3_CVC5_1_1_2",
+          "category": "coqc_timeout",
+          "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 12.005
+      "certification_elapsed_seconds": 32.071
     }
   ]
 }

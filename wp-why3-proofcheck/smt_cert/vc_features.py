@@ -545,11 +545,154 @@ def _extract_balanced_sexpr(text: str, start_idx: int) -> str | None:
     return None
 
 
+_PREAMBLE_NAMED_COMMENT_RE = re.compile(r'^;+\s*"([^"]+)"\s*$')
+_Q_COMMENT_RE = re.compile(r'^;+\s*"Q_[^"]*"\s*$', re.MULTILINE)
+
+
 def _strip_annot(expr: SExpr) -> SExpr:
     cur = expr
     while is_list(cur, "!") and len(cur) >= 2:
         cur = cur[1]
     return cur
+
+
+def _is_int_lit_expr(expr: SExpr) -> bool:
+    cur = _strip_annot(expr)
+    if isinstance(cur, SExprAtom) and _INT_LITERAL_RE.match(cur.value):
+        return True
+    if is_list(cur, "-") and len(cur) == 2:
+        inner = _strip_annot(cur[1])
+        return isinstance(inner, SExprAtom) and bool(_INT_LITERAL_RE.match(inner.value))
+    return False
+
+
+def _is_param_sort_guard(expr: SExpr, param_names: set[str]) -> bool:
+    """Return True iff ``expr`` is a conjunction of ``is_*`` / ``is_*_chunk`` guards over ``param_names``."""
+    cur = _strip_annot(expr)
+    if not isinstance(cur, SExprList) or len(cur) < 2 or not isinstance(cur[0], SExprAtom):
+        return False
+    head = cur[0].value
+    if head == "and":
+        return all(_is_param_sort_guard(arg, param_names) for arg in cur.items[1:])
+    if (head in _CINT_PREDICATES or head in _CHUNK_PREDICATES) and len(cur) == 2:
+        arg = _strip_annot(cur[1])
+        return isinstance(arg, SExprAtom) and arg.value in param_names
+    return False
+
+
+def _has_valid_def_head(sym: str, formula: SExpr) -> bool:
+    """Validate that a `'def`/`_def` assertion matches V1/V2 structural head shapes.
+
+    Zero-FP contract: accepts arbitrarily nested `let`, parameter-sort `=>` guards,
+    `ite` case-splits (`L_cmp`), `forall` binder permutation, symmetric
+    `(= rhs (sym ...))`, and Class-3a/3b recursive definitions, while still
+    rejecting forged non-definitional assertions such as `(assert false)` or
+    non-sort guards like `(=> false (= (sym x) 1))`.
+    """
+    cur = _strip_annot(formula)
+    param_names: set[str] = set()
+    if is_list(cur, "forall") and len(cur) == 3 and isinstance(cur[1], SExprList):
+        for binder in cur[1]:
+            if isinstance(binder, SExprList) and len(binder) == 2 and isinstance(binder[0], SExprAtom):
+                param_names.add(binder[0].value)
+        cur = _strip_annot(cur[2])
+
+    def _unwrap_check(node: SExpr, active_lets: frozenset[str]) -> bool:
+        c = _strip_annot(node)
+        if not isinstance(c, SExprList) or len(c) == 0 or not isinstance(c[0], SExprAtom):
+            return False
+        head = c[0].value
+        if head in ("=", "<->") and len(c) == 3:
+            lhs = _strip_annot(c[1])
+            rhs = _strip_annot(c[2])
+            return is_atom(lhs, sym) or is_list(lhs, sym) or is_atom(rhs, sym) or is_list(rhs, sym)
+        if head == "let" and len(c) == 3 and isinstance(c[1], SExprList):
+            new_lets = set(active_lets)
+            for b in c[1]:
+                if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
+                    new_lets.add(b[0].value)
+            return _unwrap_check(c[2], frozenset(new_lets))
+        if head == "ite" and len(c) == 4:
+            return _unwrap_check(c[2], active_lets) and _unwrap_check(c[3], active_lets)
+        if head == "=>" and len(c) >= 3:
+            unshadowed = param_names - set(active_lets)
+            if all(_is_param_sort_guard(g, unshadowed) for g in c.items[1:-1]):
+                return _unwrap_check(c.items[-1], active_lets)
+            return False
+        return False
+
+    return _unwrap_check(cur, frozenset())
+
+
+def _extract_immediate_assert_after_comment(preamble_text: str, after_pos: int) -> str | None:
+    """Extract the top-level `(assert ...)` immediately following a named `;; "..."` comment."""
+    n = len(preamble_text)
+    i = after_pos
+    while i < n:
+        ch = preamble_text[i]
+        if ch in " \t\r\n":
+            i += 1
+            continue
+        if ch == ";":
+            nl = preamble_text.find("\n", i)
+            end = n if nl == -1 else nl
+            line = preamble_text[i:end].strip()
+            if _PREAMBLE_NAMED_COMMENT_RE.match(line):
+                return None
+            i = end + 1
+            continue
+        if ch == "(":
+            raw = _extract_balanced_sexpr(preamble_text, i)
+            if raw is not None and re.match(r"^\(\s*assert(?=[\s(])", raw):
+                return raw
+            return None
+        return None
+    return None
+
+
+def _has_ground_table_eq(sym: str, expr: SExpr) -> bool:
+    """Return True if ``expr`` is a ground `=` or `and`-conjunction mapping `(sym <int_lit>)` to an int literal."""
+    stack: list[SExpr] = [expr]
+    while stack:
+        cur = _strip_annot(stack.pop())
+        if is_list(cur, "and") and len(cur) >= 2:
+            stack.extend(cur.items[1:])
+            continue
+        if is_list(cur, "=") and len(cur) >= 3:
+            has_sym_app = False
+            has_int_val = False
+            for arg in cur.items[1:]:
+                a = _strip_annot(arg)
+                if is_list(a, sym) and len(a) == 2 and _is_int_lit_expr(a[1]):
+                    has_sym_app = True
+                elif _is_int_lit_expr(a):
+                    has_int_val = True
+            if has_sym_app and has_int_val:
+                return True
+    return False
+
+
+def _has_v3_ground_table_q_candidate(preamble_text: str, sym: str) -> bool:
+    """Return True if ``preamble_text`` has a V3 ground-table `;; "Q_*"` assertion for unary `(Int) -> Int` ``sym``.
+
+    Zero-FP invariant: `vc_to_rocq._try_match_ground_table_q_asserts` requires at
+    least one ground key equality `(= (sym <int_lit>) <int_lit>)` (or `and` thereof)
+    under a `;; "Q_*"` comment. Any symbol matching this check is passed through to
+    `vc_to_rocq` for fail-closed consistency validation, while unguarded `forall`
+    axioms (`Q_mystery_ax`) and forged `(assert false)` (`Q_false`) remain blocked.
+    """
+    for m in _Q_COMMENT_RE.finditer(preamble_text):
+        raw_assert = _extract_immediate_assert_after_comment(preamble_text, m.end())
+        if raw_assert is None or sym not in raw_assert:
+            continue
+        try:
+            a_parsed = parse_sexprs(raw_assert)
+        except SExprError:
+            continue
+        if len(a_parsed) == 1 and is_list(a_parsed[0], "assert") and len(a_parsed[0]) == 2:
+            if _has_ground_table_eq(sym, a_parsed[0][1]):
+                return True
+    return False
 
 
 def _inspect_unknown_symbols_in_preamble(
@@ -640,7 +783,8 @@ def _inspect_unknown_symbols_in_preamble(
             # Neither define-fun nor declare-fun in preamble -> guaranteed TranslationError
             return f"undeclared_symbol:{sym}", extra_flags
 
-        # Validate declare-fun sorts
+        # Validate declare-fun sorts and check unary `(Int) -> Int` eligibility for V3 Q_* tables
+        is_unary_int_to_int = False
         raw_decl = _extract_balanced_sexpr(preamble_text, decl_match.start())
         if raw_decl is not None:
             try:
@@ -651,7 +795,14 @@ def _inspect_unknown_symbols_in_preamble(
                     and len(d_parsed[0]) == 4
                     and isinstance(d_parsed[0][2], SExprList)
                 ):
-                    for s_expr in (*d_parsed[0][2].items, d_parsed[0][3]):
+                    arg_sorts_decl = d_parsed[0][2].items
+                    ret_sort_decl = d_parsed[0][3]
+                    is_unary_int_to_int = (
+                        len(arg_sorts_decl) == 1
+                        and is_atom(arg_sorts_decl[0], "Int")
+                        and is_atom(ret_sort_decl, "Int")
+                    )
+                    for s_expr in (*arg_sorts_decl, ret_sort_decl):
                         sb, sm, sf, sc, sbv = _validate_sort(s_expr)
                         extra_flags["has_memory"] |= sm
                         extra_flags["has_cfloat"] |= sf
@@ -679,31 +830,26 @@ def _inspect_unknown_symbols_in_preamble(
                 break
 
         if def_comment_match is None:
-            # Guaranteed rejection in vc_to_rocq.py line 1962: missing 'def/_def assertion
+            # V3: Unary `(Int) -> Int` symbols with ground-table `;; "Q_*"` assertions
+            # (e.g. `L_tolower`, `L_hex_to_bin`) are validated fail-closed by vc_to_rocq.
+            if is_unary_int_to_int and _has_v3_ground_table_q_candidate(preamble_text, sym):
+                continue
+            # Guaranteed rejection in vc_to_rocq.py: missing 'def/_def and no V3 Q_* table
             return f"uninterpreted_user_symbol:{sym}", extra_flags
 
         # Inspect the immediate assertion after the definitional comment:
-        # only block malformed/forged non-definitional heads (e.g. `(assert false)`).
-        # Do NOT statically block recursive `declare-fun` + valid `'def`/`_def` heads
-        # so zero-FP strictness holds even if Tier-1 recursion support is enabled.
-        after_pos = def_comment_match.end()
-        assert_m = re.search(r"\(\s*assert\b", preamble_text[after_pos : after_pos + 256])
-        if assert_m is not None:
-            raw_assert = _extract_balanced_sexpr(preamble_text, after_pos + assert_m.start())
-            if raw_assert is not None:
-                try:
-                    a_parsed = parse_sexprs(raw_assert)
-                except SExprError:
-                    a_parsed = []
-                if len(a_parsed) == 1 and is_list(a_parsed[0], "assert") and len(a_parsed[0]) == 2:
-                    inner = _strip_annot(a_parsed[0][1])
-                    if is_list(inner, "forall") and len(inner) == 3 and isinstance(inner[1], SExprList):
-                        inner = _strip_annot(inner[2])
-                    if not (is_list(inner, "=") or is_list(inner, "<->")) or len(inner) != 3:
-                        return f"non_strict_user_def:{sym}", extra_flags
-                    lhs = _strip_annot(inner[1])
-                    if not (is_atom(lhs, sym) or is_list(lhs, sym)):
-                        return f"non_strict_user_def:{sym}", extra_flags
+        # allow V1 (`let`/`=>`/`ite`/binder-permuted/symmetric) and V2 (Class-3a/3b recursive)
+        # definitional heads; still block malformed/forged heads (e.g. `(assert false)` or
+        # non-sort guards like `(=> false ...)`).
+        raw_assert = _extract_immediate_assert_after_comment(preamble_text, def_comment_match.end())
+        if raw_assert is not None:
+            try:
+                a_parsed = parse_sexprs(raw_assert)
+            except SExprError:
+                a_parsed = []
+            if len(a_parsed) == 1 and is_list(a_parsed[0], "assert") and len(a_parsed[0]) == 2:
+                if not _has_valid_def_head(sym, a_parsed[0][1]):
+                    return f"non_strict_user_def:{sym}", extra_flags
 
     return "", extra_flags
 

@@ -3,9 +3,9 @@
   "tool": "rocq",
   "library": "WpWhy3IntMem",
   "status": "passed",
-  "compile_time_seconds": 5.802,
+  "compile_time_seconds": 5.386,
   "total_files": 12,
-  "total_theorems_audited": 1226,
+  "total_theorems_audited": 1263,
   "all_closed_under_global_context": true,
   "non_closed_theorems": [],
   "missing_from_audit_output": [],
@@ -14,6 +14,7 @@
     "axiom_count": 0,
     "crlf_files": [],
     "cache_files": [],
+    "constructive_isolation_ok": true,
     "errors": []
   },
   "files": {
@@ -26,9 +27,9 @@
         "WhyList",
         "PSet"
       ],
-      "total_theorems_and_lemmas": 23,
+      "total_theorems_and_lemmas": 30,
       "named_theorem_count": 0,
-      "lemma_count": 23,
+      "lemma_count": 30,
       "all_closed": true
     },
     "CdivRealization.v": {
@@ -65,18 +66,18 @@
         "MemAddrHelpers",
         "MemAddr"
       ],
-      "total_theorems_and_lemmas": 19,
+      "total_theorems_and_lemmas": 37,
       "named_theorem_count": 16,
-      "lemma_count": 3,
+      "lemma_count": 21,
       "all_closed": true
     },
     "MemoryRealization.v": {
       "modules": [
         "Memory"
       ],
-      "total_theorems_and_lemmas": 5,
+      "total_theorems_and_lemmas": 17,
       "named_theorem_count": 5,
-      "lemma_count": 0,
+      "lemma_count": 12,
       "all_closed": true
     },
     "SequenceRealization.v": {
@@ -149,6 +150,37 @@
       "named_theorem_count": 390,
       "lemma_count": 0,
       "all_closed": true
+    }
+  },
+  "classical_consistency_modules": {
+    "total_files": 1,
+    "total_theorems_audited": 47,
+    "allowed_classical_axioms": [
+      "ClassicalEpsilon.constructive_indefinite_description",
+      "Classical_Prop.classic"
+    ],
+    "unexpected_axioms": [],
+    "missing_from_audit_output": [],
+    "files": {
+      "ShiftScanConsistency.v": {
+        "modules": [
+          "ShiftScanHelpers"
+        ],
+        "total_theorems_and_lemmas": 47,
+        "named_theorem_count": 25,
+        "lemma_count": 22,
+        "allowed_axioms": [
+          "ClassicalEpsilon.constructive_indefinite_description",
+          "Classical_Prop.classic"
+        ],
+        "axioms_used": [
+          "ClassicalEpsilon.constructive_indefinite_description",
+          "Classical_Prop.classic"
+        ],
+        "unexpected_axioms": [],
+        "raw_print_assumptions": "Axioms:\nClassicalEpsilon.constructive_indefinite_description :\nforall (A : Type) (P : A -> Prop), (exists x : A, P x) -> {x : A | P x}\nClassical_Prop.classic : forall P : Prop, P \\/ ~ P",
+        "status": "passed"
+      }
     }
   }
 }

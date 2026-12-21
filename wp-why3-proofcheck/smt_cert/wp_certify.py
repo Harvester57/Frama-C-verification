@@ -500,6 +500,10 @@ def _try_external_rocq_proofs(
                 "uninterpreted_params": [],
                 "user_definitions_inlined": [],
                 "user_recursive_defs": [],
+                "user_fixpoint_defs": [],
+                "user_ground_table_defs": [],
+                "consistency_witness_count": 0,
+                "consistency_witness_lemmas": [],
                 "compile_seconds": round(res.elapsed_ms / 1000.0, 4),
                 "assumption_class": res.assumption_class,
                 "axioms_used": list(res.assumptions),
@@ -648,6 +652,10 @@ def _certify_single_vc_tier1_rocq(
     tr = translate_smt2_vc_to_rocq(smt2_text, vc_name, strategy=strategy)
     user_defs_inlined = list(tr.user_definitions_inlined)
     user_rec_defs = list(tr.user_recursive_defs_assumed)
+    user_fixpoint_defs = list(tr.user_fixpoint_defs)
+    user_ground_table_defs = list(tr.user_ground_table_defs)
+    consistency_witness_lemmas = list(tr.consistency_witness_lemmas)
+    consistency_witness_count = len(consistency_witness_lemmas)
     if not tr.ok:
         return {
             "ok": False,
@@ -657,10 +665,17 @@ def _certify_single_vc_tier1_rocq(
             "uses_reals_or_floats": tr.uses_reals_or_floats,
             "user_definitions_inlined": user_defs_inlined,
             "user_recursive_defs": user_rec_defs,
+            "user_fixpoint_defs": user_fixpoint_defs,
+            "user_ground_table_defs": user_ground_table_defs,
+            "consistency_witness_count": consistency_witness_count,
+            "consistency_witness_lemmas": consistency_witness_lemmas,
             "error": tr.error,
         }
 
-    hygiene_violations = audit_rocq_source_hygiene(tr.rocq_source)
+    hygiene_violations = audit_rocq_source_hygiene(
+        tr.rocq_source,
+        allow_shift_scan_import=bool(consistency_witness_lemmas),
+    )
     if hygiene_violations:
         return {
             "ok": False,
@@ -668,6 +683,12 @@ def _certify_single_vc_tier1_rocq(
             "strategy": strategy,
             "theorem_name": tr.theorem_name,
             "uses_reals_or_floats": tr.uses_reals_or_floats,
+            "user_definitions_inlined": user_defs_inlined,
+            "user_recursive_defs": user_rec_defs,
+            "user_fixpoint_defs": user_fixpoint_defs,
+            "user_ground_table_defs": user_ground_table_defs,
+            "consistency_witness_count": consistency_witness_count,
+            "consistency_witness_lemmas": consistency_witness_lemmas,
             "hygiene_violations": hygiene_violations,
             "error": f"hygiene_failed:{hygiene_violations}",
         }
@@ -694,11 +715,21 @@ def _certify_single_vc_tier1_rocq(
             "strategy": strategy,
             "theorem_name": tr.theorem_name,
             "uses_reals_or_floats": tr.uses_reals_or_floats,
+            "user_definitions_inlined": user_defs_inlined,
+            "user_recursive_defs": user_rec_defs,
+            "user_fixpoint_defs": user_fixpoint_defs,
+            "user_ground_table_defs": user_ground_table_defs,
+            "consistency_witness_count": consistency_witness_count,
+            "consistency_witness_lemmas": consistency_witness_lemmas,
             "compile_seconds": elapsed,
             "error": (err.strip() or out.strip())[-400:],
         }
 
-    assump = audit_rocq_assumptions(out, allow_reals_axioms=tr.uses_reals_or_floats)
+    assump = audit_rocq_assumptions(
+        out,
+        allow_reals_axioms=tr.uses_reals_or_floats,
+        consistency_witness_count=consistency_witness_count,
+    )
     return {
         "ok": bool(assump["ok"]),
         "stage": "verified" if assump["ok"] else "assumptions",
@@ -712,9 +743,16 @@ def _certify_single_vc_tier1_rocq(
         "uninterpreted_params": list(tr.uninterpreted_params),
         "user_definitions_inlined": user_defs_inlined,
         "user_recursive_defs": user_rec_defs,
+        "user_fixpoint_defs": user_fixpoint_defs,
+        "user_ground_table_defs": user_ground_table_defs,
+        "consistency_witness_count": consistency_witness_count,
+        "consistency_witness_lemmas": consistency_witness_lemmas,
         "compile_seconds": elapsed,
         "assumption_class": assump["assumption_class"],
+        "main_closed": bool(assump.get("main_closed", False)),
         "axioms_used": assump["axioms_used"],
+        "main_axioms_used": list(assump.get("main_axioms_used", [])),
+        "consistency_witness_axioms_used": list(assump.get("consistency_witness_axioms_used", [])),
         "unexpected_axioms": assump["unexpected_axioms"],
         "admitted_count": 0,
         "error": "" if assump["ok"] else f"unexpected_axioms:{assump['unexpected_axioms']}",
@@ -1299,6 +1337,10 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
         total_rocq_manual = 0
         total_rocq_closed = 0
         total_rocq_reals = 0
+        total_rocq_classical_witness = 0
+        total_consistency_witness_lemmas = 0
+        total_user_fixpoint_vcs = 0
+        total_user_ground_table_vcs = 0
         total_smt_proof_checked = 0
         total_uncertified = 0
         total_wp_goals = 0
@@ -1306,6 +1348,7 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
         selector_overhead_ms_total = 0.0
         tier1_skipped_unsupported = 0
         winning_strategy_counts: Counter[str] = Counter()
+        assumption_class_counts: Counter[str] = Counter()
         manual_rocq_proofs: list[dict[str, Any]] = []
 
         # Tier 2 cross-check aggregate metrics
@@ -1484,10 +1527,22 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                     total_rocq_replayed += 1
                     winning_strategy = str(t1.get("winning_strategy") or t1.get("strategy") or "default")
                     winning_strategy_counts[winning_strategy] += 1
-                    if t1.get("assumption_class") == "closed":
+                    aclass = str(t1.get("assumption_class") or "")
+                    if aclass:
+                        assumption_class_counts[aclass] += 1
+                    if aclass == "closed":
                         total_rocq_closed += 1
+                    elif aclass == "stdlib_reals_only":
+                        total_rocq_reals += 1
+                    elif aclass == "classical_consistency_witness":
+                        total_rocq_classical_witness += 1
                     else:
                         total_rocq_reals += 1
+                    total_consistency_witness_lemmas += int(t1.get("consistency_witness_count", 0))
+                    if t1.get("user_fixpoint_defs"):
+                        total_user_fixpoint_vcs += 1
+                    if t1.get("user_ground_table_defs"):
+                        total_user_ground_table_vcs += 1
                 elif t2 is not None and t2["ok"]:
                     tier = "smt_proof_checked"
                     b_smt += 1
@@ -1616,6 +1671,11 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
                 "vcs_tier1_rocq_manual": total_rocq_manual,
                 "vcs_rocq_closed_under_global_context": total_rocq_closed,
                 "vcs_rocq_stdlib_reals_only": total_rocq_reals,
+                "vcs_rocq_classical_consistency_witness": total_rocq_classical_witness,
+                "consistency_witness_lemmas_total": total_consistency_witness_lemmas,
+                "vcs_with_user_fixpoint_defs": total_user_fixpoint_vcs,
+                "vcs_with_user_ground_table_defs": total_user_ground_table_vcs,
+                "assumption_class_counts": dict(sorted(assumption_class_counts.items())),
                 "vcs_smt_proof_checked": total_smt_proof_checked,
                 "vcs_uncertified": total_uncertified,
                 "tier1_rocq_replay_percent": rocq_rate,
@@ -2017,6 +2077,10 @@ def certify_wp_out_dir(
                         assumptions_summary["closed_under_the_global_context"] += 1
                     elif aclass == "stdlib_reals_only":
                         assumptions_summary["reals_axioms_only"] += 1
+                    elif aclass == "classical_consistency_witness":
+                        assumptions_summary["classical_consistency_witness"] = (
+                            assumptions_summary.get("classical_consistency_witness", 0) + 1
+                        )
                     else:
                         assumptions_summary["unexpected_axioms"] += 1
                 elif t1.get("stage") == "assumptions" or t1.get("unexpected_axioms"):

@@ -949,3 +949,334 @@ def test_evaluate_ab_policies_promotion_requires_5pct_margin_or_strict_tier1_gai
     rep_t1, _ = evaluate_ab_policies(tier1_gain_recs, k_folds=3, max_depth=3, min_samples_leaf=4)
     assert rep_t1["held_out_ab"]["learned"]["tier1_certified"] > rep_t1["held_out_ab"]["rules"]["tier1_certified"]
     assert rep_t1["promote_learned"] is True
+
+
+# ---------------------------------------------------------------------------
+# 5. Track V (V1-V4) Zero-False-Positive Blocker & wp_certify Alignment Tests
+# ---------------------------------------------------------------------------
+
+VC_V1_LET_WRAPPED = """\
+(set-logic ALL)
+(declare-fun P_kstrtobool_fmt_false ((Array addr Int) addr) Bool)
+;; "P_kstrtobool_fmt_false'def"
+(assert (forall ((Mchar (Array addr Int)) (s addr))
+  (let ((x (select Mchar (shift s 0))))
+    (let ((x1 (select Mchar (shift s 1))))
+      (= (P_kstrtobool_fmt_false Mchar s)
+         (or (= x 48) (or (= x 78) (or (= x 110)
+             (and (or (= x 79) (= x 111)) (or (= x1 70) (= x1 102)))))))))))
+;; Goal "wp"
+(assert
+  (not
+    (forall ((Mchar (Array addr Int)) (s addr))
+      (=> (= (select Mchar (shift s 0)) 48)
+          (P_kstrtobool_fmt_false Mchar s)))))
+(check-sat)
+"""
+
+VC_V1_ITE_AND_PERM_GUARD = """\
+(set-logic ALL)
+(declare-fun L_cmp (Int Int) Int)
+;; "L_cmp'def"
+(assert (forall ((a Int) (b Int))
+  (ite (= b a) (= (L_cmp a b) 0)
+       (ite (< a b) (= (L_cmp a b) (- 1)) (= (L_cmp a b) 1)))))
+(declare-fun L_perm_sub (Int addr) Int)
+;; "L_perm_sub'def"
+(assert (forall ((p addr) (n Int))
+  (=> (is_uint64 n)
+      (= (L_perm_sub n p) (+ n (offset p))))))
+(declare-fun L_sym_rhs (Int) Int)
+;; "L_sym_rhs'def"
+(assert (forall ((k Int))
+  (= (+ k 1) (L_sym_rhs k))))
+;; Goal "wp"
+(assert
+  (not
+    (forall ((a Int) (p addr))
+      (=> (is_uint64 a)
+          (and (= (L_cmp a a) 0)
+               (= (L_perm_sub a p) (+ a (offset p)))
+               (= (L_sym_rhs a) (+ a 1)))))))
+(check-sat)
+"""
+
+VC_V2_CLASS3A_STRNLEN = """\
+(set-logic ALL)
+(declare-fun L_strnlen ((Array addr Int) addr Int) Int)
+;; "L_strnlen_def"
+(assert (forall ((Mchar (Array addr Int)) (s addr) (cnt Int))
+  (= (L_strnlen Mchar s cnt)
+     (ite (or (= cnt 0) (= (select Mchar (shift s 0)) 0))
+          0
+          (to_uint64 (+ 1 (L_strnlen Mchar (shift s 1) (to_uint64 (+ (- 1) cnt)))))))))
+;; Goal "wp"
+(assert
+  (not
+    (forall ((Mchar (Array addr Int)) (s addr))
+      (= (L_strnlen Mchar s 0) 0))))
+(check-sat)
+"""
+
+VC_V2_CLASS3B_SHIFT_SCANS = """\
+(set-logic ALL)
+(declare-fun L_cmp (Int Int) Int)
+;; "L_cmp'def"
+(assert (forall ((a Int) (b Int))
+  (ite (= b a) (= (L_cmp a b) 0) (ite (< a b) (= (L_cmp a b) (- 1)) (= (L_cmp a b) 1)))))
+(declare-fun P_isspace (Int) Bool)
+;; "P_isspace'def"
+(assert (forall ((c Int)) (= (P_isspace c) (or (= c 32) (= c 9)))))
+(declare-fun L_strlen ((Array addr Int) addr) Int)
+;; "L_strlen_def"
+(assert (forall ((Mchar (Array addr Int)) (s addr))
+  (= (L_strlen Mchar s)
+     (ite (= (select Mchar (shift s 0)) 0)
+          0
+          (to_uint64 (+ 1 (L_strlen Mchar (shift s 1))))))))
+(declare-fun L_skip_spaces ((Array addr Int) addr) addr)
+;; "L_skip_spaces_def"
+(assert (forall ((Mchar (Array addr Int)) (str addr))
+  (= (L_skip_spaces Mchar str)
+     (ite (P_isspace (select Mchar str))
+          (L_skip_spaces Mchar (shift str 1))
+          str))))
+(declare-fun L_strncmp ((Array addr Int) addr addr Int) Int)
+;; "L_strncmp_def"
+(assert (forall ((Mchar (Array addr Int)) (cs addr) (ct addr) (n Int))
+  (= (L_strncmp Mchar cs ct n)
+     (let ((x (select Mchar (shift ct 0))))
+       (let ((x1 (select Mchar (shift cs 0))))
+         (ite (= n (- 1))
+              0
+              (ite (= x x1)
+                   (L_strncmp Mchar (shift cs 1) (shift ct 1) (+ (- 1) n))
+                   (L_cmp (to_uint8 x1) (to_uint8 x)))))))))
+;; Goal "wp"
+(assert
+  (not
+    (forall ((Mchar (Array addr Int)) (s addr) (t addr))
+      (=> (and (= (select Mchar (shift s 0)) 0) (not (P_isspace (select Mchar s))))
+          (and (= (L_strlen Mchar s) 0)
+               (= (L_skip_spaces Mchar s) s)
+               (= (L_strncmp Mchar s t (- 1)) 0))))))
+(check-sat)
+"""
+
+VC_V3_GROUND_TABLES = (
+    "(set-logic ALL)\n"
+    "(declare-fun P_isupper (Int) Bool)\n"
+    ';; "P_isupper\'def"\n'
+    "(assert (forall ((c Int)) (= (P_isupper c) (and (<= 65 c) (<= c 90)))))\n"
+    "(declare-fun L_tolower (Int) Int)\n"
+    + "\n".join(f';; "Q_{chr(97 + i)}"\n(assert (= (L_tolower {65 + i}) {97 + i}))' for i in range(26))
+    + '\n;; "Q_pl"\n'
+    "(assert (forall ((c Int)) (=> (not (P_isupper c)) (= (L_tolower c) c))))\n"
+    "(declare-fun L_hex_to_bin (Int) Int)\n"
+    ';; "Q_A0"\n'
+    "(assert (= (L_hex_to_bin 48) 0))\n"
+    ';; "Q_AA"\n'
+    "(assert (and (= (L_hex_to_bin 65) 10) (= (L_hex_to_bin 97) (L_hex_to_bin 65))))\n"
+    ';; Goal "wp"\n'
+    "(assert\n"
+    "  (not\n"
+    "    (forall ((c Int))\n"
+    "      (=> (= c 88)\n"
+    "          (and (= (L_tolower c) 120)\n"
+    "               (= (L_hex_to_bin 48) 0)\n"
+    "               (= (L_hex_to_bin 97) 10))))))\n"
+    "(check-sat)\n"
+)
+
+VC_BLOCKED_UNINTERP_NO_Q = """\
+(set-logic ALL)
+(declare-fun L_bare_uninterp (Int) Int)
+;; Goal "wp"
+(assert
+  (not
+    (forall ((x Int)) (= (L_bare_uninterp x) 0))))
+(check-sat)
+"""
+
+VC_BLOCKED_Q_FALSE_ONLY = """\
+(set-logic ALL)
+(declare-fun L_qfalse_only (Int) Int)
+;; "Q_false"
+(assert false)
+;; Goal "wp"
+(assert
+  (not
+    (forall ((x Int)) (= (L_qfalse_only x) 0))))
+(check-sat)
+"""
+
+VC_BLOCKED_FORGED_GUARD = """\
+(set-logic ALL)
+(declare-fun L_forged_guard (Int) Int)
+;; "L_forged_guard'def"
+(assert (forall ((x Int))
+  (=> false (= (L_forged_guard x) 1))))
+;; Goal "wp"
+(assert
+  (not
+    (forall ((x Int)) (= (L_forged_guard x) 1))))
+(check-sat)
+"""
+
+
+@pytest.mark.parametrize(
+    "name,smt2",
+    [
+        ("v1_let_wrapped", VC_V1_LET_WRAPPED),
+        ("v1_ite_perm_guard", VC_V1_ITE_AND_PERM_GUARD),
+        ("v2_class3a_strnlen", VC_V2_CLASS3A_STRNLEN),
+        ("v2_class3b_shift_scans", VC_V2_CLASS3B_SHIFT_SCANS),
+        ("v3_ground_tables", VC_V3_GROUND_TABLES),
+    ],
+)
+def test_track_v_zero_false_positive_blocker_and_routing(name: str, smt2: str) -> None:
+    tr = translate_smt2_vc_to_rocq(smt2, f"track_v_fp_{name}")
+    assert tr.ok is True, f"Track V fixture {name} should translate cleanly, got error: {tr.error}"
+    blocker = detect_static_tier1_blocker(smt2)
+    assert blocker == "", f"FALSE POSITIVE blocker {blocker!r} on Track V fixture {name}"
+    decision = select_strategy(smt2, policy="rules", coqc_timeout_sec=10, smt_timeout_sec=9)
+    assert decision.tier1_skipped_reason == ""
+    assert any(step.tier == 1 for step in decision.steps)
+    assert any(step.strategy == "default" and step.tier == 1 for step in decision.steps)
+
+
+@pytest.mark.parametrize(
+    "name,smt2",
+    [
+        ("uninterp_no_q", VC_BLOCKED_UNINTERP_NO_Q),
+        ("q_false_only", VC_BLOCKED_Q_FALSE_ONLY),
+        ("forged_guard", VC_BLOCKED_FORGED_GUARD),
+    ],
+)
+def test_track_v_adversarial_blocked_cases_still_blocked(name: str, smt2: str) -> None:
+    tr = translate_smt2_vc_to_rocq(smt2, f"track_v_blk_{name}")
+    assert tr.ok is False, f"Blocked fixture {name} unexpectedly translated!"
+    blocker = detect_static_tier1_blocker(smt2)
+    assert blocker != "", f"Expected non-empty static blocker for {name}"
+
+
+def test_wp_certify_tier1_tracks_track_v_witness_and_defs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from smt_cert import wp_certify
+
+    # Mock coqc for Class 3b (3 shift-scan consistency witnesses)
+    class3b_stdout = (
+        "Closed under the global context\n"
+        + (
+            "Axioms:\n"
+            "ClassicalEpsilon.constructive_indefinite_description :\n"
+            "  forall (A : Type) (P : A -> Prop), (exists x : A, P x) -> {x : A | P x}\n"
+            "Classical_Prop.classic : forall P : Prop, P \\/ ~ P\n"
+        )
+        * 3
+    )
+    monkeypatch.setattr(wp_certify, "_run_cmd", lambda *a, **kw: (0, class3b_stdout, "", 0.05))
+    res_3b = wp_certify._certify_single_vc_tier1_rocq(
+        VC_V2_CLASS3B_SHIFT_SCANS,
+        "v2_class3b_cert",
+        tmp_path,
+        tmp_path / "int_mem",
+        tmp_path / "float_math",
+        10,
+        strategy="default",
+    )
+    assert res_3b["ok"] is True, res_3b
+    assert res_3b["stage"] == "verified"
+    assert res_3b["assumption_class"] == "classical_consistency_witness"
+    assert res_3b["main_closed"] is True
+    assert res_3b["consistency_witness_count"] == 3
+    assert len(res_3b["consistency_witness_lemmas"]) == 3
+    assert set(res_3b["user_recursive_defs"]) == {"L_strlen", "L_skip_spaces", "L_strncmp"}
+
+    # Mock coqc for Class 3a Fixpoint and V3 Ground Table (Closed under the global context)
+    monkeypatch.setattr(wp_certify, "_run_cmd", lambda *a, **kw: (0, "Closed under the global context\n", "", 0.02))
+    res_3a = wp_certify._certify_single_vc_tier1_rocq(
+        VC_V2_CLASS3A_STRNLEN,
+        "v2_class3a_cert",
+        tmp_path,
+        tmp_path / "int_mem",
+        tmp_path / "float_math",
+        10,
+        strategy="rocq_mem",
+    )
+    assert res_3a["ok"] is True, res_3a
+    assert res_3a["assumption_class"] == "closed"
+    assert res_3a["consistency_witness_count"] == 0
+    assert res_3a["user_fixpoint_defs"] == ["L_strnlen"]
+    assert res_3a["user_ground_table_defs"] == []
+
+    res_v3 = wp_certify._certify_single_vc_tier1_rocq(
+        VC_V3_GROUND_TABLES,
+        "v3_tables_cert",
+        tmp_path,
+        tmp_path / "int_mem",
+        tmp_path / "float_math",
+        10,
+        strategy="rocq_lia",
+    )
+    assert res_v3["ok"] is True, res_v3
+    assert res_v3["assumption_class"] == "closed"
+    assert res_v3["consistency_witness_count"] == 0
+    assert set(res_v3["user_ground_table_defs"]) == {"L_tolower", "L_hex_to_bin"}
+    assert res_v3["user_fixpoint_defs"] == []
+
+
+def test_certify_wp_out_dir_records_classical_consistency_witness_summary(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import shutil
+
+    from mlw_sync import CANONICAL_MLW_DIR, DEFAULT_MANIFEST_PATH
+    from smt_cert import wp_certify
+
+    fake_rocq = tmp_path / "rocq_precompiled"
+    shutil.copytree(PROJECT_ROOT / "rocq", fake_rocq)
+    for sub in ("realizations_int_mem", "realizations_float_math"):
+        vo_dir = fake_rocq / sub / "_build" / "default"
+        vo_dir.mkdir(parents=True, exist_ok=True)
+        (vo_dir / "Dummy.vo").write_bytes(b"VO_STUB")
+
+    wp_out = tmp_path / "wp_out"
+    wp_out.mkdir()
+    (wp_out / "strlen_goal_Why3_CVC5.smt2").write_text(VC_V2_CLASS3B_SHIFT_SCANS, encoding="utf-8", newline="\n")
+
+    class3b_stdout = (
+        "Closed under the global context\n"
+        + (
+            "Axioms:\n"
+            "ClassicalEpsilon.constructive_indefinite_description :\n"
+            "  forall (A : Type) (P : A -> Prop), (exists x : A, P x) -> {x : A | P x}\n"
+            "Classical_Prop.classic : forall P : Prop, P \\/ ~ P\n"
+        )
+        * 3
+    )
+    monkeypatch.setattr(wp_certify, "_run_cmd", lambda *a, **kw: (0, class3b_stdout, "", 0.04))
+
+    report, rc = wp_certify.certify_wp_out_dir(
+        wp_out_dir=wp_out,
+        mlw_dir=CANONICAL_MLW_DIR,
+        rocq_root=fake_rocq,
+        manifest_path=DEFAULT_MANIFEST_PATH,
+        tier2_fallback_only=True,
+        strict=True,
+    )
+    assert rc == 0
+    assert report["status"] == "certified"
+    assert report["vcs_tier1_rocq"] == 1
+    assert report["assumptions_summary"] == {
+        "closed_under_the_global_context": 0,
+        "reals_axioms_only": 0,
+        "unexpected_axioms": 0,
+        "classical_consistency_witness": 1,
+    }
+    t1 = report["vcs"][0]["tier1_rocq"]
+    assert t1["assumption_class"] == "classical_consistency_witness"
+    assert t1["consistency_witness_count"] == 3

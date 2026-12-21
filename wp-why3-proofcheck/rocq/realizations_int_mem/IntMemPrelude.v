@@ -78,6 +78,13 @@ Proof.
     apply (proj1 (dec_eqb_spec x y)) in E. contradiction.
 Qed.
 
+Lemma dec_eq_dec : forall {K : Type} `{DecEq K} (x y : K), {x = y} + {x <> y}.
+Proof.
+  intros K H x y. destruct (dec_eqb x y) eqn:E.
+  - left. apply (proj1 (dec_eqb_spec x y)). exact E.
+  - right. apply (proj1 (dec_eqb_neq x y)). exact E.
+Defined.
+
 (* ========================================================================= *)
 (* Why3 int.ComputerDivision (C99 truncated-toward-zero division)            *)
 (* ========================================================================= *)
@@ -228,6 +235,51 @@ Module Map.
     intros K V H m k k' v Hneq. unfold get, set.
     destruct (dec_eqb k' k) eqn:E; [|reflexivity].
     apply (proj1 (dec_eqb_spec k' k)) in E. contradiction.
+  Qed.
+
+  Lemma get_set_neq : forall {K V : Type} `{DecEq K} (m : map K V) (k k' : K) (v : V),
+    k <> k' -> get (set m k v) k' = get m k'.
+  Proof.
+    intros K V H m k k' v Hneq. apply get_set_other.
+    intro E. apply Hneq. symmetry. exact E.
+  Qed.
+
+  Lemma get_set_eq : forall {K V : Type} `{DecEq K} (m : map K V) (k k' : K) (v : V),
+    k' = k -> get (set m k v) k' = v.
+  Proof.
+    intros K V H m k k' v ->. apply get_set_same.
+  Qed.
+
+  Lemma get_set_eq_dec : forall {K V : Type} `{DecEq K} (m : map K V) (k k' : K) (v : V),
+    get (set m k v) k' = if dec_eqb k' k then v else get m k'.
+  Proof.
+    intros K V H m k k' v. reflexivity.
+  Qed.
+
+  Lemma get_set_cases : forall {K V : Type} `{DecEq K} (m : map K V) (k k' : K) (v : V) (P : V -> Prop),
+    (k' = k -> P v) -> (k' <> k -> P (get m k')) -> P (get (set m k v) k').
+  Proof.
+    intros K V H m k k' v P Heq Hneq. unfold get, set.
+    destruct (dec_eqb k' k) eqn:E.
+    - apply Heq. apply (proj1 (dec_eqb_spec k' k)). exact E.
+    - apply Hneq. apply (proj1 (dec_eqb_neq k' k)). exact E.
+  Qed.
+
+  Lemma get_set_set_same : forall {K V : Type} `{DecEq K} (m : map K V) (k k' : K) (v1 v2 : V),
+    get (set (set m k v1) k v2) k' = get (set m k v2) k'.
+  Proof.
+    intros K V H m k k' v1 v2. unfold get, set.
+    destruct (dec_eqb k' k); reflexivity.
+  Qed.
+
+  Lemma get_set_set_comm : forall {K V : Type} `{DecEq K} (m : map K V) (k1 k2 k' : K) (v1 v2 : V),
+    k1 <> k2 ->
+    get (set (set m k1 v1) k2 v2) k' = get (set (set m k2 v2) k1 v1) k'.
+  Proof.
+    intros K V H m k1 k2 k' v1 v2 Hneq. unfold get, set.
+    destruct (dec_eqb k' k2) eqn:E2; destruct (dec_eqb k' k1) eqn:E1; try reflexivity.
+    exfalso. apply (proj1 (dec_eqb_spec k' k1)) in E1. apply (proj1 (dec_eqb_spec k' k2)) in E2.
+    subst. apply Hneq. reflexivity.
   Qed.
 End Map.
 

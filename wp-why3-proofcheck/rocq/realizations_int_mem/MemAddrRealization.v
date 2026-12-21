@@ -220,4 +220,159 @@ Module MemAddr.
     o1 <= o2 <-> table_to_offset t o1 <= table_to_offset t o2.
   Proof. intros t o1 o2. unfold table_to_offset. reflexivity. Qed.
 
+  (* Constructive pointer-shift, separation, and validity subrange lemmas *)
+
+  Lemma base_shift : forall (p : addr) (i : Z),
+    base (shift p i) = base p.
+  Proof. intros p i. reflexivity. Qed.
+
+  Lemma offset_shift : forall (p : addr) (i : Z),
+    offset (shift p i) = offset p + i.
+  Proof. intros p i. reflexivity. Qed.
+
+  Lemma shift_0 : forall p : addr,
+    shift p 0 = p.
+  Proof. intros [b o]. unfold shift. cbn [base offset]. f_equal. lia. Qed.
+
+  Lemma shift_shift : forall (p : addr) (i j : Z),
+    shift (shift p i) j = shift p (i + j).
+  Proof. intros [b o] i j. unfold shift. cbn [base offset]. f_equal. lia. Qed.
+
+  Lemma shift_inj : forall (p : addr) (i j : Z),
+    shift p i = shift p j <-> i = j.
+  Proof.
+    intros [b o] i j. unfold shift. cbn [base offset].
+    split; [intro H; injection H; lia | intros ->; reflexivity].
+  Qed.
+
+  Lemma shift_neq_iff : forall (p q : addr) (i j : Z),
+    shift p i <> shift q j <-> base p <> base q \/ offset p + i <> offset q + j.
+  Proof.
+    intros [bp op] [bq oq] i j. unfold shift. cbn [base offset].
+    split.
+    - intros Hneq. destruct (Z.eq_dec bp bq) as [Hb|Hb]; [|left; exact Hb].
+      right. intros Ho. apply Hneq. subst. f_equal. exact Ho.
+    - intros [Hb|Ho] E; injection E as E1 E2; contradiction.
+  Qed.
+
+  Lemma separated_shift_neq : forall (p : addr) (lp : Z) (q : addr) (lq i j : Z),
+    separated p lp q lq ->
+    0 <= i < lp ->
+    0 <= j < lq ->
+    shift p i <> shift q j.
+  Proof.
+    intros [bp op] lp [bq oq] lq i j Hs Hi Hj E.
+    unfold separated, shift in *. cbn [base offset] in *.
+    injection E as E1 E2. lia.
+  Qed.
+
+  Lemma separated_shift_neq_sym : forall (p : addr) (lp : Z) (q : addr) (lq i j : Z),
+    separated p lp q lq ->
+    0 <= i < lp ->
+    0 <= j < lq ->
+    shift q j <> shift p i.
+  Proof.
+    intros p lp q lq i j Hs Hi Hj E.
+    exact (separated_shift_neq p lp q lq i j Hs Hi Hj (eq_sym E)).
+  Qed.
+
+  Lemma valid_rw_shift_subrange : forall (m : malloc) (p : addr) (n i k : Z),
+    valid_rw m p n ->
+    0 <= i ->
+    0 <= k ->
+    i + k <= n ->
+    valid_rw m (shift p i) k.
+  Proof.
+    intros m [b o] n i k H Hi Hk Hik Hkpos.
+    unfold valid_rw, shift in *. cbn [base offset] in *.
+    specialize (H ltac:(lia)). lia.
+  Qed.
+
+  Lemma valid_rd_shift_subrange : forall (m : malloc) (p : addr) (n i k : Z),
+    valid_rd m p n ->
+    0 <= i ->
+    0 <= k ->
+    i + k <= n ->
+    valid_rd m (shift p i) k.
+  Proof.
+    intros m [b o] n i k H Hi Hk Hik Hkpos.
+    unfold valid_rd, shift in *. cbn [base offset] in *.
+    specialize (H ltac:(lia)). lia.
+  Qed.
+
+  Lemma valid_rw_shift_1 : forall (m : malloc) (p : addr) (n i : Z),
+    valid_rw m p n ->
+    0 <= i < n ->
+    valid_rw m (shift p i) 1.
+  Proof.
+    intros m p n i H Hi.
+    apply (valid_rw_shift_subrange m p n i 1 H); lia.
+  Qed.
+
+  Lemma valid_rd_shift_1 : forall (m : malloc) (p : addr) (n i : Z),
+    valid_rd m p n ->
+    0 <= i < n ->
+    valid_rd m (shift p i) 1.
+  Proof.
+    intros m p n i H Hi.
+    apply (valid_rd_shift_subrange m p n i 1 H); lia.
+  Qed.
+
+  Lemma valid_rw_mono : forall (m : malloc) (p : addr) (n k : Z),
+    valid_rw m p n ->
+    k <= n ->
+    valid_rw m p k.
+  Proof.
+    intros m p n k H Hkn Hkpos. unfold valid_rw in *.
+    specialize (H ltac:(lia)). lia.
+  Qed.
+
+  Lemma valid_rd_mono : forall (m : malloc) (p : addr) (n k : Z),
+    valid_rd m p n ->
+    k <= n ->
+    valid_rd m p k.
+  Proof.
+    intros m p n k H Hkn Hkpos. unfold valid_rd in *.
+    specialize (H ltac:(lia)). lia.
+  Qed.
+
+  Lemma included_shift_subrange : forall (p : addr) (n i k : Z),
+    0 <= i ->
+    0 <= k ->
+    i + k <= n ->
+    included (shift p i) k p n.
+  Proof.
+    intros [b o] n i k Hi Hk Hik Hkpos.
+    unfold included, shift. cbn [base offset]. lia.
+  Qed.
+
+  Lemma included_shift_1 : forall (p : addr) (n i : Z),
+    0 <= i < n ->
+    included (shift p i) 1 p n.
+  Proof.
+    intros p n i Hi. apply (included_shift_subrange p n i 1); lia.
+  Qed.
+
+  Lemma separated_shift_subrange : forall (p : addr) (lp : Z) (q : addr) (lq ip kp iq kq : Z),
+    separated p lp q lq ->
+    0 <= ip -> 0 <= kp -> ip + kp <= lp ->
+    0 <= iq -> 0 <= kq -> iq + kq <= lq ->
+    separated (shift p ip) kp (shift q iq) kq.
+  Proof.
+    intros p lp q lq ip kp iq kq Hs Hip Hkp Hipk Hiq Hkq Hiqk.
+    apply (separated_trans (shift p ip) p (shift q iq) kp lp kq).
+    - apply (included_shift_subrange p lp ip kp); assumption.
+    - apply separated_sym.
+      apply (separated_trans (shift q iq) q p kq lq lp).
+      + apply (included_shift_subrange q lq iq kq); assumption.
+      + apply separated_sym. exact Hs.
+  Qed.
+
+  Lemma separated_shift_disjoint : forall (p : addr) (a b c d : Z),
+    b <= c \/ d <= a ->
+    separated (shift p a) (b - a) (shift p c) (d - c).
+  Proof.
+    intros [bp op] a b c d H. unfold separated, shift. cbn [base offset]. lia.
+  Qed.
+
 End MemAddr.

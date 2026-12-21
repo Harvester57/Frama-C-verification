@@ -214,6 +214,13 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
                 "vcs_emitted_total": 0,
                 "vcs_rocq_replayed": 0,
                 "vcs_tier1_rocq_manual": 0,
+                "vcs_rocq_closed_under_global_context": 0,
+                "vcs_rocq_stdlib_reals_only": 0,
+                "vcs_rocq_classical_consistency_witness": 0,
+                "consistency_witness_lemmas_total": 0,
+                "vcs_with_user_fixpoint_defs": 0,
+                "vcs_with_user_ground_table_defs": 0,
+                "assumption_class_counts": {},
                 "vcs_smt_proof_checked": 0,
                 "vcs_uncertified": 0,
                 "strategy_policy": config.strategy_policy,
@@ -249,12 +256,19 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
         failure_counts: Counter[str] = Counter()
         unsupported_ops: Counter[str] = Counter()
         winning_strategy_counts: Counter[str] = Counter()
+        assumption_class_counts: Counter[str] = Counter()
         manual_rocq_proofs: list[dict[str, Any]] = []
         target_reports: list[dict[str, Any]] = []
 
         total_vcs = 0
         total_rocq = 0
         total_rocq_manual = 0
+        total_rocq_closed = 0
+        total_rocq_reals = 0
+        total_rocq_classical_witness = 0
+        total_consistency_witness_lemmas = 0
+        total_user_fixpoint_vcs = 0
+        total_user_ground_table_vcs = 0
         total_smt = 0
         total_uncert = 0
         wp_parse_errors = 0
@@ -355,6 +369,20 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
                     total_rocq += 1
                     winning_strategy = str(t1.get("winning_strategy") or t1.get("strategy") or "default")
                     winning_strategy_counts[winning_strategy] += 1
+                    aclass = str(t1.get("assumption_class") or "")
+                    if aclass:
+                        assumption_class_counts[aclass] += 1
+                    if aclass == "closed":
+                        total_rocq_closed += 1
+                    elif aclass == "stdlib_reals_only":
+                        total_rocq_reals += 1
+                    elif aclass == "classical_consistency_witness":
+                        total_rocq_classical_witness += 1
+                    total_consistency_witness_lemmas += int(t1.get("consistency_witness_count", 0))
+                    if t1.get("user_fixpoint_defs"):
+                        total_user_fixpoint_vcs += 1
+                    if t1.get("user_ground_table_defs"):
+                        total_user_ground_table_vcs += 1
                 else:
                     cat, tok = classify_tier1_failure(t1)
                     failure_counts[cat] += 1
@@ -381,6 +409,11 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
                         "winning_strategy": winning_strategy,
                         "tier1_stage": t1.get("stage", ""),
                         "tier1_error": t1.get("error", "")[:240],
+                        "assumption_class": str(t1.get("assumption_class") or ""),
+                        "consistency_witness_count": int(t1.get("consistency_witness_count", 0)),
+                        "consistency_witness_lemmas": list(t1.get("consistency_witness_lemmas", [])),
+                        "user_fixpoint_defs": list(t1.get("user_fixpoint_defs", [])),
+                        "user_ground_table_defs": list(t1.get("user_ground_table_defs", [])),
                         "tier2_ok": bool(t2["ok"]) if t2 is not None else None,
                         "manual_proof_warnings": manual_warnings,
                     }
@@ -431,6 +464,13 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
                 "vcs_emitted_total": total_vcs,
                 "vcs_rocq_replayed": total_rocq,
                 "vcs_tier1_rocq_manual": total_rocq_manual,
+                "vcs_rocq_closed_under_global_context": total_rocq_closed,
+                "vcs_rocq_stdlib_reals_only": total_rocq_reals,
+                "vcs_rocq_classical_consistency_witness": total_rocq_classical_witness,
+                "consistency_witness_lemmas_total": total_consistency_witness_lemmas,
+                "vcs_with_user_fixpoint_defs": total_user_fixpoint_vcs,
+                "vcs_with_user_ground_table_defs": total_user_ground_table_vcs,
+                "assumption_class_counts": dict(sorted(assumption_class_counts.items())),
                 "vcs_smt_proof_checked": total_smt,
                 "vcs_uncertified": total_uncert,
                 "tier1_rocq_replay_percent": round(100.0 * total_rocq / total_vcs, 2) if total_vcs else 0.0,
