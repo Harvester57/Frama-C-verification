@@ -1296,3 +1296,133 @@ def test_e2e_fc_certc_inductive_lemma_fails_without_and_passes_with_rocq_proofs_
     cert_bad_req = json.loads(cert_bad_req_path.read_text(encoding="utf-8"))
     assert cert_bad_req["status"] == "rejected"
     assert cert_bad_req["failed_gate"] == "ub_and_spec_gate"
+
+
+def test_ub_gate_discharges_synthetic_behavior_summary_iff_leaf_clauses_clean() -> None:
+    """Frama-C IPBehavior (`default behavior` / `behavior <name>`) is cleared only when
+    manual Rocq replay discharged a leaf property of that function and zero other
+    properties of that function failed. `complete`/`disjoint` and unrelated functions
+    always fail closed.
+    """
+    fc_mod = _load_fc_certc()
+
+    ensures_prop = {
+        "kind": "acsl_ensures",
+        "status": "unknown",
+        "function": "tri_double",
+        "file": "/tmp/tri.c:7",
+        "line": 7,
+        "user_loc": True,
+        "description": "ensures\n\\forall integer k; 0 <= k <= n ==> \\exists integer q; k * (k + 1) == 2 * q",
+    }
+    default_beh = {
+        "kind": "acsl_behavior",
+        "status": "unknown",
+        "function": "tri_double",
+        "file": "/tmp/tri.c:9-22",
+        "line": 9,
+        "user_loc": True,
+        "description": "default behavior",
+    }
+    named_beh = {
+        "kind": "acsl_behavior",
+        "status": "unknown",
+        "function": "tri_double",
+        "file": "/tmp/tri.c:9-22",
+        "line": 9,
+        "user_loc": True,
+        "description": "behavior positive",
+    }
+    wp_res = {
+        "ok": True,
+        "mlw_preflight_passed": True,
+        "wp_goals_total": 8,
+        "wp_trivial_qed_goals": 0,
+        "vcs_tier1_rocq": 8,
+        "vcs_tier1_rocq_manual": 1,
+        "vcs_tier2_smt": 0,
+        "uncertified_vcs": 0,
+        "ethos_rejected": 0,
+        "trust_step_count": 0,
+        "admitted_count": 0,
+        "unexpected_axioms_count": 0,
+        "rocq_proofs_dir": "/tmp/proofs",
+        "wp_discharged_properties": [
+            {
+                "property": "tri_double_ensures_3",
+                "function": "tri_double",
+                "file": "/tmp/tri.c",
+                "line": 7,
+                "kind": "acsl_ensures",
+                "subkind": "ensures",
+                "goals": ["typed_tri_double_ensures_3"],
+                "discharged_by": ["tier1_rocq_manual"],
+            }
+        ],
+    }
+
+    # Positive: both `default behavior` and named `behavior positive` pass when all leaf clauses pass.
+    ok_pos, summary_pos = fc_mod.evaluate_ub_and_spec_gate(
+        [ensures_prop, default_beh, named_beh],
+        wp_enabled=True,
+        wp_proofcheck_result=wp_res,
+    )
+    assert ok_pos is True
+    assert summary_pos["acsl_unproved"] == 0
+    assert summary_pos["failing_properties"] == []
+
+    # Negative 1: without --rocq-proofs-dir, default behavior MUST fail closed.
+    ok_no_dir, _ = fc_mod.evaluate_ub_and_spec_gate(
+        [ensures_prop, default_beh],
+        wp_enabled=True,
+        wp_proofcheck_result={**wp_res, "rocq_proofs_dir": None, "vcs_tier1_rocq_manual": 0},
+    )
+    assert ok_no_dir is False
+
+    # Negative 2: default behavior on an UNRELATED function with no manual Rocq discharge MUST fail closed.
+    other_fn_beh = {**default_beh, "function": "other_fn"}
+    ok_other, sum_other = fc_mod.evaluate_ub_and_spec_gate(
+        [ensures_prop, default_beh, other_fn_beh],
+        wp_enabled=True,
+        wp_proofcheck_result=wp_res,
+    )
+    assert ok_other is False
+    assert sum_other["acsl_unproved"] == 1
+    assert sum_other["failing_properties"][0]["function"] == "other_fn"
+
+    # Negative 3: if ANY other property of tri_double fails (alarm or unproved ensures), default behavior MUST fail.
+    bad_alarm = {
+        "kind": "alarm",
+        "status": "unknown",
+        "function": "tri_double",
+        "file": "/tmp/tri.c:18",
+        "line": 18,
+        "user_loc": True,
+        "description": "signed_overflow",
+    }
+    ok_alarm, sum_alarm = fc_mod.evaluate_ub_and_spec_gate(
+        [ensures_prop, default_beh, bad_alarm],
+        wp_enabled=True,
+        wp_proofcheck_result=wp_res,
+    )
+    assert ok_alarm is False
+    assert sum_alarm["alarms_unproved"] == 1
+    assert sum_alarm["acsl_unproved"] == 1
+
+    # Negative 4: `complete` and `disjoint` behaviors are NEVER treated as synthetic summaries.
+    for clause_desc in ("complete behaviors positive;", "disjoint behaviors positive, negative;"):
+        real_beh_clause = {**default_beh, "description": clause_desc}
+        ok_clause, _ = fc_mod.evaluate_ub_and_spec_gate(
+            [ensures_prop, default_beh, real_beh_clause],
+            wp_enabled=True,
+            wp_proofcheck_result=wp_res,
+        )
+        assert ok_clause is False, clause_desc
+
+    # Negative 5: `status == "invalid"` on default behavior MUST NEVER be discharged.
+    ok_inv, _ = fc_mod.evaluate_ub_and_spec_gate(
+        [ensures_prop, {**default_beh, "status": "invalid"}],
+        wp_enabled=True,
+        wp_proofcheck_result=wp_res,
+    )
+    assert ok_inv is False

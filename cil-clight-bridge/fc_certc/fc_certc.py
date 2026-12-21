@@ -628,6 +628,23 @@ def evaluate_wp_proofcheck_acceptance(
     return len(errors) == 0, errors
 
 
+_SYNTHETIC_BEHAVIOR_SUMMARY_RE = re.compile(r"^(?:default\s+behavior|behavior\s+\S+)")
+
+
+def _is_synthetic_behavior_summary(prop: dict[str, Any]) -> bool:
+    """Return True iff ``prop`` is a Frama-C ``IPBehavior`` composite summary node.
+
+    ``export_cil_sexp.ml`` maps ``Property.IPBehavior``, ``IPComplete``, and ``IPDisjoint``
+    to ``kind == "acsl_behavior"``. Only ``IPBehavior`` (``default behavior`` or
+    ``behavior <name>``) is a synthetic conjunction of its leaf clauses with no standalone WP
+    goal; ``complete`` and ``disjoint`` have their own WP goals and must never be waived.
+    """
+    if str(prop.get("kind", "")).strip() != "acsl_behavior":
+        return False
+    desc = str(prop.get("description", "")).strip().lower()
+    return bool(_SYNTHETIC_BEHAVIOR_SUMMARY_RE.match(desc))
+
+
 def evaluate_ub_and_spec_gate(
     properties: list[dict[str, Any]],
     *,
@@ -638,6 +655,8 @@ def evaluate_ub_and_spec_gate(
     unreached_dead_properties = 0
     failing: list[dict[str, Any]] = []
     partial_wp: list[dict[str, Any]] = []
+    manual_discharged_fns: set[str] = set()
+    pending_behavior_summaries: list[dict[str, Any]] = []
 
     wp_proofcheck_ok = True
     if wp_enabled:
@@ -701,12 +720,31 @@ def evaluate_ub_and_spec_gate(
             acsl_total += 1
             if is_ok or is_wp_manual_ok:
                 acsl_valid += 1
+                if is_wp_manual_ok:
+                    pfn = str(prop.get("function", "")).strip()
+                    if pfn and pfn != "<global>":
+                        manual_discharged_fns.add(pfn)
+            elif (
+                wp_manual_rocq_discharged
+                and status in ("unknown", "valid_under_hyp")
+                and _is_synthetic_behavior_summary(prop)
+            ):
+                pending_behavior_summaries.append(prop)
             elif is_wp_cycle:
                 partial_wp.append(prop)
             else:
                 failing.append(prop)
         elif not is_ok and not is_wp_cycle and not is_wp_manual_ok:
             failing.append(prop)
+
+    if pending_behavior_summaries:
+        failing_fns = {str(p.get("function", "")).strip() for p in failing if str(p.get("function", "")).strip()}
+        for bprop in pending_behavior_summaries:
+            bfn = str(bprop.get("function", "")).strip()
+            if bfn and bfn in manual_discharged_fns and bfn not in failing_fns:
+                acsl_valid += 1
+            else:
+                failing.append(bprop)
 
     if not failing and partial_wp:
         acsl_valid += len(partial_wp)
