@@ -974,7 +974,7 @@ VC_V1_LET_WRAPPED = """\
 (check-sat)
 """
 
-VC_V1_ITE_AND_PERM_GUARD = """\
+VC_V1_ITE_AND_PERM = """\
 (set-logic ALL)
 (declare-fun L_cmp (Int Int) Int)
 ;; "L_cmp'def"
@@ -984,8 +984,7 @@ VC_V1_ITE_AND_PERM_GUARD = """\
 (declare-fun L_perm_sub (Int addr) Int)
 ;; "L_perm_sub'def"
 (assert (forall ((p addr) (n Int))
-  (=> (is_uint64 n)
-      (= (L_perm_sub n p) (+ n (offset p))))))
+  (= (L_perm_sub n p) (+ n (offset p)))))
 (declare-fun L_sym_rhs (Int) Int)
 ;; "L_sym_rhs'def"
 (assert (forall ((k Int))
@@ -1123,12 +1122,25 @@ VC_BLOCKED_FORGED_GUARD = """\
 (check-sat)
 """
 
+VC_BLOCKED_SORT_GUARDED_DEF = """\
+(set-logic ALL)
+(declare-fun L_sort_guarded (Int) Int)
+;; "L_sort_guarded'def"
+(assert (forall ((n Int))
+  (=> (is_uint64 n) (= (L_sort_guarded n) 0))))
+;; Goal "wp"
+(assert
+  (not
+    (= (L_sort_guarded (- 1)) 0)))
+(check-sat)
+"""
+
 
 @pytest.mark.parametrize(
     "name,smt2",
     [
         ("v1_let_wrapped", VC_V1_LET_WRAPPED),
-        ("v1_ite_perm_guard", VC_V1_ITE_AND_PERM_GUARD),
+        ("v1_ite_perm", VC_V1_ITE_AND_PERM),
         ("v2_class3a_strnlen", VC_V2_CLASS3A_STRNLEN),
         ("v2_class3b_shift_scans", VC_V2_CLASS3B_SHIFT_SCANS),
         ("v3_ground_tables", VC_V3_GROUND_TABLES),
@@ -1151,6 +1163,7 @@ def test_track_v_zero_false_positive_blocker_and_routing(name: str, smt2: str) -
         ("uninterp_no_q", VC_BLOCKED_UNINTERP_NO_Q),
         ("q_false_only", VC_BLOCKED_Q_FALSE_ONLY),
         ("forged_guard", VC_BLOCKED_FORGED_GUARD),
+        ("sort_guarded_def", VC_BLOCKED_SORT_GUARDED_DEF),
     ],
 )
 def test_track_v_adversarial_blocked_cases_still_blocked(name: str, smt2: str) -> None:

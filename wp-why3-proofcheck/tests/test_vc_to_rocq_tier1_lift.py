@@ -25,6 +25,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from smt_cert.vc_features import detect_static_tier1_blocker  # noqa: E402
 from smt_cert.vc_to_rocq import (  # noqa: E402
     ALLOWED_CLASSICAL_CONSISTENCY_AXIOMS,
     audit_rocq_assumptions,
@@ -77,7 +78,7 @@ def test_v1_let_wrapped_kstrtobool_and_valid_strn() -> None:
     assert audit_rocq_source_hygiene(res.rocq_source) == []
 
 
-def test_v1_ite_wrapped_l_cmp_binder_permutation_and_sort_guard() -> None:
+def test_v1_ite_wrapped_l_cmp_and_binder_permutation() -> None:
     smt2 = """
 (set-logic ALL)
 (declare-fun L_cmp (Int Int) Int)
@@ -88,8 +89,7 @@ def test_v1_ite_wrapped_l_cmp_binder_permutation_and_sort_guard() -> None:
 (declare-fun L_perm_sub (Int addr) Int)
 ;; "L_perm_sub'def"
 (assert (forall ((p addr) (n Int))
-  (=> (is_uint64 n)
-      (= (L_perm_sub n p) (+ n (offset p))))))
+  (= (L_perm_sub n p) (+ n (offset p)))))
 ;; Goal "wp"
 (assert
   (not
@@ -99,7 +99,7 @@ def test_v1_ite_wrapped_l_cmp_binder_permutation_and_sort_guard() -> None:
                (= (L_perm_sub a p) (+ a (offset p))))))))
 (check-sat)
 """
-    res = translate_smt2_vc_to_rocq(smt2, "v1_ite_perm_guard")
+    res = translate_smt2_vc_to_rocq(smt2, "v1_ite_perm")
     assert res.ok is True, res.error
     assert "L_cmp" in res.user_definitions_inlined
     assert "L_perm_sub" in res.user_definitions_inlined
@@ -501,3 +501,89 @@ def test_adversarial_q_false_ignored_and_stray_shift_scan_import_rejected() -> N
     assert "forbidden_rocq_construct:stray_import" in audit_rocq_source_hygiene(
         stray_src, require_invariance=False
     )
+
+
+def test_adversarial_parameter_sort_guarded_defs_f1_f2_f3_rejected() -> None:
+    # f1: guarded Class-2 def MUST NOT be lifted to an unguarded total definition
+    # (would unsoundly certify invalid out-of-range goal `L_guard (- 1) = 0`)
+    smt2_f1 = """
+(set-logic ALL)
+(declare-fun L_guard (Int) Int)
+;; "L_guard'def"
+(assert (forall ((n Int)) (=> (is_uint64 n) (= (L_guard n) 0))))
+;; Goal "wp"
+(assert (not (= (L_guard (- 1)) 0)))
+(check-sat)
+"""
+    res_f1 = translate_smt2_vc_to_rocq(smt2_f1, "adv_f1_guarded_oob")
+    assert res_f1.ok is False
+    assert detect_static_tier1_blocker(smt2_f1) != ""
+
+    # f2: same guarded def with satisfiable premise `(= (L_guard (- 1)) 42) => false`
+    smt2_f2 = """
+(set-logic ALL)
+(declare-fun L_guard (Int) Int)
+;; "L_guard'def"
+(assert (forall ((n Int)) (=> (is_uint64 n) (= (L_guard n) 0))))
+;; Goal "wp"
+(assert (not (=> (= (L_guard (- 1)) 42) false)))
+(check-sat)
+"""
+    res_f2 = translate_smt2_vc_to_rocq(smt2_f2, "adv_f2_guarded_sat_premise")
+    assert res_f2.ok is False
+    assert detect_static_tier1_blocker(smt2_f2) != ""
+
+    # f3: guarded Class-3b shift-scan omitting `(is_uint8_chunk m)` in goal
+    smt2_f3 = """
+(set-logic ALL)
+(declare-fun L_gscan ((Array addr Int) addr) Int)
+;; "L_gscan_def"
+(assert (forall ((m (Array addr Int)) (s addr))
+  (=> (is_uint8_chunk m)
+      (= (L_gscan m s)
+         (ite (= (select m (shift s 0)) 0)
+              0
+              (to_uint64 (+ 1 (L_gscan m (shift s 1)))))))))
+;; Goal "wp"
+(assert
+  (not
+    (forall ((m (Array addr Int)) (s addr))
+      (=> (= (select m (shift s 0)) 0)
+          (= (L_gscan m s) 0)))))
+(check-sat)
+"""
+    res_f3 = translate_smt2_vc_to_rocq(smt2_f3, "adv_f3_guarded_class3b")
+    assert res_f3.ok is False
+    assert detect_static_tier1_blocker(smt2_f3) != ""
+
+
+def test_v2_class3b_prefix_collision_h1_preserves_helper_name() -> None:
+    # h1: Class-3b `L_f` calling `L_f_helper` whose Rocq name starts with `wp_L_f`
+    smt2_h1 = """
+(set-logic ALL)
+(declare-fun L_f_helper (Int) Int)
+;; "L_f_helper'def"
+(assert (forall ((x Int)) (= (L_f_helper x) (+ x 1))))
+(declare-fun L_f ((Array addr Int) addr) Int)
+;; "L_f_def"
+(assert (forall ((m (Array addr Int)) (s addr))
+  (= (L_f m s)
+     (ite (= (select m (shift s 0)) 0)
+          (L_f_helper 0)
+          (to_uint64 (+ 1 (L_f m (shift s 1))))))))
+;; Goal "wp"
+(assert
+  (not
+    (forall ((m (Array addr Int)) (s addr))
+      (=> (= (select m (shift s 0)) 0)
+          (= (L_f m s) 1)))))
+(check-sat)
+"""
+    res = translate_smt2_vc_to_rocq(smt2_h1, "v2_class3b_h1_prefix_collision")
+    assert res.ok is True, res.error
+    assert "L_f_helper" in res.user_definitions_inlined
+    assert "L_f" in res.user_recursive_defs_assumed
+    assert "__fn_helper" not in res.rocq_source
+    assert "wp_L_f_helper" in res.rocq_source
+    assert "Lemma __wp_def_consistent_L_f :" in res.rocq_source
+    assert audit_rocq_source_hygiene(res.rocq_source) == []

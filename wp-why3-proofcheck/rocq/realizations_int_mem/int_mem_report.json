@@ -3,7 +3,7 @@
   "tool": "rocq",
   "library": "WpWhy3IntMem",
   "status": "passed",
-  "compile_time_seconds": 5.386,
+  "compile_time_seconds": 7.259,
   "total_files": 12,
   "total_theorems_audited": 1263,
   "all_closed_under_global_context": true,
@@ -178,7 +178,7 @@
           "Classical_Prop.classic"
         ],
         "unexpected_axioms": [],
-        "raw_print_assumptions": "Axioms:\nClassicalEpsilon.constructive_indefinite_description :\nforall (A : Type) (P : A -> Prop), (exists x : A, P x) -> {x : A | P x}\nClassical_Prop.classic : forall P : Prop, P \\/ ~ P",
+        "raw_print_assumptions": "Axioms:\nClassicalEpsilon.constructive_indefinite_description :\n  forall (A : Type) (P : A -> Prop), (exists x : A, P x) -> {x : A | P x}\nClassical_Prop.classic : forall P : Prop, P \\/ ~ P",
         "status": "passed"
       }
     }

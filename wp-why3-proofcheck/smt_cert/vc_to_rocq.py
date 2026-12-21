@@ -1999,20 +1999,6 @@ def _alpha_rename_sexpr(expr: SExpr, rename_map: dict[str, str]) -> SExpr:
     return SExprList(tuple(_alpha_rename_sexpr(item, rename_map) for item in expr.items))
 
 
-def _is_param_sort_guard(expr: SExpr, param_names: set[str]) -> bool:
-    """Return True iff ``expr`` is a conjunction of ``is_*`` / ``is_*_chunk`` guards over ``param_names``."""
-    cur = _strip_annot(expr)
-    if not isinstance(cur, SExprList) or len(cur) < 2 or not isinstance(cur[0], SExprAtom):
-        return False
-    head = cur[0].value
-    if head == "and":
-        return all(_is_param_sort_guard(arg, param_names) for arg in cur.items[1:])
-    if (head in _CINT_PREDICATES or head in _CHUNK_PREDICATES) and len(cur) == 2:
-        arg = _strip_annot(cur[1])
-        return isinstance(arg, SExprAtom) and arg.value in param_names
-    return False
-
-
 def _expr_has_quantifier(expr: SExpr) -> bool:
     """Return True if ``expr`` contains any ``forall`` or ``exists`` sub-expression."""
     stack: list[SExpr] = [expr]
@@ -2030,15 +2016,18 @@ def _match_strict_class2_def(
     arg_sorts: list[SExpr],
     formula: SExpr,
 ) -> tuple[list[tuple[str, SExpr]], SExpr] | None:
-    """Match Class-2+ definitional assertions for ``sym`` with outer ``let``, ``ite``, guards, and binder permutation.
+    """Match Class-2+ definitional assertions for ``sym`` with outer ``let``, ``ite``, and binder permutation.
 
     Handles:
     - ``(forall ((v1 S1)...) (= (sym ...) rhs))`` / ``(<-> (sym ...) rhs)`` (with arbitrary binder permutation)
     - Arbitrarily nested outer ``(let ((x1 e1)...) ...)`` wrappers (capture-avoidingly alpha-renamed and sunk into RHS;
       rejects fail-closed if a ``let`` shadows a ``forall`` parameter referenced on the LHS)
     - Outer ``(ite cond (= (sym ...) rhs1) (= (sym ...) rhs2))`` case-split definitions (e.g., Why3 ``L_cmp'def``)
-    - Parameter-sort guards ``(=> (is_uint64 n) ...)`` (conjunctions of ``is_*`` / ``is_*_chunk`` over parameters only)
     - 0-ary ``(= sym rhs)``
+
+    Guarded assertions ``(=> guard (= (sym ...) rhs))`` (including parameter-sort
+    guards such as ``is_uint64`` / ``is_uint8_chunk``) are rejected fail-closed so
+    guards are never silently dropped to synthesize an unsound total definition.
     """
     inner = _strip_annot(formula)
     binder_map: dict[str, SExpr] = {}
@@ -2155,14 +2144,7 @@ def _match_strict_class2_def(
             folded = SExprList((SExprAtom("ite"), cur[1], res_t[1], res_e[1]))
             return (res_t[0], folded)
 
-        # Case 4: Parameter-sort guard (=> guard rest)
-        if head == "=>" and len(cur) >= 3:
-            guards = cur.items[1:-1]
-            unshadowed_params = set(binder_map) - set(active_let_names)
-            if all(_is_param_sort_guard(g, unshadowed_params) for g in guards):
-                return _unwrap(cur.items[-1], active_let_names)
-            return None
-
+        # Guarded definitions `(=> ...)` MUST NOT drop guards: reject fail-closed.
         return None
 
     return _unwrap(body_root, frozenset())
@@ -2175,8 +2157,6 @@ def _has_valid_def_head(sym: str, formula: SExpr) -> bool:
         inner = _strip_annot(inner[2])
     while is_list(inner, "let") and len(inner) == 3:
         inner = _strip_annot(inner[2])
-    while is_list(inner, "=>") and len(inner) >= 3:
-        inner = _strip_annot(inner.items[-1])
     if is_list(inner, "ite") and len(inner) == 4:
         return _has_valid_def_head(sym, inner[2]) and _has_valid_def_head(sym, inner[3])
     if not (is_list(inner, "=") or is_list(inner, "<->")) or len(inner) != 3:
@@ -2736,8 +2716,11 @@ def _try_translate_class3a_fixpoint(
         aux_prefix = " ".join([aux_name, *extra_args, "__fuel'"])
         real_prefix = " ".join([rocq_name, *extra_args])
 
-        step_aux_rocq = step_placeholder_rocq.replace(aux_placeholder, aux_prefix)
-        step_unfold_rocq = step_placeholder_rocq.replace(aux_placeholder, real_prefix)
+        def _replace_whole_ident(src_text: str, ident: str, repl: str) -> str:
+            return re.sub(rf"\b{re.escape(ident)}\b", lambda _m: repl, src_text)
+
+        step_aux_rocq = _replace_whole_ident(step_placeholder_rocq, aux_placeholder, aux_prefix)
+        step_unfold_rocq = _replace_whole_ident(step_placeholder_rocq, aux_placeholder, real_prefix)
         aux_s_branch = (
             f"if ({stop_extra_rocq})%bool then {base_rocq} else {step_aux_rocq}"
             if stop_extra_rocq
@@ -3070,7 +3053,7 @@ def _try_translate_class3b_shift_scan(
             base_inner = f"(if ({g_conj})%bool then {bl} else {base_inner})"
 
         def _make_eq_spec(fn_ident: str) -> str:
-            rhs_for_fn = rhs_rocq.replace(rocq_name, fn_ident)
+            rhs_for_fn = re.sub(rf"\b{re.escape(rocq_name)}\b", lambda _: fn_ident, rhs_rocq)
             return f"(forall {param_binders_str}, {fn_ident} {param_names_str} = {rhs_for_fn})"
 
         hyp_prop = _make_eq_spec(rocq_name)

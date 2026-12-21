@@ -28,7 +28,7 @@
   },
   "preflight": {
     "ok": true,
-    "mlw_dir": "/tmp/work/wp-why3-proofcheck/mlw_sync/canonical_mlw",
+    "mlw_dir": "/tmp/work_wp/mlw_sync/canonical_mlw",
     "mlw_dir_sha256": "ca4cae6b9e60cfc0d3351dda644550dbb4821fbbb9794005745c27c7e7218b37",
     "files_checked": 12,
     "manifest_ok": true,
@@ -49,6 +49,14 @@
     "vcs_checked_total": 1789,
     "vcs_certified_total": 1769,
     "tier1_rocq_certified": 1301,
+    "tier1_rocq_closed": 503,
+    "tier1_rocq_stdlib_reals_only": 0,
+    "tier1_rocq_classical_consistency_witness": 798,
+    "consistency_witness_lemmas_total": 874,
+    "assumption_class_counts": {
+      "classical_consistency_witness": 798,
+      "closed": 503
+    },
     "tier2_smt_certified": 468,
     "tier2_ethos_certified": 468,
     "tier2_ethos_incomplete": 0,
@@ -61,13 +69,16 @@
     "ethos_rejected": 20,
     "ethos_incomplete": 0,
     "trust_step_count": 0,
-    "user_definitions_inlined_vcs": 1540,
-    "user_recursive_defs_vcs": 1178,
+    "user_definitions_inlined_vcs": 1056,
+    "user_fixpoint_defs_vcs": 170,
+    "user_ground_table_defs_vcs": 31,
+    "user_recursive_defs_vcs": 798,
+    "user_recursive_defs_attempted_vcs": 1178,
     "certification_rate_checked": 0.9888,
     "tier1_rate_checked": 0.7272,
     "tier1_failure_categories": {
-      "coqc_proof_failed": 270,
-      "coqc_timeout": 218
+      "coqc_proof_failed": 271,
+      "coqc_timeout": 217
     },
     "unsupported_smt2_operators": {},
     "tier1_failure_samples": [
@@ -93,7 +104,7 @@
         "target": "_parse_integer_fixup_radix",
         "vc": "parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2",
         "category": "coqc_proof_failed",
-        "error": "File \"/tmp/work/verker_work/vc_work/_parse_integer_fixup_radix/parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2/vc_parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2.v\", line 812, characters 0-4:\nError:\n (in pr"
+        "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/_parse_integer_fixup_radix/parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2/vc_parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2.v\", line 812, characters 0-4:\nError:\n "
       },
       {
         "target": "_parse_integer_fixup_radix",
@@ -135,25 +146,25 @@
         "target": "kstrtobool",
         "vc": "kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2",
         "category": "coqc_proof_failed",
-        "error": "File \"/tmp/work/verker_work/vc_work/kstrtobool/kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_complete_CORRECT_INVAL_Why3_"
+        "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/kstrtobool/kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_complete_CORRECT_INVAL"
       },
       {
         "target": "kstrtobool",
         "vc": "kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2",
         "category": "coqc_proof_failed",
-        "error": "File \"/tmp/work/verker_work/vc_work/kstrtobool/kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_disjoint_CORRECT_INVAL_Why3_"
+        "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/kstrtobool/kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_disjoint_CORRECT_INVAL"
       },
       {
         "target": "match_string",
         "vc": "lemma_at_end_Why3_CVC5_1_1_2",
         "category": "coqc_proof_failed",
-        "error": "File \"/tmp/work/verker_work/vc_work/match_string/lemma_at_end_Why3_CVC5_1_1_2/vc_lemma_at_end_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_at_end_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are r"
+        "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/match_string/lemma_at_end_Why3_CVC5_1_1_2/vc_lemma_at_end_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_at_end_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there"
       },
       {
         "target": "match_string",
         "vc": "lemma_iter_one_Why3_CVC5_1_1_2",
         "category": "coqc_proof_failed",
-        "error": "File \"/tmp/work/verker_work/vc_work/match_string/lemma_iter_one_Why3_CVC5_1_1_2/vc_lemma_iter_one_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_iter_one_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there"
+        "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/match_string/lemma_iter_one_Why3_CVC5_1_1_2/vc_lemma_iter_one_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_iter_one_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n"
       },
       {
         "target": "match_string",
@@ -177,7 +188,7 @@
         "target": "skip_spaces",
         "vc": "skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2",
         "category": "coqc_proof_failed",
-        "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2/vc_skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_skip_s"
+        "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/skip_spaces/skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2/vc_skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_"
       },
       {
         "target": "skip_spaces",
@@ -189,13 +200,13 @@
         "target": "skip_spaces",
         "vc": "skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2",
         "category": "coqc_proof_failed",
-        "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2/vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1"
+        "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/skip_spaces/skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2/vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_defn_ensures_part2_Why3_CV"
       },
       {
         "target": "skip_spaces",
         "vc": "skip_spaces_ensures_3_Why3_CVC5_1_1_2",
         "category": "coqc_proof_failed",
-        "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_ensures_3_Why3_CVC5_1_1_2/vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2): Attempt to save an inc"
+        "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/skip_spaces/skip_spaces_ensures_3_Why3_CVC5_1_1_2/vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2): Attempt to save "
       },
       {
         "target": "skip_spaces",
@@ -207,7 +218,7 @@
         "target": "stpcpy",
         "vc": "stpcpy_assert_Why3_CVC5_1_1_2",
         "category": "coqc_proof_failed",
-        "error": "File \"/tmp/work/verker_work/vc_work/stpcpy/stpcpy_assert_Why3_CVC5_1_1_2/vc_stpcpy_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_stpcpy_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are rema"
+        "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/stpcpy/stpcpy_assert_Why3_CVC5_1_1_2/vc_stpcpy_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_stpcpy_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there ar"
       },
       {
         "target": "stpcpy",
@@ -222,8 +233,8 @@
         "error": "TIMEOUT after 10s"
       }
     ],
-    "wave1_rocq_precompile_seconds": 26.261,
-    "total_elapsed_seconds": 1229.588
+    "wave1_rocq_precompile_seconds": 26.395,
+    "total_elapsed_seconds": 1229.57
   },
   "targets": [
     {
@@ -241,13 +252,20 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.5874,
+      "wp_elapsed_seconds": 3.5781,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 18,
       "vcs_checked": 18,
       "vcs_truncated": false,
       "tier1_rocq_certified": 13,
+      "tier1_rocq_closed": 13,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 0,
+      "consistency_witness_lemmas_total": 0,
+      "assumption_class_counts": {
+        "closed": 13
+      },
       "tier2_smt_certified": 5,
       "tier2_ethos_certified": 5,
       "tier2_ethos_incomplete": 0,
@@ -260,8 +278,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 13,
+      "user_definitions_inlined_vcs": 8,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 8,
       "user_recursive_defs_vcs": 0,
+      "user_recursive_defs_attempted_vcs": 0,
       "tier1_failure_categories": {
         "coqc_proof_failed": 1,
         "coqc_timeout": 4
@@ -286,7 +307,7 @@
         {
           "vc": "parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/_parse_integer_fixup_radix/parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2/vc_parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2.v\", line 812, characters 0-4:\nError:\n (in pr"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/_parse_integer_fixup_radix/parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2/vc_parse_integer_fixup_radix_guess_ensures_3_part12_Why3_CVC5_1_1_2.v\", line 812, characters 0-4:\nError:\n "
         },
         {
           "vc": "parse_integer_fixup_radix_guess_ensures_5_part01_Why3_CVC5_1_1_2",
@@ -294,7 +315,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 11.756
+      "certification_elapsed_seconds": 11.735
     },
     {
       "id": "hex2bin",
@@ -311,13 +332,20 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.9408,
+      "wp_elapsed_seconds": 3.8995,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 30,
       "vcs_checked": 30,
       "vcs_truncated": false,
       "tier1_rocq_certified": 20,
+      "tier1_rocq_closed": 20,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 0,
+      "consistency_witness_lemmas_total": 0,
+      "assumption_class_counts": {
+        "closed": 20
+      },
       "tier2_smt_certified": 10,
       "tier2_ethos_certified": 10,
       "tier2_ethos_incomplete": 0,
@@ -330,8 +358,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 30,
+      "user_definitions_inlined_vcs": 20,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 17,
       "user_recursive_defs_vcs": 0,
+      "user_recursive_defs_attempted_vcs": 0,
       "tier1_failure_categories": {
         "coqc_timeout": 10
       },
@@ -363,7 +394,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 23.806
+      "certification_elapsed_seconds": 23.91
     },
     {
       "id": "kstrtobool",
@@ -380,13 +411,20 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 2.0352,
+      "wp_elapsed_seconds": 2.2209,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 22,
       "vcs_checked": 22,
       "vcs_truncated": false,
       "tier1_rocq_certified": 20,
+      "tier1_rocq_closed": 20,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 0,
+      "consistency_witness_lemmas_total": 0,
+      "assumption_class_counts": {
+        "closed": 20
+      },
       "tier2_smt_certified": 2,
       "tier2_ethos_certified": 2,
       "tier2_ethos_incomplete": 0,
@@ -399,8 +437,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 20,
+      "user_definitions_inlined_vcs": 18,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
       "user_recursive_defs_vcs": 0,
+      "user_recursive_defs_attempted_vcs": 0,
       "tier1_failure_categories": {
         "coqc_proof_failed": 2
       },
@@ -409,15 +450,15 @@
         {
           "vc": "kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/kstrtobool/kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_complete_CORRECT_INVAL_Why3_"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/kstrtobool/kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_complete_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_complete_CORRECT_INVAL"
         },
         {
           "vc": "kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/kstrtobool/kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_disjoint_CORRECT_INVAL_Why3_"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/kstrtobool/kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2/vc_kstrtobool_disjoint_CORRECT_INVAL_Why3_CVC5_1_1_2.v\", line 732, characters 0-4:\nError:\n (in proof vc_kstrtobool_disjoint_CORRECT_INVAL"
         }
       ],
-      "certification_elapsed_seconds": 6.239
+      "certification_elapsed_seconds": 6.662
     },
     {
       "id": "match_string",
@@ -434,13 +475,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.8069,
+      "wp_elapsed_seconds": 5.9844,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 78,
       "vcs_checked": 78,
       "vcs_truncated": false,
       "tier1_rocq_certified": 47,
+      "tier1_rocq_closed": 26,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 21,
+      "consistency_witness_lemmas_total": 21,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 21,
+        "closed": 26
+      },
       "tier2_smt_certified": 31,
       "tier2_ethos_certified": 31,
       "tier2_ethos_incomplete": 0,
@@ -453,8 +502,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 52,
-      "user_recursive_defs_vcs": 50,
+      "user_definitions_inlined_vcs": 23,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 21,
+      "user_recursive_defs_attempted_vcs": 50,
       "tier1_failure_categories": {
         "coqc_proof_failed": 20,
         "coqc_timeout": 11
@@ -464,12 +516,12 @@
         {
           "vc": "lemma_at_end_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/match_string/lemma_at_end_Why3_CVC5_1_1_2/vc_lemma_at_end_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_at_end_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are r"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/match_string/lemma_at_end_Why3_CVC5_1_1_2/vc_lemma_at_end_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_at_end_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there"
         },
         {
           "vc": "lemma_iter_one_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/match_string/lemma_iter_one_Why3_CVC5_1_1_2/vc_lemma_iter_one_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_iter_one_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/match_string/lemma_iter_one_Why3_CVC5_1_1_2/vc_lemma_iter_one_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_iter_one_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n"
         },
         {
           "vc": "match_string_assert_end_Why3_CVC5_1_1_2",
@@ -487,7 +539,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 35.53
+      "certification_elapsed_seconds": 35.771
     },
     {
       "id": "memchr",
@@ -504,13 +556,20 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 1.4867,
+      "wp_elapsed_seconds": 1.5093,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 10,
       "vcs_checked": 10,
       "vcs_truncated": false,
       "tier1_rocq_certified": 10,
+      "tier1_rocq_closed": 10,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 0,
+      "consistency_witness_lemmas_total": 0,
+      "assumption_class_counts": {
+        "closed": 10
+      },
       "tier2_smt_certified": 0,
       "tier2_ethos_certified": 0,
       "tier2_ethos_incomplete": 0,
@@ -524,11 +583,14 @@
       "ethos_incomplete": 0,
       "trust_step_count": 0,
       "user_definitions_inlined_vcs": 0,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
       "user_recursive_defs_vcs": 0,
+      "user_recursive_defs_attempted_vcs": 0,
       "tier1_failure_categories": {},
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [],
-      "certification_elapsed_seconds": 1.845
+      "certification_elapsed_seconds": 1.822
     },
     {
       "id": "memcmp",
@@ -545,13 +607,20 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 1.5127,
+      "wp_elapsed_seconds": 1.5375,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 11,
       "vcs_checked": 11,
       "vcs_truncated": false,
       "tier1_rocq_certified": 11,
+      "tier1_rocq_closed": 11,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 0,
+      "consistency_witness_lemmas_total": 0,
+      "assumption_class_counts": {
+        "closed": 11
+      },
       "tier2_smt_certified": 0,
       "tier2_ethos_certified": 0,
       "tier2_ethos_incomplete": 0,
@@ -565,11 +634,14 @@
       "ethos_incomplete": 0,
       "trust_step_count": 0,
       "user_definitions_inlined_vcs": 0,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
       "user_recursive_defs_vcs": 0,
+      "user_recursive_defs_attempted_vcs": 0,
       "tier1_failure_categories": {},
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [],
-      "certification_elapsed_seconds": 2.053
+      "certification_elapsed_seconds": 2.286
     },
     {
       "id": "memcpy",
@@ -586,13 +658,20 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 1.2114,
+      "wp_elapsed_seconds": 1.2397,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 7,
       "vcs_checked": 7,
       "vcs_truncated": false,
       "tier1_rocq_certified": 7,
+      "tier1_rocq_closed": 7,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 0,
+      "consistency_witness_lemmas_total": 0,
+      "assumption_class_counts": {
+        "closed": 7
+      },
       "tier2_smt_certified": 0,
       "tier2_ethos_certified": 0,
       "tier2_ethos_incomplete": 0,
@@ -606,11 +685,14 @@
       "ethos_incomplete": 0,
       "trust_step_count": 0,
       "user_definitions_inlined_vcs": 0,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
       "user_recursive_defs_vcs": 0,
+      "user_recursive_defs_attempted_vcs": 0,
       "tier1_failure_categories": {},
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [],
-      "certification_elapsed_seconds": 1.656
+      "certification_elapsed_seconds": 1.673
     },
     {
       "id": "memmove",
@@ -627,13 +709,20 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 2.6304,
+      "wp_elapsed_seconds": 2.6875,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 20,
       "vcs_checked": 20,
       "vcs_truncated": false,
       "tier1_rocq_certified": 20,
+      "tier1_rocq_closed": 20,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 0,
+      "consistency_witness_lemmas_total": 0,
+      "assumption_class_counts": {
+        "closed": 20
+      },
       "tier2_smt_certified": 0,
       "tier2_ethos_certified": 0,
       "tier2_ethos_incomplete": 0,
@@ -647,11 +736,14 @@
       "ethos_incomplete": 0,
       "trust_step_count": 0,
       "user_definitions_inlined_vcs": 0,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
       "user_recursive_defs_vcs": 0,
+      "user_recursive_defs_attempted_vcs": 0,
       "tier1_failure_categories": {},
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [],
-      "certification_elapsed_seconds": 4.353
+      "certification_elapsed_seconds": 4.315
     },
     {
       "id": "memscan",
@@ -668,13 +760,20 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 1.2231,
+      "wp_elapsed_seconds": 1.2345,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 8,
       "vcs_checked": 8,
       "vcs_truncated": false,
       "tier1_rocq_certified": 8,
+      "tier1_rocq_closed": 8,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 0,
+      "consistency_witness_lemmas_total": 0,
+      "assumption_class_counts": {
+        "closed": 8
+      },
       "tier2_smt_certified": 0,
       "tier2_ethos_certified": 0,
       "tier2_ethos_incomplete": 0,
@@ -688,11 +787,14 @@
       "ethos_incomplete": 0,
       "trust_step_count": 0,
       "user_definitions_inlined_vcs": 0,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
       "user_recursive_defs_vcs": 0,
+      "user_recursive_defs_attempted_vcs": 0,
       "tier1_failure_categories": {},
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [],
-      "certification_elapsed_seconds": 1.449
+      "certification_elapsed_seconds": 1.487
     },
     {
       "id": "memset",
@@ -709,13 +811,20 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 1.1605,
+      "wp_elapsed_seconds": 1.1768,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 7,
       "vcs_checked": 7,
       "vcs_truncated": false,
       "tier1_rocq_certified": 7,
+      "tier1_rocq_closed": 7,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 0,
+      "consistency_witness_lemmas_total": 0,
+      "assumption_class_counts": {
+        "closed": 7
+      },
       "tier2_smt_certified": 0,
       "tier2_ethos_certified": 0,
       "tier2_ethos_incomplete": 0,
@@ -729,11 +838,14 @@
       "ethos_incomplete": 0,
       "trust_step_count": 0,
       "user_definitions_inlined_vcs": 0,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
       "user_recursive_defs_vcs": 0,
+      "user_recursive_defs_attempted_vcs": 0,
       "tier1_failure_categories": {},
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [],
-      "certification_elapsed_seconds": 1.062
+      "certification_elapsed_seconds": 1.099
     },
     {
       "id": "skip_spaces",
@@ -750,13 +862,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 4.5694,
+      "wp_elapsed_seconds": 4.7527,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 60,
       "vcs_checked": 60,
       "vcs_truncated": false,
       "tier1_rocq_certified": 46,
+      "tier1_rocq_closed": 13,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 33,
+      "consistency_witness_lemmas_total": 42,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 33,
+        "closed": 13
+      },
       "tier2_smt_certified": 14,
       "tier2_ethos_certified": 14,
       "tier2_ethos_incomplete": 0,
@@ -769,8 +889,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 55,
-      "user_recursive_defs_vcs": 47,
+      "user_definitions_inlined_vcs": 41,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 33,
+      "user_recursive_defs_attempted_vcs": 47,
       "tier1_failure_categories": {
         "coqc_proof_failed": 9,
         "coqc_timeout": 5
@@ -780,7 +903,7 @@
         {
           "vc": "skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2/vc_skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_skip_s"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/skip_spaces/skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2/vc_skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_"
         },
         {
           "vc": "skip_spaces_defn_ensures_part1_Why3_CVC5_1_1_2",
@@ -790,12 +913,12 @@
         {
           "vc": "skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2/vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/skip_spaces/skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2/vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_defn_ensures_part2_Why3_CV"
         },
         {
           "vc": "skip_spaces_ensures_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/skip_spaces/skip_spaces_ensures_3_Why3_CVC5_1_1_2/vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2): Attempt to save an inc"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/skip_spaces/skip_spaces_ensures_3_Why3_CVC5_1_1_2/vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_ensures_3_Why3_CVC5_1_1_2): Attempt to save "
         },
         {
           "vc": "skip_spaces_ensures_5_Why3_CVC5_1_1_2",
@@ -803,7 +926,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 25.146
+      "certification_elapsed_seconds": 25.214
     },
     {
       "id": "stpcpy",
@@ -820,13 +943,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.6998,
+      "wp_elapsed_seconds": 3.7212,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 38,
       "vcs_checked": 38,
       "vcs_truncated": false,
       "tier1_rocq_certified": 31,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 25,
+      "consistency_witness_lemmas_total": 25,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 25,
+        "closed": 6
+      },
       "tier2_smt_certified": 7,
       "tier2_ethos_certified": 7,
       "tier2_ethos_incomplete": 0,
@@ -839,8 +970,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 33,
-      "user_recursive_defs_vcs": 32,
+      "user_definitions_inlined_vcs": 26,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 25,
+      "user_recursive_defs_attempted_vcs": 32,
       "tier1_failure_categories": {
         "coqc_proof_failed": 4,
         "coqc_timeout": 3
@@ -850,7 +984,7 @@
         {
           "vc": "stpcpy_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/stpcpy/stpcpy_assert_Why3_CVC5_1_1_2/vc_stpcpy_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_stpcpy_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are rema"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/stpcpy/stpcpy_assert_Why3_CVC5_1_1_2/vc_stpcpy_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_stpcpy_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there ar"
         },
         {
           "vc": "stpcpy_assert_rte_mem_access_2_Why3_CVC5_1_1_2",
@@ -865,7 +999,7 @@
         {
           "vc": "stpcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/stpcpy/stpcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_stpcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_stpcpy_call_intro_val"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/stpcpy/stpcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_stpcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_stpcpy_call_int"
         },
         {
           "vc": "stpcpy_ensures_3_Why3_CVC5_1_1_2",
@@ -873,7 +1007,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 15.816
+      "certification_elapsed_seconds": 15.724
     },
     {
       "id": "strcasecmp",
@@ -890,13 +1024,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 4.9316,
+      "wp_elapsed_seconds": 4.9982,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 34,
       "vcs_checked": 34,
       "vcs_truncated": false,
       "tier1_rocq_certified": 28,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 22,
+      "consistency_witness_lemmas_total": 22,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 22,
+        "closed": 6
+      },
       "tier2_smt_certified": 6,
       "tier2_ethos_certified": 6,
       "tier2_ethos_incomplete": 0,
@@ -909,8 +1051,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 29,
-      "user_recursive_defs_vcs": 28,
+      "user_definitions_inlined_vcs": 23,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 6,
+      "user_recursive_defs_vcs": 22,
+      "user_recursive_defs_attempted_vcs": 28,
       "tier1_failure_categories": {
         "coqc_timeout": 6
       },
@@ -942,7 +1087,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 17.542
+      "certification_elapsed_seconds": 17.561
     },
     {
       "id": "strcat",
@@ -959,13 +1104,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 4.8385,
+      "wp_elapsed_seconds": 4.762,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 44,
       "vcs_checked": 44,
       "vcs_truncated": false,
       "tier1_rocq_certified": 30,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 24,
+      "consistency_witness_lemmas_total": 24,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 24,
+        "closed": 6
+      },
       "tier2_smt_certified": 13,
       "tier2_ethos_certified": 13,
       "tier2_ethos_incomplete": 0,
@@ -978,8 +1131,11 @@
       "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 39,
-      "user_recursive_defs_vcs": 38,
+      "user_definitions_inlined_vcs": 25,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 24,
+      "user_recursive_defs_attempted_vcs": 38,
       "tier1_failure_categories": {
         "coqc_timeout": 14
       },
@@ -1011,7 +1167,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 40.483
+      "certification_elapsed_seconds": 40.42
     },
     {
       "id": "strchr",
@@ -1028,13 +1184,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.0725,
+      "wp_elapsed_seconds": 5.0819,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 66,
       "vcs_checked": 66,
       "vcs_truncated": false,
       "tier1_rocq_certified": 45,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 39,
+      "consistency_witness_lemmas_total": 53,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 39,
+        "closed": 6
+      },
       "tier2_smt_certified": 21,
       "tier2_ethos_certified": 21,
       "tier2_ethos_incomplete": 0,
@@ -1047,8 +1211,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 59,
-      "user_recursive_defs_vcs": 60,
+      "user_definitions_inlined_vcs": 38,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 39,
+      "user_recursive_defs_attempted_vcs": 60,
       "tier1_failure_categories": {
         "coqc_proof_failed": 21
       },
@@ -1057,30 +1224,30 @@
         {
           "vc": "strchr_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strchr/strchr_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2/vc_strchr_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strchr_defn_call_valid_"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strchr/strchr_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2/vc_strchr_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strchr_defn_call_"
         },
         {
           "vc": "strchr_defn_ensures_part1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strchr/strchr_defn_ensures_part1_Why3_CVC5_1_1_2/vc_strchr_defn_ensures_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_defn_ensures_part1_Why3_CVC5_1_1_2): Attempt to save"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strchr/strchr_defn_ensures_part1_Why3_CVC5_1_1_2/vc_strchr_defn_ensures_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_defn_ensures_part1_Why3_CVC5_1_1_2): Attempt t"
         },
         {
           "vc": "strchr_defn_ensures_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strchr/strchr_defn_ensures_part2_Why3_CVC5_1_1_2/vc_strchr_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_defn_ensures_part2_Why3_CVC5_1_1_2): Attempt to save"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strchr/strchr_defn_ensures_part2_Why3_CVC5_1_1_2/vc_strchr_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_defn_ensures_part2_Why3_CVC5_1_1_2): Attempt t"
         },
         {
           "vc": "strchr_ensures_part1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strchr/strchr_ensures_part1_Why3_CVC5_1_1_2/vc_strchr_ensures_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_ensures_part1_Why3_CVC5_1_1_2): Attempt to save an incomplete "
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strchr/strchr_ensures_part1_Why3_CVC5_1_1_2/vc_strchr_ensures_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_ensures_part1_Why3_CVC5_1_1_2): Attempt to save an incom"
         },
         {
           "vc": "strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strchr/strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2/vc_strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2): Att"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strchr/strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2/vc_strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchr_exists_ensures_2_part1_Why3_CVC5_1_1_2"
         }
       ],
-      "certification_elapsed_seconds": 18.403
+      "certification_elapsed_seconds": 19.394
     },
     {
       "id": "strchrnul",
@@ -1097,13 +1264,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.4708,
+      "wp_elapsed_seconds": 5.6491,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 71,
       "vcs_checked": 71,
       "vcs_truncated": false,
       "tier1_rocq_certified": 49,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 43,
+      "consistency_witness_lemmas_total": 60,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 43,
+        "closed": 6
+      },
       "tier2_smt_certified": 22,
       "tier2_ethos_certified": 22,
       "tier2_ethos_incomplete": 0,
@@ -1116,8 +1291,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 65,
-      "user_recursive_defs_vcs": 65,
+      "user_definitions_inlined_vcs": 43,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 43,
+      "user_recursive_defs_attempted_vcs": 65,
       "tier1_failure_categories": {
         "coqc_proof_failed": 20,
         "coqc_timeout": 2
@@ -1127,7 +1305,7 @@
         {
           "vc": "strchrnul_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strchrnul/strchrnul_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2/vc_strchrnul_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strchrnul_defn"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strchrnul/strchrnul_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2/vc_strchrnul_defn_call_valid_str_shift_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strchrnu"
         },
         {
           "vc": "strchrnul_defn_ensures_part1_Why3_CVC5_1_1_2",
@@ -1137,20 +1315,20 @@
         {
           "vc": "strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strchrnul/strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2/vc_strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2): Att"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strchrnul/strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2/vc_strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchrnul_defn_ensures_part2_Why3_CVC5_1_1_2"
         },
         {
           "vc": "strchrnul_ensures_2_part1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strchrnul/strchrnul_ensures_2_part1_Why3_CVC5_1_1_2/vc_strchrnul_ensures_2_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchrnul_ensures_2_part1_Why3_CVC5_1_1_2): Attempt to s"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strchrnul/strchrnul_ensures_2_part1_Why3_CVC5_1_1_2/vc_strchrnul_ensures_2_part1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchrnul_ensures_2_part1_Why3_CVC5_1_1_2): Attemp"
         },
         {
           "vc": "strchrnul_ensures_2_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strchrnul/strchrnul_ensures_2_part2_Why3_CVC5_1_1_2/vc_strchrnul_ensures_2_part2_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchrnul_ensures_2_part2_Why3_CVC5_1_1_2): Attempt to s"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strchrnul/strchrnul_ensures_2_part2_Why3_CVC5_1_1_2/vc_strchrnul_ensures_2_part2_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_strchrnul_ensures_2_part2_Why3_CVC5_1_1_2): Attemp"
         }
       ],
-      "certification_elapsed_seconds": 31.737
+      "certification_elapsed_seconds": 32.634
     },
     {
       "id": "strcmp",
@@ -1167,13 +1345,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 7.7446,
+      "wp_elapsed_seconds": 7.4886,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 81,
       "vcs_checked": 81,
       "vcs_truncated": false,
       "tier1_rocq_certified": 55,
+      "tier1_rocq_closed": 25,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 30,
+      "consistency_witness_lemmas_total": 30,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 30,
+        "closed": 25
+      },
       "tier2_smt_certified": 26,
       "tier2_ethos_certified": 26,
       "tier2_ethos_incomplete": 0,
@@ -1186,8 +1372,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 55,
-      "user_recursive_defs_vcs": 54,
+      "user_definitions_inlined_vcs": 31,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 30,
+      "user_recursive_defs_attempted_vcs": 54,
       "tier1_failure_categories": {
         "coqc_proof_failed": 22,
         "coqc_timeout": 4
@@ -1197,17 +1386,17 @@
         {
           "vc": "lemma_at_end_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strcmp/lemma_at_end_Why3_CVC5_1_1_2/vc_lemma_at_end_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_at_end_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are remaini"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strcmp/lemma_at_end_Why3_CVC5_1_1_2/vc_lemma_at_end_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_at_end_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are r"
         },
         {
           "vc": "lemma_iter_one_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strcmp/lemma_iter_one_Why3_CVC5_1_1_2/vc_lemma_iter_one_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_iter_one_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are r"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strcmp/lemma_iter_one_Why3_CVC5_1_1_2/vc_lemma_iter_one_Why3_CVC5_1_1_2.v\", line 738, characters 0-4:\nError:\n (in proof vc_lemma_iter_one_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there"
         },
         {
           "vc": "strcmp_call_strncmp_defn_equal_requires_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strcmp/strcmp_call_strncmp_defn_equal_requires_2_Why3_CVC5_1_1_2/vc_strcmp_call_strncmp_defn_equal_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strcmp_call_strncmp_defn_eq"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strcmp/strcmp_call_strncmp_defn_equal_requires_2_Why3_CVC5_1_1_2/vc_strcmp_call_strncmp_defn_equal_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strcmp_call_strncmp_d"
         },
         {
           "vc": "strcmp_call_strncmp_defn_equal_requires_3_Why3_CVC5_1_1_2",
@@ -1220,7 +1409,7 @@
           "error": "Addr.shift ct 0)))\n  else\n   __f\n     (Mchar, MemAddr.shift cs 1, MemAddr.shift ct 1,\n      match n with\n      | 0 => -1\n      | Z.pos p~1 => Z.pos p~0\n      | Z.pos p~0 => Z.pos (PosDef.Pos.pred_double p)\n      | 1 => 0\n      | Z.neg y' =>"
         }
       ],
-      "certification_elapsed_seconds": 30.225
+      "certification_elapsed_seconds": 29.75
     },
     {
       "id": "strcpy",
@@ -1237,13 +1426,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.415,
+      "wp_elapsed_seconds": 3.4784,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 36,
       "vcs_checked": 36,
       "vcs_truncated": false,
       "tier1_rocq_certified": 29,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 23,
+      "consistency_witness_lemmas_total": 23,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 23,
+        "closed": 6
+      },
       "tier2_smt_certified": 7,
       "tier2_ethos_certified": 7,
       "tier2_ethos_incomplete": 0,
@@ -1256,8 +1453,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 31,
-      "user_recursive_defs_vcs": 30,
+      "user_definitions_inlined_vcs": 24,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 23,
+      "user_recursive_defs_attempted_vcs": 30,
       "tier1_failure_categories": {
         "coqc_proof_failed": 4,
         "coqc_timeout": 3
@@ -1267,7 +1467,7 @@
         {
           "vc": "strcpy_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strcpy/strcpy_assert_Why3_CVC5_1_1_2/vc_strcpy_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strcpy_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are rema"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strcpy/strcpy_assert_Why3_CVC5_1_1_2/vc_strcpy_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strcpy_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there ar"
         },
         {
           "vc": "strcpy_assert_rte_mem_access_2_Why3_CVC5_1_1_2",
@@ -1282,7 +1482,7 @@
         {
           "vc": "strcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strcpy/strcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_strcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strcpy_call_intro_val"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strcpy/strcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_strcpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strcpy_call_int"
         },
         {
           "vc": "strcpy_ensures_2_Why3_CVC5_1_1_2",
@@ -1290,7 +1490,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 15.024
+      "certification_elapsed_seconds": 15.057
     },
     {
       "id": "strcspn",
@@ -1307,13 +1507,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 7.241,
+      "wp_elapsed_seconds": 7.3153,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 81,
       "vcs_checked": 81,
       "vcs_truncated": false,
       "tier1_rocq_certified": 53,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 47,
+      "consistency_witness_lemmas_total": 57,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 47,
+        "closed": 6
+      },
       "tier2_smt_certified": 26,
       "tier2_ethos_certified": 26,
       "tier2_ethos_incomplete": 0,
@@ -1326,8 +1534,11 @@
       "ethos_rejected": 2,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 76,
-      "user_recursive_defs_vcs": 75,
+      "user_definitions_inlined_vcs": 48,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 47,
+      "user_recursive_defs_attempted_vcs": 75,
       "tier1_failure_categories": {
         "coqc_proof_failed": 18,
         "coqc_timeout": 10
@@ -1337,30 +1548,30 @@
         {
           "vc": "in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strcspn/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in_array"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strcspn/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in"
         },
         {
           "vc": "in_array_true_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strcspn/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strcspn/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an inco"
         },
         {
           "vc": "lemma_strcspn_shift1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strcspn/lemma_strcspn_shift1_Why3_CVC5_1_1_2/vc_lemma_strcspn_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strcspn_shift1_Why3_CVC5_1_1_2): Attempt to save an incomplete"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strcspn/lemma_strcspn_shift1_Why3_CVC5_1_1_2/vc_lemma_strcspn_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strcspn_shift1_Why3_CVC5_1_1_2): Attempt to save an inco"
         },
         {
           "vc": "lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strcspn/lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2/vc_lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2): Attem"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strcspn/lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2/vc_lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strcspn_stop_in_reject_Why3_CVC5_1_1_2):"
         },
         {
           "vc": "lemma_strcspn_strend_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strcspn/lemma_strcspn_strend_Why3_CVC5_1_1_2/vc_lemma_strcspn_strend_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strcspn_strend_Why3_CVC5_1_1_2): Attempt to save an incomplete"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strcspn/lemma_strcspn_strend_Why3_CVC5_1_1_2/vc_lemma_strcspn_strend_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strcspn_strend_Why3_CVC5_1_1_2): Attempt to save an inco"
         }
       ],
-      "certification_elapsed_seconds": 48.17
+      "certification_elapsed_seconds": 48.251
     },
     {
       "id": "strim",
@@ -1377,13 +1588,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 8.6214,
+      "wp_elapsed_seconds": 8.9732,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 93,
       "vcs_checked": 93,
       "vcs_truncated": false,
       "tier1_rocq_certified": 68,
+      "tier1_rocq_closed": 13,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 55,
+      "consistency_witness_lemmas_total": 71,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 55,
+        "closed": 13
+      },
       "tier2_smt_certified": 25,
       "tier2_ethos_certified": 25,
       "tier2_ethos_incomplete": 0,
@@ -1396,8 +1615,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 88,
-      "user_recursive_defs_vcs": 80,
+      "user_definitions_inlined_vcs": 63,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 55,
+      "user_recursive_defs_attempted_vcs": 80,
       "tier1_failure_categories": {
         "coqc_proof_failed": 8,
         "coqc_timeout": 17
@@ -1407,7 +1629,7 @@
         {
           "vc": "skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strim/skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2/vc_skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_skip_spaces_"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strim/skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2/vc_skip_spaces_defn_call_skip_spaces_defn_requires_4_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_skip_s"
         },
         {
           "vc": "skip_spaces_defn_ensures_part1_Why3_CVC5_1_1_2",
@@ -1417,12 +1639,12 @@
         {
           "vc": "skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strim/skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2/vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2): A"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strim/skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2/vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_defn_ensures_part2_Why3_CVC5_1_1"
         },
         {
           "vc": "skip_spaces_range_ensures_2_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strim/skip_spaces_range_ensures_2_part2_Why3_CVC5_1_1_2/vc_skip_spaces_range_ensures_2_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_range_ensures_2_part2_Why3_CVC5_"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strim/skip_spaces_range_ensures_2_part2_Why3_CVC5_1_1_2/vc_skip_spaces_range_ensures_2_part2_Why3_CVC5_1_1_2.v\", line 748, characters 0-4:\nError:\n (in proof vc_skip_spaces_range_ensures_2_part2_Why3"
         },
         {
           "vc": "skip_spaces_range_ensures_3_part1_Why3_CVC5_1_1_2",
@@ -1430,7 +1652,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 73.93
+      "certification_elapsed_seconds": 74.387
     },
     {
       "id": "strlcat",
@@ -1447,13 +1669,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.9458,
+      "wp_elapsed_seconds": 5.5754,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 60,
       "vcs_checked": 60,
       "vcs_truncated": false,
       "tier1_rocq_certified": 47,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 41,
+      "consistency_witness_lemmas_total": 41,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 41,
+        "closed": 6
+      },
       "tier2_smt_certified": 9,
       "tier2_ethos_certified": 9,
       "tier2_ethos_incomplete": 0,
@@ -1466,8 +1696,11 @@
       "ethos_rejected": 4,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 55,
-      "user_recursive_defs_vcs": 54,
+      "user_definitions_inlined_vcs": 42,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 41,
+      "user_recursive_defs_attempted_vcs": 54,
       "tier1_failure_categories": {
         "coqc_timeout": 13
       },
@@ -1499,7 +1732,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 54.25
+      "certification_elapsed_seconds": 53.11
     },
     {
       "id": "strlcpy",
@@ -1516,13 +1749,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 4.3249,
+      "wp_elapsed_seconds": 4.1551,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 46,
       "vcs_checked": 46,
       "vcs_truncated": false,
       "tier1_rocq_certified": 42,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 36,
+      "consistency_witness_lemmas_total": 36,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 36,
+        "closed": 6
+      },
       "tier2_smt_certified": 4,
       "tier2_ethos_certified": 4,
       "tier2_ethos_incomplete": 0,
@@ -1535,8 +1776,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 41,
-      "user_recursive_defs_vcs": 40,
+      "user_definitions_inlined_vcs": 37,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 36,
+      "user_recursive_defs_attempted_vcs": 40,
       "tier1_failure_categories": {
         "coqc_proof_failed": 2,
         "coqc_timeout": 2
@@ -1546,12 +1790,12 @@
         {
           "vc": "strlcpy_call_intro_valid_str_len_requires_3_part1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strlcpy/strlcpy_call_intro_valid_str_len_requires_3_part1_Why3_CVC5_1_1_2/vc_strlcpy_call_intro_valid_str_len_requires_3_part1_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strlcpy_ca"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strlcpy/strlcpy_call_intro_valid_str_len_requires_3_part1_Why3_CVC5_1_1_2/vc_strlcpy_call_intro_valid_str_len_requires_3_part1_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strl"
         },
         {
           "vc": "strlcpy_call_intro_valid_str_len_requires_3_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strlcpy/strlcpy_call_intro_valid_str_len_requires_3_part2_Why3_CVC5_1_1_2/vc_strlcpy_call_intro_valid_str_len_requires_3_part2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strlcpy_ca"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strlcpy/strlcpy_call_intro_valid_str_len_requires_3_part2_Why3_CVC5_1_1_2/vc_strlcpy_call_intro_valid_str_len_requires_3_part2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strl"
         },
         {
           "vc": "strlcpy_size_is_greater_src_ensures_part2_Why3_CVC5_1_1_2",
@@ -1564,7 +1808,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 19.28
+      "certification_elapsed_seconds": 18.473
     },
     {
       "id": "strlen",
@@ -1581,13 +1825,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 2.6167,
+      "wp_elapsed_seconds": 2.5073,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 27,
       "vcs_checked": 27,
       "vcs_truncated": false,
       "tier1_rocq_certified": 25,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 19,
+      "consistency_witness_lemmas_total": 19,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 19,
+        "closed": 6
+      },
       "tier2_smt_certified": 2,
       "tier2_ethos_certified": 2,
       "tier2_ethos_incomplete": 0,
@@ -1600,8 +1852,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 22,
-      "user_recursive_defs_vcs": 21,
+      "user_definitions_inlined_vcs": 20,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 19,
+      "user_recursive_defs_attempted_vcs": 21,
       "tier1_failure_categories": {
         "coqc_proof_failed": 2
       },
@@ -1610,15 +1865,15 @@
         {
           "vc": "strlen_ensures_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strlen/strlen_ensures_2_Why3_CVC5_1_1_2/vc_strlen_ensures_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strlen_ensures_2_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strlen/strlen_ensures_2_Why3_CVC5_1_1_2/vc_strlen_ensures_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strlen_ensures_2_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n"
         },
         {
           "vc": "strlen_ensures_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strlen/strlen_ensures_Why3_CVC5_1_1_2/vc_strlen_ensures_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strlen_ensures_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there are r"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strlen/strlen_ensures_Why3_CVC5_1_1_2/vc_strlen_ensures_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strlen_ensures_Why3_CVC5_1_1_2): Attempt to save an incomplete proof\n(there"
         }
       ],
-      "certification_elapsed_seconds": 5.438
+      "certification_elapsed_seconds": 4.787
     },
     {
       "id": "strncat",
@@ -1635,13 +1890,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 12.5146,
+      "wp_elapsed_seconds": 11.6802,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 105,
       "vcs_checked": 105,
       "vcs_truncated": false,
       "tier1_rocq_certified": 71,
+      "tier1_rocq_closed": 35,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 36,
+      "consistency_witness_lemmas_total": 36,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 36,
+        "closed": 35
+      },
       "tier2_smt_certified": 30,
       "tier2_ethos_certified": 30,
       "tier2_ethos_incomplete": 0,
@@ -1654,8 +1917,11 @@
       "ethos_rejected": 4,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 100,
-      "user_recursive_defs_vcs": 60,
+      "user_definitions_inlined_vcs": 66,
+      "user_fixpoint_defs_vcs": 42,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 36,
+      "user_recursive_defs_attempted_vcs": 60,
       "tier1_failure_categories": {
         "coqc_proof_failed": 10,
         "coqc_timeout": 24
@@ -1665,7 +1931,7 @@
         {
           "vc": "lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strncat/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2): At"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strncat/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_"
         },
         {
           "vc": "strncat_assert_copied_all_part2_Why3_CVC5_1_1_2",
@@ -1688,7 +1954,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 102.805
+      "certification_elapsed_seconds": 97.197
     },
     {
       "id": "strnchr",
@@ -1705,13 +1971,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 7.2504,
+      "wp_elapsed_seconds": 7.3511,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 86,
       "vcs_checked": 86,
       "vcs_truncated": false,
       "tier1_rocq_certified": 70,
+      "tier1_rocq_closed": 51,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 19,
+      "consistency_witness_lemmas_total": 19,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 19,
+        "closed": 51
+      },
       "tier2_smt_certified": 15,
       "tier2_ethos_certified": 15,
       "tier2_ethos_incomplete": 0,
@@ -1724,8 +1998,11 @@
       "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 81,
+      "user_definitions_inlined_vcs": 65,
+      "user_fixpoint_defs_vcs": 41,
+      "user_ground_table_defs_vcs": 0,
       "user_recursive_defs_vcs": 19,
+      "user_recursive_defs_attempted_vcs": 19,
       "tier1_failure_categories": {
         "coqc_proof_failed": 11,
         "coqc_timeout": 5
@@ -1735,7 +2012,7 @@
         {
           "vc": "lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strnchr/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2): At"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strnchr/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_"
         },
         {
           "vc": "strnchr_assert_Why3_CVC5_1_1_2",
@@ -1745,12 +2022,12 @@
         {
           "vc": "strnchr_call_valid_strn_shift_2_requires_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strnchr/strnchr_call_valid_strn_shift_2_requires_Why3_CVC5_1_1_2/vc_strnchr_call_valid_strn_shift_2_requires_Why3_CVC5_1_1_2.v\", line 781, characters 0-4:\nError:\n (in proof vc_strnchr_call_valid_strn_shif"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strnchr/strnchr_call_valid_strn_shift_2_requires_Why3_CVC5_1_1_2/vc_strnchr_call_valid_strn_shift_2_requires_Why3_CVC5_1_1_2.v\", line 781, characters 0-4:\nError:\n (in proof vc_strnchr_call_valid_str"
         },
         {
           "vc": "strnchr_call_valid_strn_shift_requires_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strnchr/strnchr_call_valid_strn_shift_requires_Why3_CVC5_1_1_2/vc_strnchr_call_valid_strn_shift_requires_Why3_CVC5_1_1_2.v\", line 781, characters 0-4:\nError:\n (in proof vc_strnchr_call_valid_strn_shift_re"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strnchr/strnchr_call_valid_strn_shift_requires_Why3_CVC5_1_1_2/vc_strnchr_call_valid_strn_shift_requires_Why3_CVC5_1_1_2.v\", line 781, characters 0-4:\nError:\n (in proof vc_strnchr_call_valid_strn_sh"
         },
         {
           "vc": "strnchr_exists_ensures_2_part2_Why3_CVC5_1_1_2",
@@ -1758,7 +2035,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 37.022
+      "certification_elapsed_seconds": 37.377
     },
     {
       "id": "strncmp",
@@ -1775,13 +2052,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 9.7369,
+      "wp_elapsed_seconds": 9.7331,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 99,
       "vcs_checked": 99,
       "vcs_truncated": false,
       "tier1_rocq_certified": 61,
+      "tier1_rocq_closed": 41,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 20,
+      "consistency_witness_lemmas_total": 20,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 20,
+        "closed": 41
+      },
       "tier2_smt_certified": 37,
       "tier2_ethos_certified": 37,
       "tier2_ethos_incomplete": 0,
@@ -1794,8 +2079,11 @@
       "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 90,
-      "user_recursive_defs_vcs": 23,
+      "user_definitions_inlined_vcs": 52,
+      "user_fixpoint_defs_vcs": 27,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 20,
+      "user_recursive_defs_attempted_vcs": 23,
       "tier1_failure_categories": {
         "coqc_proof_failed": 14,
         "coqc_timeout": 24
@@ -1805,7 +2093,7 @@
         {
           "vc": "lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strncmp/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2): At"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strncmp/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_"
         },
         {
           "vc": "strncmp_assert_part1_Why3_CVC5_1_1_2",
@@ -1828,7 +2116,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 87.13
+      "certification_elapsed_seconds": 89.038
     },
     {
       "id": "strncpy",
@@ -1845,13 +2133,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 8.2219,
+      "wp_elapsed_seconds": 8.2678,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 97,
       "vcs_checked": 97,
       "vcs_truncated": false,
       "tier1_rocq_certified": 69,
+      "tier1_rocq_closed": 35,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 34,
+      "consistency_witness_lemmas_total": 34,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 34,
+        "closed": 35
+      },
       "tier2_smt_certified": 27,
       "tier2_ethos_certified": 27,
       "tier2_ethos_incomplete": 0,
@@ -1864,8 +2160,11 @@
       "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 92,
-      "user_recursive_defs_vcs": 52,
+      "user_definitions_inlined_vcs": 64,
+      "user_fixpoint_defs_vcs": 25,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 34,
+      "user_recursive_defs_attempted_vcs": 52,
       "tier1_failure_categories": {
         "coqc_proof_failed": 16,
         "coqc_timeout": 12
@@ -1875,7 +2174,7 @@
         {
           "vc": "lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strncpy/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2): At"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strncpy/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_"
         },
         {
           "vc": "strncpy_assert_rte_mem_access_Why3_CVC5_1_1_2",
@@ -1885,12 +2184,12 @@
         {
           "vc": "strncpy_call_intro_valid_str_len_2_requires_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strncpy/strncpy_call_intro_valid_str_len_2_requires_2_Why3_CVC5_1_1_2/vc_strncpy_call_intro_valid_str_len_2_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strncpy_call_intro"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strncpy/strncpy_call_intro_valid_str_len_2_requires_2_Why3_CVC5_1_1_2/vc_strncpy_call_intro_valid_str_len_2_requires_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strncpy_call"
         },
         {
           "vc": "strncpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strncpy/strncpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_strncpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strncpy_call_intro"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strncpy/strncpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_strncpy_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strncpy_call"
         },
         {
           "vc": "strncpy_exceed_ensures_2_part1_Why3_CVC5_1_1_2",
@@ -1898,7 +2197,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 76.1
+      "certification_elapsed_seconds": 76.508
     },
     {
       "id": "strnlen",
@@ -1915,13 +2214,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 6.3986,
+      "wp_elapsed_seconds": 6.4336,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 80,
       "vcs_checked": 80,
       "vcs_truncated": false,
       "tier1_rocq_certified": 64,
+      "tier1_rocq_closed": 45,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 19,
+      "consistency_witness_lemmas_total": 19,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 19,
+        "closed": 45
+      },
       "tier2_smt_certified": 15,
       "tier2_ethos_certified": 15,
       "tier2_ethos_incomplete": 0,
@@ -1934,8 +2241,11 @@
       "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 75,
+      "user_definitions_inlined_vcs": 59,
+      "user_fixpoint_defs_vcs": 35,
+      "user_ground_table_defs_vcs": 0,
       "user_recursive_defs_vcs": 19,
+      "user_recursive_defs_attempted_vcs": 19,
       "tier1_failure_categories": {
         "coqc_proof_failed": 12,
         "coqc_timeout": 4
@@ -1945,12 +2255,12 @@
         {
           "vc": "lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strnlen/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2): At"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strnlen/lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2/vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_2.v\", line 730, characters 0-4:\nError:\n (in proof vc_lemma_valid_str_to_valid_strn_Why3_CVC5_1_1_"
         },
         {
           "vc": "strnlen_call_valid_strn_shift_requires_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strnlen/strnlen_call_valid_strn_shift_requires_Why3_CVC5_1_1_2/vc_strnlen_call_valid_strn_shift_requires_Why3_CVC5_1_1_2.v\", line 781, characters 0-4:\nError:\n (in proof vc_strnlen_call_valid_strn_shift_re"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strnlen/strnlen_call_valid_strn_shift_requires_Why3_CVC5_1_1_2/vc_strnlen_call_valid_strn_shift_requires_Why3_CVC5_1_1_2.v\", line 781, characters 0-4:\nError:\n (in proof vc_strnlen_call_valid_strn_sh"
         },
         {
           "vc": "strnlen_count_len_ensures_part1_Why3_CVC5_1_1_2",
@@ -1968,7 +2278,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 34.9
+      "certification_elapsed_seconds": 34.975
     },
     {
       "id": "strnstr",
@@ -1985,13 +2295,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.4602,
+      "wp_elapsed_seconds": 3.4847,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 35,
       "vcs_checked": 35,
       "vcs_truncated": false,
       "tier1_rocq_certified": 31,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 25,
+      "consistency_witness_lemmas_total": 25,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 25,
+        "closed": 6
+      },
       "tier2_smt_certified": 4,
       "tier2_ethos_certified": 4,
       "tier2_ethos_incomplete": 0,
@@ -2004,8 +2322,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 30,
-      "user_recursive_defs_vcs": 29,
+      "user_definitions_inlined_vcs": 26,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 25,
+      "user_recursive_defs_attempted_vcs": 29,
       "tier1_failure_categories": {
         "coqc_proof_failed": 3,
         "coqc_timeout": 1
@@ -2015,7 +2336,7 @@
         {
           "vc": "strnstr_assert_matched_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strnstr/strnstr_assert_matched_Why3_CVC5_1_1_2/vc_strnstr_assert_matched_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_strnstr_assert_matched_Why3_CVC5_1_1_2): Attempt to save an inco"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strnstr/strnstr_assert_matched_Why3_CVC5_1_1_2/vc_strnstr_assert_matched_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_strnstr_assert_matched_Why3_CVC5_1_1_2): Attempt to save a"
         },
         {
           "vc": "strnstr_loop_invariant_skipped_preserved_Why3_CVC5_1_1_2",
@@ -2025,15 +2346,15 @@
         {
           "vc": "strnstr_nonempty_ensures_found_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strnstr/strnstr_nonempty_ensures_found_part2_Why3_CVC5_1_1_2/vc_strnstr_nonempty_ensures_found_part2_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_strnstr_nonempty_ensures_found_part2"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strnstr/strnstr_nonempty_ensures_found_part2_Why3_CVC5_1_1_2/vc_strnstr_nonempty_ensures_found_part2_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_strnstr_nonempty_ensures_found"
         },
         {
           "vc": "strnstr_nonempty_ensures_missing_part3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strnstr/strnstr_nonempty_ensures_missing_part3_Why3_CVC5_1_1_2/vc_strnstr_nonempty_ensures_missing_part3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_strnstr_nonempty_ensures_missing"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strnstr/strnstr_nonempty_ensures_missing_part3_Why3_CVC5_1_1_2/vc_strnstr_nonempty_ensures_missing_part3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_strnstr_nonempty_ensures_m"
         }
       ],
-      "certification_elapsed_seconds": 14.487
+      "certification_elapsed_seconds": 14.588
     },
     {
       "id": "strpbrk",
@@ -2050,13 +2371,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 7.4753,
+      "wp_elapsed_seconds": 7.6043,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 84,
       "vcs_checked": 84,
       "vcs_truncated": false,
       "tier1_rocq_certified": 43,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 37,
+      "consistency_witness_lemmas_total": 37,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 37,
+        "closed": 6
+      },
       "tier2_smt_certified": 39,
       "tier2_ethos_certified": 39,
       "tier2_ethos_incomplete": 0,
@@ -2069,8 +2398,11 @@
       "ethos_rejected": 2,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 79,
-      "user_recursive_defs_vcs": 78,
+      "user_definitions_inlined_vcs": 38,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 37,
+      "user_recursive_defs_attempted_vcs": 78,
       "tier1_failure_categories": {
         "coqc_proof_failed": 26,
         "coqc_timeout": 15
@@ -2080,30 +2412,30 @@
         {
           "vc": "in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strpbrk/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in_array"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strpbrk/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in"
         },
         {
           "vc": "in_array_true_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strpbrk/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strpbrk/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an inco"
         },
         {
           "vc": "lemma_strpbrk_shift1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strpbrk/lemma_strpbrk_shift1_Why3_CVC5_1_1_2/vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2): Attempt to save an incomplete"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strpbrk/lemma_strpbrk_shift1_Why3_CVC5_1_1_2/vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2): Attempt to save an inco"
         },
         {
           "vc": "lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strpbrk/lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2/vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2): Attempt to save a"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strpbrk/lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2/vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2): Attempt to "
         },
         {
           "vc": "lemma_strpbrk_strend_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strpbrk/lemma_strpbrk_strend_Why3_CVC5_1_1_2/vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2): Attempt to save an incomplete"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strpbrk/lemma_strpbrk_strend_Why3_CVC5_1_1_2/vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2): Attempt to save an inco"
         }
       ],
-      "certification_elapsed_seconds": 57.194
+      "certification_elapsed_seconds": 58.598
     },
     {
       "id": "strrchr",
@@ -2120,13 +2452,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.7739,
+      "wp_elapsed_seconds": 5.7879,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 39,
       "vcs_checked": 39,
       "vcs_truncated": false,
       "tier1_rocq_certified": 31,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 25,
+      "consistency_witness_lemmas_total": 25,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 25,
+        "closed": 6
+      },
       "tier2_smt_certified": 8,
       "tier2_ethos_certified": 8,
       "tier2_ethos_incomplete": 0,
@@ -2139,8 +2479,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 34,
-      "user_recursive_defs_vcs": 33,
+      "user_definitions_inlined_vcs": 26,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 25,
+      "user_recursive_defs_attempted_vcs": 33,
       "tier1_failure_categories": {
         "coqc_proof_failed": 5,
         "coqc_timeout": 3
@@ -2155,7 +2498,7 @@
         {
           "vc": "strrchr_found_ensures_3_part4_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strrchr/strrchr_found_ensures_3_part4_Why3_CVC5_1_1_2/vc_strrchr_found_ensures_3_part4_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strrchr_found_ensures_3_part4_Why3_CVC5_1_1_2): At"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strrchr/strrchr_found_ensures_3_part4_Why3_CVC5_1_1_2/vc_strrchr_found_ensures_3_part4_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strrchr_found_ensures_3_part4_Why3_CVC5_1_1_"
         },
         {
           "vc": "strrchr_found_ensures_3_part8_Why3_CVC5_1_1_2",
@@ -2165,7 +2508,7 @@
         {
           "vc": "strrchr_found_ensures_part4_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strrchr/strrchr_found_ensures_part4_Why3_CVC5_1_1_2/vc_strrchr_found_ensures_part4_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strrchr_found_ensures_part4_Why3_CVC5_1_1_2): Attempt "
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strrchr/strrchr_found_ensures_part4_Why3_CVC5_1_1_2/vc_strrchr_found_ensures_part4_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strrchr_found_ensures_part4_Why3_CVC5_1_1_2): At"
         },
         {
           "vc": "strrchr_found_ensures_part8_Why3_CVC5_1_1_2",
@@ -2173,7 +2516,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 14.704
+      "certification_elapsed_seconds": 14.966
     },
     {
       "id": "strreplace",
@@ -2190,13 +2533,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 4.3258,
+      "wp_elapsed_seconds": 4.1727,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 49,
       "vcs_checked": 49,
       "vcs_truncated": false,
       "tier1_rocq_certified": 36,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 30,
+      "consistency_witness_lemmas_total": 30,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 30,
+        "closed": 6
+      },
       "tier2_smt_certified": 13,
       "tier2_ethos_certified": 13,
       "tier2_ethos_incomplete": 0,
@@ -2209,28 +2560,31 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 44,
-      "user_recursive_defs_vcs": 43,
+      "user_definitions_inlined_vcs": 31,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 30,
+      "user_recursive_defs_attempted_vcs": 43,
       "tier1_failure_categories": {
-        "coqc_proof_failed": 11,
-        "coqc_timeout": 2
+        "coqc_proof_failed": 12,
+        "coqc_timeout": 1
       },
       "unsupported_smt2_operators": {},
       "tier1_failure_samples": [
         {
           "vc": "strreplace_assert_2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strreplace/strreplace_assert_2_Why3_CVC5_1_1_2/vc_strreplace_assert_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplace_assert_2_Why3_CVC5_1_1_2): Attempt to save an incomplete"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strreplace/strreplace_assert_2_Why3_CVC5_1_1_2/vc_strreplace_assert_2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplace_assert_2_Why3_CVC5_1_1_2): Attempt to save an inco"
         },
         {
           "vc": "strreplace_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strreplace/strreplace_assert_Why3_CVC5_1_1_2/vc_strreplace_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplace_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete proof"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strreplace/strreplace_assert_Why3_CVC5_1_1_2/vc_strreplace_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplace_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete"
         },
         {
           "vc": "strreplace_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strreplace/strreplace_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_strreplace_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplac"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strreplace/strreplace_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2/vc_strreplace_call_intro_valid_str_len_2_requires_3_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_str"
         },
         {
           "vc": "strreplace_ensures_2_part1_Why3_CVC5_1_1_2",
@@ -2240,10 +2594,10 @@
         {
           "vc": "strreplace_ensures_2_part2_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strreplace/strreplace_ensures_2_part2_Why3_CVC5_1_1_2/vc_strreplace_ensures_2_part2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplace_ensures_2_part2_Why3_CVC5_1_1_2): Attempt "
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strreplace/strreplace_ensures_2_part2_Why3_CVC5_1_1_2/vc_strreplace_ensures_2_part2_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_strreplace_ensures_2_part2_Why3_CVC5_1_1_2): At"
         }
       ],
-      "certification_elapsed_seconds": 22.187
+      "certification_elapsed_seconds": 22.408
     },
     {
       "id": "strsep",
@@ -2260,13 +2614,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 5.1558,
+      "wp_elapsed_seconds": 5.1391,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 60,
       "vcs_checked": 60,
       "vcs_truncated": false,
       "tier1_rocq_certified": 42,
+      "tier1_rocq_closed": 7,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 35,
+      "consistency_witness_lemmas_total": 35,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 35,
+        "closed": 7
+      },
       "tier2_smt_certified": 16,
       "tier2_ethos_certified": 16,
       "tier2_ethos_incomplete": 0,
@@ -2279,8 +2641,11 @@
       "ethos_rejected": 2,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 55,
-      "user_recursive_defs_vcs": 53,
+      "user_definitions_inlined_vcs": 37,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 35,
+      "user_recursive_defs_attempted_vcs": 53,
       "tier1_failure_categories": {
         "coqc_proof_failed": 18
       },
@@ -2289,30 +2654,30 @@
         {
           "vc": "in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strsep/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in_array_"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strsep/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in_"
         },
         {
           "vc": "in_array_true_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strsep/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete "
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strsep/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an incom"
         },
         {
           "vc": "lemma_strpbrk_shift1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strsep/lemma_strpbrk_shift1_Why3_CVC5_1_1_2/vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2): Attempt to save an incomplete "
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strsep/lemma_strpbrk_shift1_Why3_CVC5_1_1_2/vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_shift1_Why3_CVC5_1_1_2): Attempt to save an incom"
         },
         {
           "vc": "lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strsep/lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2/vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2): Attempt to save an"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strsep/lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2/vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_stop_in_ct_Why3_CVC5_1_1_2): Attempt to s"
         },
         {
           "vc": "lemma_strpbrk_strend_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strsep/lemma_strpbrk_strend_Why3_CVC5_1_1_2/vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2): Attempt to save an incomplete "
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strsep/lemma_strpbrk_strend_Why3_CVC5_1_1_2/vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strpbrk_strend_Why3_CVC5_1_1_2): Attempt to save an incom"
         }
       ],
-      "certification_elapsed_seconds": 25.713
+      "certification_elapsed_seconds": 25.714
     },
     {
       "id": "strspn",
@@ -2329,13 +2694,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 6.3466,
+      "wp_elapsed_seconds": 6.4131,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 68,
       "vcs_checked": 68,
       "vcs_truncated": false,
       "tier1_rocq_certified": 49,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 43,
+      "consistency_witness_lemmas_total": 53,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 43,
+        "closed": 6
+      },
       "tier2_smt_certified": 18,
       "tier2_ethos_certified": 18,
       "tier2_ethos_incomplete": 0,
@@ -2348,8 +2721,11 @@
       "ethos_rejected": 1,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 63,
-      "user_recursive_defs_vcs": 62,
+      "user_definitions_inlined_vcs": 44,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 43,
+      "user_recursive_defs_attempted_vcs": 62,
       "tier1_failure_categories": {
         "coqc_proof_failed": 11,
         "coqc_timeout": 8
@@ -2359,30 +2735,30 @@
         {
           "vc": "in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strspn/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in_array_"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strspn/in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2/vc_in_array_shift1_fwd_call_in_array_intro_requires_3_Why3_CVC5_1_1_2.v\", line 740, characters 0-4:\nError:\n (in proof vc_in_"
         },
         {
           "vc": "in_array_true_assert_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strspn/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an incomplete "
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strspn/in_array_true_assert_Why3_CVC5_1_1_2/vc_in_array_true_assert_Why3_CVC5_1_1_2.v\", line 739, characters 0-4:\nError:\n (in proof vc_in_array_true_assert_Why3_CVC5_1_1_2): Attempt to save an incom"
         },
         {
           "vc": "lemma_strspn_empty_accept_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strspn/lemma_strspn_empty_accept_Why3_CVC5_1_1_2/vc_lemma_strspn_empty_accept_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strspn_empty_accept_Why3_CVC5_1_1_2): Attempt to save"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strspn/lemma_strspn_empty_accept_Why3_CVC5_1_1_2/vc_lemma_strspn_empty_accept_Why3_CVC5_1_1_2.v\", line 746, characters 0-4:\nError:\n (in proof vc_lemma_strspn_empty_accept_Why3_CVC5_1_1_2): Attempt t"
         },
         {
           "vc": "lemma_strspn_shift1_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strspn/lemma_strspn_shift1_Why3_CVC5_1_1_2/vc_lemma_strspn_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strspn_shift1_Why3_CVC5_1_1_2): Attempt to save an incomplete pro"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strspn/lemma_strspn_shift1_Why3_CVC5_1_1_2/vc_lemma_strspn_shift1_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strspn_shift1_Why3_CVC5_1_1_2): Attempt to save an incomple"
         },
         {
           "vc": "lemma_strspn_stop_not_in_accept_Why3_CVC5_1_1_2",
           "category": "coqc_proof_failed",
-          "error": "File \"/tmp/work/verker_work/vc_work/strspn/lemma_strspn_stop_not_in_accept_Why3_CVC5_1_1_2/vc_lemma_strspn_stop_not_in_accept_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strspn_stop_not_in_accept_Why3_CVC5_1_1_2"
+          "error": "File \"/tmp/verker_stress_iqmr2j6i/vc_work/strspn/lemma_strspn_stop_not_in_accept_Why3_CVC5_1_1_2/vc_lemma_strspn_stop_not_in_accept_Why3_CVC5_1_1_2.v\", line 747, characters 0-4:\nError:\n (in proof vc_lemma_strspn_stop_not_in_accept_Why3_CVC5"
         }
       ],
-      "certification_elapsed_seconds": 39.206
+      "certification_elapsed_seconds": 39.142
     },
     {
       "id": "sysfs_streq",
@@ -2399,13 +2775,21 @@
         "timeout": 0,
         "unknown": 0
       },
-      "wp_elapsed_seconds": 3.7263,
+      "wp_elapsed_seconds": 3.7429,
       "unsound_diagnostic_count": 0,
       "unsound_diagnostics": [],
       "vcs_emitted_total": 39,
       "vcs_checked": 39,
       "vcs_truncated": false,
       "tier1_rocq_certified": 23,
+      "tier1_rocq_closed": 6,
+      "tier1_rocq_stdlib_reals_only": 0,
+      "tier1_rocq_classical_consistency_witness": 17,
+      "consistency_witness_lemmas_total": 17,
+      "assumption_class_counts": {
+        "classical_consistency_witness": 17,
+        "closed": 6
+      },
       "tier2_smt_certified": 16,
       "tier2_ethos_certified": 16,
       "tier2_ethos_incomplete": 0,
@@ -2418,8 +2802,11 @@
       "ethos_rejected": 0,
       "ethos_incomplete": 0,
       "trust_step_count": 0,
-      "user_definitions_inlined_vcs": 34,
-      "user_recursive_defs_vcs": 33,
+      "user_definitions_inlined_vcs": 18,
+      "user_fixpoint_defs_vcs": 0,
+      "user_ground_table_defs_vcs": 0,
+      "user_recursive_defs_vcs": 17,
+      "user_recursive_defs_attempted_vcs": 33,
       "tier1_failure_categories": {
         "coqc_timeout": 16
       },
@@ -2451,7 +2838,7 @@
           "error": "TIMEOUT after 10s"
         }
       ],
-      "certification_elapsed_seconds": 32.071
+      "certification_elapsed_seconds": 32.258
     }
   ]
 }

@@ -566,38 +566,19 @@ def _is_int_lit_expr(expr: SExpr) -> bool:
     return False
 
 
-def _is_param_sort_guard(expr: SExpr, param_names: set[str]) -> bool:
-    """Return True iff ``expr`` is a conjunction of ``is_*`` / ``is_*_chunk`` guards over ``param_names``."""
-    cur = _strip_annot(expr)
-    if not isinstance(cur, SExprList) or len(cur) < 2 or not isinstance(cur[0], SExprAtom):
-        return False
-    head = cur[0].value
-    if head == "and":
-        return all(_is_param_sort_guard(arg, param_names) for arg in cur.items[1:])
-    if (head in _CINT_PREDICATES or head in _CHUNK_PREDICATES) and len(cur) == 2:
-        arg = _strip_annot(cur[1])
-        return isinstance(arg, SExprAtom) and arg.value in param_names
-    return False
-
-
 def _has_valid_def_head(sym: str, formula: SExpr) -> bool:
     """Validate that a `'def`/`_def` assertion matches V1/V2 structural head shapes.
 
-    Zero-FP contract: accepts arbitrarily nested `let`, parameter-sort `=>` guards,
-    `ite` case-splits (`L_cmp`), `forall` binder permutation, symmetric
-    `(= rhs (sym ...))`, and Class-3a/3b recursive definitions, while still
-    rejecting forged non-definitional assertions such as `(assert false)` or
-    non-sort guards like `(=> false (= (sym x) 1))`.
+    Zero-FP contract: accepts arbitrarily nested `let`, `ite` case-splits (`L_cmp`),
+    `forall` binder permutation, symmetric `(= rhs (sym ...))`, and Class-3a/3b
+    recursive definitions, while rejecting forged or guarded (`=>`) non-total
+    assertions fail-closed (matching `vc_to_rocq._match_strict_class2_def`).
     """
     cur = _strip_annot(formula)
-    param_names: set[str] = set()
     if is_list(cur, "forall") and len(cur) == 3 and isinstance(cur[1], SExprList):
-        for binder in cur[1]:
-            if isinstance(binder, SExprList) and len(binder) == 2 and isinstance(binder[0], SExprAtom):
-                param_names.add(binder[0].value)
         cur = _strip_annot(cur[2])
 
-    def _unwrap_check(node: SExpr, active_lets: frozenset[str]) -> bool:
+    def _unwrap_check(node: SExpr) -> bool:
         c = _strip_annot(node)
         if not isinstance(c, SExprList) or len(c) == 0 or not isinstance(c[0], SExprAtom):
             return False
@@ -607,21 +588,12 @@ def _has_valid_def_head(sym: str, formula: SExpr) -> bool:
             rhs = _strip_annot(c[2])
             return is_atom(lhs, sym) or is_list(lhs, sym) or is_atom(rhs, sym) or is_list(rhs, sym)
         if head == "let" and len(c) == 3 and isinstance(c[1], SExprList):
-            new_lets = set(active_lets)
-            for b in c[1]:
-                if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
-                    new_lets.add(b[0].value)
-            return _unwrap_check(c[2], frozenset(new_lets))
+            return _unwrap_check(c[2])
         if head == "ite" and len(c) == 4:
-            return _unwrap_check(c[2], active_lets) and _unwrap_check(c[3], active_lets)
-        if head == "=>" and len(c) >= 3:
-            unshadowed = param_names - set(active_lets)
-            if all(_is_param_sort_guard(g, unshadowed) for g in c.items[1:-1]):
-                return _unwrap_check(c.items[-1], active_lets)
-            return False
+            return _unwrap_check(c[2]) and _unwrap_check(c[3])
         return False
 
-    return _unwrap_check(cur, frozenset())
+    return _unwrap_check(cur)
 
 
 def _extract_immediate_assert_after_comment(preamble_text: str, after_pos: int) -> str | None:
@@ -838,9 +810,8 @@ def _inspect_unknown_symbols_in_preamble(
             return f"uninterpreted_user_symbol:{sym}", extra_flags
 
         # Inspect the immediate assertion after the definitional comment:
-        # allow V1 (`let`/`=>`/`ite`/binder-permuted/symmetric) and V2 (Class-3a/3b recursive)
-        # definitional heads; still block malformed/forged heads (e.g. `(assert false)` or
-        # non-sort guards like `(=> false ...)`).
+        # allow V1 (`let`/`ite`/binder-permuted/symmetric) and V2 (Class-3a/3b recursive)
+        # definitional heads; block malformed, forged, or guarded (`=>`) non-total heads.
         raw_assert = _extract_immediate_assert_after_comment(preamble_text, def_comment_match.end())
         if raw_assert is not None:
             try:

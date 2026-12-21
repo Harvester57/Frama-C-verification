@@ -300,30 +300,37 @@ def run_audit_script(script_path, files, all_targets):
     cur_stem = None
     cur_lines = []
     for raw_line in proc.stdout.splitlines():
-        line = raw_line.strip()
-        if line.startswith("AUDIT_FILE "):
+        stripped = raw_line.strip()
+        if stripped.startswith("AUDIT_FILE "):
             if cur_stem is not None:
-                blocks[cur_stem] = "\n".join(cur_lines).strip()
-            cur_stem = line[len("AUDIT_FILE ") :].strip()
+                blocks[cur_stem] = "\n".join(cur_lines).strip("\n")
+            cur_stem = stripped[len("AUDIT_FILE ") :].strip()
             cur_lines = []
         elif cur_stem is not None:
-            if line:
-                cur_lines.append(line)
+            if stripped:
+                cur_lines.append(raw_line.rstrip())
     if cur_stem is not None:
-        blocks[cur_stem] = "\n".join(cur_lines).strip()
+        blocks[cur_stem] = "\n".join(cur_lines).strip("\n")
     return file_stems_with_thms, blocks
 
 def parse_printed_axioms(block_text: str):
-    if block_text == "Closed under the global context":
+    if block_text.strip() == "Closed under the global context":
         return []
+    lines = [ln for ln in block_text.splitlines() if ln.strip()]
+    if not lines or lines[0].rstrip() != "Axioms:":
+        raise ValueError(f"Unrecognized Print Assumptions header: {block_text!r}")
     axioms = []
-    for line in block_text.splitlines():
-        s = line.strip()
-        if not s or s == "Axioms:":
+    for raw_ln in lines[1:]:
+        if raw_ln[0].isspace():
+            if not axioms:
+                raise ValueError(f"Unexpected indented continuation before any axiom: {raw_ln!r}")
             continue
-        m = re.match(r"^([A-Za-z0-9_'.]+)\s*:", s)
-        if m:
-            axioms.append(m.group(1))
+        m = re.match(r"^([A-Za-z0-9_'.]+)\s*:", raw_ln)
+        if not m:
+            raise ValueError(f"Unrecognized non-indented Print Assumptions line: {raw_ln!r}")
+        axioms.append(m.group(1))
+    if not axioms:
+        raise ValueError(f"Print Assumptions block was not closed but parsed 0 axioms: {block_text!r}")
     return sorted(set(axioms))
 
 # 1. Audit 12 constructive files in strict isolation (without importing ShiftScanConsistency)
@@ -353,8 +360,15 @@ for stem, quals in cls_stems:
         cls_entries[f"{stem}.v"]["all_closed"] = False
         continue
     raw_block = cls_blocks[stem]
-    used_axioms = parse_printed_axioms(raw_block)
+    parse_error = None
+    try:
+        used_axioms = parse_printed_axioms(raw_block)
+    except ValueError as exc:
+        used_axioms = []
+        parse_error = str(exc)
     unexpected = sorted(set(used_axioms) - ALLOWED_CLASSICAL_CONSISTENCY_AXIOMS)
+    if parse_error is not None:
+        unexpected = sorted(set(unexpected) | {f"parse_error:{parse_error}"})
     if unexpected:
         classical_unexpected.append({"file": f"{stem}.v", "unexpected_axioms": unexpected, "raw": raw_block})
     classical_summary[f"{stem}.v"] = {
