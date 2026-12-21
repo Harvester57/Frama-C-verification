@@ -16,6 +16,7 @@ from __future__ import annotations
 import fnmatch
 import json
 import re
+import sys
 import tempfile
 import time
 from collections import Counter
@@ -25,14 +26,17 @@ from typing import Any
 
 from mlw_sync import CANONICAL_MLW_DIR, DEFAULT_MANIFEST_PATH
 
+from .strategy_selector import VALID_POLICIES
 from .wp_certify import (
-    _certify_single_vc_tier1_rocq,
     _certify_single_vc_tier2_smt,
     _collect_tool_versions,
     _parse_wp_summary,
     _precompile_wave1_rocq_libs,
     _prepare_patched_wp_share,
     _run_cmd,
+    _run_tier1_with_selector,
+    _try_external_rocq_proofs,
+    load_external_rocq_proof_index,
     run_preflight_mlw_gate,
     sha256_bytes,
     sha256_file,
@@ -76,6 +80,8 @@ class ExternalStressConfig:
     smt_timeout_sec: int = 10
     tier2_fallback_only: bool = True
     work_dir: Path | None = None
+    rocq_proofs_dir: Path | None = None
+    strategy_policy: str = "rules"
 
 
 def discover_external_targets(
@@ -177,11 +183,16 @@ def classify_tier1_failure(tier1_result: dict[str, Any]) -> tuple[str, str]:
             return ("coqc_incomplete_proof", "incomplete_proof")
         return ("coqc_type_or_invariance_error", err[:120])
 
+    if stage == "selector_skipped":
+        return ("selector_skipped_unsupported", str(tier1_result.get("tier1_skipped_reason", err))[:120])
+
     return ("other", err[:120])
 
 
 def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
     """Run fail-closed WP VC proof-checking stress tests on an external C/ACSL corpus."""
+    if config.strategy_policy not in VALID_POLICIES:
+        raise ValueError(f"Invalid strategy_policy {config.strategy_policy!r}; expected one of {VALID_POLICIES}")
     run_t0 = time.monotonic()
 
     preflight = run_preflight_mlw_gate(config.active_mlw_dir, config.rocq_root, config.manifest_path)
@@ -190,21 +201,32 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
             "schema_version": "1.0.0",
             "status": "rejected_preflight",
             "corpus_dir": str(config.corpus_dir),
+            "strategy_policy": config.strategy_policy,
+            "selector_overhead_ms_total": 0.0,
+            "tier1_skipped_unsupported": 0,
+            "winning_strategy_counts": {},
+            "vcs_tier1_rocq_manual": 0,
+            "manual_rocq_proofs": [],
             "preflight_mlw_gate": preflight.to_dict(),
             "summary": {
                 "targets_discovered": 0,
                 "targets_processed": 0,
                 "vcs_emitted_total": 0,
                 "vcs_rocq_replayed": 0,
+                "vcs_tier1_rocq_manual": 0,
                 "vcs_smt_proof_checked": 0,
                 "vcs_uncertified": 0,
+                "strategy_policy": config.strategy_policy,
+                "selector_overhead_ms_total": 0.0,
+                "tier1_skipped_unsupported": 0,
+                "winning_strategy_counts": {},
             },
             "tier1_failure_taxonomy": {},
             "unsupported_smt2_operators": {},
             "targets": [],
         }
         config.report_path.parent.mkdir(parents=True, exist_ok=True)
-        config.report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        config.report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
         return report
 
     targets = discover_external_targets(
@@ -222,16 +244,22 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
     try:
         patched_wp_share = _prepare_patched_wp_share(config.active_mlw_dir, work_dir)
         int_mem_vo, float_math_vo, lib_compile_sec = _precompile_wave1_rocq_libs(config.rocq_root, work_dir)
+        proof_index = load_external_rocq_proof_index(config.rocq_proofs_dir)
 
         failure_counts: Counter[str] = Counter()
         unsupported_ops: Counter[str] = Counter()
+        winning_strategy_counts: Counter[str] = Counter()
+        manual_rocq_proofs: list[dict[str, Any]] = []
         target_reports: list[dict[str, Any]] = []
 
         total_vcs = 0
         total_rocq = 0
+        total_rocq_manual = 0
         total_smt = 0
         total_uncert = 0
         wp_parse_errors = 0
+        selector_overhead_ms_total = 0.0
+        tier1_skipped_unsupported = 0
 
         for idx, tgt in enumerate(targets, 1):
             t_work = work_dir / f"target_{idx:04d}_{tgt.abs_path.stem}"
@@ -279,14 +307,36 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
                 smt_sha = sha256_bytes(smt_text.encode("utf-8"))
                 ae_path = typed_dir / f"{vc_name}_Why3_Alt_Ergo_2_6_4.psmt2"
 
-                t1 = _certify_single_vc_tier1_rocq(
+                manual_t1, manual_audit, manual_warnings = _try_external_rocq_proofs(
                     smt_text,
                     vc_name,
-                    vc_work,
+                    smt_sha,
+                    proof_index,
                     int_mem_vo,
                     float_math_vo,
-                    config.coqc_timeout_sec,
+                    coqc_timeout_sec=config.coqc_timeout_sec,
                 )
+                for w in manual_warnings:
+                    print(f"  [warn] {w}", file=sys.stderr)
+
+                if manual_t1 is not None and manual_audit is not None:
+                    t1 = manual_t1
+                    total_rocq_manual += 1
+                    manual_rocq_proofs.append(manual_audit)
+                else:
+                    t1, decision = _run_tier1_with_selector(
+                        smt_text,
+                        vc_name,
+                        vc_work,
+                        int_mem_vo,
+                        float_math_vo,
+                        strategy_policy=config.strategy_policy,
+                        coqc_timeout_sec=config.coqc_timeout_sec,
+                        smt_timeout_sec=config.smt_timeout_sec,
+                    )
+                    selector_overhead_ms_total += decision.selector_overhead_ms
+                    if decision.tier1_skipped_reason:
+                        tier1_skipped_unsupported += 1
 
                 t2: dict[str, Any] | None = None
                 if (not t1["ok"]) or (not config.tier2_fallback_only):
@@ -298,10 +348,13 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
                         config.smt_timeout_sec,
                     )
 
+                winning_strategy = ""
                 if t1["ok"]:
                     tier = "rocq_replayed"
                     t_rocq += 1
                     total_rocq += 1
+                    winning_strategy = str(t1.get("winning_strategy") or t1.get("strategy") or "default")
+                    winning_strategy_counts[winning_strategy] += 1
                 else:
                     cat, tok = classify_tier1_failure(t1)
                     failure_counts[cat] += 1
@@ -311,6 +364,8 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
                         tier = "smt_proof_checked"
                         t_smt += 1
                         total_smt += 1
+                        winning_strategy = "z3_proof" if t2.get("z3_fallback_only") else "cvc5_cpc_ethos"
+                        winning_strategy_counts[winning_strategy] += 1
                     else:
                         tier = "uncertified"
                         t_uncert += 1
@@ -322,9 +377,12 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
                         "vc_name": vc_name,
                         "smt2_sha256": smt_sha,
                         "certification_tier": tier,
+                        "proof_origin": t1.get("proof_origin", "") if t1["ok"] else "",
+                        "winning_strategy": winning_strategy,
                         "tier1_stage": t1.get("stage", ""),
                         "tier1_error": t1.get("error", "")[:240],
                         "tier2_ok": bool(t2["ok"]) if t2 is not None else None,
+                        "manual_proof_warnings": manual_warnings,
                     }
                 )
 
@@ -356,6 +414,12 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
             "status": "completed",
             "corpus_dir": str(config.corpus_dir),
             "subset": config.subset,
+            "strategy_policy": config.strategy_policy,
+            "selector_overhead_ms_total": round(selector_overhead_ms_total, 4),
+            "tier1_skipped_unsupported": tier1_skipped_unsupported,
+            "winning_strategy_counts": dict(sorted(winning_strategy_counts.items())),
+            "vcs_tier1_rocq_manual": total_rocq_manual,
+            "manual_rocq_proofs": manual_rocq_proofs,
             "total_elapsed_seconds": round(time.monotonic() - run_t0, 3),
             "wave1_rocq_lib_compile_seconds": lib_compile_sec,
             "tool_versions": tool_versions,
@@ -366,17 +430,22 @@ def run_external_stress(config: ExternalStressConfig) -> dict[str, Any]:
                 "wp_parse_or_cli_errors": wp_parse_errors,
                 "vcs_emitted_total": total_vcs,
                 "vcs_rocq_replayed": total_rocq,
+                "vcs_tier1_rocq_manual": total_rocq_manual,
                 "vcs_smt_proof_checked": total_smt,
                 "vcs_uncertified": total_uncert,
                 "tier1_rocq_replay_percent": round(100.0 * total_rocq / total_vcs, 2) if total_vcs else 0.0,
                 "total_vc_certification_percent": round(100.0 * certified / total_vcs, 2) if total_vcs else 0.0,
+                "strategy_policy": config.strategy_policy,
+                "selector_overhead_ms_total": round(selector_overhead_ms_total, 4),
+                "tier1_skipped_unsupported": tier1_skipped_unsupported,
+                "winning_strategy_counts": dict(sorted(winning_strategy_counts.items())),
             },
             "tier1_failure_taxonomy": dict(failure_counts.most_common()),
             "unsupported_smt2_operators": dict(unsupported_ops.most_common()),
             "targets": target_reports,
         }
         config.report_path.parent.mkdir(parents=True, exist_ok=True)
-        config.report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        config.report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
         return report
     finally:
         if tmp_ctx is not None:

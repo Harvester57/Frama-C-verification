@@ -53,29 +53,31 @@ EXACT_TOP_LEVEL_KEYS = {
     "wp_report_json",
     "vcs_total",
     "vcs_tier1_rocq",
+    "vcs_tier1_rocq_manual",
     "vcs_tier2_smt",
     "vcs_uncertified",
     "missing_vc_goals",
     "assumptions_summary",
+    "strategy_policy",
+    "selector_overhead_ms_total",
+    "tier1_skipped_unsupported",
+    "winning_strategy_counts",
+    "manual_rocq_proofs",
     "vcs",
     "elapsed_seconds",
 }
 
 SAMPLE_SMT2_INT = """\
 (set-logic ALL)
-(declare-const x Int)
-(assert (>= x 0))
 ;; Goal "wp"
-(assert (not (>= x 0)))
+(assert (not (forall ((x Int)) (=> (>= x 0) (>= x 0)))))
 (check-sat)
 """
 
 SAMPLE_SMT2_FLOAT = """\
 (set-logic ALL)
-(declare-const r Real)
-(assert (>= r 0.0))
 ;; Goal "wp"
-(assert (not (>= r 0.0)))
+(assert (not (forall ((r Real)) (=> (>= r 0.0) (>= r 0.0)))))
 (check-sat)
 """
 

@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from typing import Any
 
 TARGET_SPECS: dict[str, dict[str, Any]] = {
@@ -275,7 +276,312 @@ _FORBIDDEN_WP_EXTRA_FLAGS: tuple[str, ...] = (
     "-wp-out",
     "-wp-prover",
     "-wp-cache",
+    "-wp-report-json",
 )
+
+_VC_WHY3_SOLVER_RE = re.compile(r"_Why3_(?:CVC5|Z3|Alt[-_]?Ergo).*\.smt2$", re.IGNORECASE)
+_VC_WHY3_GENERIC_RE = re.compile(r"_Why3_.*\.smt2$", re.IGNORECASE)
+_TRIVIAL_WP_PROVERS: frozenset[str] = frozenset({"", "qed", "trivial", "script", "unreached"})
+_WP_MODEL_PREFIX_ONLY_RE = re.compile(
+    r"^(?:typed|hoare|bytes|region|raw|zero)(?:_(?:ref|caveat|cast|var|int|nat|cint|real|float|external|init))*$"
+)
+_FILELOC_LINE_SUFFIX_RE = re.compile(r":\d+(?:-\d+)?$")
+
+
+def _canonical_vc_name_fallback(smt_path: pathlib.Path) -> str:
+    """Fallback canonical VC name matching ``wp_certify._canonical_vc_name``."""
+    name = smt_path.name
+    stripped = _VC_WHY3_SOLVER_RE.sub("", name)
+    if stripped != name and stripped:
+        return stripped
+    stripped = _VC_WHY3_GENERIC_RE.sub("", name)
+    if stripped != name and stripped:
+        return stripped
+    return smt_path.stem
+
+
+def _normalize_prop_file(raw_file: Any) -> str:
+    """Normalize a Frama-C ``Fileloc`` or ``-wp-report-json`` file path (stripping trailing ``:line``)."""
+    if not isinstance(raw_file, str):
+        return ""
+    cleaned = _FILELOC_LINE_SUFFIX_RE.sub("", raw_file.strip()).replace("\\", "/")
+    return cleaned
+
+
+def _files_match(prop_file: str, wp_file: str) -> bool:
+    """Strict file equality between CIL property and WP report goal."""
+    if not prop_file and not wp_file:
+        return True
+    if not prop_file or not wp_file:
+        return False
+    if prop_file == wp_file:
+        return True
+    both_abs = prop_file.startswith("/") and wp_file.startswith("/")
+    if both_abs:
+        return False
+    return pathlib.PurePosixPath(prop_file).name == pathlib.PurePosixPath(wp_file).name
+
+
+def _goal_matches_vc_record(goal_name: str, vc_record: dict[str, Any]) -> bool:
+    """Return True if a ``-wp-report-json`` goal name matches a certified VC record."""
+    if not bool(vc_record.get("ok")):
+        return False
+    vc_name = str(vc_record.get("vc_name", "")).strip()
+    if not vc_name:
+        return False
+    if goal_name == vc_name:
+        return True
+    smt2_rel = str(vc_record.get("smt2_relpath", "")).strip()
+    if smt2_rel:
+        rel_parent = pathlib.PurePosixPath(smt2_rel).parent.as_posix()
+        if rel_parent not in ("", "."):
+            model_prefix = rel_parent.replace("/", "_")
+            if goal_name == f"{model_prefix}_{vc_name}":
+                return True
+    suffix = f"_{vc_name}"
+    if goal_name.endswith(suffix):
+        prefix = goal_name[: -len(suffix)]
+        if _WP_MODEL_PREFIX_ONLY_RE.match(prefix):
+            return True
+    return False
+
+
+def _classify_wp_report_property(
+    prop_id: str,
+    function: str,
+    behavior: str = "",
+    goals: list[str] | tuple[str, ...] = (),
+) -> tuple[str, str, str]:
+    """Map a ``-wp-report-json`` property entry to ``(cil_kind, subkind, lemma_name)``."""
+    if not prop_id:
+        return ("", "", "")
+    if function == "<global>":
+        if prop_id.startswith("lemma_"):
+            return ("other", "lemma", prop_id[len("lemma_") :])
+        if "_lemma_" in prop_id:
+            return ("other", "lemma", prop_id.split("_lemma_", 1)[1])
+        return ("", "", "")
+
+    if any(f"_{function}_call_" in g for g in goals) and (
+        prop_id.endswith("_requires") or "_requires_" in prop_id
+    ):
+        return ("other", "call_requires", "")
+
+    fn_prefix = f"{function}_"
+    if not prop_id.startswith(fn_prefix):
+        return ("", "", "")
+    rest = prop_id[len(fn_prefix) :]
+    if behavior and rest.startswith(f"{behavior}_"):
+        rest = rest[len(behavior) + 1 :]
+
+    if rest == "requires" or rest.startswith("requires_"):
+        return ("acsl_requires", "requires", "")
+    if rest == "ensures" or rest.startswith("ensures_"):
+        return ("acsl_ensures", "ensures", "")
+    if rest == "exits" or rest.startswith("exits_"):
+        return ("acsl_ensures", "exits", "")
+    if rest in ("breaks", "continues", "returns") or rest.startswith(("breaks_", "continues_", "returns_")):
+        return ("acsl_ensures", rest.split("_", 1)[0], "")
+    if rest == "loop_invariant" or rest.startswith("loop_invariant_"):
+        return ("acsl_assert", "loop_invariant", "")
+    if rest == "assert" or rest.startswith("assert_"):
+        return ("acsl_assert", "assert", "")
+    if rest == "check" or rest.startswith("check_"):
+        return ("acsl_assert", "check", "")
+    if (
+        rest == "loop_assigns"
+        or rest.startswith("loop_assigns_")
+        or rest == "assigns"
+        or rest.startswith("assigns_")
+    ):
+        return ("acsl_assigns", "assigns", "")
+    if rest == "terminates" or rest.startswith("terminates_"):
+        return ("acsl_terminates", "terminates", "")
+    if (
+        rest == "loop_variant"
+        or rest.startswith("loop_variant_")
+        or rest == "variant"
+        or rest.startswith("variant_")
+        or rest == "decreases"
+        or rest.startswith("decreases_")
+    ):
+        return ("acsl_variant", "variant", "")
+    if rest == "complete" or rest.startswith("complete_"):
+        return ("acsl_behavior", "complete", "")
+    if rest == "disjoint" or rest.startswith("disjoint_"):
+        return ("acsl_behavior", "disjoint", "")
+    if rest == "from" or rest.startswith("from_"):
+        return ("acsl_from", "from", "")
+    if (
+        rest == "allocates"
+        or rest.startswith("allocates_")
+        or rest == "frees"
+        or rest.startswith("frees_")
+    ):
+        return ("acsl_allocates", "allocates", "")
+    return ("", "", "")
+
+
+def _is_wp_goal_qed_trivial(entry: dict[str, Any]) -> bool:
+    """Return True iff a ``-wp-report-json`` goal passed using only trivial/Qed provers."""
+    passed = (entry.get("passed") is True) or (str(entry.get("verdict", "")).strip().lower() == "valid")
+    if not passed:
+        return False
+    provers_raw = entry.get("provers")
+    prover_names: list[str] = []
+    if isinstance(provers_raw, list):
+        for p in provers_raw:
+            if isinstance(p, dict):
+                prover_names.append(str(p.get("prover", "")).strip().lower())
+            elif isinstance(p, str):
+                prover_names.append(p.strip().lower())
+    elif isinstance(entry.get("prover"), str):
+        prover_names.append(str(entry["prover"]).strip().lower())
+    return not any(p not in _TRIVIAL_WP_PROVERS for p in prover_names)
+
+
+def parse_wp_report_discharged_properties(
+    wp_report_data: Any,
+    vc_records: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Return properties from ``-wp-report-json`` whose EVERY WP goal is discharged.
+
+    A goal is discharged iff it matches an ``ok == True`` certified VC in ``vc_records``
+    (Tier-1 Rocq or Tier-2 Ethos) OR passed strictly via Qed/trivial provers in WP.
+    """
+    if isinstance(wp_report_data, list):
+        goals_list = wp_report_data
+    elif isinstance(wp_report_data, dict) and isinstance(wp_report_data.get("goals"), list):
+        goals_list = wp_report_data["goals"]
+    else:
+        raise ValueError("wp_report_json must be a JSON list of goal objects or a dict with a 'goals' list")
+
+    grouped: dict[tuple[str, str, str, int | None, str], list[tuple[str, bool, str]]] = {}
+    for idx, entry in enumerate(goals_list):
+        if not isinstance(entry, dict):
+            raise ValueError(f"wp_report_json entry at index {idx} is not a JSON object")
+        if entry.get("smoke") is True:
+            continue
+        goal_name = str(entry.get("goal", "")).strip()
+        prop_id = str(entry.get("property", "")).strip()
+        if not goal_name or not prop_id:
+            continue
+        fn_raw = entry.get("function")
+        function = str(fn_raw).strip() if isinstance(fn_raw, str) and fn_raw.strip() else "<global>"
+        norm_file = _normalize_prop_file(entry.get("file"))
+        raw_line = entry.get("line")
+        line: int | None = raw_line if isinstance(raw_line, int) and not isinstance(raw_line, bool) else None
+        behavior = str(entry.get("behavior", "")).strip() if isinstance(entry.get("behavior"), str) else ""
+
+        matched_vc = next((vc for vc in vc_records if _goal_matches_vc_record(goal_name, vc)), None)
+        if matched_vc is not None:
+            via = (
+                "tier1_rocq_manual"
+                if matched_vc.get("proof_origin") == "external_rocq_verified"
+                else str(matched_vc.get("tier") or "certified_vc")
+            )
+            discharged = True
+        elif _is_wp_goal_qed_trivial(entry):
+            via = "qed"
+            discharged = True
+        else:
+            via = "unproved"
+            discharged = False
+
+        key = (prop_id, function, norm_file, line, behavior)
+        grouped.setdefault(key, []).append((goal_name, discharged, via))
+
+    discharged_props: list[dict[str, Any]] = []
+    for (prop_id, function, norm_file, line, behavior), goal_items in grouped.items():
+        if not goal_items or not all(ok for _, ok, _ in goal_items):
+            continue
+        goal_names = [g for g, _, _ in goal_items]
+        cil_kind, subkind, lemma_name = _classify_wp_report_property(prop_id, function, behavior, goal_names)
+        if not cil_kind or cil_kind in ("alarm", "acsl_requires"):
+            continue
+        discharged_props.append(
+            {
+                "property": prop_id,
+                "function": function,
+                "file": norm_file,
+                "line": line,
+                "behavior": behavior,
+                "kind": cil_kind,
+                "subkind": subkind,
+                "lemma_name": lemma_name,
+                "goals": goal_names,
+                "discharged_by": sorted({via for _, _, via in goal_items}),
+            }
+        )
+    return discharged_props
+
+
+def _property_matches_wp_discharged(
+    prop: dict[str, Any],
+    wp_discharged_properties: list[dict[str, Any]],
+) -> bool:
+    """Return True iff ``prop`` strictly matches a WP-discharged property entry."""
+    kind = str(prop.get("kind", "other")).strip()
+    if kind in ("alarm", "acsl_requires") or not wp_discharged_properties:
+        return False
+
+    prop_fn = str(prop.get("function", "")).strip()
+    prop_line = prop.get("line")
+    if not prop_fn or not isinstance(prop_line, int) or isinstance(prop_line, bool) or prop_line <= 0:
+        return False
+    prop_file = _normalize_prop_file(prop.get("file"))
+    desc = str(prop.get("description", "")).strip()
+    desc_lower = desc.lower()
+
+    for wp_entry in wp_discharged_properties:
+        if not isinstance(wp_entry, dict):
+            continue
+        wp_fn = str(wp_entry.get("function") or "<global>").strip()
+        if wp_fn != prop_fn:
+            continue
+        wp_line = wp_entry.get("line")
+        if not isinstance(wp_line, int) or isinstance(wp_line, bool) or wp_line != prop_line:
+            continue
+        wp_file = _normalize_prop_file(wp_entry.get("file"))
+        if not _files_match(prop_file, wp_file):
+            continue
+
+        wp_kind = str(wp_entry.get("kind", "")).strip()
+        wp_subkind = str(wp_entry.get("subkind", "")).strip()
+        wp_lemma_name = str(wp_entry.get("lemma_name", "")).strip()
+        if not wp_kind:
+            wp_kind, wp_subkind, wp_lemma_name = _classify_wp_report_property(
+                str(wp_entry.get("property", "")).strip(),
+                wp_fn,
+                str(wp_entry.get("behavior", "")).strip(),
+                list(wp_entry.get("goals") or ()),
+            )
+        if wp_kind != kind or wp_kind in ("alarm", "acsl_requires"):
+            continue
+
+        if wp_subkind == "lemma":
+            if not desc_lower.startswith("lemma"):
+                continue
+            tokens = desc.split()
+            if wp_lemma_name:
+                if len(tokens) < 2 or tokens[1].rstrip(":") != wp_lemma_name:
+                    continue
+            return True
+        if wp_subkind == "call_requires":
+            if desc_lower.startswith("status of 'requires"):
+                return True
+            continue
+        if wp_subkind == "loop_invariant":
+            if desc and not desc_lower.startswith("loop invariant"):
+                continue
+            return True
+        if wp_subkind in ("ensures", "exits", "assert", "check", "complete", "disjoint"):
+            if desc and not desc_lower.startswith(wp_subkind):
+                continue
+            return True
+        return True
+
+    return False
 
 
 def _disallowed_wp_unsound_diagnostics(diags: Any) -> list[str]:
@@ -295,6 +601,45 @@ def _find_forbidden_wp_extra_flags(framac_extra: list[str] | tuple[str, ...]) ->
     return bad
 
 
+def evaluate_wp_proofcheck_acceptance(
+    wp_proofcheck: dict[str, Any],
+    *,
+    total_goals: int,
+    trivial_qed: int,
+    non_trivial_expected: int,
+    emitted_vcs_count: int,
+    disallowed_diags: list[str] | tuple[str, ...] = (),
+) -> tuple[bool, list[str]]:
+    """Fail-closed acceptance predicate for the WP VC proofcheck gate."""
+    t1_count = int(wp_proofcheck.get("vcs_tier1_rocq", wp_proofcheck.get("tier1_rocq_certified", 0)))
+    t2_count = int(wp_proofcheck.get("vcs_tier2_smt", wp_proofcheck.get("tier2_ethos_certified", 0)))
+    uncert = int(wp_proofcheck.get("uncertified_vcs", 0))
+    ethos_rej = int(wp_proofcheck.get("ethos_rejected", 0))
+    trust_steps = int(wp_proofcheck.get("trust_step_count", 0))
+    admitted = int(wp_proofcheck.get("admitted_count", 0))
+    unexp_ax = int(wp_proofcheck.get("unexpected_axioms_count", 0))
+
+    errors: list[str] = []
+    if trivial_qed + t1_count + t2_count < total_goals:
+        errors.append(f"wp_goals_not_covered:{trivial_qed + t1_count + t2_count}<{total_goals}")
+    if emitted_vcs_count < non_trivial_expected:
+        errors.append(f"wp_missing_emitted_vcs:{emitted_vcs_count}<{non_trivial_expected}")
+    if uncert != 0:
+        errors.append(f"uncertified_vcs:{uncert}")
+    if ethos_rej != 0:
+        errors.append(f"ethos_rejected:{ethos_rej}")
+    if trust_steps != 0:
+        errors.append(f"trust_step_count:{trust_steps}")
+    if admitted != 0:
+        errors.append(f"admitted_count:{admitted}")
+    if unexp_ax != 0:
+        errors.append(f"unexpected_axioms_count:{unexp_ax}")
+    if len(disallowed_diags) > 0:
+        errors.append(f"wp_unsound_diagnostics:{len(disallowed_diags)}:{str(disallowed_diags[0])[:120]}")
+
+    return len(errors) == 0, errors
+
+
 def evaluate_ub_and_spec_gate(
     properties: list[dict[str, Any]],
     *,
@@ -305,42 +650,6 @@ def evaluate_ub_and_spec_gate(
     unreached_dead_properties = 0
     failing: list[dict[str, Any]] = []
     partial_wp: list[dict[str, Any]] = []
-
-    for prop in properties:
-        kind = str(prop.get("kind", "other"))
-        status = str(prop.get("status", "unknown"))
-        if kind == "reachable":
-            continue
-        if not bool(prop.get("user_loc", False)) and status not in ("invalid", "invalid_under_hyp", "inconsistent"):
-            continue
-
-        checked_total += 1
-        is_dead_unreached = status == "never_tried" and bool(prop.get("eva_unreached_fn", False))
-        if is_dead_unreached:
-            unreached_dead_properties += 1
-        is_ok = (status in VALID_PROP_STATUSES) or is_dead_unreached
-        is_wp_cycle = wp_enabled and status == "valid_under_hyp" and kind != "alarm"
-        if kind == "alarm":
-            alarms_total += 1
-            if is_ok:
-                alarms_valid += 1
-            else:
-                failing.append(prop)
-        elif kind.startswith("acsl_"):
-            acsl_total += 1
-            if is_ok:
-                acsl_valid += 1
-            elif is_wp_cycle:
-                partial_wp.append(prop)
-            else:
-                failing.append(prop)
-        elif not is_ok and not is_wp_cycle:
-            failing.append(prop)
-
-    if not failing and partial_wp:
-        acsl_valid += len(partial_wp)
-    elif partial_wp:
-        failing.extend(partial_wp)
 
     wp_proofcheck_ok = True
     if wp_enabled:
@@ -355,6 +664,70 @@ def evaluate_ub_and_spec_gate(
             and int(wp_proofcheck_result.get("unexpected_axioms_count", 0)) == 0
             and len(_disallowed_wp_unsound_diagnostics(wp_proofcheck_result.get("unsound_diagnostics"))) == 0
         )
+
+    wp_discharged_properties: list[dict[str, Any]] = []
+    wp_manual_rocq_discharged = False
+    if wp_enabled and wp_proofcheck_ok and wp_proofcheck_result is not None:
+        t1_cnt = int(
+            wp_proofcheck_result.get("vcs_tier1_rocq", wp_proofcheck_result.get("tier1_rocq_certified", 0))
+        )
+        t2_cnt = int(
+            wp_proofcheck_result.get("vcs_tier2_smt", wp_proofcheck_result.get("tier2_ethos_certified", 0))
+        )
+        wp_tot = int(wp_proofcheck_result.get("wp_goals_total", 0))
+        wp_triv = int(wp_proofcheck_result.get("wp_trivial_qed_goals", 0))
+        raw_discharged = wp_proofcheck_result.get("wp_discharged_properties")
+        if isinstance(raw_discharged, list):
+            wp_discharged_properties = [entry for entry in raw_discharged if isinstance(entry, dict)]
+        wp_manual_rocq_discharged = (
+            wp_proofcheck_result.get("rocq_proofs_dir") is not None
+            and int(wp_proofcheck_result.get("vcs_tier1_rocq_manual", 0)) > 0
+            and wp_tot > 0
+            and (wp_triv + t1_cnt + t2_cnt >= wp_tot)
+            and len(wp_discharged_properties) > 0
+        )
+
+    for prop in properties:
+        kind = str(prop.get("kind", "other"))
+        status = str(prop.get("status", "unknown"))
+        if kind == "reachable":
+            continue
+        if not bool(prop.get("user_loc", False)) and status not in ("invalid", "invalid_under_hyp", "inconsistent"):
+            continue
+
+        checked_total += 1
+        is_dead_unreached = status == "never_tried" and bool(prop.get("eva_unreached_fn", False))
+        if is_dead_unreached:
+            unreached_dead_properties += 1
+        is_ok = (status in VALID_PROP_STATUSES) or is_dead_unreached
+        is_wp_cycle = wp_enabled and status == "valid_under_hyp" and kind not in ("alarm", "acsl_requires")
+        is_wp_manual_ok = (
+            wp_manual_rocq_discharged
+            and kind not in ("alarm", "acsl_requires")
+            and status in ("unknown", "valid_under_hyp")
+            and _property_matches_wp_discharged(prop, wp_discharged_properties)
+        )
+        if kind == "alarm":
+            alarms_total += 1
+            if is_ok:
+                alarms_valid += 1
+            else:
+                failing.append(prop)
+        elif kind.startswith("acsl_"):
+            acsl_total += 1
+            if is_ok or is_wp_manual_ok:
+                acsl_valid += 1
+            elif is_wp_cycle:
+                partial_wp.append(prop)
+            else:
+                failing.append(prop)
+        elif not is_ok and not is_wp_cycle and not is_wp_manual_ok:
+            failing.append(prop)
+
+    if not failing and partial_wp:
+        acsl_valid += len(partial_wp)
+    elif partial_wp:
+        failing.extend(partial_wp)
 
     passed = (len(failing) == 0) and wp_proofcheck_ok
     return passed, {
@@ -838,7 +1211,10 @@ def _empty_wp_proofcheck_report() -> dict[str, Any]:
         "non_trivial_expected": 0,
         "vcs_emitted": 0,
         "tier1_rocq_certified": 0,
+        "vcs_tier1_rocq": 0,
+        "vcs_tier1_rocq_manual": 0,
         "tier2_ethos_certified": 0,
+        "vcs_tier2_smt": 0,
         "uncertified_vcs": 0,
         "ethos_checked": 0,
         "ethos_passed": 0,
@@ -846,6 +1222,14 @@ def _empty_wp_proofcheck_report() -> dict[str, Any]:
         "trust_step_count": 0,
         "admitted_count": 0,
         "unexpected_axioms_count": 0,
+        "strategy_policy": "rules",
+        "selector_overhead_ms_total": 0.0,
+        "tier1_skipped_unsupported": 0,
+        "winning_strategy_counts": {},
+        "rocq_proofs_dir": None,
+        "manual_rocq_proofs": [],
+        "wp_report_json": None,
+        "wp_discharged_properties": [],
         "unsound_diagnostics": [],
         "errors": [],
         "vcs": [],
@@ -859,6 +1243,8 @@ def _import_wp_proofcheck_api(wp_root: pathlib.Path) -> dict[str, Any]:
 
     drift_mod = importlib.import_module("mlw_sync.drift_auditor")
     wp_certify_mod = importlib.import_module("smt_cert.wp_certify")
+    strategy_mod = importlib.import_module("smt_cert.strategy_selector")
+    vc_rocq_mod = importlib.import_module("smt_cert.vc_to_rocq")
     verker_mod = importlib.import_module("verker_stress.runner")
 
     run_preflight_fn = getattr(drift_mod, "run_preflight_mlw_gate", None) or wp_certify_mod.run_preflight_mlw_gate
@@ -870,6 +1256,12 @@ def _import_wp_proofcheck_api(wp_root: pathlib.Path) -> dict[str, Any]:
         "certify_tier2_smt": wp_certify_mod._certify_single_vc_tier2_smt,
         "parse_wp_summary": wp_certify_mod._parse_wp_summary,
         "scan_wp_unsound_diagnostics": verker_mod.scan_wp_unsound_diagnostics,
+        "select_strategy": strategy_mod.select_strategy,
+        "load_external_rocq_proof_index": wp_certify_mod.load_external_rocq_proof_index,
+        "try_external_rocq_proofs": wp_certify_mod._try_external_rocq_proofs,
+        "invoke_tier1_rocq": wp_certify_mod._invoke_tier1_rocq,
+        "canonical_vc_name": wp_certify_mod._canonical_vc_name,
+        "verify_external_rocq_proof": vc_rocq_mod.verify_external_rocq_proof,
     }
 
 
@@ -949,6 +1341,43 @@ def _extract_ethos_outcome(t2: dict[str, Any]) -> tuple[bool, bool, bool, int]:
     return True, passed, not passed, trust_steps
 
 
+def _invoke_t1_compat(
+    certify_t1: Any,
+    smt_text: str,
+    vc_name: str,
+    vc_work_dir: pathlib.Path,
+    int_mem_vo: pathlib.Path,
+    float_math_vo: pathlib.Path,
+    timeout_sec: int,
+    *,
+    strategy: str = "default",
+) -> dict[str, Any]:
+    params = inspect.signature(certify_t1).parameters
+    accepts_strategy = "strategy" in params or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+    if accepts_strategy:
+        return dict(
+            certify_t1(
+                smt_text,
+                vc_name,
+                vc_work_dir,
+                int_mem_vo,
+                float_math_vo,
+                timeout_sec,
+                strategy=strategy,
+            )
+        )
+    return dict(
+        certify_t1(
+            smt_text,
+            vc_name,
+            vc_work_dir,
+            int_mem_vo,
+            float_math_vo,
+            timeout_sec,
+        )
+    )
+
+
 def _run_wp_vc_proofcheck(
     *,
     smt_files: list[pathlib.Path],
@@ -958,12 +1387,24 @@ def _run_wp_vc_proofcheck(
     float_math_vo: pathlib.Path,
     wp_timeout: int,
     api: dict[str, Any],
+    rocq_proofs_dir: pathlib.Path | None = None,
+    strategy_policy: str = "rules",
 ) -> dict[str, Any]:
     certify_t1 = api["certify_tier1_rocq"]
     certify_t2 = api["certify_tier2_smt"]
+    select_strategy_fn = api.get("select_strategy")
+    load_index_fn = api.get("load_external_rocq_proof_index")
+    try_external_fn = api.get("try_external_rocq_proofs")
+    verify_external_fn = api.get("verify_external_rocq_proof")
+    canonical_vc_name_fn = api.get("canonical_vc_name") or _canonical_vc_name_fallback
     t2_has_require_ethos = "require_ethos" in inspect.signature(certify_t2).parameters
 
+    proof_index: dict[str, list[dict[str, Any]]] = {}
+    if rocq_proofs_dir is not None and load_index_fn is not None:
+        proof_index = load_index_fn(rocq_proofs_dir)
+
     tier1_ok_count = 0
+    tier1_manual_count = 0
     tier2_ok_count = 0
     uncertified_count = 0
     ethos_checked = 0
@@ -972,22 +1413,98 @@ def _run_wp_vc_proofcheck(
     trust_step_count = 0
     admitted_count = 0
     unexpected_axioms_count = 0
+    selector_overhead_ms_total = 0.0
+    tier1_skipped_unsupported = 0
+    winning_strategy_counts: Counter[str] = Counter()
+    manual_rocq_proofs: list[dict[str, Any]] = []
     vc_records: list[dict[str, Any]] = []
+
+    coqc_budget = max(15, wp_timeout)
+    smt_budget = max(10, wp_timeout)
 
     for smt_path in smt_files:
         rel_vc = smt_path.relative_to(wp_out_dir)
-        vc_name = re.sub(r"[^A-Za-z0-9_]", "_", str(rel_vc.with_suffix("")))
+        vc_name = str(canonical_vc_name_fn(smt_path))
         smt_text = smt_path.read_text(encoding="utf-8")
         smt_sha = sha256_bytes(smt_text.encode("utf-8"))
 
-        t1 = certify_t1(
-            smt_text,
-            vc_name,
-            vc_work_dir,
-            int_mem_vo,
-            float_math_vo,
-            max(15, wp_timeout),
-        )
+        manual_t1: dict[str, Any] | None = None
+        manual_audit: dict[str, Any] | None = None
+        manual_warnings: list[str] = []
+        if proof_index and try_external_fn is not None:
+            manual_t1, manual_audit, manual_warnings = try_external_fn(
+                smt_text,
+                vc_name,
+                smt_sha,
+                proof_index,
+                int_mem_vo,
+                float_math_vo,
+                coqc_timeout_sec=coqc_budget,
+                verify_fn=verify_external_fn,
+            )
+            for w in manual_warnings:
+                print(f"fc-certc: warning: {w}", file=sys.stderr)
+
+        winning_strategy = ""
+        proof_origin = ""
+        if manual_t1 is not None and manual_audit is not None:
+            t1 = manual_t1
+            tier1_manual_count += 1
+            manual_rocq_proofs.append(manual_audit)
+            proof_origin = "external_rocq_verified"
+            winning_strategy = "external_rocq_manual"
+        elif select_strategy_fn is not None:
+            decision = select_strategy_fn(
+                smt_text,
+                policy=strategy_policy,
+                coqc_timeout_sec=coqc_budget,
+                smt_timeout_sec=smt_budget,
+                allow_z3_fallback=False,
+            )
+            selector_overhead_ms_total += float(decision.selector_overhead_ms)
+            tier1_steps = [s for s in decision.steps if s.tier == 1]
+            if decision.tier1_skipped_reason or not tier1_steps:
+                if decision.tier1_skipped_reason:
+                    tier1_skipped_unsupported += 1
+                t1 = {
+                    "ok": False,
+                    "stage": "selector_skipped",
+                    "error": f"tier1_skipped:{decision.tier1_skipped_reason or 'no_tier1_steps'}",
+                }
+            else:
+                t1 = {"ok": False, "stage": "coqc", "error": "no_tier1_steps_executed"}
+                for step in tier1_steps:
+                    t1 = _invoke_t1_compat(
+                        certify_t1,
+                        smt_text,
+                        vc_name,
+                        vc_work_dir,
+                        int_mem_vo,
+                        float_math_vo,
+                        step.timeout_sec,
+                        strategy=step.strategy,
+                    )
+                    if bool(t1.get("ok")):
+                        proof_origin = str(t1.get("proof_origin") or "auto_rocq")
+                        winning_strategy = step.strategy
+                        break
+                    if t1.get("stage") == "translation":
+                        break
+        else:
+            t1 = _invoke_t1_compat(
+                certify_t1,
+                smt_text,
+                vc_name,
+                vc_work_dir,
+                int_mem_vo,
+                float_math_vo,
+                coqc_budget,
+                strategy="default",
+            )
+            if bool(t1.get("ok")):
+                proof_origin = str(t1.get("proof_origin") or "auto_rocq")
+                winning_strategy = str(t1.get("winning_strategy") or "default")
+
         admitted_count += int(t1.get("admitted_count", 0) or 0)
         hyg = t1.get("hygiene_violations") or []
         if any("admitted" in str(v).lower() for v in hyg):
@@ -1004,6 +1521,8 @@ def _run_wp_vc_proofcheck(
             tier = "tier1_rocq"
             vc_ok = True
             tier1_ok_count += 1
+            if winning_strategy:
+                winning_strategy_counts[winning_strategy] += 1
         else:
             ae_path = _find_alt_ergo_sibling(smt_path)
             if not t2_has_require_ethos:
@@ -1018,7 +1537,7 @@ def _run_wp_vc_proofcheck(
                     vc_name,
                     vc_work_dir,
                     ae_path,
-                    max(10, wp_timeout),
+                    smt_budget,
                     require_ethos=True,
                     allow_incomplete=False,
                     allow_z3_fallback=False,
@@ -1042,26 +1561,35 @@ def _run_wp_vc_proofcheck(
                 tier = "tier2_ethos"
                 vc_ok = True
                 tier2_ok_count += 1
+                winning_strategy = "cvc5_cpc_ethos"
+                winning_strategy_counts[winning_strategy] += 1
             else:
                 uncertified_count += 1
 
         vc_records.append(
             {
                 "vc_name": vc_name,
+                "smt2_relpath": rel_vc.as_posix(),
                 "smt2_sha256": smt_sha,
                 "tier": tier,
                 "ok": vc_ok,
+                "proof_origin": proof_origin,
+                "winning_strategy": winning_strategy,
                 "tier1_stage": t1.get("stage"),
                 "tier1_error": str(t1.get("error", "")),
                 "ethos_checked": vc_ethos_checked,
                 "ethos_ok": vc_ethos_ok,
                 "trust_steps": vc_trust_steps,
+                "manual_proof_warnings": manual_warnings,
             }
         )
 
     return {
         "tier1_rocq_certified": tier1_ok_count,
+        "vcs_tier1_rocq": tier1_ok_count,
+        "vcs_tier1_rocq_manual": tier1_manual_count,
         "tier2_ethos_certified": tier2_ok_count,
+        "vcs_tier2_smt": tier2_ok_count,
         "uncertified_vcs": uncertified_count,
         "ethos_checked": ethos_checked,
         "ethos_passed": ethos_passed,
@@ -1069,6 +1597,11 @@ def _run_wp_vc_proofcheck(
         "trust_step_count": trust_step_count,
         "admitted_count": admitted_count,
         "unexpected_axioms_count": unexpected_axioms_count,
+        "strategy_policy": strategy_policy,
+        "selector_overhead_ms_total": round(selector_overhead_ms_total, 4),
+        "tier1_skipped_unsupported": tier1_skipped_unsupported,
+        "winning_strategy_counts": dict(sorted(winning_strategy_counts.items())),
+        "manual_rocq_proofs": manual_rocq_proofs,
         "vcs": vc_records,
     }
 
@@ -1253,6 +1786,7 @@ def run_framac_ub_gate(
         assert wp_work_dir is not None and wp_out_dir is not None
         # Pass 2 runs standalone WP without Eva pre-discharge or -rte \initialized bloat,
         # forcing all non-trivial WP obligations to emit .smt2 VCs for Rocq/Ethos certification.
+        wp_report_json_path = wp_work_dir / "wp_report.json"
         wp_vc_cmd = [
             framac_bin,
             "-machdep",
@@ -1275,6 +1809,8 @@ def run_framac_ub_gate(
             "none",
             "-wp-out",
             str(wp_out_dir),
+            "-wp-report-json",
+            str(wp_report_json_path),
             *(str(p) for p in input_paths),
         ]
         wp_vc_res = run_cmd(wp_vc_cmd, cwd=cwd, timeout=args.timeout)
@@ -1298,11 +1834,17 @@ def run_framac_ub_gate(
         non_trivial_expected = max(0, total_goals - trivial_qed)
         smt_files = sorted(wp_out_dir.rglob("*CVC5*.smt2"))
 
+        raw_rocq_proofs_dir = getattr(args, "rocq_proofs_dir", None)
+        rocq_proofs_dir = pathlib.Path(raw_rocq_proofs_dir).resolve() if raw_rocq_proofs_dir is not None else None
+        strategy_policy = str(getattr(args, "strategy_policy", "rules") or "rules")
+
         wp_proofcheck["wp_goals_total"] = total_goals
         wp_proofcheck["wp_trivial_qed_goals"] = trivial_qed
         wp_proofcheck["non_trivial_expected"] = non_trivial_expected
         wp_proofcheck["vcs_emitted"] = len(smt_files)
         wp_proofcheck["unsound_diagnostics"] = list(unsound_diags)
+        wp_proofcheck["rocq_proofs_dir"] = str(rocq_proofs_dir) if rocq_proofs_dir is not None else None
+        wp_proofcheck["strategy_policy"] = strategy_policy
 
         if disallowed_diags:
             wp_proofcheck["errors"].append(
@@ -1316,18 +1858,29 @@ def run_framac_ub_gate(
                 properties=properties,
             )
 
-        if (total_goals > 0 and proved_goals < total_goals) or (len(smt_files) < non_trivial_expected):
-            if total_goals > 0 and proved_goals < total_goals:
-                wp_proofcheck["errors"].append(f"wp_goals_unproved:{proved_goals}/{total_goals}")
+        if rocq_proofs_dir is None:
+            if (total_goals > 0 and proved_goals < total_goals) or (len(smt_files) < non_trivial_expected):
+                if total_goals > 0 and proved_goals < total_goals:
+                    wp_proofcheck["errors"].append(f"wp_goals_unproved:{proved_goals}/{total_goals}")
+                if len(smt_files) < non_trivial_expected:
+                    wp_proofcheck["errors"].append(f"wp_missing_emitted_vcs:{len(smt_files)}<{non_trivial_expected}")
+                return _reject_wp_proofcheck(
+                    cert=cert,
+                    wp_proofcheck=wp_proofcheck,
+                    message="; ".join(wp_proofcheck["errors"]),
+                    args=args,
+                    properties=properties,
+                )
+        else:
             if len(smt_files) < non_trivial_expected:
                 wp_proofcheck["errors"].append(f"wp_missing_emitted_vcs:{len(smt_files)}<{non_trivial_expected}")
-            return _reject_wp_proofcheck(
-                cert=cert,
-                wp_proofcheck=wp_proofcheck,
-                message="; ".join(wp_proofcheck["errors"]),
-                args=args,
-                properties=properties,
-            )
+                return _reject_wp_proofcheck(
+                    cert=cert,
+                    wp_proofcheck=wp_proofcheck,
+                    message="; ".join(wp_proofcheck["errors"]),
+                    args=args,
+                    properties=properties,
+                )
 
         try:
             int_mem_vo, float_math_vo = _resolve_wave1_vo_dirs(
@@ -1343,6 +1896,8 @@ def run_framac_ub_gate(
                 float_math_vo=float_math_vo,
                 wp_timeout=wp_timeout,
                 api=wp_api,
+                rocq_proofs_dir=rocq_proofs_dir,
+                strategy_policy=strategy_policy,
             )
         except Exception as exc:
             wp_proofcheck["errors"].append(f"wp_vc_proofcheck_error:{exc}")
@@ -1355,25 +1910,36 @@ def run_framac_ub_gate(
             )
 
         wp_proofcheck.update(vc_agg)
-        wp_proofcheck["ok"] = (
-            int(wp_proofcheck["uncertified_vcs"]) == 0
-            and int(wp_proofcheck["ethos_rejected"]) == 0
-            and int(wp_proofcheck["trust_step_count"]) == 0
-            and int(wp_proofcheck["admitted_count"]) == 0
-            and int(wp_proofcheck["unexpected_axioms_count"]) == 0
-            and len(disallowed_diags) == 0
+        wp_discharged_props: list[dict[str, Any]] = []
+        if wp_report_json_path.is_file():
+            wp_proofcheck["wp_report_json"] = str(wp_report_json_path)
+            try:
+                raw_wp_report = json.loads(wp_report_json_path.read_text(encoding="utf-8"))
+                wp_discharged_props = parse_wp_report_discharged_properties(
+                    raw_wp_report,
+                    list(vc_agg.get("vcs") or []),
+                )
+            except (OSError, json.JSONDecodeError, ValueError) as exc:
+                wp_proofcheck["errors"].append(f"wp_report_json_invalid:{exc}")
+                return _reject_wp_proofcheck(
+                    cert=cert,
+                    wp_proofcheck=wp_proofcheck,
+                    message=f"wp_report_json_invalid:{exc}",
+                    args=args,
+                    properties=properties,
+                )
+        wp_proofcheck["wp_discharged_properties"] = wp_discharged_props
+        gate_ok, gate_errs = evaluate_wp_proofcheck_acceptance(
+            wp_proofcheck,
+            total_goals=total_goals,
+            trivial_qed=trivial_qed,
+            non_trivial_expected=non_trivial_expected,
+            emitted_vcs_count=len(smt_files),
+            disallowed_diags=disallowed_diags,
         )
-        if not wp_proofcheck["ok"]:
-            if int(wp_proofcheck["uncertified_vcs"]) > 0:
-                wp_proofcheck["errors"].append(f"uncertified_vcs:{wp_proofcheck['uncertified_vcs']}")
-            if int(wp_proofcheck["ethos_rejected"]) > 0:
-                wp_proofcheck["errors"].append(f"ethos_rejected:{wp_proofcheck['ethos_rejected']}")
-            if int(wp_proofcheck["trust_step_count"]) > 0:
-                wp_proofcheck["errors"].append(f"trust_step_count:{wp_proofcheck['trust_step_count']}")
-            if int(wp_proofcheck["admitted_count"]) > 0:
-                wp_proofcheck["errors"].append(f"admitted_count:{wp_proofcheck['admitted_count']}")
-            if int(wp_proofcheck["unexpected_axioms_count"]) > 0:
-                wp_proofcheck["errors"].append(f"unexpected_axioms_count:{wp_proofcheck['unexpected_axioms_count']}")
+        wp_proofcheck["ok"] = gate_ok
+        if not gate_ok:
+            wp_proofcheck["errors"].extend(gate_errs)
 
     ub_ok, ub_summary = evaluate_ub_and_spec_gate(
         properties,
@@ -1585,6 +2151,18 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=int,
         default=15,
         help="Per-VC WP/SMT prover timeout in seconds (default: 15)",
+    )
+    parser.add_argument(
+        "--rocq-proofs-dir",
+        type=pathlib.Path,
+        default=None,
+        help="Optional directory of external manual Rocq proof JSONs for zero-trust replay under --wp",
+    )
+    parser.add_argument(
+        "--strategy-policy",
+        choices=["off", "rules", "learned"],
+        default="rules",
+        help="WP VC certification strategy selector policy (default: rules)",
     )
     parser.add_argument("--cert-eva", action="store_true", help="Run Rocq CertifiedEvaChecker post-fixpoint verifier")
     parser.add_argument("--qemu-digest", action="store_true", help="Execute cross binary under QEMU user-mode")
