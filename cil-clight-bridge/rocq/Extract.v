@@ -12,6 +12,8 @@ From CilClightBridge Require
   CilClightTierBPolish2
   CilClightTierCExpr ValidatorTierCExprSound
   CilClightTierCCfgInit ValidatorTierCCfgInitSound CilClightTierC2 CilClightTierC3 CilClightTierC4 CilClightTierC5 CilClightTierC6 CilClightTierC7 CilClightTierC
+  CilClightBitfieldVararg ValidatorTierDBfVaSound
+  CilClightTierDNorm CilClightTierDNorm2 CilClightTierDNorm3 CilClightTierDNorm4 CilClightTierD
   CertifiedEvaArithAux CertifiedEvaFloat CertifiedEvaDomain CertifiedEvaFloatCast
   CertifiedEvaBinopSound CertifiedEvaShiftSound CertifiedEvaExprSound
   CertifiedEvaMemSound CertifiedEvaAllocSound CertifiedEvaChecker CertifiedEvaFlowChecker
@@ -21,7 +23,7 @@ From CilClightBridge Require
   CertifiedEvaRelChecker CertifiedEvaRelCheckerSound CertifiedEvaAllocWitness
   CertifiedEvaLower CertifiedEvaLowerExprSound
   CertifiedEvaLowerWitnesses CertifiedEvaLowerStmtSound
-  NegativeWitnesses NegativeWitnessesTierC CilClightBridgeApi.
+  NegativeWitnesses NegativeWitnessesTierC NegativeWitnessesTierD CilClightBridgeApi.
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level Theorem of CilClightBridge_core (343 theorems).
@@ -66,6 +68,15 @@ Print Assumptions CilBridgeTypes.z_list_eqb_eq.
 Print Assumptions CilBridgeTypes.strlit_desc_eqb_eq.
 Print Assumptions CilBridgeTypes.wstrlit_words_of_init_map.
 Print Assumptions CilBridgeTypes.wstrlit_words_of_init_inv.
+Print Assumptions CilBridgeTypes.opt_z_eqb_eq.
+Print Assumptions CilBridgeTypes.battr_eqb_eq.
+Print Assumptions CilBridgeTypes.bmember_eqb_eq.
+Print Assumptions CilBridgeTypes.bf_member_desc_eqb_eq.
+Print Assumptions CilBridgeTypes.bf_member_list_eqb_eq.
+Print Assumptions CilBridgeTypes.bf_comp_desc_eqb_eq.
+Print Assumptions CilBridgeTypes.bfunsig_eqb_eq.
+Print Assumptions CilBridgeTypes.bitsize_bintsize_pos.
+Print Assumptions CilBridgeTypes.is_c99_default_promoted_rejects_narrow_and_float32.
 
 (* MachdepLockstep (25 theorems) *)
 Print Assumptions MachdepLockstep.check_machdep_x86_64_ok.
@@ -137,6 +148,19 @@ Print Assumptions ClightEmbedding.ptr_max_unsigned_compcert.
 Print Assumptions ClightEmbedding.to_init_data_size_agree.
 Print Assumptions ClightEmbedding.to_init_data_list_size_agree.
 Print Assumptions ClightEmbedding.to_globvar_extern_array.
+Print Assumptions ClightEmbedding.cil_to_clight_expr_bf_typeof.
+Print Assumptions ClightEmbedding.to_bitsize_intsize.
+Print Assumptions ClightEmbedding.to_bitsize_carrier.
+Print Assumptions ClightEmbedding.to_cmember_name.
+Print Assumptions ClightEmbedding.to_cmember_bitfield_type.
+Print Assumptions ClightEmbedding.to_cmember_type_no_alignas.
+Print Assumptions ClightEmbedding.to_cmember_layout_zero_bitfield.
+Print Assumptions ClightEmbedding.to_cmember_field_offset_head.
+Print Assumptions ClightEmbedding.to_cmember_union_field_offset_head.
+Print Assumptions ClightEmbedding.to_callconv_none.
+Print Assumptions ClightEmbedding.to_callconv_vararg.
+Print Assumptions ClightEmbedding.to_ctype_funsig_classify_fun.
+Print Assumptions ClightEmbedding.to_ctype_funsig_ptr_classify_fun.
 
 (* ValidatorTierASoundness (21 theorems) *)
 Print Assumptions ValidatorTierASoundness.validate_strlit_global_sound.
@@ -283,6 +307,67 @@ Print Assumptions CilClightTierC.validate_function_tierc_sound.
 Print Assumptions CilClightTierC.validate_program_tierc_sound.
 Print Assumptions CilClightTierC.validate_program_tierc_rejects_extra_clight_fn.
 
+(* CilClightBitfieldVararg (9 theorems) *)
+Print Assumptions CilClightBitfieldVararg.check_bf_member_wf_bitfield_inv.
+Print Assumptions CilClightBitfieldVararg.check_bf_member_pair_eq.
+Print Assumptions CilClightBitfieldVararg.check_bf_comp_pair_eq.
+Print Assumptions CilClightBitfieldVararg.check_composite_env_bf_eq.
+Print Assumptions CilClightBitfieldVararg.check_bf_comp_rejects_packed.
+Print Assumptions CilClightBitfieldVararg.validate_bf_access_inv.
+Print Assumptions CilClightBitfieldVararg.validate_expr_bf_typeof.
+Print Assumptions CilClightBitfieldVararg.validate_vararg_call_args_bf_inv.
+Print Assumptions CilClightBitfieldVararg.validate_vararg_call_bf_inv.
+
+(* ValidatorTierDBfVaSound (12 theorems) *)
+Print Assumptions ValidatorTierDBfVaSound.check_bf_composite_env_compcert_struct_field.
+Print Assumptions ValidatorTierDBfVaSound.check_bf_composite_env_compcert_union_field.
+Print Assumptions ValidatorTierDBfVaSound.validate_expr_bf_eval_sound.
+Print Assumptions ValidatorTierDBfVaSound.validate_bf_read_deref_sound.
+Print Assumptions ValidatorTierDBfVaSound.validate_bf_assign_sound.
+Print Assumptions ValidatorTierDBfVaSound.validate_vararg_call_cc_sound.
+Print Assumptions ValidatorTierDBfVaSound.validate_vararg_call_exec_sound.
+Print Assumptions ValidatorTierDBfVaSound.validate_vararg_call_external_cc_sound.
+Print Assumptions ValidatorTierDBfVaSound.validate_vararg_call_rejects_under_arity.
+Print Assumptions ValidatorTierDBfVaSound.validate_vararg_call_rejects_unpromoted_tail.
+Print Assumptions ValidatorTierDBfVaSound.validate_vararg_call_rejects_fixed_prefix_mismatch.
+Print Assumptions ValidatorTierDBfVaSound.validate_multi_tu_checked_vararg_sound.
+
+(* CilClightTierDNorm (5 theorems) *)
+Print Assumptions CilClightTierDNorm.norm_tierd_multiuse_temp_clight_sound.
+Print Assumptions CilClightTierDNorm.norm_tierd_multiuse_refuses_var_read.
+Print Assumptions CilClightTierDNorm.norm_tierd_multiuse_refuses_deref_read.
+Print Assumptions CilClightTierDNorm.norm_tierd_local_strlit_init_cil_sound.
+Print Assumptions CilClightTierDNorm.ro_strlit_init_mem_holds.
+
+(* CilClightTierDNorm2 (5 theorems) *)
+Print Assumptions CilClightTierDNorm2.norm_tierd_vload_copy_clight_sound.
+Print Assumptions CilClightTierDNorm2.norm_tierd_self_cast_set_clight_sound.
+Print Assumptions CilClightTierDNorm2.norm_tierd_stmt_expr_clight_sound.
+Print Assumptions CilClightTierDNorm2.norm_tierd_trivial_loop_clight_sound.
+Print Assumptions CilClightTierDNorm2.norm_tierd_trivial_loop_cil_sound.
+
+(* CilClightTierDNorm3 (6 theorems) *)
+Print Assumptions CilClightTierDNorm3.norm_tierd_const_temp_if_clight_sound.
+Print Assumptions CilClightTierDNorm3.norm_tierd_notnot_if_clight_sound.
+Print Assumptions CilClightTierDNorm3.norm_tierd_assign_ptr_clight_sound.
+Print Assumptions CilClightTierDNorm3.norm_tierd_chained_assign_clight_sound.
+Print Assumptions CilClightTierDNorm3.norm_tierd_expr_fold_clight_sound.
+Print Assumptions CilClightTierDNorm3.norm_tierd_chained_struct_clight_sound.
+
+(* CilClightTierDNorm4 (2 theorems) *)
+Print Assumptions CilClightTierDNorm4.norm_tierd_sink_if_assign_clight_sound.
+Print Assumptions CilClightTierDNorm4.norm_tierd_chained_ptr_field_clight_sound.
+
+(* CilClightTierD (8 theorems) *)
+Print Assumptions CilClightTierD.norm_clight_stmt_tierd_round_sound.
+Print Assumptions CilClightTierD.norm_clight_stmt_tierd_post_sound.
+Print Assumptions CilClightTierD.norm_cil_stmt_tierd_post_sound.
+Print Assumptions CilClightTierD.norm_cil_function_tierd_uncond_sound.
+Print Assumptions CilClightTierD.norm_clight_function_tierd_uncond_sound.
+Print Assumptions CilClightTierD.validate_function_tierd_uncond_sound.
+Print Assumptions CilClightTierD.validate_program_tierd_sound.
+Print Assumptions CilClightTierD.validate_program_tierd_rejects_extra_clight_fn.
+
 (* MultiTuIdExtern (11 theorems) *)
 Print Assumptions MultiTuIdExtern.name_eqb_eq.
 Print Assumptions MultiTuIdExtern.check_id_bijection_injective.
@@ -295,6 +380,12 @@ Print Assumptions MultiTuIdExtern.stage48_catalogue_wf.
 Print Assumptions MultiTuIdExtern.stage48_catalogue_names_unique.
 Print Assumptions MultiTuIdExtern.stage48_catalogue_rejects_variadic_and_unsafe.
 Print Assumptions MultiTuIdExtern.validate_extern_spec_table_audited_sound.
+Print Assumptions MultiTuIdExtern.tierd_vararg_catalogue_len.
+Print Assumptions MultiTuIdExtern.tierd_vararg_catalogue_wf.
+Print Assumptions MultiTuIdExtern.tierd_vararg_catalogue_names_unique.
+Print Assumptions MultiTuIdExtern.tierd_vararg_catalogue_rejects_unwhitelisted.
+Print Assumptions MultiTuIdExtern.validate_vararg_extern_rejects_def.
+Print Assumptions MultiTuIdExtern.validate_vararg_extern_table_audited_sound.
 
 (* MultiTuLink (9 theorems) *)
 Print Assumptions MultiTuLink.sym_sig_eqb_eq.
@@ -590,6 +681,24 @@ Print Assumptions NegativeWitnessesTierC.fixed_tierc_float_1ulp_tamper_satisfies
 Print Assumptions NegativeWitnessesTierC.refute_buggy_tierc_dead_ksset_inline.
 Print Assumptions NegativeWitnessesTierC.fixed_tierc_dead_ksset_inline_satisfies_spec.
 
+(* NegativeWitnessesTierD (16 theorems) *)
+Print Assumptions NegativeWitnessesTierD.refute_naive_tierd_bf_width_mismatch.
+Print Assumptions NegativeWitnessesTierD.validator_rejects_tierd_bf_width_mismatch.
+Print Assumptions NegativeWitnessesTierD.refute_naive_tierd_bf_signedness_mismatch.
+Print Assumptions NegativeWitnessesTierD.validator_rejects_tierd_bf_signedness_mismatch.
+Print Assumptions NegativeWitnessesTierD.refute_naive_tierd_bf_bit_offset_mismatch.
+Print Assumptions NegativeWitnessesTierD.validator_rejects_tierd_bf_bit_offset_mismatch.
+Print Assumptions NegativeWitnessesTierD.refute_naive_tierd_bf_packed_struct.
+Print Assumptions NegativeWitnessesTierD.validator_rejects_tierd_bf_packed_struct.
+Print Assumptions NegativeWitnessesTierD.refute_naive_tierd_vararg_fixed_mismatch.
+Print Assumptions NegativeWitnessesTierD.validator_rejects_tierd_vararg_fixed_mismatch.
+Print Assumptions NegativeWitnessesTierD.refute_naive_tierd_vararg_unpromoted_tail.
+Print Assumptions NegativeWitnessesTierD.validator_rejects_tierd_vararg_unpromoted_tail.
+Print Assumptions NegativeWitnessesTierD.refute_naive_tierd_vararg_unlisted_and_def.
+Print Assumptions NegativeWitnessesTierD.validator_rejects_tierd_vararg_unlisted_and_def.
+Print Assumptions NegativeWitnessesTierD.refute_naive_tierd_multiuse_across_write.
+Print Assumptions NegativeWitnessesTierD.validator_rejects_tierd_multiuse_across_write.
+
 (* CilClightBridgeApi (21 theorems) *)
 Print Assumptions CilClightBridgeApi.api_check_machdep_x86_64.
 Print Assumptions CilClightBridgeApi.api_check_machdep_aarch64.
@@ -612,6 +721,10 @@ Print Assumptions CilClightBridgeApi.api_validate_wstrlit_global_eq.
 Print Assumptions CilClightBridgeApi.api_validate_indirect_call_sig_eq.
 Print Assumptions CilClightBridgeApi.api_validate_struct_pass_param_rejects_vol.
 Print Assumptions CilClightBridgeApi.api_validate_struct_return_lowering_rejects_nonvoid.
+Print Assumptions CilClightBridgeApi.api_check_composite_env_bf_eq.
+Print Assumptions CilClightBridgeApi.api_tierd_vararg_catalogue_len.
+Print Assumptions CilClightBridgeApi.api_validate_program_tierd_checks_machdep.
+Print Assumptions CilClightBridgeApi.api_validate_program_tierd_rejects_extra_clight_fn.
 
 (** ========================================================================= *)
 (** OCaml 5.5 extraction (Zarith_shim only; zero Obj.magic / assert false)    *)
@@ -704,7 +817,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.min => "Zarith_shim.z_min".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* CIL_CLIGHT_BRIDGE_CORE: 52 exported verified API operations. *)
+(* CIL_CLIGHT_BRIDGE_CORE: 67 exported verified API operations. *)
 Extraction "cil_clight_bridge_core_rocq.ml"
   CilClightBridgeApi.api_x86_64_cil_machdep
   CilClightBridgeApi.api_x86_64_compcert_cfg
@@ -757,4 +870,19 @@ Extraction "cil_clight_bridge_core_rocq.ml"
   CilClightBridgeApi.api_validate_indirect_call_sig
   CilClightBridgeApi.api_validate_struct_pass_param
   CilClightBridgeApi.api_validate_struct_return_lowering
-  CilClightBridgeApi.api_validate_wstrlit_global.
+  CilClightBridgeApi.api_validate_wstrlit_global
+  CilClightBridgeApi.api_check_bf_member_wf
+  CilClightBridgeApi.api_check_composite_env_bf
+  CilClightBridgeApi.api_validate_bf_access
+  CilClightBridgeApi.api_validate_expr_bf
+  CilClightBridgeApi.api_validate_lval_bf
+  CilClightBridgeApi.api_tierd_audited_vararg_libc_catalogue
+  CilClightBridgeApi.api_lookup_audited_vararg_libc_template
+  CilClightBridgeApi.api_validate_vararg_extern_table_audited
+  CilClightBridgeApi.api_check_vararg_sigs_pair
+  CilClightBridgeApi.api_validate_vararg_call_bf
+  CilClightBridgeApi.api_validate_function_bf_va
+  CilClightBridgeApi.api_validate_program_tierd
+  CilClightBridgeApi.api_validate_multi_tu_checked_vararg
+  CilClightBridgeApi.api_norm_cil_stmt_tierd
+  CilClightBridgeApi.api_norm_clight_stmt_tierd.

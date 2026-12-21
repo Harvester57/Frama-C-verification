@@ -948,3 +948,465 @@ Proof.
   repeat split; try assumption.
   eapply check_extern_specs_in_catalogue_in; eassumption.
 Qed.
+
+(* ========================================================================= *)
+(* 6. Tier D Audited Variadic Libc Extern Catalogue (9 whitelisted externs)  *)
+(* ========================================================================= *)
+
+Record audited_vararg_libc_template : Type := mk_audited_vararg_libc_template {
+  avt_name : list Z;
+  avt_sig : bfunsig;
+  avt_effect : extern_effect_class
+}.
+
+Record vararg_extern_spec_entry : Type := mk_vararg_extern_spec {
+  ves_name : list Z;
+  ves_sig : bfunsig;
+  ves_effect : extern_effect_class;
+  ves_audited : bool;
+  ves_is_vararg_def : bool
+}.
+
+Definition vararg_funsig_wf (s : bfunsig) : bool :=
+  match bfs_vararg_fixed_arity s with
+  | Some n =>
+      Z.gtb n 0 &&
+      Z.eqb n (Z.of_nat (length (bfs_args s))) &&
+      forallb extern_arg_type_ok (bfs_args s) &&
+      extern_ret_type_ok (bfs_res s)
+  | None => false
+  end.
+
+Definition check_no_vararg_def (is_vararg_def : bool) (fid : Z)
+  : validation_result unit :=
+  if is_vararg_def then VErr (UnsupportedAsmOrGnuExt fid) else VOk tt.
+
+(* Canonical Tier D audited variadic libc extern catalogue:
+   Strictly limited to the 9 whitelisted libc externs:
+     printf, fprintf, snprintf, vsnprintf, sscanf, syslog, open, fcntl, ioctl.
+   Unsafe/unwhitelisted variadic externs (sprintf, scanf, execl, my_vararg,
+   system, etc.) and all variadic function definitions remain strictly rejected. *)
+Definition tierd_audited_vararg_libc_catalogue
+  (ptr64 char_signed : bool) (file_cid : Z) : list audited_vararg_libc_template :=
+  let t_i32s := BTint BI32 BSigned false in
+  let t_long_u := if ptr64 then BTlong BUnsigned false else BTint BI32 BUnsigned false in
+  let t_size := t_long_u in
+  let t_char := BTint BI8 (if char_signed then BSigned else BUnsigned) false in
+  let t_void_p := BTpointer BTvoid false in
+  let t_char_p := BTpointer t_char false in
+  let t_file_p :=
+    if Z.gtb file_cid 0 then BTpointer (BTstruct file_cid false) false else t_void_p in
+  [ (* 1. printf(const char *fmt, ...) -> int *)
+    mk_audited_vararg_libc_template
+      [112; 114; 105; 110; 116; 102]
+      (mk_bfunsig 0 [t_char_p] t_i32s (Some 1))
+      ExtIoPure;
+    (* 2. fprintf(FILE *stream, const char *fmt, ...) -> int *)
+    mk_audited_vararg_libc_template
+      [102; 112; 114; 105; 110; 116; 102]
+      (mk_bfunsig 0 [t_file_p; t_char_p] t_i32s (Some 2))
+      ExtIoPure;
+    (* 3. snprintf(char *dst, size_t n, const char *fmt, ...) -> int *)
+    mk_audited_vararg_libc_template
+      [115; 110; 112; 114; 105; 110; 116; 102]
+      (mk_bfunsig 0 [t_char_p; t_size; t_char_p] t_i32s (Some 3))
+      ExtBoundedWriteDst;
+    (* 4. vsnprintf(char *dst, size_t n, const char *fmt, ...) -> int *)
+    mk_audited_vararg_libc_template
+      [118; 115; 110; 112; 114; 105; 110; 116; 102]
+      (mk_bfunsig 0 [t_char_p; t_size; t_char_p] t_i32s (Some 3))
+      ExtBoundedWriteDst;
+    (* 5. sscanf(const char *str, const char *fmt, ...) -> int *)
+    mk_audited_vararg_libc_template
+      [115; 115; 99; 97; 110; 102]
+      (mk_bfunsig 0 [t_char_p; t_char_p] t_i32s (Some 2))
+      ExtBoundedWriteDst;
+    (* 6. syslog(int prio, const char *fmt, ...) -> void *)
+    mk_audited_vararg_libc_template
+      [115; 121; 115; 108; 111; 103]
+      (mk_bfunsig 0 [t_i32s; t_char_p] BTvoid (Some 2))
+      ExtIoPure;
+    (* 7. open(const char *path, int flags, ...) -> int *)
+    mk_audited_vararg_libc_template
+      [111; 112; 101; 110]
+      (mk_bfunsig 0 [t_char_p; t_i32s] t_i32s (Some 2))
+      ExtIoPure;
+    (* 8. fcntl(int fd, int cmd, ...) -> int *)
+    mk_audited_vararg_libc_template
+      [102; 99; 110; 116; 108]
+      (mk_bfunsig 0 [t_i32s; t_i32s] t_i32s (Some 2))
+      ExtIoPure;
+    (* 9. ioctl(int fd, unsigned long req, ...) -> int *)
+    mk_audited_vararg_libc_template
+      [105; 111; 99; 116; 108]
+      (mk_bfunsig 0 [t_i32s; t_long_u] t_i32s (Some 2))
+      ExtIoPure
+  ].
+
+Fixpoint lookup_audited_vararg_template_list
+  (ts : list audited_vararg_libc_template) (nm : list Z)
+  : option audited_vararg_libc_template :=
+  match ts with
+  | nil => None
+  | t :: tl =>
+      if name_eqb (avt_name t) nm then Some t
+      else lookup_audited_vararg_template_list tl nm
+  end.
+
+Definition lookup_audited_vararg_libc_template
+  (ptr64 char_signed : bool) (file_cid : Z) (nm : list Z)
+  : option audited_vararg_libc_template :=
+  lookup_audited_vararg_template_list
+    (tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) nm.
+
+Fixpoint lookup_vararg_extern_spec (specs : list vararg_extern_spec_entry) (sid : Z)
+  : option vararg_extern_spec_entry :=
+  match specs with
+  | nil => None
+  | e :: tl =>
+      if Z.eqb (bfs_id (ves_sig e)) sid then Some e
+      else lookup_vararg_extern_spec tl sid
+  end.
+
+Definition check_vararg_extern_spec_entry (global_syms : list id_binding)
+  (e : vararg_extern_spec_entry) : validation_result unit :=
+  let s := ves_sig e in
+  if ves_is_vararg_def e then
+    VErr (UnsupportedAsmOrGnuExt (bfs_id s))
+  else if negb (ves_audited e) then
+    VErr (UnresolvedExtern (bfs_id s))
+  else
+    match ves_name e with
+    | nil => VErr (CrossTuInterfaceMismatch (bfs_id s))
+    | _ :: _ =>
+        if negb (Z.gtb (bfs_id s) 0) then
+          VErr (CrossTuInterfaceMismatch (bfs_id s))
+        else if negb (vararg_funsig_wf s) then
+          VErr (CrossTuInterfaceMismatch (bfs_id s))
+        else
+          match lookup_id_by_name global_syms (ves_name e),
+                lookup_name_by_id global_syms (bfs_id s) with
+          | Some gid, Some gnm =>
+              if Z.eqb gid (bfs_id s) && name_eqb gnm (ves_name e) then
+                VOk tt
+              else
+                VErr (CrossTuInterfaceMismatch (bfs_id s))
+          | _, _ => VErr (CrossTuInterfaceMismatch (bfs_id s))
+          end
+    end.
+
+Fixpoint check_vararg_extern_spec_entries (global_syms : list id_binding)
+  (specs : list vararg_extern_spec_entry) : validation_result unit :=
+  match specs with
+  | nil => VOk tt
+  | e :: tl =>
+      vbind (check_vararg_extern_spec_entry global_syms e) (fun _ =>
+        match lookup_vararg_extern_spec tl (bfs_id (ves_sig e)) with
+        | Some _ => VErr (DuplicateStrongSymbol (bfs_id (ves_sig e)))
+        | None => check_vararg_extern_spec_entries global_syms tl
+        end)
+  end.
+
+Definition check_vararg_extern_spec_in_catalogue
+  (ptr64 char_signed : bool) (file_cid : Z)
+  (e : vararg_extern_spec_entry) : validation_result unit :=
+  if ves_is_vararg_def e then
+    VErr (UnsupportedAsmOrGnuExt (bfs_id (ves_sig e)))
+  else
+    match lookup_audited_vararg_libc_template ptr64 char_signed file_cid (ves_name e) with
+    | None => VErr (UnresolvedExtern (bfs_id (ves_sig e)))
+    | Some tpl =>
+        if bfunsig_proto_eqb (ves_sig e) (avt_sig tpl) &&
+           extern_effect_class_eqb (ves_effect e) (avt_effect tpl) then
+          VOk tt
+        else
+          VErr (CrossTuInterfaceMismatch (bfs_id (ves_sig e)))
+    end.
+
+Fixpoint check_vararg_extern_specs_in_catalogue
+  (ptr64 char_signed : bool) (file_cid : Z)
+  (specs : list vararg_extern_spec_entry) : validation_result unit :=
+  match specs with
+  | nil => VOk tt
+  | e :: tl =>
+      vbind (check_vararg_extern_spec_in_catalogue ptr64 char_signed file_cid e) (fun _ =>
+        check_vararg_extern_specs_in_catalogue ptr64 char_signed file_cid tl)
+  end.
+
+Definition validate_vararg_extern_table_audited
+  (ptr64 char_signed : bool) (file_cid : Z)
+  (global_syms : list id_binding) (specs : list vararg_extern_spec_entry)
+  : validation_result (list bfunsig) :=
+  vbind (check_vararg_extern_spec_entries global_syms specs) (fun _ =>
+    vbind (check_vararg_extern_specs_in_catalogue ptr64 char_signed file_cid specs)
+      (fun _ => VOk (map ves_sig specs))).
+
+Definition audited_vararg_template_wf (t : audited_vararg_libc_template) : bool :=
+  match avt_name t with
+  | nil => false
+  | _ :: _ => vararg_funsig_wf (avt_sig t)
+  end.
+
+Fixpoint no_dup_vararg_template_names (ts : list audited_vararg_libc_template) : bool :=
+  match ts with
+  | nil => true
+  | t :: tl =>
+      match lookup_audited_vararg_template_list tl (avt_name t) with
+      | Some _ => false
+      | None => no_dup_vararg_template_names tl
+      end
+  end.
+
+Lemma lookup_audited_vararg_template_list_in : forall ts nm tpl,
+  lookup_audited_vararg_template_list ts nm = Some tpl ->
+  In tpl ts /\ avt_name tpl = nm.
+Proof.
+  induction ts as [|hd tl IH]; intros nm tpl H; simpl in H; [discriminate|].
+  destruct (name_eqb (avt_name hd) nm) eqn:E.
+  - inversion H; subst. apply name_eqb_eq in E. split; [left; reflexivity | exact E].
+  - apply IH in H. destruct H as [Hin Hnm]. split; [right; exact Hin | exact Hnm].
+Qed.
+
+Lemma in_lookup_audited_vararg_template_list : forall ts t,
+  In t ts -> exists t', lookup_audited_vararg_template_list ts (avt_name t) = Some t'.
+Proof.
+  induction ts as [|hd tl IH]; intros t Hin; [inversion Hin|].
+  simpl. destruct (name_eqb (avt_name hd) (avt_name t)) eqn:E.
+  - exists hd. reflexivity.
+  - destruct Hin as [Heq | Htl].
+    + subst. rewrite name_eqb_refl in E. discriminate.
+    + apply IH; exact Htl.
+Qed.
+
+Lemma no_dup_vararg_template_names_unique : forall ts t1 t2,
+  no_dup_vararg_template_names ts = true ->
+  In t1 ts -> In t2 ts ->
+  avt_name t1 = avt_name t2 ->
+  t1 = t2.
+Proof.
+  induction ts as [|hd tl IH]; intros t1 t2 Hnd H1 H2 Hnm; [inversion H1|].
+  simpl in Hnd.
+  destruct (lookup_audited_vararg_template_list tl (avt_name hd)) eqn:Hlu; [discriminate|].
+  destruct H1 as [E1 | Ht1]; destruct H2 as [E2 | Ht2]; subst.
+  - reflexivity.
+  - destruct (in_lookup_audited_vararg_template_list tl t2 Ht2) as [t' Hlu'].
+    rewrite <- Hnm in Hlu'. rewrite Hlu in Hlu'. discriminate.
+  - destruct (in_lookup_audited_vararg_template_list tl t1 Ht1) as [t' Hlu'].
+    rewrite Hnm in Hlu'. rewrite Hlu in Hlu'. discriminate.
+  - apply IH; assumption.
+Qed.
+
+Lemma in_lookup_vararg_extern_spec : forall specs e,
+  In e specs -> exists e', lookup_vararg_extern_spec specs (bfs_id (ves_sig e)) = Some e'.
+Proof.
+  induction specs as [|hd tl IH]; intros e Hin; [inversion Hin|].
+  simpl. destruct (Z.eqb (bfs_id (ves_sig hd)) (bfs_id (ves_sig e))) eqn:E.
+  - exists hd. reflexivity.
+  - destruct Hin as [Heq | Htl].
+    + subst. rewrite Z.eqb_refl in E. discriminate.
+    + apply IH; exact Htl.
+Qed.
+
+Lemma vararg_funsig_wf_inv : forall s,
+  vararg_funsig_wf s = true ->
+  exists n,
+    bfs_vararg_fixed_arity s = Some n /\
+    n > 0 /\
+    n = Z.of_nat (length (bfs_args s)) /\
+    forallb extern_arg_type_ok (bfs_args s) = true /\
+    extern_ret_type_ok (bfs_res s) = true.
+Proof.
+  intros s H. unfold vararg_funsig_wf in H.
+  destruct (bfs_vararg_fixed_arity s) as [n|] eqn:Efa; [|discriminate].
+  repeat match goal with
+  | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
+  end.
+  apply Z.gtb_lt in H. apply Z.eqb_eq in H2.
+  exists n. repeat split; try assumption; lia.
+Qed.
+
+Theorem tierd_vararg_catalogue_len : forall ptr64 char_signed file_cid,
+  length (tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) = 9%nat.
+Proof.
+  intros ptr64 char_signed file_cid. reflexivity.
+Qed.
+
+Theorem tierd_vararg_catalogue_wf : forall ptr64 char_signed file_cid t,
+  In t (tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) ->
+  avt_name t <> nil /\
+  exists n,
+    bfs_vararg_fixed_arity (avt_sig t) = Some n /\
+    n > 0 /\
+    n = Z.of_nat (length (bfs_args (avt_sig t))) /\
+    forallb extern_arg_type_ok (bfs_args (avt_sig t)) = true /\
+    extern_ret_type_ok (bfs_res (avt_sig t)) = true.
+Proof.
+  intros ptr64 char_signed file_cid t Hin.
+  assert (Hfa : forallb audited_vararg_template_wf
+                  (tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) = true).
+  { unfold tierd_audited_vararg_libc_catalogue.
+    destruct ptr64, char_signed; destruct (Z.gtb file_cid 0) eqn:Hfc;
+      cbn; repeat rewrite Hfc; reflexivity. }
+  rewrite forallb_forall in Hfa.
+  specialize (Hfa t Hin). unfold audited_vararg_template_wf in Hfa.
+  destruct (avt_name t); [discriminate|].
+  split; [discriminate|].
+  apply vararg_funsig_wf_inv. exact Hfa.
+Qed.
+
+Theorem tierd_vararg_catalogue_names_unique : forall ptr64 char_signed file_cid t1 t2,
+  In t1 (tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) ->
+  In t2 (tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) ->
+  avt_name t1 = avt_name t2 ->
+  t1 = t2.
+Proof.
+  intros ptr64 char_signed file_cid t1 t2 H1 H2 Hnm.
+  eapply no_dup_vararg_template_names_unique; [| exact H1 | exact H2 | exact Hnm].
+  unfold tierd_audited_vararg_libc_catalogue.
+  destruct ptr64, char_signed; destruct (Z.gtb file_cid 0);
+    vm_compute; reflexivity.
+Qed.
+
+Theorem tierd_vararg_catalogue_rejects_unwhitelisted : forall ptr64 char_signed file_cid,
+  lookup_audited_vararg_libc_template ptr64 char_signed file_cid [115; 112; 114; 105; 110; 116; 102] = None /\
+  lookup_audited_vararg_libc_template ptr64 char_signed file_cid [115; 99; 97; 110; 102] = None /\
+  lookup_audited_vararg_libc_template ptr64 char_signed file_cid [101; 120; 101; 99; 108] = None /\
+  lookup_audited_vararg_libc_template ptr64 char_signed file_cid [109; 121; 95; 118; 97; 114; 97; 114; 103] = None /\
+  lookup_audited_vararg_libc_template ptr64 char_signed file_cid [115; 121; 115; 116; 101; 109] = None.
+Proof.
+  intros ptr64 char_signed file_cid.
+  unfold lookup_audited_vararg_libc_template, tierd_audited_vararg_libc_catalogue.
+  destruct ptr64, char_signed; destruct (Z.gtb file_cid 0);
+    repeat split; reflexivity.
+Qed.
+
+Theorem validate_vararg_extern_rejects_def :
+  forall ptr64 char_signed file_cid global_syms e tl,
+  ves_is_vararg_def e = true ->
+  validate_vararg_extern_table_audited ptr64 char_signed file_cid global_syms (e :: tl) =
+    VErr (UnsupportedAsmOrGnuExt (bfs_id (ves_sig e))).
+Proof.
+  intros ptr64 char_signed file_cid global_syms e tl Hdef.
+  unfold validate_vararg_extern_table_audited; simpl.
+  unfold check_vararg_extern_spec_entry; rewrite Hdef; reflexivity.
+Qed.
+
+Lemma check_vararg_extern_spec_entry_ok : forall global_syms e,
+  check_vararg_extern_spec_entry global_syms e = VOk tt ->
+  ves_is_vararg_def e = false /\
+  ves_audited e = true /\
+  ves_name e <> nil /\
+  bfs_id (ves_sig e) > 0 /\
+  vararg_funsig_wf (ves_sig e) = true /\
+  In (mk_id_binding (ves_name e) (bfs_id (ves_sig e))) global_syms.
+Proof.
+  intros global_syms e H. unfold check_vararg_extern_spec_entry in H.
+  destruct (ves_is_vararg_def e) eqn:Hdef; [discriminate|].
+  destruct (ves_audited e) eqn:Haud; [|discriminate].
+  destruct (ves_name e) as [|c cs] eqn:Enm; [discriminate|].
+  destruct (Z.gtb (bfs_id (ves_sig e)) 0) eqn:Hpos; [|discriminate].
+  destruct (vararg_funsig_wf (ves_sig e)) eqn:Hwf; [|discriminate].
+  destruct (lookup_id_by_name global_syms (c :: cs)) as [gid|] eqn:Hl1; [|discriminate].
+  destruct (lookup_name_by_id global_syms (bfs_id (ves_sig e))) as [gnm|] eqn:Hl2; [|discriminate].
+  destruct (Z.eqb gid (bfs_id (ves_sig e)) && name_eqb gnm (c :: cs)) eqn:Eeq; [|discriminate].
+  apply andb_true_iff in Eeq; destruct Eeq as [Hgid _].
+  apply Z.eqb_eq in Hgid; subst gid.
+  apply Z.gtb_lt in Hpos; apply lookup_id_by_name_in in Hl1.
+  repeat split; try assumption; try lia; discriminate.
+Qed.
+
+Lemma check_vararg_extern_spec_entries_in : forall global_syms specs e,
+  check_vararg_extern_spec_entries global_syms specs = VOk tt ->
+  In e specs ->
+  check_vararg_extern_spec_entry global_syms e = VOk tt.
+Proof.
+  induction specs as [|hd tl IH]; intros e Hchk Hin; [inversion Hin|].
+  simpl in Hchk; unfold vbind in Hchk.
+  destruct (check_vararg_extern_spec_entry global_syms hd) as [[]|] eqn:Ehd; [|discriminate].
+  destruct (lookup_vararg_extern_spec tl (bfs_id (ves_sig hd))); [discriminate|].
+  destruct Hin as [Heq | Htl]; [subst; exact Ehd | apply IH; assumption].
+Qed.
+
+Lemma check_vararg_extern_spec_entries_unique : forall global_syms specs e1 e2,
+  check_vararg_extern_spec_entries global_syms specs = VOk tt ->
+  In e1 specs -> In e2 specs ->
+  bfs_id (ves_sig e1) = bfs_id (ves_sig e2) ->
+  e1 = e2.
+Proof.
+  induction specs as [|hd tl IH]; intros e1 e2 Hchk Hin1 Hin2 Hid; [inversion Hin1|].
+  simpl in Hchk; unfold vbind in Hchk.
+  destruct (check_vararg_extern_spec_entry global_syms hd) as [[]|]; [|discriminate].
+  destruct (lookup_vararg_extern_spec tl (bfs_id (ves_sig hd))) eqn:Hlu; [discriminate|].
+  destruct Hin1 as [E1 | H1]; destruct Hin2 as [E2 | H2]; subst.
+  - reflexivity.
+  - destruct (in_lookup_vararg_extern_spec tl e2 H2) as [e' Hlu'].
+    rewrite <- Hid in Hlu'; rewrite Hlu in Hlu'; discriminate.
+  - destruct (in_lookup_vararg_extern_spec tl e1 H1) as [e' Hlu'].
+    rewrite Hid in Hlu'; rewrite Hlu in Hlu'; discriminate.
+  - eapply IH; eassumption.
+Qed.
+
+Lemma check_vararg_extern_specs_in_catalogue_in : forall ptr64 char_signed file_cid specs e,
+  check_vararg_extern_specs_in_catalogue ptr64 char_signed file_cid specs = VOk tt ->
+  In e specs ->
+  exists tpl,
+    In tpl (tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) /\
+    avt_name tpl = ves_name e /\
+    bfunsig_proto_eqb (ves_sig e) (avt_sig tpl) = true /\
+    avt_effect tpl = ves_effect e.
+Proof.
+  intros ptr64 char_signed file_cid.
+  induction specs as [|hd tl IH]; intros e Hchk Hin; [inversion Hin|].
+  simpl in Hchk; unfold vbind in Hchk.
+  destruct (check_vararg_extern_spec_in_catalogue ptr64 char_signed file_cid hd)
+    as [[]|] eqn:Ehd; [|discriminate].
+  destruct Hin as [Heq | Htl]; [|apply IH; assumption].
+  subst hd; unfold check_vararg_extern_spec_in_catalogue in Ehd.
+  destruct (ves_is_vararg_def e); [discriminate|].
+  destruct (lookup_audited_vararg_libc_template ptr64 char_signed file_cid (ves_name e))
+    as [tpl|] eqn:Hlu; [|discriminate].
+  destruct (bfunsig_proto_eqb (ves_sig e) (avt_sig tpl) &&
+            extern_effect_class_eqb (ves_effect e) (avt_effect tpl)) eqn:Eeq; [|discriminate].
+  apply andb_true_iff in Eeq; destruct Eeq as [Hpr Heff].
+  apply extern_effect_class_eqb_eq in Heff.
+  unfold lookup_audited_vararg_libc_template in Hlu.
+  apply lookup_audited_vararg_template_list_in in Hlu; destruct Hlu as [Hin_cat Hnm].
+  exists tpl; repeat split; congruence.
+Qed.
+
+Theorem validate_vararg_extern_table_audited_sound :
+  forall ptr64 char_signed file_cid global_syms specs wl,
+  validate_vararg_extern_table_audited ptr64 char_signed file_cid global_syms specs = VOk wl ->
+  wl = map ves_sig specs /\
+  (forall e, In e specs ->
+     ves_is_vararg_def e = false /\
+     ves_audited e = true /\
+     bfs_id (ves_sig e) > 0 /\
+     vararg_funsig_wf (ves_sig e) = true /\
+     In (mk_id_binding (ves_name e) (bfs_id (ves_sig e))) global_syms /\
+     exists tpl,
+       In tpl (tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) /\
+       avt_name tpl = ves_name e /\
+       bfunsig_proto_eqb (ves_sig e) (avt_sig tpl) = true /\
+       avt_effect tpl = ves_effect e) /\
+  (forall e1 e2, In e1 specs -> In e2 specs ->
+     bfs_id (ves_sig e1) = bfs_id (ves_sig e2) -> e1 = e2).
+Proof.
+  intros ptr64 char_signed file_cid global_syms specs wl H.
+  unfold validate_vararg_extern_table_audited, vbind in H.
+  destruct (check_vararg_extern_spec_entries global_syms specs) as [[]|] eqn:Hent;
+    [|discriminate].
+  destruct (check_vararg_extern_specs_in_catalogue ptr64 char_signed file_cid specs)
+    as [[]|] eqn:Hcat; [|discriminate].
+  inversion H; subst wl.
+  split; [reflexivity|].
+  split.
+  - intros e Hin.
+    pose proof (check_vararg_extern_spec_entry_ok global_syms e
+                  (check_vararg_extern_spec_entries_in global_syms specs e Hent Hin))
+      as [Hdef [Haud [_ [Hpos [Hwf Hbind]]]]].
+    repeat split; try assumption.
+    eapply check_vararg_extern_specs_in_catalogue_in; eassumption.
+  - intros e1 e2 Hin1 Hin2 Hid.
+    eapply check_vararg_extern_spec_entries_unique; eassumption.
+Qed.

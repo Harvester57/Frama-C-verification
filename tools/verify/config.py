@@ -101,6 +101,7 @@ class BuildConfig:
     warning_prefix: str = 'File "./'
     warning_ignore_substrings: tuple[str, ...] = ()
     check_caches_in_deps: bool = True
+    no_buffer: bool = False
 
 
 @dataclass(frozen=True)
@@ -302,6 +303,7 @@ def load_config(path: Path) -> StageConfig:
         warning_prefix=str(bld_sec.get("warning_prefix", 'File "./')),
         warning_ignore_substrings=_as_str_tuple(bld_sec.get("warning_ignore_substrings"), ()),
         check_caches_in_deps=bool(bld_sec.get("check_caches_in_deps", True)),
+        no_buffer=bool(bld_sec.get("no_buffer", False)),
     )
 
     assumptions = AssumptionsConfig(

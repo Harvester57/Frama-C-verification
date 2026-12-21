@@ -7,30 +7,30 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-20T11:24:10Z",
+  "timestamp_utc": "2026-12-21T18:05:53Z",
   "target": "riscv64-linux",
   "machdep": "riscv64",
   "source": {
     "path": "chacha20_core.c, tlv_framing.c, main.c",
     "sha256": "c7cad9198244ae6be65c10f00df60c5028d0cd2561f09097b2edf8e7e057357f",
-    "preprocessed_sha256": "07373de554811511330328b5eff9bac2a39638600bca8bef812f1fe57d8a6dd9",
+    "preprocessed_sha256": "0529bf25e771f503da63c84efd378d5a48c3d13ea490a9638fc0e9f066e6ffaf",
     "multi_tu": true,
     "tu_count": 3,
     "translation_units": [
       {
         "path": "chacha20_core.c",
         "sha256": "5684d676c5fb3c9e3e9f527a32b4464429479f28b6aba2b19bf9acf7bdb2c6a1",
-        "preprocessed_sha256": "9f125d494a7bcc0df0647f67967b72cac6b43b14be450d70fcb0e0bb61e7b5ac"
+        "preprocessed_sha256": "9761b94cf41b79b0faf68fed602a58ef494c3141481dec6574c0cb9909686daf"
       },
       {
         "path": "tlv_framing.c",
         "sha256": "bb88d0c676b596533eb5a8adee7810956e06b2c9dd185ad8f8b11b2e14609bef",
-        "preprocessed_sha256": "68b9a189b8b4e79e6de2c3e8058a8100735a0e2e1e0ae5d2646ab9434fc141c4"
+        "preprocessed_sha256": "65d9c9b1b6acbebc7e7b7469b646124106d7f2ffed9f314ff2e4408aa4f9fdfc"
       },
       {
         "path": "main.c",
         "sha256": "b3690a40e5bab41df2d2d69ab965e1a2005333976554d08b8ad906ffb920fe2f",
-        "preprocessed_sha256": "c3a6158cdc730d9626a64ba95eda89bec376599f074c39d40a1e86b4e797b348"
+        "preprocessed_sha256": "a43c371ebb46440842fec718406da7ab6573a58023ed28d8a3a3829cebffcfb6"
       }
     ]
   },

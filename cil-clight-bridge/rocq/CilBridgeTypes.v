@@ -982,3 +982,253 @@ Proof.
       try apply Z.eqb_refl; try apply Bool.eqb_reflx;
       try (apply z_list_eqb_eq; reflexivity).
 Qed.
+
+(* ========================================================================= *)
+(* 9. Tier D bitfield descriptors and variadic function signatures           *)
+(* ========================================================================= *)
+
+Record battr : Type := mk_battr {
+  ba_volatile : bool;
+  ba_alignas : option Z
+}.
+
+Definition opt_z_eqb (o1 o2 : option Z) : bool :=
+  match o1, o2 with
+  | None, None => true
+  | Some z1, Some z2 => Z.eqb z1 z2
+  | _, _ => false
+  end.
+
+Definition battr_eqb (a1 a2 : battr) : bool :=
+  Bool.eqb (ba_volatile a1) (ba_volatile a2) &&
+  opt_z_eqb (ba_alignas a1) (ba_alignas a2).
+
+Definition battr_wf (a : battr) : bool :=
+  match ba_alignas a with
+  | None => true
+  | Some n => Z.leb 0 n
+  end.
+
+Definition bitsize_bintsize (sz : bintsize) : Z :=
+  match sz with
+  | BI8 => 8
+  | BI16 => 16
+  | BI32 => 32
+  | BIBool => 1
+  end.
+
+Definition bitsize_carrier_bintsize (sz : bintsize) : Z :=
+  match sz with
+  | BI8 => 8
+  | BI16 => 16
+  | BI32 => 32
+  | BIBool => 8
+  end.
+
+Inductive bmember : Type :=
+  | BMember_plain (id : Z) (ty : btype)
+  | BMember_bitfield (id : Z) (sz : bintsize) (sg : bsignedness)
+                     (a : battr) (w : Z) (padding : bool).
+
+Definition bmember_eqb (m1 m2 : bmember) : bool :=
+  match m1, m2 with
+  | BMember_plain id1 ty1, BMember_plain id2 ty2 =>
+      Z.eqb id1 id2 && btype_eqb ty1 ty2
+  | BMember_bitfield id1 sz1 sg1 a1 w1 p1,
+    BMember_bitfield id2 sz2 sg2 a2 w2 p2 =>
+      Z.eqb id1 id2 &&
+      bintsize_eqb sz1 sz2 &&
+      bsignedness_eqb sg1 sg2 &&
+      battr_eqb a1 a2 &&
+      Z.eqb w1 w2 &&
+      Bool.eqb p1 p2
+  | _, _ => false
+  end.
+
+Definition bmember_name (m : bmember) : Z :=
+  match m with
+  | BMember_plain id _ => id
+  | BMember_bitfield id _ _ _ _ _ => id
+  end.
+
+Definition bmember_type (m : bmember) : btype :=
+  match m with
+  | BMember_plain _ ty => ty
+  | BMember_bitfield _ sz sg a w _ =>
+      let sg' := if Z.ltb w (bitsize_bintsize sz) then BSigned else sg in
+      BTint sz sg' (ba_volatile a)
+  end.
+
+Record bf_member_desc : Type := mk_bf_member_desc {
+  bm_member : bmember;
+  bm_byte_ofs : Z;
+  bm_bit_ofs : Z
+}.
+
+Definition bf_member_desc_eqb (m1 m2 : bf_member_desc) : bool :=
+  bmember_eqb (bm_member m1) (bm_member m2) &&
+  Z.eqb (bm_byte_ofs m1) (bm_byte_ofs m2) &&
+  Z.eqb (bm_bit_ofs m1) (bm_bit_ofs m2).
+
+Fixpoint bf_member_list_eqb (l1 l2 : list bf_member_desc) : bool :=
+  match l1, l2 with
+  | nil, nil => true
+  | m1 :: t1, m2 :: t2 => bf_member_desc_eqb m1 m2 && bf_member_list_eqb t1 t2
+  | _, _ => false
+  end.
+
+Record bf_comp_desc : Type := mk_bf_comp_desc {
+  bcd_id : Z;
+  bcd_is_struct : bool;
+  bcd_packed : bool;
+  bcd_sizeof : Z;
+  bcd_alignof : Z;
+  bcd_members : list bf_member_desc
+}.
+
+Definition bf_comp_desc_eqb (c1 c2 : bf_comp_desc) : bool :=
+  Z.eqb (bcd_id c1) (bcd_id c2) &&
+  Bool.eqb (bcd_is_struct c1) (bcd_is_struct c2) &&
+  Bool.eqb (bcd_packed c1) (bcd_packed c2) &&
+  Z.eqb (bcd_sizeof c1) (bcd_sizeof c2) &&
+  Z.eqb (bcd_alignof c1) (bcd_alignof c2) &&
+  bf_member_list_eqb (bcd_members c1) (bcd_members c2).
+
+Record bfunsig : Type := mk_bfunsig {
+  bfs_id : Z;
+  bfs_args : list btype;
+  bfs_res : btype;
+  bfs_vararg_fixed_arity : option Z
+}.
+
+Definition bfunsig_proto_eqb (s1 s2 : bfunsig) : bool :=
+  btype_list_eqb (bfs_args s1) (bfs_args s2) &&
+  btype_eqb (bfs_res s1) (bfs_res s2) &&
+  opt_z_eqb (bfs_vararg_fixed_arity s1) (bfs_vararg_fixed_arity s2).
+
+Definition bfunsig_eqb (s1 s2 : bfunsig) : bool :=
+  Z.eqb (bfs_id s1) (bfs_id s2) &&
+  bfunsig_proto_eqb s1 s2.
+
+Definition is_c99_default_promoted_type (t : btype) : bool :=
+  match t with
+  | BTint BI32 _ false => true
+  | BTlong _ false => true
+  | BTfloat BF64 false => true
+  | BTpointer _ false => true
+  | BTarray _ _ false => true
+  | _ => false
+  end.
+
+Theorem opt_z_eqb_eq : forall o1 o2,
+  opt_z_eqb o1 o2 = true <-> o1 = o2.
+Proof.
+  intros [z1|] [z2|]; simpl; split; intro H; try reflexivity; try discriminate.
+  - apply Z.eqb_eq in H; subst; reflexivity.
+  - inversion H; subst; apply Z.eqb_refl.
+Qed.
+
+Theorem battr_eqb_eq : forall a1 a2,
+  battr_eqb a1 a2 = true <-> a1 = a2.
+Proof.
+  intros [v1 o1] [v2 o2]; unfold battr_eqb; simpl; split; intro H.
+  - apply andb_true_iff in H; destruct H as [Hv Ho].
+    apply Bool.eqb_prop in Hv; apply opt_z_eqb_eq in Ho; subst; reflexivity.
+  - inversion H; subst; rewrite andb_true_iff; split.
+    + apply Bool.eqb_reflx.
+    + apply opt_z_eqb_eq; reflexivity.
+Qed.
+
+Theorem bmember_eqb_eq : forall m1 m2,
+  bmember_eqb m1 m2 = true <-> m1 = m2.
+Proof.
+  intros [id1 t1 | id1 sz1 sg1 a1 w1 p1] [id2 t2 | id2 sz2 sg2 a2 w2 p2];
+    simpl; split; intro H; try discriminate.
+  - apply andb_true_iff in H; destruct H as [Hid Ht].
+    apply Z.eqb_eq in Hid; apply btype_eqb_eq in Ht; subst; reflexivity.
+  - inversion H; subst; rewrite andb_true_iff; split;
+      [apply Z.eqb_refl | apply btype_eqb_refl].
+  - repeat match goal with
+    | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
+    end.
+    apply Z.eqb_eq in H; apply bintsize_eqb_eq in H4;
+    apply bsignedness_eqb_eq in H3; apply battr_eqb_eq in H2;
+    apply Z.eqb_eq in H1; apply Bool.eqb_prop in H0; subst; reflexivity.
+  - inversion H; subst; repeat rewrite andb_true_iff; repeat split;
+      try apply Z.eqb_refl; try apply Bool.eqb_reflx;
+      try (apply bintsize_eqb_eq; reflexivity);
+      try (apply bsignedness_eqb_eq; reflexivity);
+      try (apply battr_eqb_eq; reflexivity).
+Qed.
+
+Theorem bf_member_desc_eqb_eq : forall m1 m2,
+  bf_member_desc_eqb m1 m2 = true <-> m1 = m2.
+Proof.
+  intros [mb1 bo1 bi1] [mb2 bo2 bi2]; unfold bf_member_desc_eqb; simpl; split; intro H.
+  - repeat match goal with
+    | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
+    end.
+    apply bmember_eqb_eq in H; apply Z.eqb_eq in H1; apply Z.eqb_eq in H0; subst; reflexivity.
+  - inversion H; subst; repeat rewrite andb_true_iff; repeat split;
+      try apply Z.eqb_refl; apply bmember_eqb_eq; reflexivity.
+Qed.
+
+Theorem bf_member_list_eqb_eq : forall l1 l2,
+  bf_member_list_eqb l1 l2 = true <-> l1 = l2.
+Proof.
+  induction l1 as [|x1 t1 IH]; destruct l2 as [|x2 t2]; simpl; split; intro H;
+    try reflexivity; try discriminate.
+  - apply andb_true_iff in H; destruct H as [Hx Ht].
+    apply bf_member_desc_eqb_eq in Hx; apply IH in Ht; subst; reflexivity.
+  - inversion H; subst; rewrite andb_true_iff; split;
+      [apply bf_member_desc_eqb_eq; reflexivity | apply IH; reflexivity].
+Qed.
+
+Theorem bf_comp_desc_eqb_eq : forall c1 c2,
+  bf_comp_desc_eqb c1 c2 = true <-> c1 = c2.
+Proof.
+  intros [i1 s1 p1 sz1 al1 ms1] [i2 s2 p2 sz2 al2 ms2];
+    unfold bf_comp_desc_eqb; simpl; split; intro H.
+  - repeat match goal with
+    | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
+    end.
+    apply Z.eqb_eq in H; apply Bool.eqb_prop in H4; apply Bool.eqb_prop in H3;
+    apply Z.eqb_eq in H2; apply Z.eqb_eq in H1; apply bf_member_list_eqb_eq in H0;
+    subst; reflexivity.
+  - inversion H; subst; repeat rewrite andb_true_iff; repeat split;
+      try apply Z.eqb_refl; try apply Bool.eqb_reflx;
+      apply bf_member_list_eqb_eq; reflexivity.
+Qed.
+
+Theorem bfunsig_eqb_eq : forall s1 s2,
+  bfunsig_eqb s1 s2 = true <-> s1 = s2.
+Proof.
+  intros [i1 a1 r1 v1] [i2 a2 r2 v2];
+    unfold bfunsig_eqb, bfunsig_proto_eqb; simpl; split; intro H.
+  - repeat match goal with
+    | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
+    end.
+    apply Z.eqb_eq in H; apply btype_list_eqb_eq in H0;
+    apply btype_eqb_eq in H2; apply opt_z_eqb_eq in H1; subst; reflexivity.
+  - inversion H; subst; repeat rewrite andb_true_iff; repeat split;
+      try apply Z.eqb_refl;
+      try (apply btype_list_eqb_eq; reflexivity);
+      try apply btype_eqb_refl;
+      apply opt_z_eqb_eq; reflexivity.
+Qed.
+
+Theorem bitsize_bintsize_pos : forall sz,
+  0 < bitsize_bintsize sz /\ bitsize_bintsize sz <= bitsize_carrier_bintsize sz.
+Proof.
+  destruct sz; simpl; lia.
+Qed.
+
+Theorem is_c99_default_promoted_rejects_narrow_and_float32 : forall sg vol,
+  is_c99_default_promoted_type (BTint BI8 sg vol) = false /\
+  is_c99_default_promoted_type (BTint BI16 sg vol) = false /\
+  is_c99_default_promoted_type (BTint BIBool sg vol) = false /\
+  is_c99_default_promoted_type (BTfloat BF32 vol) = false /\
+  is_c99_default_promoted_type BTvoid = false.
+Proof.
+  intros sg vol; repeat split; reflexivity.
+Qed.

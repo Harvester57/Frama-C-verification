@@ -129,12 +129,12 @@
   "cross_arch_matrix_total": 12,
   "cross_arch_matrix_passed": 12,
   "cross_arch_parity_all_ok": true,
-  "adversarial_total": 59,
-  "adversarial_passed": 59,
+  "adversarial_total": 64,
+  "adversarial_passed": 64,
   "adversarial_ub_gate_total": 12,
   "adversarial_ub_gate_passed": 12,
-  "adversarial_bridge_gate_total": 39,
-  "adversarial_bridge_gate_passed": 39,
+  "adversarial_bridge_gate_total": 44,
+  "adversarial_bridge_gate_passed": 44,
   "adversarial_multitu_gate_total": 6,
   "adversarial_multitu_gate_passed": 6,
   "adversarial_cross_arch_gate_total": 2,
@@ -198,7 +198,7 @@
       "wp_proofcheck": null,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 3.881,
+      "pipeline_seconds": 3.552,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -277,11 +277,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "2cc21f6c",
-      "ccomp_median_ms": 3.271,
-      "gcc_o2_median_ms": 1.84,
-      "clang_o2_median_ms": 1.008,
-      "ccomp_vs_gcc_o2_ratio": 1.778,
-      "ccomp_vs_clang_o2_ratio": 3.245,
+      "ccomp_median_ms": 3.223,
+      "gcc_o2_median_ms": 1.802,
+      "clang_o2_median_ms": 0.961,
+      "ccomp_vs_gcc_o2_ratio": 1.789,
+      "ccomp_vs_clang_o2_ratio": 3.354,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -289,28 +289,28 @@
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 8.953
+          "median_ms": 8.735
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 1.84
+          "median_ms": 1.802
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 16.975
+          "median_ms": 10.64
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 1.008
+          "median_ms": 0.961
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -318,7 +318,7 @@
       "elf_arch_verified": true,
       "cert_json": "certs/01_chacha20_crypto.cert.json",
       "cert_html": "certs/01_chacha20_crypto.cert.html",
-      "binary_sha256": "eb48b2866f01e5bc6a57162904a5cc489ee898c725765ca53215a7a44ad33924"
+      "binary_sha256": "faef96f4e7382ccd5d9788941f64fdb5222ef25d587e6297cbbdf9dcc4567fc3"
     },
     {
       "id": "02_tlv_packet_parser",
@@ -332,7 +332,7 @@
       "wp_proofcheck": null,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.934,
+      "pipeline_seconds": 0.842,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -411,11 +411,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "8c0bac32",
-      "ccomp_median_ms": 1.392,
-      "gcc_o2_median_ms": 0.9,
-      "clang_o2_median_ms": 0.58,
-      "ccomp_vs_gcc_o2_ratio": 1.547,
-      "ccomp_vs_clang_o2_ratio": 2.4,
+      "ccomp_median_ms": 1.37,
+      "gcc_o2_median_ms": 0.846,
+      "clang_o2_median_ms": 0.567,
+      "ccomp_vs_gcc_o2_ratio": 1.619,
+      "ccomp_vs_clang_o2_ratio": 2.416,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -423,28 +423,28 @@
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 2.259
+          "median_ms": 2.134
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 0.9
+          "median_ms": 0.846
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 8.108
+          "median_ms": 7.307
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 0.58
+          "median_ms": 0.567
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -452,7 +452,7 @@
       "elf_arch_verified": true,
       "cert_json": "certs/02_tlv_packet_parser.cert.json",
       "cert_html": "certs/02_tlv_packet_parser.cert.html",
-      "binary_sha256": "1ae8a5800e084be4f5f9e553eddc7fdbcfdf9cb4d4696819c0c3221c89c429c9"
+      "binary_sha256": "eb13fc36e89377d84fceef01eb81b617ef014bd8a9481d32d65294f63274b52a"
     },
     {
       "id": "03_flight_pid_controller",
@@ -466,7 +466,7 @@
       "wp_proofcheck": null,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 1.02,
+      "pipeline_seconds": 0.937,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -534,11 +534,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "113c2d40",
-      "ccomp_median_ms": 1.374,
-      "gcc_o2_median_ms": 1.227,
-      "clang_o2_median_ms": 1.148,
-      "ccomp_vs_gcc_o2_ratio": 1.12,
-      "ccomp_vs_clang_o2_ratio": 1.197,
+      "ccomp_median_ms": 1.203,
+      "gcc_o2_median_ms": 1.075,
+      "clang_o2_median_ms": 1.097,
+      "ccomp_vs_gcc_o2_ratio": 1.119,
+      "ccomp_vs_clang_o2_ratio": 1.097,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -546,28 +546,28 @@
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 3.093
+          "median_ms": 2.795
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 1.227
+          "median_ms": 1.075
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 8.134
+          "median_ms": 10.176
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 1.148
+          "median_ms": 1.097
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -592,8 +592,8 @@
         "mlw_preflight_passed": true,
         "preflight_mlw_gate": {
           "ok": true,
-          "mlw_dir": "/opt/wp-why3-proofcheck/mlw_sync/canonical_mlw",
-          "mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
+          "mlw_dir": "/tmp/work/wp-why3-proofcheck/mlw_sync/canonical_mlw",
+          "mlw_dir_sha256": "ca4cae6b9e60cfc0d3351dda644550dbb4821fbbb9794005745c27c7e7218b37",
           "files_checked": 12,
           "manifest_ok": true,
           "rocq_realization_ok": true,
@@ -606,7 +606,10 @@
         "non_trivial_expected": 11,
         "vcs_emitted": 11,
         "tier1_rocq_certified": 10,
+        "vcs_tier1_rocq": 10,
+        "vcs_tier1_rocq_manual": 0,
         "tier2_ethos_certified": 1,
+        "vcs_tier2_smt": 1,
         "uncertified_vcs": 0,
         "ethos_checked": 1,
         "ethos_passed": 1,
@@ -614,137 +617,934 @@
         "trust_step_count": 0,
         "admitted_count": 0,
         "unexpected_axioms_count": 0,
+        "strategy_policy": "rules",
+        "selector_overhead_ms_total": 7.9289,
+        "tier1_skipped_unsupported": 1,
+        "winning_strategy_counts": {
+          "cvc5_cpc_ethos": 1,
+          "default": 8,
+          "rocq_cbits": 1,
+          "rocq_lia": 1
+        },
+        "rocq_proofs_dir": null,
+        "manual_rocq_proofs": [],
+        "wp_report_json": "/tmp/fc_certc_krmwcjet/wp_proofcheck/wp_report.json",
+        "wp_discharged_properties": [
+          {
+            "property": "emit_hex32_terminates",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 100,
+            "behavior": "",
+            "kind": "acsl_terminates",
+            "subkind": "terminates",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_terminates"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "emit_hex32_exits",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 103,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "exits",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_exits"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "emit_hex32_loop_invariant",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 106,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_loop_invariant_established",
+              "typed_emit_hex32_loop_invariant_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "emit_hex32_loop_assigns",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 107,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_loop_assigns_part1",
+              "typed_emit_hex32_loop_assigns_part2",
+              "typed_emit_hex32_loop_assigns_part3"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "emit_hex32_assigns",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 103,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_assigns_normal_part1",
+              "typed_emit_hex32_assigns_normal_part2",
+              "typed_emit_hex32_assigns_normal_part3",
+              "typed_emit_hex32_assigns_exit_part1",
+              "typed_emit_hex32_assigns_exit_part2",
+              "typed_emit_hex32_assigns_exit_part3",
+              "typed_emit_hex32_assigns_exit_part4",
+              "typed_emit_hex32_assigns_exit_part5"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "emit_hex32_loop_variant",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 108,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_loop_variant_positive",
+              "typed_emit_hex32_loop_variant_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_terminates",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 123,
+            "behavior": "",
+            "kind": "acsl_terminates",
+            "subkind": "terminates",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_terminates"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_exits",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 124,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "exits",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_exits"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_invariant",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 133,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_invariant_established",
+              "typed_main_loop_invariant_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "main_loop_invariant_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 134,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_invariant_2_established",
+              "typed_main_loop_invariant_2_preserved"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_invariant_3",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 143,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_invariant_3_established",
+              "typed_main_loop_invariant_3_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier2_ethos"
+            ]
+          },
+          {
+            "property": "main_loop_invariant_4",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 144,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_invariant_4_established",
+              "typed_main_loop_invariant_4_preserved"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_invariant_5",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 145,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_invariant_5_established",
+              "typed_main_loop_invariant_5_preserved"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_invariant_6",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 146,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_invariant_6_established",
+              "typed_main_loop_invariant_6_preserved"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_assigns",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 135,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_assigns"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_assigns_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 147,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_assigns_2_part1",
+              "typed_main_loop_assigns_2_part2",
+              "typed_main_loop_assigns_2_part3",
+              "typed_main_loop_assigns_2_part4"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_variant",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 136,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_variant_positive",
+              "typed_main_loop_variant_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_variant_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 148,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_variant_2_positive",
+              "typed_main_loop_variant_2_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_init_requires",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 131,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_init_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_push_requires",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 152,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_push_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_push_requires_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 152,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_push_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_push_requires_3",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 152,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_push_requires_3"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_push_requires_4",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 152,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_push_requires_4"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_free_slots_requires",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 153,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_free_slots_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_pop_requires",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 160,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_pop_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_pop_requires_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 160,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_pop_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_pop_requires_3",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 160,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_pop_requires_3"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_pop_requires_4",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 160,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_pop_requires_4"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_pop_requires_5",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 160,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_ring_pop_requires_5"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_free_slots_ensures",
+            "function": "ring_free_slots",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 21,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_free_slots_ensures"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_free_slots_ensures_2",
+            "function": "ring_free_slots",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 22,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_free_slots_ensures_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_free_slots_assigns",
+            "function": "ring_free_slots",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 24,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_free_slots_assigns"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_init_ensures",
+            "function": "ring_init",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 34,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_init_ensures"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_init_assigns",
+            "function": "ring_init",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 33,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_init_assigns_part1",
+              "typed_ring_init_assigns_part2",
+              "typed_ring_init_assigns_part3"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_pop_ensures",
+            "function": "ring_pop",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 78,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_pop_ensures"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "ring_pop_ensures_2",
+            "function": "ring_pop",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 79,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_pop_ensures_2"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "ring_pop_ensures_3",
+            "function": "ring_pop",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 80,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_pop_ensures_3"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "ring_pop_ensures_4",
+            "function": "ring_pop",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 81,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_pop_ensures_4"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "ring_pop_assigns",
+            "function": "ring_pop",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 77,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_pop_assigns_part1",
+              "typed_ring_pop_assigns_part2",
+              "typed_ring_pop_assigns_part3",
+              "typed_ring_pop_assigns_part4",
+              "typed_ring_pop_assigns_part5"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "ring_push_ensures",
+            "function": "ring_push",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 49,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_push_ensures"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "ring_push_ensures_2",
+            "function": "ring_push",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 50,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_push_ensures_2"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "ring_push_ensures_3",
+            "function": "ring_push",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 51,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_push_ensures_3"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "ring_push_ensures_4",
+            "function": "ring_push",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 52,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_push_ensures_4"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "ring_push_assigns",
+            "function": "ring_push",
+            "file": "/tmp/work/cil-clight-bridge/showcase/04_ring_buffer_pool/ring_buffer.c",
+            "line": 48,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_ring_push_assigns_part1",
+              "typed_ring_push_assigns_part2",
+              "typed_ring_push_assigns_part3",
+              "typed_ring_push_assigns_part4",
+              "typed_ring_push_assigns_part5"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          }
+        ],
         "unsound_diagnostics": [
           "[wp] Warning: Missing RTE guards"
         ],
         "errors": [],
         "vcs": [
           {
-            "vc_name": "typed_emit_hex32_loop_invariant_preserved_Why3_CVC5_1_1_2",
-            "smt2_sha256": "743240d6c0e405f730e8a29bbe65514b8ad80f611980913da8a93b4d59b0e013",
+            "vc_name": "emit_hex32_loop_invariant_preserved",
+            "smt2_relpath": "typed/emit_hex32_loop_invariant_preserved_Why3_CVC5_1_1_2.smt2",
+            "smt2_sha256": "b27e4b0db51923b1070396c619fe78a48e3844cac387be16066340f4d6f3709a",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "rocq_cbits",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_main_loop_invariant_3_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "main_loop_invariant_3_preserved",
+            "smt2_relpath": "typed/main_loop_invariant_3_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "9bb2079daae4508a2e626f7276174ccfead968f29d8ddf8413676b37fcbe0c16",
             "tier": "tier2_ethos",
             "ok": true,
-            "tier1_stage": "translation",
-            "tier1_error": "Unsupported atomic SMT2 sort: 'RingBuf'",
+            "proof_origin": "",
+            "winning_strategy": "cvc5_cpc_ethos",
+            "tier1_stage": "selector_skipped",
+            "tier1_error": "tier1_skipped:unsupported_sort:RingBuf",
             "ethos_checked": true,
             "ethos_ok": true,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_main_loop_invariant_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "main_loop_invariant_preserved",
+            "smt2_relpath": "typed/main_loop_invariant_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "ee6fbedde8023041c8fbbfb50ecc0579c00e77eddaa205947f8d6f211f8a262a",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "rocq_lia",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_ring_pop_ensures_2_Why3_CVC5_1_1_2",
+            "vc_name": "ring_pop_ensures_2",
+            "smt2_relpath": "typed/ring_pop_ensures_2_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "f2adb5c98f5d20bba28341f819a7ba8f21028f3650644c174a119842dce53ef0",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_ring_pop_ensures_3_Why3_CVC5_1_1_2",
+            "vc_name": "ring_pop_ensures_3",
+            "smt2_relpath": "typed/ring_pop_ensures_3_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "d3afb00fe45a6f6518a0722de57b157764ae988b71afc4914eb8073af75f6efa",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_ring_pop_ensures_4_Why3_CVC5_1_1_2",
+            "vc_name": "ring_pop_ensures_4",
+            "smt2_relpath": "typed/ring_pop_ensures_4_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "fe79b78070212d151f015cedbc127333a7cd84ccf1904a73fbfb5db2d6971025",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_ring_pop_ensures_Why3_CVC5_1_1_2",
+            "vc_name": "ring_pop_ensures",
+            "smt2_relpath": "typed/ring_pop_ensures_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "aff93a3c0658d909f04df53589973452b82b3ce701599b128bb8383f429c3962",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_ring_push_ensures_2_Why3_CVC5_1_1_2",
+            "vc_name": "ring_push_ensures_2",
+            "smt2_relpath": "typed/ring_push_ensures_2_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "3af7fef9d6cb97a2dd6afd58b4bfe0f1f7e5521267ee02d54949d1a4a660ff91",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_ring_push_ensures_3_Why3_CVC5_1_1_2",
+            "vc_name": "ring_push_ensures_3",
+            "smt2_relpath": "typed/ring_push_ensures_3_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "0dbb57bd4e2f47a9fe8c4ae674f116e3ff735dafc25c04c79861872cf0052206",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_ring_push_ensures_4_Why3_CVC5_1_1_2",
+            "vc_name": "ring_push_ensures_4",
+            "smt2_relpath": "typed/ring_push_ensures_4_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "c28f649aa616b36ec09110c571bfe5d956ba20f29042fca537df59b55b0f14dd",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_ring_push_ensures_Why3_CVC5_1_1_2",
+            "vc_name": "ring_push_ensures",
+            "smt2_relpath": "typed/ring_push_ensures_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "5c85fc7c77a888b71e56ef8038d69fed985103950821cf0025619370146f379d",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           }
         ]
       },
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 16.943,
+      "pipeline_seconds": 39.931,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 62,
@@ -823,11 +1623,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "c34c2ae0",
-      "ccomp_median_ms": 0.822,
-      "gcc_o2_median_ms": 0.628,
-      "clang_o2_median_ms": 0.894,
-      "ccomp_vs_gcc_o2_ratio": 1.309,
-      "ccomp_vs_clang_o2_ratio": 0.919,
+      "ccomp_median_ms": 0.696,
+      "gcc_o2_median_ms": 0.56,
+      "clang_o2_median_ms": 0.64,
+      "ccomp_vs_gcc_o2_ratio": 1.243,
+      "ccomp_vs_clang_o2_ratio": 1.087,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -835,28 +1635,28 @@
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 1.186
+          "median_ms": 0.922
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 0.628
+          "median_ms": 0.56
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 9.392
+          "median_ms": 6.279
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 0.894
+          "median_ms": 0.64
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -881,8 +1681,8 @@
         "mlw_preflight_passed": true,
         "preflight_mlw_gate": {
           "ok": true,
-          "mlw_dir": "/opt/wp-why3-proofcheck/mlw_sync/canonical_mlw",
-          "mlw_dir_sha256": "3c35124c6d2c150a943dac8abfbd9641118f3ef210129187ae16c8f9494cd2cf",
+          "mlw_dir": "/tmp/work/wp-why3-proofcheck/mlw_sync/canonical_mlw",
+          "mlw_dir_sha256": "ca4cae6b9e60cfc0d3351dda644550dbb4821fbbb9794005745c27c7e7218b37",
           "files_checked": 12,
           "manifest_ok": true,
           "rocq_realization_ok": true,
@@ -895,7 +1695,10 @@
         "non_trivial_expected": 25,
         "vcs_emitted": 25,
         "tier1_rocq_certified": 25,
+        "vcs_tier1_rocq": 25,
+        "vcs_tier1_rocq_manual": 0,
         "tier2_ethos_certified": 0,
+        "vcs_tier2_smt": 0,
         "uncertified_vcs": 0,
         "ethos_checked": 0,
         "ethos_passed": 0,
@@ -903,291 +1706,1638 @@
         "trust_step_count": 0,
         "admitted_count": 0,
         "unexpected_axioms_count": 0,
+        "strategy_policy": "rules",
+        "selector_overhead_ms_total": 18.2711,
+        "tier1_skipped_unsupported": 0,
+        "winning_strategy_counts": {
+          "default": 24,
+          "rocq_cbits": 1
+        },
+        "rocq_proofs_dir": null,
+        "manual_rocq_proofs": [],
+        "wp_report_json": "/tmp/fc_certc_o99_jnr5/wp_proofcheck/wp_report.json",
+        "wp_discharged_properties": [
+          {
+            "property": "emit_hex32_terminates",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 136,
+            "behavior": "",
+            "kind": "acsl_terminates",
+            "subkind": "terminates",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_terminates"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "emit_hex32_exits",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 139,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "exits",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_exits"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "emit_hex32_loop_invariant",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 142,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_loop_invariant_established",
+              "typed_emit_hex32_loop_invariant_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "emit_hex32_loop_assigns",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 143,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_loop_assigns_part1",
+              "typed_emit_hex32_loop_assigns_part2",
+              "typed_emit_hex32_loop_assigns_part3"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "emit_hex32_assigns",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 139,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_assigns_normal_part1",
+              "typed_emit_hex32_assigns_normal_part2",
+              "typed_emit_hex32_assigns_normal_part3",
+              "typed_emit_hex32_assigns_exit_part1",
+              "typed_emit_hex32_assigns_exit_part2",
+              "typed_emit_hex32_assigns_exit_part3",
+              "typed_emit_hex32_assigns_exit_part4",
+              "typed_emit_hex32_assigns_exit_part5"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "emit_hex32_loop_variant",
+            "function": "emit_hex32",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 144,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_emit_hex32_loop_variant_positive",
+              "typed_emit_hex32_loop_variant_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memcmp_ensures",
+            "function": "fc_memcmp",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 84,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memcmp_ensures"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memcmp_loop_invariant",
+            "function": "fc_memcmp",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 90,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memcmp_loop_invariant_established",
+              "typed_fc_memcmp_loop_invariant_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memcmp_loop_invariant_2",
+            "function": "fc_memcmp",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 91,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memcmp_loop_invariant_2_established",
+              "typed_fc_memcmp_loop_invariant_2_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memcmp_loop_invariant_3",
+            "function": "fc_memcmp",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 92,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memcmp_loop_invariant_3_established",
+              "typed_fc_memcmp_loop_invariant_3_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memcmp_loop_assigns",
+            "function": "fc_memcmp",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 93,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memcmp_loop_assigns"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memcmp_assigns",
+            "function": "fc_memcmp",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 86,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memcmp_assigns_part1",
+              "typed_fc_memcmp_assigns_part2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memcmp_loop_variant",
+            "function": "fc_memcmp",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 94,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memcmp_loop_variant_positive",
+              "typed_fc_memcmp_loop_variant_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_ensures",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 48,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_ensures"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_loop_invariant",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 54,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_loop_invariant_established",
+              "typed_fc_memmove_region_loop_invariant_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_loop_invariant_2",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 55,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_loop_invariant_2_established",
+              "typed_fc_memmove_region_loop_invariant_2_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_loop_invariant_3",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 56,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_loop_invariant_3_established",
+              "typed_fc_memmove_region_loop_invariant_3_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_loop_invariant_4",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 65,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_loop_invariant_4_established",
+              "typed_fc_memmove_region_loop_invariant_4_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_loop_invariant_5",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 66,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_loop_invariant_5_established",
+              "typed_fc_memmove_region_loop_invariant_5_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_loop_invariant_6",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 67,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_loop_invariant_6_established",
+              "typed_fc_memmove_region_loop_invariant_6_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_loop_assigns",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 57,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_loop_assigns_part1",
+              "typed_fc_memmove_region_loop_assigns_part2",
+              "typed_fc_memmove_region_loop_assigns_part3"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_loop_assigns_2",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 68,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_loop_assigns_2_part1",
+              "typed_fc_memmove_region_loop_assigns_2_part2",
+              "typed_fc_memmove_region_loop_assigns_2_part3"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_assigns",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 47,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_assigns_part1",
+              "typed_fc_memmove_region_assigns_part2",
+              "typed_fc_memmove_region_assigns_part3",
+              "typed_fc_memmove_region_assigns_part4"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_loop_variant",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 58,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_loop_variant_positive",
+              "typed_fc_memmove_region_loop_variant_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_loop_variant_2",
+            "function": "fc_memmove_region",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 69,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memmove_region_loop_variant_2_positive",
+              "typed_fc_memmove_region_loop_variant_2_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memset_ensures",
+            "function": "fc_memset",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 26,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memset_ensures"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memset_loop_invariant",
+            "function": "fc_memset",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 31,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memset_loop_invariant_established",
+              "typed_fc_memset_loop_invariant_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memset_loop_invariant_2",
+            "function": "fc_memset",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 32,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memset_loop_invariant_2_established",
+              "typed_fc_memset_loop_invariant_2_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memset_loop_assigns",
+            "function": "fc_memset",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 33,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memset_loop_assigns_part1",
+              "typed_fc_memset_loop_assigns_part2",
+              "typed_fc_memset_loop_assigns_part3"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_memset_assigns",
+            "function": "fc_memset",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 25,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memset_assigns_part1",
+              "typed_fc_memset_assigns_part2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memset_loop_variant",
+            "function": "fc_memset",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 34,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_memset_loop_variant_positive",
+              "typed_fc_memset_loop_variant_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_strnlen_ensures",
+            "function": "fc_strnlen",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 113,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_strnlen_ensures"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_strnlen_ensures_2",
+            "function": "fc_strnlen",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 114,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_strnlen_ensures_2"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_strnlen_ensures_3",
+            "function": "fc_strnlen",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 115,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_strnlen_ensures_3"
+            ],
+            "discharged_by": [
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_strnlen_loop_invariant",
+            "function": "fc_strnlen",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 120,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_strnlen_loop_invariant_established",
+              "typed_fc_strnlen_loop_invariant_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_strnlen_loop_invariant_2",
+            "function": "fc_strnlen",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 121,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_strnlen_loop_invariant_2_established",
+              "typed_fc_strnlen_loop_invariant_2_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "fc_strnlen_loop_assigns",
+            "function": "fc_strnlen",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 122,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_strnlen_loop_assigns"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_strnlen_assigns",
+            "function": "fc_strnlen",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 117,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_strnlen_assigns"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_strnlen_loop_variant",
+            "function": "fc_strnlen",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 123,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_fc_strnlen_loop_variant_positive",
+              "typed_fc_strnlen_loop_variant_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_terminates",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 159,
+            "behavior": "",
+            "kind": "acsl_terminates",
+            "subkind": "terminates",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_terminates"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_exits",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 160,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "exits",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_exits"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_invariant",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 176,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_invariant_established",
+              "typed_main_loop_invariant_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "main_loop_invariant_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 183,
+            "behavior": "",
+            "kind": "acsl_assert",
+            "subkind": "loop_invariant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_invariant_2_established",
+              "typed_main_loop_invariant_2_preserved"
+            ],
+            "discharged_by": [
+              "qed",
+              "tier1_rocq"
+            ]
+          },
+          {
+            "property": "main_loop_assigns",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 177,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_assigns_part1",
+              "typed_main_loop_assigns_part2",
+              "typed_main_loop_assigns_part3",
+              "typed_main_loop_assigns_part4"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_assigns_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 184,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_assigns_2_part1",
+              "typed_main_loop_assigns_2_part2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_variant",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 178,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_variant_positive",
+              "typed_main_loop_variant_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "main_loop_variant_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 185,
+            "behavior": "",
+            "kind": "acsl_variant",
+            "subkind": "variant",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_loop_variant_2_positive",
+              "typed_main_loop_variant_2_decrease"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memset_requires",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 168,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memset_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memset_requires_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 168,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memset_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memset_requires_3",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 169,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memset_2_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memset_requires_4",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 169,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memset_2_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "mem_span_end_requires",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 170,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_mem_span_end_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "mem_span_end_requires_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 170,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_mem_span_end_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memset_requires_5",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 181,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memset_3_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memset_requires_6",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 181,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memset_3_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_strnlen_requires",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 191,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_strnlen_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_strnlen_requires_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 191,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_strnlen_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_requires",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 196,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memmove_region_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_requires_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 196,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memmove_region_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_requires_3",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 196,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memmove_region_requires_3"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_requires_4",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 196,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memmove_region_requires_4"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_requires_5",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 198,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memmove_region_2_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_requires_6",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 198,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memmove_region_2_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_requires_7",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 198,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memmove_region_2_requires_3"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memmove_region_requires_8",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 198,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memmove_region_2_requires_4"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memcmp_requires",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 199,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memcmp_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memcmp_requires_2",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 199,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memcmp_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memcmp_requires_3",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 199,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memcmp_requires_3"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memcmp_requires_4",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 203,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memcmp_2_requires"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memcmp_requires_5",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 203,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memcmp_2_requires_2"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "fc_memcmp_requires_6",
+            "function": "main",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 203,
+            "behavior": "",
+            "kind": "other",
+            "subkind": "call_requires",
+            "lemma_name": "",
+            "goals": [
+              "typed_main_call_fc_memcmp_2_requires_3"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "mem_span_end_ensures",
+            "function": "mem_span_end",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 14,
+            "behavior": "",
+            "kind": "acsl_ensures",
+            "subkind": "ensures",
+            "lemma_name": "",
+            "goals": [
+              "typed_mem_span_end_ensures"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          },
+          {
+            "property": "mem_span_end_assigns",
+            "function": "mem_span_end",
+            "file": "/tmp/work/cil-clight-bridge/showcase/05_c99_mem_primitives/mem_primitives.c",
+            "line": 16,
+            "behavior": "",
+            "kind": "acsl_assigns",
+            "subkind": "assigns",
+            "lemma_name": "",
+            "goals": [
+              "typed_mem_span_end_assigns"
+            ],
+            "discharged_by": [
+              "qed"
+            ]
+          }
+        ],
         "unsound_diagnostics": [
           "[wp] Warning: Missing RTE guards"
         ],
         "errors": [],
         "vcs": [
           {
-            "vc_name": "typed_emit_hex32_loop_invariant_preserved_Why3_CVC5_1_1_2",
-            "smt2_sha256": "743240d6c0e405f730e8a29bbe65514b8ad80f611980913da8a93b4d59b0e013",
+            "vc_name": "emit_hex32_loop_invariant_preserved",
+            "smt2_relpath": "typed/emit_hex32_loop_invariant_preserved_Why3_CVC5_1_1_2.smt2",
+            "smt2_sha256": "b27e4b0db51923b1070396c619fe78a48e3844cac387be16066340f4d6f3709a",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "rocq_cbits",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memcmp_ensures_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memcmp_ensures",
+            "smt2_relpath": "typed/fc_memcmp_ensures_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "948854c40128e0eb868d65cfcd91d0da3dfc63ac4b95ea33e600666c4cba4246",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memcmp_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memcmp_loop_invariant_2_preserved",
+            "smt2_relpath": "typed/fc_memcmp_loop_invariant_2_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "278068136cb5feca8756f890b13ac77c0a3240128cdf1a110b44b4f3678766de",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memcmp_loop_invariant_3_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memcmp_loop_invariant_3_preserved",
+            "smt2_relpath": "typed/fc_memcmp_loop_invariant_3_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "d716de88b52dd7437d58a7fe21d933bd8816fc8865ee698346adb06d3d0ae570",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memcmp_loop_invariant_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memcmp_loop_invariant_preserved",
+            "smt2_relpath": "typed/fc_memcmp_loop_invariant_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "03ee842254764eae57810d7c9ebd5c00b4076550aeff5364901b0e506cb5c740",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memmove_region_ensures_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memmove_region_ensures",
+            "smt2_relpath": "typed/fc_memmove_region_ensures_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "94c64c564742224d75e02e5bef6aace177974075e2c3484db2d11a04d612a010",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memmove_region_loop_assigns_2_part3_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memmove_region_loop_assigns_2_part3",
+            "smt2_relpath": "typed/fc_memmove_region_loop_assigns_2_part3_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "e2553eff0b3d4b0e5fc482c4817aab5d94034de553630a4c4300bd8726739857",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memmove_region_loop_assigns_part3_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memmove_region_loop_assigns_part3",
+            "smt2_relpath": "typed/fc_memmove_region_loop_assigns_part3_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "7dedc30236668e8bd81d5855836ae2bc559d57a6cafc1e42d7f7488d5703758e",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memmove_region_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memmove_region_loop_invariant_2_preserved",
+            "smt2_relpath": "typed/fc_memmove_region_loop_invariant_2_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "a93520c451e88d7743a6b7fefaae4cefc9cc28e2b244b1e7045b1b27eca2dc7a",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memmove_region_loop_invariant_3_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memmove_region_loop_invariant_3_preserved",
+            "smt2_relpath": "typed/fc_memmove_region_loop_invariant_3_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "4bc20839183f86583230bc8a143872a413930a8cb8e37661f1e6045dc74a09b0",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memmove_region_loop_invariant_4_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memmove_region_loop_invariant_4_preserved",
+            "smt2_relpath": "typed/fc_memmove_region_loop_invariant_4_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "e75173d7beaa53066f9442639e83b02911655506b738809b46743b349b22a3d4",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memmove_region_loop_invariant_5_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memmove_region_loop_invariant_5_preserved",
+            "smt2_relpath": "typed/fc_memmove_region_loop_invariant_5_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "4e316ab38310e547748f9e990aca5771dfa675d4a834ccb8312d10aefb400d17",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memmove_region_loop_invariant_6_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memmove_region_loop_invariant_6_preserved",
+            "smt2_relpath": "typed/fc_memmove_region_loop_invariant_6_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "7c19c61a80540c83f1e485ee75d0dec805594cf0ae536b97cf2ef925d7708b30",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memmove_region_loop_invariant_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memmove_region_loop_invariant_preserved",
+            "smt2_relpath": "typed/fc_memmove_region_loop_invariant_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "3d2ae161ded3ab9d50f92d63f669a3826708c045edcc9abfbb9bd0ff3200e2b6",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memset_ensures_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memset_ensures",
+            "smt2_relpath": "typed/fc_memset_ensures_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "adcf8a9ac6d40b7dd0946162ccfff8138d0d3106c639716566ea58490ef70887",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memset_loop_assigns_part3_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memset_loop_assigns_part3",
+            "smt2_relpath": "typed/fc_memset_loop_assigns_part3_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "3f3bbe50c35d6277a7552cc427a446c9e1bc01ea0831c5179ff070d4be88bcff",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memset_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memset_loop_invariant_2_preserved",
+            "smt2_relpath": "typed/fc_memset_loop_invariant_2_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "605d1cac16b33ef400552abd00e9aadeee491b116579dbf19754b0337f16b482",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_memset_loop_invariant_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_memset_loop_invariant_preserved",
+            "smt2_relpath": "typed/fc_memset_loop_invariant_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "ab7895fb918ac2df3e81dec3718fb6344536d247b5564d1895930298fa82b969",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_strnlen_ensures_2_Why3_CVC5_1_1_2",
+            "vc_name": "fc_strnlen_ensures_2",
+            "smt2_relpath": "typed/fc_strnlen_ensures_2_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "cb221eb6b56bba53a4284e2bb7d7acedc243b52b5ddb913d0fc79c58f3db5006",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_strnlen_ensures_3_Why3_CVC5_1_1_2",
+            "vc_name": "fc_strnlen_ensures_3",
+            "smt2_relpath": "typed/fc_strnlen_ensures_3_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "0e01a73bf26147e65279fb3c80022c69f43e5255d26431025ae56a053c3860e3",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_strnlen_ensures_Why3_CVC5_1_1_2",
+            "vc_name": "fc_strnlen_ensures",
+            "smt2_relpath": "typed/fc_strnlen_ensures_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "3f682e426a16bb4311c234a8a527ee55e896569440616687224a280494fa27c8",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_strnlen_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_strnlen_loop_invariant_2_preserved",
+            "smt2_relpath": "typed/fc_strnlen_loop_invariant_2_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "ed15396721d5b2162952c7c946048f910f67200cb9480464c3cde96e1eac76bd",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_fc_strnlen_loop_invariant_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "fc_strnlen_loop_invariant_preserved",
+            "smt2_relpath": "typed/fc_strnlen_loop_invariant_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "1bd79bbfd812260feea2dd57f47d20348c7e969d2a295e1ea197bd03c9ddbac1",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_main_loop_invariant_2_preserved_Why3_CVC5_1_1_2",
+            "vc_name": "main_loop_invariant_2_preserved",
+            "smt2_relpath": "typed/main_loop_invariant_2_preserved_Why3_CVC5_1_1_2.smt2",
             "smt2_sha256": "7ab3ed32977fbb8f5bdd25417495ef57ec0bad9f6071d80452783c83801a9297",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           },
           {
-            "vc_name": "typed_main_loop_invariant_preserved_Why3_CVC5_1_1_2",
-            "smt2_sha256": "e19eaa5cb21d5695bf5a3e49b5ee57279edfa7b66d2570b9600fe595c9ebca74",
+            "vc_name": "main_loop_invariant_preserved",
+            "smt2_relpath": "typed/main_loop_invariant_preserved_Why3_CVC5_1_1_2.smt2",
+            "smt2_sha256": "9d0d67d969f456f4a1ec7f77748d86af4102f90287a9ace6048313b28cfb6c20",
             "tier": "tier1_rocq",
             "ok": true,
+            "proof_origin": "auto_rocq",
+            "winning_strategy": "default",
             "tier1_stage": "verified",
             "tier1_error": "",
             "ethos_checked": false,
             "ethos_ok": null,
-            "trust_steps": 0
+            "trust_steps": 0,
+            "manual_proof_warnings": []
           }
         ]
       },
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 42.994,
+      "pipeline_seconds": 67.428,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 83,
@@ -1277,11 +3427,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "a99b1880",
-      "ccomp_median_ms": 4.158,
-      "gcc_o2_median_ms": 2.285,
-      "clang_o2_median_ms": 0.984,
-      "ccomp_vs_gcc_o2_ratio": 1.82,
-      "ccomp_vs_clang_o2_ratio": 4.226,
+      "ccomp_median_ms": 2.032,
+      "gcc_o2_median_ms": 0.832,
+      "clang_o2_median_ms": 0.671,
+      "ccomp_vs_gcc_o2_ratio": 2.442,
+      "ccomp_vs_clang_o2_ratio": 3.028,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -1289,28 +3439,28 @@
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 5.315
+          "median_ms": 3.547
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 2.285
+          "median_ms": 0.832
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 22.741
+          "median_ms": 8.957
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 0.984
+          "median_ms": 0.671
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -1334,7 +3484,7 @@
       "wp_proofcheck": null,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 7.394,
+      "pipeline_seconds": 3.935,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -1534,11 +3684,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "cb48b9fc",
-      "ccomp_median_ms": 0.872,
-      "gcc_o2_median_ms": 0.797,
-      "clang_o2_median_ms": 1.033,
-      "ccomp_vs_gcc_o2_ratio": 1.094,
-      "ccomp_vs_clang_o2_ratio": 0.844,
+      "ccomp_median_ms": 0.55,
+      "gcc_o2_median_ms": 0.56,
+      "clang_o2_median_ms": 0.582,
+      "ccomp_vs_gcc_o2_ratio": 0.982,
+      "ccomp_vs_clang_o2_ratio": 0.945,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -1546,28 +3696,28 @@
           "exit_code": 0,
           "digest": "cb48b9fc",
           "parity_ok": true,
-          "median_ms": 0.851
+          "median_ms": 0.553
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "cb48b9fc",
           "parity_ok": true,
-          "median_ms": 0.797
+          "median_ms": 0.56
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "cb48b9fc",
           "parity_ok": true,
-          "median_ms": 13.334
+          "median_ms": 5.875
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "cb48b9fc",
           "parity_ok": true,
-          "median_ms": 1.033
+          "median_ms": 0.582
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -1575,7 +3725,7 @@
       "elf_arch_verified": true,
       "cert_json": "certs/06_tweetnacl_core.cert.json",
       "cert_html": "certs/06_tweetnacl_core.cert.html",
-      "binary_sha256": "81abcc1b0325d3e61f096740d55762b33c3d32909bc9ea08a3b7d8e536870600",
+      "binary_sha256": "c5a41f006607aa32d965619f08e749ab6002a662fa315ecce7b2d41cbc036138",
       "upstream": "TweetNaCl 20140427"
     },
     {
@@ -1590,7 +3740,7 @@
       "wp_proofcheck": null,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 1.111,
+      "pipeline_seconds": 0.944,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -1658,11 +3808,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "9cbb87f0",
-      "ccomp_median_ms": 0.696,
-      "gcc_o2_median_ms": 0.749,
-      "clang_o2_median_ms": 0.755,
-      "ccomp_vs_gcc_o2_ratio": 0.929,
-      "ccomp_vs_clang_o2_ratio": 0.922,
+      "ccomp_median_ms": 0.627,
+      "gcc_o2_median_ms": 0.604,
+      "clang_o2_median_ms": 0.659,
+      "ccomp_vs_gcc_o2_ratio": 1.038,
+      "ccomp_vs_clang_o2_ratio": 0.951,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -1670,28 +3820,28 @@
           "exit_code": 0,
           "digest": "9cbb87f0",
           "parity_ok": true,
-          "median_ms": 0.848
+          "median_ms": 0.716
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "9cbb87f0",
           "parity_ok": true,
-          "median_ms": 0.749
+          "median_ms": 0.604
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "9cbb87f0",
           "parity_ok": true,
-          "median_ms": 5.972
+          "median_ms": 6.101
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "9cbb87f0",
           "parity_ok": true,
-          "median_ms": 0.755
+          "median_ms": 0.659
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -1699,7 +3849,7 @@
       "elf_arch_verified": true,
       "cert_json": "certs/07_musl_string.cert.json",
       "cert_html": "certs/07_musl_string.cert.html",
-      "binary_sha256": "09d057b5efc8ca3a6049f6708f985278de65e3c3cb9252d868729afa81ef7daf",
+      "binary_sha256": "8a950ae966e36ef6c8ae9e0ec9248c74b8b408fcb57a4b85c50e157c7e9366ea",
       "upstream": "musl 1.2.5"
     },
     {
@@ -1714,7 +3864,7 @@
       "wp_proofcheck": null,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.819,
+      "pipeline_seconds": 0.804,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -1804,11 +3954,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "11fa930a",
-      "ccomp_median_ms": 0.546,
-      "gcc_o2_median_ms": 0.765,
-      "clang_o2_median_ms": 1.121,
-      "ccomp_vs_gcc_o2_ratio": 0.714,
-      "ccomp_vs_clang_o2_ratio": 0.487,
+      "ccomp_median_ms": 0.533,
+      "gcc_o2_median_ms": 0.538,
+      "clang_o2_median_ms": 0.598,
+      "ccomp_vs_gcc_o2_ratio": 0.991,
+      "ccomp_vs_clang_o2_ratio": 0.891,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -1816,28 +3966,28 @@
           "exit_code": 0,
           "digest": "11fa930a",
           "parity_ok": true,
-          "median_ms": 0.533
+          "median_ms": 0.522
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "11fa930a",
           "parity_ok": true,
-          "median_ms": 0.765
+          "median_ms": 0.538
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "11fa930a",
           "parity_ok": true,
-          "median_ms": 13.978
+          "median_ms": 5.595
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "11fa930a",
           "parity_ok": true,
-          "median_ms": 1.121
+          "median_ms": 0.598
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -1864,7 +4014,7 @@
       "wp_proofcheck": null,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 1.966,
+      "pipeline_seconds": 1.811,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -2042,11 +4192,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "c78155f4",
-      "ccomp_median_ms": 1.703,
-      "gcc_o2_median_ms": 0.542,
-      "clang_o2_median_ms": 0.566,
-      "ccomp_vs_gcc_o2_ratio": 3.142,
-      "ccomp_vs_clang_o2_ratio": 3.009,
+      "ccomp_median_ms": 0.537,
+      "gcc_o2_median_ms": 0.616,
+      "clang_o2_median_ms": 0.721,
+      "ccomp_vs_gcc_o2_ratio": 0.872,
+      "ccomp_vs_clang_o2_ratio": 0.745,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -2054,28 +4204,28 @@
           "exit_code": 0,
           "digest": "c78155f4",
           "parity_ok": true,
-          "median_ms": 0.533
+          "median_ms": 0.563
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c78155f4",
           "parity_ok": true,
-          "median_ms": 0.542
+          "median_ms": 0.616
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c78155f4",
           "parity_ok": true,
-          "median_ms": 5.303
+          "median_ms": 6.012
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c78155f4",
           "parity_ok": true,
-          "median_ms": 0.566
+          "median_ms": 0.721
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -2100,7 +4250,7 @@
       "wp_proofcheck": null,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 2.497,
+      "pipeline_seconds": 2.516,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
@@ -2223,11 +4373,11 @@
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "f4abb5b4",
-      "ccomp_median_ms": 1.693,
-      "gcc_o2_median_ms": 1.682,
-      "clang_o2_median_ms": 0.552,
-      "ccomp_vs_gcc_o2_ratio": 1.007,
-      "ccomp_vs_clang_o2_ratio": 3.067,
+      "ccomp_median_ms": 0.596,
+      "gcc_o2_median_ms": 1.674,
+      "clang_o2_median_ms": 1.654,
+      "ccomp_vs_gcc_o2_ratio": 0.356,
+      "ccomp_vs_clang_o2_ratio": 0.36,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -2235,28 +4385,28 @@
           "exit_code": 0,
           "digest": "f4abb5b4",
           "parity_ok": true,
-          "median_ms": 1.663
+          "median_ms": 1.635
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "f4abb5b4",
           "parity_ok": true,
-          "median_ms": 1.682
+          "median_ms": 1.674
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "f4abb5b4",
           "parity_ok": true,
-          "median_ms": 12.47
+          "median_ms": 7.072
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "f4abb5b4",
           "parity_ok": true,
-          "median_ms": 0.552
+          "median_ms": 1.654
         }
       },
       "elf_machine_expected": "EM_X86_64",
@@ -2276,7 +4426,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 3.881,
+      "pipeline_seconds": 3.552,
       "bridge_status": "ok",
       "compiler": "ccomp",
       "elf_machine_expected": "EM_X86_64",
@@ -2285,13 +4435,13 @@
       "qemu_emulator": null,
       "ccomp_exit_code": 0,
       "ccomp_digest": "2cc21f6c",
-      "ccomp_median_ms": 3.271,
+      "ccomp_median_ms": 3.223,
       "oracle_4way_parity_ok": true,
       "x86_64_parity_ok": true,
       "cross_gcc_parity_ok": true,
       "cert_json": "certs/01_chacha20_crypto.cert.json",
       "cert_html": "certs/01_chacha20_crypto.cert.html",
-      "binary_sha256": "eb48b2866f01e5bc6a57162904a5cc489ee898c725765ca53215a7a44ad33924"
+      "binary_sha256": "faef96f4e7382ccd5d9788941f64fdb5222ef25d587e6297cbbdf9dcc4567fc3"
     },
     {
       "module_id": "01_chacha20_crypto",
@@ -2300,7 +4450,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 3.818,
+      "pipeline_seconds": 3.632,
       "bridge_status": "ok",
       "compiler": "ccomp-aarch64",
       "elf_machine_expected": "EM_AARCH64",
@@ -2310,15 +4460,15 @@
       "qemu_emulator": "qemu-aarch64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "2cc21f6c",
-      "ccomp_qemu_median_ms": 50.934,
+      "ccomp_qemu_median_ms": 51.944,
       "cross_gcc_compiler": "aarch64-linux-gnu-gcc",
       "cross_gcc_digest": "2cc21f6c",
-      "cross_gcc_qemu_median_ms": 25.912,
+      "cross_gcc_qemu_median_ms": 25.264,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/01_chacha20_crypto.aarch64-linux.cert.json",
       "cert_html": "certs/01_chacha20_crypto.aarch64-linux.cert.html",
-      "binary_sha256": "1aea9487a04e393501aff8e8b539bf79c43b37a1a42175ecb2adf151d57ba9ad"
+      "binary_sha256": "dc25b39023b82eadab47dc596ec863691b8f49b0e2a4a06dd4d3f85cb5830e7b"
     },
     {
       "module_id": "01_chacha20_crypto",
@@ -2327,7 +4477,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 3.715,
+      "pipeline_seconds": 3.625,
       "bridge_status": "ok",
       "compiler": "ccomp-riscv64",
       "elf_machine_expected": "EM_RISCV",
@@ -2337,15 +4487,15 @@
       "qemu_emulator": "qemu-riscv64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "2cc21f6c",
-      "ccomp_qemu_median_ms": 50.003,
+      "ccomp_qemu_median_ms": 49.64,
       "cross_gcc_compiler": "riscv64-linux-gnu-gcc",
       "cross_gcc_digest": "2cc21f6c",
-      "cross_gcc_qemu_median_ms": 21.014,
+      "cross_gcc_qemu_median_ms": 22.158,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/01_chacha20_crypto.riscv64-linux.cert.json",
       "cert_html": "certs/01_chacha20_crypto.riscv64-linux.cert.html",
-      "binary_sha256": "50be2186e633f24e89affc251bd6200ac0d186fc951b3dea50c1fcc04424bd31"
+      "binary_sha256": "557f529100b6ddb5d2f58c76012642e7dcb17876696ff724e58d543d939837e8"
     },
     {
       "module_id": "03_flight_pid_controller",
@@ -2354,7 +4504,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 1.02,
+      "pipeline_seconds": 0.937,
       "bridge_status": "ok",
       "compiler": "ccomp",
       "elf_machine_expected": "EM_X86_64",
@@ -2363,7 +4513,7 @@
       "qemu_emulator": null,
       "ccomp_exit_code": 0,
       "ccomp_digest": "113c2d40",
-      "ccomp_median_ms": 1.374,
+      "ccomp_median_ms": 1.203,
       "oracle_4way_parity_ok": true,
       "x86_64_parity_ok": true,
       "cross_gcc_parity_ok": true,
@@ -2378,7 +4528,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.959,
+      "pipeline_seconds": 0.965,
       "bridge_status": "ok",
       "compiler": "ccomp-aarch64",
       "elf_machine_expected": "EM_AARCH64",
@@ -2388,15 +4538,15 @@
       "qemu_emulator": "qemu-aarch64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "113c2d40",
-      "ccomp_qemu_median_ms": 23.785,
+      "ccomp_qemu_median_ms": 24.811,
       "cross_gcc_compiler": "aarch64-linux-gnu-gcc",
       "cross_gcc_digest": "113c2d40",
-      "cross_gcc_qemu_median_ms": 20.287,
+      "cross_gcc_qemu_median_ms": 20.348,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/03_flight_pid_controller.aarch64-linux.cert.json",
       "cert_html": "certs/03_flight_pid_controller.aarch64-linux.cert.html",
-      "binary_sha256": "9610a6b79fe7f4d1a7e1fc12ef9e37e253c0b7fd97b3388e2a8656ec71a06a78"
+      "binary_sha256": "599c268a9097558927365aa855e31517f377451c6c77cf4f181d0136d0adb139"
     },
     {
       "module_id": "03_flight_pid_controller",
@@ -2405,7 +4555,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.961,
+      "pipeline_seconds": 0.938,
       "bridge_status": "ok",
       "compiler": "ccomp-riscv64",
       "elf_machine_expected": "EM_RISCV",
@@ -2415,15 +4565,15 @@
       "qemu_emulator": "qemu-riscv64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "113c2d40",
-      "ccomp_qemu_median_ms": 21.202,
+      "ccomp_qemu_median_ms": 20.284,
       "cross_gcc_compiler": "riscv64-linux-gnu-gcc",
       "cross_gcc_digest": "113c2d40",
-      "cross_gcc_qemu_median_ms": 17.755,
+      "cross_gcc_qemu_median_ms": 16.693,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/03_flight_pid_controller.riscv64-linux.cert.json",
       "cert_html": "certs/03_flight_pid_controller.riscv64-linux.cert.html",
-      "binary_sha256": "828db5826f210abe99f2e557f6cf6cbd0fdeef569d62e0dfc0bdaee36c0497c7"
+      "binary_sha256": "c02bedc665930f22eceabc95612e5a52e1f655510fc9a48bcf6b61bd4e92be49"
     },
     {
       "module_id": "06_tweetnacl_core",
@@ -2432,7 +4582,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 7.394,
+      "pipeline_seconds": 3.935,
       "bridge_status": "ok",
       "compiler": "ccomp",
       "elf_machine_expected": "EM_X86_64",
@@ -2441,13 +4591,13 @@
       "qemu_emulator": null,
       "ccomp_exit_code": 0,
       "ccomp_digest": "cb48b9fc",
-      "ccomp_median_ms": 0.872,
+      "ccomp_median_ms": 0.55,
       "oracle_4way_parity_ok": true,
       "x86_64_parity_ok": true,
       "cross_gcc_parity_ok": true,
       "cert_json": "certs/06_tweetnacl_core.cert.json",
       "cert_html": "certs/06_tweetnacl_core.cert.html",
-      "binary_sha256": "81abcc1b0325d3e61f096740d55762b33c3d32909bc9ea08a3b7d8e536870600"
+      "binary_sha256": "c5a41f006607aa32d965619f08e749ab6002a662fa315ecce7b2d41cbc036138"
     },
     {
       "module_id": "06_tweetnacl_core",
@@ -2456,7 +4606,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 4.113,
+      "pipeline_seconds": 3.835,
       "bridge_status": "ok",
       "compiler": "ccomp-aarch64",
       "elf_machine_expected": "EM_AARCH64",
@@ -2466,15 +4616,15 @@
       "qemu_emulator": "qemu-aarch64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "cb48b9fc",
-      "ccomp_qemu_median_ms": 16.324,
+      "ccomp_qemu_median_ms": 16.13,
       "cross_gcc_compiler": "aarch64-linux-gnu-gcc",
       "cross_gcc_digest": "cb48b9fc",
-      "cross_gcc_qemu_median_ms": 16.269,
+      "cross_gcc_qemu_median_ms": 16.683,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/06_tweetnacl_core.aarch64-linux.cert.json",
       "cert_html": "certs/06_tweetnacl_core.aarch64-linux.cert.html",
-      "binary_sha256": "e090f0a636434e91e4aaccbe99182a3660508bfde664372a9949e74843036211"
+      "binary_sha256": "464b477359dca7abd512b17ee9cc54fc16cbf8c0e5d7834613a89b1283efa5ce"
     },
     {
       "module_id": "06_tweetnacl_core",
@@ -2483,7 +4633,7 @@
       "tu_count": 1,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 5.033,
+      "pipeline_seconds": 3.89,
       "bridge_status": "ok",
       "compiler": "ccomp-riscv64",
       "elf_machine_expected": "EM_RISCV",
@@ -2493,15 +4643,15 @@
       "qemu_emulator": "qemu-riscv64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "cb48b9fc",
-      "ccomp_qemu_median_ms": 14.596,
+      "ccomp_qemu_median_ms": 12.652,
       "cross_gcc_compiler": "riscv64-linux-gnu-gcc",
       "cross_gcc_digest": "cb48b9fc",
-      "cross_gcc_qemu_median_ms": 15.884,
+      "cross_gcc_qemu_median_ms": 13.035,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/06_tweetnacl_core.riscv64-linux.cert.json",
       "cert_html": "certs/06_tweetnacl_core.riscv64-linux.cert.html",
-      "binary_sha256": "267d2eb4690ff47f2d56eb7be9507ebc76faa671f3397546ad4dc9c5c4b1ca95"
+      "binary_sha256": "88d6c344d5f641354646bfe2760a91a4f3fb2a27ea090e907f8f94e97c503bf4"
     },
     {
       "module_id": "10_multitu_crypto_pipeline",
@@ -2510,7 +4660,7 @@
       "tu_count": 3,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 2.497,
+      "pipeline_seconds": 2.516,
       "bridge_status": "ok",
       "compiler": "ccomp",
       "elf_machine_expected": "EM_X86_64",
@@ -2519,7 +4669,7 @@
       "qemu_emulator": null,
       "ccomp_exit_code": 0,
       "ccomp_digest": "f4abb5b4",
-      "ccomp_median_ms": 1.693,
+      "ccomp_median_ms": 0.596,
       "oracle_4way_parity_ok": true,
       "x86_64_parity_ok": true,
       "cross_gcc_parity_ok": true,
@@ -2534,7 +4684,7 @@
       "tu_count": 3,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 2.986,
+      "pipeline_seconds": 2.529,
       "bridge_status": "ok",
       "compiler": "ccomp-aarch64",
       "elf_machine_expected": "EM_AARCH64",
@@ -2544,10 +4694,10 @@
       "qemu_emulator": "qemu-aarch64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "f4abb5b4",
-      "ccomp_qemu_median_ms": 17.198,
+      "ccomp_qemu_median_ms": 18.914,
       "cross_gcc_compiler": "aarch64-linux-gnu-gcc",
       "cross_gcc_digest": "f4abb5b4",
-      "cross_gcc_qemu_median_ms": 16.786,
+      "cross_gcc_qemu_median_ms": 16.48,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/10_multitu_crypto_pipeline.aarch64-linux.cert.json",
@@ -2561,7 +4711,7 @@
       "tu_count": 3,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 2.62,
+      "pipeline_seconds": 2.479,
       "bridge_status": "ok",
       "compiler": "ccomp-riscv64",
       "elf_machine_expected": "EM_RISCV",
@@ -2571,10 +4721,10 @@
       "qemu_emulator": "qemu-riscv64",
       "ccomp_exit_code": 0,
       "ccomp_digest": "f4abb5b4",
-      "ccomp_qemu_median_ms": 13.242,
+      "ccomp_qemu_median_ms": 12.654,
       "cross_gcc_compiler": "riscv64-linux-gnu-gcc",
       "cross_gcc_digest": "f4abb5b4",
-      "cross_gcc_qemu_median_ms": 13.933,
+      "cross_gcc_qemu_median_ms": 12.723,
       "cross_gcc_parity_ok": true,
       "x86_64_parity_ok": true,
       "cert_json": "certs/10_multitu_crypto_pipeline.riscv64-linux.cert.json",
@@ -3337,12 +5487,12 @@
       "category": "bridge_gate",
       "expected_gate": "bridge_gate",
       "actual_gate": "bridge_gate",
-      "expected_diagnostic": "ParseClightError",
-      "actual_diagnostic": "ParseClightError",
+      "expected_diagnostic": "ExportCilError",
+      "actual_diagnostic": "ExportCilError",
       "no_binary_produced": true,
-      "exit_code": 21,
+      "exit_code": 22,
       "passed": true,
-      "error_detail": "parse_clight: undeclared identifier '__builtin_va_start' at token 256"
+      "error_detail": "export_cil: unsupported variadic function sum_variadic"
     },
     {
       "id": "bridge_39_dead_after_break_loop",
@@ -3357,6 +5507,82 @@
       "actual_diagnostic": "ControlFlowMismatch",
       "no_binary_produced": true,
       "exit_code": 1,
+      "passed": true
+    },
+    {
+      "id": "bridge_bitfield_width_mismatch",
+      "source": "adversarial/bridge_bitfield_width_mismatch.c",
+      "sources": [
+        "adversarial/bridge_bitfield_width_mismatch.c"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "BitfieldUnsupported",
+      "actual_diagnostic": "BitfieldUnsupported",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_bitfield_signedness_mismatch",
+      "source": "adversarial/bridge_bitfield_signedness_mismatch.c",
+      "sources": [
+        "adversarial/bridge_bitfield_signedness_mismatch.c"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "BitfieldUnsupported",
+      "actual_diagnostic": "BitfieldUnsupported",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_vararg_def_rejected",
+      "source": "adversarial/bridge_vararg_def_rejected.c",
+      "sources": [
+        "adversarial/bridge_vararg_def_rejected.c"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "ExportCilError",
+      "actual_diagnostic": "ExportCilError",
+      "no_binary_produced": true,
+      "exit_code": 22,
+      "passed": true,
+      "error_detail": "export_cil: unsupported variadic function vararg_def_sum"
+    },
+    {
+      "id": "bridge_vararg_unwhitelisted_extern",
+      "source": "adversarial/bridge_vararg_unwhitelisted_extern.c",
+      "sources": [
+        "adversarial/bridge_vararg_unwhitelisted_extern.c"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "UnresolvedExtern",
+      "actual_diagnostic": "UnresolvedExtern",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_vararg_fixed_arg_mismatch",
+      "source": "adversarial/bridge_vararg_fixed_arg_mismatch.c",
+      "sources": [
+        "adversarial/bridge_vararg_fixed_arg_mismatch.c"
+      ],
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "CrossTuInterfaceMismatch",
+      "actual_diagnostic": "CrossTuInterfaceMismatch",
+      "no_binary_produced": true,
+      "exit_code": 21,
       "passed": true
     },
     {

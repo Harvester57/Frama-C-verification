@@ -89,31 +89,29 @@ Fixpoint norm_stmt_expr_w26_clight (ret_ty : btype) (s : clight_stmt) : clight_s
   | KSSwitch c cs => KSSwitch (norm_expr_w26_clight c) ((fix go l := match l with nil => nil | (k, b) :: tl => (k, norm_stmt_expr_w26_clight ret_ty b) :: go tl end) cs)
   | KSReturn (Some e) => KSReturn (Some (promote_const_clight ret_ty (norm_expr_w26_clight e))) | KSLabel l b => KSLabel l (norm_stmt_expr_w26_clight ret_ty b) | other => other
   end.
-Fixpoint cil_stmt_has_break (s : cil_stmt) : bool :=
-  match s with
-  | CSBreak => true
-  | CSSeq a b => cil_stmt_has_break a || cil_stmt_has_break b
-  | CSIf _ t f => cil_stmt_has_break t || cil_stmt_has_break f
-  | CSLabel _ b => cil_stmt_has_break b
-  | _ => false
-  end.
+Fixpoint cil_stmt_has_label (s : cil_stmt) : bool := match s with | CSLabel _ _ => true | CSSeq a b | CSIf _ a b | CSLoop a b => cil_stmt_has_label a || cil_stmt_has_label b
+  | CSSwitch _ cs => (fix go l := match l with nil => false | (_, b) :: tl => cil_stmt_has_label b || go tl end) cs | _ => false end.
+Fixpoint clight_stmt_has_label (s : clight_stmt) : bool := match s with | KSLabel _ _ => true | KSSeq a b | KSIf _ a b | KSLoop a b => clight_stmt_has_label a || clight_stmt_has_label b
+  | KSSwitch _ cs => (fix go l := match l with nil => false | (_, b) :: tl => clight_stmt_has_label b || go tl end) cs | _ => false end.
+Fixpoint cil_stmt_has_break (s : cil_stmt) : bool := match s with | CSBreak => true | CSSeq a b => cil_stmt_has_break a || cil_stmt_has_break b
+  | CSIf _ t f => cil_stmt_has_break t || cil_stmt_has_break f | CSLabel _ b => cil_stmt_has_break b | _ => false end.
+Fixpoint clight_stmt_has_break (s : clight_stmt) : bool := match s with | KSBreak => true | KSSeq a b => clight_stmt_has_break a || clight_stmt_has_break b
+  | KSIf _ t f => clight_stmt_has_break t || clight_stmt_has_break f | KSLabel _ b => clight_stmt_has_break b | _ => false end.
+Definition has_default_case {A : Type} (cs : list (option Z * A)) : bool := existsb (fun p => match fst p with None => true | Some _ => false end) cs.
 Fixpoint cil_stmt_always_exits (s : cil_stmt) : bool := match s with | CSReturn _ | CSBreak | CSContinue => true | CSSeq a b => cil_stmt_always_exits a || cil_stmt_always_exits b
-  | CSIf _ t f => cil_stmt_always_exits t && cil_stmt_always_exits f
-  | CSLoop b inc => negb (cil_stmt_has_break b) && negb (cil_stmt_has_break inc)
-  | _ => false
-  end.
-Fixpoint norm_dead_after_exit_cil (s : cil_stmt) : cil_stmt := match s with | CSSeq a b => let a' := norm_dead_after_exit_cil a in if cil_stmt_always_exits a' then a' else CSSeq a' (norm_dead_after_exit_cil b)
+  | CSIf _ t f => cil_stmt_always_exits t && cil_stmt_always_exits f | CSLoop b inc => negb (cil_stmt_has_break b) && negb (cil_stmt_has_break inc)
+  | CSSwitch _ cs => has_default_case cs && (fix go l := match l with nil => false | (_, b) :: nil => cil_stmt_always_exits b && negb (cil_stmt_has_break b) | (_, b) :: tl => negb (cil_stmt_has_break b) && go tl end) cs | _ => false end.
+Fixpoint norm_dead_after_exit_cil (s : cil_stmt) : cil_stmt := match s with
+  | CSSeq a b => let a' := norm_dead_after_exit_cil a in if cil_stmt_always_exits a' && negb (cil_stmt_has_label b) then a' else CSSeq a' (norm_dead_after_exit_cil b)
   | CSIf c t f => CSIf c (norm_dead_after_exit_cil t) (norm_dead_after_exit_cil f) | CSLoop b i => CSLoop (norm_dead_after_exit_cil b) (norm_dead_after_exit_cil i)
-  | CSSwitch c cs => CSSwitch c ((fix go l := match l with nil => nil | (k, b) :: tl => (k, norm_dead_after_exit_cil b) :: go tl end) cs) | CSLabel l b => CSLabel l (norm_dead_after_exit_cil b) | other => other
-  end.
+  | CSSwitch c cs => CSSwitch c ((fix go l := match l with nil => nil | (k, b) :: tl => (k, norm_dead_after_exit_cil b) :: go tl end) cs) | CSLabel l b => CSLabel l (norm_dead_after_exit_cil b) | other => other end.
 Fixpoint clight_stmt_always_exits (s : clight_stmt) : bool := match s with | KSReturn _ | KSBreak | KSContinue => true | KSSeq a b => clight_stmt_always_exits a || clight_stmt_always_exits b
-  | KSIf _ t f => clight_stmt_always_exits t && clight_stmt_always_exits f | _ => false
-  end.
+  | KSIf _ t f => clight_stmt_always_exits t && clight_stmt_always_exits f
+  | KSSwitch _ cs => has_default_case cs && (fix go l := match l with nil => false | (_, b) :: nil => clight_stmt_always_exits b && negb (clight_stmt_has_break b) | (_, b) :: tl => negb (clight_stmt_has_break b) && go tl end) cs | _ => false end.
 Fixpoint norm_dead_after_exit_clight (s : clight_stmt) : clight_stmt := match s with
-  | KSSeq a b => let a' := norm_dead_after_exit_clight a in if clight_stmt_always_exits a' then a' else KSSeq a' (norm_dead_after_exit_clight b)
+  | KSSeq a b => let a' := norm_dead_after_exit_clight a in if clight_stmt_always_exits a' && negb (clight_stmt_has_label b) then a' else KSSeq a' (norm_dead_after_exit_clight b)
   | KSIf c t f => KSIf c (norm_dead_after_exit_clight t) (norm_dead_after_exit_clight f) | KSLoop b i => KSLoop (norm_dead_after_exit_clight b) (norm_dead_after_exit_clight i)
-  | KSSwitch c cs => KSSwitch c ((fix go l := match l with nil => nil | (k, b) :: tl => (k, norm_dead_after_exit_clight b) :: go tl end) cs) | KSLabel l b => KSLabel l (norm_dead_after_exit_clight b) | other => other
-  end.
+  | KSSwitch c cs => KSSwitch c ((fix go l := match l with nil => nil | (k, b) :: tl => (k, norm_dead_after_exit_clight b) :: go tl end) cs) | KSLabel l b => KSLabel l (norm_dead_after_exit_clight b) | other => other end.
 Definition is_temp_of (tid : ident) (ty : btype) (e : clight_expr) : bool := match e with KETemp t ta => Pos.eqb (pos_of_z t) tid && btype_eqb ta ty | _ => false end.
 Definition is_binop_forced_btype (t : btype) : bool := match t with BTint BI32 _ false | BTfloat _ false | BTpointer _ false => true | _ => false end.
 Fixpoint expr_forces_temp (tid : ident) (ty : btype) (e : clight_expr) : bool := match e with | KEUnop _ a _ => is_temp_of tid ty a || expr_forces_temp tid ty a
@@ -650,33 +648,101 @@ Proof.
       exact (IHHexec3 eq_refl).
   - inv Hexec; destruct out0; simpl; discriminate.
 Qed.
+Lemma clight_stmt_no_break_sound : forall fe ge e s le m tr le' m' out, clight_stmt_has_break s = false -> ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le' m' out -> out <> ClightBigstep.Out_break.
+Proof. intros fe ge e s; induction s; intros le m tr le' m' out Hnb Hexec; simpl in *; try discriminate; try (inv Hexec; discriminate).
+  - apply orb_false_iff in Hnb as [Ha Hb]; inv Hexec; [eapply IHs2; [exact Hb | eassumption] | eapply IHs1; [exact Ha | eassumption]].
+  - apply orb_false_iff in Hnb as [Ht Hf]; inv Hexec; destruct b; [eapply IHs1; [exact Ht | eassumption] | eapply IHs2; [exact Hf | eassumption]].
+  - remember (Clight.Sloop (to_clight_stmt s1) (to_clight_stmt s2)) as lp eqn:Elp; clear - Hexec Elp; induction Hexec; try discriminate; inv Elp;
+      try (match goal with H : ClightBigstep.out_break_or_return _ _ |- _ => inv H; discriminate end); exact (IHHexec3 eq_refl).
+  - inv Hexec; destruct out0; simpl; discriminate. Qed.
+Lemma switch_tail_exits_no_break_gen : forall fe ge e (A : Type) (emb : A -> Clight.statement) (exits has_brk : A -> bool) (cs : list (option Z * A)),
+  (forall b, In b (map snd cs) -> exits b = true -> forall le m tr le' m' out, ClightBigstep.exec_stmt fe ge e le m (emb b) tr le' m' out -> out <> ClightBigstep.Out_normal) ->
+  (forall b, In b (map snd cs) -> has_brk b = false -> forall le m tr le' m' out, ClightBigstep.exec_stmt fe ge e le m (emb b) tr le' m' out -> out <> ClightBigstep.Out_break) ->
+  (fix go (l : list (option Z * A)) := match l with nil => false | (_, b) :: nil => exits b && negb (has_brk b) | (_, b) :: tl => negb (has_brk b) && go tl end) cs = true ->
+  forall le m tr le' m' out, ClightBigstep.exec_stmt fe ge e le m (Clight.seq_of_labeled_statement (fold_right (fun p acc => Clight.LScons (fst p) (emb (snd p)) acc) Clight.LSnil cs)) tr le' m' out ->
+    out <> ClightBigstep.Out_normal /\ out <> ClightBigstep.Out_break.
+Proof. intros fe ge e A emb exits has_brk cs; induction cs as [|[k b] tl IH]; intros Hex Hnb Hgo le m tr le' m' out Hx; simpl in *; [discriminate|].
+  destruct tl as [|p2 tl2]; [apply andb_true_iff in Hgo as [Heb Hnbb]; apply negb_true_iff in Hnbb; inv Hx;
+    [exfalso; eapply Hex; [left; reflexivity | exact Heb | eassumption | reflexivity] | split; [assumption | eapply Hnb; [left; reflexivity | exact Hnbb | eassumption]]]
+  |apply andb_true_iff in Hgo as [Hnbb Htl]; apply negb_true_iff in Hnbb; inv Hx;
+    [eapply IH; [intros b0 Hin; apply Hex; right; exact Hin | intros b0 Hin; apply Hnb; right; exact Hin | exact Htl | eassumption] | split; [assumption | eapply Hnb; [left; reflexivity | exact Hnbb | eassumption]]]]. Qed.
+Lemma switch_select_exits_no_break_gen : forall fe ge e (A : Type) (emb : A -> Clight.statement) (exits has_brk : A -> bool) (cs : list (option Z * A)) n,
+  (forall b, In b (map snd cs) -> exits b = true -> forall le m tr le' m' out, ClightBigstep.exec_stmt fe ge e le m (emb b) tr le' m' out -> out <> ClightBigstep.Out_normal) ->
+  (forall b, In b (map snd cs) -> has_brk b = false -> forall le m tr le' m' out, ClightBigstep.exec_stmt fe ge e le m (emb b) tr le' m' out -> out <> ClightBigstep.Out_break) ->
+  has_default_case cs = true ->
+  (fix go (l : list (option Z * A)) := match l with nil => false | (_, b) :: nil => exits b && negb (has_brk b) | (_, b) :: tl => negb (has_brk b) && go tl end) cs = true ->
+  forall le m tr le' m' out, ClightBigstep.exec_stmt fe ge e le m (Clight.seq_of_labeled_statement (Clight.select_switch n (fold_right (fun p acc => Clight.LScons (fst p) (emb (snd p)) acc) Clight.LSnil cs))) tr le' m' out ->
+    out <> ClightBigstep.Out_normal /\ out <> ClightBigstep.Out_break.
+Proof. intros fe ge e A emb exits has_brk cs n Hex Hnb Hdef Hgo le m tr le' m' out Hx; set (ls_of := fun l => fold_right (fun p acc => Clight.LScons (fst p) (emb (snd p)) acc) Clight.LSnil l).
+  assert (Hsc : forall l, (forall b, In b (map snd l) -> exits b = true -> forall l0 m0 t0 l0' m0' o0, ClightBigstep.exec_stmt fe ge e l0 m0 (emb b) t0 l0' m0' o0 -> o0 <> ClightBigstep.Out_normal) ->
+    (forall b, In b (map snd l) -> has_brk b = false -> forall l0 m0 t0 l0' m0' o0, ClightBigstep.exec_stmt fe ge e l0 m0 (emb b) t0 l0' m0' o0 -> o0 <> ClightBigstep.Out_break) ->
+    (fix go (l0 : list (option Z * A)) := match l0 with nil => false | (_, b) :: nil => exits b && negb (has_brk b) | (_, b) :: tl => negb (has_brk b) && go tl end) l = true ->
+    forall ls, Clight.select_switch_case n (ls_of l) = Some ls -> forall l0 m0 t0 l0' m0' o0, ClightBigstep.exec_stmt fe ge e l0 m0 (Clight.seq_of_labeled_statement ls) t0 l0' m0' o0 -> o0 <> ClightBigstep.Out_normal /\ o0 <> ClightBigstep.Out_break).
+  { induction l as [|[k b] tl IH]; intros He Hn Hg ls Hs l0 m0 t0 l0' m0' o0 Hxe; [discriminate|].
+    cbn [ls_of fold_right fst snd Clight.select_switch_case] in Hs.
+    destruct k as [z|]; [destruct (zeq z n) as [->|Hne]; [inv Hs; exact (switch_tail_exits_no_break_gen fe ge e A emb exits has_brk ((Some n, b) :: tl) He Hn Hg _ _ _ _ _ _ Hxe)|]|];
+      (destruct tl as [|p2 tl2]; [cbn [fold_right Clight.select_switch_case] in Hs; discriminate|];
+       cbn in Hg; apply andb_true_iff in Hg as [_ Hgt];
+       eapply IH; [intros b0 Hin; apply He; right; exact Hin | intros b0 Hin; apply Hn; right; exact Hin | exact Hgt | exact Hs | exact Hxe]). }
+  assert (Hsd : forall l, (forall b, In b (map snd l) -> exits b = true -> forall l0 m0 t0 l0' m0' o0, ClightBigstep.exec_stmt fe ge e l0 m0 (emb b) t0 l0' m0' o0 -> o0 <> ClightBigstep.Out_normal) ->
+    (forall b, In b (map snd l) -> has_brk b = false -> forall l0 m0 t0 l0' m0' o0, ClightBigstep.exec_stmt fe ge e l0 m0 (emb b) t0 l0' m0' o0 -> o0 <> ClightBigstep.Out_break) ->
+    has_default_case l = true -> (fix go (l0 : list (option Z * A)) := match l0 with nil => false | (_, b) :: nil => exits b && negb (has_brk b) | (_, b) :: tl => negb (has_brk b) && go tl end) l = true ->
+    forall l0 m0 t0 l0' m0' o0, ClightBigstep.exec_stmt fe ge e l0 m0 (Clight.seq_of_labeled_statement (Clight.select_switch_default (ls_of l))) t0 l0' m0' o0 -> o0 <> ClightBigstep.Out_normal /\ o0 <> ClightBigstep.Out_break).
+  { induction l as [|[k b] tl IH]; intros He Hn Hd Hg l0 m0 t0 l0' m0' o0 Hxe; [discriminate|].
+    cbn [ls_of fold_right fst snd Clight.select_switch_default has_default_case existsb] in Hd, Hxe.
+    destruct k as [z|]; [|exact (switch_tail_exits_no_break_gen fe ge e A emb exits has_brk ((None, b) :: tl) He Hn Hg _ _ _ _ _ _ Hxe)].
+    destruct tl as [|p2 tl2]; [discriminate|]; cbn in Hg; apply andb_true_iff in Hg as [_ Hgt].
+    eapply IH; [intros b0 Hin; apply He; right; exact Hin | intros b0 Hin; apply Hn; right; exact Hin | exact Hd | exact Hgt | exact Hxe]. }
+  unfold Clight.select_switch in Hx; change (fold_right _ Clight.LSnil cs) with (ls_of cs) in Hx; destruct (Clight.select_switch_case n (ls_of cs)) as [ls|] eqn:Esc; [eapply Hsc; eassumption | eapply Hsd; eassumption]. Qed.
 Lemma cil_stmt_always_exits_sound : forall fe ge e s le m tr le' m' out, cil_stmt_always_exits s = true -> ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt s) tr le' m' out -> out <> ClightBigstep.Out_normal.
-Proof. intros fe ge e s; induction s; intros le m tr le' m' out Hex Hexec; simpl in *; try discriminate;
-    [ apply orb_true_iff in Hex; inv Hexec; [destruct Hex as [Ha|Hb]; [exfalso; eapply IHs1; [exact Ha | eassumption | reflexivity] | eapply IHs2; [exact Hb | eassumption]] | assumption]
-    | apply andb_true_iff in Hex; destruct Hex as [Ht Hf]; inv Hexec; destruct b; [eapply IHs1; [exact Ht | eassumption] | eapply IHs2; [exact Hf | eassumption]]
-    | apply andb_true_iff in Hex as [Hb Hinc]; apply negb_true_iff in Hb; apply negb_true_iff in Hinc;
-      remember (Clight.Sloop (cil_to_clight_stmt s1) (cil_to_clight_stmt s2)) as lp eqn:Elp;
-      clear - Hb Hinc Hexec Elp; induction Hexec; try discriminate; inv Elp;
-      [ pose proof (cil_stmt_no_break_sound _ _ _ _ _ _ _ _ _ _ Hb Hexec) as Hnb;
-        match goal with H : ClightBigstep.out_break_or_return _ _ |- _ => inv H; [contradiction | discriminate] end
-      | pose proof (cil_stmt_no_break_sound _ _ _ _ _ _ _ _ _ _ Hinc Hexec2) as Hnb;
-        match goal with H : ClightBigstep.out_break_or_return _ _ |- _ => inv H; [contradiction | discriminate] end
-      | exact (IHHexec3 eq_refl) ]
-    | inv Hexec; discriminate | inv Hexec; discriminate | inv Hexec; discriminate ]. Qed.
+Proof. intros fe ge e s; induction s using cil_stmt_ind_full; intros le m tr le' m' out Hex Hexec; simpl in *; try discriminate.
+  - apply orb_true_iff in Hex; inv Hexec; [destruct Hex as [Ha|Hb]; [exfalso; eapply IHs1; [exact Ha | eassumption | reflexivity] | eapply IHs2; [exact Hb | eassumption]] | assumption].
+  - apply andb_true_iff in Hex; destruct Hex as [Ht Hf]; inv Hexec; destruct b; [eapply IHs1; [exact Ht | eassumption] | eapply IHs2; [exact Hf | eassumption]].
+  - apply andb_true_iff in Hex as [Hb Hinc]; apply negb_true_iff in Hb; apply negb_true_iff in Hinc;
+    remember (Clight.Sloop (cil_to_clight_stmt s1) (cil_to_clight_stmt s2)) as lp eqn:Elp;
+    clear - Hb Hinc Hexec Elp; induction Hexec; try discriminate; inv Elp;
+    [ pose proof (cil_stmt_no_break_sound _ _ _ _ _ _ _ _ _ _ Hb Hexec) as Hnb; match goal with H : ClightBigstep.out_break_or_return _ _ |- _ => inv H; [contradiction | discriminate] end
+    | pose proof (cil_stmt_no_break_sound _ _ _ _ _ _ _ _ _ _ Hinc Hexec2) as Hnb; match goal with H : ClightBigstep.out_break_or_return _ _ |- _ => inv H; [contradiction | discriminate] end
+    | exact (IHHexec3 eq_refl) ].
+  - apply andb_true_iff in Hex as [Hdef Hgo]; inv Hexec;
+    lazymatch goal with Hca : cil_cases_all _ ?cs, Hsw : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.seq_of_labeled_statement (Clight.select_switch ?n ?ls)) _ _ _ ?o0 |- _ =>
+      assert (Hls : ls = fold_right (fun p acc => Clight.LScons (fst p) (cil_to_clight_stmt (snd p)) acc) Clight.LSnil cs) by (clear; induction cs as [|[k b] tl IHc]; [reflexivity | simpl; rewrite IHc; reflexivity]);
+      rewrite Hls in Hsw;
+      assert (Hih : forall b, In b (map snd cs) -> cil_stmt_always_exits b = true -> forall l0 m0 t0 l0' m0' o1, ClightBigstep.exec_stmt fe ge e l0 m0 (cil_to_clight_stmt b) t0 l0' m0' o1 -> o1 <> ClightBigstep.Out_normal)
+        by (clear - Hca; induction cs as [|[k b0] tl IHc]; intros b Hin; simpl in Hin; [inversion Hin | destruct Hca as [Hb0 Htl]; destruct Hin as [->|Htl']; [intros Hex0 l0 m0 t0 l0' m0' o1; exact (Hb0 l0 m0 t0 l0' m0' o1 Hex0) | exact (IHc Htl b Htl')]]);
+      destruct (switch_select_exits_no_break_gen fe ge e cil_stmt cil_to_clight_stmt cil_stmt_always_exits cil_stmt_has_break cs n Hih (fun b _ Hnb l0 m0 t0 l0' m0' o1 => cil_stmt_no_break_sound fe ge e b l0 m0 t0 l0' m0' o1 Hnb) Hdef Hgo _ _ _ _ _ _ Hsw) as [Hn1 Hn2];
+      destruct o0; simpl; try contradiction; discriminate end.
+  - inv Hexec; discriminate.
+  - inv Hexec; discriminate.
+  - inv Hexec; discriminate.
+Qed.
 Lemma clight_stmt_always_exits_sound : forall fe ge e s le m tr le' m' out, clight_stmt_always_exits s = true -> ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le' m' out -> out <> ClightBigstep.Out_normal.
-Proof. intros fe ge e s; induction s; intros le m tr le' m' out Hex Hexec; simpl in *; try discriminate;
+Proof. intros fe ge e s; induction s using clight_stmt_ind_full; intros le m tr le' m' out Hex Hexec; simpl in *; try discriminate;
     [ apply orb_true_iff in Hex; inv Hexec; [destruct Hex as [Ha|Hb]; [exfalso; eapply IHs1; [exact Ha | eassumption | reflexivity] | eapply IHs2; [exact Hb | eassumption]] | assumption]
     | apply andb_true_iff in Hex; destruct Hex as [Ht Hf]; inv Hexec; destruct b; [eapply IHs1; [exact Ht | eassumption] | eapply IHs2; [exact Hf | eassumption]]
+    | apply andb_true_iff in Hex as [Hdef Hgo]; inv Hexec;
+      lazymatch goal with Hca : clight_cases_all _ ?cs, Hsw : ClightBigstep.exec_stmt _ _ _ _ _ (Clight.seq_of_labeled_statement (Clight.select_switch ?n ?ls)) _ _ _ ?o0 |- _ =>
+        assert (Hls : ls = fold_right (fun p acc => Clight.LScons (fst p) (to_clight_stmt (snd p)) acc) Clight.LSnil cs)
+          by (clear; induction cs as [|[k b] tl IHc]; [reflexivity | simpl; rewrite IHc; reflexivity]);
+        rewrite Hls in Hsw;
+        assert (Hih : forall b, In b (map snd cs) -> clight_stmt_always_exits b = true ->
+                  forall l0 m0 t0 l0' m0' o1, ClightBigstep.exec_stmt fe ge e l0 m0 (to_clight_stmt b) t0 l0' m0' o1 -> o1 <> ClightBigstep.Out_normal)
+          by (clear - Hca; induction cs as [|[k b0] tl IHc]; intros b Hin; simpl in Hin; [inversion Hin | destruct Hca as [Hb0 Htl]; destruct Hin as [->|Htl']; [intros Hex0 l0 m0 t0 l0' m0' o1; exact (Hb0 l0 m0 t0 l0' m0' o1 Hex0) | exact (IHc Htl b Htl')]]);
+        destruct (switch_select_exits_no_break_gen fe ge e clight_stmt to_clight_stmt clight_stmt_always_exits clight_stmt_has_break cs n
+                    Hih (fun b _ Hnb l0 m0 t0 l0' m0' o1 => clight_stmt_no_break_sound fe ge e b l0 m0 t0 l0' m0' o1 Hnb) Hdef Hgo _ _ _ _ _ _ Hsw) as [Hn1 Hn2];
+        destruct o0; simpl; try contradiction; discriminate end
     | inv Hexec; discriminate | inv Hexec; discriminate | inv Hexec; discriminate ]. Qed.
 Theorem norm_dead_after_exit_cil_sound : forall fe ge e ret_ty s, stmt_ret_equiv fe ge e ret_ty (cil_to_clight_stmt s) (cil_to_clight_stmt (norm_dead_after_exit_cil s)).
 Proof. intros fe ge e ret_ty s; induction s using cil_stmt_ind_full; simpl; try apply stmt_ret_equiv_refl.
-  - destruct (cil_stmt_always_exits (norm_dead_after_exit_cil s1)) eqn:Hex;
+  - destruct (cil_stmt_always_exits (norm_dead_after_exit_cil s1)) eqn:Hex; destruct (negb (cil_stmt_has_label s2)); simpl;
       [ match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1 as [H1f H1b], H2 as [H2f H2b]; split; intros le m tr le' m' out H Hok end;
         [ inv H; [match goal with Hs1 : ClightBigstep.exec_stmt _ _ _ _ _ _ _ _ _ ClightBigstep.Out_normal |- _ => destruct (H1f _ _ _ _ _ _ Hs1 I) as [out1 [He1 Ho1]]; destruct out1; simpl in Ho1; try contradiction; exfalso; eapply cil_stmt_always_exits_sound; [exact Hex | exact He1 | reflexivity] end
                  | match goal with Hs1 : ClightBigstep.exec_stmt _ _ _ _ _ _ _ _ _ _ |- _ => destruct (H1f _ _ _ _ _ _ Hs1 Hok) as [out1 [He1 Ho1]]; exists out1; split; assumption end]
         | pose proof (cil_stmt_always_exits_sound fe ge e _ _ _ _ _ _ _ Hex H) as Hne; destruct (H1b _ _ _ _ _ _ H Hok) as [out1 [He1 Ho1]];
           assert (Hne1 : out1 <> ClightBigstep.Out_normal) by (destruct out as [| | |o], out1 as [| | |o1]; try destruct o as [[? ?]|]; try destruct o1 as [[? ?]|]; simpl in Ho1; try contradiction; try (intro Hq; discriminate Hq); exact Hne);
           exists out1; split; [apply ClightBigstep.exec_Sseq_2; assumption | exact Ho1] ]
+      | match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1, H2; split; apply stmt_ret_refines_Sseq; assumption end
+      | match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1, H2; split; apply stmt_ret_refines_Sseq; assumption end
       | match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1, H2; split; apply stmt_ret_refines_Sseq; assumption end ].
   - match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1, H2; split; apply stmt_ret_refines_Sif; try reflexivity; try (intros; tauto); assumption end.
   - match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1, H2; split; apply stmt_ret_refines_Sloop; assumption end.
@@ -686,13 +752,15 @@ Proof. intros fe ge e ret_ty s; induction s using cil_stmt_ind_full; simpl; try 
 Qed.
 Theorem norm_dead_after_exit_clight_sound : forall fe ge e ret_ty s, stmt_ret_equiv fe ge e ret_ty (to_clight_stmt s) (to_clight_stmt (norm_dead_after_exit_clight s)).
 Proof. intros fe ge e ret_ty s; induction s using clight_stmt_ind_full; simpl; try apply stmt_ret_equiv_refl.
-  - destruct (clight_stmt_always_exits (norm_dead_after_exit_clight s1)) eqn:Hex;
+  - destruct (clight_stmt_always_exits (norm_dead_after_exit_clight s1)) eqn:Hex; destruct (negb (clight_stmt_has_label s2)); simpl;
       [ match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1 as [H1f H1b], H2 as [H2f H2b]; split; intros le m tr le' m' out H Hok end;
         [ inv H; [match goal with Hs1 : ClightBigstep.exec_stmt _ _ _ _ _ _ _ _ _ ClightBigstep.Out_normal |- _ => destruct (H1f _ _ _ _ _ _ Hs1 I) as [out1 [He1 Ho1]]; destruct out1; simpl in Ho1; try contradiction; exfalso; eapply clight_stmt_always_exits_sound; [exact Hex | exact He1 | reflexivity] end
                  | match goal with Hs1 : ClightBigstep.exec_stmt _ _ _ _ _ _ _ _ _ _ |- _ => destruct (H1f _ _ _ _ _ _ Hs1 Hok) as [out1 [He1 Ho1]]; exists out1; split; assumption end]
         | pose proof (clight_stmt_always_exits_sound fe ge e _ _ _ _ _ _ _ Hex H) as Hne; destruct (H1b _ _ _ _ _ _ H Hok) as [out1 [He1 Ho1]];
           assert (Hne1 : out1 <> ClightBigstep.Out_normal) by (destruct out as [| | |o], out1 as [| | |o1]; try destruct o as [[? ?]|]; try destruct o1 as [[? ?]|]; simpl in Ho1; try contradiction; try (intro Hq; discriminate Hq); exact Hne);
           exists out1; split; [apply ClightBigstep.exec_Sseq_2; assumption | exact Ho1] ]
+      | match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1, H2; split; apply stmt_ret_refines_Sseq; assumption end
+      | match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1, H2; split; apply stmt_ret_refines_Sseq; assumption end
       | match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1, H2; split; apply stmt_ret_refines_Sseq; assumption end ].
   - match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1, H2; split; apply stmt_ret_refines_Sif; try reflexivity; try (intros; tauto); assumption end.
   - match goal with H1 : stmt_ret_equiv _ _ _ _ _ _, H2 : stmt_ret_equiv _ _ _ _ _ _ |- _ => destruct H1, H2; split; apply stmt_ret_refines_Sloop; assumption end.

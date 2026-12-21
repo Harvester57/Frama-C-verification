@@ -73,6 +73,8 @@ def run_build(
         cwd = work_dir
 
     cmd: list[str] = ["dune", "build"]
+    if b.no_buffer:
+        cmd.append("--no-buffer")
     if b.jobs > 0:
         cmd.extend(["-j", str(b.jobs)])
     cmd.extend(["--build-dir", str(build_dir)])

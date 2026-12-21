@@ -4,8 +4,8 @@
     Directly imports upstream coq-compcert.3.18 with zero manual mirrors. *)
 
 From Stdlib Require Import ZArith List Lia.
-From compcert.lib Require Import Integers Floats.
-From compcert.common Require Import AST.
+From compcert.lib Require Import Integers Floats Coqlib.
+From compcert.common Require Import AST Errors.
 From compcert.x86_64 Require Import Archi.
 From compcert.cfrontend Require Import Ctypes Cop Clight.
 From CilClightBridge Require Import CilBridgeTypes MachdepLockstep.
@@ -238,4 +238,226 @@ Theorem to_globvar_extern_array : forall id elem ro vol,
   AST.mkglobvar (Ctypes.Tarray (to_ctype elem) 0 Ctypes.noattr) nil ro vol.
 Proof.
   intros id elem ro vol. reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* 3. CompCert 3.18 Bitfield & Variadic Calling-Convention Embeddings (D1/D2)*)
+(* ========================================================================= *)
+
+Definition to_opt_n (oz : option Z) : option N :=
+  match oz with
+  | None => None
+  | Some z => Some (Z.to_N z)
+  end.
+
+Definition to_cattr (a : battr) : Ctypes.attr :=
+  {| Ctypes.attr_volatile := ba_volatile a;
+     Ctypes.attr_alignas := to_opt_n (ba_alignas a) |}.
+
+Definition to_cmember (m : bmember) : Ctypes.member :=
+  match m with
+  | BMember_plain id ty =>
+      Ctypes.Member_plain (pos_of_z id) (to_ctype ty)
+  | BMember_bitfield id sz sg a w pad =>
+      Ctypes.Member_bitfield (pos_of_z id) (to_intsize sz)
+        (to_signedness sg) (to_cattr a) w pad
+  end.
+
+Definition to_cmembers (ms : list bf_member_desc) : Ctypes.members :=
+  map (fun d => to_cmember (bm_member d)) ms.
+
+Definition to_callconv (va : option Z) : AST.calling_convention :=
+  match va with
+  | Some n => AST.mkcallconv (Some n) false false
+  | None => AST.cc_default
+  end.
+
+Definition to_ctype_funsig (s : bfunsig) : Ctypes.type :=
+  Ctypes.Tfunction (map to_ctype (bfs_args s)) (to_ctype (bfs_res s))
+    (to_callconv (bfs_vararg_fixed_arity s)).
+
+Fixpoint cil_to_clight_expr_bf (e : cil_expr) : Clight.expr :=
+  match e with
+  | CEConstInt v ty => Clight.Econst_int (Int.repr v) (to_ctype ty)
+  | CEConstLong v ty => Clight.Econst_long (Int64.repr v) (to_ctype ty)
+  | CEConstFloat32 b ty => Clight.Econst_single (Float32.of_bits (Int.repr b)) (to_ctype ty)
+  | CEConstFloat64 b ty => Clight.Econst_float (Float.of_bits (Int64.repr b)) (to_ctype ty)
+  | CEVar id ty => Clight.Evar (pos_of_z id) (to_ctype ty)
+  | CETemp tid ty => Clight.Etempvar (pos_of_z tid) (to_ctype ty)
+  | CEDeref a ty => Clight.Ederef (cil_to_clight_expr_bf a) (to_ctype ty)
+  | CEAddrof a ty => Clight.Eaddrof (cil_to_clight_expr_bf a) (to_ctype ty)
+  | CEUnop op a ty => Clight.Eunop (to_clight_unop op) (cil_to_clight_expr_bf a) (to_ctype ty)
+  | CEBinop op a b ty =>
+      Clight.Ebinop (to_clight_binop op) (cil_to_clight_expr_bf a) (cil_to_clight_expr_bf b) (to_ctype ty)
+  | CECast a ty => Clight.Ecast (cil_to_clight_expr_bf a) (to_ctype ty)
+  | CEField a fid ty => Clight.Efield (cil_to_clight_expr_bf a) (pos_of_z fid) (to_ctype ty)
+  | CEBitfield a fid ty => Clight.Efield (cil_to_clight_expr_bf a) (pos_of_z fid) (to_ctype ty)
+  | CESizeof a ty => Clight.Esizeof (to_ctype a) (to_ctype ty)
+  | CEAlignof a ty => Clight.Ealignof (to_ctype a) (to_ctype ty)
+  | CECond _ _ _ ty | CESideEffectHazard _ ty =>
+      Clight.Econst_int Int.zero (to_ctype ty)
+  end.
+
+Fixpoint cil_to_clight_stmt_bf (s : cil_stmt) : Clight.statement :=
+  match s with
+  | CSSkip => Clight.Sskip
+  | CSAssign lv r =>
+      Clight.Sassign (cil_to_clight_expr_bf (cil_lval_to_expr lv)) (cil_to_clight_expr_bf r)
+  | CSSetTemp t r => Clight.Sset (pos_of_z t) (cil_to_clight_expr_bf r)
+  | CSCall ret fn args =>
+      Clight.Scall (option_map pos_of_z ret) (cil_to_clight_expr_bf fn)
+        (map cil_to_clight_expr_bf args)
+  | CSVolatileLoad r addr ty =>
+      Clight.Sbuiltin (Some (pos_of_z r)) (AST.EF_vload (chunk_of_btype ty))
+        [Ctypes.Tpointer (to_ctype ty) Ctypes.noattr] [cil_to_clight_expr_bf addr]
+  | CSVolatileStore addr rhs ty =>
+      Clight.Sbuiltin None (AST.EF_vstore (chunk_of_btype ty))
+        [Ctypes.Tpointer (to_ctype ty) Ctypes.noattr; to_ctype ty]
+        [cil_to_clight_expr_bf addr; cil_to_clight_expr_bf rhs]
+  | CSSeq s1 s2 => Clight.Ssequence (cil_to_clight_stmt_bf s1) (cil_to_clight_stmt_bf s2)
+  | CSIf c t f =>
+      Clight.Sifthenelse (cil_to_clight_expr_bf c)
+        (cil_to_clight_stmt_bf t) (cil_to_clight_stmt_bf f)
+  | CSLoop b i => Clight.Sloop (cil_to_clight_stmt_bf b) (cil_to_clight_stmt_bf i)
+  | CSSwitch c cs =>
+      Clight.Sswitch (cil_to_clight_expr_bf c)
+        ((fix to_ls l :=
+            match l with
+            | nil => Clight.LSnil
+            | (k, b) :: tl => Clight.LScons k (cil_to_clight_stmt_bf b) (to_ls tl)
+            end) cs)
+  | CSBreak => Clight.Sbreak
+  | CSContinue => Clight.Scontinue
+  | CSReturn oe => Clight.Sreturn (option_map cil_to_clight_expr_bf oe)
+  | CSAsm _ | CSGnuExt _ => Clight.Sskip
+  | CSGoto l => Clight.Sgoto (pos_of_z l)
+  | CSLabel l s1 => Clight.Slabel (pos_of_z l) (cil_to_clight_stmt_bf s1)
+  end.
+
+Theorem cil_to_clight_expr_bf_typeof : forall e,
+  Clight.typeof (cil_to_clight_expr_bf e) = to_ctype (cil_typeof e).
+Proof.
+  destruct e; reflexivity.
+Qed.
+
+Theorem to_bitsize_intsize : forall sz,
+  bitsize_bintsize sz = Ctypes.bitsize_intsize (to_intsize sz).
+Proof.
+  destruct sz; reflexivity.
+Qed.
+
+Theorem to_bitsize_carrier : forall sz,
+  bitsize_carrier_bintsize sz = Cop.bitsize_carrier (to_intsize sz).
+Proof.
+  destruct sz; reflexivity.
+Qed.
+
+Theorem to_cmember_name : forall m,
+  Ctypes.name_member (to_cmember m) = pos_of_z (bmember_name m).
+Proof.
+  destruct m; reflexivity.
+Qed.
+
+Theorem to_cmember_bitfield_type : forall id sz sg a w pad,
+  Ctypes.type_member (to_cmember (BMember_bitfield id sz sg a w pad)) =
+  Ctypes.Tint (to_intsize sz)
+    (to_signedness (if Z.ltb w (bitsize_bintsize sz) then BSigned else sg))
+    (to_cattr a).
+Proof.
+  intros id sz sg a w pad; simpl.
+  rewrite <- to_bitsize_intsize.
+  destruct (Coqlib.zlt w (bitsize_bintsize sz)) as [Hlt | Hge];
+    destruct (Z.ltb w (bitsize_bintsize sz)) eqn:Elt.
+  - reflexivity.
+  - apply Z.ltb_ge in Elt; lia.
+  - apply Z.ltb_lt in Elt; lia.
+  - reflexivity.
+Qed.
+
+Theorem to_cmember_type_no_alignas : forall m,
+  match m with
+  | BMember_plain _ _ => True
+  | BMember_bitfield _ _ _ a _ _ => ba_alignas a = None
+  end ->
+  Ctypes.type_member (to_cmember m) = to_ctype (bmember_type m).
+Proof.
+  intros [id ty | id sz sg [v al] w pad] H; simpl in *; [reflexivity|].
+  subst al.
+  rewrite <- to_bitsize_intsize.
+  destruct (Coqlib.zlt w (bitsize_bintsize sz)) as [Hlt | Hge];
+    destruct (Z.ltb w (bitsize_bintsize sz)) eqn:Elt;
+    try reflexivity;
+    [apply Z.ltb_ge in Elt; lia | apply Z.ltb_lt in Elt; lia].
+Qed.
+
+Theorem to_cmember_layout_zero_bitfield : forall cce id sz sg a w pad,
+  0 < w <= bitsize_bintsize sz ->
+  Ctypes.layout_field cce 0 (to_cmember (BMember_bitfield id sz sg a w pad)) =
+  Errors.OK (0, Ctypes.Bits (to_intsize sz) (to_signedness sg) 0 w).
+Proof.
+  intros cce id sz sg a w pad [Hw0 Hwmax].
+  simpl; rewrite <- to_bitsize_intsize.
+  destruct (Coqlib.zle w 0); [lia|].
+  destruct (Coqlib.zlt (bitsize_bintsize sz) w); [lia|].
+  assert (Hbs : 0 < Ctypes.bitalignof_intsize (to_intsize sz) /\
+                bitsize_bintsize sz <= Ctypes.bitalignof_intsize (to_intsize sz)).
+  { destruct sz; simpl; lia. }
+  assert (Hfl : Coqlib.floor 0 (Ctypes.bitalignof_intsize (to_intsize sz)) = 0).
+  { unfold Coqlib.floor; rewrite Z.div_0_l by lia; lia. }
+  rewrite Hfl; simpl.
+  destruct (Coqlib.zle w (Ctypes.bitalignof_intsize (to_intsize sz))); [reflexivity | lia].
+Qed.
+
+Theorem to_cmember_field_offset_head : forall cce id sz sg a w pad ms,
+  0 < w <= bitsize_bintsize sz ->
+  Ctypes.field_offset cce (pos_of_z id)
+    (to_cmember (BMember_bitfield id sz sg a w pad) :: ms) =
+  Errors.OK (0, Ctypes.Bits (to_intsize sz) (to_signedness sg) 0 w).
+Proof.
+  intros cce id sz sg a w pad ms Hw.
+  unfold Ctypes.field_offset; cbn [Ctypes.field_offset_rec Ctypes.name_member to_cmember].
+  rewrite Coqlib.peq_true.
+  exact (to_cmember_layout_zero_bitfield cce id sz sg a w pad Hw).
+Qed.
+
+Theorem to_cmember_union_field_offset_head : forall cce id sz sg a w pad ms,
+  0 < w <= bitsize_bintsize sz ->
+  Ctypes.union_field_offset cce (pos_of_z id)
+    (to_cmember (BMember_bitfield id sz sg a w pad) :: ms) =
+  Errors.OK (0, Ctypes.Bits (to_intsize sz) (to_signedness sg) 0 w).
+Proof.
+  intros cce id sz sg a w pad ms Hw.
+  cbn [Ctypes.union_field_offset Ctypes.name_member to_cmember].
+  rewrite Coqlib.peq_true.
+  exact (to_cmember_layout_zero_bitfield cce id sz sg a w pad Hw).
+Qed.
+
+Theorem to_callconv_none :
+  to_callconv None = AST.cc_default.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem to_callconv_vararg : forall n,
+  AST.cc_vararg (to_callconv (Some n)) = Some n /\
+  AST.cc_unproto (to_callconv (Some n)) = false /\
+  AST.cc_structret (to_callconv (Some n)) = false.
+Proof.
+  intro n; repeat split; reflexivity.
+Qed.
+
+Theorem to_ctype_funsig_classify_fun : forall s,
+  Cop.classify_fun (to_ctype_funsig s) =
+  Cop.fun_case_f (map to_ctype (bfs_args s)) (to_ctype (bfs_res s))
+    (to_callconv (bfs_vararg_fixed_arity s)).
+Proof.
+  intro s; reflexivity.
+Qed.
+
+Theorem to_ctype_funsig_ptr_classify_fun : forall s,
+  Cop.classify_fun (Ctypes.Tpointer (to_ctype_funsig s) Ctypes.noattr) =
+  Cop.fun_case_f (map to_ctype (bfs_args s)) (to_ctype (bfs_res s))
+    (to_callconv (bfs_vararg_fixed_arity s)).
+Proof.
+  intro s; reflexivity.
 Qed.

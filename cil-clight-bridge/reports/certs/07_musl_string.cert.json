@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-20T11:23:39Z",
+  "timestamp_utc": "2026-12-21T18:05:24Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "musl_string_harness.c",
     "sha256": "37be5ef7f4084793291c67b476f773820b51fc621fc30bee740af3f009b93221",
-    "preprocessed_sha256": "2defad6d2feb011e03a2a7a95923a4d1793bd1ab7fccbebafe49080b572a166a",
+    "preprocessed_sha256": "2518196551188d6aaf37a5db1d9081c75e67e55b6b8e266577fe145054b6c7b5",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "musl_string_harness.c",
         "sha256": "37be5ef7f4084793291c67b476f773820b51fc621fc30bee740af3f009b93221",
-        "preprocessed_sha256": "2defad6d2feb011e03a2a7a95923a4d1793bd1ab7fccbebafe49080b572a166a"
+        "preprocessed_sha256": "2518196551188d6aaf37a5db1d9081c75e67e55b6b8e266577fe145054b6c7b5"
       }
     ]
   },
@@ -208,7 +208,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "07_musl_string.ccomp.bin",
-    "binary_sha256": "09d057b5efc8ca3a6049f6708f985278de65e3c3cb9252d868729afa81ef7daf",
+    "binary_sha256": "8a950ae966e36ef6c8ae9e0ec9248c74b8b408fcb57a4b85c50e157c7e9366ea",
     "binary_size_bytes": 16136,
     "elf_machine_expected": "EM_X86_64",
     "elf_machine_observed": "Advanced Micro Devices X86-64",

@@ -1101,6 +1101,15 @@ def _framac_enum_flags(framac_extra: list[str]) -> list[str]:
     return ["-enums", "int"]
 
 
+def _framac_no_variadic_flags(framac_extra: list[str]) -> list[str]:
+    """Disable Frama-C Variadic plugin rewriting so external variadic call sites
+    emit identical SCall argument lists matching CompCert AST.cc_vararg."""
+    for tok in framac_extra:
+        if tok in ("-no-variadic-translation", "-variadic-translation"):
+            return []
+    return ["-no-variadic-translation"]
+
+
 def _framac_has_stdlib_override(framac_extra: list[str]) -> bool:
     return any(tok in ("-no-frama-c-stdlib", "-frama-c-stdlib") for tok in framac_extra)
 
@@ -1663,6 +1672,7 @@ def run_framac_ub_gate(
         "-machdep",
         machdep,
         *_framac_enum_flags(args.framac_extra),
+        *_framac_no_variadic_flags(args.framac_extra),
         *_framac_keep_unused_flags(args.framac_extra),
         *_framac_undef_gnuc_flags(args.framac_extra),
         "-rte",
@@ -1814,6 +1824,7 @@ def run_framac_ub_gate(
             "-machdep",
             machdep,
             *_framac_enum_flags(args.framac_extra),
+            *_framac_no_variadic_flags(args.framac_extra),
             *_framac_keep_unused_flags(args.framac_extra),
             *_framac_undef_gnuc_flags(args.framac_extra),
             *(["-main", args.main_fn] if args.main_fn else []),
@@ -2002,6 +2013,7 @@ def run_framac_parse_only_gate(
         "-machdep",
         machdep,
         *_framac_enum_flags(args.framac_extra),
+        *_framac_no_variadic_flags(args.framac_extra),
         *_framac_keep_unused_flags(args.framac_extra),
         *_framac_undef_gnuc_flags(args.framac_extra, no_stdlib=no_stdlib),
         *stdlib_flags,
@@ -2460,6 +2472,8 @@ def main(argv: list[str] | None = None) -> int:
                 ]
                 if clightgen_v_path is not None:
                     v_cmd += ["--clightgen-v", str(clightgen_v_path)]
+                if certification_mode == "compile_only_bridge":
+                    v_cmd.append("--compile-only")
                 if args.cert_eva and certification_mode != "compile_only_bridge":
                     v_cmd.append("--cert-eva")
                 res = run_cmd(v_cmd, cwd=tmp, timeout=args.timeout)
@@ -2517,6 +2531,28 @@ def main(argv: list[str] | None = None) -> int:
                     if alt_val_rc == 0 and alt_verdict.get("status") == "ok":
                         val_rc, verdict = alt_val_rc, alt_verdict
                         ub_summary = alt_ub
+                    elif alt_verdict.get("error_kind") == "ControlFlowMismatch" and not any(
+                        "-keep-unused-functions" in tok for tok in args.framac_extra
+                    ):
+                        alt2_cil_json = tmp / "cil_export_nostdlib_keep_unused.json"
+                        alt2_verdict_path = tmp / "bridge_verdict_nostdlib_keep_unused.json"
+                        alt2_ub, alt2_rc = run_framac_parse_only_gate(
+                            framac_bin=framac_bin,
+                            machdep=machdep,
+                            input_path=input_path,
+                            exporter_cmxs=exporter_cmxs,
+                            cil_json_path=alt2_cil_json,
+                            args=args,
+                            cwd=tmp,
+                            cert=cert,
+                            extra_stdlib_flags=["-no-frama-c-stdlib", "-keep-unused-functions=all"],
+                            emit_rejection=False,
+                        )
+                        if alt2_rc == 0 and alt2_ub is not None:
+                            alt2_val_rc, alt2_verdict = _run_single_validator(alt2_cil_json, alt2_verdict_path)
+                            if alt2_val_rc == 0 and alt2_verdict.get("status") == "ok":
+                                val_rc, verdict = alt2_val_rc, alt2_verdict
+                                ub_summary = alt2_ub
 
             verdict["struct_passing_enabled"] = struct_passing_enabled
             cert["bridge_validation"] = verdict
@@ -2548,6 +2584,7 @@ def main(argv: list[str] | None = None) -> int:
                         "-machdep",
                         machdep,
                         *_framac_enum_flags(args.framac_extra),
+                        *_framac_no_variadic_flags(args.framac_extra),
                         *_framac_keep_unused_flags(args.framac_extra),
                         *_framac_undef_gnuc_flags(args.framac_extra),
                         *_framac_parse_only_extra(args.framac_extra),

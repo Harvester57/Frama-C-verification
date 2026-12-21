@@ -1457,3 +1457,30 @@ Proof.
     assert (Hgt : Z.gtb len 0 = true) by (apply Z.gtb_lt; lia).
     rewrite Hgt. destruct (btype_eqb elem1 elem2); reflexivity.
 Qed.
+
+(* ========================================================================= *)
+(* 6. Tier D Multi-TU Checked Validator with Audited Variadic Externs        *)
+(* ========================================================================= *)
+
+Definition vararg_spec_to_sym_sig (e : vararg_extern_spec_entry) : sym_sig :=
+  let s := ves_sig e in
+  mk_sym_sig (bfs_id s) true (BTfunction (bfs_args s) (bfs_res s)) false false.
+
+Definition validate_multi_tu_checked_vararg
+  (ptr64 char_signed : bool) (file_cid : Z)
+  (global_syms global_comps : list id_binding)
+  (tu_sym_tbls tu_comp_tbls : list (list id_binding))
+  (extern_specs : list extern_spec_entry)
+  (vararg_specs : list vararg_extern_spec_entry)
+  (tus : list tu_unit)
+  : validation_result (list bfunsig) :=
+  vbind (check_id_bijection CrossTuInterfaceMismatch global_syms) (fun _ =>
+  vbind (check_id_bijection CrossTuCompositeMismatch global_comps) (fun _ =>
+  vbind (check_tu_id_tables CrossTuInterfaceMismatch global_syms tu_sym_tbls tus) (fun _ =>
+  vbind (check_tu_id_tables CrossTuCompositeMismatch global_comps tu_comp_tbls tus) (fun _ =>
+  vbind (check_tu_ids_covered global_syms global_comps tus) (fun _ =>
+  vbind (validate_extern_spec_table global_syms extern_specs) (fun wl =>
+  vbind (validate_vararg_extern_table_audited ptr64 char_signed file_cid
+           global_syms vararg_specs) (fun va_sigs =>
+  vbind (validate_multi_tu (wl ++ map vararg_spec_to_sym_sig vararg_specs) tus)
+    (fun _ => VOk va_sigs)))))))).

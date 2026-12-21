@@ -112,15 +112,25 @@
     {
       "id": "oscs_2048",
       "family": "oscs",
-      "description": "2048 console game logic (verbatim 2048.c TU with renamed CLI main)",
+      "description": "2048 console game logic (verbatim 2048.c TU with renamed CLI main and audited Tier D printf/snprintf externs)",
       "harness": "oscs_2048_harness.c",
       "upstream_sources": [
         "{CORPUS_DIR}/oscs/2048/2048.c"
       ],
       "cpp_flags": [
-        "-Dmain=game2048_cli_main"
+        "-Dmain=game2048_cli_main",
+        "-Dgetchar=game2048_cli_getchar",
+        "-Drand=game2048_cli_rand",
+        "-Dsrand=game2048_cli_srand",
+        "-Dusleep=game2048_cli_usleep",
+        "-Dtcgetattr=game2048_cli_tcgetattr",
+        "-Dtcsetattr=game2048_cli_tcsetattr",
+        "-Dtime=game2048_cli_time",
+        "-D__sysv_signal=game2048_cli_signal"
       ],
-      "framac_flags": [],
+      "framac_flags": [
+        "-no-frama-c-stdlib"
+      ],
       "slevel": 128
     },
     {
@@ -189,18 +199,17 @@
     {
       "id": "oscs_chrony",
       "family": "oscs",
-      "description": "chrony NTP internal MD5 crypto hash core (verbatim hash_intmd5.c TU)",
+      "description": "chrony NTP dynamic array library (verbatim array.c TU with deterministic Malloc/Realloc2 harness)",
       "harness": "oscs_chrony_harness.c",
       "upstream_sources": [
-        "{CORPUS_DIR}/oscs/chrony/hash_intmd5.c"
+        "{CORPUS_DIR}/oscs/chrony/array.c"
       ],
       "cpp_flags": [
         "-I{CORPUS_DIR}/oscs/chrony",
-        "-D_POSIX_C_SOURCE=200809L"
+        "-D_POSIX_C_SOURCE=200809L",
+        "-DNDEBUG"
       ],
-      "framac_flags": [
-        "-from-verify-assigns"
-      ],
+      "framac_flags": [],
       "slevel": 128
     },
     {
