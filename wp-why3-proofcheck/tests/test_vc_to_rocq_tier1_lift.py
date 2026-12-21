@@ -273,9 +273,7 @@ def test_v2_audit_rocq_assumptions_separates_main_from_consistency_witness() -> 
 
 
 def test_v3_ground_table_tolower_and_hex_to_bin() -> None:
-    tolower_cases = "\n".join(
-        f';; "Q_{chr(97 + i)}"\n(assert (= (L_tolower {65 + i}) {97 + i}))' for i in range(26)
-    )
+    tolower_cases = "\n".join(f';; "Q_{chr(97 + i)}"\n(assert (= (L_tolower {65 + i}) {97 + i}))' for i in range(26))
     smt2 = f"""
 (set-logic ALL)
 (declare-fun P_isupper (Int) Bool)
@@ -319,9 +317,7 @@ def test_v3_ground_table_tolower_and_hex_to_bin() -> None:
 
 
 def test_v3_ground_table_tolower_with_define_fun_isupper() -> None:
-    tolower_cases = "\n".join(
-        f';; "Q_{chr(97 + i)}"\n(assert (= (L_tolower {65 + i}) {97 + i}))' for i in range(26)
-    )
+    tolower_cases = "\n".join(f';; "Q_{chr(97 + i)}"\n(assert (= (L_tolower {65 + i}) {97 + i}))' for i in range(26))
     smt2 = f"""
 (set-logic ALL)
 ;; "P_isupper"
@@ -498,9 +494,7 @@ def test_adversarial_q_false_ignored_and_stray_shift_scan_import_rejected() -> N
         "From WpWhy3IntMem Require Import ShiftScanConsistency.\n"
         "Theorem t : True. Proof. exact I. Qed.\n"
     )
-    assert "forbidden_rocq_construct:stray_import" in audit_rocq_source_hygiene(
-        stray_src, require_invariance=False
-    )
+    assert "forbidden_rocq_construct:stray_import" in audit_rocq_source_hygiene(stray_src, require_invariance=False)
 
 
 def test_adversarial_parameter_sort_guarded_defs_f1_f2_f3_rejected() -> None:

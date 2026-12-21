@@ -549,9 +549,7 @@ def run_verker_stress(config: VerkerStressConfig) -> dict[str, Any]:
         "tier1_rocq_certified": tier1_total,
         "tier1_rocq_closed": sum(r["tier1_rocq_closed"] for r in results),
         "tier1_rocq_stdlib_reals_only": sum(r["tier1_rocq_stdlib_reals_only"] for r in results),
-        "tier1_rocq_classical_consistency_witness": sum(
-            r["tier1_rocq_classical_consistency_witness"] for r in results
-        ),
+        "tier1_rocq_classical_consistency_witness": sum(r["tier1_rocq_classical_consistency_witness"] for r in results),
         "consistency_witness_lemmas_total": sum(r["consistency_witness_lemmas_total"] for r in results),
         "assumption_class_counts": dict(sorted(agg_assumption_classes.items())),
         "tier2_smt_certified": tier2_total,

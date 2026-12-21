@@ -2305,7 +2305,11 @@ def _collect_self_calls(expr: SExpr, sym: str, bound: frozenset[str]) -> list[SE
                 stack.append((cur[1], bnd))
                 continue
             if head in ("forall", "exists") and len(cur) == 3 and isinstance(cur[1], SExprList):
-                new_b = [b[0].value for b in cur[1] if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom)]
+                new_b = [
+                    b[0].value
+                    for b in cur[1]
+                    if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom)
+                ]
                 stack.append((cur[2], bnd | frozenset(new_b)))
                 continue
             if head == "let" and len(cur) == 3 and isinstance(cur[1], SExprList):
@@ -2347,7 +2351,18 @@ def _extract_combiner_and_rec_call(expr: SExpr, sym: str) -> tuple[str, SExprLis
                 return ("add1_Z", a1)
     if isinstance(cur, SExprList) and len(cur) == 2 and isinstance(cur[0], SExprAtom):
         wrap = cur[0].value
-        if wrap in ("to_uint8", "to_uint16", "to_uint32", "to_uint64", "to_uint128", "to_sint8", "to_sint16", "to_sint32", "to_sint64", "to_sint128"):
+        if wrap in (
+            "to_uint8",
+            "to_uint16",
+            "to_uint32",
+            "to_uint64",
+            "to_uint128",
+            "to_sint8",
+            "to_sint16",
+            "to_sint32",
+            "to_sint64",
+            "to_sint128",
+        ):
             inner_res = _extract_combiner_and_rec_call(cur[1], sym)
             if inner_res is not None and inner_res[0] == "add1_Z":
                 return (f"add1_{wrap}", inner_res[1])
@@ -2387,7 +2402,15 @@ def _combiner_rocq_lambda_and_orb(comb_kind: str, ret_tag: str) -> tuple[str, st
             f"(fun __r => ({fn} (1%Z + __r)%Z))",
             f"(fun __z => ({fn} (- __z)%Z))",
             f"intro __z; unfold {fn}, CintHelpers.to_sint_w, CintHelpers.max_uint_w, CintHelpers.max_sint_w; "
-            "replace (1%Z + (((- (__z + 1%Z)) + 2 ^ (" + bits + " - 1)) mod 2 ^ " + bits + " - 2 ^ (" + bits + " - 1)) + 2 ^ (" + bits + " - 1))%Z "
+            "replace (1%Z + (((- (__z + 1%Z)) + 2 ^ ("
+            + bits
+            + " - 1)) mod 2 ^ "
+            + bits
+            + " - 2 ^ ("
+            + bits
+            + " - 1)) + 2 ^ ("
+            + bits
+            + " - 1))%Z "
             "with ((((- (__z + 1%Z)) + 2 ^ (" + bits + " - 1)) mod 2 ^ " + bits + ") + 1%Z)%Z by lia; "
             "rewrite Z.add_mod_idemp_l by lia; f_equal; f_equal; lia.",
         )
@@ -2525,9 +2548,7 @@ def _try_translate_class3a_fixpoint(
                     other_binders = [
                         f"({param_rocq_names[i]} : {param_rocq_tys[i]})" for i in range(len(c_params)) if i != cnt_idx
                     ]
-                    all_param_binders = [
-                        f"({param_rocq_names[i]} : {param_rocq_tys[i]})" for i in range(len(c_params))
-                    ]
+                    all_param_binders = [f"({param_rocq_names[i]} : {param_rocq_tys[i]})" for i in range(len(c_params))]
                     aux_call = " ".join([aux_name, *extra_args, "__fuel'", *rec_other_rocq])
 
                     def _apply_comb(inner_call: str) -> str:
@@ -2707,9 +2728,7 @@ def _try_translate_class3a_fixpoint(
             + [f"({env.user_defs[r].rocq_name} : {env.user_defs[r].rocq_type})" for r in extra_recs]
         )
         extra_args = (
-            [f"wp_{u}" for u in extra_uninterp]
-            + list(extra_oracles)
-            + [env.user_defs[r].rocq_name for r in extra_recs]
+            [f"wp_{u}" for u in extra_uninterp] + list(extra_oracles) + [env.user_defs[r].rocq_name for r in extra_recs]
         )
         all_param_binders = [f"({param_rocq_names[i]} : {param_rocq_tys[i]})" for i in range(len(c_params))]
         r_n = param_rocq_names[n_idx]
@@ -2722,9 +2741,7 @@ def _try_translate_class3a_fixpoint(
         step_aux_rocq = _replace_whole_ident(step_placeholder_rocq, aux_placeholder, aux_prefix)
         step_unfold_rocq = _replace_whole_ident(step_placeholder_rocq, aux_placeholder, real_prefix)
         aux_s_branch = (
-            f"if ({stop_extra_rocq})%bool then {base_rocq} else {step_aux_rocq}"
-            if stop_extra_rocq
-            else step_aux_rocq
+            f"if ({stop_extra_rocq})%bool then {base_rocq} else {step_aux_rocq}" if stop_extra_rocq else step_aux_rocq
         )
 
         aux_binder_str = " ".join([*extra_binders, "(__fuel : nat)", *all_param_binders])
@@ -2749,7 +2766,12 @@ def _try_translate_class3a_fixpoint(
 
         # Unfolding lemma proved cleanly via Z.leb_spec + lia (0 axioms)
         intro_names = " ".join(
-            [*(f"wp_{u}" for u in extra_uninterp), *extra_oracles, *(env.user_defs[r].rocq_name for r in extra_recs), *param_rocq_names]
+            [
+                *(f"wp_{u}" for u in extra_uninterp),
+                *extra_oracles,
+                *(env.user_defs[r].rocq_name for r in extra_recs),
+                *param_rocq_names,
+            ]
         )
         lemma_lines = [
             "",
@@ -3066,12 +3088,17 @@ def _try_translate_class3b_shift_scan(
         witness_intros = (
             "  intros "
             + " ".join(
-                [*(f"wp_{u}" for u in extra_uninterp), *extra_oracles, *(env.user_defs[r].rocq_name for r in extra_recs)]
+                [
+                    *(f"wp_{u}" for u in extra_uninterp),
+                    *extra_oracles,
+                    *(env.user_defs[r].rocq_name for r in extra_recs),
+                ]
             )
             + "."
             if witness_extra_binders
             else ""
         )
+
         def _inline_lets_in_cond(cond_s: str) -> str:
             res_s = cond_s
             for r_l, l_r in reversed(let_rocq_bindings):
@@ -3293,24 +3320,34 @@ def _eval_simple_int_guard(
         return None
     h = cur[0].value
     if h == "not" and len(cur) == 2:
-        sub = _eval_simple_int_guard(cur[1], var_name, val, user_define_funs, user_declare_funs, def_assertions, depth + 1)
+        sub = _eval_simple_int_guard(
+            cur[1], var_name, val, user_define_funs, user_declare_funs, def_assertions, depth + 1
+        )
         return None if sub is None else (not sub)
     if h == "and" and len(cur) >= 2:
-        subs = [_eval_simple_int_guard(a, var_name, val, user_define_funs, user_declare_funs, def_assertions, depth + 1) for a in cur.items[1:]]
+        subs = [
+            _eval_simple_int_guard(a, var_name, val, user_define_funs, user_declare_funs, def_assertions, depth + 1)
+            for a in cur.items[1:]
+        ]
         if any(s is False for s in subs):
             return False
         return True if all(s is True for s in subs) else None
     if h == "or" and len(cur) >= 2:
-        subs = [_eval_simple_int_guard(a, var_name, val, user_define_funs, user_declare_funs, def_assertions, depth + 1) for a in cur.items[1:]]
+        subs = [
+            _eval_simple_int_guard(a, var_name, val, user_define_funs, user_declare_funs, def_assertions, depth + 1)
+            for a in cur.items[1:]
+        ]
         if any(s is True for s in subs):
             return True
         return False if all(s is False for s in subs) else None
     if h in ("<=", "<", ">=", ">", "=") and len(cur) == 3:
+
         def _eval_int(e: SExpr) -> int | None:
             e = _strip_annot(e)
             if is_atom(e, var_name):
                 return val
             return _parse_int_literal(e)
+
         v1, v2 = _eval_int(cur[1]), _eval_int(cur[2])
         if v1 is None or v2 is None:
             return None
@@ -3328,7 +3365,9 @@ def _eval_simple_int_guard(
         if h in user_define_funs:
             params, _, body = user_define_funs[h]
             if len(params) == 1:
-                return _eval_simple_int_guard(body, params[0][0], val, user_define_funs, user_declare_funs, def_assertions, depth + 1)
+                return _eval_simple_int_guard(
+                    body, params[0][0], val, user_define_funs, user_declare_funs, def_assertions, depth + 1
+                )
         if h in user_declare_funs and len(def_assertions.get(h, [])) == 1:
             a_sorts, _ = user_declare_funs[h]
             m = _match_strict_class2_def(h, a_sorts, def_assertions[h][0])
@@ -3354,7 +3393,12 @@ def _extract_finite_excluded_range(
     if is_list(cur, "not") and len(cur) == 2:
         inner = _strip_annot(cur[1])
         # Unfold unary predicate (e.g. P_isupper c as define-fun OR declare-fun+'def)
-        if isinstance(inner, SExprList) and len(inner) == 2 and isinstance(inner[0], SExprAtom) and is_atom(_strip_annot(inner[1]), var_name):
+        if (
+            isinstance(inner, SExprList)
+            and len(inner) == 2
+            and isinstance(inner[0], SExprAtom)
+            and is_atom(_strip_annot(inner[1]), var_name)
+        ):
             pred = inner[0].value
             if pred in user_define_funs:
                 d_params, _, d_body = user_define_funs[pred]
@@ -3609,9 +3653,7 @@ def _translate_ground_table_def(
             try:
                 default_guard_bool = _translate_bool_expr(guard_expr, def_env)
             except TranslationError as exc:
-                raise TranslationError(
-                    f"Partial ground-table default guard for `{sym}` is not decidable bool"
-                ) from exc
+                raise TranslationError(f"Partial ground-table default guard for `{sym}` is not decidable bool") from exc
     else:
         oracle_name = f"{rocq_name}_default"
         def_env.used_oracles.add(oracle_name)
@@ -3626,9 +3668,7 @@ def _translate_ground_table_def(
         + [f"({env.user_defs[r].rocq_name} : {env.user_defs[r].rocq_type})" for r in extra_recs]
     )
     extra_args = (
-        [f"wp_{u}" for u in extra_uninterp]
-        + list(extra_oracles)
-        + [env.user_defs[r].rocq_name for r in extra_recs]
+        [f"wp_{u}" for u in extra_uninterp] + list(extra_oracles) + [env.user_defs[r].rocq_name for r in extra_recs]
     )
 
     # Build concrete if-Z.eqb chain
@@ -5534,7 +5574,11 @@ def _build_stage_b_core_steps(
             "                solve [",
             "                  destruct (Z.eq_dec k e);",
             "                  [ apply Hcur; "
-            + ("replace (MemAddr.shift a e) with (MemAddr.shift a k) by (apply wp_shift_congr; lia); " if env.used_memory else "")
+            + (
+                "replace (MemAddr.shift a e) with (MemAddr.shift a k) by (apply wp_shift_congr; lia); "
+                if env.used_memory
+                else ""
+            )
             + "exact Htgt",
             "                  | match goal with",
             "                    | H : forall _ : Z, _ |- _ =>",
@@ -5547,7 +5591,11 @@ def _build_stage_b_core_steps(
             "                solve [",
             "                  destruct (Z.eq_dec k e);",
             "                  [ apply Hcur; "
-            + ("replace (MemAddr.shift a e) with (MemAddr.shift a k) by (apply wp_shift_congr; lia); " if env.used_memory else "")
+            + (
+                "replace (MemAddr.shift a e) with (MemAddr.shift a k) by (apply wp_shift_congr; lia); "
+                if env.used_memory
+                else ""
+            )
             + "reflexivity",
             "                  | pose proof (Hfa k) as __Hinst;",
             f"                    {spec_inst_hyps}; try (apply __Hinst; reflexivity); try contradiction; try congruence; try lia ]",
@@ -5559,7 +5607,11 @@ def _build_stage_b_core_steps(
             "                    solve [",
             "                      destruct (Z.eq_dec k e);",
             "                      [ apply Hcur; "
-            + ("replace (MemAddr.shift a e) with (MemAddr.shift a k) by (apply wp_shift_congr; lia); " if env.used_memory else "")
+            + (
+                "replace (MemAddr.shift a e) with (MemAddr.shift a k) by (apply wp_shift_congr; lia); "
+                if env.used_memory
+                else ""
+            )
             + "try reflexivity; try congruence; try lia",
             "                      | pose proof (Hfa k) as __Hinst;",
             f"                        {spec_inst_hyps}; try (apply __Hinst; reflexivity); try contradiction; try congruence; try lia ]",
@@ -5947,13 +5999,9 @@ def audit_rocq_source_hygiene(
             violations.append(f"forbidden_rocq_construct:{kind}")
 
     # Allow ShiftScanConsistency import ONLY when Class 3b consistency witness lemmas are present
-    has_witness = (
-        "Lemma __wp_def_consistent_" in stripped and "Print Assumptions __wp_def_consistent_" in stripped
-    )
+    has_witness = "Lemma __wp_def_consistent_" in stripped and "Print Assumptions __wp_def_consistent_" in stripped
     shift_scan_ok = has_witness if allow_shift_scan_import is None else bool(allow_shift_scan_import and has_witness)
-    allowed_imports = (
-        _ALLOWED_IMPORT_LINES | {_SHIFT_SCAN_IMPORT_LINE} if shift_scan_ok else _ALLOWED_IMPORT_LINES
-    )
+    allowed_imports = _ALLOWED_IMPORT_LINES | {_SHIFT_SCAN_IMPORT_LINE} if shift_scan_ok else _ALLOWED_IMPORT_LINES
 
     # Audit import and instance lines against strict canonical allowlists
     for raw_line in stripped.splitlines():

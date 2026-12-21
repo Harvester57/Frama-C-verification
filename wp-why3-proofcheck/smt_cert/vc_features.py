@@ -770,9 +770,7 @@ def _inspect_unknown_symbols_in_preamble(
                     arg_sorts_decl = d_parsed[0][2].items
                     ret_sort_decl = d_parsed[0][3]
                     is_unary_int_to_int = (
-                        len(arg_sorts_decl) == 1
-                        and is_atom(arg_sorts_decl[0], "Int")
-                        and is_atom(ret_sort_decl, "Int")
+                        len(arg_sorts_decl) == 1 and is_atom(arg_sorts_decl[0], "Int") and is_atom(ret_sort_decl, "Int")
                     )
                     for s_expr in (*arg_sorts_decl, ret_sort_decl):
                         sb, sm, sf, sc, sbv = _validate_sort(s_expr)
