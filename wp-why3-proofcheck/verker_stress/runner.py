@@ -262,6 +262,11 @@ def _run_one_verker_file(
         vcs_truncated = True
 
     tier1_ok = 0
+    tier1_rocq_closed = 0
+    tier1_rocq_stdlib_reals_only = 0
+    tier1_rocq_classical_consistency_witness = 0
+    consistency_witness_lemmas_total = 0
+    assumption_class_counts: Counter[str] = Counter()
     tier2_ok = 0
     uncertified = 0
     cvc5_cert_ok = 0
@@ -275,7 +280,10 @@ def _run_one_verker_file(
     tier2_ethos_incomplete = 0
     tier2_z3_fallback_only = 0
     user_definitions_inlined_vcs = 0
+    user_fixpoint_defs_vcs = 0
+    user_ground_table_defs_vcs = 0
     user_recursive_defs_vcs = 0
+    user_recursive_defs_attempted_vcs = 0
     tier1_failures: Counter[str] = Counter()
     unsupported_ops: Counter[str] = Counter()
     tier1_failure_samples: list[dict[str, str]] = []
@@ -364,13 +372,29 @@ def _run_one_verker_file(
         vc_outcomes = [_eval_one_vc(smt_p) for smt_p in smt_files]
 
     for smt_p, t1, t2 in vc_outcomes:
-        if t1.get("user_definitions_inlined"):
-            user_definitions_inlined_vcs += 1
         if t1.get("user_recursive_defs"):
-            user_recursive_defs_vcs += 1
+            user_recursive_defs_attempted_vcs += 1
 
         if t1["ok"]:
             tier1_ok += 1
+            aclass = str(t1.get("assumption_class") or "")
+            if aclass:
+                assumption_class_counts[aclass] += 1
+            if aclass == "closed":
+                tier1_rocq_closed += 1
+            elif aclass == "stdlib_reals_only":
+                tier1_rocq_stdlib_reals_only += 1
+            elif aclass == "classical_consistency_witness":
+                tier1_rocq_classical_consistency_witness += 1
+            consistency_witness_lemmas_total += int(t1.get("consistency_witness_count", 0))
+            if t1.get("user_definitions_inlined"):
+                user_definitions_inlined_vcs += 1
+            if t1.get("user_fixpoint_defs"):
+                user_fixpoint_defs_vcs += 1
+            if t1.get("user_ground_table_defs"):
+                user_ground_table_defs_vcs += 1
+            if t1.get("user_recursive_defs"):
+                user_recursive_defs_vcs += 1
             if t2 is not None:
                 _record_tier2(t2, is_fallback=False)
         else:
@@ -406,6 +430,11 @@ def _run_one_verker_file(
         "vcs_checked": len(smt_files),
         "vcs_truncated": vcs_truncated,
         "tier1_rocq_certified": tier1_ok,
+        "tier1_rocq_closed": tier1_rocq_closed,
+        "tier1_rocq_stdlib_reals_only": tier1_rocq_stdlib_reals_only,
+        "tier1_rocq_classical_consistency_witness": tier1_rocq_classical_consistency_witness,
+        "consistency_witness_lemmas_total": consistency_witness_lemmas_total,
+        "assumption_class_counts": dict(sorted(assumption_class_counts.items())),
         "tier2_smt_certified": tier2_ok,
         "tier2_ethos_certified": tier2_ethos_certified,
         "tier2_ethos_incomplete": tier2_ethos_incomplete,
@@ -419,7 +448,10 @@ def _run_one_verker_file(
         "ethos_incomplete": ethos_incomplete,
         "trust_step_count": trust_step_count,
         "user_definitions_inlined_vcs": user_definitions_inlined_vcs,
+        "user_fixpoint_defs_vcs": user_fixpoint_defs_vcs,
+        "user_ground_table_defs_vcs": user_ground_table_defs_vcs,
         "user_recursive_defs_vcs": user_recursive_defs_vcs,
+        "user_recursive_defs_attempted_vcs": user_recursive_defs_attempted_vcs,
         "tier1_failure_categories": dict(sorted(tier1_failures.items())),
         "unsupported_smt2_operators": dict(sorted(unsupported_ops.items())),
         "tier1_failure_samples": tier1_failure_samples,
@@ -469,6 +501,7 @@ def run_verker_stress(config: VerkerStressConfig) -> dict[str, Any]:
         results: list[dict[str, Any]] = []
         agg_failures: Counter[str] = Counter()
         agg_unsupported_ops: Counter[str] = Counter()
+        agg_assumption_classes: Counter[str] = Counter()
         agg_failure_samples: list[dict[str, str]] = []
         for idx, target in enumerate(targets, 1):
             print(f"[verker-stress] ({idx}/{len(targets)}) {target['id']}...")
@@ -476,13 +509,16 @@ def run_verker_stress(config: VerkerStressConfig) -> dict[str, Any]:
             results.append(res)
             agg_failures.update(res["tier1_failure_categories"])
             agg_unsupported_ops.update(res["unsupported_smt2_operators"])
+            agg_assumption_classes.update(res["assumption_class_counts"])
             for sample in res["tier1_failure_samples"]:
                 if len(agg_failure_samples) < 25:
                     agg_failure_samples.append({"target": res["id"], **sample})
             print(
                 f"  wp={res['wp_summary']['proved']}/{res['wp_summary']['total']} "
                 f"vcs={res['vcs_checked']}/{res['vcs_emitted_total']} "
-                f"t1={res['tier1_rocq_certified']} t2={res['tier2_smt_certified']} "
+                f"t1={res['tier1_rocq_certified']} "
+                f"(closed={res['tier1_rocq_closed']},wit={res['tier1_rocq_classical_consistency_witness']}) "
+                f"t2={res['tier2_smt_certified']} "
                 f"uncert={res['uncertified']} unsound={res['unsound_diagnostic_count']} "
                 f"({res['wp_elapsed_seconds']}+{res['certification_elapsed_seconds']}s)"
             )
@@ -511,6 +547,11 @@ def run_verker_stress(config: VerkerStressConfig) -> dict[str, Any]:
         "vcs_checked_total": vcs_checked,
         "vcs_certified_total": certified_total,
         "tier1_rocq_certified": tier1_total,
+        "tier1_rocq_closed": sum(r["tier1_rocq_closed"] for r in results),
+        "tier1_rocq_stdlib_reals_only": sum(r["tier1_rocq_stdlib_reals_only"] for r in results),
+        "tier1_rocq_classical_consistency_witness": sum(r["tier1_rocq_classical_consistency_witness"] for r in results),
+        "consistency_witness_lemmas_total": sum(r["consistency_witness_lemmas_total"] for r in results),
+        "assumption_class_counts": dict(sorted(agg_assumption_classes.items())),
         "tier2_smt_certified": tier2_total,
         "tier2_ethos_certified": sum(r["tier2_ethos_certified"] for r in results),
         "tier2_ethos_incomplete": sum(r["tier2_ethos_incomplete"] for r in results),
@@ -524,7 +565,10 @@ def run_verker_stress(config: VerkerStressConfig) -> dict[str, Any]:
         "ethos_incomplete": sum(r["ethos_incomplete"] for r in results),
         "trust_step_count": sum(r["trust_step_count"] for r in results),
         "user_definitions_inlined_vcs": sum(r["user_definitions_inlined_vcs"] for r in results),
+        "user_fixpoint_defs_vcs": sum(r["user_fixpoint_defs_vcs"] for r in results),
+        "user_ground_table_defs_vcs": sum(r["user_ground_table_defs_vcs"] for r in results),
         "user_recursive_defs_vcs": sum(r["user_recursive_defs_vcs"] for r in results),
+        "user_recursive_defs_attempted_vcs": sum(r["user_recursive_defs_attempted_vcs"] for r in results),
         "certification_rate_checked": round(certified_total / vcs_checked, 4) if vcs_checked > 0 else 0.0,
         "tier1_rate_checked": round(tier1_total / vcs_checked, 4) if vcs_checked > 0 else 0.0,
         "tier1_failure_categories": dict(sorted(agg_failures.items())),

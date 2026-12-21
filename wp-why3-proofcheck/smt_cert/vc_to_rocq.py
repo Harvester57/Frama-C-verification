@@ -44,6 +44,15 @@ ALLOWED_REALS_AXIOMS: frozenset[str] = frozenset(
     }
 )
 
+ALLOWED_CLASSICAL_CONSISTENCY_AXIOMS: frozenset[str] = frozenset(
+    {
+        "ClassicalEpsilon.constructive_indefinite_description",
+        "Classical_Prop.classic",
+    }
+)
+
+_SHIFT_SCAN_IMPORT_LINE: str = "From WpWhy3IntMem Require Import ShiftScanConsistency."
+
 # Forbidden proof-escape and environment-hijack tokens in generated or audited Rocq VC files.
 _FORBIDDEN_ROCQ_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("admitted", re.compile(r"\bAdmitted\s*\.", re.MULTILINE)),
@@ -308,11 +317,14 @@ class _UserDefInfo:
     rocq_name: str
     param_sorts: tuple[str, ...]
     ret_sort: str
-    kind: str  # "inlined" (Class 1/2) or "recursive" (Class 3)
+    kind: str  # "inlined" (Class 1/2), "fixpoint" (Class 3a), "ground_table" (V3), or "recursive" (Class 3b)
     rocq_type: str = ""
     extra_uninterp: tuple[str, ...] = ()
+    extra_oracles: tuple[str, ...] = ()
     extra_recs: tuple[str, ...] = ()
     hyp_name: str = ""
+    unfold_lemma_name: str = ""
+    q_default_lemma_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -330,6 +342,10 @@ class RocqTranslationResult:
     chunk_predicates_used: tuple[str, ...] = ()
     user_definitions_inlined: tuple[str, ...] = ()
     user_recursive_defs_assumed: tuple[str, ...] = ()
+    user_fixpoint_defs: tuple[str, ...] = ()
+    user_ground_table_defs: tuple[str, ...] = ()
+    consistency_witness_lemmas: tuple[str, ...] = ()
+    consistency_witness_block: str = ""
     header_env: str = ""
     target_stmt: str = ""
     default_proof_body: str = ""
@@ -412,6 +428,7 @@ class _SortEnv:
     used_floats: bool = False
     user_defs: dict[str, _UserDefInfo] = field(default_factory=dict)
     used_user_recs: set[str] = field(default_factory=set)
+    used_oracles: set[str] = field(default_factory=set)
 
     def copy_scope(self) -> _SortEnv:
         child = _SortEnv(
@@ -427,6 +444,7 @@ class _SortEnv:
             used_floats=self.used_floats,
             user_defs=self.user_defs,
             used_user_recs=self.used_user_recs,
+            used_oracles=self.used_oracles,
         )
         return child
 
@@ -445,6 +463,7 @@ class _SortEnv:
             used_floats=self.used_floats,
             user_defs=self.user_defs,
             used_user_recs=set(self.used_user_recs),
+            used_oracles=set(self.used_oracles),
         )
 
     def commit_trial(self, trial: _SortEnv) -> None:
@@ -458,6 +477,7 @@ class _SortEnv:
         self.used_memory = self.used_memory or trial.used_memory
         self.used_floats = self.used_floats or trial.used_floats
         self.used_user_recs.update(trial.used_user_recs)
+        self.used_oracles.update(trial.used_oracles)
 
     def merge_flags_from(self, child: _SortEnv) -> None:
         self.uses_reals_or_floats = self.uses_reals_or_floats or child.uses_reals_or_floats
@@ -469,6 +489,7 @@ class _SortEnv:
         self.used_memory = self.used_memory or child.used_memory
         self.used_floats = self.used_floats or child.used_floats
         self.used_user_recs.update(child.used_user_recs)
+        self.used_oracles.update(child.used_oracles)
 
     def bind(self, smt_name: str, sort_tag: str) -> str:
         safe = _sanitize_ident(smt_name)
@@ -652,12 +673,17 @@ def _translate_user_call(
             translated_args.append(a_rocq)
 
     env.used_uninterpreted.update(info.extra_uninterp)
+    env.used_oracles.update(info.extra_oracles)
     env.used_user_recs.update(info.extra_recs)
     if info.kind == "recursive":
         env.used_user_recs.add(smt_name)
         extra_args: list[str] = []
     else:
-        extra_args = [f"wp_{u}" for u in info.extra_uninterp] + [env.user_defs[r].rocq_name for r in info.extra_recs]
+        extra_args = (
+            [f"wp_{u}" for u in info.extra_uninterp]
+            + list(info.extra_oracles)
+            + [env.user_defs[r].rocq_name for r in info.extra_recs]
+        )
     call_parts = [info.rocq_name, *extra_args, *translated_args]
     call_str = call_parts[0] if len(call_parts) == 1 else f"({' '.join(call_parts)})"
     return (info.ret_sort, call_str)
@@ -1021,6 +1047,25 @@ def _translate_bool_expr(expr: SExpr, env: _SortEnv) -> str:
     head = atom_str(expr[0])
     if head == "!" and len(expr) >= 2:
         return _translate_bool_expr(expr[1], env)
+    if head == "let" and len(expr) == 3 and isinstance(expr[1], SExprList):
+        evaluated: list[tuple[str, str, str]] = []
+        for b in expr[1]:
+            if not isinstance(b, SExprList) or len(b) != 2:
+                raise TranslationError(f"Malformed let binding in bool expr: {b}")
+            b_name = atom_str(b[0])
+            b_sort, b_rocq = _infer_term(b[1], env)
+            evaluated.append((b_name, b_sort, b_rocq))
+        child_env = env.copy_scope()
+        bindings: list[tuple[str, str]] = []
+        for b_name, b_sort, b_rocq in evaluated:
+            r_name = child_env.bind(b_name, b_sort)
+            bindings.append((r_name, b_rocq))
+        body_rocq = _translate_bool_expr(expr[2], child_env)
+        env.merge_flags_from(child_env)
+        out = body_rocq
+        for r_name, b_rocq in reversed(bindings):
+            out = f"(let {r_name} := {b_rocq} in {out})"
+        return out
     if head == "not" and len(expr) == 2:
         return f"(negb {_translate_bool_expr(expr[1], env)})"
     if head == "and" and len(expr) >= 2:
@@ -1898,49 +1943,211 @@ def _sanitize_user_rocq_suffix(smt_name: str, used_names: set[str]) -> str:
     return candidate
 
 
+def _collect_all_var_names(expr: SExpr) -> set[str]:
+    """Collect all identifier atoms appearing anywhere in ``expr`` (free or bound)."""
+    names: set[str] = set()
+    stack: list[SExpr] = [expr]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, SExprAtom):
+            names.add(cur.value)
+        else:
+            for item in cur.items:
+                stack.append(item)
+    return names
+
+
+def _alpha_rename_sexpr(expr: SExpr, rename_map: dict[str, str]) -> SExpr:
+    """Capture-avoidingly rename free variable atoms according to ``rename_map``."""
+    if not rename_map:
+        return expr
+    if isinstance(expr, SExprAtom):
+        mapped = rename_map.get(expr.value)
+        if mapped is not None:
+            return SExprAtom(mapped)
+        return expr
+    if len(expr) == 0:
+        return expr
+    head_node = expr[0]
+    if isinstance(head_node, SExprAtom):
+        head = head_node.value
+        if head == "!" and len(expr) >= 2:
+            return SExprList((expr[0], _alpha_rename_sexpr(expr[1], rename_map), *expr.items[2:]))
+        if head in ("forall", "exists") and len(expr) == 3 and isinstance(expr[1], SExprList):
+            shadowed: set[str] = set()
+            for b in expr[1]:
+                if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
+                    shadowed.add(b[0].value)
+            inner_map = {k: v for k, v in rename_map.items() if k not in shadowed}
+            if not inner_map:
+                return expr
+            return SExprList((expr[0], expr[1], _alpha_rename_sexpr(expr[2], inner_map)))
+        if head == "let" and len(expr) == 3 and isinstance(expr[1], SExprList):
+            new_bindings: list[SExpr] = []
+            shadowed = set()
+            for b in expr[1]:
+                if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
+                    shadowed.add(b[0].value)
+                    new_bindings.append(SExprList((b[0], _alpha_rename_sexpr(b[1], rename_map))))
+                else:
+                    new_bindings.append(b)
+            inner_map = {k: v for k, v in rename_map.items() if k not in shadowed}
+            return SExprList((expr[0], SExprList(tuple(new_bindings)), _alpha_rename_sexpr(expr[2], inner_map)))
+        # Keep function-call heads untouched if they are not renamed; rename arguments.
+        new_head = _alpha_rename_sexpr(head_node, rename_map) if head in rename_map else head_node
+        return SExprList((new_head, *(_alpha_rename_sexpr(arg, rename_map) for arg in expr.items[1:])))
+    return SExprList(tuple(_alpha_rename_sexpr(item, rename_map) for item in expr.items))
+
+
+def _expr_has_quantifier(expr: SExpr) -> bool:
+    """Return True if ``expr`` contains any ``forall`` or ``exists`` sub-expression."""
+    stack: list[SExpr] = [expr]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, SExprList) and len(cur) > 0:
+            if isinstance(cur[0], SExprAtom) and cur[0].value in ("forall", "exists"):
+                return True
+            stack.extend(cur.items)
+    return False
+
+
 def _match_strict_class2_def(
     sym: str,
     arg_sorts: list[SExpr],
     formula: SExpr,
 ) -> tuple[list[tuple[str, SExpr]], SExpr] | None:
-    """Check if ``formula`` is ``(forall ((v1 S1)...) (= (sym v1...) rhs))`` (or 0-ary ``(= sym rhs)``)."""
+    """Match Class-2+ definitional assertions for ``sym`` with outer ``let``, ``ite``, and binder permutation.
+
+    Handles:
+    - ``(forall ((v1 S1)...) (= (sym ...) rhs))`` / ``(<-> (sym ...) rhs)`` (with arbitrary binder permutation)
+    - Arbitrarily nested outer ``(let ((x1 e1)...) ...)`` wrappers (capture-avoidingly alpha-renamed and sunk into RHS;
+      rejects fail-closed if a ``let`` shadows a ``forall`` parameter referenced on the LHS)
+    - Outer ``(ite cond (= (sym ...) rhs1) (= (sym ...) rhs2))`` case-split definitions (e.g., Why3 ``L_cmp'def``)
+    - 0-ary ``(= sym rhs)``
+
+    Guarded assertions ``(=> guard (= (sym ...) rhs))`` (including parameter-sort
+    guards such as ``is_uint64`` / ``is_uint8_chunk``) are rejected fail-closed so
+    guards are never silently dropped to synthesize an unsound total definition.
+    """
     inner = _strip_annot(formula)
+    binder_map: dict[str, SExpr] = {}
     if len(arg_sorts) > 0:
         if not is_list(inner, "forall") or len(inner) != 3 or not isinstance(inner[1], SExprList):
             return None
         binders = list(inner[1])
         if len(binders) != len(arg_sorts):
             return None
-        params: list[tuple[str, SExpr]] = []
-        seen_names: set[str] = set()
-        for binder, expected_sort in zip(binders, arg_sorts, strict=True):
-            if not isinstance(binder, SExprList) or len(binder) != 2:
+        for binder in binders:
+            if not isinstance(binder, SExprList) or len(binder) != 2 or not isinstance(binder[0], SExprAtom):
                 return None
-            p_name = atom_str(binder[0])
-            if p_name in seen_names or binder[1] != expected_sort:
+            p_name = binder[0].value
+            if p_name in binder_map:
                 return None
-            seen_names.add(p_name)
-            params.append((p_name, binder[1]))
-        eq_expr = _strip_annot(inner[2])
-        if not (is_list(eq_expr, "=") or is_list(eq_expr, "<->")) or len(eq_expr) != 3:
-            return None
-        lhs = _strip_annot(eq_expr[1])
-        if not is_list(lhs, sym) or len(lhs) != 1 + len(params):
-            return None
-        for idx, (p_name, _) in enumerate(params):
-            if not is_atom(lhs[idx + 1], p_name):
-                return None
-        return (params, eq_expr[2])
+            binder_map[p_name] = binder[1]
+        body_root = inner[2]
+    else:
+        if is_list(inner, "forall") and len(inner) == 3 and isinstance(inner[1], SExprList) and len(inner[1]) == 0:
+            body_root = inner[2]
+        else:
+            body_root = inner
 
-    # 0-ary symbol
-    if is_list(inner, "forall") and len(inner) == 3 and isinstance(inner[1], SExprList) and len(inner[1]) == 0:
-        inner = _strip_annot(inner[2])
-    if not (is_list(inner, "=") or is_list(inner, "<->")) or len(inner) != 3:
+    avoid_names = _collect_all_var_names(formula) | set(binder_map) | {sym}
+    fresh_counter = 0
+
+    def _fresh_name(base: str) -> str:
+        nonlocal fresh_counter
+        while True:
+            fresh_counter += 1
+            cand = f"__let_{base}_{fresh_counter}"
+            if cand not in avoid_names:
+                avoid_names.add(cand)
+                return cand
+
+    def _match_lhs_app(lhs_node: SExpr) -> list[tuple[str, SExpr]] | None:
+        lhs = _strip_annot(lhs_node)
+        if len(arg_sorts) == 0:
+            if is_atom(lhs, sym) or (is_list(lhs, sym) and len(lhs) == 1):
+                return []
+            return None
+        if not is_list(lhs, sym) or len(lhs) != 1 + len(arg_sorts):
+            return None
+        ordered: list[tuple[str, SExpr]] = []
+        seen: set[str] = set()
+        for arg_node, expected_sort in zip(lhs.items[1:], arg_sorts, strict=True):
+            arg_clean = _strip_annot(arg_node)
+            if not isinstance(arg_clean, SExprAtom):
+                return None
+            p_name = arg_clean.value
+            if p_name not in binder_map or p_name in seen:
+                return None
+            if binder_map[p_name] != expected_sort:
+                return None
+            seen.add(p_name)
+            ordered.append((p_name, expected_sort))
+        if len(seen) != len(binder_map):
+            return None
+        return ordered
+
+    def _unwrap(node: SExpr, active_let_names: frozenset[str]) -> tuple[list[tuple[str, SExpr]], SExpr] | None:
+        cur = _strip_annot(node)
+        if not isinstance(cur, SExprList) or len(cur) == 0 or not isinstance(cur[0], SExprAtom):
+            return None
+        head = cur[0].value
+
+        # Case 1: (= lhs rhs) or (<-> lhs rhs)
+        if head in ("=", "<->") and len(cur) == 3:
+            lhs_params = _match_lhs_app(cur[1])
+            if lhs_params is not None:
+                return (lhs_params, cur[2])
+            # Also support symmetric orientation (= rhs (sym ...)) when LHS is not (sym ...)
+            rhs_params = _match_lhs_app(cur[2])
+            if rhs_params is not None:
+                return (rhs_params, cur[1])
+            return None
+
+        # Case 2: Outer (let ((x1 e1) ...) body) -> alpha-rename collisions & sink into RHS
+        if head == "let" and len(cur) == 3 and isinstance(cur[1], SExprList):
+            rename_map: dict[str, str] = {}
+            new_bindings: list[SExpr] = []
+            new_let_names: set[str] = set(active_let_names)
+            for b in cur[1]:
+                if not isinstance(b, SExprList) or len(b) != 2 or not isinstance(b[0], SExprAtom):
+                    return None
+                v_name = b[0].value
+                if v_name in binder_map or v_name in active_let_names or v_name == sym:
+                    fresh = _fresh_name(v_name)
+                    rename_map[v_name] = fresh
+                    new_bindings.append(SExprList((SExprAtom(fresh), b[1])))
+                    new_let_names.add(fresh)
+                else:
+                    avoid_names.add(v_name)
+                    new_bindings.append(b)
+                    new_let_names.add(v_name)
+            renamed_body = _alpha_rename_sexpr(cur[2], rename_map) if rename_map else cur[2]
+            inner_res = _unwrap(renamed_body, frozenset(new_let_names))
+            if inner_res is None:
+                return None
+            ordered_params, inner_rhs = inner_res
+            sunk = SExprList((SExprAtom("let"), SExprList(tuple(new_bindings)), inner_rhs))
+            return (ordered_params, sunk)
+
+        # Case 3: Outer (ite cond then_branch else_branch) where both branches define (sym ...)
+        if head == "ite" and len(cur) == 4:
+            res_t = _unwrap(cur[2], active_let_names)
+            if res_t is None:
+                return None
+            res_e = _unwrap(cur[3], active_let_names)
+            if res_e is None:
+                return None
+            if res_t[0] != res_e[0]:
+                return None
+            folded = SExprList((SExprAtom("ite"), cur[1], res_t[1], res_e[1]))
+            return (res_t[0], folded)
+
+        # Guarded definitions `(=> ...)` MUST NOT drop guards: reject fail-closed.
         return None
-    lhs = _strip_annot(inner[1])
-    if is_atom(lhs, sym) or (is_list(lhs, sym) and len(lhs) == 1):
-        return ([], inner[2])
-    return None
+
+    return _unwrap(body_root, frozenset())
 
 
 def _has_valid_def_head(sym: str, formula: SExpr) -> bool:
@@ -1948,10 +2155,15 @@ def _has_valid_def_head(sym: str, formula: SExpr) -> bool:
     inner = _strip_annot(formula)
     if is_list(inner, "forall") and len(inner) == 3:
         inner = _strip_annot(inner[2])
+    while is_list(inner, "let") and len(inner) == 3:
+        inner = _strip_annot(inner[2])
+    if is_list(inner, "ite") and len(inner) == 4:
+        return _has_valid_def_head(sym, inner[2]) and _has_valid_def_head(sym, inner[3])
     if not (is_list(inner, "=") or is_list(inner, "<->")) or len(inner) != 3:
         return False
     lhs = _strip_annot(inner[1])
-    return is_atom(lhs, sym) or is_list(lhs, sym)
+    rhs = _strip_annot(inner[2])
+    return is_atom(lhs, sym) or is_list(lhs, sym) or is_atom(rhs, sym) or is_list(rhs, sym)
 
 
 def _format_arrow_type(param_types: list[str], ret_type: str) -> str:
@@ -1961,9 +2173,1592 @@ def _format_arrow_type(param_types: list[str], ret_type: str) -> str:
     return " -> ".join([*param_types, ret_type])
 
 
+# ---------------------------------------------------------------------------
+# V2 & V3 Helpers: Class 3a Fixpoint, Class 3b Shift-Scan, V3 Ground Tables
+# ---------------------------------------------------------------------------
+
+
+def _parse_int_literal(expr: SExpr) -> int | None:
+    """Parse an SMT-LIB2 integer literal ``k`` or ``(- k)``."""
+    cur = _strip_annot(expr)
+    if isinstance(cur, SExprAtom) and re.fullmatch(r"[0-9]+", cur.value):
+        return int(cur.value)
+    if is_list(cur, "-") and len(cur) == 2:
+        inner = _strip_annot(cur[1])
+        if isinstance(inner, SExprAtom) and re.fullmatch(r"[0-9]+", inner.value):
+            return -int(inner.value)
+    return None
+
+
+def _is_var_minus_one(expr: SExpr, var_name: str) -> bool:
+    """Return True if ``expr`` is ``(- v 1)``, ``(+ v (- 1))``, or ``(+ (- 1) v)``."""
+    cur = _strip_annot(expr)
+    if is_list(cur, "-") and len(cur) == 3:
+        return is_atom(_strip_annot(cur[1]), var_name) and _parse_int_literal(cur[2]) == 1
+    if is_list(cur, "+") and len(cur) == 3:
+        a1, a2 = _strip_annot(cur[1]), _strip_annot(cur[2])
+        if is_atom(a1, var_name) and _parse_int_literal(a2) == -1:
+            return True
+        if is_atom(a2, var_name) and _parse_int_literal(a1) == -1:
+            return True
+    return False
+
+
+def _is_var_plus_one(expr: SExpr, var_name: str) -> bool:
+    """Return True if ``expr`` is ``(+ v 1)`` or ``(+ 1 v)``."""
+    cur = _strip_annot(expr)
+    if is_list(cur, "+") and len(cur) == 3:
+        a1, a2 = _strip_annot(cur[1]), _strip_annot(cur[2])
+        if is_atom(a1, var_name) and _parse_int_literal(a2) == 1:
+            return True
+        if is_atom(a2, var_name) and _parse_int_literal(a1) == 1:
+            return True
+    return False
+
+
+def _match_uint_wrap_dec(expr: SExpr, var_name: str) -> str | None:
+    """If ``expr`` is ``(to_uintW (- v 1))`` / ``(to_uintW (+ (- 1) v))``, return ``to_uintW``."""
+    cur = _strip_annot(expr)
+    if isinstance(cur, SExprList) and len(cur) == 2 and isinstance(cur[0], SExprAtom):
+        head = cur[0].value
+        if head in ("to_uint8", "to_uint16", "to_uint32", "to_uint64", "to_uint128"):
+            if _is_var_minus_one(cur[1], var_name):
+                return head
+    return None
+
+
+def _match_var_eq_const(expr: SExpr, var_name: str) -> int | None:
+    """If ``expr`` is ``(= v k)`` or ``(= k v)`` for integer literal ``k``, return ``k``."""
+    cur = _strip_annot(expr)
+    if is_list(cur, "=") and len(cur) == 3:
+        a1, a2 = _strip_annot(cur[1]), _strip_annot(cur[2])
+        if is_atom(a1, var_name):
+            return _parse_int_literal(a2)
+        if is_atom(a2, var_name):
+            return _parse_int_literal(a1)
+    return None
+
+
+def _match_var_le_const(expr: SExpr, var_name: str) -> tuple[int, bool] | None:
+    """Match countdown guard on ``var_name``.
+
+    Returns ``(k_eff, is_base_when_true)`` where base case triggers iff ``var_name <= k_eff``.
+    """
+    cur = _strip_annot(expr)
+    if not isinstance(cur, SExprList) or len(cur) != 3 or not isinstance(cur[0], SExprAtom):
+        return None
+    op = cur[0].value
+    a1, a2 = _strip_annot(cur[1]), _strip_annot(cur[2])
+    if op == "<=":
+        if is_atom(a1, var_name):
+            k = _parse_int_literal(a2)
+            if k is not None:
+                return (k, True)
+        if is_atom(a2, var_name):
+            k = _parse_int_literal(a1)
+            if k is not None:
+                # k <= v  <=>  base when v <= k - 1 (flipped!)
+                return (k - 1, False)
+    elif op == "<":
+        if is_atom(a1, var_name):
+            k = _parse_int_literal(a2)
+            if k is not None:
+                return (k - 1, True)
+        if is_atom(a2, var_name):
+            k = _parse_int_literal(a1)
+            if k is not None:
+                # k < v  <=>  base when v <= k (flipped!)
+                return (k, False)
+    elif op == ">=":
+        if is_atom(a1, var_name):
+            k = _parse_int_literal(a2)
+            if k is not None:
+                return (k - 1, False)
+        if is_atom(a2, var_name):
+            k = _parse_int_literal(a1)
+            if k is not None:
+                return (k, True)
+    elif op == ">":
+        if is_atom(a1, var_name):
+            k = _parse_int_literal(a2)
+            if k is not None:
+                return (k, False)
+        if is_atom(a2, var_name):
+            k = _parse_int_literal(a1)
+            if k is not None:
+                return (k - 1, True)
+    return None
+
+
+def _collect_self_calls(expr: SExpr, sym: str, bound: frozenset[str]) -> list[SExprList]:
+    """Collect all unshadowed applications ``(sym ...)`` inside ``expr``."""
+    calls: list[SExprList] = []
+    stack: list[tuple[SExpr, frozenset[str]]] = [(expr, bound)]
+    while stack:
+        cur, bnd = stack.pop()
+        if isinstance(cur, SExprAtom) or len(cur) == 0:
+            continue
+        head_node = cur[0]
+        if isinstance(head_node, SExprAtom):
+            head = head_node.value
+            if head == "!" and len(cur) >= 2:
+                stack.append((cur[1], bnd))
+                continue
+            if head in ("forall", "exists") and len(cur) == 3 and isinstance(cur[1], SExprList):
+                new_b = [
+                    b[0].value
+                    for b in cur[1]
+                    if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom)
+                ]
+                stack.append((cur[2], bnd | frozenset(new_b)))
+                continue
+            if head == "let" and len(cur) == 3 and isinstance(cur[1], SExprList):
+                let_b: list[str] = []
+                for b in cur[1]:
+                    if isinstance(b, SExprList) and len(b) == 2 and isinstance(b[0], SExprAtom):
+                        let_b.append(b[0].value)
+                        stack.append((b[1], bnd))
+                stack.append((cur[2], bnd | frozenset(let_b)))
+                continue
+            if head == sym and head not in bnd:
+                calls.append(cur)
+            for arg in cur.items[1:]:
+                stack.append((arg, bnd))
+        else:
+            for item in cur.items:
+                stack.append((item, bnd))
+    return calls
+
+
+def _has_sym_free(expr: SExpr, sym: str, bound: frozenset[str] = frozenset()) -> bool:
+    return sym in _collect_free_symbols(expr, {sym}, bound)
+
+
+def _extract_combiner_and_rec_call(expr: SExpr, sym: str) -> tuple[str, SExprList] | None:
+    """Match a recursive leaf of form ``(sym ...)``, ``(+ 1 (sym ...))``, or ``(to_u/sintW (+ 1 (sym ...)))``."""
+    cur = _strip_annot(expr)
+    if is_list(cur, sym):
+        if any(_has_sym_free(a, sym) for a in cur.items[1:]):
+            return None
+        return ("id", cur)
+    if is_list(cur, "+") and len(cur) == 3:
+        a1, a2 = _strip_annot(cur[1]), _strip_annot(cur[2])
+        if _parse_int_literal(a1) == 1 and is_list(a2, sym):
+            if not any(_has_sym_free(a, sym) for a in a2.items[1:]):
+                return ("add1_Z", a2)
+        if _parse_int_literal(a2) == 1 and is_list(a1, sym):
+            if not any(_has_sym_free(a, sym) for a in a1.items[1:]):
+                return ("add1_Z", a1)
+    if isinstance(cur, SExprList) and len(cur) == 2 and isinstance(cur[0], SExprAtom):
+        wrap = cur[0].value
+        if wrap in (
+            "to_uint8",
+            "to_uint16",
+            "to_uint32",
+            "to_uint64",
+            "to_uint128",
+            "to_sint8",
+            "to_sint16",
+            "to_sint32",
+            "to_sint64",
+            "to_sint128",
+        ):
+            inner_res = _extract_combiner_and_rec_call(cur[1], sym)
+            if inner_res is not None and inner_res[0] == "add1_Z":
+                return (f"add1_{wrap}", inner_res[1])
+    return None
+
+
+def _combiner_rocq_lambda_and_orb(comb_kind: str, ret_tag: str) -> tuple[str, str, str] | None:
+    """Return ``(comb_fun_rocq, orb_fun_rocq, orb_proof_rocq)`` for a Class-3b combiner."""
+    if comb_kind == "id":
+        default_by_sort = {
+            "Int": "0%Z",
+            "addr": "MemAddr.null",
+            "Bool": "false",
+            "Real": "0%R",
+        }
+        d_val = default_by_sort.get(ret_tag)
+        if d_val is None:
+            return None
+        return ("(fun __r => __r)", f"(fun _ => {d_val})", "intro __z; reflexivity.")
+    if ret_tag != "Int":
+        return None
+    if comb_kind == "add1_Z":
+        return ("(fun __r => (1%Z + __r)%Z)", "(fun __z => (- __z)%Z)", "intro __z; lia.")
+    if comb_kind.startswith("add1_to_uint"):
+        bits = comb_kind[len("add1_to_uint") :]
+        fn = f"Cint.to_uint{bits}"
+        return (
+            f"(fun __r => ({fn} (1%Z + __r)%Z))",
+            f"(fun __z => ({fn} (- __z)%Z))",
+            f"intro __z; unfold {fn}, CintHelpers.to_uint_w, CintHelpers.max_uint_w; "
+            "rewrite Z.add_mod_idemp_r by lia; f_equal; lia.",
+        )
+    if comb_kind.startswith("add1_to_sint"):
+        bits = comb_kind[len("add1_to_sint") :]
+        fn = f"Cint.to_sint{bits}"
+        return (
+            f"(fun __r => ({fn} (1%Z + __r)%Z))",
+            f"(fun __z => ({fn} (- __z)%Z))",
+            f"intro __z; unfold {fn}, CintHelpers.to_sint_w, CintHelpers.max_uint_w, CintHelpers.max_sint_w; "
+            "replace (1%Z + (((- (__z + 1%Z)) + 2 ^ ("
+            + bits
+            + " - 1)) mod 2 ^ "
+            + bits
+            + " - 2 ^ ("
+            + bits
+            + " - 1)) + 2 ^ ("
+            + bits
+            + " - 1))%Z "
+            "with ((((- (__z + 1%Z)) + 2 ^ (" + bits + " - 1)) mod 2 ^ " + bits + ") + 1%Z)%Z by lia; "
+            "rewrite Z.add_mod_idemp_l by lia; f_equal; f_equal; lia.",
+        )
+    return None
+
+
+def _try_translate_class3a_fixpoint(
+    sym: str,
+    rocq_name: str,
+    c_params: list[tuple[str, SExpr]],
+    ret_sort_expr: SExpr,
+    c_rhs: SExpr,
+    env: _SortEnv,
+    bool_required: set[str],
+) -> tuple[list[str], list[str], _UserDefInfo, _SortEnv] | None:
+    """Attempt Class-3a constructive ``Fixpoint`` + proved unfolding lemma translation.
+
+    Supports:
+    1. Wrapped unsigned countdown (e.g. ``L_strnlen``):
+       ``(ite (or (= cnt 0) stop_extra) base (wrap (+ 1 (sym ... (to_uintW (+ (- 1) cnt))))))``
+       (or ``(ite (= cnt 0) base ...)``). Always terminates for every ``cnt : Z``.
+    2. Bounded integer countdown (``<= n k``, ``< n k``, ``>= n k``, ``> n k``):
+       ``(ite (<= n k) base step)`` / ``(ite (or (<= n k) stop_extra) base step)``
+       where every recursive call passes ``n - 1``. Always terminates for every ``n : Z``.
+
+    Returns ``(def_lines, helper_lemma_lines, user_def_info, def_env)`` or ``None``.
+    """
+    rhs = _strip_annot(c_rhs)
+    if not is_list(rhs, "ite") or len(rhs) != 4:
+        return None
+    cond = _strip_annot(rhs[1])
+    then_e = _strip_annot(rhs[2])
+    else_e = _strip_annot(rhs[3])
+
+    # Parse parameter sorts in a trial env
+    def_env = _SortEnv(user_defs=dict(env.user_defs))
+    try:
+        ret_tag, ret_rocq_ty = _parse_sort(ret_sort_expr, def_env)
+    except TranslationError:
+        return None
+    if ret_tag == "Bool" and sym not in bool_required:
+        return None  # Fixpoints are value-returning terms/bools
+
+    param_names: list[str] = []
+    param_tags: list[str] = []
+    param_rocq_tys: list[str] = []
+    param_rocq_names: list[str] = []
+    for p_name, p_sort in c_params:
+        try:
+            p_tag, p_rocq_ty = _parse_sort(p_sort, def_env)
+        except TranslationError:
+            return None
+        r_p = def_env.bind(p_name, p_tag)
+        param_names.append(p_name)
+        param_tags.append(p_tag)
+        param_rocq_tys.append(p_rocq_ty)
+        param_rocq_names.append(r_p)
+
+    # -----------------------------------------------------------------------
+    # Variant 1: Wrapped unsigned countdown (L_strnlen pattern)
+    # -----------------------------------------------------------------------
+    if not _has_sym_free(then_e, sym) and _has_sym_free(else_e, sym):
+        comb_match = _extract_combiner_and_rec_call(else_e, sym)
+        if comb_match is not None:
+            comb_kind, rec_call = comb_match
+            if len(rec_call) == 1 + len(c_params):
+                # Look for (= cnt 0) either directly or as a disjunct of (or (= cnt 0) stop_extra)
+                cond_disjuncts: list[SExpr] = list(cond.items[1:]) if is_list(cond, "or") and len(cond) >= 3 else [cond]
+                for cnt_idx, (p_name, p_tag) in enumerate(zip(param_names, param_tags, strict=True)):
+                    if p_tag != "Int":
+                        continue
+                    wrap_dec = _match_uint_wrap_dec(rec_call[1 + cnt_idx], p_name)
+                    if wrap_dec is None:
+                        continue
+                    # Ensure (= cnt 0) is among cond_disjuncts
+                    eq0_indices = [i for i, d in enumerate(cond_disjuncts) if _match_var_eq_const(d, p_name) == 0]
+                    if len(eq0_indices) != 1:
+                        continue
+                    extra_disjuncts = [d for i, d in enumerate(cond_disjuncts) if i != eq0_indices[0]]
+                    if any(_has_sym_free(d, sym) or _has_sym_free(d, p_name) for d in extra_disjuncts):
+                        continue
+                    if _has_sym_free(then_e, p_name):
+                        continue
+                    # Other rec args must not reference cnt or sym
+                    other_rec_args = [rec_call[1 + i] for i in range(len(c_params)) if i != cnt_idx]
+                    if any(_has_sym_free(a, sym) or _has_sym_free(a, p_name) for a in other_rec_args):
+                        continue
+
+                    # Translate all pieces in def_env
+                    trial_env = def_env.fork_trial()
+                    try:
+                        stop_extra_rocq = ""
+                        if extra_disjuncts:
+                            stop_parts = [_translate_bool_expr(d, trial_env) for d in extra_disjuncts]
+                            stop_extra_rocq = " || ".join(stop_parts)
+                        if ret_tag == "Bool":
+                            base_rocq = _translate_bool_expr(then_e, trial_env)
+                        else:
+                            b_tag, base_rocq = _infer_term(then_e, trial_env)
+                            if b_tag != ret_tag:
+                                continue
+                        rec_other_rocq = []
+                        for i, a_expr in enumerate(rec_call.items[1:]):
+                            if i == cnt_idx:
+                                continue
+                            if param_tags[i] == "Bool":
+                                rec_other_rocq.append(_translate_bool_expr(a_expr, trial_env))
+                            else:
+                                a_tag, a_r = _infer_term(a_expr, trial_env)
+                                if a_tag != param_tags[i]:
+                                    raise TranslationError("sort mismatch")
+                                rec_other_rocq.append(a_r)
+                        _, cnt_dec_rocq = _infer_term(rec_call[1 + cnt_idx], trial_env)
+                        cond_full_rocq = _translate_bool_expr(cond, trial_env)
+                    except TranslationError:
+                        continue
+
+                    def_env.commit_trial(trial_env)
+                    extra_uninterp = tuple(u for u in _UNINTERP_ORDER if u in def_env.used_uninterpreted)
+                    extra_oracles = tuple(sorted(def_env.used_oracles))
+                    extra_recs = tuple(sorted(def_env.used_user_recs))
+                    extra_binders = (
+                        [f"(wp_{u} : {_UNINTERP_ROCQ_TYPES[u]})" for u in extra_uninterp]
+                        + [f"({o} : Z -> Z)" for o in extra_oracles]
+                        + [f"({env.user_defs[r].rocq_name} : {env.user_defs[r].rocq_type})" for r in extra_recs]
+                    )
+                    extra_args = (
+                        [f"wp_{u}" for u in extra_uninterp]
+                        + list(extra_oracles)
+                        + [env.user_defs[r].rocq_name for r in extra_recs]
+                    )
+
+                    aux_name = f"{rocq_name}_aux"
+                    unfold_name = f"{rocq_name}_unfold"
+                    other_binders = [
+                        f"({param_rocq_names[i]} : {param_rocq_tys[i]})" for i in range(len(c_params)) if i != cnt_idx
+                    ]
+                    all_param_binders = [f"({param_rocq_names[i]} : {param_rocq_tys[i]})" for i in range(len(c_params))]
+                    aux_call = " ".join([aux_name, *extra_args, "__fuel'", *rec_other_rocq])
+
+                    def _apply_comb(inner_call: str) -> str:
+                        if comb_kind == "id":
+                            return f"({inner_call})"
+                        if comb_kind == "add1_Z":
+                            return f"(1%Z + ({inner_call}))%Z"
+                        if comb_kind.startswith("add1_to_"):
+                            c_fn = comb_kind[len("add1_") :]
+                            return f"(Cint.{c_fn} (1%Z + ({inner_call}))%Z)"
+                        raise TranslationError(f"Unsupported Class-3a combiner {comb_kind}")
+
+                    aux_step = _apply_comb(aux_call)
+                    if stop_extra_rocq:
+                        aux_s_branch = f"if ({stop_extra_rocq})%bool then {base_rocq} else {aux_step}"
+                    else:
+                        aux_s_branch = aux_step
+
+                    aux_binder_str = " ".join([*extra_binders, "(__fuel : nat)", *other_binders])
+                    def_binder_str = " ".join([*extra_binders, *all_param_binders])
+                    wrapper_aux_call = " ".join([aux_name, *extra_args, f"(Z.to_nat {cnt_dec_rocq})", *rec_other_rocq])
+                    wrapper_step = _apply_comb(wrapper_aux_call)
+
+                    def_lines = [
+                        f"Fixpoint {aux_name} {aux_binder_str} {{struct __fuel}} : {ret_rocq_ty} :=",
+                        "  match __fuel with",
+                        f"  | O => {base_rocq}",
+                        f"  | S __fuel' => {aux_s_branch}",
+                        "  end.",
+                        f"Definition {rocq_name} {def_binder_str} : {ret_rocq_ty} :=",
+                        f"  if ({cond_full_rocq})%bool then {base_rocq} else {wrapper_step}.",
+                    ]
+
+                    # Proved unfolding lemma (0 axioms, Closed under the global context)
+                    bits = wrap_dec[len("to_uint") :]
+                    full_call = " ".join([rocq_name, *extra_args, *param_rocq_names])
+                    rec_full_args = [
+                        (cnt_dec_rocq if i == cnt_idx else rec_other_rocq[i if i < cnt_idx else i - 1])
+                        for i in range(len(c_params))
+                    ]
+                    rec_full_call = " ".join([rocq_name, *extra_args, *rec_full_args])
+                    rhs_unfold = f"if ({cond_full_rocq})%bool then {base_rocq} else {_apply_comb(rec_full_call)}"
+
+                    # Build clean 0-axiom proof for unfold lemma
+                    rec_cprime_args = [
+                        ("__c'" if i == cnt_idx else rec_other_rocq[i if i < cnt_idx else i - 1])
+                        for i in range(len(c_params))
+                    ]
+                    rec_cprime_call = " ".join([rocq_name, *extra_args, *rec_cprime_args])
+                    aux_cprime_call = " ".join([aux_name, *extra_args, "(Z.to_nat __c')", *rec_other_rocq])
+                    stop_sub_step = (
+                        "destruct (Z.eqb __c' 0%Z) eqn:__Hz0; [apply Z.eqb_eq in __Hz0; rewrite __Hz0; reflexivity | apply Z.eqb_neq in __Hz0].\n"
+                        "      replace (Z.to_nat __c') with (S (Z.to_nat (__c' - 1%Z))) by lia.\n"
+                        f"      cbn [{aux_name} orb].\n"
+                        f"      replace (Cint.to_uint{bits} (- 1%Z + __c')%Z) with (__c' - 1%Z)%Z by (rewrite Cint.id_uint{bits} by (unfold Cint.is_uint{bits}, Cint.max_uint{bits}; lia); lia).\n"
+                        "      reflexivity."
+                    )
+                    # Note: if cond_disjuncts had (= cnt 0) second in (or extra (= cnt 0)), handle general bool destruct!
+                    lemma_lines = [
+                        "",
+                        f"Lemma {unfold_name} : forall {def_binder_str},",
+                        f"  {full_call} = {rhs_unfold}.",
+                        "Proof.",
+                        f"  intros {' '.join([*(f'wp_{u}' for u in extra_uninterp), *extra_oracles, *(env.user_defs[r].rocq_name for r in extra_recs), *param_rocq_names])}.",
+                        f"  unfold {rocq_name} at 1.",
+                        f"  destruct ({cond_full_rocq})%bool eqn:__Hcond; [reflexivity |].",
+                        f"  set (__c' := {cnt_dec_rocq}).",
+                        f"  assert (__Heq : ({aux_cprime_call}) = ({rec_cprime_call})).",
+                        f"  {{ unfold {rocq_name}.",
+                        f"    assert (__Hc' : Cint.is_uint{bits} __c') by (unfold __c'; apply Cint.is_to_uint{bits}).",
+                        f"    unfold Cint.is_uint{bits}, Cint.max_uint{bits} in __Hc'.",
+                        f"    {stop_sub_step} }}",
+                        "  rewrite __Heq. reflexivity.",
+                        "Qed.",
+                    ]
+                    info = _UserDefInfo(
+                        smt_name=sym,
+                        rocq_name=rocq_name,
+                        param_sorts=tuple(param_tags),
+                        ret_sort=ret_tag,
+                        kind="fixpoint",
+                        extra_uninterp=extra_uninterp,
+                        extra_oracles=extra_oracles,
+                        extra_recs=extra_recs,
+                        unfold_lemma_name=unfold_name,
+                    )
+                    return (def_lines, lemma_lines, info, def_env)
+
+    # -----------------------------------------------------------------------
+    # Variant 2: Direct bounded integer countdown (<= n k / < n k / >= / >)
+    # -----------------------------------------------------------------------
+    cond_disjuncts = list(cond.items[1:]) if is_list(cond, "or") and len(cond) >= 3 else [cond]
+    for n_idx, (p_name, p_tag) in enumerate(zip(param_names, param_tags, strict=True)):
+        if p_tag != "Int":
+            continue
+        le_match: tuple[int, bool] | None = None
+        le_disj_idx: int = -1
+        for di, d in enumerate(cond_disjuncts):
+            m = _match_var_le_const(d, p_name)
+            if m is not None:
+                le_match = m
+                le_disj_idx = di
+                break
+        if le_match is None:
+            continue
+        k_eff, is_base_when_true = le_match
+        if not is_base_when_true and len(cond_disjuncts) > 1:
+            continue  # only simple flipped guard (ite (> n k) step base)
+        base_branch = then_e if is_base_when_true else else_e
+        step_branch = else_e if is_base_when_true else then_e
+        if _has_sym_free(base_branch, sym):
+            continue
+        extra_disjuncts = [d for i, d in enumerate(cond_disjuncts) if i != le_disj_idx]
+        if any(_has_sym_free(d, sym) for d in extra_disjuncts):
+            continue
+        rec_calls = _collect_self_calls(step_branch, sym, frozenset())
+        if not rec_calls:
+            continue
+        # Verify EVERY recursive call decreases p_name by exactly 1 and has no nested sym call in args
+        valid_calls = True
+        for rc in rec_calls:
+            if len(rc) != 1 + len(c_params):
+                valid_calls = False
+                break
+            if any(_has_sym_free(a, sym) for a in rc.items[1:]):
+                valid_calls = False
+                break
+            if not _is_var_minus_one(rc[1 + n_idx], p_name):
+                valid_calls = False
+                break
+        if not valid_calls:
+            continue
+
+        # Translate step_branch with sym mapped to auxiliary call (aux_name fuel' ...)
+        aux_name = f"{rocq_name}_aux"
+        unfold_name = f"{rocq_name}_unfold"
+        trial_env = def_env.fork_trial()
+        # Temporarily register sym as an inlined-like local placeholder pointing to (aux_name __fuel')
+        # We do a clean two-step: first translate without sym-recursion by replacing sym calls
+        try:
+            cond_full_rocq = _translate_bool_expr(cond, trial_env)
+            stop_extra_rocq = ""
+            if extra_disjuncts:
+                stop_extra_rocq = " || ".join(_translate_bool_expr(d, trial_env) for d in extra_disjuncts)
+            if ret_tag == "Bool":
+                base_rocq = _translate_bool_expr(base_branch, trial_env)
+            else:
+                b_tag, base_rocq = _infer_term(base_branch, trial_env)
+                if b_tag != ret_tag:
+                    continue
+            # Register temporary self-def to translate step_branch for BOTH aux and unfold
+            aux_placeholder = f"__AUX_CALL__{rocq_name}__"
+            trial_env.user_defs = dict(trial_env.user_defs)
+            trial_env.user_defs[sym] = _UserDefInfo(
+                smt_name=sym,
+                rocq_name=aux_placeholder,
+                param_sorts=tuple(param_tags),
+                ret_sort=ret_tag,
+                kind="inlined",
+            )
+            if ret_tag == "Bool":
+                step_placeholder_rocq = _translate_bool_expr(step_branch, trial_env)
+            else:
+                s_tag, step_placeholder_rocq = _infer_term(step_branch, trial_env)
+                if s_tag != ret_tag:
+                    continue
+        except TranslationError:
+            continue
+
+        def_env.commit_trial(trial_env)
+        extra_uninterp = tuple(u for u in _UNINTERP_ORDER if u in def_env.used_uninterpreted)
+        extra_oracles = tuple(sorted(def_env.used_oracles))
+        extra_recs = tuple(sorted(def_env.used_user_recs))
+        extra_binders = (
+            [f"(wp_{u} : {_UNINTERP_ROCQ_TYPES[u]})" for u in extra_uninterp]
+            + [f"({o} : Z -> Z)" for o in extra_oracles]
+            + [f"({env.user_defs[r].rocq_name} : {env.user_defs[r].rocq_type})" for r in extra_recs]
+        )
+        extra_args = (
+            [f"wp_{u}" for u in extra_uninterp] + list(extra_oracles) + [env.user_defs[r].rocq_name for r in extra_recs]
+        )
+        all_param_binders = [f"({param_rocq_names[i]} : {param_rocq_tys[i]})" for i in range(len(c_params))]
+        r_n = param_rocq_names[n_idx]
+        aux_prefix = " ".join([aux_name, *extra_args, "__fuel'"])
+        real_prefix = " ".join([rocq_name, *extra_args])
+
+        def _replace_whole_ident(src_text: str, ident: str, repl: str) -> str:
+            return re.sub(rf"\b{re.escape(ident)}\b", lambda _m: repl, src_text)
+
+        step_aux_rocq = _replace_whole_ident(step_placeholder_rocq, aux_placeholder, aux_prefix)
+        step_unfold_rocq = _replace_whole_ident(step_placeholder_rocq, aux_placeholder, real_prefix)
+        aux_s_branch = (
+            f"if ({stop_extra_rocq})%bool then {base_rocq} else {step_aux_rocq}" if stop_extra_rocq else step_aux_rocq
+        )
+
+        aux_binder_str = " ".join([*extra_binders, "(__fuel : nat)", *all_param_binders])
+        def_binder_str = " ".join([*extra_binders, *all_param_binders])
+        fuel_expr = f"(Z.to_nat ({r_n} - ({k_eff})%Z)%Z)"
+
+        def_lines = [
+            f"Fixpoint {aux_name} {aux_binder_str} {{struct __fuel}} : {ret_rocq_ty} :=",
+            "  match __fuel with",
+            f"  | O => {base_rocq}",
+            f"  | S __fuel' => {aux_s_branch}",
+            "  end.",
+            f"Definition {rocq_name} {def_binder_str} : {ret_rocq_ty} :=",
+            f"  {aux_name} {' '.join([*extra_args, fuel_expr, *param_rocq_names])}.",
+        ]
+
+        full_call = " ".join([rocq_name, *extra_args, *param_rocq_names])
+        if is_base_when_true:
+            rhs_unfold = f"if ({cond_full_rocq})%bool then {base_rocq} else {step_unfold_rocq}"
+        else:
+            rhs_unfold = f"if ({cond_full_rocq})%bool then {step_unfold_rocq} else {base_rocq}"
+
+        # Unfolding lemma proved cleanly via Z.leb_spec + lia (0 axioms)
+        intro_names = " ".join(
+            [
+                *(f"wp_{u}" for u in extra_uninterp),
+                *extra_oracles,
+                *(env.user_defs[r].rocq_name for r in extra_recs),
+                *param_rocq_names,
+            ]
+        )
+        lemma_lines = [
+            "",
+            f"Lemma {unfold_name} : forall {def_binder_str},",
+            f"  {full_call} = {rhs_unfold}.",
+            "Proof.",
+            f"  intros {intro_names}.",
+            f"  unfold {rocq_name}.",
+            f"  destruct (Z.leb_spec {r_n} ({k_eff})%Z) as [__Hle | __Hgt].",
+            f"  - replace {fuel_expr} with O by lia.",
+            f"    cbn [{aux_name}].",
+            "    repeat match goal with",
+            "    | |- context[Z.leb ?a ?b] => destruct (Z.leb_spec a b); try lia",
+            "    | |- context[Z.ltb ?a ?b] => destruct (Z.ltb_spec a b); try lia",
+            "    end; cbn [orb]; try reflexivity.",
+            f"  - replace {fuel_expr} with (S (Z.to_nat (({r_n} - 1%Z) - ({k_eff})%Z)%Z)) by lia.",
+            f"    cbn [{aux_name}].",
+            "    repeat match goal with",
+            "    | |- context[Z.leb ?a ?b] => destruct (Z.leb_spec a b); try lia",
+            "    | |- context[Z.ltb ?a ?b] => destruct (Z.ltb_spec a b); try lia",
+            "    end; cbn [orb].",
+            f"    repeat match goal with | |- context[Z.to_nat ?e] => progress (replace (Z.to_nat e) with (Z.to_nat (({r_n} - 1%Z) - ({k_eff})%Z)%Z) by (f_equal; lia)) end.",
+            "    try reflexivity.",
+            "Qed.",
+        ]
+        info = _UserDefInfo(
+            smt_name=sym,
+            rocq_name=rocq_name,
+            param_sorts=tuple(param_tags),
+            ret_sort=ret_tag,
+            kind="fixpoint",
+            extra_uninterp=extra_uninterp,
+            extra_oracles=extra_oracles,
+            extra_recs=extra_recs,
+            unfold_lemma_name=unfold_name,
+        )
+        return (def_lines, lemma_lines, info, def_env)
+
+    return None
+
+
+@dataclass(frozen=True)
+class _ShiftScanBranch:
+    """One leaf in an unwrapped Class-3b ``ite`` decision tree."""
+
+    guards: tuple[tuple[SExpr, bool], ...]  # (cond_expr, must_be_true)
+    leaf_expr: SExpr
+    is_rec: bool
+    comb_kind: str = ""
+    rec_call: SExprList | None = None
+
+
+def _decompose_shift_scan_tree(
+    expr: SExpr,
+    sym: str,
+    outer_lets: list[tuple[str, SExpr]],
+) -> tuple[list[tuple[str, SExpr]], list[_ShiftScanBranch]] | None:
+    """Unwrap outer ``let`` bindings and an ``ite`` tree into guarded base/recursive leaves."""
+    cur = _strip_annot(expr)
+    lets = list(outer_lets)
+    while is_list(cur, "let") and len(cur) == 3 and isinstance(cur[1], SExprList):
+        for b in cur[1]:
+            if not isinstance(b, SExprList) or len(b) != 2 or not isinstance(b[0], SExprAtom):
+                return None
+            if _has_sym_free(b[1], sym):
+                return None
+            lets.append((b[0].value, b[1]))
+        cur = _strip_annot(cur[2])
+
+    branches: list[_ShiftScanBranch] = []
+
+    def _walk(node: SExpr, guards: tuple[tuple[SExpr, bool], ...]) -> bool:
+        c = _strip_annot(node)
+        if is_list(c, "ite") and len(c) == 4:
+            if _has_sym_free(c[1], sym):
+                return False
+            return _walk(c[2], (*guards, (c[1], True))) and _walk(c[3], (*guards, (c[1], False)))
+        if not _has_sym_free(c, sym):
+            branches.append(_ShiftScanBranch(guards=guards, leaf_expr=c, is_rec=False))
+            return True
+        comb_res = _extract_combiner_and_rec_call(c, sym)
+        if comb_res is None:
+            return False
+        branches.append(
+            _ShiftScanBranch(
+                guards=guards,
+                leaf_expr=c,
+                is_rec=True,
+                comb_kind=comb_res[0],
+                rec_call=comb_res[1],
+            )
+        )
+        return True
+
+    if not _walk(cur, ()):
+        return None
+    rec_branches = [b for b in branches if b.is_rec]
+    base_branches = [b for b in branches if not b.is_rec]
+    if len(rec_branches) != 1 or len(base_branches) < 1:
+        return None
+    return (lets, branches)
+
+
+def _try_translate_class3b_shift_scan(
+    sym: str,
+    rocq_name: str,
+    hyp_name: str,
+    witness_name: str,
+    c_params: list[tuple[str, SExpr]],
+    ret_sort_expr: SExpr,
+    c_rhs: SExpr,
+    env: _SortEnv,
+    bool_required: set[str],
+) -> tuple[str, tuple[str, str, str], list[str], _UserDefInfo, _SortEnv] | None:
+    """Attempt Class-3b verified-consistent shift-scan translation (Locked Decision V-Rec-A).
+
+    Matches recurrences whose single recursive call strictly advances at least one ``addr``
+    parameter via ``(shift p 1)`` or ``Int`` parameter via ``p - 1`` / ``p + 1``, with
+    combiner in ``{id, +1, to_uintW(1 + _), to_sintW(1 + _)}``.
+
+    Returns ``(rec_binder, rec_hyp_tuple, witness_lemma_lines, user_def_info, def_env)`` or ``None``.
+    """
+    decomp = _decompose_shift_scan_tree(c_rhs, sym, [])
+    if decomp is None:
+        return None
+    outer_lets, branches = decomp
+    rec_branch = next(b for b in branches if b.is_rec)
+    base_branches = [b for b in branches if not b.is_rec]
+    assert rec_branch.rec_call is not None
+    rec_call = rec_branch.rec_call
+    if len(rec_call) != 1 + len(c_params):
+        return None
+
+    # Check outer_lets don't shadow c_params and rec_call args don't mention outer_lets
+    param_names = [p for p, _ in c_params]
+    let_names = {ln for ln, _ in outer_lets}
+    if let_names & set(param_names):
+        return None
+    if any(_collect_free_symbols(a, let_names, frozenset()) for a in rec_call.items[1:]):
+        return None
+
+    def_env = _SortEnv(user_defs=dict(env.user_defs))
+    try:
+        ret_tag, ret_rocq_ty = _parse_sort(ret_sort_expr, def_env)
+    except TranslationError:
+        return None
+    if ret_tag == "Bool" and sym not in bool_required:
+        return None
+
+    comb_info = _combiner_rocq_lambda_and_orb(rec_branch.comb_kind, ret_tag)
+    if comb_info is None:
+        return None
+    comb_rocq, orb_rocq, orb_proof_rocq = comb_info
+
+    param_tags: list[str] = []
+    param_rocq_tys: list[str] = []
+    param_rocq_names: list[str] = []
+    for p_name, p_sort in c_params:
+        try:
+            p_tag, p_rocq_ty = _parse_sort(p_sort, def_env)
+        except TranslationError:
+            return None
+        r_p = def_env.bind(p_name, p_tag)
+        param_tags.append(p_tag)
+        param_rocq_tys.append(p_rocq_ty)
+        param_rocq_names.append(r_p)
+
+    # STRICT RANK CHECK: find a parameter whose rank strictly increases by +1 on rec_call
+    rank_expr_rocq: str | None = None
+    rank_proof_rocq: str = ""
+    for idx, (p_name, p_tag, r_p) in enumerate(zip(param_names, param_tags, param_rocq_names, strict=True)):
+        r_arg = _strip_annot(rec_call[1 + idx])
+        if p_tag == "addr" and is_list(r_arg, "shift") and len(r_arg) == 3:
+            if is_atom(_strip_annot(r_arg[1]), p_name) and _parse_int_literal(r_arg[2]) == 1:
+                rank_expr_rocq = f"(MemAddr.offset {r_p})"
+                rank_proof_rocq = "unfold MemAddr.shift; cbn [MemAddr.base MemAddr.offset]; lia."
+                break
+        if p_tag == "Int" and _is_var_minus_one(r_arg, p_name):
+            rank_expr_rocq = f"(- {r_p})%Z"
+            rank_proof_rocq = "lia."
+            break
+        if p_tag == "Int" and _is_var_plus_one(r_arg, p_name):
+            rank_expr_rocq = r_p
+            rank_proof_rocq = "lia."
+            break
+    if rank_expr_rocq is None:
+        return None
+
+    # Translate outer let bindings and next-state args
+    let_rocq_bindings: list[tuple[str, str]] = []
+    try:
+        rec_args_rocq: list[str] = []
+        for idx, a_expr in enumerate(rec_call.items[1:]):
+            if param_tags[idx] == "Bool":
+                rec_args_rocq.append(_translate_bool_expr(a_expr, def_env))
+            else:
+                a_tag, a_r = _infer_term(a_expr, def_env)
+                if a_tag != param_tags[idx]:
+                    return None
+                rec_args_rocq.append(a_r)
+        body_env = def_env.copy_scope()
+        for l_name, l_expr in outer_lets:
+            l_tag, l_r = _infer_term(l_expr, body_env)
+            r_l = body_env.bind(l_name, l_tag)
+            let_rocq_bindings.append((r_l, l_r))
+        def_env.merge_flags_from(body_env)
+    except TranslationError:
+        return None
+
+    def _wrap_lets(body_str: str) -> str:
+        out = body_str
+        for r_l, l_r in reversed(let_rocq_bindings):
+            out = f"(let {r_l} := {l_r} in {out})"
+        return out
+
+    # Helper for state tuple packing/unpacking
+    if len(param_rocq_names) == 1:
+        st_ty = param_rocq_tys[0]
+        next_tuple = rec_args_rocq[0]
+        cur_tuple = param_rocq_names[0]
+        st_pat = param_rocq_names[0]
+        st_intro = param_rocq_names[0]
+    else:
+        st_ty = "(" + " * ".join(param_rocq_tys) + ")%type"
+        next_tuple = "(" + ", ".join(rec_args_rocq) + ")"
+        cur_tuple = "(" + ", ".join(param_rocq_names) + ")"
+        st_pat = "(" + ", ".join(param_rocq_names) + ")"
+        # Left-associated pair intro pattern matching Rocq's left-associative `*` product:
+        # 2 params: [a b], 3 params: [[a b] c], 4 params: [[[a b] c] d]
+        st_intro = param_rocq_names[0]
+        for p_rn in param_rocq_names[1:]:
+            st_intro = f"[{st_intro} {p_rn}]"
+
+    def _st_fun(inner_body: str) -> str:
+        if len(param_rocq_names) == 1:
+            return f"(fun {st_pat} => {inner_body})"
+        return f"(fun __st => let '{st_pat} := __st in {inner_body})"
+
+    rocq_type = _format_arrow_type(param_rocq_tys, ret_rocq_ty)
+    param_binders_str = " ".join(f"({rp} : {rt})" for rp, rt in zip(param_rocq_names, param_rocq_tys, strict=True))
+    param_names_str = " ".join(param_rocq_names)
+
+    # Register self temporarily for translating RHS equation
+    body_env.user_defs = dict(body_env.user_defs)
+    body_env.user_defs[sym] = _UserDefInfo(
+        smt_name=sym,
+        rocq_name=rocq_name,
+        param_sorts=tuple(param_tags),
+        ret_sort=ret_tag,
+        kind="recursive",
+        rocq_type=rocq_type,
+        hyp_name=hyp_name,
+    )
+
+    # Try Subcase 3b-bool first (all ite conditions translate to Rocq bool!)
+    bool_trial = body_env.fork_trial()
+    bool_ok = True
+    try:
+        # Translate full RHS directly in bool mode
+        if ret_tag == "Bool":
+            rhs_rocq = _translate_bool_expr(c_rhs, bool_trial)
+        else:
+            r_t, rhs_rocq = _infer_term(c_rhs, bool_trial)
+            if r_t != ret_tag:
+                bool_ok = False
+        # Also translate each distinct guard condition as bool, and each base leaf
+        cond_bool_list: list[tuple[SExpr, str]] = []
+        seen_cond_ids: dict[int, str] = {}
+        for br in branches:
+            for g_expr, _ in br.guards:
+                if id(g_expr) not in seen_cond_ids:
+                    seen_cond_ids[id(g_expr)] = _translate_bool_expr(g_expr, bool_trial)
+                    cond_bool_list.append((g_expr, seen_cond_ids[id(g_expr)]))
+        base_leaf_rocqs: list[tuple[_ShiftScanBranch, str]] = []
+        for br in base_branches:
+            if ret_tag == "Bool":
+                bl = _translate_bool_expr(br.leaf_expr, bool_trial)
+            else:
+                _, bl = _infer_term(br.leaf_expr, bool_trial)
+            base_leaf_rocqs.append((br, bl))
+    except TranslationError:
+        bool_ok = False
+
+    if bool_ok:
+        def_env.commit_trial(bool_trial)
+        # Note: exclude self from extra_recs
+        extra_uninterp = tuple(u for u in _UNINTERP_ORDER if u in def_env.used_uninterpreted)
+        extra_oracles = tuple(sorted(def_env.used_oracles))
+        extra_recs = tuple(sorted(r for r in def_env.used_user_recs if r != sym))
+
+        # Construct stopb (true iff NOT taking rec_branch) and base (evaluated on base branches)
+        rec_cond_parts = [
+            seen_cond_ids[id(g)] if must_t else f"(negb {seen_cond_ids[id(g)]})" for g, must_t in rec_branch.guards
+        ]
+        stopb_inner = f"(negb ({' && '.join(rec_cond_parts)}))%bool" if rec_cond_parts else "false"
+        # Build base_inner by nested if over base_branches
+        base_inner = base_leaf_rocqs[-1][1]
+        for br, bl in reversed(base_leaf_rocqs[:-1]):
+            g_parts = [seen_cond_ids[id(g)] if must_t else f"(negb {seen_cond_ids[id(g)]})" for g, must_t in br.guards]
+            g_conj = " && ".join(g_parts) if g_parts else "true"
+            base_inner = f"(if ({g_conj})%bool then {bl} else {base_inner})"
+
+        def _make_eq_spec(fn_ident: str) -> str:
+            rhs_for_fn = re.sub(rf"\b{re.escape(rocq_name)}\b", lambda _: fn_ident, rhs_rocq)
+            return f"(forall {param_binders_str}, {fn_ident} {param_names_str} = {rhs_for_fn})"
+
+        hyp_prop = _make_eq_spec(rocq_name)
+        witness_extra_binders = (
+            [f"(wp_{u} : {_UNINTERP_ROCQ_TYPES[u]})" for u in extra_uninterp]
+            + [f"({o} : Z -> Z)" for o in extra_oracles]
+            + [f"({env.user_defs[r].rocq_name} : {env.user_defs[r].rocq_type})" for r in extra_recs]
+        )
+        witness_prefix = f"forall {' '.join(witness_extra_binders)}, " if witness_extra_binders else ""
+        witness_intros = (
+            "  intros "
+            + " ".join(
+                [
+                    *(f"wp_{u}" for u in extra_uninterp),
+                    *extra_oracles,
+                    *(env.user_defs[r].rocq_name for r in extra_recs),
+                ]
+            )
+            + "."
+            if witness_extra_binders
+            else ""
+        )
+
+        def _inline_lets_in_cond(cond_s: str) -> str:
+            res_s = cond_s
+            for r_l, l_r in reversed(let_rocq_bindings):
+                res_s = re.sub(rf"\b{re.escape(r_l)}\b", f"({l_r})", res_s)
+            return res_s
+
+        destruct_conds = " ".join(f"destruct ({_inline_lets_in_cond(c_b)})%bool;" for _, c_b in cond_bool_list)
+        witness_lines = [
+            "",
+            f"Lemma {witness_name} :",
+            f"  {witness_prefix}exists __fn : {rocq_type}, {_make_eq_spec('__fn')}.",
+            "Proof.",
+            *([] if not witness_intros else [witness_intros]),
+            "  destruct (ShiftScanConsistency.step_scan_bool_consistent",
+            f"    {st_ty}",
+            f"    {ret_rocq_ty}",
+            f"    {_st_fun(next_tuple)}",
+            f"    {_st_fun(rank_expr_rocq)}",
+            f"    {_st_fun(_wrap_lets(stopb_inner))}",
+            f"    {_st_fun(_wrap_lets(base_inner))}",
+            f"    {comb_rocq}",
+            f"    {orb_rocq}) as [__f __Hf].",
+            f"  - intros {st_intro}. {rank_proof_rocq}",
+            f"  - {orb_proof_rocq}",
+            f"  - exists (fun {param_binders_str} => __f {cur_tuple}).",
+            f"    intros {param_names_str}.",
+            f"    specialize (__Hf {cur_tuple}). cbn in __Hf.",
+            "    rewrite __Hf.",
+            f"    cbv zeta; {destruct_conds} reflexivity.",
+            "Qed.",
+        ]
+        info = _UserDefInfo(
+            smt_name=sym,
+            rocq_name=rocq_name,
+            param_sorts=tuple(param_tags),
+            ret_sort=ret_tag,
+            kind="recursive",
+            rocq_type=rocq_type,
+            extra_uninterp=extra_uninterp,
+            extra_oracles=extra_oracles,
+            extra_recs=extra_recs,
+            hyp_name=hyp_name,
+        )
+        return (f"({rocq_name} : {rocq_type})", (hyp_name, hyp_prop, sym), witness_lines, info, def_env)
+
+    # -----------------------------------------------------------------------
+    # Subcase 3b-prop: Prop stop condition (e.g., L_strspn, L_strcspn, L_strpbrk)
+    # -----------------------------------------------------------------------
+    # Allow 1 base branch (L_strspn, L_strcspn) OR 2 base branches where first guard is bool-decidable (L_strpbrk)!
+    prop_trial = body_env.fork_trial()
+    try:
+        base_leaf_rocqs_p: list[tuple[_ShiftScanBranch, str]] = []
+        for br in base_branches:
+            if ret_tag == "Bool":
+                bl = _translate_bool_expr(br.leaf_expr, prop_trial)
+            else:
+                b_t, bl = _infer_term(br.leaf_expr, prop_trial)
+                if b_t != ret_tag:
+                    return None
+            base_leaf_rocqs_p.append((br, bl))
+
+        if len(base_branches) == 1:
+            # Single ite: stop is the base branch's guard (usually 1 guard)
+            if len(base_branches[0].guards) != 1:
+                return None
+            g_expr, g_pos = base_branches[0].guards[0]
+            g_prop = _translate_prop(g_expr, prop_trial)
+            stop_prop = g_prop if g_pos else f"(~ {g_prop})"
+            base_term = base_leaf_rocqs_p[0][1]
+            two_branch_mode = False
+        elif len(base_branches) == 2:
+            # Nested ite C1 b1 (ite C2 b2 rec) where C1 is bool-decidable and C2 is Prop (L_strpbrk!)
+            b0, b1 = base_branches[0], base_branches[1]
+            if len(b0.guards) != 1 or len(b1.guards) != 2:
+                return None
+            c1_expr, c1_pos = b0.guards[0]
+            c2_expr, c2_pos = b1.guards[1]
+            if b1.guards[0] != (c1_expr, not c1_pos):
+                return None
+            c1_bool = _translate_bool_expr(c1_expr, prop_trial)
+            c1_prop = _translate_prop(c1_expr, prop_trial)
+            c2_prop = _translate_prop(c2_expr, prop_trial)
+            c1_eff = c1_prop if c1_pos else f"(~ {c1_prop})"
+            c2_eff = c2_prop if c2_pos else f"(~ {c2_prop})"
+            c1_bool_eff = c1_bool if c1_pos else f"(negb {c1_bool})"
+            stop_prop = f"({c1_eff} \\/ {c2_eff})"
+            base_term = f"(if ({c1_bool_eff})%bool then {base_leaf_rocqs_p[0][1]} else {base_leaf_rocqs_p[1][1]})"
+            two_branch_mode = True
+        else:
+            return None
+    except TranslationError:
+        return None
+
+    def_env.commit_trial(prop_trial)
+    extra_uninterp = tuple(u for u in _UNINTERP_ORDER if u in def_env.used_uninterpreted)
+    extra_oracles = tuple(sorted(def_env.used_oracles))
+    extra_recs = tuple(sorted(r for r in def_env.used_user_recs if r != sym))
+
+    def _apply_comb_rocq(inner_call: str) -> str:
+        if rec_branch.comb_kind == "id":
+            return f"({inner_call})"
+        if rec_branch.comb_kind == "add1_Z":
+            return f"(1%Z + ({inner_call}))%Z"
+        if rec_branch.comb_kind.startswith("add1_to_"):
+            c_fn = rec_branch.comb_kind[len("add1_") :]
+            return f"(Cint.{c_fn} (1%Z + ({inner_call}))%Z)"
+        return f"({comb_rocq} ({inner_call}))"
+
+    def _make_prop_spec(fn_ident: str) -> str:
+        rec_call_fn = f"{fn_ident} {' '.join(rec_args_rocq)}"
+        step_fn = _apply_comb_rocq(rec_call_fn)
+        if not two_branch_mode:
+            inner = f"((({stop_prop}) -> {fn_ident} {param_names_str} = {base_term}) /\\ ((~ ({stop_prop})) -> {fn_ident} {param_names_str} = {step_fn}))"
+        else:
+            inner = (
+                f"((({c1_eff}) -> {fn_ident} {param_names_str} = {base_leaf_rocqs_p[0][1]}) /\\ "
+                f"((~ ({c1_eff})) -> ({c2_eff}) -> {fn_ident} {param_names_str} = {base_leaf_rocqs_p[1][1]}) /\\ "
+                f"((~ ({c1_eff})) -> (~ ({c2_eff})) -> {fn_ident} {param_names_str} = {step_fn}))"
+            )
+        return f"(forall {param_binders_str}, {_wrap_lets(inner)})"
+
+    hyp_prop = _make_prop_spec(rocq_name)
+    witness_extra_binders = (
+        [f"(wp_{u} : {_UNINTERP_ROCQ_TYPES[u]})" for u in extra_uninterp]
+        + [f"({o} : Z -> Z)" for o in extra_oracles]
+        + [f"({env.user_defs[r].rocq_name} : {env.user_defs[r].rocq_type})" for r in extra_recs]
+    )
+    witness_prefix = f"forall {' '.join(witness_extra_binders)}, " if witness_extra_binders else ""
+    witness_intros = (
+        "  intros "
+        + " ".join(
+            [*(f"wp_{u}" for u in extra_uninterp), *extra_oracles, *(env.user_defs[r].rocq_name for r in extra_recs)]
+        )
+        + "."
+        if witness_extra_binders
+        else ""
+    )
+    if not two_branch_mode:
+        final_step = "    exact __Hf."
+    else:
+        final_step = (
+            "    destruct __Hf as [__Hs __Hc]. repeat split; intros.\n"
+            "    - rewrite __Hs by (left; assumption). "
+            "rewrite ?Z.eqb_eq, ?Z.eqb_neq in *; destruct (Z.eqb_spec _ 0%Z); try reflexivity; try lia.\n"
+            "    - rewrite __Hs by (right; assumption). "
+            "destruct (Z.eqb_spec _ 0%Z); try reflexivity; try lia.\n"
+            "    - apply __Hc. intros [__H1 | __H2]; contradiction."
+        )
+    witness_lines = [
+        "",
+        f"Lemma {witness_name} :",
+        f"  {witness_prefix}exists __fn : {rocq_type}, {_make_prop_spec('__fn')}.",
+        "Proof.",
+        *([] if not witness_intros else [witness_intros]),
+        "  destruct (ShiftScanConsistency.step_scan_consistent",
+        f"    {st_ty}",
+        f"    {ret_rocq_ty}",
+        f"    {_st_fun(next_tuple)}",
+        f"    {_st_fun(rank_expr_rocq)}",
+        f"    {_st_fun(_wrap_lets(stop_prop))}",
+        f"    {_st_fun(_wrap_lets(base_term))}",
+        f"    {comb_rocq}",
+        f"    {orb_rocq}) as [__f __Hf].",
+        f"  - intros {st_intro}. {rank_proof_rocq}",
+        f"  - {orb_proof_rocq}",
+        f"  - exists (fun {param_binders_str} => __f {cur_tuple}).",
+        f"    intros {param_names_str}.",
+        f"    specialize (__Hf {cur_tuple}). cbn in __Hf.",
+        final_step,
+        "Qed.",
+    ]
+    info = _UserDefInfo(
+        smt_name=sym,
+        rocq_name=rocq_name,
+        param_sorts=tuple(param_tags),
+        ret_sort=ret_tag,
+        kind="recursive",
+        rocq_type=rocq_type,
+        extra_uninterp=extra_uninterp,
+        extra_oracles=extra_oracles,
+        extra_recs=extra_recs,
+        hyp_name=hyp_name,
+    )
+    return (f"({rocq_name} : {rocq_type})", (hyp_name, hyp_prop, sym), witness_lines, info, def_env)
+
+
+@dataclass(frozen=True)
+class _GroundTableSpec:
+    """Parsed and consistency-checked V3 disjoint ground-table ``Q_*`` specification."""
+
+    sym: str
+    ground_map: dict[int, int]
+    ground_q_asserts: tuple[tuple[str, SExpr], ...]
+    default_rule: tuple[str, str, SExpr, SExpr, SExpr] | None  # (q_name, var_name, guard, default_expr, full_expr)
+    guard_deps: frozenset[str]
+    is_totally_covered: bool
+
+
+def _eval_simple_int_guard(
+    guard: SExpr,
+    var_name: str,
+    val: int,
+    user_define_funs: dict[str, tuple[list[tuple[str, SExpr]], SExpr, SExpr]],
+    user_declare_funs: dict[str, tuple[list[SExpr], SExpr]],
+    def_assertions: dict[str, list[SExpr]],
+    depth: int = 0,
+) -> bool | None:
+    """Best-effort exact evaluator for simple linear/predicate guards on one integer ``val``."""
+    if depth > 6:
+        return None
+    cur = _strip_annot(guard)
+    if isinstance(cur, SExprAtom):
+        if cur.value == "true":
+            return True
+        if cur.value == "false":
+            return False
+        return None
+    if len(cur) == 0 or not isinstance(cur[0], SExprAtom):
+        return None
+    h = cur[0].value
+    if h == "not" and len(cur) == 2:
+        sub = _eval_simple_int_guard(
+            cur[1], var_name, val, user_define_funs, user_declare_funs, def_assertions, depth + 1
+        )
+        return None if sub is None else (not sub)
+    if h == "and" and len(cur) >= 2:
+        subs = [
+            _eval_simple_int_guard(a, var_name, val, user_define_funs, user_declare_funs, def_assertions, depth + 1)
+            for a in cur.items[1:]
+        ]
+        if any(s is False for s in subs):
+            return False
+        return True if all(s is True for s in subs) else None
+    if h == "or" and len(cur) >= 2:
+        subs = [
+            _eval_simple_int_guard(a, var_name, val, user_define_funs, user_declare_funs, def_assertions, depth + 1)
+            for a in cur.items[1:]
+        ]
+        if any(s is True for s in subs):
+            return True
+        return False if all(s is False for s in subs) else None
+    if h in ("<=", "<", ">=", ">", "=") and len(cur) == 3:
+
+        def _eval_int(e: SExpr) -> int | None:
+            e = _strip_annot(e)
+            if is_atom(e, var_name):
+                return val
+            return _parse_int_literal(e)
+
+        v1, v2 = _eval_int(cur[1]), _eval_int(cur[2])
+        if v1 is None or v2 is None:
+            return None
+        if h == "<=":
+            return v1 <= v2
+        if h == "<":
+            return v1 < v2
+        if h == ">=":
+            return v1 >= v2
+        if h == ">":
+            return v1 > v2
+        return v1 == v2
+    # Unfold unary Class-1/2 predicate (e.g. P_isupper)
+    if len(cur) == 2 and is_atom(_strip_annot(cur[1]), var_name):
+        if h in user_define_funs:
+            params, _, body = user_define_funs[h]
+            if len(params) == 1:
+                return _eval_simple_int_guard(
+                    body, params[0][0], val, user_define_funs, user_declare_funs, def_assertions, depth + 1
+                )
+        if h in user_declare_funs and len(def_assertions.get(h, [])) == 1:
+            a_sorts, _ = user_declare_funs[h]
+            m = _match_strict_class2_def(h, a_sorts, def_assertions[h][0])
+            if m is not None and len(m[0]) == 1:
+                return _eval_simple_int_guard(
+                    m[1], m[0][0][0], val, user_define_funs, user_declare_funs, def_assertions, depth + 1
+                )
+    return None
+
+
+def _extract_finite_excluded_range(
+    guard: SExpr,
+    var_name: str,
+    user_define_funs: dict[str, tuple[list[tuple[str, SExpr]], SExpr, SExpr]],
+    user_declare_funs: dict[str, tuple[list[SExpr], SExpr]],
+    def_assertions: dict[str, list[SExpr]],
+    depth: int = 0,
+) -> set[int] | None:
+    """If ``guard`` holds for all integers EXCEPT a finite set ``S`` (e.g. ``not (65 <= c <= 90)``), return ``S``."""
+    if depth > 4:
+        return None
+    cur = _strip_annot(guard)
+    if is_list(cur, "not") and len(cur) == 2:
+        inner = _strip_annot(cur[1])
+        # Unfold unary predicate (e.g. P_isupper c as define-fun OR declare-fun+'def)
+        if (
+            isinstance(inner, SExprList)
+            and len(inner) == 2
+            and isinstance(inner[0], SExprAtom)
+            and is_atom(_strip_annot(inner[1]), var_name)
+        ):
+            pred = inner[0].value
+            if pred in user_define_funs:
+                d_params, _, d_body = user_define_funs[pred]
+                if len(d_params) == 1:
+                    return _extract_finite_excluded_range(
+                        SExprList((SExprAtom("not"), d_body)),
+                        d_params[0][0],
+                        user_define_funs,
+                        user_declare_funs,
+                        def_assertions,
+                        depth + 1,
+                    )
+            if pred in user_declare_funs and len(def_assertions.get(pred, [])) == 1:
+                m = _match_strict_class2_def(pred, user_declare_funs[pred][0], def_assertions[pred][0])
+                if m is not None and len(m[0]) == 1:
+                    return _extract_finite_excluded_range(
+                        SExprList((SExprAtom("not"), m[1])),
+                        m[0][0][0],
+                        user_define_funs,
+                        user_declare_funs,
+                        def_assertions,
+                        depth + 1,
+                    )
+        # (and (<= lo c) (<= c hi))
+        if is_list(inner, "and") and len(inner) == 3:
+            lo: int | None = None
+            hi: int | None = None
+            for part in inner.items[1:]:
+                p = _strip_annot(part)
+                if is_list(p, "<=") and len(p) == 3:
+                    a1, a2 = _strip_annot(p[1]), _strip_annot(p[2])
+                    if is_atom(a2, var_name) and _parse_int_literal(a1) is not None:
+                        lo = _parse_int_literal(a1)
+                    elif is_atom(a1, var_name) and _parse_int_literal(a2) is not None:
+                        hi = _parse_int_literal(a2)
+                elif is_list(p, "<") and len(p) == 3:
+                    a1, a2 = _strip_annot(p[1]), _strip_annot(p[2])
+                    if is_atom(a2, var_name) and _parse_int_literal(a1) is not None:
+                        lo = (_parse_int_literal(a1) or 0) + 1
+                    elif is_atom(a1, var_name) and _parse_int_literal(a2) is not None:
+                        hi = (_parse_int_literal(a2) or 0) - 1
+            if lo is not None and hi is not None and 0 <= hi - lo <= 512:
+                return set(range(lo, hi + 1))
+    return None
+
+
+def _try_match_ground_table_q_asserts(
+    sym: str,
+    arg_sorts: list[SExpr],
+    ret_sort: SExpr,
+    q_assertions: list[tuple[str, SExpr]],
+    all_user_syms: set[str],
+    user_define_funs: dict[str, tuple[list[tuple[str, SExpr]], SExpr, SExpr]],
+    user_declare_funs: dict[str, tuple[list[SExpr], SExpr]],
+    def_assertions: dict[str, list[SExpr]],
+) -> _GroundTableSpec | None:
+    """Match V3 disjoint ground-table ``Q_*`` assertions for unary ``Int -> Int`` symbol ``sym``.
+
+    Fails closed (returns ``None``) on any contradiction, zero ground cases, or
+    non-table ``Q_*`` assertion over ``sym`` and defined predicates.
+    """
+    if len(arg_sorts) != 1 or not is_atom(arg_sorts[0], "Int") or not is_atom(ret_sort, "Int"):
+        return None
+
+    defined_syms = set(user_define_funs) | {s for s, a in def_assertions.items() if len(a) == 1}
+    relevant_qs: list[tuple[str, SExpr, set[str]]] = []
+    for q_name, q_expr in q_assertions:
+        free_u = _collect_free_symbols(q_expr, all_user_syms, frozenset())
+        if sym not in free_u:
+            continue
+        other_u = free_u - {sym}
+        # Ignore cross-symbol axioms involving ANOTHER uninterpreted symbol (e.g., L_toupper in Q_tl/Q_tu)
+        if any(o not in defined_syms for o in other_u):
+            continue
+        relevant_qs.append((q_name, q_expr, other_u))
+
+    if not relevant_qs:
+        return None
+
+    direct_vals: dict[int, int] = {}
+    aliases: list[tuple[int, int]] = []
+    ground_q_asserts: list[tuple[str, SExpr]] = []
+    default_rule: tuple[str, str, SExpr, SExpr, SExpr] | None = None
+    guard_deps: set[str] = set()
+
+    def _match_sym_ground_app(e: SExpr) -> int | None:
+        c = _strip_annot(e)
+        if is_list(c, sym) and len(c) == 2:
+            return _parse_int_literal(c[1])
+        return None
+
+    def _split_and(e: SExpr) -> list[SExpr]:
+        c = _strip_annot(e)
+        if is_list(c, "and") and len(c) >= 2:
+            out: list[SExpr] = []
+            for a in c.items[1:]:
+                out.extend(_split_and(a))
+            return out
+        return [c]
+
+    def _try_parse_ground_q(q_expr: SExpr) -> bool:
+        conjuncts = _split_and(q_expr)
+        local_direct: list[tuple[int, int]] = []
+        local_aliases: list[tuple[int, int]] = []
+        for conj in conjuncts:
+            if not is_list(conj, "=") or len(conj) < 3:
+                return False
+            keys: list[int] = []
+            vals: list[int] = []
+            for arg in conj.items[1:]:
+                k = _match_sym_ground_app(arg)
+                if k is not None:
+                    keys.append(k)
+                    continue
+                v = _parse_int_literal(arg)
+                if v is not None:
+                    vals.append(v)
+                    continue
+                return False
+            if not keys:
+                return False
+            if len(set(vals)) > 1:
+                return False  # contradictory chained equality (= (sym 1) 2 3)
+            if vals:
+                for k in keys:
+                    local_direct.append((k, vals[0]))
+            else:
+                if len(keys) < 2:
+                    return False
+                for k in keys[1:]:
+                    local_aliases.append((keys[0], k))
+        for k, v in local_direct:
+            if k in direct_vals and direct_vals[k] != v:
+                return False  # contradictory ground assignment
+            direct_vals[k] = v
+        aliases.extend(local_aliases)
+        return True
+
+    def _try_parse_default_q(q_name: str, q_expr: SExpr, other_u: set[str]) -> bool:
+        nonlocal default_rule
+        cur = _strip_annot(q_expr)
+        if not is_list(cur, "forall") or len(cur) != 3 or not isinstance(cur[1], SExprList) or len(cur[1]) != 1:
+            return False
+        b = cur[1][0]
+        if not isinstance(b, SExprList) or len(b) != 2 or not isinstance(b[0], SExprAtom) or not is_atom(b[1], "Int"):
+            return False
+        v_name = b[0].value
+        body = _strip_annot(cur[2])
+        guards: list[SExpr] = []
+        while is_list(body, "=>") and len(body) >= 3:
+            guards.extend(body.items[1:-1])
+            body = _strip_annot(body.items[-1])
+        if not guards:
+            return False  # unguarded forall (like Q_mystery_axiom) MUST fail closed!
+        if not is_list(body, "=") or len(body) != 3:
+            return False
+        lhs, rhs = _strip_annot(body[1]), _strip_annot(body[2])
+        if is_list(lhs, sym) and len(lhs) == 2 and is_atom(_strip_annot(lhs[1]), v_name):
+            def_expr = rhs
+        elif is_list(rhs, sym) and len(rhs) == 2 and is_atom(_strip_annot(rhs[1]), v_name):
+            def_expr = lhs
+        else:
+            return False
+        guard_expr = guards[0] if len(guards) == 1 else SExprList((SExprAtom("and"), *guards))
+        if _has_sym_free(guard_expr, sym) or _has_sym_free(def_expr, sym):
+            return False
+        if default_rule is not None:
+            return False  # multiple default rules: reject fail-closed
+        default_rule = (q_name, v_name, guard_expr, def_expr, q_expr)
+        guard_deps.update(other_u)
+        return True
+
+    for q_name, q_expr, other_u in relevant_qs:
+        if not other_u and _try_parse_ground_q(q_expr):
+            ground_q_asserts.append((q_name, q_expr))
+        elif _try_parse_default_q(q_name, q_expr, other_u):
+            continue
+        else:
+            # Any contradictory or non-table Q_* over sym fails closed!
+            return None
+
+    # Resolve alias equalities via fixed point; fail closed on contradiction or unresolved alias
+    resolved = dict(direct_vals)
+    changed = True
+    while changed:
+        changed = False
+        for k1, k2 in aliases:
+            if k1 in resolved and k2 in resolved:
+                if resolved[k1] != resolved[k2]:
+                    return None
+            elif k1 in resolved:
+                resolved[k2] = resolved[k1]
+                changed = True
+            elif k2 in resolved:
+                resolved[k1] = resolved[k2]
+                changed = True
+    for k1, k2 in aliases:
+        if k1 not in resolved or k2 not in resolved or resolved[k1] != resolved[k2]:
+            return None
+
+    if not resolved:
+        return None  # MUST have at least one ground case!
+
+    # Check disjointness of default_rule against every ground key (statically if evaluable)
+    is_totally_covered = False
+    if default_rule is not None:
+        _, v_name, guard_expr, _, _ = default_rule
+        for k in sorted(resolved):
+            ev = _eval_simple_int_guard(guard_expr, v_name, k, user_define_funs, user_declare_funs, def_assertions)
+            if ev is True:
+                return None  # default guard overlaps a ground key -> fail closed!
+        excluded = _extract_finite_excluded_range(
+            guard_expr, v_name, user_define_funs, user_declare_funs, def_assertions
+        )
+        if excluded is not None and excluded.issubset(set(resolved)):
+            is_totally_covered = True
+
+    return _GroundTableSpec(
+        sym=sym,
+        ground_map=resolved,
+        ground_q_asserts=tuple(ground_q_asserts),
+        default_rule=default_rule,
+        guard_deps=frozenset(guard_deps),
+        is_totally_covered=is_totally_covered,
+    )
+
+
+def _translate_ground_table_def(
+    spec: _GroundTableSpec,
+    rocq_name: str,
+    env: _SortEnv,
+) -> tuple[list[str], list[str], _UserDefInfo, _SortEnv, str | None]:
+    """Synthesize concrete Rocq ``Definition`` + proved ``Q_*`` lemmas for a V3 ground table."""
+    sym = spec.sym
+    def_env = _SortEnv(user_defs=dict(env.user_defs))
+    r_c = def_env.bind(spec.default_rule[1] if spec.default_rule else "c", "Int")
+    oracle_name: str | None = None
+    default_rocq: str
+    default_guard_prop: str | None = None
+    default_guard_bool: str | None = None
+    q_default_lemma_name = ""
+
+    if spec.default_rule is not None:
+        q_def_name, v_name, guard_expr, def_expr, _ = spec.default_rule
+        d_tag, default_rocq = _infer_term(def_expr, def_env)
+        if d_tag != "Int":
+            raise TranslationError(f"Ground-table default expression for `{sym}` has non-Int sort {d_tag}")
+        default_guard_prop = _translate_prop(guard_expr, def_env)
+        if not spec.is_totally_covered:
+            oracle_name = f"{rocq_name}_default"
+            def_env.used_oracles.add(oracle_name)
+            try:
+                default_guard_bool = _translate_bool_expr(guard_expr, def_env)
+            except TranslationError as exc:
+                raise TranslationError(f"Partial ground-table default guard for `{sym}` is not decidable bool") from exc
+    else:
+        oracle_name = f"{rocq_name}_default"
+        def_env.used_oracles.add(oracle_name)
+        default_rocq = f"({oracle_name} {r_c})"
+
+    extra_uninterp = tuple(u for u in _UNINTERP_ORDER if u in def_env.used_uninterpreted)
+    extra_oracles = tuple(sorted(def_env.used_oracles))
+    extra_recs = tuple(sorted(def_env.used_user_recs))
+    extra_binders = (
+        [f"(wp_{u} : {_UNINTERP_ROCQ_TYPES[u]})" for u in extra_uninterp]
+        + [f"({o} : Z -> Z)" for o in extra_oracles]
+        + [f"({env.user_defs[r].rocq_name} : {env.user_defs[r].rocq_type})" for r in extra_recs]
+    )
+    extra_args = (
+        [f"wp_{u}" for u in extra_uninterp] + list(extra_oracles) + [env.user_defs[r].rocq_name for r in extra_recs]
+    )
+
+    # Build concrete if-Z.eqb chain
+    if spec.default_rule is not None and not spec.is_totally_covered and default_guard_bool is not None:
+        tail_expr = f"(if ({default_guard_bool})%bool then {default_rocq} else ({oracle_name} {r_c}))"
+    else:
+        tail_expr = default_rocq
+
+    body = tail_expr
+    for k in reversed(sorted(spec.ground_map)):
+        v = spec.ground_map[k]
+        body = f"(if Z.eqb {r_c} ({k})%Z then ({v})%Z else {body})"
+
+    all_binders = [*extra_binders, f"({r_c} : Z)"]
+    def_lines = [f"Definition {rocq_name} {' '.join(all_binders)} : Z := {body}."]
+
+    # Emit proved Q_* lemmas for EVERY ingested Q_* assertion!
+    helper_lemmas: list[str] = []
+    # Register sym temporarily so we can translate the exact Q_* assertions
+    lemma_env = _SortEnv(user_defs=dict(env.user_defs))
+    info = _UserDefInfo(
+        smt_name=sym,
+        rocq_name=rocq_name,
+        param_sorts=("Int",),
+        ret_sort="Int",
+        kind="ground_table",
+        extra_uninterp=extra_uninterp,
+        extra_oracles=extra_oracles,
+        extra_recs=extra_recs,
+    )
+    lemma_env.user_defs[sym] = info
+    extra_forall = f"forall {' '.join(extra_binders)}, " if extra_binders else ""
+    extra_intros = (
+        "intros "
+        + " ".join(
+            [*(f"wp_{u}" for u in extra_uninterp), *extra_oracles, *(env.user_defs[r].rocq_name for r in extra_recs)]
+        )
+        + ". "
+        if extra_binders
+        else ""
+    )
+
+    for q_name, q_expr in spec.ground_q_asserts:
+        safe_q = re.sub(r"[^A-Za-z0-9_]", "_", q_name)
+        q_prop = _translate_prop(q_expr, lemma_env)
+        helper_lemmas.append(
+            f"Lemma {rocq_name}_{safe_q} : {extra_forall}{q_prop}.\n"
+            f"Proof. {extra_intros}repeat split; reflexivity. Qed."
+        )
+
+    if spec.default_rule is not None and default_guard_prop is not None:
+        q_def_name, _, _, _, _ = spec.default_rule
+        safe_q = re.sub(r"[^A-Za-z0-9_]", "_", q_def_name)
+        q_default_lemma_name = f"{rocq_name}_{safe_q}"
+        guard_unfold_names = [env.user_defs[d].rocq_name for d in sorted(spec.guard_deps) if d in env.user_defs]
+        unfold_list = ", ".join([rocq_name, *guard_unfold_names])
+        call_c = " ".join([rocq_name, *extra_args, r_c])
+        extra_part = " ".join(extra_binders) + " " if extra_binders else ""
+        if not spec.is_totally_covered and default_guard_bool is not None:
+            tail_tac = (
+                "repeat match goal with | |- context[if ?b then _ else _] => destruct b eqn:?; try reflexivity end; "
+                "rewrite ?Z.ltb_lt, ?Z.ltb_ge, ?Z.leb_le, ?Z.leb_gt, ?Z.eqb_eq, ?Z.eqb_neq, "
+                "?andb_true_iff, ?andb_false_iff, ?orb_true_iff, ?orb_false_iff, ?negb_true_iff, ?negb_false_iff in *; "
+                "try lia; try reflexivity."
+            )
+        else:
+            tail_tac = "reflexivity."
+        helper_lemmas.append(
+            f"Lemma {q_default_lemma_name} : forall {extra_part}({r_c} : Z), {default_guard_prop} -> {call_c} = {default_rocq}.\n"
+            f"Proof. {extra_intros}intros {r_c} __Hguard. unfold {unfold_list} in *. "
+            f"repeat match goal with | |- context[Z.eqb {r_c} ?__k] => destruct (Z.eqb_spec {r_c} __k); [subst; try lia; try reflexivity | ] end; {tail_tac} Qed."
+        )
+        info = _UserDefInfo(
+            smt_name=sym,
+            rocq_name=rocq_name,
+            param_sorts=("Int",),
+            ret_sort="Int",
+            kind="ground_table",
+            extra_uninterp=extra_uninterp,
+            extra_oracles=extra_oracles,
+            extra_recs=extra_recs,
+            q_default_lemma_name=q_default_lemma_name,
+        )
+
+    return (def_lines, helper_lemmas, info, def_env, oracle_name)
+
+
 @dataclass
 class _PreamblePlan:
-    """Translated Class 1/2 definitions and Class 3 recursive binders/hypotheses."""
+    """Translated Class 1/2/3a/V3 definitions and Class 3b recursive binders/hypotheses/witnesses."""
 
     inlined_defs: list[str]
     inlined_rocq_names: list[str]
@@ -1971,6 +3766,15 @@ class _PreamblePlan:
     rec_hyps: list[tuple[str, str, str]]
     inlined_smt_names: tuple[str, ...]
     recursive_smt_names: tuple[str, ...]
+    fixpoint_smt_names: tuple[str, ...] = ()
+    ground_table_smt_names: tuple[str, ...] = ()
+    oracle_binders: list[str] = field(default_factory=list)
+    helper_lemmas: list[str] = field(default_factory=list)
+    unfold_lemma_names: list[str] = field(default_factory=list)
+    q_default_lemma_names: list[str] = field(default_factory=list)
+    ground_table_rocq_names: list[str] = field(default_factory=list)
+    consistency_witness_lemmas: tuple[str, ...] = ()
+    consistency_witness_lines: list[str] = field(default_factory=list)
 
 
 def _analyze_and_translate_preamble(
@@ -1978,12 +3782,13 @@ def _analyze_and_translate_preamble(
     goal_expr: SExpr,
     env: _SortEnv,
 ) -> _PreamblePlan:
-    """Parse SMT2 preamble before ``;; Goal "wp"`` and translate reachable Class 1/2/3 user definitions."""
+    """Parse SMT2 preamble before ``;; Goal "wp"`` and translate reachable Class 1/2/3a/3b/V3 user definitions."""
     commands = _parse_preamble_commands(preamble_text)
 
     user_define_funs: dict[str, tuple[list[tuple[str, SExpr]], SExpr, SExpr]] = {}
     user_declare_funs: dict[str, tuple[list[SExpr], SExpr]] = {}
     def_assertions: dict[str, list[SExpr]] = {}
+    q_assertions: list[tuple[str, SExpr]] = []
 
     for comment, cmd in commands:
         if is_list(cmd, "define-fun") and len(cmd) == 5 and isinstance(cmd[2], SExprList):
@@ -2006,8 +3811,9 @@ def _analyze_and_translate_preamble(
                 raise TranslationError(f"Duplicate user declare-fun `{name}` in preamble")
             user_declare_funs[name] = (list(cmd[2]), cmd[3])
         elif is_list(cmd, "assert") and len(cmd) == 2 and comment is not None:
-            # CRITICAL SOUNDNESS RULE: never ingest Q_* axioms; only match '<sym>'def', '<sym>_def', '<sym>__def'
             if comment.startswith("Q_"):
+                # Collected strictly for V3 disjoint ground-table synthesis; arbitrary Q_* are NEVER assumed.
+                q_assertions.append((comment, cmd[1]))
                 continue
             target: str | None = None
             if comment.endswith("'def"):
@@ -2023,8 +3829,10 @@ def _analyze_and_translate_preamble(
     if not all_user_syms:
         return _PreamblePlan([], [], [], [], (), ())
 
-    # Compute dependency closure reachable from goal_expr
+    # Compute dependency closure reachable from goal_expr (V1 RHS-only deps + V3 ground-table guard deps)
     deps: dict[str, set[str]] = {}
+    ground_table_specs: dict[str, _GroundTableSpec] = {}
+    matched_defs: dict[str, tuple[list[tuple[str, SExpr]], SExpr] | None] = {}
     worklist = sorted(_collect_free_symbols(goal_expr, all_user_syms, frozenset()))
     closure: set[str] = set()
     while worklist:
@@ -2038,19 +3846,35 @@ def _analyze_and_translate_preamble(
             sym_deps = _collect_free_symbols(body, all_user_syms, bound)
         else:
             asserts = def_assertions.get(sym, [])
+            arg_sorts, ret_sort = user_declare_funs[sym]
             if len(asserts) == 0:
-                raise TranslationError(
-                    f"Unsupported uninterpreted user symbol `{sym}` (missing definitional 'def/_def assertion)"
+                gt_spec = _try_match_ground_table_q_asserts(
+                    sym,
+                    arg_sorts,
+                    ret_sort,
+                    q_assertions,
+                    all_user_syms,
+                    user_define_funs,
+                    user_declare_funs,
+                    def_assertions,
                 )
-            if len(asserts) > 1:
+                if gt_spec is None:
+                    raise TranslationError(
+                        f"Unsupported uninterpreted user symbol `{sym}` (missing definitional 'def/_def assertion)"
+                    )
+                ground_table_specs[sym] = gt_spec
+                sym_deps = set(gt_spec.guard_deps)
+            elif len(asserts) > 1:
                 raise TranslationError(f"Multiple definitional assertions for user symbol `{sym}`")
-            arg_sorts, _ = user_declare_funs[sym]
-            class2_probe = _match_strict_class2_def(sym, arg_sorts, asserts[0])
-            if class2_probe is not None:
-                c_params, c_rhs = class2_probe
-                sym_deps = _collect_free_symbols(c_rhs, all_user_syms, frozenset(p_name for p_name, _ in c_params))
             else:
-                sym_deps = _collect_free_symbols(asserts[0], all_user_syms, frozenset())
+                class2_probe = _match_strict_class2_def(sym, arg_sorts, asserts[0])
+                matched_defs[sym] = class2_probe
+                if class2_probe is not None:
+                    c_params, c_rhs = class2_probe
+                    # V1 FIX: collect RHS dependencies ONLY from c_rhs (never from LHS head `(sym ...)`)
+                    sym_deps = _collect_free_symbols(c_rhs, all_user_syms, frozenset(p_name for p_name, _ in c_params))
+                else:
+                    sym_deps = _collect_free_symbols(asserts[0], all_user_syms, frozenset())
         deps[sym] = sym_deps
         for dep in sorted(sym_deps):
             if dep not in closure:
@@ -2063,15 +3887,22 @@ def _analyze_and_translate_preamble(
     flag_probe_env = _SortEnv()
     param_sorts_by_sym: dict[str, tuple[str, ...]] = {}
     bool_syms: set[str] = set()
+    quantified_bool_syms: set[str] = set()
     for sym in sorted(closure):
         if sym in user_define_funs:
-            params, ret_sort, _ = user_define_funs[sym]
+            params, ret_sort, body = user_define_funs[sym]
             p_tags = tuple(_parse_sort(p_sort, flag_probe_env)[0] for _, p_sort in params)
             ret_tag = _parse_sort(ret_sort, flag_probe_env)[0]
+            if ret_tag == "Bool" and _expr_has_quantifier(body):
+                quantified_bool_syms.add(sym)
         else:
             arg_sorts, ret_sort = user_declare_funs[sym]
             p_tags = tuple(_parse_sort(a_sort, flag_probe_env)[0] for a_sort in arg_sorts)
             ret_tag = _parse_sort(ret_sort, flag_probe_env)[0]
+            if ret_tag == "Bool":
+                m = matched_defs.get(sym)
+                if m is not None and _expr_has_quantifier(m[1]):
+                    quantified_bool_syms.add(sym)
         param_sorts_by_sym[sym] = p_tags
         if ret_tag == "Bool":
             bool_syms.add(sym)
@@ -2089,7 +3920,9 @@ def _analyze_and_translate_preamble(
     while changed:
         changed = False
         for sym in sorted(closure):
-            in_bool = sym in bool_required
+            if sym in ground_table_specs:
+                continue
+            in_bool = sym in bool_required and sym not in quantified_bool_syms
             if sym in user_define_funs:
                 params, _, body = user_define_funs[sym]
                 bnd = frozenset(p_name for p_name, _ in params)
@@ -2102,8 +3935,7 @@ def _analyze_and_translate_preamble(
                     non_bool_user_syms=non_bool_user_syms,
                 )
             else:
-                arg_sorts, _ = user_declare_funs[sym]
-                matched = _match_strict_class2_def(sym, arg_sorts, def_assertions[sym][0]) if in_bool else None
+                matched = matched_defs.get(sym)
                 if matched is not None:
                     c_params, c_body = matched
                     bnd = frozenset(p_name for p_name, _ in c_params)
@@ -2112,7 +3944,7 @@ def _analyze_and_translate_preamble(
                         bool_syms,
                         param_sorts_by_sym,
                         bnd,
-                        in_bool_ctx=True,
+                        in_bool_ctx=in_bool,
                         non_bool_user_syms=non_bool_user_syms,
                     )
                 else:
@@ -2127,6 +3959,8 @@ def _analyze_and_translate_preamble(
             if not newly.issubset(bool_required):
                 bool_required.update(newly)
                 changed = True
+    # Quantified Bool predicates (like P_in_array with exists) MUST remain Prop, never Rocq bool.
+    bool_required -= quantified_bool_syms
 
     sccs = _tarjan_scc_topo(sorted(closure), deps)
     used_rocq_names: set[str] = set()
@@ -2135,9 +3969,18 @@ def _analyze_and_translate_preamble(
     inlined_defs: list[str] = []
     inlined_rocq_names: list[str] = []
     inlined_smt_names: list[str] = []
+    fixpoint_smt_names: list[str] = []
+    ground_table_smt_names: list[str] = []
+    ground_table_rocq_names: list[str] = []
+    oracle_binders: list[str] = []
+    helper_lemmas: list[str] = []
+    unfold_lemma_names: list[str] = []
+    q_default_lemma_names: list[str] = []
     rec_binders: list[str] = []
     rec_hyps: list[tuple[str, str, str]] = []
     recursive_smt_names: list[str] = []
+    consistency_witness_lemmas: list[str] = []
+    consistency_witness_lines: list[str] = []
 
     for scc in sccs:
         is_cyclic_scc = len(scc) > 1 or (len(scc) == 1 and scc[0] in deps.get(scc[0], set()))
@@ -2145,14 +3988,32 @@ def _analyze_and_translate_preamble(
             sym = scc[0]
             suffix = suffix_by_sym[sym]
             rocq_name = f"wp_{suffix}"
+
+            # V3: Disjoint ground-table Q_* synthesizer
+            if sym in ground_table_specs:
+                gt_defs, gt_lemmas, gt_info, gt_env, gt_oracle = _translate_ground_table_def(
+                    ground_table_specs[sym], rocq_name, env
+                )
+                inlined_defs.extend(gt_defs)
+                inlined_smt_names.append(sym)
+                ground_table_smt_names.append(sym)
+                ground_table_rocq_names.append(rocq_name)
+                helper_lemmas.extend(gt_lemmas)
+                if gt_info.q_default_lemma_name:
+                    q_default_lemma_names.append(gt_info.q_default_lemma_name)
+                if gt_oracle is not None:
+                    oracle_binders.append(f"({gt_oracle} : Z -> Z)")
+                env.merge_flags_from(gt_env)
+                env.user_defs[sym] = gt_info
+                continue
+
             class2_match: tuple[list[tuple[str, SExpr]], SExpr] | None
             if sym in user_define_funs:
                 params, ret_sort_expr, body_expr = user_define_funs[sym]
                 class2_match = (params, body_expr)
             else:
-                arg_sorts, ret_sort_expr = user_declare_funs[sym]
-                formula = def_assertions[sym][0]
-                class2_match = _match_strict_class2_def(sym, arg_sorts, formula)
+                _, ret_sort_expr = user_declare_funs[sym]
+                class2_match = matched_defs.get(sym)
 
             if class2_match is not None:
                 c_params, c_body = class2_match
@@ -2171,9 +4032,17 @@ def _analyze_and_translate_preamble(
                     effective_ret_tag = "Prop"
                     effective_ret_ty = "Prop"
                 elif ret_tag == "Bool":
-                    body_rocq = _translate_bool_expr(c_body, def_env)
-                    effective_ret_tag = "Bool"
-                    effective_ret_ty = "bool"
+                    # Speculatively try bool translation; if it uses a Prop-only subterm, fall back to Prop
+                    b_trial = def_env.fork_trial()
+                    try:
+                        body_rocq = _translate_bool_expr(c_body, b_trial)
+                        def_env.commit_trial(b_trial)
+                        effective_ret_tag = "Bool"
+                        effective_ret_ty = "bool"
+                    except TranslationError:
+                        body_rocq = _translate_prop(c_body, def_env)
+                        effective_ret_tag = "Prop"
+                        effective_ret_ty = "Prop"
                 else:
                     b_tag, body_rocq = _infer_term(c_body, def_env)
                     if ret_tag == "Real" and b_tag == "Int":
@@ -2186,10 +4055,13 @@ def _analyze_and_translate_preamble(
                     effective_ret_ty = ret_rocq_ty
 
                 extra_uninterp = tuple(u for u in _UNINTERP_ORDER if u in def_env.used_uninterpreted)
+                extra_oracles = tuple(sorted(def_env.used_oracles))
                 extra_recs = tuple(sorted(def_env.used_user_recs))
-                extra_binders = [f"(wp_{u} : {_UNINTERP_ROCQ_TYPES[u]})" for u in extra_uninterp] + [
-                    f"({env.user_defs[r].rocq_name} : {env.user_defs[r].rocq_type})" for r in extra_recs
-                ]
+                extra_binders = (
+                    [f"(wp_{u} : {_UNINTERP_ROCQ_TYPES[u]})" for u in extra_uninterp]
+                    + [f"({o} : Z -> Z)" for o in extra_oracles]
+                    + [f"({env.user_defs[r].rocq_name} : {env.user_defs[r].rocq_type})" for r in extra_recs]
+                )
                 all_binders = [*extra_binders, *binders]
                 binder_str = f" {' '.join(all_binders)}" if all_binders else ""
                 inlined_defs.append(f"Definition {rocq_name}{binder_str} : {effective_ret_ty} := {body_rocq}.")
@@ -2203,13 +4075,55 @@ def _analyze_and_translate_preamble(
                     ret_sort=effective_ret_tag,
                     kind="inlined",
                     extra_uninterp=extra_uninterp,
+                    extra_oracles=extra_oracles,
                     extra_recs=extra_recs,
                 )
                 continue
 
-        # Class 3: reject unverified recursive / non-strict definitional assertions fail-closed
-        # in Tier 1 so cyclic/inconsistent equations (e.g., f(x) = f(x) + 1) can never be
-        # injected as premises into a Closed-under-the-global-context Rocq theorem.
+        # V2: Single-symbol recursive definitions (Class 3a constructive Fixpoint, else Class 3b ShiftScanConsistency)
+        if is_cyclic_scc and len(scc) == 1 and scc[0] in user_declare_funs:
+            sym = scc[0]
+            rec_match = matched_defs.get(sym)
+            if rec_match is not None:
+                c_params, c_rhs = rec_match
+                _, ret_sort_expr = user_declare_funs[sym]
+                suffix = suffix_by_sym[sym]
+                rocq_name = f"wp_{suffix}"
+
+                # Try Class 3a (Constructive Fixpoint, 0 axioms) first!
+                fix_res = _try_translate_class3a_fixpoint(
+                    sym, rocq_name, c_params, ret_sort_expr, c_rhs, env, bool_required
+                )
+                if fix_res is not None:
+                    f_defs, f_lemmas, f_info, f_env = fix_res
+                    inlined_defs.extend(f_defs)
+                    inlined_smt_names.append(sym)
+                    fixpoint_smt_names.append(sym)
+                    helper_lemmas.extend(f_lemmas)
+                    if f_info.unfold_lemma_name:
+                        unfold_lemma_names.append(f_info.unfold_lemma_name)
+                    env.merge_flags_from(f_env)
+                    env.user_defs[sym] = f_info
+                    continue
+
+                # Try Class 3b (Verified-Consistent Shift-Scan, Locked V-Rec-A)!
+                hyp_name = f"H_{suffix}_def"
+                witness_name = f"__wp_def_consistent_{suffix}"
+                ss_res = _try_translate_class3b_shift_scan(
+                    sym, rocq_name, hyp_name, witness_name, c_params, ret_sort_expr, c_rhs, env, bool_required
+                )
+                if ss_res is not None:
+                    r_binder, r_hyp, w_lines, r_info, r_env = ss_res
+                    rec_binders.append(r_binder)
+                    rec_hyps.append(r_hyp)
+                    recursive_smt_names.append(sym)
+                    consistency_witness_lemmas.append(witness_name)
+                    consistency_witness_lines.extend(w_lines)
+                    env.merge_flags_from(r_env)
+                    env.user_defs[sym] = r_info
+                    continue
+
+        # Fail closed on any unverified recursive / mutual-recursive / non-strict definitional assertion
         if is_cyclic_scc:
             raise TranslationError(f"Unsupported Class-3 recursive user symbol(s) in Tier 1: {', '.join(scc)}")
         raise TranslationError(f"Unsupported Class-3 non-strict definitional assertion for user symbol `{scc[0]}`")
@@ -2221,6 +4135,15 @@ def _analyze_and_translate_preamble(
         rec_hyps=rec_hyps,
         inlined_smt_names=tuple(inlined_smt_names),
         recursive_smt_names=tuple(recursive_smt_names),
+        fixpoint_smt_names=tuple(fixpoint_smt_names),
+        ground_table_smt_names=tuple(ground_table_smt_names),
+        oracle_binders=oracle_binders,
+        helper_lemmas=helper_lemmas,
+        unfold_lemma_names=unfold_lemma_names,
+        q_default_lemma_names=q_default_lemma_names,
+        ground_table_rocq_names=ground_table_rocq_names,
+        consistency_witness_lemmas=tuple(consistency_witness_lemmas),
+        consistency_witness_lines=consistency_witness_lines,
     )
 
 
@@ -2240,10 +4163,13 @@ def _build_header_and_target(
     preamble_plan: _PreamblePlan | None = None,
 ) -> tuple[str, str, tuple[str, ...]]:
     """Build the canonical ``(header_env, target_stmt, imports)`` tuple for one VC."""
+    plan = preamble_plan or _PreamblePlan([], [], [], [], (), ())
     import_lines: list[str] = [
         "From Stdlib Require Import ZArith Lia Bool.",
         "From WpWhy3IntMem Require Import IntMemPrelude CintRealization CdivRealization CbitsRealization MemAddrRealization MemoryRealization.",
     ]
+    if plan.consistency_witness_lemmas:
+        import_lines.append(_SHIFT_SCAN_IMPORT_LINE)
     if env.uses_reals_or_floats:
         import_lines.extend(
             [
@@ -2286,10 +4212,13 @@ def _build_header_and_target(
             " b = 0 \\/ static_malloc b > 0."
         )
 
-    plan = preamble_plan or _PreamblePlan([], [], [], [], (), ())
     if plan.inlined_defs:
         lines.append("")
         lines.extend(plan.inlined_defs)
+
+    if plan.helper_lemmas:
+        lines.append("")
+        lines.extend(plan.helper_lemmas)
 
     # Build universal parameter prefix for abstract/uninterpreted WP symbols + exact memaddr.mlw axioms
     uninterp_binders: list[str] = []
@@ -2318,6 +4247,14 @@ def _build_header_and_target(
         uninterp_binders.append(
             "(H_wp_addr_of_int_bijection : forall p : MemAddr.addr, wp_statically_allocated wp_static_malloc (MemAddr.base p) -> wp_addr_of_int (wp_int_of_addr p) = p)"
         )
+    # V3 uninterpreted default oracles for partial ground tables (e.g., L_hex_to_bin outside mapped keys)
+    if plan.oracle_binders:
+        uninterp_binders.extend(plan.oracle_binders)
+    # V2 Class-3b universally quantified shift-scan functions + their verified-consistent defining equations
+    if plan.rec_binders:
+        uninterp_binders.extend(plan.rec_binders)
+    for hyp_name, hyp_prop, _ in plan.rec_hyps:
+        uninterp_binders.append(f"({hyp_name} : {hyp_prop})")
 
     if uninterp_binders:
         full_stmt = f"forall {' '.join(uninterp_binders)}, {goal_prop}"
@@ -2351,6 +4288,31 @@ def _build_builtin_helpers(env: _SortEnv, *, strategy: str = "default") -> list[
                 "  i = j -> MemAddr.shift p i = MemAddr.shift p j.",
                 "Proof.",
                 "  intros p i j H. subst. reflexivity.",
+                "Qed.",
+                "Lemma wp_not_addr_le_neq : forall (ord : MemAddr.addr -> MemAddr.addr -> Prop),",
+                "  (forall p q : MemAddr.addr, MemAddr.base p = MemAddr.base q -> (ord p q <-> MemAddr.offset p <= MemAddr.offset q)) ->",
+                "  forall p q : MemAddr.addr, ~ ord p q -> p <> q.",
+                "Proof.",
+                "  intros ord Hdef p q Hn Heq. subst q. apply Hn. apply Hdef; [reflexivity | lia].",
+                "Qed.",
+                "Lemma wp_addr_le_shift_neq : forall (ord : MemAddr.addr -> MemAddr.addr -> Prop),",
+                "  (forall p q : MemAddr.addr, MemAddr.base p = MemAddr.base q -> (ord p q <-> MemAddr.offset p <= MemAddr.offset q)) ->",
+                "  forall (p q : MemAddr.addr) (i j : Z),",
+                "  ord p q -> i < j -> MemAddr.shift p i <> MemAddr.shift q j.",
+                "Proof.",
+                "  intros ord Hdef p q i j Hle Hlt Heq.",
+                "  unfold MemAddr.shift in Heq. injection Heq as Hbase Hoff.",
+                "  specialize (Hdef p q Hbase). apply Hdef in Hle. lia.",
+                "Qed.",
+                "Lemma wp_not_addr_le_shift_neq : forall (ord : MemAddr.addr -> MemAddr.addr -> Prop),",
+                "  (forall p q : MemAddr.addr, MemAddr.base p = MemAddr.base q -> (ord p q <-> MemAddr.offset p <= MemAddr.offset q)) ->",
+                "  forall (p q : MemAddr.addr) (i j : Z),",
+                "  ~ ord p q -> j <= i -> MemAddr.shift p i <> MemAddr.shift q j.",
+                "Proof.",
+                "  intros ord Hdef p q i j Hn Hle Heq.",
+                "  unfold MemAddr.shift in Heq. injection Heq as Hbase Hoff.",
+                "  specialize (Hdef p q Hbase).",
+                "  apply Hn. apply Hdef. lia.",
                 "Qed.",
             ]
         )
@@ -2511,9 +4473,47 @@ def _build_tactic_intro_block(plan: _PreamblePlan, *, indent: str = "  ") -> lis
     ]
 
 
+def _build_v3_ground_table_steps(plan: _PreamblePlan) -> list[str]:
+    """Emit fast ground-table evaluation, default-guard rewrite, and lockstep-pruned Z.eqb split steps."""
+    if not plan.ground_table_rocq_names:
+        return []
+    steps: list[str] = ["  try tauto;"]
+    for q_def in plan.q_default_lemma_names:
+        steps.append(
+            f"  try (repeat rewrite {q_def} in * by (unfold {', '.join(plan.inlined_rocq_names)} in *; lia));"
+            if plan.inlined_rocq_names
+            else f"  try (repeat rewrite {q_def} in * by lia);"
+        )
+    gt_list = ", ".join(plan.ground_table_rocq_names)
+    steps.extend(
+        [
+            f"  try (unfold {gt_list} in *;",
+            "       cbn [Z.eqb] in *;",
+            "       try congruence; try lia;",
+            "       do 40 (try (timeout 1 match goal with",
+            "             | H : context[if Z.eqb ?x ?k then _ else _] |- _ =>",
+            "                 destruct (Z.eqb_spec x k) as [__Hgt_eq | __Hgt_ne];",
+            "                 [ try rewrite __Hgt_eq in *; cbn [Z.eqb] in *; try discriminate; try lia; try congruence",
+            '                 | let __Hgt_f := fresh "__Hgt_f" in',
+            "                   assert (Z.eqb x k = false) as __Hgt_f by (apply Z.eqb_neq; exact __Hgt_ne);",
+            "                   rewrite __Hgt_f in *; clear __Hgt_f ]",
+            "             | |- context[if Z.eqb ?x ?k then _ else _] =>",
+            "                 destruct (Z.eqb_spec x k) as [__Hgt_eq | __Hgt_ne];",
+            "                 [ try rewrite __Hgt_eq in *; cbn [Z.eqb] in *; try discriminate; try lia; try congruence",
+            '                 | let __Hgt_f := fresh "__Hgt_f" in',
+            "                   assert (Z.eqb x k = false) as __Hgt_f by (apply Z.eqb_neq; exact __Hgt_ne);",
+            "                   rewrite __Hgt_f in *; clear __Hgt_f ]",
+            "             end));",
+            "       try congruence; try lia);",
+        ]
+    )
+    return steps
+
+
 def _build_tactic_rocq_lia(env: _SortEnv, plan: _PreamblePlan) -> list[str]:
     """Lightweight fast linear integer / Cint bounds strategy (minimal compile overhead)."""
     lines = _build_tactic_intro_block(plan, indent="  ")
+    lines.extend(_build_v3_ground_table_steps(plan))
     lines.extend(
         [
             f"  try (rewrite ?Cint.id_uint8, ?Cint.id_sint8, ?Cint.id_uint16, ?Cint.id_sint16, ?Cint.id_uint32, ?Cint.id_sint32, ?Cint.id_uint64, ?Cint.id_sint64, ?Cint.id_uint128, ?Cint.id_sint128 in * by ({_CINT_BOUNDS_UNFOLD}; lia); {_CINT_BOUNDS_UNFOLD}; lia);",
@@ -2877,21 +4877,70 @@ def _build_stage_b_core_steps(
     closing_line: str,
 ) -> list[str]:
     """Build Stage B domain solver steps shared between ``default`` and ``rocq_mem``."""
-    # Bounded one-step rewrite for Class 3 recursive defining equations (dynamic match; never repeat-rewrite!)
     tactic_steps: list[str] = []
+
+    # V4: Normalize nested MemAddr.shift (shift p i) j -> shift p (i + j) early before Map/quantifier steps
+    if include_mem:
+        tactic_steps.append("  try (repeat rewrite MemAddr.shift_shift in *);")
+
+    # V2 Class-3a: Goal-first bounded one-step unfolding for constructive Fixpoint lemmas (e.g. intro_valid_strn_len)
+    if plan.unfold_lemma_names:
+        for u_lem in plan.unfold_lemma_names:
+            tactic_steps.extend(
+                [
+                    "  try solve [",
+                    f"       {_CINT_BOUNDS_UNFOLD};",
+                    "       try (repeat match goal with | x : Z |- _ => assert (x = 0%Z) by lia; subst x end);",
+                    "       try (match goal with | H : (?a < ?b) -> _ |- _ => specialize (H ltac:(lia)) end);",
+                    "       do 2 (try match goal with",
+                    f"             | |- context[Cint.to_uint64 ?x] => rewrite (Cint.id_uint64 x) in * by ({_CINT_BOUNDS_UNFOLD}; timeout 1 lia)",
+                    f"             | _ : context[Cint.to_uint64 ?x] |- _ => rewrite (Cint.id_uint64 x) in * by ({_CINT_BOUNDS_UNFOLD}; timeout 1 lia)",
+                    "             end);",
+                    f"       first [ rewrite {u_lem} | symmetry; rewrite {u_lem} ];",
+                    "       repeat match goal with | H : ?lhs = ?rhs |- context[?lhs] => rewrite H end;",
+                    "       repeat match goal with",
+                    "       | |- context[Z.eqb ?a ?b] => destruct (Z.eqb_spec a b)",
+                    "       end; cbn [orb andb];",
+                    "       try (match goal with | H : (?a < ?b) -> _ |- _ => specialize (H ltac:(lia)) end);",
+                    "       try (match goal with",
+                    "            | Hfa : forall _ : Z, _, Heq : Map.get ?m (MemAddr.shift ?a ?k) = ?v |- _ =>",
+                    "                exfalso; apply (Hfa k ltac:(lia) ltac:(lia)); exact Heq",
+                    "            | Hfa : forall _ : Z, _, Heq : Map.get ?m ?a = ?v |- _ =>",
+                    "                exfalso; apply (Hfa 0%Z ltac:(lia) ltac:(lia)); rewrite MemAddr.shift_0; exact Heq",
+                    "            end);",
+                    "       do 2 (try match goal with",
+                    f"             | |- context[Cint.to_uint64 ?x] => rewrite (Cint.id_uint64 x) in * by ({_CINT_BOUNDS_UNFOLD}; timeout 1 lia)",
+                    "             end);",
+                    "       try congruence; try lia ];",
+                ]
+            )
+
+    # V2 Class-3b: Goal-first bounded one-step rewrite/specialization for verified-consistent shift-scan equations
+    # NOTE: Keep inside `try solve [...]` so we NEVER corrupt `wp_L_strlen` goals when direct arithmetic solves them!
     if plan.rec_hyps:
-        tactic_steps.extend(
-            [
-                "  try (match goal with",
-                "       | Hdef : forall _, _ |- _ =>",
-                "           try (rewrite Hdef);",
-                "           try (match goal with",
-                "                | H0 : _ |- _ =>",
-                "                    tryif constr_eq H0 Hdef then fail 1 else rewrite Hdef in H0",
-                "                end)",
-                "       end);",
-            ]
-        )
+        for hyp_name, _, _ in plan.rec_hyps:
+            tactic_steps.extend(
+                [
+                    "  try solve [",
+                    f"       {_CINT_BOUNDS_UNFOLD};",
+                    "       try (repeat match goal with | x : Z |- _ => assert (x = 0%Z) by lia; subst x end);",
+                    "       do 2 (try match goal with",
+                    f"             | |- context[Cint.to_uint64 ?x] => rewrite (Cint.id_uint64 x) in * by ({_CINT_BOUNDS_UNFOLD}; timeout 1 lia)",
+                    f"             | _ : context[Cint.to_uint64 ?x] |- _ => rewrite (Cint.id_uint64 x) in * by ({_CINT_BOUNDS_UNFOLD}; timeout 1 lia)",
+                    "             end);",
+                    f"       first [ rewrite {hyp_name}; repeat match goal with | H : ?lhs = ?rhs |- context[?lhs] => rewrite H end; "
+                    "repeat match goal with | |- context[Z.eqb ?a ?b] => destruct (Z.eqb_spec a b) end; "
+                    "try (match goal with | Hfa : forall _ : Z, _, Heq : Map.get ?m (MemAddr.shift ?a ?k) = ?v |- _ => exfalso; apply (Hfa k ltac:(lia) ltac:(lia)); exact Heq | Hfa : forall _ : Z, _, Heq : Map.get ?m ?a = ?v |- _ => exfalso; apply (Hfa 0%Z ltac:(lia) ltac:(lia)); rewrite MemAddr.shift_0; exact Heq end); "
+                    f"do 2 (try match goal with | |- context[Cint.to_uint64 ?x] => rewrite (Cint.id_uint64 x) in * by ({_CINT_BOUNDS_UNFOLD}; timeout 1 lia) end); "
+                    "first [ congruence | lia ] "
+                    f"| symmetry; rewrite {hyp_name}; repeat match goal with | H : ?lhs = ?rhs |- context[?lhs] => rewrite H end; "
+                    "repeat match goal with | |- context[Z.eqb ?a ?b] => destruct (Z.eqb_spec a b) end; "
+                    "first [ reflexivity | congruence | lia ] ] ];",
+                ]
+            )
+
+    # V3: Fast ground-table evaluation & default-guard rewriting
+    tactic_steps.extend(_build_v3_ground_table_steps(plan))
 
     if include_mem:
         tactic_steps.extend(
@@ -2980,11 +5029,23 @@ def _build_stage_b_core_steps(
     addr_ord_tac = "; ".join(addr_ord_steps) if addr_ord_steps else "idtac"
 
     mem_neq_side = (
+        "try (rewrite ?MemAddr.shift_shift, ?MemAddr.shift_0 in *; "
+        "first [ eapply MemAddr.separated_shift_neq; [ eassumption | lia | lia ] "
+        "| eapply MemAddr.separated_shift_neq_sym; [ eassumption | lia | lia ] "
+        "| eapply wp_addr_le_shift_neq; [ eassumption | eassumption | lia ] "
+        "| (intro __Hsym; symmetry in __Hsym; revert __Hsym; eapply wp_addr_le_shift_neq; [ eassumption | eassumption | lia ]) "
+        "| eapply wp_not_addr_le_shift_neq; [ eassumption | eassumption | lia ] "
+        "| (intro __Hsym; symmetry in __Hsym; revert __Hsym; eapply wp_not_addr_le_shift_neq; [ eassumption | eassumption | lia ]) ]); "
         "unfold MemAddr.separated, MemAddr.shift, MemAddr.null, MemAddr.global in *; "
         "cbn [MemAddr.base MemAddr.offset] in *; "
         f"{addr_ord_tac}; "
         "intro Heq; try congruence; try (symmetry in Heq; congruence); "
-        "try (pose proof (f_equal MemAddr.base Heq); pose proof (f_equal MemAddr.offset Heq)); lia"
+        "try (pose proof (f_equal MemAddr.base Heq); pose proof (f_equal MemAddr.offset Heq)); "
+        "try (match goal with | Hdef : forall p q : MemAddr.addr, MemAddr.base p = MemAddr.base q -> (?ord p q <-> MemAddr.offset p <= MemAddr.offset q), Hn : ~ ?ord ?p ?q |- _ => "
+        "     pose proof (wp_not_addr_le_neq ord Hdef p q Hn); "
+        "     destruct p, q; cbn [MemAddr.base MemAddr.offset] in *; "
+        "     match goal with | Hneq : MemAddr.mkaddr _ _ <> MemAddr.mkaddr _ _ |- _ => apply Hneq; f_equal; lia end end); "
+        "lia"
     )
 
     if include_mem:
@@ -3248,7 +5309,14 @@ def _build_stage_b_core_steps(
         "                  end"
     )
     exists_close_tac = (
-        "repeat split; repeat rewrite Map.get_set_same in *; try reflexivity; try lia; try congruence; "
+        "repeat split; try assumption; "
+        "rewrite ?MemAddr.shift_0 in *; "
+        f"{cint_bounds_unfold}; "
+        "repeat rewrite Map.get_set_same in *; "
+        "try assumption; try reflexivity; try lia; try congruence; "
+        "try (unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.shift in *; cbn [MemAddr.base MemAddr.offset] in *; "
+        "     repeat match goal with | H : (?n > 0) -> _ |- _ => specialize (H ltac:(lia)) | H : _ /\\ _ |- _ => destruct H end; "
+        "     intros; lia); "
         "try (intros ?k ?Hk1 ?Hk2; match goal with | H : forall _ : Z, _ |- _ => apply (H k); lia end)"
     )
     tactic_steps.extend(
@@ -3295,6 +5363,28 @@ def _build_stage_b_core_steps(
             "       | H : _ /\\ _ |- _ => destruct H",
             "       end;",
             "       (* Step 3: Simplify Map.get / Map.set, handle k = idx (falling through to Step 6), and single aliasing split *)",
+            "       try (repeat rewrite MemAddr.shift_shift in *);",
+            "       try (match goal with",
+            "            | Hsep : MemAddr.separated (MemAddr.shift ?a 0%Z) ?la (MemAddr.shift ?b 0%Z) ?lb |- _ =>",
+            "                rewrite !MemAddr.shift_0 in Hsep",
+            "            end);",
+            "       (* Fast Map.get (Map.set m (shift a idx) v) (shift a k) when k = idx via lia (e.g. memmove_assert) *)",
+            "       try (repeat match goal with",
+            "            | |- context[Map.get (Map.set ?m (MemAddr.shift ?a ?idx) ?v) (MemAddr.shift ?a ?k)] =>",
+            "                tryif constr_eq k idx then rewrite Map.get_set_same",
+            "                else (replace (MemAddr.shift a k) with (MemAddr.shift a idx) by (apply wp_shift_congr; lia); rewrite Map.get_set_same)",
+            "            | H : context[Map.get (Map.set ?m (MemAddr.shift ?a ?idx) ?v) (MemAddr.shift ?a ?k)] |- _ =>",
+            "                tryif constr_eq k idx then rewrite Map.get_set_same in H",
+            "                else (replace (MemAddr.shift a k) with (MemAddr.shift a idx) in H by (apply wp_shift_congr; lia); rewrite Map.get_set_same in H)",
+            "            end);",
+            "       (* Fast shift-address congruence for Map.get (Map.set m (shift a idx) (Map.get m (shift b idx))) (shift b k) when k = idx *)",
+            "       try (match goal with",
+            "            | |- Map.get (Map.set ?m (MemAddr.shift ?a ?idx) (Map.get ?m (MemAddr.shift ?b ?idx))) (MemAddr.shift ?b ?k) = Map.get ?m (MemAddr.shift ?b ?idx) =>",
+            "                replace (MemAddr.shift b k) with (MemAddr.shift b idx) by (apply wp_shift_congr; lia);",
+            "                destruct (MemAddr.addr_eqb (MemAddr.shift b idx) (MemAddr.shift a idx)) eqn:__Eab;",
+            "                [ apply MemAddr.addr_eqb_spec in __Eab; rewrite __Eab; rewrite Map.get_set_same; reflexivity",
+            "                | rewrite Map.get_set_other by (intro __Heq; apply MemAddr.addr_eqb_spec in __Heq; rewrite __Eab in __Heq; discriminate); reflexivity ]",
+            "            end);",
             "       try (match goal with",
             "            | H : context[Map.get (Map.set _ (MemAddr.shift ?a ?idx) _) (MemAddr.shift ?a ?k)] |- _ =>",
             f"                destruct (Z.eq_dec k idx); [ try subst; {shift_eq_replace}repeat rewrite Map.get_set_same in *; try reflexivity; try lia | repeat rewrite Map.get_set_other in * by ({step3_neq_tac}) ]",
@@ -3304,10 +5394,10 @@ def _build_stage_b_core_steps(
             "       repeat match goal with",
             "       | H : context[Map.get (Map.set _ _ _) _] |- _ =>",
             "           first [ rewrite Map.get_set_same in H",
-            f"                 | rewrite Map.get_set_other in H by ({shift_neq_tac}) ]",
+            f"                 | timeout 1 (rewrite Map.get_set_other in H by ({shift_neq_tac})) ]",
             "       | |- context[Map.get (Map.set _ _ _) _] =>",
             "           first [ rewrite Map.get_set_same",
-            f"                 | rewrite Map.get_set_other by ({shift_neq_tac}) ]",
+            f"                 | timeout 1 (rewrite Map.get_set_other by ({shift_neq_tac})) ]",
             "       end;",
             "       try (match goal with",
             "            | H : context[Map.get (Map.set ?m ?k ?v) ?k'] |- _ =>",
@@ -3336,8 +5426,20 @@ def _build_stage_b_core_steps(
             "            | _ : context[MemAddr.shift ?a ?k] |- _ =>",
             "                assert (k = 0%Z) as __Hk0 by lia; rewrite __Hk0 in *; clear __Hk0; try lia; try congruence",
             "            end);",
-            "       (* Step 5: Discharge existential goals by trying 0%Z, 1%Z, Z vars, and shift/arith index expressions *)",
+            "       (* Step 5: Discharge existential and valid_strn disjunctive-existential goals *)",
             "       try (match goal with",
+            "            | |- _ \\/ exists _ : Z, _ =>",
+            f"                first [ solve [ left; {exists_close_tac} ]",
+            f"                      | solve [ right; exists 0%Z; {exists_close_tac} ]",
+            "                      | match goal with",
+            "                        | Himp : (?x < ?y) -> _ |- _ =>",
+            "                            solve [ destruct (Z.lt_ge_cases x y);",
+            f"                                    [ specialize (Himp ltac:(lia)); right; exists x; {exists_close_tac}",
+            f"                                    | left; {exists_close_tac} ] ]",
+            "                        end",
+            "                      | match goal with",
+            f"                        | x : Z |- _ => solve [ right; exists x; {exists_close_tac} ]",
+            "                        end ]",
             "            | |- exists _ : Z, _ =>",
             f"                first [ solve [ exists 0%Z; {exists_close_tac} ]",
             f"                      | solve [ exists 1%Z; {exists_close_tac} ]",
@@ -3364,13 +5466,61 @@ def _build_stage_b_core_steps(
             "                let T := type of (Hfa idx) in",
             "                match T with",
             "                | (_ <= idx) -> (idx < ?hi) -> ~ (Map.get ?m (MemAddr.shift ?a idx) = ?v) =>",
-            "                    tryif (assert (hi <= idx) by lia) then fail 1 else",
+            "                    tryif (assert (hi <= idx) by lia) then fail else",
             "                    assert (hi <= idx) by (destruct (Z.lt_ge_cases idx hi); [ exfalso; apply (Hfa idx ltac:(lia) ltac:(lia)); exact Heq | lia ])",
             "                | (_ <= idx) -> (idx < ?hi) -> (Map.get ?m (MemAddr.shift ?a idx) <> ?v) =>",
-            "                    tryif (assert (hi <= idx) by lia) then fail 1 else",
+            "                    tryif (assert (hi <= idx) by lia) then fail else",
             "                    assert (hi <= idx) by (destruct (Z.lt_ge_cases idx hi); [ exfalso; apply (Hfa idx ltac:(lia) ltac:(lia)); exact Heq | lia ])",
             "                end",
             "            end));",
+            "       (* V4 Step 5c: Strict witness separation (idx <> cur when m[a+idx]=v and m[a+cur]<>v, or m[a+i]<>m[a] -> i<>0) + Cint.id_uint64 *)",
+            "       try (match goal with",
+            "            | Hfa : forall _ : Z, _, Heq : Map.get ?m ?a = ?v |- _ =>",
+            "                let T := type of (Hfa 0%Z) in",
+            "                match T with",
+            "                | (_ <= 0%Z) -> (0%Z < ?hi) -> ~ (Map.get ?m (MemAddr.shift ?a 0%Z) = ?v) =>",
+            "                    tryif (assert (hi <= 0%Z) by lia) then fail else",
+            "                    assert (hi <= 0%Z) by (destruct (Z.lt_ge_cases 0%Z hi); [ exfalso; apply (Hfa 0%Z ltac:(lia) ltac:(lia)); rewrite MemAddr.shift_0; exact Heq | lia ])",
+            "                | (_ <= 0%Z) -> (0%Z < ?hi) -> (Map.get ?m (MemAddr.shift ?a 0%Z) <> ?v) =>",
+            "                    tryif (assert (hi <= 0%Z) by lia) then fail else",
+            "                    assert (hi <= 0%Z) by (destruct (Z.lt_ge_cases 0%Z hi); [ exfalso; apply (Hfa 0%Z ltac:(lia) ltac:(lia)); rewrite MemAddr.shift_0; exact Heq | lia ])",
+            "                end",
+            "            end);",
+            "       try (do 6 (try match goal with",
+            "            | Heq : Map.get ?m (MemAddr.shift ?a ?idx) = ?v, Hne : ~ (Map.get ?m (MemAddr.shift ?a ?cur) = ?v) |- _ =>",
+            "                tryif (assert (idx <> cur) by lia) then fail else",
+            "                assert (idx <> cur) by (intro __Heq_idx; rewrite __Heq_idx in Heq; exact (Hne Heq))",
+            "            | Heq : Map.get ?m (MemAddr.shift ?a ?idx) = ?v, Hne : Map.get ?m (MemAddr.shift ?a ?cur) <> ?v |- _ =>",
+            "                tryif (assert (idx <> cur) by lia) then fail else",
+            "                assert (idx <> cur) by (intro __Heq_idx; rewrite __Heq_idx in Heq; exact (Hne Heq))",
+            "            | Hne : Map.get ?m (MemAddr.shift ?a ?idx) <> Map.get ?m ?a |- _ =>",
+            "                tryif (assert (idx <> 0%Z) by lia) then fail else",
+            "                assert (idx <> 0%Z) by (intro __Heq_idx; rewrite __Heq_idx, MemAddr.shift_0 in Hne; exact (Hne eq_refl))",
+            "            | Hne : ~ (Map.get ?m (MemAddr.shift ?a ?idx) = Map.get ?m ?a) |- _ =>",
+            "                tryif (assert (idx <> 0%Z) by lia) then fail else",
+            "                assert (idx <> 0%Z) by (intro __Heq_idx; rewrite __Heq_idx, MemAddr.shift_0 in Hne; exact (Hne eq_refl))",
+            "            | Hne : Map.get ?m ?a <> Map.get ?m (MemAddr.shift ?a ?idx) |- _ =>",
+            "                tryif (assert (idx <> 0%Z) by lia) then fail else",
+            "                assert (idx <> 0%Z) by (intro __Heq_idx; rewrite __Heq_idx, MemAddr.shift_0 in Hne; exact (Hne eq_refl))",
+            "            end));",
+            "       try (do 2 (try match goal with",
+            f"            | |- context[Cint.to_uint64 ?x] => rewrite (Cint.id_uint64 x) in * by ({cint_bounds_unfold}; timeout 1 lia)",
+            f"            | _ : context[Cint.to_uint64 ?x] |- _ => rewrite (Cint.id_uint64 x) in * by ({cint_bounds_unfold}; timeout 1 lia)",
+            f"            | |- context[Cint.to_uint32 ?x] => rewrite (Cint.id_uint32 x) in * by ({cint_bounds_unfold}; timeout 1 lia)",
+            f"            | _ : context[Cint.to_uint32 ?x] |- _ => rewrite (Cint.id_uint32 x) in * by ({cint_bounds_unfold}; timeout 1 lia)",
+            "            end));",
+            "       try (rewrite ?MemAddr.shift_0 in *; first [ assumption | contradiction | congruence | lia ]);",
+            f"       try solve [ {shift_eq_close_tac} ];",
+            "       try solve [ unfold MemAddr.valid_rw, MemAddr.valid_rd, MemAddr.shift in *; cbn [MemAddr.base MemAddr.offset] in *; repeat match goal with | H : (?n > 0) -> _ |- _ => specialize (H ltac:(lia)) | H : _ /\\ _ |- _ => destruct H end; intros; lia ];",
+            "       (* V4 Step 5d: Valid subrange discharging via MemAddr.valid_{rw,rd}_shift_subrange *)",
+            "       try (match goal with",
+            "            | H : MemAddr.valid_rw ?m ?p ?n |- MemAddr.valid_rw ?m (MemAddr.shift ?p ?i) ?k =>",
+            "                solve [ eapply MemAddr.valid_rw_shift_subrange; [ exact H | lia | lia | lia ] ]",
+            "            | H : MemAddr.valid_rd ?m ?p ?n |- MemAddr.valid_rd ?m (MemAddr.shift ?p ?i) ?k =>",
+            "                solve [ eapply MemAddr.valid_rd_shift_subrange; [ exact H | lia | lia | lia ] ]",
+            "            | H : MemAddr.valid_rw ?m ?p ?n |- MemAddr.valid_rd ?m (MemAddr.shift ?p ?i) ?k =>",
+            "                solve [ apply MemAddr.valid_rw_rd; eapply MemAddr.valid_rw_shift_subrange; [ exact H | lia | lia | lia ] ]",
+            "            end);",
             "       repeat match goal with",
             "       | H : (?n > 0) -> _ |- _ => specialize (H ltac:(lia))",
             "       | |- (?n > 0) -> _ => intro",
@@ -3417,8 +5567,56 @@ def _build_stage_b_core_steps(
             "                ]",
             "            end);",
             f"       {shift_eq_close_tac};",
-            "       (* Step 7: Generalized boundary split Z.eq_dec k e for hypothesis MemAddr.shift a e *)",
+            "       (* Step 7: Generalized boundary split Z.eq_dec k e for hypothesis MemAddr.shift a e (incl. |- False) *)",
             "       try (match goal with",
+            "            | Hcur : ~ (Map.get ?m (MemAddr.shift ?a ?e) = ?v), Htgt : Map.get ?m (MemAddr.shift ?a ?k) = ?v |- False =>",
+            "                tryif constr_eq k e then (apply Hcur; exact Htgt) else",
+            "                solve [",
+            "                  destruct (Z.eq_dec k e);",
+            "                  [ apply Hcur; "
+            + (
+                "replace (MemAddr.shift a e) with (MemAddr.shift a k) by (apply wp_shift_congr; lia); "
+                if env.used_memory
+                else ""
+            )
+            + "exact Htgt",
+            "                  | match goal with",
+            "                    | H : forall _ : Z, _ |- _ =>",
+            "                        pose proof (H k) as __Hinst;",
+            f"                        {spec_inst_hyps}; try (apply __Hinst; exact Htgt); try contradiction; try congruence; try lia",
+            "                    end ]",
+            "                ]",
+            "            | Hcur : Map.get ?m (MemAddr.shift ?a ?e) <> Map.get ?m (MemAddr.shift ?a ?k), Hfa : forall _ : Z, _ |- False =>",
+            "                tryif constr_eq k e then (apply Hcur; reflexivity) else",
+            "                solve [",
+            "                  destruct (Z.eq_dec k e);",
+            "                  [ apply Hcur; "
+            + (
+                "replace (MemAddr.shift a e) with (MemAddr.shift a k) by (apply wp_shift_congr; lia); "
+                if env.used_memory
+                else ""
+            )
+            + "reflexivity",
+            "                  | pose proof (Hfa k) as __Hinst;",
+            f"                    {spec_inst_hyps}; try (apply __Hinst; reflexivity); try contradiction; try congruence; try lia ]",
+            "                ]",
+            "            | Hcur : ~ (_ (Map.get ?m (MemAddr.shift ?a ?e)) = ?v), Hfa : forall _ : Z, _ |- False =>",
+            "                match goal with",
+            "                | k : Z |- _ =>",
+            "                    tryif constr_eq k e then fail 1 else",
+            "                    solve [",
+            "                      destruct (Z.eq_dec k e);",
+            "                      [ apply Hcur; "
+            + (
+                "replace (MemAddr.shift a e) with (MemAddr.shift a k) by (apply wp_shift_congr; lia); "
+                if env.used_memory
+                else ""
+            )
+            + "try reflexivity; try congruence; try lia",
+            "                      | pose proof (Hfa k) as __Hinst;",
+            f"                        {spec_inst_hyps}; try (apply __Hinst; reflexivity); try contradiction; try congruence; try lia ]",
+            "                    ]",
+            "                end",
             "            | _ : context[MemAddr.shift ?a ?e] |- context[MemAddr.shift ?a ?k] =>",
             "                tryif constr_eq k e then fail 1 else",
             "                solve [",
@@ -3506,14 +5704,15 @@ def _build_rocq_file_parts(
     preamble_plan: _PreamblePlan | None = None,
     *,
     strategy: str = "default",
-) -> tuple[str, str, str, str, tuple[str, ...]]:
-    """Assemble ``(rocq_source, header_env, target_stmt, proof_body, imports)`` for ``strategy``."""
+) -> tuple[str, str, str, str, tuple[str, ...], str]:
+    """Assemble ``(rocq_source, header_env, target_stmt, proof_body, imports, witness_block)`` for ``strategy``."""
     if strategy not in TIER1_STRATEGIES:
         raise TranslationError(f"Unknown Tier-1 Rocq strategy: {strategy!r}; expected one of {TIER1_STRATEGIES}")
     plan = preamble_plan or _PreamblePlan([], [], [], [], (), ())
     header_env, full_stmt, imports = _build_header_and_target(theorem_name, goal_prop, env, plan)
     helper_lines = _build_builtin_helpers(env, strategy=strategy)
     proof_body = _build_strategy_proof_body(env, plan, strategy=strategy)
+    witness_block = "\n".join(plan.consistency_witness_lines).strip()
 
     lines: list[str] = [
         header_env,
@@ -3537,12 +5736,15 @@ def _build_rocq_file_parts(
             f"  let b := type of {theorem_name} in",
             "  constr_eq a b; exact I.",
             "Qed.",
-            "",
-            f"Print Assumptions {theorem_name}.",
-            "",
         ]
     )
-    return ("\n".join(lines), header_env, full_stmt, proof_body, imports)
+    if witness_block:
+        lines.extend(["", witness_block])
+    lines.extend(["", f"Print Assumptions {theorem_name}."])
+    for w_name in plan.consistency_witness_lemmas:
+        lines.append(f"Print Assumptions {w_name}.")
+    lines.append("")
+    return ("\n".join(lines), header_env, full_stmt, proof_body, imports, witness_block)
 
 
 def _build_rocq_file(
@@ -3554,7 +5756,7 @@ def _build_rocq_file(
     strategy: str = "default",
 ) -> str:
     """Assemble a complete, self-contained Rocq 9.2 VC proof file with structured solver tactics."""
-    rocq_source, _, _, _, _ = _build_rocq_file_parts(
+    rocq_source, _, _, _, _, _ = _build_rocq_file_parts(
         theorem_name,
         goal_prop,
         env,
@@ -3570,6 +5772,9 @@ def build_target_invariance_harness(
     theorem_name: str,
     target_stmt: str,
     proof_body: str,
+    *,
+    consistency_witness_block: str = "",
+    consistency_witness_lemmas: tuple[str, ...] = (),
 ) -> str:
     """Build a zero-Admitted Rocq 9.2 file verifying that ``helper_block`` does not alter ``target_stmt``.
 
@@ -3577,32 +5782,34 @@ def build_target_invariance_harness(
     ``theorem_name`` after ``helper_block`` and checks syntactic ``constr_eq`` invariance
     between the unfolded pre-helper definition and the kernel type of ``theorem_name``.
     """
-    return "\n".join(
-        [
-            header_env.rstrip(),
-            "",
-            "Definition __wp_target_before : Prop :=",
-            f"  {target_stmt}.",
-            "",
-            helper_block.rstrip(),
-            "",
-            f"Theorem {theorem_name} :",
-            f"  {target_stmt}.",
-            "Proof.",
-            f"  {proof_body.strip()}",
-            "Qed.",
-            "",
-            "Lemma __wp_target_invariance : True.",
-            "Proof.",
-            "  let a := eval cbv delta [__wp_target_before] in __wp_target_before in",
-            f"  let b := type of {theorem_name} in",
-            "  constr_eq a b; exact I.",
-            "Qed.",
-            "",
-            f"Print Assumptions {theorem_name}.",
-            "",
-        ]
-    )
+    lines = [
+        header_env.rstrip(),
+        "",
+        "Definition __wp_target_before : Prop :=",
+        f"  {target_stmt}.",
+        "",
+        helper_block.rstrip(),
+        "",
+        f"Theorem {theorem_name} :",
+        f"  {target_stmt}.",
+        "Proof.",
+        f"  {proof_body.strip()}",
+        "Qed.",
+        "",
+        "Lemma __wp_target_invariance : True.",
+        "Proof.",
+        "  let a := eval cbv delta [__wp_target_before] in __wp_target_before in",
+        f"  let b := type of {theorem_name} in",
+        "  constr_eq a b; exact I.",
+        "Qed.",
+    ]
+    if consistency_witness_block.strip():
+        lines.extend(["", consistency_witness_block.strip()])
+    lines.extend(["", f"Print Assumptions {theorem_name}."])
+    for w_name in consistency_witness_lemmas:
+        lines.append(f"Print Assumptions {w_name}.")
+    lines.append("")
+    return "\n".join(lines)
 
 
 def translate_smt2_vc_to_rocq(
@@ -3629,7 +5836,7 @@ def translate_smt2_vc_to_rocq(
         env = _SortEnv()
         preamble_plan = _analyze_and_translate_preamble(preamble_text, goal_expr, env)
         goal_prop = _translate_prop(goal_expr, env)
-        rocq_source, header_env, target_stmt, proof_body, imports = _build_rocq_file_parts(
+        rocq_source, header_env, target_stmt, proof_body, imports, witness_block = _build_rocq_file_parts(
             theorem_name,
             goal_prop,
             env,
@@ -3647,6 +5854,10 @@ def translate_smt2_vc_to_rocq(
             chunk_predicates_used=tuple(sorted(env.used_chunks)),
             user_definitions_inlined=preamble_plan.inlined_smt_names,
             user_recursive_defs_assumed=preamble_plan.recursive_smt_names,
+            user_fixpoint_defs=preamble_plan.fixpoint_smt_names,
+            user_ground_table_defs=preamble_plan.ground_table_smt_names,
+            consistency_witness_lemmas=preamble_plan.consistency_witness_lemmas,
+            consistency_witness_block=witness_block,
             header_env=header_env,
             target_stmt=target_stmt,
             default_proof_body=proof_body,
@@ -3774,7 +5985,12 @@ def _strip_rocq_comments_and_strings(text: str) -> str:
     return "".join(out)
 
 
-def audit_rocq_source_hygiene(rocq_source: str, *, require_invariance: bool = True) -> list[str]:
+def audit_rocq_source_hygiene(
+    rocq_source: str,
+    *,
+    require_invariance: bool = True,
+    allow_shift_scan_import: bool | None = None,
+) -> list[str]:
     """Fail-closed static check that a Rocq VC file has zero proof escapes or env hijacks."""
     stripped = _strip_rocq_comments_and_strings(rocq_source)
     violations: list[str] = []
@@ -3782,12 +5998,17 @@ def audit_rocq_source_hygiene(rocq_source: str, *, require_invariance: bool = Tr
         if pattern.search(stripped):
             violations.append(f"forbidden_rocq_construct:{kind}")
 
+    # Allow ShiftScanConsistency import ONLY when Class 3b consistency witness lemmas are present
+    has_witness = "Lemma __wp_def_consistent_" in stripped and "Print Assumptions __wp_def_consistent_" in stripped
+    shift_scan_ok = has_witness if allow_shift_scan_import is None else bool(allow_shift_scan_import and has_witness)
+    allowed_imports = _ALLOWED_IMPORT_LINES | {_SHIFT_SCAN_IMPORT_LINE} if shift_scan_ok else _ALLOWED_IMPORT_LINES
+
     # Audit import and instance lines against strict canonical allowlists
     for raw_line in stripped.splitlines():
         line = raw_line.strip()
         if not line:
             continue
-        if _IMPORT_LINE_RE.match(line) and line not in _ALLOWED_IMPORT_LINES:
+        if _IMPORT_LINE_RE.match(line) and line not in allowed_imports:
             if "forbidden_rocq_construct:stray_import" not in violations:
                 violations.append("forbidden_rocq_construct:stray_import")
         if _INSTANCE_LINE_RE.match(line) and line not in _ALLOWED_INSTANCE_LINES:
@@ -3838,7 +6059,7 @@ _EXTERNAL_FRAGMENT_FORBIDDEN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] =
         "vernac_query_or_output",
         re.compile(r"\b(?:Print|About|Check|Search|Locate|Eval|Compute|Show|Inspect|Test|Fail|Succeed|Timeout)\b"),
     ),
-    ("harness_symbol_tamper", re.compile(r"\b(?:__wp_target_before|__wp_target_invariance)\b")),
+    ("harness_symbol_tamper", re.compile(r"\b(?:__wp_target_before|__wp_target_invariance|__wp_def_consistent_\w*)\b")),
 )
 
 _PROOF_BODY_BREAKOUT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -3949,92 +6170,195 @@ def audit_external_rocq_fragment(
     return violations
 
 
+def _parse_print_assumptions_blocks(stdout_text: str) -> tuple[list[tuple[bool, list[str]]], bool]:
+    """Parse consecutive ``Print Assumptions`` blocks strictly from ``coqc`` stdout.
+
+    Returns ``(blocks, has_stray_output)`` where each block is ``(is_closed, axiom_names)``.
+    """
+    non_empty_lines = [ln for ln in stdout_text.splitlines() if ln.strip()]
+    if not non_empty_lines:
+        return ([], False)
+
+    blocks: list[tuple[bool, list[str]]] = []
+    has_stray = False
+    i = 0
+    n = len(non_empty_lines)
+    while i < n:
+        raw = non_empty_lines[i]
+        rstripped = raw.rstrip()
+        if rstripped == "Closed under the global context":
+            blocks.append((True, []))
+            i += 1
+            continue
+        if rstripped == "Axioms:":
+            axioms: list[str] = []
+            i += 1
+            while i < n:
+                nxt = non_empty_lines[i]
+                nxt_r = nxt.rstrip()
+                if nxt_r == "Closed under the global context" or nxt_r == "Axioms:":
+                    break
+                # Multi-line type continuation is indented with leading whitespace.
+                if nxt[0].isspace():
+                    if not axioms:
+                        has_stray = True
+                    i += 1
+                    continue
+                line = nxt.strip()
+                if ":" in line:
+                    ax_name = line.split(":", 1)[0].strip()
+                    if ax_name and not any(ch.isspace() for ch in ax_name):
+                        axioms.append(ax_name)
+                    else:
+                        has_stray = True
+                else:
+                    has_stray = True
+                i += 1
+            if not axioms:
+                has_stray = True
+            blocks.append((False, axioms))
+            continue
+        # Stray line outside any Print Assumptions block
+        has_stray = True
+        i += 1
+    return (blocks, has_stray)
+
+
 def audit_rocq_assumptions(
     stdout_text: str,
     *,
     allow_reals_axioms: bool = False,
+    consistency_witness_count: int = 0,
 ) -> dict[str, Any]:
     """Audit ``Print Assumptions`` output from ``coqc`` fail-closed.
 
-    Anchors parsing strictly to the expected ``Print Assumptions`` output block and
-    rejects stray leading, trailing, or malformed output lines.
-
-    Returns ``{"ok": bool, "closed": bool, "axioms_used": list[str], "unexpected_axioms": list[str], "assumption_class": str}``.
+    Audits the main VC theorem strictly separately from any Class-3b
+    ``__wp_def_consistent_*`` witness lemmas:
+    - Main VC theorem MUST be ``Closed under the global context`` (or subset of
+      ``ALLOWED_REALS_AXIOMS`` when ``allow_reals_axioms=True``).
+    - Each consistency witness lemma (``consistency_witness_count`` trailing
+      ``Print Assumptions`` blocks) may use ONLY ``ALLOWED_CLASSICAL_CONSISTENCY_AXIOMS``
+      (plus ``ALLOWED_REALS_AXIOMS`` if ``allow_reals_axioms=True``).
+    - Rejects any stray, missing, extra, or malformed output lines fail-closed.
     """
+    if consistency_witness_count < 0:
+        return {
+            "ok": False,
+            "closed": False,
+            "main_closed": False,
+            "axioms_used": [],
+            "main_axioms_used": [],
+            "consistency_witness_axioms_used": [],
+            "consistency_witness_count": consistency_witness_count,
+            "unexpected_axioms": ["invalid_consistency_witness_count"],
+            "assumption_class": "invalid",
+        }
+
     non_empty_lines = [ln for ln in stdout_text.splitlines() if ln.strip()]
     if not non_empty_lines:
         return {
             "ok": False,
             "closed": False,
+            "main_closed": False,
             "axioms_used": [],
+            "main_axioms_used": [],
+            "consistency_witness_axioms_used": [],
+            "consistency_witness_count": consistency_witness_count,
             "unexpected_axioms": ["missing_print_assumptions_output"],
             "assumption_class": "invalid",
         }
 
-    axiom_headers = [idx for idx, ln in enumerate(non_empty_lines) if ln.rstrip() == "Axioms:"]
-
-    if not axiom_headers:
-        if len(non_empty_lines) == 1 and non_empty_lines[0].rstrip() == "Closed under the global context":
-            return {
-                "ok": True,
-                "closed": True,
-                "axioms_used": [],
-                "unexpected_axioms": [],
-                "assumption_class": "closed",
-            }
+    blocks, has_stray = _parse_print_assumptions_blocks(stdout_text)
+    expected_blocks = 1 + consistency_witness_count
+    if not blocks:
         reason = (
             "stray_print_assumptions_output"
-            if any("Closed under the global context" in ln for ln in non_empty_lines)
-            or any("Axioms:" in ln for ln in non_empty_lines)
+            if any("Closed under the global context" in ln or "Axioms:" in ln for ln in non_empty_lines)
             else "missing_print_assumptions_output"
         )
         return {
             "ok": False,
             "closed": False,
+            "main_closed": False,
             "axioms_used": [],
+            "main_axioms_used": [],
+            "consistency_witness_axioms_used": [],
+            "consistency_witness_count": consistency_witness_count,
             "unexpected_axioms": [reason],
             "assumption_class": "invalid",
         }
 
-    # Anchor strictly to the final ``Axioms:`` block; reject any stray prefix or malformed lines.
-    last_header = axiom_headers[-1]
-    has_stray_output = last_header > 0
-    axioms: list[str] = []
-    for raw_line in non_empty_lines[last_header + 1 :]:
-        # Rocq Print Assumptions indents multi-line type continuations with leading whitespace.
-        if raw_line[0].isspace():
-            if not axioms:
-                has_stray_output = True
-            continue
-        line = raw_line.strip()
-        if ":" in line:
-            ax_name = line.split(":", 1)[0].strip()
-            if ax_name and not any(ch.isspace() for ch in ax_name):
-                axioms.append(ax_name)
-            else:
-                has_stray_output = True
-        else:
-            has_stray_output = True
+    if len(blocks) != expected_blocks:
+        all_axs = sorted({ax for _, axs in blocks for ax in axs})
+        main_allowed = ALLOWED_REALS_AXIOMS if allow_reals_axioms else frozenset()
+        reason = (
+            "stray_print_assumptions_output" if len(blocks) > expected_blocks else "missing_print_assumptions_output"
+        )
+        unexpected_mismatch = sorted({ax for ax in all_axs if ax not in main_allowed} | {reason})
+        return {
+            "ok": False,
+            "closed": False,
+            "main_closed": False,
+            "axioms_used": all_axs,
+            "main_axioms_used": sorted(set(blocks[0][1])) if blocks else [],
+            "consistency_witness_axioms_used": sorted({ax for _, axs in blocks[1:] for ax in axs}),
+            "consistency_witness_count": consistency_witness_count,
+            "unexpected_axioms": unexpected_mismatch,
+            "assumption_class": "unexpected_axioms" if all_axs else "invalid",
+        }
 
-    allowed = ALLOWED_REALS_AXIOMS if allow_reals_axioms else frozenset()
-    unexpected = sorted({ax for ax in axioms if ax not in allowed})
-    if has_stray_output:
-        unexpected = sorted({*unexpected, "stray_print_assumptions_output"})
-    elif not axioms:
-        unexpected = ["missing_print_assumptions_output"]
+    main_closed, main_axioms = blocks[0]
+    witness_blocks = blocks[1:]
+    main_allowed = ALLOWED_REALS_AXIOMS if allow_reals_axioms else frozenset()
+    witness_allowed = (
+        ALLOWED_CLASSICAL_CONSISTENCY_AXIOMS | ALLOWED_REALS_AXIOMS
+        if allow_reals_axioms
+        else ALLOWED_CLASSICAL_CONSISTENCY_AXIOMS
+    )
 
-    ok = len(unexpected) == 0 and len(axioms) > 0 and not has_stray_output
+    main_unexpected = {ax for ax in main_axioms if ax not in main_allowed}
+    witness_axioms: list[str] = []
+    witness_unexpected: set[str] = set()
+    witnesses_struct_ok = True
+    for w_closed, w_axs in witness_blocks:
+        witness_axioms.extend(w_axs)
+        if not w_closed and not w_axs:
+            witnesses_struct_ok = False
+        for ax in w_axs:
+            if ax not in witness_allowed:
+                witness_unexpected.add(ax)
+
+    all_axioms = sorted(set(main_axioms) | set(witness_axioms))
+    unexpected_set = main_unexpected | witness_unexpected
+    if has_stray:
+        unexpected_set.add("stray_print_assumptions_output")
+    if (not main_closed and not main_axioms) or not witnesses_struct_ok:
+        unexpected_set.add("missing_print_assumptions_output")
+
+    unexpected = sorted(unexpected_set)
+    main_ok = (main_closed and not main_axioms) or (not main_closed and len(main_axioms) > 0 and not main_unexpected)
+    ok = main_ok and witnesses_struct_ok and len(unexpected) == 0 and not has_stray
+
     if ok:
-        assumption_class = "stdlib_reals_only"
-    elif axioms:
+        if consistency_witness_count > 0:
+            assumption_class = "classical_consistency_witness"
+        elif main_closed:
+            assumption_class = "closed"
+        else:
+            assumption_class = "stdlib_reals_only"
+    elif all_axioms:
         assumption_class = "unexpected_axioms"
     else:
         assumption_class = "invalid"
 
     return {
         "ok": ok,
-        "closed": False,
-        "axioms_used": sorted(set(axioms)),
+        "closed": bool(ok and main_closed and consistency_witness_count == 0),
+        "main_closed": bool(main_ok and main_closed),
+        "axioms_used": all_axioms,
+        "main_axioms_used": sorted(set(main_axioms)),
+        "consistency_witness_axioms_used": sorted(set(witness_axioms)),
+        "consistency_witness_count": consistency_witness_count,
         "unexpected_axioms": unexpected,
         "assumption_class": assumption_class,
     }
@@ -4150,11 +6474,17 @@ def verify_external_rocq_proof(
         trans.theorem_name,
         trans.target_stmt,
         proof_body,
+        consistency_witness_block=trans.consistency_witness_block,
+        consistency_witness_lemmas=trans.consistency_witness_lemmas,
     )
     rocq_sha256 = hashlib.sha256(assembled_v.encode("utf-8")).hexdigest()
 
     # 5. Full assembled-source hygiene audit
-    source_violations = audit_rocq_source_hygiene(assembled_v, require_invariance=True)
+    source_violations = audit_rocq_source_hygiene(
+        assembled_v,
+        require_invariance=True,
+        allow_shift_scan_import=bool(trans.consistency_witness_lemmas),
+    )
     if source_violations:
         return ExternalRocqProofResult(
             ok=False,
@@ -4241,7 +6571,11 @@ def verify_external_rocq_proof(
             stage_failed="target_invariance" if is_invariance_fail else "coqc",
         )
 
-    assump = audit_rocq_assumptions(proc.stdout, allow_reals_axioms=trans.uses_reals_or_floats)
+    assump = audit_rocq_assumptions(
+        proc.stdout,
+        allow_reals_axioms=trans.uses_reals_or_floats,
+        consistency_witness_count=len(trans.consistency_witness_lemmas),
+    )
     ok = bool(assump["ok"])
     return ExternalRocqProofResult(
         ok=ok,

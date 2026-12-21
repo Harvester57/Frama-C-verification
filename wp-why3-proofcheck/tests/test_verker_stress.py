@@ -123,11 +123,34 @@ def test_verker_stress_report_schema_and_hygiene() -> None:
     assert summary["vcs_checked_total"] > 0
     assert summary["vcs_certified_total"] == summary["tier1_rocq_certified"] + summary["tier2_smt_certified"]
     assert summary["vcs_certified_total"] + summary["uncertified_vcs"] == summary["vcs_checked_total"]
+    assert (
+        summary["tier1_rocq_closed"]
+        + summary["tier1_rocq_stdlib_reals_only"]
+        + summary["tier1_rocq_classical_consistency_witness"]
+        == summary["tier1_rocq_certified"]
+    )
+    assert sum(summary["assumption_class_counts"].values()) == summary["tier1_rocq_certified"]
+    assert summary["user_recursive_defs_vcs"] == summary["tier1_rocq_classical_consistency_witness"]
+    assert summary["user_recursive_defs_attempted_vcs"] >= summary["user_recursive_defs_vcs"]
+    assert summary["consistency_witness_lemmas_total"] >= summary["tier1_rocq_classical_consistency_witness"]
+    assert summary["user_fixpoint_defs_vcs"] >= 0
+    assert summary["user_ground_table_defs_vcs"] >= 0
+    assert summary["trust_step_count"] == 0
     if "ethos_checked" in summary:
         assert summary["ethos_passed"] <= summary["ethos_checked"]
         assert summary["tier2_ethos_certified"] <= summary["tier2_smt_certified"]
         assert summary["ethos_passed"] + summary["tier2_ethos_incomplete"] <= summary["ethos_checked"]
     assert len(report["targets"]) == 35
+    for target in report["targets"]:
+        assert (
+            target["tier1_rocq_closed"]
+            + target["tier1_rocq_stdlib_reals_only"]
+            + target["tier1_rocq_classical_consistency_witness"]
+            == target["tier1_rocq_certified"]
+        )
+        assert sum(target["assumption_class_counts"].values()) == target["tier1_rocq_certified"]
+        assert target["user_recursive_defs_vcs"] == target["tier1_rocq_classical_consistency_witness"]
+        assert target["user_recursive_defs_attempted_vcs"] >= target["user_recursive_defs_vcs"]
 
     for p in (
         PKG_ROOT / "verker_stress" / "__init__.py",
