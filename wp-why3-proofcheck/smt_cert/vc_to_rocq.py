@@ -33,6 +33,7 @@ TIER1_STRATEGIES: tuple[str, ...] = (
 )
 
 EXTERNAL_ROCQ_MAX_BYTES: int = 131072
+EXTERNAL_ROCQ_MAX_NAME_LEN: int = 160
 
 ALLOWED_REALS_AXIOMS: frozenset[str] = frozenset(
     {
@@ -3724,25 +3725,34 @@ def export_rocq_skeleton(smt2_text: str, vc_name: str) -> RocqSkeletonResult:
 
 
 def _strip_rocq_comments_and_strings(text: str) -> str:
-    """Strip nested ``(* ... *)`` comments and blank double-quoted string interiors."""
+    """Strip nested ``(* ... *)`` comments (preserving separation) and blank string interiors.
+
+    Matches Rocq 9.2's lexer by tracking double-quoted strings (with ``""`` escapes) both
+    at top level and inside ``(* ... *)`` comments, and replaces each stripped top-level
+    comment with an ASCII space (preserving embedded newlines) so adjacent tokens separated
+    by a comment cannot glue together into a single identifier.
+    """
     out: list[str] = []
     depth = 0
     in_string = False
     i = 0
     n = len(text)
     while i < n:
-        if depth == 0 and in_string:
+        if in_string:
             if text[i] == '"':
                 if i + 1 < n and text[i + 1] == '"':
                     i += 2
                     continue
                 in_string = False
-                out.append('"')
+                if depth == 0:
+                    out.append('"')
             elif text[i] == "\n":
                 out.append("\n")
             i += 1
             continue
         if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+            if depth == 0:
+                out.append(" ")
             depth += 1
             i += 2
             continue
@@ -3750,12 +3760,14 @@ def _strip_rocq_comments_and_strings(text: str) -> str:
             depth -= 1
             i += 2
             continue
-        if depth == 0:
-            if text[i] == '"':
-                in_string = True
+        if text[i] == '"':
+            in_string = True
+            if depth == 0:
                 out.append('"')
-            else:
-                out.append(text[i])
+            i += 1
+            continue
+        if depth == 0:
+            out.append(text[i])
         elif text[i] == "\n":
             out.append("\n")
         i += 1
@@ -3818,6 +3830,9 @@ _EXTERNAL_FRAGMENT_FORBIDDEN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] =
     ("hint_or_ltac", re.compile(r"\b(?:Hint|Ltac2|Ltac)\b")),
     ("load_declare_instance_include", re.compile(r"\b(?:Load|Declare|Existing|Instance|Include)\b")),
     ("extraction_redirect_drop", re.compile(r"\b(?:Extraction|Redirect|Drop)\b")),
+    ("register_or_primitive", re.compile(r"\b(?:Register|Primitive)\b")),
+    ("admit_or_obligation", re.compile(r"\b(?:Admit|Obligation|Obligations)\b")),
+    ("bind_or_delimit_scope", re.compile(r"\b(?:Bind|Delimit)\b")),
     ("bypass_check", re.compile(r"\bbypass_check\b")),
     (
         "vernac_query_or_output",
@@ -3838,14 +3853,21 @@ _PROOF_BODY_BREAKOUT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 
 def _check_rocq_lexical_balance(text: str) -> list[str]:
-    """Verify nested ``(* ... *)`` comments and ``\"...\"`` strings are balanced."""
+    """Verify nested ``(* ... *)`` comments and ``\"...\"`` strings are balanced and safe.
+
+    Matches Rocq 9.2's lexer by tracking double-quoted strings (with ``""`` escapes)
+    inside ``(* ... *)`` comments as well, and rejects any double quote inside a comment
+    (``string_in_rocq_comment``) fail-closed so comment/string lexer differentials cannot
+    desynchronize static hygiene from ``coqc``.
+    """
     depth = 0
     in_string = False
     unmatched_close = False
+    string_in_comment = False
     i = 0
     n = len(text)
     while i < n:
-        if depth == 0 and in_string:
+        if in_string:
             if text[i] == '"':
                 if i + 1 < n and text[i + 1] == '"':
                     i += 2
@@ -3864,8 +3886,12 @@ def _check_rocq_lexical_balance(text: str) -> list[str]:
                 unmatched_close = True
             i += 2
             continue
-        if depth == 0 and text[i] == '"':
+        if text[i] == '"':
             in_string = True
+            if depth > 0:
+                string_in_comment = True
+            i += 1
+            continue
         i += 1
 
     issues: list[str] = []
@@ -3875,6 +3901,8 @@ def _check_rocq_lexical_balance(text: str) -> list[str]:
         issues.append("unclosed_rocq_string")
     if unmatched_close:
         issues.append("unmatched_comment_close")
+    if string_in_comment:
+        issues.append("string_in_rocq_comment")
     return issues
 
 
@@ -3928,19 +3956,13 @@ def audit_rocq_assumptions(
 ) -> dict[str, Any]:
     """Audit ``Print Assumptions`` output from ``coqc`` fail-closed.
 
-    Returns ``{"ok": bool, "closed": bool, "axioms_used": list[str], "unexpected_axioms": list[str]}``.
-    """
-    text = stdout_text.strip()
-    if "Closed under the global context" in text and "Axioms:" not in text:
-        return {
-            "ok": True,
-            "closed": True,
-            "axioms_used": [],
-            "unexpected_axioms": [],
-            "assumption_class": "closed",
-        }
+    Anchors parsing strictly to the expected ``Print Assumptions`` output block and
+    rejects stray leading, trailing, or malformed output lines.
 
-    if "Axioms:" not in text:
+    Returns ``{"ok": bool, "closed": bool, "axioms_used": list[str], "unexpected_axioms": list[str], "assumption_class": str}``.
+    """
+    non_empty_lines = [ln for ln in stdout_text.splitlines() if ln.strip()]
+    if not non_empty_lines:
         return {
             "ok": False,
             "closed": False,
@@ -3949,31 +3971,72 @@ def audit_rocq_assumptions(
             "assumption_class": "invalid",
         }
 
-    after = text.split("Axioms:", 1)[1]
+    axiom_headers = [idx for idx, ln in enumerate(non_empty_lines) if ln.rstrip() == "Axioms:"]
+
+    if not axiom_headers:
+        if len(non_empty_lines) == 1 and non_empty_lines[0].rstrip() == "Closed under the global context":
+            return {
+                "ok": True,
+                "closed": True,
+                "axioms_used": [],
+                "unexpected_axioms": [],
+                "assumption_class": "closed",
+            }
+        reason = (
+            "stray_print_assumptions_output"
+            if any("Closed under the global context" in ln for ln in non_empty_lines)
+            or any("Axioms:" in ln for ln in non_empty_lines)
+            else "missing_print_assumptions_output"
+        )
+        return {
+            "ok": False,
+            "closed": False,
+            "axioms_used": [],
+            "unexpected_axioms": [reason],
+            "assumption_class": "invalid",
+        }
+
+    # Anchor strictly to the final ``Axioms:`` block; reject any stray prefix or malformed lines.
+    last_header = axiom_headers[-1]
+    has_stray_output = last_header > 0
     axioms: list[str] = []
-    for raw_line in after.splitlines():
-        if not raw_line.strip():
-            continue
+    for raw_line in non_empty_lines[last_header + 1 :]:
         # Rocq Print Assumptions indents multi-line type continuations with leading whitespace.
         if raw_line[0].isspace():
+            if not axioms:
+                has_stray_output = True
             continue
         line = raw_line.strip()
         if ":" in line:
             ax_name = line.split(":", 1)[0].strip()
-            if ax_name:
+            if ax_name and not any(ch.isspace() for ch in ax_name):
                 axioms.append(ax_name)
-        elif not axioms:
-            axioms.append(line)
+            else:
+                has_stray_output = True
+        else:
+            has_stray_output = True
 
     allowed = ALLOWED_REALS_AXIOMS if allow_reals_axioms else frozenset()
-    unexpected = sorted(ax for ax in axioms if ax not in allowed)
-    ok = len(unexpected) == 0 and len(axioms) > 0
+    unexpected = sorted({ax for ax in axioms if ax not in allowed})
+    if has_stray_output:
+        unexpected = sorted({*unexpected, "stray_print_assumptions_output"})
+    elif not axioms:
+        unexpected = ["missing_print_assumptions_output"]
+
+    ok = len(unexpected) == 0 and len(axioms) > 0 and not has_stray_output
+    if ok:
+        assumption_class = "stdlib_reals_only"
+    elif axioms:
+        assumption_class = "unexpected_axioms"
+    else:
+        assumption_class = "invalid"
+
     return {
         "ok": ok,
         "closed": False,
         "axioms_used": sorted(set(axioms)),
         "unexpected_axioms": unexpected,
-        "assumption_class": "stdlib_reals_only" if ok else "unexpected_axioms",
+        "assumption_class": assumption_class,
     }
 
 
@@ -4000,6 +4063,28 @@ def verify_external_rocq_proof(
 
     def _elapsed_ms() -> float:
         return round((time.monotonic() - t0) * 1000.0, 3)
+
+    # 0. Enforce safe vc_name / theorem_name bounds fail-closed before translation or filesystem I/O
+    smt2_sha256 = hashlib.sha256(smt2_text.encode("utf-8")).hexdigest()
+    theorem_name = "vc_" + re.sub(r"[^A-Za-z0-9_]", "_", vc_name)
+    if (
+        not vc_name
+        or not vc_name.strip()
+        or len(vc_name) > EXTERNAL_ROCQ_MAX_NAME_LEN
+        or len(theorem_name) > EXTERNAL_ROCQ_MAX_NAME_LEN
+    ):
+        return ExternalRocqProofResult(
+            ok=False,
+            vc_name=vc_name,
+            theorem_name=theorem_name,
+            smt2_sha256=smt2_sha256,
+            elapsed_ms=_elapsed_ms(),
+            coqc_error=(
+                f"invalid vc_name/theorem_name length: vc_name={len(vc_name)}, "
+                f"theorem_name={len(theorem_name)} (max {EXTERNAL_ROCQ_MAX_NAME_LEN})"
+            ),
+            stage_failed="invalid_vc_name",
+        )
 
     # 1. Independently translate smt2_text
     trans = translate_smt2_vc_to_rocq(smt2_text, vc_name, strategy="default")

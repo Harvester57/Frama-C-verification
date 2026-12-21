@@ -46,6 +46,15 @@ _VC_GOAL_KIND_RE = re.compile(
     r"_(?:assert|ensures|requires|loop|assigns|call|stmt|disjoint|complete|terminates|decreases|check|lemma|typed)_.*$"
 )
 _TIE_MS: float = 10.0
+_MIN_PROMOTE_WALL_TIME_RATIO: float = 0.95
+_STRATEGY_SIMPLICITY_RANK: dict[str, int] = {
+    "rocq_lia": 0,
+    "rocq_cdiv_nia": 1,
+    "rocq_cbits": 2,
+    "rocq_mem": 3,
+    "rocq_flocq": 4,
+    "default": 5,
+}
 
 
 def _write_json_lf(path: Path, payload: Any) -> None:
@@ -186,12 +195,13 @@ def _derive_oracle_label(
         info = tier1_outcomes.get(strat)
         if info and info.get("ok"):
             elapsed = float(info.get("elapsed_ms", 0.0))
-            is_default = 1 if strat == "default" else 0
-            passing_t1.append((elapsed, is_default, strat))
+            simplicity_rank = _STRATEGY_SIMPLICITY_RANK.get(strat, len(_STRATEGY_SIMPLICITY_RANK))
+            passing_t1.append((elapsed, simplicity_rank, strat))
     if passing_t1:
         fastest_ms = min(x[0] for x in passing_t1)
         near_fastest = [x for x in passing_t1 if x[0] <= fastest_ms + _TIE_MS]
-        # Prefer specialized tactic over default when within tie tolerance
+        # Break ties deterministically by simplicity order
+        # (`rocq_lia` < `rocq_cdiv_nia` < `rocq_cbits` < `rocq_mem` < `rocq_flocq` < `default`)
         near_fastest.sort(key=lambda x: (x[1], x[0], x[2]))
         return near_fastest[0][2]
     cvc5 = tier2_outcomes.get("cvc5_cpc_ethos")
@@ -409,8 +419,11 @@ def _make_leaf(labels: list[str]) -> dict[str, Any]:
     if not labels:
         return {"type": "leaf", "label": "abstain", "confidence": 0.0, "samples": 0, "class_counts": {}}
     counts = Counter(labels)
-    # Deterministic tie-break: highest count, then label lexicographically
-    best_label, best_count = min(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    # Deterministic tie-break: highest count, then simplicity order, then label name
+    best_label, best_count = min(
+        counts.items(),
+        key=lambda kv: (-kv[1], _STRATEGY_SIMPLICITY_RANK.get(kv[0], len(_STRATEGY_SIMPLICITY_RANK)), kv[0]),
+    )
     return {
         "type": "leaf",
         "label": best_label,
@@ -497,6 +510,8 @@ def build_model_payload(
     training_groups: int,
     min_confidence: float = 0.55,
     min_skip_tier1_confidence: float = 0.98,
+    corpus_summary: dict[str, Any] | None = None,
+    held_out_ab_summary: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     return {
         "schema_version": "1.0.0",
@@ -507,6 +522,8 @@ def build_model_payload(
         "min_skip_tier1_confidence": min_skip_tier1_confidence,
         "training_samples": training_samples,
         "training_groups": training_groups,
+        "corpus_summary": dict(corpus_summary) if corpus_summary is not None else {},
+        "held_out_ab_summary": dict(held_out_ab_summary) if held_out_ab_summary is not None else {},
         "tree": tree,
     }
 
@@ -739,6 +756,36 @@ def evaluate_ab_policies(
     agg_rules = _aggregate_sim_results(rules_sims)
     agg_learned = _aggregate_sim_results(learned_sims)
 
+    promote_learned = (
+        len(unique_groups) >= 2
+        and agg_learned["total_certified"] >= max(agg_rules["total_certified"], agg_off["total_certified"])
+        and agg_learned["tier1_certified"] >= max(agg_rules["tier1_certified"], agg_off["tier1_certified"])
+        and agg_learned["false_positive_skips"] == 0
+        and (
+            agg_learned["tier1_certified"] > agg_rules["tier1_certified"]
+            or (
+                agg_rules["total_wall_ms"] > 0.0
+                and agg_learned["total_wall_ms"] <= _MIN_PROMOTE_WALL_TIME_RATIO * agg_rules["total_wall_ms"]
+            )
+        )
+    )
+
+    oracle_label_counts = dict(sorted(Counter(str(r.get("oracle_label", "")) for r in records).items()))
+    corpus_summary = {
+        "vcs_total": len(records),
+        "target_groups_total": len(unique_groups),
+        "target_groups": unique_groups,
+        "k_folds": len(splits),
+        "oracle_label_counts": oracle_label_counts,
+    }
+    held_out_ab_summary = {
+        "off": agg_off,
+        "rules": agg_rules,
+        "learned": agg_learned,
+        "promote_learned": promote_learned,
+        "wall_time_promotion_threshold": _MIN_PROMOTE_WALL_TIME_RATIO,
+    }
+
     # Fit final model on all records
     all_samples = [(r["feature_vector"], str(r["oracle_label"])) for r in records]
     final_tree = train_decision_tree(
@@ -752,17 +799,8 @@ def evaluate_ab_policies(
         min_samples_leaf=min_samples_leaf,
         training_samples=len(all_samples),
         training_groups=len(unique_groups),
-    )
-
-    promote_learned = (
-        len(unique_groups) >= 2
-        and agg_learned["total_certified"] >= max(agg_rules["total_certified"], agg_off["total_certified"])
-        and agg_learned["tier1_certified"] >= max(agg_rules["tier1_certified"], agg_off["tier1_certified"])
-        and agg_learned["false_positive_skips"] == 0
-        and (
-            agg_learned["tier1_certified"] > agg_rules["tier1_certified"]
-            or agg_learned["total_wall_ms"] < agg_rules["total_wall_ms"]
-        )
+        corpus_summary=corpus_summary,
+        held_out_ab_summary=held_out_ab_summary,
     )
 
     extraction_times = [float(r["features"]["extraction_ms"]) for r in records]

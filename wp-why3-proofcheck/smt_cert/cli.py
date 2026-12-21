@@ -16,6 +16,7 @@ from .vc_to_rocq import export_rocq_skeleton, translate_smt2_file_to_rocq, verif
 from .wp_certify import (
     CertificationConfig,
     _canonical_vc_name,
+    _expected_theorem_name,
     _resolve_wave1_rocq_libs,
     _write_json_lf,
     certify_wp_out_dir,
@@ -165,12 +166,25 @@ def _cmd_verify_rocq_proof(args: argparse.Namespace) -> int:
     if not isinstance(proof_body, str):
         return _fail_payload("invalid_proof_json", "Proof JSON missing required string field 'proof_body'")
 
-    vc_name_raw = proof_data.get("vc_name")
-    vc_name = (
-        vc_name_raw.strip() if isinstance(vc_name_raw, str) and vc_name_raw.strip() else _canonical_vc_name(smt2_path)
-    )
-    thm_raw = proof_data.get("theorem_name")
-    proof_thm = thm_raw.strip() if isinstance(thm_raw, str) and thm_raw.strip() else None
+    vc_name = _canonical_vc_name(smt2_path)
+    if "vc_name" in proof_data and proof_data["vc_name"] is not None:
+        vc_name_raw = proof_data["vc_name"]
+        if not isinstance(vc_name_raw, str) or vc_name_raw.strip() != vc_name:
+            return _fail_payload(
+                "vc_name_mismatch",
+                f"Proof JSON vc_name {vc_name_raw!r} does not match canonical vc_name {vc_name!r}",
+                vc_name=vc_name,
+            )
+
+    expected_thm = _expected_theorem_name(vc_name)
+    if "theorem_name" in proof_data and proof_data["theorem_name"] is not None:
+        thm_raw = proof_data["theorem_name"]
+        if not isinstance(thm_raw, str) or thm_raw.strip() != expected_thm:
+            return _fail_payload(
+                "theorem_name_mismatch",
+                f"Proof JSON theorem_name {thm_raw!r} does not match expected {expected_thm!r}",
+                vc_name=vc_name,
+            )
 
     smt2_text = smt2_path.read_text(encoding="utf-8")
 
@@ -198,7 +212,7 @@ def _cmd_verify_rocq_proof(args: argparse.Namespace) -> int:
             float_math_vo,
             timeout_sec=args.coqc_timeout,
             expected_smt2_sha256=proof_sha.strip(),
-            expected_theorem_name=proof_thm,
+            expected_theorem_name=expected_thm,
         )
     finally:
         tmp_ctx.cleanup()

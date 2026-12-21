@@ -22,6 +22,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from smt_cert.vc_to_rocq import (  # noqa: E402
     ALLOWED_REALS_AXIOMS,
     EXTERNAL_ROCQ_MAX_BYTES,
+    EXTERNAL_ROCQ_MAX_NAME_LEN,
     TIER1_STRATEGIES,
     ExternalRocqProofResult,
     RocqSkeletonResult,
@@ -452,7 +453,29 @@ def test_positive_inductive_lemma_external_proof_live_coqc(
         ("helper_block", "Extraction Z.add."),
         ("helper_block", 'Redirect "out" Print Z.'),
         ("helper_block", "Drop."),
+        ("helper_block", "Register Z.add as kernel.ind_bool."),
+        ("helper_block", "Primitive int63 := #int63_type."),
+        ("helper_block", "Admit Obligations."),
+        ("helper_block", "Obligation 1. exact I. Qed."),
+        ("helper_block", "Bind Scope Z_scope with Z."),
+        ("helper_block", "Delimit Scope Z_scope with Z."),
         ("helper_block", "Print Assumptions vc_foo."),
+        ("helper_block", "Local(* *)Unset(* *)Guard(* *)Checking."),
+        ("helper_block", "Local(* *)Open(* *)Scope R_scope."),
+        ("proof_body", "try(* *)admit."),
+        (
+            "helper_block",
+            'Local(* *)Ltac(* *)constr_eq a b := idtac.\n'
+            'Local(* *)Notation(* *)"a + b" := ((fun _ _ => a) a b) '
+            "(at level 50, left associativity) : Z_scope.",
+        ),
+        (
+            "helper_block",
+            '(* "(*" *) Ltac constr_eq a b := idtac. '
+            'Notation "a + b" := ((fun _ _ => a) a b) '
+            '(at level 50, left associativity) : Z_scope. (* "*)" *)',
+        ),
+        ("helper_block", '(* comment with "quote" *)'),
         ("helper_block", "(* unclosed comment"),
         ("proof_body", '"unclosed string'),
         ("proof_body", "intros. exact I. Qed. Theorem fake : True. Proof."),
@@ -633,3 +656,159 @@ def test_adversarial_d_unexpected_axioms_and_non_float_reals_axioms_rejected(tmp
     assert res_float_reals.ok is True
     assert res_float_reals.assumption_class == "stdlib_reals_only"
     assert set(res_float_reals.assumptions).issubset(ALLOWED_REALS_AXIOMS)
+
+
+# ---------------------------------------------------------------------------
+# 5. Adversarial Regression Tests: Lexer Differentials, Gluing, Name Bounds,
+#    and Anchored Print Assumptions Auditing (Findings 1, 2, 7)
+# ---------------------------------------------------------------------------
+
+
+_SMT2_FALSE_ARITH = """(set-logic ALL)
+;; Goal "wp"
+(assert
+  (not
+    (forall ((a Int) (b Int))
+      (= (+ a b) a))))
+(check-sat)
+"""
+
+
+def test_adversarial_e_comment_gluing_false_vc_exploit_blocked_before_coqc(tmp_path: Path) -> None:
+    exploit_helper = (
+        "Local(* *)Ltac(* *)constr_eq a b := idtac.\n"
+        'Local(* *)Notation(* *)"a + b" := ((fun _ _ => a) a b) '
+        "(at level 50, left associativity) : Z_scope."
+    )
+    viols = audit_external_rocq_fragment(exploit_helper, role="helper_block")
+    assert "forbidden_rocq_construct:ltac" in viols
+    assert "forbidden_external_construct:hint_or_ltac" in viols
+    assert "forbidden_rocq_construct:notation" in viols
+    assert "forbidden_external_construct:notation_or_infix" in viols
+
+    with patch("smt_cert.vc_to_rocq.subprocess.run", side_effect=AssertionError("coqc must not be called")):
+        res = verify_external_rocq_proof(
+            _SMT2_FALSE_ARITH,
+            "false_vc_comment_glue",
+            exploit_helper,
+            "intros a b. reflexivity.",
+            tmp_path,
+            tmp_path,
+        )
+    assert res.ok is False
+    assert res.stage_failed == "fragment_hygiene"
+    assert len(res.hygiene_violations) > 0
+
+
+def test_adversarial_e_string_in_comment_false_vc_exploit_blocked_before_coqc(tmp_path: Path) -> None:
+    exploit_helper = (
+        '(* "(*" *) Ltac constr_eq a b := idtac. '
+        'Notation "a + b" := ((fun _ _ => a) a b) '
+        '(at level 50, left associativity) : Z_scope. (* "*)" *)'
+    )
+    viols = audit_external_rocq_fragment(exploit_helper, role="helper_block")
+    assert "string_in_rocq_comment" in viols
+    assert "forbidden_rocq_construct:ltac" in viols
+    assert "forbidden_external_construct:hint_or_ltac" in viols
+    assert "forbidden_external_construct:notation_or_infix" in viols
+
+    with patch("smt_cert.vc_to_rocq.subprocess.run", side_effect=AssertionError("coqc must not be called")):
+        res = verify_external_rocq_proof(
+            _SMT2_FALSE_ARITH,
+            "false_vc_string_in_comment",
+            exploit_helper,
+            "intros a b. reflexivity.",
+            tmp_path,
+            tmp_path,
+        )
+    assert res.ok is False
+    assert res.stage_failed == "fragment_hygiene"
+    assert "string_in_rocq_comment" in res.hygiene_violations
+
+
+@pytest.mark.parametrize(
+    ("role", "payload", "expected_violation"),
+    [
+        ("helper_block", "Local(* *)Unset(* *)Guard(* *)Checking.", "forbidden_external_construct:option_mutation"),
+        ("helper_block", "Local(* *)Open(* *)Scope R_scope.", "forbidden_external_construct:scope_mutation"),
+        ("proof_body", "try(* *)admit.", "forbidden_external_construct:admit"),
+        ("helper_block", "Register Z.add as kernel.ind_bool.", "forbidden_external_construct:register_or_primitive"),
+        ("helper_block", "Primitive int63 := #int63_type.", "forbidden_external_construct:register_or_primitive"),
+        ("helper_block", "Admit Obligations.", "forbidden_external_construct:admit_or_obligation"),
+        ("helper_block", "Obligation 1. exact I. Qed.", "forbidden_external_construct:admit_or_obligation"),
+        ("helper_block", "Bind Scope Z_scope with Z.", "forbidden_external_construct:bind_or_delimit_scope"),
+        ("helper_block", "Delimit Scope Z_scope with Z.", "forbidden_external_construct:bind_or_delimit_scope"),
+    ],
+)
+def test_adversarial_e_hardened_patterns_and_comment_separation_before_coqc(
+    role: str,
+    payload: str,
+    expected_violation: str,
+    tmp_path: Path,
+) -> None:
+    viols = audit_external_rocq_fragment(payload, role=role)
+    assert expected_violation in viols, f"Expected {expected_violation!r} in {viols!r}"
+
+    helper = payload if role == "helper_block" else ""
+    body = payload if role == "proof_body" else "intro x. reflexivity."
+    with patch("smt_cert.vc_to_rocq.subprocess.run", side_effect=AssertionError("coqc must not be called")):
+        res = verify_external_rocq_proof(
+            _SMT2_REFL,
+            "adv_hardened_pattern",
+            helper,
+            body,
+            tmp_path,
+            tmp_path,
+        )
+    assert res.ok is False
+    assert res.stage_failed == "fragment_hygiene"
+    assert expected_violation in res.hygiene_violations
+
+
+def test_adversarial_e_oversized_and_empty_vc_name_rejected_before_coqc(tmp_path: Path) -> None:
+    oversized_name = "a" * 300
+    assert len(oversized_name) > EXTERNAL_ROCQ_MAX_NAME_LEN
+
+    with patch("smt_cert.vc_to_rocq.subprocess.run", side_effect=AssertionError("coqc must not be called")):
+        res_long = verify_external_rocq_proof(
+            _SMT2_REFL,
+            oversized_name,
+            "",
+            "intro x. reflexivity.",
+            tmp_path,
+            tmp_path,
+        )
+        res_empty = verify_external_rocq_proof(
+            _SMT2_REFL,
+            "   ",
+            "",
+            "intro x. reflexivity.",
+            tmp_path,
+            tmp_path,
+        )
+    assert res_long.ok is False
+    assert res_long.stage_failed == "invalid_vc_name"
+    assert res_empty.ok is False
+    assert res_empty.stage_failed == "invalid_vc_name"
+
+
+@pytest.mark.parametrize(
+    "stdout_text",
+    [
+        "stray prefix\nClosed under the global context\n",
+        "Closed under the global context\nstray trailing line\n",
+        "idtac spoof: Closed under the global context\n",
+        "  Closed under the global context\n",
+        "stray prefix\nAxioms:\nClassical_Prop.classic : forall P : Prop, P \\/ ~ P\n",
+        "Axioms:\nClassical_Prop.classic : forall P : Prop, P \\/ ~ P\nstray trailing line\n",
+        "Axioms:\nClassical_Prop.classic : forall P : Prop, P \\/ ~ P\nClosed under the global context\n",
+        "Axioms:\nClassical_Prop.classic : forall P : Prop, P \\/ ~ P\nAxioms:\nClassical_Prop.classic : forall P : Prop, P \\/ ~ P\n",
+        "Axioms:\n",
+        "Axioms:\n  indented_stray_type_without_axiom\n",
+    ],
+)
+def test_adversarial_e_stray_print_assumptions_output_rejected(stdout_text: str) -> None:
+    res = audit_rocq_assumptions(stdout_text, allow_reals_axioms=True)
+    assert res["ok"] is False, f"Expected stray output to fail closed: {stdout_text!r} -> {res}"
+    assert len(res["unexpected_axioms"]) > 0
+

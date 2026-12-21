@@ -14,6 +14,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from smt_cert.strategy_selector import (  # noqa: E402
+    DEFAULT_MODEL_PATH,
     TIER1_STRATEGIES,
     TIER2_STRATEGIES,
     VALID_POLICIES,
@@ -29,6 +30,7 @@ from smt_cert.vc_features import (  # noqa: E402
 )
 from smt_cert.vc_to_rocq import translate_smt2_vc_to_rocq  # noqa: E402
 from tools.train_strategy_selector import (  # noqa: E402
+    _derive_oracle_label,
     build_model_payload,
     evaluate_ab_policies,
     group_kfold_splits,
@@ -153,6 +155,72 @@ VC_MEMORY_LARGE = (
     "          (= (select (store m (shift a i) 7) (shift b i)) (select m (shift b i)))))))\n"
     "(check-sat)\n"
 )
+
+VC_MEMORY_CDIV = """\
+(set-logic ALL)
+;; Goal "wp"
+(assert
+  (not
+    (forall ((m (Array addr Int)) (a addr) (x Int) (y Int))
+      (=> (and (<= 0 x) (< 0 y))
+          (= (select (store m a (div1 x y)) a) (div1 x y))))))
+(check-sat)
+"""
+
+VC_MEMORY_NONLINEAR_MUL = """\
+(set-logic ALL)
+;; Goal "wp"
+(assert
+  (not
+    (forall ((m (Array addr Int)) (a addr) (x Int) (y Int))
+      (=> (and (<= 0 x) (<= 0 y))
+          (<= 0 (select (store m a (* x y)) a))))))
+(check-sat)
+"""
+
+VC_MEMORY_CBITS = """\
+(set-logic ALL)
+;; Goal "wp"
+(assert
+  (not
+    (forall ((m (Array addr Int)) (a addr) (x Int))
+      (=> (is_uint32 x)
+          (<= 0 (select (store m a (land 255 x)) a))))))
+(check-sat)
+"""
+
+VC_MEMORY_CFLOAT = """\
+(set-logic ALL)
+;; Goal "wp"
+(assert
+  (not
+    (forall ((m (Array addr Float32)) (a addr) (f Float32))
+      (=> (fp.isFinite32 f)
+          (fp.isFinite32 (select (store m a f) a))))))
+(check-sat)
+"""
+
+VC_MEMORY_CMATH = """\
+(set-logic ALL)
+;; Goal "wp"
+(assert
+  (not
+    (forall ((m (Array addr Real)) (a addr) (r Real))
+      (=> (<= 0.0 r)
+          (<= 0.0 (select (store m a (/ r 2.0)) a))))))
+(check-sat)
+"""
+
+VC_CBITS_CDIV = """\
+(set-logic ALL)
+;; Goal "wp"
+(assert
+  (not
+    (forall ((x Int) (y Int))
+      (=> (and (<= 0 x) (< 0 y))
+          (<= 0 (land 255 (div1 x y)))))))
+(check-sat)
+"""
 
 VC_NESTED_FORALL = """\
 (set-logic ALL)
@@ -474,9 +542,9 @@ def test_select_strategy_rules_routes_all_domains(smt2: str, expected_primary: s
     assert d.tier1_skipped_reason == ""
     assert d.model_used is False
     assert d.features is not None
-    assert d.steps[0] == StrategyStep(expected_primary, 1, 3)
-    assert d.steps[1] == StrategyStep("default", 1, 7)
-    assert d.steps[0].timeout_sec + d.steps[1].timeout_sec == 10
+    assert d.steps[0] == StrategyStep(expected_primary, 1, 5)
+    # Fallback default must never be starved below full coqc_timeout_sec
+    assert d.steps[1] == StrategyStep("default", 1, 10)
     assert d.steps[2] == StrategyStep("cvc5_cpc_ethos", 2, 9)
 
 
@@ -486,9 +554,15 @@ def test_select_strategy_rules_routes_all_domains(smt2: str, expected_primary: s
         VC_MEMORY_LARGE,
         VC_NESTED_FORALL,
         VC_EXISTS,
+        VC_MEMORY_CDIV,
+        VC_MEMORY_NONLINEAR_MUL,
+        VC_MEMORY_CBITS,
+        VC_MEMORY_CFLOAT,
+        VC_MEMORY_CMATH,
+        VC_CBITS_CDIV,
     ],
 )
-def test_select_strategy_rules_routes_complex_or_quantified_directly_to_default(smt2: str) -> None:
+def test_select_strategy_rules_routes_complex_mixed_or_quantified_directly_to_default(smt2: str) -> None:
     d = select_strategy(smt2, policy="rules", coqc_timeout_sec=10, smt_timeout_sec=9)
     assert d.policy == "rules"
     assert d.tier1_skipped_reason == ""
@@ -498,6 +572,50 @@ def test_select_strategy_rules_routes_complex_or_quantified_directly_to_default(
         StrategyStep("default", 1, 10),
         StrategyStep("cvc5_cpc_ethos", 2, 9),
     )
+
+
+def test_select_strategy_budget_non_starving_and_tight_cutoff() -> None:
+    # At coqc_timeout_sec=8: rocq_flocq gets min 5s, others get min 4s, fallback default always gets full 8s
+    d_flocq_8 = select_strategy(VC_CFLOAT, policy="rules", coqc_timeout_sec=8, smt_timeout_sec=9)
+    assert d_flocq_8.steps == (
+        StrategyStep("rocq_flocq", 1, 5),
+        StrategyStep("default", 1, 8),
+        StrategyStep("cvc5_cpc_ethos", 2, 9),
+    )
+
+    d_lia_8 = select_strategy(VC_LIA, policy="rules", coqc_timeout_sec=8, smt_timeout_sec=9)
+    assert d_lia_8.steps == (
+        StrategyStep("rocq_lia", 1, 4),
+        StrategyStep("default", 1, 8),
+        StrategyStep("cvc5_cpc_ethos", 2, 9),
+    )
+
+    # At larger budgets, primary scales with coqc_budget // 2 and fallback keeps full coqc_budget
+    d_flocq_20 = select_strategy(VC_CFLOAT, policy="rules", coqc_timeout_sec=20, smt_timeout_sec=9)
+    assert d_flocq_20.steps == (
+        StrategyStep("rocq_flocq", 1, 10),
+        StrategyStep("default", 1, 20),
+        StrategyStep("cvc5_cpc_ethos", 2, 9),
+    )
+
+    # Below 8s, route directly to `default` with full budget to avoid timeout fragmentation
+    for tight_budget in (1, 3, 5, 7):
+        d_tight = select_strategy(VC_CFLOAT, policy="rules", coqc_timeout_sec=tight_budget, smt_timeout_sec=9)
+        assert d_tight.steps == (
+            StrategyStep("default", 1, tight_budget),
+            StrategyStep("cvc5_cpc_ethos", 2, 9),
+        )
+
+
+def test_default_selector_model_absent_and_learned_falls_back_to_rules() -> None:
+    # Decision 4A: no unvalidated default selector_model.json shipped in repo
+    assert not DEFAULT_MODEL_PATH.exists(), f"Unexpected default selector model present at {DEFAULT_MODEL_PATH}"
+    for vc in (VC_LIA, VC_CDIV, VC_CBITS, VC_CFLOAT, VC_MEMORY, VC_MEMORY_CDIV):
+        d_learned = select_strategy(vc, policy="learned", coqc_timeout_sec=10, smt_timeout_sec=9)
+        d_rules = select_strategy(vc, policy="rules", coqc_timeout_sec=10, smt_timeout_sec=9)
+        assert d_learned.policy == "learned"
+        assert d_learned.model_used is False
+        assert d_learned.steps == d_rules.steps
 
 
 def test_select_strategy_rules_skips_tier1_on_static_blocker() -> None:
@@ -671,10 +789,15 @@ def test_ab_evaluation_and_cli_dry_run_smoke(tmp_path: Path) -> None:
                 }
             )
 
-    report, _ = evaluate_ab_policies(records, k_folds=3, max_depth=3, min_samples_leaf=4)
+    report, final_model = evaluate_ab_policies(records, k_folds=3, max_depth=3, min_samples_leaf=4)
     assert report["promote_learned"] is True
     assert report["held_out_ab"]["learned"]["false_positive_skips"] == 0
-    assert report["held_out_ab"]["learned"]["total_wall_ms"] < report["held_out_ab"]["rules"]["total_wall_ms"]
+    assert report["held_out_ab"]["learned"]["total_wall_ms"] <= 0.95 * report["held_out_ab"]["rules"]["total_wall_ms"]
+    assert final_model["corpus_summary"]["vcs_total"] == len(records)
+    assert final_model["corpus_summary"]["target_groups_total"] == 6
+    assert final_model["held_out_ab_summary"]["promote_learned"] is True
+    assert final_model["held_out_ab_summary"]["rules"] == report["held_out_ab"]["rules"]
+    assert final_model["held_out_ab_summary"]["learned"] == report["held_out_ab"]["learned"]
 
     # Smoke test CLI --dry-run-translate-only + --only-promote-if-better
     vcs_dir = tmp_path / "vcs"
@@ -702,3 +825,124 @@ def test_ab_evaluation_and_cli_dry_run_smoke(tmp_path: Path) -> None:
     assert rep_data["vcs_total"] == 4
     assert rep_data["held_out_ab"]["rules"]["tier1_skipped_unsupported"] == 1
     assert rep_data["held_out_ab"]["rules"]["false_positive_skips"] == 0
+
+
+def test_derive_oracle_label_simplicity_tie_breaking() -> None:
+    t2 = {"cvc5_cpc_ethos": {"ok": True, "elapsed_ms": 500.0}}
+
+    # Exact tie across all Tier-1 strategies must pick simplest (`rocq_lia`), NOT alphabetical (`rocq_cbits`)
+    all_tied = {s: {"ok": True, "elapsed_ms": 100.0} for s in TIER1_STRATEGIES}
+    assert _derive_oracle_label(all_tied, t2) == "rocq_lia"
+
+    # Simplicity chain within 10ms tolerance:
+    # rocq_lia < rocq_cdiv_nia < rocq_cbits < rocq_mem < rocq_flocq < default
+    chain = ("rocq_lia", "rocq_cdiv_nia", "rocq_cbits", "rocq_mem", "rocq_flocq", "default")
+    for idx, expected in enumerate(chain):
+        subset = {
+            strat: {"ok": True, "elapsed_ms": 100.0 + (0.0 if strat != expected else 5.0)}
+            for strat in chain[idx:]
+        }
+        assert _derive_oracle_label(subset, t2) == expected
+
+    # Specifically verify rocq_mem beats rocq_flocq within tie tolerance (even though 'f' < 'm')
+    mem_vs_flocq = {
+        "rocq_flocq": {"ok": True, "elapsed_ms": 100.0},
+        "rocq_mem": {"ok": True, "elapsed_ms": 108.0},
+        "default": {"ok": True, "elapsed_ms": 100.0},
+    }
+    assert _derive_oracle_label(mem_vs_flocq, t2) == "rocq_mem"
+
+    # Genuinely faster strategy beyond 10ms tie tolerance still wins
+    flocq_faster = {
+        "rocq_flocq": {"ok": True, "elapsed_ms": 100.0},
+        "rocq_lia": {"ok": True, "elapsed_ms": 125.0},
+    }
+    assert _derive_oracle_label(flocq_faster, t2) == "rocq_flocq"
+
+
+def test_build_model_payload_includes_provenance_metadata() -> None:
+    tree = {"type": "leaf", "label": "rocq_lia", "confidence": 1.0, "samples": 10}
+    corpus_meta = {"vcs_total": 10, "target_groups_total": 2, "oracle_label_counts": {"rocq_lia": 10}}
+    ab_meta = {"promote_learned": False, "wall_time_promotion_threshold": 0.95}
+    payload = build_model_payload(
+        tree,
+        max_depth=4,
+        min_samples_leaf=5,
+        training_samples=10,
+        training_groups=2,
+        corpus_summary=corpus_meta,
+        held_out_ab_summary=ab_meta,
+    )
+    assert payload["corpus_summary"] == corpus_meta
+    assert payload["held_out_ab_summary"] == ab_meta
+
+    # Default empty dicts when omitted so schema always includes provenance keys
+    bare_payload = build_model_payload(
+        tree,
+        max_depth=4,
+        min_samples_leaf=5,
+        training_samples=10,
+        training_groups=2,
+    )
+    assert bare_payload["corpus_summary"] == {}
+    assert bare_payload["held_out_ab_summary"] == {}
+
+
+def test_evaluate_ab_policies_promotion_requires_5pct_margin_or_strict_tier1_gain() -> None:
+    def _make_corpus(*, lia_large_ms: float, mem_large_ms: float, lia_large_ok: bool = True) -> list[dict]:
+        recs = []
+        for g in range(6):
+            for j in range(6):
+                is_large = j >= 3
+                f = extract_vc_features(VC_LIA)
+                fdict = f.to_dict()
+                fdict["sexpr_node_count"] = 500 if is_large else 20
+                fdict["extraction_ms"] = 0.0
+                fvec = dict(f.to_numeric_vector())
+                fvec["sexpr_node_count"] = 500.0 if is_large else 20.0
+                t1_outcomes = {
+                    s: {"ok": True, "translated": True, "elapsed_ms": 1000.0} for s in TIER1_STRATEGIES
+                }
+                if is_large:
+                    t1_outcomes["rocq_lia"] = {"ok": lia_large_ok, "translated": True, "elapsed_ms": lia_large_ms}
+                    t1_outcomes["default"] = {"ok": lia_large_ok, "translated": True, "elapsed_ms": lia_large_ms}
+                    t1_outcomes["rocq_mem"] = {"ok": True, "translated": True, "elapsed_ms": mem_large_ms}
+                    oracle = "rocq_mem"
+                else:
+                    t1_outcomes["rocq_lia"] = {"ok": True, "translated": True, "elapsed_ms": 100.0}
+                    oracle = "rocq_lia"
+                recs.append(
+                    {
+                        "vc_name": f"g{g}_vc{j}",
+                        "smt2_path": f"/virtual/g{g}/vc{j}.smt2",
+                        "target_group": f"target_{g}.c",
+                        "features": fdict,
+                        "feature_vector": fvec,
+                        "any_tier1_translated": True,
+                        "tier1_outcomes": t1_outcomes,
+                        "tier2_outcomes": {"cvc5_cpc_ethos": {"ok": True, "elapsed_ms": 300.0}},
+                        "oracle_label": oracle,
+                    }
+                )
+        return recs
+
+    # 1. Tiny wall-time speedup (~2% faster, same Tier-1 count) -> MUST NOT promote
+    # rules wall: 18*100 + 18*200 = 5400ms; learned wall: 18*100 + 18*194 = 5292ms (~0.98 * rules)
+    small_gain_recs = _make_corpus(lia_large_ms=200.0, mem_large_ms=194.0, lia_large_ok=True)
+    rep_small, _ = evaluate_ab_policies(small_gain_recs, k_folds=3, max_depth=3, min_samples_leaf=4)
+    assert rep_small["held_out_ab"]["learned"]["total_wall_ms"] < rep_small["held_out_ab"]["rules"]["total_wall_ms"]
+    assert rep_small["held_out_ab"]["learned"]["tier1_certified"] == rep_small["held_out_ab"]["rules"]["tier1_certified"]
+    assert rep_small["promote_learned"] is False
+
+    # 2. >=5% wall-time speedup (exact 5% or better, zero regressions) -> MUST promote
+    # rules wall: 18*100 + 18*200 = 5400ms; learned wall: 18*100 + 18*180 = 5040ms (~0.933 * rules)
+    real_gain_recs = _make_corpus(lia_large_ms=200.0, mem_large_ms=180.0, lia_large_ok=True)
+    rep_real, _ = evaluate_ab_policies(real_gain_recs, k_folds=3, max_depth=3, min_samples_leaf=4)
+    assert rep_real["held_out_ab"]["learned"]["total_wall_ms"] <= 0.95 * rep_real["held_out_ab"]["rules"]["total_wall_ms"]
+    assert rep_real["promote_learned"] is True
+
+    # 3. Strict Tier-1 certification increase (even with slower wall time than Tier-2 fallback) -> MUST promote
+    tier1_gain_recs = _make_corpus(lia_large_ms=100.0, mem_large_ms=900.0, lia_large_ok=False)
+    rep_t1, _ = evaluate_ab_policies(tier1_gain_recs, k_folds=3, max_depth=3, min_samples_leaf=4)
+    assert rep_t1["held_out_ab"]["learned"]["tier1_certified"] > rep_t1["held_out_ab"]["rules"]["tier1_certified"]
+    assert rep_t1["promote_learned"] is True

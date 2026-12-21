@@ -378,6 +378,11 @@ def _parse_wp_summary(wp_output: str) -> dict[str, int]:
     return summary
 
 
+def _expected_theorem_name(vc_name: str) -> str:
+    """Compute the canonical Rocq theorem identifier for a canonical ``vc_name``."""
+    return "vc_" + re.sub(r"[^A-Za-z0-9_]", "_", vc_name)
+
+
 def load_external_rocq_proof_index(rocq_proofs_dir: Path | None) -> dict[str, list[dict[str, Any]]]:
     """Scan ``rocq_proofs_dir`` for external Rocq proof JSON files indexed by ``smt2_sha256``.
 
@@ -417,12 +422,14 @@ def load_external_rocq_proof_index(rocq_proofs_dir: Path | None) -> dict[str, li
         vc_name_raw = raw.get("vc_name")
         thm_raw = raw.get("theorem_name")
         rel_raw = raw.get("vc_relpath")
+        vc_name_val = vc_name_raw.strip() if isinstance(vc_name_raw, str) else vc_name_raw
+        thm_val = thm_raw.strip() if isinstance(thm_raw, str) else thm_raw
         entry: dict[str, Any] = {
             "smt2_sha256": sha_key,
             "helper_block": helper_block,
             "proof_body": proof_body,
-            "vc_name": vc_name_raw.strip() if isinstance(vc_name_raw, str) and vc_name_raw.strip() else None,
-            "theorem_name": thm_raw.strip() if isinstance(thm_raw, str) and thm_raw.strip() else None,
+            "vc_name": vc_name_val if "vc_name" in raw and raw["vc_name"] is not None else None,
+            "theorem_name": thm_val if "theorem_name" in raw and raw["theorem_name"] is not None else None,
             "vc_relpath": rel_raw.strip() if isinstance(rel_raw, str) and rel_raw.strip() else None,
             "proof_file": str(p),
         }
@@ -449,14 +456,27 @@ def _try_external_rocq_proofs(
     verifier = verify_fn if verify_fn is not None else verify_external_rocq_proof
     warnings: list[str] = []
     timeout_budget = max(int(coqc_timeout_sec), 30)
+    expected_thm = _expected_theorem_name(vc_name)
 
     for cand in candidates:
-        eff_vc_name = cand.get("vc_name") or vc_name
-        expected_thm = cand.get("theorem_name")
+        cand_vc_name = cand.get("vc_name")
+        if cand_vc_name is not None and (not isinstance(cand_vc_name, str) or cand_vc_name.strip() != vc_name):
+            warnings.append(
+                f"external_rocq_proof_rejected:{vc_name}:{cand['proof_file']}:"
+                f"stage=vc_name_mismatch:candidate vc_name {cand_vc_name!r} != {vc_name!r}"
+            )
+            continue
+        cand_thm = cand.get("theorem_name")
+        if cand_thm is not None and (not isinstance(cand_thm, str) or cand_thm.strip() != expected_thm):
+            warnings.append(
+                f"external_rocq_proof_rejected:{vc_name}:{cand['proof_file']}:"
+                f"stage=theorem_name_mismatch:candidate theorem_name {cand_thm!r} != {expected_thm!r}"
+            )
+            continue
         try:
             res: ExternalRocqProofResult = verifier(
                 smt2_text,
-                eff_vc_name,
+                vc_name,
                 cand["helper_block"],
                 cand["proof_body"],
                 int_mem_vo,
@@ -1184,6 +1204,32 @@ def _run_negative_cases(
     return neg_results
 
 
+def _is_benchmark_certified(
+    *,
+    wp_rc: int,
+    wp_sum: dict[str, int],
+    wp_all_proved: bool,
+    rocq_proofs_dir: Path | None,
+    b_rocq: int,
+    b_rocq_manual: int,
+    b_smt: int,
+    b_uncert: int,
+    emitted_smt_count: int,
+) -> bool:
+    """Fail-closed benchmark certification predicate for ``run_full_certification``."""
+    wp_trivial = wp_sum["qed"] + wp_sum["terminating"] + wp_sum["unreachable"]
+    non_trivial_expected = max(0, wp_sum["total"] - wp_trivial)
+    manual_covered = (
+        rocq_proofs_dir is not None
+        and b_rocq_manual > 0
+        and wp_rc == 0
+        and wp_sum["total"] > 0
+        and (wp_trivial + b_rocq + b_smt >= wp_sum["total"])
+        and (emitted_smt_count >= non_trivial_expected)
+    )
+    return (wp_all_proved or manual_covered) and b_uncert == 0 and emitted_smt_count > 0
+
+
 def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
     """Execute the complete offline proof-checked WP VC certification pipeline."""
     if config.strategy_policy not in VALID_POLICIES:
@@ -1329,9 +1375,7 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
             b_uncert = 0
 
             for smt_path in smt_files:
-                vc_name = re.sub(r"_Why3_CVC5[^.]*\.smt2$", "", smt_path.name)
-                if vc_name == smt_path.name:
-                    vc_name = smt_path.stem
+                vc_name = _canonical_vc_name(smt_path)
                 smt_text = smt_path.read_text(encoding="utf-8")
                 smt_sha = sha256_bytes(smt_text.encode("utf-8"))
 
@@ -1471,10 +1515,16 @@ def run_full_certification(config: CertificationConfig) -> dict[str, Any]:
 
             total_wp_goals += wp_sum["total"]
             total_wp_qed_trivial += wp_sum["qed"] + wp_sum["terminating"] + wp_sum["unreachable"]
-            b_certified = (
-                (wp_all_proved or (config.rocq_proofs_dir is not None and b_rocq_manual > 0))
-                and b_uncert == 0
-                and len(smt_files) > 0
+            b_certified = _is_benchmark_certified(
+                wp_rc=wp_rc,
+                wp_sum=wp_sum,
+                wp_all_proved=wp_all_proved,
+                rocq_proofs_dir=config.rocq_proofs_dir,
+                b_rocq=b_rocq,
+                b_rocq_manual=b_rocq_manual,
+                b_smt=b_smt,
+                b_uncert=b_uncert,
+                emitted_smt_count=len(smt_files),
             )
             print(
                 f"  [bench] {bname:28s} vcs={len(smt_files):2d} rocq={b_rocq:2d} smt={b_smt:2d} uncert={b_uncert:2d}",

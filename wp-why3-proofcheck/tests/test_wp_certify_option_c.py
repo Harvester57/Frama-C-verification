@@ -316,6 +316,88 @@ def test_cli_verify_rocq_proof_rejects_malformed_and_mismatched_offline(tmp_path
     assert v_tamp["ok"] is False
     assert v_tamp["stage_failed"] == "fragment_hygiene"
 
+    # 4. Forged vc_name (even with matching forged theorem_name) -> rc=1, stage_failed=vc_name_mismatch
+    for forged_vc, forged_thm in (
+        ("forged_vc", "vc_forged_vc"),
+        ("", "vc_tri_even"),
+        (123, "vc_tri_even"),
+    ):
+        forged_vc_file = tmp_path / f"forged_vc_{type(forged_vc).__name__}_{forged_vc}.json"
+        forged_vc_file.write_text(
+            json.dumps(
+                {
+                    "vc_name": forged_vc,
+                    "smt2_sha256": sha,
+                    "theorem_name": forged_thm,
+                    "helper_block": _INDUCTIVE_HELPER_BLOCK,
+                    "proof_body": _INDUCTIVE_PROOF_BODY,
+                }
+            ),
+            encoding="utf-8",
+        )
+        verdict_fvc = tmp_path / f"verdict_fvc_{type(forged_vc).__name__}_{forged_vc}.json"
+        proc_fvc = _run_smt_cert(
+            "verify-rocq-proof",
+            "--smt2",
+            str(smt_path),
+            "--proof-json",
+            str(forged_vc_file),
+            "--rocq-root",
+            str(fake_rocq),
+            "--int-mem-vo",
+            str(int_vo),
+            "--float-math-vo",
+            str(flt_vo),
+            "--out-json",
+            str(verdict_fvc),
+        )
+        assert proc_fvc.returncode == 1
+        v_fvc = json.loads(verdict_fvc.read_text(encoding="utf-8"))
+        assert v_fvc["ok"] is False
+        assert v_fvc["vc_name"] == "tri_even"
+        assert v_fvc["stage_failed"] == "vc_name_mismatch"
+
+    # 5. Forged theorem_name (with matching or omitted vc_name) -> rc=1, stage_failed=theorem_name_mismatch
+    for idx_t, (vc_field, forged_thm) in enumerate(
+        (
+            ("tri_even", "vc_forged_thm"),
+            (None, "vc_forged_thm"),
+            ("tri_even", ""),
+            ("tri_even", 99),
+        )
+    ):
+        payload_thm: dict[str, Any] = {
+            "smt2_sha256": sha,
+            "theorem_name": forged_thm,
+            "helper_block": _INDUCTIVE_HELPER_BLOCK,
+            "proof_body": _INDUCTIVE_PROOF_BODY,
+        }
+        if vc_field is not None:
+            payload_thm["vc_name"] = vc_field
+        forged_thm_file = tmp_path / f"forged_thm_{idx_t}.json"
+        forged_thm_file.write_text(json.dumps(payload_thm), encoding="utf-8")
+        verdict_fthm = tmp_path / f"verdict_fthm_{idx_t}.json"
+        proc_fthm = _run_smt_cert(
+            "verify-rocq-proof",
+            "--smt2",
+            str(smt_path),
+            "--proof-json",
+            str(forged_thm_file),
+            "--rocq-root",
+            str(fake_rocq),
+            "--int-mem-vo",
+            str(int_vo),
+            "--float-math-vo",
+            str(flt_vo),
+            "--out-json",
+            str(verdict_fthm),
+        )
+        assert proc_fthm.returncode == 1
+        v_fthm = json.loads(verdict_fthm.read_text(encoding="utf-8"))
+        assert v_fthm["ok"] is False
+        assert v_fthm["vc_name"] == "tri_even"
+        assert v_fthm["stage_failed"] == "theorem_name_mismatch"
+
 
 # ---------------------------------------------------------------------------
 # 2. Manual Rocq Proof Index, Zero-Trust Replay, & Fallback
@@ -562,6 +644,195 @@ def test_selector_stops_immediately_on_translation_failure(
     assert report["vcs_tier2_smt"] == 1
     # Must NOT retry `default` after `rocq_lia` fails at translation stage
     assert attempts == ["rocq_lia"]
+
+
+def test_try_external_rocq_proofs_rejects_forged_vc_name_and_theorem_name(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_rocq = _make_fake_precompiled_rocq_root(tmp_path)
+    wp_out = tmp_path / "wp_out"
+    (wp_out / "typed").mkdir(parents=True)
+    smt_ind = wp_out / "typed" / "tri_even_Why3_CVC5.smt2"
+    smt_ind.write_text(_SMT2_INDUCTIVE, encoding="utf-8", newline="\n")
+    sha_ind = hashlib.sha256(_SMT2_INDUCTIVE.encode("utf-8")).hexdigest()
+
+    proofs_dir = tmp_path / "proofs"
+    proofs_dir.mkdir()
+    # Candidate 1: forged vc_name with self-consistent forged theorem_name -> MUST reject before verifier!
+    (proofs_dir / "01_forged_vc.json").write_text(
+        json.dumps(
+            {
+                "vc_name": "forged_vc",
+                "smt2_sha256": sha_ind,
+                "theorem_name": "vc_forged_vc",
+                "helper_block": _INDUCTIVE_HELPER_BLOCK,
+                "proof_body": _INDUCTIVE_PROOF_BODY,
+            }
+        ),
+        encoding="utf-8",
+    )
+    # Candidate 2: matching vc_name but forged theorem_name -> MUST reject before verifier!
+    (proofs_dir / "02_forged_thm.json").write_text(
+        json.dumps(
+            {
+                "vc_name": "tri_even",
+                "smt2_sha256": sha_ind,
+                "theorem_name": "vc_evil_thm",
+                "helper_block": _INDUCTIVE_HELPER_BLOCK,
+                "proof_body": _INDUCTIVE_PROOF_BODY,
+            }
+        ),
+        encoding="utf-8",
+    )
+    # Candidate 3: empty string vc_name -> MUST reject before verifier!
+    (proofs_dir / "03_empty_vc.json").write_text(
+        json.dumps(
+            {
+                "vc_name": "",
+                "smt2_sha256": sha_ind,
+                "theorem_name": "vc_tri_even",
+                "helper_block": _INDUCTIVE_HELPER_BLOCK,
+                "proof_body": _INDUCTIVE_PROOF_BODY,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    seen_calls: list[tuple[str, str | None]] = []
+
+    def _mock_verify(
+        smt2_text: str,
+        vc_name: str,
+        helper_block: str,
+        proof_body: str,
+        int_mem_vo: Path,
+        float_math_vo: Path,
+        *,
+        timeout_sec: int = 30,
+        expected_smt2_sha256: str | None = None,
+        expected_theorem_name: str | None = None,
+    ) -> ExternalRocqProofResult:
+        seen_calls.append((vc_name, expected_theorem_name))
+        return ExternalRocqProofResult(
+            ok=True,
+            vc_name=vc_name,
+            theorem_name=expected_theorem_name or f"vc_{vc_name}",
+            smt2_sha256=expected_smt2_sha256 or "",
+            rocq_sha256="d" * 64,
+            assumption_class="closed",
+        )
+
+    monkeypatch.setattr(wp_certify, "verify_external_rocq_proof", _mock_verify)
+    monkeypatch.setattr(wp_certify, "_certify_single_vc_tier1_rocq", lambda *a, **kw: {"ok": False, "stage": "coqc"})
+    monkeypatch.setattr(wp_certify, "_certify_single_vc_tier2_smt", lambda *a, **kw: {"ok": False})
+
+    report_rej, rc_rej = certify_wp_out_dir(
+        wp_out_dir=wp_out,
+        mlw_dir=CANONICAL_MLW_DIR,
+        rocq_root=fake_rocq,
+        manifest_path=DEFAULT_MANIFEST_PATH,
+        tier2_fallback_only=True,
+        strict=True,
+        rocq_proofs_dir=proofs_dir,
+        strategy_policy="rules",
+    )
+    assert rc_rej == 1
+    assert report_rej["vcs_tier1_rocq_manual"] == 0
+    assert report_rej["vcs_uncertified"] == 1
+    assert seen_calls == []
+    warnings = report_rej["vcs"][0]["manual_proof_warnings"]
+    assert any("stage=vc_name_mismatch" in w for w in warnings)
+    assert any("stage=theorem_name_mismatch" in w for w in warnings)
+
+    # Candidate 4: omitted vc_name and theorem_name -> verifier receives canonical vc_name and expected_theorem_name!
+    (proofs_dir / "04_omitted_fields.json").write_text(
+        json.dumps(
+            {
+                "smt2_sha256": sha_ind,
+                "helper_block": _INDUCTIVE_HELPER_BLOCK,
+                "proof_body": _INDUCTIVE_PROOF_BODY,
+            }
+        ),
+        encoding="utf-8",
+    )
+    report_ok, rc_ok = certify_wp_out_dir(
+        wp_out_dir=wp_out,
+        mlw_dir=CANONICAL_MLW_DIR,
+        rocq_root=fake_rocq,
+        manifest_path=DEFAULT_MANIFEST_PATH,
+        tier2_fallback_only=True,
+        strict=True,
+        rocq_proofs_dir=proofs_dir,
+        strategy_policy="rules",
+    )
+    assert rc_ok == 0
+    assert report_ok["vcs_tier1_rocq_manual"] == 1
+    assert seen_calls == [("tri_even", "vc_tri_even")]
+
+
+def test_run_full_certification_benchmark_goal_coverage_fail_closed(tmp_path: Path) -> None:
+    wp_sum_four = {"total": 4, "proved": 2, "qed": 1, "terminating": 0, "unreachable": 0, "timeout": 2, "unknown": 0}
+    # 1. Partial coverage (trivial 1 + rocq 1 + smt 0 = 2 < total 4) -> MUST fail closed
+    assert (
+        wp_certify._is_benchmark_certified(
+            wp_rc=0,
+            wp_sum=wp_sum_four,
+            wp_all_proved=False,
+            rocq_proofs_dir=tmp_path,
+            b_rocq=1,
+            b_rocq_manual=1,
+            b_smt=0,
+            b_uncert=0,
+            emitted_smt_count=1,
+        )
+        is False
+    )
+    # 2. Fewer emitted SMT files than non-trivial goals (2 < 3) -> MUST fail closed
+    assert (
+        wp_certify._is_benchmark_certified(
+            wp_rc=0,
+            wp_sum=wp_sum_four,
+            wp_all_proved=False,
+            rocq_proofs_dir=tmp_path,
+            b_rocq=2,
+            b_rocq_manual=1,
+            b_smt=1,
+            b_uncert=0,
+            emitted_smt_count=2,
+        )
+        is False
+    )
+    # 3. Non-zero frama-c return code -> MUST fail closed
+    assert (
+        wp_certify._is_benchmark_certified(
+            wp_rc=1,
+            wp_sum=wp_sum_four,
+            wp_all_proved=False,
+            rocq_proofs_dir=tmp_path,
+            b_rocq=2,
+            b_rocq_manual=1,
+            b_smt=1,
+            b_uncert=0,
+            emitted_smt_count=3,
+        )
+        is False
+    )
+    # 4. Full coverage (trivial 1 + rocq 2 + smt 1 = 4 >= 4 and emitted 3 >= 3) -> certified
+    assert (
+        wp_certify._is_benchmark_certified(
+            wp_rc=0,
+            wp_sum=wp_sum_four,
+            wp_all_proved=False,
+            rocq_proofs_dir=tmp_path,
+            b_rocq=2,
+            b_rocq_manual=1,
+            b_smt=1,
+            b_uncert=0,
+            emitted_smt_count=3,
+        )
+        is True
+    )
 
 
 # ---------------------------------------------------------------------------

@@ -95,34 +95,45 @@ def _build_schedule_for_primary(
 ) -> tuple[StrategyStep, ...]:
     coqc_budget = max(1, int(coqc_timeout_sec))
     steps: list[StrategyStep] = []
-    if primary == "default" or coqc_budget <= 1:
-        steps.append(StrategyStep(strategy=primary, tier=1, timeout_sec=coqc_budget))
+    if primary == "default" or coqc_budget < 8:
+        steps.append(StrategyStep(strategy="default", tier=1, timeout_sec=coqc_budget))
     else:
-        primary_budget = max(2, min(coqc_budget - 1, 3)) if coqc_budget >= 4 else max(1, coqc_budget // 2)
-        fallback_budget = coqc_budget - primary_budget
+        min_primary = 5 if primary == "rocq_flocq" else 4
+        primary_budget = min(coqc_budget, max(min_primary, coqc_budget // 2))
         steps.append(StrategyStep(strategy=primary, tier=1, timeout_sec=primary_budget))
-        if fallback_budget >= 1:
-            steps.append(StrategyStep(strategy="default", tier=1, timeout_sec=fallback_budget))
+        steps.append(StrategyStep(strategy="default", tier=1, timeout_sec=coqc_budget))
     steps.extend(_build_tier2_steps(smt_timeout_sec, allow_z3_fallback))
     return tuple(steps)
 
 
 def _select_rules_primary(features: VcFeatures) -> str:
-    if features.has_cfloat or features.has_cmath:
-        return "rocq_flocq"
-    if features.has_cbits and not features.has_memory:
-        return "rocq_cbits"
-    if (features.has_cdiv or features.has_nonlinear_mul) and not features.has_memory:
-        return "rocq_cdiv_nia"
-    if (
+    has_mem = (
         features.has_memory
         or features.has_mem_shift
         or features.has_map_get_set
         or features.has_separated
-        or features.forall_count > 0
-        or features.exists_count > 0
-    ):
-        if features.forall_count == 0 and features.exists_count == 0 and features.sexpr_node_count <= 100:
+    )
+    has_float_math = features.has_cfloat or features.has_cmath
+    has_div_nia = features.has_cdiv or features.has_nonlinear_mul
+    has_bits = features.has_cbits
+    has_quant = features.forall_count > 0 or features.exists_count > 0
+
+    # Mixed-domain VCs (memory combined with float/math, division/NIA, or bitwise,
+    # or multiple specialized domains together) require `default` because each
+    # specialized Tier-1 tactic omits helper lemmas/solvers for other domains.
+    if has_mem and (has_float_math or has_div_nia or has_bits):
+        return "default"
+    if (int(has_float_math) + int(has_div_nia) + int(has_bits)) > 1:
+        return "default"
+
+    if has_float_math:
+        return "default" if has_quant else "rocq_flocq"
+    if has_bits:
+        return "default" if has_quant else "rocq_cbits"
+    if has_div_nia:
+        return "default" if has_quant else "rocq_cdiv_nia"
+    if has_mem or has_quant:
+        if not has_quant and features.sexpr_node_count <= 100:
             return "rocq_mem"
         return "default"
     return "rocq_lia"
