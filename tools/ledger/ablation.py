@@ -82,6 +82,9 @@ LAYERS = [
     ("s4_eva_ext_gap_v16_patch", []),
     ("tcb_class_b_v17_patch", []),
     ("pipeline_compat_v18_patch", []),
+    ("v19_eva_b", []),
+    ("v19_parser_kernel_b", []),
+    ("v19_wp_eacsl_plugins_b", []),
     ("eva_domains", ["eva_domains"]),
 ]
 COMPARE_RULES = """\
