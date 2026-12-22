@@ -2074,9 +2074,11 @@ val is_chain_lval_clight : clight_expr -> bool
 
 val is_pure_const_kexpr : clight_expr -> bool
 
-val norm_tierd_chained_assign_aux : (ident -> bool) -> clight_stmt -> clight_stmt
+val norm_tierd_chained_assign_aux : bool -> (ident -> bool) -> clight_stmt -> clight_stmt
 
 val norm_tierd_chained_assign_clight : clight_stmt -> clight_stmt
+
+val norm_tierd_chained_assign_const_clight : clight_stmt -> clight_stmt
 
 val norm_tierd_expr_full_clight : clight_expr -> clight_expr
 
@@ -2099,6 +2101,90 @@ val is_ptr_field_chain_lv : (Zarith_shim.z -> Zarith_shim.z -> bool) -> clight_e
 val norm_tierd_chained_ptr_field_aux : (Zarith_shim.z -> Zarith_shim.z -> bool) -> (ident -> bool) -> clight_stmt -> clight_stmt
 
 val norm_tierd_chained_ptr_field_clight : (Zarith_shim.z -> Zarith_shim.z -> bool) -> clight_stmt -> clight_stmt
+
+val retarget_call_null_cil : btype -> cil_expr -> cil_expr
+
+val retarget_call_null_clight : btype -> clight_expr -> clight_expr
+
+val norm_call_null_args_cil : btype list -> cil_expr list -> cil_expr list
+
+val norm_call_null_args_clight : btype list -> clight_expr list -> clight_expr list
+
+val norm_tierd_call_null_cil : cil_stmt -> cil_stmt
+
+val norm_tierd_call_null_clight : clight_stmt -> clight_stmt
+
+val norm_tierd_bool_const_assign_clight : clight_stmt -> clight_stmt
+
+val is_narrow_int_nv_btype : btype -> bool
+
+val is_float_uac_binop : bbinop -> bool
+
+val widen_narrow_const_clight : clight_expr -> clight_expr
+
+val promote_int_const_f32_clight : clight_expr -> clight_expr
+
+val promote_int_const_f64_clight : clight_expr -> clight_expr
+
+val norm_uac_binop_clight : bbinop -> clight_expr -> clight_expr -> btype -> clight_expr
+
+val norm_tierd_uac_expr_clight : clight_expr -> clight_expr
+
+val norm_tierd_uac_const_clight : clight_stmt -> clight_stmt
+
+val is_narrow_or_i32s_btype : btype -> bool
+
+val cil_expr_reads_id0 : ident -> cil_expr -> bool
+
+val cil_lval_reads_id0 : ident -> cil_lval -> bool
+
+val cil_stmt_reads_id0 : ident -> cil_stmt -> bool
+
+val cil_cases_reads_id0 : ident -> (Zarith_shim.z option * cil_stmt) list -> bool
+
+val is_ptr_vload_copy_rhs_cil : Zarith_shim.z -> cil_expr -> bool
+
+val norm_tierd_vload_copy_cil_aux : (ident -> bool) -> cil_stmt -> cil_stmt
+
+val norm_tierd_vload_copy_cil : cil_stmt -> cil_stmt
+
+val is_pure_const_cexpr : cil_expr -> bool
+
+val is_chain_lval_cil : cil_lval -> bool
+
+val cil_chain_lval_expr_match : cil_lval -> cil_expr -> bool
+
+val prop_const_chain_cil : cil_lval -> cil_expr -> cil_stmt -> cil_stmt
+
+val norm_tierd_const_chain_cil : cil_stmt -> cil_stmt
+
+val subst_temp_rhs_cil : Zarith_shim.z -> cil_expr -> cil_expr -> cil_expr option
+
+val norm_tierd_sink_if_vload_cil_aux : (ident -> bool) -> cil_stmt -> cil_stmt
+
+val norm_tierd_sink_if_vload_cil : cil_stmt -> cil_stmt
+
+val norm_tierd_call_copy_aux : (ident -> bool) -> clight_stmt -> clight_stmt
+
+val norm_tierd_call_copy_clight : clight_stmt -> clight_stmt
+
+val norm_tierd_bool_const_assign_cil : cil_stmt -> cil_stmt
+
+val strip_narrow_int_cast_cil : cil_expr -> cil_expr
+
+val norm_uac_binop_cil : bbinop -> cil_expr -> cil_expr -> btype -> cil_expr
+
+val norm_tierd_uac_expr_cil : cil_expr -> cil_expr
+
+val norm_tierd_uac_lval_cil : cil_lval -> cil_lval
+
+val norm_tierd_uac_strip_int_cast_cil : cil_stmt -> cil_stmt
+
+val norm_tierd_self_set_clight : clight_stmt -> clight_stmt
+
+val norm_tierd_if_set_copy_cil_aux : (ident -> bool) -> cil_stmt -> cil_stmt
+
+val norm_tierd_if_set_copy_cil : cil_stmt -> cil_stmt
 
 val bf_member_is_bitfield : bf_member_desc -> bool
 

@@ -1,6 +1,6 @@
 /* Adversarial Bridge-43 (Tier D2): Call to an unwhitelisted external variadic
    function (`custom_unwhitelisted_log`) outside the 9-entry audited libc
-   variadic catalogue (`printf`, `fprintf`, `snprintf`, `vsnprintf`, `sscanf`,
+   variadic catalogue (`printf`, `fprintf`, `snprintf`, `sscanf`,
    `syslog`, `open`, `fcntl`, `ioctl`).
    Rocq `validate_vararg_extern_table_audited` MUST reject fail-closed with
    UnresolvedExtern and 0 binaries emitted.

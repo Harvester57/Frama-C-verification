@@ -565,7 +565,7 @@ Proof.
 Qed.
 
 Theorem api_tierd_vararg_catalogue_len : forall ptr64 char_signed file_cid,
-  length (api_tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) = 9%nat.
+  length (api_tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) = 8%nat.
 Proof.
   exact tierd_vararg_catalogue_len.
 Qed.

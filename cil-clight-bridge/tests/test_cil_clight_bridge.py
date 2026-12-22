@@ -809,7 +809,7 @@ def test_tier_c_adversarial_fixtures_and_registration() -> None:
 
     showcase_mod = _load_py_module("run_showcase_tier_c_mod", SHOWCASE_DIR / "run_showcase.py")
     adv_cases: list[dict[str, Any]] = showcase_mod.ADVERSARIAL_CASES
-    assert len(adv_cases) == 64
+    assert len(adv_cases) == 66
     case_map = {str(c["id"]): c for c in adv_cases}
     expected_tier_c: dict[str, str] = {
         "bridge_30_float_1ulp_tamper": "GlobalInitMismatch",
@@ -845,6 +845,8 @@ def test_tier_d_adversarial_fixtures_and_registration() -> None:
         "bridge_vararg_def_rejected": "ExportCilError",
         "bridge_vararg_unwhitelisted_extern": "UnresolvedExtern",
         "bridge_vararg_fixed_arg_mismatch": "CrossTuInterfaceMismatch",
+        "bridge_45_union_preinc_alias": "EvalOrderSideEffectHazard",
+        "bridge_46_chained_const_alias": "EvalOrderSideEffectHazard",
     }
     for cid in expected_tier_d:
         fpath = adv_dir / f"{cid}.c"

@@ -312,6 +312,10 @@ Definition vararg_fixed_arg_compat (arg_ty param_ty : btype) : bool :=
   else
     match arg_ty, param_ty with
     | BTarray elem _ false, BTpointer elem' false => btype_eqb elem elem'
+    | BTint _ _ false, BTint _ _ false
+    | BTint _ _ false, BTlong _ false
+    | BTlong _ false, BTint _ _ false
+    | BTlong _ false, BTlong _ false => true
     | _, _ => false
     end.
 

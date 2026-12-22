@@ -165,6 +165,10 @@ Lemma check_bf_members_against_compcert_in : forall cce is_struct ms ds d,
   In d ds ->
   check_bf_member_wf d = VOk tt /\
   match bm_member d with
+  | BMember_plain fid _ =>
+      (if is_struct then Ctypes.field_offset cce (pos_of_z fid) ms
+       else Ctypes.union_field_offset cce (pos_of_z fid) ms) =
+        Errors.OK (bm_byte_ofs d, Ctypes.Full)
   | BMember_bitfield fid sz sg a w false =>
       (if is_struct then Ctypes.field_offset cce (pos_of_z fid) ms
        else Ctypes.union_field_offset cce (pos_of_z fid) ms) =
@@ -182,8 +186,11 @@ Proof.
   - destruct (if is_struct then Ctypes.field_offset cce (pos_of_z fid) ms
               else Ctypes.union_field_offset cce (pos_of_z fid) ms)
       as [[ofs [|]]|] eqn:Efo; try discriminate.
-    destruct (Z.eqb ofs (bm_byte_ofs hd)); [|discriminate].
-    destruct Hin as [Heq | Htl]; [subst; rewrite Emb; split; [exact Hwf | exact I] | apply IH; assumption].
+    destruct (Z.eqb ofs (bm_byte_ofs hd)) eqn:Eofs; [|discriminate].
+    destruct Hin as [Heq | Htl].
+    + subst hd. apply Z.eqb_eq in Eofs; subst ofs.
+      rewrite Emb; split; [exact Hwf | exact Efo].
+    + apply IH; assumption.
   - destruct Hin as [Heq | Htl]; [subst; rewrite Emb; split; [exact Hwf | exact I] | apply IH; assumption].
   - destruct (if is_struct then Ctypes.field_offset cce (pos_of_z fid) ms
               else Ctypes.union_field_offset cce (pos_of_z fid) ms)

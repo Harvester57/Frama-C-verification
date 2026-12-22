@@ -751,6 +751,26 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
         "wp": False,
     },
     {
+        "id": "bridge_45_union_preinc_alias",
+        "sources": ["adversarial/bridge_45_union_preinc_alias.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "EvalOrderSideEffectHazard",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "bridge_46_chained_const_alias",
+        "sources": ["adversarial/bridge_46_chained_const_alias.c"],
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "EvalOrderSideEffectHazard",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
         "id": "multitu_01_extern_signedness",
         "sources": [
             "adversarial/multitu_01_extern_signedness/tu_def.c",

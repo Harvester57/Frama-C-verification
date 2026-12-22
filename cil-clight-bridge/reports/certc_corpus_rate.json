@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "image": "framac-certc:local",
   "image_digest": "sha256:adb0b7ceb8cbe3490b4621a488c253477b4f34a177bcf348327fe3410da51566",
   "realworld_corpus_image": "framac-realworld-corpus:local",
@@ -15,11 +15,11 @@
     "compcert_eligible_tus": 30
   },
   "total_files": 645,
-  "certified": 55,
-  "rejected": 586,
+  "certified": 60,
+  "rejected": 581,
   "errors": 0,
   "timeouts": 4,
-  "certification_rate_pct": 8.5,
+  "certification_rate_pct": 9.3,
   "certified_eva_certified": 34,
   "rejection_reasons": {
     "framac_preprocess_or_include_error": 328,
@@ -27,10 +27,10 @@
     "framac_parse_or_analysis_error": 67,
     "compcert_ccomp_unsupported": 33,
     "export_cil_error": 29,
-    "bridge_validator_MachdepMismatch": 6,
-    "bridge_validator_TypeOrSignednessMismatch": 6,
+    "bridge_validator_MachdepMismatch": 4,
+    "bridge_validator_TypeOrSignednessMismatch": 4,
     "timeout": 4,
-    "bridge_validator_CrossTuInterfaceMismatch": 3,
+    "bridge_validator_CrossTuInterfaceMismatch": 2,
     "bridge_validator_UnresolvedExtern": 2,
     "compile_or_link_error": 2,
     "ub_and_spec_gate_other": 1
@@ -39,13 +39,13 @@
     "source_root": "/home/opam/frama-c/tests",
     "selection": "All .c files discovered recursively under Frama-C tests/ (unfiltered)",
     "total_files": 626,
-    "certified": 55,
-    "rejected": 569,
+    "certified": 60,
+    "rejected": 564,
     "errors": 0,
     "timeouts": 2,
-    "certification_rate_pct": 8.8,
+    "certification_rate_pct": 9.6,
     "preprocess_clean_total": 299,
-    "preprocess_clean_rate_pct": 18.4,
+    "preprocess_clean_rate_pct": 20.1,
     "certified_eva_certified": 34,
     "rejection_reasons": {
       "framac_preprocess_or_include_error": 327,
@@ -53,9 +53,9 @@
       "framac_parse_or_analysis_error": 67,
       "export_cil_error": 28,
       "compcert_ccomp_unsupported": 22,
-      "bridge_validator_MachdepMismatch": 6,
-      "bridge_validator_TypeOrSignednessMismatch": 5,
-      "bridge_validator_CrossTuInterfaceMismatch": 3,
+      "bridge_validator_MachdepMismatch": 4,
+      "bridge_validator_TypeOrSignednessMismatch": 3,
+      "bridge_validator_CrossTuInterfaceMismatch": 2,
       "bridge_validator_UnresolvedExtern": 2,
       "compile_or_link_error": 2,
       "timeout": 2,
@@ -92,8 +92,8 @@
       },
       "libc": {
         "total_files": 88,
-        "certified": 11,
-        "rejected": 77,
+        "certified": 14,
+        "rejected": 74,
         "errors": 0,
         "timeouts": 0
       },
@@ -120,8 +120,8 @@
       },
       "saveload": {
         "total_files": 2,
-        "certified": 1,
-        "rejected": 1,
+        "certified": 2,
+        "rejected": 0,
         "errors": 0,
         "timeouts": 0
       },
@@ -141,8 +141,8 @@
       },
       "variadic": {
         "total_files": 43,
-        "certified": 6,
-        "rejected": 37,
+        "certified": 7,
+        "rejected": 36,
         "errors": 0,
         "timeouts": 0
       }
@@ -158,14 +158,17 @@
       "fc_script/list-files.t/main3.c",
       "libc/coverage.c",
       "libc/errno_h.c",
+      "libc/langinfo_h.c",
       "libc/memchr_off.c",
       "libc/poll.c",
+      "libc/regex_h.c",
       "libc/runtime.c",
       "libc/sched_h.c",
       "libc/stdint_h.c",
       "libc/stdnoreturn_h.c",
       "libc/sys_file_h.c",
       "libc/sys_sendfile_h.c",
+      "libc/sys_times.c",
       "libc/wctype_h.c",
       "misc/audit.c",
       "misc/bts0541.c",
@@ -177,6 +180,7 @@
       "misc/widen_hints2.c",
       "misc/wstring_phase6.c",
       "mopsa/no-duplicate-sources.t/a.c",
+      "saveload/bool.c",
       "saveload/isset.c",
       "spec/logic_def.c",
       "spec/onelineghost.c",
@@ -199,6 +203,7 @@
       "syntax/wide_string.c",
       "variadic/erroneous/printf.c",
       "variadic/known/fcntl.c",
+      "variadic/known/ioctl.c",
       "variadic/known/open.c",
       "variadic/known/open_wrong.c",
       "variadic/known/print_libc.c",
@@ -273,7 +278,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 6.689
+        "elapsed_seconds": 8.995
       },
       {
         "id": "oscs_khash",
@@ -286,7 +291,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 0.694
+        "elapsed_seconds": 0.727
       },
       {
         "id": "oscs_jsmn",
@@ -299,7 +304,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 9.256
+        "elapsed_seconds": 12.077
       },
       {
         "id": "tweetnacl_crypto",
@@ -312,7 +317,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 1.084
+        "elapsed_seconds": 1.312
       },
       {
         "id": "oscs_qlz",
@@ -325,7 +330,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 1.373
+        "elapsed_seconds": 2.513
       },
       {
         "id": "oscs_genann",
@@ -338,7 +343,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 0.748
+        "elapsed_seconds": 1.612
       },
       {
         "id": "musl_string",
@@ -351,7 +356,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 0.874
+        "elapsed_seconds": 0.95
       },
       {
         "id": "oscs_libspng",
@@ -364,7 +369,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 1.773
+        "elapsed_seconds": 1.88
       },
       {
         "id": "musl_math",
@@ -377,7 +382,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 1.06
+        "elapsed_seconds": 1.067
       },
       {
         "id": "oscs_x509_parser",
@@ -390,7 +395,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 60.338
+        "elapsed_seconds": 60.324
       },
       {
         "id": "oscs_miniz",
@@ -403,7 +408,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 3.272
+        "elapsed_seconds": 4.25
       },
       {
         "id": "oscs_mini_gmp",
@@ -416,7 +421,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 0.741
+        "elapsed_seconds": 0.866
       },
       {
         "id": "oscs_papabench",
@@ -429,7 +434,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 6.535
+        "elapsed_seconds": 7.313
       },
       {
         "id": "oscs_libyaml",
@@ -442,7 +447,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 62.657
+        "elapsed_seconds": 62.677
       },
       {
         "id": "mbedtls_core",
@@ -455,7 +460,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 8.342
+        "elapsed_seconds": 10.037
       },
       {
         "id": "freertos_kernel",
@@ -468,7 +473,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 3.814
+        "elapsed_seconds": 5.004
       },
       {
         "id": "oscs_chrony",
@@ -481,7 +486,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 1.793
+        "elapsed_seconds": 1.891
       },
       {
         "id": "oscs_microstrain",
@@ -494,7 +499,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 6.279
+        "elapsed_seconds": 6.111
       },
       {
         "id": "sqlite_core_50k",
@@ -507,7 +512,7 @@
         "certified_eva_functions": 0,
         "certified_eva_total_functions": 0,
         "certified_eva_all": false,
-        "elapsed_seconds": 0.633
+        "elapsed_seconds": 0.619
       }
     ],
     "compcert_suite": {
@@ -553,7 +558,7 @@
           "certified_eva_functions": 3,
           "certified_eva_total_functions": 5,
           "certified_eva_all": false,
-          "elapsed_seconds": 3.28
+          "elapsed_seconds": 3.005
         },
         {
           "id": "musl_math",
@@ -567,7 +572,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 6,
           "certified_eva_all": false,
-          "elapsed_seconds": 4.505
+          "elapsed_seconds": 4.275
         },
         {
           "id": "oscs_jsmn",
@@ -581,7 +586,7 @@
           "certified_eva_functions": 1,
           "certified_eva_total_functions": 7,
           "certified_eva_all": false,
-          "elapsed_seconds": 2.062
+          "elapsed_seconds": 1.662
         },
         {
           "id": "oscs_papabench",
@@ -595,7 +600,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 6,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.259
+          "elapsed_seconds": 1.42
         },
         {
           "id": "oscs_qlz",
@@ -609,7 +614,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 0,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.585
+          "elapsed_seconds": 1.68
         },
         {
           "id": "oscs_khash",
@@ -623,7 +628,7 @@
           "certified_eva_functions": 1,
           "certified_eva_total_functions": 11,
           "certified_eva_all": false,
-          "elapsed_seconds": 0.91
+          "elapsed_seconds": 0.967
         },
         {
           "id": "oscs_2048",
@@ -637,7 +642,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 8,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.751
+          "elapsed_seconds": 1.788
         },
         {
           "id": "oscs_x509_parser",
@@ -651,7 +656,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 9,
           "certified_eva_all": false,
-          "elapsed_seconds": 3.124
+          "elapsed_seconds": 3.227
         },
         {
           "id": "tweetnacl_crypto",
@@ -665,7 +670,7 @@
           "certified_eva_functions": 23,
           "certified_eva_total_functions": 30,
           "certified_eva_all": false,
-          "elapsed_seconds": 7.803
+          "elapsed_seconds": 7.781
         },
         {
           "id": "mbedtls_core",
@@ -679,7 +684,7 @@
           "certified_eva_functions": 4,
           "certified_eva_total_functions": 8,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.563
+          "elapsed_seconds": 1.602
         },
         {
           "id": "freertos_kernel",
@@ -693,7 +698,7 @@
           "certified_eva_functions": 7,
           "certified_eva_total_functions": 13,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.846
+          "elapsed_seconds": 1.869
         },
         {
           "id": "oscs_chrony",
@@ -707,7 +712,7 @@
           "certified_eva_functions": 1,
           "certified_eva_total_functions": 11,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.955
+          "elapsed_seconds": 1.966
         },
         {
           "id": "oscs_microstrain",
@@ -721,7 +726,7 @@
           "certified_eva_functions": 0,
           "certified_eva_total_functions": 3,
           "certified_eva_all": false,
-          "elapsed_seconds": 1.179
+          "elapsed_seconds": 1.219
         }
       ]
     },
@@ -733,26 +738,26 @@
       "compcert_eligible_total": 98,
       "upstream_library_total": 113,
       "upstream_library_compcert_eligible": 81,
-      "certified_all_tus": 58,
-      "certified_rate_pct_of_all_tus": 39.5,
-      "certified_rate_pct_of_compcert_eligible": 59.2,
-      "certified_upstream_library_tus": 54,
-      "certified_rate_pct_of_upstream_library_eligible": 66.7,
-      "rejected": 87,
+      "certified_all_tus": 64,
+      "certified_rate_pct_of_all_tus": 43.5,
+      "certified_rate_pct_of_compcert_eligible": 65.3,
+      "certified_upstream_library_tus": 60,
+      "certified_rate_pct_of_upstream_library_eligible": 74.1,
+      "rejected": 81,
       "errors": 0,
       "timeouts": 2,
       "rejection_reasons": {
         "compcert_ccomp_unsupported": 35,
-        "bridge_validator_EvalOrderSideEffectHazard": 14,
-        "bridge_validator_BitfieldUnsupported": 9,
-        "bridge_validator_ControlFlowMismatch": 9,
+        "bridge_validator_EvalOrderSideEffectHazard": 15,
+        "bridge_validator_ControlFlowMismatch": 8,
+        "bridge_validator_BitfieldUnsupported": 6,
         "export_cil_error": 5,
-        "bridge_validator_MachdepMismatch": 4,
         "bridge_validator_TypeOrSignednessMismatch": 3,
         "framac_parse_or_analysis_error": 3,
         "bridge_validator_CrossTuInterfaceMismatch": 2,
         "bridge_validator_VolatileMismatch": 2,
         "timeout": 2,
+        "bridge_validator_MachdepMismatch": 1,
         "framac_preprocess_or_include_error": 1
       },
       "certified_tus": [
@@ -789,13 +794,19 @@
         "oscs_chrony:../array.c",
         "oscs_chrony:../clientlog.c",
         "oscs_chrony:../hash_intmd5.c",
+        "oscs_chrony:../local.c",
         "oscs_chrony:../memory.c",
+        "oscs_chrony:../sched.c",
         "oscs_chrony:../smooth.c",
+        "oscs_chrony:../sources.c",
         "oscs_chrony:../stubs.c",
         "oscs_khash:../khash.c",
         "oscs_libspng:../examples/example.c",
         "oscs_libyaml:../src/reader.c",
         "oscs_libyaml:../src/writer.c",
+        "oscs_microstrain:../MIPSDK/C/Library/Source/mip.c",
+        "oscs_microstrain:../MIPSDK/C/Library/Source/mip_sdk_inteface.c",
+        "oscs_microstrain:../MIPSDK/C/Library/Source/mip_sdk_system.c",
         "oscs_microstrain:../MIPSDK/C/Utilities/Source/byteswap_utilities.c",
         "oscs_miniz:../examples/example1.c",
         "oscs_miniz:../miniz.c",
@@ -949,16 +960,16 @@
           "compcert_eligible": 19,
           "upstream_library_tus": 17,
           "upstream_library_eligible": 15,
-          "certified": 7,
-          "certified_upstream_library": 6
+          "certified": 10,
+          "certified_upstream_library": 9
         },
         "oscs_microstrain": {
           "total_tus": 13,
           "compcert_eligible": 12,
           "upstream_library_tus": 11,
           "upstream_library_eligible": 10,
-          "certified": 1,
-          "certified_upstream_library": 1
+          "certified": 4,
+          "certified_upstream_library": 4
         },
         "sqlite_core_50k": {
           "total_tus": 1,

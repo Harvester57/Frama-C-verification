@@ -7,7 +7,7 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-21T18:05:46Z",
+  "timestamp_utc": "2026-12-22T01:04:50Z",
   "target": "riscv64-linux",
   "machdep": "riscv64",
   "source": {
@@ -54,10 +54,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "76b4a6cec8e292936da513129b82529d72935a901e3461549c09954a257ee02f",
+    "rocq_report_sha256": "5f2120bdf9bc8305df446d7f68b7f8c54b98f8703486558439b30edf54ef68a8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "b3b842e6ba295959e5a33d80d5b56ce779957a1455d7f1ecb82d79c593f1617b",
-      "extracted/cil_clight_bridge_core_rocq.mli": "f140250b702cc044e3d4202c9d3c7e73bb469f1f6d24d5b57a03d0741a7cf60b"
+      "extracted/cil_clight_bridge_core_rocq.ml": "4db9d7fa878ec784dfe9d4df7cb1973530ec50cbbc383818461e51433a01f6fa",
+      "extracted/cil_clight_bridge_core_rocq.mli": "dd3c22211ce4da34f5aea3ed01251ec4a4058a9cfc5932feed1866141c36ba25"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -96,13 +96,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 473,
-    "lemma_count": 1299,
-    "total_proved_statements": 1772,
-    "assumptions_checked": 473,
-    "closed_under_global_context_count": 299,
-    "stdlib_reals_only_count": 94,
-    "stdlib_reals_and_compcert_count": 80
+    "theorem_count": 584,
+    "lemma_count": 1460,
+    "total_proved_statements": 2044,
+    "assumptions_checked": 584,
+    "closed_under_global_context_count": 367,
+    "stdlib_reals_only_count": 98,
+    "stdlib_reals_and_compcert_count": 119
   },
   "bridge_validation": {
     "status": "ok",
@@ -388,7 +388,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "06_tweetnacl_core.riscv64-linux.ccomp.bin",
-    "binary_sha256": "88d6c344d5f641354646bfe2760a91a4f3fb2a27ea090e907f8f94e97c503bf4",
+    "binary_sha256": "94be507cf8fdc9ba25bffc6b48bca1b559754bae176c02f0d3b1d44fe9649035",
     "binary_size_bytes": 13456,
     "elf_machine_expected": "EM_RISCV",
     "elf_machine_observed": "RISC-V",

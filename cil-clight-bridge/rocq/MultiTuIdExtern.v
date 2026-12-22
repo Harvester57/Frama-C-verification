@@ -950,7 +950,7 @@ Proof.
 Qed.
 
 (* ========================================================================= *)
-(* 6. Tier D Audited Variadic Libc Extern Catalogue (9 whitelisted externs)  *)
+(* 6. Tier D Audited Variadic Libc Extern Catalogue (8 whitelisted externs)  *)
 (* ========================================================================= *)
 
 Record audited_vararg_libc_template : Type := mk_audited_vararg_libc_template {
@@ -982,10 +982,11 @@ Definition check_no_vararg_def (is_vararg_def : bool) (fid : Z)
   if is_vararg_def then VErr (UnsupportedAsmOrGnuExt fid) else VOk tt.
 
 (* Canonical Tier D audited variadic libc extern catalogue:
-   Strictly limited to the 9 whitelisted libc externs:
-     printf, fprintf, snprintf, vsnprintf, sscanf, syslog, open, fcntl, ioctl.
+   Strictly limited to the 8 whitelisted true `...` libc externs:
+     printf, fprintf, snprintf, sscanf, syslog, open, fcntl, ioctl.
    Unsafe/unwhitelisted variadic externs (sprintf, scanf, execl, my_vararg,
-   system, etc.) and all variadic function definitions remain strictly rejected. *)
+   system, etc.), non-variadic `va_list` functions (vsnprintf), and all variadic
+   function definitions remain strictly rejected. *)
 Definition tierd_audited_vararg_libc_catalogue
   (ptr64 char_signed : bool) (file_cid : Z) : list audited_vararg_libc_template :=
   let t_i32s := BTint BI32 BSigned false in
@@ -1011,32 +1012,27 @@ Definition tierd_audited_vararg_libc_catalogue
       [115; 110; 112; 114; 105; 110; 116; 102]
       (mk_bfunsig 0 [t_char_p; t_size; t_char_p] t_i32s (Some 3))
       ExtBoundedWriteDst;
-    (* 4. vsnprintf(char *dst, size_t n, const char *fmt, ...) -> int *)
-    mk_audited_vararg_libc_template
-      [118; 115; 110; 112; 114; 105; 110; 116; 102]
-      (mk_bfunsig 0 [t_char_p; t_size; t_char_p] t_i32s (Some 3))
-      ExtBoundedWriteDst;
-    (* 5. sscanf(const char *str, const char *fmt, ...) -> int *)
+    (* 4. sscanf(const char *str, const char *fmt, ...) -> int *)
     mk_audited_vararg_libc_template
       [115; 115; 99; 97; 110; 102]
       (mk_bfunsig 0 [t_char_p; t_char_p] t_i32s (Some 2))
       ExtBoundedWriteDst;
-    (* 6. syslog(int prio, const char *fmt, ...) -> void *)
+    (* 5. syslog(int prio, const char *fmt, ...) -> void *)
     mk_audited_vararg_libc_template
       [115; 121; 115; 108; 111; 103]
       (mk_bfunsig 0 [t_i32s; t_char_p] BTvoid (Some 2))
       ExtIoPure;
-    (* 7. open(const char *path, int flags, ...) -> int *)
+    (* 6. open(const char *path, int flags, ...) -> int *)
     mk_audited_vararg_libc_template
       [111; 112; 101; 110]
       (mk_bfunsig 0 [t_char_p; t_i32s] t_i32s (Some 2))
       ExtIoPure;
-    (* 8. fcntl(int fd, int cmd, ...) -> int *)
+    (* 7. fcntl(int fd, int cmd, ...) -> int *)
     mk_audited_vararg_libc_template
       [102; 99; 110; 116; 108]
       (mk_bfunsig 0 [t_i32s; t_i32s] t_i32s (Some 2))
       ExtIoPure;
-    (* 9. ioctl(int fd, unsigned long req, ...) -> int *)
+    (* 8. ioctl(int fd, unsigned long req, ...) -> int *)
     mk_audited_vararg_libc_template
       [105; 111; 99; 116; 108]
       (mk_bfunsig 0 [t_i32s; t_long_u] t_i32s (Some 2))
@@ -1226,7 +1222,7 @@ Proof.
 Qed.
 
 Theorem tierd_vararg_catalogue_len : forall ptr64 char_signed file_cid,
-  length (tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) = 9%nat.
+  length (tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) = 8%nat.
 Proof.
   intros ptr64 char_signed file_cid. reflexivity.
 Qed.

@@ -345,7 +345,18 @@ and export_exp (e : exp) : J.t =
   | Const (CChr c) ->
     `Assoc [ ("kind", str "const_int"); ("value", z_j (Z.of_int (Char.code c))); ("type", export_type ety) ]
   | Const (CReal (f, fk, _)) -> mk_float_const_json fk f ety
-  | Const (CEnum ei) -> export_exp ei.eival
+  | Const (CEnum ei) ->
+    (match Cil.constFoldToInt ei.eival with
+     | Some i ->
+       let val_ty = Cil.typeOf ei.eival in
+       let kind =
+         match (Ast_types.C.unroll val_ty).tnode with
+         | TInt ik -> let (sz, _, _, _) = ikind_meta ik in if sz = "i64" then "const_long" else "const_int"
+         | TEnum eh -> let (sz, _, _, _) = ikind_meta eh.ekind in if sz = "i64" then "const_long" else "const_int"
+         | _ -> "const_int"
+       in
+       `Assoc [ ("kind", str kind); ("value", z_j i); ("type", export_type val_ty) ]
+     | None -> export_exp ei.eival)
   | Lval lv | StartOf lv -> export_lval_as_expr lv
   | AddrOf lv ->
     `Assoc [ ("kind", str "addrof"); ("expr", export_lval_as_expr lv); ("type", export_type ety) ]
@@ -760,10 +771,21 @@ and lval_struct_eq_idx ((h1, o1) : lval) ((h2, o2) : lval) : bool =
   in
   host_eq && offset_struct_eq_idx o1 o2
 
-let rec exp_mentions_lval (target : lval) (e : exp) : bool =
+let rec offset_mentions_lval (target : lval) (off : offset) : bool =
+  match off with
+  | NoOffset -> false
+  | Field (_, r) -> offset_mentions_lval target r
+  | Index (e, r) -> exp_mentions_lval target e || offset_mentions_lval target r
+
+and lval_addr_mentions (target : lval) ((h, off) : lval) : bool =
+  offset_mentions_lval target off ||
+  (match h with Mem e1 -> exp_mentions_lval target e1 | Var _ -> false)
+
+and exp_mentions_lval (target : lval) (e : exp) : bool =
   match e.enode with
-  | Lval lv -> lval_struct_eq_idx target lv || (match fst lv with Mem e1 -> exp_mentions_lval target e1 | Var _ -> false)
-  | AddrOf (Mem e1, _) | StartOf (Mem e1, _) | UnOp (_, e1, _) | CastE (_, e1) -> exp_mentions_lval target e1
+  | Lval lv -> lval_struct_eq_idx target lv || lval_addr_mentions target lv
+  | AddrOf lv | StartOf lv -> lval_addr_mentions target lv
+  | UnOp (_, e1, _) | CastE (_, e1) -> exp_mentions_lval target e1
   | BinOp (_, e1, e2, _) -> exp_mentions_lval target e1 || exp_mentions_lval target e2
   | _ -> false
 
@@ -829,50 +851,30 @@ let is_sequenced_preincdec_deref (sti : stmt) (stj : stmt) : bool =
      | _ -> false)
   | _ -> false
 
-let rec exp_only_non_addrof_locals (e : exp) : bool =
-  match e.enode with
-  | Const _ | SizeOf _ | SizeOfE _ | AlignOf _ | AlignOfE _ -> true
-  | Lval (Var vi, NoOffset) -> (not vi.vglob) && (not vi.vaddrof) && (not (is_type_volatile vi.vtype))
-  | UnOp (_, e1, _) | CastE (_, e1) -> exp_only_non_addrof_locals e1
-  | BinOp (_, e1, e2, _) -> exp_only_non_addrof_locals e1 && exp_only_non_addrof_locals e2
-  | _ -> false
+(* Provably disjoint non-aliasing lvalues without TBAA assumptions:
+   CompCert C has no strict TBAA, and ISO C99 permits distinct struct types
+   to overlap inside a union. Two lvalues are treated as provably disjoint
+   only when they are:
+   (a) distinct Var IDs (or same Var with provably disjoint constant/struct offsets),
+   (b) a non-global, non-address-taken Var vs any Mem dereference, or
+   (c) two Mem dereferences with structurally identical base pointers and
+       provably disjoint constant/struct offsets. *)
+let provably_disjoint_lvals ((h1, o1) as lv1 : lval) ((h2, o2) as lv2 : lval) : bool =
+  if lval_struct_eq_idx lv1 lv2 then false
+  else
+    match h1, h2 with
+    | Var v1, Var v2 -> v1.vid <> v2.vid || segs_disjoint (offset_segs o1) (offset_segs o2)
+    | Var v1, Mem _ -> (not v1.vglob) && (not v1.vaddrof)
+    | Mem _, Var v2 -> (not v2.vglob) && (not v2.vaddrof)
+    | Mem e1, Mem e2 -> exp_struct_eq e1 e2 && segs_disjoint (offset_segs o1) (offset_segs o2)
 
-(* Safe chained assignment of the EXACT same compile-time constant (e.g. NULL or 1)
-   to either:
-   (a) non-volatile memory elements whose addresses depend strictly on non-address-taken locals
-       (idempotent same-value store: `flags[u] = flags[v] = 1`), or
-   (b) distinct non-volatile struct fields of the same base pointer expression
-       (`s->end = s->top = s->start = NULL`).
-   Strictly rejects volatile accesses, calls, non-constant RHS, and distinct values. *)
 (* Safe single non-volatile pre-increment assignment idiom (`dst = ++lv`):
    [0] lv = lv +/- const;
    [1] dst = lv (or cast of lv)
    Strictly rejects volatile accesses, self-writes (`i = ++i`), address dependence
-   (`a[i] = ++i`), and potentially aliasing memory destinations (`p[0] = ++q[0]`). *)
+   (`a[i] = ++i`), union-overlapping struct fields (`q->b.y = ++(p->a.x)`), and
+   potentially aliasing memory destinations (`p[0] = ++q[0]`). *)
 let is_safe_single_preinc_assign items : bool =
-  let last_field_ckey (off : offset) : (int * string) option =
-    let rec go acc = function
-      | NoOffset -> acc
-      | Field (fi, rest) ->
-        go (if fi.fcomp.cstruct then Some (fi.fcomp.ckey, fi.fname) else None) rest
-      | Index (_, rest) -> go None rest
-    in
-    go None off
-  in
-  let provably_disjoint_lvals ((h1, o1) as lv1 : lval) ((h2, o2) as lv2 : lval) : bool =
-    if lval_struct_eq_idx lv1 lv2 then false
-    else
-      match h1, h2 with
-      | Var v1, Var v2 -> v1.vid <> v2.vid || segs_disjoint (offset_segs o1) (offset_segs o2)
-      | Var v1, Mem _ -> (not v1.vglob) && (not v1.vaddrof)
-      | Mem _, Var v2 -> (not v2.vglob) && (not v2.vaddrof)
-      | Mem e1, Mem e2 ->
-        if exp_struct_eq e1 e2 && segs_disjoint (offset_segs o1) (offset_segs o2) then true
-        else
-          (match last_field_ckey o1, last_field_ckey o2 with
-           | Some (c1, _), Some (c2, _) when c1 <> c2 -> true
-           | _ -> false)
-  in
   let rec strip_casts (e : exp) = match e.enode with CastE (_, inner) -> strip_casts inner | _ -> e in
   match items with
   | [ (s0, _, _, _, _); (s1, _, _, _, _) ] ->
@@ -883,16 +885,18 @@ let is_safe_single_preinc_assign items : bool =
             && not (exp_has_volatile rhs) && lval_struct_eq_idx lv0 lv1 ->
        (match (strip_casts rhs).enode with
         | Lval lv2 when lval_struct_eq_idx lv0 lv2 ->
-          let addr_ok =
-            match fst dst with
-            | Mem e -> not (exp_mentions_lval lv0 e)
-            | Var _ -> true
-          in
-          addr_ok && provably_disjoint_lvals lv0 dst
+          not (lval_addr_mentions lv0 dst) && not (lval_addr_mentions dst lv0)
+          && provably_disjoint_lvals lv0 dst
         | _ -> false)
      | _ -> false)
   | _ -> false
 
+(* Safe chained assignment of the EXACT same compile-time constant (e.g. NULL or 0)
+   to provably pairwise disjoint non-volatile destinations whose address/index
+   expressions do not depend on one another (e.g. `a = b = 0` or
+   `s->end = s->top = s->start = NULL`).
+   Strictly rejects volatile accesses, calls, non-constant RHS, distinct values,
+   and arbitrary/potentially overlapping memory pointers (`*p = ( *q = 1 )`). *)
 let is_safe_chained_const_assign items : bool =
   let rec flatten_stmt (s : stmt) : stmt list =
     match s.skind with
@@ -936,32 +940,16 @@ let is_safe_chained_const_assign items : bool =
   in
   if not all_ok || !mem_dsts = [] then false
   else
-    let all_local_addr =
-      List.for_all (function
-        | (Var vi, _) -> not vi.vglob && not (is_type_volatile vi.vtype)
-        | (Mem addr, NoOffset) -> exp_only_non_addrof_locals addr
-        | _ -> false
-      ) !mem_dsts
+    let rec pairwise_disjoint = function
+      | [] -> true
+      | d1 :: rest ->
+        List.for_all (fun d2 ->
+          provably_disjoint_lvals d1 d2
+          && not (lval_addr_mentions d1 d2)
+          && not (lval_addr_mentions d2 d1)
+        ) rest && pairwise_disjoint rest
     in
-    if all_local_addr then true
-    else
-      let split_host_segs = function
-        | (Mem e, off) -> Some (e, offset_segs off)
-        | _ -> None
-      in
-      let parsed = List.filter_map split_host_segs !mem_dsts in
-      if List.length parsed <> List.length !mem_dsts then false
-      else
-        match parsed with
-        | [] -> false
-        | (base0, _) :: _ ->
-          List.for_all (fun (b, segs) -> exp_struct_eq b base0 && segs <> []) parsed &&
-          let rec pairwise_disj = function
-            | [] -> true
-            | (_, s1) :: rest ->
-              List.for_all (fun (_, s2) -> segs_disjoint s1 s2) rest && pairwise_disj rest
-          in
-          pairwise_disj parsed
+    pairwise_disjoint !mem_dsts
 
 let has_unsequenced_conflict items : bool =
   let has_any_volatile =
@@ -2254,6 +2242,67 @@ let export_all (out_path : string) =
       mark_value_type vi.vtype
     | _ -> ()
   ) file.globals;
+  (* Sound layout-invariant check for no-op `#pragma pack(1)` composites:
+     a packed struct/union whose every member (recursively) has natural
+     alignment 1, zero bitfields, zero alignas > 1, and whose packed sizeof
+     and every field offset equal the natural unpacked layout (alignof = 1)
+     produces the exact same CompCert 3.18 ABI layout with or without packing. *)
+  let rec type_natural_align_is_one (visited : int list) (t : typ) : bool =
+    let align_ok attrs =
+      match extract_alignas_attrs attrs with
+      | None | Some 1 -> true
+      | Some _ -> false
+    in
+    if not (align_ok t.tattr) then false
+    else
+      match t.tnode with
+      | TInt (IBool | IChar | ISChar | IUChar) -> true
+      | TEnum ei ->
+        (match ei.ekind with IBool | IChar | ISChar | IUChar -> true | _ -> false)
+      | TNamed ti -> type_natural_align_is_one visited ti.ttype
+      | TArray (et, Some _) -> type_natural_align_is_one visited et
+      | TComp sub ->
+        if List.mem sub.ckey visited || not (align_ok sub.cattr) then false
+        else
+          (match sub.cfields with
+           | None | Some [] -> false
+           | Some sfs ->
+             let v' = sub.ckey :: visited in
+             List.for_all (fun sfi ->
+               sfi.fbitfield = None
+               && align_ok sfi.fattr
+               && type_natural_align_is_one v' sfi.ftype
+             ) sfs)
+      | _ -> false
+  in
+  let is_noop_packed_comp (ci : compinfo) (fields : fieldinfo list) (comp_sizeof : int) (comp_alignof : int) : bool =
+    is_packed_attrs ci.cattr
+    && fields <> []
+    && comp_alignof = 1
+    && (match extract_alignas_attrs ci.cattr with None | Some 1 -> true | Some _ -> false)
+    && List.for_all (fun fi ->
+         fi.fbitfield = None
+         && (match extract_alignas_attrs fi.fattr with None | Some 1 -> true | Some _ -> false)
+         && type_natural_align_is_one [ ci.ckey ] fi.ftype
+       ) fields
+    &&
+    let comp_ty = mk_typ (TComp ci) in
+    let rec check_offsets cur_off max_sz = function
+      | [] ->
+        let expected_sz = if ci.cstruct then cur_off else max_sz in
+        comp_sizeof = expected_sz
+      | fi :: rest ->
+        (try
+           let f_sz = Cil.bytesSizeOf fi.ftype in
+           let (bit_off, _) = Cil.bitsOffset comp_ty (Field (fi, NoOffset)) in
+           let expected_off = if ci.cstruct then cur_off else 0 in
+           if f_sz < 0 || bit_off <> expected_off * 8 then false
+           else if ci.cstruct then check_offsets (cur_off + f_sz) max_sz rest
+           else check_offsets cur_off (max max_sz f_sz) rest
+         with _ -> false)
+    in
+    check_offsets 0 0 fields
+  in
   List.iter (function
     | GCompTag (ci, _) when Hashtbl.mem referenced_ckeys ci.ckey ->
       check_no_abi_attrs ("composite " ^ ci.cname) ci.cattr;
@@ -2334,9 +2383,12 @@ let export_all (out_path : string) =
       in
       if comp_alignof <= 0 then
         failwith (Printf.sprintf "export_cil: non-positive bytesAlignOf %d for composite %s" comp_alignof ci.cname);
+      let effective_packed =
+        is_packed_attrs ci.cattr && not (is_noop_packed_comp ci fields comp_sizeof comp_alignof)
+      in
       composites := (`Assoc [
         ("name", str ci.cname); ("is_struct", bool_j ci.cstruct);
-        ("packed", bool_j (is_packed_attrs ci.cattr));
+        ("packed", bool_j effective_packed);
         ("sizeof", int_j comp_sizeof);
         ("alignof", int_j comp_alignof);
         ("fields", `List fields_j);

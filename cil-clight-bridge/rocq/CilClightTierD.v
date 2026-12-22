@@ -24,7 +24,8 @@ From CilClightBridge Require Import
   CilClightTierC2 CilClightTierC3 CilClightTierC4 CilClightTierC5
   CilClightTierC6 CilClightTierC7 CilClightTierC
   CilClightBitfieldVararg ValidatorTierDBfVaSound
-  CilClightTierDNorm CilClightTierDNorm2 CilClightTierDNorm3 CilClightTierDNorm4.
+  CilClightTierDNorm CilClightTierDNorm2 CilClightTierDNorm3 CilClightTierDNorm4
+  CilClightTierDNorm5 CilClightTierDNorm6 CilClightTierDNorm7.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -61,7 +62,7 @@ Fixpoint bf_field_is_plain (bf_ce : list bf_comp_desc) (cid f : Z) : bool :=
   match bf_ce with
   | nil => false
   | c :: tl =>
-      if Z.eqb (bcd_id c) cid then bf_members_field_is_plain f (bcd_members c)
+      if bcd_is_struct c && Z.eqb (bcd_id c) cid then bf_members_field_is_plain f (bcd_members c)
       else bf_field_is_plain tl cid f
   end.
 
@@ -72,9 +73,20 @@ Fixpoint bf_field_is_plain (bf_ce : list bf_comp_desc) (cid f : Z) : bool :=
 Definition norm_cil_stmt_tierd_post (gs : list global_var_desc) (s : cil_stmt)
   : cil_stmt :=
   norm_reassoc_cil
-    (norm_tierd_trivial_loop_cil
+    (norm_tierd_if_set_copy_cil
       (norm_reassoc_cil
-        (norm_tierd_local_strlit_init_cil gs s))).
+        (norm_tierd_uac_strip_int_cast_cil
+          (norm_tierd_bool_const_assign_cil
+            (norm_tierd_const_chain_cil
+              (norm_reassoc_cil
+                (norm_tierd_sink_if_vload_cil
+                  (norm_reassoc_cil
+                    (norm_tierd_vload_copy_cil
+                      (norm_reassoc_cil
+                        (norm_tierd_call_null_cil
+                          (norm_tierd_trivial_loop_cil
+                            (norm_reassoc_cil
+                              (norm_tierd_local_strlit_init_cil gs s)))))))))))))).
 
 Definition norm_cil_stmt_tierd_uncond (gs : list global_var_desc) (ret_ty : btype)
   (s : cil_stmt) : cil_stmt :=
@@ -92,22 +104,29 @@ Definition norm_clight_stmt_tierd_round (s : clight_stmt) : clight_stmt :=
           (norm_tierd_notnot_if_clight
             (norm_tierb_const_if_clight
               (norm_tierd_assign_ptr_clight
-                (norm_tierd_stmt_expr_clight
-                  (norm_tierd_expr_fold_clight
-                    (norm_reassoc_clight
-                      (norm_tierd_multiuse_temp_clight
-                        (norm_reassoc_clight
-                          (norm_tierd_sink_if_assign_clight
-                            (norm_reassoc_clight
-                              (norm_tierd_chained_struct_clight
-                                (norm_reassoc_clight
-                                  (norm_tierd_chained_assign_clight
-                                    (norm_reassoc_clight
-                                      (norm_tierd_vload_copy_clight
-                                        (norm_reassoc_clight
-                                          (norm_tierd_stmt_expr_clight
-                                            (norm_tierd_self_cast_set_clight
-                                              (norm_reassoc_clight s)))))))))))))))))))))).
+                (norm_tierd_call_null_clight
+                  (norm_tierd_bool_const_assign_clight
+                    (norm_tierd_stmt_expr_clight
+                      (norm_tierd_expr_fold_clight
+                        (norm_tierd_uac_const_clight
+                          (norm_reassoc_clight
+                            (norm_tierd_multiuse_temp_clight
+                              (norm_reassoc_clight
+                                (norm_tierd_sink_if_assign_clight
+                                  (norm_reassoc_clight
+                                    (norm_tierd_self_set_clight
+                                      (norm_reassoc_clight
+                                        (norm_tierd_call_copy_clight
+                                          (norm_reassoc_clight
+                                            (norm_tierd_chained_struct_clight
+                                              (norm_reassoc_clight
+                                                (norm_tierd_chained_assign_clight
+                                                  (norm_reassoc_clight
+                                                    (norm_tierd_vload_copy_clight
+                                                      (norm_reassoc_clight
+                                                        (norm_tierd_stmt_expr_clight
+                                                          (norm_tierd_self_cast_set_clight
+                                                            (norm_reassoc_clight s))))))))))))))))))))))))))))).
 
 Definition norm_clight_stmt_tierd_post (s : clight_stmt) : clight_stmt :=
   norm_reassoc_clight
@@ -124,7 +143,12 @@ Definition norm_clight_stmt_tierd_post_pf (field_ok : Z -> Z -> bool) (s : cligh
           (norm_reassoc_clight
             (norm_clight_stmt_tierd_round
               (norm_tierd_chained_ptr_field_clight field_ok
-                (norm_reassoc_clight s))))))).
+                (norm_reassoc_clight
+                  (norm_tierd_chained_assign_const_clight
+                    (norm_reassoc_clight
+                      (norm_tierd_expr_fold_clight
+                        (norm_tierd_self_cast_set_clight
+                          (norm_reassoc_clight s)))))))))))).
 
 Definition norm_clight_stmt_tierc_uncond_keep_ret (ret_ty : btype) (s : clight_stmt)
   : clight_stmt :=
@@ -366,14 +390,21 @@ Proof.
   apply norm_tierd_notnot_if_clight_sound in H0.
   apply norm_tierb_const_if_clight_sound in H0.
   apply norm_tierd_assign_ptr_clight_sound in H0.
+  apply norm_tierd_call_null_clight_sound in H0.
+  apply norm_tierd_bool_const_assign_clight_sound in H0.
   apply norm_tierd_stmt_expr_clight_sound in H0.
   apply norm_tierd_expr_fold_clight_sound in H0.
+  apply norm_tierd_uac_const_clight_sound in H0.
   apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l0 m' out)) in H0.
   destruct (norm_tierd_multiuse_temp_clight_sound fe ge e _ le m tr l0 m' out H0) as [l1 H1].
   apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l1 m' out)) in H1.
   destruct (norm_tierd_sink_if_assign_clight_sound fe ge e _ le m tr l1 m' out H1) as [l1b H1b].
   apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l1b m' out)) in H1b.
-  destruct (norm_tierd_chained_struct_clight_sound fe ge e _ le m tr l1b m' out H1b) as [l1c H1c].
+  destruct (norm_tierd_self_set_clight_sound fe ge e _ le m tr l1b m' out H1b) as [l1ss H1ss].
+  apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l1ss m' out)) in H1ss.
+  destruct (norm_tierd_call_copy_clight_sound fe ge e _ le m tr l1ss m' out H1ss) as [l1cc H1cc].
+  apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l1cc m' out)) in H1cc.
+  destruct (norm_tierd_chained_struct_clight_sound fe ge e _ le m tr l1cc m' out H1cc) as [l1c H1c].
   apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l1c m' out)) in H1c.
   destruct (norm_tierd_chained_assign_clight_sound fe ge e _ le m tr l1c m' out H1c) as [l2 H2].
   apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l2 m' out)) in H2.
@@ -398,17 +429,121 @@ Proof.
   exact (norm_clight_stmt_tierd_round_sound fe ge e _ le m tr l1 m' out H1).
 Qed.
 
+Lemma bf_members_field_is_plain_in : forall f ms,
+  bf_members_field_is_plain f ms = true ->
+  exists d ty, In d ms /\ bm_member d = BMember_plain f ty.
+Proof.
+  intros f; induction ms as [|m tl IH]; simpl; intro H; [discriminate|].
+  destruct (Z.eqb (bmember_name (bm_member m)) f) eqn:E.
+  - apply Z.eqb_eq in E.
+    destruct (bm_member m) as [fid ty | fid sz sg a w pad] eqn:Em; [|discriminate].
+    cbn [bmember_name] in E; subst fid.
+    exists m, ty; split; [left; reflexivity | exact Em].
+  - destruct (IH H) as [d [ty [Hin Hm]]]; exists d, ty; split; [right; exact Hin | exact Hm].
+Qed.
+
+Lemma bf_field_is_plain_in : forall bf_ce cid f,
+  bf_field_is_plain bf_ce cid f = true ->
+  exists c d ty,
+    In c bf_ce /\ bcd_is_struct c = true /\ bcd_id c = cid /\
+    In d (bcd_members c) /\ bm_member d = BMember_plain f ty.
+Proof.
+  induction bf_ce as [|c tl IH]; intros cid f H; simpl in H; [discriminate|].
+  destruct (bcd_is_struct c && Z.eqb (bcd_id c) cid) eqn:Ec.
+  - apply andb_true_iff in Ec as [Hs Hid]; apply Z.eqb_eq in Hid.
+    destruct (bf_members_field_is_plain_in f (bcd_members c) H) as [d [ty [Hdin Hdm]]].
+    exists c, d, ty; repeat split; [left; reflexivity | exact Hs | exact Hid | exact Hdin | exact Hdm].
+  - destruct (IH cid f H) as [c' [d [ty [Hcin [Hs [Hid [Hdin Hdm]]]]]]].
+    exists c', d, ty; repeat split; [right; exact Hcin | exact Hs | exact Hid | exact Hdin | exact Hdm].
+Qed.
+
+Theorem bf_field_is_plain_compcert_full : forall bf_ce cce cid f co delta bf,
+  check_bf_composite_env_compcert bf_ce cce = VOk tt ->
+  Maps.PTree.get (pos_of_z cid) cce = Some co ->
+  Ctypes.field_offset cce (pos_of_z f) (Ctypes.co_members co) = Errors.OK (delta, bf) ->
+  bf_field_is_plain bf_ce cid f = true ->
+  bf = Ctypes.Full.
+Proof.
+  intros bf_ce cce cid f co delta bf Hce Hget Hfo Hpl.
+  destruct (bf_field_is_plain_in bf_ce cid f Hpl) as [c [d [ty [Hcin [Hst [Hcid [Hdin Hdm]]]]]]].
+  pose proof (check_bf_composite_env_compcert_in bf_ce cce c Hce Hcin) as Hone.
+  unfold check_one_bf_composite_compcert in Hone.
+  destruct (bcd_packed c); [discriminate|].
+  destruct (Z.gtb (bcd_id c) 0); [|discriminate].
+  rewrite Hcid, Hget in Hone.
+  rewrite Hst in Hone; destruct (Ctypes.co_su co); [|discriminate].
+  destruct (Z.eqb (bcd_sizeof c) (Ctypes.co_sizeof co)); [|discriminate].
+  destruct (Z.eqb (bcd_alignof c) (Ctypes.co_alignof co)); [|discriminate].
+  pose proof (check_bf_members_against_compcert_in cce true (Ctypes.co_members co)
+                (bcd_members c) d Hone Hdin) as [_ Hfull].
+  rewrite Hdm in Hfull; rewrite Hfo in Hfull; inversion Hfull; reflexivity.
+Qed.
+
+Theorem norm_clight_stmt_tierd_post_pf_sound : forall fe ge e field_ok s le m tr le' m' out,
+  ptr_var_no_self_alias ge e ->
+  (forall cid f co delta bf,
+     Maps.PTree.get (pos_of_z cid) (genv_cenv ge) = Some co ->
+     Ctypes.field_offset (genv_cenv ge) (pos_of_z f) (Ctypes.co_members co) = Errors.OK (delta, bf) ->
+     field_ok cid f = true -> bf = Ctypes.Full) ->
+  ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (norm_clight_stmt_tierd_post_pf field_ok s)) tr le' m' out ->
+  exists le_orig,
+    ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le_orig m' out.
+Proof.
+  intros fe ge e field_ok s le m tr le' m' out Hnsa Hfo Hx.
+  unfold norm_clight_stmt_tierd_post_pf in Hx.
+  apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr le' m' out)) in Hx.
+  apply norm_tierc2_ptr_assign_cast_clight_sound in Hx.
+  destruct (norm_clight_stmt_tierd_round_sound fe ge e _ le m tr le' m' out Hx) as [l1 H1].
+  destruct (norm_tierd_chained_ptr_field_clight_sound fe ge e field_ok _ le m tr l1 m' out Hnsa Hfo H1) as [l2 H2].
+  apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l2 m' out)) in H2.
+  destruct (norm_clight_stmt_tierd_round_sound fe ge e _ le m tr l2 m' out H2) as [l3 H3].
+  destruct (norm_tierd_chained_ptr_field_clight_sound fe ge e field_ok _ le m tr l3 m' out Hnsa Hfo H3) as [l4 H4].
+  apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l4 m' out)) in H4.
+  destruct (norm_tierd_chained_assign_const_clight_sound fe ge e _ le m tr l4 m' out H4) as [l5 H5].
+  apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l5 m' out)) in H5.
+  apply norm_tierd_expr_fold_clight_sound in H5.
+  apply norm_tierd_self_cast_set_clight_sound in H5.
+  apply (proj2 (norm_reassoc_clight_sound fe ge e _ le m tr l5 m' out)) in H5.
+  exists l5; exact H5.
+Qed.
+
+Theorem norm_clight_stmt_tierd_post_pf_compcert_sound : forall fe ge e bf_ce s le m tr le' m' out,
+  ptr_var_no_self_alias ge e ->
+  check_bf_composite_env_compcert bf_ce (genv_cenv ge) = VOk tt ->
+  ClightBigstep.exec_stmt fe ge e le m
+    (to_clight_stmt (norm_clight_stmt_tierd_post_pf (bf_field_is_plain bf_ce) s)) tr le' m' out ->
+  exists le_orig,
+    ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le_orig m' out.
+Proof.
+  intros fe ge e bf_ce s le m tr le' m' out Hnsa Hcc Hx.
+  eapply norm_clight_stmt_tierd_post_pf_sound; [exact Hnsa | | exact Hx].
+  intros cid f co delta bf Hget Hfo Hpl.
+  exact (bf_field_is_plain_compcert_full bf_ce (genv_cenv ge) cid f co delta bf Hcc Hget Hfo Hpl).
+Qed.
+
 Theorem norm_cil_stmt_tierd_post_sound : forall fe ge e gs s le m tr le' m' out,
   (forall m0, strlit_globals_mem_ok ge e gs m0) ->
   ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt s) tr le' m' out ->
-  ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt (norm_cil_stmt_tierd_post gs s)) tr le' m' out.
+  exists le_norm,
+    ClightBigstep.exec_stmt fe ge e le m (cil_to_clight_stmt (norm_cil_stmt_tierd_post gs s)) tr le_norm m' out.
 Proof.
   intros fe ge e gs s le m tr le' m' out Hgm Hx.
   unfold norm_cil_stmt_tierd_post.
-  apply (proj1 (norm_reassoc_cil_sound fe ge e _ le m tr le' m' out)).
-  apply norm_tierd_trivial_loop_cil_sound.
-  apply (proj1 (norm_reassoc_cil_sound fe ge e _ le m tr le' m' out)).
-  apply (norm_tierd_local_strlit_init_cil_sound fe ge e gs s le m tr le' m' out Hgm Hx).
+  pose proof (norm_tierd_local_strlit_init_cil_sound fe ge e gs s le m tr le' m' out Hgm Hx) as H1.
+  apply (proj1 (norm_reassoc_cil_sound fe ge e _ le m tr le' m' out)) in H1.
+  apply norm_tierd_trivial_loop_cil_sound in H1.
+  apply norm_tierd_call_null_cil_sound in H1.
+  apply (proj1 (norm_reassoc_cil_sound fe ge e _ le m tr le' m' out)) in H1.
+  destruct (norm_tierd_vload_copy_cil_sound fe ge e _ le m tr le' m' out H1) as [ln1 Hn1].
+  apply (proj1 (norm_reassoc_cil_sound fe ge e _ le m tr ln1 m' out)) in Hn1.
+  destruct (norm_tierd_sink_if_vload_cil_sound fe ge e _ le m tr ln1 m' out Hn1) as [ln2 Hn2].
+  apply (proj1 (norm_reassoc_cil_sound fe ge e _ le m tr ln2 m' out)) in Hn2.
+  apply norm_tierd_const_chain_cil_sound in Hn2.
+  apply norm_tierd_bool_const_assign_cil_sound in Hn2.
+  apply norm_tierd_uac_strip_int_cast_cil_sound in Hn2.
+  apply (proj1 (norm_reassoc_cil_sound fe ge e _ le m tr ln2 m' out)) in Hn2.
+  destruct (norm_tierd_if_set_copy_cil_sound fe ge e _ le m tr ln2 m' out Hn2) as [ln3 Hn3].
+  exists ln3; apply (proj1 (norm_reassoc_cil_sound fe ge e _ le m tr ln3 m' out)); exact Hn3.
 Qed.
 
 Theorem norm_cil_function_tierd_uncond_sound : forall fe ge e gs cf le m t le' m' out vres,
@@ -423,9 +558,8 @@ Proof.
   intros fe ge e gs cf le m t le' m' out vres Hgm Hx Hres.
   destruct (norm_cil_function_tierc_uncond_sound fe ge e cf le m t le' m' out vres Hx Hres)
     as [l1 [o1 [H1 Hres1]]].
-  exists l1, o1; split; [|exact Hres1].
-  unfold norm_cil_function_tierd_uncond; cbn [cf_body]; unfold norm_cil_stmt_tierd_uncond.
-  exact (norm_cil_stmt_tierd_post_sound fe ge e gs _ le m t l1 m' o1 Hgm H1).
+  destruct (norm_cil_stmt_tierd_post_sound fe ge e gs _ le m t l1 m' o1 Hgm H1) as [l2 H2].
+  exists l2, o1; split; [exact H2 | exact Hres1].
 Qed.
 
 Theorem norm_clight_function_tierd_uncond_sound : forall fe ge e kf le m t le' m' out vres,

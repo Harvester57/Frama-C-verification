@@ -40,6 +40,9 @@ rocq_files = [
   "CilClightTierDNorm2.v",
   "CilClightTierDNorm3.v",
   "CilClightTierDNorm4.v",
+  "CilClightTierDNorm5.v",
+  "CilClightTierDNorm6.v",
+  "CilClightTierDNorm7.v",
   "CilClightTierD.v",
   "CertifiedEvaArithAux.v",
   "CertifiedEvaFloat.v",
@@ -141,6 +144,9 @@ core_exempt_modules = [
   "CilClightTierDNorm2",
   "CilClightTierDNorm3",
   "CilClightTierDNorm4",
+  "CilClightTierDNorm5",
+  "CilClightTierDNorm6",
+  "CilClightTierDNorm7",
   "CilClightTierD",
   "CertifiedEvaChecker",
   "CertifiedEvaFlowChecker",
@@ -188,6 +194,9 @@ CilClightTierDNorm = "reals_compcert"
 CilClightTierDNorm2 = "reals_compcert"
 CilClightTierDNorm3 = "reals_compcert"
 CilClightTierDNorm4 = "reals_compcert"
+CilClightTierDNorm5 = "reals_compcert"
+CilClightTierDNorm6 = "reals_compcert"
+CilClightTierDNorm7 = "reals_compcert"
 CilClightTierD = "reals_compcert"
 CertifiedEvaArithAux = "closed"
 CertifiedEvaFloat = "reals"
@@ -925,7 +934,7 @@ let () =
   check "tierd bf access ok"
     (api_validate_bf_access [td_comp_ok] [td_comp_ok] (BTstruct (z 40, false)) (z 1) (z 1) t_i32s t_i32s = VOk ());
   let va_cat = api_tierd_audited_vararg_libc_catalogue true true (z 0) in
-  check "tierd vararg catalogue has 9 entries" (List.length va_cat = 9);
+  check "tierd vararg catalogue has 8 entries" (List.length va_cat = 8);
   check "tierd vararg catalogue contains printf"
     (match api_lookup_audited_vararg_libc_template true true (z 0) (zname "printf") with
      | Some _ -> true | None -> false);

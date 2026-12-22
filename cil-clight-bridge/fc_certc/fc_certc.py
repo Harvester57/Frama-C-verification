@@ -1666,7 +1666,11 @@ def run_framac_ub_gate(
     cwd: pathlib.Path,
     cert: dict[str, Any],
     label: str,
+    extra_stdlib_flags: list[str] | None = None,
+    emit_rejection: bool = True,
 ) -> tuple[dict[str, Any] | None, int]:
+    stdlib_flags = list(extra_stdlib_flags) if extra_stdlib_flags else []
+    no_stdlib = "-no-frama-c-stdlib" in stdlib_flags
     fc_cmd = [
         framac_bin,
         "-machdep",
@@ -1674,7 +1678,8 @@ def run_framac_ub_gate(
         *_framac_enum_flags(args.framac_extra),
         *_framac_no_variadic_flags(args.framac_extra),
         *_framac_keep_unused_flags(args.framac_extra),
-        *_framac_undef_gnuc_flags(args.framac_extra),
+        *_framac_undef_gnuc_flags(args.framac_extra, no_stdlib=no_stdlib),
+        *stdlib_flags,
         "-rte",
         "-eva",
         "-eva-slevel",
@@ -1796,6 +1801,8 @@ def run_framac_ub_gate(
     fc_res = run_cmd(fc_cmd, cwd=cwd, env=fc_env, timeout=args.timeout)
     if fc_res.returncode != 0 or not cil_json_path.is_file():
         raw_diag = "\n".join(part for part in (fc_res.stderr, fc_res.stdout) if part) or f"{label} failed"
+        if not emit_rejection:
+            return None, 10
         if wp_proofcheck is not None:
             wp_proofcheck["ok"] = False
             wp_proofcheck["errors"].append(f"framac_wp_failed:rc={fc_res.returncode}")
@@ -1981,6 +1988,8 @@ def run_framac_ub_gate(
     )
     cert["framac_verification"]["ub_and_spec_gate"] = ub_summary
     if not ub_ok:
+        if not emit_rejection:
+            return None, 11
         return None, reject_gate(
             cert,
             "ub_and_spec_gate",
@@ -2365,8 +2374,14 @@ def main(argv: list[str] | None = None) -> int:
         if not is_multi_tu:
             input_path = input_paths[0]
             cil_json_path = tmp / "cil_export.json"
-            can_try_no_stdlib = (
+            can_try_no_stdlib_bridge = (
                 certification_mode == "compile_only_bridge"
+                and not _framac_has_stdlib_override(args.framac_extra)
+                and not _source_uses_framac_stdlib(input_path)
+            )
+            can_try_no_stdlib_full = (
+                certification_mode != "compile_only_bridge"
+                and not args.wp
                 and not _framac_has_stdlib_override(args.framac_extra)
                 and not _source_uses_framac_stdlib(input_path)
             )
@@ -2381,9 +2396,9 @@ def main(argv: list[str] | None = None) -> int:
                     args=args,
                     cwd=tmp,
                     cert=cert,
-                    emit_rejection=not can_try_no_stdlib,
+                    emit_rejection=not can_try_no_stdlib_bridge,
                 )
-                if rc == 10 and can_try_no_stdlib:
+                if rc == 10 and can_try_no_stdlib_bridge:
                     ub_summary, rc = run_framac_parse_only_gate(
                         framac_bin=framac_bin,
                         machdep=machdep,
@@ -2398,7 +2413,7 @@ def main(argv: list[str] | None = None) -> int:
                     )
                     if rc == 0 and ub_summary is not None:
                         used_no_stdlib = True
-                elif rc != 0 and can_try_no_stdlib:
+                elif rc != 0 and can_try_no_stdlib_bridge:
                     # ExportCilError (rc=22) must still emit structured rejection.
                     ub_summary, rc = run_framac_parse_only_gate(
                         framac_bin=framac_bin,
@@ -2508,7 +2523,7 @@ def main(argv: list[str] | None = None) -> int:
                         ub_summary = alt_ub
             if (
                 (val_rc != 0 or verdict.get("status") != "ok")
-                and can_try_no_stdlib
+                and can_try_no_stdlib_bridge
                 and not used_no_stdlib
                 and verdict.get("error_kind") not in ("ParseClightError", "ValidateGlueError")
             ):
@@ -2553,6 +2568,39 @@ def main(argv: list[str] | None = None) -> int:
                             if alt2_val_rc == 0 and alt2_verdict.get("status") == "ok":
                                 val_rc, verdict = alt2_val_rc, alt2_verdict
                                 ub_summary = alt2_ub
+            if (
+                (val_rc != 0 or verdict.get("status") != "ok")
+                and can_try_no_stdlib_full
+                and verdict.get("error_kind")
+                in ("MachdepMismatch", "TypeOrSignednessMismatch", "CrossTuInterfaceMismatch")
+            ):
+                # Sound full-mode retry against system glibc headers: re-runs the FULL
+                # Eva + RTE + ACSL ub_and_spec_gate (never parse-only) and adopts the
+                # result only when both ub_and_spec_gate and bridge_gate pass cleanly.
+                alt_cil_json = tmp / "cil_export_full_nostdlib.json"
+                alt_verdict_path = tmp / "bridge_verdict_full_nostdlib.json"
+                alt_cert_shadow: dict[str, Any] = {
+                    "framac_verification": dict(cert["framac_verification"]),
+                }
+                alt_ub, alt_rc = run_framac_ub_gate(
+                    framac_bin=framac_bin,
+                    machdep=machdep,
+                    input_paths=[input_path],
+                    exporter_cmxs=exporter_cmxs,
+                    cil_json_path=alt_cil_json,
+                    args=args,
+                    cwd=tmp,
+                    cert=alt_cert_shadow,
+                    label="frama-c-verified (system stdlib)",
+                    extra_stdlib_flags=["-no-frama-c-stdlib"],
+                    emit_rejection=False,
+                )
+                if alt_rc == 0 and alt_ub is not None:
+                    alt_val_rc, alt_verdict = _run_single_validator(alt_cil_json, alt_verdict_path)
+                    if alt_val_rc == 0 and alt_verdict.get("status") == "ok":
+                        val_rc, verdict = alt_val_rc, alt_verdict
+                        ub_summary = alt_ub
+                        cert["framac_verification"]["ub_and_spec_gate"] = alt_ub
 
             verdict["struct_passing_enabled"] = struct_passing_enabled
             cert["bridge_validation"] = verdict

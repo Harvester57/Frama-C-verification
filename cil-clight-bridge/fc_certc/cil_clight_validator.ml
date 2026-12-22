@@ -2789,8 +2789,54 @@ let prepare_tu ?(clightgen_v : string option) tbl target_cfg ptr64 char_signed
   in
   let used_cil_anons = Hashtbl.create 8 in
   let used_cl_anons = Hashtbl.create 8 in
+  (* Structural parent-field-path alignment for anonymous composites:
+     starting from matched named composites, recursively align anonymous member
+     types at identical field names (disambiguating repeated identical shapes
+     such as `yaml_parser_s.buffer` vs `yaml_parser_s.raw_buffer`). Every
+     composite's sizeof, alignof, field names, offsets, and types are still
+     validated lockstep by Rocq. *)
+  let cil_comp_by_name = Hashtbl.create 32 in
+  List.iter (fun cj -> Hashtbl.replace cil_comp_by_name JU.(cj |> member "name" |> to_string) cj) cil_comp_jsons;
+  let cl_comp_by_name = Hashtbl.create 32 in
+  List.iter (fun (c : P.cl_comp) -> Hashtbl.replace cl_comp_by_name c.P.cc_name c) cl_prog_raw.P.pr_composites;
+  let rec align_comp_fields (cj : J.t) (kc : P.cl_comp) : unit =
+    let cl_fmap = Hashtbl.create 16 in
+    List.iter (fun (f : P.cl_field) -> if f.P.cf_name <> "" then Hashtbl.replace cl_fmap f.P.cf_name f.P.cf_type) kc.P.cc_fields;
+    List.iter (fun fj ->
+      let fnm = JU.(fj |> member "name" |> to_string) in
+      match Hashtbl.find_opt cl_fmap fnm with
+      | Some kty -> align_anon_ty JU.(fj |> member "type") kty
+      | None -> ()
+    ) JU.(cj |> member "fields" |> to_list)
+  and align_anon_ty (cj : J.t) (kt : P.cl_type) : unit =
+    let k = JU.(cj |> member "kind" |> to_string) in
+    match k, kt with
+    | "pointer", P.TPtr (kt1, _) -> align_anon_ty JU.(cj |> member "elem") kt1
+    | "array", P.TArray (kt1, _, _) -> align_anon_ty JU.(cj |> member "elem") kt1
+    | "struct", P.TStruct (knm, _)
+    | "union", P.TUnion (knm, _) ->
+      let cnm = JU.(cj |> member "name" |> to_string) in
+      if is_cil_anon cnm && is_cl_anon knm
+         && not (Hashtbl.mem used_cil_anons cnm)
+         && not (Hashtbl.mem used_cl_anons knm) then
+        (match Hashtbl.find_opt cil_comp_by_name cnm, Hashtbl.find_opt cl_comp_by_name knm with
+         | Some ccj, Some kcc when JU.(ccj |> member "is_struct" |> to_bool) = kcc.P.cc_is_struct ->
+           Hashtbl.replace used_cil_anons cnm true;
+           Hashtbl.replace used_cl_anons knm true;
+           Hashtbl.replace tbl.comps knm (comp_id tbl cnm);
+           align_comp_fields ccj kcc
+         | _ -> ())
+    | _ -> ()
+  in
+  List.iter (fun cj ->
+    let nm = JU.(cj |> member "name" |> to_string) in
+    if not (is_cil_anon nm) then
+      match Hashtbl.find_opt cl_comp_by_name nm with
+      | Some kc -> align_comp_fields cj kc
+      | None -> ()
+  ) cil_comp_jsons;
   List.iter (fun (c : P.cl_comp) ->
-    if is_cl_anon c.P.cc_name then begin
+    if is_cl_anon c.P.cc_name && not (Hashtbl.mem used_cl_anons c.P.cc_name) then begin
       let cl_flds_typed = List.map (fun f -> (f.P.cf_name, f.P.cf_offset, cl_type_struct_sig f.P.cf_type)) c.P.cc_fields in
       let cl_sig_typed = (c.P.cc_is_struct, c.P.cc_sizeof, c.P.cc_alignof, List.length cl_flds_typed, cl_flds_typed) in
       let exact_matches =
@@ -2835,6 +2881,11 @@ let prepare_tu ?(clightgen_v : string option) tbl target_cfg ptr64 char_signed
     match k, kt with
     | "pointer", P.TPtr (kt1, _) -> align_opaque_anon_ty JU.(cj |> member "elem") kt1
     | "array", P.TArray (kt1, _, _) -> align_opaque_anon_ty JU.(cj |> member "elem") kt1
+    | "function", P.TFunc (kargs, kret, _) ->
+      let cargs = JU.(cj |> member "args" |> to_list) in
+      if List.length cargs = List.length kargs then
+        List.iter2 align_opaque_anon_ty cargs kargs;
+      align_opaque_anon_ty JU.(cj |> member "ret") kret
     | "struct", P.TStruct (knm, _)
     | "union", P.TUnion (knm, _) ->
       let cnm = JU.(cj |> member "name" |> to_string) in
@@ -2866,6 +2917,30 @@ let prepare_tu ?(clightgen_v : string option) tbl target_cfg ptr64 char_signed
           | None -> ()
       ) JU.(fj |> member "locals" |> to_list)
   ) JU.(cil_json |> member "functions" |> to_list);
+  let cl_raw_ext_tbl = Hashtbl.create 16 in
+  List.iter (fun (ex : P.cl_extern) -> Hashtbl.replace cl_raw_ext_tbl ex.P.ce_name ex.P.ce_type) cl_prog_raw.P.pr_externs;
+  List.iter (fun field_nm ->
+    List.iter (fun ej ->
+      let enm = JU.(ej |> member "name" |> to_string) in
+      match Hashtbl.find_opt cl_raw_ext_tbl enm with
+      | Some kty -> align_opaque_anon_ty JU.(ej |> member "type") kty
+      | None -> ()
+    ) (opt_list_field "cil_program" cil_json field_nm)
+  ) [ "imports"; "exports"; "vararg_externs" ];
+  let rec align_opaque_in_json (j : J.t) : unit =
+    match j with
+    | `Assoc kvs ->
+      (match List.assoc_opt "kind" kvs, List.assoc_opt "name" kvs, List.assoc_opt "type" kvs with
+       | Some (`String "var"), Some (`String enm), Some cty ->
+         (match Hashtbl.find_opt cl_raw_ext_tbl enm with
+          | Some kty -> align_opaque_anon_ty cty kty
+          | None -> ())
+       | _ -> ());
+      List.iter (fun (_, v) -> align_opaque_in_json v) kvs
+    | `List xs -> List.iter align_opaque_in_json xs
+    | _ -> ()
+  in
+  List.iter align_opaque_in_json JU.(cil_json |> member "functions" |> to_list);
   let cl_comps_all = List.map (comp_of_cl tbl) cl_prog_raw.P.pr_composites in
   let cl_comps = List.filter (fun c -> not (comp_has_bitfield c)) cl_comps_all in
   let cl_comp_map = Hashtbl.create 16 in

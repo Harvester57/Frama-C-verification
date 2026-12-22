@@ -599,13 +599,13 @@ Definition is_pure_const_kexpr (e : clight_expr) : bool :=
   | _ => false
   end.
 
-Fixpoint norm_tierd_chained_assign_aux (after : ident -> bool) (s : clight_stmt) : clight_stmt :=
+Fixpoint norm_tierd_chained_assign_aux (allow_const : bool) (after : ident -> bool) (s : clight_stmt) : clight_stmt :=
   match s with
   | KSSeq (KSSet k e) rest =>
-      let rest' := norm_tierd_chained_assign_aux after rest in
+      let rest' := norm_tierd_chained_assign_aux allow_const after rest in
       let kid := pos_of_z k in
       let ty := clight_typeof e in
-      if Z.gtb k 0 && negb (after kid) && negb (sc_expr_reads_id kid e) && negb (is_pure_const_kexpr e) then
+      if Z.gtb k 0 && negb (after kid) && negb (sc_expr_reads_id kid e) && (allow_const || negb (is_pure_const_kexpr e)) then
         match rest' with
         | KSSeq (KSAssign lv1 (KETemp k1 ty1)) (KSAssign lv2 (KETemp k2 ty2)) =>
             if Pos.eqb (pos_of_z k1) kid && Pos.eqb (pos_of_z k2) kid &&
@@ -628,23 +628,26 @@ Fixpoint norm_tierd_chained_assign_aux (after : ident -> bool) (s : clight_stmt)
         end
       else KSSeq (KSSet k e) rest'
   | KSSeq a b =>
-      let b' := norm_tierd_chained_assign_aux after b in
+      let b' := norm_tierd_chained_assign_aux allow_const after b in
       let la := fun id => sc_stmt_reads_id id b' || after id in
-      KSSeq (norm_tierd_chained_assign_aux la a) b'
+      KSSeq (norm_tierd_chained_assign_aux allow_const la a) b'
   | KSIf c t f =>
-      KSIf c (norm_tierd_chained_assign_aux after t) (norm_tierd_chained_assign_aux after f)
+      KSIf c (norm_tierd_chained_assign_aux allow_const after t) (norm_tierd_chained_assign_aux allow_const after f)
   | KSLoop b i =>
       let la := fun id => sc_stmt_reads_id id b || sc_stmt_reads_id id i || after id in
-      KSLoop (norm_tierd_chained_assign_aux la b) (norm_tierd_chained_assign_aux la i)
+      KSLoop (norm_tierd_chained_assign_aux allow_const la b) (norm_tierd_chained_assign_aux allow_const la i)
   | KSSwitch c cs =>
       let la := fun id => sc_cases_reads_id id cs || after id in
-      KSSwitch c ((fix go l := match l with nil => nil | (k, b) :: tl => (k, norm_tierd_chained_assign_aux la b) :: go tl end) cs)
-  | KSLabel l b => KSLabel l (norm_tierd_chained_assign_aux after b)
+      KSSwitch c ((fix go l := match l with nil => nil | (k, b) :: tl => (k, norm_tierd_chained_assign_aux allow_const la b) :: go tl end) cs)
+  | KSLabel l b => KSLabel l (norm_tierd_chained_assign_aux allow_const after b)
   | other => other
   end.
 
 Definition norm_tierd_chained_assign_clight (s : clight_stmt) : clight_stmt :=
-  norm_tierd_chained_assign_aux (fun _ => false) s.
+  norm_tierd_chained_assign_aux false (fun _ => false) s.
+
+Definition norm_tierd_chained_assign_const_clight (s : clight_stmt) : clight_stmt :=
+  norm_tierd_chained_assign_aux true (fun _ => false) s.
 
 Lemma chain_lval_reads_no_id : forall lv id,
   is_chain_lval_clight lv = true ->
@@ -654,11 +657,11 @@ Proof.
   destruct base as [| | | |s [| | | | | |cid [|]| |]| | | | | | | | |]; try discriminate; reflexivity.
 Qed.
 
-Lemma norm_tierd_chained_assign_aux_reads_sub : forall s after id,
-  sc_stmt_reads_id id (norm_tierd_chained_assign_aux after s) = true ->
+Lemma norm_tierd_chained_assign_aux_reads_sub : forall allow_const s after id,
+  sc_stmt_reads_id id (norm_tierd_chained_assign_aux allow_const after s) = true ->
   sc_stmt_reads_id id s = true.
 Proof.
-  intros s; induction s using clight_stmt_ind_full; intros after id Hrd;
+  intros allow_const s; induction s using clight_stmt_ind_full; intros after id Hrd;
     cbn [norm_tierd_chained_assign_aux] in Hrd; try exact Hrd.
   - assert (Hseq : forall a b a' b',
       (sc_stmt_reads_id id a' = true -> sc_stmt_reads_id id a = true) ->
@@ -669,10 +672,10 @@ Proof.
           [rewrite (H1 Ha); reflexivity | rewrite (H2 Hb), orb_true_r; reflexivity]).
     destruct s1 as [| |k rhs| | | | | | | | | | | | |];
       try exact (Hseq _ _ _ _ (IHs1 _ id) (IHs2 _ id) Hrd).
-    set (r' := norm_tierd_chained_assign_aux after s2) in *.
+    set (r' := norm_tierd_chained_assign_aux allow_const after s2) in *.
     assert (IHr' : sc_stmt_reads_id id r' = true -> sc_stmt_reads_id id s2 = true) by exact (IHs2 after id).
     cbv zeta in Hrd.
-    destruct (Z.gtb k 0 && negb (after (pos_of_z k)) && negb (sc_expr_reads_id (pos_of_z k) rhs) && negb (is_pure_const_kexpr rhs));
+    destruct (Z.gtb k 0 && negb (after (pos_of_z k)) && negb (sc_expr_reads_id (pos_of_z k) rhs) && (allow_const || negb (is_pure_const_kexpr rhs)));
       [|exact (Hseq _ _ _ _ (fun H => H) IHr' Hrd)].
     revert IHr' Hrd; generalize r'; intros r0 IHr' Hrd.
     destruct r0 as [| | | | | |a1 a2| | | | | | | | |]; try exact (Hseq _ _ _ _ (fun H => H) IHr' Hrd).
@@ -730,26 +733,26 @@ Proof.
   - apply IHs in Hrd; exact Hrd.
 Qed.
 
-Lemma norm_tierd_chained_assign_aux_sound : forall fe ge e s after P,
+Lemma norm_tierd_chained_assign_aux_sound : forall allow_const fe ge e s after P,
   (forall id, after id = false -> ~ P id) ->
-  clight_te_sim fe ge e (norm_tierd_chained_assign_aux after s) s P.
+  clight_te_sim fe ge e (norm_tierd_chained_assign_aux allow_const after s) s P.
 Proof.
-  intros fe ge e s; induction s using clight_stmt_ind_full; intros after P Hna;
+  intros allow_const fe ge e s; induction s using clight_stmt_ind_full; intros after P Hna;
     cbn [norm_tierd_chained_assign_aux]; try apply clight_te_sim_id.
   - assert (Hgen :
-      let b' := norm_tierd_chained_assign_aux after s2 in
+      let b' := norm_tierd_chained_assign_aux allow_const after s2 in
       let la := fun id => sc_stmt_reads_id id b' || after id in
-      clight_te_sim fe ge e (KSSeq (norm_tierd_chained_assign_aux la s1) b') (KSSeq s1 s2) P)
+      clight_te_sim fe ge e (KSSeq (norm_tierd_chained_assign_aux allow_const la s1) b') (KSSeq s1 s2) P)
       by (intros b' la; apply clight_te_sim_seq;
           [apply IHs1; intros id Hf [Hr|Hp]; unfold la in Hf; apply orb_false_iff in Hf as [Hb Ha];
             [congruence | exact (Hna id Ha Hp)]
           |apply IHs2; exact Hna]).
     destruct s1 as [| |k rhs| | | | | | | | | | | | |]; try exact Hgen.
-    set (r' := norm_tierd_chained_assign_aux after s2).
+    set (r' := norm_tierd_chained_assign_aux allow_const after s2).
     assert (Hdef : clight_te_sim fe ge e (KSSeq (KSSet k rhs) r') (KSSeq (KSSet k rhs) s2) P)
       by (apply clight_te_sim_seq; [apply clight_te_sim_id | apply IHs2; exact Hna]).
     cbv zeta.
-    destruct (Z.gtb k 0 && negb (after (pos_of_z k)) && negb (sc_expr_reads_id (pos_of_z k) rhs) && negb (is_pure_const_kexpr rhs)) eqn:Ek;
+    destruct (Z.gtb k 0 && negb (after (pos_of_z k)) && negb (sc_expr_reads_id (pos_of_z k) rhs) && (allow_const || negb (is_pure_const_kexpr rhs))) eqn:Ek;
       [|exact Hdef].
     repeat rewrite andb_true_iff in Ek; destruct Ek as [[[_ Haf] Hnre] _];
       apply negb_true_iff in Haf; apply negb_true_iff in Hnre.
@@ -806,8 +809,8 @@ Proof.
           assert (Hlv2k : Clight.eval_lvalue ge e le_k m1 (to_clight_expr lv2) loc2 ofs2 bf2)
             by (eapply (proj2 (eval_expr_te_agree ge e m1 le0 le_k)); [exact Hlv2 | reflexivity | intros id Hid; apply Hag_k; intro Heq; subst; congruence]);
           assert (Hr0 : ClightBigstep.exec_stmt fe ge e le_k m
-                          (to_clight_stmt (norm_tierd_chained_assign_aux after s2)) (E0 ** E0) le_k m' ClightBigstep.Out_normal)
-            by (change (norm_tierd_chained_assign_aux after s2) with r'; rewrite Er; simpl;
+                          (to_clight_stmt (norm_tierd_chained_assign_aux allow_const after s2)) (E0 ** E0) le_k m' ClightBigstep.Out_normal)
+            by (change (norm_tierd_chained_assign_aux allow_const after s2) with r'; rewrite Er; simpl;
                 rewrite <- (E0_left E0); eapply ClightBigstep.exec_Sseq_1;
                 [ eapply ClightBigstep.exec_Sassign;
                   [ exact Hlv1k
@@ -883,8 +886,8 @@ Proof.
                         (fun id => id <> pos_of_z k)
                         (fun id Hid Heq0 => ltac:(subst; congruence)) Hag_k) as [le_t [Hb2' Hag_t]];
             assert (Hr0 : ClightBigstep.exec_stmt fe ge e le_k m
-                            (to_clight_stmt (norm_tierd_chained_assign_aux after s2)) (E0 ** (E0 ** tb2)) le_t m' out)
-              by (change (norm_tierd_chained_assign_aux after s2) with r'; rewrite Er; simpl;
+                            (to_clight_stmt (norm_tierd_chained_assign_aux allow_const after s2)) (E0 ** (E0 ** tb2)) le_t m' out)
+              by (change (norm_tierd_chained_assign_aux allow_const after s2) with r'; rewrite Er; simpl;
                   rewrite <- (E0_left tb2); eapply ClightBigstep.exec_Sseq_1;
                   [ eapply ClightBigstep.exec_Sassign;
                     [ exact Hlv1k
@@ -917,8 +920,8 @@ Proof.
       eapply clight_cases_all_mono; [|exact Hca];
       intros b Hb; apply Hb; intros id Hf [Hcs|Hp];
       unfold la in Hf; apply orb_false_iff in Hf as [Hc Ha];
-      [pose proof (sc_cases_reads_id_map_sub (norm_tierd_chained_assign_aux la) cs id
-                     (fun b0 H0 => norm_tierd_chained_assign_aux_reads_sub b0 la id H0) Hcs); congruence
+      [pose proof (sc_cases_reads_id_map_sub (norm_tierd_chained_assign_aux allow_const la) cs id
+                     (fun b0 H0 => norm_tierd_chained_assign_aux_reads_sub allow_const b0 la id H0) Hcs); congruence
       |exact (Hna id Ha Hp)] end.
   - intros le1 le2 m tr le1' m' out Hx; simpl in Hx; inv Hx.
 Qed.
@@ -928,7 +931,18 @@ Theorem norm_tierd_chained_assign_clight_sound : forall fe ge e s le m tr le' m'
   exists le0, ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le0 m' out.
 Proof.
   intros fe ge e s le m tr le' m' out Hx.
-  destruct (norm_tierd_chained_assign_aux_sound fe ge e s (fun _ => false) (fun _ => False)
+  destruct (norm_tierd_chained_assign_aux_sound false fe ge e s (fun _ => false) (fun _ => False)
+              (fun _ _ H => H) le le m tr le' m' out Hx (te_agree_on_refl _ _))
+    as [le0 [H0 _]].
+  exists le0; exact H0.
+Qed.
+
+Theorem norm_tierd_chained_assign_const_clight_sound : forall fe ge e s le m tr le' m' out,
+  ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt (norm_tierd_chained_assign_const_clight s)) tr le' m' out ->
+  exists le0, ClightBigstep.exec_stmt fe ge e le m (to_clight_stmt s) tr le0 m' out.
+Proof.
+  intros fe ge e s le m tr le' m' out Hx.
+  destruct (norm_tierd_chained_assign_aux_sound true fe ge e s (fun _ => false) (fun _ => False)
               (fun _ _ H => H) le le m tr le' m' out Hx (te_agree_on_refl _ _))
     as [le0 [H0 _]].
   exists le0; exact H0.

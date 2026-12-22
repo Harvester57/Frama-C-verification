@@ -13,7 +13,7 @@ From CilClightBridge Require
   CilClightTierCExpr ValidatorTierCExprSound
   CilClightTierCCfgInit ValidatorTierCCfgInitSound CilClightTierC2 CilClightTierC3 CilClightTierC4 CilClightTierC5 CilClightTierC6 CilClightTierC7 CilClightTierC
   CilClightBitfieldVararg ValidatorTierDBfVaSound
-  CilClightTierDNorm CilClightTierDNorm2 CilClightTierDNorm3 CilClightTierDNorm4 CilClightTierD
+  CilClightTierDNorm CilClightTierDNorm2 CilClightTierDNorm3 CilClightTierDNorm4 CilClightTierDNorm5 CilClightTierDNorm6 CilClightTierDNorm7 CilClightTierD
   CertifiedEvaArithAux CertifiedEvaFloat CertifiedEvaDomain CertifiedEvaFloatCast
   CertifiedEvaBinopSound CertifiedEvaShiftSound CertifiedEvaExprSound
   CertifiedEvaMemSound CertifiedEvaAllocSound CertifiedEvaChecker CertifiedEvaFlowChecker
@@ -346,11 +346,12 @@ Print Assumptions CilClightTierDNorm2.norm_tierd_stmt_expr_clight_sound.
 Print Assumptions CilClightTierDNorm2.norm_tierd_trivial_loop_clight_sound.
 Print Assumptions CilClightTierDNorm2.norm_tierd_trivial_loop_cil_sound.
 
-(* CilClightTierDNorm3 (6 theorems) *)
+(* CilClightTierDNorm3 (7 theorems) *)
 Print Assumptions CilClightTierDNorm3.norm_tierd_const_temp_if_clight_sound.
 Print Assumptions CilClightTierDNorm3.norm_tierd_notnot_if_clight_sound.
 Print Assumptions CilClightTierDNorm3.norm_tierd_assign_ptr_clight_sound.
 Print Assumptions CilClightTierDNorm3.norm_tierd_chained_assign_clight_sound.
+Print Assumptions CilClightTierDNorm3.norm_tierd_chained_assign_const_clight_sound.
 Print Assumptions CilClightTierDNorm3.norm_tierd_expr_fold_clight_sound.
 Print Assumptions CilClightTierDNorm3.norm_tierd_chained_struct_clight_sound.
 
@@ -358,9 +359,30 @@ Print Assumptions CilClightTierDNorm3.norm_tierd_chained_struct_clight_sound.
 Print Assumptions CilClightTierDNorm4.norm_tierd_sink_if_assign_clight_sound.
 Print Assumptions CilClightTierDNorm4.norm_tierd_chained_ptr_field_clight_sound.
 
-(* CilClightTierD (8 theorems) *)
+(* CilClightTierDNorm5 (5 theorems) *)
+Print Assumptions CilClightTierDNorm5.norm_tierd_call_null_cil_sound.
+Print Assumptions CilClightTierDNorm5.norm_tierd_call_null_clight_sound.
+Print Assumptions CilClightTierDNorm5.norm_tierd_bool_const_assign_clight_sound.
+Print Assumptions CilClightTierDNorm5.norm_tierd_uac_const_clight_sound.
+Print Assumptions CilClightTierDNorm5.norm_tierd_vload_copy_cil_sound.
+
+(* CilClightTierDNorm6 (3 theorems) *)
+Print Assumptions CilClightTierDNorm6.norm_tierd_const_chain_cil_sound.
+Print Assumptions CilClightTierDNorm6.norm_tierd_sink_if_vload_cil_sound.
+Print Assumptions CilClightTierDNorm6.norm_tierd_call_copy_clight_sound.
+
+(* CilClightTierDNorm7 (4 theorems) *)
+Print Assumptions CilClightTierDNorm7.norm_tierd_bool_const_assign_cil_sound.
+Print Assumptions CilClightTierDNorm7.norm_tierd_uac_strip_int_cast_cil_sound.
+Print Assumptions CilClightTierDNorm7.norm_tierd_self_set_clight_sound.
+Print Assumptions CilClightTierDNorm7.norm_tierd_if_set_copy_cil_sound.
+
+(* CilClightTierD (11 theorems) *)
 Print Assumptions CilClightTierD.norm_clight_stmt_tierd_round_sound.
 Print Assumptions CilClightTierD.norm_clight_stmt_tierd_post_sound.
+Print Assumptions CilClightTierD.bf_field_is_plain_compcert_full.
+Print Assumptions CilClightTierD.norm_clight_stmt_tierd_post_pf_sound.
+Print Assumptions CilClightTierD.norm_clight_stmt_tierd_post_pf_compcert_sound.
 Print Assumptions CilClightTierD.norm_cil_stmt_tierd_post_sound.
 Print Assumptions CilClightTierD.norm_cil_function_tierd_uncond_sound.
 Print Assumptions CilClightTierD.norm_clight_function_tierd_uncond_sound.
