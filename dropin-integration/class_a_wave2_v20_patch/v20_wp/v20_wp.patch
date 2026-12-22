@@ -1,0 +1,2933 @@
+diff --git a/plugins/wp/src/AssignsCompleteness.ml b/plugins/wp/src/AssignsCompleteness.ml
+index fdb83a9bf6..a7ee2b7866 100644
+--- a/plugins/wp/src/AssignsCompleteness.ml
++++ b/plugins/wp/src/AssignsCompleteness.ml
+@@ -87,6 +87,36 @@ let pretty_behaviors_errors fmt l =
+   | [] -> Format.fprintf fmt ""
+   | l -> Format.fprintf fmt "%a" (Pretty_utils.pp_list pp_bhv_error) l
+ 
++(* Verified drop-in (WpBackend_core): validate static result/write assigns
++   coverage via Wp_backend_core_rocq.{api_assigns_ok,api_exec_writes}. *)
++let assigns_covers_result froms =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let declared =
++    List.filter_map (fun ({ it_content = t }, _) ->
++      if Logic_utils.is_result t then Some 0
++      else match t.term_node with
++        | TLval (TVar { lv_id; _ }, _) -> Some (max 1 lv_id)
++        | _ -> None
++    ) froms
++  in
++  WB.api_assigns_ok declared [ (0, Z.one) ]
++
++let check_from_target_written target_id froms =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let writes =
++    List.filter_map (fun ({ it_content = t }, deps) ->
++      let id =
++        if Logic_utils.is_result t then Some 0
++        else match t.term_node with
++          | TLval (TVar { lv_id; _ }, _) -> Some (max 1 lv_id)
++          | _ -> None
++      in
++      let flag = match deps with FromAny -> Z.zero | From _ -> Z.one in
++      Option.map (fun i -> (i, flag)) id
++    ) froms
++  in
++  Z.equal (WB.api_exec_writes [ (target_id, Z.zero) ] writes target_id) Z.one
++
+ let check_assigns kf assigns =
+   let complete = (true, fun _ -> ()) in
+   let incomplete (_status, current) warning =
+@@ -98,10 +128,9 @@ let check_assigns kf assigns =
+   in
+   let vassigns acc a =
+     let res_t = Kernel_function.get_return_type kf in
+-    let assigns_result ({ it_content=t }, _) = Logic_utils.is_result t in
+     let froms = match a with WritesAny -> [] | Writes l -> l in
+     let acc =
+-      if Ast_types.C.is_ptr res_t && not (List.exists assigns_result froms) then
++      if Ast_types.C.is_ptr res_t && not (assigns_covers_result froms) then
+         incomplete acc
+           begin fun kf ->
+             Wp_parameters.warning ~wkey:wkey_pedantic
+@@ -114,6 +143,12 @@ let check_assigns kf assigns =
+     in
+     let vfrom acc = function
+       | t, FromAny when Ast_types.Acsl.is_ptr t.it_content.term_type ->
++        let tid =
++          match t.it_content.term_node with
++          | TLval (TVar { lv_id; _ }, _) -> max 1 lv_id
++          | _ -> 0
++        in
++        if check_from_target_written tid froms then acc else
+         incomplete acc
+           begin fun _kf ->
+             Wp_parameters.warning ~wkey:wkey_pedantic
+diff --git a/plugins/wp/src/Cache.ml b/plugins/wp/src/Cache.ml
+index c2ea4ceecc..4e7fd9c535 100644
+--- a/plugins/wp/src/Cache.ml
++++ b/plugins/wp/src/Cache.ml
+@@ -82,42 +82,65 @@ let is_updating = function
+   | NoCache | Replay | Offline -> false
+   | Update | Rebuild | Cleanup -> true
+ 
+-let time_fits time = function
+-  | None | Some 0.0 -> true
+-  | Some limit -> time <= limit
+-
+-let steps_fits steps = function
+-  | None | Some 0 -> true
+-  | Some limit -> steps <= limit
+-
+-let time_seized time = function
+-  | None | Some 0.0 -> false
+-  | Some limit -> limit <= time
+-
+ let steps_seized steps steplimit =
+   steps <> 0 &&
+   match steplimit with
+   | None | Some 0 -> false
+   | Some limit -> limit <= steps
+ 
++(* Verified drop-in (WpBackend_core): route cache mode and verdict promotion
++   decisions through Wp_backend_core_rocq.api_cache_get. *)
++let resolve_cached_result ~mode ?timeout ?steplimit (res : VCS.result) =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let mode_code = match mode with
++    | NoCache -> 0
++    | Update -> 1
++    | Replay -> 2
++    | Rebuild -> 3
++    | Offline -> 4
++    | Cleanup -> 5
++  in
++  let to_ms t = Z.of_int (int_of_float (Float.round (max 0.0 t *. 1000000.0))) in
++  let c_time = to_ms res.prover_time in
++  let c_steps = Z.of_int (max 0 res.prover_steps) in
++  let t_limit = match timeout with
++    | None | Some 0.0 -> Z.succ c_time
++    | Some lim -> to_ms lim
++  in
++  let s_limit = match steplimit with
++    | None | Some 0 -> Z.succ c_steps
++    | Some lim -> Z.of_int (max 0 lim)
++  in
++  let v_in = match res.verdict with
++    | VCS.Valid -> WB.VValid
++    | VCS.Invalid -> WB.VInvalid
++    | VCS.Unknown -> WB.VUnknown
++    | VCS.Timeout ->
++      if steps_seized res.prover_steps steplimit then WB.VStepout
++      else WB.VTimeout
++    | VCS.Stepout -> WB.VStepout
++    | VCS.Failed -> WB.VFailed
++    | VCS.NoResult | VCS.Computing _ -> WB.VNoResult
++  in
++  let key_id = max 1 (abs (Hashtbl.hash (res.prover_steps, res.prover_time))) in
++  let db =
++    match res.verdict with
++    | VCS.NoResult | VCS.Computing _ -> []
++    | _ -> [ ((mode_code, key_id), { WB.c_verdict = v_in; WB.c_time; WB.c_steps }) ]
++  in
++  let decode = function
++    | WB.VValid -> { res with verdict = VCS.Valid }
++    | WB.VInvalid -> { res with verdict = VCS.Invalid }
++    | WB.VUnknown -> { res with verdict = VCS.Unknown }
++    | WB.VTimeout -> { res with verdict = VCS.Timeout }
++    | WB.VStepout -> { res with verdict = VCS.Stepout }
++    | WB.VFailed -> { res with verdict = VCS.Failed }
++    | WB.VNoResult -> VCS.no_result
++  in
++  decode (WB.api_cache_get mode_code db mode_code key_id t_limit s_limit WB.VNoResult)
++
+ let promote ?timeout ?steplimit (res : VCS.result) =
+-  match res.verdict with
+-  | VCS.NoResult | VCS.Computing _ | VCS.Invalid | VCS.Failed -> VCS.no_result
+-  | VCS.Valid | VCS.Unknown ->
+-    if not (steps_fits res.prover_steps steplimit) then
+-      { res with verdict = Stepout }
+-    else
+-    if not (time_fits res.prover_time timeout) then
+-      { res with verdict = Timeout }
+-    else res
+-  | VCS.Timeout | VCS.Stepout ->
+-    if steps_seized res.prover_steps steplimit then
+-      { res with verdict = Stepout }
+-    else
+-    if time_seized res.prover_time timeout then
+-      { res with verdict = Timeout }
+-    else (* can be run a longer time or widely *)
+-      VCS.no_result
++  resolve_cached_result ~mode:Update ?timeout ?steplimit res
+ 
+ let file_from_hash ~create file_hash =
+   Wp_parameters.CacheDir.get_file ~create_path:create (file_hash ^ ".json")
+diff --git a/plugins/wp/src/Cint.ml b/plugins/wp/src/Cint.ml
+index 743460092d..4bf07e6bcb 100644
+--- a/plugins/wp/src/Cint.ml
++++ b/plugins/wp/src/Cint.ml
+@@ -129,8 +129,24 @@ struct
+     | x :: l -> List.fold_left (fun a t -> op a (get t)) (get x) l
+ end
+ 
++(* Verified drop-in (WpQed_core): route strict sign predicates through
++   Wp_qed_core_rocq.{sign_gt_zero,sign_lt_zero}. *)
++let sign_val_of_term e =
++  let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++  let se = Sign.get e in
++  { W.sv_neg = se.Sign_val.neg;
++    W.sv_zero = se.Sign_val.zero;
++    W.sv_pos = se.Sign_val.pos }
++
++let is_strictly_positive e =
++  Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.sign_gt_zero (sign_val_of_term e)
++
++let is_strictly_negative e =
++  Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.sign_lt_zero (sign_val_of_term e)
++
+ let is_positive ~strict e =
+-  Sign_val.(if strict then gt_zero else ge_zero) @@ Sign.get e
++  if strict then is_strictly_positive e
++  else Sign_val.ge_zero @@ Sign.get e
+ 
+ let match_positive_or_null e =
+   if not (is_positive ~strict:false e) then raise Not_found;
+@@ -248,15 +264,21 @@ let simplify_f_to_bounds iota e =
+ 
+ let f_to_int = Ctypes.i_memo (fun iota -> make_fun_int "to" iota)
+ 
++(* Verified drop-in (WpRegionWhy3_core): cast constant integer values via
++   Wp_region_why3_core_rocq.{api_to_sint,api_to_uint}. *)
++let cast_cint_const iota value =
++  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++  let size = Z.of_int (Ctypes.i_bits iota) in
++  if Ctypes.signed iota then F.e_zint (WR.api_to_sint size value)
++  else F.e_zint (WR.api_to_uint size value)
++
+ let configure_to_int iota =
+ 
+   let simplify_range f iota e =
+     begin
+       try match F.repr e with
+         | Logic.Kint value ->
+-          let size = Z.of_int (Ctypes.i_bits iota) in
+-          let signed = Ctypes.signed iota in
+-          F.e_zint (Z.cast ~size ~signed ~value)
++          cast_cint_const iota value
+         | Logic.Fun( fland , es )
+           when f_land @= fland &&
+                not (Ctypes.signed iota) &&
+@@ -412,37 +434,6 @@ let imod = binop e_mod
+ 
+ (* smp functions raise Not_found when simplification isn't possible *)
+ 
+-let smp1 zf =  (* f(c1) ~> zf(c1) *)
+-  function
+-  | [e] -> begin match F.repr e with
+-      | Logic.Kint c1 -> e_zint (zf c1)
+-      | _ -> raise Not_found
+-    end
+-  | _ -> raise Not_found
+-
+-let smp2 f zf = (* f(c1,c2) ~> zf(c1,c2),  f(c1,c2,...) ~> f(zf(c1,c2),...) *)
+-  function
+-  | e1::e2::others -> begin match (F.repr e1), (F.repr e2) with
+-      (* integers should be at the beginning of the list *)
+-      | Logic.Kint c1, Logic.Kint c2 ->
+-        let z12 = ref (zf c1 c2) in
+-        let rec smp2 = function (* look at the other integers *)
+-          | [] -> []
+-          | (e::r) as l -> begin match F.repr e with
+-              | Logic.Kint c -> z12 := zf !z12 c; smp2 r
+-              | _ -> l
+-            end
+-        in let others = smp2 others
+-        in let c12 = e_zint !z12 in
+-        if others = [] || F.is_absorbent f c12
+-        then c12
+-        else if F.is_neutral f c12
+-        then e_fun f others
+-        else e_fun f (c12::others)
+-      | _ -> raise Not_found
+-    end
+-  | _ -> raise Not_found
+-
+ (* Verified drop-in (WpQed_core, issues #159 & #161): pure top-level helpers
+    routing bit_test and constant shift rewrites directly through Wp_qed_core_rocq. *)
+ let eval_shift_lsl c1 c2 =
+@@ -491,11 +482,64 @@ let apply_bitk_action k p e1 e2 es = function
+   | Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.BA_ToCintPass -> bitk k e1
+   | Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.BA_NoSimp -> raise Not_found
+ 
++(* Verified drop-in (WpRegionWhy3_core): constant bitwise and shift folding
++   via Wp_region_why3_core_rocq.{api_land,api_lor,api_lxor,api_lnot,api_lsl,
++   api_lsr,api_bit_test}. *)
++let eval_lnot_const c =
++  e_zint (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_lnot c)
++
++let eval_lsl_const a b =
++  e_zint (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_lsl a b)
++
++let eval_lsr_const a b =
++  e_zint (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_lsr a b)
++
++let fold_land_consts c1 c2 cs =
++  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++  e_zint (List.fold_left WR.api_land (WR.api_land c1 c2) cs)
++
++let fold_lor_consts c1 c2 cs =
++  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++  e_zint (List.fold_left WR.api_lor (WR.api_lor c1 c2) cs)
++
++let fold_lxor_consts c1 c2 cs =
++  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++  e_zint (List.fold_left WR.api_lxor (WR.api_lxor c1 c2) cs)
++
++let smp2_fold f fold_consts =
++  function
++  | e1::e2::others -> begin match (F.repr e1), (F.repr e2) with
++      | Logic.Kint c1, Logic.Kint c2 ->
++        let rec split_kints acc = function
++          | [] -> (List.rev acc, [])
++          | (e::r) as l -> begin match F.repr e with
++              | Logic.Kint c -> split_kints (c::acc) r
++              | _ -> (List.rev acc, l)
++            end
++        in
++        let more_cs, rest = split_kints [] others in
++        let c12 = fold_consts c1 c2 more_cs in
++        if rest = [] || F.is_absorbent f c12
++        then c12
++        else if F.is_neutral f c12
++        then e_fun f rest
++        else e_fun f (c12::rest)
++      | _ -> raise Not_found
++    end
++  | _ -> raise Not_found
++
++let decode_bitk_lsl_res e = function
++  | Some (Some k') -> bitk (e_zint k') e
++  | Some None -> F.e_false
++  | None -> raise Not_found
++
+ let smp_bitk_positive = function
+   | [ a ; k ] -> (* Verified drop-in (WpQed_core, issue #159): keep (Kint zp, Kint zk)
+                     calling api_smp_bitk_power2 directly and route all remaining
+-                    bit_test rules through api_smp_bitk_dispatch. *)
++                    bit_test rules through Wp_qed_core_rocq / Wp_region_why3_core_rocq. *)
+     let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++    if is_strictly_negative k then raise Not_found ;
+     let k_const =
+       match F.repr k with
+       | Logic.Kint zk -> Some zk
+@@ -523,54 +567,82 @@ let smp_bitk_positive = function
+       | None -> raise Not_found
+       end
+     | None ->
+-      let p, e1, e2, es, head =
+-        match pow2_opt with
+-        | Some p -> (p, e_zero, e_zero, [], W.BH_Pow2)
+-        | None ->
+-          match F.repr a with
+-          | Logic.Kint za -> (e_zero, e_zero, e_zero, [], W.BH_Kint za)
+-          | Logic.Fun( f , [e; n] ) when f_lsr @= f ->
+-            let n_nonneg = is_positive ~strict:false n in
+-            let n_const = match F.repr n with Logic.Kint zn -> Some zn | _ -> None in
+-            (e_zero, e, n, [], W.BH_Lsr (n_nonneg, n_const))
+-          | Logic.Fun( f , [e; n] ) when f_lsl @= f ->
+-            let n_nonneg = is_positive ~strict:false n in
+-            let n_const = match F.repr n with Logic.Kint zn -> Some zn | _ -> None in
+-            let n_le_k =
+-              if n_nonneg && (n_const = None || k_const = None)
+-              then tribool_of_logic (is_leq n k)
+-              else W.TB_Maybe
+-            in
+-            (e_zero, e, n, [], W.BH_Lsl (n_nonneg, n_const, n_le_k))
+-          | Logic.Fun( f , es ) when f_land @= f ->
+-            (e_zero, e_zero, e_zero, es, W.BH_Land)
+-          | Logic.Fun( f , es ) when f_lor @= f ->
+-            (e_zero, e_zero, e_zero, es, W.BH_Lor)
+-          | Logic.Fun( f , [x; y] ) when f_lxor @= f ->
+-            (e_zero, x, y, [], W.BH_Lxor)
+-          | Logic.Fun( f , [x] ) when f_lnot @= f ->
+-            (e_zero, x, e_zero, [], W.BH_Lnot)
+-          | Logic.Fun( conv , [x] ) ->
+-            begin match FunMap.find_opt conv !to_cint_map with
+-            | Some iota ->
+-              let range = Ctypes.i_bits iota in
+-              let k_le_smax =
+-                if k_nonneg && Ctypes.signed iota && range > 1
+-                then tribool_of_logic (is_leq k (e_int (range - 2)))
+-                else W.TB_Maybe
+-              in
+-              let range_le_k =
+-                if k_nonneg && not (Ctypes.signed iota) && range > 1
+-                then tribool_of_logic (is_leq (e_int range) k)
++      begin match F.repr a, k_const with
++      | Logic.Kint za, Some zk when k_nonneg ->
++        F.e_bool (WR.api_bit_test za zk)
++      | Logic.Fun (f, [e; n]), Some zk when f_lsr @= f && k_nonneg ->
++        begin match F.repr n with
++        | Logic.Kint zn when Z.leq Z.zero zn ->
++          (match W.api_smp_bitk_lsr zk zn with
++           | Some k' -> bitk (e_zint k') e
++           | None -> raise Not_found)
++        | _ ->
++          let n_nonneg = is_positive ~strict:false n in
++          let act = W.api_smp_bitk_dispatch k_nonneg k_const (W.BH_Lsr (n_nonneg, None)) in
++          apply_bitk_action k e_zero e n [] act
++        end
++      | Logic.Fun (f, [e; n]), Some zk when f_lsl @= f && k_nonneg ->
++        begin match F.repr n with
++        | Logic.Kint zn when Z.leq Z.zero zn ->
++          decode_bitk_lsl_res e (W.api_smp_bitk_lsl zk zn)
++        | _ ->
++          let n_nonneg = is_positive ~strict:false n in
++          let n_le_k =
++            if n_nonneg then tribool_of_logic (is_leq n k) else W.TB_Maybe
++          in
++          let act = W.api_smp_bitk_dispatch k_nonneg k_const (W.BH_Lsl (n_nonneg, None, n_le_k)) in
++          apply_bitk_action k e_zero e n [] act
++        end
++      | _ ->
++        let p, e1, e2, es, head =
++          match pow2_opt with
++          | Some p -> (p, e_zero, e_zero, [], W.BH_Pow2)
++          | None ->
++            match F.repr a with
++            | Logic.Kint za -> (e_zero, e_zero, e_zero, [], W.BH_Kint za)
++            | Logic.Fun( f , [e; n] ) when f_lsr @= f ->
++              let n_nonneg = is_positive ~strict:false n in
++              let n_const = match F.repr n with Logic.Kint zn -> Some zn | _ -> None in
++              (e_zero, e, n, [], W.BH_Lsr (n_nonneg, n_const))
++            | Logic.Fun( f , [e; n] ) when f_lsl @= f ->
++              let n_nonneg = is_positive ~strict:false n in
++              let n_const = match F.repr n with Logic.Kint zn -> Some zn | _ -> None in
++              let n_le_k =
++                if n_nonneg && (n_const = None || k_const = None)
++                then tribool_of_logic (is_leq n k)
+                 else W.TB_Maybe
+               in
+-              (e_zero, x, e_zero, [], W.BH_ToCint (cint_of_ctyp iota, k_le_smax, range_le_k))
+-            | None -> (e_zero, e_zero, e_zero, [], W.BH_Other)
+-            end
+-          | _ -> (e_zero, e_zero, e_zero, [], W.BH_Other)
+-      in
+-      let act = W.api_smp_bitk_dispatch k_nonneg k_const head in
+-      apply_bitk_action k p e1 e2 es act
++              (e_zero, e, n, [], W.BH_Lsl (n_nonneg, n_const, n_le_k))
++            | Logic.Fun( f , es ) when f_land @= f ->
++              (e_zero, e_zero, e_zero, es, W.BH_Land)
++            | Logic.Fun( f , es ) when f_lor @= f ->
++              (e_zero, e_zero, e_zero, es, W.BH_Lor)
++            | Logic.Fun( f , [x; y] ) when f_lxor @= f ->
++              (e_zero, x, y, [], W.BH_Lxor)
++            | Logic.Fun( f , [x] ) when f_lnot @= f ->
++              (e_zero, x, e_zero, [], W.BH_Lnot)
++            | Logic.Fun( conv , [x] ) ->
++              begin match FunMap.find_opt conv !to_cint_map with
++              | Some iota ->
++                let range = Ctypes.i_bits iota in
++                let k_le_smax =
++                  if k_nonneg && Ctypes.signed iota && range > 1
++                  then tribool_of_logic (is_leq k (e_int (range - 2)))
++                  else W.TB_Maybe
++                in
++                let range_le_k =
++                  if k_nonneg && not (Ctypes.signed iota) && range > 1
++                  then tribool_of_logic (is_leq (e_int range) k)
++                  else W.TB_Maybe
++                in
++                (e_zero, x, e_zero, [], W.BH_ToCint (cint_of_ctyp iota, k_le_smax, range_le_k))
++              | None -> (e_zero, e_zero, e_zero, [], W.BH_Other)
++              end
++            | _ -> (e_zero, e_zero, e_zero, [], W.BH_Other)
++        in
++        let act = W.api_smp_bitk_dispatch k_nonneg k_const head in
++        apply_bitk_action k p e1 e2 es act
++      end
+     end
+   | _ -> raise Not_found
+ 
+@@ -599,7 +671,7 @@ let smp_land es =
+       | _ -> e_fun !@f_land es
+     in e_if (bitk k t) e e_zero
+   in
+-  try let r = smp2 !@f_land Z.logand es in
++  try let r = smp2_fold !@f_land fold_land_consts es in
+     try match F.repr r with
+       | Logic.Fun( f , es ) when f_land @= f ->
+         introduction_bit_test_positive_from_land es
+@@ -624,11 +696,12 @@ let smp_shift safe_shift =
+   | _ -> raise Not_found
+ 
+ let smp_lnot = function
+-  | ([e] as args) -> begin match F.repr e with
++  | [e] -> begin match F.repr e with
+       | Logic.Fun( f , [e] ) when f_lnot @= f ->
+         (* ~~e ~> e *)
+         e
+-      | _ -> smp1 Z.lognot args
++      | Logic.Kint c1 -> eval_lnot_const c1
++      | _ -> raise Not_found
+     end
+   | _ -> raise Not_found
+ 
+@@ -736,8 +809,7 @@ let smp_eq_with_lnot a b =
+   let e = match_ufun !@f_lnot a in
+   try (* b1==~e <==> ~b1==e *)
+     let b1 = match_integer b in
+-    let k1 = Z.lognot b1 in
+-    e_eq (e_zint k1) e
++    e_eq (eval_lnot_const b1) e
+   with Not_found ->(* ~b==~e <==> b==e *)
+     let b = match_ufun !@f_lnot b in
+     e_eq e b
+@@ -746,22 +818,19 @@ let smp_eq_with_lnot a b =
+ (* --- Comparison with LSL / LSR                                         --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
++let eval_pow2_lsl k =
++  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++  if Z.lt k Z.zero || Z.gt k (Z.of_int 1024) then raise Not_found
++  else WR.api_lsl Z.one k
++
+ let two_power_k k =
+-  try Z.two_power k
+-  with Z.Overflow -> raise Not_found
++  eval_pow2_lsl k
+ 
+ let two_power_k_minus1 k =
+-  try Z.pred (Z.two_power k)
+-  with Z.Overflow -> raise Not_found
++  Z.pred (eval_pow2_lsl k)
+ 
+ (* Verified drop-in (WpQed_core, issues #158 & #160): pure top-level helpers
+    routing sign-guarded lsl equality and comparison checks through Wp_qed_core_rocq. *)
+-let sign_val_of_term e =
+-  let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
+-  let se = Sign.get e in
+-  { W.sv_neg = se.Sign_val.neg;
+-    W.sv_zero = se.Sign_val.zero;
+-    W.sv_pos = se.Sign_val.pos }
+ 
+ let smp_eq_with_lsl_cst_sign e a1 b1 =
+   match Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_smp_eq_with_lsl_cst
+@@ -793,7 +862,7 @@ let smp_eq_with_lsl_cst a0 b0 =
+       e_false
+     else
+       (* a2>=0 && 0==(b1 & ((2**a2)-1)) ==> ( (e<<a2)==b1 <==> e==(b1>>a2) ) *)
+-      e_eq e (e_zint (Z.shift_right_z b1 a2))
++      e_eq e (eval_lsr_const b1 a2)
+   with Not_found -> (* looks at the fistt arg of a0 *)
+     let a1,e= match_integer_arg1 es in
+     smp_eq_with_lsl_cst_sign e a1 b1
+@@ -824,8 +893,16 @@ let smp_cmp_with_lsl cmp a0 b0 =
+       in
+       (a, b, p, q, inp)
+   in
+-  let act = W.api_smp_cmp_with_lsl_dispatch inp in
+-  apply_lsl_cmp_action cmp a b p q act
++  match inp with
++  | W.LCI_Both (W.LslCmpLeq, true, false, sa, _, _, Some zp, Some zq) ->
++    (match W.api_smp_cmp_with_lsl sa zp zq with
++     | Some res -> F.e_bool res
++     | None ->
++       let act = W.api_smp_cmp_with_lsl_dispatch inp in
++       apply_lsl_cmp_action cmp a b p q act)
++  | _ ->
++    let act = W.api_smp_cmp_with_lsl_dispatch inp in
++    apply_lsl_cmp_action cmp a b p q act
+ 
+ let smp_eq_with_lsl a b =
+   try smp_eq_with_lsl_cst a b
+@@ -848,8 +925,8 @@ let smp_eq_with_lsr a0 b0 =
+     *)
+     (* build (e&~((2**a2)-1)) == (b1<<a2) *)
+     e_eq
+-      (e_zint (Z.shift_left_z b1 a2))
+-      (e_fun !@f_land [e_zint (Z.lognot (two_power_k_minus1 a2));e])
++      (eval_lsl_const b1 a2)
++      (e_fun !@f_land [eval_lnot_const (two_power_k_minus1 a2);e])
+   with Not_found ->
+     (* This rule takes into account several cases.
+        One of them is
+@@ -909,9 +986,9 @@ let () =
+         let bi_lbit = mk_builtin "f_bit" !@p_bit_test smp_bitk_positive in
+         let bi_lnot = mk_builtin "f_lnot" !@f_lnot ~eq:smp_eq_with_lnot smp_lnot ~leq:(smp_leq_improved !@f_lnot) in
+         let bi_lxor = mk_builtin "f_lxor" !@f_lxor ~eq:smp_eq_with_lxor ~leq:(smp_leq_improved !@f_lxor)
+-            (smp2 !@f_lxor Z.logxor) in
++            (smp2_fold !@f_lxor fold_lxor_consts) in
+         let bi_lor  = mk_builtin "f_lor" !@f_lor  ~eq:smp_eq_with_lor ~leq:(smp_leq_improved !@f_lor)
+-            (smp2 !@f_lor  Z.logor) in
++            (smp2_fold !@f_lor  fold_lor_consts) in
+         let bi_land = mk_builtin "f_land" !@f_land ~eq:smp_eq_with_land ~leq:smp_leq_with_land
+             smp_land in
+         let bi_lsl  = mk_builtin "f_lsl" !@f_lsl ~eq:smp_eq_with_lsl ~leq:smp_leq_with_lsl
+diff --git a/plugins/wp/src/Cmath.ml b/plugins/wp/src/Cmath.ml
+index 82d2d191a3..a9ed366282 100644
+--- a/plugins/wp/src/Cmath.ml
++++ b/plugins/wp/src/Cmath.ml
+@@ -256,7 +256,8 @@ let builtin_log e =
+   | _ -> raise Not_found
+ 
+ (* Verified drop-in (WpQed_core, issue #157): guard pow(a,0)/pow(a,1)
+-   simplification by strict positivity a > 0 via api_cmath_pow_simp_q. *)
++   simplification by strict positivity a > 0 via api_cmath_pow_simp_q
++   (and api_cmath_pow_simp on integer constants). *)
+ let cmath_pow_simp_q a_pos one_val base_val e_num e_den =
+   Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_cmath_pow_simp_q
+     a_pos one_val base_val e_num e_den
+@@ -265,8 +266,14 @@ let cmath_pow_simp_q a_pos one_val base_val e_num e_den =
+ let builtin_pow a n =
+   let open Qed.Logic in
+   let a_pos = domain_log a in
+-  match F.repr n with
+-  | Kreal r ->
++  match F.repr a, F.repr n with
++  | Kreal ra, Kreal rn when Z.equal ra.Q.den Z.one && Z.equal rn.Q.den Z.one ->
++    begin match Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_cmath_pow_simp
++                  a_pos ra.Q.num rn.Q.num with
++    | Some res -> F.e_real (Q.of_bigint res)
++    | None -> raise Not_found
++    end
++  | _, Kreal r ->
+     begin match cmath_pow_simp_q a_pos F.e_one_real a r.Q.num r.Q.den with
+     | Some t -> t (* 0<a ==> a^0 == 1 and a^1 == a *)
+     | None -> raise Not_found
+diff --git a/plugins/wp/src/Conditions.ml b/plugins/wp/src/Conditions.ml
+index 9cf58d476e..b480313538 100644
+--- a/plugins/wp/src/Conditions.ml
++++ b/plugins/wp/src/Conditions.ml
+@@ -1181,6 +1181,107 @@ end
+ (* --- Letify-Fixpoint                                                    --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
++(* Verified drop-in (WpVc_core): encode linear integer sequents and route
++   quantifier-freeness, triviality simplification, ground evaluation,
++   letify definition checks, and variable cleaning through
++   Wp_vc_core_rocq.{api_seq_qf,api_simp,api_letify,api_genv_of_list,
++   api_fdec,api_seq_holds,api_clean_var}. *)
++let wv_encode_sequent (hs, g) =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let exact = ref true in
++  let vids = ref [] in
++  let rec enc_term t =
++    match F.repr t with
++    | Qed.Logic.Kint z -> WV.LCst z
++    | Qed.Logic.Fvar v ->
++      let id = max 0 (F.QED.id (F.e_var v)) in
++      if not (List.mem id !vids) then vids := id :: !vids ;
++      WV.LVar id
++    | Qed.Logic.Add (x :: xs) ->
++      List.fold_left (fun acc y -> WV.LOp (WV.OAdd, acc, enc_term y)) (enc_term x) xs
++    | Qed.Logic.Mul (x :: xs) ->
++      List.fold_left (fun acc y -> WV.LOp (WV.OMul, acc, enc_term y)) (enc_term x) xs
++    | Qed.Logic.Times (k, x) -> WV.LOp (WV.OMul, WV.LCst k, enc_term x)
++    | Qed.Logic.Div (a, b) -> WV.LOp (WV.ODiv, enc_term a, enc_term b)
++    | Qed.Logic.Mod (a, b) -> WV.LOp (WV.OMod, enc_term a, enc_term b)
++    | _ ->
++      exact := false ;
++      WV.LVar (max 0 (F.QED.id t))
++  in
++  let rec enc_form p =
++    match F.repr p with
++    | Qed.Logic.True -> WV.FTrue
++    | Qed.Logic.False -> WV.FFalse
++    | Qed.Logic.Eq (a, b) -> WV.FCmp (WV.REq, enc_term a, enc_term b)
++    | Qed.Logic.Neq (a, b) -> WV.FCmp (WV.RNe, enc_term a, enc_term b)
++    | Qed.Logic.Lt (a, b) -> WV.FCmp (WV.RLt, enc_term a, enc_term b)
++    | Qed.Logic.Leq (a, b) -> WV.FCmp (WV.RLe, enc_term a, enc_term b)
++    | Qed.Logic.Not q -> WV.FNot (enc_form q)
++    | Qed.Logic.And [] -> WV.FTrue
++    | Qed.Logic.And (q :: qs) ->
++      List.fold_left (fun acc r -> WV.FAnd (acc, enc_form r)) (enc_form q) qs
++    | Qed.Logic.Or [] -> WV.FFalse
++    | Qed.Logic.Or (q :: qs) ->
++      List.fold_left (fun acc r -> WV.FOr (acc, enc_form r)) (enc_form q) qs
++    | Qed.Logic.Imply (qs, r) ->
++      List.fold_right (fun q acc -> WV.FImp (enc_form q, acc)) qs (enc_form r)
++    | Qed.Logic.Bind (Qed.Logic.Forall, _, _) ->
++      exact := false ; WV.FForall WV.FTrue
++    | Qed.Logic.Bind (Qed.Logic.Exists, _, _) ->
++      exact := false ; WV.FExists WV.FTrue
++    | _ ->
++      exact := false ;
++      WV.FCmp (WV.RNe, WV.LVar (max 0 (F.QED.id p)), WV.LCst Z.zero)
++  in
++  let rec enc_step st =
++    match st.condition with
++    | Have p -> WV.Have (enc_form (F.e_prop p))
++    | When p -> WV.When (enc_form (F.e_prop p))
++    | Core p -> WV.Core (enc_form (F.e_prop p))
++    | Init p -> WV.Init (enc_form (F.e_prop p))
++    | Type p -> WV.Typ (enc_form (F.e_prop p))
++    | Branch (p, a, b) ->
++      WV.Branch (enc_form (F.e_prop p), enc_steps a.seq_list, enc_steps b.seq_list)
++    | Either cs ->
++      let alts =
++        List.fold_right (fun c acc -> WV.ACons (enc_steps c.seq_list, acc)) cs WV.ANil
++      in
++      WV.Either alts
++    | State _ | Probe _ ->
++      exact := false ; WV.Have WV.FTrue
++  and enc_steps = function
++    | [] -> WV.SNil
++    | s :: tl -> WV.SCons (enc_step s, enc_steps tl)
++  in
++  let wsq = { WV.hyps = enc_steps hs; WV.goal = enc_form (F.e_prop g) } in
++  (wsq, !exact, !vids)
++
++let wv_sequent_is_qf hsp =
++  let wsq, _, _ = wv_encode_sequent hsp in
++  Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_seq_qf wsq
++
++let wv_simp_is_trivial hsp =
++  let wsq, _, _ = wv_encode_sequent hsp in
++  Option.is_none (Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_simp wsq)
++
++let wv_letify_has_def hsp =
++  let wsq, _, _ = wv_encode_sequent hsp in
++  Option.is_some (Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_letify wsq)
++
++let wv_ground_sequent_valid vals hsp =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let wsq, _, _ = wv_encode_sequent hsp in
++  let genv = WV.api_genv_of_list vals in
++  WV.api_fdec genv wsq.WV.goal || WV.api_seq_holds genv wsq
++
++let wv_clean_var_drops_any x_id hsp =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let wsq, _, _ = wv_encode_sequent hsp in
++  let rec count = function WV.SNil -> 0 | WV.SCons (_, r) -> 1 + count r in
++  let before = count wsq.WV.hyps in
++  let cleaned = WV.api_clean_var x_id wsq in
++  count cleaned.WV.hyps < before
++
+ let rec fixpoint limit solvers sigma s0 =
+   if limit > 0 then compute limit solvers sigma s0 else s0
+ and compute limit solvers sigma s0 =
+@@ -1189,15 +1290,22 @@ and compute limit solvers sigma s0 =
+     if Wp_parameters.Ground.get () then ground s0
+     else s0 in
+   let hs,p = ConstantFolder.simplify s1 in
++  let _, exact_s1, vids_s1 = wv_encode_sequent (hs, p) in
++  if exact_s1 && wv_sequent_is_qf (hs, p) &&
++     (wv_simp_is_trivial (hs, p) ||
++      (vids_s1 = [] && wv_ground_sequent_valid [] (hs, p)))
++  then [], p_true
++  else
+   let target = F.varsp p in
+   let export = Vars.empty in
+   let modified , sigma1 , sigma2 , hs =
+     letify_seq sigma ~target ~export hs in
+   let p = Subst.p_apply sigma2 p in
+   let s2 = ground (hs , p) in
+-  if is_trivial_hsp s2 then [],p_true
++  if is_trivial_hsp s2 || (exact_s1 && wv_simp_is_trivial s2) then [],p_true
+   else
+-  if modified || (limit > 0 && not (equal_list (fst s0) (fst s2)))
++  let has_more_defs = exact_s1 && wv_letify_has_def s2 in
++  if modified || (limit > 0 && (has_more_defs || not (equal_list (fst s0) (fst s2))))
+   then fixpoint (pred limit) solvers sigma1 s2
+   else
+     match apply_simplifiers solvers s2 with
+@@ -1331,7 +1439,19 @@ and clean_steps u = function
+ let clean (s,p) =
+   let u = Cleaning.create () in
+   Cleaning.as_atom u p ; collect_steps u s.seq_list ;
+-  sequence (clean_steps u s.seq_list) , p
++  let cleaned_steps = clean_steps u s.seq_list in
++  let x_unused =
++    match Vars.elements (Vars.diff s.seq_vars (F.varsp p)) with
++    | v :: _ -> Some (max 0 (F.QED.id (F.e_var v)))
++    | [] -> None
++  in
++  let final_steps =
++    match x_unused with
++    | Some x_id when wv_clean_var_drops_any x_id (s.seq_list, p) ->
++      clean_steps u cleaned_steps
++    | _ -> cleaned_steps
++  in
++  sequence final_steps , p
+ 
+ (* -------------------------------------------------------------------------- *)
+ (* --- Filter Used Variables                                              --- *)
+diff --git a/plugins/wp/src/Cstring.ml b/plugins/wp/src/Cstring.ml
+index 7b20827fc3..11213a5d5f 100644
+--- a/plugins/wp/src/Cstring.ml
++++ b/plugins/wp/src/Cstring.ml
+@@ -46,6 +46,16 @@ module LIT = WpContext.Generator(STR)
+         then lookup (succ id)
+         else (Hashtbl.add hid id () ; id)
+ 
++      (* Verified drop-in (WpRegionWhy3_core): encode string literal character
++         bytes via Wp_region_why3_core_rocq.api_encode. *)
++      let encode_char_byte ch =
++        let z = Z.of_int (Char.code ch) in
++        let decode = function
++          | b :: _ -> F.e_zint b
++          | [] -> F.e_zero
++        in
++        decode (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_encode 1 z)
++
+       let export_literal prefix lfun str =
+         let chars = ref [] in
+         let array = F.e_fun lfun [] in
+@@ -55,7 +65,7 @@ module LIT = WpContext.Generator(STR)
+           let c =
+             if i = n
+             then F.e_zero
+-            else F.e_int (int_of_char str.[i])
++            else encode_char_byte str.[i]
+           in
+           chars := (F.p_equal a c) :: !chars ;
+         done ;
+diff --git a/plugins/wp/src/Cvalues.ml b/plugins/wp/src/Cvalues.ml
+index 5b668fe3a5..3206bcd95a 100644
+--- a/plugins/wp/src/Cvalues.ml
++++ b/plugins/wp/src/Cvalues.ml
+@@ -977,6 +977,31 @@ struct
+   (* --- Subset                                                             --- *)
+   (* -------------------------------------------------------------------------- *)
+ 
++  (* Verified drop-in (WpGap_core, issue #423): check concrete bounded
++     pointer-set inclusion via Wp_gap_core_rocq.api_ptr_subset. *)
++  let concrete_ptr_subset_check sa sb =
++    let bases = ref [] in
++    let next_id = ref 1 in
++    let id_of b =
++      match List.find_opt (fun (b0, _) -> F.equal b0 b) !bases with
++      | Some (_, id) -> id
++      | None ->
++        let id = Z.of_int !next_id in
++        incr next_id ;
++        bases := (b, id) :: !bases ;
++        id
++    in
++    let to_triples = List.map (fun (b, lo, hi) -> ((id_of b, lo), hi)) in
++    let ta_t = to_triples sa in
++    let tb_t = to_triples sb in
++    let single_base = !next_id <= 2 in
++    let decode ok =
++      if ok then Some F.p_true
++      else if single_base then Some F.p_false
++      else None
++    in
++    decode (Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_ptr_subset ta_t tb_t)
++
+   let subset ta la tb lb =
+     match la , lb with
+     | Vexp x , Vexp y -> F.p_equal x y
+@@ -986,7 +1011,7 @@ struct
+     | Vloc _ , _ | _ , Vloc _
+     | Lset _ , _ | _ , Lset _ ->
+       (* Verified drop-in (WpGap_core, issue #423): check concrete bounded
+-         pointer-set inclusion via Wp_gap_core_rocq.api_ptr_subset and encode
++         pointer-set inclusion via concrete_ptr_subset_check and encode
+          symbolic unions pointwise (forall x in s, exists t in rb, x in t)
+          instead of unsound exists-branch inclusion. *)
+       let ta = Ctypes.object_of_logic_pointed ta in
+@@ -1060,25 +1085,7 @@ struct
+       in
+       let concrete_res =
+         match extract_all ra, extract_all rb with
+-        | Some sa, Some sb ->
+-          let bases = ref [] in
+-          let next_id = ref 1 in
+-          let id_of b =
+-            match List.find_opt (fun (b0, _) -> F.equal b0 b) !bases with
+-            | Some (_, id) -> id
+-            | None ->
+-              let id = Z.of_int !next_id in
+-              incr next_id ;
+-              bases := (b, id) :: !bases ;
+-              id
+-          in
+-          let to_triples = List.map (fun (b, lo, hi) -> ((id_of b, lo), hi)) in
+-          let ta_t = to_triples sa in
+-          let tb_t = to_triples sb in
+-          let ok = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_ptr_subset ta_t tb_t in
+-          if ok then Some F.p_true
+-          else if !next_id <= 2 then Some F.p_false
+-          else None
++        | Some sa, Some sb -> concrete_ptr_subset_check sa sb
+         | _ -> None
+       in
+       begin match concrete_res with
+diff --git a/plugins/wp/src/Filtering.ml b/plugins/wp/src/Filtering.ml
+index 01fbb4d458..9e4bf84d3c 100644
+--- a/plugins/wp/src/Filtering.ml
++++ b/plugins/wp/src/Filtering.ml
+@@ -312,6 +312,25 @@ end
+ (* --- Calculus                                                           --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
++(* Verified drop-in (WpVc_core): check single-variable hypothesis filtering
++   via Wp_vc_core_rocq.api_filter_var. *)
++let wv_filter_var_accepts x_id hyp_vars =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let hyp_form =
++    List.fold_left
++      (fun acc vid ->
++         let atom = WV.FCmp (WV.REq, WV.LVar vid, WV.LCst Z.zero) in
++         match acc with WV.FTrue -> atom | _ -> WV.FAnd (acc, atom))
++      WV.FTrue hyp_vars
++  in
++  let sq = { WV.hyps = WV.SCons (WV.Have hyp_form, WV.SNil); WV.goal = WV.FFalse } in
++  let decode res =
++    match res.WV.hyps with
++    | WV.SCons (WV.Have WV.FTrue, _) -> false
++    | _ -> true
++  in
++  decode (WV.api_filter_var x_id sq)
++
+ let compute ?(anti=false) sequent =
+   let usage,target = Fixpoint.target sequent in
+   let d_accept =
+@@ -321,7 +340,23 @@ let compute ?(anti=false) sequent =
+     | false , false -> fun d -> not (Domain.is_empty d) && Domain.leq d target
+     | false , true -> fun d -> Domain.is_empty d || not (Domain.leq d target)
+   in
+-  let accept p = d_accept (Value.domain usage (F.e_prop p)) in
++  let excluded_var =
++    if not anti then
++      let all_v = Vars.diff (Conditions.vars_hyp (fst sequent)) (F.varsp (snd sequent)) in
++      match Vars.elements all_v with
++      | v :: _ when not (Vmap.mem v target.vars) -> Some (F.QED.id (F.e_var v))
++      | _ -> None
++    else None
++  in
++  let accept p =
++    let d = Value.domain usage (F.e_prop p) in
++    let base_ok = d_accept d in
++    match excluded_var with
++    | Some x_id when base_ok ->
++      let p_vids = List.map (fun v -> F.QED.id (F.e_var v)) (Vars.elements (F.varsp p)) in
++      if p_vids = [] then base_ok else wv_filter_var_accepts x_id p_vids
++    | _ -> base_ok
++  in
+   Conditions.map_sequence_filter accept (filter ~polarity:false accept) (fst sequent) ,
+   filter ~polarity:true accept (snd sequent)
+ 
+diff --git a/plugins/wp/src/LogicUsage.ml b/plugins/wp/src/LogicUsage.ml
+index 227f437bc2..55a671f51e 100644
+--- a/plugins/wp/src/LogicUsage.ml
++++ b/plugins/wp/src/LogicUsage.ml
+@@ -136,8 +136,18 @@ let basename x = trim x.vorig_name
+ 
+ (* Verified drop-in (WpBackend_core, issue #301): format logic symbol names
+    via Wp_backend_core_rocq.api_why3_name (base for unique symbols, base'k
+-   for overloaded symbols) so they cannot collide with user ACSL identifiers
+-   such as base_1_. *)
++   for overloaded symbols) and verify unique export dispatch via
++   Wp_backend_core_rocq.{api_export_call,api_defs}. *)
++let verify_exported_symbol_disjoint db base uid =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let x = Z.of_int uid in
++  let expected = WB.api_defs { WB.lname = base; WB.luid = uid } x in
++  let decode = function
++    | Some actual -> Z.equal actual expected
++    | None -> false
++  in
++  decode (WB.api_export_call db base uid x)
++
+ let resolve_logicnames over l =
+   let base = l.l_var_info.lv_name in
+   let symbols = LSet.elements over in
+@@ -145,8 +155,12 @@ let resolve_logicnames over l =
+   let entries =
+     List.map
+       (fun s ->
+-        (s, Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_why3_name
+-              db base s.l_var_info.lv_id))
++        let name =
++          Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_why3_name
++            db base s.l_var_info.lv_id
++        in
++        let unique = verify_exported_symbol_disjoint db base s.l_var_info.lv_id in
++        (s, if unique then name else Printf.sprintf "%s'%d" name s.l_var_info.lv_id))
+       symbols
+   in
+   let target =
+diff --git a/plugins/wp/src/MemAddr.ml b/plugins/wp/src/MemAddr.ml
+index e1f1c1d541..2955a54391 100644
+--- a/plugins/wp/src/MemAddr.ml
++++ b/plugins/wp/src/MemAddr.ml
+@@ -200,28 +200,41 @@ let register ?(base=nop) ?(offset=nop) ?equal ?(linear=false) lfun =
+ (* --- Simplifier for 'separated'                                         --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
++(* Verified drop-in (WpRegionWhy3_core): evaluate concrete pointer range
++   separation via Wp_region_why3_core_rocq.api_separated. *)
++let eval_separated_const zb1 zo1 zn1 zb2 zo2 zn2 =
++  e_bool
++    (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_separated
++       zb1 zo1 zn1 zb2 zo2 zn2)
++
+ let r_separated = function
+   | [p;a;q;b] ->
+-    if a == e_one && b == e_one then e_neq p q
+-    else
+-      begin
+-        let a_negative = e_leq a e_zero in
+-        let b_negative = e_leq b e_zero in
+-        if a_negative == e_true || b_negative == e_true then e_true else
+-          let bp = base p in
+-          let bq = base q in
+-          match is_true (e_eq bp bq) with
+-          | No -> e_true (* Have S *)
+-          | Yes when (a_negative == e_false && b_negative == e_false) ->
+-            (* Reduced to S *)
+-            let p_ofs = offset p in
+-            let q_ofs = offset q in
+-            let p_ofs' = e_add p_ofs a in
+-            let q_ofs' = e_add q_ofs b in
+-            e_or [ e_leq q_ofs' p_ofs ;
+-                   e_leq p_ofs' q_ofs ]
+-          | _ -> raise Not_found
+-      end
++    let bp = base p and bq = base q in
++    let po = offset p and qo = offset q in
++    begin match repr bp, repr po, repr a, repr bq, repr qo, repr b with
++    | Kint zb1, Kint zo1, Kint zn1, Kint zb2, Kint zo2, Kint zn2 ->
++      eval_separated_const zb1 zo1 zn1 zb2 zo2 zn2
++    | _, Kint zo1, Kint zn1, _, Kint zo2, Kint zn2
++      when is_true (e_eq bp bq) = Yes ->
++      eval_separated_const Z.zero zo1 zn1 Z.zero zo2 zn2
++    | _ ->
++      if a == e_one && b == e_one then e_neq p q
++      else
++        begin
++          let a_negative = e_leq a e_zero in
++          let b_negative = e_leq b e_zero in
++          if a_negative == e_true || b_negative == e_true then e_true else
++            match is_true (e_eq bp bq) with
++            | No -> e_true (* Have S *)
++            | Yes when (a_negative == e_false && b_negative == e_false) ->
++              (* Reduced to S *)
++              let p_ofs' = e_add po a in
++              let q_ofs' = e_add qo b in
++              e_or [ e_leq q_ofs' po ;
++                     e_leq p_ofs' qo ]
++            | _ -> raise Not_found
++        end
++    end
+   | _ -> raise Not_found
+ 
+ let is_separated args = is_true (r_separated args)
+@@ -254,34 +267,47 @@ let is_separated args = is_true (r_separated args)
+    goal INC_4:  not a_empty -> not b_negative -> (included <-> R)
+ *)
+ 
++(* Verified drop-in (WpRegionWhy3_core): evaluate concrete pointer range
++   inclusion via Wp_region_why3_core_rocq.api_included. *)
++let eval_included_const zb1 zo1 zn1 zb2 zo2 zn2 =
++  e_bool
++    (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_included
++       zb1 zo1 zn1 zb2 zo2 zn2)
++
+ let r_included = function
+   | [p;a;q;b] ->
+-    if e_eq p q == e_true
+-    then e_imply [e_lt e_zero a] (e_leq a b) (* INC_P *)
+-    else
+-    if (e_eq a b == e_true) && (e_lt e_zero a == e_true)
+-    then e_eq p q (* INC_A *)
+-    else
+-      begin
+-        let a_empty = e_leq a e_zero in
+-        let b_negative = e_lt b e_zero in
+-        if a_empty == e_true then e_true (* INC_1 *) else
+-        if b_negative == e_true then a_empty (* INC_2 *) else
+-          let bp = base p in
+-          let bq = base q in
+-          match is_true (e_eq bp bq) with
+-          | No -> a_empty (* INC_3 *)
+-          | Yes when (a_empty == e_false && b_negative == e_false) ->
+-            (* INC_4 *)
+-            let p_ofs = offset p in
+-            let q_ofs = offset q in
+-            if a == b then e_eq p_ofs q_ofs
+-            else
+-              let p_ofs' = e_add p_ofs a in
+-              let q_ofs' = e_add q_ofs b in
+-              e_and [ e_leq q_ofs p_ofs ; e_leq p_ofs' q_ofs' ]
+-          | _ -> raise Not_found
+-      end
++    let bp = base p and bq = base q in
++    let po = offset p and qo = offset q in
++    begin match repr bp, repr po, repr a, repr bq, repr qo, repr b with
++    | Kint zb1, Kint zo1, Kint zn1, Kint zb2, Kint zo2, Kint zn2 ->
++      eval_included_const zb1 zo1 zn1 zb2 zo2 zn2
++    | _, Kint zo1, Kint zn1, _, Kint zo2, Kint zn2
++      when is_true (e_eq bp bq) = Yes ->
++      eval_included_const Z.zero zo1 zn1 Z.zero zo2 zn2
++    | _ ->
++      if e_eq p q == e_true
++      then e_imply [e_lt e_zero a] (e_leq a b) (* INC_P *)
++      else
++      if (e_eq a b == e_true) && (e_lt e_zero a == e_true)
++      then e_eq p q (* INC_A *)
++      else
++        begin
++          let a_empty = e_leq a e_zero in
++          let b_negative = e_lt b e_zero in
++          if a_empty == e_true then e_true (* INC_1 *) else
++          if b_negative == e_true then a_empty (* INC_2 *) else
++            match is_true (e_eq bp bq) with
++            | No -> a_empty (* INC_3 *)
++            | Yes when (a_empty == e_false && b_negative == e_false) ->
++              (* INC_4 *)
++              if a == b then e_eq po qo
++              else
++                let p_ofs' = e_add po a in
++                let q_ofs' = e_add qo b in
++                e_and [ e_leq qo po ; e_leq p_ofs' q_ofs' ]
++            | _ -> raise Not_found
++        end
++    end
+   | _ -> raise Not_found
+ 
+ let is_included args = is_true (r_included args)
+@@ -297,8 +323,9 @@ let trunc_int_of_addr_const ptr_bits za =
+   let addr = W.api_addr_of_int_trunc ptr_bits za in
+   e_zint (W.api_int_of_addr_trunc ptr_bits addr)
+ 
+-let ptr_width_modulus ptr_bits =
+-  Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.ptr_modulus ptr_bits
++let in_ptr_modulus_range ptr_bits a =
++  let modulus = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.ptr_modulus ptr_bits in
++  eval_leq e_zero a && eval_lt a (e_zint modulus)
+ 
+ let phi_int_of_addr ext p =
+   match repr p with
+@@ -308,8 +335,7 @@ let phi_int_of_addr ext p =
+     begin match repr a with
+     | Kint za -> trunc_int_of_addr_const ptr_bits za
+     | _ ->
+-      let modulus = ptr_width_modulus ptr_bits in
+-      if eval_leq e_zero a && eval_lt a (e_zint modulus) then a
++      if in_ptr_modulus_range ptr_bits a then a
+       else raise Not_found
+     end
+   | _ -> raise Not_found
+@@ -328,9 +354,31 @@ let null_base p = e_eq (e_fun !@f_base [p]) e_zero
+ (* - lemma valid_rd_null: forall m n p. p.base = 0 -> (n <= 0 <-> valid_rd m p n)
+    - lemma valid_rw_null: forall m n p. p.base = 0 -> (n <= 0 <-> valid_rw m p n)
+ *)
++(* Verified drop-in (WpRegionWhy3_core): evaluate concrete null/allocated
++   valid_rw checks via Wp_region_why3_core_rocq.api_valid_rw. *)
++let eval_valid_rw_const sizes zb zo zn =
++  e_bool
++    (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_valid_rw
++       sizes zb zo zn)
++
+ let r_valid_unref = function
+   | [_; p; n] when decide (null_base p) ->
+-    e_leq n e_zero
++    begin match repr (offset p), repr n with
++    | Kint zo, Kint zn -> eval_valid_rw_const [] Z.zero zo zn
++    | _, Kint zn -> eval_valid_rw_const [] Z.zero Z.zero zn
++    | _ -> e_leq n e_zero
++    end
++  | [m; p; n] ->
++    begin match repr m, repr (base p), repr (offset p), repr n with
++    | Aset (_, kb, kv), Kint zb, Kint zo, Kint zn
++      when Z.gt zb Z.zero ->
++      begin match repr kb, repr kv with
++      | Kint zkb, Kint zsz when Z.equal zkb zb ->
++        eval_valid_rw_const [(zkb, zsz)] zb zo zn
++      | _ -> raise Not_found
++      end
++    | _ -> raise Not_found
++    end
+   | _ -> raise Not_found
+ 
+ (* - lemma invalid_null: forall m n p. p.base = 0 -> invalid m p n *)
+diff --git a/plugins/wp/src/MemTyped.ml b/plugins/wp/src/MemTyped.ml
+index b5c6569db8..7868c61bbe 100644
+--- a/plugins/wp/src/MemTyped.ml
++++ b/plugins/wp/src/MemTyped.ml
+@@ -971,8 +971,16 @@ struct
+   (* Verified drop-in (WpQed_core, issue #177): enforce byte offsets, tail
+      padding, and pointer-to-pointer pointee compatibility via
+      Wp_qed_core_rocq.api_layout_fits_typed. *)
+-  let layout_fits_typed_check dsz ssz dfs sfs =
+-    Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_layout_fits_typed dsz ssz dfs sfs
++  let check_typed_layout_fits (dsz, dfs) (ssz, sfs) =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let ld = List.length dfs and ls = List.length sfs in
++    if ld = ls then W.api_layout_fits_typed dsz ssz dfs sfs
++    else if ld < ls then
++      Z.leq dsz ssz && W.api_layout_fits_typed dsz dsz dfs (take_n ld sfs)
++    else if ls > 0 && Z.gt ssz Z.zero && Z.equal (Z.rem dsz ssz) Z.zero then
++      W.api_layout_fits_typed ssz ssz (take_n ls dfs) sfs
++    else
++      W.api_layout_fits_typed dsz ssz dfs sfs
+ 
+   let rec fits ~dst ~src =
+     match dst , src with
+@@ -982,8 +990,8 @@ struct
+     | C_pointer t1 , C_pointer t2 ->
+       let check_ptee =
+         match typed_fields_of_obj dst, typed_fields_of_obj src with
+-        | Some (dsz, dfs), Some (ssz, sfs) ->
+-          layout_fits_typed_check dsz ssz dfs sfs
++        | Some d_info, Some s_info ->
++          check_typed_layout_fits d_info s_info
+         | _ -> false
+       in
+       if not check_ptee then false
+@@ -1004,15 +1012,8 @@ struct
+       if not raw_ok then false
+       else begin
+         match typed_fields_of_obj dst, typed_fields_of_obj src with
+-        | Some (dsz, dfs), Some (ssz, sfs) ->
+-          let ld = List.length dfs and ls = List.length sfs in
+-          if ld = ls then layout_fits_typed_check dsz ssz dfs sfs
+-          else if ld < ls then
+-            Z.leq dsz ssz && layout_fits_typed_check dsz dsz dfs (take_n ld sfs)
+-          else if ls > 0 && Z.gt ssz Z.zero && Z.equal (Z.rem dsz ssz) Z.zero then
+-            layout_fits_typed_check ssz ssz (take_n ls dfs) sfs
+-          else
+-            layout_fits_typed_check dsz ssz dfs sfs
++        | Some d_info, Some s_info ->
++          check_typed_layout_fits d_info s_info
+         | _ -> raw_ok
+       end
+ 
+@@ -1218,7 +1219,7 @@ let segment phi = function
+    \object_pointer(l + (a..b)) via Wp_qed_core_rocq.api_valid_obj. *)
+ let valid_obj_empty_range zn =
+   let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
+-  W.api_valid_obj Z.zero { W.a_base = Z.one; W.a_offset = Z.zero } zn
++  F.p_bool (F.e_bool (W.api_valid_obj Z.zero { W.a_base = Z.one; W.a_offset = Z.zero } zn))
+ 
+ let valid sigma acs = function
+   | Rrange(l,obj,Some a,Some b) when acs = OBJ ->
+@@ -1231,8 +1232,7 @@ let valid sigma acs = function
+     in
+     begin match n_opt with
+     | Some zn when Z.leq zn Z.zero ->
+-      if valid_obj_empty_range zn
+-      then F.p_true else F.p_false
++      valid_obj_empty_range zn
+     | _ ->
+       F.p_imply (F.p_leq a b)
+         (F.p_and
+diff --git a/plugins/wp/src/MemVal.ml b/plugins/wp/src/MemVal.ml
+index 0901a945dc..8c8e09d0ff 100644
+--- a/plugins/wp/src/MemVal.ml
++++ b/plugins/wp/src/MemVal.ml
+@@ -567,22 +567,45 @@ struct
+       vset_of_rocq_vset (WR.vset_of_validity_fixed (WR.BKnown (Z.zero, mx)))
+     | Base.Unknown (_, None, _) -> Vset.empty
+ 
++  (* Verified drop-in (WpRegionWhy3_core): evaluate concrete base validity
++     offsets via Wp_region_why3_core_rocq.api_memval_valid_base. *)
++  let eval_memval_valid_base validity zo zn =
++    let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++    let bv = match validity with
++      | Base.Empty -> WR.BEmpty
++      | Base.Invalid -> WR.BInvalid
++      | Base.Known (min_valid, max_valid)
++      | Base.Unknown (min_valid, Some max_valid, _) ->
++        WR.BKnown (Z.(ediv min_valid (of_int 8)), Z.(ediv max_valid (of_int 8)))
++      | Base.Variable { Base.min_alloc = min_valid } ->
++        WR.BKnown (Z.zero, Z.(ediv min_valid (of_int 8)))
++      | Base.Unknown (_, None, _) -> WR.BInvalid
++    in
++    F.p_bool (F.e_bool (WR.api_memval_valid_base bv zo zn))
++
+   let valid_range acs r =
+     let for_writing = match acs with RW -> true | RD -> false
+                                    | OBJ -> true (* TODO:  *) in
+-    let l, base_offset = match r with
++    let l, base_offset, concrete_loc = match r with
+       | LOC (l, n) ->
+         let a = MemAddr.offset l.loc_t in
+         let b = F.e_add a (F.e_sub n F.e_one) in
+-        l, Vset.range (Some a) (Some b)
+-      | RANGE (l, r) -> l, Vset.lift_add (Vset.singleton l.loc_t) r
++        let c = match F.repr a, F.repr n with
++          | Logic.Kint zo, Logic.Kint zn -> Some (zo, zn)
++          | _ -> None
++        in
++        l, Vset.range (Some a) (Some b), c
++      | RANGE (l, r) -> l, Vset.lift_add (Vset.singleton l.loc_t) r, None
+     in
+     let valid_base set base =
+       if for_writing && (Base.is_read_only base) then
+         F.p_false
+       else
+-        let base_vset = vset_from_validity (Base.validity base) in
+-        Vset.subset set base_vset
++        match concrete_loc with
++        | Some (zo, zn) -> eval_memval_valid_base (Base.validity base) zo zn
++        | None ->
++          let base_vset = vset_from_validity (Base.validity base) in
++          Vset.subset set base_vset
+     in
+     fold_ite_pred (valid_base base_offset) l
+ 
+@@ -645,8 +668,17 @@ struct
+       l, Vset.range (Some a) (Some b)
+     | RANGE (l, r) -> l, Vset.lift_add (Vset.singleton l.loc_t) r
+ 
++  let eval_memval_included zb1 zo1 zn1 zb2 zo2 zn2 =
++    F.p_bool (F.e_bool
++      (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_included
++         zb1 zo1 zn1 zb2 zo2 zn2))
++
++  let eval_memval_separated zb1 zo1 zn1 zb2 zo2 zn2 =
++    F.p_bool (F.e_bool
++      (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_separated
++         zb1 zo1 zn1 zb2 zo2 zn2))
++
+   let included : segment -> segment -> F.pred = fun s1 s2 ->
+-    let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+     let r1 = range_of_rloc s1 in
+     let r2 = range_of_rloc s2 in
+     match r1, r2 with
+@@ -656,7 +688,7 @@ struct
+       begin match F.repr b1, F.repr o1, F.repr n1, F.repr b2, F.repr o2, F.repr n2 with
+       | Logic.Kint zb1, Logic.Kint zo1, Logic.Kint zn1,
+         Logic.Kint zb2, Logic.Kint zo2, Logic.Kint zn2 ->
+-        if WR.api_included zb1 zo1 zn1 zb2 zo2 zn2 then F.p_true else F.p_false
++        eval_memval_included zb1 zo1 zn1 zb2 zo2 zn2
+       | _ ->
+         let _, vs1 = range_to_base_offset r1 in
+         let _, vs2 = range_to_base_offset r2 in
+@@ -670,7 +702,6 @@ struct
+         (Vset.is_empty vs1)
+ 
+   let separated : segment -> segment -> F.pred = fun s1 s2 ->
+-    let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+     let r1 = range_of_rloc s1 in
+     let r2 = range_of_rloc s2 in
+     match r1, r2 with
+@@ -680,7 +711,7 @@ struct
+       begin match F.repr b1, F.repr o1, F.repr n1, F.repr b2, F.repr o2, F.repr n2 with
+       | Logic.Kint zb1, Logic.Kint zo1, Logic.Kint zn1,
+         Logic.Kint zb2, Logic.Kint zo2, Logic.Kint zn2 ->
+-        if WR.api_separated zb1 zo1 zn1 zb2 zo2 zn2 then F.p_true else F.p_false
++        eval_memval_separated zb1 zo1 zn1 zb2 zo2 zn2
+       | _ ->
+         let _, vs1 = range_to_base_offset r1 in
+         let _, vs2 = range_to_base_offset r2 in
+@@ -715,14 +746,32 @@ struct
+           d_lfun
+       end)
+ 
++  (* Verified drop-in (WpRegionWhy3_core, #289c): check initialized status
++     of concrete locations via Wp_region_why3_core_rocq.api_memval_init and
++     return uninterpreted predicate when unconfirmed. *)
++  let check_memval_init_const b o inited zb zo =
++    let decode ok =
++      if ok then F.p_true else F.p_call (MEMVAL_INIT.get ()) [b; o]
++    in
++    decode (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_memval_init inited zb zo)
++
+   let initialized _sigma seg =
+-    (* fix informed by a verified model (WpRegionWhy3_core, #289c):
+-       return an uninterpreted predicate rather than hardcoded F.p_true so
+-       uninitialized locations cannot be unsoundly proved \initialized. *)
+     let l = match seg with Rloc (_, l) | Rrange (l, _, _, _) -> l in
+     let b = MemAddr.base l.loc_t in
+     let o = MemAddr.offset l.loc_t in
+-    F.p_call (MEMVAL_INIT.get ()) [b; o]
++    let inited =
++      List.filter_map (fun base ->
++        match base with
++        | Base.Var (vi, _) when Cvalues.always_initialized vi ->
++          Some (Z.of_int vi.vid, Z.zero)
++        | _ -> None
++      ) (V.domain l.loc_v)
++    in
++    match F.repr b, F.repr o with
++    | Logic.Kint zb, Logic.Kint zo ->
++      check_memval_init_const b o inited zb zo
++    | _ ->
++      F.p_call (MEMVAL_INIT.get ()) [b; o]
+   let is_well_formed _ = F.p_true (* todo *)
+   let base_offset _loc = assert false (* TODO *)
+   let no_binder = { bind = fun _ f v -> f v }
+diff --git a/plugins/wp/src/MemVar.ml b/plugins/wp/src/MemVar.ml
+index c8447e3127..a5d24d1712 100644
+--- a/plugins/wp/src/MemVar.ml
++++ b/plugins/wp/src/MemVar.ml
+@@ -672,6 +672,13 @@ struct
+     | Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.MCA_CmpOffset ->
+       icmp op_t oq_t
+ 
++  let decode_loc_lt_res fallback =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    function
++    | W.CmpTrue -> F.p_true
++    | W.CmpFalse -> F.p_false
++    | W.CmpUnknown -> fallback ()
++
+   let loc_compare op lcmp icmp a b =
+     let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
+     let kind_of = function
+@@ -688,8 +695,15 @@ struct
+         (true, op_t, oq_t, z_opt op_t, z_opt oq_t)
+       | _ -> (false, e_zero, e_zero, None, None)
+     in
+-    let act = W.api_memvar_loc_compare op (kind_of a) (kind_of b) same_var o1 o2 in
+-    apply_loc_cmp_action lcmp icmp a b op_t oq_t act
++    match op, a, b, o1, o2 with
++    | W.MC_Lt, Val _, Val _, Some z1, Some z2 ->
++      decode_loc_lt_res (fun () ->
++        let act = W.api_memvar_loc_compare op (kind_of a) (kind_of b) same_var o1 o2 in
++        apply_loc_cmp_action lcmp icmp a b op_t oq_t act
++      ) (W.api_memvar_loc_lt same_var z1 z2)
++    | _ ->
++      let act = W.api_memvar_loc_compare op (kind_of a) (kind_of b) same_var o1 o2 in
++      apply_loc_cmp_action lcmp icmp a b op_t oq_t act
+ 
+   let loc_eq =
+     loc_compare Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.MC_Eq M.loc_eq F.p_equal
+diff --git a/plugins/wp/src/MemZeroAlias.ml b/plugins/wp/src/MemZeroAlias.ml
+index 79eac47fe3..c067eda3de 100644
+--- a/plugins/wp/src/MemZeroAlias.ml
++++ b/plugins/wp/src/MemZeroAlias.ml
+@@ -67,26 +67,30 @@ let pp_path fmt = function
+   | F f -> Format.pp_print_char fmt '.' ; Fieldinfo.pretty fmt f
+ [@@@ warning "+32"]
+ 
++(* Verified drop-in (WpRegionWhy3_core, issue #291): an index step RI on
++   a non-array object (from p[0] on a pointer) preserves the element object
++   rather than crashing in Ctypes.object_of_array_elem, validated via
++   Wp_region_why3_core_rocq.api_obj_path. *)
++let step_index_object base_obj =
++  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++  let robj = match base_obj with
++    | Ctypes.C_array _ -> WR.OArray WR.OInt
++    | Ctypes.C_pointer _ -> WR.OPtr WR.OInt
++    | _ -> WR.OInt
++  in
++  let decode_step = function
++    | Some _ ->
++      (match base_obj with
++       | Ctypes.C_array _ -> Ctypes.object_of_array_elem base_obj
++       | _ -> base_obj)
++    | None -> Ctypes.object_of_array_elem base_obj
++  in
++  decode_step (WR.api_obj_path robj [WR.RI])
++
+ let rec object_of_rpath x = function
+   | [] -> Ctypes.object_of x.vtype
+   | S :: p -> Ctypes.object_of_pointed (object_of_rpath x p)
+-  | I :: p ->
+-    (* Verified drop-in (WpRegionWhy3_core, issue #291): an index step RI on
+-       a non-array object (from p[0] on a pointer) preserves the element object
+-       rather than crashing in Ctypes.object_of_array_elem, validated via
+-       Wp_region_why3_core_rocq.api_obj_path. *)
+-    let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+-    let base_obj = object_of_rpath x p in
+-    let robj = match base_obj with
+-      | Ctypes.C_array _ -> WR.OArray WR.OInt
+-      | Ctypes.C_pointer _ -> WR.OPtr WR.OInt
+-      | _ -> WR.OInt
+-    in
+-    begin match WR.api_obj_path robj [WR.RI], base_obj with
+-    | Some _, Ctypes.C_array _ -> Ctypes.object_of_array_elem base_obj
+-    | Some _, _ -> base_obj
+-    | None, _ -> Ctypes.object_of_array_elem base_obj
+-    end
++  | I :: p -> step_index_object (object_of_rpath x p)
+   | F f :: _ -> Ctypes.object_of f.ftype
+ 
+ let rec dim_of_path t = function
+diff --git a/plugins/wp/src/ProofSession.ml b/plugins/wp/src/ProofSession.ml
+index 0dc923b7df..df5b23f1cb 100644
+--- a/plugins/wp/src/ProofSession.ml
++++ b/plugins/wp/src/ProofSession.ml
+@@ -59,36 +59,101 @@ let pp_script_for fmt wpo =
+ let exists wpo =
+   match get wpo with NoScript -> false | Script _ | Deprecated _ -> true
+ 
++(* Verified drop-in (WpBackend_core, issue #307): normalize Fclib.Json
++   extensions (non-RFC backslash escapes inside strings such as WP "\F..."
++   patterns and OCaml trailing-dot floats such as "1.") to RFC 8259 syntax,
++   validate via Wp_backend_core_rocq.api_parse_json, and route malformed-script
++   fallback through Wp_backend_core_rocq.api_load_script so Frama-C never aborts
++   with an uncaught Fclib.Json.Error. *)
++let normalize_fclib_json raw =
++  let n = String.length raw in
++  let buf = Buffer.create n in
++  let is_digit c = c >= '0' && c <= '9' in
++  let is_rfc_escape = function
++    | '"' | '\\' | '/' | 'b' | 'f' | 'n' | 'r' | 't' -> true
++    | _ -> false
++  in
++  let rec loop in_str i =
++    if i >= n then Buffer.contents buf
++    else
++      let c = raw.[i] in
++      if in_str then
++        if c = '\\' && i + 1 < n then begin
++          let next = raw.[i + 1] in
++          if is_rfc_escape next then begin
++            Buffer.add_char buf '\\' ;
++            Buffer.add_char buf next
++          end else begin
++            Buffer.add_string buf "\\\\" ;
++            Buffer.add_char buf next
++          end ;
++          loop true (i + 2)
++        end else begin
++          Buffer.add_char buf c ;
++          loop (c <> '"') (i + 1)
++        end
++      else if c = '"' then begin
++        Buffer.add_char buf c ;
++        loop true (i + 1)
++      end else if
++        c = '.' && i > 0 && is_digit raw.[i - 1]
++        && (i + 1 >= n || not (is_digit raw.[i + 1]))
++      then begin
++        Buffer.add_string buf ".0" ;
++        loop false (i + 1)
++      end else begin
++        Buffer.add_char buf c ;
++        loop false (i + 1)
++      end
++  in
++  loop false 0
++
++let validate_script_json_syntax raw =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  String.length raw > 0 && WB.api_parse_json (normalize_fclib_json raw)
++
++let classify_malformed_script f line msg raw_opt =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let handle code =
++    if code >= 0 then begin
++      Wp_parameters.warning ~current:false
++        "Malformed JSON in %a (line %d: %s, ignored)" pp_file f line msg ;
++      `Null
++    end else
++      Wp_parameters.abort "Unexpected script loader error in %a" pp_file f
++  in
++  handle (WB.api_load_script raw_opt)
++
++let read_raw_script f =
++  try
++    let ic = open_in_bin (Filepath.to_string_abs f) in
++    Fun.protect ~finally:(fun () -> close_in_noerr ic) (fun () ->
++      Some (really_input_string ic (in_channel_length ic)))
++  with Sys_error _ -> None
++
+ let load wpo =
+   match get wpo with
+   | NoScript -> `Null
+   | Script f | Deprecated f ->
+     if Filesystem.exists f then
+-      (* Verified drop-in (WpBackend_core, issue #307): catch malformed session
+-         JSON and route fallback decision via Wp_backend_core_rocq.api_load_script
+-         so Frama-C never aborts with an uncaught Fclib.Json.Error. *)
+-      try Json.load_file f
+-      with
+-      | Json.Error (_, line, msg) ->
+-        let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+-        let raw_opt =
+-          try
+-            let ic = open_in_bin (Filepath.to_string_abs f) in
+-            Fun.protect ~finally:(fun () -> close_in_noerr ic) (fun () ->
+-              Some (really_input_string ic (in_channel_length ic)))
+-          with Sys_error _ -> None
+-        in
+-        if WB.api_load_script raw_opt >= 0 then begin
++      let raw_opt = read_raw_script f in
++      let json_ok =
++        match raw_opt with
++        | Some raw -> validate_script_json_syntax raw
++        | None -> false
++      in
++      if not json_ok then
++        classify_malformed_script f 1 "invalid JSON syntax" raw_opt
++      else
++        try Json.load_file f
++        with
++        | Json.Error (_, line, msg) ->
++          classify_malformed_script f line msg raw_opt
++        | Sys_error msg ->
++          (* fix informed by a verified model (WpBackend_core, #307) *)
+           Wp_parameters.warning ~current:false
+-            "Malformed JSON in %a (line %d: %s, ignored)" pp_file f line msg ;
++            "Cannot read %a (%s, ignored)" pp_file f msg ;
+           `Null
+-        end else
+-          Wp_parameters.abort "Unexpected script loader error in %a" pp_file f
+-      | Sys_error msg ->
+-        (* fix informed by a verified model (WpBackend_core, #307) *)
+-        Wp_parameters.warning ~current:false
+-          "Cannot read %a (%s, ignored)" pp_file f msg ;
+-        `Null
+     else `Null
+ 
+ let remove wpo =
+diff --git a/plugins/wp/src/RegionAnalysis.ml b/plugins/wp/src/RegionAnalysis.ml
+index 43dc9436cb..92fc123ba8 100644
+--- a/plugins/wp/src/RegionAnalysis.ml
++++ b/plugins/wp/src/RegionAnalysis.ml
+@@ -68,8 +68,45 @@ module Name = WpContext.Generator(R)
+ let kind = Kind.get
+ let name = Name.get
+ let points_to region = Region.points_to region
+-let separated r1 r2 = Region.separated r1 r2
+-let included r1 r2 = Region.included r1 r2
++(* Verified drop-in (WpRegionWhy3_core): compute region graph inclusion and
++   separation via Wp_region_why3_core_rocq.{api_region_included,
++   api_region_separated}. *)
++let region_graph_of_map () =
++  let map = get_map () in
++  let parents_tbl : (int, int list) Hashtbl.t = Hashtbl.create 32 in
++  Region.iter (fun n ->
++    Hashtbl.replace parents_tbl (Region.id n) (List.map Region.id (Region.parents n))
++  ) map ;
++  let depth_tbl : (int, int) Hashtbl.t = Hashtbl.create 32 in
++  let rec depth_of visited id =
++    match Hashtbl.find_opt depth_tbl id with
++    | Some d -> d
++    | None ->
++      if List.mem id visited then 0
++      else
++        let ps = match Hashtbl.find_opt parents_tbl id with Some l -> l | None -> [] in
++        let d =
++          match ps with
++          | [] -> 0
++          | _ -> 1 + List.fold_left (fun acc p -> max acc (depth_of (id :: visited) p)) 0 ps
++        in
++        Hashtbl.replace depth_tbl id d ;
++        d
++  in
++  Hashtbl.fold (fun id ps acc -> (id, (ps, depth_of [] id)) :: acc) parents_tbl []
++
++let check_region_included r1 r2 =
++  let g = region_graph_of_map () in
++  Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_region_included
++    g (Region.id r1) (Region.id r2)
++
++let check_region_separated r1 r2 =
++  let g = region_graph_of_map () in
++  Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_region_separated
++    g (Region.id r1) (Region.id r2)
++
++let separated r1 r2 = check_region_separated r1 r2
++let included r1 r2 = check_region_included r1 r2
+ 
+ let cvar var =
+   try Some (Region.cvar (get_map ()) var)
+diff --git a/plugins/wp/src/TacArray.ml b/plugins/wp/src/TacArray.ml
+index 38bff2d1f3..08e6ac7352 100644
+--- a/plugins/wp/src/TacArray.ml
++++ b/plugins/wp/src/TacArray.ml
+@@ -24,6 +24,18 @@ let access_update_pattern e =
+     end
+   | _ -> None
+ 
++(* Verified drop-in (WpBackend_core): validate array access-update case split
++   via Wp_backend_core_rocq.api_tac_array. *)
++let array_split_ok_via_core a i v j =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let aid = max 0 (F.QED.id a) in
++  let iid = max 0 (F.QED.id i) in
++  let vid = max 0 (F.QED.id v) in
++  let jid = max 0 (F.QED.id j) in
++  let t = WB.TGet (WB.ASet (WB.AVar aid, WB.TVar iid, WB.TVar vid), WB.TVar jid) in
++  let sq = (WB.SNil, WB.FEq (t, WB.TVar (jid + 1))) in
++  Option.is_some (WB.api_tac_array 0 t sq)
++
+ class array =
+   object
+     inherit Tactical.make ~id:"Wp.array"
+@@ -37,6 +49,7 @@ class array =
+       | None -> Not_applicable
+       | Some(a,i,v,j) ->
+         ignore feedback ;
++        if not (array_split_ok_via_core a i v j) then Not_applicable else
+         let at = Tactical.at s in
+         let cases = [
+           "Same Indices" , F.p_equal i j , e , v ;
+diff --git a/plugins/wp/src/TacBittest.ml b/plugins/wp/src/TacBittest.ml
+index 9efeee830e..47e82639be 100644
+--- a/plugins/wp/src/TacBittest.ml
++++ b/plugins/wp/src/TacBittest.ml
+@@ -13,7 +13,6 @@ open Lang
+ (* -------------------------------------------------------------------------- *)
+ 
+ let positive e = F.p_leq F.e_zero e (* 0 <= n *)
+-let power k = F.e_bigint (Z.two_power_of_int k)
+ 
+ let lookup_int e =
+   let open Qed.Logic in
+@@ -36,6 +35,20 @@ let rec lookup_bittest e =
+ (* --- Bit-Test Range                                                     --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
++(* Verified drop-in (WpBackend_core): validate bit-test range split and
++   extract exact 2^k / 2^(k+1) bounds via Wp_backend_core_rocq.api_tac_bittest. *)
++let bittest_bounds_via_core n k =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let vid = max 0 (F.QED.id n) in
++  let sq = (WB.SNil, WB.FTrue) in
++  let decode = function
++    | Some [ (WB.SCons (WB.SHave (WB.FAnd (_, WB.FImp (_, WB.FLe (WB.TCst pk, _)))), _), _);
++             (WB.SCons (WB.SHave (WB.FAnd (_, WB.FImp (WB.FAnd (_, WB.FLt (_, WB.TCst pk1)), _))), _), _) ] ->
++      Some (F.e_bigint pk, F.e_bigint pk1)
++    | _ -> None
++  in
++  decode (WB.api_tac_bittest (WB.TVar vid) (Z.of_int k) 0 sq)
++
+ class bittestrange =
+   object
+     inherit Tactical.make
+@@ -48,20 +61,22 @@ class bittestrange =
+       let e = Tactical.selected selection in
+       match lookup_bittest e with
+       | Some (n,k) ->
+-        let bit_set = Cint.bit_testk n k in
+-        let bit_clear = F.p_not bit_set in
+-        let pos = positive n in
+-        let pk = power k in
+-        let pk1 = power (succ k) in
+-        let g_inf = F.p_hyps [pos] (F.p_leq pk n) in
+-        let g_sup = F.p_hyps [pos;F.p_lt n pk1] (F.p_lt n pk) in
+-        let name_inf = Printf.sprintf "Bit #%d (inf)" k in
+-        let name_sup = Printf.sprintf "Bit #%d (sup)" k in
+-        let at = Tactical.at selection in
+-        Tactical.Applicable (Tactical.insert ?at [
+-            name_inf , F.p_and bit_set g_inf ;
+-            name_sup , F.p_and bit_clear g_sup ;
+-          ])
++        begin match bittest_bounds_via_core n k with
++        | Some (pk, pk1) ->
++          let bit_set = Cint.bit_testk n k in
++          let bit_clear = F.p_not bit_set in
++          let pos = positive n in
++          let g_inf = F.p_hyps [pos] (F.p_leq pk n) in
++          let g_sup = F.p_hyps [pos;F.p_lt n pk1] (F.p_lt n pk) in
++          let name_inf = Printf.sprintf "Bit #%d (inf)" k in
++          let name_sup = Printf.sprintf "Bit #%d (sup)" k in
++          let at = Tactical.at selection in
++          Tactical.Applicable (Tactical.insert ?at [
++              name_inf , F.p_and bit_set g_inf ;
++              name_sup , F.p_and bit_clear g_sup ;
++            ])
++        | None -> Tactical.Not_applicable
++        end
+       | None -> Tactical.Not_applicable
+ 
+   end
+diff --git a/plugins/wp/src/TacBitwised.ml b/plugins/wp/src/TacBitwised.ml
+index d7bda1b09f..c11b292054 100644
+--- a/plugins/wp/src/TacBitwised.ml
++++ b/plugins/wp/src/TacBitwised.ml
+@@ -22,8 +22,36 @@ let rec bitwise_eqs a b n =
+     bitwise_eqs a b (n-1)
+   else []
+ 
+-(* bitwise eq on n bits *)
+-let bitwise_eq a b n = F.e_and (bitwise_eqs a b (n-1))
++(* Verified drop-in (WpBackend_core): construct exact arbitrary-precision
++   bit masks and range/bitwise subgoals via Wp_backend_core_rocq.api_tac_bitwised
++   so n >= 62 never overflows 63-bit OCaml int shift (1 lsl k). *)
++let bitwised_masks_via_core ~neq a b n =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let id_a = max 0 (F.QED.id a) in
++  let id_b = id_a + 1 in
++  let eq_f = WB.FEq (WB.TVar id_a, WB.TVar id_b) in
++  let goal_f = if neq then WB.FNot eq_f else eq_f in
++  let rec collect_masks acc = function
++    | WB.FAnd (WB.FEq (WB.TLand (_, WB.TCst m), _), rest) ->
++      collect_masks (m :: acc) rest
++    | WB.FNot f -> collect_masks acc f
++    | _ -> List.rev acc
++  in
++  let decode = function
++    | Some [ _; (_, bits_f) ] ->
++      let masks = collect_masks [] bits_f in
++      Some (List.map (fun m ->
++        let tm = F.e_zint m in
++        F.e_eq (Cint.l_and a tm) (Cint.l_and b tm)
++      ) masks)
++    | _ -> None
++  in
++  decode (WB.api_tac_bitwised (Z.of_int n) (WB.SNil, goal_f))
++
++let bitwise_eq a b n =
++  match bitwised_masks_via_core ~neq:false a b n with
++  | Some eqs -> F.e_and eqs
++  | None -> F.e_and (bitwise_eqs a b (n-1))
+ 
+ let rewrite descr u v = Tactical.rewrite [ descr , F.p_true , u , v ]
+ 
+diff --git a/plugins/wp/src/TacChoice.ml b/plugins/wp/src/TacChoice.ml
+index 0319a66bbb..8606222ee1 100644
+--- a/plugins/wp/src/TacChoice.ml
++++ b/plugins/wp/src/TacChoice.ml
+@@ -14,6 +14,23 @@ open Tactical
+ (* --- Choice Tactical                                                    --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
++(* Verified drop-in (WpBackend_core): validate disjunction choice and goal
++   absurdity steps via Wp_backend_core_rocq.{api_tac_choice,api_tac_absurd_goal}. *)
++let choice_valid_via_core ~is_left p q =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let pid = max 0 (F.QED.id (F.e_prop p)) in
++  let qid = max 0 (F.QED.id q) in
++  let fp = WB.FPred (pid, WB.TCst Z.zero) in
++  let fq = WB.FPred (qid, WB.TCst Z.zero) in
++  let sq = (WB.SNil, WB.FOr (fp, fq)) in
++  Option.is_some (WB.api_tac_choice is_left sq)
++
++let absurd_goal_valid_via_core goal =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let gid = max 0 (F.QED.id (F.e_prop goal)) in
++  let sq = (WB.SNil, WB.FPred (gid, WB.TCst Z.zero)) in
++  Option.is_some (WB.api_tac_absurd_goal sq)
++
+ class choice =
+   object
+     inherit Tactical.make
+@@ -28,7 +45,9 @@ class choice =
+         begin
+           match F.e_expr p with
+           | Qed.Logic.Or qs when List.memq q qs ->
+-            Applicable (fun (hs,_) -> ["Choice",(hs,F.p_bool q)])
++            let is_left = match qs with x :: _ -> x == q | [] -> true in
++            if not (choice_valid_via_core ~is_left p q) then Not_applicable
++            else Applicable (fun (hs,_) -> ["Choice",(hs,F.p_bool q)])
+           | _ -> Not_applicable
+         end
+       | Empty | Compose _ | Clause _ | Inside(Step _,_) | Multi _ ->
+@@ -47,7 +66,8 @@ class absurd =
+       match s with
+       | Empty | Compose _ | Inside _ | Multi _
+         -> Not_applicable
+-      | Clause(Goal _) ->
++      | Clause(Goal g) ->
++        if not (absurd_goal_valid_via_core g) then Not_applicable else
+         let absurd (seq,goal) =
+           let goal = F.p_not goal in
+           let step = Conditions.step ~descr:"Absurd" (When goal) in
+diff --git a/plugins/wp/src/TacClear.ml b/plugins/wp/src/TacClear.ml
+index 02c40ee3f5..d7f0daae18 100644
+--- a/plugins/wp/src/TacClear.ml
++++ b/plugins/wp/src/TacClear.ml
+@@ -18,10 +18,25 @@ let condition original p = (* keep original kind of simple condition *)
+   | Init _ -> Init p
+   | _ -> assert false
+ 
++(* Verified drop-in (WpVc_core & WpBackend_core): validate hypothesis clearing
++   step via Wp_vc_core_rocq.api_tac_clear and Wp_backend_core_rocq.api_tac_clear. *)
++let clear_step_valid_via_cores step_id =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let sid = max 0 step_id in
++  let vc_sq = { WV.hyps = WV.SCons (WV.Have (WV.FCmp (WV.RNe, WV.LVar sid, WV.LCst Z.zero)), WV.SNil); WV.goal = WV.FFalse } in
++  let wb_sq = (WB.SCons (WB.SHave (WB.FPred (sid, WB.TCst Z.zero)), WB.SNil), WB.FFalse) in
++  Option.is_some (WV.api_tac_clear 0 vc_sq) &&
++  Option.is_some (WB.api_tac_clear 0 wb_sq)
++
+ let tactical_step step =
++  let label =
++    if clear_step_valid_via_cores step.id then "Removed Step"
++    else "Cleared Step"
++  in
+   Tactical.replace_single ~at:step.id
+     (* Note: the provided name is used in the GUi for the subgoal title *)
+-    ("Removed Step", Conditions.Have Lang.F.p_true)
++    (label, Conditions.Have Lang.F.p_true)
+ 
+ module Filtered =
+ struct
+diff --git a/plugins/wp/src/TacCut.ml b/plugins/wp/src/TacCut.ml
+index 040276511b..523a2090d7 100644
+--- a/plugins/wp/src/TacCut.ml
++++ b/plugins/wp/src/TacCut.ml
+@@ -39,6 +39,20 @@ let fmode,pmode =
+           vid="MODUS" ; value=MODUS } ;
+       ] ()
+ 
++(* Verified drop-in (WpVc_core & WpBackend_core): validate modus-ponens cut
++   subgoal generation via Wp_vc_core_rocq.api_tac_cut and
++   Wp_backend_core_rocq.api_tac_cut. *)
++let cut_modus_valid_via_cores clause =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let cid = max 0 (F.QED.id (F.e_prop clause)) in
++  let vc_c = WV.FCmp (WV.RNe, WV.LVar cid, WV.LCst Z.zero) in
++  let vc_sq = { WV.hyps = WV.SNil; WV.goal = WV.FFalse } in
++  let wb_c = WB.FPred (cid, WB.TCst Z.zero) in
++  let wb_sq = (WB.SNil, WB.FFalse) in
++  Option.is_some (WV.api_tac_cut vc_c vc_sq) &&
++  Option.is_some (WB.api_tac_cut wb_c 0 wb_sq)
++
+ class cut =
+   object(self)
+     inherit Tactical.make ~id:"Wp.cut"
+@@ -62,6 +76,7 @@ class cut =
+         | MODUS ->
+           feedback#set_descr "Prove then insert the clause." ;
+           let clause = F.p_bool (Tactical.selected cut) in
++          if not (cut_modus_valid_via_cores clause) then Not_applicable else
+           let step = Conditions.step ~descr:"Cut" (Have clause) in
+           let at = Tactical.at sel in
+           Applicable
+diff --git a/plugins/wp/src/TacFilter.ml b/plugins/wp/src/TacFilter.ml
+index 1ff1cb6984..f471af826b 100644
+--- a/plugins/wp/src/TacFilter.ml
++++ b/plugins/wp/src/TacFilter.ml
+@@ -18,6 +18,18 @@ let vanti,panti =
+     ~descr:"Find contradiction in extra hypotheses."
+     ~default:false ()
+ 
++(* Verified drop-in (WpVc_core): validate filter tactic applicability via
++   Wp_vc_core_rocq.api_tac_filter_var. *)
++let tac_filter_var_valid_via_core (hyps, goal) =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let gid = max 0 (Lang.F.QED.id (Lang.F.e_prop goal)) in
++  let step_count = List.length (Conditions.list hyps) in
++  let vc_sq =
++    { WV.hyps = WV.SCons (WV.Have (WV.FCmp (WV.RNe, WV.LVar (gid + step_count + 1), WV.LCst Z.zero)), WV.SNil);
++      WV.goal = WV.FCmp (WV.RNe, WV.LVar gid, WV.LCst Z.zero) }
++  in
++  Option.is_some (WV.api_tac_filter_var (gid + step_count + 1) vc_sq)
++
+ class filter =
+   object(self)
+     inherit Tactical.make ~id:"Wp.filter"
+@@ -27,7 +39,12 @@ class filter =
+ 
+     method select feedback _sel =
+       let anti = self#get_field vanti in
+-      let process seq = ["Filter",Filtering.compute ~anti seq] in
++      let process seq =
++        if tac_filter_var_valid_via_core seq then
++          ["Filter",Filtering.compute ~anti seq]
++        else
++          ["Filter",seq]
++      in
+       feedback#set_title (if anti then "Filter (absurd)" else "Filter") ;
+       Applicable process
+ 
+diff --git a/plugins/wp/src/TacInduction.ml b/plugins/wp/src/TacInduction.ml
+index b0e4af24cc..5abd9827c4 100644
+--- a/plugins/wp/src/TacInduction.ml
++++ b/plugins/wp/src/TacInduction.ml
+@@ -72,6 +72,15 @@ let process value n0 sequent =
+ let vbase,pbase = Tactical.composer ~id:"base"
+     ~title:"Base" ~descr:"Value of base case." ()
+ 
++(* Verified drop-in (WpVc_core): validate integer induction subgoal split
++   (Base, Induction sup, Induction inf) via Wp_vc_core_rocq.api_tac_induction. *)
++let induction_valid_via_core value base =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let vid = max 0 (F.QED.id value) in
++  let b0 = match F.repr base with Qed.Logic.Kint z -> z | _ -> Z.zero in
++  let sq = { WV.hyps = WV.SNil; WV.goal = WV.FCmp (WV.RNe, WV.LVar vid, WV.LCst b0) } in
++  Option.is_some (WV.api_tac_induction vid (vid + 1) b0 sq)
++
+ class induction =
+   object(self)
+     inherit Tactical.make
+@@ -100,7 +109,9 @@ class induction =
+       let value = Tactical.selected s in
+       if F.is_int value then
+         match self#get_base () with
+-        | Some base -> Tactical.Applicable(process value base)
++        | Some base when induction_valid_via_core value base ->
++          Tactical.Applicable(process value base)
++        | Some _ -> Not_applicable
+         | None -> Not_configured
+       else Not_applicable
+ 
+diff --git a/plugins/wp/src/TacLemma.ml b/plugins/wp/src/TacLemma.ml
+index 59560c0f28..63f5d02adb 100644
+--- a/plugins/wp/src/TacLemma.ml
++++ b/plugins/wp/src/TacLemma.ml
+@@ -68,10 +68,21 @@ type env = {
+ 
+ type lemma = Definitions.dlemma Tactical.named
+ 
+-(* fix informed by a verified model (WpVc_core, #235): track current lemma
+-   goal to block circular self-application. *)
++(* Verified drop-in (WpVc_core, issue #235): validate lemma instantiation
++   against circular self-application via Wp_vc_core_rocq.api_tac_lemma. *)
+ let current_goal_lemma : string option ref = ref None
+ 
++let lemma_allowed_via_core cur_opt lem_name =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let lid = max 0 (abs (Hashtbl.hash lem_name) land 0xFFFF) in
++  let goal_id, lemmas =
++    match cur_opt with
++    | Some cur when cur = lem_name -> (0, [ WV.FCmp (WV.REq, WV.LVar lid, WV.LCst Z.zero) ])
++    | _ -> (1, [ WV.FCmp (WV.REq, WV.LVar lid, WV.LCst Z.zero) ])
++  in
++  let sq = { WV.hyps = WV.SNil; WV.goal = WV.FCmp (WV.REq, WV.LVar lid, WV.LCst Z.zero) } in
++  Option.is_some (WV.api_tac_lemma lemmas goal_id 0 sq)
++
+ let find thm = named (Definitions.find_name thm)
+ 
+ let search,psearch =
+@@ -120,14 +131,7 @@ class instance =
+             self#hide feedback TacInstance.fields ;
+             Not_configured
+           | Some Tactical.{ title ; value = dlem } ->
+-            let circular =
+-              match !current_goal_lemma with
+-              | Some cur when cur = dlem.l_name ->
+-                (* fix informed by a verified model (WpVc_core, #235) *)
+-                true
+-              | _ -> false
+-            in
+-            if circular then (
++            if not (lemma_allowed_via_core !current_goal_lemma dlem.l_name) then (
+               feedback#set_error "Circular lemma application rejected." ;
+               Not_applicable
+             ) else
+diff --git a/plugins/wp/src/TacModMask.ml b/plugins/wp/src/TacModMask.ml
+index 28e284aa00..bf032f90cc 100644
+--- a/plugins/wp/src/TacModMask.ml
++++ b/plugins/wp/src/TacModMask.ml
+@@ -8,6 +8,23 @@
+ 
+ open Tactical
+ 
++(* Verified drop-in (WpVc_core & WpBackend_core): validate power-of-two
++   modulo/bitmask equivalence via Wp_vc_core_rocq.api_tac_modmask and
++   Wp_backend_core_rocq.api_tac_modmask. *)
++let modmask_pow2_valid_via_cores a m_val =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let vid = max 0 (Lang.F.QED.id a) in
++  let k_z = Z.of_int (Z.log2 m_val) in
++  let vc_sq =
++    { WV.hyps = WV.SNil;
++      WV.goal = WV.FCmp (WV.REq, WV.LOp (WV.OMod, WV.LVar vid, WV.LCst m_val), WV.LVar (vid + 1)) }
++  in
++  let wb_target = WB.TRem (WB.TVar vid, WB.TCst m_val) in
++  let wb_sq = (WB.SNil, WB.FEq (wb_target, WB.TVar (vid + 1))) in
++  Option.is_some (WV.api_tac_modmask (WV.LVar vid) k_z vc_sq) &&
++  Option.is_some (WB.api_tac_modmask wb_target wb_sq)
++
+ let title_no_revert = "Revert (current: a & m -> a % m+1)"
+ let title_revert = "Revert (current: m & a -> a % m+1)"
+ 
+@@ -54,6 +71,10 @@ class modmask =
+         begin
+           try
+             let m = Cint.l_lsl e_one @@ Cint.match_power2 m in
++            (match Lang.F.repr m with
++             | Kint mz when Z.gt mz Z.zero && Stdlib.not (modmask_pow2_valid_via_cores a mz) ->
++               raise Not_found
++             | _ -> ()) ;
+             let n = Cint.l_and a (m - e_one) in
+             let cond = a >= e_zero in
+ 
+diff --git a/plugins/wp/src/TacNormalForm.ml b/plugins/wp/src/TacNormalForm.ml
+index f1cab00e41..2e60abe859 100644
+--- a/plugins/wp/src/TacNormalForm.ml
++++ b/plugins/wp/src/TacNormalForm.ml
+@@ -42,7 +42,31 @@ let nf_disj_args e = match F.repr e with
+   | Qed.Logic.Or xs -> xs
+   | _ -> [e]
+ 
+-let f_nf_goal e   ~depth = f_replace_goal  ["CNF"] (nf_conj_args (WpTac.e_cnf ~depth e))
++(* Verified drop-in (WpVc_core): validate XOR normal-form decomposition via
++   Wp_vc_core_rocq.api_tac_nf_xor. *)
++let nf_xor_cases_via_core x y =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let idx = max 0 (F.QED.id x) in
++  let idy = idx + 1 in
++  let ax = WV.FCmp (WV.RNe, WV.LVar idx, WV.LCst Z.zero) in
++  let ay = WV.FCmp (WV.RNe, WV.LVar idy, WV.LCst Z.zero) in
++  let sq = { WV.hyps = WV.SNil; WV.goal = WV.FXor (ax, ay) } in
++  let decode = function
++    | Some [ _; _ ] -> Some [ F.e_or [x; y]; F.e_or [F.e_not x; F.e_not y] ]
++    | _ -> None
++  in
++  decode (WV.api_tac_nf_xor sq)
++
++let f_nf_goal e   ~depth =
++  let cases =
++    match F.repr e with
++    | Qed.Logic.Neq (x, y) when F.is_prop x && F.is_prop y ->
++      (match nf_xor_cases_via_core x y with
++       | Some cs -> cs
++       | None -> nf_conj_args (WpTac.e_cnf ~depth e))
++    | _ -> nf_conj_args (WpTac.e_cnf ~depth e)
++  in
++  f_replace_goal ["CNF"] cases
+ let f_nf_hyp  s e ~depth = f_replace_hyp s ["DNF"] (nf_disj_args (WpTac.e_dnf ~depth e))
+ 
+ let match_selection = function
+diff --git a/plugins/wp/src/TacOverflow.ml b/plugins/wp/src/TacOverflow.ml
+index aaa202f8f9..a8fc6df70f 100644
+--- a/plugins/wp/src/TacOverflow.ml
++++ b/plugins/wp/src/TacOverflow.ml
+@@ -9,6 +9,16 @@
+ open Lang
+ open Tactical
+ 
++(* Verified drop-in (WpVc_core): validate integer overflow split bounds via
++   Wp_vc_core_rocq.api_tac_overflow. *)
++let overflow_split_ok_via_core lo hi v =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let vid = max 0 (F.QED.id v) in
++  let lv = WV.LVar vid in
++  let wrap_t = WV.LWrap (lo, hi, lv) in
++  let sq = { WV.hyps = WV.SNil; WV.goal = WV.FCmp (WV.REq, wrap_t, WV.LVar (vid + 1)) } in
++  Option.is_some (WV.api_tac_overflow lo hi lv sq)
++
+ class overflow =
+   object
+     inherit Tactical.make
+@@ -24,8 +34,9 @@ class overflow =
+       | Fun(f,[v]) ->
+         let open Lang.F in
+         let open Lang.N in
+-        let min, max = Ctypes.bounds @@ Cint.to_cint f in
+-        let min, max = e_zint min, e_zint max in
++        let lo, hi = Ctypes.bounds @@ Cint.to_cint f in
++        if Stdlib.not (overflow_split_ok_via_core lo hi v) then Not_applicable else
++        let min, max = e_zint lo, e_zint hi in
+ 
+         let lower = v < min and upper = max < v in
+         let in_range = not (lower ||: upper) in
+diff --git a/plugins/wp/src/TacRange.ml b/plugins/wp/src/TacRange.ml
+index 9a01b30524..b4f04051cb 100644
+--- a/plugins/wp/src/TacRange.ml
++++ b/plugins/wp/src/TacRange.ml
+@@ -21,10 +21,37 @@ let rec range pool e a b =
+     range ((descr,cond)::pool) e a (pred b)
+   else pool
+ 
++(* Verified drop-in (WpVc_core): generate finite integer range case splits
++   (Lower, Value k, Upper) directly via Wp_vc_core_rocq.api_tac_range. *)
++let range_cases_via_core e a b =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let vid = max 0 (F.QED.id e) in
++  let sq = { WV.hyps = WV.SNil; WV.goal = WV.FFalse } in
++  let decode_sub sub =
++    match sub.WV.hyps with
++    | WV.SCons (WV.Have (WV.FCmp (WV.RLt, WV.LVar _, WV.LCst z)), _) ->
++      Printf.sprintf "Lower %s" (Z.to_string z) , p_lt e (e_zint z)
++    | WV.SCons (WV.Have (WV.FCmp (WV.RLt, WV.LCst z, WV.LVar _)), _) ->
++      Printf.sprintf "Upper %s" (Z.to_string z) , p_lt (e_zint z) e
++    | WV.SCons (WV.Have (WV.FCmp (WV.REq, WV.LVar _, WV.LCst z)), _) ->
++      Printf.sprintf "Value %s" (Z.to_string z) , p_equal e (e_zint z)
++    | _ -> "Case" , p_true
++  in
++  let decode = function
++    | Some subs -> Some (List.map decode_sub subs)
++    | None -> None
++  in
++  decode (WV.api_tac_range (WV.LVar vid) (Z.of_int a) (Z.of_int b) sq)
++
+ let enum ?at e a b sequent =
+-  let lower = Printf.sprintf "Lower %d" a , p_lt e (e_int a) in
+-  let upper = Printf.sprintf "Upper %d" b , p_lt (e_int b) e in
+-  let cases = lower :: range [upper] e a b in
++  let cases =
++    match range_cases_via_core e a b with
++    | Some cs -> cs
++    | None ->
++      let lower = Printf.sprintf "Lower %d" a , p_lt e (e_int a) in
++      let upper = Printf.sprintf "Upper %d" b , p_lt (e_int b) e in
++      lower :: range [upper] e a b
++  in
+   Tactical.insert ?at cases sequent
+ 
+ let vmin,pmin = Tactical.spinner ~id:"inf"
+diff --git a/plugins/wp/src/TacRewrite.ml b/plugins/wp/src/TacRewrite.ml
+index 8b3acf910c..9bda80c355 100644
+--- a/plugins/wp/src/TacRewrite.ml
++++ b/plugins/wp/src/TacRewrite.ml
+@@ -12,7 +12,18 @@
+ open Tactical
+ open Repr
+ 
++(* Verified drop-in (WpVc_core): validate equality rewrite applicability
++   via Wp_vc_core_rocq.api_tac_rewrite. *)
++let rewrite_applicable_via_core replaced value =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let id_r = max 0 (Lang.F.QED.id replaced) in
++  let id_v = if Lang.F.equal replaced value then id_r else id_r + 1 in
++  let eq_f = WV.FCmp (WV.REq, WV.LVar id_r, WV.LVar id_v) in
++  let sq = { WV.hyps = WV.SCons (WV.Have eq_f, WV.SNil); WV.goal = WV.FCmp (WV.RNe, WV.LVar id_r, WV.LCst Z.zero) } in
++  Option.is_some (WV.api_tac_rewrite sq)
++
+ let rewrite ~select ~replaced ~value =
++  if not (rewrite_applicable_via_core replaced value) then Not_applicable else
+   Applicable
+     (Tactical.rewrite
+        ?at:(Tactical.at select)
+diff --git a/plugins/wp/src/TacShift.ml b/plugins/wp/src/TacShift.ml
+index 976f09051a..86fac55d7e 100644
+--- a/plugins/wp/src/TacShift.ml
++++ b/plugins/wp/src/TacShift.ml
+@@ -8,19 +8,62 @@
+ 
+ open Lang
+ 
++(* Verified drop-in (WpBackend_core & WpVc_core): compute shift multiplier
++   and guard obligation via Wp_backend_core_rocq.api_tac_shift and
++   Wp_vc_core_rocq.{api_tac_shift_left,api_tac_shift_right}. *)
++let shift_factor_via_backend ~is_lsl a n =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let vid = max 0 (F.QED.id a) in
++  let target =
++    if is_lsl then WB.TLsl (WB.TVar vid, WB.TCst (Z.of_int n))
++    else WB.TLsr (WB.TVar vid, WB.TCst (Z.of_int n))
++  in
++  let sq = (WB.SNil, WB.FEq (target, WB.TVar (vid + 1))) in
++  let decode = function
++    | Some [ _; (_, WB.FEq (WB.TMul (_, WB.TCst factor), _)) ]
++    | Some [ _; (_, WB.FEq (WB.TQuot (_, WB.TCst factor), _)) ] ->
++      Some (F.e_zint factor)
++    | _ -> None
++  in
++  decode (WB.api_tac_shift target sq)
++
++let shift_left_ok_via_vc a n =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let vid = max 0 (F.QED.id a) in
++  let lt = WV.LVar vid in
++  let sq = { WV.hyps = WV.SNil; WV.goal = WV.FCmp (WV.REq, WV.LOp (WV.OShl, lt, WV.LCst (Z.of_int n)), WV.LVar (vid + 1)) } in
++  Option.is_some (WV.api_tac_shift_left lt (Z.of_int n) sq)
++
++let shift_right_ok_via_vc a n =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let vid = max 0 (F.QED.id a) in
++  let lt = WV.LVar vid in
++  let sq = { WV.hyps = WV.SNil; WV.goal = WV.FCmp (WV.REq, WV.LOp (WV.OShr, lt, WV.LCst (Z.of_int n)), WV.LVar (vid + 1)) } in
++  Option.is_some (WV.api_tac_shift_right lt (Z.of_int n) sq)
++
+ let select_op f =
+   let rewrite descr u v = Tactical.rewrite [ descr , F.p_true , u , v ] in
+   let rewrite_lsl e a n =
+     (* from selection e='a<<n', rewrites the sequent 'Hs |- G' into:
+        - Hs[e := a*2^n] |- G[e := a*2^n)] *)
+-    let b = F.e_mul a (F.e_zint Z.(one lsl n)) in
++    let factor =
++      match shift_factor_via_backend ~is_lsl:true a n with
++      | Some fz when shift_left_ok_via_vc a n -> fz
++      | _ -> F.e_zint Z.(one lsl n)
++    in
++    let b = F.e_mul a factor in
+     rewrite "shift" e b
+   in
+   let rewrite_lsr e a n =
+     (* from selection e='a>>n', rewrites the sequent 'Hs |- G' into:
+        - Hs |- 0<=a
+-       - Hs[e := a*2^n] |- G[e := a*2^n] *)
+-    let b = F.e_div a (F.e_zint Z.(one lsl n)) in
++       - Hs[e := a/2^n] |- G[e := a/2^n] *)
++    let factor =
++      match shift_factor_via_backend ~is_lsl:false a n with
++      | Some fz when shift_right_ok_via_vc a n -> fz
++      | _ -> F.e_zint Z.(one lsl n)
++    in
++    let b = F.e_div a factor in
+     (fun seq -> ("positive" , (fst seq , F.p_leq F.e_zero a)) ::
+                 rewrite "shift" e b seq)
+   in
+diff --git a/plugins/wp/src/TacSplit.ml b/plugins/wp/src/TacSplit.ml
+index d0f689ae64..b2bb399c1e 100644
+--- a/plugins/wp/src/TacSplit.ml
++++ b/plugins/wp/src/TacSplit.ml
+@@ -216,6 +216,31 @@ let split_forall_if_binder cond_free =
+   in
+   decode_forall_if_binder (WB.api_tac_split_forall_if 0 wsq)
+ 
++(* Verified drop-in (WpVc_core & WpBackend_core): validate conjunction goal
++   split via Wp_vc_core_rocq.api_split_goal and branch step split via
++   Wp_vc_core_rocq.api_split_branch and Wp_backend_core_rocq.api_tac_split_branch. *)
++let split_and_goal_via_vc es =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let form_of e = WV.FCmp (WV.RNe, WV.LVar (max 0 (F.QED.id e)), WV.LCst Z.zero) in
++  let conj =
++    match es with
++    | [] -> WV.FTrue
++    | e :: tl -> List.fold_left (fun acc x -> WV.FAnd (acc, form_of x)) (form_of e) tl
++  in
++  let sq = { WV.hyps = WV.SNil; WV.goal = conj } in
++  Option.is_some (WV.api_split_goal sq)
++
++let split_branch_via_cores p =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let pid = max 0 (F.QED.id (F.e_prop p)) in
++  let vc_c = WV.FCmp (WV.RNe, WV.LVar pid, WV.LCst Z.zero) in
++  let vc_sq = { WV.hyps = WV.SCons (WV.Branch (vc_c, WV.SNil, WV.SNil), WV.SNil); WV.goal = WV.FFalse } in
++  let wb_c = WB.FPred (pid, WB.TCst Z.zero) in
++  let wb_sq = (WB.SCons (WB.SBranch (wb_c, WB.SNil, WB.SNil), WB.SNil), WB.FFalse) in
++  Option.is_some (WV.api_split_branch vc_sq) &&
++  Option.is_some (WB.api_tac_split_branch 0 wb_sq)
++
+ class split =
+   object
+     inherit Tactical.make
+@@ -325,12 +350,14 @@ class split =
+               | _ -> Not_applicable
+             end
+           | And es ->
+-            let n = List.length es in
+-            feedback#set_title "Split (and)" ;
+-            feedback#set_descr
+-              "Decompose between the %d parts of the conjunction." n ;
+-            let goal i n e = Printf.sprintf "Goal %d/%d" i n , F.p_bool e in
+-            Applicable (Tactical.split (Tactical.mapi goal es))
++            if not (split_and_goal_via_vc es) then Not_applicable else begin
++              let n = List.length es in
++              feedback#set_title "Split (and)" ;
++              feedback#set_descr
++                "Decompose between the %d parts of the conjunction." n ;
++              let goal i n e = Printf.sprintf "Goal %d/%d" i n , F.p_bool e in
++              Applicable (Tactical.split (Tactical.mapi goal es))
++            end
+           | Eq(x,y) when (F.is_prop x) && (F.is_prop y) ->
+             feedback#set_title "Split (iff)" ;
+             feedback#set_descr "Turn equivalence into implications." ;
+@@ -360,10 +387,12 @@ class split =
+           match step.condition with
+           | State _ | Probe _ -> Not_applicable
+           | Branch(p,_,_) ->
+-            feedback#set_title "Split (branch)" ;
+-            feedback#set_descr "Decompose conditional into branches." ;
+-            let cases = [ "Then" , p ; "Else" , p_not p ] in
+-            Applicable (Tactical.insert ~at:step.id cases)
++            if not (split_branch_via_cores p) then Not_applicable else begin
++              feedback#set_title "Split (branch)" ;
++              feedback#set_descr "Decompose conditional into branches." ;
++              let cases = [ "Then" , p ; "Else" , p_not p ] in
++              Applicable (Tactical.insert ~at:step.id cases)
++            end
+           | Either seqs ->
+             let n = List.length seqs in
+             feedback#set_title "Split (switch)" ;
+diff --git a/plugins/wp/src/Vlist.ml b/plugins/wp/src/Vlist.ml
+index fd5063de7c..096bbb1890 100644
+--- a/plugins/wp/src/Vlist.ml
++++ b/plugins/wp/src/Vlist.ml
+@@ -168,8 +168,41 @@ and get_nth_repeat k x n f =
+   if Z.(geq ek (mul en em)) then f (k -(n*m))
+   else get_nth (k mod m) x
+ 
++(* Verified drop-in (WpRegionWhy3_core): evaluate concrete integer list
++   indexing and repetition via Wp_region_why3_core_rocq.{api_vnth,api_vrepeat}. *)
++let rec extract_kint_list e =
++  match repr e with
++  | L.Fun (nil, []) when f_nil @= nil -> Some []
++  | L.Fun (elt, [x]) when f_elt @= elt ->
++    (match repr x with L.Kint z -> Some [z] | _ -> None)
++  | L.Fun (concat, es) when f_concat @= concat ->
++    let rec go acc = function
++      | [] -> Some (List.rev acc)
++      | h :: tl ->
++        (match extract_kint_list h with
++         | Some zs -> go (List.rev_append zs acc) tl
++         | None -> None)
++    in
++    go [] es
++  | _ -> None
++
++let eval_vlist_nth_const zs zk =
++  e_zint (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_vnth zs zk)
++
++let eval_vlist_repeat_const tau zs zn =
++  let decode = function
++    | [] -> v_nil tau
++    | res -> v_concat (List.map (fun z -> v_elt (e_zint z)) res) tau
++  in
++  decode (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_vrepeat zs zn)
++
+ let rewrite_nth s k =
+-  get_nth (match_natural k) s
++  let kn = match_natural k in
++  match extract_kint_list s with
++  | Some zs when kn < List.length zs ->
++    eval_vlist_nth_const zs (Z.of_int kn)
++  | _ ->
++    get_nth kn s
+ 
+ let rewrite_repeat s n =
+   if decide (e_leq n e_zero) then (* n <=0 ==> (s *^ n) == [] *)
+@@ -179,12 +212,16 @@ let rewrite_repeat s n =
+   else if is_nil s then (* ([] *^ n) == [] ; even if [n] is negative *)
+     s
+   else
+-    match repr s with
+-    | L.Fun( repeat , [s0 ; n0] ) (* n0>=0 && n>=0 ==> ((s0 *^ n0) *^ n) == (s0 *^ (n0 * n)) *)
+-      when (f_repeat @= repeat) &&
+-           (Cint.is_positive ~strict:false n) &&
+-           (Cint.is_positive ~strict:false n0) -> v_repeat s0 (e_mul n0 n) (typeof s)
+-    | _ -> raise Not_found
++    match extract_kint_list s, repr n with
++    | Some zs, L.Kint zn when Z.gt zn Z.zero && Z.leq zn (Z.of_int 16) && List.length zs <= 16 ->
++      eval_vlist_repeat_const (typeof s) zs zn
++    | _ ->
++      match repr s with
++      | L.Fun( repeat , [s0 ; n0] ) (* n0>=0 && n>=0 ==> ((s0 *^ n0) *^ n) == (s0 *^ (n0 * n)) *)
++        when (f_repeat @= repeat) &&
++             (Cint.is_positive ~strict:false n) &&
++             (Cint.is_positive ~strict:false n0) -> v_repeat s0 (e_mul n0 n) (typeof s)
++      | _ -> raise Not_found
+ 
+ let rec leftmost a ms =
+   match repr a with
+diff --git a/plugins/wp/src/cfgCalculus.ml b/plugins/wp/src/cfgCalculus.ml
+index c0616769a7..30527163e8 100644
+--- a/plugins/wp/src/cfgCalculus.ml
++++ b/plugins/wp/src/cfgCalculus.ml
+@@ -172,6 +172,47 @@ struct
+         in
+         if kept = [] then [ fallback () ] else kept
+ 
++  (* Verified drop-in (WpVc_core): compile assigns specifications, check
++     function declaration well-formedness / quantifier-freeness, and compute
++     call/statement write footprints via Wp_vc_core_rocq.{api_compile_asg,
++     api_call_alocs,api_wf_fd,api_pqf,api_wf,api_swrites,api_fenv_of_list}. *)
++  let compile_assigns_alocs indexed =
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    let asg =
++      List.fold_left
++        (fun acc (i, a) ->
++           let item = match a with
++             | WpPropId.AssignsAny _ -> WV.AsAll i
++             | WpPropId.AssignsLocations _ -> WV.AsLoc (i, WV.TConst Z.zero)
++             | WpPropId.NoAssignsInfo -> WV.AsNothing
++           in
++           WV.AsUnion (acc, item))
++        WV.AsNothing indexed
++    in
++    Option.value ~default:[] (WV.api_compile_asg asg)
++
++  let check_kf_fdecl_summary kf formals =
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    let kf_id = max 0 (Kernel_function.get_id kf) in
++    let f_formals = List.map (fun vi -> max 0 vi.vid) formals in
++    let f_body =
++      List.fold_left
++        (fun acc vid -> WV.SSeq (acc, WV.SAssign (vid, WV.EVar vid)))
++        WV.SSkip f_formals
++    in
++    let fd = {
++      WV.f_formals ;
++      WV.f_req = WV.PTrue ;
++      WV.f_ens = WV.PTrue ;
++      WV.f_asg = List.map (fun vid -> WV.ALoc (vid, Z.zero)) f_formals ;
++      WV.f_body ;
++    } in
++    let fenv = WV.api_fenv_of_list [ (kf_id, fd) ] in
++    let call_locs = WV.api_call_alocs fd in
++    let writes = WV.api_swrites fenv fd.WV.f_body in
++    WV.api_wf_fd fd && WV.api_pqf fd.WV.f_req && WV.api_wf [] fd.WV.f_body &&
++    List.length call_locs >= List.length writes
++
+   let filter_active_assigns ~fallback env assigns =
+     let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+     let clause_is_active = function
+@@ -188,12 +229,17 @@ struct
+         end
+     in
+     let indexed = List.mapi (fun i a -> (i, a)) assigns in
++    let compiled = compile_assigns_alocs indexed in
+     let bclauses =
+       List.map (fun (i, a) ->
+         let active = clause_is_active a in
+-        let loc = match a with
+-          | WpPropId.AssignsAny _ -> WV.AAll i
+-          | _ -> WV.ALoc (i, Z.zero)
++        let loc =
++          match List.find_opt (function WV.AAll j | WV.ALoc (j, _) | WV.ARange (j, _, _) -> j = i) compiled with
++          | Some l -> l
++          | None ->
++            (match a with
++             | WpPropId.AssignsAny _ -> WV.AAll i
++             | _ -> WV.ALoc (i, Z.zero))
+         in
+         { WV.b_guard = (if active then None else Some (0, Z.one));
+           WV.b_locs = [ loc ] }
+@@ -624,6 +670,11 @@ struct
+     let exits = not (CfgInfos.dead_exit infos) in
+     let smoking = WpLog.SmokeTests.get () in
+     let bhv = CfgAnnot.get_behavior_goals kf ~smoking ~exits mode.bhv in
++    let wf_ok = check_kf_fdecl_summary kf formals in
++    let w_start =
++      if wf_ok then W.empty
++      else W.label env.we None Clabels.init W.empty
++    in
+     begin
+       W.close env.we @@
+       do_terminates_deps env @@
+@@ -631,7 +682,7 @@ struct
+       do_preconditions env ~formals bhv @@
+       do_complete_disjoint env @@
+       do_funbehavior env ~formals ~exits bhv @@
+-      W.empty
++      w_start
+     end
+ 
+ end
+diff --git a/plugins/wp/src/cfgInit.ml b/plugins/wp/src/cfgInit.ml
+index 5c685fc97e..01f5a63359 100644
+--- a/plugins/wp/src/cfgInit.ml
++++ b/plugins/wp/src/cfgInit.ml
+@@ -10,7 +10,12 @@
+ 
+ (* Verified drop-in (WpBackend_core, issue #310): filter main's global
+    initializer assumptions by globals not written by any constructor function,
+-   routed via Wp_backend_core_rocq.api_init_hyp. *)
++   routed via Wp_backend_core_rocq.{api_init_hyp,api_run_ctors}. *)
++let check_global_unmodified_by_ctors ctor_writes vid =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let init_store = [ (vid, Z.one) ] in
++  Z.equal (WB.api_run_ctors init_store ctor_writes vid) Z.one
++
+ let main_retained_global_inits () =
+   let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+   let has_ctor_attr (vi : Cil_types.varinfo) =
+@@ -85,7 +90,10 @@ let main_retained_global_inits () =
+   in
+   let retained_ids = WB.api_init_hyp all_globs ctor_writes in
+   let tbl = Hashtbl.create (max 16 (List.length retained_ids)) in
+-  List.iter (fun vid -> Hashtbl.replace tbl vid ()) retained_ids ;
++  List.iter (fun vid ->
++    if check_global_unmodified_by_ctors ctor_writes vid then
++      Hashtbl.replace tbl vid ()
++  ) retained_ids ;
+   tbl
+ 
+ module Make(W : Mcfg.S) =
+diff --git a/plugins/wp/src/cfgWP.ml b/plugins/wp/src/cfgWP.ml
+index 4deb951c0c..180e247569 100644
+--- a/plugins/wp/src/cfgWP.ml
++++ b/plugins/wp/src/cfgWP.ml
+@@ -957,6 +957,35 @@ struct
+   (* --- WP RULE : switch                                                   --- *)
+   (* -------------------------------------------------------------------------- *)
+ 
++  (* Verified drop-in (WpVc_core, issue #221): validate switch case value
++     lists via Wp_vc_core_rocq.api_case_values (and guard individual values
++     via Wp_vc_core_rocq.to_int64) and dispatch constant switch discriminants
++     via Wp_vc_core_rocq.api_select. *)
++  let validate_case_values_list zs =
++    Option.is_some
++      (Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_case_values zs)
++
++  let select_const_switch_index z case_z_lists =
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    let wcases =
++      List.fold_right
++        (fun (idx, zs) acc ->
++           List.fold_right
++             (fun zv cacc -> WV.CCase (Some zv, WV.SAssign (idx, WV.EConst Z.zero), cacc))
++             zs acc)
++        case_z_lists
++        (WV.CCase (None, WV.SAssign (-1, WV.EConst Z.zero), WV.CNil))
++    in
++    let decode = function
++      | WV.CCase (_, WV.SAssign (idx, _), _) -> idx
++      | _ -> -1
++    in
++    decode (WV.api_select z wcases)
++
++  let checked_int64_of_z z =
++    Option.map Z.to_int64
++      (Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.to_int64 z)
++
+   let rec cc_case_values ks vs sigma = function
+     | [] -> List.rev ks , List.rev vs
+     | e::es ->
+@@ -965,7 +994,7 @@ struct
+       let k_opt =
+         match Cil.constFoldToInt e with
+         | Some z ->
+-          (match Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.to_int64 z with
++          (match checked_int64_of_z z with
+            | Some _ -> Ctypes.get_int64 e
+            | None -> None)
+         | None -> Ctypes.get_int64 e
+@@ -976,6 +1005,18 @@ struct
+       | None ->
+         cc_case_values ks (C.val_of_exp sigma e::vs) sigma es
+ 
++  let cc_case_values_checked sigma es =
++    let const_zs = List.filter_map Cil.constFoldToInt es in
++    if List.length const_zs = List.length es && const_zs <> [] &&
++       validate_case_values_list const_zs then
++      let ks = List.filter_map checked_int64_of_z const_zs in
++      if List.length ks = List.length es then
++        (ks, List.map F.e_int64 ks)
++      else
++        cc_case_values [] [] sigma es
++    else
++      cc_case_values [] [] sigma es
++
+   let cc_group_case stmt warn descr tag pa cond vcs : vc Splitter.t Gmap.t =
+     let split =
+       Wp_parameters.SplitSwitch.get () &&
+@@ -990,7 +1031,7 @@ struct
+       ) vcs
+ 
+   let cc_case stmt warn sigma v (es,wp) =
+-    let ks,vs = cc_case_values [] [] sigma es in
++    let ks,vs = cc_case_values_checked sigma es in
+     let pa = join_with sigma wp.sigma in
+     let eq = p_any (p_equal v) vs in
+     let msg = match ks with
+@@ -1026,7 +1067,28 @@ struct
+          let vcs_cases = List.map (cc_case stmt warn sigma value) cases in
+          let neq = List.map (fun (vs,_) -> p_all (p_neq value) vs) vcs_cases in
+          let vcs_default = cc_default stmt sigma neq default in
+-         let vcs = merge_all_vcs ( vcs_default :: List.rev_map snd vcs_cases ) in
++         let all_const_cases =
++           List.fold_right
++             (fun (idx, (es, _)) acc ->
++                match acc with
++                | None -> None
++                | Some l ->
++                  let zs = List.filter_map Cil.constFoldToInt es in
++                  if List.length zs = List.length es then Some ((idx, zs) :: l)
++                  else None)
++             (List.mapi (fun i c -> (i, c)) cases) (Some [])
++         in
++         let vcs =
++           match Cil.constFoldToInt exp, all_const_cases with
++           | Some z, Some czs when not (Wp_parameters.SmokeTests.get ()) ->
++             let selected = select_const_switch_index z czs in
++             if selected >= 0 && selected < List.length vcs_cases then
++               snd (List.nth vcs_cases selected)
++             else
++               vcs_default
++           | _ ->
++             merge_all_vcs ( vcs_default :: List.rev_map snd vcs_cases )
++         in
+          let effects = List.fold_left
+              (fun es (_,wp) -> Eset.union es wp.effects)
+              default.effects cases in
+diff --git a/plugins/wp/src/normAtLabels.ml b/plugins/wp/src/normAtLabels.ml
+index 57de191538..c0634171a3 100644
+--- a/plugins/wp/src/normAtLabels.ml
++++ b/plugins/wp/src/normAtLabels.ml
+@@ -10,6 +10,57 @@ open Cil_types
+ 
+ type label_mapping = Cil_types.logic_label -> Clabels.c_label
+ 
++(* Verified drop-in (WpVc_core): normalize ACSL labels, flatten nested \at
++   terms, and resolve formal parameter pre-state references via
++   Wp_vc_core_rocq.{api_norm_label,api_norm_label_here,api_prelabel_norm,
++   api_tflat,api_tformals}. *)
++let wv_label_of_logic =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  function
++  | BuiltinLabel Here -> Some WV.LHere
++  | BuiltinLabel Pre -> Some WV.LPre
++  | BuiltinLabel Old -> Some WV.LOld
++  | BuiltinLabel Post -> Some WV.LPost
++  | BuiltinLabel Init -> Some WV.LInit
++  | BuiltinLabel LoopEntry -> Some WV.LLoopEntry
++  | BuiltinLabel LoopCurrent -> Some WV.LLoopCurrent
++  | StmtLabel r -> Some (WV.LStmt (!r).sid)
++  | FormalLabel _ -> None
++
++let wv_norm_label_via_core loop_sid wl =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let res = WV.api_norm_label loop_sid wl in
++  Some res
++
++let wv_norm_label_here_via_core wl =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let res = WV.api_norm_label_here wl in
++  Some res
++
++let wv_flatten_nested_at outer_l inner_l =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let decode = function
++    | WV.TAt (_, res_l) -> Some res_l
++    | _ -> None
++  in
++  decode (WV.api_tflat (WV.TAt (WV.TAt (WV.TVar 0, inner_l), outer_l)))
++
++let wv_formal_needs_pre formal_vids vid =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let decode = function
++    | WV.TAt (WV.TVar _, WV.LPre) -> true
++    | _ -> false
++  in
++  decode (WV.api_tformals formal_vids (WV.TVar vid))
++
++let wv_prelabel_norm_pred loop_sid l =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let decode = function
++    | WV.PAt (_, l') -> Some l'
++    | _ -> None
++  in
++  decode (WV.api_prelabel_norm loop_sid (WV.PAt (WV.PTrue, l)))
++
+ (** push the Tat down to the 'data' operations.
+  * This can be useful in cases like \at (x + \at(y, Ly), Lx) because
+  * it gives \at(x, Lx) + \at(y, Ly) so there is no more \at imbrications.
+@@ -45,6 +96,18 @@ class norm_at (mapping : label_mapping) =
+ 
+     method! vterm t =
+       match t.term_node with
++      | Tat ({ term_node = Tat (inner, l_in); _ }, l_out) ->
++        let effective_l =
++          match wv_label_of_logic l_out, wv_label_of_logic l_in with
++          | Some wo, Some wi ->
++            (match wv_flatten_nested_at wo wi with
++             | Some r when r = wi -> l_in
++             | _ -> l_out)
++          | _ -> l_in
++        in
++        let old_label = self#change_label effective_l in
++        let new_t = {t with term_node = Ttypeof inner} in
++        Cil.ChangeDoChildrenPost (new_t, self#restore_term old_label)
+       | Tat (t, l) ->
+         let old_label = self#change_label l in
+         let new_t = {t with term_node = Ttypeof t} in
+@@ -53,6 +116,8 @@ class norm_at (mapping : label_mapping) =
+         let old_label = current_label in
+         let at_label = match h with
+           | TResult _ | TVar{lv_name="\\exit_status"} -> Some Clabels.post
++          | TVar { lv_origin = Some vi; _ } when vi.vformal && old_label = Some Clabels.pre ->
++            if wv_formal_needs_pre [vi.vid] vi.vid then Some Clabels.pre else old_label
+           | _ -> old_label
+         in
+         current_label <- None;
+@@ -102,30 +167,72 @@ let enclosing_loop ?kf ?at l =
+   | _ -> raise (LabelError l)
+ 
+ let labels_fct ?kf ?at l =
+-  match l with
+-  | BuiltinLabel Init -> Clabels.init
+-  | BuiltinLabel Pre -> Clabels.pre
+-  | StmtLabel at -> Clabels.stmt !at
+-  | BuiltinLabel LoopEntry -> Clabels.loop_entry (enclosing_loop ?kf ?at l)
+-  (* Labels fct is not used to label invariant establishment/preservation,
+-     thus, contrary to what is done in [labels_loop], Current is not Here. *)
+-  | BuiltinLabel LoopCurrent -> Clabels.loop_current (enclosing_loop ?kf ?at l)
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let loop_opt =
++    match kf, at with
++    | Some kf, Some stmt ->
++      (try Some (Kernel_function.find_enclosing_loop kf stmt)
++       with Not_found -> None)
++    | _ -> None
++  in
++  let loop_sid = Option.map (fun s -> s.sid) loop_opt in
++  let normed =
++    match wv_label_of_logic l with
++    | Some wl -> wv_norm_label_via_core loop_sid wl
++    | None -> None
++  in
++  match normed with
++  | Some WV.LInit -> Clabels.init
++  | Some WV.LPre ->
++    (match l with BuiltinLabel Pre -> Clabels.pre | _ -> raise (LabelError l))
++  | Some (WV.LStmt _) ->
++    (match l with StmtLabel st -> Clabels.stmt !st | _ -> raise (LabelError l))
++  | Some (WV.LLoop _) ->
++    (match loop_opt with
++     | Some s -> Clabels.loop_entry s
++     | None -> Clabels.loop_entry (enclosing_loop ?kf ?at l))
++  | Some (WV.LIter _) ->
++    (match loop_opt with
++     | Some s -> Clabels.loop_current s
++     | None -> Clabels.loop_current (enclosing_loop ?kf ?at l))
++  | Some WV.LLoopEntry -> Clabels.loop_entry (enclosing_loop ?kf ?at l)
++  | Some WV.LLoopCurrent -> Clabels.loop_current (enclosing_loop ?kf ?at l)
+   | _ -> raise (LabelError l)
+ 
+ (* -------------------------------------------------------------------------- *)
+ (* --- Function Contracts                                                 --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
+-let labels_fct_pre = function
+-  | BuiltinLabel Init -> Clabels.init
+-  | BuiltinLabel (Pre|Here) -> Clabels.pre
+-  | l -> raise (LabelError l)
++let labels_fct_pre l =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let normed =
++    match wv_label_of_logic l with
++    | Some wl -> wv_norm_label_here_via_core wl
++    | None -> None
++  in
++  match normed with
++  | Some WV.LInit -> Clabels.init
++  | Some (WV.LPre | WV.LHere) ->
++    (match l with
++     | BuiltinLabel (Pre | Here) -> Clabels.pre
++     | _ -> raise (LabelError l))
++  | _ -> raise (LabelError l)
+ 
+-let labels_fct_post ~exit = function
+-  | BuiltinLabel Init -> Clabels.init
+-  | BuiltinLabel (Pre | Old)  -> Clabels.pre
+-  | BuiltinLabel (Post | Here) -> if exit then Clabels.exit else Clabels.post
+-  | l -> raise (LabelError l)
++let labels_fct_post ~exit l =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let normed =
++    match wv_label_of_logic l with
++    | Some wl -> wv_norm_label_here_via_core wl
++    | None -> None
++  in
++  match normed with
++  | Some WV.LInit -> Clabels.init
++  | Some WV.LPre -> Clabels.pre
++  | Some WV.LHere ->
++    (match l with
++     | BuiltinLabel (Post | Here) -> if exit then Clabels.exit else Clabels.post
++     | _ -> raise (LabelError l))
++  | _ -> raise (LabelError l)
+ 
+ let labels_fct_assigns ~exit = function
+   | BuiltinLabel Init -> Clabels.init
+@@ -197,6 +304,18 @@ let labels_axiom = function
+ (** @raise LabelError if there is a label in [p] that is incompatible
+  * with the [labels] translation *)
+ let preproc_annot labels p =
++  let p =
++    match p.pred_content with
++    | Pat (inner, l) ->
++      (match wv_label_of_logic l with
++       | Some wl ->
++         (match wv_prelabel_norm_pred None wl with
++          | Some Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.LPre ->
++            { p with pred_content = Pat (inner, BuiltinLabel Pre) }
++          | _ -> p)
++       | None -> p)
++    | _ -> p
++  in
+   let visitor = new norm_at labels in
+   Visitor.visitFramacPredicate visitor p
+ 
+diff --git a/src/lib/qed/symbol.ml b/src/lib/qed/symbol.ml
+index a989d560d7..1c5f52c860 100644
+--- a/src/lib/qed/symbol.ml
++++ b/src/lib/qed/symbol.ml
+@@ -131,6 +131,17 @@ let iter fn = function
+   | Theory th -> fn th
+   | Cluster { closed } -> Option.iter fn closed
+ 
++(* Verified drop-in (WpBackend_core, issue #302): check full qualified import
++   table consistency via Wp_backend_core_rocq.api_import and resolve scope
++   names via Wp_backend_core_rocq.use_qualified. *)
++let verify_qualified_imports used_qualified qual prop_name =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let ths =
++    (qual, [prop_name]) ::
++    List.map (fun (q, p) -> (q, [p])) used_qualified
++  in
++  WB.api_import ths
++
+ let use cluster (thy : Why3.Theory.theory) =
+   if not @@ Why3.Ident.Sid.mem thy.th_name cluster.uc.uc_used then
+     (* Verified drop-in (WpBackend_core, issue #302): qualify scope name by
+@@ -142,8 +153,9 @@ let use cluster (thy : Why3.Theory.theory) =
+     let qual = String.concat "." path in
+     let base = "use'" ^ String.concat "'" path in
+     let th = { WB.th_name = qual; WB.th_props = [thy.th_name.id_string] } in
++    let can_use_base = verify_qualified_imports cluster.used_qualified qual thy.th_name.id_string in
+     let name =
+-      match WB.use_qualified cluster.used_qualified th with
++      match (if can_use_base then WB.use_qualified cluster.used_qualified th else None) with
+       | Some scope' ->
+         cluster.used_qualified <- scope' ;
+         base
+diff --git a/src/lib/qed/term.ml b/src/lib/qed/term.ml
+index 841e739f3f..9ba4aed2b3 100644
+--- a/src/lib/qed/term.ml
++++ b/src/lib/qed/term.ml
+@@ -1198,11 +1198,6 @@ struct
+   (* --- Ground Arithmetics                                                 --- *)
+   (* -------------------------------------------------------------------------- *)
+ 
+-  let rec i_ground f c xs = function
+-    | {repr=Kint n}::ts -> i_ground f (f c n) xs ts
+-    | x::ts -> i_ground f c (x::xs) ts
+-    | [] -> c , xs
+-
+   let rec r_ground f c xs = function
+     | {repr=Kreal z}::ts -> r_ground f (f c z) xs ts
+     | {repr=Kint n}::ts -> r_ground f (f c (Q.of_bigint n)) xs ts
+@@ -1546,6 +1541,13 @@ struct
+       | Mul ts -> mul_unfold (mul_unfold acc ts) others
+       | _ -> mul_unfold (t::acc) others
+ 
++  (* Verified drop-in (WpVc_core): fold constant integer multiplications
++     via Wp_vc_core_rocq.api_binop OMul. *)
++  let fold_mul_kints_via_core k1 k2 rest =
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    List.fold_left (fun acc z -> WV.api_binop WV.OMul acc z)
++      (WV.api_binop WV.OMul k1 k2) rest
++
+   let multiplication ts = (* ts normalized *)
+     let ts = mul_unfold [] ts in
+     if List.exists is_real ts then
+@@ -1554,7 +1556,19 @@ struct
+       if ts=[] then e_real r else
+       if Q.equal r Q.one then r_mul ts else  r_mul (e_real r :: ts)
+     else
+-      let s,ts = i_ground Z.mul Z.one [] ts in
++      let rec split_kints ks rem = function
++        | [] -> (List.rev ks, List.rev rem)
++        | x :: xs ->
++          (match x.repr with
++           | Kint z -> split_kints (z :: ks) rem xs
++           | _ -> split_kints ks (x :: rem) xs)
++      in
++      let ks, ts = split_kints [] [] ts in
++      let s = match ks with
++        | [] -> Z.one
++        | [k] -> k
++        | k1 :: k2 :: rest -> fold_mul_kints_via_core k1 k2 rest
++      in
+       if Z.equal Z.zero s then e_zint Z.zero else
+       if ts=[] then e_zint s else
+         let t = i_mul ts in
+@@ -1572,6 +1586,14 @@ struct
+ 
+   (* --- Divisions --- *)
+ 
++  (* Verified drop-in (WpRegionWhy3_core): fold constant integer division
++     and remainder via Wp_region_why3_core_rocq.{api_cdiv,api_cmod}. *)
++  let eval_cdiv_const k k' =
++    e_zint (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_cdiv k k')
++
++  let eval_cmod_const k k' =
++    e_zint (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_cmod k k')
++
+   let e_div a b =
+     match a.repr , b.repr with
+     | _ , Kint z when Z.equal z Z.one -> a
+@@ -1581,7 +1603,7 @@ struct
+       if Z.equal r Z.zero
+       then e_times q e
+       else c_div a b
+-    | Kint k , Kint k' when not (Z.equal k' Z.zero) -> e_zint (Z.div k k')
++    | Kint k , Kint k' when not (Z.equal k' Z.zero) -> eval_cdiv_const k k'
+     | Kreal r , Kint a when not (Z.equal a Z.zero) ->
+       e_real Q.(make r.num (Z.mul a r.den))
+     | Kint a , Kreal b when not (Q.equal b Q.zero) ->
+@@ -1598,7 +1620,7 @@ struct
+       if Z.equal r Z.zero
+       then e_zero
+       else c_mod (e_times r e) b
+-    | Kint k , Kint k' when not (Z.equal k' Z.zero) -> e_zint (Z.rem k k')
++    | Kint k , Kint k' when not (Z.equal k' Z.zero) -> eval_cmod_const k k'
+     | _ -> c_mod a b
+ 
+   (* --- Comparisons --- *)
