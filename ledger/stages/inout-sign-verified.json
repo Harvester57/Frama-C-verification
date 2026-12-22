@@ -37,9 +37,9 @@
    "called_not_exported": [],
    "classes": {
     "A1": 8,
-    "A2": 26,
+    "A2": 30,
     "B": 0,
-    "C": 4,
+    "C": 0,
     "D": 0,
     "unmeasured": 4
    },
@@ -51,7 +51,7 @@
      "directory": "plugins/verified_eva_domains/cores",
      "files_are_those_measured": true,
      "functions": 171,
-     "functions_called": 26,
+     "functions_called": 30,
      "instrumented": true,
      "library": "frama_c_verified_eva_cores",
      "module": "inout_sign_core_rocq",
@@ -71,7 +71,8 @@
    "operations": {
     "api_catenate": {
      "calls": {
-      "analysis_default": 27
+      "analysis_default": 27,
+      "analysis_verified_domain": 158
      },
      "class": "A1",
      "copies": {
@@ -83,7 +84,8 @@
     },
     "api_io": {
      "calls": {
-      "analysis_default": 85
+      "analysis_default": 85,
+      "analysis_verified_domain": 379
      },
      "class": "A1",
      "copies": {
@@ -95,7 +97,8 @@
     },
     "api_io_assume": {
      "calls": {
-      "analysis_default": 3
+      "analysis_default": 3,
+      "analysis_verified_domain": 55
      },
      "class": "A1",
      "copies": {
@@ -103,12 +106,12 @@
       "frama_c_verified_eva_v10_cores": "A1"
      },
      "reason": "default",
-     "single_input": true,
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_io_entry_state": {
      "calls": {
-      "analysis_default": 5
+      "analysis_default": 5,
+      "analysis_verified_domain": 4
      },
      "class": "A1",
      "copies": {
@@ -132,7 +135,8 @@
     },
     "api_io_view": {
      "calls": {
-      "analysis_default": 44
+      "analysis_default": 44,
+      "analysis_verified_domain": 217
      },
      "class": "A1",
      "copies": {
@@ -144,7 +148,7 @@
     },
     "api_ps_add": {
      "calls": {
-      "analysis_verified_domain": 1620
+      "analysis_verified_domain": 1667
      },
      "class": "A2",
      "copies": {
@@ -165,7 +169,7 @@
     },
     "api_sc_assign_hc": {
      "calls": {
-      "analysis_verified_domain": 1376
+      "analysis_verified_domain": 1690
      },
      "class": "A2",
      "copies": {
@@ -177,7 +181,7 @@
     },
     "api_sc_bind_entries_hc": {
      "calls": {
-      "analysis_verified_domain": 668
+      "analysis_verified_domain": 919
      },
      "class": "A2",
      "copies": {
@@ -189,7 +193,7 @@
     },
     "api_sc_constant": {
      "calls": {
-      "analysis_verified_domain": 2070
+      "analysis_verified_domain": 2742
      },
      "class": "A2",
      "copies": {
@@ -201,7 +205,7 @@
     },
     "api_sc_finalize_call_hc": {
      "calls": {
-      "analysis_verified_domain": 200
+      "analysis_verified_domain": 237
      },
      "class": "A2",
      "copies": {
@@ -213,7 +217,7 @@
     },
     "api_sc_find_hc": {
      "calls": {
-      "analysis_verified_domain": 2946
+      "analysis_verified_domain": 4411
      },
      "class": "A2",
      "copies": {
@@ -225,7 +229,7 @@
     },
     "api_sc_forward_unop": {
      "calls": {
-      "analysis_verified_domain": 21
+      "analysis_verified_domain": 30
      },
      "class": "A2",
      "copies": {
@@ -249,8 +253,8 @@
     },
     "api_sc_sign_code": {
      "calls": {
-      "analysis_default": 1772,
-      "analysis_verified_domain": 56514
+      "analysis_default": 1794,
+      "analysis_verified_domain": 83688
      },
      "class": "A2",
      "copies": {
@@ -262,7 +266,7 @@
     },
     "api_sc_start_call_hc": {
      "calls": {
-      "analysis_verified_domain": 193
+      "analysis_verified_domain": 229
      },
      "class": "A2",
      "copies": {
@@ -273,17 +277,21 @@
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_sm_bindings": {
-     "class": "C",
+     "calls": {
+      "analysis_verified_domain": 7
+     },
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "opt_in_callers",
+     "single_input": true,
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_sm_filter_shape_hc": {
      "calls": {
-      "analysis_verified_domain": 428
+      "analysis_verified_domain": 480
      },
      "class": "A2",
      "copies": {
@@ -295,7 +303,7 @@
     },
     "api_sm_is_included_hc": {
      "calls": {
-      "analysis_verified_domain": 1
+      "analysis_verified_domain": 3
      },
      "class": "A2",
      "copies": {
@@ -303,12 +311,11 @@
       "frama_c_verified_eva_v10_cores": "C"
      },
      "reason": "opt_in_callers",
-     "single_input": true,
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_sm_join_hc": {
      "calls": {
-      "analysis_verified_domain": 325
+      "analysis_verified_domain": 420
      },
      "class": "A2",
      "copies": {
@@ -319,26 +326,32 @@
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_sm_narrow_hc": {
-     "class": "C",
+     "calls": {
+      "analysis_verified_domain": 2
+     },
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_sm_overwrite_shape_hc": {
-     "class": "C",
+     "calls": {
+      "analysis_verified_domain": 52
+     },
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_sm_remove_hc": {
      "calls": {
-      "analysis_verified_domain": 124
+      "analysis_verified_domain": 153
      },
      "class": "A2",
      "copies": {
@@ -350,7 +363,7 @@
     },
     "api_sm_remove_variables_hc": {
      "calls": {
-      "analysis_verified_domain": 328
+      "analysis_verified_domain": 382
      },
      "class": "A2",
      "copies": {
@@ -383,7 +396,7 @@
     },
     "api_sm_widen_hc": {
      "calls": {
-      "analysis_verified_domain": 15
+      "analysis_verified_domain": 21
      },
      "class": "A2",
      "copies": {
@@ -394,17 +407,20 @@
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "assume_non_zero": {
-     "class": "C",
+     "calls": {
+      "analysis_verified_domain": 18
+     },
+     "class": "A2",
      "copies": {
-      "frama_c_verified_eva_cores": "C",
+      "frama_c_verified_eva_cores": "A2",
       "frama_c_verified_eva_v10_cores": "C"
      },
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "backward_binop": {
      "calls": {
-      "analysis_verified_domain": 577
+      "analysis_verified_domain": 846
      },
      "class": "A2",
      "copies": {
@@ -416,7 +432,7 @@
     },
     "forward_binop": {
      "calls": {
-      "analysis_verified_domain": 2100
+      "analysis_verified_domain": 3308
      },
      "class": "A2",
      "copies": {
@@ -428,7 +444,7 @@
     },
     "forward_cast": {
      "calls": {
-      "analysis_verified_domain": 139
+      "analysis_verified_domain": 182
      },
      "class": "A2",
      "copies": {
@@ -440,7 +456,7 @@
     },
     "inject_int": {
      "calls": {
-      "analysis_verified_domain": 10
+      "analysis_verified_domain": 37
      },
      "class": "A2",
      "copies": {
@@ -452,7 +468,8 @@
     },
     "insert_itv": {
      "calls": {
-      "analysis_default": 231
+      "analysis_default": 231,
+      "analysis_verified_domain": 4269
      },
      "class": "A1",
      "copies": {
@@ -464,7 +481,8 @@
     },
     "itv_of_list": {
      "calls": {
-      "analysis_default": 231
+      "analysis_default": 231,
+      "analysis_verified_domain": 4269
      },
      "class": "A1",
      "copies": {
@@ -476,7 +494,7 @@
     },
     "rewrap_integer": {
      "calls": {
-      "analysis_verified_domain": 780
+      "analysis_verified_domain": 961
      },
      "class": "A2",
      "copies": {
@@ -488,7 +506,7 @@
     },
     "s_is_included": {
      "calls": {
-      "analysis_verified_domain": 792
+      "analysis_verified_domain": 1077
      },
      "class": "A2",
      "copies": {
@@ -500,7 +518,7 @@
     },
     "s_join": {
      "calls": {
-      "analysis_verified_domain": 264
+      "analysis_verified_domain": 517
      },
      "class": "A2",
      "copies": {
@@ -512,7 +530,7 @@
     },
     "s_narrow": {
      "calls": {
-      "analysis_verified_domain": 41437
+      "analysis_verified_domain": 62575
      },
      "class": "A2",
      "copies": {
@@ -542,7 +560,7 @@
     },
     "sign_eqb": {
      "calls": {
-      "analysis_verified_domain": 7044
+      "analysis_verified_domain": 13063
      },
      "class": "A2",
      "copies": {
@@ -553,7 +571,7 @@
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     }
    },
-   "single_input": 2,
+   "single_input": 1,
    "stale": false,
    "upstream_models_called": []
   },

@@ -7,8 +7,9 @@
   "extracted_modules": [
    "Specialized_plugins_core_rocq"
   ],
-  "files_naming_a_module": 2,
+  "files_naming_a_module": 3,
   "layers": [
+   "class_a_wave1_v19_patch",
    "v5_patch"
   ]
  },
@@ -26,9 +27,9 @@
     "eval_rel"
    ],
    "classes": {
-    "A1": 1,
+    "A1": 7,
     "A2": 0,
-    "B": 10,
+    "B": 4,
     "C": 53,
     "D": 0,
     "unmeasured": 0
@@ -101,7 +102,8 @@
     },
     "api_aorai_included_range": {
      "calls": {
-      "analysis_default": 10
+      "analysis_default": 42,
+      "analysis_test_module": 6568
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -218,11 +220,11 @@
     },
     "api_cp_format_float": {
      "calls": {
-      "analysis_default": 12
+      "analysis_default": 13
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cp_guard_fold": {
      "class": "C",
@@ -281,26 +283,26 @@
     },
     "api_inst_can_specialize": {
      "calls": {
-      "analysis_default": 178,
+      "analysis_default": 184,
       "analysis_test_module": 4
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_inst_memcmp_iff": {
      "calls": {
-      "analysis_default": 11
+      "analysis_default": 12
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_inst_memmove_post": {
      "calls": {
-      "analysis_default": 904,
+      "analysis_default": 915,
       "analysis_test_module": 2,
-      "analysis_verified_domain": 217
+      "analysis_verified_domain": 221
      },
      "class": "A1",
      "reason": "default",
@@ -310,9 +312,9 @@
      "calls": {
       "analysis_default": 4
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_inst_memset_assigns_bytes": {
      "class": "C",
@@ -328,10 +330,10 @@
      "calls": {
       "analysis_default": 2
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_loop_bound_compute": {
      "class": "C",
@@ -362,10 +364,10 @@
      "calls": {
       "analysis_default": 2
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_region_compile_fuel": {
      "calls": {

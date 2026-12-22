@@ -7,8 +7,9 @@
   "extracted_modules": [
    "Wp_backend_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 4,
   "layers": [
+   "class_a_wave1_v19_patch",
    "pipeline_compat_v18_patch",
    "v4_patch",
    "wp_rte_ks_v12_patch"
@@ -33,9 +34,9 @@
     "use_qualified"
    ],
    "classes": {
-    "A1": 9,
+    "A1": 11,
     "A2": 0,
-    "B": 3,
+    "B": 1,
     "C": 20,
     "D": 0,
     "unmeasured": 0
@@ -68,7 +69,7 @@
     },
     "api_dead": {
      "calls": {
-      "analysis_default": 7465,
+      "analysis_default": 7525,
       "analysis_test_module": 18
      },
      "class": "A1",
@@ -151,7 +152,7 @@
     },
     "api_status": {
      "calls": {
-      "analysis_default": 2297
+      "analysis_default": 2338
      },
      "class": "A1",
      "reason": "default",
@@ -237,13 +238,13 @@
      "calls": {
       "analysis_default": 3
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_terminates": {
      "calls": {
-      "analysis_default": 977
+      "analysis_default": 985
      },
      "class": "A1",
      "reason": "default",
@@ -254,9 +255,9 @@
       "analysis_default": 1075,
       "analysis_test_module": 10
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
    "single_input": 3,

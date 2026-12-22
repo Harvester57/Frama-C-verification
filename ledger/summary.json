@@ -3144,10 +3144,10 @@
   }
  },
  "integration": {
-  "dropin_source_files": 139,
+  "dropin_source_files": 142,
   "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",
-  "patch_files": 97,
-  "patch_layers": 23,
+  "patch_files": 100,
+  "patch_layers": 24,
   "stages_named_by_dropin_sources": 48,
   "stages_not_named_by_dropin_sources": [
    "Multidim_core",
@@ -3157,12 +3157,12 @@
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "liveness": {
-  "called_not_exported": 94,
+  "called_not_exported": 93,
   "classes": {
-   "A1": 440,
-   "A2": 209,
-   "B": 171,
-   "C": 1432,
+   "A1": 569,
+   "A2": 253,
+   "B": 34,
+   "C": 1396,
    "D": 0,
    "unmeasured": 141
   },
@@ -3177,7 +3177,7 @@
     "sections_different": [
      "manifest_audit"
     ],
-    "sections_identical": 20,
+    "sections_identical": 21,
     "upstream_suites": {
      "classified_precision_diffs": 143,
      "classified_soundness_fixes": 132,
@@ -3200,21 +3200,21 @@
    "suites": {
     "harness": {
      "distinct_command_lines": {
-      "analysis_default": 877,
+      "analysis_default": 888,
       "analysis_test_module": 0,
-      "analysis_verified_domain": 217,
+      "analysis_verified_domain": 221,
       "loaded_code": 41,
       "other": 204
      },
      "executables": {
-      "frama-c": 1334,
+      "frama-c": 1349,
       "glue_upgrade_probe.exe": 1,
       "hptmap_kernel_suite.exe": 1,
       "rte_wp_glue_probe.exe": 1,
       "v4_v6_engine_glue_probe.exe": 1,
       "v7_apron_probe.exe": 1
      },
-     "files": 11611,
+     "files": 11768,
      "unreadable_files_or_lines": 0
     },
     "ptests": {
@@ -3231,37 +3231,37 @@
       "remove_attrs_deep.exe": 1,
       "string_literal.exe": 1
      },
-     "files": 22403,
+     "files": 22406,
      "unreadable_files_or_lines": 0
     }
    },
    "totals": {
     "directories": 14,
     "directories_instrumented": 13,
-    "functions": 13074,
-    "functions_called_in_a_default_analysis": 677,
-    "functions_called_in_an_analysis": 914,
+    "functions": 13311,
+    "functions_called_in_a_default_analysis": 683,
+    "functions_called_in_an_analysis": 949,
     "functions_called_in_an_analysis_only_with_a_test_module": 12,
-    "functions_called_in_an_analysis_with_one_input": 61,
-    "functions_called_only_by_loaded_code_or_other": 78,
-    "functions_called_only_with_a_verified_domain": 225,
-    "functions_never_called": 10894,
-    "functions_not_instrumented": 1188,
+    "functions_called_in_an_analysis_with_one_input": 71,
+    "functions_called_only_by_loaded_code_or_other": 74,
+    "functions_called_only_with_a_verified_domain": 254,
+    "functions_never_called": 10863,
+    "functions_not_instrumented": 1425,
     "modules": 52,
     "values": 770,
-    "values_in_nested_modules": 1361
+    "values_in_nested_modules": 1362
    },
    "upstream_test_files_naming_extracted_code": []
   },
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "5f7c271e7e7d4bd6bfeab709ca34da6284478c74",
+    "commit": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
     "origin_verified_main": "5515eeb6da11721ce82d90cce880014995dbacde",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "5f7c271e7e7d4bd6bfeab709ca34da6284478c74",
+    "commit": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
     "origin_verified_main": "5515eeb6da11721ce82d90cce880014995dbacde",
     "tracked_changes": 0
    }
@@ -3271,32 +3271,33 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "58747fcf81f3bf56f629a79dcb40ad211e970c62c169e75bca6ba1fea5a48545",
+  "manifest_digest": "ae2c19509f9c7e2caf0d1afde6db72435c25a8c83a029dc49de8e270a83e36a7",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 440
+    "default": 569
    },
    "A2": {
-    "opt_in_callers": 209
+    "opt_in_callers": 252,
+    "verified_domain_only": 1
    },
    "B": {
-    "hand_written_beside": 171
+    "hand_written_beside": 34
    },
    "C": {
     "absent": 81,
-    "not_called": 1351
+    "not_called": 1315
    },
    "unmeasured": {
     "constant": 141
    }
   },
-  "single_input": 54,
+  "single_input": 64,
   "stages_in_the_fork": 49,
   "stages_stale": [],
   "taken_on": {
-   "coverage": "2026-12-20",
-   "wiring": "2026-12-20"
+   "coverage": "2026-12-22",
+   "wiring": "2026-12-22"
   },
   "upstream_models_called": 0,
   "wiring": {
@@ -3333,9 +3334,9 @@
     "unit_argument": "a call to an extracted function whose only argument is `()`"
    },
    "totals": {
-    "call_sites": 1239,
-    "extracted_functions_applied": 1039,
-    "extracted_values_named": 1127,
+    "call_sites": 1217,
+    "extracted_functions_applied": 1042,
+    "extracted_values_named": 1125,
     "flagged_sites": 0,
     "flagged_sites_by_rule": {
      "constant_arguments": 0,
@@ -3354,20 +3355,20 @@
     },
     "functions_with_a_flagged_site": 0,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1406,
-    "values_calling_an_extracted_function": 972,
-    "values_returning_only_core_results": 734,
-    "values_with_a_native_result": 238
+    "references": 1377,
+    "values_calling_an_extracted_function": 991,
+    "values_returning_only_core_results": 885,
+    "values_with_a_native_result": 106
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
  },
  "operations": {
   "liveness_class": {
-   "A1": 440,
-   "A2": 209,
-   "B": 171,
-   "C": 1432,
+   "A1": 569,
+   "A2": 253,
+   "B": 34,
+   "C": 1396,
    "D": 0,
    "unmeasured": 141
   },

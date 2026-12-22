@@ -174,9 +174,9 @@
     },
     "api_proxy": {
      "calls": {
-      "analysis_default": 2511,
+      "analysis_default": 2535,
       "analysis_test_module": 3170,
-      "analysis_verified_domain": 105
+      "analysis_verified_domain": 106
      },
      "class": "A1",
      "reason": "default",

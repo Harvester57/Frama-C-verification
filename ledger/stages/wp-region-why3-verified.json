@@ -7,8 +7,9 @@
   "extracted_modules": [
    "Wp_region_why3_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 4,
   "layers": [
+   "class_a_wave1_v19_patch",
    "wp_full_v8_patch",
    "wp_rte_ks_v12_patch"
   ]
@@ -42,9 +43,9 @@
     "vset_of_validity_fixed"
    ],
    "classes": {
-    "A1": 5,
+    "A1": 7,
     "A2": 0,
-    "B": 3,
+    "B": 1,
     "C": 29,
     "D": 0,
     "unmeasured": 0
@@ -93,9 +94,9 @@
      "calls": {
       "analysis_default": 2
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_alias_lval_vertex": {
      "class": "C",
@@ -134,10 +135,10 @@
      "calls": {
       "analysis_default": 4
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_decode": {
      "class": "C",

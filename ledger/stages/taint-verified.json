@@ -31,9 +31,9 @@
    "called_not_exported": [],
    "classes": {
     "A1": 2,
-    "A2": 22,
-    "B": 1,
-    "C": 11,
+    "A2": 30,
+    "B": 0,
+    "C": 4,
     "D": 0,
     "unmeasured": 6
    },
@@ -45,7 +45,7 @@
      "directory": "src/verified_engine_cores",
      "files_are_those_measured": true,
      "functions": 229,
-     "functions_called": 29,
+     "functions_called": 36,
      "instrumented": true,
      "library": "frama_c_verified_engine_cores",
      "module": "taint_core_rocq",
@@ -55,7 +55,7 @@
    "operations": {
     "api_eval_taint_pred_hc": {
      "calls": {
-      "analysis_verified_domain": 302
+      "analysis_verified_domain": 330
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -65,15 +65,15 @@
      "calls": {
       "analysis_verified_domain": 12
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_memexec_extend_bases": {
      "calls": {
-      "analysis_default": 12008,
+      "analysis_default": 12064,
       "analysis_test_module": 1076,
-      "analysis_verified_domain": 813
+      "analysis_verified_domain": 859
      },
      "class": "A1",
      "reason": "default",
@@ -81,7 +81,7 @@
     },
     "api_mt_acsl_taint_hc": {
      "calls": {
-      "analysis_verified_domain": 104
+      "analysis_verified_domain": 108
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -89,7 +89,7 @@
     },
     "api_mt_all_assumes": {
      "calls": {
-      "analysis_verified_domain": 3347
+      "analysis_verified_domain": 3799
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -105,34 +105,43 @@
     },
     "api_mt_assign_hc_opt": {
      "calls": {
-      "analysis_verified_domain": 1770
+      "analysis_verified_domain": 1931
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mt_assign_interference_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 9
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mt_assume_hc_opt": {
      "calls": {
-      "analysis_verified_domain": 656
+      "analysis_verified_domain": 804
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mt_assume_interference_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 4
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mt_bindings": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 12
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mt_empty": {
      "class": "unmeasured",
@@ -141,7 +150,7 @@
     },
     "api_mt_enter_scope_hc": {
      "calls": {
-      "analysis_verified_domain": 1256
+      "analysis_verified_domain": 1294
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -149,7 +158,7 @@
     },
     "api_mt_filter_hc": {
      "calls": {
-      "analysis_verified_domain": 612
+      "analysis_verified_domain": 614
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -157,7 +166,7 @@
     },
     "api_mt_finalize_call_hc": {
      "calls": {
-      "analysis_verified_domain": 207
+      "analysis_verified_domain": 244
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -181,7 +190,7 @@
     },
     "api_mt_join_hc": {
      "calls": {
-      "analysis_verified_domain": 144
+      "analysis_verified_domain": 146
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -189,7 +198,7 @@
     },
     "api_mt_leave_scope_hc": {
      "calls": {
-      "analysis_verified_domain": 389
+      "analysis_verified_domain": 439
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -197,20 +206,24 @@
     },
     "api_mt_logic_assign_deps_hc_opt": {
      "calls": {
-      "analysis_verified_domain": 152
+      "analysis_verified_domain": 181
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mt_narrow_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 2
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "single_input": true,
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_mt_relate": {
      "calls": {
-      "analysis_verified_domain": 338
+      "analysis_verified_domain": 343
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -226,7 +239,7 @@
     },
     "api_mt_start_call_hc": {
      "calls": {
-      "analysis_verified_domain": 197
+      "analysis_verified_domain": 233
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -247,7 +260,7 @@
     },
     "api_mt_widen_hc": {
      "calls": {
-      "analysis_verified_domain": 15
+      "analysis_verified_domain": 16
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -256,7 +269,7 @@
     "api_partitions_must_merge": {
      "calls": {
       "analysis_default": 3051,
-      "analysis_verified_domain": 3152
+      "analysis_verified_domain": 3469
      },
      "class": "A1",
      "reason": "default",
@@ -264,16 +277,19 @@
     },
     "api_reduce_taint_pred_hc": {
      "calls": {
-      "analysis_verified_domain": 107
+      "analysis_verified_domain": 131
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ss_elements": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 8
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ss_empty": {
      "class": "unmeasured",
@@ -291,9 +307,12 @@
      "why": "no analysis calls it across its module's interface; called only by other processes"
     },
     "api_ts_intersects": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 4
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_ts_reuse_memexec": {
      "class": "C",
@@ -302,16 +321,19 @@
     },
     "api_tz_add_hc": {
      "calls": {
-      "analysis_verified_domain": 2448
+      "analysis_verified_domain": 2824
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_tz_to_list": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 16
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_z_bottom": {
      "class": "unmeasured",
@@ -335,14 +357,14 @@
     },
     "insert_itv": {
      "calls": {
-      "analysis_verified_domain": 3051
+      "analysis_verified_domain": 3240
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     }
    },
-   "single_input": 0,
+   "single_input": 1,
    "stale": false,
    "upstream_models_called": []
   },

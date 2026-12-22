@@ -33,9 +33,9 @@
     "taint_memexec_output_bases_fixed"
    ],
    "classes": {
-    "A1": 2,
+    "A1": 3,
     "A2": 0,
-    "B": 1,
+    "B": 0,
     "C": 24,
     "D": 0,
     "unmeasured": 5
@@ -108,13 +108,13 @@
     },
     "api_diff_base_full_zone": {
      "calls": {
-      "analysis_default": 5759,
-      "analysis_test_module": 536,
-      "analysis_verified_domain": 416
+      "analysis_default": 6032,
+      "analysis_test_module": 538,
+      "analysis_verified_domain": 442
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_expand_relations_prod": {
      "class": "C",

@@ -7,8 +7,9 @@
   "extracted_modules": [
    "Eva_gap_core_rocq"
   ],
-  "files_naming_a_module": 11,
+  "files_naming_a_module": 12,
   "layers": [
+   "class_a_wave1_v19_patch",
    "eva_gap_v9_patch",
    "kernel_v11_patch",
    "s4_eva_ext_gap_v16_patch",
@@ -68,10 +69,10 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 14,
-    "A2": 0,
-    "B": 21,
-    "C": 105,
+    "A1": 35,
+    "A2": 1,
+    "B": 0,
+    "C": 104,
     "D": 0,
     "unmeasured": 0
    },
@@ -83,7 +84,7 @@
      "directory": "src/verified_eva_gap_cores",
      "files_are_those_measured": true,
      "functions": 494,
-     "functions_called": 42,
+     "functions_called": 43,
      "instrumented": true,
      "library": "frama_c_verified_eva_gap_cores",
      "module": "eva_gap_core_rocq",
@@ -133,9 +134,9 @@
     },
     "api_bits_convert_absolute": {
      "calls": {
-      "analysis_default": 374544,
+      "analysis_default": 374721,
       "analysis_test_module": 3792141,
-      "analysis_verified_domain": 3175
+      "analysis_verified_domain": 3588
      },
      "class": "A1",
      "reason": "default",
@@ -281,7 +282,8 @@
     },
     "api_glue_fix_100": {
      "calls": {
-      "analysis_default": 347739
+      "analysis_default": 347739,
+      "analysis_verified_domain": 1099
      },
      "class": "A1",
      "reason": "default",
@@ -289,22 +291,22 @@
     },
     "api_glue_fix_101": {
      "calls": {
-      "analysis_default": 25766,
+      "analysis_default": 25795,
       "analysis_test_module": 231134,
-      "analysis_verified_domain": 353
+      "analysis_verified_domain": 391
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_103": {
      "calls": {
       "analysis_default": 3
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "2 of 2 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_124": {
      "class": "C",
@@ -313,9 +315,9 @@
     },
     "api_glue_fix_124_v2": {
      "calls": {
-      "analysis_default": 14838,
+      "analysis_default": 14848,
       "analysis_test_module": 170547,
-      "analysis_verified_domain": 128
+      "analysis_verified_domain": 148
      },
      "class": "A1",
      "reason": "default",
@@ -325,27 +327,27 @@
      "calls": {
       "analysis_default": 7
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_55": {
      "calls": {
       "analysis_default": 3
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_68": {
      "calls": {
-      "analysis_default": 3734,
+      "analysis_default": 3738,
       "analysis_test_module": 1254,
-      "analysis_verified_domain": 47
+      "analysis_verified_domain": 53
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_69": {
      "class": "C",
@@ -354,9 +356,9 @@
     },
     "api_glue_fix_69_v2": {
      "calls": {
-      "analysis_default": 226898,
+      "analysis_default": 227531,
       "analysis_test_module": 716943,
-      "analysis_verified_domain": 7013
+      "analysis_verified_domain": 7615
      },
      "class": "A1",
      "reason": "default",
@@ -366,14 +368,15 @@
      "calls": {
       "analysis_default": 7
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_71": {
      "calls": {
       "analysis_default": 152,
-      "analysis_test_module": 4
+      "analysis_test_module": 4,
+      "analysis_verified_domain": 3
      },
      "class": "A1",
      "reason": "default",
@@ -381,7 +384,7 @@
     },
     "api_glue_fix_72": {
      "calls": {
-      "analysis_default": 1857
+      "analysis_default": 1871
      },
      "class": "A1",
      "reason": "default",
@@ -389,7 +392,7 @@
     },
     "api_glue_fix_73": {
      "calls": {
-      "analysis_default": 2358
+      "analysis_default": 2372
      },
      "class": "A1",
      "reason": "default",
@@ -407,52 +410,52 @@
      "calls": {
       "analysis_default": 374
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_75": {
      "calls": {
       "analysis_default": 3
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_77": {
      "calls": {
       "analysis_default": 16
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_78": {
      "calls": {
       "analysis_default": 23
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_79": {
      "calls": {
-      "analysis_default": 180
+      "analysis_default": 184
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "4 of 4 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_83": {
      "calls": {
-      "analysis_default": 325,
+      "analysis_default": 326,
       "analysis_test_module": 407
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_87": {
      "class": "C",
@@ -474,9 +477,9 @@
     },
     "api_glue_fix_87_v2": {
      "calls": {
-      "analysis_default": 15213,
+      "analysis_default": 15311,
       "analysis_test_module": 104817,
-      "analysis_verified_domain": 72
+      "analysis_verified_domain": 253
      },
      "class": "A1",
      "reason": "default",
@@ -487,43 +490,44 @@
       "analysis_default": 201,
       "analysis_test_module": 7200
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_90": {
      "calls": {
       "analysis_default": 3
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_94": {
      "calls": {
       "analysis_default": 33
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_95": {
      "calls": {
-      "analysis_default": 3992
+      "analysis_default": 3992,
+      "analysis_verified_domain": 1
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_96": {
      "calls": {
       "analysis_default": 4970
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_gm_is_included": {
      "class": "C",
@@ -547,11 +551,12 @@
     },
     "api_inout_assign": {
      "calls": {
-      "analysis_default": 32
+      "analysis_default": 32,
+      "analysis_verified_domain": 162
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_inout_join": {
      "class": "C",
@@ -559,9 +564,12 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_inout_overwrite": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 52
+     },
+     "class": "A2",
+     "reason": "verified_domain_only",
+     "why": "called only in analyses that ask for a verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_inout_seq": {
      "class": "C",
@@ -755,10 +763,10 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_pthread_mutex_lock": {
      "class": "C",
@@ -769,10 +777,10 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_pthread_mutex_unlock": {
      "class": "C",
@@ -786,9 +794,9 @@
     },
     "api_rational_of_string": {
      "calls": {
-      "analysis_default": 70289,
+      "analysis_default": 70597,
       "analysis_test_module": 10024,
-      "analysis_verified_domain": 6076
+      "analysis_verified_domain": 6188
      },
      "class": "A1",
      "reason": "default",
@@ -796,13 +804,13 @@
     },
     "api_recursion_check_spec": {
      "calls": {
-      "analysis_default": 57,
+      "analysis_default": 58,
       "analysis_test_module": 2805,
       "analysis_verified_domain": 1
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_recursion_decide": {
      "class": "C",

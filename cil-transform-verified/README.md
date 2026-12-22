@@ -12,7 +12,7 @@
 > - A call statement denotes an external function whose result is supplied by an oracle indexed by the trace length. (`outcome` in [`CtLang.v`](./rocq/CtLang.v))
 > - The linking model works on translation units given as lists of global declarations with a name, a static flag and a definition kind. (`gdecl` in [`CtMerge.v`](./rocq/CtMerge.v))
 >
-> **Operations:** `32` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `10` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `1` class A1, `3` class B, `28` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `7` functions of the extracted module that the `Extraction` command does not name.
+> **Operations:** `32` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v), and `10` more that model upstream logic (their names contain `upstream` or `buggy`). In the verified fork, of these operations: `4` class A1, `28` class C (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). Analyses also call `7` functions of the extracted module that the `Extraction` command does not name.
 >
 > **Last offline replay:** The proof script passed on `2026-12-16`. The differential script passed on `2026-12-17` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

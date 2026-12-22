@@ -7,8 +7,9 @@
   "extracted_modules": [
    "Eacsl_core_rocq"
   ],
-  "files_naming_a_module": 2,
+  "files_naming_a_module": 3,
   "layers": [
+   "class_a_wave1_v19_patch",
    "pipeline_compat_v18_patch",
    "v5_patch"
   ]
@@ -34,9 +35,9 @@
     "type_of_itv"
    ],
    "classes": {
-    "A1": 0,
+    "A1": 2,
     "A2": 0,
-    "B": 4,
+    "B": 2,
     "C": 54,
     "D": 0,
     "unmeasured": 0
@@ -79,7 +80,7 @@
     },
     "api_c_feq": {
      "calls": {
-      "analysis_default": 26,
+      "analysis_default": 31,
       "analysis_test_module": 62
      },
      "class": "B",
@@ -103,7 +104,7 @@
     },
     "api_emit_literal": {
      "calls": {
-      "analysis_default": 26,
+      "analysis_default": 31,
       "analysis_test_module": 62
      },
      "class": "B",
@@ -220,9 +221,9 @@
       "analysis_default": 17,
       "analysis_test_module": 52
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_print_g12": {
      "class": "C",
@@ -234,9 +235,9 @@
       "analysis_default": 4,
       "analysis_test_module": 11
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_q_to_f32": {
      "class": "C",

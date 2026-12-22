@@ -56,10 +56,10 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 15,
+    "A1": 17,
     "A2": 0,
     "B": 1,
-    "C": 15,
+    "C": 13,
     "D": 0,
     "unmeasured": 0
    },
@@ -80,13 +80,17 @@
    ],
    "operations": {
     "api_addr_of_int_trunc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+     "calls": {
+      "analysis_default": 2
+     },
+     "class": "A1",
+     "reason": "default",
+     "single_input": true,
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_chunk_rank": {
      "calls": {
-      "analysis_default": 133988,
+      "analysis_default": 134020,
       "analysis_test_module": 8
      },
      "class": "A1",
@@ -125,9 +129,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_int_of_addr_trunc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by loaded_code processes"
+     "calls": {
+      "analysis_default": 2
+     },
+     "class": "A1",
+     "reason": "default",
+     "single_input": true,
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_layout_fits_typed": {
      "calls": {
@@ -139,7 +147,7 @@
     },
     "api_memvar_cref_init": {
      "calls": {
-      "analysis_default": 4868,
+      "analysis_default": 4906,
       "analysis_test_module": 35
      },
      "class": "A1",
@@ -169,7 +177,7 @@
     },
     "api_memvar_valid_base": {
      "calls": {
-      "analysis_default": 1890
+      "analysis_default": 1906
      },
      "class": "A1",
      "reason": "default",
@@ -187,7 +195,7 @@
     },
     "api_qed_subst_arr": {
      "calls": {
-      "analysis_default": 19701,
+      "analysis_default": 20561,
       "analysis_test_module": 200
      },
      "class": "A1",
@@ -288,7 +296,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 2,
+   "single_input": 4,
    "stale": false,
    "upstream_models_called": []
   },

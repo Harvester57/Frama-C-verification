@@ -12,7 +12,7 @@
 > - The post-dominator relation between statements is a function supplied by the caller. (`ts_assign` in [`TaintDomain.v`](./rocq/TaintDomain.v))
 > - Hash-consing and fast equality are a record of functions supplied by the caller. (`taint_hc_hooks` in [`TaintTypes.v`](./rocq/TaintTypes.v))
 >
-> **Operations:** `42` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `2` class A1, `22` class A2, `1` class B, `11` class C; `6` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*).
+> **Operations:** `42` identifiers are named in the `Extraction` command of [`Extract.v`](./rocq/Extract.v). In the verified fork, of these operations: `2` class A1, `30` class A2, `4` class C; `6` not classified (constants, which a call counter cannot see) (method and limits: [`../docs/TCB_AND_BRIDGES.md`](../docs/TCB_AND_BRIDGES.md), section *Use of the extracted code inside the verified fork*). `1` of the operations that analyses call received the same arguments in every counted call.
 >
 > **Last offline replay:** The proof script passed on `2026-12-19`. The differential script passed on `2026-12-17` against stock Frama-C `35.0~~dev (Bromine)`. The text below this box was written when the stage was built: its figures, and the Frama-C version it names, are not recomputed and may describe an earlier run.
 >

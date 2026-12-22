@@ -96,9 +96,9 @@
     },
     "api_cfg_fixed": {
      "calls": {
-      "analysis_default": 2661,
+      "analysis_default": 2678,
       "analysis_test_module": 883,
-      "analysis_verified_domain": 217
+      "analysis_verified_domain": 221
      },
      "class": "A1",
      "reason": "default",

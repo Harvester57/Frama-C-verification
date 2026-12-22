@@ -111,7 +111,8 @@
     },
     "api_eq_coop": {
      "calls": {
-      "analysis_default": 2253
+      "analysis_default": 2253,
+      "analysis_verified_domain": 62
      },
      "class": "A1",
      "reason": "default",
@@ -139,9 +140,9 @@
     },
     "api_help_refers": {
      "calls": {
-      "analysis_default": 3054,
+      "analysis_default": 3065,
       "analysis_test_module": 364,
-      "analysis_verified_domain": 217
+      "analysis_verified_domain": 221
      },
      "class": "A1",
      "reason": "default",
@@ -195,7 +196,8 @@
     },
     "api_lhs_shift_msg": {
      "calls": {
-      "analysis_default": 11
+      "analysis_default": 12,
+      "analysis_verified_domain": 1
      },
      "class": "A1",
      "reason": "default",

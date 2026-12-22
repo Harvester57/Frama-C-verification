@@ -27,9 +27,9 @@
    "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 33,
+    "A2": 35,
     "B": 0,
-    "C": 2,
+    "C": 0,
     "D": 0,
     "unmeasured": 5
    },
@@ -41,7 +41,7 @@
      "directory": "plugins/verified_eva_domains/cores",
      "files_are_those_measured": true,
      "functions": 307,
-     "functions_called": 33,
+     "functions_called": 35,
      "instrumented": true,
      "library": "frama_c_verified_eva_cores",
      "module": "octagons_core_rocq",
@@ -51,7 +51,7 @@
    "operations": {
     "api_bit_ranges_eqb": {
      "calls": {
-      "analysis_verified_domain": 1094
+      "analysis_verified_domain": 1518
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -59,7 +59,7 @@
     },
     "api_diamond_eqb": {
      "calls": {
-      "analysis_verified_domain": 390
+      "analysis_verified_domain": 743
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -67,8 +67,8 @@
     },
     "api_mk_oct_hc_hooks": {
      "calls": {
-      "analysis_default": 886,
-      "analysis_verified_domain": 217
+      "analysis_default": 897,
+      "analysis_verified_domain": 221
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -76,20 +76,24 @@
     },
     "api_oct_assign_cexp_hc": {
      "calls": {
-      "analysis_verified_domain": 1117
+      "analysis_verified_domain": 1264
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_entries": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 7
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "single_input": true,
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_eval_cexp": {
      "calls": {
-      "analysis_verified_domain": 500
+      "analysis_verified_domain": 1049
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -118,7 +122,7 @@
     },
     "api_oct_ext_is_included_hc": {
      "calls": {
-      "analysis_verified_domain": 7
+      "analysis_verified_domain": 8
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -126,7 +130,7 @@
     },
     "api_oct_ext_join_fast_hc": {
      "calls": {
-      "analysis_verified_domain": 730
+      "analysis_verified_domain": 996
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -134,7 +138,7 @@
     },
     "api_oct_ext_kill_mzone_hc": {
      "calls": {
-      "analysis_verified_domain": 367
+      "analysis_verified_domain": 401
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -142,20 +146,24 @@
     },
     "api_oct_ext_kill_varinfos_hc": {
      "calls": {
-      "analysis_verified_domain": 301
+      "analysis_verified_domain": 351
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_narrow_fast_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 2
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "single_input": true,
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_oct_ext_relate_bases_cfg_hc": {
      "calls": {
-      "analysis_verified_domain": 233
+      "analysis_verified_domain": 237
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -171,7 +179,7 @@
     },
     "api_oct_ext_set_interval_hc": {
      "calls": {
-      "analysis_verified_domain": 432
+      "analysis_verified_domain": 566
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -184,7 +192,7 @@
     },
     "api_oct_ext_widen_fast_hc": {
      "calls": {
-      "analysis_verified_domain": 12
+      "analysis_verified_domain": 16
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -192,7 +200,7 @@
     },
     "api_oct_finalize_recursive_hc": {
      "calls": {
-      "analysis_verified_domain": 192
+      "analysis_verified_domain": 229
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -200,7 +208,7 @@
     },
     "api_oct_make_octagons": {
      "calls": {
-      "analysis_verified_domain": 428
+      "analysis_verified_domain": 547
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -208,7 +216,7 @@
     },
     "api_oct_related_diamonds": {
      "calls": {
-      "analysis_verified_domain": 99
+      "analysis_verified_domain": 156
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -221,7 +229,7 @@
     },
     "api_omz_of_list_hc": {
      "calls": {
-      "analysis_verified_domain": 1638
+      "analysis_verified_domain": 1868
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -237,7 +245,7 @@
     },
     "api_ov_eqb": {
      "calls": {
-      "analysis_verified_domain": 3136
+      "analysis_verified_domain": 4869
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -245,7 +253,7 @@
     },
     "api_ov_is_top": {
      "calls": {
-      "analysis_verified_domain": 147
+      "analysis_verified_domain": 272
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -253,7 +261,7 @@
     },
     "api_ov_narrow": {
      "calls": {
-      "analysis_verified_domain": 49
+      "analysis_verified_domain": 72
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -269,7 +277,7 @@
     },
     "api_ov_singleton_int": {
      "calls": {
-      "analysis_verified_domain": 3829
+      "analysis_verified_domain": 4846
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -277,7 +285,7 @@
     },
     "api_ov_sub": {
      "calls": {
-      "analysis_verified_domain": 73
+      "analysis_verified_domain": 96
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -285,7 +293,7 @@
     },
     "api_ov_top": {
      "calls": {
-      "analysis_verified_domain": 25
+      "analysis_verified_domain": 48
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -304,7 +312,7 @@
     },
     "api_ps_elements": {
      "calls": {
-      "analysis_verified_domain": 233
+      "analysis_verified_domain": 237
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -313,7 +321,7 @@
     },
     "api_ps_of_list_hc": {
      "calls": {
-      "analysis_verified_domain": 359
+      "analysis_verified_domain": 360
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -329,7 +337,7 @@
     },
     "make_or_bottom": {
      "calls": {
-      "analysis_verified_domain": 1647
+      "analysis_verified_domain": 2601
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -337,7 +345,7 @@
     },
     "oct_cexp_typ": {
      "calls": {
-      "analysis_verified_domain": 428
+      "analysis_verified_domain": 547
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -345,14 +353,14 @@
     },
     "oct_ctyp_kind": {
      "calls": {
-      "analysis_verified_domain": 6301
+      "analysis_verified_domain": 9277
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     }
    },
-   "single_input": 2,
+   "single_input": 4,
    "stale": false,
    "upstream_models_called": []
   },

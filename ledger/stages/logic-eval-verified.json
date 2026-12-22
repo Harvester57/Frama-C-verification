@@ -34,9 +34,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 3,
+    "A1": 4,
     "A2": 0,
-    "B": 10,
+    "B": 9,
     "C": 33,
     "D": 0,
     "unmeasured": 4
@@ -87,9 +87,9 @@
     },
     "api_behavior_clause": {
      "calls": {
-      "analysis_default": 23243,
+      "analysis_default": 23294,
       "analysis_test_module": 522454,
-      "analysis_verified_domain": 262
+      "analysis_verified_domain": 287
      },
      "class": "A1",
      "counted_under": [
@@ -123,9 +123,9 @@
       "analysis_default": 44,
       "analysis_test_module": 4
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cell_uninit": {
      "class": "unmeasured",
@@ -246,7 +246,7 @@
      },
      "class": "B",
      "reason": "hand_written_beside",
-     "why": "3 of 4 calling values have a result not derived from it"
+     "why": "2 of 4 calling values have a result not derived from it"
     },
     "api_itv_single": {
      "class": "C",

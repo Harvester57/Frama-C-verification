@@ -81,9 +81,9 @@
     },
     "api_behavior_clause": {
      "calls": {
-      "analysis_default": 23243,
+      "analysis_default": 23294,
       "analysis_test_module": 522454,
-      "analysis_verified_domain": 262
+      "analysis_verified_domain": 287
      },
      "class": "A1",
      "reason": "default",
@@ -127,7 +127,7 @@
     },
     "api_for_behavior": {
      "calls": {
-      "analysis_default": 4397,
+      "analysis_default": 4400,
       "analysis_test_module": 12860,
       "analysis_verified_domain": 502
      },

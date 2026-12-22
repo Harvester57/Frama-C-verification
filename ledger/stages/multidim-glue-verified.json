@@ -27,9 +27,9 @@
    "called_not_exported": [],
    "classes": {
     "A1": 0,
-    "A2": 25,
+    "A2": 29,
     "B": 0,
-    "C": 5,
+    "C": 1,
     "D": 0,
     "unmeasured": 3
    },
@@ -41,7 +41,7 @@
      "directory": "plugins/verified_eva_domains/cores",
      "files_are_those_measured": true,
      "functions": 389,
-     "functions_called": 25,
+     "functions_called": 29,
      "instrumented": true,
      "library": "frama_c_verified_eva_cores",
      "module": "multidim_glue_rocq",
@@ -59,7 +59,7 @@
     },
     "api_glue_cexp_assign_hc_after_steps": {
      "calls": {
-      "analysis_verified_domain": 1416
+      "analysis_verified_domain": 1568
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -67,7 +67,7 @@
     },
     "api_glue_cexp_assume_step_hc_fold": {
      "calls": {
-      "analysis_verified_domain": 665
+      "analysis_verified_domain": 861
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -75,7 +75,7 @@
     },
     "api_glue_cexp_cloc_of_bases": {
      "calls": {
-      "analysis_verified_domain": 132
+      "analysis_verified_domain": 161
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -83,7 +83,7 @@
     },
     "api_glue_cexp_cloc_of_mem_raw_opt": {
      "calls": {
-      "analysis_verified_domain": 75
+      "analysis_verified_domain": 78
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -91,7 +91,7 @@
     },
     "api_glue_cexp_cloc_of_var_raw": {
      "calls": {
-      "analysis_verified_domain": 5842
+      "analysis_verified_domain": 7309
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -99,7 +99,7 @@
     },
     "api_glue_cexp_extract_lval": {
      "calls": {
-      "analysis_verified_domain": 3128
+      "analysis_verified_domain": 4159
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -107,7 +107,7 @@
     },
     "api_glue_cexp_finalize_call_hc": {
      "calls": {
-      "analysis_verified_domain": 188
+      "analysis_verified_domain": 225
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -115,7 +115,7 @@
     },
     "api_glue_cexp_init_var_hc": {
      "calls": {
-      "analysis_verified_domain": 709
+      "analysis_verified_domain": 749
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -123,7 +123,7 @@
     },
     "api_glue_cexp_init_var_type_hc": {
      "calls": {
-      "analysis_verified_domain": 159
+      "analysis_verified_domain": 161
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -131,7 +131,7 @@
     },
     "api_glue_cexp_logic_assign_hc": {
      "calls": {
-      "analysis_verified_domain": 132
+      "analysis_verified_domain": 161
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -139,7 +139,7 @@
     },
     "api_glue_cexp_start_call_hc": {
      "calls": {
-      "analysis_verified_domain": 181
+      "analysis_verified_domain": 217
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -147,16 +147,20 @@
     },
     "api_glue_cloc_of_var": {
      "calls": {
-      "analysis_verified_domain": 274
+      "analysis_verified_domain": 484
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_cm_cardinal": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 7
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "single_input": true,
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_cm_filter_ps_hc": {
      "calls": {
@@ -168,20 +172,24 @@
     },
     "api_glue_cm_get": {
      "calls": {
-      "analysis_verified_domain": 274
+      "analysis_verified_domain": 484
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_cm_is_empty": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 7
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "single_input": true,
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_cm_is_included_hc": {
      "calls": {
-      "analysis_verified_domain": 17
+      "analysis_verified_domain": 18
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -189,16 +197,20 @@
     },
     "api_glue_cm_join_fast_hc": {
      "calls": {
-      "analysis_verified_domain": 3277
+      "analysis_verified_domain": 4247
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_cm_narrow_fast_hc": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 2
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "single_input": true,
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_cm_overwrite_ps_hc": {
      "calls": {
@@ -215,20 +227,24 @@
     },
     "api_glue_cm_widen_fast_hc": {
      "calls": {
-      "analysis_verified_domain": 27
+      "analysis_verified_domain": 32
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_co_eval_exp": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 4
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "single_input": true,
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_dom_acsl_extension_hc": {
      "calls": {
-      "analysis_verified_domain": 59
+      "analysis_verified_domain": 114
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -236,7 +252,7 @@
     },
     "api_glue_dom_enter_scope_hc": {
      "calls": {
-      "analysis_verified_domain": 942
+      "analysis_verified_domain": 974
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -244,7 +260,7 @@
     },
     "api_glue_dom_leave_scope_hc": {
      "calls": {
-      "analysis_verified_domain": 301
+      "analysis_verified_domain": 351
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -252,8 +268,8 @@
     },
     "api_glue_mk_cm_hc": {
      "calls": {
-      "analysis_default": 886,
-      "analysis_verified_domain": 217
+      "analysis_default": 897,
+      "analysis_verified_domain": 221
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -274,7 +290,7 @@
     },
     "api_mk_cfg": {
      "calls": {
-      "analysis_verified_domain": 7880
+      "analysis_verified_domain": 9447
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -291,7 +307,7 @@
      "why": "a constant: nothing calls it"
     }
    },
-   "single_input": 0,
+   "single_input": 4,
    "stale": false,
    "upstream_models_called": []
   },
