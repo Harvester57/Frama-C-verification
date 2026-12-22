@@ -4565,17 +4565,6 @@
     },
     {
      "about_the_conclusion": false,
-     "audited_statements_assuming": 1,
-     "defined_by": "Inductive",
-     "file": "rocq/PropertyConsolidation.v",
-     "first": [
-      "PropertyConsolidation.justified_consolidated_valid"
-     ],
-     "line": 533,
-     "name": "justified"
-    },
-    {
-     "about_the_conclusion": false,
      "audited_statements_assuming": 2,
      "defined_by": "Inductive",
      "file": "rocq/SpecPopulate.v",
@@ -4599,8 +4588,8 @@
      "name": "term_obligations"
     }
    ],
-   "audited_statements_found": 82,
-   "audited_statements_named": 82,
+   "audited_statements_found": 85,
+   "audited_statements_named": 85,
    "closed_statements": 38,
    "core": "KernelSpec_core",
    "default_true_branches": {},
@@ -4621,7 +4610,7 @@
      },
      "file": "rocq/PropertyConsolidation.v",
      "kind": "section_hypothesis",
-     "line": 482,
+     "line": 579,
      "name": "SOUNDNESS.emit_true_sound",
      "restated_by": [
       "consolidation_sound"
@@ -4642,7 +4631,7 @@
      },
      "file": "rocq/PropertyConsolidation.v",
      "kind": "section_hypothesis",
-     "line": 484,
+     "line": 581,
      "name": "SOUNDNESS.emit_false_sound",
      "restated_by": [
       "consolidation_sound"
@@ -4663,7 +4652,7 @@
      },
      "file": "rocq/PropertyConsolidation.v",
      "kind": "section_hypothesis",
-     "line": 486,
+     "line": 583,
      "name": "SOUNDNESS.admitted_hold",
      "restated_by": [
       "consolidation_sound"
@@ -4684,16 +4673,84 @@
      },
      "file": "rocq/PropertyConsolidation.v",
      "kind": "section_hypothesis",
-     "line": 487,
+     "line": 584,
      "name": "SOUNDNESS.unverifiable_hold",
      "restated_by": [
       "consolidation_sound"
      ]
+    },
+    {
+     "audited_depending": [
+      "consolidation_iter_sound"
+     ],
+     "audited_stated_after": [
+      "consolidation_iter_sound"
+     ],
+     "command": "Hypothesis",
+     "decision": null,
+     "file": "rocq/PropertyConsolidation.v",
+     "kind": "section_hypothesis",
+     "line": 1078,
+     "name": "SOUNDNESS_ITER.emit_true_sound",
+     "restated_by": [
+      "consolidation_iter_sound"
+     ]
+    },
+    {
+     "audited_depending": [
+      "consolidation_iter_sound"
+     ],
+     "audited_stated_after": [
+      "consolidation_iter_sound"
+     ],
+     "command": "Hypothesis",
+     "decision": null,
+     "file": "rocq/PropertyConsolidation.v",
+     "kind": "section_hypothesis",
+     "line": 1080,
+     "name": "SOUNDNESS_ITER.emit_false_sound",
+     "restated_by": [
+      "consolidation_iter_sound"
+     ]
+    },
+    {
+     "audited_depending": [
+      "consolidation_iter_sound"
+     ],
+     "audited_stated_after": [
+      "consolidation_iter_sound"
+     ],
+     "command": "Hypothesis",
+     "decision": null,
+     "file": "rocq/PropertyConsolidation.v",
+     "kind": "section_hypothesis",
+     "line": 1082,
+     "name": "SOUNDNESS_ITER.admitted_hold",
+     "restated_by": [
+      "consolidation_iter_sound"
+     ]
+    },
+    {
+     "audited_depending": [
+      "consolidation_iter_sound"
+     ],
+     "audited_stated_after": [
+      "consolidation_iter_sound"
+     ],
+     "command": "Hypothesis",
+     "decision": null,
+     "file": "rocq/PropertyConsolidation.v",
+     "kind": "section_hypothesis",
+     "line": 1083,
+     "name": "SOUNDNESS_ITER.unverifiable_hold",
+     "restated_by": [
+      "consolidation_iter_sound"
+     ]
     }
    ],
    "section_commands": {
-    "Hypothesis": 4,
-    "Variable": 17
+    "Hypothesis": 8,
+    "Variable": 19
    },
    "sections_with_assumptions": [
     {
@@ -5145,9 +5202,126 @@
      "file": "rocq/PropertyConsolidation.v",
      "section": "SOUNDNESS",
      "statements": 2
+    },
+    {
+     "bound": [
+      {
+       "assumption_like": false,
+       "audited_depending": [
+        "consolidation_iter_sound"
+       ],
+       "audited_stated_after": [
+        "consolidation_iter_sound"
+       ],
+       "command": "Variable",
+       "name": "db",
+       "named_outside_the_section": [
+        "consolidation_iter_sound"
+       ],
+       "restated_by": [],
+       "statements_depending": 3,
+       "type": "pdb"
+      },
+      {
+       "assumption_like": false,
+       "audited_depending": [
+        "consolidation_iter_sound"
+       ],
+       "audited_stated_after": [
+        "consolidation_iter_sound"
+       ],
+       "command": "Variable",
+       "name": "tv",
+       "named_outside_the_section": [
+        "consolidation_iter_sound"
+       ],
+       "restated_by": [],
+       "statements_depending": 3,
+       "type": "Z -> Prop"
+      },
+      {
+       "assumption_like": true,
+       "audited_depending": [
+        "consolidation_iter_sound"
+       ],
+       "audited_stated_after": [
+        "consolidation_iter_sound"
+       ],
+       "command": "Hypothesis",
+       "name": "emit_true_sound",
+       "named_outside_the_section": [
+        "consolidation_iter_sound"
+       ],
+       "restated_by": [
+        "consolidation_iter_sound"
+       ],
+       "statements_depending": 3,
+       "type": "forall p e, In e (db_ems db p) -> em_status e = ETrue -> (forall h, In h (em_hyps e) -> tv h) -> tv p"
+      },
+      {
+       "assumption_like": true,
+       "audited_depending": [
+        "consolidation_iter_sound"
+       ],
+       "audited_stated_after": [
+        "consolidation_iter_sound"
+       ],
+       "command": "Hypothesis",
+       "name": "emit_false_sound",
+       "named_outside_the_section": [
+        "consolidation_iter_sound"
+       ],
+       "restated_by": [
+        "consolidation_iter_sound"
+       ],
+       "statements_depending": 3,
+       "type": "forall p e, In e (db_ems db p) -> is_false_em e = true -> (forall h, In h (em_hyps e) -> tv h) -> ~ tv p"
+      },
+      {
+       "assumption_like": true,
+       "audited_depending": [
+        "consolidation_iter_sound"
+       ],
+       "audited_stated_after": [
+        "consolidation_iter_sound"
+       ],
+       "command": "Hypothesis",
+       "name": "admitted_hold",
+       "named_outside_the_section": [
+        "consolidation_iter_sound"
+       ],
+       "restated_by": [
+        "consolidation_iter_sound"
+       ],
+       "statements_depending": 3,
+       "type": "forall p, db_kind db p = KAdmitted -> tv p"
+      },
+      {
+       "assumption_like": true,
+       "audited_depending": [
+        "consolidation_iter_sound"
+       ],
+       "audited_stated_after": [
+        "consolidation_iter_sound"
+       ],
+       "command": "Hypothesis",
+       "name": "unverifiable_hold",
+       "named_outside_the_section": [
+        "consolidation_iter_sound"
+       ],
+       "restated_by": [
+        "consolidation_iter_sound"
+       ],
+       "statements_depending": 3,
+       "type": "forall p, db_kind db p = KUnverifiable -> db_ems db p = [] -> tv p"
+      }
+     ],
+     "file": "rocq/PropertyConsolidation.v",
+     "section": "SOUNDNESS_ITER",
+     "statements": 3
     }
    ],
-   "statements": 174,
+   "statements": 201,
    "tautological_clauses": []
   },
   "kernel-stdlib-aux-verified": {
@@ -9316,7 +9490,7 @@
   }
  },
  "totals": {
-  "assumed_never_concluded": 211,
+  "assumed_never_concluded": 210,
   "closed_statements": 1834,
   "decided": {
    "default_true_branch": 107,
@@ -9350,23 +9524,23 @@
   "hits": {
    "default_true_branch": 110,
    "premise_about_the_conclusion": 12,
-   "section_hypothesis": 13,
+   "section_hypothesis": 17,
    "tautology": 0
   },
   "section_names_bound": {
    "Context": 10,
-   "Hypothesis": 21,
-   "Variable": 94
+   "Hypothesis": 25,
+   "Variable": 96
   },
-  "sections_with_assumptions": 36,
+  "sections_with_assumptions": 37,
   "stages": 51,
   "stages_with_no_audited_statement_found": [],
-  "statements": 16826,
+  "statements": 16853,
   "statements_with_a_tautological_clause": 8,
   "undecided": {
    "default_true_branch": 3,
    "premise_about_the_conclusion": 0,
-   "section_hypothesis": 0,
+   "section_hypothesis": 4,
    "tautology": 0
   }
  }
