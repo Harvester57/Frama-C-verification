@@ -1,0 +1,1300 @@
+diff --git a/plugins/eva/src/domains/cvalue/builtins_malloc.ml b/plugins/eva/src/domains/cvalue/builtins_malloc.ml
+index b12d5ed..04287f9 100644
+--- a/plugins/eva/src/domains/cvalue/builtins_malloc.ml
++++ b/plugins/eva/src/domains/cvalue/builtins_malloc.ml
+@@ -807,6 +807,15 @@ let realloc_multiple bases null size state =
+     join res (realloc_alloc_copy Strong Base.Hptset.empty true size state)
+   else res
+ 
++let plan_realloc_copy_ids bases new_base =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let src_ids =
++    Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) bases []
++  in
++  let fresh_id = Z.of_int (Base.id new_base) in
++  let planned = EG.api_glue_fix_55 src_ids [ fresh_id ] in
++  List.filter (fun id -> not (Z.equal id fresh_id)) planned
++
+ let realloc_imprecise_weakest bases _null sizev state =
+   let new_base, max_alloc, cacheable = alloc_weakest_base Base.Malloc in
+   let dst_state = add_uninitialized state new_base max_alloc in
+@@ -814,13 +823,7 @@ let realloc_imprecise_weakest bases _null sizev state =
+   (* BuiltinsMem_core (#55) upgraded via EvaGap_core api_glue_fix_55:
+      preserve prior bytes from reallocated source bases. *)
+   let dst_state =
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-    let src_ids =
+-      Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) bases []
+-    in
+-    let fresh_id = Z.of_int (Base.id new_base) in
+-    let planned = EG.api_glue_fix_55 src_ids [ fresh_id ] in
+-    let copy_ids = List.filter (fun id -> not (Z.equal id fresh_id)) planned in
++    let copy_ids = plan_realloc_copy_ids bases new_base in
+     if copy_ids <> [] then
+       let _size_valid, size_max = extract_size sizev in
+       let addr_bits = Addresses.Bits.of_bytes ret in
+diff --git a/plugins/eva/src/domains/cvalue/builtins_memory.ml b/plugins/eva/src/domains/cvalue/builtins_memory.ml
+index 45e5367..4f61f78 100644
+--- a/plugins/eva/src/domains/cvalue/builtins_memory.ml
++++ b/plugins/eva/src/domains/cvalue/builtins_memory.ml
+@@ -267,6 +267,19 @@ let () =
+ (* -------------------------------------------------------------------------- *)
+ 
+ (*  Implementation of [memset] that accepts imprecise arguments. *)
++let decode_memset_tail_merge state state' loc = function
++  | Some mask when Z.testbit mask 1 ->
++    let written_zone = Locations.enumerate_valid_bits Write loc in
++    state', written_zone
++  | Some _ -> state, Memory_zone.bottom
++  | None -> Cvalue.Model.bottom, Memory_zone.bottom
++
++let merge_memset_tail_state state state' loc =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let in_b = if Cvalue.Model.is_reachable state then Some Z.one else None in
++  let oob_t = if Cvalue.Model.is_reachable state' then Some (Z.of_int 2) else None in
++  decode_memset_tail_merge state state' loc (EG.api_glue_fix_49 in_b oob_t)
++
+ let frama_c_memset_imprecise state dst_expr dst v size =
+   let size_min, size_max = min_max_size size in
+   let exact = Addresses.Bits.cardinal_zero_or_one dst in
+@@ -294,15 +307,7 @@ let frama_c_memset_imprecise state dst_expr dst v size =
+       let state' = Cvalue.Model.add_binding ~exact:false state loc v in
+       (* BuiltinsMem_core (#49) upgraded via EvaGap_core api_glue_fix_49:
+          optional tail write beyond size_min must not collapse reachable state. *)
+-      let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-      let in_b = if Cvalue.Model.is_reachable state then Some Z.one else None in
+-      let oob_t = if Cvalue.Model.is_reachable state' then Some (Z.of_int 2) else None in
+-      match EG.api_glue_fix_49 in_b oob_t with
+-      | Some mask when Z.testbit mask 1 ->
+-        let written_zone = Locations.enumerate_valid_bits Write loc in
+-        state', written_zone
+-      | Some _ -> state, Memory_zone.bottom
+-      | None -> Cvalue.Model.bottom, Memory_zone.bottom
++      merge_memset_tail_state state state' loc
+     else state, Memory_zone.bottom
+   in
+   let over_zone = Memory_zone.join min_zone extra_zone in
+diff --git a/plugins/eva/src/domains/inout_domain.ml b/plugins/eva/src/domains/inout_domain.ml
+index 6baa0ea..85a68c8 100644
+--- a/plugins/eva/src/domains/inout_domain.ml
++++ b/plugins/eva/src/domains/inout_domain.ml
+@@ -324,6 +324,10 @@ module Transfer = struct
+     let r_post = encode_io id_to_base post in
+     decode_io id_to_base (IS.api_io_finalize_call r_args sub r_pre r_post)
+ 
++  let decode_inout_under_outputs outputs res_st =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    if res_st.EG.io_under_out <> [] then outputs else Memory_zone.bottom
++
+   (* Effects of an assignment [lv = e]. [to_z] converts the lvalues present
+      in [lv] and [e] into locations. *)
+   let effects_assign to_z lv e =
+@@ -364,9 +368,9 @@ module Transfer = struct
+       { EG.io_over_out = []; io_over_in = [];
+         io_under_out = []; io_op_in = [] }
+     in
+-    let res_st = EG.api_inout_assign exact_outputs is_vol loc_id empty_st in
+     let under_outputs =
+-      if res_st.EG.io_under_out <> [] then outputs else Memory_zone.bottom
++      decode_inout_under_outputs outputs
++        (EG.api_inout_assign exact_outputs is_vol loc_id empty_st)
+     in
+     {
+       over_outputs = outputs;
+diff --git a/plugins/eva/src/domains/mthread/mt_domain.ml b/plugins/eva/src/domains/mthread/mt_domain.ml
+index ad1f318..7e6f754 100644
+--- a/plugins/eva/src/domains/mthread/mt_domain.ml
++++ b/plugins/eva/src/domains/mthread/mt_domain.ml
+@@ -256,6 +256,16 @@ module Transfer = struct
+     let f v = match f v with `Value v -> v | `Bottom -> raise Bottom in
+     try `Value (List.map f xs) with Bottom -> `Bottom
+ 
++  let decode_builtin_error_state post next_st =
++    if Z.equal next_st (Z.of_int 3)
++    then { post with mutexes = Mt_register.Mutex.top }
++    else post
++
++  let builtin_error_mutex_state name post =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    decode_builtin_error_state post
++      (EG.api_glue_fix_96 (String.equal name "Frama_C_mutex_unlock") false Z.one)
++
+   let finalize_call ~pos call _ ~pre:_ ~post =
+     let name = Kernel_function.get_name call.kf in
+     match find_builtin name with
+@@ -269,15 +279,7 @@ module Transfer = struct
+       (* Mthread_core (#96) upgraded via EvaGap_core api_glue_fix_96:
+          on error/imprecise mutex_unlock, weaken mutexes to MaybeLocked (3 = top)
+          instead of keeping stale Locked entries in post. *)
+-      let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-      let next_st =
+-        EG.api_glue_fix_96 (String.equal name "Frama_C_mutex_unlock") false Z.one
+-      in
+-      let error_state =
+-        if Z.equal next_st (Z.of_int 3)
+-        then { post with mutexes = Mt_register.Mutex.top }
+-        else post
+-      in
++      let error_state = builtin_error_mutex_state name post in
+       let error = (error_state, Value.top) in
+       let (state, ret) = f ~pos post params |> Result.log ~error in
+       let results = BuiltinsResults.write call.return ret state.results in
+diff --git a/plugins/eva/src/domains/mthread/mt_register.ml b/plugins/eva/src/domains/mthread/mt_register.ml
+index ffa8206..dde40e7 100644
+--- a/plugins/eva/src/domains/mthread/mt_register.ml
++++ b/plugins/eva/src/domains/mthread/mt_register.ml
+@@ -80,16 +80,19 @@ module Make (Key : Key_sig) (Status : Status_sig) = struct
+     in
+     fold_keys register_one keys register
+ 
++  let is_weak_multi_key_update keys =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let mask =
++      EG.api_glue_fix_95 false (Z.of_int (List.length keys)) Z.one (Z.of_int 2)
++    in
++    Z.testbit mask 0
++
+   let update new_status check keys_value register =
+     let open Result.Operators in
+     let* keys = Key.of_value keys_value in
+     (* Mthread_core (#95) upgraded via EvaGap_core api_glue_fix_95:
+        imprecise multi-key update must be weak (join with old status). *)
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-    let mask =
+-      EG.api_glue_fix_95 false (Z.of_int (List.length keys)) Z.one (Z.of_int 2)
+-    in
+-    let weak = Z.testbit mask 0 in
++    let weak = is_weak_multi_key_update keys in
+     let update_one key register =
+       match find key register with
+       | None ->
+diff --git a/plugins/eva/src/domains/traces_domain.ml b/plugins/eva/src/domains/traces_domain.ml
+index 4ca15b6..1da2298 100644
+--- a/plugins/eva/src/domains/traces_domain.ml
++++ b/plugins/eva/src/domains/traces_domain.ml
+@@ -489,6 +489,23 @@ module Loops = struct
+         (Stmt.hash stmt, hash l)
+ end
+ 
++let open_unroll_needs_bridge g s c =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let open_e =
++    Graph.fold
++      (fun src edges acc ->
++         let sid = Z.of_int (Node.id src) in
++         List.fold_left
++           (fun acc e -> (sid, Z.of_int (Node.id e.edge_dst)) :: acc)
++           acc edges)
++      g []
++  in
++  let bridge_pair = (Z.of_int (Node.id s), Z.of_int (Node.id c)) in
++  let merged = EG.api_glue_fix_74_join open_e [] [ bridge_pair ] in
++  List.exists
++    (fun (a, b) -> Z.equal a (fst bridge_pair) && Z.equal b (snd bridge_pair))
++    merged
++
+ let rec join_loops ~all_edges_ever_created l1 l2 =
+   match l1, l2 with
+   | Base _, (OpenLoop _ | UnrollLoop _) | (OpenLoop _ | UnrollLoop _), Base _ ->
+@@ -526,22 +543,10 @@ let rec join_loops ~all_edges_ever_created l1 l2 =
+   | (UnrollLoop(_,l2), OpenLoop(stmt,s,last,c,g,l1)) ->
+     (* Traces_core (#74) upgraded via EvaGap_core api_glue_fix_74_join:
+        preserve unrolled entry by joining path s -> c into OpenLoop. *)
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+     begin match join_loops ~all_edges_ever_created l1 l2 with
+       | `Top -> `Top
+       | `Value l ->
+-        let open_e =
+-          Graph.fold
+-            (fun src edges acc ->
+-               let sid = Z.of_int (Node.id src) in
+-               List.fold_left
+-                 (fun acc e -> (sid, Z.of_int (Node.id e.edge_dst)) :: acc)
+-                 acc edges)
+-            g []
+-        in
+-        let bridge_pair = (Z.of_int (Node.id s), Z.of_int (Node.id c)) in
+-        let merged = EG.api_glue_fix_74_join open_e [] [ bridge_pair ] in
+-        if List.exists (fun (a, b) -> Z.equal a (fst bridge_pair) && Z.equal b (snd bridge_pair)) merged
++        if open_unroll_needs_bridge g s c
+         then
+           let (c', g') = join_path ~all_edges_ever_created g s c in
+           `Value (OpenLoop(stmt,s,last,c',g',l))
+@@ -683,8 +688,13 @@ module Traces = struct
+       let c = if c == empty then new_empty () else c in
+       add_trans_aux c t
+ 
+-  let copy_edges s old_current_node g state =
++  let seed_copy_edges_plan s cur_node =
+     let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let s_id = Z.of_int (Node.id s) in
++    let cur_id = Z.of_int (Node.id cur_node) in
++    EG.api_glue_fix_78 s_id cur_id []
++
++  let copy_edges s old_current_node g state =
+     let cache = Node.Hashtbl.create 10 in
+     (* Traces_core (#78) upgraded via EvaGap_core api_glue_fix_78:
+        seed copied-node map with (s, current_node) before DFS so empty-body
+@@ -696,7 +706,7 @@ module Traces = struct
+       (fun (src_id, dst_id) ->
+          if Z.equal src_id s_id && Z.equal dst_id cur_id then
+            Node.Hashtbl.add cache s cur_node)
+-      (EG.api_glue_fix_78 s_id cur_id []);
++      (seed_copy_edges_plan s cur_node);
+     let rec aux old_current_node state =
+       let current_node = (fst (get_current state)) in
+       let succs = Graph.succs old_current_node g in
+@@ -748,6 +758,14 @@ module Traces = struct
+     c1.main_formals != c2.main_formals ||
+     c1.all_edges_ever_created != c2.all_edges_ever_created
+ 
++  let can_merge_distinct_origin_edges c1 c2 =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let o1 = Z.of_int (Node.id c1.start) in
++    let o2 = Z.of_int (Node.id c2.start) in
++    let nxt = Z.succ (Z.max o1 o2) in
++    let _, bridges = EG.api_glue_fix_75 o1 o2 nxt in
++    bridges = []
++
+   let join c1 c2 =
+     if c1 == top || c2 == top then
+       top
+@@ -765,12 +783,7 @@ module Traces = struct
+           (* Traces_core (#75) upgraded via EvaGap_core api_glue_fix_75:
+              merge distinct all_edges_ever_created refs when origins match,
+              or widen distinct origins to Top instead of assert false. *)
+-          let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-          let o1 = Z.of_int (Node.id c1.start) in
+-          let o2 = Z.of_int (Node.id c2.start) in
+-          let nxt = Z.succ (Z.max o1 o2) in
+-          let _, bridges = EG.api_glue_fix_75 o1 o2 nxt in
+-          if bridges = [] then begin
++          if can_merge_distinct_origin_edges c1 c2 then begin
+             let merged_edges =
+               ref (Graph.join !(c1.all_edges_ever_created) !(c2.all_edges_ever_created))
+             in
+@@ -825,6 +838,17 @@ module Traces = struct
+     | Base _ -> 0
+     | OpenLoop (_, _, _, _, _, l) | UnrollLoop (_, l) -> 1 + loop_stack_depth l
+ 
++  let loop_transition_yields_top ~require_nonempty ~op_code state =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let is_top = state == top || (match view state with `Top -> true | _ -> false) in
++    let depth = Z.of_int (loop_stack_depth state.current) in
++    let res_top, _ =
++      EG.api_glue_fix_79
++        (is_top || (require_nonempty && Z.equal depth Z.zero))
++        (Z.of_int op_code) depth
++    in
++    res_top
++
+   let widen _ stmt' c1 c2 =
+     if false then
+       begin
+@@ -856,11 +880,9 @@ module Traces = struct
+         else
+           Format.printf "@[<hv 2>@[widen %a@]@]@." Stmt.pretty_sid stmt'
+       end;
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+     let c2_is_top = c2 == top || (match view c2 with `Top -> true | _ -> false) in
+-    let depth = Z.of_int (loop_stack_depth c2.current) in
+-    let res_top, _ =
+-      EG.api_glue_fix_79 (c2_is_top || Z.equal depth Z.zero) Z.zero depth
++    let res_top =
++      loop_transition_yields_top ~require_nonempty:true ~op_code:0 c2
+     in
+     if c2_is_top then top
+     else if c2.call_declared_function then c2
+@@ -1260,6 +1282,27 @@ module D = struct
+     Varinfo.Hashtbl.memo arg_temp_table formal (fun v ->
+       Cil.makeVarinfo false false ("__traces_arg_" ^ v.Cil_types.vname) v.Cil_types.vtype)
+ 
++  let plan_recursive_arg_temps arguments =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let formal_ids =
++      List.map (fun arg -> Z.of_int arg.Eval.formal.Cil_types.vid) arguments
++    in
++    let fresh_base =
++      Z.of_int
++        (1 + List.fold_left (fun acc arg -> max acc arg.Eval.formal.Cil_types.vid) 0 arguments)
++    in
++    let temp_plan = EG.api_glue_fix_77 formal_ids fresh_base in
++    List.filter_map
++      (fun (fid, _tid) ->
++         match
++           List.find_opt
++             (fun arg -> Z.equal (Z.of_int arg.Eval.formal.Cil_types.vid) fid)
++             arguments
++         with
++         | Some arg -> Some (arg_temp_for arg.Eval.formal, arg)
++         | None -> None)
++      temp_plan
++
+   let start_call ~pos call recursion _valuation state =
+     let kf = call.Eval.kf in
+     if state.call_declared_function then
+@@ -1273,27 +1316,7 @@ module D = struct
+         (* Traces_core (#77) upgraded via EvaGap_core api_glue_fix_77:
+            plan disjoint per-formal temporary IDs and evaluate actuals into
+            memoized temps BEFORE EnterScope of callee formals. *)
+-        let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-        let formal_ids =
+-          List.map (fun arg -> Z.of_int arg.Eval.formal.Cil_types.vid) call.Eval.arguments
+-        in
+-        let fresh_base =
+-          Z.of_int
+-            (1 + List.fold_left (fun acc arg -> max acc arg.Eval.formal.Cil_types.vid) 0 call.Eval.arguments)
+-        in
+-        let temp_plan = EG.api_glue_fix_77 formal_ids fresh_base in
+-        let pairs =
+-          List.filter_map
+-            (fun (fid, _tid) ->
+-               match
+-                 List.find_opt
+-                   (fun arg -> Z.equal (Z.of_int arg.Eval.formal.Cil_types.vid) fid)
+-                   call.Eval.arguments
+-               with
+-               | Some arg -> Some (arg_temp_for arg.Eval.formal, arg)
+-               | None -> None)
+-            temp_plan
+-        in
++        let pairs = plan_recursive_arg_temps call.Eval.arguments in
+         let tmps = List.map fst pairs in
+         let state = Traces.add_trans state (EnterScope (kf, tmps)) in
+         let state = List.fold_left (fun state (tmp, arg) ->
+@@ -1380,10 +1403,9 @@ module D = struct
+       Stmt.equal stmt s || has_open_loop_stmt stmt l
+ 
+   let enter_loop stmt state =
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-    let is_top = state == Traces.top || (match Traces.view state with `Top -> true | _ -> false) in
+-    let depth = Z.of_int (Traces.loop_stack_depth state.current) in
+-    let res_top, _ = EG.api_glue_fix_79 is_top Z.one depth in
++    let res_top =
++      Traces.loop_transition_yields_top ~require_nonempty:false ~op_code:1 state
++    in
+     if res_top then Traces.top
+     else if state.call_declared_function then state
+     else if Parameters.TracesUnifyLoop.get ()
+@@ -1399,11 +1421,9 @@ module D = struct
+       state
+ 
+   let incr_loop_counter _ state =
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+     let is_top = state == Traces.top || (match Traces.view state with `Top -> true | _ -> false) in
+-    let depth = Z.of_int (Traces.loop_stack_depth state.current) in
+-    let res_top, _ =
+-      EG.api_glue_fix_79 (is_top || Z.equal depth Z.zero) (Z.of_int 2) depth
++    let res_top =
++      Traces.loop_transition_yields_top ~require_nonempty:true ~op_code:2 state
+     in
+     if is_top then Traces.top
+     else if state.call_declared_function then state
+@@ -1433,10 +1453,10 @@ module D = struct
+         state
+ 
+   let leave_loop stmt' state =
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+     let is_top = state == Traces.top || (match Traces.view state with `Top -> true | _ -> false) in
+-    let depth = Z.of_int (Traces.loop_stack_depth state.current) in
+-    let res_top, _ = EG.api_glue_fix_79 is_top (Z.of_int 3) depth in
++    let res_top =
++      Traces.loop_transition_yields_top ~require_nonempty:false ~op_code:3 state
++    in
+     if is_top then Traces.top
+     else if state.call_declared_function then state
+     else if res_top then Traces.top
+diff --git a/plugins/eva/src/engine/iterator.ml b/plugins/eva/src/engine/iterator.ml
+index 2fedb22..76732e8 100644
+--- a/plugins/eva/src/engine/iterator.ml
++++ b/plugins/eva/src/engine/iterator.ml
+@@ -477,6 +477,14 @@ module Make_Dataflow
+     in
+     List.iter reset_vertex vertex_list
+ 
++  let should_reset_wto_component ~hierarchical_convergence ~has_incoming w =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let comp_nodes = Z.of_int (1 + List.length (Wto.flatten w)) in
++    let p_after, i_after =
++      EG.api_glue_fix_68 (hierarchical_convergence && has_incoming) comp_nodes comp_nodes
++    in
++    Z.equal p_after Z.zero && Z.equal i_after Z.zero
++
+   let rec iterate_list (l : wto) =
+     List.iter iterate_element l
+   and iterate_element = function
+@@ -486,7 +494,6 @@ module Make_Dataflow
+       (* Partitioning_core (#68) upgraded via EvaGap_core api_glue_fix_68:
+          under hierarchical convergence, only reset an inner component when it
+          actually has incoming states to propagate. *)
+-      let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+       let has_incoming =
+         Eva_automata.Vertex.equal v automaton.entry_point
+         || List.exists
+@@ -494,11 +501,7 @@ module Make_Dataflow
+                 not (Partitioning.is_empty_tank (get_edge_data e)))
+              (G.pred_e graph v)
+       in
+-      let comp_nodes = Z.of_int (1 + List.length (Wto.flatten w)) in
+-      let p_after, i_after =
+-        EG.api_glue_fix_68 (hierarchical_convergence && has_incoming) comp_nodes comp_nodes
+-      in
+-      if Z.equal p_after Z.zero && Z.equal i_after Z.zero
++      if should_reset_wto_component ~hierarchical_convergence ~has_incoming w
+       then reset_component (v :: Wto.flatten w)
+       else Partitioning.reset_widening_counter (get_vertex_widening v);
+       (* Iterate until convergence *)
+diff --git a/plugins/eva/src/engine/recursion.ml b/plugins/eva/src/engine/recursion.ml
+index 5fffeb8..dacb8e2 100644
+--- a/plugins/eva/src/engine/recursion.ml
++++ b/plugins/eva/src/engine/recursion.ml
+@@ -30,6 +30,16 @@ let mark_unknown_requires kinstr kf funspec =
+   in
+   List.iter emit_behavior funspec.spec_behavior
+ 
++let decode_recursion_requires_unknown = function
++  | Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.ReqUnknown
++  | Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.ReqInvalid -> true
++  | Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.ReqValid -> false
++
++let should_mark_unknown_requires has_assigns =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  decode_recursion_requires_unknown
++    (EG.api_recursion_check_spec has_assigns EG.ReqValid)
++
+ let check_spec kinstr kf =
+   let funspec = Annotations.funspec kf in
+   let has_assigns =
+@@ -57,10 +67,8 @@ let check_spec kinstr kf =
+   end;
+   (* EvaGap_core (#435): delegate recursive precondition status decision to
+      verified api_recursion_check_spec regardless of assigns clause presence. *)
+-  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-  match EG.api_recursion_check_spec has_assigns EG.ReqValid with
+-  | EG.ReqUnknown | EG.ReqInvalid -> mark_unknown_requires kinstr kf funspec
+-  | EG.ReqValid -> ()
++  if should_mark_unknown_requires has_assigns then
++    mark_unknown_requires kinstr kf funspec
+ 
+ (* -------------------------------------------------------------------------- *)
+ 
+diff --git a/plugins/eva/src/engine/transfer_stmt.ml b/plugins/eva/src/engine/transfer_stmt.ml
+index 9022168..4c59ccb 100644
+--- a/plugins/eva/src/engine/transfer_stmt.ml
++++ b/plugins/eva/src/engine/transfer_stmt.ml
+@@ -708,6 +708,32 @@ module Make (Engine: Engine_Subset) = struct
+     in
+     Engine_sig.{ states; cacheable; kind }
+ 
++  let apply_sync_interference_ids ~pos call_result = function
++    | [] -> call_result
++    | inject_ids ->
++      let p = Position.of_local pos in
++      let states =
++        List.mapi
++          (fun i (k, s) ->
++             let zi = Z.of_int i in
++             if List.exists (Z.equal zi) inject_ids
++             then k, Interferences.inject_after_unlock ~pos:p s
++             else k, s)
++          call_result.Engine_sig.states
++      in
++      Engine_sig.{ call_result with states }
++
++  let inject_sync_interferences ~pos kf call_result =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let is_sync =
++      String.equal (Kernel_function.get_name kf) "Frama_C_mutex_unlock"
++    in
++    let state_ids =
++      List.mapi (fun i _ -> Z.of_int i) call_result.Engine_sig.states
++    in
++    apply_sync_interference_ids ~pos call_result
++      (EG.api_glue_fix_101 state_ids is_sync)
++
+   let call ~pos lval_option func args state =
+     let stmt = fst pos in
+     let subdivnb = subdivide_stmt stmt in
+@@ -748,29 +774,7 @@ module Make (Engine: Engine_Subset) = struct
+           (* Mthread_core (#101) upgraded via EvaGap_core api_glue_fix_101:
+              inject concurrent interferences into ALL active Eva domains
+              (not just Cvalue) after Frama_C_mutex_unlock. *)
+-          let call_result =
+-            let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-            let is_sync =
+-              String.equal (Kernel_function.get_name kf) "Frama_C_mutex_unlock"
+-            in
+-            let state_ids =
+-              List.mapi (fun i _ -> Z.of_int i) call_result.Engine_sig.states
+-            in
+-            match EG.api_glue_fix_101 state_ids is_sync with
+-            | [] -> call_result
+-            | inject_ids ->
+-              let p = Position.of_local pos in
+-              let states =
+-                List.mapi
+-                  (fun i (k, s) ->
+-                     let zi = Z.of_int i in
+-                     if List.exists (Z.equal zi) inject_ids
+-                     then k, Interferences.inject_after_unlock ~pos:p s
+-                     else k, s)
+-                  call_result.Engine_sig.states
+-              in
+-              Engine_sig.{ call_result with states }
+-          in
++          let call_result = inject_sync_interferences ~pos kf call_result in
+           let cacheable =
+             if call_result.cacheable = NoCacheCallers then NoCacheCallers
+             else Cacheable
+diff --git a/plugins/eva/src/legacy/eval_terms.ml b/plugins/eva/src/legacy/eval_terms.ml
+index 0f3f598..1995ac6 100644
+--- a/plugins/eva/src/legacy/eval_terms.ml
++++ b/plugins/eva/src/legacy/eval_terms.ml
+@@ -1037,6 +1037,39 @@ let forward_binop typ v1 op v2 =
+     else Cvalue.V.zero_or_one
+   | _ -> forward_binop_by_type typ v1 op v2
+ 
++let decode_block_length_type use_char_ptr =
++  if use_char_ptr then Cil_const.charPtrType
++  else Machine.sizeof_type ()
++
++let block_length_eval_type t =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let is_bl = match t.term_node with Tblock_length _ -> true | _ -> false in
++  decode_block_length_type (EG.api_glue_fix_88 is_bl true)
++
++let decode_comprehension_bounds r ldeps (eunder_bot, empty) =
++  let eunder = if eunder_bot then Cvalue.V.bottom else r.eunder in
++  { r with eunder; empty = empty || r.empty; ldeps }
++
++let comprehension_eval_result ~predicate ~ldeps r =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  decode_comprehension_bounds r ldeps
++    (EG.api_glue_fix_94 (Option.is_some predicate) (not (Cvalue.V.is_bottom r.eunder)))
++
++let can_narrow_logic_var_real_cast src_typ ltyp =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let src_is_int = Ast_types.Acsl.is_integral src_typ in
++  let dst_is_real =
++    match Ast_types.Acsl.unroll ltyp with Lreal -> true | _ -> false
++  in
++  EG.api_glue_fix_90 src_is_int dst_is_real
++
++let quantifier_reduction_polarity positive p_content =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let is_exists =
++    match p_content with Pexists _ -> true | _ -> false
++  in
++  EG.api_glue_fix_83 positive is_exists
++
+ let rec eval_term ~alarm_mode env t =
+   match t.term_node with
+   | Tat (t, lab) ->
+@@ -1352,12 +1385,7 @@ let rec eval_term ~alarm_mode env t =
+     let eover = V.inject_ival bl in
+     (* LogicEval_core (#88) upgraded via EvaGap_core api_glue_fix_88:
+        \block_length has integral type, not char*. *)
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-    let is_bl = match t.term_node with Tblock_length _ -> true | _ -> false in
+-    let etype =
+-      if EG.api_glue_fix_88 is_bl true then Cil_const.charPtrType
+-      else Machine.sizeof_type ()
+-    in
++    let etype = block_length_eval_type t in
+     { etype;
+       ldeps = r.ldeps;
+       eover;
+@@ -1395,12 +1423,7 @@ let rec eval_term ~alarm_mode env t =
+     in
+     (* LogicEval_core (#94) upgraded via EvaGap_core api_glue_fix_94:
+        comprehension under-approx is bottom when predicate may filter elements. *)
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-    let eunder_bot, empty =
+-      EG.api_glue_fix_94 (Option.is_some predicate) (not (Cvalue.V.is_bottom r.eunder))
+-    in
+-    let eunder = if eunder_bot then Cvalue.V.bottom else r.eunder in
+-    { r with eunder; empty = empty || r.empty; ldeps }
++    comprehension_eval_result ~predicate ~ldeps r
+ 
+   | Tlet (li, t') ->
+     let env = eval_let_binding ~alarm_mode env li in
+@@ -1942,12 +1965,7 @@ and eval_term_as_exact_locs ~alarm_mode env t =
+       | Logic_var _ as x ->
+         (* LogicEval_core (#90) upgraded via EvaGap_core api_glue_fix_90:
+            do not narrow integer logic vars by real values. *)
+-        let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-        let src_is_int = Ast_types.Acsl.is_integral t.term_type in
+-        let dst_is_real =
+-          match Ast_types.Acsl.unroll ltyp with Lreal -> true | _ -> false
+-        in
+-        if EG.api_glue_fix_90 src_is_int dst_is_real then x
++        if can_narrow_logic_var_real_cast t.term_type ltyp then x
+         else raise Not_an_exact_loc
+       | Location (_, locs) as r ->
+         (* Real is not a supertype of non-finite floats because of NaN and
+@@ -2468,11 +2486,7 @@ and reduce_by_predicate ~alarm_mode env positive p =
+         try
+           (* LogicEval_core (#83) upgraded via EvaGap_core api_glue_fix_83:
+              !(\exists x; P) must not invert polarity into positive reduction. *)
+-          let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-          let is_exists =
+-            match p_content with Pexists _ -> true | _ -> false
+-          in
+-          let pol = EG.api_glue_fix_83 positive is_exists in
++          let pol = quantifier_reduction_polarity positive p_content in
+           let env = bind_logic_vars env varl in
+           let env_result = reduce_by_predicate ~alarm_mode env pol p in
+           unbind_logic_vars env_result varl
+diff --git a/plugins/eva/src/mthread/mt_analysis_hooks.ml b/plugins/eva/src/mthread/mt_analysis_hooks.ml
+index 6cc1454..a1b0674 100644
+--- a/plugins/eva/src/mthread/mt_analysis_hooks.ml
++++ b/plugins/eva/src/mthread/mt_analysis_hooks.ml
+@@ -379,6 +379,10 @@ let thread_is_running state =
+   Mt_memory.write_int_pointer p_thread_running 1 state
+ 
+ 
++let resolve_imprecise_target_ids ids =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  EG.api_glue_fix_103 (List.map Z.of_int ids) []
++
+ (** Hook registered in the value analysis for the creation of thread *)
+ let hook_thread_creation analysis state : hook_sig = function
+   | (_, name) :: (_, f) :: params ->
+@@ -428,9 +432,9 @@ let hook_thread_creation analysis state : hook_sig = function
+          spawn all candidate functions for imprecise fptr. *)
+       (match fst (Main_values.CVal.resolve_functions f) with
+        | `Value (_ :: _ as kfs) ->
+-         let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-         let cand_ids = List.map (fun kf -> Z.of_int (Kernel_function.get_id kf)) kfs in
+-         let target_ids = EG.api_glue_fix_103 cand_ids [] in
++         let target_ids =
++           resolve_imprecise_target_ids (List.map Kernel_function.get_id kfs)
++         in
+          let kf_of_id tid =
+            let id = Z.to_int tid in
+            List.find_opt (fun kf -> Kernel_function.get_id kf = id) kfs
+@@ -509,7 +513,6 @@ let hook_thread_start_suspend operation aux_state evt analysis state : hook_sig
+     | Error _ ->
+       (* Mthread_core (#103) upgraded via EvaGap_core api_glue_fix_103:
+          handle multi-target thread start/suspend weakly. *)
+-      let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+       let ids =
+         try
+           match Ival.project_small_set (Cvalue.V.project_ival offset) with
+@@ -517,7 +520,7 @@ let hook_thread_start_suspend operation aux_state evt analysis state : hook_sig
+           | None -> []
+         with Cvalue.V.Not_based_on_null -> []
+       in
+-      let target_ids = EG.api_glue_fix_103 (List.map Z.of_int ids) [] in
++      let target_ids = resolve_imprecise_target_ids ids in
+       let st_acc, any =
+         List.fold_left
+           (fun (st_a, ok) tid ->
+@@ -745,6 +748,10 @@ let hook_receive_msg analysis state : hook_sig = function
+     Self.fatal ~current:true "Incorrect mthread binding for message reception"
+ 
+ 
++let imprecise_mutex_op_weak_unlock (op_name : string) : bool =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  Z.equal (EG.api_glue_fix_96 false (String.equal op_name "unlock") Z.one) (Z.of_int 3)
++
+ (* Auxiliary functions for the functions that act on mutexes (currently
+    lock and release). [check] is the function that checks that the state
+    of the information stored in the mutex is consistent with the action
+@@ -770,11 +777,7 @@ let aux_mutex ~operation:op ~event analysis state : hook_sig = function
+       else (
+         warning analysis "Trying to %s uninitialized mutex. Ignoring" op.name;
+         state, wrap_res (-1))
+-    | Error _ when
+-        Z.equal
+-          (Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.api_glue_fix_96
+-             false (String.equal op.name "unlock") Z.one)
+-          (Z.of_int 3) ->
++    | Error _ when imprecise_mutex_op_weak_unlock op.name ->
+       (* Mthread_core (#96) upgraded via EvaGap_core api_glue_fix_96:
+          imprecise mutex_unlock must weakly unlock candidate mutexes and
+          synchronize values instead of keeping stale locks. *)
+@@ -889,104 +892,107 @@ let ival_of_eg_ival = function
+     Ival.inject_range itv.min itv.max0
+   | _ -> Ival.top
+ 
+-let roundtrip_join_ret_via_core v =
+-  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-  if Cvalue.V.is_bottom v then Cvalue.V.bottom
+-  else
+-    let id_to_base : (Z.t, Base.t) Hashtbl.t = Hashtbl.create 8 in
+-    let eg_cv, saved_orig =
+-      match v with
+-      | Cvalue.V.Top (Base.SetLattice.Top, orig) ->
+-        EG.CVTop (EG.BSTop, Z.zero), Some orig
+-      | Cvalue.V.Top (Base.SetLattice.Set bases, orig) ->
+-        let ids =
+-          Base.Hptset.fold
+-            (fun b acc ->
+-               let bid = if Base.is_null b then EG.base_null else Z.of_int (Base.id b) in
+-               Hashtbl.replace id_to_base bid b;
+-               bid :: acc)
+-            bases []
+-        in
+-        EG.CVTop (EG.BSFin ids, Z.zero), Some orig
+-      | Cvalue.V.Map _ ->
+-        let entries =
+-          Cvalue.V.fold_i
+-            (fun b iv acc ->
+-               let bid = if Base.is_null b then EG.base_null else Z.of_int (Base.id b) in
+-               Hashtbl.replace id_to_base bid b;
+-               (bid, eg_ival_of_ival iv) :: acc)
+-            v []
+-        in
+-        EG.CVMap entries, None
+-    in
+-    match EG.api_pthread_join_ret eg_cv with
+-    | EG.CVTop (EG.BSTop, _) -> Cvalue.V.top
+-    | EG.CVTop (EG.BSFin ids, _) ->
+-      let bset =
+-        List.fold_left
+-          (fun acc bid ->
+-             match Hashtbl.find_opt id_to_base bid with
+-             | Some b -> Base.Hptset.add b acc
+-             | None -> acc)
+-          Base.Hptset.empty ids
+-      in
+-      let orig = Option.value saved_orig ~default:Origin.unknown in
+-      Cvalue.V.inject_top_origin orig bset
+-    | EG.CVMap entries ->
++let cval_of_eg_join_ret id_to_base saved_orig = function
++  | Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.CVTop
++      (Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.BSTop, _) -> Cvalue.V.top
++  | Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.CVTop
++      (Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.BSFin ids, _) ->
++    let bset =
+       List.fold_left
+-        (fun acc (bid, iv) ->
++        (fun acc bid ->
+            match Hashtbl.find_opt id_to_base bid with
+-           | Some b -> Cvalue.V.join acc (Cvalue.V.inject b (ival_of_eg_ival iv))
++           | Some b -> Base.Hptset.add b acc
+            | None -> acc)
+-        Cvalue.V.bottom entries
+-
+-let hook_trylock_mutex analysis state : (exp * value) list -> (value option * state) list = function
+-  | [_, offset] ->
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-    let v_running = Mt_lib.var_thread_created () in
+-    let running_val = Results.(in_cvalue_state state |> eval_var v_running |> as_cvalue) in
+-    let concurrent =
+-      not (Cvalue.V.is_zero running_val)
+-      || Thread.Hashtbl.length analysis.all_threads > 1
++        Base.Hptset.empty ids
+     in
+-    let offset_conversion = Mt_memory.extract_int_possibly_zero offset in
+-    begin match offset_conversion with
+-    | Ok (mid, exact) when mid <> 0 ->
+-      if exact = `WithZero then
+-        warning analysis "Trying to trylock a possibly uninitialized mutex.";
+-      begin match find_mutex mid with
+-      | Ok m ->
+-        let cur_v = Mutex.read_state state m in
+-        let ms =
+-          match project_singleton_int cur_v MutexOp.possible_values with
+-          | Some (0, _) -> { EG.ms_owner = None; ms_valid = false }
+-          | Some (2, _) ->
+-            { EG.ms_owner = Some (Z.of_int (Thread.id analysis.curr_thread.th_eva_thread));
+-              ms_valid = true }
+-          | _ -> { EG.ms_owner = None; ms_valid = true }
+-        in
+-        let codes = EG.api_pthread_mutex_trylock concurrent ms in
+-        List.map
+-          (fun code ->
+-             let c_int = Z.to_int code in
+-             if c_int = 0 then begin
+-               let st_locked = MutexOp.check_and_write analysis state m MutexOp.lock in
+-               let evt : event = MutexLock m in
+-               mutex_feedback analysis "%a" Event.pretty evt;
+-               register_event analysis evt;
+-               let with_ext = sync_values analysis st_locked in
+-               wrap_res 0, with_ext
+-             end else
+-               wrap_res c_int, state)
+-          codes
+-      | Error _ ->
+-        let codes = EG.api_pthread_mutex_trylock concurrent { EG.ms_owner = None; ms_valid = false } in
+-        List.map (fun code -> wrap_res (Z.to_int code), state) codes
+-      end
+-    | _ ->
++    let orig = Option.value saved_orig ~default:Origin.unknown in
++    Cvalue.V.inject_top_origin orig bset
++  | Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.CVMap entries ->
++    List.fold_left
++      (fun acc (bid, iv) ->
++         match Hashtbl.find_opt id_to_base bid with
++         | Some b -> Cvalue.V.join acc (Cvalue.V.inject b (ival_of_eg_ival iv))
++         | None -> acc)
++      Cvalue.V.bottom entries
++
++let roundtrip_join_ret_via_core v =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let id_to_base : (Z.t, Base.t) Hashtbl.t = Hashtbl.create 8 in
++  let eg_cv, saved_orig =
++    match v with
++    | Cvalue.V.Top (Base.SetLattice.Top, orig) ->
++      EG.CVTop (EG.BSTop, Z.zero), Some orig
++    | Cvalue.V.Top (Base.SetLattice.Set bases, orig) ->
++      let ids =
++        Base.Hptset.fold
++          (fun b acc ->
++             let bid = if Base.is_null b then EG.base_null else Z.of_int (Base.id b) in
++             Hashtbl.replace id_to_base bid b;
++             bid :: acc)
++          bases []
++      in
++      EG.CVTop (EG.BSFin ids, Z.zero), Some orig
++    | Cvalue.V.Map _ ->
++      let entries =
++        Cvalue.V.fold_i
++          (fun b iv acc ->
++             let bid = if Base.is_null b then EG.base_null else Z.of_int (Base.id b) in
++             Hashtbl.replace id_to_base bid b;
++             (bid, eg_ival_of_ival iv) :: acc)
++          v []
++      in
++      EG.CVMap entries, None
++  in
++  cval_of_eg_join_ret id_to_base saved_orig (EG.api_pthread_join_ret eg_cv)
++
++let trylock_mutex_with_offset analysis state offset =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let v_running = Mt_lib.var_thread_created () in
++  let running_val = Results.(in_cvalue_state state |> eval_var v_running |> as_cvalue) in
++  let concurrent =
++    not (Cvalue.V.is_zero running_val)
++    || Thread.Hashtbl.length analysis.all_threads > 1
++  in
++  let offset_conversion = Mt_memory.extract_int_possibly_zero offset in
++  match offset_conversion with
++  | Ok (mid, exact) when mid <> 0 ->
++    if exact = `WithZero then
++      warning analysis "Trying to trylock a possibly uninitialized mutex.";
++    begin match find_mutex mid with
++    | Ok m ->
++      let cur_v = Mutex.read_state state m in
++      let ms =
++        match project_singleton_int cur_v MutexOp.possible_values with
++        | Some (0, _) -> { EG.ms_owner = None; ms_valid = false }
++        | Some (2, _) ->
++          { EG.ms_owner = Some (Z.of_int (Thread.id analysis.curr_thread.th_eva_thread));
++            ms_valid = true }
++        | _ -> { EG.ms_owner = None; ms_valid = true }
++      in
++      let codes = EG.api_pthread_mutex_trylock concurrent ms in
++      List.map
++        (fun code ->
++           let c_int = Z.to_int code in
++           if c_int = 0 then begin
++             let st_locked = MutexOp.check_and_write analysis state m MutexOp.lock in
++             let evt : event = MutexLock m in
++             mutex_feedback analysis "%a" Event.pretty evt;
++             register_event analysis evt;
++             let with_ext = sync_values analysis st_locked in
++             wrap_res 0, with_ext
++           end else
++             wrap_res c_int, state)
++        codes
++    | Error _ ->
+       let codes = EG.api_pthread_mutex_trylock concurrent { EG.ms_owner = None; ms_valid = false } in
+       List.map (fun code -> wrap_res (Z.to_int code), state) codes
+     end
++  | _ ->
++    let codes = EG.api_pthread_mutex_trylock concurrent { EG.ms_owner = None; ms_valid = false } in
++    List.map (fun code -> wrap_res (Z.to_int code), state) codes
++
++let hook_trylock_mutex analysis state : (exp * value) list -> (value option * state) list = function
++  | [_, offset] -> trylock_mutex_with_offset analysis state offset
+   | _ ->
+     Self.fatal ~current:true "Incorrect mthread binding for mutex trylock"
+ 
+diff --git a/plugins/eva/src/partitioning/partitioning_parameters.ml b/plugins/eva/src/partitioning/partitioning_parameters.ml
+index 46295f2..5c0553e 100644
+--- a/plugins/eva/src/partitioning/partitioning_parameters.ml
++++ b/plugins/eva/src/partitioning/partitioning_parameters.ml
+@@ -140,6 +140,16 @@ struct
+     | ConditionalCases ->
+       assert false
+ 
++  let step_flow_split_visit visited vertex =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let sid =
++      match Eva_automata.Vertex.stmt vertex with
++      | Some s -> Z.of_int s.sid
++      | None -> Z.minus_one
++    in
++    let key = (Z.of_int vertex.Eva_automata.vertex_key, sid) in
++    EG.api_glue_fix_70 visited key
++
+   let translate_flow_annotation vertex annotation =
+     try
+       match annotation with
+@@ -151,15 +161,8 @@ struct
+         in
+         (* Find first vertex with several successors, guarding against 1-succ
+            cycles (#70) via EvaGap_core api_glue_fix_70. *)
+-        let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+         let rec find_next_branches visited vertex =
+-          let sid =
+-            match Eva_automata.Vertex.stmt vertex with
+-            | Some s -> Z.of_int s.sid
+-            | None -> Z.minus_one
+-          in
+-          let key = (Z.of_int vertex.Eva_automata.vertex_key, sid) in
+-          let continue, visited = EG.api_glue_fix_70 visited key in
++          let continue, visited = step_flow_split_visit visited vertex in
+           if not continue then []
+           else
+             match Eva_automata.G.succ_e automaton.graph vertex with
+diff --git a/plugins/eva/src/partitioning/trace_partitioning.ml b/plugins/eva/src/partitioning/trace_partitioning.ml
+index 6c6bb5f..65c58d5 100644
+--- a/plugins/eva/src/partitioning/trace_partitioning.ml
++++ b/plugins/eva/src/partitioning/trace_partitioning.ml
+@@ -166,15 +166,19 @@ struct
+ 
+   (* Reset state (for hierarchical convergence) *)
+ 
++  let reset_store_clear_flags (s : store) : bool * bool =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    let part_sz = Z.of_int (Partition.size s.store_partition) in
++    let p_after, i_after = EG.api_glue_fix_68 true part_sz part_sz in
++    Z.equal p_after Z.zero, Z.equal i_after Z.zero
++
+   let reset_store (s : store) : unit =
+     (* Partitioning_core (#68) upgraded via EvaGap_core api_glue_fix_68:
+        clear both store_partition and store_index in lockstep on hierarchical
+        reset so re-entered inner states are never suppressed by stale entries. *)
+-    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-    let part_sz = Z.of_int (Partition.size s.store_partition) in
+-    let p_after, i_after = EG.api_glue_fix_68 true part_sz part_sz in
+-    if Z.equal p_after Z.zero then s.store_partition <- Partition.empty;
+-    if Z.equal i_after Z.zero then s.store_index <- Index.empty ()
++    let clear_part, clear_idx = reset_store_clear_flags s in
++    if clear_part then s.store_partition <- Partition.empty;
++    if clear_idx then s.store_index <- Index.empty ()
+ 
+   let reset_tank (t : tank) : unit =
+     t.tank_states <- Partition.empty
+diff --git a/plugins/eva/src/utils/eva_ext_builtins_init.ml b/plugins/eva/src/utils/eva_ext_builtins_init.ml
+index 552da2b..015287a 100644
+--- a/plugins/eva/src/utils/eva_ext_builtins_init.ml
++++ b/plugins/eva/src/utils/eva_ext_builtins_init.ml
+@@ -319,25 +319,37 @@ let lib_entry_float kind special_float_str =
+   let allows_inf = IS.api_float64_allows_inf fv in
+   decode_lib_entry_fval kind allows_nan allows_inf
+ 
++let base_set_of_is_subst tbl = function
++  | IS.BSTop -> Base.SetLattice.top
++  | IS.BSFin ids ->
++    let result =
++      List.fold_left
++        (fun acc bid ->
++           match Hashtbl.find_opt tbl bid with
++           | Some b -> Base.Hptset.add b acc
++           | None -> acc)
++        Base.Hptset.empty ids
++    in
++    Base.SetLattice.inject result
++
+ let revert_clob_bases substitution clob =
+-  match clob with
+-  | Base.SetLattice.Top -> Base.SetLattice.top
+-  | Base.SetLattice.Set s ->
+-    if Base.Hptset.is_empty s || substitution = [] then clob
+-    else
+-      let tbl = Hashtbl.create 16 in
+-      let subst_pairs =
+-        List.map
+-          (fun (src_vi, dst_vi) ->
+-             let src_b = Base.of_varinfo src_vi in
+-             let dst_b = Base.of_varinfo dst_vi in
+-             let src_id = Z.of_int (Base.id src_b) in
+-             let dst_id = Z.of_int (Base.id dst_b) in
+-             Hashtbl.replace tbl src_id src_b;
+-             Hashtbl.replace tbl dst_id dst_b;
+-             src_id, dst_id)
+-          substitution
+-      in
++  let tbl = Hashtbl.create 16 in
++  let subst_pairs =
++    List.map
++      (fun (src_vi, dst_vi) ->
++         let src_b = Base.of_varinfo src_vi in
++         let dst_b = Base.of_varinfo dst_vi in
++         let src_id = Z.of_int (Base.id src_b) in
++         let dst_id = Z.of_int (Base.id dst_b) in
++         Hashtbl.replace tbl src_id src_b;
++         Hashtbl.replace tbl dst_id dst_b;
++         src_id, dst_id)
++      substitution
++  in
++  let bs =
++    match clob with
++    | Base.SetLattice.Top -> IS.BSTop
++    | Base.SetLattice.Set s ->
+       let clob_ids =
+         Base.Hptset.fold
+           (fun b acc ->
+@@ -346,55 +358,47 @@ let revert_clob_bases substitution clob =
+              bid :: acc)
+           s []
+       in
+-      let bs = IS.api_bs_of_list clob_ids in
+-      let bs' = IS.subst_base_set subst_pairs bs in
+-      let result =
+-        Hashtbl.fold
+-          (fun bid b acc ->
+-             if IS.bs_mem_b bid bs' then Base.Hptset.add b acc else acc)
+-          tbl Base.Hptset.empty
+-      in
+-      Base.SetLattice.inject result
++      IS.api_bs_of_list clob_ids
++  in
++  base_set_of_is_subst tbl (IS.subst_base_set subst_pairs bs)
++
++let base_is_clobbered_in st1 b =
++  IS.api_is_clobbered st1 (Z.of_int (Base.id b))
++
++let base_set_of_clob_state st1 clob_bases =
++  match st1.IS.st_clob with
++  | IS.BSTop -> Base.SetLattice.top
++  | IS.BSFin _ -> Base.SetLattice.inject clob_bases
+ 
+ let memset_clobbered dst v =
+-  if not (Cvalue.V.contains_addresses_of_any_locals v) then
+-    Base.SetLattice.bottom
+-  else
++  let has_locals = Cvalue.V.contains_addresses_of_any_locals v in
++  let dst_bs, dst_bases, st0 =
+     match Addresses.Bits.get_bases dst with
+-    | Base.SetLattice.Top -> Base.SetLattice.top
+-    | Base.SetLattice.Set dst_bases ->
+-      if Base.Hptset.is_empty dst_bases then Base.SetLattice.bottom
+-      else
+-        let dst_ids, st0 =
+-          Base.Hptset.fold
+-            (fun b (ids, st) ->
+-               let bid = Z.of_int (Base.id b) in
+-               let gd =
+-                 { IS.gd_base = bid;
+-                   gd_size = Z.one;
+-                   gd_type = IS.CTScalar (Z.one, false);
+-                   gd_readonly = Base.is_read_only b;
+-                   gd_volatile = false;
+-                   gd_extern = false;
+-                   gd_fc_mutable = false;
+-                   gd_init = None;
+-                   gd_has_explicit_init = false }
+-               in
+-               bid :: ids, IS.api_init_global IS.api_default_cfg gd st)
+-            dst_bases ([], IS.api_empty_state)
+-        in
+-        let locals, st_loc = IS.api_enter_block IS.api_default_cfg [ Z.one ] st0 in
+-        let local_ids = List.map fst locals in
+-        let cell = IS.api_cell_garbled (IS.api_bs_of_list local_ids) in
+-        let st1 =
+-          IS.api_memset_bytes (IS.api_bs_of_list dst_ids) Z.zero Z.one cell true st_loc
+-        in
+-        let clob =
+-          Base.Hptset.fold
+-            (fun b acc ->
+-               if IS.api_is_clobbered st1 (Z.of_int (Base.id b)) then
+-                 Base.Hptset.add b acc
+-               else acc)
+-            dst_bases Base.Hptset.empty
+-        in
+-        Base.SetLattice.inject clob
++    | Base.SetLattice.Top -> IS.BSTop, Base.Hptset.empty, IS.api_empty_state
++    | Base.SetLattice.Set bases ->
++      let dst_ids, st_g =
++        Base.Hptset.fold
++          (fun b (ids, st) ->
++             let bid = Z.of_int (Base.id b) in
++             let gd =
++               { IS.gd_base = bid;
++                 gd_size = Z.one;
++                 gd_type = IS.CTScalar (Z.one, false);
++                 gd_readonly = Base.is_read_only b;
++                 gd_volatile = false;
++                 gd_extern = false;
++                 gd_fc_mutable = false;
++                 gd_init = None;
++                 gd_has_explicit_init = false }
++             in
++             bid :: ids, IS.api_init_global IS.api_default_cfg gd st)
++          bases ([], IS.api_empty_state)
++      in
++      IS.api_bs_of_list dst_ids, bases, st_g
++  in
++  let locals, st_loc = IS.api_enter_block IS.api_default_cfg [ Z.one ] st0 in
++  let local_ids = if has_locals then List.map fst locals else [] in
++  let cell = IS.api_cell_garbled (IS.api_bs_of_list local_ids) in
++  let st1 = IS.api_memset_bytes dst_bs Z.zero Z.one cell true st_loc in
++  let clob = Base.Hptset.filter (base_is_clobbered_in st1) dst_bases in
++  base_set_of_clob_state st1 clob
+diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils/eva_ext_logic_eval.ml
+index d73231d..2fa2c8b 100644
+--- a/plugins/eva/src/utils/eva_ext_logic_eval.ml
++++ b/plugins/eva/src/utils/eva_ext_logic_eval.ml
+@@ -141,6 +141,16 @@ let reduce_not_initialized_slices slices =
+   let flags = List.map flag_of_vou slices in
+   Option.is_some (LE.api_reduce_not_initialized flags)
+ 
++let float_to_int_range_ok ~signed ~bits zlo zhi =
++  let itv =
++    if signed then
++      LE.api_itv_range (Some zlo) (Some zhi)
++    else
++      let shift = Z.shift_left Z.one (bits - 1) in
++      LE.api_itv_range (Some (Z.sub zlo shift)) (Some (Z.sub zhi shift))
++  in
++  Option.is_some (LE.api_cast_f2i (Z.of_int bits) itv)
++
+ let check_float_to_int_range ~signed ~bits v ~on_alarm =
+   try
+     let fv = Cvalue.V.project_float v in
+@@ -153,19 +163,7 @@ let check_float_to_int_range ~signed ~bits v ~on_alarm =
+       else
+         let zlo = Z.of_float fl_f in
+         let zhi = Z.of_float fu_f in
+-        if signed then
+-          let itv = LE.api_itv_range (Some zlo) (Some zhi) in
+-          match LE.api_cast_f2i (Z.of_int bits) itv with
+-          | Some _ -> ()
+-          | None -> on_alarm ()
+-        else
+-          let shift = Z.shift_left Z.one (bits - 1) in
+-          let itv =
+-            LE.api_itv_range (Some (Z.sub zlo shift)) (Some (Z.sub zhi shift))
+-          in
+-          match LE.api_cast_f2i (Z.of_int bits) itv with
+-          | Some _ -> ()
+-          | None -> on_alarm ()
++        if not (float_to_int_range_ok ~signed ~bits zlo zhi) then on_alarm ()
+   with
+   | Cvalue.V.Not_based_on_null -> on_alarm ()
+   | Z.Overflow -> on_alarm ()
+diff --git a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml b/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml
+index aafbd82..265b264 100644
+--- a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml
++++ b/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml
+@@ -85,50 +85,53 @@ let revert_recursive_modified_zone (recursion : Eval.recursion option)
+ (* Mem_exec: uncertain output base filtering via Memexec_core.api_diff_base_full_zone *)
+ let memexec_filter_uncertain_bases (output_bases : Base.Hptset.t)
+     (under_outputs : Memory_zone.t) : Base.Hptset.t =
+-  match under_outputs with
+-  | Memory_zone.Top _ -> output_bases
+-  | Memory_zone.Map _ ->
+-    let base_ids =
+-      Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) output_bases []
+-      |> List.sort Z.compare
+-    in
+-    let id_to_base = Hashtbl.create (List.length base_ids + 1) in
+-    Base.Hptset.iter (fun b -> Hashtbl.replace id_to_base (Base.id b) b) output_bases;
+-    let validity_of z =
+-      match Hashtbl.find_opt id_to_base (Z.to_int z) with
+-      | None -> ME.BVVariable
+-      | Some b ->
+-        match Base.validity b with
+-        | Base.Empty -> ME.BVEmpty
+-        | Base.Known (lo, hi) -> ME.BVKnown (lo, hi)
+-        | Base.Unknown (lo, Some k, hi) -> ME.BVUnknown (lo, k, hi)
+-        | Base.Unknown (lo, None, hi) -> ME.BVUnknown (lo, Z.pred lo, hi)
+-        | Base.Variable _ | Base.Invalid -> ME.BVVariable
+-    in
+-    let zmap =
+-      Memory_zone.fold_topset_ok
+-        (fun b itvs acc ->
+-           let bid = Z.of_int (Base.id b) in
+-           let enc_itvs =
+-             if Int_Intervals.is_top itvs then ME.IItvTop
+-             else if Int_Intervals.equal itvs Int_Intervals.bottom then ME.IItvBot
+-             else
+-               let pairs =
+-                 List.rev (Int_Intervals.fold (fun (lo, hi) l -> (lo, hi) :: l) itvs [])
+-               in
+-               ME.IItvList pairs
+-           in
+-           (bid, enc_itvs) :: acc)
+-        under_outputs []
+-      |> List.sort (fun (a, _) (b, _) -> Z.compare a b)
+-    in
+-    let kept = ME.api_diff_base_full_zone validity_of base_ids (ME.ZMap zmap) in
+-    let kept_set =
+-      List.fold_left
+-        (fun acc z -> Datatype.Int.Set.add (Z.to_int z) acc)
+-        Datatype.Int.Set.empty kept
+-    in
+-    Base.Hptset.filter (fun b -> Datatype.Int.Set.mem (Base.id b) kept_set) output_bases
++  let base_ids =
++    Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) output_bases []
++    |> List.sort Z.compare
++  in
++  let id_to_base = Hashtbl.create (List.length base_ids + 1) in
++  Base.Hptset.iter (fun b -> Hashtbl.replace id_to_base (Base.id b) b) output_bases;
++  let validity_of z =
++    match Hashtbl.find_opt id_to_base (Z.to_int z) with
++    | None -> ME.BVVariable
++    | Some b ->
++      match Base.validity b with
++      | Base.Empty -> ME.BVEmpty
++      | Base.Known (lo, hi) -> ME.BVKnown (lo, hi)
++      | Base.Unknown (lo, Some k, hi) -> ME.BVUnknown (lo, k, hi)
++      | Base.Unknown (lo, None, hi) -> ME.BVUnknown (lo, Z.pred lo, hi)
++      | Base.Variable _ | Base.Invalid -> ME.BVVariable
++  in
++  let zone =
++    match under_outputs with
++    | Memory_zone.Top _ -> ME.ZTop (ME.BSTop, Z.zero)
++    | Memory_zone.Map _ ->
++      let zmap =
++        Memory_zone.fold_topset_ok
++          (fun b itvs acc ->
++             let bid = Z.of_int (Base.id b) in
++             let enc_itvs =
++               if Int_Intervals.is_top itvs then ME.IItvTop
++               else if Int_Intervals.equal itvs Int_Intervals.bottom then ME.IItvBot
++               else
++                 let pairs =
++                   List.rev (Int_Intervals.fold (fun (lo, hi) l -> (lo, hi) :: l) itvs [])
++                 in
++                 ME.IItvList pairs
++             in
++             (bid, enc_itvs) :: acc)
++          under_outputs []
++        |> List.sort (fun (a, _) (b, _) -> Z.compare a b)
++      in
++      ME.ZMap zmap
++  in
++  let kept = ME.api_diff_base_full_zone validity_of base_ids zone in
++  List.fold_left
++    (fun acc z ->
++       match Hashtbl.find_opt id_to_base (Z.to_int z) with
++       | Some b -> Base.Hptset.add b acc
++       | None -> acc)
++    Base.Hptset.empty kept
+ 
+ let memexec_extend_output_bases (c_bases : Base.Hptset.t)
+     (logic_bases : Base.Hptset.t) : Base.Hptset.t =
+diff --git a/plugins/eva/src/values/offsm_value.ml b/plugins/eva/src/values/offsm_value.ml
+index 4c12564..fed4a86 100644
+--- a/plugins/eva/src/values/offsm_value.ml
++++ b/plugins/eva/src/values/offsm_value.ml
+@@ -260,11 +260,8 @@ let rec merge_list (f: _ -> offsm_range -> offsm_range -> offsm_range) (l1: offs
+         (fun tl -> (i2, f i2 vv1 vv2) :: tl)
+         (merge_list f (vv1' :: q1) q2)
+ 
+-let bw_om_size (dom : Bw.offsetmap) : Z.t =
+-  Bw.om_size dom
+-
+ let checked_aligned_size (bw1 : Bw.offsetmap) (bw2 : Bw.offsetmap) : Z.t option =
+-  Option.map bw_om_size (Bw.ov_map2 (fun s1 _s2 -> s1) bw1 bw2)
++  Option.map (fun dom -> Bw.om_size dom) (Bw.ov_map2 (fun s1 _s2 -> s1) bw1 bw2)
+ 
+ let map2 f o1 o2 =
+   let l1 = explode o1 in

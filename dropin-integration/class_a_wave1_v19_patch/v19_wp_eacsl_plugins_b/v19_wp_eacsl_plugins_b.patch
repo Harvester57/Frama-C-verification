@@ -1,0 +1,1505 @@
+diff --git a/plugins/alias/src/abstract_state.ml b/plugins/alias/src/abstract_state.ml
+index d11b7e7..b2a3c60 100644
+--- a/plugins/alias/src/abstract_state.ml
++++ b/plugins/alias/src/abstract_state.ml
+@@ -491,8 +491,20 @@ let rec first_member_chain depth src_ci target_ci =
+       end
+     | _ -> None
+ 
+-let rec find_or_create_lval_vertex ((lhost, offset) : lval) s : V.t * state =
++let decode_const_addr_mem s e = function
++  | Some _ -> create_empty_vertex s
++  | None -> Options.fatal "unexpected result: Lval.from (%a) = None" Exp.pretty e
++
++let handle_const_addr_mem s e =
+   let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++  let addr_z = match e.enode with
++    | Const (CInt64 (z, _, _)) -> z
++    | _ -> Z.of_int e.eid
++  in
++  decode_const_addr_mem s e
++    (WR.api_alias_lhost_mem !node_counter (WR.MConstAddr addr_z))
++
++let rec find_or_create_lval_vertex ((lhost, offset) : lval) s : V.t * state =
+   let find_or_create_psucc v s =
+     match G.psucc_opt s.graph v with
+     | None ->
+@@ -570,14 +582,7 @@ let rec find_or_create_lval_vertex ((lhost, offset) : lval) s : V.t * state =
+       | None ->
+         (* Verified drop-in (WpRegionWhy3_core, issue #292c): handle constant
+            address dereferences via api_alias_lhost_mem instead of crashing. *)
+-        let addr_z = match e.enode with
+-          | Const (CInt64 (z, _, _)) -> z
+-          | _ -> Z.of_int e.eid
+-        in
+-        begin match WR.api_alias_lhost_mem !node_counter (WR.MConstAddr addr_z) with
+-        | Some _ -> create_empty_vertex s
+-        | None -> Options.fatal "unexpected result: Lval.from (%a) = None" Exp.pretty e
+-        end
++        handle_const_addr_mem s e
+       | Some (LvalOrRef.Ref lv1) -> find_or_create_lval_vertex lv1 s
+       | Some (LvalOrRef.Lval lv1) ->
+         let v1, s = find_or_create_lval_vertex lv1 s in
+diff --git a/plugins/constant_propagation/src/api.ml b/plugins/constant_propagation/src/api.ml
+index 955aaba..7f72d6f 100644
+--- a/plugins/constant_propagation/src/api.ml
++++ b/plugins/constant_propagation/src/api.ml
+@@ -20,6 +20,42 @@ let plus_pi ~loc p i =
+   else
+     Cil.mkBinOp_exn ~loc PlusPI p (Cil.kinteger64 ~loc i)
+ 
++let decode_cp_float_literal ~loc fkind f =
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  function
++  | None | Some SP.CFLInvalidInf -> raise Cannot_expand
++  | Some (SP.CFLHexExact _) ->
++    let dec = Printf.sprintf "%.12g" f in
++    let roundtrips =
++      match Float.of_string_opt dec with
++      | Some f' ->
++        (match fkind with
++         | FFloat -> Int32.equal (Int32.bits_of_float f) (Int32.bits_of_float f')
++         | _ -> Int64.equal (Int64.bits_of_float f) (Int64.bits_of_float f'))
++      | None -> false
++    in
++    if roundtrips then Cil.kfloat ~loc fkind f
++    else
++      let hex = match fkind with
++        | FFloat | FFloat32 -> Printf.sprintf "%hf" f
++        | FLongDouble -> Printf.sprintf "%hL" f
++        | FDouble | FFloat64 -> Printf.sprintf "%h" f
++      in
++      Cil.new_exp ~loc (Const (CReal (f, fkind, Some hex)))
++  | Some (SP.CFLDecTrunc _) -> Cil.kfloat ~loc fkind f
++
++let const_float_verified ~loc m fkind =
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  try
++    let f = Ival.project_float m in
++    let f = Fval.(F.to_float (project_float f)) in
++    let bits = Z.of_int64 (Int64.bits_of_float f) in
++    let finite = Float.is_finite f in
++    decode_cp_float_literal ~loc fkind f
++      (SP.api_cp_format_float bits finite)
++  with Fval.Not_Singleton_Float ->
++    raise Cannot_expand
++
+ (** This visitor also performs a deep copy. *)
+ class propagate project fnames ~cast_intro = object(self)
+   inherit Visitor.frama_c_copy project
+@@ -119,7 +155,6 @@ class propagate project fnames ~cast_intro = object(self)
+         | None -> raise Cannot_change
+         | Some s -> s
+       in
+-      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+       let rec expr_has_volatile e =
+         match e.enode with
+         | Lval lv -> lval_has_volatile lv
+@@ -285,38 +320,9 @@ class propagate project fnames ~cast_intro = object(self)
+                   Printer.pp_typ typ;
+               Cil.kinteger64 ~loc ~kind:ikind v
+             with Ival.Not_Singleton_Int -> raise Cannot_expand
+-          and const_float m fkind =
+-            try
+-              let f = Ival.project_float m in
+-              let f = Fval.(F.to_float (project_float f)) in
+-              let bits = Z.of_int64 (Int64.bits_of_float f) in
+-              let finite = Float.is_finite f in
+-              match SP.api_cp_format_float bits finite with
+-              | None | Some SP.CFLInvalidInf -> raise Cannot_expand
+-              | Some (SP.CFLHexExact _) ->
+-                let dec = Printf.sprintf "%.12g" f in
+-                let roundtrips =
+-                  match Float.of_string_opt dec with
+-                  | Some f' ->
+-                    (match fkind with
+-                     | FFloat -> Int32.equal (Int32.bits_of_float f) (Int32.bits_of_float f')
+-                     | _ -> Int64.equal (Int64.bits_of_float f) (Int64.bits_of_float f'))
+-                  | None -> false
+-                in
+-                if roundtrips then Cil.kfloat ~loc:expr.eloc fkind f
+-                else
+-                  let hex = match fkind with
+-                    | FFloat | FFloat32 -> Printf.sprintf "%hf" f
+-                    | FLongDouble -> Printf.sprintf "%hL" f
+-                    | FDouble | FFloat64 -> Printf.sprintf "%h" f
+-                  in
+-                  Cil.new_exp ~loc:expr.eloc (Const (CReal (f, fkind, Some hex)))
+-              | Some (SP.CFLDecTrunc _) -> Cil.kfloat ~loc:expr.eloc fkind f
+-            with Fval.Not_Singleton_Float->
+-              raise Cannot_expand
+           in
+           (match typ_e.tnode with
+-           | TFloat fkind -> const_float m fkind
++           | TFloat fkind -> const_float_verified ~loc:expr.eloc m fkind
+            | TInt ikind | TEnum { ekind = ikind} ->
+              const_integer m ikind
+            | _ -> raise Cannot_expand)
+diff --git a/plugins/e-acsl/src/analyses/memory_tracking.ml b/plugins/e-acsl/src/analyses/memory_tracking.ml
+index 39fc818..e37dae5 100644
+--- a/plugins/e-acsl/src/analyses/memory_tracking.ml
++++ b/plugins/e-acsl/src/analyses/memory_tracking.ml
+@@ -535,6 +535,14 @@ module rec Transfer
+       ())] is set before calling this. If it returns None, then we have some
+       default handling. Otherwise, the returned data is the data before the
+       branch (not considering the exception handlers) *)
++  let should_seed_contract kf =
++    let is_gen = Functions.RTL.is_generated_kf kf in
++    let is_entry =
++      is_gen || Kernel_function.get_name kf = Kernel.MainFunction.get ()
++    in
++    Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.mtrack_seed_contract_verified
++      is_entry is_gen
++
+   let doStmt stmt =
+     let _, kf = Kernel_function.find_from_sid stmt.sid in
+     let is_first = Kernel_function.is_first_stmt kf stmt in
+@@ -545,11 +553,7 @@ module rec Transfer
+          let state =
+            if Functions.check kf then
+              let state =
+-               if (is_first || is_last)
+-                  && Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.mtrack_seed_contract_verified
+-                       (Functions.RTL.is_generated_kf kf
+-                        || Kernel_function.get_name kf = Kernel.MainFunction.get ())
+-                       (Functions.RTL.is_generated_kf kf)
++               if (is_first || is_last) && should_seed_contract kf
+                then
+                  Annotations.fold_behaviors
+                    (fun bhv s ->
+diff --git a/plugins/e-acsl/src/code_generator/gmp.ml b/plugins/e-acsl/src/code_generator/gmp.ml
+index 59bdc0e..132bafd 100644
+--- a/plugins/e-acsl/src/code_generator/gmp.ml
++++ b/plugins/e-acsl/src/code_generator/gmp.ml
+@@ -285,16 +285,7 @@ module Q = struct
+         "Operation '%a' not supported on GMP rationals"
+         Printer.pp_binop bop
+ 
+-  (* ACSL considers strings written in decimal expansion to be reals.
+-     Yet GMPQ considers them to be double:
+-     they MUST be converted into fractional representation. *)
+-  let normalize_str str =
+-    let bytes =
+-      List.init (String.length str) (fun i -> BigZ.of_int (Char.code str.[i]))
+-    in
+-    let status, (num, den) =
+-      Frama_c_verified_v5_cores.Eacsl_core_rocq.api_parse_real_constant bytes
+-    in
++  let decode_real_constant (status, (num, den)) =
+     if BigZ.equal status BigZ.zero then
+       if BigZ.equal den BigZ.one then BigZ.to_string num
+       else BigZ.to_string num ^ "/" ^ BigZ.to_string den
+@@ -305,6 +296,16 @@ module Q = struct
+     else
+       Error.not_yet "number not written in decimal expansion"
+ 
++  (* ACSL considers strings written in decimal expansion to be reals.
++     Yet GMPQ considers them to be double:
++     they MUST be converted into fractional representation. *)
++  let normalize_str str =
++    let bytes =
++      List.init (String.length str) (fun i -> BigZ.of_int (Char.code str.[i]))
++    in
++    decode_real_constant
++      (Frama_c_verified_v5_cores.Eacsl_core_rocq.api_parse_real_constant bytes)
++
+   let create ~loc ?name t_opt env kf e =
+     let ty = Cil.typeOf e in
+     if Gmp_types.Q.is_t ty then
+@@ -326,6 +327,16 @@ module Q = struct
+     assert (Gmp_types.Q.is_t (Cil.typeOf e));
+     Error.not_yet "reals: cast from R to Z"
+ 
++  let q_cast_target unrolled =
++    let is_float, prec =
++      match unrolled with
++      | TFloat (FFloat | FFloat32) -> true, BigZ.of_int 24
++      | TFloat (FDouble | FFloat64) -> true, BigZ.of_int 53
++      | TFloat FLongDouble -> true, BigZ.of_int 80
++      | _ -> false, BigZ.zero
++    in
++    Frama_c_verified_v5_cores.Eacsl_core_rocq.api_q_cast_decision is_float prec
++
+   let add_cast ~loc ?name env kf ty e =
+     assert (Gmp_types.Q.is_t (Cil.typeOf e));
+     let get_float fname fty e env =
+@@ -346,16 +357,7 @@ module Q = struct
+       e, env
+     in
+     let unrolled = Ast_types.C.unroll_node ty in
+-    let is_float, prec =
+-      match unrolled with
+-      | TFloat (FFloat | FFloat32) -> true, BigZ.of_int 24
+-      | TFloat (FDouble | FFloat64) -> true, BigZ.of_int 53
+-      | TFloat FLongDouble -> true, BigZ.of_int 80
+-      | _ -> false, BigZ.zero
+-    in
+-    let decision =
+-      Frama_c_verified_v5_cores.Eacsl_core_rocq.api_q_cast_decision is_float prec
+-    in
++    let decision = q_cast_target unrolled in
+     if BigZ.equal decision BigZ.zero then
+       get_float "mpq_get_f" Cil_const.floatType e env
+     else if BigZ.equal decision BigZ.one then
+diff --git a/plugins/from/src/from_compute.ml b/plugins/from/src/from_compute.ml
+index bd91489..eaaf32c 100644
+--- a/plugins/from/src/from_compute.ml
++++ b/plugins/from/src/from_compute.ml
+@@ -621,6 +621,14 @@ struct
+     let memory = Eva.Assigns.Memory.filter_base accept state.deps_table in
+     Eva.Assigns.{ return; memory }
+ 
++  let is_callwise_return_reachable ret_id =
++    let ret_reachable = is_stmt_reachable ret_id in
++    let rocq_ret =
++      Fps_rocq.api_callwise_return ret_reachable
++        (Fps_rocq.FM_Map []) Fps_rocq.deps_bot
++    in
++    rocq_ret.Fps_rocq.fs_mem <> Fps_rocq.FM_Bottom
++
+   let compute_using_cfg kf =
+     match kf.fundec with
+     | Declaration _ -> assert false
+@@ -675,18 +683,12 @@ struct
+                 (call_stack, states, Dataflow_arg.callwise_states_with_formals)
+             end;
+             try
+-              let ret_reachable = is_stmt_reachable ret_id in
+-              let rocq_ret =
+-                Fps_rocq.api_callwise_return ret_reachable
+-                  (Fps_rocq.FM_Map []) Fps_rocq.deps_bot
+-              in
+-              match rocq_ret.Fps_rocq.fs_mem with
+-              | Fps_rocq.FM_Bottom -> raise Not_found
+-              | _ ->
+-                externalize
+-                  ret_id
+-                  kf
+-                  Compute.before.(Fenv.to_ordered ret_id)
++              if not (is_callwise_return_reachable ret_id) then
++                raise Not_found;
++              externalize
++                ret_id
++                kf
++                Compute.before.(Fenv.to_ordered ret_id)
+             with Not_found -> begin
+                 From_parameters.result
+                   "Non-terminating function %a (no dependencies)"
+diff --git a/plugins/impact/src/compute_impact.ml b/plugins/impact/src/compute_impact.ml
+index 5af720f..185555d 100644
+--- a/plugins/impact/src/compute_impact.ml
++++ b/plugins/impact/src/compute_impact.ml
+@@ -166,19 +166,27 @@ let node_to_skip skip n =
+       (Memory_zone.diff z skip)
+   | _ -> false
+ 
++let filter_node_kind_verified n z =
++  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++  let z_rocq = if Memory_zone.is_bottom z then [] else [Z.zero] in
++  let kind =
++    match Pdg.Api.node_key n with
++    | Key.SigKey (Signature.In Signature.InCtrl) -> Fps_rocq.INK_InCtrl Z.zero
++    | _ -> Fps_rocq.INK_Stmt Z.zero
++  in
++  Fps_rocq.api_impact_filter kind z_rocq
++
+ (** Auxiliary function, used to refuse some nodes that should not go in
+     the results *)
+ let filter wl (n, z) =
+-  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+-  let z_rocq = if Memory_zone.is_bottom z then [] else [Z.zero] in
+   match Pdg.Api.node_key n with
+   | Key.SigKey (Signature.In Signature.InCtrl) ->
+-    Fps_rocq.api_impact_filter (Fps_rocq.INK_InCtrl Z.zero) z_rocq
++    filter_node_kind_verified n z
+   | Key.VarDecl _ -> false
+   (* do not consider variable declarations. This is probably impossible
+      in a forward analysis anyway. *)
+   | _ ->
+-    Fps_rocq.api_impact_filter (Fps_rocq.INK_Stmt Z.zero) z_rocq &&
++    filter_node_kind_verified n z &&
+     if node_to_skip wl.skip n then (
+       Options.debug ~once:true ~level:2 "skipping node %a as required"
+         PdgTypes.Node.pretty n;
+@@ -198,6 +206,21 @@ let add_to_reason wl ~nsrc ~ndst rt =
+ (** Add some nodes to the [todo] field of the worklist, while enforcing some
+     invariants. Some kind of pdg nodes must not appear in it, plus the nodes
+     must not be in result already. *)
++let merge_todo_init_verified cur_init cur_zone init zone =
++  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++  let cur_z = if Memory_zone.is_bottom cur_zone then [] else [Z.zero] in
++  let new_z =
++    if Memory_zone.is_included zone cur_zone then cur_z
++    else if Memory_zone.is_bottom zone then []
++    else [Z.one]
++  in
++  let tm0 = [(Z.zero, Fps_rocq.{ te_init = cur_init; te_zone = cur_z })] in
++  let tm1 = Fps_rocq.api_impact_add_todo tm0 Z.zero init new_z in
++  Option.fold
++    ~none:(cur_init && init)
++    ~some:(fun e -> e.Fps_rocq.te_init)
++    (Fps_rocq.todo_find tm1 Z.zero)
++
+ let add_to_do_aux ~init wl kf pdg (pn, zone as n) =
+   if filter wl n then
+     let pp fmt =
+@@ -212,20 +235,7 @@ let add_to_do_aux ~init wl kf pdg (pn, zone as n) =
+       let cur = NM.find pn wl.todo in
+       (* Node is already in the todo list. Merge init and zone via
+          Fps_rocq.api_impact_add_todo instead of overwriting cur.zone. *)
+-      let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+-      let cur_z = if Memory_zone.is_bottom cur.zone then [] else [Z.zero] in
+-      let new_z =
+-        if Memory_zone.is_included zone cur.zone then cur_z
+-        else if Memory_zone.is_bottom zone then []
+-        else [Z.one]
+-      in
+-      let tm0 = [(Z.zero, Fps_rocq.{ te_init = cur.init; te_zone = cur_z })] in
+-      let tm1 = Fps_rocq.api_impact_add_todo tm0 Z.zero init new_z in
+-      let merged_init =
+-        match Fps_rocq.todo_find tm1 Z.zero with
+-        | Some e -> e.Fps_rocq.te_init
+-        | None -> cur.init && init
+-      in
++      let merged_init = merge_todo_init_verified cur.init cur.zone init zone in
+       let merged_zone = Memory_zone.join cur.zone zone in
+       if merged_init <> cur.init || not (Memory_zone.equal merged_zone cur.zone)
+       then begin
+diff --git a/plugins/impact/src/pdg_aux.ml b/plugins/impact/src/pdg_aux.ml
+index 2199cdd..b126216 100644
+--- a/plugins/impact/src/pdg_aux.ml
++++ b/plugins/impact/src/pdg_aux.ml
+@@ -149,8 +149,12 @@ let find_call_input_nodes pdg_caller call_stmt ?(z=Memory_zone.top) in_key =
+     in
+     nodes
+ 
+-let all_call_input_nodes ~caller:pdg_caller ~callee:(kf_callee, pdg_callee) call_stmt =
++let has_downward_inimpl_impact z real_inputs =
+   let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++  let z_in = if Memory_zone.intersects z real_inputs then [Z.zero] else [] in
++  Fps_rocq.api_impact_downward_inimpl z_in [Z.zero] <> []
++
++let all_call_input_nodes ~caller:pdg_caller ~callee:(kf_callee, pdg_callee) call_stmt =
+   let real_inputs =
+     let inout = Inout.get_precise_inout ~stmt:call_stmt kf_callee in
+     inout.Inout_type.over_inputs
+@@ -164,8 +168,7 @@ let all_call_input_nodes ~caller:pdg_caller ~callee:(kf_callee, pdg_callee) call
+     match in_key with
+     | Signature.InCtrl | Signature.InNum _ -> default ()
+     | Signature.InImpl z ->
+-      let z_in = if Memory_zone.intersects z real_inputs then [Z.zero] else [] in
+-      if Fps_rocq.api_impact_downward_inimpl z_in [Z.zero] <> []
++      if has_downward_inimpl_impact z real_inputs
+       then default ~z:real_inputs ()
+       else acc
+   in
+diff --git a/plugins/instantiate/src/stdlib/basic_alloc.ml b/plugins/instantiate/src/stdlib/basic_alloc.ml
+index 118a8f2..8d84eb8 100644
+--- a/plugins/instantiate/src/stdlib/basic_alloc.ml
++++ b/plugins/instantiate/src/stdlib/basic_alloc.ml
+@@ -53,6 +53,15 @@ let make_is_allocable () =
+     l_body = LBreads [new_identified_term (heap_status())];
+   }
+ 
++let decode_never_allocable_cond t_i zero max use_or =
++  if use_or then por (prel (Rlt, t_i, zero), prel (Rgt, t_i, max))
++  else pand (prel (Rlt, t_i, zero), prel (Rgt, t_i, max))
++
++let make_never_allocable_cond t_i zero max max_value =
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  decode_never_allocable_cond t_i zero max
++    (SP.api_inst_never_allocable Z.minus_one max_value)
++
+ let make_axiomatic_is_allocable loc () =
+   let is_allocable = make_is_allocable () in
+   let lv_i = Cil_const.make_logic_var_quant "i" Linteger in
+@@ -61,14 +70,7 @@ let make_axiomatic_is_allocable loc () =
+   let max_value = Cil.max_unsigned_number (Cil.bitsSizeOf (size_t ())) in
+   let max = term ~loc (TConst (Integer (max_value, None))) Linteger in
+   let label = FormalLabel("L") in
+-  let use_or =
+-    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+-    SP.api_inst_never_allocable Z.minus_one max_value
+-  in
+-  let cond =
+-    if use_or then por (prel (Rlt, t_i, zero), prel (Rgt, t_i, max))
+-    else pand (prel (Rlt, t_i, zero), prel (Rgt, t_i, max))
+-  in
++  let cond = make_never_allocable_cond t_i zero max max_value in
+   let app = pnot (papp (is_allocable,[label],[t_i])) in
+   let prop = pforall ([lv_i], pimplies (cond, app)) in
+   let prop = Logic_const.toplevel_predicate ~kind:Admit prop in
+diff --git a/plugins/instantiate/src/string/memcmp.ml b/plugins/instantiate/src/string/memcmp.ml
+index 7b8d3c4..b4473f7 100644
+--- a/plugins/instantiate/src/string/memcmp.ml
++++ b/plugins/instantiate/src/string/memcmp.ml
+@@ -61,7 +61,11 @@ struct
+       ("s2" , CPtr,Strip) ;
+       ("len", Data (size_t ()) ,Id)
+     ]
+-  let rec to_sp_ctype t =
++  let rec ctype_allows_memcmp_iff t =
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    SP.api_inst_memcmp_iff (to_sp_ctype t)
++
++  and to_sp_ctype t =
+     let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+     match (Ast_types.C.unroll t).tnode with
+     | TFloat _ -> SP.CTFloat
+@@ -69,14 +73,14 @@ struct
+     | TInt IBool -> SP.CTBool
+     | TInt _ | TEnum _ | TPtr _ -> SP.CTInt
+     | TArray (et, _) ->
+-      if not (SP.api_inst_memcmp_iff (to_sp_ctype et)) then SP.CTFloat
++      if not (ctype_allows_memcmp_iff et) then SP.CTFloat
+       else SP.CTInt
+     | TComp ci ->
+       let sz = try Cil.bytesSizeOf t with Cil.SizeOfError _ -> 0 in
+       if not ci.cstruct then SP.CTUnion (Z.of_int sz)
+       else
+         let fields = Option.value ~default:[] ci.cfields in
+-        let has_float = List.exists (fun fi -> not (SP.api_inst_memcmp_iff (to_sp_ctype fi.ftype))) fields in
++        let has_float = List.exists (fun fi -> not (ctype_allows_memcmp_iff fi.ftype)) fields in
+         let sum_fields = List.fold_left (fun acc fi -> acc + (try Cil.bytesSizeOf fi.ftype with Cil.SizeOfError _ -> 0)) 0 fields in
+         let has_pad = has_float || sum_fields <> sz in
+         SP.CTStruct (Z.of_int sz, has_pad, Cil.has_flexible_array_member t)
+@@ -85,10 +89,9 @@ struct
+     | _ -> SP.CTVoid
+ 
+   let well_typed ret args =
+-    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+     Mem_utils.mem2s_typing ret args &&
+     match args with
+-    | s1 :: _ -> SP.api_inst_memcmp_iff (to_sp_ctype s1)
++    | s1 :: _ -> ctype_allows_memcmp_iff s1
+     | [] -> false
+ end
+ module Memcmp_base = Mem_utils.Make(Function)
+diff --git a/plugins/instantiate/src/string/memset.ml b/plugins/instantiate/src/string/memset.ml
+index a98bb1d..aea4a8d 100644
+--- a/plugins/instantiate/src/string/memset.ml
++++ b/plugins/instantiate/src/string/memset.ml
+@@ -90,6 +90,19 @@ let pset_len_bytes_all_bits_to_one ?loc ptr bytes_len =
+     (fun len -> punfold_all_elems_pred ?loc ptr len all_bits_to_one)
+ 
+ 
++let ptr_needs_memset_align ptr =
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  let elem_sz =
++    match ptr.term_type with
++    | Ctype t when Ast_types.C.is_ptr t ->
++      (try Cil.bytesSizeOf (Ast_types.C.direct_pointed t) with Cil.SizeOfError _ -> 1)
++    | _ -> 1
++  in
++  elem_sz > 1
++  && not (SP.api_inst_memset_aligned
++            (SP.CTArray (Z.one, Some (Z.of_int elem_sz)))
++            (Z.of_int (elem_sz + 1)))
++
+ let generate_requires loc ptr value len =
+   let open Cil in
+   let bounds = match value with
+@@ -111,16 +124,7 @@ let generate_requires loc ptr value len =
+         | _ ->
+           unexpected "non atomic type during value bounds generation"
+       in
+-      let elem_sz =
+-        match ptr.term_type with
+-        | Ctype t when Ast_types.C.is_ptr t ->
+-          (try Cil.bytesSizeOf (Ast_types.C.direct_pointed t) with Cil.SizeOfError _ -> 1)
+-        | _ -> 1
+-      in
+-      let needs_align =
+-        let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+-        elem_sz > 1 && not (SP.api_inst_memset_aligned (SP.CTArray (Z.one, Some (Z.of_int elem_sz))) (Z.of_int (elem_sz + 1)))
+-      in
++      let needs_align = ptr_needs_memset_align ptr in
+       (if needs_align then
+          [ { (pcorrect_len_bytes ~loc ptr.term_type len)
+              with pred_name = [ "aligned_end" ] } ]
+diff --git a/plugins/instantiate/src/transform.ml b/plugins/instantiate/src/transform.ml
+index bc9a7df..b13722f 100644
+--- a/plugins/instantiate/src/transform.ml
++++ b/plugins/instantiate/src/transform.ml
+@@ -33,6 +33,20 @@ let clear () =
+ 
+ module VISet = Cil_datatype.Varinfo.Hptset
+ 
++let can_specialize_fct fct =
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  let has_body =
++    fct.vdefined
++    || (try Kernel_function.is_definition (Globals.Functions.get fct)
++        with Not_found -> false)
++  in
++  let callee =
++    { SP.sc_op = SP.OpMemcpy;
++      sc_has_body = has_body;
++      sc_key_arg = SP.ArgValueOf SP.CTInt }
++  in
++  SP.api_inst_can_specialize callee
++
+ class transformer = object(self)
+   inherit Visitor.frama_c_inplace
+ 
+@@ -70,10 +84,7 @@ class transformer = object(self)
+       Cil.SkipChildren
+ 
+   method private find_enabled_instantiator fct =
+-    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+-    let has_body = fct.vdefined || (try Kernel_function.is_definition (Globals.Functions.get fct) with Not_found -> false) in
+-    let callee = { SP.sc_op = SP.OpMemcpy; sc_has_body = has_body; sc_key_arg = SP.ArgValueOf SP.CTInt } in
+-    if not (SP.api_inst_can_specialize callee) then raise Not_found ;
++    if not (can_specialize_fct fct) then raise Not_found ;
+     let instantiator = Hashtbl.find base fct.vname in
+     let module I = (val instantiator: Instantiator) in
+     if not (I.Enabled.get ()) then raise Not_found ;
+diff --git a/plugins/nonterm/src/nonterm_run.ml b/plugins/nonterm/src/nonterm_run.ml
+index 91e20bc..9985a5f 100644
+--- a/plugins/nonterm/src/nonterm_run.ml
++++ b/plugins/nonterm/src/nonterm_run.ml
+@@ -263,8 +263,16 @@ let has_terminates_false kf =
+      | _ -> false)
+   | None -> false
+ 
+-let collect_nonterminating_statements fd nonterm_stacks =
++let is_terminates_false_nonterm vi =
+   let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  let is_tf =
++    try has_terminates_false (Globals.Functions.get vi)
++    with Not_found -> false
++  in
++  is_tf
++  && SP.api_nonterm_call_status is_tf false false false false false = SP.NTCNonTerm
++
++let collect_nonterminating_statements fd nonterm_stacks =
+   let kf_fd = Globals.Functions.get fd.svar in
+   let ret_opt = try Some (Kernel_function.find_return kf_fd) with Kernel_function.No_Statement -> None in
+   let vis = new stmt_collector in
+@@ -313,14 +321,7 @@ let collect_nonterminating_statements fd nonterm_stacks =
+               if in_cycle && not reaches_ret then add_stack stmt cs
+             | Instr (Call (_, Var vi, _, _))
+             | Instr (Local_init (_, ConsInit (vi, _, _), _)) ->
+-              let is_tf =
+-                try has_terminates_false (Globals.Functions.get vi)
+-                with Not_found -> false
+-              in
+-              if is_tf then begin
+-                if SP.api_nonterm_call_status is_tf false false false false false = SP.NTCNonTerm then
+-                  add_stack stmt cs
+-              end
++              if is_terminates_false_nonterm vi then add_stack stmt cs
+             | _ -> ()
+           end
+         in
+diff --git a/plugins/pdg/src/build.ml b/plugins/pdg/src/build.ml
+index 0cd3ca0..429777a 100644
+--- a/plugins/pdg/src/build.ml
++++ b/plugins/pdg/src/build.ml
+@@ -704,6 +704,13 @@ let call_outputs  pdg state_before_call state_with_inputs stmt
+     Use the state at ki (before the call)
+     and returns the new state (after the call).
+ *)
++let call_ctrl_edges_verified func_dpds func_decl =
++  let has_func_dpds = not (Memory_zone.is_bottom func_dpds) in
++  let has_func_decl = not (Varinfo.Set.is_empty func_decl) in
++  Fps_rocq.api_pdg_call_ctrl_edges Z.zero
++    (if has_func_dpds then [Z.one] else [])
++    (if has_func_decl then [Z.of_int 2] else [])
++
+ let process_call pdg state stmt lvaloption func argl _loc =
+   let state_before_call = state in
+   (* add a simple node for each call in order to have something in the PDG
+@@ -717,11 +724,7 @@ let process_call pdg state stmt lvaloption func argl _loc =
+   let has_func_dpds = not (Memory_zone.is_bottom func_dpds) in
+   let has_func_decl = not (Varinfo.Set.is_empty func_decl) in
+   if has_func_dpds || has_func_decl then begin
+-    let rocq_edges =
+-      Fps_rocq.api_pdg_call_ctrl_edges Z.zero
+-        (if has_func_dpds then [Z.one] else [])
+-        (if has_func_decl then [Z.of_int 2] else [])
+-    in
++    let rocq_edges = call_ctrl_edges_verified func_dpds func_decl in
+     List.iter
+       (fun edge ->
+          let dpd_kind = match edge.Fps_rocq.pe_kind with
+@@ -882,6 +885,15 @@ module Computer
+   let join a b = fst (join_and_is_included a b)
+   let is_included a b = snd (join_and_is_included a b)
+ 
++  let decode_write_range_nonempty = function
++    | Fps_rocq.PS_State (_ :: _, _) -> true
++    | _ -> false
++
++  let should_cover_compound_init exact =
++    decode_write_range_nonempty
++      (Fps_rocq.api_pdg_write_range (fun _ -> not exact) Z.one Z.zero 1
++         (Fps_rocq.PS_State ([], [])))
++
+   let rec process_init current_pdg state stmt lv = function
+     | SingleInit e -> process_asgn current_pdg state stmt lv e
+     | CompoundInit (_,l) ->
+@@ -889,19 +901,14 @@ module Computer
+          first (matching Fps_rocq.api_pdg_write_range) so slicing cannot drop
+          a partial initializer when only an implicitly zeroed element is read. *)
+       let (l_loc, exact, l_dpds, l_decl) = get_lval_infos lv stmt in
+-      let rocq_range =
+-        Fps_rocq.api_pdg_write_range (fun _ -> not exact) Z.one Z.zero 1
+-          (Fps_rocq.PS_State ([], []))
+-      in
+       let state =
+-        match rocq_range with
+-        | Fps_rocq.PS_State (_ :: _, _) ->
++        if should_cover_compound_init exact then
+           let _, st =
+             create_lval_node current_pdg state (Key.stmt_key stmt)
+               ~l_loc ~exact ~l_dpds ~l_decl
+           in
+           st
+-        | _ -> state
++        else state
+       in
+       List.fold_left
+         (fun acc (o,i) ->
+diff --git a/plugins/pdg/src/ctrlDpds.ml b/plugins/pdg/src/ctrlDpds.ml
+index 7d8fd94..bf23533 100644
+--- a/plugins/pdg/src/ctrlDpds.ml
++++ b/plugins/pdg/src/ctrlDpds.ml
+@@ -218,6 +218,11 @@ end = struct
+       sizes (full CFG up to 2048 statements, target-bucketed O(N+E) CFG above)
+       so nested loops never drop outer-loop entry edges and no function hits a
+       statement-count fallback. *)
++  let preds_from_cfg sid_map cfg s =
++    let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++    let ps = Fps_rocq.api_cfg_preds cfg (Z.of_int s.sid) in
++    List.filter_map (fun z -> Hashtbl.find_opt sid_map (Z.to_int z)) ps
++
+   let build_preds_tbl stmts return_stmt =
+     let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+     let n_stmts = List.length stmts in
+@@ -241,11 +246,7 @@ end = struct
+       } in
+       List.iter
+         (fun s ->
+-           let ps = Fps_rocq.api_cfg_preds cfg (Z.of_int s.sid) in
+-           let p_stmts =
+-             List.filter_map (fun z -> Hashtbl.find_opt sid_map (Z.to_int z)) ps
+-           in
+-           Stmt.Hashtbl.replace preds_tbl s p_stmts)
++           Stmt.Hashtbl.replace preds_tbl s (preds_from_cfg sid_map cfg s))
+         stmts
+     end else begin
+       let in_edges = Hashtbl.create (max 17 n_stmts) in
+@@ -268,11 +269,7 @@ end = struct
+              cfg_exit;
+              cfg_edges = local_edges;
+            } in
+-           let ps = Fps_rocq.api_cfg_preds local_cfg zs in
+-           let p_stmts =
+-             List.filter_map (fun z -> Hashtbl.find_opt sid_map (Z.to_int z)) ps
+-           in
+-           Stmt.Hashtbl.replace preds_tbl s p_stmts)
++           Stmt.Hashtbl.replace preds_tbl s (preds_from_cfg sid_map local_cfg s))
+         stmts
+     end;
+     preds_tbl
+diff --git a/plugins/pdg/src/sets.ml b/plugins/pdg/src/sets.ml
+index 04a5e75..4167857 100644
+--- a/plugins/pdg/src/sets.ml
++++ b/plugins/pdg/src/sets.ml
+@@ -134,8 +134,17 @@ let collect_block_exit_succs block_stmt block =
+   in
+   Cil_datatype.Stmt.Hptset.elements exits, !has_return
+ 
+-let find_location_nodes_at_stmt pdg stmt ~before loc =
++let should_use_before_state before =
+   let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++  let rocq_pick =
++    Fps_rocq.api_pdg_nodes_at_stmt before
++      (Fps_rocq.PS_State ([(Z.zero, [Z.one])], []))
++      [Fps_rocq.PS_State ([(Z.zero, [Z.of_int 2])], [])]
++      Z.zero
++  in
++  List.exists (Z.equal Z.one) rocq_pick
++
++let find_location_nodes_at_stmt pdg stmt ~before loc =
+   let get_nodes state = find_loc_nodes pdg state loc in
+   let get_stmt_nodes stmt = get_nodes (get_stmt_state pdg stmt) in
+   let get_stmts_nodes stmts =
+@@ -149,13 +158,7 @@ let find_location_nodes_at_stmt pdg stmt ~before loc =
+       in (acc_nodes, acc_loc)
+     in List.fold_left add ([], None) stmts
+   in
+-  let rocq_pick =
+-    Fps_rocq.api_pdg_nodes_at_stmt before
+-      (Fps_rocq.PS_State ([(Z.zero, [Z.one])], []))
+-      [Fps_rocq.PS_State ([(Z.zero, [Z.of_int 2])], [])]
+-      Z.zero
+-  in
+-  let use_before = List.exists (Z.equal Z.one) rocq_pick in
++  let use_before = should_use_before_state before in
+   let nodes, undef_zone =
+     if use_before
+     then get_stmt_nodes stmt
+diff --git a/plugins/region/src/annot.ml b/plugins/region/src/annot.ml
+index 1989306..3a9dc66 100644
+--- a/plugins/region/src/annot.ml
++++ b/plugins/region/src/annot.ml
+@@ -47,6 +47,11 @@ let add_dpoints_to env tgt = function
+     Options.warning ~wkey ~loc
+       "No pointer found in assigns-\\from to pointer location(s)"
+ 
++let contract_may_alias_cell n taken_ids cell_id =
++  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
++  WR.api_contract_may_alias n 0 taken_ids [WR.SAssign (1, WR.EAddr cell_id)] 0 1
++  = Some true
++
+ let add_points_to env tgt = function
+   | FromAny ->
+     let loc = Access.location env.context in
+@@ -56,7 +61,6 @@ let add_points_to env tgt = function
+     (* Verified drop-in (WpRegionWhy3_core, issue #288): assigns p \from \nothing
+        can still assign the address of any address-taken global (e.g., gp = &x);
+        check via Wp_region_why3_core_rocq.api_contract_may_alias. *)
+-    let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+     let taken_vars = ref [] in
+     Globals.Vars.iter
+       (fun v _ ->
+@@ -67,10 +71,8 @@ let add_points_to env tgt = function
+       let taken_ids = List.mapi (fun i _ -> i + 2) taken_vars in
+       let n = 2 + List.length taken_vars in
+       List.iteri (fun i v ->
+-        let cell_id = i + 2 in
+-        match WR.api_contract_may_alias n 0 taken_ids [WR.SAssign (1, WR.EAddr cell_id)] 0 1 with
+-        | Some true -> Memory.add_points_to tgt (Memory.add_cvar env.map v)
+-        | _ -> ()
++        if contract_may_alias_cell n taken_ids (i + 2) then
++          Memory.add_points_to tgt (Memory.add_cvar env.map v)
+       ) taken_vars
+     end
+   | From deps ->
+diff --git a/plugins/rte/src/rte.ml b/plugins/rte/src/rte.ml
+index 709d7c1..7bd1de6 100644
+--- a/plugins/rte/src/rte.ml
++++ b/plugins/rte/src/rte.ml
+@@ -413,7 +413,12 @@ let shift_negative_assertion ~remove_trivial ~on_alarm exp =
+ (* Verified drop-in (Rte_core, issues #196 & #197): decide constant shift
+    overflow via Rte_core_rocq.api_shl_exceeds (strict > and no Z.shift_left_z
+    Z.Overflow crash; returns false for negative shift counts). *)
+-let const_shl_overflows lval64 rval64 max_val =
++let const_shl_overflows ~signed ~size lval64 rval64 =
++  let max_val =
++    if signed
++    then Cil.max_signed_number size
++    else Cil.max_unsigned_number size
++  in
+   Frama_c_verified_non_eva_cores.Rte_core_rocq.api_shl_exceeds
+     lval64 rval64 max_val
+ 
+@@ -443,7 +448,7 @@ let shift_overflow_assertion ~signed ~remove_trivial ~on_alarm (exp, op, lexp, r
+       | None,_ | _, None ->
+         overflow_alarm ()
+       | Some lval64, Some rval64 ->
+-        if const_shl_overflows lval64 rval64 maxValResult then
++        if const_shl_overflows ~signed ~size lval64 rval64 then
+           overflow_alarm ~invalid:true ()
+     end
+     else overflow_alarm ()
+diff --git a/plugins/scope/src/datascope.ml b/plugins/scope/src/datascope.ml
+index 7d8d1a8..bf02471 100644
+--- a/plugins/scope/src/datascope.ml
++++ b/plugins/scope/src/datascope.ml
+@@ -484,8 +484,14 @@ let add_proven_annot (ca, stmt_ca) (ca_because, stmt_because) acc =
+   else
+     CA_Map.add ca (stmt_ca, ca_because, stmt_because) acc, true
+ 
+-let beh_list_implies beh_src beh_dst =
++let beh_implies_verified id_of src_opt dst_opt =
+   let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++  let src_id = Option.map id_of src_opt in
++  let dst_id = Option.map id_of dst_opt in
++  Fps_rocq.api_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
++    src_id Z.zero Z.zero dst_id Z.zero Z.zero
++
++let beh_list_implies beh_src beh_dst =
+   let ids = Hashtbl.create 7 in
+   let next = ref 0 in
+   let id_of name =
+@@ -498,23 +504,15 @@ let beh_list_implies beh_src beh_dst =
+       id
+   in
+   match beh_src, beh_dst with
+-  | [], _ ->
+-    Fps_rocq.api_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
+-      None Z.zero Z.zero None Z.zero Z.zero
+-  | _ :: _, [] ->
+-    Fps_rocq.api_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
+-      (Some Z.zero) Z.zero Z.zero None Z.zero Z.zero
++  | [], _ -> beh_implies_verified id_of None None
++  | s :: _, [] -> beh_implies_verified id_of (Some s) None
+   | src_l, dst_l ->
+-    let src_ids = List.map id_of src_l in
+-    let dst_ids = List.map id_of dst_l in
+     List.for_all
+       (fun bd ->
+          List.exists
+-           (fun bs ->
+-              Fps_rocq.api_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
+-                (Some bs) Z.zero Z.zero (Some bd) Z.zero Z.zero)
+-           src_ids)
+-      dst_ids
++           (fun bs -> beh_implies_verified id_of (Some bs) (Some bd))
++           src_l)
++      dst_l
+ 
+ (** Check if an assertion at [stmt] is identical to [ca] (itself emitted
+     at [stmt_ca]). Add them to acc if any *)
+diff --git a/plugins/scope/src/zones.ml b/plugins/scope/src/zones.ml
+index 663f7dd..8cd057d 100644
+--- a/plugins/scope/src/zones.ml
++++ b/plugins/scope/src/zones.ml
+@@ -238,9 +238,8 @@ module Computer (Param:sig val states : Ctx.t end) = struct
+     let r_new =
+       if Memory_zone.is_included new_ old then r_old else [Z.zero; Z.one]
+     in
+-    match Fps_rocq.api_zones_combine r_old r_new with
+-    | None -> None
+-    | Some _ -> Some (Data.merge old new_)
++    Option.map (fun _ -> Data.merge old new_)
++      (Fps_rocq.api_zones_combine r_old r_new)
+ 
+   let combineSuccessors = Data.merge
+ 
+diff --git a/plugins/slicing/src/fct_slice.ml b/plugins/slicing/src/fct_slice.ml
+index 6c11bb7..434579c 100644
+--- a/plugins/slicing/src/fct_slice.ml
++++ b/plugins/slicing/src/fct_slice.ml
+@@ -390,6 +390,18 @@ end = struct
+    * @param fi_to_call is used to compute [more_inputs] only :
+    *        a persistent input mark is not considered as a new input.
+    * *)
++  let should_propagate_inimpl_zone z_call z_global_c z' =
++    let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++    let z_acsl_only =
++      if Memory_zone.equal Memory_zone.top z_global_c then
++        Memory_zone.bottom
++      else
++        Memory_zone.diff z' z_global_c
++    in
++    let c_flag = if Memory_zone.intersects z_call z' then [Z.zero] else [] in
++    let acsl_flag = if not (Memory_zone.is_bottom z_acsl_only) then [Z.one] else [] in
++    Fps_rocq.api_slicing_propagate_inimpl c_flag acsl_flag <> []
++
+   let marks_for_caller_inputs pdg_caller old_marks call (in_info,_ as _to_prop) fi_to_call =
+     assert (not (PdgTypes.Pdg.is_top pdg_caller));
+     let new_input = ref false in
+@@ -400,7 +412,6 @@ end = struct
+       in
+       let old_m = get_mark old_marks key in
+       let add_mark =
+-        let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+         let kf = fi_to_call.SlicingInternals.fi_kf in
+         let op_inputs =
+           Inout.get_precise_inout ~stmt:call kf in
+@@ -409,15 +420,7 @@ end = struct
+         match s with
+         | PdgMarks.SelNode (_, None) -> true
+         | PdgMarks.SelIn z' | PdgMarks.SelNode (_,Some z') ->
+-          let z_acsl_only =
+-            if Memory_zone.equal Memory_zone.top z_global_c then
+-              Memory_zone.bottom
+-            else
+-              Memory_zone.diff z' z_global_c
+-          in
+-          let c_flag = if Memory_zone.intersects z_call z' then [Z.zero] else [] in
+-          let acsl_flag = if not (Memory_zone.is_bottom z_acsl_only) then [Z.one] else [] in
+-          Fps_rocq.api_slicing_propagate_inimpl c_flag acsl_flag <> []
++          should_propagate_inimpl_zone z_call z_global_c z'
+       in
+       if add_mark then
+         let new_m = SlicingMarks.missing_input_mark ~call:old_m ~called:m in
+diff --git a/plugins/slicing/src/slicingCmds.ml b/plugins/slicing/src/slicingCmds.ml
+index 1fd20eb..19b6ca2 100644
+--- a/plugins/slicing/src/slicingCmds.ml
++++ b/plugins/slicing/src/slicingCmds.ml
+@@ -62,6 +62,19 @@ struct
+   (** Get directly read/written [Memory_zone.t] by the statement.
+     * i.e. directly means when [ki] is a call,
+       it doesn't don't look at the assigns clause of the called function. *)
++  let decode_return_rd_zone rd rocq_rd =
++    (if rocq_rd <> [] then rd else Memory_zone.bottom), Memory_zone.bottom
++
++  let return_rd_zone_verified stmt exp =
++    let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++    let rd = Eva.Results.(before stmt |> expr_deps exp) in
++    let has_rd = not (Memory_zone.is_bottom rd) in
++    let rocq_rd =
++      Fps_rocq.api_slice_rd_zone
++        (Fps_rocq.RW_Return (if has_rd then Some [Z.zero] else None))
++    in
++    decode_return_rd_zone rd rocq_rd
++
+   let get_rw_zone stmt =
+     (* returns [Memory_zone.t read],[Memory_zone.t written] *)
+     assert (Eva.Analysis.is_computed ());
+@@ -112,15 +125,7 @@ struct
+       call_process lvaloption func argl l
+     | Instr (Local_init(v, ConsInit(f, args, k),l)) ->
+       Cil.treat_constructor_as_func call_process v f args k l
+-    | Return (Some exp, _) ->
+-      let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+-      let rd = Eva.Results.(before stmt |> expr_deps exp) in
+-      let has_rd = not (Memory_zone.is_bottom rd) in
+-      let rocq_rd =
+-        Fps_rocq.api_slice_rd_zone
+-          (Fps_rocq.RW_Return (if has_rd then Some [Z.zero] else None))
+-      in
+-      (if rocq_rd <> [] then rd else Memory_zone.bottom), Memory_zone.bottom
++    | Return (Some exp, _) -> return_rd_zone_verified stmt exp
+     | _ -> Memory_zone.bottom, Memory_zone.bottom
+ 
+   (** Look at intersection of [rd_zone_opt]/[wr_zone_opt] with the
+diff --git a/plugins/wp/src/Cfloat.ml b/plugins/wp/src/Cfloat.ml
+index f6e9b7b..97731c9 100644
+--- a/plugins/wp/src/Cfloat.ml
++++ b/plugins/wp/src/Cfloat.ml
+@@ -140,13 +140,20 @@ let float_of_round_result =
+   | Wg.IRR_Inf neg -> if neg then neg_infinity else infinity
+   | Wg.IRR_NaN -> nan
+ 
++let is_finite_float v =
++  let bits = Z.of_int64 (Int64.bits_of_float v) in
++  Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_f64_bits_is_finite bits
++
++let is_finite_q q =
++  let num = q.Q.num and den = q.Q.den in
++  Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_q_is_finite num den
++
+ let fmake ulp value =
+   let v = match ulp with
+     | Float32 -> rfloat value
+     | Float64 -> value
+   in
+-  if not (Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_f64_bits_is_finite
+-            (Z.of_int64 (Int64.bits_of_float v)))
++  if not (is_finite_float v)
+   then raise Not_found ;
+   match ulp with
+   | Float32 -> F.e_fun !@fq32 [F.e_float v]
+@@ -180,15 +187,12 @@ let parse_literal ~model v r =
+ let acsl_lit l =
+   let open Cil_types in
+   let q = parse_literal ~model:(Context.get model) l.r_nearest l.r_literal in
+-  if Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_q_is_finite q.Q.num q.Q.den
++  if is_finite_q q
+   then F.e_real q
+   else Warning.error "Unexpected constant literal %S" l.r_literal
+ 
+ let code_lit ulp value original =
+-  let is_fin =
+-    Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_f64_bits_is_finite
+-      (Z.of_int64 (Int64.bits_of_float value))
+-  in
++  let is_fin = is_finite_float value in
+   match Context.get model , ulp , original with
+   | Float , Float32 , _ when is_fin ->
+     F.e_fun ~result:!@f32 !@fq32 [F.e_float value]
+@@ -201,7 +205,7 @@ let code_lit ulp value original =
+     Warning.error "Non-finite floating-point constant"
+   | Real , _ , Some r ->
+     let q = parse_literal ~model:Real value r in
+-    if Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_q_is_finite q.Q.num q.Q.den
++    if is_finite_q q
+     then F.e_real q
+     else Warning.error "Unexpected constant literal %S" r
+ 
+diff --git a/plugins/wp/src/Cmath.ml b/plugins/wp/src/Cmath.ml
+index 9cce34d..82d2d19 100644
+--- a/plugins/wp/src/Cmath.ml
++++ b/plugins/wp/src/Cmath.ml
+@@ -39,6 +39,17 @@ let f_truncate = f_builtin "\\truncate" ~link:"real.Truncate.truncate"
+ let f_ceil = f_builtin "\\ceil" ~link:"real.Truncate.ceil"
+ let f_floor = f_builtin "\\floor" ~link:"real.Truncate.floor"
+ 
++let truncate_q f r =
++  let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++  let op =
++    if f == f_floor then Wg.TR_Floor
++    else if f == f_ceil then Wg.TR_Ceil
++    else Wg.TR_Truncate
++  in
++  match Wg.api_q_truncate op r.Q.num r.Q.den with
++  | Some z -> F.e_zint z
++  | None -> raise Not_found
++
+ let builtin_truncate f e =
+   let open Qed.Logic in
+   match F.repr e with
+@@ -46,17 +57,7 @@ let builtin_truncate f e =
+   | Kreal r when Q.(equal r zero) -> e_zero
+   (* Verified drop-in (WpGap_core, #65): exact Zarith floor/ceil/truncate via
+      Wp_gap_core_rocq.api_q_truncate instead of int_of_float (Q.to_float r). *)
+-  | Kreal r ->
+-    let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
+-    let op =
+-      if f == f_floor then Wg.TR_Floor
+-      else if f == f_ceil then Wg.TR_Ceil
+-      else Wg.TR_Truncate
+-    in
+-    begin match Wg.api_q_truncate op r.Q.num r.Q.den with
+-    | Some z -> F.e_zint z
+-    | None -> raise Not_found
+-    end
++  | Kreal r -> truncate_q f r
+   | Fun( f , [e] ) when f_real_of_int @= f -> e
+   | _ -> raise Not_found
+ 
+diff --git a/plugins/wp/src/LogicCompiler.ml b/plugins/wp/src/LogicCompiler.ml
+index 723a28a..cc0e705 100644
+--- a/plugins/wp/src/LogicCompiler.ml
++++ b/plugins/wp/src/LogicCompiler.ml
+@@ -491,13 +491,18 @@ struct
+     | Pforall(qs,q) -> strip_forall (xs @ qs) q
+     | _ -> xs , p
+ 
+-  let polarity_of_core is_def_or_ind_case =
++  let decode_polarity =
+     let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
+-    match Wg.api_pred_def_polarity is_def_or_ind_case with
++    function
+     | Wg.Pol_Positive -> `Positive
+     | Wg.Pol_Negative -> `Negative
+     | Wg.Pol_NoPolarity -> `NoPolarity
+ 
++  let polarity_of_core is_def_or_ind_case =
++    decode_polarity
++      (Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_pred_def_polarity
++         is_def_or_ind_case)
++
+   let compile_lemma ?(polarity = polarity_of_core false) cluster name ~kind types labels lemma =
+     let qs,prop = strip_forall [] lemma in
+     let _,xs,tgs,domain,prop,_ =
+@@ -615,6 +620,10 @@ struct
+   (* --- Compiling Recursive Logic Body                                     --- *)
+   (* -------------------------------------------------------------------------- *)
+ 
++  let max_rec_sig_passes labels =
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    max 1 (List.length (WV.api_sig (List.length labels)))
++
+   let compile_rec name l cc filter data =
+     let tau = l.l_type in
+     let types = l.l_tparams in
+@@ -626,8 +635,7 @@ struct
+         (* Verified drop-in (WpVc_core, issue #228): iterate recursive signature
+            compilation until fixpoint bounded by Wp_vc_core_rocq.api_sig so
+            label-permuting recursive calls match the final Why3 arity. *)
+-        let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-        let max_passes = max 1 (List.length (WV.api_sig (List.length labels))) in
++        let max_passes = max_rec_sig_passes labels in
+         let rec fixpoint pass ((_,_,_,_,_,s) as _cur) =
+           Signature.update l (SIG s) ;
+           let next = compile_step tau name types profile labels cc filter data in
+diff --git a/plugins/wp/src/LogicUsage.ml b/plugins/wp/src/LogicUsage.ml
+index fac0e5b..227f437 100644
+--- a/plugins/wp/src/LogicUsage.ml
++++ b/plugins/wp/src/LogicUsage.ml
+@@ -138,8 +138,25 @@ let basename x = trim x.vorig_name
+    via Wp_backend_core_rocq.api_why3_name (base for unique symbols, base'k
+    for overloaded symbols) so they cannot collide with user ACSL identifiers
+    such as base_1_. *)
+-let compute_uncached_logicname db base uid =
+-  Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_why3_name db base uid
++let resolve_logicnames over l =
++  let base = l.l_var_info.lv_name in
++  let symbols = LSet.elements over in
++  let db = List.map (fun s -> (base, s.l_var_info.lv_id)) symbols in
++  let entries =
++    List.map
++      (fun s ->
++        (s, Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_why3_name
++              db base s.l_var_info.lv_id))
++      symbols
++  in
++  let target =
++    match List.find_opt (fun (s, _) -> s.l_var_info.lv_id = l.l_var_info.lv_id) entries with
++    | Some (_, name) -> name
++    | None ->
++      Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_why3_name
++        db base l.l_var_info.lv_id
++  in
++  (entries, target)
+ 
+ let compute_logicname l =
+   let d = Database.get () in
+@@ -150,18 +167,10 @@ let compute_logicname l =
+       try SMap.find base d.clash
+       with Not_found -> LSet.empty (*TODO: Undetected usage -> overloading issue *)
+     in
+-    let symbols = LSet.elements over in
+-    let db = List.map (fun s -> (base, s.l_var_info.lv_id)) symbols in
+-    List.iter (fun s ->
+-      let name = compute_uncached_logicname db base s.l_var_info.lv_id in
+-      d.names <- LMap.add s name d.names
+-    ) symbols ;
+-    match LMap.find_opt l d.names with
+-    | Some name -> name
+-    | None ->
+-      let name = compute_uncached_logicname db base l.l_var_info.lv_id in
+-      d.names <- LMap.add l name d.names ;
+-      name
++    let entries, name = resolve_logicnames over l in
++    List.iter (fun (s, n) -> d.names <- LMap.add s n d.names) entries ;
++    if not (LMap.mem l d.names) then d.names <- LMap.add l name d.names ;
++    name
+ 
+ let is_overloaded l =
+   let d = Database.get () in
+diff --git a/plugins/wp/src/MemBytes.ml b/plugins/wp/src/MemBytes.ml
+index e2c91f8..04fd252 100644
+--- a/plugins/wp/src/MemBytes.ml
++++ b/plugins/wp/src/MemBytes.ml
+@@ -636,9 +636,12 @@ module BASE = WpContext.Generator(Cil_datatype.Varinfo)
+           }
+ 
+       (* Verified drop-in (WpGap_core, #64): omit fixed allocation size for functions. *)
+-      let sizeof x =
++      let allow_var_alloc_sizeof x =
+         let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
+-        if not (Wg.api_allow_var_alloc_sizeof (Ast_types.C.is_fun x.vtype)) then None else
++        Wg.api_allow_var_alloc_sizeof (Ast_types.C.is_fun x.vtype)
++
++      let sizeof x =
++        if not (allow_var_alloc_sizeof x) then None else
+           Warning.handle
+             ~handler:(fun _ -> None)
+             ~fallback:(Printf.sprintf "No allocation size for variable '%s'" x.vname)
+diff --git a/plugins/wp/src/MemTyped.ml b/plugins/wp/src/MemTyped.ml
+index 55ac3a8..b5c6569 100644
+--- a/plugins/wp/src/MemTyped.ml
++++ b/plugins/wp/src/MemTyped.ml
+@@ -554,9 +554,12 @@ module BASE = WpContext.Generator(Varinfo)
+         }
+ 
+       (* Verified drop-in (WpGap_core, #64): omit fixed allocation size for functions. *)
+-      let sizeof x =
++      let allow_var_alloc_sizeof x =
+         let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
+-        if not (Wg.api_allow_var_alloc_sizeof (Ast_types.C.is_fun x.vtype)) then None else
++        Wg.api_allow_var_alloc_sizeof (Ast_types.C.is_fun x.vtype)
++
++      let sizeof x =
++        if not (allow_var_alloc_sizeof x) then None else
+           Warning.handle
+             ~handler:(fun _ -> None)
+             ~fallback:(Printf.sprintf "No allocation size for variable '%s'" x.vname)
+diff --git a/plugins/wp/src/MemVar.ml b/plugins/wp/src/MemVar.ml
+index 6b437bc..c8447e3 100644
+--- a/plugins/wp/src/MemVar.ml
++++ b/plugins/wp/src/MemVar.ml
+@@ -483,12 +483,14 @@ struct
+ 
+   (* Verified drop-in (WpGap_core, #64): delegate function Val symbols in
+      block_length via Wp_gap_core_rocq.api_memvar_fun_uses_mem. *)
++  let fun_val_uses_mem m x =
++    Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_memvar_fun_uses_mem
++      (Ast_types.C.is_fun (vtype m x))
++
+   let block_length sigma obj = function
+     | Loc l -> M.block_length sigma obj l
+     | Ref x -> noref ~op:"block-length of" x
+-    | Val(m,x,_) as l
+-      when Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_memvar_fun_uses_mem
+-             (Ast_types.C.is_fun (vtype m x)) ->
++    | Val(m,x,_) as l when fun_val_uses_mem m x ->
+       M.block_length sigma obj (mloc_of_loc l)
+     | Val(m,x,_) ->
+       begin match Ctypes.object_of (vtype m x) with
+diff --git a/plugins/wp/src/MemoryContext.ml b/plugins/wp/src/MemoryContext.ml
+index 9d71381..30a6751 100644
+--- a/plugins/wp/src/MemoryContext.ml
++++ b/plugins/wp/src/MemoryContext.ml
+@@ -251,6 +251,21 @@ let addr_of_vars partition = welltyped partition.by_addr
+ (* --- Computing Separation                                               --- *)
+ (* -------------------------------------------------------------------------- *)
+ 
++let region_size_z = function
++  | [] -> Z.one
++  | (Var vi | Ptr vi | Arr vi) :: _ ->
++    Z.of_int (max 1 (try Cil.bytesSizeOf vi.vtype with _ -> 1))
++
++let caveat_should_separate ~null_base zones nullable =
++  let core_alias =
++    List.map (fun z -> ((Z.one, Z.zero), region_size_z z)) zones
++  in
++  let null_alias =
++    List.map (fun z -> ((null_base, Z.zero), region_size_z z)) nullable
++  in
++  not (Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_caveat_main_sep
++         core_alias null_alias)
++
+ (* Memory regions shall be separated with each others *)
+ let main_separation loc globals context nullable heaps =
+   if context = [] && nullable = [] && heaps = [] then []
+@@ -284,21 +299,9 @@ let main_separation loc globals context nullable heaps =
+     (* Verified drop-in (WpGap_core, issue #422): always emit unguarded core
+        separation for l_zones even when nullable_args is non-empty, decided via
+        Wp_gap_core_rocq.api_caveat_main_sep on live zone sizes. *)
+-    let region_size = function
+-      | [] -> Z.one
+-      | (Var vi | Ptr vi | Arr vi) :: _ ->
+-        Z.of_int (max 1 (try Cil.bytesSizeOf vi.vtype with _ -> 1))
+-    in
+-    let null_zero =
+-      List.map (fun z -> ((Z.zero, Z.zero), region_size z)) nullable
+-    in
+     let core_seps =
+       List.filter_map (fun zones ->
+-          let core_alias =
+-            List.map (fun z -> ((Z.one, Z.zero), region_size z)) zones
+-          in
+-          if not (Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_caveat_main_sep
+-                    core_alias null_zero)
++          if caveat_should_separate ~null_base:Z.zero zones nullable
+           then Some (no_nullable zones)
+           else None)
+         l_zones
+@@ -307,12 +310,8 @@ let main_separation loc globals context nullable heaps =
+     | [] -> core_seps
+     | nullable ->
+       let t_nullable = regions_to_terms nullable in
+-      let null_alias =
+-        List.map (fun z -> ((Z.one, Z.zero), region_size z)) nullable
+-      in
+       let sep_nullable =
+-        if not (Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_caveat_main_sep
+-                  [] null_alias)
++        if caveat_should_separate ~null_base:Z.one [] nullable
+         then nullable_inter t_nullable
+         else []
+       in
+diff --git a/plugins/wp/src/TacCongruence.ml b/plugins/wp/src/TacCongruence.ml
+index 34f0303..9a2a30f 100644
+--- a/plugins/wp/src/TacCongruence.ml
++++ b/plugins/wp/src/TacCongruence.ml
+@@ -79,6 +79,14 @@ let compare_ratio cmp a u b v =
+              F.p_hyps [pu;nv] (fcmp cmp y x) ;
+              F.p_hyps [nu;nv] (fcmp cmp x y) ]
+ 
++let tac_congruence_for_div k =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let seq : WV.sequent =
++    { WV.hyps = WV.SNil;
++      WV.goal = WV.FCmp (WV.RLe, WV.LOp (WV.ODiv, WV.LVar 0, WV.LCst k), WV.LVar 1) }
++  in
++  WV.api_tac_congruence seq
++
+ let rec compare cmp a b =
+   match a, b with
+   | IMUL_K( k,a ) , Ival(_,Some n) ->
+@@ -94,11 +102,7 @@ let rec compare cmp a b =
+        Wp_vc_core_rocq.api_tac_congruence (requiring 0 <= a and strict < bound
+        a < k * (b + 1) for LEQ, a < k * b for LT). *)
+     let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-    let seq : WV.sequent =
+-      { WV.hyps = WV.SNil;
+-        WV.goal = WV.FCmp (WV.RLe, WV.LOp (WV.ODiv, WV.LVar 0, WV.LCst k), WV.LVar 1) }
+-    in
+-    begin match WV.api_tac_congruence seq with
++    begin match tac_congruence_for_div k with
+     | Some [ { WV.goal = WV.FCmp (WV.RLe, WV.LCst _, WV.LVar 0); _ };
+              { WV.goal = WV.FCmp (WV.RLt, WV.LVar 0, _); _ } ] ->
+       begin match cmp with
+@@ -114,12 +118,7 @@ let rec compare cmp a b =
+   | Ival(a,_) , IDIV_K( b,k ) ->
+     (* Verified drop-in (WpVc_core, issue #230): for k > 0, guard by 0 <= b
+        and require k * a <= b (LEQ) or k * (a + 1) <= b (LT). *)
+-    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-    let seq : WV.sequent =
+-      { WV.hyps = WV.SNil;
+-        WV.goal = WV.FCmp (WV.RLe, WV.LOp (WV.ODiv, WV.LVar 0, WV.LCst k), WV.LVar 1) }
+-    in
+-    begin match WV.api_tac_congruence seq with
++    begin match tac_congruence_for_div k with
+     | Some _ ->
+       begin match cmp with
+       | LEQ ->
+diff --git a/plugins/wp/src/TacSplit.ml b/plugins/wp/src/TacSplit.ml
+index 3789e09..d0f689a 100644
+--- a/plugins/wp/src/TacSplit.ml
++++ b/plugins/wp/src/TacSplit.ml
+@@ -195,6 +195,27 @@ let split_xor_via_core x y =
+   let sq = { WV.hyps = WV.SNil; WV.goal = WV.FXor (ax, ay) } in
+   decode_xor_split_cases id_x x y ax (WV.api_tac_split sq)
+ 
++let decode_forall_if_binder =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  function
++  | Some ((WB.SCons (WB.SHave (WB.FAnd (_, WB.FAll _)), _), _) :: _)
++  | Some ((WB.SCons (WB.SHave (WB.FAnd (WB.FAll _, _)), _), _) :: _) ->
++    Qed.Logic.Forall
++  | _ -> Qed.Logic.Exists
++
++let split_forall_if_binder cond_free =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let c_form =
++    if cond_free then WB.FPred (0, WB.TCst Z.zero)
++    else WB.FPred (0, WB.TVar 0)
++  in
++  let wsq =
++    (WB.SCons (WB.SHave (WB.FAll (0, WB.FIf (c_form,
++       WB.FPred (1, WB.TVar 0), WB.FPred (2, WB.TVar 0)))), WB.SNil),
++     WB.FFalse)
++  in
++  decode_forall_if_binder (WB.api_tac_split_forall_if 0 wsq)
++
+ class split =
+   object
+     inherit Tactical.make
+@@ -361,24 +382,8 @@ class split =
+                     (* Verified drop-in (WpBackend_core, issue #300): preserve
+                        Forall quantifier when splitting forall x. (c ? p : q),
+                        routed via Wp_backend_core_rocq.api_tac_split_forall_if. *)
+-                    let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+                     let cond_free = F.Vars.is_empty (F.Vars.inter (F.vars c) vars) in
+-                    let c_form =
+-                      if cond_free then WB.FPred (0, WB.TCst Z.zero)
+-                      else WB.FPred (0, WB.TVar 0)
+-                    in
+-                    let wsq =
+-                      (WB.SCons (WB.SHave (WB.FAll (0, WB.FIf (c_form,
+-                         WB.FPred (1, WB.TVar 0), WB.FPred (2, WB.TVar 0)))), WB.SNil),
+-                       WB.FFalse)
+-                    in
+-                    let q_binder =
+-                      match WB.api_tac_split_forall_if 0 wsq with
+-                      | Some ((WB.SCons (WB.SHave (WB.FAnd (_, WB.FAll _)), _), _) :: _)
+-                      | Some ((WB.SCons (WB.SHave (WB.FAnd (WB.FAll _, _)), _), _) :: _) ->
+-                        Forall
+-                      | _ -> Exists
+-                    in
++                    let q_binder = split_forall_if_binder cond_free in
+                     if cond_free then
+                       begin (* unbound condition: so, the If is considered as a disjunction *)
+                         feedback#set_title "Split (forall if)" ;
+diff --git a/plugins/wp/src/cfgInfos.ml b/plugins/wp/src/cfgInfos.ml
+index 589f935..395c13b 100644
+--- a/plugins/wp/src/cfgInfos.ml
++++ b/plugins/wp/src/cfgInfos.ml
+@@ -540,8 +540,16 @@ let loop_contract_pids kf stmt =
+ (* Verified drop-in (WpVc_core, issue #220): compute dead_exit via
+    Wp_vc_core_rocq.api_dead_exit so unannotated indirect calls do not
+    discharge exits clauses as Unreachable. *)
+-let compute_dead_exit call_kinds =
+-  Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_dead_exit call_kinds
++let compute_dead_exit call_records =
++  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++  let call_kinds =
++    List.map
++      (function
++        | None -> WV.Indirect None
++        | Some callee -> WV.Direct (Kernel_function.get_id callee))
++      call_records
++  in
++  WV.api_dead_exit call_kinds
+ 
+ let compile Key.{ kf ; smoking ; bhv ; prop } =
+   let open Current_loc.Operators in
+@@ -577,8 +585,7 @@ let compile Key.{ kf ; smoking ; bhv ; prop } =
+          (List.exists (selected_bhv ~smoking ~bhv ~prop) behaviors)
+       then infos.annots <- true ;
+       (* Stmt Iteration *)
+-      let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-      let call_kinds = ref [] in
++      let call_records = ref [] in
+       Shash.iter
+         (fun stmt (src,_) ->
+            let missing_indirect = ref false in
+@@ -602,10 +609,10 @@ let compile Key.{ kf ; smoking ; bhv ; prop } =
+            else
+              begin
+                if !missing_indirect then
+-                 call_kinds := WV.Indirect None :: !call_kinds
++                 call_records := None :: !call_records
+                else if not (Fset.is_empty fs) then
+                  Fset.iter (fun callee ->
+-                   call_kinds := WV.Direct (Kernel_function.get_id callee) :: !call_kinds
++                   call_records := Some callee :: !call_records
+                  ) fs ;
+                if not infos.annots &&
+                   ( List.exists (selected ~bhv ~prop) ca_pids ||
+@@ -622,7 +629,7 @@ let compile Key.{ kf ; smoking ; bhv ; prop } =
+       (* Dead Post Conditions — Verified drop-in (WpVc_core, issue #220):
+          compute dead_exit via Wp_vc_core_rocq.api_dead_exit so unannotated
+          indirect calls do not discharge exits clauses as Unreachable. *)
+-      let dead_exit = compute_dead_exit !call_kinds in
++      let dead_exit = compute_dead_exit !call_records in
+       infos.dead_exit_flag <- dead_exit ;
+       let dead_post = unreachable infos cfg.return_point in
+       let bhvs =
+diff --git a/plugins/wp/src/ctypes.ml b/plugins/wp/src/ctypes.ml
+index a7329eb..38f2d15 100644
+--- a/plugins/wp/src/ctypes.ml
++++ b/plugins/wp/src/ctypes.ml
+@@ -280,22 +280,28 @@ let is_pointer = function
+ 
+ (* Verified drop-in (WpGap_core, #64): size TVoid and TFun objects via
+    Wp_gap_core_rocq.api_void_fun_object_kind (char rather than int). *)
+-let rec object_of typ =
+-  let void_or_fun_obj ~is_void =
+-    let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
+-    match Wg.api_void_fun_object_kind is_void
+-            (Z.of_int (Machine.Sizeof.void ()))
+-            (Z.of_int (Machine.Sizeof.func ()))
+-    with
+-    | Wg.VFO_Char -> C_int (c_char ())
+-    | Wg.VFO_WarnChar ->
+-      WpLog.warning ~current:true "void object" ;
+-      C_int (c_char ())
+-    | Wg.VFO_CharArray n ->
+-      let size = Cil.integer ~loc:Wp_parameters.gen_loc (Z.to_int n) in
+-      object_of (Cil_const.mk_tarray Cil_const.charType (Some size))
+-    | Wg.VFO_FunPtr -> C_pointer Cil_const.voidType
++let decode_void_fun_object_kind ~of_typ =
++  let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++  function
++  | Wg.VFO_Char -> C_int (c_char ())
++  | Wg.VFO_WarnChar ->
++    WpLog.warning ~current:true "void object" ;
++    C_int (c_char ())
++  | Wg.VFO_CharArray n ->
++    let size = Cil.integer ~loc:Wp_parameters.gen_loc (Z.to_int n) in
++    of_typ (Cil_const.mk_tarray Cil_const.charType (Some size))
++  | Wg.VFO_FunPtr -> C_pointer Cil_const.voidType
++
++let void_or_fun_object ~of_typ ~is_void =
++  let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++  let kind =
++    Wg.api_void_fun_object_kind is_void
++      (Z.of_int (Machine.Sizeof.void ()))
++      (Z.of_int (Machine.Sizeof.func ()))
+   in
++  decode_void_fun_object_kind ~of_typ kind
++
++let rec object_of typ =
+   match typ.tnode with
+   | TInt i -> C_int (c_int i)
+   | TFloat f -> C_float (c_float f)
+@@ -304,7 +310,7 @@ let rec object_of typ =
+       if Ast_types.C.is_void typ then Cil_const.charType else typ
+     in
+     C_pointer typ'
+-  | TFun _ -> void_or_fun_obj ~is_void:false
++  | TFun _ -> void_or_fun_object ~of_typ:object_of ~is_void:false
+   | TEnum {ekind=i} -> C_int (c_int i)
+   | TComp comp -> C_comp comp
+   | TArray (typ_elt,e_opt) ->
+@@ -330,7 +336,7 @@ let rec object_of typ =
+   | TBuiltin_va_list ->
+     WpLog.warning ~current:true ~once:true "variadyc type (considered as void*)" ;
+     C_pointer (Cil_const.voidType)
+-  | TVoid -> void_or_fun_obj ~is_void:true
++  | TVoid -> void_or_fun_object ~of_typ:object_of ~is_void:true
+   | TNamed r -> object_of r.ttype
+ 
+ (* ------------------------------------------------------------------------ *)

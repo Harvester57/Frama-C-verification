@@ -1,0 +1,2522 @@
+diff --git a/src/kernel/internals/parsing/clexer.mll b/src/kernel/internals/parsing/clexer.mll
+index 83194a9..1073c78 100644
+--- a/src/kernel/internals/parsing/clexer.mll
++++ b/src/kernel/internals/parsing/clexer.mll
+@@ -99,13 +99,44 @@ let add key builder = H.add lexicon key builder
+ let is_c_keyword s = Hashtbl.mem lexicon s
+ 
+ (* Search for a keyword, default to variable name or typedef via Parser_core_rocq *)
++let classify_ident_token id =
++  let to_token = function
++    | PC.SymType -> NAMED_TYPE id
++    | PC.SymIdent -> IDENT id
++  in
++  to_token (PC.api_lh_classify !lh_env_ref (intern_ident id))
++
++let lh_add_type_env name env =
++  PC.api_lh_add_type (intern_ident name) env
++
++let lh_add_ident_env name env =
++  PC.api_lh_add_ident (intern_ident name) env
++
++let lh_pop_env env =
++  PC.api_lh_exit_typedef (PC.api_lh_pop env)
++
++let is_empty_annot_comment lexeme =
++  let decode = function
++    | PC.Ok ((true, []), []) -> true
++    | _ -> false
++  in
++  decode (PC.api_scan_comment_or_annot (bstring_of_string lexeme))
++
++let scan_linedir_filename_verified rest_of_line =
++  let decode = function
++    | PC.Ok (fname_bs, _rem) -> Some (string_of_bstring fname_bs)
++    | PC.Err _ -> None
++  in
++  decode (PC.api_scan_linedir_filename (bstring_of_string rest_of_line))
++
++let step_oneline_ghost_newline was_oneline_ghost =
++  let still_oneline_ghost = PC.api_step_oneline_ghost was_oneline_ghost true in
++  was_oneline_ghost && not still_oneline_ghost
++
+ let scan_ident id =
+   let here = currentLoc () in
+   try (H.find lexicon id) here
+-  with Not_found ->
+-    match PC.api_lh_classify !lh_env_ref (intern_ident id) with
+-    | PC.SymType -> NAMED_TYPE id
+-    | PC.SymIdent -> IDENT id
++  with Not_found -> classify_ident_token id
+ 
+ let valid key builder =
+   add key builder
+@@ -233,7 +264,7 @@ let init_lexicon () =
+   (* Some files produced by 'GCC -E' expect this type to be defined *)
+   H.clear ident_tbl ;
+   ident_next := 1 ;
+-  lh_env_ref := PC.api_lh_add_type (intern_ident "__builtin_va_list") PC.api_lh_empty ;
++  lh_env_ref := lh_add_type_env "__builtin_va_list" PC.api_lh_empty ;
+   valid "__builtin_va_arg" (fun loc -> BUILTIN_VA_ARG loc) ;
+   valid "__builtin_types_compatible_p" (fun loc -> BUILTIN_TYPES_COMPAT loc) ;
+   valid "__builtin_offsetof" (fun loc -> BUILTIN_OFFSETOF loc) ;
+@@ -259,7 +290,7 @@ let pop_context _ =
+   | [] -> Kernel.fatal "Empty context stack"
+   | con :: sub ->
+     context := sub ;
+-    lh_env_ref := PC.api_lh_exit_typedef (PC.api_lh_pop !lh_env_ref) ;
++    lh_env_ref := lh_pop_env !lh_env_ref ;
+     List.iter Logic_env.remove_typename con
+ 
+ (* Mark an identifier as a type name. The old mapping is preserved and will
+@@ -269,7 +300,7 @@ let add_type name =
+   | [] -> Kernel.fatal "Empty context stack"
+   | con :: sub ->
+     context := (name :: con) :: sub ;
+-    lh_env_ref := PC.api_lh_add_type (intern_ident name) !lh_env_ref ;
++    lh_env_ref := lh_add_type_env name !lh_env_ref ;
+     Logic_env.add_typename name
+ 
+ (* Mark an identifier as a variable name. The old mapping is preserved and
+@@ -279,7 +310,7 @@ let add_identifier name =
+   | [] -> Kernel.fatal "Empty context stack"
+   | con :: sub ->
+     context := (name :: con) :: sub ;
+-    lh_env_ref := PC.api_lh_add_ident (intern_ident name) !lh_env_ref ;
++    lh_env_ref := lh_add_ident_env name !lh_env_ref ;
+     Logic_env.hide_typename name
+ 
+ let is_typedef () = PC.api_lh_is_typedef !lh_env_ref
+@@ -326,18 +357,25 @@ let scan_escape = function
+   | '\\' -> int64_of_char '\\'
+   | other -> parse_error "Unrecognized escape sequence: \\%c" other
+ 
+-let scan_hex_escape ~wide str =
++let decode_c_hex_escape_verified ~wide str =
+   let esc_char = Z.of_int (Char.code str.[1]) in
+   let digits = bstring_of_string (String.sub str 2 (String.length str - 2)) in
+   let max_val = if wide then wchar_max () else Z.of_int 255 in
+-  match PC.api_decode_c_hex_escape esc_char digits max_val with
+-  | PC.Ok v -> Z.to_int64 v
+-  | PC.Err PC.ErrInvalidEscape ->
+-    parse_error "Unrecognized escape sequence: \\%c" str.[1]
+-  | PC.Err PC.ErrHexOverflow ->
+-    parse_error "hex escape sequence %s too big" str
+-  | PC.Err _ ->
+-    parse_error "Invalid hex escape sequence: %s" str
++  let decode = function
++    | PC.Ok v -> Ok (Z.to_int64 v)
++    | PC.Err PC.ErrInvalidEscape ->
++      Error (Printf.sprintf "Unrecognized escape sequence: \\%c" str.[1])
++    | PC.Err PC.ErrHexOverflow ->
++      Error (Printf.sprintf "hex escape sequence %s too big" str)
++    | PC.Err _ ->
++      Error (Printf.sprintf "Invalid hex escape sequence: %s" str)
++  in
++  decode (PC.api_decode_c_hex_escape esc_char digits max_val)
++
++let scan_hex_escape ~wide str =
++  match decode_c_hex_escape_verified ~wide str with
++  | Ok v -> v
++  | Error msg -> parse_error "%s" msg
+ 
+ let scan_oct_escape str =
+   let radix = Int64.of_int 8 in
+@@ -386,6 +424,13 @@ let normalize_ghost_sep comments =
+   let s = Str.global_replace re_bs_nl " " comments in
+   Str.global_replace re_line_cmt "\n" s
+ 
++let is_ghost_else_verified comments =
++  let decode = function
++    | PC.Ok true -> true
++    | _ -> false
++  in
++  decode (PC.api_scan_ghost_else (bstring_of_string (normalize_ghost_sep comments ^ "else")))
++
+ let do_ghost_else_comments register comments =
+   let last = String.length comments in
+   if last > 0 then begin
+@@ -536,13 +581,13 @@ rule initial = parse
+      "/*@*" never steals the closing '*' and deletes subsequent C code (#331). *)
+   | "/*@*/"
+     {
+-    match PC.api_scan_comment_or_annot (bstring_of_string (Lexing.lexeme lexbuf)) with
+-    | PC.Ok ((true, []), []) ->
++    if is_empty_annot_comment (Lexing.lexeme lexbuf) then begin
+       if Kernel.PrintComments.get () then add_comment "@";
+       initial lexbuf
+-    | _ ->
++    end else begin
+       do_lex_comment ~first_string:"@*" comment lexbuf ;
+       initial lexbuf
++    end
+     }
+ 
+   (* Skip special doxygen comments or similar cases, e.g. /*@**...*/.
+@@ -833,16 +878,15 @@ and file = parse
+   | '"' [^ '\n']* as rest_of_line
+     {
+     ignore_line_end lexbuf;
+-    match PC.api_scan_linedir_filename (bstring_of_string rest_of_line) with
+-    | PC.Ok (fname_bs, _rem) ->
+-      let filename = string_of_bstring fname_bs in
++    match scan_linedir_filename_verified rest_of_line with
++    | Some filename ->
+       if String.ends_with ~suffix:"//" filename then begin
+         let d = String.sub filename 0 (String.length filename - 2) in
+         E.setCurrentWorkingDirectory (Filepath.of_string d);
+         None
+       end else
+         Some filename
+-    | PC.Err _ -> None
++    | None -> None
+     }
+ 
+   | _ { ignore_line_end lexbuf; None }
+@@ -928,17 +972,17 @@ and annot_first_token = parse
+ 
+   | "ghost" ((blank| '\\'?'\n' | ghost_comments)+ as comments) "else"
+     {
+-    match PC.api_scan_ghost_else (bstring_of_string (normalize_ghost_sep comments ^ "else")) with
+-    | PC.Ok true ->
++    if is_ghost_else_verified comments then begin
+       if is_oneline_ghost () then parse_error "nested ghost code" ;
+       Buffer.clear buf ;
+       let loc = currentLoc () in
+       do_ghost_else_comments true comments ;
+       enter_ghost_code () ;
+       LGHOST_ELSE (loc)
+-    | _ ->
++    end else begin
+       Buffer.add_string buf (Lexing.lexeme lexbuf) ;
+       annot_token lexbuf
++    end
+     }
+ 
+   | "ghost" (['a'-'z' 'A'-'Z' '0'-'9' '_'] as c)
+@@ -1003,15 +1047,15 @@ and annot_one_line = parse
+ 
+   | "ghost" ((blank|"\\\n")+ as comments) "else"
+     {
+-    match PC.api_scan_ghost_else (bstring_of_string (normalize_ghost_sep comments ^ "else")) with
+-    | PC.Ok true ->
++    if is_ghost_else_verified comments then begin
+       do_ghost_else_comments false comments ;
+       if is_oneline_ghost () then parse_error "nested ghost code" ;
+       enter_oneline_ghost () ;
+       LGHOST_ELSE (currentLoc ())
+-    | _ ->
++    end else begin
+       Buffer.add_string buf (Lexing.lexeme lexbuf) ;
+       annot_one_line_logic lexbuf
++    end
+     }
+ 
+   | "ghost" (['a'-'z' 'A'-'Z' '0'-'9' '_'] as c)
+@@ -1035,9 +1079,7 @@ and annot_one_line = parse
+ and annot_one_line_logic = parse
+   | '\n'
+     {
+-    let was_oneline_ghost = is_oneline_ghost () in
+-    let still_oneline_ghost = PC.api_step_oneline_ghost was_oneline_ghost true in
+-    if was_oneline_ghost && not still_oneline_ghost then begin
++    if step_oneline_ghost_newline (is_oneline_ghost ()) then begin
+       lexbuf.Lexing.lex_curr_pos <- lexbuf.Lexing.lex_curr_pos - 1 ;
+       make_annot ~one_line:false initial lexbuf (Buffer.contents buf)
+     end else
+diff --git a/src/kernel/internals/parsing/cparser.mly b/src/kernel/internals/parsing/cparser.mly
+index 3e301c3..793f897 100644
+--- a/src/kernel/internals/parsing/cparser.mly
++++ b/src/kernel/internals/parsing/cparser.mly
+@@ -328,6 +328,15 @@ let in_ghost_block ?(battrs=[]) l =
+                      get_statementloc (List.hd l),
+                      get_statementloc (List.last l)))
+ 
++let attach_ghost_spec_verified spec_stmt ghosts rest bs =
++  let items = List.mapi (fun i _ -> PC.StmtAssign (Z.of_int i)) ghosts in
++  let decode = function
++    | PC.StmtContract (_, PC.StmtBlock _) ->
++      spec_stmt :: in_ghost_block ghosts :: rest
++    | _ -> spec_stmt :: bs
++  in
++  decode (PC.api_attach_ghost_spec Z.one items)
++
+ let type_to_expr_for_builtin ~loc ~builtin specifier decl_type =
+   (* Prefix the builtin name with __fc_ to avoid collisions with real
+      world code. *)
+@@ -999,11 +1008,7 @@ non_block_statement:
+       let spec_stmt = no_ghost_stmt (Cabs.CODE_SPEC (spec, loc)) in
+       let ghosts, rest = split_leading_ghosts bs in
+       if List.length ghosts >= 2 then
+-        let items = List.mapi (fun i _ -> PC.StmtAssign (Z.of_int i)) ghosts in
+-        match PC.api_attach_ghost_spec Z.one items with
+-        | PC.StmtContract (_, PC.StmtBlock _) ->
+-          spec_stmt :: in_ghost_block ghosts :: rest
+-        | _ -> spec_stmt :: bs
++        attach_ghost_spec_verified spec_stmt ghosts rest bs
+       else
+         spec_stmt :: bs
+     | None -> bs
+diff --git a/src/kernel/internals/parsing/logic_lexer.mll b/src/kernel/internals/parsing/logic_lexer.mll
+index ca86eff..33b8204 100644
+--- a/src/kernel/internals/parsing/logic_lexer.mll
++++ b/src/kernel/internals/parsing/logic_lexer.mll
+@@ -135,17 +135,95 @@
+     | _ -> assert false
+ 
+   (* assumes is_ucn s *)
+-  let unicode_char lexbuf s =
++  let decode_acsl_ucn s =
+     let code = ref 0 in
+     let add_digit c = code := 16 * !code + int_of_digit c in
+     String.iter add_digit (String.sub s 2 (String.length s - 2));
+-    match PC.api_lex_acsl_ucn (Z.of_int !code) with
+-    | PC.Err _ -> lex_error lexbuf ("invalid Unicode scalar value: " ^ s)
+-    | PC.Ok v ->
+-      let uchar = Uchar.of_int (Z.to_int v) in
+-      let buffer = Buffer.create (Uchar.utf_8_byte_length uchar) in
+-      Buffer.add_utf_8_uchar buffer uchar;
+-      find_utf8 (Buffer.contents buffer)
++    let decode = function
++      | PC.Err _ -> Result.Error ("invalid Unicode scalar value: " ^ s)
++      | PC.Ok v ->
++        let uchar = Uchar.of_int (Z.to_int v) in
++        let buffer = Buffer.create (Uchar.utf_8_byte_length uchar) in
++        Buffer.add_utf_8_uchar buffer uchar;
++        Result.Ok (find_utf8 (Buffer.contents buffer))
++    in
++    decode (PC.api_lex_acsl_ucn (Z.of_int !code))
++
++  let unicode_char lexbuf s =
++    match decode_acsl_ucn s with
++    | Result.Ok tok -> tok
++    | Result.Error msg -> lex_error lexbuf msg
++
++  let lex_utf8_token s =
++    let decode = function
++      | PC.Ok (tok_bs, rem_bs) ->
++        Result.Ok (find_utf8 (string_of_bstring tok_bs), List.length rem_bs)
++      | PC.Err _ -> Result.Error "invalid UTF-8 sequence"
++    in
++    decode (PC.api_lex_utf8_step (bstring_of_string s))
++
++  let decode_acsl_hex_escape s is_wide =
++    let digits = bstring_of_string (String.sub s 2 (String.length s - 2)) in
++    let decode = function
++      | PC.Ok vs -> Result.Ok vs
++      | PC.Err PC.ErrHexOverflow ->
++        Result.Error ("hex escape sequence out of range: " ^ s)
++      | PC.Err _ ->
++        Result.Error ("invalid hex escape sequence: " ^ s)
++    in
++    decode (PC.api_lex_acsl_hex_escape digits is_wide)
++
++  let decode_acsl_oct_escape s =
++    let digits = bstring_of_string (String.sub s 1 (String.length s - 1)) in
++    let decode = function
++      | PC.Ok v -> Result.Ok v
++      | PC.Err PC.ErrOctalOverflow ->
++        Result.Error ("octal escape sequence out of range: " ^ s)
++      | PC.Err _ ->
++        Result.Error ("invalid octal escape sequence: " ^ s)
++    in
++    decode (PC.api_lex_acsl_oct_escape digits)
++
++  let decode_acsl_simple_escape c =
++    let decode = function
++      | PC.Ok v -> Result.Ok v
++      | PC.Err _ -> Result.Error (Printf.sprintf "invalid escape sequence \\%c" c)
++    in
++    decode (PC.api_lex_acsl_simple_escape (Z.of_int (Char.code c)))
++
++  let decode_acsl_wide_utf8 s =
++    let decode = function
++      | PC.Ok cps -> Result.Ok cps
++      | PC.Err _ -> Result.Error "invalid UTF-8 sequence in wide char"
++    in
++    decode (PC.api_decode_utf8_codepoints (bstring_of_string s))
++
++  let scan_linedir_filename_verified rest_of_line =
++    let decode = function
++      | PC.Ok (fname_bs, _rem) -> Some (string_of_bstring fname_bs)
++      | PC.Err _ -> None
++    in
++    decode (PC.api_scan_linedir_filename (bstring_of_string rest_of_line))
++
++  let decode_acsl_hex_code s =
++    let digits = bstring_of_string (String.sub s 2 (String.length s - 2)) in
++    let decode = function
++      | PC.Ok v -> Result.Ok (Z.to_int64 v)
++      | PC.Err PC.ErrHexOverflow ->
++        Result.Error (Format.asprintf "hexadecimal escape sequence out of range: %s" s)
++      | PC.Err _ ->
++        Result.Error ("invalid hexadecimal escape sequence: " ^ s)
++    in
++    decode (PC.api_lex_acsl_hex_code digits (Z.of_int64 Int64.max_int))
++
++  let decode_acsl_oct_code s =
++    let digits = bstring_of_string (String.sub s 1 (String.length s - 1)) in
++    let decode = function
++      | PC.Ok v -> Result.Ok (Z.to_int64 v)
++      | PC.Err _ ->
++        Result.Error ("invalid octal escape sequence: " ^ s)
++    in
++    decode (PC.api_lex_acsl_oct_code digits (Z.of_int 511))
+ 
+   let extension ~plugin name =
+     try
+@@ -593,17 +671,16 @@ rule token = parse
+   | ">>"                    { at_header := false; GTGT }
+   | utf8_char as s          {
+       at_header := false;
+-      match PC.api_lex_utf8_step (bstring_of_string s) with
+-      | PC.Ok (tok_bs, rem_bs) ->
+-        let rem_len = List.length rem_bs in
++      match lex_utf8_token s with
++      | Result.Ok (tok, rem_len) ->
+         if rem_len > 0 then begin
+           lexbuf.lex_curr_pos <- lexbuf.lex_curr_pos - rem_len;
+           let p = lexbuf.lex_curr_p in
+           lexbuf.lex_curr_p <- { p with pos_cnum = p.pos_cnum - rem_len }
+         end;
+-        find_utf8 (string_of_bstring tok_bs)
+-      | PC.Err _ ->
+-        lex_error lexbuf "invalid UTF-8 sequence"
++        tok
++      | Result.Error msg ->
++        lex_error lexbuf msg
+     }
+   | eof                     { EOF }
+   | _   { lex_error lexbuf ("illegal character " ^ lexeme lexbuf) }
+@@ -661,36 +738,27 @@ and chr_vals is_wide acc = parse
+       { let s = lexeme lexbuf in
+         if s.[1] <> 'x' then
+           lex_error lexbuf ("invalid escape sequence " ^ s);
+-        let digits = bstring_of_string (String.sub s 2 (String.length s - 2)) in
+-        match PC.api_lex_acsl_hex_escape digits is_wide with
+-        | PC.Ok vs -> chr_vals is_wide (List.rev_append vs acc) lexbuf
+-        | PC.Err PC.ErrHexOverflow ->
+-          lex_error lexbuf ("hex escape sequence out of range: " ^ s)
+-        | PC.Err _ ->
+-          lex_error lexbuf ("invalid hex escape sequence: " ^ s)
++        match decode_acsl_hex_escape s is_wide with
++        | Result.Ok vs -> chr_vals is_wide (List.rev_append vs acc) lexbuf
++        | Result.Error msg -> lex_error lexbuf msg
+       }
+   | oct_escape
+       { let s = lexeme lexbuf in
+-        let digits = bstring_of_string (String.sub s 1 (String.length s - 1)) in
+-        match PC.api_lex_acsl_oct_escape digits with
+-        | PC.Ok v -> chr_vals is_wide (v :: acc) lexbuf
+-        | PC.Err PC.ErrOctalOverflow ->
+-          lex_error lexbuf ("octal escape sequence out of range: " ^ s)
+-        | PC.Err _ ->
+-          lex_error lexbuf ("invalid octal escape sequence: " ^ s)
++        match decode_acsl_oct_escape s with
++        | Result.Ok v -> chr_vals is_wide (v :: acc) lexbuf
++        | Result.Error msg -> lex_error lexbuf msg
+       }
+   | '\\' (_ as c)
+-      { match PC.api_lex_acsl_simple_escape (Z.of_int (Char.code c)) with
+-        | PC.Ok v -> chr_vals is_wide (v :: acc) lexbuf
+-        | PC.Err _ ->
+-          lex_error lexbuf (Printf.sprintf "invalid escape sequence \\%c" c)
++      { match decode_acsl_simple_escape c with
++        | Result.Ok v -> chr_vals is_wide (v :: acc) lexbuf
++        | Result.Error msg -> lex_error lexbuf msg
+       }
+   | eof { List.rev acc }
+   | [^ '\\']+ as s
+       { if is_wide then
+-          match PC.api_decode_utf8_codepoints (bstring_of_string s) with
+-          | PC.Ok cps -> chr_vals is_wide (List.rev_append cps acc) lexbuf
+-          | PC.Err _ -> lex_error lexbuf "invalid UTF-8 sequence in wide char"
++          match decode_acsl_wide_utf8 s with
++          | Result.Ok cps -> chr_vals is_wide (List.rev_append cps acc) lexbuf
++          | Result.Error msg -> lex_error lexbuf msg
+         else
+           chr_vals is_wide (List.rev_append (bstring_of_string s) acc) lexbuf
+       }
+@@ -723,9 +791,7 @@ and file =  parse
+         '\n'		        { Lexing.new_line lexbuf; token lexbuf}
+ |	[' ''\t''\r']			{ file lexbuf}
+ |	'"' [^ '\n']* as rest_of_line {
+-    (match PC.api_scan_linedir_filename (bstring_of_string rest_of_line) with
+-     | PC.Ok (fname_bs, _rem) -> update_file_pos lexbuf (string_of_bstring fname_bs)
+-     | PC.Err _ -> ());
++    Option.iter (update_file_pos lexbuf) (scan_linedir_filename_verified rest_of_line);
+     endline lexbuf
+   }
+ 
+@@ -747,28 +813,20 @@ and chr_codes = parse
+       { let s = lexeme lexbuf in
+         if s.[1] <> 'x' then
+           lex_error lexbuf ("invalid hexadecimal escape sequence: " ^ s);
+-        let digits = bstring_of_string (String.sub s 2 (String.length s - 2)) in
+-        match PC.api_lex_acsl_hex_code digits (Z.of_int64 Int64.max_int) with
+-        | PC.Ok v -> Z.to_int64 v :: chr_codes lexbuf
+-        | PC.Err PC.ErrHexOverflow ->
+-          lex_error lexbuf
+-            (Format.asprintf "hexadecimal escape sequence out of range: %s" s)
+-        | PC.Err _ ->
+-          lex_error lexbuf ("invalid hexadecimal escape sequence: " ^ s)
++        match decode_acsl_hex_code s with
++        | Result.Ok v -> v :: chr_codes lexbuf
++        | Result.Error msg -> lex_error lexbuf msg
+       }
+   | oct_escape
+       { let s = lexeme lexbuf in
+-        let digits = bstring_of_string (String.sub s 1 (String.length s - 1)) in
+-        match PC.api_lex_acsl_oct_code digits (Z.of_int 511) with
+-        | PC.Ok v -> Z.to_int64 v :: chr_codes lexbuf
+-        | PC.Err _ ->
+-          lex_error lexbuf ("invalid octal escape sequence: " ^ s)
++        match decode_acsl_oct_code s with
++        | Result.Ok v -> v :: chr_codes lexbuf
++        | Result.Error msg -> lex_error lexbuf msg
+       }
+   | '\\' (_ as c)
+-      { match PC.api_lex_acsl_simple_escape (Z.of_int (Char.code c)) with
+-        | PC.Ok v -> Z.to_int64 v :: chr_codes lexbuf
+-        | PC.Err _ ->
+-          lex_error lexbuf (Printf.sprintf "invalid escape sequence \\%c" c)
++      { match decode_acsl_simple_escape c with
++        | Result.Ok v -> Z.to_int64 v :: chr_codes lexbuf
++        | Result.Error msg -> lex_error lexbuf msg
+       }
+   | eof { [] }
+   | _ as c { let code = Int64.of_int (Char.code c) in code :: chr_codes lexbuf }
+diff --git a/src/kernel/internals/parsing/logic_parser.mly b/src/kernel/internals/parsing/logic_parser.mly
+index 6ed2c0b..9e58529 100644
+--- a/src/kernel/internals/parsing/logic_parser.mly
++++ b/src/kernel/internals/parsing/logic_parser.mly
+@@ -223,6 +223,87 @@
+             (loc start_pos, "Mixing \\nothing and a real location."))
+       | Writes a1, a2 -> Writes (concat_froms (concat_froms [] a2) a1)
+ 
++  let concat_loop_assigns_allocation_verified start_pos annots bhvs2 a2 fa2 =
++    let bhv_to_z = Hashtbl.create 17 in
++    let z_to_bhv = Hashtbl.create 17 in
++    let next_id = ref 1 in
++    let intern b =
++      match Hashtbl.find_opt bhv_to_z b with
++      | Some z -> z
++      | None ->
++        let z = Z.of_int !next_id in
++        incr next_id;
++        Hashtbl.add bhv_to_z b z;
++        Hashtbl.add z_to_bhv z b;
++        z
++    in
++    let unintern zs = List.map (Hashtbl.find z_to_bhv) zs in
++    let annots_arr = Array.of_list annots in
++    let pc_annots =
++      Array.to_list
++        (Array.mapi
++           (fun i ca ->
++              let zi = Z.of_int i in
++              match ca with
++              | AAssigns (bhvs1, _) ->
++                { PC.la_bhvs = List.map intern bhvs1;
++                  PC.la_kind = PC.LCAssigns [zi] }
++              | AAllocation (bhvs1, _) ->
++                { PC.la_bhvs = List.map intern bhvs1;
++                  PC.la_kind = PC.LCAllocates [zi] }
++              | _ ->
++                { PC.la_bhvs = []; PC.la_kind = PC.LCInvariant zi })
++           annots_arr)
++    in
++    let a2_opt =
++      match a2 with WritesAny -> None | Writes _ -> Some [Z.of_int (-1)]
++    in
++    let fa2_opt =
++      match fa2 with FreeAllocAny -> None | FreeAlloc _ -> Some [Z.of_int (-1)]
++    in
++    let pc_res =
++      PC.api_concat_loop_assigns_alloc (List.map intern bhvs2) a2_opt fa2_opt pc_annots
++    in
++    List.map
++      (fun la ->
++         match la.PC.la_kind with
++         | PC.LCInvariant idx | PC.LCVariant idx ->
++           annots_arr.(Z.to_int idx)
++         | PC.LCAssigns ids ->
++           let bhvs = unintern la.PC.la_bhvs in
++           begin match ids with
++           | [idx] when Z.to_int idx >= 0 ->
++             begin match annots_arr.(Z.to_int idx) with
++             | AAssigns (_, a1) -> AAssigns (bhvs, a1)
++             | other -> other
++             end
++           | [idx1; idx2] when Z.to_int idx1 >= 0 && Z.to_int idx2 = -1 ->
++             begin match annots_arr.(Z.to_int idx1), a2 with
++             | AAssigns (_, a1), Writes l2 ->
++               AAssigns (bhvs, concat_assigns start_pos a1 l2)
++             | AAssigns (_, a1), WritesAny -> AAssigns (bhvs, a1)
++             | other, _ -> other
++             end
++           | _ -> AAssigns (bhvs, a2)
++           end
++         | PC.LCAllocates ids ->
++           let bhvs = unintern la.PC.la_bhvs in
++           begin match ids with
++           | [idx] when Z.to_int idx >= 0 ->
++             begin match annots_arr.(Z.to_int idx) with
++             | AAllocation (_, fa1) -> AAllocation (bhvs, fa1)
++             | other -> other
++             end
++           | [idx1; idx2] when Z.to_int idx1 >= 0 && Z.to_int idx2 = -1 ->
++             begin match annots_arr.(Z.to_int idx1) with
++             | AAllocation (_, fa1) ->
++               AAllocation (bhvs, concat_allocation fa1 fa2)
++             | other -> other
++             end
++           | _ -> AAllocation (bhvs, fa2)
++           end)
++      pc_res
++
+   let concat_loop_assigns_allocation start_pos annots bhvs2 a2 fa2 =
+     (* NB: this is supposed to merge assigns related to named behaviors, in
+        case of annotation like
+@@ -234,86 +315,7 @@
+     assert (bhvs2 <> []);
+     if fa2 == FreeAllocAny && a2 == WritesAny
+     then annots
+-    else
+-      let bhv_to_z = Hashtbl.create 17 in
+-      let z_to_bhv = Hashtbl.create 17 in
+-      let next_id = ref 1 in
+-      let intern b =
+-        match Hashtbl.find_opt bhv_to_z b with
+-        | Some z -> z
+-        | None ->
+-          let z = Z.of_int !next_id in
+-          incr next_id;
+-          Hashtbl.add bhv_to_z b z;
+-          Hashtbl.add z_to_bhv z b;
+-          z
+-      in
+-      let unintern zs = List.map (Hashtbl.find z_to_bhv) zs in
+-      let annots_arr = Array.of_list annots in
+-      let pc_annots =
+-        Array.to_list
+-          (Array.mapi
+-             (fun i ca ->
+-                let zi = Z.of_int i in
+-                match ca with
+-                | AAssigns (bhvs1, _) ->
+-                  { PC.la_bhvs = List.map intern bhvs1;
+-                    PC.la_kind = PC.LCAssigns [zi] }
+-                | AAllocation (bhvs1, _) ->
+-                  { PC.la_bhvs = List.map intern bhvs1;
+-                    PC.la_kind = PC.LCAllocates [zi] }
+-                | _ ->
+-                  { PC.la_bhvs = []; PC.la_kind = PC.LCInvariant zi })
+-             annots_arr)
+-      in
+-      let a2_opt =
+-        match a2 with WritesAny -> None | Writes _ -> Some [Z.of_int (-1)]
+-      in
+-      let fa2_opt =
+-        match fa2 with FreeAllocAny -> None | FreeAlloc _ -> Some [Z.of_int (-1)]
+-      in
+-      let pc_res =
+-        PC.api_concat_loop_assigns_alloc (List.map intern bhvs2) a2_opt fa2_opt pc_annots
+-      in
+-      List.map
+-        (fun la ->
+-           match la.PC.la_kind with
+-           | PC.LCInvariant idx | PC.LCVariant idx ->
+-             annots_arr.(Z.to_int idx)
+-           | PC.LCAssigns ids ->
+-             let bhvs = unintern la.PC.la_bhvs in
+-             begin match ids with
+-             | [idx] when Z.to_int idx >= 0 ->
+-               begin match annots_arr.(Z.to_int idx) with
+-               | AAssigns (_, a1) -> AAssigns (bhvs, a1)
+-               | other -> other
+-               end
+-             | [idx1; idx2] when Z.to_int idx1 >= 0 && Z.to_int idx2 = -1 ->
+-               begin match annots_arr.(Z.to_int idx1), a2 with
+-               | AAssigns (_, a1), Writes l2 ->
+-                 AAssigns (bhvs, concat_assigns start_pos a1 l2)
+-               | AAssigns (_, a1), WritesAny -> AAssigns (bhvs, a1)
+-               | other, _ -> other
+-               end
+-             | _ -> AAssigns (bhvs, a2)
+-             end
+-           | PC.LCAllocates ids ->
+-             let bhvs = unintern la.PC.la_bhvs in
+-             begin match ids with
+-             | [idx] when Z.to_int idx >= 0 ->
+-               begin match annots_arr.(Z.to_int idx) with
+-               | AAllocation (_, fa1) -> AAllocation (bhvs, fa1)
+-               | other -> other
+-               end
+-             | [idx1; idx2] when Z.to_int idx1 >= 0 && Z.to_int idx2 = -1 ->
+-               begin match annots_arr.(Z.to_int idx1) with
+-               | AAllocation (_, fa1) ->
+-                 AAllocation (bhvs, concat_allocation fa1 fa2)
+-               | other -> other
+-               end
+-             | _ -> AAllocation (bhvs, fa2)
+-             end)
+-        pc_res
++    else concat_loop_assigns_allocation_verified start_pos annots bhvs2 a2 fa2
+ 
+   let obsolete name ~loc ~now =
+     Kernel.warning ~loc
+diff --git a/src/kernel/internals/parsing/logic_preprocess.mll b/src/kernel/internals/parsing/logic_preprocess.mll
+index e7b7645..daa02c5 100644
+--- a/src/kernel/internals/parsing/logic_preprocess.mll
++++ b/src/kernel/internals/parsing/logic_preprocess.mll
+@@ -98,6 +98,19 @@
+       "Can't preprocess annotation: %s\nSome annotations will be kept as is"
+       reason
+ 
++  let strip_pp_line_directives raw_lines =
++    let stripped_bs =
++      PC.api_pp_strip_line_directive (List.map bstring_of_string raw_lines)
++    in
++    String.concat "\n" (List.map string_of_bstring stripped_bs)
++
++  let emit_oneline_annot pp_content =
++    string_of_bstring (PC.api_pp_emit_oneline (bstring_of_string pp_content))
++
++  let close_annot_comment_buf cbuf =
++    string_of_bstring
++      (PC.api_pp_close_annot_comment (bstring_of_string (Buffer.contents cbuf)))
++
+   let next_preprocessed file =
+     let rec ignore_content () =
+       let s = input_line file in
+@@ -120,12 +133,7 @@
+     try
+       ignore_content ();
+       let kind, raw_lines = get_lines [] in
+-      let stripped_bs =
+-        PC.api_pp_strip_line_directive (List.map bstring_of_string raw_lines)
+-      in
+-      let content =
+-        String.concat "\n" (List.map string_of_bstring stripped_bs)
+-      in
++      let content = strip_pp_line_directives raw_lines in
+       kind, decode_utf8 @@ replace_backslash content
+     with End_of_file ->
+       Kernel.fatal
+@@ -139,9 +147,7 @@
+           output_string outfile content;
+           begin match next_preprocessed preprocessed with
+           | Oneline, pp_content ->
+-            let emitted =
+-              string_of_bstring (PC.api_pp_emit_oneline (bstring_of_string pp_content))
+-            in
++            let emitted = emit_oneline_annot pp_content in
+             output_string outfile emitted
+           | Block, pp_content ->
+             output_string outfile "/*@";
+@@ -437,19 +443,11 @@ and annot = parse
+ 
+ and annot_comment cbuf = parse
+   | '\n' { incr curr_line; is_newline:=NEWLINE;
+-           let closed =
+-             string_of_bstring
+-               (PC.api_pp_close_annot_comment (bstring_of_string (Buffer.contents cbuf)))
+-           in
+-           Buffer.add_string preprocess_buffer closed;
++           Buffer.add_string preprocess_buffer (close_annot_comment_buf cbuf);
+            annot lexbuf
+          }
+   | "*/" {
+-        let closed =
+-          string_of_bstring
+-            (PC.api_pp_close_annot_comment (bstring_of_string (Buffer.contents cbuf)))
+-        in
+-        Buffer.add_string preprocess_buffer closed;
++        Buffer.add_string preprocess_buffer (close_annot_comment_buf cbuf);
+         Buffer.add_string preprocess_buffer annot_end;
+         Buffer.add_char preprocess_buffer '\n';
+         main lexbuf }
+@@ -541,11 +539,7 @@ and oneline_annot = parse
+ and oneline_annot_comment cbuf = parse
+     "\n"|eof {
+        incr curr_line;
+-       let closed =
+-         string_of_bstring
+-           (PC.api_pp_close_annot_comment (bstring_of_string (Buffer.contents cbuf)))
+-       in
+-       Buffer.add_string preprocess_buffer closed;
++       Buffer.add_string preprocess_buffer (close_annot_comment_buf cbuf);
+        Buffer.add_string preprocess_buffer annot_end_oneline;
+        Buffer.add_char preprocess_buffer '\n';
+        main lexbuf }
+diff --git a/src/kernel/internals/parsing/parse_env.ml b/src/kernel/internals/parsing/parse_env.ml
+index 267a07a..720d4f5 100644
+--- a/src/kernel/internals/parsing/parse_env.ml
++++ b/src/kernel/internals/parsing/parse_env.ml
+@@ -64,14 +64,16 @@ let string_of_bstring bs =
+   List.iter (fun z -> Buffer.add_char buf (Char.chr (Z.to_int z))) bs;
+   Buffer.contents buf
+ 
++let scan_line_ref_verified line =
++  Option.map string_of_bstring (PC.api_scan_line_ref (bstring_of_string line))
++
+ let scan_source_for_references ~workdir contents =
+   let lines = String.split_on_char '\n' contents in
+   List.iter (fun line ->
+       let len = String.length line in
+       if len > 0 && (line.[0] = '#' || line.[0] = ' ' || line.[0] = '\t') then
+-        match PC.api_scan_line_ref (bstring_of_string line) with
+-        | Some fname_bs ->
+-          let file = string_of_bstring fname_bs in
++        match scan_line_ref_verified line with
++        | Some file ->
+           if not (String.contains file '<' || String.contains file '>' ||
+                   String.ends_with ~suffix:"//" file) then begin
+             let file =
+diff --git a/src/kernel/internals/typing/cabs2cil.ml b/src/kernel/internals/typing/cabs2cil.ml
+index 1890a11..ed84d15 100644
+--- a/src/kernel/internals/typing/cabs2cil.ml
++++ b/src/kernel/internals/typing/cabs2cil.ml
+@@ -2830,6 +2830,74 @@ let rec lookupPreInit this o =
+   | _, Index _ -> NoInitPre
+ 
+ (* Set an initializer *)
++let cil_core_union_override_active comp prev_idx idx =
++  let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
++  let nfields =
++    max (max prev_idx idx + 1)
++      (List.length (Option.value ~default:[] comp.cfields))
++  in
++  let utype = CC.OUnion (List.init nfields (fun _ -> CC.OScalar)) in
++  let is_active = function
++    | Some (CC.VUnion (Some active, _)) -> active = idx
++    | _ -> false
++  in
++  is_active
++    (CC.initialize utype
++       [([prev_idx], CC.IExpr Z.one);
++        ([idx], CC.IExpr (Z.of_int 2))])
++
++let cil_core_sizeof_array_step elem_bytes ~is_vla n_opt =
++  let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
++  let n_probe = Option.value ~default:Z.one n_opt in
++  CC.sizeof_array elem_bytes is_vla n_probe
++
++let cil_core_brace_clears_array ~len pop_idx =
++  let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
++  let n = max (pop_idx + 1) (if len > 0 && len <= 4096 then len else pop_idx + 1) in
++  let ot = CC.OArr (n, CC.OScalar) in
++  let prior =
++    CC.VAgg (List.init n (fun i ->
++        CC.VScalar (if i = pop_idx then Z.one else Z.zero)))
++  in
++  let check_res = function
++    | Some res ->
++      let is_zero = function
++        | Some (CC.VScalar v) -> Z.equal v Z.zero
++        | _ -> false
++      in
++      is_zero (CC.get_at ot res [pop_idx])
++    | None -> false
++  in
++  check_res (CC.elab true false ot prior (CC.IBrace []))
++
++let cil_core_brace_clears_comp comp pop_idx =
++  let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
++  let n =
++    max (pop_idx + 1)
++      (List.length (Option.value ~default:[] comp.cfields))
++  in
++  let ot =
++    if comp.cstruct then CC.OStruct (List.init n (fun _ -> CC.OScalar))
++    else CC.OUnion (List.init n (fun _ -> CC.OScalar))
++  in
++  let prior =
++    if comp.cstruct then
++      CC.VAgg (List.init n (fun i ->
++          CC.VScalar (if i = pop_idx then Z.one else Z.zero)))
++    else CC.VUnion (Some pop_idx, CC.VScalar Z.one)
++  in
++  let check_res = function
++    | Some res ->
++      let is_cleared = function
++        | Some (CC.VScalar v) -> Z.equal v Z.zero
++        | None -> not comp.cstruct
++        | _ -> false
++      in
++      is_cleared (CC.get_at ot res [pop_idx])
++    | None -> false
++  in
++  check_res (CC.elab true false ot prior (CC.IBrace []))
++
+ let rec setOneInit this o preinit =
+   let open Current_loc.Operators in
+   let<?> UpdatedCurrentLoc =
+@@ -2907,21 +2975,12 @@ let rec setOneInit this o preinit =
+            in
+            (match find_other 0 with
+             | Some prev_idx ->
+-              let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
+-              let nfields =
+-                max (max prev_idx idx + 1)
+-                  (List.length (Option.value ~default:[] comp.cfields))
+-              in
+-              let utype = CC.OUnion (List.init nfields (fun _ -> CC.OScalar)) in
+-              (match CC.initialize utype
+-                       [([prev_idx], CC.IExpr Z.one);
+-                        ([idx], CC.IExpr (Z.of_int 2))] with
+-               | Some (CC.VUnion (Some active, _)) when active = idx ->
+-                 for k = 0 to upper do
+-                   if k <> idx then !pArray.(k) <- NoInitPre
+-                 done;
+-                 pMaxIdx := idx
+-               | _ -> ())
++              if cil_core_union_override_active comp prev_idx idx then begin
++                for k = 0 to upper do
++                  if k <> idx then !pArray.(k) <- NoInitPre
++                done;
++                pMaxIdx := idx
++              end
+             | None -> ())
+          | _ -> ());
+         pMaxIdx, pArray
+@@ -5880,7 +5939,6 @@ and doExp local_env
+                 try Z.of_int (Cil.bytesSizeOf elem_typ)
+                 with Cil.SizeOfError _ -> Z.one
+               in
+-              let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
+               let size_t = Machine.sizeof_type () in
+               let size_kind = Machine.sizeof_kind () in
+               let init_exp = Cil.new_exp ~loc (SizeOf elem_typ) in
+@@ -5893,8 +5951,7 @@ and doExp local_env
+                          Cil_printer.pp_exp e';
+                      let is_vla = isNotEmpty se || not (Cil.isConstant e') in
+                      let n_opt = Cil.constFoldToInt e' in
+-                     let n_probe = Option.value ~default:Z.one n_opt in
+-                     match CC.sizeof_array elem_bytes is_vla n_probe with
++                     match cil_core_sizeof_array_step elem_bytes ~is_vla n_opt with
+                      | None ->
+                        Errorloc.abort_context "Invalid VLA sizeof expression"
+                      | Some (prod_bytes, eval_cnt) ->
+@@ -8488,20 +8545,9 @@ and doInit local_env asconst preinit so acc initl =
+             (match first_pop 0 with
+              | None -> preinit
+              | Some pop_idx ->
+-               let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
+-               let n = max (pop_idx + 1) (if len > 0 && len <= 4096 then len else pop_idx + 1) in
+-               let ot = CC.OArr (n, CC.OScalar) in
+-               let prior =
+-                 CC.VAgg (List.init n (fun i ->
+-                     CC.VScalar (if i = pop_idx then Z.one else Z.zero)))
+-               in
+-               (match CC.elab true false ot prior (CC.IBrace []) with
+-                | Some res ->
+-                  (match CC.get_at ot res [pop_idx] with
+-                   | Some (CC.VScalar v) when Z.equal v Z.zero ->
+-                     setOneInit preinit so'.curOff NoInitPre
+-                   | _ -> preinit)
+-                | None -> preinit))
++               if cil_core_brace_clears_array ~len pop_idx then
++                 setOneInit preinit so'.curOff NoInitPre
++               else preinit)
+           | SinglePre _ ->
+             (* fix informed by a verified model (Cil_core, #205) *)
+             setOneInit preinit so'.curOff NoInitPre
+@@ -8578,32 +8624,9 @@ and doInit local_env asconst preinit so acc initl =
+             (match first_pop 0 with
+              | None -> preinit
+              | Some pop_idx ->
+-               let module CC = Frama_c_verified_non_eva_cores.Cil_core_rocq in
+-               let n =
+-                 max (pop_idx + 1)
+-                   (List.length (Option.value ~default:[] comp.cfields))
+-               in
+-               let ot =
+-                 if comp.cstruct then CC.OStruct (List.init n (fun _ -> CC.OScalar))
+-                 else CC.OUnion (List.init n (fun _ -> CC.OScalar))
+-               in
+-               let prior =
+-                 if comp.cstruct then
+-                   CC.VAgg (List.init n (fun i ->
+-                       CC.VScalar (if i = pop_idx then Z.one else Z.zero)))
+-                 else CC.VUnion (Some pop_idx, CC.VScalar Z.one)
+-               in
+-               (match CC.elab true false ot prior (CC.IBrace []) with
+-                | Some res ->
+-                  let cleared =
+-                    match CC.get_at ot res [pop_idx] with
+-                    | Some (CC.VScalar v) -> Z.equal v Z.zero
+-                    | None when not comp.cstruct -> true
+-                    | _ -> false
+-                  in
+-                  if cleared then setOneInit preinit so'.curOff NoInitPre
+-                  else preinit
+-                | None -> preinit))
++               if cil_core_brace_clears_comp comp pop_idx then
++                 setOneInit preinit so'.curOff NoInitPre
++               else preinit)
+           | SinglePre _ ->
+             (* fix informed by a verified model (Cil_core, #205) *)
+             setOneInit preinit so'.curOff NoInitPre
+diff --git a/src/kernel/internals/typing/unfold_loops.ml b/src/kernel/internals/typing/unfold_loops.ml
+index 4455e79..c60a9cd 100644
+--- a/src/kernel/internals/typing/unfold_loops.ml
++++ b/src/kernel/internals/typing/unfold_loops.ml
+@@ -105,6 +105,31 @@ let collect_unfold_scope (fundec: fundec) (base_name: string) =
+   in
+   Globals.Vars.fold (fun v _ a -> add_name v.vname a) acc
+ 
++let verified_unfold_var_name fundec vname proposed =
++  let module CT = Frama_c_verified_non_eva_cores.Cil_transform_core_rocq in
++  let scope = collect_unfold_scope fundec vname in
++  let (_, suffix_opt) = CT.copy_name_fixed scope Z.zero (Z.of_int proposed) in
++  let suffix = Option.value ~default:(Z.of_int proposed) suffix_opt in
++  vname ^ "_unfold_" ^ Z.to_string suffix
++
++let verified_retarget_gotos ~sloop ~snew gotos copied_list =
++  let module CT = Frama_c_verified_non_eva_cores.Cil_transform_core_rocq in
++  let target_of s =
++    match s.skind with
++    | Goto (sref, _) -> Z.of_int !sref.sid
++    | _ -> Z.minus_one
++  in
++  let ls : CT.lab_state =
++    { ls_labels =
++        [(Z.of_int sloop.sid, List.mapi (fun i _ -> Z.of_int i) snew.labels)];
++      ls_gotos = List.map target_of gotos }
++  in
++  let ls' =
++    CT.retarget_fixed ls (Z.of_int sloop.sid) (Z.of_int snew.sid)
++      (List.map target_of copied_list)
++  in
++  ls'.ls_gotos
++
+ let copy_var =
+   let counter = ref (-1) in
+   (* [VP] I fail too see the purpose of this argument instead of changing
+@@ -116,12 +141,8 @@ let copy_var =
+     decr counter;
+     let proposed = - !counter in
+     fun vi ->
+-      let module CT = Frama_c_verified_non_eva_cores.Cil_transform_core_rocq in
+       let vi' = Cil_const.copy_with_new_vid vi in
+-      let scope = collect_unfold_scope fundec vi.vname in
+-      let (_, suffix_opt) = CT.copy_name_fixed scope Z.zero (Z.of_int proposed) in
+-      let suffix = Option.value ~default:(Z.of_int proposed) suffix_opt in
+-      let name = vi.vname ^ "_unfold_" ^ Z.to_string suffix in
++      let name = verified_unfold_var_name fundec vi.vname proposed in
+       Cil_const.change_varinfo_name vi' name;
+       vi'
+ 
+@@ -779,19 +800,8 @@ class do_it global_find_init ((force:bool),(times:int)) = object(self)
+               sloop.labels <- [];
+               let copied_list = !all_copied_gotos in
+               if snew.labels <> [] && (gotos <> [] || copied_list <> []) then begin
+-                let target_of s =
+-                  match s.skind with
+-                  | Goto (sref, _) -> Z.of_int !sref.sid
+-                  | _ -> Z.minus_one
+-                in
+-                let ls : CT.lab_state =
+-                  { ls_labels =
+-                      [(Z.of_int sloop.sid, List.mapi (fun i _ -> Z.of_int i) snew.labels)];
+-                    ls_gotos = List.map target_of gotos }
+-                in
+-                let ls' =
+-                  CT.retarget_fixed ls (Z.of_int sloop.sid) (Z.of_int snew.sid)
+-                    (List.map target_of copied_list)
++                let new_targets =
++                  verified_retarget_gotos ~sloop ~snew gotos copied_list
+                 in
+                 List.iter2
+                   (fun s new_tid ->
+@@ -802,7 +812,7 @@ class do_it global_find_init ((force:bool),(times:int)) = object(self)
+                        sref := snew
+                      | _ -> ())
+                   (gotos @ copied_list)
+-                  ls'.ls_gotos
++                  new_targets
+               end;
+               gotos <- copied_list @ gotos;
+               snew
+diff --git a/src/kernel/services/analysis/bit_utils.ml b/src/kernel/services/analysis/bit_utils.ml
+index ff3f176..537c095 100644
+--- a/src/kernel/services/analysis/bit_utils.ml
++++ b/src/kernel/services/analysis/bit_utils.ml
+@@ -496,6 +496,21 @@ let offset_match_cell om size_elt =
+ 
+ let minus_one_expr = Cil.mone ~loc:Kernel.gen_loc
+ 
++let ksa_find_comp_field_idx candidates offset =
++  let ksa_descs = List.map (fun (_, (d, _)) -> d) candidates in
++  let decode = function
++    | None -> None
++    | Some (Ksa.MField (fid, _)) | Some (Ksa.MFieldIndex (fid, _, _)) ->
++      Some (Z.to_int fid)
++  in
++  decode (Ksa.api_ana_find_offset ksa_descs offset Z.one)
++
++let ksa_check_bitfield_width desc offset req_sz =
++  let scalar_desc =
++    { desc with Ksa.bf_elem_bits = Z.zero; bf_array_len = Z.zero }
++  in
++  Option.is_some (Ksa.api_ana_find_offset [scalar_desc] offset req_sz)
++
+ let rec find_offset typ ~offset om =
+   (* Format.printf "Searching offset %a in %a, size %a@."
+      Z.pretty offset
+@@ -581,14 +596,12 @@ let rec find_offset typ ~offset om =
+       let rec search_descs = function
+         | [] -> raise NoMatchingOffset
+         | candidates ->
+-          let ksa_descs = List.map (fun (_, (d, _)) -> d) candidates in
+           (* Route struct/union field interval lookup through verified
+              Kernel_stdlib_aux_core_rocq.api_ana_find_offset (#392):
+              rejects padding gaps (offset < bf_off) and out-of-range offsets. *)
+-          match Ksa.api_ana_find_offset ksa_descs offset Z.one with
++          match ksa_find_comp_field_idx candidates offset with
+           | None -> raise NoMatchingOffset
+-          | Some (Ksa.MField (fid, _)) | Some (Ksa.MFieldIndex (fid, _, _)) ->
+-            let matched_idx = Z.to_int fid in
++          | Some matched_idx ->
+             let fi = fields_arr.(matched_idx) in
+             let desc, len_fi = List.assoc matched_idx candidates in
+             let rem = Z.sub offset desc.Ksa.bf_off in
+@@ -602,12 +615,8 @@ let rec find_offset typ ~offset om =
+                  requested access matches [fi]'s actual bit width (#392). *)
+               (match fi.fbitfield, req_size_of_om len_fi with
+                | Some _, Some req_sz ->
+-                 let scalar_desc =
+-                   { desc with Ksa.bf_elem_bits = Z.zero; bf_array_len = Z.zero }
+-                 in
+-                 (match Ksa.api_ana_find_offset [scalar_desc] offset req_sz with
+-                  | None -> raise NoMatchingOffset
+-                  | Some _ -> ())
++                 if not (ksa_check_bitfield_width desc offset req_sz) then
++                   raise NoMatchingOffset
+                | _ -> ());
+               let off, ftyp = find_offset fi.ftype ~offset:rem om in
+               Field (fi, off), ftyp
+diff --git a/src/kernel/services/analysis/exn_flow.ml b/src/kernel/services/analysis/exn_flow.ml
+index 2e14d43..2221a06 100644
+--- a/src/kernel/services/analysis/exn_flow.ml
++++ b/src/kernel/services/analysis/exn_flow.ml
+@@ -36,6 +36,13 @@ let self_fun = Exns.self
+ 
+ let self_stmt = ExnsStmt.self
+ 
++let ksa_dispatch_exn_lbl handler_frames ~is_rethrow tid =
++  let active, kind =
++    if is_rethrow then tid, Ksa.ThrowRethrow
++    else Z.zero, Ksa.ThrowVal tid
++  in
++  Ksa.api_ana_exn_dispatch handler_frames active kind
++
+ let purify t =
+   let t = Ast_types.C.unroll_deep t in
+   Ast_types.C.remove_qualifiers_deep t
+@@ -567,14 +574,14 @@ class erase_exn =
+ 
+     method private jumps_to_handler loc t =
+       let tid = self#ksa_ty_id t in
+-      let lbl = Ksa.api_ana_exn_dispatch handler_frames Z.zero (Ksa.ThrowVal tid) in
++      let lbl = ksa_dispatch_exn_lbl handler_frames ~is_rethrow:false tid in
+       self#jumps_to_handler_lbl loc lbl
+ 
+     method private jumps_to_rethrow loc =
+       match active_catch_stack with
+       | Some active_t :: _ ->
+         let tid = self#ksa_ty_id active_t in
+-        let lbl = Ksa.api_ana_exn_dispatch handler_frames tid Ksa.ThrowRethrow in
++        let lbl = ksa_dispatch_exn_lbl handler_frames ~is_rethrow:true tid in
+         self#jumps_to_handler_lbl loc lbl
+       | _ ->
+         let exns = all_exn () in
+@@ -582,7 +589,7 @@ class erase_exn =
+           Cil_datatype.Typ.Set.fold
+             (fun t acc ->
+                let tid = self#ksa_ty_id t in
+-               let lbl = Ksa.api_ana_exn_dispatch handler_frames tid Ksa.ThrowRethrow in
++               let lbl = ksa_dispatch_exn_lbl handler_frames ~is_rethrow:true tid in
+                (purify t, lbl) :: acc)
+             exns []
+         in
+diff --git a/src/kernel/services/analysis/logic_deps.ml b/src/kernel/services/analysis/logic_deps.ml
+index 4fa79b0..aab16ec 100644
+--- a/src/kernel/services/analysis/logic_deps.ml
++++ b/src/kernel/services/analysis/logic_deps.ml
+@@ -188,6 +188,44 @@ let is_same_label absl l =
+   | AbsLabel_loop_current, BuiltinLabel LoopCurrent -> true
+   | _, (StmtLabel _ | FormalLabel _ | BuiltinLabel _) -> false
+ 
++let ksa_resolve_contract_label_opt ~in_ensures lbl =
++  let decode = function
++    | Ksa.KOk Ksa.LHere -> Some `Here
++    | Ksa.KOk _ -> Some `Other
++    | Ksa.KErr _ -> None
++  in
++  decode (Ksa.api_ana_resolve_contract_label in_ensures lbl)
++
++let ksa_logic_app_dep_zone lbls args =
++  let ksa_label_of = function
++    | BuiltinLabel Here -> Ksa.LHere
++    | BuiltinLabel Pre -> Ksa.LPre
++    | BuiltinLabel Post -> Ksa.LPost
++    | BuiltinLabel Old -> Ksa.LOld
++    | BuiltinLabel (Init | LoopCurrent | LoopEntry) -> Ksa.LPre
++    | StmtLabel st -> Ksa.LStmt (Z.of_int !st.sid)
++    | FormalLabel _ -> Ksa.LHere
++  in
++  let rec ksa_term_of tm =
++    match tm.term_node with
++    | TConst _ -> Ksa.ATConst Z.zero
++    | TLval (TVar lv, _) -> Ksa.ATLval (Z.of_int lv.lv_id, Z.zero)
++    | TLval _ -> Ksa.ATLval (Z.zero, Z.zero)
++    | TBinOp (_, t1, t2) -> Ksa.ATAdd (ksa_term_of t1, ksa_term_of t2)
++    | Tapp (_, ls, a) -> Ksa.ATApp (List.map ksa_label_of ls, ksa_terms_of a)
++    | _ -> Ksa.ATConst Z.zero
++  and ksa_terms_of = function
++    | [] -> Ksa.ATNil
++    | h :: r -> Ksa.ATCons (ksa_term_of h, ksa_terms_of r)
++  in
++  let ksa_lbls = List.map ksa_label_of lbls in
++  let ksa_args = ksa_terms_of args in
++  let ds =
++    Ksa.api_ana_logic_deps_pred
++      (Ksa.APEq (Ksa.ATApp (ksa_lbls, ksa_args), Ksa.ATConst Z.zero))
++  in
++  ds.Ksa.ds_zone
++
+ let populate_zone ctx visit cil_node current_zones =
+   (* interpretation from the
+      - pre-state if [before=Some true]
+@@ -284,10 +322,10 @@ let populate_zone ctx visit cil_node current_zones =
+         failwith "Function contract where the use of the label Post is \
+                   forbidden."
+       | FunctionContract, (None | Some false) ->
+-        (match Ksa.api_ana_resolve_contract_label in_ensures Ksa.LPost with
+-         | Ksa.KOk Ksa.LHere -> self#change_label AbsLabel_here x
+-         | Ksa.KOk _ -> self#change_label AbsLabel_post x
+-         | Ksa.KErr _ ->
++        (match ksa_resolve_contract_label_opt ~in_ensures Ksa.LPost with
++         | Some `Here -> self#change_label AbsLabel_here x
++         | Some `Other -> self#change_label AbsLabel_post x
++         | None ->
+            failwith "Function contract where the use of the label Post is \
+                      forbidden.")
+       (* statement contract *)
+@@ -295,10 +333,10 @@ let populate_zone ctx visit cil_node current_zones =
+         failwith "Statement contract where the use of the label Post is \
+                   forbidden."
+       | StatementContract _stmt, (None | Some false) ->
+-        (match Ksa.api_ana_resolve_contract_label in_ensures Ksa.LPost with
+-         | Ksa.KOk Ksa.LHere -> self#change_label AbsLabel_here x
+-         | Ksa.KOk _ -> self#change_label AbsLabel_post x
+-         | Ksa.KErr _ ->
++        (match ksa_resolve_contract_label_opt ~in_ensures Ksa.LPost with
++         | Some `Here -> self#change_label AbsLabel_here x
++         | Some `Other -> self#change_label AbsLabel_post x
++         | None ->
+            failwith "Statement contract where the use of the label Post is \
+                      forbidden.")
+       (* code annotation *)
+@@ -311,9 +349,9 @@ let populate_zone ctx visit cil_node current_zones =
+       match ctx.site with
+       (* function contract *)
+       | FunctionContract ->
+-        (match Ksa.api_ana_resolve_contract_label (ctx.before = Some false) Ksa.LPre with
+-         | Ksa.KOk _ -> self#change_label AbsLabel_pre x
+-         | Ksa.KErr _ ->
++        (match ksa_resolve_contract_label_opt ~in_ensures:(ctx.before = Some false) Ksa.LPre with
++         | Some _ -> self#change_label AbsLabel_pre x
++         | None ->
+            failwith "The use of the label Pre is forbidden inside function \
+                      contracts.")
+       (* statement contract *)
+@@ -423,34 +461,7 @@ let populate_zone ctx visit cil_node current_zones =
+          | Some lbl -> self#change_label lbl t
+          | None -> failwith ("unknown logic label" ^ s))
+       | Tapp (li, lbls, args) ->
+-        let ksa_label_of = function
+-          | BuiltinLabel Here -> Ksa.LHere
+-          | BuiltinLabel Pre -> Ksa.LPre
+-          | BuiltinLabel Post -> Ksa.LPost
+-          | BuiltinLabel Old -> Ksa.LOld
+-          | BuiltinLabel (Init | LoopCurrent | LoopEntry) -> Ksa.LPre
+-          | StmtLabel st -> Ksa.LStmt (Z.of_int !st.sid)
+-          | FormalLabel _ -> Ksa.LHere
+-        in
+-        let rec ksa_term_of tm =
+-          match tm.term_node with
+-          | TConst _ -> Ksa.ATConst Z.zero
+-          | TLval (TVar lv, _) -> Ksa.ATLval (Z.of_int lv.lv_id, Z.zero)
+-          | TLval _ -> Ksa.ATLval (Z.zero, Z.zero)
+-          | TBinOp (_, t1, t2) -> Ksa.ATAdd (ksa_term_of t1, ksa_term_of t2)
+-          | Tapp (_, ls, a) -> Ksa.ATApp (List.map ksa_label_of ls, ksa_terms_of a)
+-          | _ -> Ksa.ATConst Z.zero
+-        and ksa_terms_of = function
+-          | [] -> Ksa.ATNil
+-          | h :: r -> Ksa.ATCons (ksa_term_of h, ksa_terms_of r)
+-        in
+-        let ksa_lbls = List.map ksa_label_of lbls in
+-        let ksa_args = ksa_terms_of args in
+-        let ds =
+-          Ksa.api_ana_logic_deps_pred
+-            (Ksa.APEq (Ksa.ATApp (ksa_lbls, ksa_args), Ksa.ATConst Z.zero))
+-        in
+-        (match ds.Ksa.ds_zone with
++        (match ksa_logic_app_dep_zone lbls args with
+          | Ksa.DepTop ->
+            let resolve_actual = function
+              | BuiltinLabel Here -> current_label
+@@ -659,16 +670,20 @@ let get_zone_from_annot a (ki,kf) loop_body_opt results =
+     end
+ 
+ 
++let ksa_loop_annot_target_stmt ki bstmts =
++  let body_sids = List.map (fun s -> Z.of_int s.sid) bstmts in
++  let decode = function
++    | Ksa.KOk target_sid ->
++      (match bstmts with
++       | body :: _ when Z.equal target_sid (Z.of_int body.sid) -> Some body
++       | _ -> Some ki)
++    | Ksa.KErr _ -> Some ki
++  in
++  decode (Ksa.api_ana_loop_annot_target (Z.of_int ki.sid) body_sids)
++
+ let loop_annot_target ki =
+   match ki.skind with
+-  | Loop (_, { bstmts }, _, _, _) ->
+-    let body_sids = List.map (fun s -> Z.of_int s.sid) bstmts in
+-    (match Ksa.api_ana_loop_annot_target (Z.of_int ki.sid) body_sids with
+-     | Ksa.KOk target_sid ->
+-       (match bstmts with
+-        | body :: _ when Z.equal target_sid (Z.of_int body.sid) -> Some body
+-        | _ -> Some ki)
+-     | Ksa.KErr _ -> Some ki)
++  | Loop (_, { bstmts }, _, _, _) -> ksa_loop_annot_target_stmt ki bstmts
+   | _ -> None
+ 
+ (* Used by annotations entry points. *)
+diff --git a/src/kernel/services/analysis/undefined_sequence.ml b/src/kernel/services/analysis/undefined_sequence.ml
+index a604bbb..ba94225 100644
+--- a/src/kernel/services/analysis/undefined_sequence.ml
++++ b/src/kernel/services/analysis/undefined_sequence.ml
+@@ -9,47 +9,47 @@
+ open Cil_types
+ module Ksa = Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq
+ 
++let field_id_of f =
++  let fields = Option.value ~default:[] f.fcomp.cfields in
++  let rec idx n = function
++    | [] -> n
++    | hd :: tl -> if String.equal hd.fname f.fname then n else idx (n + 1) tl
++  in
++  Z.of_int (f.fcomp.ckey * 1024 + idx 0 fields)
++
++let union_peer_has_addrof f =
++  if f.fcomp.cstruct then false
++  else
++    List.exists
++      (fun peer -> peer.faddrof)
++      (Option.value ~default:[] f.fcomp.cfields)
++
++let rec ksa_offset_of = function
++  | NoOffset -> Ksa.ONoOffset
++  | Field (f, rest) ->
++    Ksa.OField
++      (field_id_of f, f.fcomp.cstruct, f.faddrof, union_peer_has_addrof f, ksa_offset_of rest)
++  | Index (i, rest) ->
++    let idx =
++      match Cil.constFoldToInt i with
++      | Some c -> c
++      | None -> Z.of_int (-1)
++    in
++    Ksa.OIndex (idx, ksa_offset_of rest)
++
++let ksa_lval_of (base, offs) =
++  match base with
++  | Mem _ -> Ksa.LMem (Z.zero, ksa_offset_of offs)
++  | Var v -> Ksa.LVar (Z.of_int v.vid, v.vaddrof, ksa_offset_of offs)
++
++(* checks whether two lval may overlap, routed through Kernel_stdlib_aux_core_rocq *)
++let may_overlap_lval lv1 lv2 =
++  Ksa.api_ana_may_overlap_lval (ksa_lval_of lv1) (ksa_lval_of lv2)
++
+ (* Print a warning message when an undefined behavior may occurs in an
+    unspecified sequence, i.e. two writes or a write and a read. See full
+    doc in .mli. *)
+ let check_sequences file =
+-  let field_id_of f =
+-    let fields = Option.value ~default:[] f.fcomp.cfields in
+-    let rec idx n = function
+-      | [] -> n
+-      | hd :: tl -> if String.equal hd.fname f.fname then n else idx (n + 1) tl
+-    in
+-    Z.of_int (f.fcomp.ckey * 1024 + idx 0 fields)
+-  in
+-  let union_peer_has_addrof f =
+-    if f.fcomp.cstruct then false
+-    else
+-      List.exists
+-        (fun peer -> peer.faddrof)
+-        (Option.value ~default:[] f.fcomp.cfields)
+-  in
+-  let rec ksa_offset_of = function
+-    | NoOffset -> Ksa.ONoOffset
+-    | Field (f, rest) ->
+-      Ksa.OField
+-        (field_id_of f, f.fcomp.cstruct, f.faddrof, union_peer_has_addrof f, ksa_offset_of rest)
+-    | Index (i, rest) ->
+-      let idx =
+-        match Cil.constFoldToInt i with
+-        | Some c -> c
+-        | None -> Z.of_int (-1)
+-      in
+-      Ksa.OIndex (idx, ksa_offset_of rest)
+-  in
+-  let ksa_lval_of (base, offs) =
+-    match base with
+-    | Mem _ -> Ksa.LMem (Z.zero, ksa_offset_of offs)
+-    | Var v -> Ksa.LVar (Z.of_int v.vid, v.vaddrof, ksa_offset_of offs)
+-  in
+-  (* checks whether two lval may overlap, routed through Kernel_stdlib_aux_core_rocq *)
+-  let may_overlap_lval lv1 lv2 =
+-    Ksa.api_ana_may_overlap_lval (ksa_lval_of lv1) (ksa_lval_of lv2)
+-  in
+   (* checks whether some element of the first list may overlap with some
+      element of the second one. *)
+   let may_overlap l1 l2 =
+diff --git a/src/kernel/services/ast_printing/cil_printer.ml b/src/kernel/services/ast_printing/cil_printer.ml
+index 61524ae..da21f03 100644
+--- a/src/kernel/services/ast_printing/cil_printer.ml
++++ b/src/kernel/services/ast_printing/cil_printer.ml
+@@ -60,15 +60,19 @@ let ksa_ltype_of_numeric = function
+      | _ -> None)
+   | _ -> None
+ 
++let ksa_print_lterm_needs_cast dbg tgt src =
++  let is_cast = function
++    | Ksa.LTTCast _ :: _ -> true
++    | _ -> false
++  in
++  is_cast (Ksa.api_print_lterm dbg (Ksa.LTCoerce (tgt, Ksa.LTVar (Z.zero, src))))
++
+ let ksa_should_print_coerce ty t =
+   let dbg = Kernel.is_debug_key_enabled Kernel.dkey_print_logic_coercions in
+   if dbg || not (Cil.no_op_coerce ty t) then true
+   else
+     match ksa_ltype_of_numeric ty, ksa_ltype_of_numeric t.term_type with
+-    | Some tgt, Some src ->
+-      (match Ksa.api_print_lterm dbg (Ksa.LTCoerce (tgt, Ksa.LTVar (Z.zero, src))) with
+-       | Ksa.LTTCast _ :: _ -> true
+-       | _ -> false)
++    | Some tgt, Some src -> ksa_print_lterm_needs_cast dbg tgt src
+     | _ -> false
+ 
+ let string_of_assert = function
+@@ -592,6 +596,95 @@ type annot_ctxt =
+ let pp_wstring fmt s =
+   Format.fprintf fmt "L\"%s\"" (Escape.escape_wstring s)
+ 
++let ksa_block_has_dangling_else ~print_cil_as_is ~may_be_skipped blk =
++  let rec skip_empty = function
++    | [] -> []
++    | { skind = Instr (Skip _) } as h :: rest when may_be_skipped h ->
++      skip_empty rest
++    | xs -> xs
++  in
++  let rec c_block_of blk =
++    if blk.battrs <> [] || blk.blocals <> [] then
++      Ksa.CBCons (Ksa.CSAssign Z.zero, Ksa.CBCons (Ksa.CSAssign Z.one, Ksa.CBNil))
++    else
++      match blk.bstmts with
++      | [] -> Ksa.CBNil
++      | [ s ] -> Ksa.CBCons (c_stmt_of s, Ksa.CBNil)
++      | _ -> Ksa.CBCons (Ksa.CSAssign Z.zero, Ksa.CBCons (Ksa.CSAssign Z.one, Ksa.CBNil))
++  and c_stmt_of s =
++    match s.skind with
++    | If (_, t, e, _) when Cil.is_ghost_else e ->
++      Ksa.CSIfGhostElse (Z.zero, c_block_of t, c_block_of e)
++    | If (_, t, e, _) ->
++      Ksa.CSIf (Z.zero, c_block_of t, c_block_of e)
++    | Block b -> Ksa.CSBlock (c_block_of b)
++    | Loop (_, b, _, _, _) ->
++      let body_blk =
++        match skip_empty b.bstmts with
++        | { skind = If (_, tb, fb, _) } as to_skip :: rest
++          when not print_cil_as_is && may_be_skipped to_skip ->
++          (match skip_empty tb.bstmts, skip_empty fb.bstmts with
++           | [], [ { skind = Break _ | Goto _ } as sb ]
++           | [ { skind = Break _ | Goto _ } as sb ], []
++             when may_be_skipped sb ->
++             (match skip_empty rest with
++              | [ { skind = Block b' } as sb' ] when may_be_skipped sb' -> b'
++              | _ -> { b with bstmts = rest })
++           | _ -> b)
++        | _ -> b
++      in
++      Ksa.CSLoop (true, Z.zero, c_block_of body_blk)
++    | Goto _ when s.labels = [] && may_be_skipped s -> Ksa.CSGoto Z.zero
++    | Break _ -> Ksa.CSBreak
++    | _ -> Ksa.CSAssign Z.zero
++  in
++  let test_if =
++    Ksa.CSIf (Z.zero, c_block_of blk, Ksa.CBCons (Ksa.CSAssign Z.one, Ksa.CBNil))
++  in
++  let has_braces = function
++    | Ksa.CTIf _ :: Ksa.CTLBrace :: _ -> true
++    | _ -> false
++  in
++  has_braces (Ksa.api_print_c_stmt test_if)
++
++let ksa_can_elide_if_goto ~goto_in_then ~print_cil_as_is ~may_be_skipped ~next_sid ~target_sid gs =
++  let empty_m : Ksa.stmt_meta =
++    { Ksa.sm_labels = []; sm_attrs = []; sm_has_code_annot = false;
++      sm_has_contract = false; sm_is_ghost = false }
++  in
++  let gm : Ksa.stmt_meta =
++    { Ksa.sm_labels = List.map (fun _ -> Z.zero) gs.labels;
++      sm_attrs = List.map (fun _ -> Z.zero) gs.sattr;
++      sm_has_code_annot = not (may_be_skipped gs);
++      sm_has_contract = false;
++      sm_is_ghost = gs.ghost }
++  in
++  let goto_blk = Ksa.ABCons (Ksa.ASGoto (gm, Z.of_int target_sid), Ksa.ABNil) in
++  let assign_blk = Ksa.ABCons (Ksa.ASAssign (empty_m, Z.zero), Ksa.ABNil) in
++  let as_if =
++    if goto_in_then then Ksa.ASIf (empty_m, Z.zero, goto_blk, assign_blk, false)
++    else Ksa.ASIf (empty_m, Z.zero, assign_blk, goto_blk, false)
++  in
++  let elided = function
++    | Ksa.ASIf (_, _, _, Ksa.ABNil, _) -> true
++    | _ -> false
++  in
++  elided (Ksa.api_elide_if_goto (Z.of_int next_sid) print_cil_as_is as_if)
++
++let ksa_term_needs_lexpr_inner_parens e =
++  let lvl = Precedence.getParenthLevelLogic e.term_node in
++  Ksa.api_needs_lexpr_inner_parens (Z.of_int lvl)
++
++let ksa_can_chain_pand n1 n2 =
++  let enc ns = List.map (fun _ -> Z.zero) ns in
++  let is_chain = function
++    | Ksa.NPChain _ -> true
++    | _ -> false
++  in
++  is_chain
++    (Ksa.api_fold_pand_chain
++       (Ksa.NPAnd ([], Ksa.NPRel (enc n1, Z.zero, Z.one), Ksa.NPRel (enc n2, Z.one, Z.of_int 2))))
++
+ class cil_printer () = object (self)
+ 
+   val mutable logic_printer_enabled = true
+@@ -1443,53 +1536,10 @@ class cil_printer () = object (self)
+     | _ -> false
+ 
+   method private block_has_dangling_else blk =
+-    let rec skip_empty = function
+-      | [] -> []
+-      | { skind = Instr (Skip _) } as h :: rest when self#may_be_skipped h ->
+-        skip_empty rest
+-      | xs -> xs
+-    in
+-    let rec c_block_of blk =
+-      if blk.battrs <> [] || blk.blocals <> [] then
+-        Ksa.CBCons (Ksa.CSAssign Z.zero, Ksa.CBCons (Ksa.CSAssign Z.one, Ksa.CBNil))
+-      else
+-        match blk.bstmts with
+-        | [] -> Ksa.CBNil
+-        | [ s ] -> Ksa.CBCons (c_stmt_of s, Ksa.CBNil)
+-        | _ -> Ksa.CBCons (Ksa.CSAssign Z.zero, Ksa.CBCons (Ksa.CSAssign Z.one, Ksa.CBNil))
+-    and c_stmt_of s =
+-      match s.skind with
+-      | If (_, t, e, _) when Cil.is_ghost_else e ->
+-        Ksa.CSIfGhostElse (Z.zero, c_block_of t, c_block_of e)
+-      | If (_, t, e, _) ->
+-        Ksa.CSIf (Z.zero, c_block_of t, c_block_of e)
+-      | Block b -> Ksa.CSBlock (c_block_of b)
+-      | Loop (_, b, _, _, _) ->
+-        let body_blk =
+-          match skip_empty b.bstmts with
+-          | { skind = If (_, tb, fb, _) } as to_skip :: rest
+-            when not state.print_cil_as_is && self#may_be_skipped to_skip ->
+-            (match skip_empty tb.bstmts, skip_empty fb.bstmts with
+-             | [], [ { skind = Break _ | Goto _ } as sb ]
+-             | [ { skind = Break _ | Goto _ } as sb ], []
+-               when self#may_be_skipped sb ->
+-               (match skip_empty rest with
+-                | [ { skind = Block b' } as sb' ] when self#may_be_skipped sb' -> b'
+-                | _ -> { b with bstmts = rest })
+-             | _ -> b)
+-          | _ -> b
+-        in
+-        Ksa.CSLoop (true, Z.zero, c_block_of body_blk)
+-      | Goto _ when s.labels = [] && self#may_be_skipped s -> Ksa.CSGoto Z.zero
+-      | Break _ -> Ksa.CSBreak
+-      | _ -> Ksa.CSAssign Z.zero
+-    in
+-    let test_if =
+-      Ksa.CSIf (Z.zero, c_block_of blk, Ksa.CBCons (Ksa.CSAssign Z.one, Ksa.CBNil))
+-    in
+-    match Ksa.api_print_c_stmt test_if with
+-    | Ksa.CTIf _ :: Ksa.CTLBrace :: _ -> true
+-    | _ -> false
++    ksa_block_has_dangling_else
++      ~print_cil_as_is:state.print_cil_as_is
++      ~may_be_skipped:self#may_be_skipped
++      blk
+ 
+   method private vdecl_complete fmt v =
+     Format.fprintf fmt "@[<hov 0>" ;
+@@ -1677,27 +1727,13 @@ class cil_printer () = object (self)
+ 
+     | If(be,t,{bstmts=[{skind=Goto(gref,_);labels=[]} as gs]; battrs=[]},l)
+       when !gref == next &&
+-           (let empty_m : Ksa.stmt_meta =
+-              { Ksa.sm_labels = []; sm_attrs = []; sm_has_code_annot = false;
+-                sm_has_contract = false; sm_is_ghost = false }
+-            in
+-            let gm : Ksa.stmt_meta =
+-              { Ksa.sm_labels = List.map (fun _ -> Z.zero) gs.labels;
+-                sm_attrs = List.map (fun _ -> Z.zero) gs.sattr;
+-                sm_has_code_annot = not (self#may_be_skipped gs);
+-                sm_has_contract = false;
+-                sm_is_ghost = gs.ghost }
+-            in
+-            let as_if =
+-              Ksa.ASIf
+-                (empty_m, Z.zero,
+-                 Ksa.ABCons (Ksa.ASAssign (empty_m, Z.zero), Ksa.ABNil),
+-                 Ksa.ABCons (Ksa.ASGoto (gm, Z.of_int !gref.sid), Ksa.ABNil),
+-                 false)
+-            in
+-            match Ksa.api_elide_if_goto (Z.of_int next.sid) state.print_cil_as_is as_if with
+-            | Ksa.ASIf (_, _, _, Ksa.ABNil, _) -> true
+-            | _ -> false) ->
++           ksa_can_elide_if_goto
++             ~goto_in_then:false
++             ~print_cil_as_is:state.print_cil_as_is
++             ~may_be_skipped:self#may_be_skipped
++             ~next_sid:next.sid
++             ~target_sid:!gref.sid
++             gs ->
+       fprintf fmt "@[<hv>%a@[<v 2>%a (%a) %a@]@]"
+         (fun fmt -> self#line_directive ~forcefile:false fmt) l
+         self#pp_keyword "if"
+@@ -1714,27 +1750,13 @@ class cil_printer () = object (self)
+ 
+     | If(be,{bstmts=[{skind=Goto(gref,_);labels=[]} as gs]; battrs=[]},e,l)
+       when not (Cil.is_ghost_else e) && !gref == next &&
+-           (let empty_m : Ksa.stmt_meta =
+-              { Ksa.sm_labels = []; sm_attrs = []; sm_has_code_annot = false;
+-                sm_has_contract = false; sm_is_ghost = false }
+-            in
+-            let gm : Ksa.stmt_meta =
+-              { Ksa.sm_labels = List.map (fun _ -> Z.zero) gs.labels;
+-                sm_attrs = List.map (fun _ -> Z.zero) gs.sattr;
+-                sm_has_code_annot = not (self#may_be_skipped gs);
+-                sm_has_contract = false;
+-                sm_is_ghost = gs.ghost }
+-            in
+-            let as_if =
+-              Ksa.ASIf
+-                (empty_m, Z.zero,
+-                 Ksa.ABCons (Ksa.ASGoto (gm, Z.of_int !gref.sid), Ksa.ABNil),
+-                 Ksa.ABCons (Ksa.ASAssign (empty_m, Z.zero), Ksa.ABNil),
+-                 false)
+-            in
+-            match Ksa.api_elide_if_goto (Z.of_int next.sid) state.print_cil_as_is as_if with
+-            | Ksa.ASIf (_, _, _, Ksa.ABNil, _) -> true
+-            | _ -> false) ->
++           ksa_can_elide_if_goto
++             ~goto_in_then:true
++             ~print_cil_as_is:state.print_cil_as_is
++             ~may_be_skipped:self#may_be_skipped
++             ~next_sid:next.sid
++             ~target_sid:!gref.sid
++             gs ->
+       fprintf fmt "@[<hv>%a@[<v 2>%a (%a) %a@]@]"
+         (fun fmt -> self#line_directive ~forcefile:false fmt) l
+         self#pp_keyword "if"
+@@ -2630,8 +2652,7 @@ class cil_printer () = object (self)
+     Format.pp_print_string fmt printed
+ 
+   method private term_lexpr_inner fmt e =
+-    let lvl = Precedence.getParenthLevelLogic e.term_node in
+-    if Ksa.api_needs_lexpr_inner_parens (Z.of_int lvl) then
++    if ksa_term_needs_lexpr_inner_parens e then
+       fprintf fmt "@[<hov 2>(%a)@]" self#term e
+     else
+       self#term fmt e
+@@ -2992,15 +3013,7 @@ class cil_printer () = object (self)
+   method private pand_list fmt l =
+     let term = self#term_prec Precedence.comparativeLevel in
+     let pred fmt p = self#pred_prec_named fmt (Precedence.and_level,p) in
+-    let can_chain n1 n2 =
+-      let enc ns = List.map (fun _ -> Z.zero) ns in
+-      match
+-        Ksa.api_fold_pand_chain
+-          (Ksa.NPAnd ([], Ksa.NPRel (enc n1, Z.zero, Z.one), Ksa.NPRel (enc n2, Z.one, Z.of_int 2)))
+-      with
+-      | Ksa.NPChain _ -> true
+-      | _ -> false
+-    in
++    let can_chain = ksa_can_chain_pand in
+     match l with
+     | [] -> ()
+     | [p] -> pred fmt p
+diff --git a/src/kernel/services/ast_queries/cil.ml b/src/kernel/services/ast_queries/cil.ml
+index e23b6b0..70bf124 100644
+--- a/src/kernel/services/ast_queries/cil.ml
++++ b/src/kernel/services/ast_queries/cil.ml
+@@ -3823,6 +3823,12 @@ and bitsOffset (baset: typ) (off: offset) : int * int =
+     will also compute compiler-dependent expressions such as sizeof.
+     See also {!Cil.constFoldVisitor}, which will run constFold on all
+     expressions in a given AST node.*)
++and constFoldBoolCast ~loc i =
++  let i' =
++    Frama_c_verified_non_eva_cores.Cil_core_rocq.api_conv_ik Z.one Z.zero i
++  in
++  kinteger64 ~loc ~kind:IBool i'
++
+ and constFold (machdep: bool) (e: exp) : exp =
+   let dkey = Kernel.dkey_constfold in
+   Kernel.debug ~dkey "ConstFold %a@." !pp_exp_ref e;
+@@ -3944,13 +3950,9 @@ and constFold (machdep: bool) (e: exp) : exp =
+              nonzero to 1 via Cil_core_rocq.api_conv_ik (C99 6.3.1.2). *)
+           Kernel.debug ~dkey "ConstFold to %a : %a@."
+             !pp_ikind_ref nk Z.pretty i;
+-          let i' =
+-            match nk with
+-            | IBool ->
+-              Frama_c_verified_non_eva_cores.Cil_core_rocq.api_conv_ik Z.one Z.zero i
+-            | _ -> i
+-          in
+-          kinteger64 ~loc ~kind:nk i'
++          match nk with
++          | IBool -> constFoldBoolCast ~loc i
++          | _ -> kinteger64 ~loc ~kind:nk i
+         end
+       | Const (CReal(f,_,_)), (TInt ik | TEnum {ekind = ik}) when t.tattr = [] ->
+         (* See above *)
+diff --git a/src/kernel/services/ast_queries/logic_typing.ml b/src/kernel/services/ast_queries/logic_typing.ml
+index 32cfa9f..b8ecf22 100644
+--- a/src/kernel/services/ast_queries/logic_typing.ml
++++ b/src/kernel/services/ast_queries/logic_typing.ml
+@@ -1164,6 +1164,72 @@ struct
+     | Ltype _ | Lboolean | Linteger | Lreal | Lvar _ | Larrow _ ->
+       C.error loc "not a C type"
+ 
++  let acsl_type_wchar_tokens tokens =
++    let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++    let signed = Cil.isSigned (Machine.wchar_kind ()) in
++    let bits = Z.of_int (Cil.bitsSizeOf (Machine.wchar_type ())) in
++    AT.api_type_acsl_wchar signed bits (List.map Z.of_int64 tokens)
++
++  let acsl_check_narrow_char_tokens tokens =
++    let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++    AT.api_check_acsl_narrow_char_codes (List.map Z.of_int64 tokens)
++
++  let acsl_ptr_sub_compatible ct1 ct2 =
++    let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++    let ik_to_at_ctype = function
++      | IBool -> AT.CInt AT.IBool | IChar -> AT.CInt AT.IChar
++      | ISChar -> AT.CInt AT.ISChar | IUChar -> AT.CInt AT.IUChar
++      | IShort -> AT.CInt AT.IShort | IUShort -> AT.CInt AT.IUShort
++      | IInt -> AT.CInt AT.IInt | IUInt -> AT.CInt AT.IUInt
++      | ILong -> AT.CInt AT.ILong | IULong -> AT.CInt AT.IULong
++      | ILongLong -> AT.CInt AT.ILongLong
++      | IULongLong -> AT.CInt AT.IULongLong
++      | IInt128 -> AT.CBitField (AT.ILongLong, Z.of_int 128)
++      | IUInt128 -> AT.CBitField (AT.IULongLong, Z.of_int 128)
++    in
++    let ek_to_at_ctype = function
++      | IBool -> AT.CEnum AT.IBool | IChar -> AT.CEnum AT.IChar
++      | ISChar -> AT.CEnum AT.ISChar | IUChar -> AT.CEnum AT.IUChar
++      | IShort -> AT.CEnum AT.IShort | IUShort -> AT.CEnum AT.IUShort
++      | IInt -> AT.CEnum AT.IInt | IUInt -> AT.CEnum AT.IUInt
++      | ILong -> AT.CEnum AT.ILong | IULong -> AT.CEnum AT.IULong
++      | ILongLong -> AT.CEnum AT.ILongLong
++      | IULongLong -> AT.CEnum AT.IULongLong
++      | IInt128 -> AT.CBitField (AT.ILongLong, Z.of_int 129)
++      | IUInt128 -> AT.CBitField (AT.IULongLong, Z.of_int 129)
++    in
++    let rec ctype_to_at (t: Cil_types.typ) : AT.ctype =
++      let t = Ast_types.C.unroll t in
++      match t.tnode with
++      | TVoid -> AT.CVoid
++      | TInt ik -> ik_to_at_ctype ik
++      | TEnum ei -> ek_to_at_ctype ei.ekind
++      | TFloat FFloat -> AT.CFloat AT.FFloat
++      | TFloat FDouble -> AT.CFloat AT.FDouble
++      | TFloat FLongDouble -> AT.CFloat AT.FLongDouble
++      | TFloat FFloat32 -> AT.CBitField (AT.IInt, Z.of_int (-2))
++      | TFloat FFloat64 -> AT.CBitField (AT.IInt, Z.of_int (-3))
++      | TPtr pt -> AT.CPtr (ctype_to_at pt)
++      | TArray (elt, len_opt) ->
++        let len_z =
++          match len_opt with
++          | None -> None
++          | Some e -> Cil.constFoldToInt e
++        in
++        AT.CArray (ctype_to_at elt, len_z)
++      | TFun (rt, args_opt, _) ->
++        let args =
++          match args_opt with
++          | None -> []
++          | Some al -> List.map (fun (_, aty, _) -> ctype_to_at aty) al
++        in
++        AT.CFun (ctype_to_at rt, args)
++      | TComp ci -> AT.CBitField (AT.IInt, Z.of_int ci.ckey)
++      | TBuiltin_va_list -> AT.CBitField (AT.IUInt, Z.minus_one)
++      | TNamed _ -> assert false
++    in
++    Option.is_some (AT.type_ptr_sub (ctype_to_at ct1) (ctype_to_at ct2))
++
+   let parseInt loc s =
+     let decode content =
+       try Logic_lexer.chr_codes (Lexing.from_string content)
+@@ -1173,16 +1239,12 @@ struct
+     | 'L' -> (* L'wide_char' *)
+       let content = String.sub s 2 (String.length s - 3) in
+       let tokens = decode content in
+-      let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
+-      let signed = Cil.isSigned (Machine.wchar_kind ()) in
+-      let bits = Z.of_int (Cil.bitsSizeOf (Machine.wchar_type ())) in
+-      let value = AT.api_type_acsl_wchar signed bits (List.map Z.of_int64 tokens) in
++      let value = acsl_type_wchar_tokens tokens in
+       term ~loc (TConst (Integer (value, None))) Linteger
+     | '\'' -> (* 'char' *)
+       let content = String.sub s 1 (String.length s - 2) in
+       let tokens = decode content in
+-      let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
+-      if not (AT.api_check_acsl_narrow_char_codes (List.map Z.of_int64 tokens)) then
++      if not (acsl_check_narrow_char_tokens tokens) then
+         List.iter
+           (fun v ->
+              if Int64.compare v 0L < 0 || Int64.compare v 255L > 0 then
+@@ -2970,59 +3032,6 @@ struct
+           let t2 = mk_logic_pointer_or_StartOf t2 in
+           (* #242: reject pointer subtraction on incompatible pointee types via
+              Acsl_typing_core_rocq.type_ptr_sub instead of silently casting. *)
+-          let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
+-          let ik_to_at_ctype = function
+-            | IBool -> AT.CInt AT.IBool | IChar -> AT.CInt AT.IChar
+-            | ISChar -> AT.CInt AT.ISChar | IUChar -> AT.CInt AT.IUChar
+-            | IShort -> AT.CInt AT.IShort | IUShort -> AT.CInt AT.IUShort
+-            | IInt -> AT.CInt AT.IInt | IUInt -> AT.CInt AT.IUInt
+-            | ILong -> AT.CInt AT.ILong | IULong -> AT.CInt AT.IULong
+-            | ILongLong -> AT.CInt AT.ILongLong
+-            | IULongLong -> AT.CInt AT.IULongLong
+-            | IInt128 -> AT.CBitField (AT.ILongLong, Z.of_int 128)
+-            | IUInt128 -> AT.CBitField (AT.IULongLong, Z.of_int 128)
+-          in
+-          let ek_to_at_ctype = function
+-            | IBool -> AT.CEnum AT.IBool | IChar -> AT.CEnum AT.IChar
+-            | ISChar -> AT.CEnum AT.ISChar | IUChar -> AT.CEnum AT.IUChar
+-            | IShort -> AT.CEnum AT.IShort | IUShort -> AT.CEnum AT.IUShort
+-            | IInt -> AT.CEnum AT.IInt | IUInt -> AT.CEnum AT.IUInt
+-            | ILong -> AT.CEnum AT.ILong | IULong -> AT.CEnum AT.IULong
+-            | ILongLong -> AT.CEnum AT.ILongLong
+-            | IULongLong -> AT.CEnum AT.IULongLong
+-            | IInt128 -> AT.CBitField (AT.ILongLong, Z.of_int 129)
+-            | IUInt128 -> AT.CBitField (AT.IULongLong, Z.of_int 129)
+-          in
+-          let rec ctype_to_at (t: Cil_types.typ) : AT.ctype =
+-            let t = Ast_types.C.unroll t in
+-            match t.tnode with
+-            | TVoid -> AT.CVoid
+-            | TInt ik -> ik_to_at_ctype ik
+-            | TEnum ei -> ek_to_at_ctype ei.ekind
+-            | TFloat FFloat -> AT.CFloat AT.FFloat
+-            | TFloat FDouble -> AT.CFloat AT.FDouble
+-            | TFloat FLongDouble -> AT.CFloat AT.FLongDouble
+-            | TFloat FFloat32 -> AT.CBitField (AT.IInt, Z.of_int (-2))
+-            | TFloat FFloat64 -> AT.CBitField (AT.IInt, Z.of_int (-3))
+-            | TPtr pt -> AT.CPtr (ctype_to_at pt)
+-            | TArray (elt, len_opt) ->
+-              let len_z =
+-                match len_opt with
+-                | None -> None
+-                | Some e -> Cil.constFoldToInt e
+-              in
+-              AT.CArray (ctype_to_at elt, len_z)
+-            | TFun (rt, args_opt, _) ->
+-              let args =
+-                match args_opt with
+-                | None -> []
+-                | Some al -> List.map (fun (_, aty, _) -> ctype_to_at aty) al
+-              in
+-              AT.CFun (ctype_to_at rt, args)
+-            | TComp ci -> AT.CBitField (AT.IInt, Z.of_int ci.ckey)
+-            | TBuiltin_va_list -> AT.CBitField (AT.IUInt, Z.minus_one)
+-            | TNamed _ -> assert false
+-          in
+           let unwrap_c_type lt =
+             let lt = Ast_types.Acsl.unroll_ltdef lt in
+             let lt =
+@@ -3035,8 +3044,7 @@ struct
+           in
+           let ptr_sub_ok =
+             match unwrap_c_type t1.term_type, unwrap_c_type t2.term_type with
+-            | Some ct1, Some ct2 ->
+-              Option.is_some (AT.type_ptr_sub (ctype_to_at ct1) (ctype_to_at ct2))
++            | Some ct1, Some ct2 -> acsl_ptr_sub_compatible ct1 ct2
+             | _ -> false
+           in
+           if not ptr_sub_ok then
+diff --git a/src/kernel/services/ast_queries/logic_utils.ml b/src/kernel/services/ast_queries/logic_utils.ml
+index c0b9b60..51cb52e 100644
+--- a/src/kernel/services/ast_queries/logic_utils.ml
++++ b/src/kernel/services/ast_queries/logic_utils.ml
+@@ -443,6 +443,17 @@ let rocq_parse_literal_q (raw : string) =
+           else Some (apply_sign (AT.dec_value m (Z.of_int dec_exp)))
+     end
+ 
++let rocq_float_cast_strippable rfk ~r_suffixed ~r_lit ~r_lower ~r_nearest ~r_upper : bool =
++  let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++  let lr : AT.lreal =
++    { r_lit; r_suffixed; r_lower; r_nearest; r_upper; r_finite = true }
++  in
++  let is_real = function
++    | AT.CTReal _ -> true
++    | _ -> false
++  in
++  is_real (AT.api_numeric_coerce AT.ToReal (AT.CTCastF (rfk, lr)))
++
+ let rocq_can_strip_float_cast (fk : Cil_types.fkind) (r : Cil_types.logic_real) : bool =
+   let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
+   let rfk =
+@@ -469,12 +480,7 @@ let rocq_can_strip_float_cast (fk : Cil_types.fkind) (r : Cil_types.logic_real)
+         rocq_q_of_finite_float r_near_f,
+         rocq_q_of_finite_float r_up_f with
+   | Some r_lit, Some r_lower, Some r_nearest, Some r_upper ->
+-    let lr : AT.lreal =
+-      { r_lit; r_suffixed; r_lower; r_nearest; r_upper; r_finite = true }
+-    in
+-    (match AT.api_numeric_coerce AT.ToReal (AT.CTCastF (rfk, lr)) with
+-     | AT.CTReal _ -> true
+-     | _ -> false)
++    rocq_float_cast_strippable rfk ~r_suffixed ~r_lit ~r_lower ~r_nearest ~r_upper
+   | _ -> false
+ 
+ let rec numeric_coerce ltyp t =
+@@ -2735,6 +2741,11 @@ and constFoldUnOpToInt ~machdep unop e =
+     | LNot ->
+       Some (if Z.is_zero i then Z.one else Z.zero)
+ 
++and rocq_fold_div_mod ~is_mod i1 i2 =
++  let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++  let op = if is_mod then AT.FMod else AT.FDiv in
++  AT.api_fold (AT.FBin (op, AT.FK i1, AT.FK i2))
++
+ and constFoldBinOpToInt ~machdep bop e1 e2 =
+   match constFoldTermToInt ~machdep e1, constFoldTermToInt ~machdep e2 with
+   | Some i1, Some i2 -> begin
+@@ -2751,11 +2762,9 @@ and constFoldBinOpToInt ~machdep bop e1 e2 =
+       | Div ->
+         (* Verified drop-in (AcslTyping_core, issue #238): C truncating div,
+            total on zero divisor via Acsl_typing_core_rocq.api_fold. *)
+-        let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
+-        AT.api_fold (AT.FBin (AT.FDiv, AT.FK i1, AT.FK i2))
++        rocq_fold_div_mod ~is_mod:false i1 i2
+       | Mod ->
+-        let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
+-        AT.api_fold (AT.FBin (AT.FMod, AT.FK i1, AT.FK i2))
++        rocq_fold_div_mod ~is_mod:true i1 i2
+       | BAnd -> Some (Z.logand i1 i2)
+       | BOr -> Some (Z.logor i1 i2)
+       | BXor -> Some (Z.logxor i1 i2)
+diff --git a/src/kernel/services/ast_transformations/contract_special_float.ml b/src/kernel/services/ast_transformations/contract_special_float.ml
+index a5b81c7..412c6f5 100644
+--- a/src/kernel/services/ast_transformations/contract_special_float.ml
++++ b/src/kernel/services/ast_transformations/contract_special_float.ml
+@@ -140,8 +140,47 @@ let intersect_allocation a1 a2 =
+     | Some f', Some al' -> Some (FreeAlloc (f', al'))
+     | _ -> None
+ 
+-let update_spec spec =
++let sf_build_rocq_ctr ~filter ~default ~behaviors ~cd =
++  let module CT = Frama_c_verified_non_eva_cores.Cil_transform_core_rocq in
++  let mk_rocq_bhv idx bhv : CT.bhv =
++    let witness = Z.of_int idx in
++    { b_assumes = (fun x -> Z.equal x witness);
++      b_requires = (if bhv.b_requires <> [] then [fun _ -> false] else []);
++      b_special = filter bhv;
++      b_assigns =
++        (match bhv.b_assigns with
++         | WritesAny -> None
++         | Writes l -> Some (List.mapi (fun i _ -> Z.of_int i) l)) }
++  in
++  ({ c_requires = [];
++     c_assigns =
++       (match default with
++        | Some { b_assigns = Writes l } -> Some (List.mapi (fun i _ -> Z.of_int i) l)
++        | _ -> None);
++     c_bhvs = List.mapi mk_rocq_bhv behaviors;
++     c_cd = cd } : CT.ctr)
++
++let sf_can_merge_default ~filter ~default ~behaviors ~cd =
+   let module CT = Frama_c_verified_non_eva_cores.Cil_transform_core_rocq in
++  let rocq_ctr = sf_build_rocq_ctr ~filter ~default ~behaviors ~cd in
++  let rocq_res = CT.sf_fixed rocq_ctr in
++  rocq_res.c_bhvs = [] && rocq_res.c_cd
++
++let sf_negation_only_assumes ~filter ~default ~behaviors =
++  let module CT = Frama_c_verified_non_eva_cores.Cil_transform_core_rocq in
++  let rocq_ctr = sf_build_rocq_ctr ~filter ~default ~behaviors ~cd:false in
++  let rocq_nonmerge = CT.sf_fixed rocq_ctr in
++  let disabled_indices =
++    List.filter_map
++      (fun (idx, b) -> if filter b then Some (Z.of_int idx) else None)
++      (List.mapi (fun idx b -> (idx, b)) behaviors)
++  in
++  let check_reqs reqs =
++    List.for_all (fun w -> not (CT.holds_all reqs w)) disabled_indices
++  in
++  check_reqs rocq_nonmerge.c_requires
++
++let update_spec spec =
+   let default, behaviors = find_behavior Cil.default_behavior_name spec in
+   let filter bhv = List.exists ensures_special_float bhv.b_post_cond in
+   let disabled, normal = List.partition filter behaviors in
+@@ -149,40 +188,11 @@ let update_spec spec =
+     let cd = are_complete_disjoint spec behaviors in
+     (* Route both the merge decision and the removed-behavior negation polarity
+        through Cil_transform_core_rocq.sf_fixed (#248, #249). *)
+-    let mk_rocq_bhv idx bhv : CT.bhv =
+-      let witness = Z.of_int idx in
+-      { b_assumes = (fun x -> Z.equal x witness);
+-        b_requires = (if bhv.b_requires <> [] then [fun _ -> false] else []);
+-        b_special = filter bhv;
+-        b_assigns =
+-          (match bhv.b_assigns with
+-           | WritesAny -> None
+-           | Writes l -> Some (List.mapi (fun i _ -> Z.of_int i) l)) }
+-    in
+-    let rocq_ctr : CT.ctr =
+-      { c_requires = [];
+-        c_assigns =
+-          (match default with
+-           | Some { b_assigns = Writes l } -> Some (List.mapi (fun i _ -> Z.of_int i) l)
+-           | _ -> None);
+-        c_bhvs = List.mapi mk_rocq_bhv behaviors;
+-        c_cd = cd }
+-    in
+-    let rocq_res = CT.sf_fixed rocq_ctr in
++    let can_merge = sf_can_merge_default ~filter ~default ~behaviors ~cd in
+     let do_non_merge () =
+       (* Check on the live disabled behaviors whether sf_fixed forbids calling a
+          disabled behavior even when its requires fails (only_assumes = true). *)
+-      let rocq_nonmerge = CT.sf_fixed { rocq_ctr with c_cd = false } in
+-      let only_assumes =
+-        let disabled_indices =
+-          List.filter_map
+-            (fun (idx, b) -> if filter b then Some (Z.of_int idx) else None)
+-            (List.mapi (fun idx b -> (idx, b)) behaviors)
+-        in
+-        List.for_all
+-          (fun w -> not (CT.holds_all rocq_nonmerge.c_requires w))
+-          disabled_indices
+-      in
++      let only_assumes = sf_negation_only_assumes ~filter ~default ~behaviors in
+       let requires = List.map (negate_behavior_preconds ~only_assumes) disabled in
+       let default =
+         match default with
+@@ -198,7 +208,7 @@ let update_spec spec =
+       spec.spec_disjoint_behaviors <- map_filter spec.spec_disjoint_behaviors
+     in
+     match normal with
+-    | [ bhv ] when cd && rocq_res.c_bhvs = [] && rocq_res.c_cd ->
++    | [ bhv ] when cd && can_merge ->
+       let requires = bhv.b_requires @ bhv.b_assumes in
+       (match default with
+        | None ->
+diff --git a/src/kernel/services/ast_transformations/variadic/format_parser.ml b/src/kernel/services/ast_transformations/variadic/format_parser.ml
+index 5522614..0f12f05 100644
+--- a/src/kernel/services/ast_transformations/variadic/format_parser.ml
++++ b/src/kernel/services/ast_transformations/variadic/format_parser.ml
+@@ -225,19 +225,22 @@ let parse_s_fw b =
+   | '0'..'9' ->  Some (`FWInt (parse_int b))
+   | _ -> None
+ 
++let ksa_parse_precision_literal n =
++  let decode = function
++    | Ksa.KOk (Ksa.PInt z) -> PInt (Z.to_int z)
++    | Ksa.KOk _ -> PInt n
++    | Ksa.KErr _ ->
++      warn "Negative precision %d in format." n;
++      raise Invalid_format
++  in
++  decode (Ksa.api_var_parse_precision_literal (Z.of_int n))
++
+ let parse_precision b =
+   match Buffer.peek b with
+   | '.' ->  Buffer.consume b; Some
+       begin match Buffer.peek b with
+         | '*' -> Buffer.consume b; PStar
+-        | '-' | '0'..'9'->
+-          let n = parse_int b in
+-          (match Ksa.api_var_parse_precision_literal (Z.of_int n) with
+-           | Ksa.KOk (Ksa.PInt z) -> PInt (Z.to_int z)
+-           | Ksa.KOk _ -> PInt n
+-           | Ksa.KErr _ ->
+-             warn "Negative precision %d in format." n;
+-             raise Invalid_format)
++        | '-' | '0'..'9'-> ksa_parse_precision_literal (parse_int b)
+         | _ -> PInt 0
+       end
+   | _ -> None
+diff --git a/src/kernel/services/ast_transformations/variadic/format_typer.ml b/src/kernel/services/ast_transformations/variadic/format_typer.ml
+index fa28377..9dc62d3 100644
+--- a/src/kernel/services/ast_transformations/variadic/format_typer.ml
++++ b/src/kernel/services/ast_transformations/variadic/format_typer.ml
+@@ -112,20 +112,22 @@ let ksa_ikind_is_signed = function
+   | Ksa.CIKUInt | Ksa.CIKULong | Ksa.CIKULongLong | Ksa.CIKUInt128 -> false
+ 
+ let type_int_specifier ?find_typedef lm conv =
+-  match Ksa.api_var_type_int_lm (ksa_lm_of lm) (ksa_int_conv_of conv) with
+-  | None -> raise Invalid_specifier
+-  | Some ik ->
+-    let is_signed = ksa_ikind_is_signed ik in
+-    match lm with
+-    | Some `j ->
+-      get_typedef ?find_typedef (if is_signed then "intmax_t" else "uintmax_t")
+-    | Some `z ->
+-      if is_signed then signed_size_t ?find_typedef ()
+-      else get_typedef ?find_typedef "size_t"
+-    | Some `t ->
+-      if is_signed then get_typedef ?find_typedef "ptrdiff_t"
+-      else unsigned_ptrdiff_t ?find_typedef ()
+-    | _ -> ksa_ikind_to_typ ik
++  let resolve = function
++    | None -> raise Invalid_specifier
++    | Some ik ->
++      let is_signed = ksa_ikind_is_signed ik in
++      match lm with
++      | Some `j ->
++        get_typedef ?find_typedef (if is_signed then "intmax_t" else "uintmax_t")
++      | Some `z ->
++        if is_signed then signed_size_t ?find_typedef ()
++        else get_typedef ?find_typedef "size_t"
++      | Some `t ->
++        if is_signed then get_typedef ?find_typedef "ptrdiff_t"
++        else unsigned_ptrdiff_t ?find_typedef ()
++      | _ -> ksa_ikind_to_typ ik
++  in
++  resolve (Ksa.api_var_type_int_lm (ksa_lm_of lm) (ksa_int_conv_of conv))
+ 
+ let ptr = Cil_const.mk_tptr
+ 
+@@ -180,28 +182,31 @@ let type_f_format ?find_typedef format =
+   List.iter add_types format;
+   List.rev !r
+ 
++let ksa_scanf_arg_dir s =
++  let ksa_spec : Ksa.scanf_spec =
++    {
++      Ksa.ss_suppress = s.s_assignment_suppression;
++      Ksa.ss_width =
++        (match s.s_field_width with
++         | Some (`FWInt w) -> Some (Z.of_int w)
++         | None -> None);
++      Ksa.ss_lm = ksa_lm_of s.s_length_modifier;
++      Ksa.ss_conv = ksa_s_conv_of s.s_conversion_specifier;
++    }
++  in
++  let decode = function
++    | Ksa.ArgOutArray -> `ArgOutArray
++    | _ -> `ArgOut
++  in
++  decode (Ksa.api_var_scanf_arg_dir ksa_spec)
++
+ let type_s_format ?find_typedef format =
+   let r = ref [] in
+   let add_types spec =
+     match spec with
+     | Char _ -> ()
+     | Specification s ->
+-      let ksa_spec : Ksa.scanf_spec =
+-        {
+-          Ksa.ss_suppress = s.s_assignment_suppression;
+-          Ksa.ss_width =
+-            (match s.s_field_width with
+-             | Some (`FWInt w) -> Some (Z.of_int w)
+-             | None -> None);
+-          Ksa.ss_lm = ksa_lm_of s.s_length_modifier;
+-          Ksa.ss_conv = ksa_s_conv_of s.s_conversion_specifier;
+-        }
+-      in
+-      let dir =
+-        match Ksa.api_var_scanf_arg_dir ksa_spec with
+-        | Ksa.ArgOutArray -> `ArgOutArray
+-        | _ -> `ArgOut
+-      in
++      let dir = ksa_scanf_arg_dir s in
+       if not s.s_assignment_suppression then
+         r := (type_s_specifier ?find_typedef s, dir) :: !r;
+   in
+diff --git a/src/kernel/services/ast_transformations/variadic/generic.ml b/src/kernel/services/ast_transformations/variadic/generic.ml
+index b34820c..7115ba0 100644
+--- a/src/kernel/services/ast_transformations/variadic/generic.ml
++++ b/src/kernel/services/ast_transformations/variadic/generic.ml
+@@ -55,6 +55,37 @@ let add_vpar vi =
+ 
+ (* Translation of va_* builtins  *)
+ 
++let ksa_find_va_start_vpar formals =
++  let formals_arr = Array.of_list formals in
++  let rec encode_idx n =
++    if n <= 0 then Ksa.VTVoid else Ksa.VTPtr (encode_idx (n - 1))
++  in
++  let rec decode_idx = function
++    | Ksa.VTPtr inner -> 1 + decode_idx inner
++    | _ -> 0
++  in
++  let ksa_formals =
++    List.mapi (fun idx (v : varinfo) ->
++      {
++        Ksa.vf_id =
++          if String.equal v.vname vpar_name then Ksa.vPAR_ID
++          else Z.of_int (-1 - idx);
++        Ksa.vf_is_ghost = v.vghost;
++        Ksa.vf_ty = encode_idx idx;
++      })
++      formals
++  in
++  let decode = function
++    | Ksa.KOk found ->
++      let idx = decode_idx found.Ksa.vf_ty in
++      if idx >= 0 && idx < Array.length formals_arr then
++        Some formals_arr.(idx)
++      else
++        None
++    | Ksa.KErr _ -> None
++  in
++  decode (Ksa.api_var_va_start_find_vpar ksa_formals)
++
+ let translate_va_builtin caller inst =
+   let vi, args, loc = match inst with
+     | Call(_, Var vi, args, loc) -> vi, args, loc
+@@ -66,34 +97,9 @@ let translate_va_builtin caller inst =
+       | [{enode=Lval va_list}] -> va_list
+       | _ -> Kernel.abort "Unexpected arguments to va_start"
+     and varg =
+-      let formals = Cil.getFormalsDecl caller.svar in
+-      let formals_arr = Array.of_list formals in
+-      let rec encode_idx n =
+-        if n <= 0 then Ksa.VTVoid else Ksa.VTPtr (encode_idx (n - 1))
+-      in
+-      let rec decode_idx = function
+-        | Ksa.VTPtr inner -> 1 + decode_idx inner
+-        | _ -> 0
+-      in
+-      let ksa_formals =
+-        List.mapi (fun idx (v : varinfo) ->
+-          {
+-            Ksa.vf_id =
+-              if String.equal v.vname vpar_name then Ksa.vPAR_ID
+-              else Z.of_int (-1 - idx);
+-            Ksa.vf_is_ghost = v.vghost;
+-            Ksa.vf_ty = encode_idx idx;
+-          })
+-          formals
+-      in
+-      match Ksa.api_var_va_start_find_vpar ksa_formals with
+-      | Ksa.KOk found ->
+-        let idx = decode_idx found.Ksa.vf_ty in
+-        if idx >= 0 && idx < Array.length formals_arr then
+-          formals_arr.(idx)
+-        else
+-          Kernel.abort "Using va_start macro in a function which is not variadic."
+-      | Ksa.KErr _ ->
++      match ksa_find_va_start_vpar (Cil.getFormalsDecl caller.svar) with
++      | Some v -> v
++      | None ->
+         Kernel.abort "Using va_start macro in a function which is not variadic."
+     in
+     [ Set (va_list, Cil.evar ~loc varg, loc) ]
+diff --git a/src/kernel/services/ast_transformations/variadic/standard.ml b/src/kernel/services/ast_transformations/variadic/standard.ml
+index db8d96e..95c0d27 100644
+--- a/src/kernel/services/ast_transformations/variadic/standard.ml
++++ b/src/kernel/services/ast_transformations/variadic/standard.ml
+@@ -386,50 +386,57 @@ let overloaded_call ~builder overload vf args =
+ 
+ (* --- Specification building --- *)
+ 
++let ksa_check_static_string_var s payload =
++  let et = match Ast_types.C.unroll_node s.vtype with
++    | TArray (et, _) | TPtr et -> et
++    | _ -> s.vtype
++  in
++  let is_const =
++    Ast_info.is_string_literal s || Ast_types.C.is_const et
++  in
++  let is_volatile =
++    Ast_types.C.is_volatile et || Ast_types.C.is_volatile s.vtype
++  in
++  let gfv : Ksa.global_format_var =
++    {
++      Ksa.gfv_qual = { Ksa.cq_const = is_const; Ksa.cq_volatile = is_volatile };
++      Ksa.gfv_init = Some [];
++    }
++  in
++  let decode = function
++    | Some _ -> Some payload
++    | None -> None
++  in
++  decode (Ksa.api_var_static_string gfv)
++
++let ksa_printf_s_precond_plan opt_prec =
++  let open Format_types in
++  let ksa_prec =
++    match opt_prec with
++    | None -> Ksa.PNone
++    | Some PStar -> Ksa.PStar
++    | Some (PInt n) -> Ksa.PInt (Z.of_int n)
++  in
++  Ksa.api_var_printf_s_precond_plan ksa_prec
++
++let ksa_scanf_init_plan ~is_scanf ~ret_typ ~is_n ~out_idx =
++  let plan_opt, next_idx =
++    Ksa.api_var_scanf_init_plan
++      is_scanf
++      (Ast_types.C.is_void ret_typ)
++      is_n
++      (Z.of_int out_idx)
++  in
++  plan_opt, Z.to_int next_idx
++
+ let rec static_string env a = match a.enode with
+   | StartOf(Var s, NoOffset) ->
+     (match Environment.find_global_init env s.vname with
+      | None -> None
+      | Some (StrInit (Str str)) ->
+-       let et = match Ast_types.C.unroll_node s.vtype with
+-         | TArray (et, _) | TPtr et -> et
+-         | _ -> s.vtype
+-       in
+-       let is_const =
+-         Ast_info.is_string_literal s || Ast_types.C.is_const et
+-       in
+-       let is_volatile =
+-         Ast_types.C.is_volatile et || Ast_types.C.is_volatile s.vtype
+-       in
+-       let gfv : Ksa.global_format_var =
+-         {
+-           Ksa.gfv_qual = { Ksa.cq_const = is_const; Ksa.cq_volatile = is_volatile };
+-           Ksa.gfv_init = Some [];
+-         }
+-       in
+-       (match Ksa.api_var_static_string gfv with
+-        | Some _ -> Some (Format_string.String str)
+-        | None -> None)
++       ksa_check_static_string_var s (Format_string.String str)
+      | Some (StrInit (Wstr wstr)) ->
+-       let et = match Ast_types.C.unroll_node s.vtype with
+-         | TArray (et, _) | TPtr et -> et
+-         | _ -> s.vtype
+-       in
+-       let is_const =
+-         Ast_info.is_string_literal s || Ast_types.C.is_const et
+-       in
+-       let is_volatile =
+-         Ast_types.C.is_volatile et || Ast_types.C.is_volatile s.vtype
+-       in
+-       let gfv : Ksa.global_format_var =
+-         {
+-           Ksa.gfv_qual = { Ksa.cq_const = is_const; Ksa.cq_volatile = is_volatile };
+-           Ksa.gfv_init = Some [];
+-         }
+-       in
+-       (match Ksa.api_var_static_string gfv with
+-        | Some _ -> Some (Format_string.WString wstr)
+-        | None -> None)
++       ksa_check_static_string_var s (Format_string.WString wstr)
+      | Some (CInit _) | exception Not_found -> None)
+   | CastE (_, e) -> static_string env e
+   | _ -> None
+@@ -563,12 +570,6 @@ let build_specialized_fun ~builder env vf format_fun ~scanf_is_n tvparams =
+     try match dir with
+       | `ArgInArray opt_prec ->
+         (* Lower Rocq-verified symbolic ACSL precondition plan (#412). *)
+-        let ksa_prec =
+-          match opt_prec with
+-          | None -> Ksa.PNone
+-          | Some PStar -> Ksa.PStar
+-          | Some (PInt n) -> Ksa.PInt (Z.of_int n)
+-        in
+         let rec lower_printf_plan = function
+           | Ksa.VPlanValidReadString ->
+             Build.(app (valid_read_string ty) [here] [v])
+@@ -593,7 +594,7 @@ let build_specialized_fun ~builder env vf format_fun ~scanf_is_n tvparams =
+           | Ksa.VPlanTrue | Ksa.VPlanResLe _ | Ksa.VPlanInitialized ->
+             Build.(app (valid_read_string ty) [here] [v])
+         in
+-        Build.requires (lower_printf_plan (Ksa.api_var_printf_s_precond_plan ksa_prec))
++        Build.requires (lower_printf_plan (ksa_printf_s_precond_plan opt_prec))
+ 
+       | `ArgOut ->
+         Build.(requires (valid v));
+@@ -605,13 +606,13 @@ let build_specialized_fun ~builder env vf format_fun ~scanf_is_n tvparams =
+         (* Lower Rocq-verified symbolic scanf \initialized postcondition plan (#412,
+            C99 7.19.6.2p12: excludes %n and guards by \result > out_idx). *)
+         let plan_opt, next_idx =
+-          Ksa.api_var_scanf_init_plan
+-            (format_fun.f_kind = ScanfLike)
+-            (Ast_types.C.is_void ret_typ)
+-            is_n
+-            (Z.of_int !scanf_out_idx)
++          ksa_scanf_init_plan
++            ~is_scanf:(format_fun.f_kind = ScanfLike)
++            ~ret_typ
++            ~is_n
++            ~out_idx:!scanf_out_idx
+         in
+-        scanf_out_idx := Z.to_int next_idx;
++        scanf_out_idx := next_idx;
+         let rec lower_scanf_plan = function
+           | Ksa.VPlanResLe k ->
+             Build.(le (cast integer result) (of_int (Z.to_int k)))
+@@ -768,13 +769,21 @@ let rec ksa_vctype_of t =
+   | TPtr pt -> Ksa.VTPtr (ksa_vctype_of pt)
+   | _ -> Ksa.VTVoid
+ 
++let ksa_format_of_ikind ik =
++  let decode = function
++    | Ksa.KOk (lm, conv) ->
++      Some
++        (match ik with
++         | IBool -> Some `hh, `u
++         | _ -> lm_of_ksa lm, pconv_of_ksa conv)
++    | Ksa.KErr _ -> None
++  in
++  decode (Ksa.api_var_format_of_ikind (ksa_ikind_of ik))
++
+ let format_of_ikind vf ik =
+-  match Ksa.api_var_format_of_ikind (ksa_ikind_of ik) with
+-  | Ksa.KOk (lm, conv) ->
+-    (match ik with
+-     | IBool -> Some `hh, `u
+-     | _ -> lm_of_ksa lm, pconv_of_ksa conv)
+-  | Ksa.KErr _ ->
++  match ksa_format_of_ikind ik with
++  | Some res -> res
++  | None ->
+     Kernel.warning ~current:true ~wkey:Kernel.wkey_typing
+       "128-bit integers are not supported in format specifiers; falling back.";
+     raise (Translate_call_exn vf.vf_decl)
+@@ -823,6 +832,14 @@ let rec format_of_type vf k t =
+   | TArray _
+   | TBuiltin_va_list -> raise (Translate_call_exn vf.vf_decl)
+ 
++let ksa_infer_scanf_arg_kind t =
++  let decode = function
++    | Ksa.KErr _ -> `Invalid
++    | Ksa.KOk (_, Ksa.ArgOutArray) -> `CharPtr
++    | Ksa.KOk _ -> `Pointed
++  in
++  decode (Ksa.api_var_infer_scanf_spec (ksa_vctype_of t))
++
+ let infer_format_from_args vf format_fun args =
+   let args = List.drop (format_fun.f_format_pos + 1) args in
+   let f_format (l,s) =
+@@ -858,11 +875,10 @@ let infer_format_from_args vf format_fun args =
+           Cil_printer.pp_exp arg Cil_printer.pp_typ t;
+         raise (Translate_call_exn vf.vf_decl);
+       end;
+-      (match Ksa.api_var_infer_scanf_spec (ksa_vctype_of t) with
+-       | Ksa.KErr _ -> raise (Translate_call_exn vf.vf_decl)
+-       | Ksa.KOk (_, Ksa.ArgOutArray) ->
+-         (None, `s)
+-       | Ksa.KOk _ ->
++      (match ksa_infer_scanf_arg_kind t with
++       | `Invalid -> raise (Translate_call_exn vf.vf_decl)
++       | `CharPtr -> (None, `s)
++       | `Pointed ->
+          let pointed = Ast_types.C.direct_pointed t in
+          format_of_type vf ScanfLike pointed)
+   in
+diff --git a/src/kernel/services/ast_transformations/variadic/translate.ml b/src/kernel/services/ast_transformations/variadic/translate.ml
+index 2ad7a06..2d5e554 100644
+--- a/src/kernel/services/ast_transformations/variadic/translate.ml
++++ b/src/kernel/services/ast_transformations/variadic/translate.ml
+@@ -13,6 +13,19 @@ module Ksa = Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq
+ 
+ (* In place visitor for translation *)
+ 
++let ksa_check_variadic_funptr_compat cls =
++  let decode = function
++    | Ksa.KErr _ ->
++      let kind_str =
++        match cls with
++        | Ksa.VFBuiltin -> "builtin"
++        | _ -> "function"
++      in
++      Error kind_str
++    | Ksa.KOk _ -> Ok ()
++  in
++  decode (Ksa.api_var_funptr_compat cls [] Ksa.VTVoid)
++
+ let translate_variadics (file : file) =
+   (* Environment filled with global symbols. *)
+   let env = Environment.from_file file in
+@@ -286,19 +299,14 @@ let translate_variadics (file : file) =
+           in
+           (match ksa_cls_opt with
+            | Some cls ->
+-             (match Ksa.api_var_funptr_compat cls [] Ksa.VTVoid with
+-              | Ksa.KErr _ ->
+-                let kind_str =
+-                  match cls with
+-                  | Ksa.VFBuiltin -> "builtin"
+-                  | _ -> "function"
+-                in
++             (match ksa_check_variadic_funptr_compat cls with
++              | Error kind_str ->
+                 Kernel.not_yet_implemented
+                   ~loc:exp.eloc
+                   "Option %s doesn't handle calls to a pointer to the \
+                    variadic %s %s."
+                   Kernel.VariadicTranslation.name kind_str vi.vname
+-              | Ksa.KOk _ -> Cil.DoChildren)
++              | Ok () -> Cil.DoChildren)
+            | None -> Cil.DoChildren)
+         | _ -> Cil.DoChildren
+       end
+diff --git a/src/lib/floating_point/typed_float.ml b/src/lib/floating_point/typed_float.ml
+index 0aad4e7..c1bf7f5 100644
+--- a/src/lib/floating_point/typed_float.ml
++++ b/src/lib/floating_point/typed_float.ml
+@@ -421,6 +421,15 @@ let normalize integral fractional exponent format =
+ let is_hexadecimal s =
+   Stdlib.(String.length s >= 2 && s.[0] = '0' && (s.[1] = 'X' || s.[1] = 'x'))
+ 
++let hex_single_of_mant_exp ~neg mantissa bin_exp : float =
++  let open Stdlib in
++  let bits = Frama_c_verified_non_eva_cores.Cil_core_rocq.api_hex_single_bits mantissa bin_exp in
++  let mask = Z.pred (Z.shift_left Z.one 32) in
++  let u = Z.logand bits mask in
++  let s32 = if Z.geq u (Z.shift_left Z.one 31) then Z.sub u (Z.shift_left Z.one 32) else u in
++  let f = Int32.float_of_bits (Z.to_int32 s32) in
++  if neg then -. f else f
++
+ let parse_hex_single_verified (s : string) : float option =
+   (* Verified drop-in (Cil_core, issue #202): parse single-precision hex float
+      directly via Cil_core_rocq.api_hex_single_bits without binary64 double rounding. *)
+@@ -477,12 +486,7 @@ let parse_hex_single_verified (s : string) : float option =
+           else if Z.equal !m_acc Z.zero then Some (if neg then -0.0 else 0.0)
+           else
+             let bin_exp = Z.of_int (exp_val - 4 * !frac_digits) in
+-            let bits = Frama_c_verified_non_eva_cores.Cil_core_rocq.api_hex_single_bits !m_acc bin_exp in
+-            let mask = Z.pred (Z.shift_left Z.one 32) in
+-            let u = Z.logand bits mask in
+-            let s32 = if Z.geq u (Z.shift_left Z.one 31) then Z.sub u (Z.shift_left Z.one 32) else u in
+-            let f = Int32.float_of_bits (Z.to_int32 s32) in
+-            Some (if neg then -. f else f)
++            Some (hex_single_of_mant_exp ~neg !m_acc bin_exp)
+ 
+ let parse_hexadecimal (type f) ~(format : f format) s =
+   let open Option.Operators in
