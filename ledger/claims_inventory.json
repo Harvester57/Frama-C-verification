@@ -3006,13 +3006,13 @@
    "formula": "field `certification_rate_pct`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 7.1
+   "value": 9.3
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:certified": {
    "formula": "field `certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 46
+   "value": 60
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:certified_eva_certified": {
    "formula": "field `certified_eva_certified`",
@@ -3024,13 +3024,13 @@
    "formula": "field `ptests.certification_rate_pct`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 7.3
+   "value": 9.6
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.certified": {
    "formula": "field `ptests.certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 46
+   "value": 60
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.certified_eva_certified": {
    "formula": "field `ptests.certified_eva_certified`",
@@ -3042,7 +3042,7 @@
    "formula": "field `ptests.preprocess_clean_rate_pct`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 15.4
+   "value": 20.1
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:ptests.preprocess_clean_total": {
    "formula": "field `ptests.preprocess_clean_total`",
@@ -3072,13 +3072,13 @@
    "formula": "field `realworld_benchmark.compcert_eligible_tus.certified_all_tus`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 49
+   "value": 64
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_eligible_tus.certified_upstream_library_tus": {
    "formula": "field `realworld_benchmark.compcert_eligible_tus.certified_upstream_library_tus`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 48
+   "value": 60
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_eligible_tus.compcert_eligible_total": {
    "formula": "field `realworld_benchmark.compcert_eligible_tus.compcert_eligible_total`",
@@ -3096,13 +3096,13 @@
    "formula": "field `realworld_benchmark.compcert_suite.certification_rate_pct_of_realworld_19`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 52.6
+   "value": 63.2
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_suite.certified": {
    "formula": "field `realworld_benchmark.compcert_suite.certified`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_corpus_rate.json",
-   "value": 10
+   "value": 12
   },
   "companion.cil-clight-bridge/reports/certc_corpus_rate.json:realworld_benchmark.compcert_suite.denominator_total_realworld_targets": {
    "formula": "field `realworld_benchmark.compcert_suite.denominator_total_realworld_targets`",
@@ -3144,13 +3144,13 @@
    "formula": "field `adversarial_passed`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_report.json",
-   "value": 59
+   "value": 66
   },
   "companion.cil-clight-bridge/reports/certc_report.json:adversarial_total": {
    "formula": "field `adversarial_total`",
    "kind": "relayed",
    "source": "cil-clight-bridge/reports/certc_report.json",
-   "value": 59
+   "value": 66
   },
   "companion.cil-clight-bridge/reports/certc_report.json:certified_eva_summary.certified_eva_functions": {
    "formula": "field `certified_eva_summary.certified_eva_functions`",
@@ -12991,12 +12991,12 @@
    "recorded": "none"
   },
   "cil-clight-bridge/**/*.md": {
-   "figures": 610,
+   "figures": 655,
    "files": 4,
    "flagged_wording": {
     "100%": 13,
     "eliminated": 2,
-    "elimination": 3,
+    "elimination": 7,
     "wired live": 5
    },
    "note": "the root README relays named fields of this directory's committed report; its own documents are not recomputed",
