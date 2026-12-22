@@ -29,9 +29,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 6,
+    "A1": 9,
     "A2": 0,
-    "B": 3,
+    "B": 0,
     "C": 68,
     "D": 0,
     "unmeasured": 21
@@ -114,7 +114,7 @@
     },
     "api_can_thread_interfere": {
      "calls": {
-      "analysis_default": 62367,
+      "analysis_default": 62418,
       "analysis_verified_domain": 132
      },
      "class": "A1",
@@ -123,7 +123,7 @@
     },
     "api_cfg_locks_pre": {
      "calls": {
-      "analysis_default": 7137,
+      "analysis_default": 7167,
       "analysis_verified_domain": 52
      },
      "class": "A1",
@@ -134,9 +134,9 @@
      "calls": {
       "analysis_default": 48
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_fixpoint_inject_iter": {
      "class": "C",
@@ -160,7 +160,7 @@
     },
     "api_interf_is_included": {
      "calls": {
-      "analysis_default": 123,
+      "analysis_default": 124,
       "analysis_verified_domain": 3
      },
      "class": "A1",
@@ -174,7 +174,7 @@
     },
     "api_interf_make": {
      "calls": {
-      "analysis_default": 246,
+      "analysis_default": 248,
       "analysis_verified_domain": 6
      },
      "class": "A1",
@@ -375,9 +375,9 @@
      "calls": {
       "analysis_default": 127
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_tr_cancel": {
      "class": "C",
@@ -491,7 +491,7 @@
     },
     "api_zone_base": {
      "calls": {
-      "analysis_default": 333,
+      "analysis_default": 335,
       "analysis_verified_domain": 12
      },
      "class": "A1",
@@ -510,7 +510,7 @@
     },
     "api_zone_join": {
      "calls": {
-      "analysis_default": 333,
+      "analysis_default": 335,
       "analysis_verified_domain": 12
      },
      "class": "A1",
@@ -551,12 +551,12 @@
      "calls": {
       "analysis_default": 3693
      },
-     "class": "B",
+     "class": "A1",
      "counted_under": [
       "zset_memb"
      ],
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_zset_remove": {
      "class": "C",

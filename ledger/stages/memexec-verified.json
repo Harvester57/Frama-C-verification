@@ -9,8 +9,9 @@
   "extracted_modules": [
    "Memexec_core_rocq"
   ],
-  "files_naming_a_module": 2,
+  "files_naming_a_module": 3,
   "layers": [
+   "class_a_wave2_v20_patch",
    "eva_core_v7_patch"
   ]
  },
@@ -108,9 +109,9 @@
     },
     "api_diff_base_full_zone": {
      "calls": {
-      "analysis_default": 6032,
-      "analysis_test_module": 538,
-      "analysis_verified_domain": 442
+      "analysis_default": 6069,
+      "analysis_test_module": 543,
+      "analysis_verified_domain": 445
      },
      "class": "A1",
      "reason": "default",

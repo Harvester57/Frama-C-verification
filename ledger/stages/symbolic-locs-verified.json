@@ -260,7 +260,7 @@
     },
     "api_zone_of_bit_entries": {
      "calls": {
-      "analysis_verified_domain": 1909
+      "analysis_verified_domain": 1932
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -289,7 +289,7 @@
     },
     "klist_eqb": {
      "calls": {
-      "analysis_verified_domain": 1210
+      "analysis_verified_domain": 1212
      },
      "class": "A2",
      "reason": "opt_in_callers",

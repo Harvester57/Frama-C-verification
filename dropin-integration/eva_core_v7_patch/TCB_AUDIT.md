@@ -45,17 +45,17 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
 | `#140` | `ast/eva_ast_builder.ml` (`normalize_condition`) | `should_invert_condition` | `Eva_infra_core_rocq.normalize_condition` (real operator relation and operand float/int type) |
-| `#141` | `ast/eva_ast_utils.ml` (`const_fold`, `fold_to_integer`) | `const_fold_land`, `const_fold_int_to_float32` | `Eva_infra_core_rocq.eval_land`, `Eva_infra_core_rocq.cast_int_to_float32` (real integer constants and `Z.t` operand) |
+| `#141` | `ast/eva_ast_utils.ml` (`const_fold`, `fold_to_integer`) | `const_fold_land`, `const_fold_int_to_float32` | `Eva_infra_core_rocq.const_fold_land_lor`, `Eva_infra_core_rocq.api_const_fold_land_val`, `Eva_infra_core_rocq.api_int_to_f32_single` (real integer constants and `Z.t` operand) |
 | `#142` | `ast/eva_ast_builder.ml` (`Build.field`, `Build.lval`) | `field_type_is_comp`, `lval_unqualify_expr_type` | `Eva_infra_core_rocq.build_field`, `Eva_infra_core_rocq.build_lval` (real `Cil_types.typ` including typedefs/qualifiers) |
 | `#143` | `utils/eval_typ.ml` (`need_cast`) | `need_cast_scalar` | `Eva_infra_core_rocq.need_cast` (real source/destination pointer/integer `Cil_types.typ` and alignment/size) |
-| `#144` | `utils/eval_typ.ml` (`range_lower_bound`, `range_upper_bound`, `compatible_functions`) | `range_lower_bound`, `range_upper_bound`, `compatible_functions_is_fun` | `Eva_infra_core_rocq.range_lower_bound`, `range_upper_bound`, `compatible_functions` (real bitfield width/signedness and callee `Cil_types.typ`) |
+| `#144` | `utils/eval_typ.ml` (`range_lower_bound`, `range_upper_bound`, `compatible_functions`) | `range_lower_bound`, `range_upper_bound`, `compatible_functions_is_fun` | `Eva_infra_core_rocq.api_range_lower_bound_opt`, `api_range_upper_bound_opt`, `compatible_functions` (real bitfield width/signedness and callee `Cil_types.typ`) |
 | `#145` | `utils/widen.ml` (`dynamic_bases_of_lval`) | `dynamic_bases_is_empty_on_top` | `Eva_infra_core_rocq.dynamic_bases_of_lval` (handles `Abstract_interp.Error_Top` soundly without crashing) |
 | `#146` | `utils/eva_annotations.ml` (`Split.export`, `Split.import`) | `export_split_is_cases`, `import_split_is_cases` | `Eva_infra_core_rocq.export_split`, `import_split` (disambiguates `ConditionalCases` from literal `"\\cases"` via empty `Ext_terms []`) |
-| `#147` | `domains/cvalue/cvalue_queries.ml` (`Queries.backward_location`) | `backward_is_aggregate` | `Eva_infra_core_rocq.eval_lval_aggregate` (real `Cil_types.typ` aggregate/scalar classification) |
-| `#148` | `utils/eva_results.ml` (`get_results`) | `preserve_reachable_status` | `Eva_infra_core_rocq.get_results_filter` (preserves `Property.IPReachable` across `get_results`/`set_results` roundtrip) |
-| `#149` | `utils/results.ml` (`is_bottom`, `is_empty`, `callee`) | `is_bottom_eval`, `is_empty_cvalue`, `callee_compatible` | `Eva_infra_core_rocq.results_is_bottom`, `results_is_empty`, `callee_compatible` |
-| `#150` | `utils/red_statuses.ml` (`is_red`), `legacy/eval_annots.ml` (`mark_green_and_red`) | `red_is_red_query` | `Eva_infra_core_rocq.is_red` (real entry statement ID, query `kinstr` including `Kglobal`, and recorded red property table) |
-| `#151` | `domains/cvalue/builtins.ml` (`apply_builtin`), `engine/compute_functions.ml` (`compute_builtin`) | `preserve_clobbered_bases` | `Eva_infra_core_rocq.apply_builtin_clobbered` (real pre-call and builtin-returned clobbered `Base.SetLattice.t`) |
+| `#147` | `domains/cvalue/cvalue_queries.ml` (`Queries.backward_location`) | `backward_is_aggregate` | `Eva_infra_core_rocq.backward_location` (real `Cil_types.typ` aggregate/scalar classification) |
+| `#148` | `utils/eva_results.ml` (`get_results`) | `preserve_reachable_status` | `Eva_infra_core_rocq.eva_results_roundtrip` (preserves `Property.IPReachable` across `get_results`/`set_results` roundtrip) |
+| `#149` | `utils/results.ml` (`is_bottom`, `is_empty`, `callee`) | `is_bottom_eval`, `is_empty_cvalue`, `callee_compatible` | `Eva_infra_core_rocq.res_is_bottom`, `res_is_empty`, `callee_verified` |
+| `#150` | `utils/red_statuses.ml` (`is_red`), `legacy/eval_annots.ml` (`mark_green_and_red`) | `red_is_red_query` | `Eva_infra_core_rocq.red_is_red` (real entry statement ID, query `kinstr` including `Kglobal`, and recorded red property table) |
+| `#151` | `domains/cvalue/builtins.ml` (`apply_builtin`), `engine/compute_functions.ml` (`compute_builtin`) | `preserve_clobbered_bases` | `Eva_infra_core_rocq.process_result` (real pre-call and builtin-returned clobbered `Base.SetLattice.t`) |
 | `#152` | `domains/cvalue/builtins.ml` (`inconsistent_builtin_typ`, `apply_builtin`) | `inconsistent_builtin_is_fun`, `dispatch_extra_args_trim` | `Eva_infra_core_rocq.inconsistent_builtin_typ`, `dispatch_args` (unrolls typedef function types and handles excess call arguments) |
 | `#153` | `domains/cvalue/builtins_misc.ml` (`frama_C_assert`) | `frama_c_assert_verdict` | `Eva_infra_core_rocq.frama_c_assert` (real scalar/non-scalar type flag and `Cvalue.V.t` bottom/zero/nonzero verdict) |
 <!-- END GENERATED: hooks-1 -->
@@ -65,10 +65,10 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 <!-- BEGIN GENERATED: hooks-2 (python tools/ledger/render_docs.py) -->
 | Issue / Defect | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
-| `#198` | `domains/equality/equality_domain.ml` (`coop_eval`) | `eq_coop_alarmset_is_all` | `Eva_glue_core_rocq.api_eq_coop_eval_fixed` (real lvalue/expression equality lookup; uses `Alarmset.all` instead of `Alarmset.none` so `Domain_product.Alarmset.inter` never drops or silences cvalue alarms) |
-| `#216` | `parameters.ml` (`Precision.set`) | `precision_option_step` | `Eva_glue_core_rocq.api_prec_step_fixed` (real user-set flag, precision-ownership flag, and reset-to-default flag across `-then` stages) |
-| `#217` | `alarmset.ml` (`emit_alarm` on `Invalid_shift`) | `lhs_shift_alarm_message` | `Eva_glue_core_rocq.api_lhs_shift_msg_fixed` (real shift kind `Left`/`Right` for negative LHS diagnostic text) |
-| `#218` | `parameters.ml` (`EqualityCallFunction.help`) | `equality_call_help_option` | `Eva_glue_core_rocq.api_help_opt_fixed` (returns canonical `-eva-equality-through-calls` option name) |
+| `#198` | `domains/equality/equality_domain.ml` (`coop_eval`) | `eq_coop_alarmset_is_all` | `Eva_glue_core_rocq.api_eq_coop` (real lvalue/expression equality lookup; uses `Alarmset.all` instead of `Alarmset.none` so `Domain_product.Alarmset.inter` never drops or silences cvalue alarms) |
+| `#216` | `parameters.ml` (`Precision.set`) | `precision_option_step` | `Eva_glue_core_rocq.api_prec_set` (real user-set flag, precision-ownership flag, and reset-to-default flag across `-then` stages) |
+| `#217` | `alarmset.ml` (`emit_alarm` on `Invalid_shift`) | `lhs_shift_alarm_message` | `Eva_glue_core_rocq.api_lhs_shift_msg` (real shift kind `Left`/`Right` for negative LHS diagnostic text) |
+| `#218` | `parameters.ml` (`EqualityCallFunction.help`) | `equality_call_help_option` | `Eva_glue_core_rocq.api_help_refers` (returns canonical `-eva-equality-through-calls` option name) |
 <!-- END GENERATED: hooks-2 -->
 
 ### 3.3 `EvalTransfer_core` (`3` Issues: `#111`--`#113`), `SubdividedEval_core` (`#42`), & `MemExec_core` (`#32`, `#34`, Cache Guard) via `Eva_v7_eval_subdiv_memexec`
@@ -97,11 +97,11 @@ Every patched site routes live Frama-C AST, type, value, alarm, memory-zone, or 
 <!-- BEGIN GENERATED: hooks-5 (python tools/ledger/render_docs.py) -->
 | Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
-| `#118` | `domains/apron/apron_domain.ml` (`translate_expr` on `CastE`) | `cast_needs_operand_coerce` | `Apron_glue_core_rocq.api_cast_fixed` (real warn-overflow flags and source integer bit-width/signedness) |
-| `#119` | `domains/apron/apron_domain.ml` (`start_call`) | `start_call_needs_coerce` | `Apron_glue_core_rocq.api_start_call_fixed` (real warn-overflow flags and formal parameter bit-width/signedness) |
-| `#120` | `domains/apron/apron_domain.ml` (`truncate_interval`) | `overflow_forbidden` | `Apron_glue_core_rocq.api_truncate_fixed` (real warn-overflow flags and integer bit-width/signedness, fixing inverted overflow guard) |
-| `#121` | `domains/apron/apron_domain.ml` (`reduce_apron_itv`) | `ival_is_bottom_for_apron`, `reduce_apron_itv_is_bottom` | `Apron_glue_core_rocq.api_reduce_itv_fixed` (real `Ival` emptiness and Apron/Cvalue interval bounds, preventing `Abstract_interp.Error_Bottom` crash) |
-| `#122` | `domains/apron/apron_domain.ml` (`reduce`, `Make.D.compare`, `Make.is_included`, `Make.join`, `Make.widen`, `Make.narrow`, `Make.enter_scope`, new `Make.reconcile`) | `env_filter_new_vars` | `Apron_glue_core_rocq.api_env_union_fixed` (real existing and candidate Apron variable IDs) |
+| `#118` | `domains/apron/apron_domain.ml` (`translate_expr` on `CastE`) | `cast_needs_operand_coerce` | `Apron_glue_core_rocq.overflow_forbidden` (real warn-overflow flags and source integer bit-width/signedness) |
+| `#119` | `domains/apron/apron_domain.ml` (`start_call`) | `start_call_needs_coerce` | `Apron_glue_core_rocq.overflow_forbidden` (real warn-overflow flags and formal parameter bit-width/signedness) |
+| `#120` | `domains/apron/apron_domain.ml` (`truncate_interval`) | `overflow_forbidden` | `Apron_glue_core_rocq.overflow_forbidden` (real warn-overflow flags and integer bit-width/signedness, fixing inverted overflow guard) |
+| `#121` | `domains/apron/apron_domain.ml` (`reduce_apron_itv`) | `ival_is_bottom_for_apron`, `reduce_apron_itv_is_bottom` | `Apron_glue_core_rocq.api_apron_ival_to_aitv`, `Apron_glue_core_rocq.api_apron_reduce_itv` (real `Ival` emptiness and Apron/Cvalue interval bounds, preventing `Abstract_interp.Error_Bottom` crash) |
+| `#122` | `domains/apron/apron_domain.ml` (`reduce`, `Make.D.compare`, `Make.is_included`, `Make.join`, `Make.widen`, `Make.narrow`, `Make.enter_scope`, new `Make.reconcile`) | `env_filter_new_vars` | `Apron_glue_core_rocq.env_add_nodup`, `Apron_glue_core_rocq.api_apron_box_compare` (real existing and candidate Apron variable IDs) |
 <!-- END GENERATED: hooks-5 -->
 
 ## 4. Apron Optional Opam Dependency & Verification Boundary

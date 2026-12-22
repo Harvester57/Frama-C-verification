@@ -16,11 +16,12 @@
  },
  "hook_tables": {
   "functions_named": [
+   "From_pdg_slicing_core_rocq.api_cfg_preds",
    "From_pdg_slicing_core_rocq.api_from_bind",
    "From_pdg_slicing_core_rocq.api_from_prototype",
    "From_pdg_slicing_core_rocq.pdg_state_write_one"
   ],
-  "rows": 2
+  "rows": 3
  },
  "number": 43,
  "operations": {
@@ -90,7 +91,7 @@
     },
     "api_datascope_rm_asserts": {
      "calls": {
-      "analysis_default": 14087,
+      "analysis_default": 14090,
       "analysis_test_module": 125,
       "analysis_verified_domain": 73
      },
@@ -100,9 +101,9 @@
     },
     "api_datascope_transfer": {
      "calls": {
-      "analysis_default": 549215,
+      "analysis_default": 549727,
       "analysis_test_module": 5922,
-      "analysis_verified_domain": 2635
+      "analysis_verified_domain": 2729
      },
      "class": "A1",
      "reason": "default",
