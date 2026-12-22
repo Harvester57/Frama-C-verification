@@ -9,6 +9,7 @@ From CilClightBridge Require Import
   MultiTuIdExtern MultiTuLink CilClightExprNorm CilClightStmtNorm
   CilClightTierBNorm CilClightNestedSc CilClightPreInc CilClightTierBPolish
   CilClightTierBPolish2 CilClightTierCExpr CilClightTierCCfgInit CilClightTierC
+  CilClightBitfieldVararg CilClightTierDNorm CilClightTierDNorm2 CilClightTierD
   CertifiedEvaDomain CertifiedEvaMemSound
   CertifiedEvaChecker CertifiedEvaFlowChecker
   CertifiedEvaRelState CertifiedEvaRelTransfer
@@ -267,6 +268,78 @@ Definition api_validate_wstrlit_global (g1 g2 : global_var_desc)
   : validation_result unit :=
   validate_wstrlit_global g1 g2.
 
+(* Tier D C99 bitfield, audited variadic extern, and normalizer wrappers *)
+
+Definition api_check_bf_member_wf (m : bf_member_desc) : validation_result unit :=
+  check_bf_member_wf m.
+
+Definition api_check_composite_env_bf (ce1 ce2 : list bf_comp_desc)
+  : validation_result unit :=
+  check_composite_env_bf ce1 ce2.
+
+Definition api_validate_bf_access (ce1 ce2 : list bf_comp_desc) (base_ty : btype)
+  (f1 f2 : Z) (ty1 ty2 : btype) : validation_result unit :=
+  validate_bf_access ce1 ce2 base_ty f1 f2 ty1 ty2.
+
+Definition api_validate_expr_bf (ce1 ce2 : list bf_comp_desc) (tm : temp_map)
+  (ce : cil_expr) (ke : clight_expr) : validation_result unit :=
+  validate_expr_bf ce1 ce2 tm ce ke.
+
+Definition api_validate_lval_bf (ce1 ce2 : list bf_comp_desc) (tm : temp_map)
+  (lv : cil_lval) (ke : clight_expr) : validation_result unit :=
+  validate_lval_bf ce1 ce2 tm lv ke.
+
+Definition api_tierd_audited_vararg_libc_catalogue (ptr64 char_signed : bool)
+  (file_cid : Z) : list audited_vararg_libc_template :=
+  tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid.
+
+Definition api_lookup_audited_vararg_libc_template (ptr64 char_signed : bool)
+  (file_cid : Z) (nm : list Z) : option audited_vararg_libc_template :=
+  lookup_audited_vararg_libc_template ptr64 char_signed file_cid nm.
+
+Definition api_validate_vararg_extern_table_audited (ptr64 char_signed : bool)
+  (file_cid : Z) (global_syms : list id_binding)
+  (specs : list vararg_extern_spec_entry) : validation_result (list bfunsig) :=
+  validate_vararg_extern_table_audited ptr64 char_signed file_cid global_syms specs.
+
+Definition api_check_vararg_sigs_pair (va1 va2 : list bfunsig)
+  : validation_result unit :=
+  check_vararg_sigs_pair va1 va2.
+
+Definition api_validate_vararg_call_bf (ce1 ce2 : list bf_comp_desc)
+  (va1 va2 : list bfunsig) (tm : temp_map)
+  (ret1 : option Z) (fn1 : cil_expr) (args1 : list cil_expr)
+  (ret2 : option Z) (fn2 : clight_expr) (args2 : list clight_expr)
+  : validation_result temp_map :=
+  validate_vararg_call_bf ce1 ce2 va1 va2 tm ret1 fn1 args1 ret2 fn2 args2.
+
+Definition api_validate_function_bf_va (bf_ce1 bf_ce2 : list bf_comp_desc)
+  (va1 va2 : list bfunsig) (ce1 ce2 : list comp_desc)
+  (cf : cil_function) (kf : clight_function) : validation_result unit :=
+  validate_function_bf_va bf_ce1 bf_ce2 va1 va2 ce1 ce2 cf kf.
+
+Definition api_validate_program_tierd (public_ids : list Z)
+  (bf_ce1 bf_ce2 : list bf_comp_desc) (va1 va2 : list bfunsig)
+  (cp : cil_program) (kp : clight_program) : validation_result unit :=
+  validate_program_tierd public_ids bf_ce1 bf_ce2 va1 va2 cp kp.
+
+Definition api_validate_multi_tu_checked_vararg (ptr64 char_signed : bool)
+  (file_cid : Z) (global_syms global_comps : list id_binding)
+  (tu_sym_tbls tu_comp_tbls : list (list id_binding))
+  (extern_specs : list extern_spec_entry)
+  (vararg_specs : list vararg_extern_spec_entry)
+  (tus : list tu_unit) : validation_result (list bfunsig) :=
+  validate_multi_tu_checked_vararg ptr64 char_signed file_cid
+    global_syms global_comps tu_sym_tbls tu_comp_tbls extern_specs vararg_specs tus.
+
+Definition api_norm_cil_stmt_tierd (gs : list global_var_desc)
+  (ret_ty : btype) (s : cil_stmt) : cil_stmt :=
+  norm_cil_stmt_tierd gs ret_ty s.
+
+Definition api_norm_clight_stmt_tierd (ret_ty : btype) (s : clight_stmt)
+  : clight_stmt :=
+  norm_clight_stmt_tierd ret_ty s.
+
 (* API faithfulness theorems (Closed under global context) *)
 
 Theorem api_check_machdep_x86_64 :
@@ -479,4 +552,39 @@ Proof.
   cbn [cf_id kf_id cf_return kf_return].
   assert (H1 : Z.gtb fid 0 = true) by (apply Z.gtb_lt; lia).
   rewrite H1, Z.eqb_refl; reflexivity.
+Qed.
+
+Theorem api_check_composite_env_bf_eq : forall ce1 ce2,
+  api_check_composite_env_bf ce1 ce2 = VOk tt ->
+  ce1 = ce2 /\
+  no_dup_bf_comp_ids ce1 = true /\
+  Forall (fun c => bcd_packed c = false /\ bcd_id c > 0 /\
+                   Forall (fun m => check_bf_member_wf m = VOk tt) (bcd_members c)) ce1.
+Proof.
+  exact check_composite_env_bf_eq.
+Qed.
+
+Theorem api_tierd_vararg_catalogue_len : forall ptr64 char_signed file_cid,
+  length (api_tierd_audited_vararg_libc_catalogue ptr64 char_signed file_cid) = 8%nat.
+Proof.
+  exact tierd_vararg_catalogue_len.
+Qed.
+
+Theorem api_validate_program_tierd_checks_machdep :
+  forall pub bf_ce1 bf_ce2 va1 va2 cp kp,
+  api_validate_program_tierd pub bf_ce1 bf_ce2 va1 va2 cp kp = VOk tt ->
+  check_machdep (cp_machdep cp) (kp_target kp) = VOk tt.
+Proof.
+  intros pub bf_ce1 bf_ce2 va1 va2 cp kp H.
+  unfold api_validate_program_tierd, validate_program_tierd, vbind in H.
+  destruct (check_machdep (cp_machdep cp) (kp_target kp)) as [[]|]; [reflexivity | discriminate].
+Qed.
+
+Theorem api_validate_program_tierd_rejects_extra_clight_fn :
+  forall pub bf_ce1 bf_ce2 va1 va2 cp kp,
+  (length (cp_functions cp) < length (kp_functions kp))%nat ->
+  api_validate_program_tierd pub bf_ce1 bf_ce2 va1 va2 cp kp <> VOk tt.
+Proof.
+  intros pub bf_ce1 bf_ce2 va1 va2 cp kp Hlt.
+  exact (validate_program_tierd_rejects_extra_clight_fn pub bf_ce1 bf_ce2 va1 va2 cp kp Hlt).
 Qed.

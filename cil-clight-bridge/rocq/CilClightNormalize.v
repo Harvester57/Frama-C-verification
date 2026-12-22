@@ -56,10 +56,13 @@ Fixpoint norm_reassoc_cil (s : cil_stmt) : cil_stmt :=
   | other => other
   end.
 
+Fixpoint clight_has_label (s : clight_stmt) : bool := match s with | KSLabel _ _ => true | KSSeq a b | KSIf _ a b | KSLoop a b => clight_has_label a || clight_has_label b
+  | KSSwitch _ cs => (fix go l := match l with nil => false | (_, b) :: tl => clight_has_label b || go tl end) cs | _ => false end.
+
 Fixpoint clight_seq_append (s1 s2 : clight_stmt) : clight_stmt :=
   match s1 with
   | KSSkip => s2
-  | KSReturn r => KSReturn r
+  | KSReturn r => if clight_has_label s2 then KSSeq (KSReturn r) s2 else KSReturn r
   | KSLabel l KSSkip => KSLabel l s2
   | KSSeq a b => clight_seq_append a (clight_seq_append b s2)
   | _ =>
@@ -663,7 +666,7 @@ Proof.
       [ apply stmt_exec_equiv_Sseq; [apply stmt_exec_equiv_refl | apply IH2]
       | intro le; intros; symmetry; apply exec_Sseq_assoc ]
     end.
-  - intro le; intros. symmetry. apply exec_Sseq_return_left.
+  - destruct (clight_has_label sr); [apply stmt_exec_equiv_refl | intro le; intros; symmetry; apply exec_Sseq_return_left].
   - destruct s; try (destruct sr; simpl;
       solve [apply stmt_exec_equiv_refl |
              apply stmt_exec_equiv_sym; intro le; intros; apply exec_Sseq_skip_right]).

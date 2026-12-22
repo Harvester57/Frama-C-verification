@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-20T11:23:47Z",
+  "timestamp_utc": "2026-12-22T01:04:36Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
     "path": "chacha20.c",
     "sha256": "e7c47580758ad8cf79f60d266f8e82472c48d1c0872b2b0a86e4a32585a49277",
-    "preprocessed_sha256": "ba6ae9f5628609458dd861dede1a30210a499f22d2602975e651eb629ce3e2a8",
+    "preprocessed_sha256": "a0dfce921b34f59c488c650f479ed97661096269f9f4ebede85e34d84732a6da",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "chacha20.c",
         "sha256": "e7c47580758ad8cf79f60d266f8e82472c48d1c0872b2b0a86e4a32585a49277",
-        "preprocessed_sha256": "ba6ae9f5628609458dd861dede1a30210a499f22d2602975e651eb629ce3e2a8"
+        "preprocessed_sha256": "a0dfce921b34f59c488c650f479ed97661096269f9f4ebede85e34d84732a6da"
       }
     ]
   },
@@ -54,10 +54,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "76b4a6cec8e292936da513129b82529d72935a901e3461549c09954a257ee02f",
+    "rocq_report_sha256": "5f2120bdf9bc8305df446d7f68b7f8c54b98f8703486558439b30edf54ef68a8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "b3b842e6ba295959e5a33d80d5b56ce779957a1455d7f1ecb82d79c593f1617b",
-      "extracted/cil_clight_bridge_core_rocq.mli": "f140250b702cc044e3d4202c9d3c7e73bb469f1f6d24d5b57a03d0741a7cf60b"
+      "extracted/cil_clight_bridge_core_rocq.ml": "4db9d7fa878ec784dfe9d4df7cb1973530ec50cbbc383818461e51433a01f6fa",
+      "extracted/cil_clight_bridge_core_rocq.mli": "dd3c22211ce4da34f5aea3ed01251ec4a4058a9cfc5932feed1866141c36ba25"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -96,13 +96,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 473,
-    "lemma_count": 1299,
-    "total_proved_statements": 1772,
-    "assumptions_checked": 473,
-    "closed_under_global_context_count": 299,
-    "stdlib_reals_only_count": 94,
-    "stdlib_reals_and_compcert_count": 80
+    "theorem_count": 584,
+    "lemma_count": 1460,
+    "total_proved_statements": 2044,
+    "assumptions_checked": 584,
+    "closed_under_global_context_count": 367,
+    "stdlib_reals_only_count": 98,
+    "stdlib_reals_and_compcert_count": 119
   },
   "bridge_validation": {
     "status": "ok",
@@ -223,7 +223,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "01_chacha20_crypto.aarch64-linux.ccomp.bin",
-    "binary_sha256": "1aea9487a04e393501aff8e8b539bf79c43b37a1a42175ecb2adf151d57ba9ad",
+    "binary_sha256": "53fef214a8a0d6ddfd00d23c84d3470a56d802c7a0c00d105379646dd2e4d84a",
     "binary_size_bytes": 70800,
     "elf_machine_expected": "EM_AARCH64",
     "elf_machine_observed": "AArch64",

@@ -7,20 +7,20 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-20T11:23:56Z",
+  "timestamp_utc": "2026-12-22T01:04:45Z",
   "target": "riscv64-linux",
   "machdep": "riscv64",
   "source": {
     "path": "flight_pid.c",
     "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
-    "preprocessed_sha256": "238b03fe6fa110aa1c5afd27f1d5e11501371c3bbdd70f098aa1fd876f0004e0",
+    "preprocessed_sha256": "b8e3fa35a21087b2da7dcc6a7ff574a7792a2434f2d95726af95190db0eb0061",
     "multi_tu": false,
     "tu_count": 1,
     "translation_units": [
       {
         "path": "flight_pid.c",
         "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
-        "preprocessed_sha256": "238b03fe6fa110aa1c5afd27f1d5e11501371c3bbdd70f098aa1fd876f0004e0"
+        "preprocessed_sha256": "b8e3fa35a21087b2da7dcc6a7ff574a7792a2434f2d95726af95190db0eb0061"
       }
     ]
   },
@@ -54,10 +54,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "76b4a6cec8e292936da513129b82529d72935a901e3461549c09954a257ee02f",
+    "rocq_report_sha256": "5f2120bdf9bc8305df446d7f68b7f8c54b98f8703486558439b30edf54ef68a8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "b3b842e6ba295959e5a33d80d5b56ce779957a1455d7f1ecb82d79c593f1617b",
-      "extracted/cil_clight_bridge_core_rocq.mli": "f140250b702cc044e3d4202c9d3c7e73bb469f1f6d24d5b57a03d0741a7cf60b"
+      "extracted/cil_clight_bridge_core_rocq.ml": "4db9d7fa878ec784dfe9d4df7cb1973530ec50cbbc383818461e51433a01f6fa",
+      "extracted/cil_clight_bridge_core_rocq.mli": "dd3c22211ce4da34f5aea3ed01251ec4a4058a9cfc5932feed1866141c36ba25"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -96,13 +96,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 473,
-    "lemma_count": 1299,
-    "total_proved_statements": 1772,
-    "assumptions_checked": 473,
-    "closed_under_global_context_count": 299,
-    "stdlib_reals_only_count": 94,
-    "stdlib_reals_and_compcert_count": 80
+    "theorem_count": 584,
+    "lemma_count": 1460,
+    "total_proved_statements": 2044,
+    "assumptions_checked": 584,
+    "closed_under_global_context_count": 367,
+    "stdlib_reals_only_count": 98,
+    "stdlib_reals_and_compcert_count": 119
   },
   "bridge_validation": {
     "status": "ok",
@@ -208,7 +208,7 @@
     "compile_only": false,
     "compiled": true,
     "output_path": "03_flight_pid_controller.riscv64-linux.ccomp.bin",
-    "binary_sha256": "828db5826f210abe99f2e557f6cf6cbd0fdeef569d62e0dfc0bdaee36c0497c7",
+    "binary_sha256": "95a3f57b7bfaf7ef8fa064e3c248b1f69aa5b23d1333da8dea43114d3edd5342",
     "binary_size_bytes": 8888,
     "elf_machine_expected": "EM_RISCV",
     "elf_machine_observed": "RISC-V",

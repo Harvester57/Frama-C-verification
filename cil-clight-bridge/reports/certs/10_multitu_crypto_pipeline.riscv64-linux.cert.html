@@ -29,7 +29,7 @@
       &nbsp;|&nbsp; Target: <code>riscv64-linux</code>
       &nbsp;|&nbsp; Machdep: <code>riscv64</code>
       &nbsp;|&nbsp; TUs: <code>3</code>
-      &nbsp;|&nbsp; Generated: <code>2026-12-20T11:24:10Z</code>
+      &nbsp;|&nbsp; Generated: <code>2026-12-22T01:04:56Z</code>
     </div>
   </div>
   <div class="card">
@@ -37,7 +37,7 @@
     <table><tbody>
       <tr><th>Source Entry</th><td><code>chacha20_core.c, tlv_framing.c, main.c</code></td></tr>
       <tr><th>Combined Source SHA-256</th><td><code>c7cad9198244ae6be65c10f00df60c5028d0cd2561f09097b2edf8e7e057357f</code></td></tr>
-      <tr><th>Preprocessed SHA-256</th><td><code>07373de554811511330328b5eff9bac2a39638600bca8bef812f1fe57d8a6dd9</code></td></tr>
+      <tr><th>Preprocessed SHA-256</th><td><code>0529bf25e771f503da63c84efd378d5a48c3d13ea490a9638fc0e9f066e6ffaf</code></td></tr>
       <tr><th>Failed Gate (if any)</th><td><code>none</code></td></tr>
       <tr><th>Output Binary</th><td><code>10_multitu_crypto_pipeline.riscv64-linux.ccomp.bin</code></td></tr>
       <tr><th>Binary SHA-256</th><td><code>6bb441adac2c852b6acfb7a3b4497611286148ae9f800ad26074f9ddad2a3484</code></td></tr>
@@ -45,7 +45,7 @@
       <tr><th>Certification Mode</th><td><code>full_executable</code> (compile_only=<code>False</code>)</td></tr>
       <tr><th>QEMU Cross-Arch Execution</th><td><code>qemu-riscv64</code> (exit=0, digest=<code>f4abb5b4</code>)</td></tr>
     </tbody></table>
-    <h3>Multi-TU Source Provenance</h3><table><thead><tr><th>Translation Unit</th><th>Source SHA-256</th><th>Preprocessed SHA-256</th></tr></thead><tbody><tr><td><code>chacha20_core.c</code></td><td><code>5684d676c5fb3c9e3e9f527a32b4464429479f28b6aba2b19bf9acf7bdb2c6a1</code></td><td><code>9f125d494a7bcc0df0647f67967b72cac6b43b14be450d70fcb0e0bb61e7b5ac</code></td></tr><tr><td><code>tlv_framing.c</code></td><td><code>bb88d0c676b596533eb5a8adee7810956e06b2c9dd185ad8f8b11b2e14609bef</code></td><td><code>68b9a189b8b4e79e6de2c3e8058a8100735a0e2e1e0ae5d2646ab9434fc141c4</code></td></tr><tr><td><code>main.c</code></td><td><code>b3690a40e5bab41df2d2d69ab965e1a2005333976554d08b8ad906ffb920fe2f</code></td><td><code>c3a6158cdc730d9626a64ba95eda89bec376599f074c39d40a1e86b4e797b348</code></td></tr></tbody></table>
+    <h3>Multi-TU Source Provenance</h3><table><thead><tr><th>Translation Unit</th><th>Source SHA-256</th><th>Preprocessed SHA-256</th></tr></thead><tbody><tr><td><code>chacha20_core.c</code></td><td><code>5684d676c5fb3c9e3e9f527a32b4464429479f28b6aba2b19bf9acf7bdb2c6a1</code></td><td><code>9761b94cf41b79b0faf68fed602a58ef494c3141481dec6574c0cb9909686daf</code></td></tr><tr><td><code>tlv_framing.c</code></td><td><code>bb88d0c676b596533eb5a8adee7810956e06b2c9dd185ad8f8b11b2e14609bef</code></td><td><code>65d9c9b1b6acbebc7e7b7469b646124106d7f2ffed9f314ff2e4408aa4f9fdfc</code></td></tr><tr><td><code>main.c</code></td><td><code>b3690a40e5bab41df2d2d69ab965e1a2005333976554d08b8ad906ffb920fe2f</code></td><td><code>a43c371ebb46440842fec718406da7ab6573a58023ed28d8a3a3829cebffcfb6</code></td></tr></tbody></table>
   </div>
   <div class="card">
     <h2>2. Verified Frama-C Gate (50-Core Verified Frama-C Stack)</h2>
@@ -64,8 +64,8 @@
     <h2>3. Machine-Checked CIL &lt;-&gt; CompCert Clight &amp; Multi-TU Bridge (Rocq 9.2)</h2>
     <table><tbody>
       <tr><th>Rocq Core Module</th><td><code>CilClightBridge_core</code> (The Rocq Prover, version 9.2.1)</td></tr>
-      <tr><th>Proved Statements</th><td>473 Theorems + 1299 Lemmas = 1772 (Admitted: 0 | Custom axioms: 0)</td></tr>
-      <tr><th>Print Assumptions Audit</th><td>299 Closed, 94 Stdlib.Reals-only, 80 Stdlib.Reals + CompCert Events</td></tr>
+      <tr><th>Proved Statements</th><td>584 Theorems + 1460 Lemmas = 2044 (Admitted: 0 | Custom axioms: 0)</td></tr>
+      <tr><th>Print Assumptions Audit</th><td>367 Closed, 98 Stdlib.Reals-only, 119 Stdlib.Reals + CompCert Events</td></tr>
       <tr><th>Machdep Lockstep</th><td><span class='pill ok'>ok</span></td></tr>
       <tr><th>Composite Layout Check</th><td><span class='pill ok'>ok</span> (4 composites)</td></tr>
       <tr><th>Program Translation Validation</th><td><span class='pill ok'>ok</span> </td></tr>

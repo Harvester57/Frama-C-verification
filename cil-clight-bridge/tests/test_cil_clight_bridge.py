@@ -809,7 +809,7 @@ def test_tier_c_adversarial_fixtures_and_registration() -> None:
 
     showcase_mod = _load_py_module("run_showcase_tier_c_mod", SHOWCASE_DIR / "run_showcase.py")
     adv_cases: list[dict[str, Any]] = showcase_mod.ADVERSARIAL_CASES
-    assert len(adv_cases) == 59
+    assert len(adv_cases) == 66
     case_map = {str(c["id"]): c for c in adv_cases}
     expected_tier_c: dict[str, str] = {
         "bridge_30_float_1ulp_tamper": "GlobalInitMismatch",
@@ -820,7 +820,7 @@ def test_tier_c_adversarial_fixtures_and_registration() -> None:
         "bridge_35_dead_if_with_deref_or_div": "ControlFlowMismatch",
         "bridge_36_nonconst_void_cast_stmt": "ParseClightError",
         "bridge_37_dual_volatile_unseq": "EvalOrderSideEffectHazard",
-        "bridge_38_variadic_fail_closed": "ParseClightError",
+        "bridge_38_variadic_fail_closed": "ExportCilError",
         "bridge_39_dead_after_break_loop": "ControlFlowMismatch",
     }
     for cid, exp_diag in expected_tier_c.items():
@@ -835,6 +835,36 @@ def test_tier_c_adversarial_fixtures_and_registration() -> None:
             assert (SHOWCASE_DIR / str(entry["clight_fixture"])).is_file(), (
                 f"Missing clight_fixture {entry['clight_fixture']!r} for {cid}"
             )
+
+
+def test_tier_d_adversarial_fixtures_and_registration() -> None:
+    adv_dir = SHOWCASE_DIR / "adversarial"
+    expected_tier_d: dict[str, str] = {
+        "bridge_bitfield_width_mismatch": "BitfieldUnsupported",
+        "bridge_bitfield_signedness_mismatch": "BitfieldUnsupported",
+        "bridge_vararg_def_rejected": "ExportCilError",
+        "bridge_vararg_unwhitelisted_extern": "UnresolvedExtern",
+        "bridge_vararg_fixed_arg_mismatch": "CrossTuInterfaceMismatch",
+        "bridge_45_union_preinc_alias": "EvalOrderSideEffectHazard",
+        "bridge_46_chained_const_alias": "EvalOrderSideEffectHazard",
+    }
+    for cid in expected_tier_d:
+        fpath = adv_dir / f"{cid}.c"
+        assert fpath.is_file(), f"Missing Tier D adversarial fixture: {cid}.c"
+        raw = fpath.read_bytes()
+        assert len(raw) > 0, f"Empty Tier D adversarial fixture: {cid}.c"
+        assert b"\r\n" not in raw, f"CRLF line ending in Tier D adversarial fixture: {cid}.c"
+
+    showcase_mod = _load_py_module("run_showcase_tier_d_mod", SHOWCASE_DIR / "run_showcase.py")
+    case_map = {str(c["id"]): c for c in showcase_mod.ADVERSARIAL_CASES}
+    for cid, exp_diag in expected_tier_d.items():
+        assert cid in case_map, f"Tier D adversarial case {cid!r} not registered in run_showcase.py"
+        entry = case_map[cid]
+        assert entry["category"] == "bridge_gate"
+        assert entry["expected_gate"] == "bridge_gate"
+        assert entry["expected_diagnostic"] == exp_diag
+        for src in entry["sources"]:
+            assert (SHOWCASE_DIR / str(src)).is_file(), f"Missing source {src!r} for {cid}"
 
 
 def test_fc_certc_glue_error_classification(tmp_path: pathlib.Path) -> None:

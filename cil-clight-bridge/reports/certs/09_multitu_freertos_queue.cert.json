@@ -7,30 +7,30 @@
   "certification_mode": "full_executable",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-20T11:23:41Z",
+  "timestamp_utc": "2026-12-22T01:04:31Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "list.c, queue.c, main.c",
     "sha256": "abd8b00266ed305918ca407f484b3de65c724ce0b334e7247755180f29319777",
-    "preprocessed_sha256": "a9fbd47d7c618c37e3489f8acaf41893f662e282b0c76968de3f8c5e315875ad",
+    "preprocessed_sha256": "251da91f0b24d5b51ae56e65e25bb216aa8cb1afaa989d5b3d34e85757a49211",
     "multi_tu": true,
     "tu_count": 3,
     "translation_units": [
       {
         "path": "list.c",
         "sha256": "942809b7689624187450f266ef7778df216ef854949507ed30151467ba6ff20d",
-        "preprocessed_sha256": "f3580ed93c8b541bacd39f22f2e8b523d9a62174cc0dec882f1545a9bee63fd1"
+        "preprocessed_sha256": "f11d24f004f0aff7bab5da0f4260b9392e1711db3d18b7d209e3d155d874bb0a"
       },
       {
         "path": "queue.c",
         "sha256": "77b34a0070ca7aae886bba8ebb754f2bb408347b47aa6326ebf8ed0cff9af6db",
-        "preprocessed_sha256": "99f6f3c6fa1f8d1661cea9ccdda869745080335e1d8fa4b921a2823ee884c6dc"
+        "preprocessed_sha256": "b01cf3ec970e3b60da8edf605d53c54fdc577e0ca802a60f38d65a9c94b92458"
       },
       {
         "path": "main.c",
         "sha256": "17c2b4aaf46e47462ff9ede2a5d370f4bd5ed89ad9ba248cc9a5cf539c37e719",
-        "preprocessed_sha256": "759afbc0b6a310c7a9c7b5e62c50135a834478224186511335397b9f436f080d"
+        "preprocessed_sha256": "79b20fda7f443f188c5cace0b13d593a36d7f7fa775f6029bf4d777937493626"
       }
     ]
   },
@@ -64,10 +64,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "76b4a6cec8e292936da513129b82529d72935a901e3461549c09954a257ee02f",
+    "rocq_report_sha256": "5f2120bdf9bc8305df446d7f68b7f8c54b98f8703486558439b30edf54ef68a8",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "b3b842e6ba295959e5a33d80d5b56ce779957a1455d7f1ecb82d79c593f1617b",
-      "extracted/cil_clight_bridge_core_rocq.mli": "f140250b702cc044e3d4202c9d3c7e73bb469f1f6d24d5b57a03d0741a7cf60b"
+      "extracted/cil_clight_bridge_core_rocq.ml": "4db9d7fa878ec784dfe9d4df7cb1973530ec50cbbc383818461e51433a01f6fa",
+      "extracted/cil_clight_bridge_core_rocq.mli": "dd3c22211ce4da34f5aea3ed01251ec4a4058a9cfc5932feed1866141c36ba25"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -106,13 +106,13 @@
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 473,
-    "lemma_count": 1299,
-    "total_proved_statements": 1772,
-    "assumptions_checked": 473,
-    "closed_under_global_context_count": 299,
-    "stdlib_reals_only_count": 94,
-    "stdlib_reals_and_compcert_count": 80
+    "theorem_count": 584,
+    "lemma_count": 1460,
+    "total_proved_statements": 2044,
+    "assumptions_checked": 584,
+    "closed_under_global_context_count": 367,
+    "stdlib_reals_only_count": 98,
+    "stdlib_reals_and_compcert_count": 119
   },
   "bridge_validation": {
     "status": "ok",
