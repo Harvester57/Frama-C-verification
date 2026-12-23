@@ -7528,7 +7528,7 @@
    "formula": "active reviewed waivers applied by `tools/ledger/ratchet.py`",
    "kind": "recorded",
    "source": "ledger/ratchet_waivers.toml",
-   "value": 3
+   "value": 46
   },
   "ratchet.class_a_baseline": {
    "formula": "field `class_a_total` of the committed Class A ratchet watermark",
