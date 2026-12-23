@@ -172,9 +172,7 @@ def validate_allowlist(path: Path) -> tuple[dict[tuple[str, str, str, str], dict
             continue
         causal_status = str(entry["causal_status"]).strip()
         if causal_status != "CAUSAL":
-            errors.append(
-                f"{path.as_posix()}: allow[{idx}] causal_status must be 'CAUSAL', got {causal_status!r}"
-            )
+            errors.append(f"{path.as_posix()}: allow[{idx}] causal_status must be 'CAUSAL', got {causal_status!r}")
             continue
         key = (
             str(entry["file"]).strip(),
@@ -354,8 +352,6 @@ def summarize(
         },
         "functions": by_function,
         "sites": sorted(sites, key=lambda s: (s["file"], s["line"], s["rule"], s["inside"])),
-        "allowlisted_sites": sorted(
-            allowlisted_sites, key=lambda s: (s["file"], s["line"], s["rule"], s["inside"])
-        ),
+        "allowlisted_sites": sorted(allowlisted_sites, key=lambda s: (s["file"], s["line"], s["rule"], s["inside"])),
         "values_calling_a_core": sorted(values, key=lambda v: (v["file"], v["line"], v["value"])),
     }

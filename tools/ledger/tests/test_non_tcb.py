@@ -51,7 +51,9 @@ def _write_repo_fixture(
     (root / "ledger" / "stages" / "demo-verified.json").write_text(json.dumps(stage_payload), encoding="utf-8")
 
     baseline_payload = {
-        "class_a_operations": baseline_class_a if baseline_class_a is not None else {"demo-verified": {"api_real_tcb": "A1"}},
+        "class_a_operations": baseline_class_a
+        if baseline_class_a is not None
+        else {"demo-verified": {"api_real_tcb": "A1"}},
     }
     (root / "ledger" / "ratchet_baseline.json").write_text(json.dumps(baseline_payload), encoding="utf-8")
 
@@ -279,9 +281,7 @@ def test_cli_json_output_and_explicit_wiring_json(tmp_path: Path, capsys: pytest
     _write_repo_fixture(tmp_path)
     wiring_path = tmp_path / "custom_wiring.json"
     wiring_path.write_text(json.dumps({"functions": []}), encoding="utf-8")
-    rc = non_tcb.main(
-        ["--check", "--repo-root", str(tmp_path), "--wiring-json", str(wiring_path), "--json"]
-    )
+    rc = non_tcb.main(["--check", "--repo-root", str(tmp_path), "--wiring-json", str(wiring_path), "--json"])
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["passed"] is True

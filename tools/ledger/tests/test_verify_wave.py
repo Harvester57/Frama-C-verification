@@ -133,9 +133,7 @@ def test_snapshot_surfaces_check_passes_when_fresh(tmp_path: Path, capsys: pytes
     snap_path = repo / snapshot_surfaces.OUTPUT
     before = snap_path.read_bytes()
 
-    rc = snapshot_surfaces.main(
-        ["--check", "--offline", "--fork", str(fork), "--repo-root", str(repo)]
-    )
+    rc = snapshot_surfaces.main(["--check", "--offline", "--fork", str(fork), "--repo-root", str(repo)])
     out = capsys.readouterr().out
     assert rc == 0
     assert "current" in out
@@ -154,9 +152,7 @@ def test_snapshot_surfaces_check_fails_with_diff_when_stale_without_rewriting(
     # Edit the fork README so sha256, lines, and uncommitted_changes drift.
     (fork / "README.md").write_bytes(b"# Verified Fork\n\nExtra line with 99 claims.\n")
 
-    rc = snapshot_surfaces.main(
-        ["--check", "--offline", "--fork", str(fork), "--repo-root", str(repo)]
-    )
+    rc = snapshot_surfaces.main(["--check", "--offline", "--fork", str(fork), "--repo-root", str(repo)])
     out = capsys.readouterr().out
     assert rc == 1
     assert "fork_readme.sha256" in out
@@ -173,9 +169,7 @@ def test_snapshot_surfaces_check_fails_when_snapshot_missing(
     fork, repo, _ = _make_fork_and_repo(tmp_path)
     (repo / snapshot_surfaces.OUTPUT).unlink()
 
-    rc = snapshot_surfaces.main(
-        ["--check", "--offline", "--fork", str(fork), "--repo-root", str(repo)]
-    )
+    rc = snapshot_surfaces.main(["--check", "--offline", "--fork", str(fork), "--repo-root", str(repo)])
     out = capsys.readouterr().out
     assert rc == 1
     assert "missing snapshot" in out
@@ -403,9 +397,7 @@ def test_gate1_fork_checks_pass_and_fail(tmp_path: Path) -> None:
     (scripts / "sync_from_verification.py").write_bytes(
         b"import sys\nassert '--check-patched-files' in sys.argv\nassert '--verification-repo' in sys.argv\nprint('OK')\n"
     )
-    (scripts / "render_readme.py").write_bytes(
-        b"import sys\nassert '--check' in sys.argv\nprint('README current')\n"
-    )
+    (scripts / "render_readme.py").write_bytes(b"import sys\nassert '--check' in sys.argv\nprint('README current')\n")
 
     ok_results = verify_wave.run_gate_1_fork(fork, repo)
     assert len(ok_results) == 3

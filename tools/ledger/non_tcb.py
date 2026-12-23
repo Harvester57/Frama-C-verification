@@ -170,7 +170,9 @@ def check_catalog_symbols(repo_root: Path, entries: list[NonTcbEntry]) -> list[s
     return errors
 
 
-def _extract_class_a_from_payload(payload: dict[str, Any], default_stage: str | None = None) -> dict[tuple[str, str], str]:
+def _extract_class_a_from_payload(
+    payload: dict[str, Any], default_stage: str | None = None
+) -> dict[tuple[str, str], str]:
     """Extract `{(stage, operation): class}` for all Class A (`A1`/`A2`) ops from any supported liveness JSON."""
     found: dict[tuple[str, str], str] = {}
 
@@ -199,7 +201,9 @@ def _extract_class_a_from_payload(payload: dict[str, Any], default_stage: str | 
     ops_section = payload.get("operations")
     if isinstance(ops_section, dict):
         stage_name = str(payload.get("dir") or payload.get("stage") or default_stage or "")
-        live_ops = ops_section.get("liveness", {}).get("operations") if isinstance(ops_section.get("liveness"), dict) else None
+        live_ops = (
+            ops_section.get("liveness", {}).get("operations") if isinstance(ops_section.get("liveness"), dict) else None
+        )
         if isinstance(live_ops, dict) and stage_name:
             for op, info in live_ops.items():
                 cls = info.get("class") if isinstance(info, dict) else info
@@ -323,7 +327,11 @@ def check_wiring_violations(
         not_live = int(func.get("not_live_applications", 0))
         every_not_live = bool(func.get("every_site_flagged_not_live", False))
         if call_sites > 0 and not every_not_live and call_sites > not_live:
-            callers = [str(c.get("file", "?")) + ":" + str(c.get("value", "?")) for c in func.get("callers", []) if isinstance(c, dict)]
+            callers = [
+                str(c.get("file", "?")) + ":" + str(c.get("value", "?"))
+                for c in func.get("callers", [])
+                if isinstance(c, dict)
+            ]
             caller_desc = f" via {', '.join(callers)}" if callers else ""
             violations.append(
                 f"non-TCB unit-test API has live wiring call site(s) in {label}: "
@@ -374,11 +382,25 @@ def _format_report(verdict: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Validate ledger/non_tcb_apis.toml and forbid Class A promotion of non-TCB APIs.")
-    parser.add_argument("--check", action="store_true", help="Run all non-TCB catalog, .mli symbol, liveness, and wiring checks.")
+    parser = argparse.ArgumentParser(
+        description="Validate ledger/non_tcb_apis.toml and forbid Class A promotion of non-TCB APIs."
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="Run all non-TCB catalog, .mli symbol, liveness, and wiring checks."
+    )
     parser.add_argument("--repo-root", type=Path, default=ledgerlib.REPO_ROOT, help="Repository root directory.")
-    parser.add_argument("--catalog", type=Path, default=None, help="Path to non_tcb_apis.toml (defaults to <repo-root>/ledger/non_tcb_apis.toml).")
-    parser.add_argument("--liveness-json", type=Path, default=None, help="Explicit liveness JSON file to check instead of committed ledger files.")
+    parser.add_argument(
+        "--catalog",
+        type=Path,
+        default=None,
+        help="Path to non_tcb_apis.toml (defaults to <repo-root>/ledger/non_tcb_apis.toml).",
+    )
+    parser.add_argument(
+        "--liveness-json",
+        type=Path,
+        default=None,
+        help="Explicit liveness JSON file to check instead of committed ledger files.",
+    )
     parser.add_argument("--wiring-json", type=Path, default=None, help="Explicit wiring audit JSON file to check.")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit the structured verdict as JSON.")
     args = parser.parse_args(argv)

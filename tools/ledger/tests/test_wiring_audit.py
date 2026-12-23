@@ -170,7 +170,7 @@ def test_wiring_summarize_propagates_all_new_rules_and_line_filtering(tmp_path: 
 def test_wiring_allowlist_validation_and_matching(tmp_path: Path) -> None:
     good_toml = tmp_path / "good.toml"
     good_toml.write_text(
-        '[[allow]]\n'
+        "[[allow]]\n"
         'file = "src/patched.ml"\n'
         'inside = "pred_fn"\n'
         'callee = "Demo_rocq.api_opt"\n'
@@ -256,7 +256,13 @@ def test_wiring_allowlist_validation_and_matching(tmp_path: Path) -> None:
         "values_calling_a_core": [],
         "core_calls": [
             {"file": "src/patched.ml", "inside": "pred_fn", "callee": "Demo_rocq.api_opt", "sites": 1, "references": 1},
-            {"file": "src/patched.ml", "inside": "other_fn", "callee": "Demo_rocq.api_opt", "sites": 1, "references": 1},
+            {
+                "file": "src/patched.ml",
+                "inside": "other_fn",
+                "callee": "Demo_rocq.api_opt",
+                "sites": 1,
+                "references": 1,
+            },
         ],
     }
     res = wiring.summarize(report, fork, "e" * 64, "sha256:image", allowlist_path=good_toml)
@@ -718,9 +724,7 @@ def test_rule3_option_payload_discarded(
         "opt_poly_lookup_legit",
         "opt_poly_lookup_match_legit",
     ):
-        assert "option_payload_discarded" not in rules.get(legit, []), (
-            f"{legit}: false positive {rules.get(legit, [])}"
-        )
+        assert "option_payload_discarded" not in rules.get(legit, []), f"{legit}: false positive {rules.get(legit, [])}"
 
 
 def test_rule4_hardened_pass_through_callee(
@@ -789,6 +793,4 @@ def test_rule6_tautological_guard(
         "tg_legit_live_range",
         "tg_legit_graph_edges",
     ):
-        assert "tautological_guard" not in rules.get(legit, []), (
-            f"{legit}: false positive {rules.get(legit, [])}"
-        )
+        assert "tautological_guard" not in rules.get(legit, []), f"{legit}: false positive {rules.get(legit, [])}"

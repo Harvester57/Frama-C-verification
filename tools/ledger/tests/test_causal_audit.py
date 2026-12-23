@@ -501,9 +501,7 @@ def test_cli_bad_op_and_missing_fork_exit_nonzero(tmp_path: Path) -> None:
     assert rc_bad_op == 2
 
 
-def test_run_workload_captures_eacsl_print_ocode_and_wp_print(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_run_workload_captures_eacsl_print_ocode_and_wp_print(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     cfile = tmp_path / "t.c"
     cfile.write_text("int main(void) { return 0; }\n", encoding="utf-8")
     seen_cmds: list[list[str]] = []

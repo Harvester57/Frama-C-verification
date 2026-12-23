@@ -88,15 +88,7 @@ BINARY_EXTENSIONS = frozenset(
 )
 
 # Unicode emoji ranges (astral pictographs/emoticons/symbols, BMP dingbats/misc symbols/emoji presentation).
-EMOJI_RE = re.compile(
-    "["
-    "\U0001f000-\U0001faff"
-    "\u2600-\u26ff"
-    "\u2700-\u27bf"
-    "\u23e9-\u23fa"
-    "\ufe0f"
-    "]"
-)
+EMOJI_RE = re.compile("[\U0001f000-\U0001faff\u2600-\u26ff\u2700-\u27bf\u23e9-\u23fa\ufe0f]")
 
 
 @dataclass
@@ -202,7 +194,9 @@ def run_gate_1_fork(fork: Path, repo_root: Path) -> list[CheckResult]:
     if not fork.is_dir():
         return [
             CheckResult(gate, "audit_manifest.py", "FAIL", f"fork directory not found: {fork}"),
-            CheckResult(gate, "sync_from_verification.py --check-patched-files", "FAIL", f"fork directory not found: {fork}"),
+            CheckResult(
+                gate, "sync_from_verification.py --check-patched-files", "FAIL", f"fork directory not found: {fork}"
+            ),
             CheckResult(gate, "render_readme.py --check", "FAIL", f"fork directory not found: {fork}"),
         ]
 
@@ -391,7 +385,9 @@ def run_gate_2_digest_and_determinism(fork: Path, repo_root: Path) -> list[Check
         if second_run is None:
             det_errors.append("ledger/live_coverage.json second_run is null (second determinism run required)")
         elif not isinstance(second_run, dict):
-            det_errors.append(f"ledger/live_coverage.json second_run must be an object, got {type(second_run).__name__}")
+            det_errors.append(
+                f"ledger/live_coverage.json second_run must be an object, got {type(second_run).__name__}"
+            )
         else:
             fn_compared = second_run.get("functions_compared")
             if not isinstance(fn_compared, int) or isinstance(fn_compared, bool) or fn_compared <= 0:
@@ -405,9 +401,7 @@ def run_gate_2_digest_and_determinism(fork: Path, repo_root: Path) -> list[Check
                 )
             one_input = second_run.get("one_input_marks_differing")
             if one_input:
-                det_errors.append(
-                    f"second_run.one_input_marks_differing non-empty ({len(one_input)} functions)"
-                )
+                det_errors.append(f"second_run.one_input_marks_differing non-empty ({len(one_input)} functions)")
             if "taken_on" in second_run and not str(second_run["taken_on"]).strip():
                 det_errors.append("second_run.taken_on is empty")
 
@@ -451,8 +445,15 @@ def run_gate_3_ledger(fork: Path, repo_root: Path, base_ref: str) -> list[CheckR
     tools_dir = repo_root / "tools" / "ledger"
     results = [
         _run_cmd([py, str(tools_dir / "check_extraction.py")], cwd=repo_root, gate=gate, name="check_extraction.py"),
-        _run_cmd([py, str(tools_dir / "build_ledger.py"), "--check"], cwd=repo_root, gate=gate, name="build_ledger.py --check"),
-        _run_cmd([py, str(tools_dir / "render_docs.py"), "--check"], cwd=repo_root, gate=gate, name="render_docs.py --check"),
+        _run_cmd(
+            [py, str(tools_dir / "build_ledger.py"), "--check"],
+            cwd=repo_root,
+            gate=gate,
+            name="build_ledger.py --check",
+        ),
+        _run_cmd(
+            [py, str(tools_dir / "render_docs.py"), "--check"], cwd=repo_root, gate=gate, name="render_docs.py --check"
+        ),
         _run_cmd(
             [py, str(tools_dir / "ratchet.py"), "--check", "--base-ref", base_ref],
             cwd=repo_root,
@@ -486,9 +487,7 @@ def run_gate_3_ledger(fork: Path, repo_root: Path, base_ref: str) -> list[CheckR
             )
         )
     else:
-        results.append(
-            CheckResult(gate, "non_tcb.py --check", "SKIP", "tools/ledger/non_tcb.py not present")
-        )
+        results.append(CheckResult(gate, "non_tcb.py --check", "SKIP", "tools/ledger/non_tcb.py not present"))
     return results
 
 
@@ -656,9 +655,7 @@ def run_gate_4_hygiene(fork: Path, repo_root: Path, base_ref: str) -> list[Check
             )
         )
     else:
-        results.append(
-            CheckResult(gate, "zero Rocq solver cache files", "PASS", "0 .lia/.nia/.nra.cache files")
-        )
+        results.append(CheckResult(gate, "zero Rocq solver cache files", "PASS", "0 .lia/.nia/.nra.cache files"))
 
     # Check 4.4: zero flagged_sites in ledger/wiring_audit.json
     wiring_data, wiring_err = _load_json_file(repo_root / WIRING_REL)
@@ -685,9 +682,7 @@ def run_gate_4_hygiene(fork: Path, repo_root: Path, base_ref: str) -> list[Check
                 )
             )
         else:
-            results.append(
-                CheckResult(gate, "zero flagged_sites in wiring_audit.json", "PASS", "flagged_sites=0")
-            )
+            results.append(CheckResult(gate, "zero flagged_sites in wiring_audit.json", "PASS", "flagged_sites=0"))
 
     # Check 4.5: wiring_allowlist.toml strict schema & CAUSAL enforcement
     allowlist_path = repo_root / WIRING_ALLOWLIST_REL
@@ -773,10 +768,7 @@ def run_gate_6_causal(
 def format_summary_table(results: list[CheckResult]) -> str:
     headers = ("Gate", "Check", "Status", "Detail")
     rows = [(r.gate, r.name, r.status, r.detail) for r in results]
-    widths = [
-        max(len(headers[i]), *(len(row[i]) for row in rows)) if rows else len(headers[i])
-        for i in range(4)
-    ]
+    widths = [max(len(headers[i]), *(len(row[i]) for row in rows)) if rows else len(headers[i]) for i in range(4)]
     # Keep detail column readable without excessive padding.
     widths[3] = min(widths[3], 90)
     lines = [

@@ -155,7 +155,9 @@ def parse_ops_arg(ops_args: list[str]) -> list[str]:
     return out
 
 
-def _read_current_class_a(repo_root: Path) -> tuple[dict[str, dict[str, str]], dict[str, list[str]], dict[str, dict[str, list[str]]]]:
+def _read_current_class_a(
+    repo_root: Path,
+) -> tuple[dict[str, dict[str, str]], dict[str, list[str]], dict[str, dict[str, list[str]]]]:
     """Return (class_a_by_stage, stage_modules, counted_under_by_stage) from committed stage ledgers."""
     stages_dir = repo_root / "ledger" / "stages"
     registry_path = repo_root / "ledger" / "stages.toml"
@@ -245,9 +247,7 @@ def _read_class_a_at_git_ref(repo_root: Path, git_ref: str) -> dict[str, dict[st
             sdir = data.get("dir") or Path(rel).stem
             ops_map = data.get("operations", {}).get("liveness", {}).get("operations", {})
             stage_a = {
-                op_name: info["class"]
-                for op_name, info in sorted(ops_map.items())
-                if info.get("class") in CLASS_A
+                op_name: info["class"] for op_name, info in sorted(ops_map.items()) if info.get("class") in CLASS_A
             }
             if stage_a:
                 out[sdir] = stage_a
@@ -378,9 +378,7 @@ def strip_ocaml_comments(src: str) -> str:
     return "".join(out)
 
 
-_TOP_KW_RE = re.compile(
-    r"\b(sig|struct|object|end|val|type|and|module|exception|open|include|class|external)\b"
-)
+_TOP_KW_RE = re.compile(r"\b(sig|struct|object|end|val|type|and|module|exception|open|include|class|external)\b")
 _VAL_ITEM_RE = re.compile(r"^val\s+([a-z_][\w']*)\s*:\s*(.*)$", re.S)
 _TYPE_ABBREV_RE = re.compile(
     r"^(?:type|and)\s+(?:(?:\(([^)]*)\)|('[\w']+))\s+)?([a-z_][\w']*)\s*=\s*(.+)$",
@@ -524,9 +522,7 @@ class TypeParseError(ValueError):
     pass
 
 
-_TYPE_TOKEN_RE = re.compile(
-    r"\s*(?:(->)|([()*,])|('[A-Za-z_][\w']*)|([A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)*))"
-)
+_TYPE_TOKEN_RE = re.compile(r"\s*(?:(->)|([()*,])|('[A-Za-z_][\w']*)|([A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)*))")
 
 
 def _tokenize_type(s: str) -> list[tuple[str, str]]:
@@ -539,7 +535,7 @@ def _tokenize_type(s: str) -> list[tuple[str, str]]:
             continue
         m = _TYPE_TOKEN_RE.match(s, pos)
         if not m:
-            raise TypeParseError(f"unexpected token near {s[pos:pos+24]!r}")
+            raise TypeParseError(f"unexpected token near {s[pos : pos + 24]!r}")
         arrow, punct, tvar, ident = m.groups()
         if arrow:
             tokens.append(("ARROW", arrow))
@@ -671,9 +667,7 @@ def _subst_vars(node: TypeExpr, subst: dict[str, TypeExpr]) -> TypeExpr:
     return node
 
 
-def expand_type_ast(
-    node: TypeExpr, abbrevs: dict[str, tuple[list[str], str]], depth: int = 0
-) -> TypeExpr:
+def expand_type_ast(node: TypeExpr, abbrevs: dict[str, tuple[list[str], str]], depth: int = 0) -> TypeExpr:
     """Expand top-level type abbreviations inside a parsed `TypeExpr` (bounded depth)."""
     if depth >= 8 or not abbrevs:
         return node
@@ -718,9 +712,7 @@ class ParsedSignature:
         return len(self.args)
 
 
-def parse_val_signature(
-    type_str: str, abbrevs: dict[str, tuple[list[str], str]] | None = None
-) -> ParsedSignature:
+def parse_val_signature(type_str: str, abbrevs: dict[str, tuple[list[str], str]] | None = None) -> ParsedSignature:
     """Parse a `val` signature into curried arguments and final return type AST."""
     abbrevs = abbrevs or {}
     raw_parts = split_top_level_arrows(type_str)
@@ -987,16 +979,9 @@ def generate_wrapper_ml(module_stem_name: str, targets: list[WrappedTarget], run
                 f"    | None -> None"
             )
         elif target.plan.strategy == "list_to_empty":
-            body = (
-                f"    match res with\n"
-                f"    | _ :: _ -> {runtime_mod}.record_mutated {entry_var}; []\n"
-                f"    | [] -> []"
-            )
+            body = f"    match res with\n    | _ :: _ -> {runtime_mod}.record_mutated {entry_var}; []\n    | [] -> []"
         else:
-            body = (
-                f"    {runtime_mod}.record_mutated {entry_var};\n"
-                f"    {target.plan.ocaml_expr}"
-            )
+            body = f"    {runtime_mod}.record_mutated {entry_var};\n    {target.plan.ocaml_expr}"
 
         lines.append(
             f"let {target.fn_name} {params_str} =\n"
@@ -1133,15 +1118,11 @@ def instrument_fork_tree(fork_root: Path, op_ids: list[str]) -> dict[str, Any]:
             # Write per-library runtime module once per directory.
             runtime_stem = f"verified_causal_rt_{lib}"
             if rec["directory"] not in instrumented_dirs:
-                (directory / f"{runtime_stem}.ml").write_text(
-                    generate_runtime_ml(), encoding="utf-8", newline="\n"
-                )
+                (directory / f"{runtime_stem}.ml").write_text(generate_runtime_ml(), encoding="utf-8", newline="\n")
                 instrumented_dirs.add(rec["directory"])
 
             ml.rename(directory / f"{stem}{ORIG_SUFFIX}.ml")
-            (directory / f"{stem}{ORIG_SUFFIX}.mli").write_text(
-                interface_text, encoding="utf-8", newline="\n"
-            )
+            (directory / f"{stem}{ORIG_SUFFIX}.mli").write_text(interface_text, encoding="utf-8", newline="\n")
             ml.write_text(
                 generate_wrapper_ml(stem, wrapped_targets, module_title(runtime_stem)),
                 encoding="utf-8",
@@ -1467,9 +1448,7 @@ _WP_PROVER_TIME_RE = re.compile(
     r"\(\s*(Qed|Alt-Ergo(?:\s+[\d.]+)?|Z3(?:\s+[\d.]+)?|CVC[45](?:\s+[\d.]+)?)"
     r"\s+\d+(?:\.\d+)?\s*(?:us|µs|ms|s)\s*\)"
 )
-_WP_TIME_RE = re.compile(
-    r"\s*\(\s*\d+(?:\.\d+)?\s*(?:us|µs|ms|s)(?:\s*-\s*\d+(?:\.\d+)?\s*(?:us|µs|ms|s))?\s*\)"
-)
+_WP_TIME_RE = re.compile(r"\s*\(\s*\d+(?:\.\d+)?\s*(?:us|µs|ms|s)(?:\s*-\s*\d+(?:\.\d+)?\s*(?:us|µs|ms|s))?\s*\)")
 _ELAPSED_RE = re.compile(r"(?i)\b(elapsed|time)\s*[:=]\s*\d+(?:\.\d+)?\s*(?:us|ms|s)?\b")
 _TMP_RUN_RE = re.compile(r"/tmp/(?:causal_run|fc_|frama_c_)[A-Za-z0-9_.-]+")
 
@@ -1654,9 +1633,7 @@ def _unstable_line_indices(text_a: str, text_b: str) -> set[int]:
 def _mask_lines(text: str, mask: set[int]) -> str:
     if not mask:
         return text
-    return "\n".join(
-        "<UNSTABLE>" if idx in mask else line for idx, line in enumerate(text.splitlines())
-    )
+    return "\n".join("<UNSTABLE>" if idx in mask else line for idx, line in enumerate(text.splitlines()))
 
 
 def compute_stability_masks(base1: WorkloadResult, base2: WorkloadResult) -> dict[str, set[int]]:
@@ -2126,9 +2103,7 @@ def run_host_audit(args: argparse.Namespace) -> int:
         "__EXTRA_FLAGS__", " ".join(extra_flags)
     )
 
-    created = _run_cmd(
-        ["docker", "create", "--network=none", "--entrypoint", "bash", args.image, "/tmp/src/run.sh"]
-    )
+    created = _run_cmd(["docker", "create", "--network=none", "--entrypoint", "bash", args.image, "/tmp/src/run.sh"])
     if created.returncode != 0:
         print(f"causal_audit: docker create failed: {created.stderr[-400:]}", file=sys.stderr)
         return 2
