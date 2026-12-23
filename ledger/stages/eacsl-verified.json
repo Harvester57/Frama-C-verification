@@ -35,9 +35,9 @@
     "type_of_itv"
    ],
    "classes": {
-    "A1": 1,
+    "A1": 2,
     "A2": 0,
-    "B": 3,
+    "B": 2,
     "C": 54,
     "D": 0,
     "unmeasured": 0
@@ -221,9 +221,9 @@
       "analysis_default": 17,
       "analysis_test_module": 52
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_print_g12": {
      "class": "C",

@@ -31,8 +31,8 @@
    "called_not_exported": [],
    "classes": {
     "A1": 2,
-    "A2": 29,
-    "B": 1,
+    "A2": 30,
+    "B": 0,
     "C": 4,
     "D": 0,
     "unmeasured": 6
@@ -359,9 +359,9 @@
      "calls": {
       "analysis_verified_domain": 3442
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 1 values"
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     }
    },
    "single_input": 1,

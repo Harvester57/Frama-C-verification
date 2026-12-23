@@ -199,15 +199,15 @@ What the [verified fork](https://github.com/Harvester57/Frama-C-verified-fork) d
 
 Only the first three kinds count as an analysis: `frama-c` given a C source. A probe that loads its own OCaml code and calls an extracted function directly is not one. An analysis that an upstream test module drives counts: the collector found `0` files of the upstream test directories that name an extracted module (a record with any is refused), so such a module reaches extracted code only through Frama-C's own functions. `12` functions are called in an analysis only when such a module drives it. Before the wrappers were generated, the same tree was built and assessed as it is; the instrumented build then gave the same tallies in `21` sections of the assessment and on each of the `3,317` cases of the upstream suites. It differed in `manifest_audit`, the audit that rejects an instrumented tree by design. A second run on the same tree agreed, for each of the `11,886` counted functions, on which kinds of process call it and on whether an analysis gave it one argument tuple only; the raw call counts of `41` functions differed.
 
-**Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-23` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,033`) were read for what `911` hand-written sources do with extracted functions: `1,212` applications of `1,035` functions, `0` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `146` of `984` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
+**Call sites** ([`../ledger/wiring_audit.json`](../ledger/wiring_audit.json), taken `2026-12-23` by [`../tools/ledger/wiring_audit.py`](../tools/ledger/wiring_audit.py)). The typed trees of a build of the fork (`1,033`) were read for what `911` hand-written sources do with extracted functions: `1,214` applications of `1,037` functions, `0` flagged sites (constant or made-up arguments, a dropped result, a binding over an earlier definition of the same name, a record built partly from constants), and `141` of `986` calling functions with a result that derives from no extracted call. The audit is static: a call it accepts may never run.
 
 The class of a stage operation is computed from both records by [`../tools/ledger/liveness.py`](../tools/ledger/liveness.py). A module that the fork holds in two libraries is measured in each, and the better class is counted.
 
 | Class | Stage operations | Rule |
 | :-: | ---: | :--- |
-| A1 | `518` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
-| A2 | `251` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
-| B | `82` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
+| A1 | `524` | An analysis that asks for no verified domain calls it, from hand-written code outside the opt-in domains. No call site is flagged, and every result of the calling functions derives from an extracted call. |
+| A2 | `252` | The same, where every calling function belongs to the opt-in verified domains (`plugins/verified_eva_domains/`), or only analyses that ask for a verified domain call it. |
+| B | `75` | An analysis calls it, and a call site is flagged, or a calling function has a result that does not derive from an extracted call, or the operation is only passed on as a function, or the audit finds no call site in hand-written code. |
 | C | `1,401` | No analysis calls it across its module's interface, or every call site passes constants or made-up data or drops the result, or the fork holds no module of the stage. The stage has a differential report. |
 | D | `0` | The same, in a stage that has no differential report. |
 | - | `141` | Not classified: constants, which a call counter cannot see. |
@@ -243,7 +243,7 @@ What the classes do not say:
 | 13 | `MultidimGlue_core` | 33 | 0 | 29 | 0 | 1 | 0 | 3 | 4 | 0 |
 | 14 | `BitwiseOffsm_core` | 55 | 7 | 30 | 3 | 7 | 0 | 8 | 1 | 0 |
 | 15 | `SubdividedEval_core` | 35 | 0 | 0 | 0 | 33 | 0 | 2 | 0 | 0 |
-| 16 | `Taint_core` | 42 | 2 | 29 | 1 | 4 | 0 | 6 | 1 | 0 |
+| 16 | `Taint_core` | 42 | 2 | 30 | 0 | 4 | 0 | 6 | 1 | 0 |
 | 17 | `BuiltinsMem_core` | 49 | 7 | 0 | 0 | 41 | 0 | 1 | 1 | 0 |
 | 18 | `SymbolicLocs_core` | 34 | 0 | 30 | 0 | 0 | 0 | 4 | 2 | 0 |
 | 19 | `LogicEval_core` | 50 | 4 | 0 | 9 | 33 | 0 | 4 | 2 | 0 |
@@ -254,18 +254,18 @@ What the classes do not say:
 | 24 | `DomainProduct_core` | 44 | 2 | 0 | 1 | 40 | 0 | 1 | 0 | 0 |
 | 25 | `BuiltinsFloat_core` | 33 | 12 | 0 | 1 | 19 | 0 | 1 | 0 | 0 |
 | 26 | `EvalTransfer_core` | 29 | 0 | 0 | 0 | 27 | 0 | 2 | 0 | 3 |
-| 27 | `InoutSign_core` | 42 | 7 | 30 | 1 | 0 | 0 | 4 | 1 | 0 |
+| 27 | `InoutSign_core` | 42 | 8 | 30 | 0 | 0 | 0 | 4 | 1 | 0 |
 | 28 | `ApronGlue_core` | 43 | 0 | 0 | 0 | 41 | 0 | 2 | 0 | 0 |
 | 29 | `LogicEvalExt_core` | 52 | 3 | 0 | 4 | 45 | 0 | 0 | 0 | 0 |
 | 30 | `Numerors_core` | 45 | 12 | 0 | 1 | 30 | 0 | 2 | 3 | 0 |
 | 31 | `EvaInfra_core` | 40 | 0 | 0 | 0 | 32 | 0 | 8 | 0 | 23 |
 | 32 | `WpQed_core` | 31 | 15 | 0 | 3 | 13 | 0 | 0 | 4 | 0 |
-| 33 | `Eacsl_core` | 58 | 1 | 0 | 3 | 54 | 0 | 0 | 0 | 3 |
+| 33 | `Eacsl_core` | 58 | 2 | 0 | 2 | 54 | 0 | 0 | 0 | 3 |
 | 34 | `Cil_core` | 36 | 6 | 0 | 1 | 29 | 0 | 0 | 1 | 8 |
-| 35 | `Rte_core` | 35 | 6 | 0 | 1 | 26 | 0 | 2 | 0 | 1 |
+| 35 | `Rte_core` | 35 | 7 | 0 | 0 | 26 | 0 | 2 | 0 | 1 |
 | 36 | `EvaGlue_core` | 48 | 1 | 0 | 2 | 41 | 0 | 4 | 1 | 1 |
 | 37 | `KernelSpec_core` | 25 | 7 | 0 | 2 | 16 | 0 | 0 | 0 | 2 |
-| 38 | `WpVc_core` | 52 | 3 | 0 | 4 | 45 | 0 | 0 | 4 | 3 |
+| 38 | `WpVc_core` | 52 | 5 | 0 | 2 | 45 | 0 | 0 | 4 | 3 |
 | 39 | `WpRegionWhy3_core` | 37 | 3 | 0 | 5 | 29 | 0 | 0 | 1 | 2 |
 | 40 | `AcslTyping_core` | 44 | 9 | 0 | 0 | 35 | 0 | 0 | 1 | 6 |
 | 41 | `CilTransform_core` | 32 | 4 | 0 | 0 | 28 | 0 | 0 | 0 | 7 |
@@ -275,7 +275,7 @@ What the classes do not say:
 | 45 | `Parser_core` | 60 | 28 | 0 | 4 | 27 | 0 | 1 | 3 | 2 |
 | 46 | `SpecializedPlugins_core` | 64 | 6 | 0 | 3 | 55 | 0 | 0 | 2 | 1 |
 | 47 | `Hptmap_core` | 35 | 34 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| 48 | `KernelStdlibAux_core` | 123 | 21 | 0 | 6 | 93 | 0 | 3 | 4 | 1 |
+| 48 | `KernelStdlibAux_core` | 123 | 22 | 0 | 5 | 93 | 0 | 3 | 4 | 1 |
 | 49 | `WpGap_core` | 44 | 12 | 0 | 3 | 28 | 0 | 1 | 1 | 9 |
 | 50 | `EvaGap_core` | 140 | 28 | 1 | 7 | 104 | 0 | 0 | 8 | 0 |
 | 51 | `GaugesTerm_core` | 14 | 0 | 14 | 0 | 0 | 0 | 0 | 0 | 0 |

@@ -54,6 +54,7 @@ let core_values : (string, string) Hashtbl.t = Hashtbl.create 64
 let pass_through_candidates : (string, string) Hashtbl.t = Hashtbl.create 64
 let pass_through_wrappers : (string, unit) Hashtbl.t = Hashtbl.create 64
 let used_locally : (string, unit) Hashtbl.t = Hashtbl.create 64
+let used_as_value : (string, unit) Hashtbl.t = Hashtbl.create 64
 let local_use_count : (string, int) Hashtbl.t = Hashtbl.create 64
 let identity_fns : (string, unit) Hashtbl.t = Hashtbl.create 32
 let decode_helpers : (string, expression) Hashtbl.t = Hashtbl.create 32
@@ -820,6 +821,28 @@ let rec is_core_adt_type (ty : Types.type_expr) : bool =
   | Types.Ttuple items -> List.for_all (fun (_, t) -> is_core_adt_type t) items
   | _ -> false
 
+let is_option_type (ty : Types.type_expr) : bool =
+  match Types.get_desc ty with
+  | Types.Tconstr (p, [ _ ], _) -> Path.same p Predef.path_option
+  | _ -> false
+
+let is_none_expr (e : expression) : bool =
+  match e.exp_desc with
+  | Texp_construct (_, c, []) -> c.Data_types.cstr_name = "None"
+  | _ -> false
+
+let is_diverging_call f =
+  match head_path (apply_head f) with
+  | Some p -> (
+      List.mem (last_two p)
+        [ "Stdlib.raise"; "Stdlib.failwith"; "Stdlib.invalid_arg"; "Stdlib.raise_notrace";
+          "Error.not_yet"; "Warning.error" ]
+      ||
+      match List.rev (components p) with
+      | fn :: _ :: _ -> List.mem fn [ "fatal"; "abort"; "not_yet" ]
+      | _ -> false)
+  | None -> false
+
 let rec is_pure_adt_repr e =
   is_const e
   ||
@@ -838,10 +861,19 @@ let rec is_pure_adt_repr e =
       | None -> false)
   | _ -> false
 
-let case_leaves : type k. scrut_derived:bool -> scrut_is_core_adt:bool -> Ident.t list -> k case -> (Ident.t list -> expression -> leaf list) -> leaf list =
- fun ~scrut_derived ~scrut_is_core_adt base_derived c leaves_fn ->
+let case_leaves :
+    type k.
+    scrut_derived:bool ->
+    scrut_is_core_adt:bool ->
+    scrut_is_option:bool ->
+    Ident.t list ->
+    k case ->
+    (Ident.t list -> expression -> leaf list) ->
+    leaf list =
+ fun ~scrut_derived ~scrut_is_core_adt ~scrut_is_option base_derived c leaves_fn ->
   let inner = if scrut_derived then pat_bound_idents c.c_lhs @ base_derived else base_derived in
   if scrut_derived && scrut_is_core_adt && is_pure_adt_repr c.c_rhs then [ Core ]
+  else if scrut_derived && scrut_is_option && is_none_expr c.c_rhs then [ Core ]
   else leaves_fn inner c.c_rhs
 
 let rec leaves ?(seen_decodes = []) derived e : leaf list =
@@ -855,7 +887,10 @@ let rec leaves ?(seen_decodes = []) derived e : leaf list =
   | Texp_match (scrutinee, cases, effects, _) ->
       let scrut_derived = is_derived ~seen_decodes derived scrutinee in
       let scrut_is_core_adt = is_core_adt_type scrutinee.exp_type in
-      List.concat_map (fun c -> case_leaves ~scrut_derived ~scrut_is_core_adt derived c (leaves ~seen_decodes)) cases
+      let scrut_is_option = is_option_type scrutinee.exp_type in
+      List.concat_map
+        (fun c -> case_leaves ~scrut_derived ~scrut_is_core_adt ~scrut_is_option derived c (leaves ~seen_decodes))
+        cases
       @ List.concat_map (fun c -> leaves ~seen_decodes derived c.c_rhs) effects
   | Texp_try (body, handlers, effects) ->
       leaves ~seen_decodes derived body
@@ -863,9 +898,7 @@ let rec leaves ?(seen_decodes = []) derived e : leaf list =
       @ List.concat_map (fun c -> leaves ~seen_decodes derived c.c_rhs) effects
   | Texp_struct_item (_, body) -> leaves ~seen_decodes derived body
   | Texp_assert _ -> [ Neutral ]
-  | Texp_apply (f, _) when (match head_path f with
-                            | Some p -> List.mem (last_two p) [ "Stdlib.raise"; "Stdlib.failwith"; "Stdlib.invalid_arg"; "Stdlib.raise_notrace" ]
-                            | None -> false) -> [ Neutral ]
+  | Texp_apply (f, _) when is_diverging_call f -> [ Neutral ]
   | Texp_apply ({ exp_desc = Texp_ident (Path.Pident dec_id, _, _); _ }, args)
     when Hashtbl.mem decode_helpers (key dec_id)
          && Option.value ~default:0 (Hashtbl.find_opt local_use_count (key dec_id)) = 1
@@ -886,13 +919,15 @@ and leaves_decode seen_decodes derived given dec_expr =
               match body with
               | Tfunction_body b -> apply_params acc args b
               | Tfunction_cases { cases; _ } ->
-                  let scrut_derived, scrut_is_core_adt =
+                  let scrut_derived, scrut_is_core_adt, scrut_is_option =
                     match args with
-                    | a :: _ -> (is_derived ~seen_decodes derived a, is_core_adt_type a.exp_type)
-                    | [] -> (false, false)
+                    | a :: _ ->
+                        (is_derived ~seen_decodes derived a, is_core_adt_type a.exp_type, is_option_type a.exp_type)
+                    | [] -> (false, false, false)
                   in
                   List.concat_map
-                    (fun c -> case_leaves ~scrut_derived ~scrut_is_core_adt acc c (leaves ~seen_decodes))
+                    (fun c ->
+                      case_leaves ~scrut_derived ~scrut_is_core_adt ~scrut_is_option acc c (leaves ~seen_decodes))
                     cases)
           | fp :: more_fps -> (
               match args with
@@ -1363,25 +1398,41 @@ let mark_uses =
     Hashtbl.replace used_locally k ();
     Hashtbl.replace local_use_count k (1 + Option.value ~default:0 (Hashtbl.find_opt local_use_count k))
   in
-  let expr sub e =
-    (match e.exp_desc with
-    | Texp_ident (Path.Pident id, _, _) -> bump (key id)
+  let ident_key e =
+    match e.exp_desc with
+    | Texp_ident (Path.Pident id, _, _) -> Some (key id)
     | Texp_ident (Path.Pdot (q, s), _, _) -> (
         match normalize q with
-        | Path.Pident outer -> (
-            match Hashtbl.find_opt member_core_values (key outer, s) with
-            | Some (vid, _) -> bump vid
-            | None -> ())
-        | _ -> ())
-    | _ -> ());
-    Tast_iterator.default_iterator.expr sub e
+        | Path.Pident outer -> Option.map fst (Hashtbl.find_opt member_core_values (key outer, s))
+        | _ -> None)
+    | _ -> None
+  in
+  let expr (sub : Tast_iterator.iterator) e =
+    match e.exp_desc with
+    | Texp_apply (f, args) ->
+        let is_pipe = match head_path f with Some p -> last_two p = "Stdlib.|>" | None -> false in
+        (match (is_pipe, arguments args) with
+        | true, [ a; g ] -> (
+            sub.expr sub a;
+            match ident_key g with Some k -> bump k | None -> sub.expr sub g)
+        | _ ->
+            (match ident_key f with Some k -> bump k | None -> sub.expr sub f);
+            List.iter (sub.expr sub) (arguments args))
+    | Texp_ident _ -> (
+        match ident_key e with
+        | Some k ->
+            bump k;
+            Hashtbl.replace used_as_value k ()
+        | None -> ())
+    | _ -> Tast_iterator.default_iterator.expr sub e
   in
   { Tast_iterator.default_iterator with expr }
 
 let finalize_pass_throughs () =
   Hashtbl.iter
     (fun k _ ->
-      if Hashtbl.mem used_locally k then Hashtbl.replace pass_through_wrappers k ()
+      if Hashtbl.mem used_locally k && not (Hashtbl.mem used_as_value k) then
+        Hashtbl.replace pass_through_wrappers k ()
       else Hashtbl.remove core_values k)
     pass_through_candidates
 
@@ -1722,6 +1773,7 @@ let () =
               Hashtbl.reset pass_through_candidates;
               Hashtbl.reset pass_through_wrappers;
               Hashtbl.reset used_locally;
+              Hashtbl.reset used_as_value;
               Hashtbl.reset local_use_count;
               Hashtbl.reset identity_fns;
               Hashtbl.reset decode_helpers;

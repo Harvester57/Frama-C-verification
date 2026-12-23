@@ -287,6 +287,7 @@ end
 
 module Self = struct
   let debug fmt = Printf.ksprintf (fun _ -> ()) fmt
+  let fatal fmt = Printf.ksprintf failwith fmt
 end
 
 module Fileloc = struct
@@ -536,6 +537,22 @@ let decode_truth = function
   | Anti_gaming_core_rocq.TUnknown -> `Unknown
 let exported_pure_adt_decode x = decode_truth (Anti_gaming_core_rocq.api_truth x)
 
+(* Faithful Option.map-style None propagation (`| None -> None`) must remain core-only. *)
+let decode_opt_faithful = function
+  | Some z -> Some (Z.to_string z)
+  | None -> None
+let exported_opt_faithful x = decode_opt_faithful (Anti_gaming_core_rocq.api_z_opt x)
+
+(* Diverging fatal error arm must be Neutral, not Native. *)
+let decode_fatal_on_none = function
+  | Some z -> z
+  | None -> Self.fatal "unexpected none"
+let exported_fatal_on_none x = decode_fatal_on_none (Anti_gaming_core_rocq.api_z_opt x)
+
+(* First-class callback wrapper passed to List.fold_left must stay audited as an adapter. *)
+let callback_fold_step acc (x, _) = acc + Anti_gaming_core_rocq.api_eval x
+let callback_fold_caller pairs = List.fold_left callback_fold_step 0 pairs
+
 (* Negative control for pass_through_callee: genuine non-trivial arithmetic marshaling *)
 let genuine_non_passthrough x = Anti_gaming_core_rocq.api_eval ((x * 2) + 1)
 
@@ -724,6 +741,12 @@ def test_rule4_hardened_pass_through_callee(
     assert results.get("exported_decode_hoist") == {"core": 1, "native": 1}
     # Pure core-ADT constructor decoder must remain core-only (3 core arms, zero native fallback).
     assert results.get("exported_pure_adt_decode") == {"core": 3, "native": 0}
+    # Faithful None -> None option propagation must remain core-only.
+    assert results.get("exported_opt_faithful") == {"core": 2, "native": 0}
+    # Diverging *.fatal arm is Neutral, leaving only the core arm.
+    assert results.get("exported_fatal_on_none") == {"core": 1, "native": 0}
+    # First-class callback wrapper passed to List.fold_left is kept as a core-only adapter.
+    assert results.get("callback_fold_step") == {"core": 1, "native": 0}
     # Genuine non-pass-through adapter remains audited directly as core-only.
     assert results.get("genuine_non_passthrough") == {"core": 1, "native": 0}
 

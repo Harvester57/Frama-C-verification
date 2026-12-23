@@ -7443,14 +7443,16 @@
    "references": 5
   },
   {
-   "call_sites": 0,
+   "call_sites": 1,
    "callee": "Frama_c_verified_engine_cores.Taint_core_rocq.insert_itv",
    "callers": [
     {
      "file": "plugins/verified_eva_domains/src/verified_taint.ml",
      "references": 1,
-     "sites": 0,
-     "value": "itvs_of"
+     "results_core": 1,
+     "results_native": 0,
+     "sites": 1,
+     "value": "add_itv"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -16810,7 +16812,7 @@
    "references": 1
   },
   {
-   "call_sites": 0,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_v10_cores.Inout_sign_core_rocq.insert_itv",
    "callers": [
     {
@@ -16818,8 +16820,8 @@
      "references": 1,
      "results_core": 1,
      "results_native": 0,
-     "sites": 0,
-     "value": "enc_finite_intervals"
+     "sites": 1,
+     "value": "add_itv_pair"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -16858,8 +16860,8 @@
     {
      "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 1,
      "sites": 1,
      "value": "validate_domain_function_config"
     }
@@ -16921,8 +16923,8 @@
     {
      "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 1,
      "sites": 0,
      "value": "validate_domain_function_config"
     }
@@ -19887,12 +19889,12 @@
      "file": "src/kernel/services/ast_data/alarms.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 1,
+     "results_native": 0,
      "sites": 1,
      "value": "create_float_to_int_predicate"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_create_pred",
@@ -20662,7 +20664,7 @@
      "file": "plugins/alias/src/abstract_state.ml",
      "references": 1,
      "results_core": 0,
-     "results_native": 2,
+     "results_native": 1,
      "sites": 1,
      "value": "handle_const_addr_mem"
     }
@@ -20971,13 +20973,13 @@
     {
      "file": "plugins/wp/src/TacHavoc.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 1,
+     "results_core": 2,
+     "results_native": 0,
      "sites": 1,
      "value": "separated_cases_via_core"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_separated",
@@ -20992,13 +20994,13 @@
     {
      "file": "plugins/wp/src/TacSplit.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 1,
+     "results_core": 2,
+     "results_native": 0,
      "sites": 1,
      "value": "split_xor_via_core"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_split",
@@ -22791,7 +22793,7 @@
      "file": "plugins/wp/src/ProofSession.ml",
      "references": 1,
      "results_core": 0,
-     "results_native": 6,
+     "results_native": 5,
      "sites": 1,
      "value": "load"
     }
@@ -22812,7 +22814,7 @@
      "file": "plugins/wp/src/Cfloat.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 2,
+     "results_native": 1,
      "sites": 1,
      "value": "parse_literal"
     }
@@ -23097,12 +23099,12 @@
      "file": "plugins/e-acsl/src/code_generator/gmp.ml",
      "references": 1,
      "results_core": 2,
-     "results_native": 2,
+     "results_native": 0,
      "sites": 1,
      "value": "normalize_str"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_parse_real_constant",
@@ -23223,7 +23225,7 @@
      "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
      "references": 1,
      "results_core": 0,
-     "results_native": 4,
+     "results_native": 3,
      "sites": 1,
      "value": "get"
     }
@@ -23265,7 +23267,7 @@
      "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
      "references": 1,
      "results_core": 0,
-     "results_native": 4,
+     "results_native": 3,
      "sites": 0,
      "value": "get"
     }
@@ -23545,13 +23547,13 @@
     {
      "file": "src/kernel/services/analysis/bit_utils.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 1,
+     "results_core": 2,
+     "results_native": 0,
      "sites": 1,
      "value": "ksa_find_comp_field_idx"
     }
    ],
-   "callers_with_a_native_result": 1,
+   "callers_with_a_native_result": 0,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ana_find_offset",
@@ -24028,8 +24030,8 @@
     {
      "file": "src/kernel/services/ast_transformations/variadic/standard.ml",
      "references": 1,
-     "results_core": 0,
-     "results_native": 2,
+     "results_core": 1,
+     "results_native": 1,
      "sites": 1,
      "value": "ksa_check_static_string_var"
     }
@@ -24710,8 +24712,8 @@
  "taken_on": "2026-12-23",
  "totals": {
   "allowlisted_sites": 6,
-  "call_sites": 1212,
-  "extracted_functions_applied": 1035,
+  "call_sites": 1214,
+  "extracted_functions_applied": 1037,
   "extracted_values_named": 1120,
   "flagged_sites": 0,
   "flagged_sites_by_rule": {
@@ -24737,9 +24739,9 @@
   "functions_with_a_flagged_site": 0,
   "functions_with_every_site_flagged_not_live": 0,
   "references": 1374,
-  "values_calling_an_extracted_function": 984,
-  "values_returning_only_core_results": 838,
-  "values_with_a_native_result": 146
+  "values_calling_an_extracted_function": 986,
+  "values_returning_only_core_results": 845,
+  "values_with_a_native_result": 141
  },
  "upstream_base_commit": "861727a35658592cf297e731a8f58af522c839fd",
  "values_calling_a_core": [
@@ -24761,8 +24763,8 @@
    "line": 498,
    "origin": "patched",
    "results_core": 0,
-   "results_native": 2,
-   "results_neutral": 0,
+   "results_native": 1,
+   "results_neutral": 1,
    "value": "handle_const_addr_mem"
   },
   {
@@ -24860,8 +24862,8 @@
    "line": 814,
    "origin": "patched",
    "results_core": 0,
-   "results_native": 4,
-   "results_neutral": 0,
+   "results_native": 3,
+   "results_neutral": 1,
    "value": "get"
   },
   {
@@ -24882,8 +24884,8 @@
    "line": 302,
    "origin": "patched",
    "results_core": 2,
-   "results_native": 2,
-   "results_neutral": 0,
+   "results_native": 0,
+   "results_neutral": 2,
    "value": "normalize_str"
   },
   {
@@ -25083,6 +25085,17 @@
    "results_native": 0,
    "results_neutral": 0,
    "value": "pretty"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/eva/src/domains/inout_domain.ml",
+   "has_try": false,
+   "line": 136,
+   "origin": "patched",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "add_itv_pair"
   },
   {
    "core_calls": 1,
@@ -26168,8 +26181,8 @@
    "has_try": false,
    "line": 31,
    "origin": "added",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 1,
    "results_neutral": 0,
    "value": "validate_domain_function_config"
   },
@@ -29389,6 +29402,17 @@
    "core_calls": 1,
    "file": "plugins/verified_eva_domains/src/verified_taint.ml",
    "has_try": false,
+   "line": 94,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "add_itv"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/verified_eva_domains/src/verified_taint.ml",
+   "has_try": false,
    "line": 107,
    "origin": "added",
    "results_core": 1,
@@ -29876,8 +29900,8 @@
    "line": 176,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 2,
-   "results_neutral": 0,
+   "results_native": 1,
+   "results_neutral": 1,
    "value": "parse_literal"
   },
   {
@@ -30283,8 +30307,8 @@
    "line": 62,
    "origin": "patched",
    "results_core": 0,
-   "results_native": 6,
-   "results_neutral": 0,
+   "results_native": 5,
+   "results_neutral": 1,
    "value": "load"
   },
   {
@@ -30348,8 +30372,8 @@
    "has_try": false,
    "line": 108,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 1,
+   "results_core": 2,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "separated_cases_via_core"
   },
@@ -30359,8 +30383,8 @@
    "has_try": false,
    "line": 183,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 1,
+   "results_core": 2,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "split_xor_via_core"
   },
@@ -34396,8 +34420,8 @@
    "has_try": false,
    "line": 499,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 1,
+   "results_core": 2,
+   "results_native": 0,
    "results_neutral": 0,
    "value": "ksa_find_comp_field_idx"
   },
@@ -34507,8 +34531,8 @@
    "line": 578,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 1,
-   "results_neutral": 0,
+   "results_native": 0,
+   "results_neutral": 1,
    "value": "create_float_to_int_predicate"
   },
   {
@@ -35012,8 +35036,8 @@
    "has_try": false,
    "line": 389,
    "origin": "patched",
-   "results_core": 0,
-   "results_native": 2,
+   "results_core": 1,
+   "results_native": 1,
    "results_neutral": 0,
    "value": "ksa_check_static_string_var"
   },

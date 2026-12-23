@@ -59,9 +59,9 @@
     "service_graph_compute_verified"
    ],
    "classes": {
-    "A1": 21,
+    "A1": 22,
     "A2": 0,
-    "B": 6,
+    "B": 5,
     "C": 93,
     "D": 0,
     "unmeasured": 3
@@ -111,9 +111,9 @@
       "analysis_test_module": 4,
       "analysis_verified_domain": 6
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_ana_has_unseq_conflict": {
      "class": "C",

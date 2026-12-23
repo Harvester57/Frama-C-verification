@@ -3159,9 +3159,9 @@
  "liveness": {
   "called_not_exported": 93,
   "classes": {
-   "A1": 518,
-   "A2": 251,
-   "B": 82,
+   "A1": 524,
+   "A2": 252,
+   "B": 75,
    "C": 1401,
    "D": 0,
    "unmeasured": 141
@@ -3279,14 +3279,14 @@
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 518
+    "default": 524
    },
    "A2": {
-    "opt_in_callers": 250,
+    "opt_in_callers": 251,
     "verified_domain_only": 1
    },
    "B": {
-    "hand_written_beside": 82
+    "hand_written_beside": 75
    },
    "C": {
     "absent": 81,
@@ -3344,8 +3344,8 @@
    },
    "totals": {
     "allowlisted_sites": 6,
-    "call_sites": 1212,
-    "extracted_functions_applied": 1035,
+    "call_sites": 1214,
+    "extracted_functions_applied": 1037,
     "extracted_values_named": 1120,
     "flagged_sites": 0,
     "flagged_sites_by_rule": {
@@ -3371,18 +3371,18 @@
     "functions_with_a_flagged_site": 0,
     "functions_with_every_site_flagged_not_live": 0,
     "references": 1374,
-    "values_calling_an_extracted_function": 984,
-    "values_returning_only_core_results": 838,
-    "values_with_a_native_result": 146
+    "values_calling_an_extracted_function": 986,
+    "values_returning_only_core_results": 845,
+    "values_with_a_native_result": 141
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
  },
  "operations": {
   "liveness_class": {
-   "A1": 518,
-   "A2": 251,
-   "B": 82,
+   "A1": 524,
+   "A2": 252,
+   "B": 75,
    "C": 1401,
    "D": 0,
    "unmeasured": 141
