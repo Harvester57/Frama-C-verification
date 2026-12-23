@@ -1,6 +1,6 @@
 {
  "fork_checkout": {
-  "commit": "13b640778d33040b1102996144d62cdd5bf60541",
+  "commit": "bed1006d497845a746545920342806fc0219e160",
   "origin_verified_main": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
   "tracked_changes": 0
  },
@@ -116,22 +116,14 @@
    "callers": [
     {
      "file": "plugins/eva/src/domains/cvalue/builtins_split.ml",
-     "references": 1,
+     "references": 2,
      "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "run_aux_split_guard"
-    },
-    {
-     "file": "plugins/eva/src/domains/cvalue/builtins_split.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "run_aux_split_int"
+     "results_native": 8,
+     "sites": 2,
+     "value": "split_v"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_aux_split",
@@ -293,11 +285,13 @@
     {
      "file": "plugins/eva/src/domains/cvalue/builtins_split.ml",
      "references": 1,
+     "results_core": 1,
+     "results_native": 8,
      "sites": 0,
-     "value": "decode_aux_split_guard"
+     "value": "split_v"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "ocaml_max_int",
@@ -13872,24 +13866,28 @@
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 2,
      "sites": 0,
-     "value": "eval_bnot_interval"
+     "value": "eval_bnot_integer"
     },
     {
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 2,
+     "results_core": 1,
+     "results_native": 4,
      "sites": 0,
      "value": "eval_valid_at_label"
     },
     {
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
+     "results_core": 2,
+     "results_native": 4,
      "sites": 0,
      "value": "eval_valid_const"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 3,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_base_invalid",
@@ -13947,12 +13945,12 @@
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 2,
      "sites": 1,
-     "value": "eval_bnot_interval"
+     "value": "eval_bnot_integer"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_env_make",
@@ -13968,12 +13966,12 @@
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 2,
      "sites": 1,
-     "value": "eval_bnot_interval"
+     "value": "eval_bnot_integer"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_eval_term",
@@ -13989,12 +13987,12 @@
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 2,
      "sites": 1,
-     "value": "bnot_bounds_of_itv"
+     "value": "eval_bnot_integer"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_itv_bounds",
@@ -14003,16 +14001,16 @@
    "references": 1
   },
   {
-   "call_sites": 4,
+   "call_sites": 5,
    "callee": "Frama_c_verified_eva_ext_cores.Logic_eval_core_rocq.api_itv_range",
    "callers": [
     {
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 2,
      "sites": 1,
-     "value": "eval_bnot_interval"
+     "value": "eval_bnot_integer"
     },
     {
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
@@ -14029,15 +14027,23 @@
      "results_native": 0,
      "sites": 1,
      "value": "le_itv_of_ival"
+    },
+    {
+     "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 4,
+     "sites": 1,
+     "value": "try_int_itv_opt"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 2,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_itv_range",
    "module": "Logic_eval_core_rocq",
    "not_live_applications": 0,
-   "references": 4
+   "references": 5
   },
   {
    "call_sites": 1,
@@ -14046,13 +14052,13 @@
     {
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 3,
      "sites": 1,
-     "value": "reduce_aligned_ival_step"
+     "value": "reduce_aligned_value"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_reduce_aligned",
@@ -14089,12 +14095,12 @@
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 2,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 5,
      "sites": 2,
-     "value": "eval_subset_intervals"
+     "value": "eval_subset"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_set_make",
@@ -14110,12 +14116,12 @@
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 2,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 2,
      "sites": 0,
-     "value": "eval_bnot_interval"
+     "value": "eval_bnot_integer"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_state_empty",
@@ -14131,12 +14137,12 @@
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 5,
      "sites": 1,
-     "value": "eval_subset_intervals"
+     "value": "eval_subset"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_subset",
@@ -14173,12 +14179,12 @@
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 4,
      "sites": 1,
-     "value": "eval_valid_at_ptrs"
+     "value": "eval_valid_at_label"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "valid_at",
@@ -14193,13 +14199,13 @@
     {
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 2,
+     "results_native": 4,
      "sites": 1,
-     "value": "eval_valid_const_ptrs"
+     "value": "eval_valid_const"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "valid_const",
@@ -14235,13 +14241,13 @@
     {
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 1,
      "sites": 1,
-     "value": "check_from_ids"
+     "value": "check_from_verified"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_check_from",
@@ -14256,13 +14262,13 @@
     {
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 3,
      "sites": 1,
-     "value": "extremum_pair_nonempty"
+     "value": "extremum_range_nonempty"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_extremum",
@@ -14299,12 +14305,12 @@
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 2,
      "sites": 1,
-     "value": "eval_freeable_map"
+     "value": "eval_freeable"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_freeable",
@@ -14320,12 +14326,12 @@
      "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 2,
      "sites": 1,
-     "value": "lx_itv_of_ival"
+     "value": "eval_freeable"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_itv_range",
@@ -14403,13 +14409,13 @@
     {
      "file": "plugins/eva/src/utils/eva_ext_mthread.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 3,
      "sites": 1,
-     "value": "shared_bases_for_writers"
+     "value": "is_shared_write_write"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_compute_shared_bases",
@@ -14466,13 +14472,13 @@
     {
      "file": "plugins/eva/src/utils/eva_ext_mthread.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 3,
      "sites": 1,
-     "value": "mk_tba_for_bases"
+     "value": "is_shared_write_write"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tba_make",
@@ -14565,25 +14571,33 @@
    "references": 1
   },
   {
-   "call_sites": 1,
+   "call_sites": 2,
    "callee": "Frama_c_verified_eva_ext_cores.Mthread_core_rocq.zset_memb",
    "callers": [
     {
      "file": "plugins/eva/src/utils/eva_ext_mthread.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 1,
      "sites": 1,
-     "value": "zset_contains_id"
+     "value": "filter_ids_by_zset"
+    },
+    {
+     "file": "plugins/eva/src/utils/eva_ext_mthread.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 3,
+     "sites": 1,
+     "value": "is_shared_write_write"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 2,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "zset_memb",
    "module": "Mthread_core_rocq",
    "not_live_applications": 0,
-   "references": 1
+   "references": 2
   },
   {
    "call_sites": 1,
@@ -14796,12 +14810,12 @@
      "file": "plugins/eva/src/utils/eva_ext_numerors.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 3,
      "sites": 1,
-     "value": "constant_error_bounds_q"
+     "value": "constant_error_bounds"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "constant_v",
@@ -16500,13 +16514,13 @@
     {
      "file": "plugins/eva/src/values/offsm_value.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 3,
      "sites": 1,
-     "value": "bw_vou_for_non_isotropic"
+     "value": "bw_vou_for_slice"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "vou_is_isotropic",
@@ -17473,27 +17487,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eva_glue_core_rocq.api_hull",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_glue_engine.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "hull_of_ints"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_hull",
-   "module": "Eva_glue_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_eva_v7_cores.Eva_glue_core_rocq.api_is_empty",
    "callers": [
     {
@@ -17572,27 +17565,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_precision_domains",
-   "module": "Eva_glue_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eva_glue_core_rocq.api_registered",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_glue_engine.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "option_is_registered"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_registered",
    "module": "Eva_glue_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -17938,48 +17910,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq.api_inconsistent_typedef_fn",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_infra.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "inconsistent_typedef_fn_ok"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_inconsistent_typedef_fn",
-   "module": "Eva_infra_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 2,
-   "callee": "Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq.api_insert_sorted_z",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_infra.ml",
-     "references": 2,
-     "results_core": 2,
-     "results_native": 0,
-     "sites": 2,
-     "value": "sort_nonempty_thresholds"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_insert_sorted_z",
-   "module": "Eva_infra_core_rocq",
-   "not_live_applications": 0,
-   "references": 2
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq.api_int_to_f32_single",
    "callers": [
     {
@@ -18106,27 +18036,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq.api_next_upper_threshold",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_infra.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "next_upper_threshold_opt"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_next_upper_threshold",
-   "module": "Eva_infra_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq.api_range_inclusion",
    "callers": [
     {
@@ -18190,27 +18099,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq.api_red_kglobal_is_red",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_infra.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "red_kglobal_check"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_red_kglobal_is_red",
-   "module": "Eva_infra_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq.api_rel_of_code",
    "callers": [
     {
@@ -18268,27 +18156,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_res_callee",
-   "module": "Eva_infra_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq.api_result_preserves_clobbered",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_infra.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "preserve_single_clobbered_base"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_result_preserves_clobbered",
    "module": "Eva_infra_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -18642,7 +18509,7 @@
      "results_core": 1,
      "results_native": 0,
      "sites": 1,
-     "value": "inconsistent_builtin_general"
+     "value": "inconsistent_builtin_is_fun"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -18731,13 +18598,13 @@
     {
      "file": "plugins/eva/src/utils/eva_v7_infra.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 2,
      "sites": 1,
-     "value": "preserve_clobbered_sets"
+     "value": "preserve_clobbered_bases"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "process_result",
@@ -18755,7 +18622,7 @@
      "results_core": 1,
      "results_native": 0,
      "sites": 1,
-     "value": "red_is_red_table"
+     "value": "red_is_red_query"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -18978,27 +18845,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_call",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "can_reduce_formal_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "et_call",
-   "module": "Eval_transfer_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_case_conv",
    "callers": [
     {
@@ -19040,16 +18886,24 @@
    "references": 1
   },
   {
-   "call_sites": 1,
+   "call_sites": 2,
    "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_cell_const",
    "callers": [
+    {
+     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+     "references": 1,
+     "results_core": 2,
+     "results_native": 0,
+     "sites": 1,
+     "value": "et_cell_of_bounds"
+    },
     {
      "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
      "references": 1,
      "results_core": 1,
      "results_native": 0,
      "sites": 1,
-     "value": "et_make_cell_const"
+     "value": "et_check_struct_copy_overlap"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -19058,7 +18912,7 @@
    "function": "et_cell_const",
    "module": "Eval_transfer_core_rocq",
    "not_live_applications": 0,
-   "references": 1
+   "references": 2
   },
   {
    "call_sites": 1,
@@ -19067,10 +18921,10 @@
     {
      "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
      "references": 1,
-     "results_core": 1,
+     "results_core": 2,
      "results_native": 0,
      "sites": 1,
-     "value": "et_make_cell_range"
+     "value": "et_cell_of_bounds"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -19154,7 +19008,7 @@
      "results_core": 1,
      "results_native": 0,
      "sites": 1,
-     "value": "et_eval_and_record"
+     "value": "et_eval_is_bottom_clean"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -19166,172 +19020,49 @@
    "references": 1
   },
   {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_eval_member",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "et_eval_and_record"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "et_eval_member",
-   "module": "Eval_transfer_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_exec",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "et_assign_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "et_exec",
-   "module": "Eval_transfer_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_havoc_callee",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "can_reduce_formal_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "et_havoc_callee",
-   "module": "Eval_transfer_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
+   "call_sites": 5,
    "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_is_bottom",
    "callers": [
     {
      "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
      "references": 1,
+     "results_core": 0,
+     "results_native": 6,
+     "sites": 1,
+     "value": "decode_et_assign_state"
+    },
+    {
+     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 4,
+     "sites": 1,
+     "value": "decode_et_assume_state"
+    },
+    {
+     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 3,
+     "sites": 1,
+     "value": "decode_et_copy_struct_overlap"
+    },
+    {
+     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+     "references": 2,
      "results_core": 1,
      "results_native": 0,
-     "sites": 1,
-     "value": "et_state_is_bottom"
+     "sites": 2,
+     "value": "decode_et_switch_states"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 3,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "et_is_bottom",
    "module": "Eval_transfer_core_rocq",
    "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_mem_member",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "et_mem_has_value"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "et_mem_member",
-   "module": "Eval_transfer_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_obs_cell",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "et_observe_acell"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "et_obs_cell",
-   "module": "Eval_transfer_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_record",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "et_eval_and_record"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "et_record",
-   "module": "Eval_transfer_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_reduce_valuation",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "et_assume_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "et_reduce_valuation",
-   "module": "Eval_transfer_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
+   "references": 5
   },
   {
    "call_sites": 1,
@@ -19397,27 +19128,6 @@
    "references": 1
   },
   {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.et_valuation",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "et_eval_and_record"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "et_valuation",
-   "module": "Eval_transfer_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
    "call_sites": 3,
    "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.inject_range",
    "callers": [
@@ -19445,27 +19155,6 @@
    "module": "Eval_transfer_core_rocq",
    "not_live_applications": 0,
    "references": 3
-  },
-  {
-   "call_sites": 0,
-   "callee": "Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq.k_int",
-   "callers": [
-    {
-     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 0,
-     "value": "can_reduce_formal_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "k_int",
-   "module": "Eval_transfer_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
   },
   {
    "call_sites": 1,
@@ -19707,46 +19396,50 @@
    "references": 1
   },
   {
-   "call_sites": 1,
+   "call_sites": 2,
    "callee": "Frama_c_verified_eva_v7_cores.Subdivided_eval_rocq.api_cv_f32_range",
    "callers": [
     {
      "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "se_cval_of_f32_range"
+     "references": 2,
+     "results_core": 5,
+     "results_native": 6,
+     "sites": 2,
+     "value": "se_cval_of_cval"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
-   "flagged": {},
+   "flagged": {
+    "constant_arguments": 1
+   },
    "function": "api_cv_f32_range",
    "module": "Subdivided_eval_rocq",
-   "not_live_applications": 0,
-   "references": 1
+   "not_live_applications": 1,
+   "references": 2
   },
   {
-   "call_sites": 1,
+   "call_sites": 2,
    "callee": "Frama_c_verified_eva_v7_cores.Subdivided_eval_rocq.api_cv_f64_range",
    "callers": [
     {
      "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "se_cval_of_f64_range"
+     "references": 2,
+     "results_core": 5,
+     "results_native": 6,
+     "sites": 2,
+     "value": "se_cval_of_cval"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
-   "flagged": {},
+   "flagged": {
+    "constant_arguments": 1
+   },
    "function": "api_cv_f64_range",
    "module": "Subdivided_eval_rocq",
-   "not_live_applications": 0,
-   "references": 1
+   "not_live_applications": 1,
+   "references": 2
   },
   {
    "call_sites": 1,
@@ -19791,46 +19484,62 @@
    "references": 1
   },
   {
-   "call_sites": 1,
+   "call_sites": 2,
    "callee": "Frama_c_verified_eva_v7_cores.Subdivided_eval_rocq.api_cv_is_bottom",
    "callers": [
     {
      "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 3,
      "sites": 1,
-     "value": "se_cval_is_bottom"
+     "value": "decode_mini_eval_result"
+    },
+    {
+     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 2,
+     "sites": 1,
+     "value": "decode_reduced_se_cval"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 2,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_cv_is_bottom",
    "module": "Subdivided_eval_rocq",
    "not_live_applications": 0,
-   "references": 1
+   "references": 2
   },
   {
-   "call_sites": 1,
+   "call_sites": 2,
    "callee": "Frama_c_verified_eva_v7_cores.Subdivided_eval_rocq.api_cv_range",
    "callers": [
     {
      "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 5,
+     "results_native": 6,
      "sites": 1,
-     "value": "se_cval_of_int_range"
+     "value": "se_cval_of_cval"
+    },
+    {
+     "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+     "references": 1,
+     "results_core": 1,
+     "results_native": 12,
+     "sites": 1,
+     "value": "subdiv_split_one"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 2,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_cv_range",
    "module": "Subdivided_eval_rocq",
    "not_live_applications": 0,
-   "references": 1
+   "references": 2
   },
   {
    "call_sites": 1,
@@ -22537,25 +22246,25 @@
    "references": 1
   },
   {
-   "call_sites": 4,
+   "call_sites": 5,
    "callee": "Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_layout_fits_typed",
    "callers": [
     {
      "file": "plugins/wp/src/MemTyped.ml",
-     "references": 4,
+     "references": 5,
      "results_core": 4,
-     "results_native": 0,
-     "sites": 4,
-     "value": "check_typed_layout_fits"
+     "results_native": 9,
+     "sites": 5,
+     "value": "fits"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_layout_fits_typed",
    "module": "Wp_qed_core_rocq",
    "not_live_applications": 0,
-   "references": 4
+   "references": 5
   },
   {
    "call_sites": 1,
@@ -22942,13 +22651,13 @@
     {
      "file": "plugins/wp/src/MemTyped.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 4,
      "sites": 1,
-     "value": "valid_obj_empty_range"
+     "value": "valid"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_valid_obj",
@@ -23441,13 +23150,13 @@
     {
      "file": "plugins/wp/src/MemZeroAlias.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 6,
      "sites": 1,
-     "value": "step_index_object"
+     "value": "object_of_rpath"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_obj_path",
@@ -23725,27 +23434,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_call_alocs",
-   "callers": [
-    {
-     "file": "plugins/wp/src/cfgCalculus.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "check_kf_fdecl_summary"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_call_alocs",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_case_values",
    "callers": [
     {
@@ -23761,48 +23449,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_case_values",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_clean_var",
-   "callers": [
-    {
-     "file": "plugins/wp/src/Conditions.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "wv_clean_var_drops_any"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_clean_var",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_compile_asg",
-   "callers": [
-    {
-     "file": "plugins/wp/src/cfgCalculus.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "compile_assigns_alocs"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_compile_asg",
    "module": "Wp_vc_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -23845,48 +23491,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_fdec",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_fenv_of_list",
-   "callers": [
-    {
-     "file": "plugins/wp/src/cfgCalculus.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "check_kf_fdecl_summary"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_fenv_of_list",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_filter_var",
-   "callers": [
-    {
-     "file": "plugins/wp/src/Filtering.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "wv_filter_var_accepts"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_filter_var",
    "module": "Wp_vc_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -23992,27 +23596,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_norm_label_here",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_pqf",
-   "callers": [
-    {
-     "file": "plugins/wp/src/cfgCalculus.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "check_kf_fdecl_summary"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_pqf",
    "module": "Wp_vc_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -24145,90 +23728,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_split_branch",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacSplit.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "split_branch_via_cores"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_split_branch",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_split_goal",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacSplit.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "split_and_goal_via_vc"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_split_goal",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_swrites",
-   "callers": [
-    {
-     "file": "plugins/wp/src/cfgCalculus.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "check_kf_fdecl_summary"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_swrites",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_clear",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacClear.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "clear_step_valid_via_cores"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_clear",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_compute_ite",
    "callers": [
     {
@@ -24271,153 +23770,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_cut",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacCut.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "cut_modus_valid_via_cores"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_cut",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_filter_var",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacFilter.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "tac_filter_var_valid_via_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_filter_var",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_induction",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacInduction.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "induction_valid_via_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_induction",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_lemma",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacLemma.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "lemma_allowed_via_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_lemma",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_modmask",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacModMask.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "modmask_pow2_valid_via_cores"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_modmask",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_nf_xor",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacNormalForm.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "nf_xor_cases_via_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_nf_xor",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_overflow",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacOverflow.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "overflow_split_ok_via_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_overflow",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_range",
    "callers": [
     {
@@ -24439,27 +23791,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_rewrite",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacRewrite.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "rewrite_applicable_via_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_rewrite",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_separated",
    "callers": [
     {
@@ -24475,48 +23806,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_separated",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_shift_left",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacShift.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "shift_left_ok_via_vc"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_shift_left",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tac_shift_right",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacShift.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "shift_right_ok_via_vc"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_shift_right",
    "module": "Wp_vc_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -24559,69 +23848,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tflat",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_tformals",
-   "callers": [
-    {
-     "file": "plugins/wp/src/normAtLabels.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "wv_formal_needs_pre"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tformals",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_wf",
-   "callers": [
-    {
-     "file": "plugins/wp/src/cfgCalculus.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "check_kf_fdecl_summary"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_wf",
-   "module": "Wp_vc_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.api_wf_fd",
-   "callers": [
-    {
-     "file": "plugins/wp/src/cfgCalculus.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "check_kf_fdecl_summary"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_wf_fd",
    "module": "Wp_vc_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -26405,27 +25631,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_defs",
-   "callers": [
-    {
-     "file": "plugins/wp/src/LogicUsage.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verify_exported_symbol_disjoint"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_defs",
-   "module": "Wp_backend_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_exec_writes",
    "callers": [
     {
@@ -26441,27 +25646,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_exec_writes",
-   "module": "Wp_backend_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_export_call",
-   "callers": [
-    {
-     "file": "plugins/wp/src/LogicUsage.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verify_exported_symbol_disjoint"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_export_call",
    "module": "Wp_backend_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -26530,25 +25714,25 @@
    "references": 1
   },
   {
-   "call_sites": 1,
+   "call_sites": 2,
    "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_load_script",
    "callers": [
     {
      "file": "plugins/wp/src/ProofSession.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "classify_malformed_script"
+     "references": 2,
+     "results_core": 0,
+     "results_native": 8,
+     "sites": 2,
+     "value": "load"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_load_script",
    "module": "Wp_backend_core_rocq",
    "not_live_applications": 0,
-   "references": 1
+   "references": 2
   },
   {
    "call_sites": 1,
@@ -26588,27 +25772,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_parse_literal",
-   "module": "Wp_backend_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_run_ctors",
-   "callers": [
-    {
-     "file": "plugins/wp/src/cfgInit.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "check_global_unmodified_by_ctors"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_run_ctors",
    "module": "Wp_backend_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -26657,48 +25820,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_absurd_goal",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacChoice.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "absurd_goal_valid_via_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_absurd_goal",
-   "module": "Wp_backend_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_array",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacArray.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "array_split_ok_via_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_array",
-   "module": "Wp_backend_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_bittest",
    "callers": [
     {
@@ -26741,48 +25862,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_choice",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacChoice.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "choice_valid_via_core"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_choice",
-   "module": "Wp_backend_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_clear",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacClear.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "clear_step_valid_via_cores"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_clear",
-   "module": "Wp_backend_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_contrapose",
    "callers": [
     {
@@ -26798,48 +25877,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_contrapose",
-   "module": "Wp_backend_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_cut",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacCut.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "cut_modus_valid_via_cores"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_cut",
-   "module": "Wp_backend_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_modmask",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacModMask.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "modmask_pow2_valid_via_cores"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_modmask",
    "module": "Wp_backend_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -26882,27 +25919,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_tac_shift",
-   "module": "Wp_backend_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_split_branch",
-   "callers": [
-    {
-     "file": "plugins/wp/src/TacSplit.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "split_branch_via_cores"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_tac_split_branch",
    "module": "Wp_backend_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -27094,77 +26110,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_arith_translates",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/interval.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_arith_translates"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_arith_translates",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_base_addr",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_base_addr_find"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_base_addr",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 2,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_block_length",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/interval.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_array_block_length"
-    },
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_term_block_length"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_block_length",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 2
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_div_overflow",
    "callers": [
     {
@@ -27185,33 +26130,33 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 3,
    "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq",
    "callers": [
     {
      "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-     "references": 1,
+     "references": 2,
      "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_float_feq"
+     "results_native": 2,
+     "sites": 2,
+     "value": "verified_kfloat"
     },
     {
      "file": "plugins/e-acsl/src/interlang/interlang_trans.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 1,
      "sites": 1,
-     "value": "verified_float_feq"
+     "value": "compile_context_insensitive"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 2,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_c_feq",
    "module": "Eacsl_core_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 3
   },
   {
    "call_sites": 1,
@@ -27284,20 +26229,20 @@
      "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 2,
      "sites": 1,
-     "value": "verified_emit_literal"
+     "value": "verified_kfloat"
     },
     {
      "file": "plugins/e-acsl/src/interlang/interlang_trans.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 1,
      "sites": 1,
-     "value": "verified_emit_literal"
+     "value": "compile_context_insensitive"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 2,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_emit_literal",
@@ -27544,48 +26489,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_freeable",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_safeloc_freeable"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_freeable",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_gmp_init_ok",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/gmp.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_gmp_init_ok"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_gmp_init_ok",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_in_cint",
    "callers": [
     {
@@ -27774,35 +26677,6 @@
    "references": 1
   },
   {
-   "call_sites": 2,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_offset",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/interval.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_array_offset"
-    },
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_term_offset"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_offset",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 2
-  },
-  {
    "call_sites": 1,
    "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_parse_real_constant",
    "callers": [
@@ -27938,27 +26812,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_quantif_guard_ok",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/loops.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_quantif_guard_ok"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_quantif_guard_ok",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rac_exec",
    "callers": [
     {
@@ -28001,174 +26854,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rac_exists_ast",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/quantif.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_quantif_range_empty"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_rac_exists_ast",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rac_exists_conj",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/quantif.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_quantif_range_empty"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_rac_exists_conj",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rac_forall",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/quantif.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_quantif_range_empty"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_rac_forall",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rac_initialized",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_rac_initialized"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_rac_initialized",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rac_valid",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_rac_valid"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_rac_valid",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rac_valid_range",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_rac_valid_range"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_rac_valid_range",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rac_valid_read",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_rac_valid_read"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_rac_valid_read",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_range_size_ok",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_range_size_ok"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_range_size_ok",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rem_type",
    "callers": [
     {
@@ -28184,153 +26869,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_rem_type",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_sem_initialized",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_safeloc_initialized"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_sem_initialized",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_sem_valid",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_safeloc_valid"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_sem_valid",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_sem_valid_read",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_safeloc_valid_read"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_sem_valid_read",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_separated",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_separated"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_separated",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_shadow_access_ok",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/rte_analysis.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_shadow_access_ok"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_shadow_access_ok",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_slice_valid",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_slice_valid"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_slice_valid",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_temporal_reuse",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/temporal.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_temporal_uaf_reuse"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_temporal_reuse",
    "module": "Eacsl_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -28366,27 +26904,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_type_of_term",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/typing.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_type_of_neg_term"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_type_of_term",
-   "module": "Eacsl_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_v5_cores.Eacsl_core_rocq.api_wrap",
    "callers": [
     {
@@ -28413,13 +26930,13 @@
     {
      "file": "plugins/e-acsl/src/code_generator/gmp.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 3,
      "sites": 1,
-     "value": "verified_gmp_init_strategy"
+     "value": "init_set"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "gmp_init_verified",
@@ -28429,872 +26946,42 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_array_cmp_safe",
+   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.array_cmp_plan_verified",
    "callers": [
     {
      "file": "plugins/e-acsl/src/code_generator/logic_array.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 1,
      "sites": 1,
-     "value": "verified_array_cmp_safe"
+     "value": "comparison_to_exp"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
-   "function": "api_array_cmp_safe",
+   "function": "array_cmp_plan_verified",
    "module": "Eacsl_ext_core_rocq",
    "not_live_applications": 0,
    "references": 1
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_at_eval",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/libraries/analyses_datatype.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_at_occ_equal"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_at_eval",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_at_gmp_old",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_ats.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_at_gmp_fresh_step"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_at_gmp_old",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_at_multivar_ok",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/labels.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_at_multivar_ok"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_at_multivar_ok",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 2,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_bt_block_length",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/interval.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_array_block_length"
-    },
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_term_block_length"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_bt_block_length",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 2
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_bt_initialized",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_safeloc_initialized"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_bt_initialized",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 2,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_bt_offset",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/interval.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_array_offset"
-    },
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_term_offset"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_bt_offset",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 2
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_bt_safeloc_valid",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_safeloc_valid"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_bt_safeloc_valid",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_bt_separated",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_separated"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_bt_separated",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_bt_valid",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_safeloc_valid"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_bt_valid",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_bt_valid_read",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_safeloc_valid_read"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_bt_valid_read",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_call_init",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/injector.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_call_init_post"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_call_init",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_check_complete",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/contract.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_check_complete"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_check_complete",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_check_disjoint",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/contract.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_check_disjoint"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_check_disjoint",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_continue_delete_vars",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/exit_points.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_continue_delete_vars"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_continue_delete_vars",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_contract_get_assumes",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/contract.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_contract_get_assumes"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_contract_get_assumes",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_contract_set_assumes",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/contract.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_contract_set_assumes"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_contract_set_assumes",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_eval_contract_post",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/contract.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_eval_contract_post"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_eval_contract_post",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_eval_contract_pre",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/contract.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_eval_contract_pre"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_eval_contract_pre",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_freeable_safeloc",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_safeloc_freeable"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_freeable_safeloc",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_global_mark_ro",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/global_observer.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_global_mark_ro_use_addr"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_global_mark_ro",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_inductive_ctor",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/inductive.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_inductive_ctor_order"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_inductive_ctor",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_inductive_invert",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/inductive.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_inductive_invert_ok"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_inductive_invert",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_interlang_if_eq",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/interlang/interlang.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_interlang_if_preserve_coerce"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_interlang_if_eq",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_libc_memcpy_init",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/libc.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_libc_memcpy_init"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_libc_memcpy_init",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_libc_strncat_src_ok",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/libc.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_libc_strncat_src_ok"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_libc_strncat_src_ok",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_logic_fn_eval",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/logic_functions.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_logic_fn_eval"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_logic_fn_eval",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_normalize_prog_has_numof",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/logic_normalizer.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_normalized_has_numof"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_normalize_prog_has_numof",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 2,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_object_pointer",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_bt_object_pointer"
-    },
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_safeloc_object_pointer"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_object_pointer",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 2
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_partial_count_behaviors",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/contract.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_partial_count_behaviors"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_partial_count_behaviors",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_pt_find",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_base_addr_find"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_pt_find",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 2,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_pt_lookup",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/interval.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_array_block_length"
-    },
-    {
-     "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_term_block_length"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_pt_lookup",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 2
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_relevance_back_iter",
+   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.back_iter",
    "callers": [
     {
      "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 4,
      "sites": 1,
-     "value": "verified_cfg_back_reach"
+     "value": "get"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
-   "function": "api_relevance_back_iter",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_rte_array_cmp",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/analyses/rte_analysis.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_rte_array_cmp_ok"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_rte_array_cmp",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_stdio_argno",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/libc.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_stdio_argno"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_stdio_argno",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_string_memcmp_ok",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/libc.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_string_memcmp_ok"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_string_memcmp_ok",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_temporal_fp_call",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/temporal.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_temporal_fp_is_alloc"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_temporal_fp_call",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_temporal_one_past_end",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/temporal.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_temporal_one_past_end"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_temporal_one_past_end",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_temporal_uaf_reuse",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/temporal.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_temporal_uaf_reuse"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_temporal_uaf_reuse",
-   "module": "Eacsl_ext_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_temporal_vla_init",
-   "callers": [
-    {
-     "file": "plugins/e-acsl/src/code_generator/temporal.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "verified_temporal_vla_post"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_temporal_vla_init",
+   "function": "back_iter",
    "module": "Eacsl_ext_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -29316,6 +27003,27 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "mtrack_seed_contract_verified",
+   "module": "Eacsl_ext_core_rocq",
+   "not_live_applications": 0,
+   "references": 1
+  },
+  {
+   "call_sites": 0,
+   "callee": "Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.rot_edges",
+   "callers": [
+    {
+     "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
+     "references": 1,
+     "results_core": 0,
+     "results_native": 4,
+     "sites": 0,
+     "value": "get"
+    }
+   ],
+   "callers_with_a_native_result": 1,
+   "every_site_flagged_not_live": false,
+   "flagged": {},
+   "function": "rot_edges",
    "module": "Eacsl_ext_core_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -30412,13 +28120,13 @@
     {
      "file": "plugins/wp/src/Cvalues.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 6,
      "sites": 1,
-     "value": "concrete_ptr_subset_check"
+     "value": "subset"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_ptr_subset",
@@ -30761,13 +28469,13 @@
   },
   "sources_by_origin": {
    "added": 41,
-   "patched": 270,
-   "upstream": 600
+   "patched": 258,
+   "upstream": 612
   },
   "typed_trees_read": 1033,
   "unreadable": []
  },
- "manifest_digest": "ebffa06415a31356bcaedb12198c00bd13b7dba49c7509cfc86919cd620b1bad",
+ "manifest_digest": "4df4c472942007088a6cb170282abc80db06e0fd82734da1ee70c0e9476df722",
  "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
  "rules": {
   "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -30785,15 +28493,50 @@
   "unit_argument": "a call to an extracted function whose only argument is `()`"
  },
  "schema": 1,
- "sites": [],
- "taken_on": "2026-12-22",
+ "sites": [
+  {
+   "applications": [
+    {
+     "callee": "Frama_c_verified_eva_v7_cores.Subdivided_eval_rocq.api_cv_f32_range",
+     "column": 25,
+     "line": 87
+    }
+   ],
+   "callee": "Frama_c_verified_eva_v7_cores.Subdivided_eval_rocq.api_cv_f32_range",
+   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+   "inside": "se_cval_of_cval",
+   "line": 87,
+   "on_a_line_the_fork_added": true,
+   "origin": "added",
+   "rule": "constant_arguments",
+   "text": "SE.api_cv_f32_range 0.0 0.0 false"
+  },
+  {
+   "applications": [
+    {
+     "callee": "Frama_c_verified_eva_v7_cores.Subdivided_eval_rocq.api_cv_f64_range",
+     "column": 15,
+     "line": 88
+    }
+   ],
+   "callee": "Frama_c_verified_eva_v7_cores.Subdivided_eval_rocq.api_cv_f64_range",
+   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+   "inside": "se_cval_of_cval",
+   "line": 88,
+   "on_a_line_the_fork_added": true,
+   "origin": "added",
+   "rule": "constant_arguments",
+   "text": "SE.api_cv_f64_range 0.0 0.0 false"
+  }
+ ],
+ "taken_on": "2026-12-23",
  "totals": {
-  "call_sites": 1525,
-  "extracted_functions_applied": 1323,
-  "extracted_values_named": 1408,
-  "flagged_sites": 0,
+  "call_sites": 1422,
+  "extracted_functions_applied": 1213,
+  "extracted_values_named": 1298,
+  "flagged_sites": 2,
   "flagged_sites_by_rule": {
-   "constant_arguments": 0,
+   "constant_arguments": 2,
    "constant_probe": 0,
    "dummy_identifier": 0,
    "identical_arms": 0,
@@ -30807,12 +28550,12 @@
    "synthetic_arguments": 0,
    "unit_argument": 0
   },
-  "functions_with_a_flagged_site": 0,
+  "functions_with_a_flagged_site": 2,
   "functions_with_every_site_flagged_not_live": 0,
-  "references": 1691,
-  "values_calling_an_extracted_function": 1236,
-  "values_returning_only_core_results": 1178,
-  "values_with_a_native_result": 58
+  "references": 1588,
+  "values_calling_an_extracted_function": 1149,
+  "values_returning_only_core_results": 1059,
+  "values_with_a_native_result": 90
  },
  "upstream_base_commit": "861727a35658592cf297e731a8f58af522c839fd",
  "values_calling_a_core": [
@@ -30914,39 +28657,6 @@
    "results_native": 0,
    "results_neutral": 1,
    "value": "const_float_verified"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/exit_points.ml",
-   "has_try": false,
-   "line": 90,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_continue_delete_vars"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/inductive.ml",
-   "has_try": false,
-   "line": 298,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_inductive_invert_ok"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/inductive.ml",
-   "has_try": false,
-   "line": 537,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_inductive_ctor_order"
   },
   {
    "core_calls": 1,
@@ -31067,24 +28777,13 @@
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "verified_arith_translates"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/interval.ml",
-   "has_try": false,
-   "line": 69,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
    "value": "verified_wrap_cint"
   },
   {
    "core_calls": 1,
    "file": "plugins/e-acsl/src/analyses/interval.ml",
    "has_try": false,
-   "line": 75,
+   "line": 71,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31095,7 +28794,7 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/analyses/interval.ml",
    "has_try": false,
-   "line": 79,
+   "line": 75,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31103,76 +28802,10 @@
    "value": "verified_f64_eq_real"
   },
   {
-   "core_calls": 3,
-   "file": "plugins/e-acsl/src/analyses/interval.ml",
-   "has_try": false,
-   "line": 84,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 1,
-   "value": "verified_array_block_length"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/e-acsl/src/analyses/interval.ml",
-   "has_try": false,
-   "line": 97,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 1,
-   "value": "verified_array_offset"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/labels.ml",
-   "has_try": false,
-   "line": 18,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_at_multivar_ok"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/logic_normalizer.ml",
-   "has_try": false,
-   "line": 346,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_normalized_has_numof"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
-   "has_try": true,
-   "line": 17,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_slice_valid"
-  },
-  {
    "core_calls": 1,
    "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
    "has_try": false,
-   "line": 24,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_cfg_back_reach"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
-   "has_try": false,
-   "line": 564,
+   "line": 538,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31181,152 +28814,31 @@
   },
   {
    "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/rte_analysis.ml",
-   "has_try": false,
-   "line": 13,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_rte_array_cmp_ok"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/rte_analysis.ml",
-   "has_try": false,
-   "line": 17,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_shadow_access_ok"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/analyses/typing.ml",
-   "has_try": false,
-   "line": 19,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_type_of_neg_term"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/contract.ml",
-   "has_try": false,
-   "line": 38,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_contract_set_assumes"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/contract.ml",
-   "has_try": false,
-   "line": 42,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_contract_get_assumes"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/contract.ml",
-   "has_try": false,
-   "line": 46,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_partial_count_behaviors"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/contract.ml",
-   "has_try": false,
-   "line": 50,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_check_complete"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/contract.ml",
-   "has_try": false,
-   "line": 54,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_check_disjoint"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/contract.ml",
-   "has_try": false,
-   "line": 58,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_eval_contract_pre"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/contract.ml",
-   "has_try": false,
-   "line": 69,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_eval_contract_post"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/global_observer.ml",
+   "file": "plugins/e-acsl/src/analyses/memory_tracking.ml",
    "has_try": true,
-   "line": 15,
+   "line": 814,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 4,
    "results_neutral": 0,
-   "value": "verified_global_mark_ro_use_addr"
+   "value": "get"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/e-acsl/src/code_generator/gmp.ml",
+   "has_try": true,
+   "line": 93,
+   "origin": "patched",
+   "results_core": 0,
+   "results_native": 3,
+   "results_neutral": 0,
+   "value": "init_set"
   },
   {
    "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/gmp.ml",
    "has_try": false,
-   "line": 35,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_gmp_init_ok"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/gmp.ml",
-   "has_try": false,
-   "line": 51,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_gmp_init_strategy"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/gmp.ml",
-   "has_try": false,
-   "line": 320,
+   "line": 302,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31337,7 +28849,7 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/gmp.ml",
    "has_try": false,
-   "line": 348,
+   "line": 330,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31346,289 +28858,14 @@
   },
   {
    "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/injector.ml",
-   "has_try": false,
-   "line": 15,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_call_init_post"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/libc.ml",
-   "has_try": false,
-   "line": 13,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_libc_memcpy_init"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/libc.ml",
-   "has_try": false,
-   "line": 26,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_libc_strncat_src_ok"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/libc.ml",
-   "has_try": false,
-   "line": 41,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_stdio_argno"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/libc.ml",
-   "has_try": false,
-   "line": 45,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_string_memcmp_ok"
-  },
-  {
-   "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/logic_array.ml",
    "has_try": false,
-   "line": 18,
+   "line": 86,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 1,
    "results_neutral": 0,
-   "value": "verified_array_cmp_safe"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/logic_functions.ml",
-   "has_try": false,
-   "line": 15,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_logic_fn_eval"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/loops.ml",
-   "has_try": false,
-   "line": 12,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_quantif_guard_ok"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-   "has_try": false,
-   "line": 12,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_range_size_ok"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-   "has_try": false,
-   "line": 17,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_rac_valid_range"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-   "has_try": false,
-   "line": 28,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_separated"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-   "has_try": false,
-   "line": 33,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_rac_valid"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-   "has_try": false,
-   "line": 38,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_rac_valid_read"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-   "has_try": false,
-   "line": 43,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_rac_initialized"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/memory_translate.ml",
-   "has_try": false,
-   "line": 48,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_bt_object_pointer"
-  },
-  {
-   "core_calls": 3,
-   "file": "plugins/e-acsl/src/code_generator/quantif.ml",
-   "has_try": false,
-   "line": 12,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_quantif_range_empty"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/temporal.ml",
-   "has_try": false,
-   "line": 23,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_temporal_one_past_end"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/e-acsl/src/code_generator/temporal.ml",
-   "has_try": false,
-   "line": 29,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_temporal_uaf_reuse"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/temporal.ml",
-   "has_try": false,
-   "line": 41,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_temporal_fp_is_alloc"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/temporal.ml",
-   "has_try": true,
-   "line": 47,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_temporal_vla_post"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/translate_ats.ml",
-   "has_try": false,
-   "line": 19,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_at_gmp_fresh_step"
-  },
-  {
-   "core_calls": 3,
-   "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-   "has_try": false,
-   "line": 27,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_safeloc_valid"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-   "has_try": false,
-   "line": 36,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_safeloc_valid_read"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-   "has_try": false,
-   "line": 44,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_safeloc_object_pointer"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-   "has_try": false,
-   "line": 48,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_safeloc_initialized"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/e-acsl/src/code_generator/translate_predicates.ml",
-   "has_try": false,
-   "line": 57,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_safeloc_freeable"
+   "value": "comparison_to_exp"
   },
   {
    "core_calls": 1,
@@ -31645,7 +28882,7 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
    "has_try": false,
-   "line": 94,
+   "line": 81,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31656,7 +28893,7 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
    "has_try": false,
-   "line": 98,
+   "line": 85,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31667,29 +28904,7 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
    "has_try": false,
-   "line": 103,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_emit_literal"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-   "has_try": false,
-   "line": 107,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_float_feq"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-   "has_try": false,
-   "line": 111,
+   "line": 90,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31700,7 +28915,7 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
    "has_try": false,
-   "line": 115,
+   "line": 94,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31711,7 +28926,7 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
    "has_try": false,
-   "line": 119,
+   "line": 98,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31722,7 +28937,7 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
    "has_try": false,
-   "line": 123,
+   "line": 102,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31733,7 +28948,7 @@
    "core_calls": 1,
    "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
    "has_try": false,
-   "line": 127,
+   "line": 106,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -31741,37 +28956,15 @@
    "value": "verified_f32_to_q"
   },
   {
-   "core_calls": 2,
-   "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-   "has_try": false,
-   "line": 131,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_base_addr_find"
-  },
-  {
    "core_calls": 3,
    "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
    "has_try": false,
-   "line": 139,
+   "line": 110,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 0,
+   "results_native": 2,
    "results_neutral": 0,
-   "value": "verified_term_block_length"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/e-acsl/src/code_generator/translate_terms.ml",
-   "has_try": false,
-   "line": 149,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_term_offset"
+   "value": "verified_kfloat"
   },
   {
    "core_calls": 1,
@@ -31851,48 +29044,15 @@
    "value": "verified_rac_truthy_typed"
   },
   {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/interlang/interlang.ml",
-   "has_try": false,
-   "line": 223,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_interlang_if_preserve_coerce"
-  },
-  {
-   "core_calls": 1,
+   "core_calls": 2,
    "file": "plugins/e-acsl/src/interlang/interlang_trans.ml",
    "has_try": false,
-   "line": 20,
+   "line": 185,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 1,
    "results_neutral": 0,
-   "value": "verified_emit_literal"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/interlang/interlang_trans.ml",
-   "has_try": false,
-   "line": 24,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_float_feq"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/e-acsl/src/libraries/analyses_datatype.ml",
-   "has_try": false,
-   "line": 33,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verified_at_occ_equal"
+   "value": "compile_context_insensitive"
   },
   {
    "core_calls": 1,
@@ -32129,7 +29289,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/domains/cvalue/builtins_split.ml",
    "has_try": false,
-   "line": 22,
+   "line": 21,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -32140,7 +29300,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/domains/cvalue/builtins_split.ml",
    "has_try": false,
-   "line": 25,
+   "line": 24,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -32151,7 +29311,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/domains/cvalue/builtins_split.ml",
    "has_try": false,
-   "line": 28,
+   "line": 27,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -32159,26 +29319,15 @@
    "value": "eval_abstract_max_range"
   },
   {
-   "core_calls": 1,
+   "core_calls": 2,
    "file": "plugins/eva/src/domains/cvalue/builtins_split.ml",
-   "has_try": false,
-   "line": 129,
+   "has_try": true,
+   "line": 92,
    "origin": "patched",
    "results_core": 1,
-   "results_native": 0,
+   "results_native": 8,
    "results_neutral": 0,
-   "value": "run_aux_split_int"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/domains/cvalue/builtins_split.ml",
-   "has_try": false,
-   "line": 134,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "run_aux_split_guard"
+   "value": "split_v"
   },
   {
    "core_calls": 1,
@@ -32819,54 +29968,54 @@
    "value": "base_info_of_base"
   },
   {
+   "core_calls": 4,
+   "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
+   "has_try": true,
+   "line": 63,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 2,
+   "results_neutral": 0,
+   "value": "eval_bnot_integer"
+  },
+  {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 67,
+   "line": 82,
+   "origin": "added",
+   "results_core": 0,
+   "results_native": 3,
+   "results_neutral": 0,
+   "value": "reduce_aligned_value"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
+   "has_try": true,
+   "line": 101,
    "origin": "added",
    "results_core": 1,
-   "results_native": 0,
+   "results_native": 4,
    "results_neutral": 0,
-   "value": "bnot_bounds_of_itv"
+   "value": "try_int_itv_opt"
   },
   {
    "core_calls": 3,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 74,
+   "line": 114,
    "origin": "added",
    "results_core": 1,
-   "results_native": 0,
+   "results_native": 5,
    "results_neutral": 0,
-   "value": "eval_bnot_interval"
+   "value": "eval_subset"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 97,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "reduce_aligned_ival_step"
-  },
-  {
-   "core_calls": 3,
-   "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
-   "has_try": false,
-   "line": 129,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "eval_subset_intervals"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
-   "has_try": false,
-   "line": 150,
+   "line": 132,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -32877,7 +30026,7 @@
    "core_calls": 3,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 162,
+   "line": 144,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -32888,29 +30037,29 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 195,
+   "line": 171,
    "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 2,
+   "results_native": 4,
    "results_neutral": 0,
-   "value": "eval_valid_const_ptrs"
+   "value": "eval_valid_const"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 233,
+   "line": 207,
    "origin": "added",
    "results_core": 1,
-   "results_native": 0,
+   "results_native": 4,
    "results_neutral": 0,
-   "value": "eval_valid_at_ptrs"
+   "value": "eval_valid_at_label"
   },
   {
    "core_calls": 2,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 291,
+   "line": 264,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -32921,18 +30070,18 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 308,
+   "line": 281,
    "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 1,
    "results_neutral": 0,
-   "value": "check_from_ids"
+   "value": "check_from_verified"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 326,
+   "line": 297,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -32940,43 +30089,32 @@
    "value": "for_behavior_status"
   },
   {
-   "core_calls": 1,
+   "core_calls": 2,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 334,
+   "line": 305,
    "origin": "added",
    "results_core": 1,
-   "results_native": 0,
+   "results_native": 2,
    "results_neutral": 0,
-   "value": "lx_itv_of_ival"
+   "value": "eval_freeable"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 338,
+   "line": 353,
    "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 3,
    "results_neutral": 0,
-   "value": "eval_freeable_map"
+   "value": "extremum_range_nonempty"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
    "has_try": false,
-   "line": 391,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "extremum_pair_nonempty"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_ext_logic_eval.ml",
-   "has_try": false,
-   "line": 399,
+   "line": 361,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33017,43 +30155,21 @@
    "value": "interference_accesses_included"
   },
   {
-   "core_calls": 1,
+   "core_calls": 3,
    "file": "plugins/eva/src/utils/eva_ext_mthread.ml",
    "has_try": false,
    "line": 58,
    "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 3,
    "results_neutral": 0,
-   "value": "zset_contains_id"
+   "value": "is_shared_write_write"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_mthread.ml",
    "has_try": false,
-   "line": 61,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "mk_tba_for_bases"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_ext_mthread.ml",
-   "has_try": false,
-   "line": 64,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "shared_bases_for_writers"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_ext_mthread.ml",
-   "has_try": false,
-   "line": 93,
+   "line": 87,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33064,7 +30180,18 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_mthread.ml",
    "has_try": false,
-   "line": 113,
+   "line": 104,
+   "origin": "added",
+   "results_core": 0,
+   "results_native": 1,
+   "results_neutral": 0,
+   "value": "filter_ids_by_zset"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/eva/src/utils/eva_ext_mthread.ml",
+   "has_try": false,
+   "line": 107,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33174,18 +30301,18 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_numerors.ml",
    "has_try": false,
-   "line": 138,
+   "line": 132,
    "origin": "added",
    "results_core": 1,
-   "results_native": 0,
+   "results_native": 3,
    "results_neutral": 0,
-   "value": "constant_error_bounds_q"
+   "value": "constant_error_bounds"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_numerors.ml",
    "has_try": false,
-   "line": 152,
+   "line": 148,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33196,7 +30323,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_ext_numerors.ml",
    "has_try": false,
-   "line": 156,
+   "line": 152,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33501,54 +30628,21 @@
    "value": "et_range_contains_zero"
   },
   {
-   "core_calls": 1,
+   "core_calls": 5,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-   "has_try": false,
-   "line": 47,
+   "has_try": true,
+   "line": 78,
    "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 5,
+   "results_native": 6,
    "results_neutral": 0,
-   "value": "se_cval_of_int_range"
+   "value": "se_cval_of_cval"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 50,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "se_cval_of_f32_range"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-   "has_try": false,
-   "line": 53,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "se_cval_of_f64_range"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-   "has_try": false,
-   "line": 149,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "se_cval_is_bottom"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-   "has_try": false,
-   "line": 152,
+   "line": 138,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33559,7 +30653,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 155,
+   "line": 141,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33570,7 +30664,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 158,
+   "line": 144,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33581,7 +30675,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 161,
+   "line": 147,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33592,7 +30686,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 170,
+   "line": 156,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33603,7 +30697,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 178,
+   "line": 164,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33614,7 +30708,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 188,
+   "line": 174,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33625,7 +30719,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 191,
+   "line": 177,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33636,7 +30730,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 198,
+   "line": 184,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33647,7 +30741,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 205,
+   "line": 191,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33658,7 +30752,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 212,
+   "line": 198,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33668,8 +30762,19 @@
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+   "has_try": true,
+   "line": 207,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 12,
+   "results_neutral": 0,
+   "value": "subdiv_split_one"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 285,
+   "line": 271,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33680,7 +30785,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 288,
+   "line": 274,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33691,7 +30796,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 297,
+   "line": 283,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33702,7 +30807,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 300,
+   "line": 286,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33713,7 +30818,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 303,
+   "line": 289,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33724,7 +30829,18 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 310,
+   "line": 292,
+   "origin": "added",
+   "results_core": 0,
+   "results_native": 2,
+   "results_neutral": 0,
+   "value": "decode_reduced_se_cval"
+  },
+  {
+   "core_calls": 1,
+   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+   "has_try": false,
+   "line": 296,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33735,7 +30851,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 317,
+   "line": 303,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33746,7 +30862,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 333,
+   "line": 319,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33757,7 +30873,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 351,
+   "line": 337,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33768,7 +30884,7 @@
    "core_calls": 3,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 355,
+   "line": 341,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33779,7 +30895,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 362,
+   "line": 348,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33790,7 +30906,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 445,
+   "line": 431,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33798,10 +30914,21 @@
    "value": "se_mini_temp_ids"
   },
   {
+   "core_calls": 1,
+   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+   "has_try": false,
+   "line": 434,
+   "origin": "added",
+   "results_core": 0,
+   "results_native": 3,
+   "results_neutral": 0,
+   "value": "decode_mini_eval_result"
+  },
+  {
    "core_calls": 2,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 453,
+   "line": 439,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33812,7 +30939,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 485,
+   "line": 471,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33823,7 +30950,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 500,
+   "line": 486,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33834,7 +30961,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 585,
+   "line": 569,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33842,43 +30969,21 @@
    "value": "et_make_env"
   },
   {
-   "core_calls": 1,
+   "core_calls": 2,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 588,
+   "line": 572,
    "origin": "added",
-   "results_core": 1,
+   "results_core": 2,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "et_observe_acell"
+   "value": "et_cell_of_bounds"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 592,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "et_make_cell_const"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-   "has_try": false,
-   "line": 595,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "et_make_cell_range"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-   "has_try": false,
-   "line": 602,
+   "line": 576,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33889,18 +30994,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 605,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "et_state_is_bottom"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-   "has_try": false,
-   "line": 608,
+   "line": 579,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33911,18 +31005,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 612,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "et_mem_has_value"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-   "has_try": false,
-   "line": 615,
+   "line": 583,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33933,7 +31016,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 632,
+   "line": 600,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33944,7 +31027,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 635,
+   "line": 603,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33952,21 +31035,32 @@
    "value": "et_wrap_case_value"
   },
   {
-   "core_calls": 4,
+   "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 638,
+   "line": 606,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "et_eval_and_record"
+   "value": "et_eval_is_bottom_clean"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 668,
+   "line": 610,
+   "origin": "added",
+   "results_core": 0,
+   "results_native": 4,
+   "results_neutral": 0,
+   "value": "decode_et_assume_state"
+  },
+  {
+   "core_calls": 2,
+   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+   "has_try": false,
+   "line": 630,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33974,10 +31068,21 @@
    "value": "et_assume_core"
   },
   {
-   "core_calls": 3,
+   "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 722,
+   "line": 663,
+   "origin": "added",
+   "results_core": 0,
+   "results_native": 6,
+   "results_neutral": 0,
+   "value": "decode_et_assign_state"
+  },
+  {
+   "core_calls": 2,
+   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+   "has_try": false,
+   "line": 677,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33985,10 +31090,21 @@
    "value": "et_assign_core"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 766,
+   "line": 715,
+   "origin": "added",
+   "results_core": 0,
+   "results_native": 3,
+   "results_neutral": 0,
+   "value": "decode_et_copy_struct_overlap"
+  },
+  {
+   "core_calls": 3,
+   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+   "has_try": false,
+   "line": 720,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -33999,7 +31115,18 @@
    "core_calls": 2,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 785,
+   "line": 734,
+   "origin": "added",
+   "results_core": 1,
+   "results_native": 0,
+   "results_neutral": 0,
+   "value": "decode_et_switch_states"
+  },
+  {
+   "core_calls": 2,
+   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
+   "has_try": false,
+   "line": 739,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34007,21 +31134,10 @@
    "value": "et_check_switch_core"
   },
   {
-   "core_calls": 2,
-   "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
-   "has_try": false,
-   "line": 831,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "can_reduce_formal_core"
-  },
-  {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 902,
+   "line": 826,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34032,7 +31148,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml",
    "has_try": false,
-   "line": 962,
+   "line": 886,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34142,18 +31258,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_glue_engine.ml",
    "has_try": false,
-   "line": 149,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "option_is_registered"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_glue_engine.ml",
-   "has_try": false,
-   "line": 159,
+   "line": 155,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34164,7 +31269,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_glue_engine.ml",
    "has_try": false,
-   "line": 245,
+   "line": 241,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34175,23 +31280,12 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_glue_engine.ml",
    "has_try": false,
-   "line": 255,
+   "line": 251,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
    "value": "byte_interval"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_glue_engine.ml",
-   "has_try": false,
-   "line": 258,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "hull_of_ints"
   },
   {
    "core_calls": 3,
@@ -34414,32 +31508,10 @@
    "value": "loop_stmt_sid"
   },
   {
-   "core_calls": 2,
+   "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
    "line": 231,
-   "origin": "added",
-   "results_core": 2,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "sort_nonempty_thresholds"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_infra.ml",
-   "has_try": false,
-   "line": 239,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "next_upper_threshold_opt"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_infra.ml",
-   "has_try": false,
-   "line": 243,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34450,7 +31522,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 258,
+   "line": 246,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34461,7 +31533,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 262,
+   "line": 250,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34472,7 +31544,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 267,
+   "line": 255,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34483,7 +31555,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 280,
+   "line": 268,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34494,7 +31566,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 295,
+   "line": 283,
    "origin": "added",
    "results_core": 2,
    "results_native": 0,
@@ -34505,7 +31577,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 312,
+   "line": 300,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34516,7 +31588,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 327,
+   "line": 315,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34527,73 +31599,40 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 348,
+   "line": 336,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "red_kglobal_check"
+   "value": "red_is_red_query"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 351,
+   "line": 349,
    "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 2,
    "results_neutral": 0,
-   "value": "red_is_red_table"
+   "value": "preserve_clobbered_bases"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 372,
+   "line": 373,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
-   "value": "preserve_single_clobbered_base"
+   "value": "inconsistent_builtin_is_fun"
   },
   {
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 386,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "preserve_clobbered_sets"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_infra.ml",
-   "has_try": false,
-   "line": 406,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "inconsistent_typedef_fn_ok"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_infra.ml",
-   "has_try": false,
-   "line": 409,
-   "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "inconsistent_builtin_general"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/utils/eva_v7_infra.ml",
-   "has_try": false,
-   "line": 437,
+   "line": 390,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34604,7 +31643,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 443,
+   "line": 396,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34615,7 +31654,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_infra.ml",
    "has_try": false,
-   "line": 461,
+   "line": 414,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -34692,18 +31731,18 @@
    "core_calls": 1,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 129,
+   "line": 128,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 3,
    "results_neutral": 0,
-   "value": "bw_vou_for_non_isotropic"
+   "value": "bw_vou_for_slice"
   },
   {
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 148,
+   "line": 146,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34714,7 +31753,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 228,
+   "line": 226,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34725,7 +31764,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 236,
+   "line": 234,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34736,7 +31775,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 265,
+   "line": 263,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34747,7 +31786,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 379,
+   "line": 377,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -34758,7 +31797,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 399,
+   "line": 397,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -38287,17 +35326,6 @@
   },
   {
    "core_calls": 1,
-   "file": "plugins/wp/src/Conditions.ml",
-   "has_try": false,
-   "line": 1277,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "wv_clean_var_drops_any"
-  },
-  {
-   "core_calls": 1,
    "file": "plugins/wp/src/Cstring.ml",
    "has_try": false,
    "line": 51,
@@ -38310,13 +35338,13 @@
   {
    "core_calls": 1,
    "file": "plugins/wp/src/Cvalues.ml",
-   "has_try": false,
-   "line": 982,
+   "has_try": true,
+   "line": 980,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 6,
    "results_neutral": 0,
-   "value": "concrete_ptr_subset_check"
+   "value": "subset"
   },
   {
    "core_calls": 1,
@@ -38328,17 +35356,6 @@
    "results_native": 0,
    "results_neutral": 0,
    "value": "full_trigger"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/Filtering.ml",
-   "has_try": false,
-   "line": 317,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "wv_filter_var_accepts"
   },
   {
    "core_calls": 1,
@@ -38378,17 +35395,6 @@
    "file": "plugins/wp/src/LogicUsage.ml",
    "has_try": false,
    "line": 141,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "verify_exported_symbol_disjoint"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/wp/src/LogicUsage.ml",
-   "has_try": false,
-   "line": 151,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -38484,21 +35490,21 @@
    "value": "allow_var_alloc_sizeof"
   },
   {
-   "core_calls": 4,
+   "core_calls": 5,
    "file": "plugins/wp/src/MemTyped.ml",
    "has_try": false,
-   "line": 974,
+   "line": 977,
    "origin": "patched",
    "results_core": 4,
-   "results_native": 0,
+   "results_native": 9,
    "results_neutral": 0,
-   "value": "check_typed_layout_fits"
+   "value": "fits"
   },
   {
    "core_calls": 1,
    "file": "plugins/wp/src/MemTyped.ml",
    "has_try": false,
-   "line": 1044,
+   "line": 1043,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -38509,12 +35515,12 @@
    "core_calls": 1,
    "file": "plugins/wp/src/MemTyped.ml",
    "has_try": false,
-   "line": 1220,
+   "line": 1223,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 4,
    "results_neutral": 0,
-   "value": "valid_obj_empty_range"
+   "value": "valid"
   },
   {
    "core_calls": 2,
@@ -38641,12 +35647,12 @@
    "core_calls": 1,
    "file": "plugins/wp/src/MemZeroAlias.ml",
    "has_try": false,
-   "line": 74,
+   "line": 70,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 6,
    "results_neutral": 0,
-   "value": "step_index_object"
+   "value": "object_of_rpath"
   },
   {
    "core_calls": 1,
@@ -38671,15 +35677,15 @@
    "value": "validate_script_json_syntax"
   },
   {
-   "core_calls": 1,
+   "core_calls": 2,
    "file": "plugins/wp/src/ProofSession.ml",
-   "has_try": false,
-   "line": 115,
+   "has_try": true,
+   "line": 122,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 8,
    "results_neutral": 0,
-   "value": "classify_malformed_script"
+   "value": "load"
   },
   {
    "core_calls": 1,
@@ -38760,17 +35766,6 @@
   },
   {
    "core_calls": 1,
-   "file": "plugins/wp/src/TacArray.ml",
-   "has_try": false,
-   "line": 29,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "array_split_ok_via_core"
-  },
-  {
-   "core_calls": 1,
    "file": "plugins/wp/src/TacBitrange.ml",
    "has_try": false,
    "line": 64,
@@ -38804,39 +35799,6 @@
   },
   {
    "core_calls": 1,
-   "file": "plugins/wp/src/TacChoice.ml",
-   "has_try": false,
-   "line": 19,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "choice_valid_via_core"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/TacChoice.ml",
-   "has_try": false,
-   "line": 28,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "absurd_goal_valid_via_core"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/wp/src/TacClear.ml",
-   "has_try": false,
-   "line": 23,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "clear_step_valid_via_cores"
-  },
-  {
-   "core_calls": 1,
    "file": "plugins/wp/src/TacCompute.ml",
    "has_try": false,
    "line": 51,
@@ -38858,28 +35820,6 @@
    "value": "tac_congruence_for_div"
   },
   {
-   "core_calls": 2,
-   "file": "plugins/wp/src/TacCut.ml",
-   "has_try": false,
-   "line": 45,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "cut_modus_valid_via_cores"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/TacFilter.ml",
-   "has_try": false,
-   "line": 23,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "tac_filter_var_valid_via_core"
-  },
-  {
    "core_calls": 1,
    "file": "plugins/wp/src/TacHavoc.ml",
    "has_try": false,
@@ -38889,61 +35829,6 @@
    "results_native": 0,
    "results_neutral": 0,
    "value": "separated_cases_via_core"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/TacInduction.ml",
-   "has_try": false,
-   "line": 77,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "induction_valid_via_core"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/TacLemma.ml",
-   "has_try": false,
-   "line": 75,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "lemma_allowed_via_core"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/wp/src/TacModMask.ml",
-   "has_try": false,
-   "line": 14,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "modmask_pow2_valid_via_cores"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/TacNormalForm.ml",
-   "has_try": false,
-   "line": 47,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "nf_xor_cases_via_core"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/TacOverflow.ml",
-   "has_try": false,
-   "line": 14,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "overflow_split_ok_via_core"
   },
   {
    "core_calls": 1,
@@ -38958,47 +35843,14 @@
   },
   {
    "core_calls": 1,
-   "file": "plugins/wp/src/TacRewrite.ml",
-   "has_try": false,
-   "line": 17,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "rewrite_applicable_via_core"
-  },
-  {
-   "core_calls": 1,
    "file": "plugins/wp/src/TacShift.ml",
    "has_try": false,
-   "line": 14,
+   "line": 13,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
    "results_neutral": 0,
    "value": "shift_factor_via_backend"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/TacShift.ml",
-   "has_try": false,
-   "line": 30,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "shift_left_ok_via_vc"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/TacShift.ml",
-   "has_try": false,
-   "line": 37,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "shift_right_ok_via_vc"
   },
   {
    "core_calls": 1,
@@ -39021,28 +35873,6 @@
    "results_native": 0,
    "results_neutral": 0,
    "value": "split_forall_if_binder"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/TacSplit.ml",
-   "has_try": false,
-   "line": 222,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "split_and_goal_via_vc"
-  },
-  {
-   "core_calls": 2,
-   "file": "plugins/wp/src/TacSplit.ml",
-   "has_try": false,
-   "line": 233,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "split_branch_via_cores"
   },
   {
    "core_calls": 1,
@@ -39092,29 +35922,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/cfgCalculus.ml",
    "has_try": false,
-   "line": 179,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "compile_assigns_alocs"
-  },
-  {
-   "core_calls": 6,
-   "file": "plugins/wp/src/cfgCalculus.ml",
-   "has_try": false,
-   "line": 194,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "check_kf_fdecl_summary"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/cfgCalculus.ml",
-   "has_try": false,
-   "line": 216,
+   "line": 175,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -39168,19 +35976,8 @@
   {
    "core_calls": 1,
    "file": "plugins/wp/src/cfgInit.ml",
-   "has_try": false,
-   "line": 14,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "check_global_unmodified_by_ctors"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/cfgInit.ml",
    "has_try": true,
-   "line": 19,
+   "line": 14,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -39257,7 +36054,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/normAtLabels.ml",
    "has_try": false,
-   "line": 30,
+   "line": 29,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -39268,7 +36065,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/normAtLabels.ml",
    "has_try": false,
-   "line": 35,
+   "line": 34,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -39279,7 +36076,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/normAtLabels.ml",
    "has_try": false,
-   "line": 40,
+   "line": 39,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -39290,18 +36087,7 @@
    "core_calls": 1,
    "file": "plugins/wp/src/normAtLabels.ml",
    "has_try": false,
-   "line": 48,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "wv_formal_needs_pre"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/wp/src/normAtLabels.ml",
-   "has_try": false,
-   "line": 56,
+   "line": 47,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,

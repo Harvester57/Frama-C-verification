@@ -29,9 +29,9 @@
     "read_temp_cval"
    ],
    "classes": {
-    "A1": 29,
+    "A1": 25,
     "A2": 0,
-    "B": 0,
+    "B": 4,
     "C": 4,
     "D": 0,
     "unmeasured": 2
@@ -88,9 +88,9 @@
      "calls": {
       "analysis_default": 1224
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: constant_arguments (1); 1 of 1 calling values have a result not derived from it"
     },
     "api_cv_f64_range": {
      "calls": {
@@ -98,9 +98,9 @@
       "analysis_test_module": 113,
       "analysis_verified_domain": 13
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "applications flagged: constant_arguments (1); 1 of 1 calling values have a result not derived from it"
     },
     "api_cv_int_max": {
      "calls": {
@@ -124,9 +124,9 @@
       "analysis_test_module": 239,
       "analysis_verified_domain": 100
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_cv_range": {
      "calls": {
@@ -134,9 +134,9 @@
       "analysis_test_module": 20979,
       "analysis_verified_domain": 679
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_disjunct_alarms": {
      "calls": {

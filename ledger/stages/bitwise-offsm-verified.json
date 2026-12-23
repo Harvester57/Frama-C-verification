@@ -37,9 +37,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 10,
+    "A1": 9,
     "A2": 30,
-    "B": 0,
+    "B": 1,
     "C": 7,
     "D": 0,
     "unmeasured": 8
@@ -333,7 +333,7 @@
     },
     "bw_cmp_offsm": {
      "calls": {
-      "analysis_verified_domain": 1141
+      "analysis_verified_domain": 1105
      },
      "class": "A2",
      "copies": {
@@ -585,7 +585,7 @@
     },
     "ps_add": {
      "calls": {
-      "analysis_verified_domain": 1701
+      "analysis_verified_domain": 1717
      },
      "class": "A2",
      "copies": {
@@ -669,13 +669,13 @@
      "calls": {
       "analysis_default": 112
      },
-     "class": "A1",
+     "class": "B",
      "copies": {
       "frama_c_verified_eva_cores": "C",
-      "frama_c_verified_eva_v10_cores": "A1"
+      "frama_c_verified_eva_v10_cores": "B"
      },
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "vou_top": {
      "class": "unmeasured",

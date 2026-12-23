@@ -51,7 +51,7 @@
    "operations": {
     "api_bit_ranges_eqb": {
      "calls": {
-      "analysis_verified_domain": 1557
+      "analysis_verified_domain": 1553
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -229,7 +229,7 @@
     },
     "api_omz_of_list_hc": {
      "calls": {
-      "analysis_verified_domain": 1913
+      "analysis_verified_domain": 1906
      },
      "class": "A2",
      "reason": "opt_in_callers",

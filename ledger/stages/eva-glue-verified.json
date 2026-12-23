@@ -30,10 +30,10 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 18,
+    "A1": 16,
     "A2": 0,
     "B": 0,
-    "C": 26,
+    "C": 28,
     "D": 0,
     "unmeasured": 4
    },
@@ -45,7 +45,7 @@
      "directory": "src/verified_eva_v7_cores",
      "files_are_those_measured": true,
      "functions": 142,
-     "functions_called": 18,
+     "functions_called": 16,
      "instrumented": true,
      "library": "frama_c_verified_eva_v7_cores",
      "module": "eva_glue_core_rocq",
@@ -177,14 +177,9 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_hull": {
-     "calls": {
-      "analysis_default": 3241,
-      "analysis_test_module": 2181,
-      "analysis_verified_domain": 152
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_in_class": {
      "class": "C",
@@ -279,15 +274,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_registered": {
-     "calls": {
-      "analysis_default": 3083,
-      "analysis_test_module": 364,
-      "analysis_verified_domain": 223
-     },
-     "class": "A1",
-     "reason": "default",
-     "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_run_c": {
      "class": "C",
@@ -378,7 +367,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 3,
+   "single_input": 2,
    "stale": false,
    "upstream_models_called": []
   },

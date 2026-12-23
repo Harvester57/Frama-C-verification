@@ -2915,16 +2915,16 @@
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "liveness": {
-  "called_not_exported": 84,
+  "called_not_exported": 85,
   "classes": {
-   "A1": 852,
+   "A1": 721,
    "A2": 253,
-   "B": 8,
-   "C": 1139,
+   "B": 39,
+   "C": 1239,
    "D": 0,
    "unmeasured": 141
   },
-  "counted_under_another_name": 26,
+  "counted_under_another_name": 27,
   "coverage": {
    "compared_with_the_uninstrumented_build": {
     "baseline": "the same tree, built and assessed in the same container before the wrappers were generated",
@@ -2954,7 +2954,11 @@
     "loaded_code": "any other frama-c process loading OCaml code from the command line (a probe)",
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
-   "second_run": null,
+   "second_run": {
+    "call_counts_differing": 45,
+    "functions_compared": 11886,
+    "taken_on": "2026-12-23"
+   },
    "suites": {
     "harness": {
      "distinct_command_lines": {
@@ -2989,7 +2993,7 @@
       "remove_attrs_deep.exe": 1,
       "string_literal.exe": 1
      },
-     "files": 22415,
+     "files": 22412,
      "unreadable_files_or_lines": 0
     }
    },
@@ -2997,13 +3001,13 @@
     "directories": 14,
     "directories_instrumented": 13,
     "functions": 13311,
-    "functions_called_in_a_default_analysis": 931,
-    "functions_called_in_an_analysis": 1197,
+    "functions_called_in_a_default_analysis": 832,
+    "functions_called_in_an_analysis": 1098,
     "functions_called_in_an_analysis_only_with_a_test_module": 12,
-    "functions_called_in_an_analysis_with_one_input": 100,
-    "functions_called_only_by_loaded_code_or_other": 73,
+    "functions_called_in_an_analysis_with_one_input": 90,
+    "functions_called_only_by_loaded_code_or_other": 74,
     "functions_called_only_with_a_verified_domain": 254,
-    "functions_never_called": 10616,
+    "functions_never_called": 10714,
     "functions_not_instrumented": 1425,
     "modules": 52,
     "values": 770,
@@ -3014,12 +3018,12 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "13b640778d33040b1102996144d62cdd5bf60541",
+    "commit": "bed1006d497845a746545920342806fc0219e160",
     "origin_verified_main": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "13b640778d33040b1102996144d62cdd5bf60541",
+    "commit": "bed1006d497845a746545920342806fc0219e160",
     "origin_verified_main": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
     "tracked_changes": 0
    }
@@ -3029,33 +3033,33 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "ebffa06415a31356bcaedb12198c00bd13b7dba49c7509cfc86919cd620b1bad",
+  "manifest_digest": "4df4c472942007088a6cb170282abc80db06e0fd82734da1ee70c0e9476df722",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 852
+    "default": 721
    },
    "A2": {
     "opt_in_callers": 252,
     "verified_domain_only": 1
    },
    "B": {
-    "hand_written_beside": 8
+    "hand_written_beside": 39
    },
    "C": {
     "absent": 81,
-    "not_called": 1058
+    "not_called": 1158
    },
    "unmeasured": {
     "constant": 141
    }
   },
-  "single_input": 94,
+  "single_input": 84,
   "stages_in_the_fork": 49,
   "stages_stale": [],
   "taken_on": {
-   "coverage": "2026-12-22",
-   "wiring": "2026-12-22"
+   "coverage": "2026-12-23",
+   "wiring": "2026-12-23"
   },
   "upstream_models_called": 0,
   "wiring": {
@@ -3069,8 +3073,8 @@
     },
     "sources_by_origin": {
      "added": 41,
-     "patched": 270,
-     "upstream": 600
+     "patched": 258,
+     "upstream": 612
     },
     "typed_trees_read": 1033,
     "unreadable": []
@@ -3092,12 +3096,12 @@
     "unit_argument": "a call to an extracted function whose only argument is `()`"
    },
    "totals": {
-    "call_sites": 1525,
-    "extracted_functions_applied": 1323,
-    "extracted_values_named": 1408,
-    "flagged_sites": 0,
+    "call_sites": 1422,
+    "extracted_functions_applied": 1213,
+    "extracted_values_named": 1298,
+    "flagged_sites": 2,
     "flagged_sites_by_rule": {
-     "constant_arguments": 0,
+     "constant_arguments": 2,
      "constant_probe": 0,
      "dummy_identifier": 0,
      "identical_arms": 0,
@@ -3111,22 +3115,22 @@
      "synthetic_arguments": 0,
      "unit_argument": 0
     },
-    "functions_with_a_flagged_site": 0,
+    "functions_with_a_flagged_site": 2,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1691,
-    "values_calling_an_extracted_function": 1236,
-    "values_returning_only_core_results": 1178,
-    "values_with_a_native_result": 58
+    "references": 1588,
+    "values_calling_an_extracted_function": 1149,
+    "values_returning_only_core_results": 1059,
+    "values_with_a_native_result": 90
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
  },
  "operations": {
   "liveness_class": {
-   "A1": 852,
+   "A1": 721,
    "A2": 253,
-   "B": 8,
-   "C": 1139,
+   "B": 39,
+   "C": 1239,
    "D": 0,
    "unmeasured": 141
   },
