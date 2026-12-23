@@ -3159,10 +3159,10 @@
  "liveness": {
   "called_not_exported": 93,
   "classes": {
-   "A1": 569,
-   "A2": 253,
-   "B": 34,
-   "C": 1396,
+   "A1": 524,
+   "A2": 252,
+   "B": 75,
+   "C": 1401,
    "D": 0,
    "unmeasured": 141
   },
@@ -3197,9 +3197,9 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 46,
+    "call_counts_differing": 41,
     "functions_compared": 11886,
-    "taken_on": "2026-12-22"
+    "taken_on": "2026-12-23"
    },
    "suites": {
     "harness": {
@@ -3235,7 +3235,7 @@
       "remove_attrs_deep.exe": 1,
       "string_literal.exe": 1
      },
-     "files": 22406,
+     "files": 22400,
      "unreadable_files_or_lines": 0
     }
    },
@@ -3243,13 +3243,13 @@
     "directories": 14,
     "directories_instrumented": 13,
     "functions": 13311,
-    "functions_called_in_a_default_analysis": 683,
-    "functions_called_in_an_analysis": 949,
+    "functions_called_in_a_default_analysis": 678,
+    "functions_called_in_an_analysis": 944,
     "functions_called_in_an_analysis_only_with_a_test_module": 12,
-    "functions_called_in_an_analysis_with_one_input": 71,
+    "functions_called_in_an_analysis_with_one_input": 70,
     "functions_called_only_by_loaded_code_or_other": 74,
     "functions_called_only_with_a_verified_domain": 254,
-    "functions_never_called": 10863,
+    "functions_never_called": 10868,
     "functions_not_instrumented": 1425,
     "modules": 52,
     "values": 770,
@@ -3260,13 +3260,13 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
-    "origin_verified_main": "5515eeb6da11721ce82d90cce880014995dbacde",
+    "commit": "413c6f2d871e51e9cd0384a7c90e009ec50db8fa",
+    "origin_verified_main": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
-    "origin_verified_main": "5515eeb6da11721ce82d90cce880014995dbacde",
+    "commit": "413c6f2d871e51e9cd0384a7c90e009ec50db8fa",
+    "origin_verified_main": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
     "tracked_changes": 0
    }
   },
@@ -3275,33 +3275,33 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "ae2c19509f9c7e2caf0d1afde6db72435c25a8c83a029dc49de8e270a83e36a7",
+  "manifest_digest": "ee37a35c9196774ee78b4fc94590975e39ff0c9bf74a298e25f4d685b5ada6cb",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 569
+    "default": 524
    },
    "A2": {
-    "opt_in_callers": 252,
+    "opt_in_callers": 251,
     "verified_domain_only": 1
    },
    "B": {
-    "hand_written_beside": 34
+    "hand_written_beside": 75
    },
    "C": {
     "absent": 81,
-    "not_called": 1315
+    "not_called": 1320
    },
    "unmeasured": {
     "constant": 141
    }
   },
-  "single_input": 64,
+  "single_input": 63,
   "stages_in_the_fork": 49,
   "stages_stale": [],
   "taken_on": {
-   "coverage": "2026-12-22",
-   "wiring": "2026-12-22"
+   "coverage": "2026-12-23",
+   "wiring": "2026-12-23"
   },
   "upstream_models_called": 0,
   "wiring": {
@@ -3326,53 +3326,64 @@
     "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
     "constant_probe": "a function `unit -> bool` whose body is a closed constant, on a line the fork added",
     "dummy_identifier": "a value whose name contains `dummy`, on a line the fork added",
+    "hash_as_argument": "a call to an extracted function whose arguments directly or via local binding derive from a `*.hash` function",
     "identical_arms": "a `match` over such a call whose arms are all the same expression",
     "identical_branches": "`if c then X else X` on a line the fork added",
+    "option_payload_discarded": "`Option.is_some` / `Option.is_none` or a `match` discarding the structured payload of an `'a option` returned by an extracted function",
     "partly_constant_record": "a call given a record with constant fields next to live ones",
     "partly_synthetic_arguments": "a call with one made-up argument next to a live one",
     "result_discarded": "`let _ = ...` or `e1; e2` discarding an expression holding such a call",
     "result_ignored": "`ignore (...)` or `... |> ignore` over an expression holding such a call",
+    "result_logged_only": "`let x = <call> in body` (or direct expression) where the result only flows to a logging or printing function",
     "result_unused": "`let x = <call> in body` where `body` never mentions `x`",
+    "set_laundering": "a call whose result is prepended to its own input list and fed into a deduplicating set constructor such as `IntSet.of_list` or `List.fold_right IntSet.add`",
     "shadowed_binding": "a top-level value bound twice in one module, the later binding calling an extracted function",
     "synthetic_arguments": "a call whose arguments are all closed constants or made-up data such as `List.map (fun _ -> c) xs`",
+    "tautological_guard": "a `bool`-returning call to an extracted function whose structured record/ADT arguments are constructed solely from constants, empty lists, or branchless scalar wrappers",
     "unit_argument": "a call to an extracted function whose only argument is `()`"
    },
    "totals": {
-    "call_sites": 1217,
-    "extracted_functions_applied": 1042,
-    "extracted_values_named": 1125,
+    "allowlisted_sites": 6,
+    "call_sites": 1214,
+    "extracted_functions_applied": 1037,
+    "extracted_values_named": 1120,
     "flagged_sites": 0,
     "flagged_sites_by_rule": {
      "constant_arguments": 0,
      "constant_probe": 0,
      "dummy_identifier": 0,
+     "hash_as_argument": 0,
      "identical_arms": 0,
      "identical_branches": 0,
+     "option_payload_discarded": 0,
      "partly_constant_record": 0,
      "partly_synthetic_arguments": 0,
      "result_discarded": 0,
      "result_ignored": 0,
+     "result_logged_only": 0,
      "result_unused": 0,
+     "set_laundering": 0,
      "shadowed_binding": 0,
      "synthetic_arguments": 0,
+     "tautological_guard": 0,
      "unit_argument": 0
     },
     "functions_with_a_flagged_site": 0,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1377,
-    "values_calling_an_extracted_function": 991,
-    "values_returning_only_core_results": 885,
-    "values_with_a_native_result": 106
+    "references": 1374,
+    "values_calling_an_extracted_function": 986,
+    "values_returning_only_core_results": 845,
+    "values_with_a_native_result": 141
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
  },
  "operations": {
   "liveness_class": {
-   "A1": 569,
-   "A2": 253,
-   "B": 34,
-   "C": 1396,
+   "A1": 524,
+   "A2": 252,
+   "B": 75,
+   "C": 1401,
    "D": 0,
    "unmeasured": 141
   },

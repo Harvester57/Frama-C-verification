@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import tomllib
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
@@ -32,6 +33,19 @@ from typing import Any
 
 MANIFEST = "verified/VERIFIED_MANIFEST.json"
 REPORT = "ledger/wiring_audit.json"
+ALLOWLIST = "ledger/wiring_allowlist.toml"
+ALLOWLIST_RULES = ("option_payload_discarded",)
+ALLOWLIST_REQUIRED_FIELDS = (
+    "file",
+    "inside",
+    "callee",
+    "rule",
+    "causal_status",
+    "causal_evidence",
+    "justification",
+    "approved_by",
+    "date",
+)
 
 RULES = {
     "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -43,14 +57,25 @@ RULES = {
     "result_ignored": "`ignore (...)` or `... |> ignore` over an expression holding such a call",
     "result_discarded": "`let _ = ...` or `e1; e2` discarding an expression holding such a call",
     "result_unused": "`let x = <call> in body` where `body` never mentions `x`",
+    "result_logged_only": "`let x = <call> in body` (or direct expression) where the result only flows to a "
+    "logging or printing function",
+    "hash_as_argument": "a call to an extracted function whose arguments directly or via local binding derive from a "
+    "`*.hash` function",
+    "option_payload_discarded": "`Option.is_some` / `Option.is_none` or a `match` discarding the structured payload "
+    "of an `'a option` returned by an extracted function",
+    "set_laundering": "a call whose result is prepended to its own input list and fed into a deduplicating set "
+    "constructor such as `IntSet.of_list` or `List.fold_right IntSet.add`",
+    "tautological_guard": "a `bool`-returning call to an extracted function whose structured record/ADT arguments "
+    "are constructed solely from constants, empty lists, or branchless scalar wrappers",
     "identical_arms": "a `match` over such a call whose arms are all the same expression",
     "shadowed_binding": "a top-level value bound twice in one module, the later binding calling an extracted function",
     "identical_branches": "`if c then X else X` on a line the fork added",
     "constant_probe": "a function `unit -> bool` whose body is a closed constant, on a line the fork added",
     "dummy_identifier": "a value whose name contains `dummy`, on a line the fork added",
 }
-# Rules that say nothing about a core call: kept only on lines the fork added.
-LINE_RULES = ("identical_branches", "constant_probe", "dummy_identifier")
+# Rules that may fire without a direct extracted-module application: kept on lines the fork added
+# (or whenever they name an extracted application).
+LINE_RULES = ("identical_branches", "constant_probe", "dummy_identifier", "set_laundering")
 # Rules under which the result of the call, or its input, is not the program's data.
 NOT_LIVE_RULES = (
     "constant_arguments",
@@ -59,6 +84,11 @@ NOT_LIVE_RULES = (
     "result_ignored",
     "result_discarded",
     "result_unused",
+    "result_logged_only",
+    "hash_as_argument",
+    "option_payload_discarded",
+    "set_laundering",
+    "tautological_guard",
 )
 
 _HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
@@ -109,12 +139,97 @@ def written(path: str) -> str:
     return path[: -len(".pp.ml")] + ".ml" if path.endswith(".pp.ml") else path
 
 
-def summarize(report: dict[str, Any], fork: Path, digest: str, image: str) -> dict[str, Any]:
+def validate_allowlist(path: Path) -> tuple[dict[tuple[str, str, str, str], dict[str, Any]], list[str]]:
+    """Load and validate `ledger/wiring_allowlist.toml`.
+
+    Returns `(entries_by_key, errors)` where each key is `(file, inside, callee, rule)`.
+    """
+    if not path.is_file():
+        return {}, []
+    try:
+        raw = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        return {}, [f"{path.as_posix()}: failed to parse TOML: {exc}"]
+    entries = raw.get("allow", [])
+    if not isinstance(entries, list):
+        return {}, [f"{path.as_posix()}: `allow` must be an array of tables"]
+    by_key: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    errors: list[str] = []
+    for idx, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            errors.append(f"{path.as_posix()}: allow[{idx}] must be a table")
+            continue
+        missing = [f for f in ALLOWLIST_REQUIRED_FIELDS if not str(entry.get(f, "")).strip()]
+        if missing:
+            errors.append(f"{path.as_posix()}: allow[{idx}] missing non-empty field(s): {', '.join(missing)}")
+            continue
+        rule = str(entry["rule"]).strip()
+        if rule not in ALLOWLIST_RULES:
+            errors.append(
+                f"{path.as_posix()}: allow[{idx}] rule {rule!r} is not allowlist-eligible "
+                f"(allowed: {', '.join(ALLOWLIST_RULES)})"
+            )
+            continue
+        causal_status = str(entry["causal_status"]).strip()
+        if causal_status != "CAUSAL":
+            errors.append(
+                f"{path.as_posix()}: allow[{idx}] causal_status must be 'CAUSAL', got {causal_status!r}"
+            )
+            continue
+        key = (
+            str(entry["file"]).strip(),
+            str(entry["inside"]).strip(),
+            str(entry["callee"]).strip(),
+            rule,
+        )
+        if any("*" in part or "?" in part for part in key):
+            errors.append(f"{path.as_posix()}: allow[{idx}] wildcards are forbidden in {key!r}")
+            continue
+        if key in by_key:
+            errors.append(f"{path.as_posix()}: duplicate allowlist key {key!r}")
+            continue
+        by_key[key] = dict(entry)
+    return by_key, errors
+
+
+def _default_allowlist_path() -> Path:
+    return Path(__file__).resolve().parents[2] / ALLOWLIST
+
+
+def _allowlist_match(
+    site: dict[str, Any], allowlist: dict[tuple[str, str, str, str], dict[str, Any]]
+) -> dict[str, Any] | None:
+    if not allowlist:
+        return None
+    rule = site["rule"]
+    if rule not in ALLOWLIST_RULES:
+        return None
+    apps = site.get("applications", [])
+    if len(apps) != 1:
+        return None
+    callee = apps[0]["callee"]
+    key = (written(site["file"]), site["inside"], callee, rule)
+    return allowlist.get(key)
+
+
+def summarize(
+    report: dict[str, Any],
+    fork: Path,
+    digest: str,
+    image: str,
+    *,
+    allowlist_path: Path | None = None,
+) -> dict[str, Any]:
     manifest = json.loads((fork / MANIFEST).read_text(encoding="utf-8"))
     base = manifest["upstream_base_commit"]
     extracted = {entry["path"] for entry in manifest["files"] if entry["kind"] == "extracted_core"}
     kinds = {entry["path"]: entry["kind"] for entry in manifest["files"]}
     upstream, changed = fork_changes(fork, base)
+
+    resolved_allowlist = _default_allowlist_path() if allowlist_path is None else allowlist_path
+    allowlist, allow_errors = validate_allowlist(resolved_allowlist)
+    if allow_errors:
+        raise SystemExit("invalid wiring allowlist:\n" + "\n".join(f"  - {err}" for err in allow_errors))
 
     def origin(path: str) -> str:
         path = written(path)
@@ -126,14 +241,28 @@ def summarize(report: dict[str, Any], fork: Path, digest: str, image: str) -> di
         return "patched" if path in changed else "upstream"
 
     sites = []
+    allowlisted_sites = []
     for site in report["sites"]:
         where = origin(site["file"])
         if where == "extracted":
             continue
         on_fork_line = where == "added" or (where == "patched" and site["line"] in changed[site["file"]])
-        if site["rule"] in LINE_RULES and not on_fork_line:
+        if site["rule"] in LINE_RULES and not on_fork_line and not site["applications"]:
             continue
-        sites.append({**site, "origin": where, "on_a_line_the_fork_added": on_fork_line})
+        enriched = {**site, "origin": where, "on_a_line_the_fork_added": on_fork_line}
+        matched = _allowlist_match(enriched, allowlist)
+        if matched is not None:
+            allowlisted_sites.append(
+                {
+                    **enriched,
+                    "allowlist_justification": matched["justification"],
+                    "allowlist_causal_status": matched["causal_status"],
+                    "allowlist_approved_by": matched["approved_by"],
+                    "allowlist_date": matched["date"],
+                }
+            )
+            continue
+        sites.append(enriched)
     values = [
         {**value, "origin": origin(value["file"])}
         for value in report["values_calling_a_core"]
@@ -213,6 +342,7 @@ def summarize(report: dict[str, Any], fork: Path, digest: str, image: str) -> di
             "call_sites": sum(entry["call_sites"] for entry in by_function),
             "references": sum(entry["references"] for entry in by_function),
             "flagged_sites": len(sites),
+            "allowlisted_sites": len(allowlisted_sites),
             "flagged_sites_by_rule": {rule: per_rule.get(rule, 0) for rule in RULES},
             "functions_with_a_flagged_site": sum(1 for entry in by_function if entry["flagged"]),
             "functions_with_every_site_flagged_not_live": sum(
@@ -224,5 +354,8 @@ def summarize(report: dict[str, Any], fork: Path, digest: str, image: str) -> di
         },
         "functions": by_function,
         "sites": sorted(sites, key=lambda s: (s["file"], s["line"], s["rule"], s["inside"])),
+        "allowlisted_sites": sorted(
+            allowlisted_sites, key=lambda s: (s["file"], s["line"], s["rule"], s["inside"])
+        ),
         "values_calling_a_core": sorted(values, key=lambda v: (v["file"], v["line"], v["value"])),
     }

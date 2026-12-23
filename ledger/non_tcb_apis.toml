@@ -1,0 +1,192 @@
+# Registry of non-TCB Rocq unit-test and differential-witness APIs.
+#
+# These symbols exist in extracted `*_core_rocq.mli` interfaces solely as
+# self-contained Rocq unit tests, toy-state scenarios, constant-output checks,
+# or identity differential-witness harnesses. They must NEVER be wired into
+# Frama-C production paths or promoted to Class A (`A1`/`A2`) liveness.
+#
+# Validated by `python tools/ledger/non_tcb.py --check`.
+
+# ---------------------------------------------------------------------------
+# Eva_infra_core_rocq (eva-infra-verified)
+# ---------------------------------------------------------------------------
+
+[[api]]
+stage = "eva-infra-verified"
+module = "Eva_infra_core_rocq"
+function = "api_red_kglobal_is_red"
+mli = "eva-infra-verified/rocq/extracted/eva_infra_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z -> bool"
+reason = "Constructs a synthetic one-entry KGlobal red list and immediately queries red_is_red for the same pid; self-contained Rocq unit-test witness."
+
+[[api]]
+stage = "eva-infra-verified"
+module = "Eva_infra_core_rocq"
+function = "api_result_preserves_clobbered"
+mli = "eva-infra-verified/rocq/extracted/eva_infra_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z list"
+reason = "Constructs a toy call_state record with [clob_base] and runs process_result on BResult [0]; self-contained round-trip unit test."
+
+[[api]]
+stage = "eva-infra-verified"
+module = "Eva_infra_core_rocq"
+function = "api_inconsistent_typedef_fn"
+mli = "eva-infra-verified/rocq/extracted/eva_infra_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z -> bool"
+reason = "Constructs a synthetic CTNamed function typedef matching the same synthetic builtin_sig; constant-output Rocq defect-witness test."
+
+[[api]]
+stage = "eva-infra-verified"
+module = "Eva_infra_core_rocq"
+function = "api_build_lval_const_typ_match"
+mli = "eva-infra-verified/rocq/extracted/eva_infra_core_rocq.mli"
+signature = "bool"
+reason = "Zero-argument constant boolean Rocq unit test checking build_lval on a hardcoded 32-bit const int lval."
+
+[[api]]
+stage = "eva-infra-verified"
+module = "Eva_infra_core_rocq"
+function = "api_split_roundtrip_str0_is_cases"
+mli = "eva-infra-verified/rocq/extracted/eva_infra_core_rocq.mli"
+signature = "bool"
+reason = "Zero-argument constant boolean Rocq unit test checking import_split (export_split (STTermStr 0))."
+
+[[api]]
+stage = "eva-infra-verified"
+module = "Eva_infra_core_rocq"
+function = "api_res_top_is_empty"
+mli = "eva-infra-verified/rocq/extracted/eva_infra_core_rocq.mli"
+signature = "bool"
+reason = "Zero-argument constant boolean Rocq unit test evaluating res_is_empty on hardcoded ReqPoint (PSTop, None)."
+
+[[api]]
+stage = "eva-infra-verified"
+module = "Eva_infra_core_rocq"
+function = "api_res_cvalue_is_empty"
+mli = "eva-infra-verified/rocq/extracted/eva_infra_core_rocq.mli"
+signature = "bool"
+reason = "Zero-argument constant boolean Rocq unit test evaluating res_is_empty on hardcoded ReqCvalue (false, 0)."
+
+[[api]]
+stage = "eva-infra-verified"
+module = "Eva_infra_core_rocq"
+function = "api_res_eval_bot_is_bottom"
+mli = "eva-infra-verified/rocq/extracted/eva_infra_core_rocq.mli"
+signature = "bool"
+reason = "Zero-argument constant boolean Rocq unit test evaluating res_is_bottom on hardcoded RConsolidated EBot."
+
+[[api]]
+stage = "eva-infra-verified"
+module = "Eva_infra_core_rocq"
+function = "api_eva_results_preserves_dead"
+mli = "eva-infra-verified/rocq/extracted/eva_infra_core_rocq.mli"
+signature = "bool"
+reason = "Zero-argument constant boolean Rocq unit test checking eva_results_roundtrip on a hardcoded dead property entry."
+
+# ---------------------------------------------------------------------------
+# Eacsl_ext_core_rocq (eacsl-ext-verified)
+# ---------------------------------------------------------------------------
+
+[[api]]
+stage = "eacsl-ext-verified"
+module = "Eacsl_ext_core_rocq"
+function = "api_at_multivar_ok"
+mli = "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z -> bool"
+reason = "Calls at_multivar_roundtrip_ok with identical write/read functions (at_flat_index, at_flat_index); reflexive tautology unit test (always true)."
+
+[[api]]
+stage = "eacsl-ext-verified"
+module = "Eacsl_ext_core_rocq"
+function = "api_global_mark_ro"
+mli = "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z"
+reason = "Alias for global_mark_ro_verified g_addr _ = g_addr; pure identity projection used only for differential witness comparison."
+
+[[api]]
+stage = "eacsl-ext-verified"
+module = "Eacsl_ext_core_rocq"
+function = "api_call_init"
+mli = "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq.mli"
+signature = "bool -> bool * bool"
+reason = "Alias for call_init_verified which hardcodes false as the second argument; self-contained two-boolean unit-test harness."
+
+[[api]]
+stage = "eacsl-ext-verified"
+module = "Eacsl_ext_core_rocq"
+function = "api_temporal_one_past_end"
+mli = "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool"
+reason = "Runs a self-contained alloc/assign-end/valid scenario on an empty toy tstate; disconnected unit-test harness."
+
+[[api]]
+stage = "eacsl-ext-verified"
+module = "Eacsl_ext_core_rocq"
+function = "api_temporal_uaf_reuse"
+mli = "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool * bool"
+reason = "Runs a self-contained alloc/free/realloc UAF scenario on an empty toy tstate; disconnected unit-test harness."
+
+[[api]]
+stage = "eacsl-ext-verified"
+module = "Eacsl_ext_core_rocq"
+function = "api_temporal_fp_call"
+mli = "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool"
+reason = "Runs a self-contained alloc/free/realloc function-pointer call scenario on an empty toy tstate; disconnected unit-test harness."
+
+[[api]]
+stage = "eacsl-ext-verified"
+module = "Eacsl_ext_core_rocq"
+function = "api_temporal_vla_init"
+mli = "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool"
+reason = "Runs temporal_vla_init_verified on an empty toy tstate; disconnected unit-test harness."
+
+[[api]]
+stage = "eacsl-ext-verified"
+module = "Eacsl_ext_core_rocq"
+function = "api_bt_safeloc_valid"
+mli = "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq.mli"
+signature = "Zarith_shim.z -> bool"
+reason = "Builds a synthetic bt_memory_init_verified state with one stdout safeloc and queries bt_valid at hardcoded size 216; constant-output unit test."
+
+[[api]]
+stage = "eacsl-ext-verified"
+module = "Eacsl_ext_core_rocq"
+function = "api_freeable_safeloc"
+mli = "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq.mli"
+signature = "Zarith_shim.z -> bool"
+reason = "Queries bt_freeable_verified on a synthetic bt_memory_init_verified state containing one stdout safeloc; constant-output unit test."
+
+# ---------------------------------------------------------------------------
+# Eacsl_core_rocq (eacsl-verified)
+# ---------------------------------------------------------------------------
+
+[[api]]
+stage = "eacsl-verified"
+module = "Eacsl_core_rocq"
+function = "api_temporal_reuse"
+mli = "eacsl-verified/rocq/extracted/eacsl_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool * bool"
+reason = "Runs a self-contained alloc/free/realloc reuse scenario on an empty toy temporal memory; disconnected unit-test harness."
+
+[[api]]
+stage = "eacsl-verified"
+module = "Eacsl_core_rocq"
+function = "api_shadow_access_ok"
+mli = "eacsl-verified/rocq/extracted/eacsl_core_rocq.mli"
+signature = "Zarith_shim.z -> Zarith_shim.z -> bool"
+reason = "Alias for shadow_word_access_ok checking alignment modulo 1; vacuously true unit-test witness."
+
+# ---------------------------------------------------------------------------
+# Wp_gap_core_rocq (wp-gap-verified)
+# ---------------------------------------------------------------------------
+
+[[api]]
+stage = "wp-gap-verified"
+module = "Wp_gap_core_rocq"
+function = "api_refusage_288_is_heap"
+mli = "wp-gap-verified/rocq/extracted/wp_gap_core_rocq.mli"
+signature = "bool"
+reason = "Zero-argument constant boolean Rocq unit test checking refusage_fixed on hardcoded witness prog_288."

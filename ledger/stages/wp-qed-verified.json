@@ -56,9 +56,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 17,
+    "A1": 15,
     "A2": 0,
-    "B": 1,
+    "B": 3,
     "C": 13,
     "D": 0,
     "unmeasured": 0
@@ -171,9 +171,9 @@
      "calls": {
       "analysis_default": 10
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_memvar_valid_base": {
      "calls": {
@@ -198,9 +198,9 @@
       "analysis_default": 20561,
       "analysis_test_module": 200
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_smp_bitk_dispatch": {
      "calls": {
