@@ -30,8 +30,8 @@ Architecture (single instrumented build per run, offline Docker):
        NOT_INVOKED      calls == 0 across all workloads
        UNSUPPORTED_TYPE signature could not be parsed or perturbed safely
        NOT_FOUND        module or value was not found in the fork's extracted `.mli` files
-  6. Exit code: 0 iff no op is CAUSALLY_DEAD (and no internal error); 1 if any op is
-     CAUSALLY_DEAD; 2 on usage/git/Docker/build errors.
+  6. Exit code: 0 iff no op is CAUSALLY_DEAD, NOT_FOUND, or (unless --allow-not-invoked)
+     NOT_INVOKED (and no internal error); 1 otherwise; 2 on usage/git/Docker/build errors.
 """
 
 from __future__ import annotations
@@ -1525,9 +1525,17 @@ def run_workload(fork_root: Path, spec: WorkloadSpec, perturb_op: str = "") -> W
 
         all_args = args + post_args
         # Capture generated E-ACSL C code whenever -e-acsl runs (-ocode requires -print).
-        if "-e-acsl" in all_args and "-ocode" not in all_args:
+        if "-e-acsl" in all_args:
             eacsl_out = tmp / "eacsl_out.c"
-            post_args.extend(["-then-last", "-print", "-ocode", str(eacsl_out)])
+            if "-ocode" not in all_args:
+                post_args.extend(["-then-last", "-print", "-ocode", str(eacsl_out)])
+            else:
+                for arg_list in (args, post_args):
+                    for idx, tok in enumerate(arg_list):
+                        if tok == "-ocode" and idx + 1 < len(arg_list):
+                            arg_list[idx + 1] = str(eacsl_out)
+                if "-print" not in all_args:
+                    post_args.append("-print")
             artifact_paths["eacsl_out.c"] = eacsl_out
 
         # Capture generated WP proof obligation formulas when -wp runs.
@@ -1741,7 +1749,11 @@ def classify_op(
     return "CAUSALLY_DEAD"
 
 
-def summarize_results(results: list[dict[str, Any]]) -> dict[str, Any]:
+def summarize_results(
+    results: list[dict[str, Any]],
+    *,
+    allow_not_invoked: bool = False,
+) -> dict[str, Any]:
     """Compute aggregate counts and pass/fail flag from per-op result rows."""
     counts = {
         "targets_total": len(results),
@@ -1751,7 +1763,9 @@ def summarize_results(results: list[dict[str, Any]]) -> dict[str, Any]:
         "unsupported_type": sum(1 for r in results if r["status"] == "UNSUPPORTED_TYPE"),
         "not_found": sum(1 for r in results if r["status"] == "NOT_FOUND"),
     }
-    counts["passed"] = counts["causally_dead"] == 0
+    counts["passed"] = (
+        counts["causally_dead"] == 0 and counts["not_found"] == 0 and (allow_not_invoked or counts["not_invoked"] == 0)
+    )
     return counts
 
 
@@ -2148,7 +2162,7 @@ def run_host_audit(args: argparse.Namespace) -> int:
         _run_cmd(["docker", "rm", "-f", container])
 
     results = container_payload["results"]
-    summary = summarize_results(results)
+    summary = summarize_results(results, allow_not_invoked=args.allow_not_invoked)
     report = {
         "schema": SCHEMA_VERSION,
         "tool": "tools/ledger/causal_audit.py",
@@ -2220,6 +2234,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--all-workloads", action="store_true", help="Always run Tier 1 + Tier 2 workloads.")
     parser.add_argument("--no-early-stop", action="store_true", help="Test all invoking workloads even after a diff.")
     parser.add_argument("--workload-filter", default="", help="Optional substring filter on workload IDs/files.")
+    parser.add_argument(
+        "--allow-not-invoked",
+        action="store_true",
+        help="Allow NOT_INVOKED operations without failing the audit exit code.",
+    )
     return parser
 
 

@@ -176,7 +176,7 @@ def test_snapshot_surfaces_check_fails_when_snapshot_missing(
 
 
 @pytest.mark.unit
-def test_snapshot_surfaces_check_falls_back_cleanly_when_gh_unavailable(
+def test_snapshot_surfaces_check_fails_on_gh_error_unless_offline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     fork, repo, _ = _make_fork_and_repo(tmp_path)
@@ -186,9 +186,23 @@ def test_snapshot_surfaces_check_falls_back_cleanly_when_gh_unavailable(
 
     monkeypatch.setattr(snapshot_surfaces, "github_issues", _no_gh)
     rc = snapshot_surfaces.main(["--check", "--fork", str(fork), "--repo-root", str(repo)])
-    out = capsys.readouterr().out
-    assert rc == 0
-    assert "github_issues: skipped" in out
+    captured = capsys.readouterr()
+    assert rc == 2
+    assert "gh not installed" in captured.err
+
+    def _gh_failed(_raw: Path | None) -> dict[str, Any]:
+        raise subprocess.CalledProcessError(1, ["gh", "issue", "list"])
+
+    monkeypatch.setattr(snapshot_surfaces, "github_issues", _gh_failed)
+    rc_err = snapshot_surfaces.main(["--check", "--fork", str(fork), "--repo-root", str(repo)])
+    captured_err = capsys.readouterr()
+    assert rc_err == 2
+    assert "snapshot_surfaces --check error" in captured_err.err
+
+    rc_offline = snapshot_surfaces.main(["--check", "--offline", "--fork", str(fork), "--repo-root", str(repo)])
+    captured_offline = capsys.readouterr()
+    assert rc_offline == 0
+    assert "github_issues: skipped (--offline)" in captured_offline.out
 
 
 @pytest.mark.unit
@@ -311,6 +325,19 @@ def test_gate2_fails_when_stages_stale_non_empty(tmp_path: Path) -> None:
     assert "ival-verified" in by_name["stages_stale == []"].detail
 
 
+@pytest.mark.unit
+def test_gate2_fails_when_summary_json_missing(tmp_path: Path) -> None:
+    fork, repo, _ = _make_fork_and_repo(tmp_path, init_git=False)
+    (repo / "ledger/summary.json").unlink()
+
+    results = verify_wave.run_gate_2_digest_and_determinism(fork, repo)
+    by_name = {r.name: r for r in results}
+    assert by_name["manifest_digest consistency"].status == "FAIL"
+    assert "summary.json" in by_name["manifest_digest consistency"].detail
+    assert by_name["stages_stale == []"].status == "FAIL"
+    assert "summary.json" in by_name["stages_stale == []"].detail
+
+
 # --------------------------------------------------------------------------- Gate 4: Hygiene
 
 
@@ -411,18 +438,19 @@ def test_gate1_fork_checks_pass_and_fail(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_gate3_ledger_checks_and_optional_non_tcb(tmp_path: Path) -> None:
+def test_gate3_ledger_checks_and_required_non_tcb(tmp_path: Path) -> None:
     fork, repo, _ = _make_fork_and_repo(tmp_path, init_git=False)
     tools_dir = repo / "tools" / "ledger"
     tools_dir.mkdir(parents=True, exist_ok=True)
     for script in ("check_extraction.py", "build_ledger.py", "render_docs.py", "ratchet.py", "snapshot_surfaces.py"):
         (tools_dir / script).write_bytes(b"print('ok')\n")
 
-    # Without non_tcb.py -> SKIP
-    res_skip = verify_wave.run_gate_3_ledger(fork, repo, "main")
-    by_name = {r.name: r for r in res_skip}
-    assert by_name["non_tcb.py --check"].status == "SKIP"
-    assert all(r.passed for r in res_skip)
+    # Without non_tcb.py -> FAIL (must never silently skip)
+    res_missing = verify_wave.run_gate_3_ledger(fork, repo, "main")
+    by_name = {r.name: r for r in res_missing}
+    assert by_name["non_tcb.py --check"].status == "FAIL"
+    assert not by_name["non_tcb.py --check"].passed
+    assert not all(r.passed for r in res_missing)
 
     # With failing non_tcb.py -> FAIL
     (tools_dir / "non_tcb.py").write_bytes(

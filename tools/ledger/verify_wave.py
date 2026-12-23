@@ -16,7 +16,7 @@ and exits 0 iff every executed gate passes (non-zero otherwise):
   Gate 3 - Ledger checks:
     check_extraction.py, build_ledger.py --check, render_docs.py --check,
     ratchet.py --check --base-ref <base_ref>, snapshot_surfaces.py --check --offline --fork <fork>,
-    and non_tcb.py --check (when present)
+    and non_tcb.py --check
   Gate 4 - Hygiene checks:
     zero CRLF in changed text files across both repos, zero emojis in changed text files across
     both repos, zero .lia.cache/.nia.cache/.nra.cache files in both repos, and zero
@@ -251,11 +251,7 @@ def run_gate_2_digest_and_determinism(fork: Path, repo_root: Path) -> list[Check
     manifest_path = fork / MANIFEST_REL
     wiring_data, wiring_err = _load_json_file(repo_root / WIRING_REL)
     coverage_data, coverage_err = _load_json_file(repo_root / COVERAGE_REL)
-    summary_path = repo_root / SUMMARY_REL
-    summary_data: dict[str, Any] | None = None
-    summary_err: str | None = None
-    if summary_path.is_file():
-        summary_data, summary_err = _load_json_file(summary_path)
+    summary_data, summary_err = _load_json_file(repo_root / SUMMARY_REL)
 
     # Check 2.1: manifest_digest consistency across fork manifest, wiring_audit, live_coverage (and summary)
     digest_errors: list[str] = []
@@ -281,17 +277,21 @@ def run_gate_2_digest_and_determinism(fork: Path, repo_root: Path) -> list[Check
         digest_errors.append("ledger/wiring_audit.json missing non-empty manifest_digest")
     if coverage_data is not None and (not isinstance(coverage_digest, str) or not coverage_digest.strip()):
         digest_errors.append("ledger/live_coverage.json missing non-empty manifest_digest")
+    summary_digest: Any = None
+    if summary_data is not None:
+        summary_live = summary_data.get("liveness")
+        if isinstance(summary_live, dict):
+            summary_digest = summary_live.get("manifest_digest")
+        if not isinstance(summary_digest, str) or not summary_digest.strip():
+            digest_errors.append("ledger/summary.json missing non-empty liveness.manifest_digest")
 
     if not digest_errors:
         digests = {
             "VERIFIED_MANIFEST.json": fork_digest,
             "ledger/wiring_audit.json": str(wiring_digest),
             "ledger/live_coverage.json": str(coverage_digest),
+            "ledger/summary.json": str(summary_digest),
         }
-        if summary_data is not None:
-            summary_live = summary_data.get("liveness")
-            if isinstance(summary_live, dict) and summary_live.get("manifest_digest"):
-                digests["ledger/summary.json"] = str(summary_live["manifest_digest"])
         unique = set(digests.values())
         if len(unique) != 1:
             mismatch = "; ".join(f"{k}={v[:12]}" for k, v in digests.items())
@@ -327,7 +327,9 @@ def run_gate_2_digest_and_determinism(fork: Path, repo_root: Path) -> list[Check
     # Check 2.2: stages_stale == [] wherever present
     stale_errors: list[str] = []
     checked_sources: list[str] = []
-    if summary_data is not None:
+    if summary_data is None:
+        stale_errors.append(summary_err or "missing ledger/summary.json")
+    else:
         checked_sources.append("ledger/summary.json")
         live_block = summary_data.get("liveness")
         if not isinstance(live_block, dict):
@@ -487,7 +489,14 @@ def run_gate_3_ledger(fork: Path, repo_root: Path, base_ref: str) -> list[CheckR
             )
         )
     else:
-        results.append(CheckResult(gate, "non_tcb.py --check", "SKIP", "tools/ledger/non_tcb.py not present"))
+        results.append(
+            CheckResult(
+                gate,
+                "non_tcb.py --check",
+                "FAIL",
+                "missing required gate script: tools/ledger/non_tcb.py",
+            )
+        )
     return results
 
 
