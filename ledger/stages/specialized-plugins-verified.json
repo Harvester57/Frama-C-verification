@@ -27,10 +27,10 @@
     "eval_rel"
    ],
    "classes": {
-    "A1": 7,
+    "A1": 6,
     "A2": 0,
-    "B": 4,
-    "C": 53,
+    "B": 3,
+    "C": 55,
     "D": 0,
     "unmeasured": 0
    },
@@ -42,7 +42,7 @@
      "directory": "src/verified_v5_cores",
      "files_are_those_measured": true,
      "functions": 383,
-     "functions_called": 12,
+     "functions_called": 10,
      "instrumented": true,
      "library": "frama_c_verified_v5_cores",
      "module": "specialized_plugins_core_rocq",
@@ -222,9 +222,9 @@
      "calls": {
       "analysis_default": 13
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_cp_guard_fold": {
      "class": "C",
@@ -310,7 +310,7 @@
     },
     "api_inst_memset_aligned": {
      "calls": {
-      "analysis_default": 4
+      "analysis_default": 11
      },
      "class": "A1",
      "reason": "default",
@@ -370,20 +370,14 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_region_compile_fuel": {
-     "calls": {
-      "analysis_default": 332
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_region_compile_preds": {
-     "calls": {
-      "analysis_default": 332
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_sec_handle_top": {
      "class": "C",

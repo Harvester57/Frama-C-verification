@@ -1162,7 +1162,7 @@ index e4f3aef61d..4cfc14bc5e 100644
    bind (module ArrayPrecisionLevel) (get plevel_power);
    bind (module SubdivideNonLinear) (fun n -> n * 20);
 diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils/eva_ext_logic_eval.ml
-index 2fa2c8bc70..5cf257d632 100644
+index b90de073e7..e2ba227abe 100644
 --- a/plugins/eva/src/utils/eva_ext_logic_eval.ml
 +++ b/plugins/eva/src/utils/eva_ext_logic_eval.ml
 @@ -47,10 +47,10 @@ let base_info_of_base ~force_ro ~alive b =

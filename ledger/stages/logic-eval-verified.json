@@ -227,12 +227,12 @@
     },
     "api_itv_bounds": {
      "calls": {
-      "analysis_default": 10,
+      "analysis_default": 11,
       "analysis_test_module": 2
      },
      "class": "B",
      "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "2 of 2 calling values have a result not derived from it"
     },
     "api_itv_mem": {
      "class": "C",

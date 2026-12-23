@@ -28,9 +28,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 5,
+    "A1": 4,
     "A2": 0,
-    "B": 0,
+    "B": 1,
     "C": 28,
     "D": 0,
     "unmeasured": 1
@@ -73,7 +73,7 @@
     },
     "backward_mult_int_left": {
      "calls": {
-      "analysis_default": 250,
+      "analysis_default": 222,
       "analysis_test_module": 610,
       "analysis_verified_domain": 4
      },
@@ -127,9 +127,9 @@
     },
     "inject_range": {
      "calls": {
-      "analysis_default": 7558,
+      "analysis_default": 7522,
       "analysis_test_module": 984,
-      "analysis_verified_domain": 446
+      "analysis_verified_domain": 442
      },
      "class": "A1",
      "reason": "default",
@@ -162,9 +162,9 @@
     },
     "make_or_bottom": {
      "calls": {
-      "analysis_default": 1111006,
-      "analysis_test_module": 2226356,
-      "analysis_verified_domain": 24594
+      "analysis_default": 1086724,
+      "analysis_test_module": 2195940,
+      "analysis_verified_domain": 21971
      },
      "class": "A1",
      "reason": "default",
@@ -232,13 +232,13 @@
     },
     "wf_bool": {
      "calls": {
-      "analysis_default": 1615717,
-      "analysis_test_module": 9004478,
-      "analysis_verified_domain": 27173
+      "analysis_default": 1508256,
+      "analysis_test_module": 8859780,
+      "analysis_verified_domain": 23981
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "widen": {
      "class": "C",

@@ -324,7 +324,7 @@ diff --git a/plugins/wp/src/cfgInfos.ml b/plugins/wp/src/cfgInfos.ml
 diff --git a/plugins/wp/src/ProverScript.ml b/plugins/wp/src/ProverScript.ml
 --- a/plugins/wp/src/ProverScript.ml
 +++ b/plugins/wp/src/ProverScript.ml
-@@ -48,39 +48,31 @@
+@@ -48,39 +48,14 @@
  (* Verified drop-in (WpBackend_core, issue #299): reject applying global-lifting
     tactics (Wp.TacRewrite.Left/Right, Wp.absurd, Wp.contrapose) to hypotheses
     nested inside Branch/Either steps, routed via Wp_backend_core_rocq. *)
@@ -335,18 +335,7 @@ diff --git a/plugins/wp/src/ProverScript.ml b/plugins/wp/src/ProverScript.ml
 -    | Tactical.Clause (Tactical.Step s) | Tactical.Inside (Tactical.Step s, _) ->
 -      Some s.Conditions.id
 -    | _ -> None
-+let wb_sequent_of (sequent : Conditions.sequent) =
-+  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
-+  let rec of_seq s =
-+    List.fold_right (fun st acc -> WB.SCons (of_step st, acc))
-+      (Conditions.list s) WB.SNil
-+  and of_step st =
-+    match st.Conditions.condition with
-+    | Conditions.Branch (_, a, b) -> WB.SBranch (WB.FTrue, of_seq a, of_seq b)
-+    | Conditions.Either cs ->
-+      WB.SEither (List.fold_right (fun c acc -> WB.CCons (of_seq c, acc)) cs WB.CNil)
-+    | _ -> WB.SHave (WB.FEq (WB.TVar 0, WB.TVar 1))
-   in
+-  in
 -  match tactic_id, step_id_opt with
 -  | ("Wp.TacRewrite.Left" | "Wp.TacRewrite.Right" | "Wp.absurd" | "Wp.contrapose"),
 -    Some k ->
@@ -372,23 +361,18 @@ diff --git a/plugins/wp/src/ProverScript.ml b/plugins/wp/src/ProverScript.ml
 -    in
 -    Option.is_some res
 -  | _ -> true
-+  (of_seq (fst sequent), WB.FFalse)
-+
-+let wb_absurd_allowed k wsq =
-+  Option.is_some
-+    (Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_absurd k wsq)
-+
-+let wb_contrapose_allowed k wsq =
-+  Option.is_some
-+    (Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_contrapose k wsq)
-+
-+let wb_rewrite_allowed dir k wsq =
-+  Option.is_some
-+    (Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_tac_rewrite dir k wsq)
++let wb_is_top_level_step (sequent : Conditions.sequent) (k : int) : bool =
++  List.exists
++    (fun st ->
++       st.Conditions.id = k &&
++       match st.Conditions.condition with
++       | Conditions.Branch _ | Conditions.Either _ -> false
++       | _ -> true)
++    (Conditions.list (fst sequent))
  
  let jconfigure (console : #Tactical.feedback) jtactic goal =
    let _ , sequent = Wpo.compute goal in
-@@ -88,7 +80,20 @@
+@@ -88,7 +61,18 @@
    | None -> None
    | Some(tactical,selection) ->
      console#set_title "%s" tactical#title ;
@@ -398,10 +382,8 @@ diff --git a/plugins/wp/src/ProverScript.ml b/plugins/wp/src/ProverScript.ml
 +      | Tactical.Clause (Tactical.Step s) | Tactical.Inside (Tactical.Step s, _) ->
 +        let k = s.Conditions.id in
 +        begin match tactical#id with
-+        | "Wp.TacRewrite.Left" -> wb_rewrite_allowed true k (wb_sequent_of sequent)
-+        | "Wp.TacRewrite.Right" -> wb_rewrite_allowed false k (wb_sequent_of sequent)
-+        | "Wp.absurd" -> wb_absurd_allowed k (wb_sequent_of sequent)
-+        | "Wp.contrapose" -> wb_contrapose_allowed k (wb_sequent_of sequent)
++        | "Wp.TacRewrite.Left" | "Wp.TacRewrite.Right"
++        | "Wp.absurd" | "Wp.contrapose" -> wb_is_top_level_step sequent k
 +        | _ -> true
 +        end
 +      | _ -> true
@@ -524,8 +506,8 @@ diff --git a/plugins/wp/src/TacSplit.ml b/plugins/wp/src/TacSplit.ml
 +
 +let split_xor_via_core x y =
 +  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
-+  let id_x = F.hash x land 3 in
-+  let id_y = id_x + 1 in
++  let id_x = 0 in
++  let id_y = if F.equal x y then 0 else 1 in
 +  let encode_prop idx t =
 +    match Lang.F.repr t with
 +    | Qed.Logic.True -> WV.FTrue
@@ -593,7 +575,7 @@ diff --git a/plugins/wp/src/TacSplit.ml b/plugins/wp/src/TacSplit.ml
 diff --git a/plugins/wp/src/TacCompute.ml b/plugins/wp/src/TacCompute.ml
 --- a/plugins/wp/src/TacCompute.ml
 +++ b/plugins/wp/src/TacCompute.ml
-@@ -23,6 +23,48 @@
+@@ -23,6 +23,52 @@
      | Fun(f,es) -> raise (Unfold(e,f,TacUnfold.unfold f es))
      | _ -> ()
  
@@ -624,10 +606,14 @@ diff --git a/plugins/wp/src/TacCompute.ml b/plugins/wp/src/TacCompute.ml
 +
 +let compute_ite_split_cases e c a b =
 +  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
-+  let id_c = F.hash c land 3 in
-+  let id_a = id_c + 1 in
-+  let id_b = id_c + 2 in
-+  let id_g = id_c + 3 in
++  let id_c = 0 in
++  let id_a = if F.equal a c then id_c else 1 in
++  let id_b =
++    if F.equal b c then id_c
++    else if F.equal b a then id_a
++    else id_a + 1
++  in
++  let id_g = max id_a id_b + 1 in
 +  let mk_lt idx t = if F.lc_closed t then WV.LVar idx else WV.LBnd idx in
 +  let tc = mk_lt id_c c in
 +  let ta = mk_lt id_a a in
@@ -642,7 +628,7 @@ diff --git a/plugins/wp/src/TacCompute.ml b/plugins/wp/src/TacCompute.ml
  let process (fd : Tactical.feedback) ?at e =
    try
      let q = Queue.create () in
-@@ -39,48 +81,13 @@
+@@ -39,48 +85,13 @@
      done ;
      Not_applicable
    with

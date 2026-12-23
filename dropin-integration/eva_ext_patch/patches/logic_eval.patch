@@ -620,7 +620,7 @@ new file mode 100644
 index 0000000..8cfb961
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_logic_eval.ml
-@@ -0,0 +1,371 @@
+@@ -0,0 +1,373 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -718,7 +718,9 @@ index 0000000..8cfb961
 +             let itv = le_itv_of_ival iv in
 +             match LE.api_reduce_aligned false itv align_z with
 +             | None -> acc
-+             | Some _ -> Cvalue.V.join acc (Cvalue.V.inject b iv))
++             | Some res_itv ->
++               let rlo, rhi = LE.api_itv_bounds res_itv in
++               Cvalue.V.join acc (Cvalue.V.inject b (Ival.narrow iv (Ival.inject_range rlo rhi))))
 +        m Cvalue.V.bottom
 +
 +let try_int_itv_opt v =

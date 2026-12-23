@@ -1,0 +1,67 @@
+# Reviewed allowlist for legitimate boolean existence/validity predicates flagged by
+# `option_payload_discarded` in `tools/ledger/wiring_audit.ml`.
+#
+# Strict rules enforced by `tools/ledger/wiring.py` and `tools/ledger/verify_wave.py`:
+#   1. Only `rule = "option_payload_discarded"` is eligible. G1-G4 rules such as
+#      `result_logged_only`, `hash_as_argument`, `set_laundering`, `tautological_guard`,
+#      `constant_arguments`, and `synthetic_arguments` cannot be allowlisted.
+#   2. Every entry is keyed strictly by `(file, inside, callee, rule)` with no wildcards.
+#   3. Every entry must record `causal_status = "CAUSAL"`, concrete `causal_evidence`
+#      from `tools/ledger/causal_audit.py` on real C99 workloads, a semantic
+#      `justification` explaining why the call is a boolean existence/validity predicate
+#      rather than a discarded transformation, `approved_by`, and `date`.
+
+[[allow]]
+file = "plugins/eva/src/utils/eva_ext_numerors.ml"
+inside = "mul_is_exact"
+callee = "Frama_c_verified_eva_ext_cores.Numerors_core_rocq.api_pow2_of"
+rule = "option_payload_discarded"
+causal_status = "CAUSAL"
+causal_evidence = "causal_audit.py: calls=54, mutated=1 on eva_ext/num_130_elementary_log2_zero/ctrl (numerors Absolute/Relative error bounds changed)"
+justification = "IEEE-754 exact-multiplication check only tests whether either operand interval is an exact power of two (existence predicate); the specific exponent integer is not needed."
+approved_by = "owner"
+date = "2026-12-23"
+
+[[allow]]
+file = "plugins/eva/src/utils/eva_ext_numerors.ml"
+inside = "div_is_exact"
+callee = "Frama_c_verified_eva_ext_cores.Numerors_core_rocq.api_pow2_of"
+rule = "option_payload_discarded"
+causal_status = "CAUSAL"
+causal_evidence = "causal_audit.py: calls=54, mutated=1 on eva_ext/num_130_elementary_log2_zero/ctrl (numerors Absolute/Relative error bounds changed)"
+justification = "IEEE-754 exact-division check only tests whether the divisor interval is an exact power of two (existence predicate); the specific exponent integer is not needed."
+approved_by = "owner"
+date = "2026-12-23"
+
+[[allow]]
+file = "plugins/eva/src/utils/eva_ext_logic_eval.ml"
+inside = "reduce_not_initialized_slices"
+callee = "Frama_c_verified_eva_ext_cores.Logic_eval_core_rocq.api_reduce_not_initialized"
+rule = "option_payload_discarded"
+causal_status = "CAUSAL"
+causal_evidence = "causal_audit.py: calls=1, mutated=1 on eva_ext/le_86_not_initialized_aggregate/defect (final state changed from reachable to NON TERMINATING FUNCTION)"
+justification = "For multi-slice aggregates under negated \\initialized, reduce_not_initialized returns Some l (preserve state) vs None (collapse to Bottom); the boolean guard directly controls whether Eval_op collapses the aggregate."
+approved_by = "owner"
+date = "2026-12-23"
+
+[[allow]]
+file = "plugins/eva/src/utils/eva_ext_logic_eval.ml"
+inside = "float_to_int_range_ok"
+callee = "Frama_c_verified_eva_ext_cores.Logic_eval_core_rocq.api_cast_f2i"
+rule = "option_payload_discarded"
+causal_status = "CAUSAL"
+causal_evidence = "causal_audit.py: calls=4, mutated=2 on eva_ext/le_89_float_to_int_cast_range/ctrl (user check status changed from Valid to Unknown in report.csv)"
+justification = "cast_f2i returns Some i iff the float interval is included in int_range(bits) and None otherwise; check_float_to_int_range uses the predicate directly to decide whether to emit a float-to-int alarm."
+approved_by = "owner"
+date = "2026-12-23"
+
+[[allow]]
+file = "plugins/eva/src/utils/eva_v7_infra.ml"
+inside = "refine_fun_ptr_is_fun"
+callee = "Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq.refine_fun_ptr"
+rule = "option_payload_discarded"
+causal_status = "CAUSAL"
+causal_evidence = "causal_audit.py: calls=40, mutated=7 on eva_domain/taint/44-fnptr-call (function_pointer alarm and taint checks changed in report.csv)"
+justification = "refine_fun_ptr returns Some (CTFun ...) iff the unrolled C type is a valid function type and None otherwise; eval_typ.ml uses this guard to reject non-function pointer targets soundly."
+approved_by = "owner"
+date = "2026-12-23"

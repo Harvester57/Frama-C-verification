@@ -1589,7 +1589,7 @@ index fd5063de7c..096bbb1890 100644
  let rec leftmost a ms =
    match repr a with
 diff --git a/plugins/wp/src/cfgWP.ml b/plugins/wp/src/cfgWP.ml
-index 4deb951c0c..180e247569 100644
+index 78279dfb8f..687be35a5a 100644
 --- a/plugins/wp/src/cfgWP.ml
 +++ b/plugins/wp/src/cfgWP.ml
 @@ -957,6 +957,35 @@ struct
@@ -1628,16 +1628,18 @@ index 4deb951c0c..180e247569 100644
    let rec cc_case_values ks vs sigma = function
      | [] -> List.rev ks , List.rev vs
      | e::es ->
-@@ -965,7 +994,7 @@ struct
+@@ -965,9 +994,7 @@ struct
        let k_opt =
          match Cil.constFoldToInt e with
          | Some z ->
 -          (match Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.to_int64 z with
-+          (match checked_int64_of_z z with
-            | Some _ -> Ctypes.get_int64 e
-            | None -> None)
+-           | Some v -> Some (Z.to_int64 v)
+-           | None -> None)
++          checked_int64_of_z z
          | None -> Ctypes.get_int64 e
-@@ -976,6 +1005,18 @@ struct
+       in
+       match k_opt with
+@@ -976,6 +1003,18 @@ struct
        | None ->
          cc_case_values ks (C.val_of_exp sigma e::vs) sigma es
  
@@ -1656,7 +1658,7 @@ index 4deb951c0c..180e247569 100644
    let cc_group_case stmt warn descr tag pa cond vcs : vc Splitter.t Gmap.t =
      let split =
        Wp_parameters.SplitSwitch.get () &&
-@@ -990,7 +1031,7 @@ struct
+@@ -990,7 +1029,7 @@ struct
        ) vcs
  
    let cc_case stmt warn sigma v (es,wp) =
@@ -1665,7 +1667,7 @@ index 4deb951c0c..180e247569 100644
      let pa = join_with sigma wp.sigma in
      let eq = p_any (p_equal v) vs in
      let msg = match ks with
-@@ -1026,7 +1067,28 @@ struct
+@@ -1026,7 +1065,28 @@ struct
           let vcs_cases = List.map (cc_case stmt warn sigma value) cases in
           let neq = List.map (fun (vs,_) -> p_all (p_neq value) vs) vcs_cases in
           let vcs_default = cc_default stmt sigma neq default in

@@ -7,10 +7,9 @@
   "extracted_modules": [
    "Wp_backend_core_rocq"
   ],
-  "files_naming_a_module": 5,
+  "files_naming_a_module": 4,
   "layers": [
    "class_a_wave1_v19_patch",
-   "class_a_wave2_v20_patch",
    "pipeline_compat_v18_patch",
    "v4_patch",
    "wp_rte_ks_v12_patch"
@@ -35,10 +34,10 @@
     "use_qualified"
    ],
    "classes": {
-    "A1": 18,
+    "A1": 7,
     "A2": 0,
-    "B": 1,
-    "C": 13,
+    "B": 2,
+    "C": 23,
     "D": 0,
     "unmeasured": 0
    },
@@ -50,7 +49,7 @@
      "directory": "src/verified_v4_cores",
      "files_are_those_measured": true,
      "functions": 242,
-     "functions_called": 23,
+     "functions_called": 13,
      "instrumented": true,
      "library": "frama_c_verified_v4_cores",
      "module": "wp_backend_core_rocq",
@@ -59,24 +58,18 @@
    ],
    "operations": {
     "api_assigns_ok": {
-     "calls": {
-      "analysis_default": 62
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_cache_get": {
-     "calls": {
-      "analysis_default": 102
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_dead": {
      "calls": {
-      "analysis_default": 7643,
+      "analysis_default": 7525,
       "analysis_test_module": 18
      },
      "class": "A1",
@@ -89,13 +82,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_exec_writes": {
-     "calls": {
-      "analysis_default": 1
-     },
-     "class": "A1",
-     "reason": "default",
-     "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_export_call": {
      "class": "C",
@@ -111,16 +100,13 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_import": {
-     "calls": {
-      "analysis_default": 1888
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_init_hyp": {
      "calls": {
-      "analysis_default": 110,
+      "analysis_default": 108,
       "analysis_test_module": 1
      },
      "class": "A1",
@@ -142,20 +128,17 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_parse_json": {
-     "calls": {
-      "analysis_default": 50
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_parse_literal": {
      "calls": {
-      "analysis_default": 318
+      "analysis_default": 313
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_refutes": {
      "class": "C",
@@ -169,20 +152,16 @@
     },
     "api_status": {
      "calls": {
-      "analysis_default": 2427
+      "analysis_default": 2336
      },
      "class": "A1",
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_tac_absurd": {
-     "calls": {
-      "analysis_default": 1
-     },
-     "class": "A1",
-     "reason": "default",
-     "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_tac_absurd_goal": {
      "class": "C",
@@ -200,12 +179,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_tac_bitwised": {
-     "calls": {
-      "analysis_default": 2
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_tac_choice": {
      "class": "C",
@@ -218,13 +194,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_tac_contrapose": {
-     "calls": {
-      "analysis_default": 1
-     },
-     "class": "A1",
-     "reason": "default",
-     "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_tac_cut": {
      "class": "C",
@@ -237,21 +209,14 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_tac_rewrite": {
-     "calls": {
-      "analysis_default": 2
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_tac_shift": {
-     "calls": {
-      "analysis_default": 1
-     },
-     "class": "A1",
-     "reason": "default",
-     "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_tac_split_branch": {
      "class": "C",
@@ -268,7 +233,7 @@
     },
     "api_terminates": {
      "calls": {
-      "analysis_default": 1005
+      "analysis_default": 985
      },
      "class": "A1",
      "reason": "default",
@@ -276,7 +241,7 @@
     },
     "api_why3_name": {
      "calls": {
-      "analysis_default": 1076,
+      "analysis_default": 1075,
       "analysis_test_module": 10
      },
      "class": "A1",
@@ -284,7 +249,7 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
-   "single_input": 5,
+   "single_input": 1,
    "stale": false,
    "upstream_models_called": []
   },
