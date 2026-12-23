@@ -36,9 +36,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 8,
+    "A1": 7,
     "A2": 30,
-    "B": 0,
+    "B": 1,
     "C": 0,
     "D": 0,
     "unmeasured": 4
@@ -471,13 +471,13 @@
       "analysis_default": 231,
       "analysis_verified_domain": 4269
      },
-     "class": "A1",
+     "class": "B",
      "copies": {
       "frama_c_verified_eva_cores": "C",
-      "frama_c_verified_eva_v10_cores": "A1"
+      "frama_c_verified_eva_v10_cores": "B"
      },
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "reason": "hand_written_beside",
+     "why": "passed on as a function by 1 values"
     },
     "itv_of_list": {
      "calls": {

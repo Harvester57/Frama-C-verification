@@ -33,9 +33,9 @@
     "step_state_verified"
    ],
    "classes": {
-    "A1": 30,
+    "A1": 28,
     "A2": 0,
-    "B": 2,
+    "B": 4,
     "C": 27,
     "D": 0,
     "unmeasured": 1
@@ -90,10 +90,10 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "A1",
-     "reason": "default",
+     "class": "B",
+     "reason": "hand_written_beside",
      "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_attach_label_spec": {
      "class": "C",
@@ -398,9 +398,9 @@
       "analysis_test_module": 125447,
       "analysis_verified_domain": 6529
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_pp_emit_oneline": {
      "calls": {

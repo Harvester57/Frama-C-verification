@@ -41,9 +41,9 @@
     "to_int64"
    ],
    "classes": {
-    "A1": 7,
+    "A1": 3,
     "A2": 0,
-    "B": 0,
+    "B": 4,
     "C": 45,
     "D": 0,
     "unmeasured": 0
@@ -122,9 +122,9 @@
      "calls": {
       "analysis_default": 187
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_fvc": {
      "class": "C",
@@ -233,10 +233,10 @@
      "calls": {
       "analysis_default": 1
      },
-     "class": "A1",
-     "reason": "default",
+     "class": "B",
+     "reason": "hand_written_beside",
      "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_tac_congruence": {
      "calls": {
@@ -296,10 +296,10 @@
      "calls": {
       "analysis_default": 2
      },
-     "class": "A1",
-     "reason": "default",
+     "class": "B",
+     "reason": "hand_written_beside",
      "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_tac_shift_left": {
      "class": "C",
@@ -315,9 +315,10 @@
      "calls": {
       "analysis_default": 2
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "single_input": true,
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_tflat": {
      "class": "C",
@@ -350,7 +351,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 3,
+   "single_input": 4,
    "stale": false,
    "upstream_models_called": []
   },

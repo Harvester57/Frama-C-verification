@@ -814,6 +814,36 @@ let report rule (loc : Location.t) ?(callee = "") ?inside ?within snippet =
 
 type leaf = Core | Native | Neutral
 
+let rec is_core_adt_type (ty : Types.type_expr) : bool =
+  match Types.get_desc ty with
+  | Types.Tconstr (p, _, _) -> is_core_path p
+  | Types.Ttuple items -> List.for_all (fun (_, t) -> is_core_adt_type t) items
+  | _ -> false
+
+let rec is_pure_adt_repr e =
+  is_const e
+  ||
+  match e.exp_desc with
+  | Texp_variant (_, None) -> true
+  | Texp_variant (_, Some x) -> is_pure_adt_repr x
+  | Texp_construct (_, _, args) -> List.for_all is_pure_adt_repr args
+  | Texp_tuple items -> List.for_all (fun (_, x) -> is_pure_adt_repr x) items
+  | Texp_ident (Path.Pdot _, _, _) -> (
+      match Types.get_desc e.exp_type with Types.Tarrow _ -> false | _ -> true)
+  | Texp_apply (f, _) -> (
+      match head_path (apply_head f) with
+      | Some p ->
+          List.mem (last_two p)
+            [ "Printf.sprintf"; "Format.asprintf"; "Format.kasprintf"; "Pretty_utils.sfprintf"; "Stdlib.^" ]
+      | None -> false)
+  | _ -> false
+
+let case_leaves : type k. scrut_derived:bool -> scrut_is_core_adt:bool -> Ident.t list -> k case -> (Ident.t list -> expression -> leaf list) -> leaf list =
+ fun ~scrut_derived ~scrut_is_core_adt base_derived c leaves_fn ->
+  let inner = if scrut_derived then pat_bound_idents c.c_lhs @ base_derived else base_derived in
+  if scrut_derived && scrut_is_core_adt && is_pure_adt_repr c.c_rhs then [ Core ]
+  else leaves_fn inner c.c_rhs
+
 let rec leaves ?(seen_decodes = []) derived e : leaf list =
   match e.exp_desc with
   | Texp_function (_, Tfunction_body b) -> leaves ~seen_decodes derived b
@@ -823,8 +853,9 @@ let rec leaves ?(seen_decodes = []) derived e : leaf list =
   | Texp_ifthenelse (_, a, Some b) -> leaves ~seen_decodes derived a @ leaves ~seen_decodes derived b
   | Texp_ifthenelse (_, a, None) -> leaves ~seen_decodes derived a
   | Texp_match (scrutinee, cases, effects, _) ->
-      let inner c = if is_derived ~seen_decodes derived scrutinee then pat_bound_idents c.c_lhs @ derived else derived in
-      List.concat_map (fun c -> leaves ~seen_decodes (inner c) c.c_rhs) cases
+      let scrut_derived = is_derived ~seen_decodes derived scrutinee in
+      let scrut_is_core_adt = is_core_adt_type scrutinee.exp_type in
+      List.concat_map (fun c -> case_leaves ~scrut_derived ~scrut_is_core_adt derived c (leaves ~seen_decodes)) cases
       @ List.concat_map (fun c -> leaves ~seen_decodes derived c.c_rhs) effects
   | Texp_try (body, handlers, effects) ->
       leaves ~seen_decodes derived body
@@ -847,17 +878,21 @@ let rec leaves ?(seen_decodes = []) derived e : leaf list =
 and leaves_decode seen_decodes derived given dec_expr =
   let rec apply_params acc args expr =
     match (args, expr.exp_desc) with
+    | _, Texp_let (_, bindings, b) -> apply_params (bind ~seen_decodes acc bindings) args b
+    | _, Texp_struct_item (_, b) -> apply_params acc args b
     | arg :: rest, Texp_function (fps, body) ->
         let rec consume acc args = function
           | [] -> (
               match body with
               | Tfunction_body b -> apply_params acc args b
               | Tfunction_cases { cases; _ } ->
-                  let scrut_derived = match args with a :: _ -> is_derived ~seen_decodes derived a | [] -> false in
+                  let scrut_derived, scrut_is_core_adt =
+                    match args with
+                    | a :: _ -> (is_derived ~seen_decodes derived a, is_core_adt_type a.exp_type)
+                    | [] -> (false, false)
+                  in
                   List.concat_map
-                    (fun c ->
-                      let inner = if scrut_derived then pat_bound_idents c.c_lhs @ acc else acc in
-                      leaves ~seen_decodes inner c.c_rhs)
+                    (fun c -> case_leaves ~scrut_derived ~scrut_is_core_adt acc c (leaves ~seen_decodes))
                     cases)
           | fp :: more_fps -> (
               match args with
@@ -887,6 +922,7 @@ and is_derived ?(seen_decodes = []) derived e =
   | Texp_ident (p, _, _) -> is_core_path p || callee_name e <> None
   | Texp_apply (f, args) -> callee_name f <> None || List.exists (is_derived ~seen_decodes derived) (arguments args)
   | Texp_construct (_, _, args) -> List.exists (is_derived ~seen_decodes derived) args
+  | Texp_variant (_, Some x) -> is_derived ~seen_decodes derived x
   | Texp_tuple items -> List.exists (fun (_, x) -> is_derived ~seen_decodes derived x) items
   | Texp_field (r, _, _) -> is_derived ~seen_decodes derived r
   | Texp_record { fields; extended_expression; _ } ->

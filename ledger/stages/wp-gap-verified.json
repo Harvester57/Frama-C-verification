@@ -62,9 +62,9 @@
     "wprte_missing_fixed"
    ],
    "classes": {
-    "A1": 14,
+    "A1": 12,
     "A2": 0,
-    "B": 1,
+    "B": 3,
     "C": 28,
     "D": 0,
     "unmeasured": 1
@@ -103,9 +103,9 @@
      "calls": {
       "analysis_default": 2
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_bitwised_eq": {
      "class": "C",
@@ -334,9 +334,9 @@
      "calls": {
       "analysis_default": 10
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_vset_descr_is_empty": {
      "class": "C",

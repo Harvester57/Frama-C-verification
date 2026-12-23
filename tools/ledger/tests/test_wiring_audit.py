@@ -324,8 +324,10 @@ type fdecl = {
 type itv = { min : Z.t option; max : Z.t option; rem : Z.t; modu : Z.t }
 type range = Range of Z.t * Z.t
 type tr = TrEps | TrLab of int
+type truth = TTrue | TFalse | TUnknown
 
 let api_check (x : int) : bool = x > 0
+let api_truth (x : int) : truth = if x > 0 then TTrue else TFalse
 let api_eval (x : int) : int = x + 1
 let api_z (x : Z.t) : Z.t = x
 let api_tac (sq : sequent) : sequent list option = Some [ sq ]
@@ -526,6 +528,14 @@ let decode_single_exported = function
   | None -> Z.zero
 let exported_decode_hoist x = decode_single_exported (Anti_gaming_core_rocq.api_z_opt x)
 
+(* Pure core-ADT constructor decoder (total match on a core enum ADT into OCaml variants):
+   must remain core-only (`native = 0`), unlike option `| None -> default` fallback decoders. *)
+let decode_truth = function
+  | Anti_gaming_core_rocq.TTrue -> `True
+  | Anti_gaming_core_rocq.TFalse -> `False
+  | Anti_gaming_core_rocq.TUnknown -> `Unknown
+let exported_pure_adt_decode x = decode_truth (Anti_gaming_core_rocq.api_truth x)
+
 (* Negative control for pass_through_callee: genuine non-trivial arithmetic marshaling *)
 let genuine_non_passthrough x = Anti_gaming_core_rocq.api_eval ((x * 2) + 1)
 
@@ -712,6 +722,8 @@ def test_rule4_hardened_pass_through_callee(
     assert "result_logged_only" in rules.get("pt_max0_logged_caller", [])
     # Exported adapter calling a private single-use decode_* must preserve the native arm.
     assert results.get("exported_decode_hoist") == {"core": 1, "native": 1}
+    # Pure core-ADT constructor decoder must remain core-only (3 core arms, zero native fallback).
+    assert results.get("exported_pure_adt_decode") == {"core": 3, "native": 0}
     # Genuine non-pass-through adapter remains audited directly as core-only.
     assert results.get("genuine_non_passthrough") == {"core": 1, "native": 0}
 

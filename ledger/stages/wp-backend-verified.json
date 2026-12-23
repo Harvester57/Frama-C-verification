@@ -34,10 +34,10 @@
     "use_qualified"
    ],
    "classes": {
-    "A1": 11,
+    "A1": 7,
     "A2": 0,
-    "B": 1,
-    "C": 20,
+    "B": 2,
+    "C": 23,
     "D": 0,
     "unmeasured": 0
    },
@@ -49,7 +49,7 @@
      "directory": "src/verified_v4_cores",
      "files_are_those_measured": true,
      "functions": 242,
-     "functions_called": 16,
+     "functions_called": 13,
      "instrumented": true,
      "library": "frama_c_verified_v4_cores",
      "module": "wp_backend_core_rocq",
@@ -136,9 +136,9 @@
      "calls": {
       "analysis_default": 313
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_refutes": {
      "class": "C",
@@ -152,20 +152,16 @@
     },
     "api_status": {
      "calls": {
-      "analysis_default": 2338
+      "analysis_default": 2336
      },
      "class": "A1",
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_tac_absurd": {
-     "calls": {
-      "analysis_default": 1
-     },
-     "class": "A1",
-     "reason": "default",
-     "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_tac_absurd_goal": {
      "class": "C",
@@ -198,13 +194,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_tac_contrapose": {
-     "calls": {
-      "analysis_default": 1
-     },
-     "class": "A1",
-     "reason": "default",
-     "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_tac_cut": {
      "class": "C",
@@ -217,12 +209,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_tac_rewrite": {
-     "calls": {
-      "analysis_default": 2
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_tac_shift": {
      "class": "C",
@@ -260,7 +249,7 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
-   "single_input": 3,
+   "single_input": 1,
    "stale": false,
    "upstream_models_called": []
   },

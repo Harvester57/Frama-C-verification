@@ -28,9 +28,9 @@
     "hconj_v"
    ],
    "classes": {
-    "A1": 9,
+    "A1": 7,
     "A2": 0,
-    "B": 0,
+    "B": 2,
     "C": 16,
     "D": 0,
     "unmeasured": 0
@@ -65,9 +65,9 @@
      "calls": {
       "analysis_default": 37
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_consolidate": {
      "calls": {
@@ -193,9 +193,9 @@
       "analysis_test_module": 804,
       "analysis_verified_domain": 6621
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_rsev": {
      "class": "C",
