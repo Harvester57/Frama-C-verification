@@ -111,3 +111,30 @@ def test_stop_hook_skips_non_normal_termination(tmp_path: Path) -> None:
         repo_root=repo,
     )
     assert res == {}
+
+
+def test_stop_hook_uses_90s_timeout_for_build_ledger(tmp_path: Path) -> None:
+    mod = _load_hook()
+    repo = _init_temp_repo(tmp_path)
+    (repo / "tools" / "ledger").mkdir(parents=True)
+    (repo / "tools" / "ledger" / "build_ledger.py").write_bytes(b"print('ok')\n")
+    (repo / "tools" / "ledger" / "render_docs.py").write_bytes(b"print('ok')\n")
+
+    recorded: list[tuple[list[str], int]] = []
+
+    def fake_run_cmd(args: list[str], cwd: Path, timeout_s: int = 45) -> tuple[bool, str]:
+        assert cwd == repo
+        recorded.append((args, timeout_s))
+        return True, ""
+
+    orig_run_cmd = mod._run_cmd
+    mod._run_cmd = fake_run_cmd
+    try:
+        failures = mod.run_repo_checks(repo, ["ledger/summary.json"])
+    finally:
+        mod._run_cmd = orig_run_cmd
+
+    assert failures == []
+    timeouts = {args[1]: t for args, t in recorded}
+    assert timeouts["tools/ledger/build_ledger.py"] == 90
+    assert timeouts["tools/ledger/render_docs.py"] == 45

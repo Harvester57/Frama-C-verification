@@ -1071,6 +1071,19 @@ let is_z_zero_or_one e =
       | _ -> false)
   | _ -> false
 
+let is_int_one e =
+  match e.exp_desc with Texp_constant (Const_int 1 | Const_int64 1L | Const_int32 1l) -> true | _ -> false
+
+let is_z_one e =
+  match e.exp_desc with
+  | Texp_ident (p, _, _) -> List.mem (last_two p) [ "Z.one"; "Integer.one"; "Int64.one"; "Int32.one" ]
+  | Texp_apply (f, args) -> (
+      match (head_path f, arguments args) with
+      | Some p, [ a ] when List.mem (last_two p) [ "Z.of_int"; "Z.of_int64"; "Z.of_int32"; "Integer.of_int" ] ->
+          is_int_one a
+      | _ -> false)
+  | _ -> false
+
 let rec is_minus_one e =
   match e.exp_desc with
   | Texp_constant (Const_int -1 | Const_int64 -1L | Const_int32 -1l) -> true
@@ -1080,10 +1093,40 @@ let rec is_minus_one e =
       match (head_path f, arguments args) with
       | Some p, [ a ] when List.mem (last_two p) [ "Z.of_int"; "Z.of_int64"; "Z.of_int32"; "Integer.of_int" ] ->
           is_minus_one a
-      | Some p, [ a ] when List.mem (last_two p) [ "Z.neg"; "Integer.neg"; "Stdlib.~-" ] ->
-          is_int_zero_or_one a || is_z_zero_or_one a
+      | Some p, [ a ] when List.mem (last_two p) [ "Z.neg"; "Integer.neg"; "Int64.neg"; "Int32.neg"; "Stdlib.~-" ] ->
+          is_int_one a || is_z_one a
       | _ -> false)
   | _ -> false
+
+let is_hex_all_ones_string s =
+  let s = String.lowercase_ascii (String.trim s) in
+  let body =
+    if starts_with ~prefix:"0x" s then Some (String.sub s 2 (String.length s - 2)) else None
+  in
+  match body with
+  | Some hex when String.length hex >= 2 ->
+      let rest = if hex.[0] = '7' then String.sub hex 1 (String.length hex - 1) else hex in
+      String.length rest >= 1 && String.for_all (fun c -> c = 'f' || c = '_') rest
+  | _ -> false
+
+let rec is_unsigned_bitmask e =
+  match e.exp_desc with
+  | Texp_constant (Const_int n) -> n >= 0xff && n land (n + 1) = 0
+  | Texp_constant (Const_int64 n) -> n >= 0xffL && Int64.logand n (Int64.succ n) = 0L
+  | Texp_constant (Const_int32 n) -> n >= 0xffl && Int32.logand n (Int32.succ n) = 0l
+  | Texp_ident (p, _, _) -> List.mem (last_two p) [ "Int64.max_int"; "Int32.max_int"; "Stdlib.max_int"; "Int.max_int" ]
+  | Texp_apply (f, args) -> (
+      match (head_path f, arguments args) with
+      | Some p, [ a ]
+        when List.mem (last_two p) [ "Z.of_int"; "Z.of_int64"; "Z.of_int32"; "Integer.of_int"; "Integer.of_int64" ] ->
+          is_unsigned_bitmask a
+      | Some p, [ { exp_desc = Texp_constant (Const_string (s, _, _)); _ } ]
+        when List.mem (last_two p) [ "Z.of_string"; "Integer.of_string" ] ->
+          is_hex_all_ones_string s
+      | _ -> false)
+  | _ -> false
+
+let is_logand_noop_mask e = is_minus_one e || is_unsigned_bitmask e
 
 let is_identity_callee e =
   match e.exp_desc with
@@ -1115,8 +1158,8 @@ and strip_noop e =
       | true, _, [ a ] -> strip_noop a
       | _, Some p, [ a; b ] when last_two p = "Bool.equal" ->
           if is_bool_const a then strip_noop b else if is_bool_const b then strip_noop a else e
-      | _, Some p, [ a; b ] when last_two p = "Z.logand" ->
-          if is_minus_one a then strip_noop b else if is_minus_one b then strip_noop a else e
+      | _, Some p, [ a; b ] when List.mem (last_two p) [ "Z.logand"; "Integer.logand" ] ->
+          if is_logand_noop_mask a then strip_noop b else if is_logand_noop_mask b then strip_noop a else e
       | _, Some p, [ a; b ] when last_two p = "Z.max" ->
           if is_z_zero_or_one a then strip_noop b else if is_z_zero_or_one b then strip_noop a else e
       | _, Some p, [ a; b ] when List.mem (last_two p) [ "Stdlib.max"; "Int.max" ] ->

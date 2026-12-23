@@ -272,6 +272,60 @@ def test_wiring_allowlist_validation_and_matching(tmp_path: Path) -> None:
     assert res["allowlisted_sites"][0]["inside"] == "pred_fn"
 
 
+@pytest.mark.unit
+def test_wiring_summarize_normalizes_pp_ml_in_changed_lookup(tmp_path: Path) -> None:
+    fork = tmp_path / "fork_pp"
+    (fork / "src").mkdir(parents=True)
+    (fork / "verified").mkdir()
+    (fork / "src" / "patched.ml").write_text("let keep x = if x > 0 then 1 else 1\n", encoding="utf-8")
+    _git(fork, "init", "-q")
+    _git(fork, "add", "-A")
+    _git(fork, "commit", "-qm", "base")
+    base = subprocess.run(["git", "-C", str(fork), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    (fork / "src" / "patched.ml").write_text(
+        "let keep x = if x > 0 then 1 else 1\nlet added x = if x > 0 then 2 else 2\n",
+        encoding="utf-8",
+    )
+    manifest = {
+        "upstream_base_commit": base,
+        "files": [],
+        "patched_upstream_files": {"layer": ["src/patched.ml"]},
+    }
+    (fork / "verified" / "VERIFIED_MANIFEST.json").write_text(json.dumps(manifest), encoding="utf-8")
+    report = {
+        "implementations_read": 1,
+        "unreadable": [],
+        "sources": ["src/patched.pp.ml"],
+        "sites": [
+            {
+                "file": "src/patched.pp.ml",
+                "line": 1,
+                "rule": "identical_branches",
+                "inside": "keep",
+                "callee": "",
+                "text": "if x > 0 then 1 else 1",
+                "applications": [],
+            },
+            {
+                "file": "src/patched.pp.ml",
+                "line": 2,
+                "rule": "identical_branches",
+                "inside": "added",
+                "callee": "",
+                "text": "if x > 0 then 2 else 2",
+                "applications": [],
+            },
+        ],
+        "values_calling_a_core": [],
+        "core_calls": [],
+    }
+    res = wiring.summarize(report, fork, "f" * 64, "sha256:image", allowlist_path=tmp_path / "none.toml")
+    assert len(res["sites"]) == 1
+    assert res["sites"][0]["inside"] == "added"
+    assert res["sites"][0]["origin"] == "patched"
+    assert res["sites"][0]["on_a_line_the_fork_added"] is True
+
+
 # ---------------------------------------------------------------------- Offline OCaml .cmt fixture tests
 
 _Z_STUB = """\
@@ -279,6 +333,7 @@ type t = int
 let zero : t = 0
 let one : t = 1
 let minus_one : t = -1
+let neg (x : t) : t = -x
 let of_int (x : int) : t = x
 let of_int64 (x : int64) : t = Int64.to_int x
 let logand (a : t) (b : t) : t = a land b
@@ -511,6 +566,22 @@ let pt_logand_wrap (x : Z.t) =
   Anti_gaming_core_rocq.api_z tb
 let pt_logand_caller cond (x : Z.t) = if cond then pt_logand_wrap x else x
 
+let pt_logand_u32_mask_wrap (x : Z.t) =
+  let tb = Z.logand x (Z.of_int64 0xffffffffL) in
+  Anti_gaming_core_rocq.api_z tb
+let pt_logand_u32_mask_caller cond (x : Z.t) = if cond then pt_logand_u32_mask_wrap x else x
+
+let pt_logand_neg_one_wrap (x : Z.t) =
+  let tb = Z.logand x (Z.neg Z.one) in
+  Anti_gaming_core_rocq.api_z tb
+let pt_logand_neg_one_caller cond (x : Z.t) = if cond then pt_logand_neg_one_wrap x else x
+
+(* Z.neg Z.zero is 0, NOT -1: must NOT be treated as a no-op logand mask! *)
+let non_pt_logand_neg_zero_legit (x : Z.t) =
+  let tb = Z.logand x (Z.neg Z.zero) in
+  Anti_gaming_core_rocq.api_z tb
+let non_pt_logand_neg_zero_caller cond (x : Z.t) = if cond then non_pt_logand_neg_zero_legit x else x
+
 let pt_zmax_wrap (x : Z.t) =
   let d = Z.max Z.one x in
   Anti_gaming_core_rocq.api_z d
@@ -732,13 +803,32 @@ def test_rule4_hardened_pass_through_callee(
 ) -> None:
     rules, results, _ = synthetic_audit_report
     # All trivial wrappers must be inlined (not reported as standalone adapters).
-    for wrapper in ("pt_id_wrap", "pt_bool_wrap", "pt_logand_wrap", "pt_zmax_wrap", "pt_max0_wrap", "pt_decode_wrap"):
+    for wrapper in (
+        "pt_id_wrap",
+        "pt_bool_wrap",
+        "pt_logand_wrap",
+        "pt_logand_u32_mask_wrap",
+        "pt_logand_neg_one_wrap",
+        "pt_zmax_wrap",
+        "pt_max0_wrap",
+        "pt_decode_wrap",
+    ):
         assert results.get(wrapper) is None, f"{wrapper} was not inlined: {results.get(wrapper)}"
     # Callers must now expose their native fallback branches.
-    for caller in ("pt_id_caller", "pt_bool_caller", "pt_logand_caller", "pt_zmax_caller", "pt_decode_caller"):
+    for caller in (
+        "pt_id_caller",
+        "pt_bool_caller",
+        "pt_logand_caller",
+        "pt_logand_u32_mask_caller",
+        "pt_logand_neg_one_caller",
+        "pt_zmax_caller",
+        "pt_decode_caller",
+    ):
         assert results.get(caller) is not None and results[caller]["native"] >= 1, (
             f"{caller}: expected native >= 1, got {results.get(caller)}"
         )
+    # Z.neg Z.zero is 0, not -1, so it must NOT be stripped as a pass-through no-op.
+    assert results.get("non_pt_logand_neg_zero_legit") == {"core": 1, "native": 0}
     # Inlining pt_max0_wrap must also expose result_logged_only in its caller.
     assert "result_logged_only" in rules.get("pt_max0_logged_caller", [])
     # Exported adapter calling a private single-use decode_* must preserve the native arm.

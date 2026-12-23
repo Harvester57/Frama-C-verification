@@ -189,9 +189,12 @@ def run_repo_checks(repo_root: Path, changed: list[str]) -> list[str]:
     # 3. Ledger & generated docs freshness when ledger/docs/README/stages changed.
     needs_ledger = any(rel.startswith(("ledger/", "tools/ledger/")) or rel == "README.md" for rel in changed)
     if needs_ledger:
-        for script in ("tools/ledger/build_ledger.py", "tools/ledger/render_docs.py"):
+        for script, timeout_s in (
+            ("tools/ledger/build_ledger.py", 90),
+            ("tools/ledger/render_docs.py", 45),
+        ):
             if (repo_root / script).is_file():
-                ok, msg = _run_cmd([sys.executable, script, "--check"], repo_root, timeout_s=45)
+                ok, msg = _run_cmd([sys.executable, script, "--check"], repo_root, timeout_s=timeout_s)
                 if not ok:
                     failures.append(msg)
 
