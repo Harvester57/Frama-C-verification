@@ -279,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
                 offline=args.offline,
                 raw_issues=args.raw_issues,
                 packages_explicit=packages_explicit,
-                fallback_offline_on_gh_error=True,
+                fallback_offline_on_gh_error=False,
             )
         except (FileNotFoundError, subprocess.CalledProcessError) as exc:
             print(f"snapshot_surfaces --check error: {exc}", file=sys.stderr)

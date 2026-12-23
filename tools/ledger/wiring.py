@@ -244,7 +244,7 @@ def summarize(
         where = origin(site["file"])
         if where == "extracted":
             continue
-        on_fork_line = where == "added" or (where == "patched" and site["line"] in changed[site["file"]])
+        on_fork_line = where == "added" or (where == "patched" and site["line"] in changed[written(site["file"])])
         if site["rule"] in LINE_RULES and not on_fork_line and not site["applications"]:
             continue
         enriched = {**site, "origin": where, "on_a_line_the_fork_added": on_fork_line}

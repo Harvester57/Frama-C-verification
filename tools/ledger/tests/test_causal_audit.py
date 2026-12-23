@@ -439,15 +439,43 @@ def test_classify_op_and_summarize_results() -> None:
     pass_summary = ca.summarize_results(
         [
             {"op": "A.f", "status": "CAUSAL"},
-            {"op": "A.g", "status": "NOT_INVOKED"},
             {"op": "A.h", "status": "UNSUPPORTED_TYPE"},
         ]
     )
     assert pass_summary["passed"] is True
     assert pass_summary["causal"] == 1
     assert pass_summary["causally_dead"] == 0
-    assert pass_summary["not_invoked"] == 1
+    assert pass_summary["not_invoked"] == 0
+    assert pass_summary["not_found"] == 0
     assert pass_summary["unsupported_type"] == 1
+
+    not_invoked_fail = ca.summarize_results(
+        [
+            {"op": "A.f", "status": "CAUSAL"},
+            {"op": "A.g", "status": "NOT_INVOKED"},
+        ]
+    )
+    assert not_invoked_fail["passed"] is False
+    assert not_invoked_fail["not_invoked"] == 1
+
+    not_invoked_allowed = ca.summarize_results(
+        [
+            {"op": "A.f", "status": "CAUSAL"},
+            {"op": "A.g", "status": "NOT_INVOKED"},
+        ],
+        allow_not_invoked=True,
+    )
+    assert not_invoked_allowed["passed"] is True
+
+    not_found_fail = ca.summarize_results(
+        [
+            {"op": "A.f", "status": "CAUSAL"},
+            {"op": "A.missing", "status": "NOT_FOUND"},
+        ],
+        allow_not_invoked=True,
+    )
+    assert not_found_fail["passed"] is False
+    assert not_found_fail["not_found"] == 1
 
     fail_summary = ca.summarize_results(
         [
@@ -522,6 +550,19 @@ def test_run_workload_captures_eacsl_print_ocode_and_wp_print(tmp_path: Path, mo
     assert "-ocode" in seen_cmds[0]
     assert res_eacsl.artifacts["eacsl_out.c"] == "/* generated eacsl */\n"
 
+    eacsl_existing_ocode = ca.WorkloadSpec(
+        id="eacsl_existing_ocode",
+        cfile="t.c",
+        cwd=".",
+        args=("-e-acsl", "-machdep", "x86_64"),
+        post_args=("-then-last", "-ocode", "fixed_out.c"),
+    )
+    res_eacsl2 = ca.run_workload(tmp_path, eacsl_existing_ocode, perturb_op="")
+    assert "-print" in seen_cmds[1]
+    assert "-ocode" in seen_cmds[1]
+    assert seen_cmds[1][seen_cmds[1].index("-ocode") + 1] != "fixed_out.c"
+    assert res_eacsl2.artifacts["eacsl_out.c"] == "/* generated eacsl */\n"
+
     wp_spec = ca.WorkloadSpec(id="wp_test", cfile="t.c", cwd=".", args=("-wp", "-wp-prover", "qed"))
     ca.run_workload(tmp_path, wp_spec, perturb_op="")
-    assert "-wp-print" in seen_cmds[1]
+    assert "-wp-print" in seen_cmds[2]
