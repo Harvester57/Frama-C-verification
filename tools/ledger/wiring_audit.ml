@@ -20,6 +20,7 @@
      hash_as_argument     a core call whose arguments directly or via local binding derive from a `*.hash` function
      option_payload_discarded  `Option.is_some` / `Option.is_none` or `match` discarding a structured `'a option` payload
      set_laundering       a call whose result is prepended to its own input list and fed to a deduplicating set constructor
+     tautological_guard   a `bool`-returning core call whose structured record/ADT argument is constant-shape synthetic state
      identical_branches   `if c then X else X`
      identical_arms       a `match` over a core call whose arms are all the same expression
      constant_probe       a function `unit -> bool` whose body is a closed constant
@@ -354,8 +355,44 @@ let is_structured_payload (ty : Types.type_expr) : bool =
   | Types.Ttuple _ | Types.Tvariant _ | Types.Tobject _ -> true
   | _ -> false
 
+let rec peel_apply_head n_args e =
+  match e.exp_desc with
+  | Texp_apply (f, args) -> peel_apply_head (n_args + List.length (arguments args)) f
+  | _ -> (e, n_args)
+
+let rec declared_return_type n_args (ty : Types.type_expr) : Types.type_expr =
+  match Types.get_desc ty with
+  | Types.Tpoly (inner, _) -> declared_return_type n_args inner
+  | Types.Tarrow (_, _, rhs, _) when n_args > 0 -> declared_return_type (n_args - 1) rhs
+  | _ -> ty
+
+let is_polymorphic_payload (ty : Types.type_expr) : bool =
+  match Types.get_desc ty with
+  | Types.Tvar _ | Types.Tunivar _ -> true
+  | _ -> false
+
 let has_structured_option_type (e : expression) : bool =
-  match option_payload_type e.exp_type with Some payload -> is_structured_payload payload | None -> false
+  match option_payload_type e.exp_type with
+  | None -> false
+  | Some inst_payload ->
+      if not (is_structured_payload inst_payload) then false
+      else
+        let head, n_args = peel_apply_head 0 e in
+        match head.exp_desc with
+        | Texp_ident (_, _, vd) -> (
+            let decl_ret = declared_return_type n_args vd.Types.val_type in
+            let decl_payload_opt =
+              match option_payload_type decl_ret with
+              | Some _ as hit -> hit
+              | None ->
+                  let expanded = try Ctype.expand_head e.exp_env decl_ret with _ -> decl_ret in
+                  option_payload_type expanded
+            in
+            match decl_payload_opt with
+            | Some decl_payload ->
+                not (is_polymorphic_payload decl_payload) && is_structured_payload decl_payload
+            | None -> not (is_polymorphic_payload decl_ret))
+        | _ -> true
 
 let is_option_test_callee f =
   match head_path f with Some p -> List.mem (last_two p) [ "Option.is_some"; "Option.is_none" ] | None -> false
@@ -521,6 +558,186 @@ let rec check_set_laundering_list (env : (Ident.t * expression) list) (depth : i
         | Some _ as hit -> hit
         | None -> check_set_laundering_list env (depth - 1) b)
     | _ -> None
+
+let rec resolve_origin (env : (Ident.t * expression) list) (depth : int) (e : expression) : expression =
+  if depth <= 0 then e
+  else
+    match e.exp_desc with
+    | Texp_ident (Path.Pident id, _, _) -> (
+        match List.find_opt (fun (k, _) -> Ident.same k id) env with
+        | Some (_, rhs) -> resolve_origin env (depth - 1) rhs
+        | None -> e)
+    | Texp_field (r, _, lbl) -> (
+        match (resolve_origin env (depth - 1) r).exp_desc with
+        | Texp_record { fields; extended_expression = None; _ } -> (
+            match
+              Array.find_opt
+                (fun (desc, def) ->
+                  desc.Data_types.lbl_name = lbl.Data_types.lbl_name
+                  && match def with Overridden _ -> true | Kept _ -> false)
+                fields
+            with
+            | Some (_, Overridden (_, v)) -> resolve_origin env (depth - 1) v
+            | _ -> e)
+        | _ -> e)
+    | _ -> e
+
+let rec is_const_in (env : (Ident.t * expression) list) (depth : int) (e : expression) : bool =
+  if is_const e then true
+  else if depth <= 0 then false
+  else
+    let e' = resolve_origin env depth e in
+    if e' != e then is_const_in env (depth - 1) e'
+    else
+      match e.exp_desc with
+      | Texp_construct (_, _, args) -> List.for_all (is_const_in env (depth - 1)) args
+      | Texp_tuple items -> List.for_all (fun (_, x) -> is_const_in env (depth - 1) x) items
+      | Texp_array (_, items) -> List.for_all (is_const_in env (depth - 1)) items
+      | Texp_variant (_, Some x) -> is_const_in env (depth - 1) x
+      | Texp_record { fields; extended_expression = None; _ } ->
+          Array.for_all
+            (fun (_, def) -> match def with Overridden (_, x) -> is_const_in env (depth - 1) x | Kept _ -> false)
+            fields
+      | _ -> false
+
+let is_core_type (ty : Types.type_expr) : bool =
+  match Types.get_desc ty with Types.Tconstr (p, _, _) -> is_core_path p | _ -> false
+
+let is_empty_list e =
+  match e.exp_desc with Texp_construct (_, c, []) -> c.Data_types.cstr_name = "[]" | _ -> false
+
+let is_scalar_id_type (ty : Types.type_expr) : bool =
+  match Types.get_desc ty with
+  | Types.Tconstr (p, [], _) ->
+      Path.same p Predef.path_int
+      || Path.same p Predef.path_int32
+      || Path.same p Predef.path_int64
+      || Path.same p Predef.path_nativeint
+      || Path.same p Predef.path_string
+      || Path.same p Predef.path_char
+      || List.mem (last_two p) [ "Z.t"; "Zarith_shim.z"; "Integer.t" ]
+  | _ -> false
+
+let is_scalar_or_scalar_list_type (ty : Types.type_expr) : bool =
+  is_scalar_id_type ty
+  ||
+  match Types.get_desc ty with
+  | Types.Tconstr (p, [ elem ], _) when Path.same p Predef.path_list -> is_scalar_id_type elem
+  | _ -> false
+
+let has_branching (e : expression) : bool =
+  let found = ref false in
+  let expr sub x =
+    (match x.exp_desc with
+    | Texp_ifthenelse _ | Texp_match _ | Texp_try _ | Texp_function (_, Tfunction_cases _) -> found := true
+    | _ -> ());
+    if not !found then Tast_iterator.default_iterator.expr sub x
+  in
+  let it = { Tast_iterator.default_iterator with expr } in
+  it.expr it e;
+  !found
+
+let peel_fn_params (e : expression) : (Ident.t list * expression) option =
+  let rec go acc x =
+    match x.exp_desc with
+    | Texp_function (fps, Tfunction_body body) ->
+        let ids =
+          List.concat_map
+            (fun fp -> match fp.fp_kind with Tparam_pat p | Tparam_optional_default (p, _) -> pat_bound_idents p)
+            fps
+        in
+        go (ids @ acc) body
+    | Texp_function (_, Tfunction_cases _) -> None
+    | _ -> if acc = [] then None else Some (acc, x)
+  in
+  go [] e
+
+(* Returns `(is_all_synth_or_scalar, has_synth_core_struct)` for an expression resolved through local
+   `let` bindings and record projections. Catches synthetic constant-shape records/ADTs built solely
+   from closed constants, empty lists, core ADT constants, or branchless map/fold wrappers over
+   scalar IDs (e.g., Wave 2 `cfgCalculus.ml` `api_wf_fd` / `api_wf`). *)
+let rec analyze_synth (env : (Ident.t * expression) list) (depth : int) (local_ids : Ident.t list) (e : expression) :
+    bool * bool =
+  if depth <= 0 then (false, false)
+  else
+    let e = resolve_origin env depth e in
+    if is_const_in env depth e then (true, is_core_type e.exp_type || is_empty_list e)
+    else
+      match e.exp_desc with
+      | Texp_ident (Path.Pident id, _, _) when List.exists (Ident.same id) local_ids -> (true, false)
+      | Texp_record { fields; extended_expression = None; _ } ->
+          let all_ok = ref true and any_struct = ref false in
+          Array.iter
+            (fun (_, def) ->
+              match def with
+              | Kept _ -> all_ok := false
+              | Overridden (_, v) ->
+                  let ok, st = analyze_synth env (depth - 1) local_ids v in
+                  if not ok then all_ok := false;
+                  if st then any_struct := true)
+            fields;
+          (!all_ok, !all_ok && !any_struct)
+      | Texp_construct (_, _, args) ->
+          let res = List.map (analyze_synth env (depth - 1) local_ids) args in
+          let all_ok = List.for_all fst res in
+          let any_struct = List.exists snd res in
+          let any_const = List.exists (is_const_in env (depth - 1)) args in
+          if not all_ok then (false, false)
+          else if is_core_type e.exp_type then
+            (true, args = [] || any_struct || any_const || local_ids <> [])
+          else (true, any_struct)
+      | Texp_tuple items ->
+          let res = List.map (fun (_, x) -> analyze_synth env (depth - 1) local_ids x) items in
+          let all_ok = List.for_all fst res in
+          (all_ok, all_ok && List.exists snd res)
+      | Texp_apply (f, args) -> (
+          let given = arguments args in
+          match (head_path f, given) with
+          | Some p, [ fn; init; _xs ] when last_two p = "List.fold_left" -> (
+              match peel_fn_params fn with
+              | Some (pids, body) when not (has_branching body) ->
+                  let i_ok, i_st = analyze_synth env (depth - 1) local_ids init in
+                  let b_ok, b_st = analyze_synth env (depth - 1) (pids @ local_ids) body in
+                  if i_ok && b_ok && (i_st || b_st) then (true, true) else (false, false)
+              | _ -> (false, false))
+          | Some p, [ fn; _xs; init ] when last_two p = "List.fold_right" -> (
+              match peel_fn_params fn with
+              | Some (pids, body) when not (has_branching body) ->
+                  let i_ok, i_st = analyze_synth env (depth - 1) local_ids init in
+                  let b_ok, b_st = analyze_synth env (depth - 1) (pids @ local_ids) body in
+                  if i_ok && b_ok && (i_st || b_st) then (true, true) else (false, false)
+              | _ -> (false, false))
+          | Some p, _ when List.mem (last_two p) builders ->
+              let synth_builder =
+                List.exists
+                  (fun a ->
+                    match peel_fn_params a with
+                    | Some (pids, body) when List.length pids = 1 && is_core_type body.exp_type && not (has_branching body) ->
+                        let b_ok, b_st = analyze_synth env (depth - 1) (pids @ local_ids) body in
+                        b_ok && b_st
+                    | _ -> false)
+                  given
+              in
+              if synth_builder then (true, true)
+              else if is_scalar_or_scalar_list_type e.exp_type && not (has_branching e) then (true, false)
+              else (false, false)
+          | _ ->
+              if callee_name f <> None then
+                let res = List.map (analyze_synth env (depth - 1) local_ids) given in
+                if List.for_all fst res && List.exists snd res then (true, true)
+                else if is_scalar_or_scalar_list_type e.exp_type && not (has_branching e) then (true, false)
+                else (false, false)
+              else if is_scalar_or_scalar_list_type e.exp_type && not (has_branching e) then (true, false)
+              else (false, false))
+      | _ ->
+          if is_scalar_or_scalar_list_type e.exp_type && not (has_branching e) then (true, false)
+          else (false, false)
+
+let is_tautological_guard_call (env : (Ident.t * expression) list) (given : expression list) : bool =
+  given <> []
+  &&
+  let res = List.map (analyze_synth env 8 []) given in
+  List.for_all fst res && List.exists snd res
 
 (* ------------------------------------------------------------------------ report *)
 
@@ -1263,13 +1480,15 @@ let rec expr (sub : Tast_iterator.iterator) e =
           let file = if e.exp_loc.loc_start.pos_fname = "" then !source else e.exp_loc.loc_start.pos_fname in
           let k = (file, !current, callee) in
           Hashtbl.replace calls k (1 + Option.value ~default:0 (Hashtbl.find_opt calls k));
-          if given <> [] && fully_applied args && List.for_all is_const given then
+          if given <> [] && fully_applied args && List.for_all (is_const_in !origin_env 6) given then
             report (if List.for_all is_unit given then "unit_argument" else "constant_arguments") e.exp_loc ~callee (text e)
-          else if given <> [] && fully_applied args && List.for_all (fun a -> is_const a || is_synthetic a) given then
+          else if given <> [] && fully_applied args && List.for_all (fun a -> is_const_in !origin_env 6 a || is_synthetic a) given then
             report "synthetic_arguments" e.exp_loc ~callee (text e)
           else (
             if List.exists is_synthetic given then report "partly_synthetic_arguments" e.exp_loc ~callee (text e);
-            if List.exists is_partly_constant_record given then report "partly_constant_record" e.exp_loc ~callee (text e));
+            if List.exists is_partly_constant_record given then report "partly_constant_record" e.exp_loc ~callee (text e);
+            if fully_applied args && returns_bool e && is_tautological_guard_call !origin_env given then
+              report "tautological_guard" e.exp_loc ~callee (text e));
           if List.exists (contains_hash !hash_locals) given then
             report "hash_as_argument" e.exp_loc ~callee (text e)
       | None ->

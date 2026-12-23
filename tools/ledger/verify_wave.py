@@ -41,9 +41,11 @@ from pathlib import Path
 from typing import Any
 
 import ledgerlib
+import wiring
 
 MANIFEST_REL = Path("verified") / "VERIFIED_MANIFEST.json"
 WIRING_REL = Path("ledger") / "wiring_audit.json"
+WIRING_ALLOWLIST_REL = Path("ledger") / "wiring_allowlist.toml"
 COVERAGE_REL = Path("ledger") / "live_coverage.json"
 SUMMARY_REL = Path("ledger") / "summary.json"
 LIVENESS_REL = Path("ledger") / "liveness.json"
@@ -685,6 +687,30 @@ def run_gate_4_hygiene(fork: Path, repo_root: Path, base_ref: str) -> list[Check
         else:
             results.append(
                 CheckResult(gate, "zero flagged_sites in wiring_audit.json", "PASS", "flagged_sites=0")
+            )
+
+    # Check 4.5: wiring_allowlist.toml strict schema & CAUSAL enforcement
+    allowlist_path = repo_root / WIRING_ALLOWLIST_REL
+    if allowlist_path.is_file():
+        entries, allow_errs = wiring.validate_allowlist(allowlist_path)
+        if allow_errs:
+            results.append(
+                CheckResult(
+                    gate,
+                    "wiring_allowlist.toml valid",
+                    "FAIL",
+                    allow_errs[0],
+                    output="\n".join(allow_errs),
+                )
+            )
+        else:
+            results.append(
+                CheckResult(
+                    gate,
+                    "wiring_allowlist.toml valid",
+                    "PASS",
+                    f"{len(entries)} reviewed CAUSAL entry/entries",
+                )
             )
 
     return results

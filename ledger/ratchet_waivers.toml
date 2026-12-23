@@ -41,4 +41,31 @@ reason = "Superseded 1-for-1 in Hptmap.pretty_prefix by broader verified Hptmap_
 approved_by = "owner"
 date = "2026-12-19"
 
+[[operation_waivers]]
+stage = "wp-backend-verified"
+operation = "api_tac_absurd"
+from_class = "A1"
+to_class = "C"
+reason = "Removed Option.is_some tactic-guard theatre in plugins/wp/src/ProverScript.ml (wb_absurd_allowed constructed placeholder sequents and discarded the transformed sequent list); issue #299 nested-step rejection is preserved directly by wb_is_top_level_step."
+approved_by = "owner"
+date = "2026-12-23"
+
+[[operation_waivers]]
+stage = "wp-backend-verified"
+operation = "api_tac_contrapose"
+from_class = "A1"
+to_class = "C"
+reason = "Removed Option.is_some tactic-guard theatre in plugins/wp/src/ProverScript.ml (wb_contrapose_allowed constructed placeholder sequents and discarded the transformed sequent list); issue #299 nested-step rejection is preserved directly by wb_is_top_level_step."
+approved_by = "owner"
+date = "2026-12-23"
+
+[[operation_waivers]]
+stage = "wp-backend-verified"
+operation = "api_tac_rewrite"
+from_class = "A1"
+to_class = "C"
+reason = "Removed Option.is_some tactic-guard theatre in plugins/wp/src/ProverScript.ml (wb_rewrite_allowed constructed placeholder sequents and discarded the transformed sequent list); issue #299 nested-step rejection is preserved directly by wb_is_top_level_step."
+approved_by = "owner"
+date = "2026-12-23"
+
 count_waivers = []

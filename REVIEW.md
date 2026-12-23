@@ -26,8 +26,21 @@ Flag any occurrence of the following in fork patches, adapters, or shims as **Im
 - `Z.logand _ (-1L)` / `max 0` / `id_*` / `let id x = x` / `Bool.equal true` no-op wrappers (G1/G4)
 - `Option.is_some` tactic guards that discard option payloads while falling back to native computation (G1)
 - Set-dedup laundering with original inputs or tautological branching on core outputs (G1)
+- Synthetic-state tautological guards (`tautological_guard` in [`./tools/ledger/wiring_audit.ml`](./tools/ledger/wiring_audit.ml)): calling a `bool`-returning extracted function on a synthetic constant-shape record/ADT built solely from closed constants, empty lists, or branchless scalar wrappers, then gating real control flow on the always-true result (G1/G3)
 - 1-line `decode_*` / `handle_*` helper hoisting that hides native fallback paths (G4)
 - Wiring constant-output or toy-scenario Rocq unit-test APIs listed in [`./ledger/non_tcb_apis.toml`](./ledger/non_tcb_apis.toml) (G4)
+
+### Case Study: Tautological-Guard Loophole (`Wp_vc_core_rocq.api_wf_fd` in Wave 2 `13b640778d`)
+
+In Wave 2 (`plugins/wp/src/cfgCalculus.ml:615-677` of `13b640778d`), `check_kf_fdecl_summary` fabricated a constant-shape function declaration `fd` from only scalar IDs (`kf_id`, `vi.vid`), closed constants (`WV.PTrue`, `WV.PTrue`), and branchless core-ADT folds/maps (`WV.SSkip` folded with `WV.SAssign (vid, WV.EVar vid)`, `WV.ALoc (vid, Z.zero)`), then evaluated:
+
+- `WV.api_wf_fd fd && WV.api_pqf fd.WV.f_req && WV.api_wf [] fd.WV.f_body && List.length call_locs >= List.length writes`
+
+and branched on the result at the caller:
+
+- `let w_start = if wf_ok then W.empty else W.label env.we None Clabels.init W.empty`
+
+Because `fd` is well-formed by construction for every C function, `wf_ok` is tautologically `true` in normal execution, so the core calls never influenced WP proof obligations. Yet behavioral perturbation (`causal_audit.py`) saw `api_wf_fd` as `CAUSAL` because flipping `true -> false` forced Frama-C into the unreachable `else` branch (`W.label ... Clabels.init`). Always reject this pattern in review and rely on the static `tautological_guard` and `constant_arguments` rules in [`./tools/ledger/wiring_audit.ml`](./tools/ledger/wiring_audit.ml) to catch constant-shape synthetic guard state even when wrapped in a local helper or parameterized by dynamic integer IDs.
 
 ## How to review
 

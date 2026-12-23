@@ -1405,6 +1405,61 @@ def discover_workloads(fork_root: Path) -> tuple[list[WorkloadSpec], list[Worklo
                 )
             )
 
+    # Tier 2e: Eva-ext reproducers (logic_eval, numerors, builtins_mem, init_scoping, etc.)
+    ee_root = tests_root / "eva_ext" / "dropin-integration" / "eva_ext_patch" / "reproducers"
+    ee_cases = ee_root / "cases.json"
+    if ee_cases.is_file():
+        data = json.loads(ee_cases.read_text(encoding="utf-8"))
+        for case in data.get("cases", []):
+            if case.get("kind") != "cli":
+                continue
+            for role, fkey, akey in (
+                ("defect", "defect_file", "defect_args"),
+                ("ctrl", "control_file", "control_args"),
+            ):
+                rel_f = case.get(fkey, "")
+                if not rel_f or not rel_f.endswith(".c"):
+                    continue
+                cfile = ee_root / rel_f
+                if not cfile.is_file():
+                    continue
+                tier2.append(
+                    WorkloadSpec(
+                        id=f"eva_ext/{case['id']}/{role}",
+                        cfile=cfile.relative_to(fork_root).as_posix(),
+                        cwd=ee_root.relative_to(fork_root).as_posix(),
+                        args=tuple(case.get(akey, ["-eva"])),
+                        timeout_s=int(case.get("timeout", 30)),
+                        tier=2,
+                    )
+                )
+
+    # Tier 2f: ACSL pointer-subtraction typing tests (exercises Acsl_typing_core_rocq.type_ptr_sub
+    # on both valid compatible pointer subtraction and invalid incompatible pointer subtraction).
+    for rel_acsl, wid_acsl in (
+        (
+            "verified/tests/cil_acsl_full_v8/dropin-integration/cil_acsl_full_v8_patch/reproducers/acsl_typing/242_ptr_minus_incompatible_ctl.c",
+            "acsl_v8b/242_ptr_minus_ctl",
+        ),
+        (
+            "verified/tests/cil_acsl_full_v8/dropin-integration/cil_acsl_full_v8_patch/reproducers/acsl_typing/242_ptr_minus_incompatible.c",
+            "acsl_v8b/242_ptr_minus_defect",
+        ),
+        ("plugins/e-acsl/tests/bts/bts2386.c", "acsl_upstream/bts2386"),
+    ):
+        cfile = fork_root / rel_acsl
+        if cfile.is_file():
+            tier2.append(
+                WorkloadSpec(
+                    id=wid_acsl,
+                    cfile=rel_acsl,
+                    cwd=cfile.parent.relative_to(fork_root).as_posix(),
+                    args=("-print",),
+                    timeout_s=60,
+                    tier=2,
+                )
+            )
+
     return tier1, tier2
 
 

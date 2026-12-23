@@ -317,7 +317,7 @@ index dc169d6daa..69d588fa8c 100644
 +        match Cil.constFoldToInt e with
 +        | Some z ->
 +          (match Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.to_int64 z with
-+           | Some _ -> Ctypes.get_int64 e
++           | Some v -> Some (Z.to_int64 v)
 +           | None -> None)
 +        | None -> Ctypes.get_int64 e
 +      in
@@ -709,7 +709,7 @@ diff --git a/src/kernel/services/ast_queries/logic_typing.ml b/src/kernel/servic
 index c238c5d48a..a7920f2dff 100644
 --- a/src/kernel/services/ast_queries/logic_typing.ml
 +++ b/src/kernel/services/ast_queries/logic_typing.ml
-@@ -1688,17 +1688,51 @@ struct
+@@ -1688,17 +1688,73 @@ struct
          C.error loc
            "implicit unification of type variables %s and %s" s1 s2
      | Lvar s1, _ when generated_var s1 ->
@@ -717,13 +717,24 @@ index c238c5d48a..a7920f2dff 100644
 +         Acsl_typing_core_rocq.occurs prevents cyclic type-var bindings. *)
 +      let check_occurs v t =
 +        let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++        let names = ref [] in
++        let next_id = ref 0 in
++        let intern_name name =
++          match List.assoc_opt name !names with
++          | Some id -> id
++          | None ->
++            let id = !next_id in
++            incr next_id;
++            names := (name, id) :: !names;
++            id
++        in
 +        let rec to_lt = function
 +          | Lvar s -> AT.LVar (if s = v then 0 else 1)
 +          | Linteger -> AT.LInteger
 +          | Lreal -> AT.LReal
 +          | Lboolean -> AT.LBoolean
 +          | Ctype _ -> AT.LBoolean
-+          | Ltype (ti, args) -> AT.LApp (Hashtbl.hash ti.lt_name, List.map to_lt args)
++          | Ltype (ti, args) -> AT.LApp (intern_name ti.lt_name, List.map to_lt args)
 +          | Larrow (args, ret) ->
 +            AT.LArrow (List.map to_lt args, to_lt ret)
 +        in
@@ -747,13 +758,24 @@ index c238c5d48a..a7920f2dff 100644
      | _, Lvar s2 when generated_var s2 ->
 +      let check_occurs v t =
 +        let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++        let names = ref [] in
++        let next_id = ref 0 in
++        let intern_name name =
++          match List.assoc_opt name !names with
++          | Some id -> id
++          | None ->
++            let id = !next_id in
++            incr next_id;
++            names := (name, id) :: !names;
++            id
++        in
 +        let rec to_lt = function
 +          | Lvar s -> AT.LVar (if s = v then 0 else 1)
 +          | Linteger -> AT.LInteger
 +          | Lreal -> AT.LReal
 +          | Lboolean -> AT.LBoolean
 +          | Ctype _ -> AT.LBoolean
-+          | Ltype (ti, args) -> AT.LApp (Hashtbl.hash ti.lt_name, List.map to_lt args)
++          | Ltype (ti, args) -> AT.LApp (intern_name ti.lt_name, List.map to_lt args)
 +          | Larrow (args, ret) ->
 +            AT.LArrow (List.map to_lt args, to_lt ret)
 +        in
@@ -763,7 +785,7 @@ index c238c5d48a..a7920f2dff 100644
        (try
           let nt = Lenv.find_type_var s2 env in
           let env, ot, nt =
-@@ -1707,9 +1741,10 @@ struct
+@@ -1707,9 +1763,10 @@ struct
           let st = find_supertype ~overloaded loc term ot nt in
           let env =
             if is_same_type nt st then env

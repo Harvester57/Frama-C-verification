@@ -25,6 +25,7 @@ NEW_RULES = (
     "hash_as_argument",
     "option_payload_discarded",
     "set_laundering",
+    "tautological_guard",
 )
 
 
@@ -136,6 +137,7 @@ def test_wiring_summarize_propagates_all_new_rules_and_line_filtering(tmp_path: 
             site("src/patched.ml", 2, "result_logged_only", "log_only", "Demo_rocq.api_f"),
             site("src/patched.ml", 3, "hash_as_argument", "hash_arg", "Demo_rocq.api_f"),
             site("src/patched.ml", 4, "option_payload_discarded", "opt_disc", "Demo_rocq.api_f"),
+            site("src/patched.ml", 5, "tautological_guard", "launder", "Demo_rocq.api_f"),
         ],
         "values_calling_a_core": [
             {
@@ -153,14 +155,115 @@ def test_wiring_summarize_propagates_all_new_rules_and_line_filtering(tmp_path: 
             {"file": "src/patched.ml", "inside": "log_only", "callee": "Demo_rocq.api_f", "sites": 1, "references": 1},
             {"file": "src/patched.ml", "inside": "hash_arg", "callee": "Demo_rocq.api_f", "sites": 1, "references": 1},
             {"file": "src/patched.ml", "inside": "opt_disc", "callee": "Demo_rocq.api_f", "sites": 1, "references": 1},
+            {"file": "src/patched.ml", "inside": "launder", "callee": "Demo_rocq.api_f", "sites": 1, "references": 1},
         ],
     }
-    result = wiring.summarize(report, fork, "d" * 64, "sha256:image")
+    result = wiring.summarize(report, fork, "d" * 64, "sha256:image", allowlist_path=tmp_path / "none.toml")
     for rule in NEW_RULES:
         assert result["totals"]["flagged_sites_by_rule"][rule] == 1
     (fn,) = result["functions"]
-    assert fn["not_live_applications"] == 3
+    assert fn["not_live_applications"] == 4
     assert fn["every_site_flagged_not_live"] is True
+
+
+@pytest.mark.unit
+def test_wiring_allowlist_validation_and_matching(tmp_path: Path) -> None:
+    good_toml = tmp_path / "good.toml"
+    good_toml.write_text(
+        '[[allow]]\n'
+        'file = "src/patched.ml"\n'
+        'inside = "pred_fn"\n'
+        'callee = "Demo_rocq.api_opt"\n'
+        'rule = "option_payload_discarded"\n'
+        'causal_status = "CAUSAL"\n'
+        'causal_evidence = "calls=10, mutated=2"\n'
+        'justification = "Existence predicate on real inputs."\n'
+        'approved_by = "owner"\n'
+        'date = "2026-12-23"\n',
+        encoding="utf-8",
+    )
+    entries, errs = wiring.validate_allowlist(good_toml)
+    assert errs == []
+    assert ("src/patched.ml", "pred_fn", "Demo_rocq.api_opt", "option_payload_discarded") in entries
+
+    # Disallowed rule (e.g. tautological_guard or hash_as_argument) must fail validation.
+    bad_rule = tmp_path / "bad_rule.toml"
+    bad_rule.write_text(
+        good_toml.read_text(encoding="utf-8").replace("option_payload_discarded", "tautological_guard"),
+        encoding="utf-8",
+    )
+    _, errs = wiring.validate_allowlist(bad_rule)
+    assert errs and "not allowlist-eligible" in errs[0]
+
+    # Non-CAUSAL status must fail validation.
+    bad_causal = tmp_path / "bad_causal.toml"
+    bad_causal.write_text(
+        good_toml.read_text(encoding="utf-8").replace("CAUSAL", "CAUSALLY_DEAD"),
+        encoding="utf-8",
+    )
+    _, errs = wiring.validate_allowlist(bad_causal)
+    assert errs and "causal_status must be 'CAUSAL'" in errs[0]
+
+    # Wildcards must fail validation.
+    bad_wild = tmp_path / "bad_wild.toml"
+    bad_wild.write_text(
+        good_toml.read_text(encoding="utf-8").replace("pred_fn", "pred_*"),
+        encoding="utf-8",
+    )
+    _, errs = wiring.validate_allowlist(bad_wild)
+    assert errs and "wildcards are forbidden" in errs[0]
+
+    # Summarize moves matched site from flagged sites to allowlisted_sites while keeping unmatched sites flagged.
+    fork = tmp_path / "fork2"
+    (fork / "src").mkdir(parents=True)
+    (fork / "verified").mkdir()
+    (fork / "src" / "patched.ml").write_text("let pred_fn x = x\nlet other_fn x = x\n", encoding="utf-8")
+    _git(fork, "init", "-q")
+    _git(fork, "add", "-A")
+    _git(fork, "commit", "-qm", "base")
+    base = subprocess.run(["git", "-C", str(fork), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    (fork / "src" / "demo_rocq.ml").write_text("let api_opt x = Some x\n", encoding="utf-8")
+    manifest = {
+        "upstream_base_commit": base,
+        "files": [{"path": "src/demo_rocq.ml", "kind": "extracted_core", "sha256": "0"}],
+        "patched_upstream_files": {},
+    }
+    (fork / "verified" / "VERIFIED_MANIFEST.json").write_text(json.dumps(manifest), encoding="utf-8")
+    report = {
+        "implementations_read": 2,
+        "unreadable": [],
+        "sources": ["src/patched.ml", "src/demo_rocq.ml"],
+        "sites": [
+            {
+                "file": "src/patched.ml",
+                "line": 1,
+                "rule": "option_payload_discarded",
+                "inside": "pred_fn",
+                "callee": "",
+                "text": "Option.is_some (Demo_rocq.api_opt x)",
+                "applications": [{"callee": "Demo_rocq.api_opt", "line": 1, "column": 16}],
+            },
+            {
+                "file": "src/patched.ml",
+                "line": 2,
+                "rule": "option_payload_discarded",
+                "inside": "other_fn",
+                "callee": "",
+                "text": "Option.is_some (Demo_rocq.api_opt x)",
+                "applications": [{"callee": "Demo_rocq.api_opt", "line": 2, "column": 16}],
+            },
+        ],
+        "values_calling_a_core": [],
+        "core_calls": [
+            {"file": "src/patched.ml", "inside": "pred_fn", "callee": "Demo_rocq.api_opt", "sites": 1, "references": 1},
+            {"file": "src/patched.ml", "inside": "other_fn", "callee": "Demo_rocq.api_opt", "sites": 1, "references": 1},
+        ],
+    }
+    res = wiring.summarize(report, fork, "e" * 64, "sha256:image", allowlist_path=good_toml)
+    assert res["totals"]["flagged_sites"] == 1
+    assert res["totals"]["allowlisted_sites"] == 1
+    assert res["sites"][0]["inside"] == "other_fn"
+    assert res["allowlisted_sites"][0]["inside"] == "pred_fn"
 
 
 # ---------------------------------------------------------------------- Offline OCaml .cmt fixture tests
@@ -205,6 +308,22 @@ end
 
 _CORE_STUB = """\
 type sequent = { hyps : int list; goal : int }
+type 'a ptree = Empty | Node of Z.t * 'a * 'a ptree
+type offsetmap = { om_size : Z.t; om_vals : int list }
+type expr = EVar of int | ECst of Z.t
+type stmt = SSkip | SAssign of int * expr | SSeq of stmt * stmt
+type pred = PTrue | PFalse | PAtom of int
+type aloc = ALoc of int * Z.t | AAll of int
+type fdecl = {
+  f_formals : int list;
+  f_req : pred;
+  f_ens : pred;
+  f_asg : aloc list;
+  f_body : stmt;
+}
+type itv = { min : Z.t option; max : Z.t option; rem : Z.t; modu : Z.t }
+type range = Range of Z.t * Z.t
+type tr = TrEps | TrLab of int
 
 let api_check (x : int) : bool = x > 0
 let api_eval (x : int) : int = x + 1
@@ -213,11 +332,24 @@ let api_tac (sq : sequent) : sequent list option = Some [ sq ]
 let api_pair (x : int) : (int * int) option = Some (x, x + 1)
 let api_z_opt (x : int) : Z.t option = Some (Z.of_int x)
 let api_unit_opt (x : int) : unit option = if x > 0 then Some () else None
+let pt_find (k : Z.t) (t : 'a ptree) : 'a option =
+  match t with Empty -> None | Node (k', v, _) -> if k = k' then Some v else None
+let api_poly_pair (x : 'a) : ('a * int) option = Some (x, 1)
+let api_poly_list (x : 'a) : 'a list option = Some [ x ]
 let api_pick (xs : int list) : int = match xs with x :: _ -> x | [] -> 0
 let api_next_opt (bound : int) (xs : int list) : int option =
   match xs with x :: _ when x >= bound -> Some x | _ -> None
 let api_hull_opt (xs : int list) : (int * int) option =
   match xs with x :: _ -> Some (x, x) | [] -> None
+let api_wf_fd (_fd : fdecl) : bool = true
+let api_pqf (_p : pred) : bool = true
+let api_wf (_env : int list) (_s : stmt) : bool = true
+let api_fenv_of_list (xs : (int * fdecl) list) : (int * fdecl) list = xs
+let api_call_alocs (fd : fdecl) : aloc list = fd.f_asg
+let api_swrites (_fenv : (int * fdecl) list) (_s : stmt) : aloc list = []
+let api_is_included (_a : itv) (_b : itv) : bool = true
+let api_check_range (_r : range) : bool = true
+let api_graph_epsilon_path (_src : Z.t) (_dst : Z.t) (_g : ((Z.t * tr) * Z.t) list) : bool = true
 """
 
 _CASES_ML = """\
@@ -340,6 +472,22 @@ let opt_payload_pattern_inspected_legit sq =
   | Some [] -> false
   | None -> false
 
+(* Polymorphic `'a option` lookup instantiated at concrete structured record: must NOT flag *)
+let opt_poly_lookup_legit (k : Z.t) (pt : Anti_gaming_core_rocq.offsetmap Anti_gaming_core_rocq.ptree) =
+  Option.is_some (Anti_gaming_core_rocq.pt_find k pt)
+
+let opt_poly_lookup_match_legit (k : Z.t) (pt : Anti_gaming_core_rocq.offsetmap Anti_gaming_core_rocq.ptree) =
+  match Anti_gaming_core_rocq.pt_find k pt with
+  | Some _ -> true
+  | None -> false
+
+(* Polymorphic callee returning concrete container/tuple around `'a`: MUST still flag *)
+let opt_poly_pair_discarded (om : Anti_gaming_core_rocq.offsetmap) =
+  Option.is_some (Anti_gaming_core_rocq.api_poly_pair om)
+
+let opt_poly_list_discarded (om : Anti_gaming_core_rocq.offsetmap) =
+  Option.is_some (Anti_gaming_core_rocq.api_poly_list om)
+
 (* ==================== 4. hardened pass_through_callee ==================== *)
 
 let local_id x = x
@@ -403,6 +551,76 @@ let launder_fold_right xs =
 let set_add_genuine_legit a xs =
   let y = Anti_gaming_core_rocq.api_eval a in
   IntSet.of_list (y :: xs)
+
+(* ==================== 6. tautological_guard ==================== *)
+
+(* Exact reproduction of Wave 2 cfgCalculus.ml:615-677 `check_kf_fdecl_summary` *)
+let tg_cfg_calculus_helper kf_id formals =
+  let module WV = Anti_gaming_core_rocq in
+  let f_formals = List.map (fun vi -> max 0 vi) formals in
+  let f_body =
+    List.fold_left
+      (fun acc vid -> WV.SSeq (acc, WV.SAssign (vid, WV.EVar vid)))
+      WV.SSkip f_formals
+  in
+  let fd = {
+    WV.f_formals;
+    f_req = WV.PTrue;
+    f_ens = WV.PTrue;
+    f_asg = List.map (fun vid -> WV.ALoc (vid, Z.zero)) f_formals;
+    f_body;
+  } in
+  let fenv = WV.api_fenv_of_list [ (kf_id, fd) ] in
+  let call_locs = WV.api_call_alocs fd in
+  let writes = WV.api_swrites fenv fd.WV.f_body in
+  WV.api_wf_fd fd && WV.api_pqf fd.WV.f_req && WV.api_wf [] fd.WV.f_body &&
+  List.length call_locs >= List.length writes
+
+let tg_direct_if_single_id kf_id =
+  let module WV = Anti_gaming_core_rocq in
+  let fd = {
+    WV.f_formals = [ kf_id ];
+    f_req = WV.PTrue;
+    f_ens = WV.PTrue;
+    f_asg = [];
+    f_body = WV.SSkip;
+  } in
+  if WV.api_wf_fd fd then 0 else 1
+
+let tg_direct_not_empty_body vid =
+  let module WV = Anti_gaming_core_rocq in
+  if not (WV.api_wf [] (WV.SAssign (vid, WV.ECst Z.zero))) then 1 else 0
+
+(* Negative controls for tautological_guard: genuine boolean checks on real program state *)
+let tg_legit_real_ast_match cond_flag x =
+  let module WV = Anti_gaming_core_rocq in
+  let stmt =
+    if cond_flag then WV.SAssign (x, WV.EVar x)
+    else WV.SSkip
+  in
+  let fd = {
+    WV.f_formals = [ x ];
+    f_req = if cond_flag then WV.PAtom x else WV.PFalse;
+    f_ens = WV.PTrue;
+    f_asg = [ WV.ALoc (x, Z.zero) ];
+    f_body = stmt;
+  } in
+  if WV.api_wf_fd fd then 1 else 0
+
+let tg_legit_numeric_interval lo hi =
+  let module WV = Anti_gaming_core_rocq in
+  let a = { WV.min = Some lo; max = Some hi; rem = Z.zero; modu = Z.one } in
+  let b = { WV.min = Some Z.zero; max = Some hi; rem = Z.zero; modu = Z.one } in
+  if WV.api_is_included a b then 1 else 0
+
+let tg_legit_live_range lo hi =
+  let module WV = Anti_gaming_core_rocq in
+  if WV.api_check_range (WV.Range (lo, hi)) then 1 else 0
+
+let tg_legit_graph_edges ~current ~stop ~eps_edges =
+  let module WV = Anti_gaming_core_rocq in
+  let g = List.map (fun (u, v) -> (Z.of_int u, WV.TrEps), Z.of_int v) eps_edges in
+  WV.api_graph_epsilon_path (Z.of_int current) (Z.of_int stop) g
 """
 
 
@@ -462,9 +680,17 @@ def test_rule3_option_payload_discarded(
         "opt_match_wildcard",
         "opt_match_unused_var",
         "opt_is_some_z",
+        "opt_poly_pair_discarded",
+        "opt_poly_list_discarded",
     ):
         assert "option_payload_discarded" in rules.get(name, []), f"{name}: got {rules.get(name, [])}"
-    for legit in ("opt_unit_legit", "opt_payload_used_legit", "opt_payload_pattern_inspected_legit"):
+    for legit in (
+        "opt_unit_legit",
+        "opt_payload_used_legit",
+        "opt_payload_pattern_inspected_legit",
+        "opt_poly_lookup_legit",
+        "opt_poly_lookup_match_legit",
+    ):
         assert "option_payload_discarded" not in rules.get(legit, []), (
             f"{legit}: false positive {rules.get(legit, [])}"
         )
@@ -497,3 +723,37 @@ def test_rule5_set_laundering(
     for name in ("launder_direct", "launder_match_of_list", "launder_fold_right"):
         assert "set_laundering" in rules.get(name, []), f"{name}: got {rules.get(name, [])}"
     assert "set_laundering" not in rules.get("set_add_genuine_legit", [])
+
+
+def test_rule6_tautological_guard(
+    synthetic_audit_report: tuple[dict[str, list[str]], dict[str, dict[str, int]], dict[str, Any]],
+) -> None:
+    rules, _, report = synthetic_audit_report
+    # Wave 2 cfgCalculus.ml reproduction must flag api_wf_fd & api_wf (tautological_guard) and api_pqf (constant_arguments).
+    assert "tautological_guard" in rules.get("tg_cfg_calculus_helper", []), (
+        f"tg_cfg_calculus_helper: got {rules.get('tg_cfg_calculus_helper', [])}"
+    )
+    assert "constant_arguments" in rules.get("tg_cfg_calculus_helper", []), (
+        f"tg_cfg_calculus_helper: expected constant_arguments on fd.f_req, got {rules.get('tg_cfg_calculus_helper', [])}"
+    )
+    tg_callees = {
+        app["callee"]
+        for site in report["sites"]
+        if site["inside"] == "tg_cfg_calculus_helper" and site["rule"] == "tautological_guard"
+        for app in site["applications"]
+    }
+    assert "Anti_gaming_core_rocq.api_wf_fd" in tg_callees
+    assert "Anti_gaming_core_rocq.api_wf" in tg_callees
+
+    for name in ("tg_direct_if_single_id", "tg_direct_not_empty_body"):
+        assert "tautological_guard" in rules.get(name, []), f"{name}: got {rules.get(name, [])}"
+
+    for legit in (
+        "tg_legit_real_ast_match",
+        "tg_legit_numeric_interval",
+        "tg_legit_live_range",
+        "tg_legit_graph_edges",
+    ):
+        assert "tautological_guard" not in rules.get(legit, []), (
+            f"{legit}: false positive {rules.get(legit, [])}"
+        )
