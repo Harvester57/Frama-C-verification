@@ -1,0 +1,499 @@
+"""Unit and offline OCaml-fixture tests for the hardened static wiring audit."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import liveness
+import wiring
+import wiring_audit
+
+IMAGE = os.environ.get("FRAMAC_DROPIN_IMAGE", "framac-dropin-src:local")
+
+NEW_RULES = (
+    "result_logged_only",
+    "hash_as_argument",
+    "option_payload_discarded",
+    "set_laundering",
+)
+
+
+def _docker_image_available(image: str) -> bool:
+    if shutil.which("docker") is None:
+        return False
+    proc = subprocess.run(
+        ["docker", "image", "inspect", "--format", "{{.Id}}", image],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    return proc.returncode == 0 and proc.stdout.strip().startswith("sha256:")
+
+
+# ---------------------------------------------------------------------- Python summary / schema tests
+
+
+@pytest.mark.unit
+def test_new_rules_registered_in_wiring_schema_and_blocking_liveness() -> None:
+    for rule in NEW_RULES:
+        assert rule in wiring.RULES and wiring.RULES[rule].strip()
+        assert rule in wiring.NOT_LIVE_RULES
+        assert rule in liveness.BLOCKING
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("rule", NEW_RULES)
+def test_liveness_demotes_operations_flagged_by_new_rules(rule: str) -> None:
+    measured = {
+        "measured": True,
+        "calls": {"analysis_default": 5},
+        "distinct_inputs": {"analysis_default": 5},
+        "lower_bound": [],
+    }
+    caller = {"file": "a.ml", "value": "f", "sites": 1, "references": 1, "results_core": 1, "results_native": 0}
+    all_flagged = {
+        "call_sites": 1,
+        "references": 1,
+        "flagged": {rule: 1},
+        "callers": [caller],
+        "not_live_applications": 1,
+    }
+    partly_flagged = {
+        "call_sites": 2,
+        "references": 2,
+        "flagged": {rule: 1},
+        "callers": [{**caller, "sites": 2, "references": 2}],
+        "not_live_applications": 1,
+    }
+    assert liveness.classify(measured, all_flagged, True)["class"] == "C"
+    assert liveness.classify(measured, partly_flagged, True)["class"] == "B"
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+        check=True,
+        capture_output=True,
+    )
+
+
+@pytest.mark.unit
+def test_wiring_summarize_propagates_all_new_rules_and_line_filtering(tmp_path: Path) -> None:
+    fork = tmp_path / "fork"
+    (fork / "src").mkdir(parents=True)
+    (fork / "verified").mkdir()
+    (fork / "src" / "upstream.ml").write_text("let a = 1\nlet b = 2\n", encoding="utf-8")
+    (fork / "src" / "patched.ml").write_text("let keep = 1\n", encoding="utf-8")
+    _git(fork, "init", "-q")
+    _git(fork, "add", "-A")
+    _git(fork, "commit", "-qm", "base")
+    base = subprocess.run(["git", "-C", str(fork), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    (fork / "src" / "patched.ml").write_text(
+        "let keep = 1\nlet log_only x = x\nlet hash_arg x = x\nlet opt_disc x = x\nlet launder x = x\n",
+        encoding="utf-8",
+    )
+    (fork / "src" / "demo_rocq.ml").write_text("let api_f x = x\n", encoding="utf-8")
+    manifest = {
+        "upstream_base_commit": base,
+        "files": [{"path": "src/demo_rocq.ml", "kind": "extracted_core", "sha256": "0"}],
+        "patched_upstream_files": {"layer": ["src/patched.ml"]},
+    }
+    (fork / "verified" / "VERIFIED_MANIFEST.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    def site(file: str, line: int, rule: str, inside: str, callee: str = "") -> dict[str, Any]:
+        apps = [{"callee": callee, "line": line, "column": 2}] if callee else []
+        return {
+            "file": file,
+            "line": line,
+            "rule": rule,
+            "inside": inside,
+            "callee": callee,
+            "text": "...",
+            "applications": apps,
+        }
+
+    report = {
+        "implementations_read": 3,
+        "unreadable": [],
+        "sources": ["src/upstream.ml", "src/patched.ml", "src/demo_rocq.ml"],
+        "sites": [
+            # Unchanged upstream set_laundering without core application: dropped.
+            site("src/upstream.ml", 2, "set_laundering", "b"),
+            # Fork-added set_laundering without direct core application (cross-module helper): kept.
+            site("src/patched.ml", 5, "set_laundering", "launder"),
+            site("src/patched.ml", 2, "result_logged_only", "log_only", "Demo_rocq.api_f"),
+            site("src/patched.ml", 3, "hash_as_argument", "hash_arg", "Demo_rocq.api_f"),
+            site("src/patched.ml", 4, "option_payload_discarded", "opt_disc", "Demo_rocq.api_f"),
+        ],
+        "values_calling_a_core": [
+            {
+                "file": "src/patched.ml",
+                "line": 2,
+                "value": "log_only",
+                "core_calls": 1,
+                "results_core": 0,
+                "results_native": 1,
+                "results_neutral": 0,
+                "has_try": False,
+            },
+        ],
+        "core_calls": [
+            {"file": "src/patched.ml", "inside": "log_only", "callee": "Demo_rocq.api_f", "sites": 1, "references": 1},
+            {"file": "src/patched.ml", "inside": "hash_arg", "callee": "Demo_rocq.api_f", "sites": 1, "references": 1},
+            {"file": "src/patched.ml", "inside": "opt_disc", "callee": "Demo_rocq.api_f", "sites": 1, "references": 1},
+        ],
+    }
+    result = wiring.summarize(report, fork, "d" * 64, "sha256:image")
+    for rule in NEW_RULES:
+        assert result["totals"]["flagged_sites_by_rule"][rule] == 1
+    (fn,) = result["functions"]
+    assert fn["not_live_applications"] == 3
+    assert fn["every_site_flagged_not_live"] is True
+
+
+# ---------------------------------------------------------------------- Offline OCaml .cmt fixture tests
+
+_Z_STUB = """\
+type t = int
+let zero : t = 0
+let one : t = 1
+let minus_one : t = -1
+let of_int (x : int) : t = x
+let of_int64 (x : int64) : t = Int64.to_int x
+let logand (a : t) (b : t) : t = a land b
+let max (a : t) (b : t) : t = if a >= b then a else b
+let to_string (a : t) : string = string_of_int a
+"""
+
+_LOG_STUB = """\
+module Options = struct
+  let debug fmt = Printf.ksprintf (fun _ -> ()) fmt
+end
+
+module Self = struct
+  let debug fmt = Printf.ksprintf (fun _ -> ()) fmt
+end
+
+module Fileloc = struct
+  let hash (x : int) : int = x * 31
+end
+
+module Term = struct
+  let hash (x : int) : int = x * 17
+end
+
+module Exp = struct
+  let hash (x : int) : int = x * 13
+end
+
+module IntSet = struct
+  include Set.Make (Int)
+end
+"""
+
+_CORE_STUB = """\
+type sequent = { hyps : int list; goal : int }
+
+let api_check (x : int) : bool = x > 0
+let api_eval (x : int) : int = x + 1
+let api_z (x : Z.t) : Z.t = x
+let api_tac (sq : sequent) : sequent list option = Some [ sq ]
+let api_pair (x : int) : (int * int) option = Some (x, x + 1)
+let api_z_opt (x : int) : Z.t option = Some (Z.of_int x)
+let api_unit_opt (x : int) : unit option = if x > 0 then Some () else None
+let api_pick (xs : int list) : int = match xs with x :: _ -> x | [] -> 0
+let api_next_opt (bound : int) (xs : int list) : int option =
+  match xs with x :: _ when x >= bound -> Some x | _ -> None
+let api_hull_opt (xs : int list) : (int * int) option =
+  match xs with x :: _ -> Some (x, x) | [] -> None
+"""
+
+_CASES_ML = """\
+open Log_stub
+
+(* ==================== 1. result_logged_only ==================== *)
+
+let log_only_let x =
+  let ok = Anti_gaming_core_rocq.api_check x in
+  Options.debug "ok=%b" ok;
+  x
+
+let log_only_direct x =
+  Options.debug "ok=%b" (Anti_gaming_core_rocq.api_check x);
+  x
+
+let log_only_printf x =
+  let ok = Anti_gaming_core_rocq.api_check x in
+  Printf.printf "ok=%b\\n" ok;
+  x
+
+let log_only_sprintf_then_debug x =
+  let ok = Anti_gaming_core_rocq.api_check x in
+  let msg = Printf.sprintf "%b" ok in
+  Self.debug "%s" msg;
+  x
+
+(* Negative controls for result_logged_only *)
+let log_and_use_legit x =
+  let ok = Anti_gaming_core_rocq.api_check x in
+  Options.debug "ok=%b" ok;
+  if ok then x + 1 else x - 1
+
+let format_returned_legit x =
+  let ok = Anti_gaming_core_rocq.api_check x in
+  Format.asprintf "ok=%b" ok
+
+let pretty_formatter_legit fmt x =
+  let ok = Anti_gaming_core_rocq.api_check x in
+  Format.fprintf fmt "ok=%b" ok
+
+let log_only_std_formatter x =
+  let ok = Anti_gaming_core_rocq.api_check x in
+  Format.fprintf Format.std_formatter "ok=%b" ok;
+  x
+
+let helper_for_log a =
+  let b = a + 3 in
+  Anti_gaming_core_rocq.api_check b
+
+let log_only_via_helper x =
+  let ok = helper_for_log x in
+  Options.debug "ok=%b" ok;
+  x
+
+(* ==================== 2. hash_as_argument ==================== *)
+
+let hash_direct x =
+  Anti_gaming_core_rocq.api_eval (Hashtbl.hash x)
+
+let hash_via_local loc =
+  let h = Fileloc.hash loc in
+  Anti_gaming_core_rocq.api_eval (h + 1)
+
+let hash_via_local_helper t =
+  let const_of v = Term.hash v + 1 in
+  Anti_gaming_core_rocq.api_eval (const_of t)
+
+let helper_fwd a =
+  let b = a + 2 in
+  Anti_gaming_core_rocq.api_eval b
+
+let hash_via_helper e =
+  let h = Exp.hash e in
+  helper_fwd h
+
+(* Negative controls for hash_as_argument *)
+let no_hash_legit x =
+  Anti_gaming_core_rocq.api_eval (x + 1)
+
+let unrelated_hash_legit x y =
+  let h = Hashtbl.hash x in
+  let r = Anti_gaming_core_rocq.api_eval y in
+  h + r
+
+(* ==================== 3. option_payload_discarded ==================== *)
+
+let opt_is_some_sequent sq =
+  Option.is_some (Anti_gaming_core_rocq.api_tac sq)
+
+let opt_is_some_via_let sq =
+  let r = Anti_gaming_core_rocq.api_tac sq in
+  Option.is_some r
+
+let opt_match_wildcard sq =
+  match Anti_gaming_core_rocq.api_tac sq with
+  | Some _ -> true
+  | None -> false
+
+let opt_match_unused_var x =
+  match Anti_gaming_core_rocq.api_pair x with
+  | Some p -> true
+  | None -> false
+
+let opt_is_some_z x =
+  Option.is_some (Anti_gaming_core_rocq.api_z_opt x)
+
+(* Negative controls for option_payload_discarded *)
+let opt_unit_legit x =
+  Option.is_some (Anti_gaming_core_rocq.api_unit_opt x)
+
+let opt_payload_used_legit sq =
+  match Anti_gaming_core_rocq.api_tac sq with
+  | Some xs -> List.length xs
+  | None -> 0
+
+let opt_payload_pattern_inspected_legit sq =
+  match Anti_gaming_core_rocq.api_tac sq with
+  | Some (_ :: _) -> true
+  | Some [] -> false
+  | None -> false
+
+(* ==================== 4. hardened pass_through_callee ==================== *)
+
+let local_id x = x
+let pt_id_wrap x = local_id (Anti_gaming_core_rocq.api_eval (local_id x))
+let pt_id_caller cond x = if cond then pt_id_wrap x else x
+
+let pt_bool_wrap x = Bool.equal true (Anti_gaming_core_rocq.api_check x)
+let pt_bool_caller cond x = if cond then pt_bool_wrap x else false
+
+let pt_logand_wrap (x : Z.t) =
+  let tb = Z.logand x (Z.of_int64 (-1L)) in
+  Anti_gaming_core_rocq.api_z tb
+let pt_logand_caller cond (x : Z.t) = if cond then pt_logand_wrap x else x
+
+let pt_zmax_wrap (x : Z.t) =
+  let d = Z.max Z.one x in
+  Anti_gaming_core_rocq.api_z d
+let pt_zmax_caller cond (x : Z.t) = if cond then pt_zmax_wrap x else x
+
+let pt_max0_wrap x =
+  let i = max 0 x in
+  Anti_gaming_core_rocq.api_eval i
+let pt_max0_logged_caller x =
+  let r = pt_max0_wrap x in
+  Options.debug "r=%d" r;
+  x
+
+let decode_hoisted = function
+  | Some z -> z
+  | None -> Z.zero
+let pt_decode_wrap x = decode_hoisted (Anti_gaming_core_rocq.api_z_opt x)
+let pt_decode_caller cond x = if cond then pt_decode_wrap x else Z.zero
+
+let decode_single_exported = function
+  | Some z -> z
+  | None -> Z.zero
+let exported_decode_hoist x = decode_single_exported (Anti_gaming_core_rocq.api_z_opt x)
+
+(* Negative control for pass_through_callee: genuine non-trivial arithmetic marshaling *)
+let genuine_non_passthrough x = Anti_gaming_core_rocq.api_eval ((x * 2) + 1)
+
+(* ==================== 5. set_laundering ==================== *)
+
+let launder_direct xs =
+  IntSet.of_list (Anti_gaming_core_rocq.api_pick xs :: xs)
+
+let launder_match_of_list bound xs =
+  match Anti_gaming_core_rocq.api_next_opt bound xs with
+  | Some hi -> IntSet.of_list (hi :: xs)
+  | None -> IntSet.of_list xs
+
+let launder_fold_right xs =
+  let with_hull =
+    match Anti_gaming_core_rocq.api_hull_opt xs with
+    | Some (lo, hi) -> lo :: hi :: xs
+    | None -> xs
+  in
+  List.fold_right IntSet.add with_hull IntSet.empty
+
+(* Negative control for set_laundering: computed value does not derive from xs *)
+let set_add_genuine_legit a xs =
+  let y = Anti_gaming_core_rocq.api_eval a in
+  IntSet.of_list (y :: xs)
+"""
+
+
+@pytest.fixture(scope="module")
+def synthetic_audit_report() -> tuple[dict[str, list[str]], dict[str, dict[str, int]], dict[str, Any]]:
+    if not _docker_image_available(IMAGE):
+        pytest.skip(f"Docker image {IMAGE} is not available")
+    problems, report = wiring_audit.run_sources(
+        IMAGE,
+        {
+            "z": _Z_STUB,
+            "log_stub": _LOG_STUB,
+            "anti_gaming_core_rocq": _CORE_STUB,
+            "cases": _CASES_ML,
+        },
+        ("z", "log_stub", "anti_gaming_core_rocq", "cases"),
+    )
+    assert problems == [], f"wiring_audit failed on synthetic fixtures: {problems}"
+    rules, results = wiring_audit.by_value(report, "cases.ml")
+    return rules, results, report
+
+
+def test_rule1_result_logged_only(
+    synthetic_audit_report: tuple[dict[str, list[str]], dict[str, dict[str, int]], dict[str, Any]],
+) -> None:
+    rules, _, _ = synthetic_audit_report
+    for name in (
+        "log_only_let",
+        "log_only_direct",
+        "log_only_printf",
+        "log_only_sprintf_then_debug",
+        "log_only_std_formatter",
+        "log_only_via_helper",
+    ):
+        assert "result_logged_only" in rules.get(name, []), f"{name}: got {rules.get(name, [])}"
+    for legit in ("log_and_use_legit", "format_returned_legit", "pretty_formatter_legit"):
+        assert "result_logged_only" not in rules.get(legit, []), f"{legit}: false positive {rules.get(legit, [])}"
+
+
+def test_rule2_hash_as_argument(
+    synthetic_audit_report: tuple[dict[str, list[str]], dict[str, dict[str, int]], dict[str, Any]],
+) -> None:
+    rules, _, _ = synthetic_audit_report
+    for name in ("hash_direct", "hash_via_local", "hash_via_local_helper", "hash_via_helper"):
+        assert "hash_as_argument" in rules.get(name, []), f"{name}: got {rules.get(name, [])}"
+    for legit in ("no_hash_legit", "unrelated_hash_legit"):
+        assert "hash_as_argument" not in rules.get(legit, []), f"{legit}: false positive {rules.get(legit, [])}"
+
+
+def test_rule3_option_payload_discarded(
+    synthetic_audit_report: tuple[dict[str, list[str]], dict[str, dict[str, int]], dict[str, Any]],
+) -> None:
+    rules, _, _ = synthetic_audit_report
+    for name in (
+        "opt_is_some_sequent",
+        "opt_is_some_via_let",
+        "opt_match_wildcard",
+        "opt_match_unused_var",
+        "opt_is_some_z",
+    ):
+        assert "option_payload_discarded" in rules.get(name, []), f"{name}: got {rules.get(name, [])}"
+    for legit in ("opt_unit_legit", "opt_payload_used_legit", "opt_payload_pattern_inspected_legit"):
+        assert "option_payload_discarded" not in rules.get(legit, []), (
+            f"{legit}: false positive {rules.get(legit, [])}"
+        )
+
+
+def test_rule4_hardened_pass_through_callee(
+    synthetic_audit_report: tuple[dict[str, list[str]], dict[str, dict[str, int]], dict[str, Any]],
+) -> None:
+    rules, results, _ = synthetic_audit_report
+    # All trivial wrappers must be inlined (not reported as standalone adapters).
+    for wrapper in ("pt_id_wrap", "pt_bool_wrap", "pt_logand_wrap", "pt_zmax_wrap", "pt_max0_wrap", "pt_decode_wrap"):
+        assert results.get(wrapper) is None, f"{wrapper} was not inlined: {results.get(wrapper)}"
+    # Callers must now expose their native fallback branches.
+    for caller in ("pt_id_caller", "pt_bool_caller", "pt_logand_caller", "pt_zmax_caller", "pt_decode_caller"):
+        assert results.get(caller) is not None and results[caller]["native"] >= 1, (
+            f"{caller}: expected native >= 1, got {results.get(caller)}"
+        )
+    # Inlining pt_max0_wrap must also expose result_logged_only in its caller.
+    assert "result_logged_only" in rules.get("pt_max0_logged_caller", [])
+    # Exported adapter calling a private single-use decode_* must preserve the native arm.
+    assert results.get("exported_decode_hoist") == {"core": 1, "native": 1}
+    # Genuine non-pass-through adapter remains audited directly as core-only.
+    assert results.get("genuine_non_passthrough") == {"core": 1, "native": 0}
+
+
+def test_rule5_set_laundering(
+    synthetic_audit_report: tuple[dict[str, list[str]], dict[str, dict[str, int]], dict[str, Any]],
+) -> None:
+    rules, _, _ = synthetic_audit_report
+    for name in ("launder_direct", "launder_match_of_list", "launder_fold_right"):
+        assert "set_laundering" in rules.get(name, []), f"{name}: got {rules.get(name, [])}"
+    assert "set_laundering" not in rules.get("set_add_genuine_legit", [])

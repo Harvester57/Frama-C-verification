@@ -43,14 +43,23 @@ RULES = {
     "result_ignored": "`ignore (...)` or `... |> ignore` over an expression holding such a call",
     "result_discarded": "`let _ = ...` or `e1; e2` discarding an expression holding such a call",
     "result_unused": "`let x = <call> in body` where `body` never mentions `x`",
+    "result_logged_only": "`let x = <call> in body` (or direct expression) where the result only flows to a "
+    "logging or printing function",
+    "hash_as_argument": "a call to an extracted function whose arguments directly or via local binding derive from a "
+    "`*.hash` function",
+    "option_payload_discarded": "`Option.is_some` / `Option.is_none` or a `match` discarding the structured payload "
+    "of an `'a option` returned by an extracted function",
+    "set_laundering": "a call whose result is prepended to its own input list and fed into a deduplicating set "
+    "constructor such as `IntSet.of_list` or `List.fold_right IntSet.add`",
     "identical_arms": "a `match` over such a call whose arms are all the same expression",
     "shadowed_binding": "a top-level value bound twice in one module, the later binding calling an extracted function",
     "identical_branches": "`if c then X else X` on a line the fork added",
     "constant_probe": "a function `unit -> bool` whose body is a closed constant, on a line the fork added",
     "dummy_identifier": "a value whose name contains `dummy`, on a line the fork added",
 }
-# Rules that say nothing about a core call: kept only on lines the fork added.
-LINE_RULES = ("identical_branches", "constant_probe", "dummy_identifier")
+# Rules that may fire without a direct extracted-module application: kept on lines the fork added
+# (or whenever they name an extracted application).
+LINE_RULES = ("identical_branches", "constant_probe", "dummy_identifier", "set_laundering")
 # Rules under which the result of the call, or its input, is not the program's data.
 NOT_LIVE_RULES = (
     "constant_arguments",
@@ -59,6 +68,10 @@ NOT_LIVE_RULES = (
     "result_ignored",
     "result_discarded",
     "result_unused",
+    "result_logged_only",
+    "hash_as_argument",
+    "option_payload_discarded",
+    "set_laundering",
 )
 
 _HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
@@ -131,7 +144,7 @@ def summarize(report: dict[str, Any], fork: Path, digest: str, image: str) -> di
         if where == "extracted":
             continue
         on_fork_line = where == "added" or (where == "patched" and site["line"] in changed[site["file"]])
-        if site["rule"] in LINE_RULES and not on_fork_line:
+        if site["rule"] in LINE_RULES and not on_fork_line and not site["applications"]:
             continue
         sites.append({**site, "origin": where, "on_a_line_the_fork_added": on_fork_line})
     values = [

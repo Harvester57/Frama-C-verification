@@ -134,6 +134,29 @@ def by_value(report: dict[str, Any], source: str) -> tuple[dict[str, list[str]],
     return {name: sorted(found) for name, found in rules.items()}, results
 
 
+def run_sources(image: str, modules: dict[str, str], order: tuple[str, ...]) -> tuple[list[str], dict[str, Any]]:
+    """Compile and audit synthetic `.ml` modules offline inside `image` (`--network=none`)."""
+    sources: dict[str, Path | bytes] = {"wiring_audit.ml": AUDIT}
+    for name in order:
+        sources[f"wiring_fixtures/{name}.ml"] = modules[name].encode("utf-8")
+    script = rf"""
+set -u
+cp -r /tmp/src /tmp/w && cd /tmp/w || exit 90
+{_BUILD_AUDIT}
+cd wiring_fixtures || exit 90
+for f in {" ".join(order)}; do
+  opam exec -- ocamlfind ocamlc -bin-annot -w -a -c $f.ml || exit 92
+done
+ls *.cmt > cmts.txt
+../wiring_audit --out /tmp/w/report.json --cmt-list cmts.txt || exit 93
+"""
+    code, log, found = offline(image, sources, script, ["report.json"])
+    if code != 0 or "report.json" not in found:
+        return [f"the audit did not run (exit {code}): {log[-1500:]}"], {}
+    report = json.loads(found["report.json"])
+    return unread(report), report
+
+
 def run_fixtures(image: str) -> tuple[list[str], dict[str, Any]]:
     """Differences between what the audit reports on the fixtures and `expected.json` (none: they agree)."""
     sources: dict[str, Path | bytes] = {"wiring_audit.ml": AUDIT}
