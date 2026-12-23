@@ -118,7 +118,7 @@ index cc5b4acb2e..603a3b1cb5 100644
  let find_loop (automaton: automaton) vertex =
    let graph = automaton.graph in
 diff --git a/plugins/eva/src/domains/cvalue/builtins_split.ml b/plugins/eva/src/domains/cvalue/builtins_split.ml
-index 30c903365f..343ac70bea 100644
+index 30c903365f..1136d4d123 100644
 --- a/plugins/eva/src/domains/cvalue/builtins_split.ml
 +++ b/plugins/eva/src/domains/cvalue/builtins_split.ml
 @@ -12,13 +12,43 @@ open Cvalue
@@ -127,25 +127,25 @@ index 30c903365f..343ac70bea 100644
  
 +module EI = Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq
 +
-+let decode_opt_int_v = function
-+  | None -> Cvalue.V.top_int
-+  | Some i -> Cvalue.V.inject_int i
-+
 +let eval_abstract_cardinal_range lo hi =
 +  Cvalue.V.inject_int (EI.api_abstract_cardinal_range lo hi)
 +
 +let eval_abstract_min_range lo hi =
-+  decode_opt_int_v (EI.api_abstract_min_range lo hi)
++  match EI.api_abstract_min_range lo hi with
++  | Some i -> Cvalue.V.inject_int i
++  | None -> invalid_arg "Builtins_split.eval_abstract_min_range: empty integer range"
 +
 +let eval_abstract_max_range lo hi =
-+  decode_opt_int_v (EI.api_abstract_max_range lo hi)
++  match EI.api_abstract_max_range lo hi with
++  | Some i -> Cvalue.V.inject_int i
++  | None -> invalid_arg "Builtins_split.eval_abstract_max_range: empty integer range"
 +
 +let exact_int_range_of_v v =
 +  try
 +    let iv = V.project_ival v in
 +    if Ival.is_int iv then
 +      match Ival.min_and_max iv with
-+      | Some lo, Some hi when Ival.equal iv (Ival.inject_range (Some lo) (Some hi)) ->
++      | Some lo, Some hi when Z.leq lo hi && Ival.equal iv (Ival.inject_range (Some lo) (Some hi)) ->
 +        Some (lo, hi)
 +      | _ -> None
 +    else None
@@ -342,7 +342,7 @@ index d9909df1a7..b113b94daf 100644
        | _ -> raise (Invalid_argument ("invalid argument " ^ str))
  
 diff --git a/plugins/eva/src/domains/domain_product.ml b/plugins/eva/src/domains/domain_product.ml
-index 8e8d6468ce..00725bd904 100644
+index 8e8d6468ce..cf8341407d 100644
 --- a/plugins/eva/src/domains/domain_product.ml
 +++ b/plugins/eva/src/domains/domain_product.ml
 @@ -242,13 +242,16 @@ module Make
@@ -362,25 +362,37 @@ index 8e8d6468ce..00725bd904 100644
 +      | `Value status -> status
 +    else if left_status = Abstract_interp.True then
 +      match Eva_v7_domain_product.dp_status_inter left_status right_status with
-+      | `Value status -> status
-+      | `Inconsistent -> Abstract_interp.True
++      | Some status -> status
++      | None -> Abstract_interp.True
 +    else
 +      Eva_v7_domain_product.eval_pred_status left_status right_status
  
    let reduce_by_predicate logic_environment (left, right) pred positive =
      let left_env, right_env = split_logic_env logic_environment in
 diff --git a/plugins/eva/src/engine/evaluation.ml b/plugins/eva/src/engine/evaluation.ml
-index ce51425a11..2a1046f3dd 100644
+index ce51425a11..a6427191b6 100644
 --- a/plugins/eva/src/engine/evaluation.ml
 +++ b/plugins/eva/src/engine/evaluation.ml
-@@ -170,9 +170,14 @@ let close_dereference_alarms lval alarms =
+@@ -161,6 +161,11 @@ let rec signed_counterpart typ =
+ 
+ let return t = `Value t, Alarmset.none
+ 
++let lval_semantic_id (host, _off) =
++  match host with
++  | Cil_types.Var vi -> vi.Cil_types.vid
++  | Cil_types.Mem e -> e.Cil_types.eid
++
+ (* Intersects [alarms] with the only possible alarms from the dereference of
+    the left-value [lval] of type [typ].
+    Useful if the abstract domain returns a non-closed AllBut alarmset for
+@@ -170,9 +175,14 @@ let close_dereference_alarms lval alarms =
    and escap_alarm = Alarms.Dangling lval in
    let init_status = Alarmset.find init_alarm alarms
    and escap_status = Alarmset.find escap_alarm alarms in
 -  let closed_alarms = Alarmset.set init_alarm init_status Alarmset.none in
 -  let closed_alarms = Alarmset.set escap_alarm escap_status closed_alarms in
 -  closed_alarms
-+  let lv_id = Hashtbl.hash lval in
++  let lv_id = lval_semantic_id lval in
 +  let is_emp, st_init, st_escap =
 +    Eva_v7_glue_engine.close_deref_alarms ~lv_id ~init_status ~escap_status
 +  in
@@ -391,7 +403,7 @@ index ce51425a11..2a1046f3dd 100644
  
  let define_value value =
    { v = `Value value; initialized = true; escaping = false }
-@@ -185,16 +190,20 @@ let define_value value =
+@@ -185,16 +195,20 @@ let define_value value =
  let indeterminate_copy ~volatile_expr lval result alarms =
    let init_alarm = Alarms.Uninitialized lval
    and escap_alarm = Alarms.Dangling lval in
@@ -399,7 +411,7 @@ index ce51425a11..2a1046f3dd 100644
 -  and escaping = not (Alarmset.find escap_alarm alarms = Alarmset.True) in
 +  let init_status = Alarmset.find init_alarm alarms
 +  and escap_status = Alarmset.find escap_alarm alarms in
-+  let lv_id = Hashtbl.hash lval in
++  let lv_id = lval_semantic_id lval in
 +  let initialized, escaping, st_init, st_escap =
 +    Eva_v7_glue_engine.indeterminate_copy_flags ~lv_id ~init_status ~escap_status
 +  in
@@ -417,115 +429,8 @@ index ce51425a11..2a1046f3dd 100644
      else alarms
    in
    let reductness = Unreduced in
-@@ -1697,8 +1706,81 @@ module Make
-     | record, _report -> !cache, record.loc
-     | exception Not_found -> assert false
- 
-+  let get_cval_opt = Value.get Main_values.CVal.key
-+  let set_cval_opt =
-+    if Value.mem Main_values.CVal.key then Some (Value.set Main_values.CVal.key)
-+    else None
-+
-+  let narrow_valuation_with_et orig_expr positive valuation =
-+    match get_cval_opt, set_cval_opt with
-+    | Some get_cval, Some set_cval ->
-+      let var_exps = Hashtbl.create 4 in
-+      let rec collect_vars (e : Eva_ast.exp) =
-+        match e.Eva_ast.node with
-+        | Lval { node = (Var vi, NoOffset) } ->
-+          Hashtbl.replace var_exps vi.Cil_types.vid e
-+        | UnOp (_, e1, _) | CastE (_, e1) -> collect_vars e1
-+        | BinOp (_, e1, e2, _) -> collect_vars e1; collect_vars e2
-+        | _ -> ()
-+      in
-+      collect_vars orig_expr;
-+      let lookup_bounds vid =
-+        match Hashtbl.find_opt var_exps vid with
-+        | None -> None
-+        | Some ve ->
-+          match Valuation.find valuation ve with
-+          | `Top -> None
-+          | `Value record ->
-+            match record.value.v with
-+            | `Bottom -> None
-+            | `Value v ->
-+              try
-+                let iv = Cvalue.V.project_ival (get_cval v) in
-+                if Ival.is_int iv then
-+                  match Ival.min_and_max iv with
-+                  | Some lo, Some hi -> Some (lo, hi)
-+                  | _ -> None
-+                else None
-+              with Cvalue.V.Not_based_on_null -> None
-+      in
-+      (match Eva_v7_eval_subdiv_memexec.et_reduce_condition
-+               orig_expr positive lookup_bounds with
-+       | `Bottom -> `Bottom
-+       | `Keep -> `Value valuation
-+       | `Reduced bounds ->
-+         List.fold_left
-+           (fun acc (vid, iv) ->
-+              let open Bottom.Operators in
-+              let* valuation = acc in
-+              match Hashtbl.find_opt var_exps vid with
-+              | None -> `Value valuation
-+              | Some ve ->
-+                match Valuation.find valuation ve with
-+                | `Top -> `Value valuation
-+                | `Value record ->
-+                  match record.value.v with
-+                  | `Bottom -> `Bottom
-+                  | `Value cur_v ->
-+                    let cur_cv = get_cval cur_v in
-+                    let narrowed = Cvalue.V.narrow cur_cv (Cvalue.V.inject_ival iv) in
-+                    if Cvalue.V.is_bottom narrowed then `Bottom
-+                    else if Cvalue.V.equal narrowed cur_cv then `Value valuation
-+                    else
-+                      let v' = set_cval narrowed cur_v in
-+                      let value = { record.value with v = `Value v' } in
-+                      let reductness =
-+                        if Eva_v7_eval_subdiv_memexec.et_is_reductness_reduced record.reductness
-+                        then Reduced
-+                        else if record.reductness = Created then Created
-+                        else Reduced
-+                      in
-+                      `Value (Valuation.add valuation ve { record with value; reductness }))
-+           (`Value valuation) bounds)
-+    | _ -> `Value valuation
-+
-   let reduce ?valuation:(valuation=Valuation.empty) state expr positive =
-     let open Evaluated.Operators in
-+    let orig_expr = expr in
-     (* Generate [e == 0] *)
-     let expr = Eva_ast.normalize_condition expr (not positive) in
-     (* Currently, no subdivisions are performed during the forward evaluation
-@@ -1711,13 +1793,17 @@ module Make
-     (* Reduce by [(e == 0) == 0] *)
-     let fuel = backward_fuel () in
-     let* () = backward_eval ~cache fuel env.context state expr (Some Value.zero) in
--    try let+ () = second_forward_eval ~cache state expr in !cache
--    with Not_Exact_Reduction ->
--      (* Avoids reduce_by_enumeration on volatile expressions. *)
--      if not volatile then
--        let* env = fast_eval_environment ~cache state in
--        Subdivided_Evaluation.reduce_by_enumeration env !cache expr false
--      else `Value !cache
-+    let* valuation =
-+      try let+ () = second_forward_eval ~cache state expr in !cache
-+      with Not_Exact_Reduction ->
-+        (* Avoids reduce_by_enumeration on volatile expressions. *)
-+        if not volatile then
-+          let* env = fast_eval_environment ~cache state in
-+          Subdivided_Evaluation.reduce_by_enumeration env !cache expr false
-+        else `Value !cache
-+    in
-+    if volatile then `Value valuation
-+    else narrow_valuation_with_et orig_expr positive valuation
- 
-   let assume ?valuation:(valuation=Valuation.empty) state expr value =
-     let cache = ref valuation in
 diff --git a/plugins/eva/src/engine/subdivided_evaluation.ml b/plugins/eva/src/engine/subdivided_evaluation.ml
-index 371bdd59a7..e2d82e1347 100644
+index 371bdd59a7..4b660d2a03 100644
 --- a/plugins/eva/src/engine/subdivided_evaluation.ml
 +++ b/plugins/eva/src/engine/subdivided_evaluation.ml
 @@ -175,7 +175,8 @@ let compute_non_linear expr =
@@ -538,17 +443,6 @@ index 371bdd59a7..e2d82e1347 100644
  
  (* All the functions below assume that their arguments are arithmetic
     (no pointer values). *)
-@@ -196,8 +197,8 @@ let bounds_float v =
- 
- let bounds_int v =
-   try
--    let i = Cvalue.V.project_ival v in
--    match Ival.min_and_max i with
-+    let _ = Cvalue.V.project_ival v in
-+    match Eva_v7_eval_subdiv_memexec.subdiv_int_bounds v with
-     | None, None -> let v = Cvalue.V.inject_int Z.zero in v, v
-     | Some i, None | None, Some i -> let v = Cvalue.V.inject_int i in v, v
-     | Some i1, Some i2 -> Cvalue.V.inject_int i1, Cvalue.V.inject_int i2
 @@ -225,11 +226,9 @@ let has_greater_min_bound = compare_bound Ival.has_greater_min_bound
  let has_smaller_max_bound = compare_bound Ival.has_smaller_max_bound
  
@@ -677,7 +571,7 @@ index 371bdd59a7..e2d82e1347 100644
 +           Hypotheses.to_list d.hypotheses, rv, not (Alarmset.is_empty d.alarms))
 +        all_disjuncts
 +    in
-+    let flat_hyps_l, _flat_cv, has_alarms =
++    let flat_hyps_l, has_alarms =
 +      Eva_v7_eval_subdiv_memexec.subdiv_flatten_disjuncts var_kinds raw_ds
 +    in
 +    let flat_hypotheses =
@@ -752,47 +646,7 @@ index 371bdd59a7..e2d82e1347 100644
              in
              Self.result ~current:true ~once:true ~mkey
                "subdividing on %a"
-@@ -789,7 +807,38 @@ module Make
-                subdivision as soon as they can no longer improve the value
-                of the final expression [expr]. *)
-             if tail = []
--            then subdivide ~expr ~subexpr
-+            then
-+              let eval_res, alarms = subdivide ~expr ~subexpr in
-+              let eval_res =
-+                match eval_res with
-+                | `Bottom -> `Bottom
-+                | `Value (valuation, value) ->
-+                  let lookup_var vid =
-+                    List.find_map
-+                      (fun info ->
-+                         match info.lval.node with
-+                         | Var vi, NoOffset when vi.Cil_types.vid = vid ->
-+                           let sg =
-+                             match Ast_types.C.unroll_node info.lval.typ with
-+                             | Cil_types.TInt ik | Cil_types.TEnum { ekind = ik } ->
-+                               Cil.isSigned ik
-+                             | _ -> true
-+                           in
-+                           Some (sg, get_cval info.lv_value)
-+                         | _ -> None)
-+                      lvals_info
-+                  in
-+                  (match Eva_v7_eval_subdiv_memexec.subdiv_eval_mini_exp
-+                           ~subdivnb expr lookup_var with
-+                   | Some mini_cv ->
-+                     let narrowed_cv = Cvalue.V.narrow (get_cval value) mini_cv in
-+                     if Cvalue.V.is_bottom narrowed_cv then `Bottom
-+                     else
-+                       let value' = set_cval narrowed_cv value in
-+                       `Value (update_expr valuation expr (`Value value'), value')
-+                   | None -> `Value (valuation, value))
-+              in
-+              eval_res, alarms
-             else
-               (* Otherwise, later subdivisions on other sub-expressions may
-                  improve the value of [expr] thanks to a reduction of [subexpr],
-@@ -834,16 +883,23 @@ module Make
+@@ -834,16 +852,23 @@ module Make
       reject singleton values, garbled mixes, and values pointing to too many
       bases. *)
    let is_enumerable value =
@@ -820,7 +674,7 @@ index 371bdd59a7..e2d82e1347 100644
      with Abstract_interp.Not_less_than ->
        (* Enumerate on the possible bases, then on the min and max of the
           offsets *)
-@@ -898,7 +954,24 @@ module Make
+@@ -898,7 +923,24 @@ module Make
        get_vars_offset valuation off acc
  
    let get_influential_exprs valuation expr =
@@ -834,7 +688,7 @@ index 371bdd59a7..e2d82e1347 100644
 +             | `Value v -> get_cval v
 +             | `Bottom -> Cvalue.V.bottom
 +           in
-+           (i, false, true, cv), e)
++           (i, Ast_types.C.is_volatile e.Eva_ast.typ, true, cv), e)
 +        exprs
 +    in
 +    let kept =
@@ -846,7 +700,7 @@ index 371bdd59a7..e2d82e1347 100644
  
    let reduce_by_cond_enumerate env valuation cond positive influentials =
      (* Test whether the condition [expr] may still be true when the
-@@ -911,11 +984,14 @@ module Make
+@@ -911,11 +953,14 @@ module Make
        | `Bottom -> false
        | `Value (_valuation, value) ->
          let v = get_cval value in
@@ -858,7 +712,7 @@ index 371bdd59a7..e2d82e1347 100644
 +        if positive then
 +          Eva_v7_eval_subdiv_memexec.subdiv_cv_contains_non_zero v
 +        else if Parameters.UndefinedPointerComparisonPropagateAll.get () then
-+          Eva_v7_eval_subdiv_memexec.subdiv_cv_contains_zero v
++          Cvalue.V.contains_zero v
 +        else if Cvalue.V.is_arithmetic v then
 +          Eva_v7_eval_subdiv_memexec.subdiv_cond_may_hold positive v
 +        else
@@ -866,271 +720,6 @@ index 371bdd59a7..e2d82e1347 100644
      in
      let enumerate subexpr =
        match Valuation.find valuation subexpr with
-@@ -925,14 +1001,33 @@ module Make
-         let cleared_valuation =
-           Clear.clear_englobing_exprs valuation ~expr:cond ~subexpr
-         in
--        let process sub_cvalue acc =
--          let subvalue = set_cval sub_cvalue v in
--          if condition_may_still_be_true cleared_valuation subexpr record subvalue
--          then Bottom.join Value.join (`Value subvalue) acc else acc
--        in
-         let cvalue = get_cval v in
-         let upto = succ (Int_set.get_small_cardinal ()) in
--        fold_enumerate upto process cvalue `Bottom >>-: fun value ->
-+        let reduced_val =
-+          let use_verified_enum =
-+            Cvalue.V.is_arithmetic cvalue
-+            && (try ignore (Cvalue.V.cardinal_less_than cvalue upto); true
-+                with Abstract_interp.Not_less_than -> false)
-+            && Value.equal (set_cval cvalue v) v
-+          in
-+          if use_verified_enum then
-+            let cond_ok sub_cv =
-+              condition_may_still_be_true cleared_valuation subexpr record
-+                (set_cval sub_cv v)
-+            in
-+            match Eva_v7_eval_subdiv_memexec.subdiv_reduce_by_enumeration
-+                    upto cond_ok cvalue with
-+            | None -> `Bottom
-+            | Some rcv -> `Value (set_cval rcv v)
-+          else
-+            let process sub_cvalue acc =
-+              let subvalue = set_cval sub_cvalue v in
-+              if condition_may_still_be_true cleared_valuation subexpr record subvalue
-+              then Bottom.join Value.join (`Value subvalue) acc else acc
-+            in
-+            fold_enumerate upto process cvalue `Bottom
-+        in
-+        reduced_val >>-: fun value ->
-         if Value.equal v value
-         then valuation
-         else
-@@ -945,7 +1040,62 @@ module Make
-     in
-     match influentials with
-     | [] -> `Value valuation
--    | expr :: _ -> enumerate expr
-+    | expr :: _ ->
-+      let res = enumerate expr in
-+      res >>- fun valuation ->
-+      let lookup_var vid =
-+        List.find_map
-+          (fun e ->
-+             match e.Eva_ast.node with
-+             | Eva_ast.Lval { Eva_ast.node = (Eva_ast.Var vi, Eva_ast.NoOffset); typ }
-+               when vi.Cil_types.vid = vid ->
-+               (match find_val valuation e with
-+                | `Value v ->
-+                  let sg =
-+                    match Ast_types.C.unroll_node typ with
-+                    | Cil_types.TInt ik | Cil_types.TEnum { ekind = ik } ->
-+                      Cil.isSigned ik
-+                    | _ -> true
-+                  in
-+                  Some (sg, get_cval v)
-+                | `Bottom -> None)
-+             | _ -> None)
-+          influentials
-+      in
-+      let upto = succ (Int_set.get_small_cardinal ()) in
-+      match Eva_v7_eval_subdiv_memexec.subdiv_reduce_enum_mini_exp
-+              ~upto ~positive cond lookup_var with
-+      | None -> `Value valuation
-+      | Some reduced_list ->
-+        List.fold_left
-+          (fun acc (vid, rcv) ->
-+             acc >>- fun valuation ->
-+             match List.find_opt
-+                     (fun e ->
-+                        match e.Eva_ast.node with
-+                        | Eva_ast.Lval { Eva_ast.node = (Eva_ast.Var vi, Eva_ast.NoOffset) } ->
-+                          vi.Cil_types.vid = vid
-+                        | _ -> false)
-+                     influentials with
-+             | None -> `Value valuation
-+             | Some e ->
-+               match Valuation.find valuation e with
-+               | `Top -> `Value valuation
-+               | `Value record ->
-+                 match record.value.v with
-+                 | `Bottom -> `Bottom
-+                 | `Value cur_v ->
-+                   let narrowed = Cvalue.V.narrow (get_cval cur_v) rcv in
-+                   if Cvalue.V.is_bottom narrowed then `Bottom
-+                   else if Cvalue.V.equal narrowed (get_cval cur_v) then `Value valuation
-+                   else
-+                     let v' = set_cval narrowed cur_v in
-+                     let value = { record.value with v = `Value v' } in
-+                     let reductness =
-+                       if record.reductness = Created then Created else Reduced
-+                     in
-+                     `Value (Valuation.add valuation e { record with value; reductness }))
-+          (`Value valuation) reduced_list
- 
-   (* If the value module contains no cvalue component, this function is
-      inoperative. Otherwise, it calls reduce_by_cond_enumerate with the
-diff --git a/plugins/eva/src/engine/transfer_stmt.ml b/plugins/eva/src/engine/transfer_stmt.ml
-index 4c59ccb400..f071c9c184 100644
---- a/plugins/eva/src/engine/transfer_stmt.ml
-+++ b/plugins/eva/src/engine/transfer_stmt.ml
-@@ -184,18 +184,74 @@ module Make (Engine: Engine_Subset) = struct
-       if Eval_typ.need_cast typ e.typ then None else find_lval e
-     | _ -> None
- 
-+  let get_cval_opt = Value.get Main_values.CVal.key
-+  let set_cval_opt =
-+    if Value.mem Main_values.CVal.key then Some (Value.set Main_values.CVal.key)
-+    else None
-+
-+  let lookup_bounds_in_valuation valuation (e : Eva_ast.exp) =
-+    match get_cval_opt with
-+    | None -> fun _ -> None
-+    | Some get_cval ->
-+      let var_exps = Hashtbl.create 4 in
-+      let rec collect (ex : Eva_ast.exp) =
-+        match ex.Eva_ast.node with
-+        | Lval { node = (Var vi, NoOffset) } ->
-+          Hashtbl.replace var_exps vi.Cil_types.vid ex
-+        | UnOp (_, e1, _) | CastE (_, e1) -> collect e1
-+        | BinOp (_, e1, e2, _) -> collect e1; collect e2
-+        | _ -> ()
-+      in
-+      collect e;
-+      fun vid ->
-+        match Hashtbl.find_opt var_exps vid with
-+        | None -> None
-+        | Some ve ->
-+          match Eval.Valuation.find valuation ve with
-+          | `Top -> None
-+          | `Value record ->
-+            match record.value.v with
-+            | `Bottom -> None
-+            | `Value v ->
-+              try
-+                let iv = Cvalue.V.project_ival (get_cval v) in
-+                if Ival.is_int iv then
-+                  match Ival.min_and_max iv with
-+                  | Some lo, Some hi -> Some (lo, hi)
-+                  | _ -> None
-+                else None
-+              with Cvalue.V.Not_based_on_null -> None
-+
-   (* Emits an alarm if the left and right locations of a struct or union copy
-      overlap. *)
-   let check_overlap typ (lval, loc) (right_lval, right_loc) =
-     if Ast_types.C.is_struct_or_union typ
-     then
--      let truth = Location.assume_no_overlap ~partial:true loc right_loc in
-       let alarm () =
-         let cil_lval = Eva_ast.to_cil_lval lval in
-         let cil_right_lval = Eva_ast.to_cil_lval right_lval in
-         Alarms.Overlap (cil_lval, cil_right_lval)
-       in
--      Eval.interpret_truth ~alarm (loc, right_loc) truth
-+      let verified_no_overlap =
-+        match lval.Eva_ast.node, right_lval.Eva_ast.node, Location.size loc with
-+        | (Eva_ast_types.Var v1, Eva_ast_types.NoOffset),
-+          (Eva_ast_types.Var v2, Eva_ast_types.NoOffset),
-+          `Value bits ->
-+          let n_bytes = Z.max Z.one (Z.div bits (Z.of_int 8)) in
-+          let max_cells = max 1 (try Z.to_int n_bytes with Z.Overflow -> 1) in
-+          (match Eva_v7_eval_subdiv_memexec.et_check_struct_copy_overlap
-+                   ~overlap_alarm:(alarm ())
-+                   ~dst_id:v1.Cil_types.vid ~src_id:v2.Cil_types.vid
-+                   ~doff:Z.zero ~soff:Z.zero ~n_bytes ~max_cells with
-+           | `NoOverlap -> true
-+           | `Overlap | `Unknown -> false)
-+        | _ -> false
-+      in
-+      if verified_no_overlap then
-+        `Value (loc, right_loc), Alarmset.none
-+      else
-+        let truth = Location.assume_no_overlap ~partial:true loc right_loc in
-+        Eval.interpret_truth ~alarm (loc, right_loc) truth
-     else `Value (loc, right_loc), Alarmset.none
- 
-   (* Checks the compatibility between the left and right locations of a copy. *)
-@@ -244,6 +300,20 @@ module Make (Engine: Engine_Subset) = struct
-       if is_ret then assert (Alarmset.is_empty alarms);
-       Alarmset.emit ~pos alarms;
-       let* assigned, valuation = eval in
-+      let* assigned =
-+        match assigned, get_cval_opt, set_cval_opt with
-+        | Assign value, Some get_cval, Some set_cval ->
-+          let lookup = lookup_bounds_in_valuation valuation expr in
-+          (match Eva_v7_eval_subdiv_memexec.et_verify_scalar_assign
-+                   lval expr ~do_copy:(do_copy_at ~pos) lookup with
-+           | `Bottom -> `Bottom
-+           | `Keep -> `Value (Assign value)
-+           | `Value iv ->
-+             let narrowed = Cvalue.V.narrow (get_cval value) (Cvalue.V.inject_ival iv) in
-+             if Cvalue.V.is_bottom narrowed then `Bottom
-+             else `Value (Assign (set_cval narrowed value)))
-+        | _ -> `Value assigned
-+      in
-       let access =
-         Engine.Transfer_inout.register_assign_lval pos valuation lval expr
-       in
-@@ -261,17 +331,53 @@ module Make (Engine: Engine_Subset) = struct
-   (*                               Assumption                                 *)
-   (* ------------------------------------------------------------------------ *)
- 
-+  let switch_guard_is_live ~pos valuation expr positive =
-+    match Position.stmt pos with
-+    | Some { Cil_types.skind = Cil_types.Switch (cil_sw, _, case_stmts, _) } ->
-+      let case_vals =
-+        List.concat_map
-+          (fun s ->
-+             List.filter_map
-+               (function
-+                 | Cil_types.Case (ce, _) -> Cil.constFoldToInt ce
-+                 | _ -> None)
-+               s.Cil_types.labels)
-+          case_stmts
-+      in
-+      if case_vals = [] then true
-+      else
-+        let sw_exp = Eva_ast.translate_exp cil_sw in
-+        let lookup = lookup_bounds_in_valuation valuation sw_exp in
-+        (match Eva_v7_eval_subdiv_memexec.et_check_switch sw_exp case_vals lookup with
-+         | None -> true
-+         | Some (live_cases, live_default) ->
-+           match expr.Eva_ast.node, positive with
-+           | Eva_ast_types.BinOp (Eva_ast_types.Eq, e1, { Eva_ast.node = Eva_ast_types.Const (Eva_ast_types.CInt64 (c, _, _)) }, _), true
-+             when Eva_ast.Exp.equal e1 sw_exp ->
-+             let rec find_case cs ls = match cs, ls with
-+               | cv :: cr, lv :: lr ->
-+                 if Z.equal cv c then lv else find_case cr lr
-+               | _ -> true
-+             in
-+             find_case case_vals live_cases
-+           | _, false ->
-+             live_default || List.exists Fun.id live_cases
-+           | _ -> true)
-+    | _ -> true
-+
-   (* Assumption. *)
-   let assume ~pos state expr positive =
-     let eval, alarms = Eval.reduce state expr positive in
-     (* TODO: check not comparable. *)
-     Alarmset.emit ~pos alarms;
-     let* valuation = eval in
--    let access = Engine.Transfer_inout.register_read_exp pos valuation expr in
--    let+ state =
--      Domain.assume ~pos expr positive (Eval.to_domain_valuation valuation) state
--    in
--    Interferences.inject_after_change ~pos access state
-+    if not (switch_guard_is_live ~pos valuation expr positive) then `Bottom
-+    else
-+      let access = Engine.Transfer_inout.register_read_exp pos valuation expr in
-+      let+ state =
-+        Domain.assume ~pos expr positive (Eval.to_domain_valuation valuation) state
-+      in
-+      Interferences.inject_after_change ~pos access state
- 
- 
-   (* ------------------------------------------------------------------------ *)
 diff --git a/plugins/eva/src/parameters.ml b/plugins/eva/src/parameters.ml
 index e4f3aef61d..4cfc14bc5e 100644
 --- a/plugins/eva/src/parameters.ml
@@ -1161,39 +750,15 @@ index e4f3aef61d..4cfc14bc5e 100644
    bind (module ILevel) (get ilevel_power);
    bind (module ArrayPrecisionLevel) (get plevel_power);
    bind (module SubdivideNonLinear) (fun n -> n * 20);
-diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils/eva_ext_logic_eval.ml
-index b90de073e7..e2ba227abe 100644
---- a/plugins/eva/src/utils/eva_ext_logic_eval.ml
-+++ b/plugins/eva/src/utils/eva_ext_logic_eval.ml
-@@ -47,10 +47,10 @@ let base_info_of_base ~force_ro ~alive b =
-     match Base.validity b with
-     | Base.Empty | Base.Invalid -> LE.api_base_invalid
-     | Base.Known (mn, mx) when Z.equal mn Z.zero ->
--      let bytes = Z.div (Z.succ mx) (Z.of_int 8) in
-+      let _, bytes = Eva_v7_glue_engine.byte_interval mn (Z.succ mx) in
-       if Z.gt bytes Z.zero then LE.api_base_valid bytes ro else LE.api_base_invalid
-     | Base.Variable { Base.max_alloc; _ } ->
--      let bytes = Z.div (Z.succ max_alloc) (Z.of_int 8) in
-+      let _, bytes = Eva_v7_glue_engine.byte_interval Z.zero (Z.succ max_alloc) in
-       if Z.gt bytes Z.zero then LE.api_base_valid bytes ro else LE.api_base_invalid
-     | _ ->
-       (* Conservative fallback for Unknown/Weak/non-zero-start validity *)
 diff --git a/plugins/eva/src/utils/eva_v7_domain_product.ml b/plugins/eva/src/utils/eva_v7_domain_product.ml
-index 1a426770d2..424ca61ac5 100644
+index 1a426770d2..d9a5c3717b 100644
 --- a/plugins/eva/src/utils/eva_v7_domain_product.ml
 +++ b/plugins/eva/src/utils/eva_v7_domain_product.ml
-@@ -43,18 +43,152 @@ let validate_domain_function_config ~main_id
+@@ -43,18 +43,102 @@ let validate_domain_function_config ~main_id
    in
    decode_domain_function_config entries (DP.api_cfg_fixed (Z.of_int main_id) regs)
  
 -(* Domain_mode.Function_Mode.to_string via DomainProduct_core.api_fmode_print_fixed *)
--let format_function_mode (kf_name : string) ~mode_str
--    ~read ~write ~call_read ~call_write : string =
--  let mode = {
--    DP.m_current = { DP.p_read = read; DP.p_write = write };
--    DP.m_calls = { DP.p_read = call_read; DP.p_write = call_write };
--  } in
--  match DP.api_fmode_print_fixed mode with
 +(* Domain_mode operations routed through DomainProduct_core *)
 +let dp_mode_of ~read ~write ~call_read ~call_write : DP.mode =
 +  { DP.m_current = { DP.p_read = read; DP.p_write = write };
@@ -1205,16 +770,18 @@ index 1a426770d2..424ca61ac5 100644
 +  m.DP.m_calls.DP.p_read,
 +  m.DP.m_calls.DP.p_write
 +
-+let decode_fmode_print kf_name mode_str = function
+ let format_function_mode (kf_name : string) ~mode_str
+     ~read ~write ~call_read ~call_write : string =
+-  let mode = {
+-    DP.m_current = { DP.p_read = read; DP.p_write = write };
+-    DP.m_calls = { DP.p_read = call_read; DP.p_write = call_write };
+-  } in
++  let mode = dp_mode_of ~read ~write ~call_read ~call_write in
+   match DP.api_fmode_print_fixed mode with
    | DP.FSBare -> kf_name
    | DP.FSMinus -> kf_name ^ "-"
    | DP.FSPlus _ -> kf_name ^ "+" ^ mode_str
  
-+let format_function_mode (kf_name : string) ~mode_str
-+    ~read ~write ~call_read ~call_write : string =
-+  let mode = dp_mode_of ~read ~write ~call_read ~call_write in
-+  decode_fmode_print kf_name mode_str (DP.api_fmode_print_fixed mode)
-+
 +let mchar_of_char = function
 +  | 'r' -> DP.Mr
 +  | 'R' -> DP.MR
@@ -1233,13 +800,9 @@ index 1a426770d2..424ca61ac5 100644
 +  let m = dp_mode_of ~read ~write ~call_read ~call_write in
 +  String.concat "" (List.map string_of_mchar (DP.api_mode_to_chars m))
 +
-+let decode_mode_opt = function
-+  | Some m -> Some (tuple_of_dp_mode m)
-+  | None -> None
-+
 +let mode_of_string_opt (str : string) : (bool * bool * bool * bool) option =
 +  let cs = List.init (String.length str) (fun i -> mchar_of_char str.[i]) in
-+  decode_mode_opt (DP.api_mode_of_chars cs)
++  Option.map tuple_of_dp_mode (DP.api_mode_of_chars cs)
 +
 +let fmode_parse_suffix (suffix : [ `Bare | `Minus | `Plus of string ]) :
 +    (bool * bool * bool * bool) option =
@@ -1249,7 +812,7 @@ index 1a426770d2..424ca61ac5 100644
 +    | `Plus s ->
 +      DP.FSPlus (List.init (String.length s) (fun i -> mchar_of_char s.[i]))
 +  in
-+  decode_mode_opt (DP.api_fmode_parse fs)
++  Option.map tuple_of_dp_mode (DP.api_fmode_parse fs)
 +
 +let mode_join (r1, w1, cr1, cw1) (r2, w2, cr2, cw2) :
 +    bool * bool * bool * bool =
@@ -1271,9 +834,9 @@ index 1a426770d2..424ca61ac5 100644
 +         Z.of_int id, dp_mode_of ~read ~write ~call_read ~call_write)
 +      entries
 +  in
-+  decode_mode_opt (DP.api_mode_lookup fm (Z.of_int kf_id))
++  Option.map tuple_of_dp_mode (DP.api_mode_lookup fm (Z.of_int kf_id))
 +
-+(* Domain_product predicate & status & interval merging via DomainProduct_core *)
++(* Domain_product predicate, status, and sign operations via DomainProduct_core *)
 +let dp_status_of = function
 +  | Abstract_interp.True -> DP.STrue
 +  | Abstract_interp.False -> DP.SFalse
@@ -1288,62 +851,18 @@ index 1a426770d2..424ca61ac5 100644
 +    Abstract_interp.truth =
 +  status_of_dp (DP.api_eval_pred (dp_status_of s1) (dp_status_of s2))
 +
-+let decode_dp_status_inter = function
-+  | Some s -> `Value (status_of_dp s)
-+  | None -> `Inconsistent
-+
 +let dp_status_inter (s1 : Abstract_interp.truth) (s2 : Abstract_interp.truth) :
-+    [ `Value of Abstract_interp.truth | `Inconsistent ] =
-+  decode_dp_status_inter (DP.api_status_inter (dp_status_of s1) (dp_status_of s2))
-+
-+let reductness_of_dp = function
-+  | DP.Unreduced -> `Unreduced
-+  | DP.Reduced -> `Reduced
-+  | DP.Created -> `Created
-+
-+let decode_merge_ival (val_opt, st) =
-+  let v_res = match val_opt with
-+    | None -> `Bottom
-+    | Some (itv, (rl, rr)) ->
-+      let iv =
-+        Ival.inject_interval
-+          ~min:itv.DP.min ~max:itv.DP.max ~rem:itv.DP.rem ~modu:itv.DP.modu
-+      in
-+      `Value (iv, reductness_of_dp rl, reductness_of_dp rr)
-+  in
-+  v_res, status_of_dp st
-+
-+let dp_itv_of_bounds (lo, hi) =
-+  match lo, hi with
-+  | Some a, Some b when Z.equal a b -> DP.api_ival_const a
-+  | _ -> DP.api_ival_range lo hi
-+
-+let merge_int_intervals
-+    (b1 : (Z.t option * Z.t option) option) (st1 : Abstract_interp.truth)
-+    (b2 : (Z.t option * Z.t option) option) (st2 : Abstract_interp.truth) :
-+    [ `Bottom | `Value of Ival.t * [ `Unreduced | `Reduced | `Created ] * [ `Unreduced | `Reduced | `Created ] ] * Abstract_interp.truth =
-+  let i1 = Option.map dp_itv_of_bounds b1 in
-+  let i2 = Option.map dp_itv_of_bounds b2 in
-+  decode_merge_ival
-+    (DP.api_merge_ival (i1, dp_status_of st1) (i2, dp_status_of st2))
-+
-+let decode_sign (s : DP.sign) : bool * bool * bool =
-+  s.DP.s_neg, s.DP.s_zero, s.DP.s_pos
++    Abstract_interp.truth option =
++  Option.map status_of_dp (DP.api_status_inter (dp_status_of s1) (dp_status_of s2))
 +
 +let sign_of_int (z : Z.t) : bool * bool * bool =
-+  decode_sign (DP.api_sign_of_z z)
-+
-+let reduce_cval_sign ~lo ~hi ~neg ~zero ~pos :
-+    (Z.t option * Z.t option) * (bool * bool * bool) =
-+  let itv = dp_itv_of_bounds (lo, hi) in
-+  let sg = { DP.s_neg = neg; s_zero = zero; s_pos = pos } in
-+  let itv', sg' = DP.api_reduce_cs (itv, sg) in
-+  (itv'.DP.min, itv'.DP.max), decode_sign sg'
++  let s = DP.api_sign_of_z z in
++  s.DP.s_neg, s.DP.s_zero, s.DP.s_pos
 +
  (* #33: Taint_domain recursive call lifecycle via MemExec_core *)
  let enc_intervals (itvs : Int_Intervals.t) : ME.int_intervals =
    if Int_Intervals.is_top itvs then ME.IItvTop
-@@ -123,8 +257,6 @@ let rec_start_taint_zone ~depth ~subst ~withdrawal ~base_withdrawal (z : Memory_
+@@ -123,8 +207,6 @@ let rec_start_taint_zone ~depth ~subst ~withdrawal ~base_withdrawal (z : Memory_
    let wd_ids =
      Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) base_withdrawal []
    in
@@ -1352,7 +871,7 @@ index 1a426770d2..424ca61ac5 100644
    let ri_subst = {
      ME.rec_depth = Z.of_int depth;
      ME.rec_subst =
-@@ -160,10 +292,6 @@ let rec_finalize_taint_zone ~depth ~subst ~withdrawal ~base_withdrawal
+@@ -160,10 +242,6 @@ let rec_finalize_taint_zone ~depth ~subst ~withdrawal ~base_withdrawal
    let wd_ids =
      Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) base_withdrawal []
    in
@@ -1364,7 +883,7 @@ index 1a426770d2..424ca61ac5 100644
      ME.rec_depth = Z.of_int depth;
      ME.rec_subst =
 diff --git a/plugins/eva/src/utils/eva_v7_domain_product.mli b/plugins/eva/src/utils/eva_v7_domain_product.mli
-index 3dae5d7671..1a477a8da6 100644
+index 3dae5d7671..b3d78697a9 100644
 --- a/plugins/eva/src/utils/eva_v7_domain_product.mli
 +++ b/plugins/eva/src/utils/eva_v7_domain_product.mli
 @@ -7,7 +7,7 @@
@@ -1376,7 +895,7 @@ index 3dae5d7671..1a477a8da6 100644
  
  val taint_havoc_should_taint : Base.t list -> bool
  
-@@ -22,6 +22,54 @@ val format_function_mode :
+@@ -22,6 +22,38 @@ val format_function_mode :
    read:bool -> write:bool -> call_read:bool -> call_write:bool ->
    string
  
@@ -1408,75 +927,33 @@ index 3dae5d7671..1a477a8da6 100644
 +
 +val dp_status_inter :
 +  Abstract_interp.truth -> Abstract_interp.truth ->
-+  [ `Value of Abstract_interp.truth | `Inconsistent ]
-+
-+val merge_int_intervals :
-+  (Z.t option * Z.t option) option ->
-+  Abstract_interp.truth ->
-+  (Z.t option * Z.t option) option ->
-+  Abstract_interp.truth ->
-+  [ `Bottom
-+  | `Value of
-+      Ival.t * [ `Unreduced | `Reduced | `Created ] *
-+      [ `Unreduced | `Reduced | `Created ] ] *
-+  Abstract_interp.truth
++  Abstract_interp.truth option
 +
 +val sign_of_int : Z.t -> bool * bool * bool
-+
-+val reduce_cval_sign :
-+  lo:Z.t option -> hi:Z.t option ->
-+  neg:bool -> zero:bool -> pos:bool ->
-+  (Z.t option * Z.t option) * (bool * bool * bool)
 +
  val rec_start_taint_zone :
    depth:int ->
    subst:(Cil_types.varinfo * Cil_types.varinfo) list ->
 diff --git a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml b/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml
-index 265b26427d..a0069dddee 100644
+index 265b26427d..d282cd7c20 100644
 --- a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml
 +++ b/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml
-@@ -7,9 +7,20 @@
+@@ -7,6 +7,7 @@
  (**************************************************************************)
  
  module ET = Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq
 +module SE = Frama_c_verified_eva_v7_cores.Subdivided_eval_rocq
  module ME = Frama_c_verified_eva_v7_cores.Memexec_core_rocq
  
--(* #113: Safe finite float bound when Z.to_float overflows to +-inf (e.g. f2u128). *)
-+(* -------------------------------------------------------------------------- *)
-+(* #113: Safe finite float bound when Z.to_float overflows to +-inf           *)
-+(* -------------------------------------------------------------------------- *)
-+
-+let et_range_contains_zero bound_kind int_bound =
-+  let target_itv = match bound_kind with
-+    | Alarms.Upper_bound -> ET.inject_range None (Some int_bound)
-+    | Alarms.Lower_bound -> ET.inject_range (Some int_bound) None
-+  in
-+  ET.mem Z.zero target_itv
-+
- let non_finite_float_bound (fkind : Cil_types.fkind)
-     (bound_kind : Alarms.bound_kind) (int_bound : Z.t) (fbound : float) : float =
-   let max_fin = match fkind with
-@@ -18,40 +29,769 @@ let non_finite_float_bound (fkind : Cil_types.fkind)
-     | Cil_types.FDouble | Cil_types.FFloat64 | Cil_types.FLongDouble ->
-       Float.max_float
-   in
--  let target_itv = match bound_kind with
--    | Alarms.Upper_bound -> ET.inject_range None (Some int_bound)
--    | Alarms.Lower_bound -> ET.inject_range (Some int_bound) None
--  in
--  let check_bound z = ET.mem z target_itv in
-+  let has_zero = et_range_contains_zero bound_kind int_bound in
-   match bound_kind with
-   | Alarms.Upper_bound ->
--    if fbound > 0.0 && check_bound Z.zero then max_fin
-+    if fbound > 0.0 && has_zero then max_fin
-     else -. max_fin
-   | Alarms.Lower_bound ->
--    if fbound < 0.0 && check_bound Z.zero then -. max_fin
-+    if fbound < 0.0 && has_zero then -. max_fin
+ (* #113: Safe finite float bound when Z.to_float overflows to +-inf (e.g. f2u128). *)
+@@ -31,27 +32,309 @@ let non_finite_float_bound (fkind : Cil_types.fkind)
+     if fbound < 0.0 && check_bound Z.zero then -. max_fin
      else max_fin
  
+-(* fix informed by a verified model (EvalTransfer_core, #112): do not
+-   backward-reduce a formal parameter that appears in written_ids. *)
+-let can_reduce_formal ~formal_id ~written_ids : bool =
+-  not (List.mem formal_id written_ids)
 +(* -------------------------------------------------------------------------- *)
 +(* Subdivided_eval_rocq marshaling & verified operations                      *)
 +(* -------------------------------------------------------------------------- *)
@@ -1523,8 +1000,10 @@ index 265b26427d..a0069dddee 100644
 +      try
 +        let iv = Cvalue.V.project_ival v in
 +        if is_float && Ival.is_zero iv then
-+          if is_f32 then SE.api_cv_f32_range 0.0 0.0 false
-+          else SE.api_cv_f64_range 0.0 0.0 false
++          SE.CVMap
++            [ (Z.zero,
++               if is_f32 then SE.IFloat32 (SE.FItv (0.0, 0.0, false))
++               else SE.IFloat64 (SE.FItv (0.0, 0.0, false))) ]
 +        else if Ival.is_int iv then
 +          match Ival.project_small_set iv with
 +          | Some zs -> SE.CVMap [ (Z.zero, SE.ISet (List.sort_uniq Z.compare zs)) ]
@@ -1583,56 +1062,42 @@ index 265b26427d..a0069dddee 100644
 +let subdiv_scale_budget (subdivnb : int) (nb : int) : int =
 +  SE.api_scale_budget subdivnb nb
 +
-+let subdiv_int_bounds (v : Cvalue.V.t) : Z.t option * Z.t option =
-+  let cv = se_cval_of_cval v in
-+  SE.api_cv_int_min cv, SE.api_cv_int_max cv
-+
-+let decode_split_int_set = function
-+  | Some (s1, s2) ->
-+    Some (ival_of_se_ival (SE.ISet s1), ival_of_se_ival (SE.ISet s2))
-+  | None -> None
-+
 +let subdiv_split_int_set (zs : Z.t list) : (Ival.t * Ival.t) option =
-+  decode_split_int_set (SE.api_split_int_set zs)
-+
-+let decode_split_itv = function
-+  | Some (t1, t2) ->
-+    Some (ival_of_se_ival (SE.ITop t1), ival_of_se_ival (SE.ITop t2))
-+  | None -> None
++  Option.map
++    (fun (s1, s2) -> ival_of_se_ival (SE.ISet s1), ival_of_se_ival (SE.ISet s2))
++    (SE.api_split_int_set zs)
 +
 +let subdiv_split_itv mn mx rem modu : (Ival.t * Ival.t) option =
 +  let t = { SE.min = mn; max = mx; rem; modu } in
-+  decode_split_itv (SE.api_split_itv t)
-+
-+let decode_split_fval ~is_f32 = function
-+  | Some (f1, f2) ->
-+    Some (Ival.inject_float (fval_of_se_fval ~is_f32 f1),
-+          Ival.inject_float (fval_of_se_fval ~is_f32 f2))
-+  | None -> None
++  Option.map
++    (fun (t1, t2) -> ival_of_se_ival (SE.ITop t1), ival_of_se_ival (SE.ITop t2))
++    (SE.api_split_itv t)
 +
 +let subdiv_split_fval32 (fv : SE.fval) : (Ival.t * Ival.t) option =
-+  decode_split_fval ~is_f32:true (SE.api_split_fval32 fv)
++  Option.map
++    (fun (f1, f2) ->
++       Ival.inject_float (fval_of_se_fval ~is_f32:true f1),
++       Ival.inject_float (fval_of_se_fval ~is_f32:true f2))
++    (SE.api_split_fval32 fv)
 +
 +let subdiv_split_fval64 (fv : SE.fval) : (Ival.t * Ival.t) option =
-+  decode_split_fval ~is_f32:false (SE.api_split_fval64 fv)
-+
-+let decode_split_ival = function
-+  | Some (iv1, iv2) -> Some (ival_of_se_ival iv1, ival_of_se_ival iv2)
-+  | None -> None
++  Option.map
++    (fun (f1, f2) ->
++       Ival.inject_float (fval_of_se_fval ~is_f32:false f1),
++       Ival.inject_float (fval_of_se_fval ~is_f32:false f2))
++    (SE.api_split_fval64 fv)
 +
 +let subdiv_split_ival (iv : SE.ival) : (Ival.t * Ival.t) option =
-+  decode_split_ival (SE.api_split_ival iv)
-+
-+let decode_split_cval = function
-+  | Some (c1, c2) -> Some (cval_of_se_null_cval c1, cval_of_se_null_cval c2)
-+  | None -> None
-+
++  Option.map
++    (fun (iv1, iv2) -> ival_of_se_ival iv1, ival_of_se_ival iv2)
++    (SE.api_split_ival iv)
+ 
+-(* fix informed by a verified model (SubdividedEval_core, #42): keep only
+-   non-volatile, singleton-location lvalues for nonlinear subdivision. *)
 +let subdiv_split_cval (cv : SE.cval) : (Cvalue.V.t * Cvalue.V.t) option =
-+  decode_split_cval (SE.api_split_cval cv)
-+
-+let decode_split_env_list = function
-+  | Some rows -> Some (List.map (List.map cval_of_se_null_cval) rows)
-+  | None -> None
++  Option.map
++    (fun (c1, c2) -> cval_of_se_null_cval c1, cval_of_se_null_cval c2)
++    (SE.api_split_cval cv)
 +
 +let subdiv_split_env_list (sizes_and_vals : (Z.t * Cvalue.V.t) list) :
 +    Cvalue.V.t list list option =
@@ -1641,7 +1106,7 @@ index 265b26427d..a0069dddee 100644
 +      (fun (sz, v) -> se_cval_of_cval ~is_f32:(Z.equal sz (Z.of_int 32)) v)
 +      sizes_and_vals
 +  in
-+  decode_split_env_list (SE.api_split_env_list cvs)
++  Option.map (List.map (List.map cval_of_se_null_cval)) (SE.api_split_env_list cvs)
 +
 +let subdiv_split_one (size : Z.t) (cvalue : Cvalue.V.t) :
 +    (Cvalue.V.t * Cvalue.V.t) option =
@@ -1719,27 +1184,18 @@ index 265b26427d..a0069dddee 100644
 +  List.map (cval_of_se_with_bases base_tbl)
 +    (SE.api_enumerate_cval upto (se_cval_of_cval v))
 +
-+let subdiv_cv_contains_zero (v : Cvalue.V.t) : bool =
-+  SE.api_cv_contains_zero (se_cval_of_cval v)
-+
 +let subdiv_cv_contains_non_zero (v : Cvalue.V.t) : bool =
 +  SE.api_cv_contains_non_zero (se_cval_of_cval v)
 +
 +let subdiv_cond_may_hold (positive : bool) (v : Cvalue.V.t) : bool =
 +  SE.api_cond_may_hold_cval positive (se_cval_of_cval v)
 +
-+let decode_reduced_se_cval (cv : SE.cval) : Cvalue.V.t option =
-+  if SE.api_cv_is_bottom cv then None
-+  else Some (cval_of_se_null_cval cv)
-+
-+let subdiv_reduce_by_enumeration (upto : int) (cond_ok : Cvalue.V.t -> bool)
-+    (v : Cvalue.V.t) : Cvalue.V.t option =
-+  let cv = se_cval_of_cval v in
-+  let pred sub_cv = cond_ok (cval_of_se_null_cval sub_cv) in
-+  decode_reduced_se_cval (SE.api_reduce_by_enumeration upto pred cv)
-+
 +(* #42: filter_subdividable_lvals routed through Subdivided_eval_rocq.api_select_nonlinear_vars *)
-+let filter_subdividable_lvals
+ let filter_subdividable_lvals
+-    (cands : (int * bool * bool * (Z.t * Z.t) option) list) : int list =
+-  let all_safe id =
+-    List.for_all
+-      (fun (cid, is_vol, is_sing, _) -> cid <> id || (not is_vol && is_sing))
 +    (cands : (int * bool * bool * Cvalue.V.t) list) : int list =
 +  let tbl = Hashtbl.create (List.length cands + 1) in
 +  let occs =
@@ -1763,8 +1219,13 @@ index 265b26427d..a0069dddee 100644
 +      (fun (id, is_vol, is_sing, v) ->
 +         Hashtbl.replace tbl id (se_cval_of_cval v);
 +         { SE.lo_id = Z.of_int id; lo_volatile = is_vol; lo_singleton_loc = is_sing })
-+      cands
-+  in
+       cands
+   in
+-  let rec dedup = function
+-    | [] -> []
+-    | (id, _, _, _) :: rest ->
+-      if List.exists (fun (cid, _, _, _) -> cid = id) rest then dedup rest
+-      else id :: dedup rest
 +  let lookup zid = Hashtbl.find_opt tbl (Z.to_int zid) in
 +  List.map Z.to_int (SE.api_select_influential_vars occs lookup)
 +
@@ -1773,26 +1234,16 @@ index 265b26427d..a0069dddee 100644
 +  | SE.ASJust [] -> true
 +  | _ -> false
 +
-+let se_mk_disjunct_alarm (idx : int) (has_al : bool) : SE.alarmset =
-+  let st = if has_al then SE.STUnknown else SE.STTrue in
-+  SE.al1 SE.AKInitialization (Z.of_int idx) st
-+
-+let decode_flattened_disjunct (d : SE.subdiv_disjunct) :
-+    Cvalue.V.t list * Cvalue.V.t * bool =
-+  let hyps = List.map cval_of_se_null_cval (SE.api_disjunct_hyps d) in
-+  let v = cval_of_se_null_cval (SE.api_disjunct_val d) in
-+  let has_alarms = not (se_alarms_is_empty (SE.api_disjunct_alarms d)) in
-+  hyps, v, has_alarms
-+
 +let subdiv_flatten_disjuncts (var_kinds : (bool * bool) list)
 +    (ds : (Cvalue.V.t list * Cvalue.V.t * bool) list) :
-+    Cvalue.V.t list * Cvalue.V.t * bool =
++    Cvalue.V.t list * bool =
 +  let n = List.length var_kinds in
 +  let se_ds =
 +    List.mapi
 +      (fun idx (hyps, v, has_al) ->
 +         let sd_alarms =
-+           if has_al then se_mk_disjunct_alarm idx has_al else SE.as_none
++           if has_al then SE.al1 SE.AKInitialization (Z.of_int idx) SE.STUnknown
++           else SE.as_none
 +         in
 +         let enc_hyps =
 +           List.map2
@@ -1803,445 +1254,17 @@ index 265b26427d..a0069dddee 100644
 +           sd_val = se_cval_of_cval v;
 +           sd_alarms })
 +      ds
-+  in
-+  decode_flattened_disjunct (SE.api_flatten_disjuncts n se_ds)
-+
-+(* Mini-expr translation for Subdivided_eval_rocq.api_subdiv_eval_mini & api_reduce_enum_mini *)
-+let mini_type_of_cil (t : Cil_types.typ) : SE.mini_type option =
-+  match Ast_types.C.unroll_node t with
-+  | Cil_types.TInt ik | Cil_types.TEnum { ekind = ik } ->
-+    let bits = Cil.bitsSizeOfInt ik in
-+    let signed = Cil.isSigned ik in
-+    (match bits, signed with
-+     | 8, true -> Some SE.MI8
-+     | 8, false -> Some SE.MU8
-+     | 16, true -> Some SE.MI16
-+     | 16, false -> Some SE.MU16
-+     | 32, true -> Some SE.MI32
-+     | 32, false -> Some SE.MU32
-+     | 64, true -> Some SE.MI64
-+     | 64, false -> Some SE.MU64
-+     | _ -> None)
-+  | _ -> None
-+
-+let mini_binop_of_eva = function
-+  | Eva_ast_types.PlusA -> Some SE.MBadd
-+  | Eva_ast_types.MinusA -> Some SE.MBsub
-+  | Eva_ast_types.Mult -> Some SE.MBmul
-+  | Eva_ast_types.Div -> Some SE.MBdiv
-+  | Eva_ast_types.Mod -> Some SE.MBmod
-+  | Eva_ast_types.BAnd -> Some SE.MBand
-+  | Eva_ast_types.BOr -> Some SE.MBor
-+  | Eva_ast_types.BXor -> Some SE.MBxor
-+  | Eva_ast_types.Shiftlt -> Some SE.MBshl
-+  | Eva_ast_types.Shiftrt -> Some SE.MBshr
-+  | Eva_ast_types.Eq -> Some SE.MBeq
-+  | Eva_ast_types.Ne -> Some SE.MBne
-+  | Eva_ast_types.Lt -> Some SE.MBlt
-+  | Eva_ast_types.Gt -> Some SE.MBgt
-+  | Eva_ast_types.Le -> Some SE.MBle
-+  | Eva_ast_types.Ge -> Some SE.MBge
-+  | _ -> None
-+
-+let rec mini_expr_of_eva (e : Eva_ast.exp) : SE.mini_expr option =
-+  match mini_type_of_cil e.Eva_ast.typ with
-+  | None -> None
-+  | Some mty ->
-+    match e.Eva_ast.node with
-+    | Eva_ast_types.Const (Eva_ast_types.CInt64 (z, _, _)) ->
-+      Some (SE.MEint (z, mty))
-+    | Eva_ast_types.Lval { Eva_ast.node = (Eva_ast_types.Var vi, Eva_ast_types.NoOffset); typ } ->
-+      if Ast_types.C.is_volatile typ || vi.Cil_types.vid <= 0 then None
-+      else Some (SE.MEtemp (Z.of_int vi.Cil_types.vid, mty))
-+    | Eva_ast_types.UnOp (Eva_ast_types.Neg, e1, _) ->
-+      Option.map (fun m1 -> SE.MEunop (SE.MUneg, m1, mty)) (mini_expr_of_eva e1)
-+    | Eva_ast_types.UnOp (Eva_ast_types.BNot, e1, _) ->
-+      Option.map (fun m1 -> SE.MEunop (SE.MUnotint, m1, mty)) (mini_expr_of_eva e1)
-+    | Eva_ast_types.UnOp (Eva_ast_types.LNot, e1, _) ->
-+      Option.map (fun m1 -> SE.MEunop (SE.MUnotbool, m1, mty)) (mini_expr_of_eva e1)
-+    | Eva_ast_types.BinOp (op, e1, e2, _) ->
-+      (match mini_binop_of_eva op, mini_expr_of_eva e1, mini_expr_of_eva e2 with
-+       | Some mop, Some m1, Some m2 -> Some (SE.MEbinop (mop, m1, m2, mty))
-+       | _ -> None)
-+    | Eva_ast_types.CastE (_, e1) ->
-+      Option.map (fun m1 -> SE.MEcast (m1, mty)) (mini_expr_of_eva e1)
-+    | _ -> None
-+
-+let se_mini_temp_ids (me : SE.mini_expr) : int list =
-+  List.map (fun occ -> Z.to_int occ.SE.lo_id) (SE.api_mini_temp_occs me)
-+
-+let decode_mini_eval_result (cv, alarms) : Cvalue.V.t option =
-+  if not (se_alarms_is_empty alarms) then None
-+  else if SE.api_cv_is_bottom cv then Some Cvalue.V.bottom
-+  else Some (cval_of_se_null_cval cv)
-+
-+let subdiv_eval_mini_core (subdivnb : int) (me : SE.mini_expr)
-+    (bindings : (int * bool * Cvalue.V.t) list) : Cvalue.V.t option =
-+  let se_binds =
-+    List.map (fun (id, sg, v) -> (Z.of_int id, (sg, se_cval_of_cval v))) bindings
-+  in
-+  let st = SE.api_make_state se_binds in
-+  let capped = min subdivnb 8 in
-+  decode_mini_eval_result
-+    (SE.api_subdiv_eval_mini SE.api_empty_actx Z.zero capped me st)
-+
-+let subdiv_eval_mini_exp ~subdivnb (e : Eva_ast.exp)
-+    (lookup_var : int -> (bool * Cvalue.V.t) option) : Cvalue.V.t option =
-+  match mini_expr_of_eva e with
-+  | None -> None
-+  | Some me ->
-+    let ids = se_mini_temp_ids me in
-+    if ids = [] then None
-+    else
-+      let rec collect acc = function
-+        | [] -> Some acc
-+        | id :: rest ->
-+          if List.exists (fun (k, _, _) -> k = id) acc then collect acc rest
-+          else
-+            match lookup_var id with
-+            | Some (sg, v) when Cvalue.V.is_arithmetic v ->
-+              collect ((id, sg, v) :: acc) rest
-+            | _ -> None
-+      in
-+      match collect [] ids with
-+      | Some bindings -> subdiv_eval_mini_core subdivnb me bindings
-+      | None -> None
-+
-+let se_read_temp_by_id st id =
-+  SE.read_temp_cval st (Z.of_int id)
-+
-+let decode_mini_reduce_state ids st =
-+  match st with
-+  | SE.ASBottom -> None
-+  | SE.ASState _ ->
-+    Some
-+      (List.filter_map
-+         (fun id ->
-+            match se_read_temp_by_id st id with
-+            | Some cv -> Some (id, cval_of_se_null_cval cv)
-+            | None -> None)
-+         ids)
-+
-+let subdiv_reduce_enum_mini_core (upto : int) (positive : bool)
-+    (me : SE.mini_expr) (ids : int list)
-+    (bindings : (int * bool * Cvalue.V.t) list) : (int * Cvalue.V.t) list option =
-+  let se_binds =
-+    List.map (fun (id, sg, v) -> (Z.of_int id, (sg, se_cval_of_cval v))) bindings
-+  in
-+  let st = SE.api_make_state se_binds in
-+  decode_mini_reduce_state ids
-+    (SE.api_reduce_enum_mini SE.api_empty_actx Z.zero (min upto 16) positive me st)
-+
-+let subdiv_reduce_enum_mini_exp ~upto ~positive (e : Eva_ast.exp)
-+    (lookup_var : int -> (bool * Cvalue.V.t) option) :
-+    (int * Cvalue.V.t) list option =
-+  match mini_expr_of_eva e with
-+  | None -> None
-+  | Some me ->
-+    let ids = se_mini_temp_ids me in
-+    if ids = [] then None
-+    else
-+      let rec collect acc = function
-+        | [] -> Some acc
-+        | id :: rest ->
-+          if List.exists (fun (k, _, _) -> k = id) acc then collect acc rest
-+          else
-+            match lookup_var id with
-+            | Some (sg, v) when Cvalue.V.is_arithmetic v ->
-+              collect ((id, sg, v) :: acc) rest
-+            | _ -> None
-+      in
-+      match collect [] ids with
-+      | Some bindings -> subdiv_reduce_enum_mini_core upto positive me ids bindings
-+      | None -> None
-+
-+(* -------------------------------------------------------------------------- *)
-+(* Eval_transfer_core_rocq verified operations                                *)
-+(* -------------------------------------------------------------------------- *)
-+
-+let et_ikind_of_cil (t : Cil_types.typ) : ET.ikind option =
-+  match Ast_types.C.unroll_node t with
-+  | Cil_types.TInt ik | Cil_types.TEnum { ekind = ik } ->
-+    Some { ET.ik_size = Z.of_int (Cil.bitsSizeOfInt ik);
-+           ET.ik_signed = Cil.isSigned ik }
-+  | _ -> None
-+
-+let et_binop_of_eva = function
-+  | Eva_ast_types.PlusA -> Some ET.BAdd
-+  | Eva_ast_types.MinusA -> Some ET.BSub
-+  | Eva_ast_types.Mult -> Some ET.BMul
-+  | Eva_ast_types.Div -> Some ET.BDiv
-+  | Eva_ast_types.Mod -> Some ET.BMod
-+  | Eva_ast_types.Lt -> Some (ET.BCmp ET.Lt)
-+  | Eva_ast_types.Le -> Some (ET.BCmp ET.Le)
-+  | Eva_ast_types.Gt -> Some (ET.BCmp ET.Gt)
-+  | Eva_ast_types.Ge -> Some (ET.BCmp ET.Ge)
-+  | Eva_ast_types.Eq -> Some (ET.BCmp ET.Eq)
-+  | Eva_ast_types.Ne -> Some (ET.BCmp ET.Ne)
-+  | _ -> None
-+
-+let rec et_expr_of_eva (e : Eva_ast.exp) : (ET.expr * int list) option =
-+  match et_ikind_of_cil e.Eva_ast.typ with
-+  | None -> None
-+  | Some ik ->
-+    match e.Eva_ast.node with
-+    | Eva_ast_types.Const (Eva_ast_types.CInt64 (z, _, _)) ->
-+      Some (ET.EConst (z, ik), [])
-+    | Eva_ast_types.Lval { Eva_ast.node = (Eva_ast_types.Var vi, Eva_ast_types.NoOffset); typ } ->
-+      if Ast_types.C.is_volatile typ then None
-+      else Some (ET.EVar (Z.of_int vi.Cil_types.vid, Z.zero, ik), [ vi.Cil_types.vid ])
-+    | Eva_ast_types.UnOp (Eva_ast_types.Neg, e1, _) ->
-+      Option.map (fun (x1, vs) -> ET.EUnop (ET.UNeg, x1, ik), vs) (et_expr_of_eva e1)
-+    | Eva_ast_types.UnOp (Eva_ast_types.BNot, e1, _) ->
-+      Option.map (fun (x1, vs) -> ET.EUnop (ET.UBNot, x1, ik), vs) (et_expr_of_eva e1)
-+    | Eva_ast_types.UnOp (Eva_ast_types.LNot, e1, _) ->
-+      Option.map (fun (x1, vs) -> ET.EUnop (ET.ULNot, x1, ik), vs) (et_expr_of_eva e1)
-+    | Eva_ast_types.BinOp (op, e1, e2, _) ->
-+      (match et_binop_of_eva op, et_expr_of_eva e1, et_expr_of_eva e2 with
-+       | Some bop, Some (x1, vs1), Some (x2, vs2) ->
-+         Some (ET.EBinop (bop, x1, x2, ik), vs1 @ vs2)
-+       | _ -> None)
-+    | Eva_ast_types.CastE (_, e1) ->
-+      Option.map (fun (x1, vs) -> ET.ECast (ik, x1), vs) (et_expr_of_eva e1)
-+    | _ -> None
-+
-+let et_make_env (vars : (int * int * bool) list) : ET.venv =
-+  ET.et_env (List.map (fun (id, cells, vol) -> ((Z.of_int id, Z.of_int cells), vol)) vars)
-+
-+let et_cell_of_bounds (lo : Z.t) (hi : Z.t) : ET.acell =
-+  if Z.equal lo hi then ET.et_cell_const lo
-+  else ET.et_cell_range lo hi
-+
-+let et_make_state (cells : (int * int * ET.acell) list) : ET.amem =
-+  ET.et_state (List.map (fun (b, o, c) -> ((Z.of_int b, Z.of_int o), c)) cells)
-+
-+let et_read_cell_bounds (amem : ET.amem) (id : int) : (Z.t option * Z.t option) * bool =
-+  let obs = ET.et_cell amem (Z.of_int id) Z.zero in
-+  (obs.ET.co_lo, obs.ET.co_hi), obs.ET.co_uninit
-+
-+let et_code_of_alarm (a : Alarms.t) : Z.t =
-+  let et_a = match a with
-+    | Alarms.Division_by_zero _ -> ET.AEva ET.AKDivisionByZero
-+    | Alarms.Overflow _ -> ET.AEva ET.AKSignedOverflow
-+    | Alarms.Invalid_shift _ -> ET.AEva ET.AKShift
-+    | Alarms.Index_out_of_bound _ -> ET.AEva ET.AKIndexOutOfBound
-+    | Alarms.Memory_access _ -> ET.AEva ET.AKMemoryAccess
-+    | Alarms.Uninitialized _ -> ET.AEva ET.AKInitialization
-+    | Alarms.Dangling _ -> ET.AEva ET.AKDangling
-+    | Alarms.Float_to_int _ -> ET.AEva ET.AKFloatToInt
-+    | Alarms.Is_nan_or_infinite _ | Alarms.Is_nan _ -> ET.AEva ET.AKIsNanOrInfinite
-+    | Alarms.Pointer_comparison _ | Alarms.Differing_blocks _ -> ET.AEva ET.AKPointerComparison
-+    | Alarms.Overlap _ | Alarms.Not_separated _ -> ET.AOverlap
-+    | _ -> ET.AEva ET.AKMemoryAccess
-+  in
-+  ET.et_alarm_code et_a
-+
-+let et_reductness_is_reduced (r : ET.reductness) : bool =
-+  Z.equal (ET.reductness_code r) Z.one
-+
-+let et_wrap_case_value ~bits ~signed (z : Z.t) : Z.t =
-+  ET.et_case_conv { ET.ik_size = Z.of_int bits; ET.ik_signed = signed } z
-+
-+let et_eval_is_bottom_clean (venv : ET.venv) (amem : ET.amem) (e : ET.expr) : bool =
-+  let obs = ET.et_eval venv amem e in
-+  obs.ET.eo_bottom && obs.ET.eo_alarms = []
-+
-+let decode_et_assume_state ids alarms st_obs =
-+  if alarms <> [] then `Keep
-+  else if ET.et_is_bottom st_obs then `Bottom
-+  else
-+    match st_obs with
-+    | ET.SOBottom -> `Bottom
-+    | ET.SOState amem' ->
-+      let bounds =
-+        List.filter_map
-+          (fun id ->
-+             let (lo, hi), uninit = et_read_cell_bounds amem' id in
-+             if uninit then None
-+             else
-+               match lo, hi with
-+               | Some a, Some b -> Some (id, Ival.inject_range (Some a) (Some b))
-+               | _ -> None)
-+          ids
-+      in
-+      `Reduced bounds
-+
-+let et_assume_core (venv : ET.venv) (amem : ET.amem) (e : ET.expr)
-+    (positive : bool) (ids : int list) =
-+  let st_obs = ET.et_assume venv amem e positive in
-+  let alarms = ET.et_assume_alarms venv amem e positive in
-+  decode_et_assume_state ids alarms st_obs
-+
-+let et_reduce_condition (e : Eva_ast.exp) (positive : bool)
-+    (lookup_bounds : int -> (Z.t * Z.t) option) :
-+    [ `Bottom | `Keep | `Reduced of (int * Ival.t) list ] =
-+  match et_expr_of_eva e with
-+  | None -> `Keep
-+  | Some (et_e, raw_ids) ->
-+    let ids = List.sort_uniq Int.compare raw_ids in
-+    if ids = [] then `Keep
-+    else
-+      let rec collect env_acc cell_acc = function
-+        | [] -> Some (env_acc, cell_acc)
-+        | id :: rest ->
-+          match lookup_bounds id with
-+          | Some (lo, hi) ->
-+            collect ((id, 1, false) :: env_acc)
-+              ((id, 0, et_cell_of_bounds lo hi) :: cell_acc)
-+              rest
-+          | None -> None
-+      in
-+      match collect [] [] ids with
-+      | None -> `Keep
-+      | Some (env_list, cell_list) ->
-+        let venv = et_make_env env_list in
-+        let amem = et_make_state cell_list in
-+        if et_eval_is_bottom_clean venv amem et_e then `Bottom
-+        else et_assume_core venv amem et_e positive ids
-+
-+let decode_et_assign_state dst_id alarms st_obs =
-+  if alarms <> [] then `Keep
-+  else if ET.et_is_bottom st_obs then `Bottom
-+  else
-+    match st_obs with
-+    | ET.SOBottom -> `Bottom
-+    | ET.SOState amem' ->
-+      let (lo, hi), uninit = et_read_cell_bounds amem' dst_id in
-+      if uninit then `Keep
-+      else
-+        match lo, hi with
-+        | Some a, Some b -> `Value (Ival.inject_range (Some a) (Some b))
-+        | _ -> `Keep
-+
-+let et_assign_core (venv : ET.venv) (amem : ET.amem) (lv : ET.lval)
-+    (e : ET.expr) (copy : bool) (dst_id : int) =
-+  let st_obs = ET.et_assign venv amem lv e copy in
-+  let alarms = ET.et_assign_alarms venv amem lv e copy in
-+  decode_et_assign_state dst_id alarms st_obs
-+
-+let et_verify_scalar_assign (lval : Eva_ast.lval) (rhs : Eva_ast.exp)
-+    ~(do_copy : bool) (lookup_bounds : int -> (Z.t * Z.t) option) :
-+    [ `Bottom | `Keep | `Value of Ival.t ] =
-+  match lval.Eva_ast.node, et_ikind_of_cil lval.Eva_ast.typ, et_expr_of_eva rhs with
-+  | (Eva_ast_types.Var dst_vi, Eva_ast_types.NoOffset), Some dst_ik, Some (et_e, rhs_ids)
-+    when not (Ast_types.C.is_volatile lval.Eva_ast.typ) ->
-+    let dst_id = dst_vi.Cil_types.vid in
-+    let all_ids = List.sort_uniq Int.compare (dst_id :: rhs_ids) in
-+    let rec collect env_acc cell_acc = function
-+      | [] -> Some (env_acc, cell_acc)
-+      | id :: rest ->
-+        match lookup_bounds id with
-+        | Some (lo, hi) ->
-+          collect ((id, 1, false) :: env_acc)
-+            ((id, 0, et_cell_of_bounds lo hi) :: cell_acc)
-+            rest
-+        | None when id = dst_id ->
-+          collect ((id, 1, false) :: env_acc) cell_acc rest
-+        | None -> None
-+    in
-+    (match collect [] [] all_ids with
-+     | None -> `Keep
-+     | Some (env_list, cell_list) ->
-+       let venv = et_make_env env_list in
-+       let amem = et_make_state cell_list in
-+       let et_lv = { ET.lv_host = ET.HVar (Z.of_int dst_id);
-+                     lv_off = Z.zero;
-+                     lv_kind = dst_ik;
-+                     lv_bf = None } in
-+       et_assign_core venv amem et_lv et_e do_copy dst_id)
-+  | _ -> `Keep
-+
-+let decode_et_copy_struct_overlap ~overlap_code alarms st_obs =
-+  if List.exists (Z.equal overlap_code) alarms then `Overlap
-+  else if ET.et_is_bottom st_obs then `Unknown
-+  else `NoOverlap
-+
-+let et_check_struct_copy_overlap ~overlap_alarm ~dst_id ~src_id ~doff ~soff ~n_bytes ~max_cells =
-+  let ids =
-+    if dst_id = src_id then [ (dst_id, max_cells, false) ]
-+    else [ (dst_id, max_cells, false); (src_id, max_cells, false) ]
-+  in
-+  let venv = et_make_env ids in
-+  let amem = et_make_state [ (dst_id, 0, ET.et_cell_const doff) ] in
-+  let dst_h = ET.HVar (Z.of_int dst_id) in
-+  let src_h = ET.HVar (Z.of_int src_id) in
-+  let overlap_code = et_code_of_alarm overlap_alarm in
-+  let alarms = ET.et_copy_struct_alarms venv amem dst_h src_h doff soff n_bytes in
-+  let st_obs = ET.et_copy_struct venv amem dst_h src_h doff soff n_bytes in
-+  decode_et_copy_struct_overlap ~overlap_code alarms st_obs
-+
-+let decode_et_switch_states states_obs def_obs =
-+  let live_cases = List.map (fun s -> not (ET.et_is_bottom s)) states_obs in
-+  let live_default = not (ET.et_is_bottom def_obs) in
-+  live_cases, live_default
-+
-+let et_check_switch_core (venv : ET.venv) (amem : ET.amem) (e : ET.expr)
-+    (cases : Z.t list) =
-+  let case_obs = ET.et_switch_cases venv amem e cases in
-+  let def_obs = ET.et_switch_default venv amem e cases in
-+  decode_et_switch_states case_obs def_obs
-+
-+let et_check_switch (sw_exp : Eva_ast.exp) (case_vals : Z.t list)
-+    (lookup_bounds : int -> (Z.t * Z.t) option) :
-+    (bool list * bool) option =
-+  match et_expr_of_eva sw_exp, et_ikind_of_cil sw_exp.Eva_ast.typ with
-+  | Some (et_e, raw_ids), Some ik ->
-+    let ids = List.sort_uniq Int.compare raw_ids in
-+    if ids = [] || case_vals = [] then None
-+    else
-+      let rec collect env_acc cell_acc = function
-+        | [] -> Some (env_acc, cell_acc)
-+        | id :: rest ->
-+          match lookup_bounds id with
-+          | Some (lo, hi) ->
-+            collect ((id, 1, false) :: env_acc)
-+              ((id, 0, et_cell_of_bounds lo hi) :: cell_acc)
-+              rest
-+          | None -> None
-+      in
-+      (match collect [] [] ids with
-+       | None -> None
-+       | Some (env_list, cell_list) ->
-+         let venv = et_make_env env_list in
-+         let amem = et_make_state cell_list in
-+         let wrapped_cases =
-+           List.map
-+             (et_wrap_case_value
-+                ~bits:(Z.to_int ik.ET.ik_size) ~signed:ik.ET.ik_signed)
-+             case_vals
-+         in
-+         Some (et_check_switch_core venv amem et_e wrapped_cases))
-+  | _ -> None
-+
- (* fix informed by a verified model (EvalTransfer_core, #112): do not
-    backward-reduce a formal parameter that appears in written_ids. *)
- let can_reduce_formal ~formal_id ~written_ids : bool =
-   not (List.mem formal_id written_ids)
- 
--(* fix informed by a verified model (SubdividedEval_core, #42): keep only
--   non-volatile, singleton-location lvalues for nonlinear subdivision. *)
--let filter_subdividable_lvals
--    (cands : (int * bool * bool * (Z.t * Z.t) option) list) : int list =
--  let all_safe id =
--    List.for_all
--      (fun (cid, is_vol, is_sing, _) -> cid <> id || (not is_vol && is_sing))
--      cands
--  in
--  let rec dedup = function
--    | [] -> []
--    | (id, _, _, _) :: rest ->
--      if List.exists (fun (cid, _, _, _) -> cid = id) rest then dedup rest
--      else id :: dedup rest
-+(* Reductness check helper exposing ET.reductness_code *)
-+let et_is_reductness_reduced (r : Eval.reductness) : bool =
-+  let et_r = match r with
-+    | Eval.Unreduced -> ET.Unreduced
-+    | Eval.Reduced -> ET.Reduced
-+    | Eval.Created -> ET.Created
-+    | Eval.Dull -> ET.Dull
    in
 -  List.filter all_safe (dedup cands)
-+  et_reductness_is_reduced et_r
++  let d = SE.api_flatten_disjuncts n se_ds in
++  let hyps = List.map cval_of_se_null_cval (SE.api_disjunct_hyps d) in
++  let has_alarms = not (se_alarms_is_empty (SE.api_disjunct_alarms d)) in
++  hyps, has_alarms
++
++(* fix informed by a verified model (EvalTransfer_core, #112): do not
++   backward-reduce a formal parameter that appears in written_ids. *)
++let can_reduce_formal ~formal_id ~written_ids : bool =
++  not (List.mem formal_id written_ids)
 +
 +(* -------------------------------------------------------------------------- *)
 +(* MemExec_core hooks                                                         *)
@@ -2249,43 +1272,11 @@ index 265b26427d..a0069dddee 100644
  
  (* fix informed by a verified model (MemExec_core, #32): map recursive copy
     bases back to their original bases in the octagons modified zone. *)
-@@ -133,6 +873,16 @@ let memexec_filter_uncertain_bases (output_bases : Base.Hptset.t)
-        | None -> acc)
-     Base.Hptset.empty kept
- 
-+let decode_extended_output_bases c_bases logic_bases kept =
-+  let kept_set =
-+    List.fold_left
-+      (fun acc z -> Datatype.Int.Set.add (Z.to_int z) acc)
-+      Datatype.Int.Set.empty kept
-+  in
-+  Base.Hptset.filter
-+    (fun b -> Datatype.Int.Set.mem (Base.id b) kept_set)
-+    (Base.Hptset.union c_bases logic_bases)
-+
- let memexec_extend_output_bases (c_bases : Base.Hptset.t)
-     (logic_bases : Base.Hptset.t) : Base.Hptset.t =
-   let c_ids = Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) c_bases [] in
-@@ -143,12 +893,5 @@ let memexec_extend_output_bases (c_bases : Base.Hptset.t)
-     ME.ts_tainted_call = false;
-     ME.ts_acsl_written = l_ids;
-   } in
--  let kept = ME.taint_memexec_output_bases_fixed c_ids ts in
--  let kept_set =
--    List.fold_left
--      (fun acc z -> Datatype.Int.Set.add (Z.to_int z) acc)
--      Datatype.Int.Set.empty kept
--  in
--  Base.Hptset.filter
--    (fun b -> Datatype.Int.Set.mem (Base.id b) kept_set)
--    (Base.Hptset.union c_bases logic_bases)
-+  decode_extended_output_bases c_bases logic_bases
-+    (ME.taint_memexec_output_bases_fixed c_ids ts)
 diff --git a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.mli b/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.mli
-index 99f06ca988..70759f49db 100644
+index 99f06ca988..c1bd75a9d7 100644
 --- a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.mli
 +++ b/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.mli
-@@ -6,18 +6,101 @@
+@@ -6,18 +6,50 @@
  (*                                                                        *)
  (**************************************************************************)
  
@@ -2306,8 +1297,6 @@ index 99f06ca988..70759f49db 100644
 +
 +val subdiv_scale_budget : int -> int -> int
 +
-+val subdiv_int_bounds : Cvalue.V.t -> Z.t option * Z.t option
-+
 +val subdiv_split_one : Z.t -> Cvalue.V.t -> (Cvalue.V.t * Cvalue.V.t) option
 +
 +val subdiv_split_env_list :
@@ -2317,14 +1306,9 @@ index 99f06ca988..70759f49db 100644
 +
 +val subdiv_enumerate_cval : int -> Cvalue.V.t -> Cvalue.V.t list
 +
-+val subdiv_cv_contains_zero : Cvalue.V.t -> bool
-+
 +val subdiv_cv_contains_non_zero : Cvalue.V.t -> bool
 +
 +val subdiv_cond_may_hold : bool -> Cvalue.V.t -> bool
-+
-+val subdiv_reduce_by_enumeration :
-+  int -> (Cvalue.V.t -> bool) -> Cvalue.V.t -> Cvalue.V.t option
 +
 +val filter_subdividable_lvals :
 +  (int * bool * bool * Cvalue.V.t) list -> int list
@@ -2335,68 +1319,24 @@ index 99f06ca988..70759f49db 100644
 +val subdiv_flatten_disjuncts :
 +  (bool * bool) list ->
 +  (Cvalue.V.t list * Cvalue.V.t * bool) list ->
-+  Cvalue.V.t list * Cvalue.V.t * bool
++  Cvalue.V.t list * bool
 +
-+val subdiv_eval_mini_exp :
-+  subdivnb:int ->
-+  Eva_ast.exp ->
-+  (int -> (bool * Cvalue.V.t) option) ->
-+  Cvalue.V.t option
-+
-+val subdiv_reduce_enum_mini_exp :
-+  upto:int ->
-+  positive:bool ->
-+  Eva_ast.exp ->
-+  (int -> (bool * Cvalue.V.t) option) ->
-+  (int * Cvalue.V.t) list option
-+
-+(* Eval_transfer_core_rocq bridges *)
++(* Eval_transfer_core_rocq helpers *)
 +
  val can_reduce_formal :
    formal_id:int -> written_ids:int list -> bool
  
 -val filter_subdividable_lvals :
 -  (int * bool * bool * (Z.t * Z.t) option) list -> int list
-+val et_is_reductness_reduced : Eval.reductness -> bool
-+
-+val et_reduce_condition :
-+  Eva_ast.exp ->
-+  bool ->
-+  (int -> (Z.t * Z.t) option) ->
-+  [ `Bottom | `Keep | `Reduced of (int * Ival.t) list ]
-+
-+val et_verify_scalar_assign :
-+  Eva_ast.lval ->
-+  Eva_ast.exp ->
-+  do_copy:bool ->
-+  (int -> (Z.t * Z.t) option) ->
-+  [ `Bottom | `Keep | `Value of Ival.t ]
-+
-+val et_check_struct_copy_overlap :
-+  overlap_alarm:Alarms.t ->
-+  dst_id:int ->
-+  src_id:int ->
-+  doff:Z.t ->
-+  soff:Z.t ->
-+  n_bytes:Z.t ->
-+  max_cells:int ->
-+  [ `NoOverlap | `Overlap | `Unknown ]
-+
-+val et_check_switch :
-+  Eva_ast.exp ->
-+  Z.t list ->
-+  (int -> (Z.t * Z.t) option) ->
-+  (bool list * bool) option
-+
 +(* Memexec_core_rocq bridges *)
  
  val revert_recursive_modified_zone :
    Eval.recursion option -> Memory_zone.t -> Memory_zone.t
 diff --git a/plugins/eva/src/utils/eva_v7_glue_engine.ml b/plugins/eva/src/utils/eva_v7_glue_engine.ml
-index c82b4057d2..39635d743a 100644
+index c82b4057d2..d5f8a17c42 100644
 --- a/plugins/eva/src/utils/eva_v7_glue_engine.ml
 +++ b/plugins/eva/src/utils/eva_v7_glue_engine.ml
-@@ -9,6 +9,55 @@
+@@ -9,6 +9,47 @@
  module G = Frama_c_verified_eva_v7_cores.Eva_glue_core_rocq
  module ET = Frama_c_verified_eva_v7_cores.Eval_transfer_core_rocq
  
@@ -2414,14 +1354,6 @@ index c82b4057d2..39635d743a 100644
 +let status_join (x : Abstract_interp.truth) (y : Abstract_interp.truth) :
 +    Abstract_interp.truth =
 +  status_of_g (G.api_status_join (g_status_of x) (g_status_of y))
-+
-+let decode_status_inter = function
-+  | Some s -> `Value (status_of_g s)
-+  | None -> `Inconsistent
-+
-+let status_inter (x : Abstract_interp.truth) (y : Abstract_interp.truth) :
-+    [ `Value of Abstract_interp.truth | `Inconsistent ] =
-+  decode_status_inter (G.api_status_inter (g_status_of x) (g_status_of y))
 +
 +(* Dereference alarm closure & indeterminate copy flags via EvaGlue_core *)
 +let close_deref_alarms ~lv_id ~init_status ~escap_status :
@@ -2452,61 +1384,21 @@ index c82b4057d2..39635d743a 100644
  (* #198: Equality_domain.coop_eval alarmset neutrality *)
  let decode_eq_coop_is_all = function
    | G.AllBut _ -> true
-@@ -25,6 +74,21 @@ let rec bitfield_width_of_offset = function
-   | Eva_ast_types.Field (fi, Eva_ast_types.NoOffset) -> fi.Cil_types.fbitfield
-   | Eva_ast_types.Field (_, sub) -> bitfield_width_of_offset sub
- 
-+let decode_bf_truncates lo hi out_itv =
-+  match out_itv.ET.min, out_itv.ET.max with
-+  | Some olo, Some ohi -> not (Z.equal olo lo && Z.equal ohi hi)
-+  | _ -> true
-+
-+let bf_range_truncates ~ik_size ~signed ~bf_w lo hi : bool =
-+  let lv : ET.lval = {
-+    ET.lv_host = ET.HVar Z.zero;
-+    ET.lv_off = Z.zero;
-+    ET.lv_kind = { ET.ik_size; ET.ik_signed = signed };
-+    ET.lv_bf = Some (Z.of_int bf_w);
-+  } in
-+  let in_itv = ET.inject_range (Some lo) (Some hi) in
-+  decode_bf_truncates lo hi (ET.bf_abs lv in_itv)
-+
- let bitfield_assign_truncates (lval : Eva_ast.lval)
-     (rhs_bounds : (Z.t option * Z.t option) option) : bool =
-   let bf_bits =
-@@ -50,26 +114,35 @@ let bitfield_assign_truncates (lval : Eva_ast.lval)
-         Z.of_int (Cil.bitsSizeOfInt ik)
-       | _ -> Z.of_int 32
-     in
--    let lv : ET.lval = {
--      ET.lv_host = ET.HVar Z.zero;
--      ET.lv_off = Z.zero;
--      ET.lv_kind = { ET.ik_size; ET.ik_signed = signed };
--      ET.lv_bf = Some (Z.of_int w);
--    } in
-     match rhs_bounds with
-     | Some (Some lo, Some hi) ->
--      let in_itv = ET.inject_range (Some lo) (Some hi) in
--      let out_itv = ET.bf_abs lv in_itv in
--      (match out_itv.ET.min, out_itv.ET.max with
--       | Some olo, Some ohi -> not (Z.equal olo lo && Z.equal ohi hi)
--       | _ -> true)
-+      bf_range_truncates ~ik_size ~signed ~bf_w:w lo hi
+@@ -65,11 +106,28 @@ let bitfield_assign_truncates (lval : Eva_ast.lval)
+        | _ -> true)
      | _ -> true
  
 -(* #216: -eva-precision explicit user ownership tracking *)
 +(* #216: -eva-precision domains, slevel, and user ownership tracking *)
-+let decode_precision_domains (ds : G.domset) : string list =
-+  let add cond name acc = if cond then name :: acc else acc in
-+  []
-+  |> add ds.G.d_cvalue "cvalue"
-+  |> add ds.G.d_symlocs "symbolic-locations"
-+  |> add ds.G.d_equality "equality"
-+  |> add ds.G.d_gauges "gauges"
-+  |> add ds.G.d_octagon "octagon"
-+
 +let precision_domains (n : int) : string list =
-+  decode_precision_domains (G.api_precision_domains (Z.of_int n))
++  let ds = G.api_precision_domains (Z.of_int n) in
++  List.filter_map
++    (fun (enabled, name) -> if enabled then Some name else None)
++    [ ds.G.d_octagon, "octagon";
++      ds.G.d_gauges, "gauges";
++      ds.G.d_equality, "equality";
++      ds.G.d_symlocs, "symbolic-locations";
++      ds.G.d_cvalue, "cvalue" ]
 +
 +let slevel_of_precision (n : int) : int =
 +  Z.to_int (G.api_slevel_of_precision (Z.of_int n))
@@ -2525,19 +1417,11 @@ index c82b4057d2..39635d743a 100644
    should_apply, next.G.v_owned
  
  (* #218: -eva-equality-through-calls-function help text *)
-@@ -173,3 +246,7 @@ let lhs_shift_alarm_message (pos : Position.t) (lhs_exp : Cil_types.exp) : strin
-     | None -> G.ShLeft
-   in
-   decode_lhs_shift_msg (G.api_lhs_shift_msg dir)
-+
-+(* Bit-to-byte interval helper via EvaGlue_core *)
-+let byte_interval (lo : Z.t) (hi : Z.t) : Z.t * Z.t =
-+  G.api_byte_itv lo hi
 diff --git a/plugins/eva/src/utils/eva_v7_glue_engine.mli b/plugins/eva/src/utils/eva_v7_glue_engine.mli
-index f6a8307324..bcabbb4952 100644
+index f6a8307324..38a76dc7cd 100644
 --- a/plugins/eva/src/utils/eva_v7_glue_engine.mli
 +++ b/plugins/eva/src/utils/eva_v7_glue_engine.mli
-@@ -6,14 +6,37 @@
+@@ -6,14 +6,33 @@
  (*                                                                        *)
  (**************************************************************************)
  
@@ -2548,10 +1432,6 @@ index f6a8307324..bcabbb4952 100644
 +
 +val status_join :
 +  Abstract_interp.truth -> Abstract_interp.truth -> Abstract_interp.truth
-+
-+val status_inter :
-+  Abstract_interp.truth -> Abstract_interp.truth ->
-+  [ `Value of Abstract_interp.truth | `Inconsistent ]
 +
 +val close_deref_alarms :
 +  lv_id:int ->
@@ -2577,17 +1457,11 @@ index f6a8307324..bcabbb4952 100644
  val precision_option_step :
    user_set:bool -> owned:bool -> reset_default:bool -> bool * bool
  
-@@ -21,3 +44,5 @@ val equality_call_help_option : string -> string
- 
- val lhs_shift_alarm_message :
-   Position.t -> Cil_types.exp -> string
-+
-+val byte_interval : Z.t -> Z.t -> Z.t * Z.t
 diff --git a/plugins/eva/src/utils/eva_v7_infra.ml b/plugins/eva/src/utils/eva_v7_infra.ml
-index f76a5790ec..0936920758 100644
+index f76a5790ec..20e863544a 100644
 --- a/plugins/eva/src/utils/eva_v7_infra.ml
 +++ b/plugins/eva/src/utils/eva_v7_infra.ml
-@@ -39,59 +39,98 @@ let rec ctyp_of_cil (t : Cil_types.typ) : C.ctyp =
+@@ -39,65 +39,99 @@ let rec ctyp_of_cil (t : Cil_types.typ) : C.ctyp =
      C.CTFun (Z.zero, Z.of_int nargs, var)
    | _ -> C.CTVoid
  
@@ -2626,16 +1500,14 @@ index f76a5790ec..0936920758 100644
 +  | C.RGt, C.RGt | C.RLt, C.RLt | C.RGe, C.RGe -> true
 +  | _ -> false
 +
-+let decode_norm_cond_inverted inv_r = function
-+  | C.ENBinOp (C.BRel r', _, _, _) -> eva_rel_equal r' inv_r
-+  | _ -> false
-+
 +let should_invert_rel r t1 t2 =
 +  let e1 = C.mk_exp (C.ENLval (C.LVVar (Z.one, ctyp_of_cil t1))) in
 +  let e2 = C.mk_exp (C.ENLval (C.LVVar (Z.of_int 2, ctyp_of_cil t2))) in
 +  let cmp = C.mk_exp (C.ENBinOp (C.BRel r, e1, e2, C.c_int_typ)) in
 +  let inv_r = invert_eva_rel_core r in
-+  decode_norm_cond_inverted inv_r (C.exp_node (C.normalize_condition cmp false))
++  match C.exp_node (C.normalize_condition cmp false) with
++  | C.ENBinOp (C.BRel r', _, _, _) -> eva_rel_equal r' inv_r
++  | _ -> false
 +
  let should_invert_condition (op : Eva_ast_types.binop) t1 t2 =
 -  let rel = match op with
@@ -2669,16 +1541,9 @@ index f76a5790ec..0936920758 100644
 -    | Eva_ast_types.LAnd -> Some C.BLAnd
 -    | Eva_ast_types.LOr -> Some C.BLOr
 -    | _ -> None
-+let decode_land_val (z, _is_int) =
-+  if Z.equal z Z.zero then `Zero else `One
-+
 +let const_fold_land_ints i1 i2 =
-+  decode_land_val (C.api_const_fold_land_val i1 i2)
-+
-+let decode_const_fold_node = function
-+  | C.ENConst (C.ECInt (z, _)) ->
-+    if Z.equal z Z.zero then `Zero else `One
-+  | _ -> `Keep
++  let z, _ = C.api_const_fold_land_val i1 i2 in
++  if Z.equal z Z.zero then `Zero else `One
 +
 +let const_fold_land_lor_core cop v1 v2 =
 +  let mk_arg id = function
@@ -2698,7 +1563,10 @@ index f76a5790ec..0936920758 100644
 -      if Z.equal z Z.zero then `Zero else `One
 -    | _ -> `Keep
 +  let res = C.const_fold_land_lor cop (mk_arg 1 v1) (mk_arg 2 v2) in
-+  decode_const_fold_node (C.exp_node res)
++  match C.exp_node res with
++  | C.ENConst (C.ECInt (z, _)) ->
++    if Z.equal z Z.zero then `Zero else `One
++  | _ -> `Keep
 +
 +let const_fold_land_lor_choice (op : Eva_ast_types.binop) v1 v2 =
 +  match op, v1, v2 with
@@ -2719,102 +1587,76 @@ index f76a5790ec..0936920758 100644
 +  else -. (int_to_f32_pos (Z.neg i))
  
  (* #142A: Build.field typedef unrolling *)
--let field_belongs_to_typ (fi : Cil_types.fieldinfo) (typ : Cil_types.typ) : bool =
-+let field_belongs_comp_ckey ~typ_ckey ~field_ckey : bool =
-+  C.api_build_field_typedef (Z.of_int typ_ckey) (Z.of_int field_ckey)
-+
-+let field_belongs_general (fi : Cil_types.fieldinfo) (typ : Cil_types.typ) : bool =
-   let fd = {
-     C.fd_id = Z.of_int fi.fcomp.ckey;
-     C.fd_comp = Z.of_int fi.fcomp.ckey;
-@@ -99,39 +138,94 @@ let field_belongs_to_typ (fi : Cil_types.fieldinfo) (typ : Cil_types.typ) : bool
-   } in
-   C.field_belongs fd (ctyp_of_cil typ)
- 
-+let field_belongs_to_typ (fi : Cil_types.fieldinfo) (typ : Cil_types.typ) : bool =
+ let field_belongs_to_typ (fi : Cil_types.fieldinfo) (typ : Cil_types.typ) : bool =
+-  let fd = {
+-    C.fd_id = Z.of_int fi.fcomp.ckey;
+-    C.fd_comp = Z.of_int fi.fcomp.ckey;
+-    C.fd_typ = C.c_int_typ;
+-  } in
+-  C.field_belongs fd (ctyp_of_cil typ)
 +  match Ast_types.C.unroll_node typ with
 +  | Cil_types.TComp ci ->
-+    field_belongs_comp_ckey ~typ_ckey:ci.ckey ~field_ckey:fi.fcomp.ckey
-+  | _ -> field_belongs_general fi typ
-+
++    C.api_build_field_typedef (Z.of_int ci.ckey) (Z.of_int fi.fcomp.ckey)
++  | _ ->
++    let fd = {
++      C.fd_id = Z.of_int fi.fcomp.ckey;
++      C.fd_comp = Z.of_int fi.fcomp.ckey;
++      C.fd_typ = C.c_int_typ;
++    } in
++    C.field_belongs fd (ctyp_of_cil typ)
+ 
  (* #142B: Build.lval qualifier stripping *)
-+let apply_strip_quals typ should_strip =
-+  if should_strip then Ast_types.C.remove_qualifiers typ else typ
-+
  let strip_lval_qualifiers (typ : Cil_types.typ) : Cil_types.typ =
-   let ct = ctyp_of_cil typ in
-   let res_t = C.exp_typ (C.build_lval (C.LVVar (Z.zero, ct))) in
--  if C.ctyp_eqb res_t (C.remove_qualifiers ct) then
--    Ast_types.C.remove_qualifiers typ
--  else typ
-+  apply_strip_quals typ (C.ctyp_eqb res_t (C.remove_qualifiers ct))
+@@ -109,30 +143,60 @@ let strip_lval_qualifiers (typ : Cil_types.typ) : Cil_types.typ =
  
  (* #143: need_cast alignment & int->ptr preservation *)
--let need_cast_scalar (t1 : Cil_types.typ) (t2 : Cil_types.typ) : bool =
-+let need_cast_ptrs ~dst_align ~src_align : bool =
-+  C.api_need_cast_ptr (Z.of_int dst_align) (Z.of_int src_align)
-+
-+let need_cast_ulong_to_ptr ~dst_align : bool =
-+  C.api_need_cast_ulong_to_ptr (Z.of_int dst_align)
-+
-+let need_cast_general (t1 : Cil_types.typ) (t2 : Cil_types.typ) : bool =
-   C.need_cast (ctyp_of_cil t1) (ctyp_of_cil t2)
+ let need_cast_scalar (t1 : Cil_types.typ) (t2 : Cil_types.typ) : bool =
+-  C.need_cast (ctyp_of_cil t1) (ctyp_of_cil t2)
++  match Ast_types.C.unroll_node t1, Ast_types.C.unroll_node t2 with
++  | Cil_types.TPtr p1, Cil_types.TPtr p2 ->
++    C.api_need_cast_ptr
++      (Z.of_int (align_of_pointed p1))
++      (Z.of_int (align_of_pointed p2))
++  | Cil_types.TPtr p1, (Cil_types.TInt ik | Cil_types.TEnum { ekind = ik })
++    when Cil.bitsSizeOfInt ik = 64 && not (Cil.isSigned ik) ->
++    C.api_need_cast_ulong_to_ptr (Z.of_int (align_of_pointed p1))
++  | _ -> C.need_cast (ctyp_of_cil t1) (ctyp_of_cil t2)
  
 -(* #144: ik_attrs_range, range bounds, refine_fun_ptr *)
--let ik_attrs_range_bits ~base_bits ~signed (bf_opt : Z.t option) : int =
++(* #144: ik_attrs_range, range bounds, range inclusion, refine_fun_ptr *)
+ let ik_attrs_range_bits ~base_bits ~signed (bf_opt : Z.t option) : int =
 -  let ik = C.IInt (Z.of_int base_bits, signed) in
 -  match C.ik_attrs_range ik bf_opt with
 -  | Some r -> Z.to_int r.C.i_bits
-+let need_cast_scalar (t1 : Cil_types.typ) (t2 : Cil_types.typ) : bool =
-+  match Ast_types.C.unroll_node t1, Ast_types.C.unroll_node t2 with
-+  | Cil_types.TPtr p1, Cil_types.TPtr p2 ->
-+    need_cast_ptrs
-+      ~dst_align:(align_of_pointed p1)
-+      ~src_align:(align_of_pointed p2)
-+  | Cil_types.TPtr p1, (Cil_types.TInt ik | Cil_types.TEnum { ekind = ik })
-+    when Cil.bitsSizeOfInt ik = 64 && not (Cil.isSigned ik) ->
-+    need_cast_ulong_to_ptr ~dst_align:(align_of_pointed p1)
-+  | _ -> need_cast_general t1 t2
-+
-+(* #144: ik_attrs_range, range bounds, range inclusion, refine_fun_ptr *)
-+let decode_ik_bits base_bits = function
++  match C.api_ik_attrs_range (Z.of_int base_bits) signed bf_opt with
 +  | Some b -> Z.to_int b
    | None -> base_bits
  
--let range_lower_bound ~i_bits ~i_signed =
+ let range_lower_bound ~i_bits ~i_signed =
 -  match C.range_lower_bound_opt { C.i_bits = Z.of_int i_bits; C.i_signed } with
-+let ik_attrs_range_bits ~base_bits ~signed (bf_opt : Z.t option) : int =
-+  decode_ik_bits base_bits
-+    (C.api_ik_attrs_range (Z.of_int base_bits) signed bf_opt)
-+
-+let decode_bound_opt = function
++  match C.api_range_lower_bound_opt (Z.of_int i_bits) i_signed with
    | Some z -> z
-   | None -> Z.zero
+-  | None -> Z.zero
++  | None -> invalid_arg "Eva_v7_infra.range_lower_bound: non-positive bit width"
  
-+let range_lower_bound ~i_bits ~i_signed =
-+  decode_bound_opt (C.api_range_lower_bound_opt (Z.of_int i_bits) i_signed)
-+
  let range_upper_bound ~i_bits ~i_signed =
 -  match C.range_upper_bound_opt { C.i_bits = Z.of_int i_bits; C.i_signed } with
--  | Some z -> z
++  match C.api_range_upper_bound_opt (Z.of_int i_bits) i_signed with
+   | Some z -> z
 -  | None -> Z.zero
-+  decode_bound_opt (C.api_range_upper_bound_opt (Z.of_int i_bits) i_signed)
++  | None -> invalid_arg "Eva_v7_infra.range_upper_bound: non-positive bit width"
 +
 +let range_inclusion ~b1 ~s1 ~b2 ~s2 =
 +  C.api_range_inclusion (Z.of_int b1) s1 (Z.of_int b2) s2
  
  let refine_fun_ptr_is_fun (typ : Cil_types.typ) (nargs : int) : bool =
--  match C.refine_fun_ptr (ctyp_of_cil typ) (Z.of_int nargs) with
--  | Some _ -> true
--  | None -> false
-+  Option.is_some (C.refine_fun_ptr (ctyp_of_cil typ) (Z.of_int nargs))
-+
+   match C.refine_fun_ptr (ctyp_of_cil typ) (Z.of_int nargs) with
+   | Some _ -> true
+   | None -> false
+ 
 +(* WTO infrastructure routed via EvaInfra_core api_wto_* / api_is_back_edge / api_loop_stmt *)
-+let decode_wto_priority (p : Z.t) : int =
-+  if Z.gt p Z.zero then 1 else 0
-+
 +let wto_priority ~is_loop_head ~has_stmt : int =
-+  decode_wto_priority (C.api_wto_priority is_loop_head has_stmt)
++  Stdlib.min 1 (Z.to_int (C.api_wto_priority is_loop_head has_stmt))
 +
 +let is_back_edge ~src_idx ~dst_key ~dst_idx : bool =
 +  C.api_is_back_edge
@@ -2822,112 +1664,20 @@ index f76a5790ec..0936920758 100644
 +    (Z.of_int dst_key)
 +    (List.map Z.of_int dst_idx)
 +
-+let decode_wto_index_diff (left_zs, entered_zs) =
++let wto_index_diff (idx1 : int list) (idx2 : int list) : int list * int list =
++  let left_zs, entered_zs =
++    C.api_wto_index_diff (List.map Z.of_int idx1) (List.map Z.of_int idx2)
++  in
 +  List.map Z.to_int left_zs, List.map Z.to_int entered_zs
 +
-+let wto_index_diff (idx1 : int list) (idx2 : int list) : int list * int list =
-+  decode_wto_index_diff
-+    (C.api_wto_index_diff (List.map Z.of_int idx1) (List.map Z.of_int idx2))
-+
-+let decode_loop_stmt_opt = function
-+  | Some z -> Some (Z.to_int z)
-+  | None -> None
-+
 +let loop_stmt_sid ~is_loop_head ~loop_sid ~start_of : int option =
-+  decode_loop_stmt_opt
++  Option.map Z.to_int
 +    (C.api_loop_stmt is_loop_head (Z.of_int loop_sid) (Option.map Z.of_int start_of))
- 
++
  (* #145: dynamic_bases_of_lval on Error_Top *)
  let dynamic_bases_is_empty_on_top (is_top : bool) (base_ids : int list) : int list =
-@@ -141,18 +235,22 @@ let dynamic_bases_is_empty_on_top (is_top : bool) (base_ids : int list) : int li
-   List.map Z.to_int (C.dynamic_bases_of_lval abs)
- 
- (* #146: SplitTermAnnotation codec *)
--let export_split_is_cases (is_cases : bool) : bool =
--  let st = if is_cases then C.STConditionalCases else C.STTermStr Z.zero in
--  match C.export_split st with
-+let is_vext_cases = function
-   | C.VExtCases -> true
-   | _ -> false
- 
--let import_split_is_cases (is_cases_payload : bool) : bool =
--  let pl = if is_cases_payload then C.VExtCases else C.VExtTermStr Z.zero in
--  match C.import_split pl with
-+let is_st_cases = function
-   | C.STConditionalCases -> true
-   | _ -> false
- 
-+let export_split_is_cases (is_cases : bool) : bool =
-+  let st = if is_cases then C.STConditionalCases else C.STTermStr Z.zero in
-+  is_vext_cases (C.export_split st)
-+
-+let import_split_is_cases (is_cases_payload : bool) : bool =
-+  let pl = if is_cases_payload then C.VExtCases else C.VExtTermStr Z.zero in
-+  is_st_cases (C.import_split pl)
-+
- (* #147: Cvalue_queries.backward_location aggregate guard *)
- let backward_is_aggregate (typ : Cil_types.typ) : bool =
-   let is_scalar = Ast_types.C.is_scalar typ in
-@@ -163,15 +261,18 @@ let backward_is_aggregate (typ : Cil_types.typ) : bool =
-   (not is_scalar) && (kept <> [])
- 
- (* #148: Eva_results IPReachable preservation *)
-+let decode_roundtrip_reachable expected = function
-+  | [ e ] -> e.C.pe_reachable = expected
-+  | _ -> false
-+
- let preserve_reachable_status (is_unreachable : bool) : bool =
-+  let expected = not is_unreachable in
-   let entry = {
-     C.pe_id = Z.zero;
-     C.pe_status = C.PETrue;
--    C.pe_reachable = not is_unreachable;
-+    C.pe_reachable = expected;
-   } in
--  match C.eva_results_roundtrip [ entry ] with
--  | [ e ] -> e.C.pe_reachable = entry.C.pe_reachable
--  | _ -> false
-+  decode_roundtrip_reachable expected (C.eva_results_roundtrip [ entry ])
- 
- (* #149: Results queries *)
- (* fix informed by a verified model (EvaInfra_core, #149) *)
-@@ -207,29 +308,31 @@ let results_eval_is_bottom r =
-   in
-   C.res_is_bottom resp
- 
-+let decode_res_callee_keep fid = function
-+  | Some ids -> List.exists (Z.equal fid) ids
-+  | None -> false
-+
-+let res_callee_compatible ~nargs ~fid ~req_args : bool =
-+  let fid_z = Z.of_int fid in
-+  decode_res_callee_keep fid_z
-+    (C.api_res_callee (Z.of_int nargs) fid_z (Z.of_int req_args))
-+
- let results_filter_callees (nargs : int)
-     (cands : (Kernel_function.t * int option) list) : Kernel_function.t list =
-   let fixed, flexible =
-     List.partition (fun (_, ar) -> Option.is_some ar) cands
-   in
--  let indexed =
--    List.mapi (fun i (kf, ar) -> (Z.of_int i, Z.of_int (Option.get ar)), kf) fixed
--  in
--  let pairs = List.map fst indexed in
--  let kept_ids =
--    match C.callee_verified (Z.of_int nargs) (C.Inl pairs) with
--    | C.Inl ids -> ids
--    | C.Inr _ -> []
--  in
-   let kept_fixed =
-     List.filter_map
--      (fun ((id, _), kf) ->
--         if List.exists (Z.equal id) kept_ids then Some kf else None)
--      indexed
-+      (fun (kf, ar_opt) ->
-+         let fid = Kernel_function.get_id kf in
-+         let req_args = Option.get ar_opt in
-+         if res_callee_compatible ~nargs ~fid ~req_args then Some kf else None)
-+      fixed
+   let abs =
+@@ -229,7 +293,7 @@ let results_filter_callees (nargs : int)
    in
    kept_fixed @ List.map fst flexible
  
@@ -2936,63 +1686,6 @@ index f76a5790ec..0936920758 100644
  let red_is_red_query ~entry_sid ~query_ki ~prop_id ~entries =
    let enc_ki = function
      | `KGlobal -> C.KGlobal
-@@ -277,23 +380,42 @@ let inconsistent_builtin_is_fun (typ : Cil_types.typ) (expected_arity : int)
-   } in
-   not (C.inconsistent_builtin_typ ct bsig)
- 
--let dispatch_extra_args_trim ~expected ~variadic n_args n_rest =
--  let args = List.init n_args Z.of_int in
--  let rest = List.init n_rest (fun i -> Z.of_int (n_args + i)) in
--  match C.dispatch_args (Z.of_int expected) variadic args rest with
-+let decode_dispatch_outcome = function
-   | C.DOk kept -> Some (List.length kept)
-   | C.DAbortInvalidArgs _ -> None
- 
-+let decode_dispatch_extra_ok n_args ok =
-+  if ok then Some n_args else None
-+
-+let dispatch_extra_args_check ~expected ~n_args ~n_rest =
-+  let args = List.init n_args Z.of_int in
-+  let rest = List.init n_rest (fun i -> Z.of_int (n_args + i)) in
-+  decode_dispatch_extra_ok n_args
-+    (C.api_dispatch_extra_args_ok (Z.of_int expected) args rest)
-+
-+let dispatch_args_general ~expected ~variadic n_args n_rest =
-+  let args = List.init n_args Z.of_int in
-+  let rest = List.init n_rest (fun i -> Z.of_int (n_args + i)) in
-+  decode_dispatch_outcome (C.dispatch_args (Z.of_int expected) variadic args rest)
-+
-+let dispatch_extra_args_trim ~expected ~variadic n_args n_rest =
-+  if not variadic then
-+    dispatch_extra_args_check ~expected ~n_args ~n_rest
-+  else
-+    dispatch_args_general ~expected ~variadic n_args n_rest
-+
- (* #153: Frama_C_assert scalar + bottom guard *)
-+let decode_assert_verdict_code code =
-+  if Z.equal code Z.zero then `True
-+  else if Z.equal code Z.one then `Unknown
-+  else if Z.equal code (Z.of_int 2) then `FalseBottom
-+  else `TypeError
-+
- let frama_c_assert_verdict ~is_scalar arg =
--  let carg = match arg with
--    | `Bottom -> C.AABottom
--    | `Zero -> C.AAZero
--    | `MayZero b -> C.AAMayZero b
--    | `NonZero -> C.AANonZero
-+  let arg_code = match arg with
-+    | `Bottom -> Z.zero
-+    | `Zero -> Z.one
-+    | `MayZero _ -> Z.of_int 2
-+    | `NonZero -> Z.of_int 3
-   in
--  match C.frama_c_assert is_scalar carg with
--  | C.AVTrue -> `True
--  | C.AVUnknown -> `Unknown
--  | C.AVFalseBottom -> `FalseBottom
--  | C.AVTypeError | C.AVFatalCrash -> `TypeError
-+  decode_assert_verdict_code (C.api_frama_c_assert is_scalar arg_code)
 diff --git a/plugins/eva/src/utils/eva_v7_infra.mli b/plugins/eva/src/utils/eva_v7_infra.mli
 index 532d34f0de..1207c44dce 100644
 --- a/plugins/eva/src/utils/eva_v7_infra.mli
