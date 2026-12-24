@@ -111,9 +111,9 @@
     },
     "api_as_set": {
      "calls": {
-      "analysis_default": 8022,
-      "analysis_test_module": 223,
-      "analysis_verified_domain": 3483
+      "analysis_default": 826608,
+      "analysis_test_module": 1677037,
+      "analysis_verified_domain": 18003
      },
      "class": "A1",
      "reason": "default",

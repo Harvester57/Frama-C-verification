@@ -2917,10 +2917,10 @@
  "liveness": {
   "called_not_exported": 89,
   "classes": {
-   "A1": 629,
+   "A1": 624,
    "A2": 252,
    "B": 80,
-   "C": 1291,
+   "C": 1296,
    "D": 0,
    "unmeasured": 141
   },
@@ -2955,7 +2955,7 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 47,
+    "call_counts_differing": 46,
     "functions_compared": 11886,
     "taken_on": "2026-12-24"
    },
@@ -3001,13 +3001,13 @@
     "directories": 14,
     "directories_instrumented": 13,
     "functions": 13311,
-    "functions_called_in_a_default_analysis": 784,
-    "functions_called_in_an_analysis": 1050,
+    "functions_called_in_a_default_analysis": 779,
+    "functions_called_in_an_analysis": 1045,
     "functions_called_in_an_analysis_only_with_a_test_module": 12,
-    "functions_called_in_an_analysis_with_one_input": 79,
+    "functions_called_in_an_analysis_with_one_input": 78,
     "functions_called_only_by_loaded_code_or_other": 74,
     "functions_called_only_with_a_verified_domain": 254,
-    "functions_never_called": 10762,
+    "functions_never_called": 10767,
     "functions_not_instrumented": 1425,
     "modules": 52,
     "values": 770,
@@ -3018,12 +3018,12 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "8c0be7e0db716363e5db0fc2e1db45f74922d8a3",
+    "commit": "7cc5a5ce1d43c95ae20e675527485a9dad2e5e11",
     "origin_verified_main": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "8c0be7e0db716363e5db0fc2e1db45f74922d8a3",
+    "commit": "7cc5a5ce1d43c95ae20e675527485a9dad2e5e11",
     "origin_verified_main": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
     "tracked_changes": 0
    }
@@ -3033,11 +3033,11 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "5ddd7e2787f944b8345500381ea16ebc60ceac81845a7b2a1c80f91622c0725e",
+  "manifest_digest": "87e6344c3e7fa4370b260f8c20b97df13b765573bacc4b5d78b9b26129f6bceb",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 629
+    "default": 624
    },
    "A2": {
     "opt_in_callers": 251,
@@ -3048,13 +3048,13 @@
    },
    "C": {
     "absent": 81,
-    "not_called": 1210
+    "not_called": 1215
    },
    "unmeasured": {
     "constant": 141
    }
   },
-  "single_input": 73,
+  "single_input": 72,
   "stages_in_the_fork": 49,
   "stages_stale": [],
   "taken_on": {
@@ -3073,8 +3073,8 @@
     },
     "sources_by_origin": {
      "added": 41,
-     "patched": 258,
-     "upstream": 612
+     "patched": 257,
+     "upstream": 613
     },
     "typed_trees_read": 1033,
     "unreadable": []
@@ -3102,9 +3102,9 @@
    },
    "totals": {
     "allowlisted_sites": 6,
-    "call_sites": 1352,
-    "extracted_functions_applied": 1152,
-    "extracted_values_named": 1236,
+    "call_sites": 1339,
+    "extracted_functions_applied": 1146,
+    "extracted_values_named": 1230,
     "flagged_sites": 0,
     "flagged_sites_by_rule": {
      "constant_arguments": 0,
@@ -3128,9 +3128,9 @@
     },
     "functions_with_a_flagged_site": 0,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1516,
-    "values_calling_an_extracted_function": 1087,
-    "values_returning_only_core_results": 950,
+    "references": 1503,
+    "values_calling_an_extracted_function": 1082,
+    "values_returning_only_core_results": 945,
     "values_with_a_native_result": 137
    }
   },
@@ -3138,10 +3138,10 @@
  },
  "operations": {
   "liveness_class": {
-   "A1": 629,
+   "A1": 624,
    "A2": 252,
    "B": 80,
-   "C": 1291,
+   "C": 1296,
    "D": 0,
    "unmeasured": 141
   },

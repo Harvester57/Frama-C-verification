@@ -68,7 +68,7 @@
     },
     "api_cache_get": {
      "calls": {
-      "analysis_default": 102
+      "analysis_default": 104
      },
      "class": "A1",
      "reason": "default",
@@ -76,7 +76,7 @@
     },
     "api_dead": {
      "calls": {
-      "analysis_default": 7683,
+      "analysis_default": 7674,
       "analysis_test_module": 18
      },
      "class": "A1",
@@ -162,7 +162,7 @@
     },
     "api_status": {
      "calls": {
-      "analysis_default": 2480
+      "analysis_default": 2470
      },
      "class": "A1",
      "reason": "default",
@@ -251,7 +251,7 @@
     },
     "api_terminates": {
      "calls": {
-      "analysis_default": 1013
+      "analysis_default": 1014
      },
      "class": "A1",
      "reason": "default",

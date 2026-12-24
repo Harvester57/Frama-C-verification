@@ -1,13 +1,13 @@
 {
  "fork_readme": {
   "branch": "wire/class-a-wave2",
-  "commit": "bed1006d497845a746545920342806fc0219e160",
+  "commit": "7cc5a5ce1d43c95ae20e675527485a9dad2e5e11",
   "figures": 0,
   "file": "README.md",
   "flagged_wording": {},
   "lines": 216,
   "repository": "Harvester57/Frama-C-verified-fork",
-  "sha256": "e76602b720b6eb754681e21d27059b0e8b70b810a87c8cde31366d53eaa0b12e",
+  "sha256": "768bf53f771ed6f831e1be33264619e2f2d669f9c46c789c7e97a932b64ee785",
   "uncommitted_changes": false
  },
  "github_issues": {

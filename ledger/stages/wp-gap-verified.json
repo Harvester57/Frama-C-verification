@@ -87,7 +87,7 @@
    "operations": {
     "api_allow_var_alloc_sizeof": {
      "calls": {
-      "analysis_default": 319,
+      "analysis_default": 320,
       "analysis_test_module": 2
      },
      "class": "A1",

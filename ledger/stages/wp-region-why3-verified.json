@@ -44,10 +44,10 @@
     "vset_of_validity_fixed"
    ],
    "classes": {
-    "A1": 20,
+    "A1": 19,
     "A2": 0,
     "B": 5,
-    "C": 12,
+    "C": 13,
     "D": 0,
     "unmeasured": 0
    },
@@ -59,7 +59,7 @@
      "directory": "src/verified_non_eva_cores",
      "files_are_those_measured": true,
      "functions": 180,
-     "functions_called": 28,
+     "functions_called": 27,
      "instrumented": true,
      "library": "frama_c_verified_non_eva_cores",
      "module": "wp_region_why3_core_rocq",
@@ -119,7 +119,7 @@
     },
     "api_cdiv": {
      "calls": {
-      "analysis_default": 71
+      "analysis_default": 67
      },
      "class": "A1",
      "reason": "default",
@@ -132,7 +132,7 @@
     },
     "api_cmod": {
      "calls": {
-      "analysis_default": 21
+      "analysis_default": 17
      },
      "class": "A1",
      "reason": "default",
@@ -177,7 +177,7 @@
     },
     "api_land": {
      "calls": {
-      "analysis_default": 149
+      "analysis_default": 147
      },
      "class": "A1",
      "reason": "default",
@@ -232,12 +232,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_memval_init": {
-     "calls": {
-      "analysis_default": 29
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_memval_valid_base": {
      "calls": {
@@ -315,7 +312,7 @@
     },
     "api_vnth": {
      "calls": {
-      "analysis_default": 6
+      "analysis_default": 2
      },
      "class": "A1",
      "reason": "default",
@@ -323,7 +320,7 @@
     },
     "api_vrepeat": {
      "calls": {
-      "analysis_default": 4
+      "analysis_default": 2
      },
      "class": "A1",
      "reason": "default",

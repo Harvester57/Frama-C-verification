@@ -294,7 +294,7 @@
     },
     "api_truncate_int_width": {
      "calls": {
-      "analysis_default": 288912,
+      "analysis_default": 288916,
       "analysis_test_module": 194528,
       "analysis_verified_domain": 3200
      },

@@ -67,7 +67,7 @@
    "operations": {
     "api_binop": {
      "calls": {
-      "analysis_default": 4176
+      "analysis_default": 4177
      },
      "class": "A1",
      "reason": "default",
@@ -95,7 +95,7 @@
     },
     "api_dead_exit": {
      "calls": {
-      "analysis_default": 1352,
+      "analysis_default": 1353,
       "analysis_test_module": 2
      },
      "class": "A1",
@@ -162,8 +162,8 @@
     },
     "api_norm_label_here": {
      "calls": {
-      "analysis_default": 8013,
-      "analysis_test_module": 60
+      "analysis_default": 3649,
+      "analysis_test_module": 33
      },
      "class": "A1",
      "reason": "default",
@@ -221,7 +221,7 @@
     },
     "api_simp": {
      "calls": {
-      "analysis_default": 4880,
+      "analysis_default": 4893,
       "analysis_test_module": 3
      },
      "class": "A1",
