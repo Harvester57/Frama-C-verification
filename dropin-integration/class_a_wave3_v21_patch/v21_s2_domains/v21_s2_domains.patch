@@ -1,0 +1,133 @@
+diff --git a/plugins/eva/src/values/offsm_value.ml b/plugins/eva/src/values/offsm_value.ml
+index fed4a86..805a424 100644
+--- a/plugins/eva/src/values/offsm_value.ml
++++ b/plugins/eva/src/values/offsm_value.ml
+@@ -16,10 +16,6 @@ let store_redundant = false
+ 
+ (** Auxiliary functions *)
+ 
+-let default size =
+-  let default_v = V_Or_Uninitialized.initialized V.singleton_zero in
+-  V_Offsetmap.create_isotropic ~size default_v
+-
+ (* This function creates a dummy validity, sufficient to read [size]
+    bits starting from [start] *)
+ let enough_validity ~start ~size =
+@@ -122,15 +118,19 @@ let vou_of_bw (bv : Bw.v_or_uninit) : V_Or_Uninitialized.t =
+     ~escaping:bv.Bw.vou_flags.Bw.v_esc
+     v
+ 
+-let is_bw_vou_isotropic (bv : Bw.v_or_uninit) : bool =
+-  Bw.vou_is_isotropic bv
++let default size =
++  match Bw.om_create_isotropic size Bw.vou_zero with
++  | [] -> assert false
++  | s :: _ -> V_Offsetmap.create_isotropic ~size (vou_of_bw s.Bw.sl_val)
+ 
+ let bw_vou_for_slice (v : V_Or_Uninitialized.t) : Bw.v_or_uninit =
+   let bv = vou_to_bw v in
+   if V_Or_Uninitialized.is_isotropic v then bv
+-  else if is_bw_vou_isotropic bv then
+-    { bv with Bw.vou_val = Bw.VInt (Some Z.zero, Some Z.one, Z.zero, Z.one) }
+-  else bv
++  else
++    match bv.Bw.vou_val with
++    | Bw.VInt _ -> bv
++    | Bw.VBot | Bw.VZero | Bw.VTop ->
++      { bv with Bw.vou_val = Bw.VInt (Some Z.zero, Some Z.one, Z.zero, Z.one) }
+ 
+ 
+ (** Reading a given bit *)
+@@ -386,10 +386,10 @@ let sign_bit size offsm =
+    Bw.ov_signed_default so indeterminate/uninitialized/bottom sign bits yield
+    sound V_Or_Uninitialized.top instead of synthesizing initialized BOTVALUE. *)
+ let decode_signed_default ~size = function
+-  | [] -> default size
++  | [] -> assert false
+   | s :: _ ->
+     let vou = vou_of_bw s.Bw.sl_val in
+-    if V_Or_Uninitialized.is_isotropic vou then
++    if Bw.vou_is_isotropic s.Bw.sl_val then
+       V_Offsetmap.create_isotropic ~size vou
+     else
+       V_Offsetmap.create ~size ~size_v:s.Bw.sl_modu vou
+diff --git a/plugins/eva/src/domains/offsm_domain.ml b/plugins/eva/src/domains/offsm_domain.ml
+index 80f5505..4d17556 100644
+--- a/plugins/eva/src/domains/offsm_domain.ml
++++ b/plugins/eva/src/domains/offsm_domain.ml
+@@ -102,9 +102,6 @@ module D : Abstract_domain.Leaf
+   let leave_scope _kf vars state =
+     Memory.remove_variables vars state
+ 
+-  let kill loc state =
+-    Memory.add_binding ~exact:true state loc V_Or_Uninitialized.top
+-
+   let update _valuation st = `Value st (* TODO? *)
+ 
+   let ival_in_of_ival (i : Ival.t) : Bw.ival_in =
+@@ -149,7 +146,7 @@ module D : Abstract_domain.Leaf
+     in
+     { Bw.bi_kind; Bw.bi_validity; Bw.bi_read_only = Base.is_read_only b }
+ 
+-  let store_via_bw (loc : Locations.t) (state : state) (o : V_Offsetmap.t) : state =
++  let store_via_bw (loc : Locations.t) (state : state) (o_opt : V_Offsetmap.t option) : state =
+     let bid_of_base b =
+       if Base.is_null b then Z.zero else Z.of_int (Base.id b)
+     in
+@@ -217,12 +214,41 @@ module D : Abstract_domain.Leaf
+         in
+         Bw.BWMap pt
+     in
+-    let bw_v = Bw.O (bw_offsm_shape o) in
++    let bw_v =
++      match o_opt with
++      | None -> Bw.Top
++      | Some o -> Bw.O (bw_offsm_shape o)
++    in
+     match Bw.api_bw_store env (Machine.little_endian ()) true bw_loc bw_v bw_st with
+     | Bw.BWBottom -> Memory.bottom
+     | Bw.BWTop -> Memory.top
+     | Bw.BWMap pt' ->
+-      Memory.filter_base (fun b -> Option.is_some (Bw.pt_find (bid_of_base b) pt')) state
++      let rec rebuild pt acc = function
++        | [] -> acc
++        | (b, om) :: rest ->
++          let acc' =
++            match Bw.pt_find (bid_of_base b) pt with
++            | None -> acc
++            | Some _ -> Memory.add_base b om acc
++          in
++          rebuild pt acc' rest
++      in
++      let entries =
++        match state with
++        | Memory.Bottom | Memory.Top -> []
++        | Memory.Map m -> Memory.fold (fun b om acc -> (b, om) :: acc) m []
++      in
++      rebuild pt' Memory.empty_map entries
++
++  let kill loc state =
++    match loc.Locations.size with
++    | `Top when not (Addresses.Bits.is_bottom loc.Locations.addr) ->
++      store_via_bw loc state None
++    | `Value sz
++      when Z.leq sz Z.zero && not (Addresses.Bits.is_bottom loc.Locations.addr) ->
++      store_via_bw loc state None
++    | _ ->
++      Memory.add_binding ~exact:true state loc V_Or_Uninitialized.top
+ 
+   let store loc state v =
+     let state' =
+@@ -237,10 +263,10 @@ module D : Abstract_domain.Leaf
+             (* BitwiseOffsm_core (#40): route Top-size stores through verified
+                Bw.api_bw_store to soundly topify affected bases instead of
+                raising Assert_failure. *)
+-            store_via_bw loc state o
++            store_via_bw loc state (Some o)
+           | `Value size ->
+             if Z.leq size Z.zero then
+-              store_via_bw loc state o
++              store_via_bw loc state (Some o)
+             else
+               Memory.paste_offsetmap
+                 ~from:o ~dst_addr:loc.addr ~size ~exact:true state
