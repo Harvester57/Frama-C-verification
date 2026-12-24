@@ -496,7 +496,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils
 -      else if empty then Alarmset.Unknown
 -      else st
 +      let st = eval_valid_const_map ~elem_bytes ~empty m in
-+      if empty && not (Cvalue.V.M.is_empty m) then Alarmset.Unknown else st
++      if empty && not (Cvalue.V.is_bottom over) then Alarmset.Unknown else st
 +
 +let eval_valid_at_map ~is_write ~elem_bytes ~here_tbl ~lbl_tbl ptrs =
 +  let env_here bid =
