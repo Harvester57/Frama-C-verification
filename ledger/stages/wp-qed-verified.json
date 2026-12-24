@@ -9,8 +9,9 @@
   "extracted_modules": [
    "Wp_qed_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 4,
   "layers": [
+   "class_a_wave2_v20_patch",
    "non_eva_patch",
    "tcb_class_b_v17_patch",
    "wp_full_v8_patch"
@@ -46,7 +47,7 @@
    "Wp_qed_core_rocq.sign_gt_zero",
    "Wp_qed_core_rocq.sign_lt_zero"
   ],
-  "rows": 19
+  "rows": 20
  },
  "number": 32,
  "operations": {
@@ -56,10 +57,10 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 15,
+    "A1": 22,
     "A2": 0,
     "B": 3,
-    "C": 13,
+    "C": 6,
     "D": 0,
     "unmeasured": 0
    },
@@ -71,7 +72,7 @@
      "directory": "src/verified_non_eva_cores",
      "files_are_those_measured": true,
      "functions": 117,
-     "functions_called": 20,
+     "functions_called": 27,
      "instrumented": true,
      "library": "frama_c_verified_non_eva_cores",
      "module": "wp_qed_core_rocq",
@@ -90,7 +91,7 @@
     },
     "api_chunk_rank": {
      "calls": {
-      "analysis_default": 134020,
+      "analysis_default": 134627,
       "analysis_test_module": 8
      },
      "class": "A1",
@@ -98,13 +99,16 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cmath_pow_simp": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 5
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cmath_pow_simp_q": {
      "calls": {
-      "analysis_default": 5
+      "analysis_default": 3
      },
      "class": "A1",
      "reason": "default",
@@ -124,9 +128,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_f32_to_bool": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 2
+     },
+     "class": "A1",
+     "reason": "default",
+     "single_input": true,
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_int_of_addr_trunc": {
      "calls": {
@@ -147,7 +155,7 @@
     },
     "api_memvar_cref_init": {
      "calls": {
-      "analysis_default": 4906,
+      "analysis_default": 4959,
       "analysis_test_module": 35
      },
      "class": "A1",
@@ -156,16 +164,19 @@
     },
     "api_memvar_loc_compare": {
      "calls": {
-      "analysis_default": 852
+      "analysis_default": 853
      },
      "class": "A1",
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_memvar_loc_lt": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 3
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_memvar_range_check_2d": {
      "calls": {
@@ -177,7 +188,7 @@
     },
     "api_memvar_valid_base": {
      "calls": {
-      "analysis_default": 1906
+      "analysis_default": 1942
      },
      "class": "A1",
      "reason": "default",
@@ -195,8 +206,8 @@
     },
     "api_qed_subst_arr": {
      "calls": {
-      "analysis_default": 20561,
-      "analysis_test_module": 200
+      "analysis_default": 19009,
+      "analysis_test_module": 181
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -204,21 +215,27 @@
     },
     "api_smp_bitk_dispatch": {
      "calls": {
-      "analysis_default": 69
+      "analysis_default": 77
      },
      "class": "A1",
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_smp_bitk_lsl": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 6
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_smp_bitk_lsr": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 4
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_smp_bitk_power2": {
      "calls": {
@@ -230,13 +247,16 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_smp_cmp_with_lsl": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 3
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_smp_cmp_with_lsl_dispatch": {
      "calls": {
-      "analysis_default": 4
+      "analysis_default": 5
      },
      "class": "A1",
      "reason": "default",
@@ -252,7 +272,7 @@
     },
     "api_smp_shift_lsl": {
      "calls": {
-      "analysis_default": 84
+      "analysis_default": 87
      },
      "class": "A1",
      "reason": "default",
@@ -260,7 +280,7 @@
     },
     "api_smp_shift_lsr": {
      "calls": {
-      "analysis_default": 2
+      "analysis_default": 3
      },
      "class": "A1",
      "reason": "default",
@@ -291,12 +311,15 @@
      "why": "no analysis calls it across its module's interface"
     },
     "sign_lt_zero": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 88
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
-   "single_input": 4,
+   "single_input": 5,
    "stale": false,
    "upstream_models_called": []
   },

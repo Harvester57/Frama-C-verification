@@ -300,9 +300,9 @@
     },
     "api_inst_memmove_post": {
      "calls": {
-      "analysis_default": 915,
+      "analysis_default": 934,
       "analysis_test_module": 2,
-      "analysis_verified_domain": 221
+      "analysis_verified_domain": 223
      },
      "class": "A1",
      "reason": "default",

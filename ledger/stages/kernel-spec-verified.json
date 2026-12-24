@@ -154,7 +154,7 @@
     },
     "api_merge": {
      "calls": {
-      "analysis_default": 4629,
+      "analysis_default": 4639,
       "analysis_test_module": 1158,
       "analysis_verified_domain": 2768
      },
@@ -174,7 +174,7 @@
     },
     "api_proxy": {
      "calls": {
-      "analysis_default": 2535,
+      "analysis_default": 2562,
       "analysis_test_module": 3170,
       "analysis_verified_domain": 106
      },

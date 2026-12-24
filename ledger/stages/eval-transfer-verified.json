@@ -9,8 +9,9 @@
   "extracted_modules": [
    "Eval_transfer_core_rocq"
   ],
-  "files_naming_a_module": 2,
+  "files_naming_a_module": 3,
   "layers": [
+   "class_a_wave2_v20_patch",
    "eva_core_v7_patch"
   ]
  },

@@ -85,6 +85,9 @@ LAYERS = [
     ("v19_eva_b", []),
     ("v19_parser_kernel_b", []),
     ("v19_wp_eacsl_plugins_b", []),
+    ("v20_eacsl", []),
+    ("v20_eva_engine", []),
+    ("v20_wp", []),
     ("eva_domains", ["eva_domains"]),
 ]
 COMPARE_RULES = """\

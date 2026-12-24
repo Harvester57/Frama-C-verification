@@ -15,8 +15,14 @@
   ]
  },
  "hook_tables": {
-  "functions_named": [],
-  "rows": 0
+  "functions_named": [
+   "Apron_glue_core_rocq.api_apron_box_compare",
+   "Apron_glue_core_rocq.api_apron_ival_to_aitv",
+   "Apron_glue_core_rocq.api_apron_reduce_itv",
+   "Apron_glue_core_rocq.env_add_nodup",
+   "Apron_glue_core_rocq.overflow_forbidden"
+  ],
+  "rows": 5
  },
  "number": 28,
  "operations": {

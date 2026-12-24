@@ -88,7 +88,7 @@
     },
     "api_check_acsl_narrow_char_codes": {
      "calls": {
-      "analysis_default": 7872,
+      "analysis_default": 7963,
       "analysis_test_module": 4385,
       "analysis_verified_domain": 584
      },
@@ -123,9 +123,9 @@
     },
     "api_fits_in_int_width": {
      "calls": {
-      "analysis_default": 157514,
-      "analysis_test_module": 88320,
-      "analysis_verified_domain": 2395
+      "analysis_default": 161988,
+      "analysis_test_module": 62635,
+      "analysis_verified_domain": 2472
      },
      "class": "A1",
      "reason": "default",
@@ -180,7 +180,7 @@
     },
     "api_is_same_behavior": {
      "calls": {
-      "analysis_default": 9290,
+      "analysis_default": 9314,
       "analysis_test_module": 224
      },
      "class": "A1",
@@ -209,7 +209,7 @@
     },
     "api_numeric_coerce": {
      "calls": {
-      "analysis_default": 628,
+      "analysis_default": 657,
       "analysis_test_module": 47,
       "analysis_verified_domain": 8
      },
@@ -294,9 +294,9 @@
     },
     "api_truncate_int_width": {
      "calls": {
-      "analysis_default": 282683,
-      "analysis_test_module": 194529,
-      "analysis_verified_domain": 3120
+      "analysis_default": 288916,
+      "analysis_test_module": 194528,
+      "analysis_verified_domain": 3200
      },
      "class": "A1",
      "reason": "default",
@@ -304,7 +304,7 @@
     },
     "api_type_acsl_wchar": {
      "calls": {
-      "analysis_default": 5047,
+      "analysis_default": 5107,
       "analysis_test_module": 3240,
       "analysis_verified_domain": 480
      },

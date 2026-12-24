@@ -71,7 +71,7 @@
    "operations": {
     "api_catenate": {
      "calls": {
-      "analysis_default": 27,
+      "analysis_default": 28,
       "analysis_verified_domain": 158
      },
      "class": "A1",
@@ -84,7 +84,7 @@
     },
     "api_io": {
      "calls": {
-      "analysis_default": 85,
+      "analysis_default": 89,
       "analysis_verified_domain": 379
      },
      "class": "A1",
@@ -123,7 +123,7 @@
     },
     "api_io_finalize_call": {
      "calls": {
-      "analysis_default": 9
+      "analysis_default": 10
      },
      "class": "A1",
      "copies": {
@@ -135,7 +135,7 @@
     },
     "api_io_view": {
      "calls": {
-      "analysis_default": 44,
+      "analysis_default": 46,
       "analysis_verified_domain": 217
      },
      "class": "A1",
@@ -253,8 +253,8 @@
     },
     "api_sc_sign_code": {
      "calls": {
-      "analysis_default": 1794,
-      "analysis_verified_domain": 83688
+      "analysis_default": 1832,
+      "analysis_verified_domain": 83692
      },
      "class": "A2",
      "copies": {
@@ -468,7 +468,7 @@
     },
     "insert_itv": {
      "calls": {
-      "analysis_default": 231,
+      "analysis_default": 243,
       "analysis_verified_domain": 4269
      },
      "class": "A1",
@@ -481,7 +481,7 @@
     },
     "itv_of_list": {
      "calls": {
-      "analysis_default": 231,
+      "analysis_default": 243,
       "analysis_verified_domain": 4269
      },
      "class": "A1",

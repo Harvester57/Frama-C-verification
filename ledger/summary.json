@@ -2890,279 +2890,37 @@
    "dropin-integration/wp_full_v8_patch/TCB_AUDIT.md",
    "dropin-integration/wp_gap_v9_patch/TCB_AUDIT.md"
   ],
-  "not_declared": [
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "eval_land",
-    "row": 2,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "cast_int_to_float32",
-    "row": 2,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "range_lower_bound",
-    "row": 5,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "range_upper_bound",
-    "row": 5,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "eval_lval_aggregate",
-    "row": 8,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "get_results_filter",
-    "row": 9,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "results_is_bottom",
-    "row": 10,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "results_is_empty",
-    "row": 10,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "callee_compatible",
-    "row": 10,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "is_red",
-    "row": 11,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_infra_core_rocq",
-    "modules": [],
-    "name": "apply_builtin_clobbered",
-    "row": 12,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_glue_core_rocq",
-    "modules": [],
-    "name": "api_eq_coop_eval_fixed",
-    "row": 1,
-    "status": "not declared",
-    "table": "hooks-2"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_glue_core_rocq",
-    "modules": [],
-    "name": "api_prec_step_fixed",
-    "row": 2,
-    "status": "not declared",
-    "table": "hooks-2"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_glue_core_rocq",
-    "modules": [],
-    "name": "api_lhs_shift_msg_fixed",
-    "row": 3,
-    "status": "not declared",
-    "table": "hooks-2"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Eva_glue_core_rocq",
-    "modules": [],
-    "name": "api_help_opt_fixed",
-    "row": 4,
-    "status": "not declared",
-    "table": "hooks-2"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Apron_glue_core_rocq",
-    "modules": [],
-    "name": "api_cast_fixed",
-    "row": 1,
-    "status": "not declared",
-    "table": "hooks-5"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Apron_glue_core_rocq",
-    "modules": [],
-    "name": "api_start_call_fixed",
-    "row": 2,
-    "status": "not declared",
-    "table": "hooks-5"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Apron_glue_core_rocq",
-    "modules": [],
-    "name": "api_truncate_fixed",
-    "row": 3,
-    "status": "not declared",
-    "table": "hooks-5"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Apron_glue_core_rocq",
-    "modules": [],
-    "name": "api_reduce_itv_fixed",
-    "row": 4,
-    "status": "not declared",
-    "table": "hooks-5"
-   },
-   {
-    "document": "dropin-integration/eva_core_v7_patch/TCB_AUDIT.md",
-    "module": "Apron_glue_core_rocq",
-    "modules": [],
-    "name": "api_env_union_fixed",
-    "row": 5,
-    "status": "not declared",
-    "table": "hooks-5"
-   },
-   {
-    "document": "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
-    "modules": [],
-    "name": "pop_one_state",
-    "row": 13,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
-    "module": "Fps_rocq",
-    "modules": [],
-    "name": "api_cfg_preds",
-    "row": 16,
-    "status": "module not extracted here",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
-    "module": "Kernel_stdlib_aux_core_rocq",
-    "modules": [],
-    "name": "scanf",
-    "row": 17,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
-    "modules": [],
-    "name": "must_merge",
-    "row": 18,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/glue_v10_patch/TCB_AUDIT.md",
-    "modules": [],
-    "name": "true",
-    "row": 18,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/hptmap_kernel_patch/TCB_AUDIT.md",
-    "module": "Hptmap_core_rocq",
-    "modules": [],
-    "name": "pt_prefix",
-    "row": 6,
-    "status": "not declared",
-    "table": "hooks-1"
-   },
-   {
-    "document": "dropin-integration/wp_full_v8_patch/TCB_AUDIT.md",
-    "module": "Wp_qed_core_rocq",
-    "modules": [],
-    "name": "cfloat_of_Z_mode",
-    "row": 10,
-    "status": "not declared",
-    "table": "hooks-1"
-   }
-  ],
+  "not_declared": [],
   "path": "ledger/hooks.json",
-  "stages_named": 32,
+  "stages_named": 34,
   "totals": {
-   "declared": 343,
+   "declared": 369,
    "declared_by_several_modules": 0,
-   "functions_named": 370,
+   "functions_named": 369,
    "rows": 306,
-   "rows_naming_a_function": 241,
+   "rows_naming_a_function": 240,
    "tables": 33
   }
  },
  "integration": {
-  "dropin_source_files": 142,
+  "dropin_source_files": 145,
   "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",
-  "patch_files": 100,
-  "patch_layers": 24,
-  "stages_named_by_dropin_sources": 48,
+  "patch_files": 103,
+  "patch_layers": 25,
+  "stages_named_by_dropin_sources": 49,
   "stages_not_named_by_dropin_sources": [
    "Multidim_core",
-   "RichEngine_core",
-   "SubdividedEval_core"
+   "RichEngine_core"
   ],
   "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
  },
  "liveness": {
-  "called_not_exported": 93,
+  "called_not_exported": 89,
   "classes": {
-   "A1": 524,
+   "A1": 624,
    "A2": 252,
-   "B": 75,
-   "C": 1401,
+   "B": 80,
+   "C": 1296,
    "D": 0,
    "unmeasured": 141
   },
@@ -3179,9 +2937,9 @@
     ],
     "sections_identical": 21,
     "upstream_suites": {
-     "classified_precision_diffs": 143,
+     "classified_precision_diffs": 141,
      "classified_soundness_fixes": 132,
-     "identical_cases": 3011,
+     "identical_cases": 3013,
      "total_cases": 3317,
      "unexpected_diffs": 0
     },
@@ -3197,28 +2955,28 @@
     "other": "any other executable, or frama-c without a C source or a saved analysis"
    },
    "second_run": {
-    "call_counts_differing": 41,
+    "call_counts_differing": 46,
     "functions_compared": 11886,
-    "taken_on": "2026-12-23"
+    "taken_on": "2026-12-24"
    },
    "suites": {
     "harness": {
      "distinct_command_lines": {
-      "analysis_default": 888,
+      "analysis_default": 907,
       "analysis_test_module": 0,
-      "analysis_verified_domain": 221,
+      "analysis_verified_domain": 223,
       "loaded_code": 41,
       "other": 204
      },
      "executables": {
-      "frama-c": 1349,
+      "frama-c": 1370,
       "glue_upgrade_probe.exe": 1,
       "hptmap_kernel_suite.exe": 1,
       "rte_wp_glue_probe.exe": 1,
       "v4_v6_engine_glue_probe.exe": 1,
       "v7_apron_probe.exe": 1
      },
-     "files": 11768,
+     "files": 11974,
      "unreadable_files_or_lines": 0
     },
     "ptests": {
@@ -3235,7 +2993,7 @@
       "remove_attrs_deep.exe": 1,
       "string_literal.exe": 1
      },
-     "files": 22400,
+     "files": 22406,
      "unreadable_files_or_lines": 0
     }
    },
@@ -3243,13 +3001,13 @@
     "directories": 14,
     "directories_instrumented": 13,
     "functions": 13311,
-    "functions_called_in_a_default_analysis": 678,
-    "functions_called_in_an_analysis": 944,
+    "functions_called_in_a_default_analysis": 779,
+    "functions_called_in_an_analysis": 1045,
     "functions_called_in_an_analysis_only_with_a_test_module": 12,
-    "functions_called_in_an_analysis_with_one_input": 70,
+    "functions_called_in_an_analysis_with_one_input": 78,
     "functions_called_only_by_loaded_code_or_other": 74,
     "functions_called_only_with_a_verified_domain": 254,
-    "functions_never_called": 10868,
+    "functions_never_called": 10767,
     "functions_not_instrumented": 1425,
     "modules": 52,
     "values": 770,
@@ -3260,12 +3018,12 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "413c6f2d871e51e9cd0384a7c90e009ec50db8fa",
+    "commit": "7cc5a5ce1d43c95ae20e675527485a9dad2e5e11",
     "origin_verified_main": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "413c6f2d871e51e9cd0384a7c90e009ec50db8fa",
+    "commit": "7cc5a5ce1d43c95ae20e675527485a9dad2e5e11",
     "origin_verified_main": "fe8bde63a1cd36a2b167eb4bd357d28f076ee848",
     "tracked_changes": 0
    }
@@ -3275,33 +3033,33 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "ee37a35c9196774ee78b4fc94590975e39ff0c9bf74a298e25f4d685b5ada6cb",
+  "manifest_digest": "87e6344c3e7fa4370b260f8c20b97df13b765573bacc4b5d78b9b26129f6bceb",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 524
+    "default": 624
    },
    "A2": {
     "opt_in_callers": 251,
     "verified_domain_only": 1
    },
    "B": {
-    "hand_written_beside": 75
+    "hand_written_beside": 80
    },
    "C": {
     "absent": 81,
-    "not_called": 1320
+    "not_called": 1215
    },
    "unmeasured": {
     "constant": 141
    }
   },
-  "single_input": 63,
+  "single_input": 72,
   "stages_in_the_fork": 49,
   "stages_stale": [],
   "taken_on": {
-   "coverage": "2026-12-23",
-   "wiring": "2026-12-23"
+   "coverage": "2026-12-24",
+   "wiring": "2026-12-24"
   },
   "upstream_models_called": 0,
   "wiring": {
@@ -3315,8 +3073,8 @@
     },
     "sources_by_origin": {
      "added": 41,
-     "patched": 244,
-     "upstream": 626
+     "patched": 257,
+     "upstream": 613
     },
     "typed_trees_read": 1033,
     "unreadable": []
@@ -3344,9 +3102,9 @@
    },
    "totals": {
     "allowlisted_sites": 6,
-    "call_sites": 1214,
-    "extracted_functions_applied": 1037,
-    "extracted_values_named": 1120,
+    "call_sites": 1339,
+    "extracted_functions_applied": 1146,
+    "extracted_values_named": 1230,
     "flagged_sites": 0,
     "flagged_sites_by_rule": {
      "constant_arguments": 0,
@@ -3370,20 +3128,20 @@
     },
     "functions_with_a_flagged_site": 0,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1374,
-    "values_calling_an_extracted_function": 986,
-    "values_returning_only_core_results": 845,
-    "values_with_a_native_result": 141
+    "references": 1503,
+    "values_calling_an_extracted_function": 1082,
+    "values_returning_only_core_results": 945,
+    "values_with_a_native_result": 137
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
  },
  "operations": {
   "liveness_class": {
-   "A1": 524,
+   "A1": 624,
    "A2": 252,
-   "B": 75,
-   "C": 1401,
+   "B": 80,
+   "C": 1296,
    "D": 0,
    "unmeasured": 141
   },

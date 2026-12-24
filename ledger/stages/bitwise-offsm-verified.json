@@ -108,7 +108,7 @@
     },
     "api_ov_forward_binop": {
      "calls": {
-      "analysis_verified_domain": 189
+      "analysis_verified_domain": 211
      },
      "class": "A2",
      "copies": {
@@ -132,7 +132,7 @@
     },
     "api_ov_inject": {
      "calls": {
-      "analysis_default": 518
+      "analysis_default": 1298
      },
      "class": "B",
      "copies": {
@@ -168,7 +168,7 @@
     },
     "api_ov_narrow_fast": {
      "calls": {
-      "analysis_verified_domain": 63043
+      "analysis_verified_domain": 63959
      },
      "class": "A2",
      "copies": {
@@ -180,7 +180,7 @@
     },
     "api_ov_read_bit": {
      "calls": {
-      "analysis_default": 512
+      "analysis_default": 1280
      },
      "class": "A1",
      "copies": {
@@ -201,7 +201,7 @@
     },
     "bw_cexp_extract_lval_fold": {
      "calls": {
-      "analysis_verified_domain": 4406
+      "analysis_verified_domain": 4579
      },
      "class": "A2",
      "copies": {
@@ -213,7 +213,7 @@
     },
     "bw_cexp_forward_cast": {
      "calls": {
-      "analysis_verified_domain": 216
+      "analysis_verified_domain": 239
      },
      "class": "A2",
      "copies": {
@@ -237,7 +237,7 @@
     },
     "bw_cexp_is_empty_or_top": {
      "calls": {
-      "analysis_verified_domain": 4406
+      "analysis_verified_domain": 4579
      },
      "class": "A2",
      "copies": {
@@ -249,7 +249,7 @@
     },
     "bw_cexp_overwrite_hc": {
      "calls": {
-      "analysis_verified_domain": 64
+      "analysis_verified_domain": 65
      },
      "class": "A2",
      "copies": {
@@ -261,7 +261,7 @@
     },
     "bw_cexp_reduced_binop_finish": {
      "calls": {
-      "analysis_verified_domain": 273
+      "analysis_verified_domain": 296
      },
      "class": "A2",
      "copies": {
@@ -273,7 +273,7 @@
     },
     "bw_cexp_reduced_binop_prep": {
      "calls": {
-      "analysis_verified_domain": 273
+      "analysis_verified_domain": 296
      },
      "class": "A2",
      "copies": {
@@ -285,7 +285,7 @@
     },
     "bw_cexp_reduced_cast_finish": {
      "calls": {
-      "analysis_verified_domain": 216
+      "analysis_verified_domain": 239
      },
      "class": "A2",
      "copies": {
@@ -309,7 +309,7 @@
     },
     "bw_cexp_rewrap_integer": {
      "calls": {
-      "analysis_verified_domain": 975
+      "analysis_verified_domain": 1007
      },
      "class": "A2",
      "copies": {
@@ -321,7 +321,7 @@
     },
     "bw_cexp_store_loc_hc": {
      "calls": {
-      "analysis_verified_domain": 1989
+      "analysis_verified_domain": 2033
      },
      "class": "A2",
      "copies": {
@@ -333,7 +333,7 @@
     },
     "bw_cmp_offsm": {
      "calls": {
-      "analysis_verified_domain": 1070
+      "analysis_verified_domain": 1136
      },
      "class": "A2",
      "copies": {
@@ -345,7 +345,7 @@
     },
     "bw_cmp_offsm_or_top": {
      "calls": {
-      "analysis_verified_domain": 6606
+      "analysis_verified_domain": 6705
      },
      "class": "A2",
      "copies": {
@@ -357,7 +357,7 @@
     },
     "bw_enter_scope_hc": {
      "calls": {
-      "analysis_verified_domain": 983
+      "analysis_verified_domain": 993
      },
      "class": "A2",
      "copies": {
@@ -369,7 +369,7 @@
     },
     "bw_filter_shape_hc": {
      "calls": {
-      "analysis_verified_domain": 462
+      "analysis_verified_domain": 467
      },
      "class": "A2",
      "copies": {
@@ -381,7 +381,7 @@
     },
     "bw_hash_offsm": {
      "calls": {
-      "analysis_verified_domain": 5299
+      "analysis_verified_domain": 5669
      },
      "class": "A2",
      "copies": {
@@ -402,7 +402,7 @@
     },
     "bw_is_included_hc": {
      "calls": {
-      "analysis_verified_domain": 19
+      "analysis_verified_domain": 20
      },
      "class": "A2",
      "copies": {
@@ -414,7 +414,7 @@
     },
     "bw_join_hc": {
      "calls": {
-      "analysis_verified_domain": 130
+      "analysis_verified_domain": 132
      },
      "class": "A2",
      "copies": {
@@ -438,7 +438,7 @@
     },
     "bw_leave_scope_hc": {
      "calls": {
-      "analysis_verified_domain": 359
+      "analysis_verified_domain": 364
      },
      "class": "A2",
      "copies": {
@@ -450,7 +450,7 @@
     },
     "bw_widen_hc": {
      "calls": {
-      "analysis_verified_domain": 16
+      "analysis_verified_domain": 17
      },
      "class": "A2",
      "copies": {
@@ -504,7 +504,7 @@
     },
     "mk_norm_slice": {
      "calls": {
-      "analysis_default": 94
+      "analysis_default": 210
      },
      "class": "A1",
      "copies": {
@@ -516,7 +516,7 @@
     },
     "mk_v_int": {
      "calls": {
-      "analysis_default": 320
+      "analysis_default": 616
      },
      "class": "A1",
      "copies": {
@@ -537,7 +537,7 @@
     },
     "om_size": {
      "calls": {
-      "analysis_default": 9
+      "analysis_default": 27
      },
      "class": "A1",
      "copies": {
@@ -549,7 +549,7 @@
     },
     "ov_map2": {
      "calls": {
-      "analysis_default": 9
+      "analysis_default": 27
      },
      "class": "A1",
      "copies": {
@@ -561,7 +561,7 @@
     },
     "ov_sign_bit": {
      "calls": {
-      "analysis_default": 3
+      "analysis_default": 9
      },
      "class": "A1",
      "copies": {
@@ -573,7 +573,7 @@
     },
     "ov_signed_default": {
      "calls": {
-      "analysis_default": 3
+      "analysis_default": 9
      },
      "class": "B",
      "copies": {
@@ -585,7 +585,7 @@
     },
     "ps_add": {
      "calls": {
-      "analysis_verified_domain": 1689
+      "analysis_verified_domain": 1717
      },
      "class": "A2",
      "copies": {
@@ -646,7 +646,7 @@
     },
     "slice_restrict": {
      "calls": {
-      "analysis_default": 32
+      "analysis_default": 66
      },
      "class": "A1",
      "copies": {
@@ -667,7 +667,7 @@
     },
     "vou_is_isotropic": {
      "calls": {
-      "analysis_default": 52
+      "analysis_default": 112
      },
      "class": "B",
      "copies": {

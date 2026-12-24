@@ -7,9 +7,10 @@
   "extracted_modules": [
    "Eacsl_core_rocq"
   ],
-  "files_naming_a_module": 3,
+  "files_naming_a_module": 4,
   "layers": [
    "class_a_wave1_v19_patch",
+   "class_a_wave2_v20_patch",
    "pipeline_compat_v18_patch",
    "v5_patch"
   ]
@@ -30,15 +31,13 @@
   ],
   "liveness": {
    "called_not_exported": [
-    "gmp_init_verified",
-    "rem_type",
-    "type_of_itv"
+    "gmp_init_verified"
    ],
    "classes": {
-    "A1": 2,
+    "A1": 25,
     "A2": 0,
     "B": 2,
-    "C": 54,
+    "C": 31,
     "D": 0,
     "unmeasured": 0
    },
@@ -50,7 +49,7 @@
      "directory": "src/verified_v5_cores",
      "files_are_those_measured": true,
      "functions": 329,
-     "functions_called": 7,
+     "functions_called": 28,
      "instrumented": true,
      "library": "frama_c_verified_v5_cores",
      "module": "eacsl_core_rocq",
@@ -74,57 +73,85 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_c_div_overflow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 2,
+      "analysis_test_module": 23
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_c_feq": {
      "calls": {
-      "analysis_default": 31,
+      "analysis_default": 76,
       "analysis_test_module": 62
      },
      "class": "B",
      "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "why": "1 of 2 calling values have a result not derived from it"
     },
     "api_cint_max": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 3652,
+      "analysis_test_module": 17865
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cint_min": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 3654,
+      "analysis_test_module": 17924
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_clamp_size": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 28,
+      "analysis_test_module": 64
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_emit_literal": {
      "calls": {
-      "analysis_default": 31,
+      "analysis_default": 76,
       "analysis_test_module": 62
      },
      "class": "B",
      "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "why": "1 of 2 calling values have a result not derived from it"
     },
     "api_eval_binop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 9,
+      "analysis_test_module": 479
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_eval_pred": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 17,
+      "analysis_test_module": 122
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_eval_term": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 15,
+      "analysis_test_module": 161
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_f32_to_q": {
      "class": "C",
@@ -132,14 +159,22 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_f64_eq_real": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 191,
+      "analysis_test_module": 175
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_f64_is_finite": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 267,
+      "analysis_test_module": 235
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_f64_is_nan": {
      "class": "C",
@@ -152,9 +187,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_f64_to_q": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 76,
+      "analysis_test_module": 60
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_freeable": {
      "class": "C",
@@ -167,24 +206,40 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_in_cint": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 5164,
+      "analysis_test_module": 23207
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_interval_of_term": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 46,
+      "analysis_test_module": 161
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_itv_add": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 126,
+      "analysis_test_module": 1026
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_itv_mul": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 146,
+      "analysis_test_module": 665
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_itv_quot": {
      "class": "C",
@@ -192,9 +247,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_itv_shl": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 9,
+      "analysis_test_module": 6
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_itv_shr": {
      "class": "C",
@@ -202,9 +261,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_itv_sub": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 177,
+      "analysis_test_module": 1194
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_machine_eval": {
      "class": "C",
@@ -218,7 +281,7 @@
     },
     "api_parse_real_constant": {
      "calls": {
-      "analysis_default": 17,
+      "analysis_default": 35,
       "analysis_test_module": 52
      },
      "class": "A1",
@@ -226,13 +289,17 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_print_g12": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 76,
+      "analysis_test_module": 60
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_q_cast_decision": {
      "calls": {
-      "analysis_default": 4,
+      "analysis_default": 8,
       "analysis_test_module": 11
      },
      "class": "A1",
@@ -245,9 +312,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_q_to_f64": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 76,
+      "analysis_test_module": 60
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_q_trunc": {
      "class": "C",
@@ -260,14 +331,22 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_rac_exec": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 2,
+      "analysis_test_module": 3
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_rac_exec_typed": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 8,
+      "analysis_test_module": 2
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_rac_exists_ast": {
      "class": "C",
@@ -310,9 +389,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_rem_type": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 12,
+      "analysis_test_module": 46
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_sem_initialized": {
      "class": "C",
@@ -350,9 +433,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_type_of_itv": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 817,
+      "analysis_test_module": 4442
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_type_of_term": {
      "class": "C",
@@ -360,9 +447,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_wrap": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 37,
+      "analysis_test_module": 139
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     }
    },
    "single_input": 0,

@@ -114,7 +114,7 @@
     },
     "api_can_thread_interfere": {
      "calls": {
-      "analysis_default": 62367,
+      "analysis_default": 62418,
       "analysis_verified_domain": 132
      },
      "class": "A1",
@@ -123,7 +123,7 @@
     },
     "api_cfg_locks_pre": {
      "calls": {
-      "analysis_default": 7137,
+      "analysis_default": 7167,
       "analysis_verified_domain": 52
      },
      "class": "A1",
@@ -160,7 +160,7 @@
     },
     "api_interf_is_included": {
      "calls": {
-      "analysis_default": 123,
+      "analysis_default": 124,
       "analysis_verified_domain": 3
      },
      "class": "A1",
@@ -174,7 +174,7 @@
     },
     "api_interf_make": {
      "calls": {
-      "analysis_default": 246,
+      "analysis_default": 248,
       "analysis_verified_domain": 6
      },
      "class": "A1",
@@ -491,7 +491,7 @@
     },
     "api_zone_base": {
      "calls": {
-      "analysis_default": 333,
+      "analysis_default": 335,
       "analysis_verified_domain": 12
      },
      "class": "A1",
@@ -510,7 +510,7 @@
     },
     "api_zone_join": {
      "calls": {
-      "analysis_default": 333,
+      "analysis_default": 335,
       "analysis_verified_domain": 12
      },
      "class": "A1",

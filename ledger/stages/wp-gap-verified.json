@@ -87,7 +87,7 @@
    "operations": {
     "api_allow_var_alloc_sizeof": {
      "calls": {
-      "analysis_default": 304,
+      "analysis_default": 320,
       "analysis_test_module": 2
      },
      "class": "A1",
@@ -124,7 +124,7 @@
     },
     "api_caveat_main_sep": {
      "calls": {
-      "analysis_default": 1143,
+      "analysis_default": 1163,
       "analysis_test_module": 4
      },
      "class": "A1",
@@ -168,7 +168,7 @@
     },
     "api_f64_bits_is_finite": {
      "calls": {
-      "analysis_default": 339
+      "analysis_default": 357
      },
      "class": "A1",
      "reason": "default",
@@ -239,7 +239,7 @@
     },
     "api_ptr_subset": {
      "calls": {
-      "analysis_default": 6
+      "analysis_default": 13
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -247,7 +247,7 @@
     },
     "api_q_is_finite": {
      "calls": {
-      "analysis_default": 360
+      "analysis_default": 377
      },
      "class": "A1",
      "reason": "default",
@@ -255,7 +255,7 @@
     },
     "api_q_to_float32": {
      "calls": {
-      "analysis_default": 79
+      "analysis_default": 85
      },
      "class": "A1",
      "reason": "default",

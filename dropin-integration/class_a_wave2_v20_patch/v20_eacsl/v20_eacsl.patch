@@ -1,0 +1,604 @@
+diff --git a/plugins/e-acsl/src/analyses/interval.ml b/plugins/e-acsl/src/analyses/interval.ml
+index 9f012984c8..3bf71ee962 100644
+--- a/plugins/e-acsl/src/analyses/interval.ml
++++ b/plugins/e-acsl/src/analyses/interval.ml
+@@ -18,6 +18,78 @@ open Cil_datatype
+ let dkey = Options.Dkey.interval
+ module Error = Error.Make(struct let phase = dkey end)
+ 
++let verified_clamp_size n =
++  let v = Z.succ n in
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_clamp_size v
++
++let verified_itv_add iv1 iv2 alo ahi blo bhi =
++  let lo, hi = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_itv_add alo ahi blo bhi in
++  let _, _, _, m1 = Ival.min_max_r_mod iv1 in
++  let _, _, _, m2 = Ival.min_max_r_mod iv2 in
++  let modu = Z.gcd m1 m2 in
++  if Z.gt modu Z.one && Z.equal (Z.erem lo modu) (Z.erem hi modu) then
++    Ival.inject_interval ~min:(Some lo) ~max:(Some hi) ~rem:(Z.erem lo modu) ~modu
++  else
++    Ival.inject_range (Some lo) (Some hi)
++
++let verified_itv_sub iv1 iv2 alo ahi blo bhi =
++  let lo, hi = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_itv_sub alo ahi blo bhi in
++  let _, _, _, m1 = Ival.min_max_r_mod iv1 in
++  let _, _, _, m2 = Ival.min_max_r_mod iv2 in
++  let modu = Z.gcd m1 m2 in
++  if Z.gt modu Z.one && Z.equal (Z.erem lo modu) (Z.erem hi modu) then
++    Ival.inject_interval ~min:(Some lo) ~max:(Some hi) ~rem:(Z.erem lo modu) ~modu
++  else
++    Ival.inject_range (Some lo) (Some hi)
++
++let verified_itv_mul iv1 iv2 alo ahi blo bhi =
++  let lo, hi = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_itv_mul alo ahi blo bhi in
++  let _, _, r1, m1 = Ival.min_max_r_mod iv1 in
++  let _, _, r2, m2 = Ival.min_max_r_mod iv2 in
++  let modu =
++    if Z.equal alo ahi then Z.mul (Z.abs alo) m2
++    else if Z.equal blo bhi then Z.mul (Z.abs blo) m1
++    else Z.gcd (Z.gcd (Z.mul m1 m2) (Z.mul r1 m2)) (Z.mul r2 m1)
++  in
++  if Z.gt modu Z.one && Z.equal (Z.erem lo modu) (Z.erem hi modu) then
++    Ival.inject_interval ~min:(Some lo) ~max:(Some hi) ~rem:(Z.erem lo modu) ~modu
++  else
++    Ival.inject_range (Some lo) (Some hi)
++
++let verified_itv_shl alo ahi blo bhi =
++  let lo, hi = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_itv_shl alo ahi blo bhi in
++  Ival.inject_range (Some lo) (Some hi)
++
++let verified_neg_interval lo hi =
++  let t = Frama_c_verified_v5_cores.Eacsl_core_rocq.TNeg
++      (Frama_c_verified_v5_cores.Eacsl_core_rocq.TVar 0) in
++  match Frama_c_verified_v5_cores.Eacsl_core_rocq.api_interval_of_term [ (lo, hi) ] [] t with
++  | Some (rlo, rhi) -> Ival.inject_range (Some rlo) (Some rhi)
++  | None -> assert false
++
++let verified_rem_needs_widen lo1 hi1 lo2 hi2 rlo rhi =
++  let cty = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rem_type lo1 hi1 lo2 hi2 in
++  let rcty = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_type_of_itv rlo rhi in
++  not (Z.equal cty rcty)
++
++let verified_type_of_itv lo hi =
++  Z.to_int (Frama_c_verified_v5_cores.Eacsl_core_rocq.api_type_of_itv lo hi)
++
++let verified_wrap_cint ik n =
++  let bits = Z.of_int (Cil.bitsSizeOf (Cil_const.mk_tint ik)) in
++  let signed = Cil.isSigned ik in
++  let w = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_wrap bits signed n in
++  singleton w
++
++let verified_f64_is_finite f =
++  let bits = Z.of_int64 (Int64.bits_of_float f) in
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_f64_is_finite bits
++
++let verified_f64_eq_real f1 f2 =
++  let b1 = Z.of_int64 (Int64.bits_of_float f1) in
++  let b2 = Z.of_int64 (Int64.bits_of_float f2) in
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_f64_eq_real b1 b2
++
+ (* ********************************************************************* *)
+ (* Basic datatypes and operations *)
+ (* ********************************************************************* *)
+@@ -38,7 +110,7 @@ let cast ~src ~dst = match src, dst with
+     dst
+ 
+ (* a-b; or 0 if negative *)
+-let length a b = Z.max Z.zero (Z.succ (Z.sub a b))
++let length a b = verified_clamp_size (Z.sub a b)
+ 
+ (* minimal distance between two intervals given by their respective lower and
+    upper bounds, i.e. the length between the lower bound of the second interval
+@@ -64,7 +136,21 @@ let ty_of_interv ?ctx ?(use_gmp_opt = false) = function
+   | Nan -> Nan
+   | Ival iv ->
+     try
+-      let kind = ikind_of_ival iv in
++      let kind =
++        if Ival.is_bottom iv then ikind_of_ival iv
++        else
++          match Ival.min_and_max iv with
++          | Some lo, Some hi
++            when Z.lt lo Z.zero
++                 && Cil.bytesSizeOfInt IInt = 4
++                 && Cil.bytesSizeOfInt ILong = 8
++                 && Cil.bytesSizeOfInt ILongLong = 8 ->
++            (match verified_type_of_itv lo hi with
++             | 0 -> IInt
++             | 1 -> ILong
++             | _ -> raise Interval_utils.Not_representable_ival)
++          | _ -> ikind_of_ival iv
++      in
+       (match ctx with
+        | None
+        | Some Nan ->
+@@ -371,7 +457,14 @@ let rec infer ~force ~logic_env t =
+ 
+     | TUnOp (Neg, t) ->
+       let i = recurse t in
+-      Error.map (lift_unop Ival.neg_int) i
++      Error.map
++        (function
++          | Ival iv when not (Ival.is_bottom iv) ->
++            (match Ival.min_and_max iv with
++             | Some lo, Some hi -> Ival (verified_neg_interval lo hi)
++             | _ -> Ival (Ival.neg_int iv))
++          | other -> lift_unop Ival.neg_int other)
++        i
+     | TUnOp (BNot, t) ->
+       let i = recurse t in
+       Error.map (lift_unop Ival.bitwise_signed_not) i
+@@ -388,24 +481,39 @@ let rec infer ~force ~logic_env t =
+               | Shiftrt | BAnd | BXor | BOr) as op , t1, t2) ->
+       let i1 = recurse t1 in
+       let i2 = recurse t2 in
+-      let res = Error.map2 (lift_arith_binop (ival_arith_binop op)) i1 i2 in
+       let res =
+         match op, i1, i2 with
+-        | Mod, Ok (Ival iv1), Ok (Ival iv2) ->
++        | (PlusA | MinusA | Mult | Shiftlt), Ok (Ival iv1), Ok (Ival iv2)
++          when not (Ival.is_bottom iv1) && not (Ival.is_bottom iv2) ->
++          (match Ival.min_and_max iv1, Ival.min_and_max iv2 with
++           | (Some alo, Some ahi), (Some blo, Some bhi) ->
++             let iv_res =
++               match op with
++               | PlusA -> verified_itv_add iv1 iv2 alo ahi blo bhi
++               | MinusA -> verified_itv_sub iv1 iv2 alo ahi blo bhi
++               | Mult -> verified_itv_mul iv1 iv2 alo ahi blo bhi
++               | Shiftlt when Z.geq blo Z.zero && Z.leq bhi (Z.of_int 64) ->
++                 verified_itv_shl alo ahi blo bhi
++               | _ -> ival_arith_binop op iv1 iv2
++             in
++             Ival iv_res
++           | _ -> Error.map2 (lift_arith_binop (ival_arith_binop op)) i1 i2)
++        | _ -> Error.map2 (lift_arith_binop (ival_arith_binop op)) i1 i2
++      in
++      let res =
++        match op, i1, i2 with
++        | Mod, Ok (Ival iv1), Ok (Ival iv2)
++          when not (Ival.is_bottom iv1) && not (Ival.is_bottom iv2) ->
+           let needs_widen =
+             match Ival.min_and_max iv1, Ival.min_and_max iv2 with
+             | (Some lo1, Some hi1), (Some lo2, Some hi2) ->
+-              let cty =
+-                Frama_c_verified_v5_cores.Eacsl_core_rocq.rem_type
+-                  { Frama_c_verified_v5_cores.Eacsl_core_rocq.ilo = lo1; ihi = hi1 }
+-                  { Frama_c_verified_v5_cores.Eacsl_core_rocq.ilo = lo2; ihi = hi2 }
+-              in
+               let iv_rem = Ival.c_rem iv1 iv2 in
+-              (match Ival.min_and_max iv_rem with
+-               | Some rlo, Some rhi ->
+-                 let rcty = Frama_c_verified_v5_cores.Eacsl_core_rocq.type_of_itv (Some { Frama_c_verified_v5_cores.Eacsl_core_rocq.ilo = rlo; ihi = rhi }) in
+-                 cty <> rcty
+-               | _ -> true)
++              if Ival.is_bottom iv_rem then false
++              else
++                (match Ival.min_and_max iv_rem with
++                 | Some rlo, Some rhi ->
++                   verified_rem_needs_widen lo1 hi1 lo2 hi2 rlo rhi
++                 | _ -> true)
+             | _ -> true
+           in
+           if needs_widen then
+@@ -422,7 +530,13 @@ let rec infer ~force ~logic_env t =
+     | TCast (false, Ctype ty, t) ->
+       let src = recurse t in
+       let dst = interv_of_typ ty in
+-      Error.map (fun src -> cast ~src ~dst) src
++      Error.map
++        (fun src ->
++           match src, Ast_types.C.unroll_node ty with
++           | Ival iv, TInt ik when ik <> IBool && Ival.is_singleton_int iv ->
++             verified_wrap_cint ik (Ival.project_int iv)
++           | _ -> cast ~src ~dst)
++        src
+     | TCast (true, Lreal, t) ->
+       ignore (recurse t);
+       (* fix informed by a verified model (Eacsl_core, #187) *)
+@@ -561,11 +675,15 @@ let rec infer ~force ~logic_env t =
+       in
+       get_res (recurse ~logic_env t)
+     | TConst (LReal lr) ->
+-      if lr.r_lower = lr.r_upper then
+-        if Floating_point.is_finite lr.r_nearest then
++      let eq_code = verified_f64_eq_real lr.r_lower lr.r_upper in
++      if Z.equal eq_code Z.one then
++        if verified_f64_is_finite lr.r_nearest then
+           Float(FDouble, Some lr.r_nearest)
+         else
+           Error.not_yet "non-finite floating-point constant"
++      else if not (verified_f64_is_finite lr.r_lower)
++              && not (verified_f64_is_finite lr.r_upper) then
++        Error.not_yet "non-finite floating-point constant"
+       else Rational
+     | Tlambda ([ _ ],lt) ->
+       get_res (recurse lt)
+diff --git a/plugins/e-acsl/src/code_generator/translate_terms.ml b/plugins/e-acsl/src/code_generator/translate_terms.ml
+index e957e8a5fa..d07b28f36d 100644
+--- a/plugins/e-acsl/src/code_generator/translate_terms.ml
++++ b/plugins/e-acsl/src/code_generator/translate_terms.ml
+@@ -74,27 +74,43 @@ let constant_to_exp_il t c =
+     M.return @@ IL.Exp.integer ~origin:(PoT_term t) ~ity n
+   | _ -> M.not_covered Printer.pp_term t
+ 
++let verified_f64_is_finite f =
++  let bits = Z.of_int64 (Int64.bits_of_float f) in
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_f64_is_finite bits
++
++let verified_f64_eq_real f1 f2 =
++  let b1 = Z.of_int64 (Int64.bits_of_float f1) in
++  let b2 = Z.of_int64 (Int64.bits_of_float f2) in
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_f64_eq_real b1 b2
++
++let verified_g12_roundtrip_ok bits target_bits =
++  match Frama_c_verified_v5_cores.Eacsl_core_rocq.api_f64_to_q bits with
++  | Some (num, den) ->
++    let g12_num, g12_den =
++      Frama_c_verified_v5_cores.Eacsl_core_rocq.api_print_g12 num den
++    in
++    let g12_bits =
++      Frama_c_verified_v5_cores.Eacsl_core_rocq.api_q_to_f64 g12_num g12_den
++    in
++    Some (Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq target_bits g12_bits)
++  | None -> None
++
+ let verified_kfloat ~loc fkind f =
+-  if Float.is_finite f then begin
++  if verified_f64_is_finite f then begin
+     let bits = Z.of_int64 (Int64.bits_of_float f) in
+     let target_bits = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_emit_literal bits in
+-    let dec_str = Format.asprintf "%.*g" 12 f in
+-    let dec_bits =
+-      match Float.of_string_opt dec_str with
+-      | Some df -> Z.of_int64 (Int64.bits_of_float df)
+-      | None -> Z.zero
+-    in
+-    if Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq target_bits dec_bits then
+-      Cil.kfloat ~loc fkind f
+-    else
+-      let exact_f = Int64.float_of_bits (Z.to_int64 target_bits) in
++    let exact_f = Int64.float_of_bits (Z.to_int64 target_bits) in
++    match verified_g12_roundtrip_ok bits target_bits with
++    | Some true ->
++      Cil.kfloat ~loc fkind exact_f
++    | Some false | None ->
+       let suffix = match fkind with
+         | FFloat | FFloat32 -> "f" | FDouble | FFloat64 -> "" | FLongDouble -> "L"
+       in
+       let hex_lit = Printf.sprintf "%h%s" exact_f suffix in
+       Cil.new_exp ~loc (Const (CReal (exact_f, fkind, Some hex_lit)))
+   end else
+-    Cil.kfloat ~loc fkind f
++    Error.not_yet "non-finite floating-point constant"
+ 
+ let constant_to_exp_old ~loc env t c =
+   let mk_real s =
+@@ -145,11 +161,15 @@ let constant_to_exp_old ~loc env t c =
+   | LStr _ | LWStr _ -> Options.not_yet_implemented "ACSL String literals"
+   | LChr c -> Cil.new_exp ~loc (Const (CChr c)), Analyses_types.C_number
+   | LReal lr ->
+-    if lr.r_lower = lr.r_upper then
+-      if Floating_point.is_finite lr.r_nearest then
++    let eq_code = verified_f64_eq_real lr.r_lower lr.r_upper in
++    if Z.equal eq_code Z.one then
++      if verified_f64_is_finite lr.r_nearest then
+         verified_kfloat ~loc FDouble lr.r_nearest, Analyses_types.C_number
+       else
+         Error.not_yet "non-finite floating-point constant"
++    else if not (verified_f64_is_finite lr.r_lower)
++            && not (verified_f64_is_finite lr.r_upper) then
++      Error.not_yet "non-finite floating-point constant"
+     else mk_real lr.r_literal
+   | LEnum e -> Cil.new_exp ~loc (Const (CEnum e)), Analyses_types.C_number
+ 
+diff --git a/plugins/e-acsl/src/interlang/interlang.ml b/plugins/e-acsl/src/interlang/interlang.ml
+index 218e5a09b4..915e948fe8 100644
+--- a/plugins/e-acsl/src/interlang/interlang.ml
++++ b/plugins/e-acsl/src/interlang/interlang.ml
+@@ -143,6 +143,75 @@ end
+ 
+ exception No_opt
+ 
++let verified_eval_binop op z1 z2 =
++  let core_op =
++    match op with
++    | Plus -> Frama_c_verified_v5_cores.Eacsl_core_rocq.OAdd
++    | Minus -> Frama_c_verified_v5_cores.Eacsl_core_rocq.OSub
++    | Mult -> Frama_c_verified_v5_cores.Eacsl_core_rocq.OMul
++    | Div -> Frama_c_verified_v5_cores.Eacsl_core_rocq.ODiv
++    | Mod -> Frama_c_verified_v5_cores.Eacsl_core_rocq.OMod
++    | _ -> assert false
++  in
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_eval_binop core_op z1 z2
++
++let verified_c_div_overflow ik op z1 z2 =
++  let bits = Z.of_int (Cil.bitsSizeOf (Cil_const.mk_tint ik)) in
++  let signed = Cil.isSigned ik in
++  let core_op =
++    match op with
++    | Div -> Frama_c_verified_v5_cores.Eacsl_core_rocq.ODiv
++    | Mod -> Frama_c_verified_v5_cores.Eacsl_core_rocq.OMod
++    | _ -> Frama_c_verified_v5_cores.Eacsl_core_rocq.OAdd
++  in
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_div_overflow bits signed core_op z1 z2
++
++let verified_eval_neg z =
++  let t = Frama_c_verified_v5_cores.Eacsl_core_rocq.TNeg
++      (Frama_c_verified_v5_cores.Eacsl_core_rocq.TVar 0) in
++  match Frama_c_verified_v5_cores.Eacsl_core_rocq.api_eval_term [ z ] [] [] [] t with
++  | Some v -> v
++  | None -> raise No_opt
++
++let verified_eval_rel r z1 z2 =
++  let core_r =
++    match r with
++    | Lt -> Frama_c_verified_v5_cores.Eacsl_core_rocq.RLt
++    | Gt -> Frama_c_verified_v5_cores.Eacsl_core_rocq.RGt
++    | Le -> Frama_c_verified_v5_cores.Eacsl_core_rocq.RLe
++    | Ge -> Frama_c_verified_v5_cores.Eacsl_core_rocq.RGe
++    | Eq -> Frama_c_verified_v5_cores.Eacsl_core_rocq.REq
++    | Ne -> Frama_c_verified_v5_cores.Eacsl_core_rocq.RNe
++    | _ -> assert false
++  in
++  let p = Frama_c_verified_v5_cores.Eacsl_core_rocq.PRel
++      (core_r,
++       Frama_c_verified_v5_cores.Eacsl_core_rocq.TVar 0,
++       Frama_c_verified_v5_cores.Eacsl_core_rocq.TVar 1) in
++  Z.equal
++    (Frama_c_verified_v5_cores.Eacsl_core_rocq.api_eval_pred [ z1; z2 ] [] [] [] p)
++    Z.one
++
++let verified_rac_lnot n =
++  let p = Frama_c_verified_v5_cores.Eacsl_core_rocq.PNot
++      (Frama_c_verified_v5_cores.Eacsl_core_rocq.PRel
++         (Frama_c_verified_v5_cores.Eacsl_core_rocq.RNe,
++          Frama_c_verified_v5_cores.Eacsl_core_rocq.TVar 0,
++          Frama_c_verified_v5_cores.Eacsl_core_rocq.TInt Z.zero)) in
++  Z.equal
++    (Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rac_exec [ n ] [] [] [] p)
++    Z.zero
++
++let verified_rac_truthy_typed n =
++  let p = Frama_c_verified_v5_cores.Eacsl_core_rocq.PRel
++      (Frama_c_verified_v5_cores.Eacsl_core_rocq.RNe,
++       Frama_c_verified_v5_cores.Eacsl_core_rocq.TVar 0,
++       Frama_c_verified_v5_cores.Eacsl_core_rocq.TInt Z.zero) in
++  Z.equal
++    (Frama_c_verified_v5_cores.Eacsl_core_rocq.api_rac_exec_typed
++       [ (n, n) ] [] [ n ] [] [] [] p)
++    Z.zero
++
+ module Optimisation = struct
+   open Aux
+ 
+@@ -153,15 +222,13 @@ module Optimisation = struct
+   let neg ~origin ~ity e =
+     match e.enode with
+     | Integer {n} ->
+-      of_exp_node ~origin ~rtes:e.rtes (Integer {n = Z.neg n; ity})
++      of_exp_node ~origin ~rtes:e.rtes (Integer {n = verified_eval_neg n; ity})
+     | _ -> raise No_opt
+ 
+   let lnot ~origin e =
+     match e.enode with
+-    | Integer {n} when not @@ Z.is_zero n ->
+-      of_exp_node ~origin ~rtes:e.rtes (of_bool false)
+-    | Integer {n} when Z.is_zero n ->
+-      of_exp_node ~origin ~rtes:e.rtes (of_bool true)
++    | Integer {n} ->
++      of_exp_node ~origin ~rtes:e.rtes (of_bool (verified_rac_lnot n))
+     | _ -> raise No_opt
+ 
+   let plus ~origin ~ity e1 e2 =
+@@ -171,17 +238,21 @@ module Optimisation = struct
+     | _, Integer {n = z2} when Z.is_zero z2 ->
+       of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes) e1.enode
+     | Integer {n = z1}, Integer {n = z2} ->
+-      integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (Z.add z1 z2)
++      (match verified_eval_binop Plus z1 z2 with
++       | Some v -> integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity v
++       | None -> raise No_opt)
+     | _ -> raise No_opt
+ 
+   let minus ~origin ~ity e1 e2 =
+     match e1.enode, e2.enode with
+     | Integer {n = z1}, Integer {n = z2} when Z.is_zero z1 ->
+-      integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (Z.neg z2)
++      integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (verified_eval_neg z2)
+     | _, Integer {n = z2} when Z.is_zero z2 ->
+       of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes) e1.enode
+     | Integer {n = z1}, Integer {n = z2} ->
+-      integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (Z.sub z1 z2)
++      (match verified_eval_binop Minus z1 z2 with
++       | Some v -> integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity v
++       | None -> raise No_opt)
+     | _ -> raise No_opt
+ 
+   let mult ~origin ~ity e1 e2 =
+@@ -195,7 +266,9 @@ module Optimisation = struct
+     | _, Integer {n = z2} when Z.is_one z2 ->
+       of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes) e1.enode
+     | Integer {n = z1}, Integer {n = z2} ->
+-      integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (Z.mul z1 z2)
++      (match verified_eval_binop Mult z1 z2 with
++       | Some v -> integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity v
++       | None -> raise No_opt)
+     | _ -> raise No_opt
+ 
+ 
+@@ -204,7 +277,16 @@ module Optimisation = struct
+     | Integer {n = z1}, _ when Z.is_zero z1 ->
+       integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (Z.zero)
+     | Integer {n = z1}, Integer {n = z2} when not (Z.is_zero z2) ->
+-      integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (Z.div z1 z2)
++      let ovf =
++        match ity with
++        | Analyses_types.C_integer ik -> verified_c_div_overflow ik Div z1 z2
++        | _ -> false
++      in
++      if ovf then raise No_opt
++      else
++        (match verified_eval_binop Div z1 z2 with
++         | Some v -> integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity v
++         | None -> raise No_opt)
+     | _ -> raise No_opt
+ 
+   let modulo ~origin ~ity e1 e2 =
+@@ -212,65 +294,76 @@ module Optimisation = struct
+     | Integer {n = z1}, _ when Z.is_zero z1 ->
+       integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (Z.zero)
+     | Integer {n = z1}, Integer {n = z2} when not (Z.is_zero z2) ->
+-      integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (Z.rem z1 z2)
++      let ovf =
++        match ity with
++        | Analyses_types.C_integer ik -> verified_c_div_overflow ik Mod z1 z2
++        | _ -> false
++      in
++      if ovf then raise No_opt
++      else
++        (match verified_eval_binop Mod z1 z2 with
++         | Some v -> integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity v
++         | None -> raise No_opt)
+     | _ -> raise No_opt
+ 
+   let lt ~origin e1 e2 =
+     match e1.enode, e2.enode with
+     | Integer {n = z1}, Integer {n = z2} ->
+       of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes)
+-        (of_bool @@ Z.lt z1 z2)
++        (of_bool @@ verified_eval_rel Lt z1 z2)
+     | _ -> raise No_opt
+ 
+   let gt ~origin e1 e2 =
+     match e1.enode, e2.enode with
+     | Integer {n = z1}, Integer {n = z2} ->
+       of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes)
+-        (of_bool @@ Z.gt z1 z2)
++        (of_bool @@ verified_eval_rel Gt z1 z2)
+     | _ -> raise No_opt
+ 
+   let le ~origin e1 e2 =
+     match e1.enode, e2.enode with
+     | Integer {n = z1}, Integer {n = z2} ->
+       of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes)
+-        (of_bool @@ Z.leq z1 z2)
++        (of_bool @@ verified_eval_rel Le z1 z2)
+     | _ -> raise No_opt
+ 
+   let ge ~origin e1 e2 =
+     match e1.enode, e2.enode with
+     | Integer {n = z1}, Integer {n = z2} ->
+       of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes)
+-        (of_bool @@ Z.geq z1 z2)
++        (of_bool @@ verified_eval_rel Ge z1 z2)
+     | _ -> raise No_opt
+ 
+   let eq ~origin e1 e2 =
+     match e1.enode, e2.enode with
+     | Integer {n = z1}, Integer {n = z2} ->
+       of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes)
+-        (of_bool @@ Z.equal z1 z2)
++        (of_bool @@ verified_eval_rel Eq z1 z2)
+     | _ -> raise No_opt
+ 
+   let ne ~origin e1 e2 =
+     match e1.enode, e2.enode with
+     | Integer {n = z1}, Integer {n = z2} ->
+       of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes)
+-        (of_bool @@ not @@ Z.equal z1 z2)
++        (of_bool @@ verified_eval_rel Ne z1 z2)
+     | _ -> raise No_opt
+ 
+   let lconj ~origin e1 e2 =
+     match e1.enode, e2.enode with
+-    | Integer {n}, _ when Z.is_zero n ->
+-      of_exp_node ~origin ~rtes:(under_coerce e1).rtes (of_bool false)
+-    | Integer {n}, _ when not @@ Z.is_zero n ->
+-      of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes) e2.enode
++    | Integer {n}, _ ->
++      if verified_rac_truthy_typed n then
++        of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes) e2.enode
++      else
++        of_exp_node ~origin ~rtes:(under_coerce e1).rtes (of_bool false)
+     | _ -> raise No_opt
+ 
+   let ldisj ~origin e1 e2 =
+     match e1.enode, e2.enode with
+-    | Integer {n}, _ when not @@ Z.is_zero n ->
+-      of_exp_node ~origin ~rtes:(under_coerce e1).rtes (of_bool true)
+-    | Integer {n}, _ when Z.is_zero n ->
+-      of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes) e2.enode
++    | Integer {n}, _ ->
++      if verified_rac_truthy_typed n then
++        of_exp_node ~origin ~rtes:(under_coerce e1).rtes (of_bool true)
++      else
++        of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes) e2.enode
+     | _ -> raise No_opt
+ 
+   let conditional ~origin e1 e2 e3 =
+diff --git a/plugins/e-acsl/src/libraries/interval_utils.ml b/plugins/e-acsl/src/libraries/interval_utils.ml
+index f63d3497c3..15b56c151e 100644
+--- a/plugins/e-acsl/src/libraries/interval_utils.ml
++++ b/plugins/e-acsl/src/libraries/interval_utils.ml
+@@ -10,6 +10,26 @@ open Cil_types
+ open Analyses_types
+ open Analyses_datatype
+ 
++let verified_cint_min ik =
++  let n = Z.of_int (Cil.bitsSizeOf (Cil_const.mk_tint ik)) in
++  let signed = Cil.isSigned ik in
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_cint_min n signed
++
++let verified_cint_max ik =
++  let n = Z.of_int (Cil.bitsSizeOf (Cil_const.mk_tint ik)) in
++  let signed = Cil.isSigned ik in
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_cint_max n signed
++
++let verified_in_cint ik v =
++  let n = Z.of_int (Cil.bitsSizeOf (Cil_const.mk_tint ik)) in
++  let signed = Cil.isSigned ik in
++  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_in_cint n signed v
++
++let verified_f64_eq_real f1 f2 =
++  let b1 = Z.of_int64 (Int64.bits_of_float f1) in
++  let b2 = Z.of_int64 (Int64.bits_of_float f2) in
++  Z.equal (Frama_c_verified_v5_cores.Eacsl_core_rocq.api_f64_eq_real b1 b2) Z.one
++
+ let is_included i1 i2 = match i1, i2 with
+   | Ival i1, Ival i2 -> Ival.is_included i1 i2
+   | Float(k1, f1), Float(k2, f2) ->
+@@ -118,7 +138,7 @@ let meet i1 i2 = match i1, i2 with
+   | Ival i1, Ival i2 ->
+     Ival (Ival.meet i1 i2)
+   | Float(k1, Some f1), Float(k2, Some f2) ->
+-    if Float.equal f1 f2 then
++    if verified_f64_eq_real f1 f2 then
+       let k = if Cil.frank k1 >= Cil.frank k2 then k2 else k1 in
+       Float (k, Some f1)
+     else Ival Ival.bottom
+@@ -228,11 +248,8 @@ let interv_of_unknown_block =
+   lazy (ival Z.zero (Bit_utils.max_byte_address ()))
+ 
+ let ival_of_ikind ik =
+-  let n = Cil.bitsSizeOf (Cil_const.mk_tint ik) in
+-  let l, u =
+-    if Cil.isSigned ik then Cil.min_signed_number n, Cil.max_signed_number n
+-    else Z.zero, Cil.max_unsigned_number n
+-  in
++  let l = verified_cint_min ik in
++  let u = verified_cint_max ik in
+   Ival.inject_range (Some l) (Some u)
+ 
+ (* The boolean indicates whether we have real numbers *)
+@@ -285,7 +302,9 @@ let ikind_of_ival iv =
+           (* kind corresponding to the interval *)
+           let kind = if Cil.intTypeIncluded lkind ukind then ukind else lkind in
+           (* convert the kind to [IInt] whenever smaller. *)
+-          if Cil.intTypeIncluded kind IInt then IInt else kind
++          if verified_in_cint IInt (verified_cint_min kind)
++             && verified_in_cint IInt (verified_cint_max kind) then IInt
++          else kind
+         with Cil.Not_representable ->
+           raise Not_representable_ival
+       end
