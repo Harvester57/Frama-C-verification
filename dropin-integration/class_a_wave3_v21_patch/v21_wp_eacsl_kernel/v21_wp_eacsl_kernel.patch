@@ -85,8 +85,8 @@ diff --git a/plugins/wp/src/ProofSession.ml b/plugins/wp/src/ProofSession.ml
 +           Wp_parameters.warning ~current:false
 +             "Cannot read %a (%s, ignored)" pp_file f msg ;
 +           `Null)
++      | 2 when json_ok -> `Assoc []
 +      | 1 | 2 ->
-+        if not json_ok then
            Wp_parameters.warning ~current:false
              "Malformed JSON in %a (line 1: invalid JSON syntax, ignored)" pp_file f ;
 -          `Null

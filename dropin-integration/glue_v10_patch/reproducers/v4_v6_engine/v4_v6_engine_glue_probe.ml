@@ -152,12 +152,17 @@ let () =
     | Some ns_list ->
       List.exists (fun (_ns, ts) -> zone_has_bit ts.TC.ts_data Z.one Z.zero) ns_list
   in
+  let mt_equiv a b =
+    TC.api_mt_is_included_hc hc a b && TC.api_mt_is_included_hc hc b a
+  in
   check "#34_unextended_key_collides_and_drops_partial_taint"
-    (TC.api_mt_filter_hc hc [] cur_in = TC.api_mt_filter_hc hc [] prev_in
+    (mt_equiv (TC.api_mt_filter_hc hc [] cur_in) (TC.api_mt_filter_hc hc [] prev_in)
      && not reused_has_bit0);
   check "#34_extended_key_distinguishes_partial_array"
-    (TC.api_mt_filter_hc hc ext_bases cur_in
-     <> TC.api_mt_filter_hc hc ext_bases prev_in);
+    (not
+       (mt_equiv
+          (TC.api_mt_filter_hc hc ext_bases cur_in)
+          (TC.api_mt_filter_hc hc ext_bases prev_in)));
   let postdom_conservative _cur s =
     (* Models hardened Engine_taint_hooks.must_merge returning true on Not_found *)
     Z.equal s (Z.of_int 999999)

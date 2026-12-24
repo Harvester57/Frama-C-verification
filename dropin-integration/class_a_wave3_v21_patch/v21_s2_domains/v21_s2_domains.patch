@@ -38,19 +38,34 @@ index fed4a86..805a424 100644
  
  
  (** Reading a given bit *)
-@@ -386,10 +386,10 @@ let sign_bit size offsm =
+@@ -385,18 +385,15 @@ let sign_bit size offsm =
+    BitwiseOffsm_core (#37): routes through verified Bw.ov_sign_bit and
     Bw.ov_signed_default so indeterminate/uninitialized/bottom sign bits yield
     sound V_Or_Uninitialized.top instead of synthesizing initialized BOTVALUE. *)
- let decode_signed_default ~size = function
+-let decode_signed_default ~size = function
 -  | [] -> default size
-+  | [] -> assert false
-   | s :: _ ->
-     let vou = vou_of_bw s.Bw.sl_val in
+-  | s :: _ ->
+-    let vou = vou_of_bw s.Bw.sl_val in
 -    if V_Or_Uninitialized.is_isotropic vou then
+-      V_Offsetmap.create_isotropic ~size vou
+-    else
+-      V_Offsetmap.create ~size ~size_v:s.Bw.sl_modu vou
+-
+ let signed_default ~size ~size_offsm offsm =
+   let le = Machine.little_endian () in
+   let sb_vou = sign_bit size_offsm offsm in
+-  decode_signed_default ~size
+-    (Bw.ov_signed_default le size Z.one (Bw.api_ov_inject Z.one sb_vou))
++  match Bw.ov_signed_default le size Z.one (Bw.api_ov_inject Z.one sb_vou) with
++  | [] -> assert false
++  | s :: _ ->
++    let vou = vou_of_bw s.Bw.sl_val in
 +    if Bw.vou_is_isotropic s.Bw.sl_val then
-       V_Offsetmap.create_isotropic ~size vou
-     else
-       V_Offsetmap.create ~size ~size_v:s.Bw.sl_modu vou
++      V_Offsetmap.create_isotropic ~size vou
++    else
++      V_Offsetmap.create ~size ~size_v:s.Bw.sl_modu vou
+ 
+ let shift ~size ~signed offsm shift_direction n =
 diff --git a/plugins/eva/src/domains/offsm_domain.ml b/plugins/eva/src/domains/offsm_domain.ml
 index 80f5505..4d17556 100644
 --- a/plugins/eva/src/domains/offsm_domain.ml

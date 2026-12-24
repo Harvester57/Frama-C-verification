@@ -23,7 +23,7 @@ diff --git a/plugins/eva/src/values/cvalue_backward.ml b/plugins/eva/src/values/
 -  | Some (r1, r2) -> Some (cval_to_fc_bwd tbl r1, cval_to_fc_bwd tbl r2)
 -
 +(* Cvalue_core (cvalue_backward.ml:351): delegate backward float addition and
-+   subtraction (Single/Double), type-punned Ival.Float, and disjoint-from-{0;1}
++   subtraction (Single), type-punned Ival.Float, and disjoint-from-{0;1}
 +   backward_binop cases to verified api_backward_binop. Returns [None] on
 +   contradiction/bottom and [Some (v1', v2')] on reduced operands. *)
  let backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value =
@@ -67,14 +67,14 @@ diff --git a/plugins/eva/src/values/cvalue_backward.ml b/plugins/eva/src/values/
 -  | MinusA, TFloat fk -> backward_add_float (Fval.kind fk) ~res_value ~v1 ~v2 `Sub
 +  | PlusA, TFloat fk ->
 +    begin match Fval.kind fk with
-+    | (Fval.Single | Fval.Double)
++    | Fval.Single
 +      when is_float_only_null v1 && is_float_only_null v2 && is_float_only_null res_value ->
 +      or_bottom_pair (backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value)
 +    | k -> backward_add_float k ~res_value ~v1 ~v2 `Add
 +    end
 +  | MinusA, TFloat fk ->
 +    begin match Fval.kind fk with
-+    | (Fval.Single | Fval.Double)
++    | Fval.Single
 +      when is_float_only_null v1 && is_float_only_null v2 && is_float_only_null res_value ->
 +      or_bottom_pair (backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value)
 +    | k -> backward_add_float k ~res_value ~v1 ~v2 `Sub
