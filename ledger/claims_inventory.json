@@ -1,7 +1,7 @@
 {
  "external_surfaces": {
   "fork_readme": {
-   "branch": "wire/class-a-wave2",
+   "branch": "verified-main",
    "commit": "7cc5a5ce1d43c95ae20e675527485a9dad2e5e11",
    "figures": 0,
    "file": "README.md",
@@ -7366,13 +7366,13 @@
    "formula": "active reviewed waivers applied by `tools/ledger/ratchet.py`",
    "kind": "recorded",
    "source": "ledger/ratchet_waivers.toml",
-   "value": 46
+   "value": 0
   },
   "ratchet.class_a_baseline": {
    "formula": "field `class_a_total` of the committed Class A ratchet watermark",
    "kind": "recorded",
    "source": "ledger/ratchet_baseline.json",
-   "value": 822
+   "value": 876
   },
   "ratchet.class_a_current": {
    "formula": "current Class A (`A1` + `A2`) operations compared against the committed ratchet watermark",
