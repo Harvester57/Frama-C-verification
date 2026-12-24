@@ -156,7 +156,7 @@
     },
     "api_ov_join_fast": {
      "calls": {
-      "analysis_verified_domain": 272
+      "analysis_verified_domain": 516
      },
      "class": "A2",
      "copies": {
@@ -333,7 +333,7 @@
     },
     "bw_cmp_offsm": {
      "calls": {
-      "analysis_verified_domain": 1105
+      "analysis_verified_domain": 1152
      },
      "class": "A2",
      "copies": {
@@ -345,7 +345,7 @@
     },
     "bw_cmp_offsm_or_top": {
      "calls": {
-      "analysis_verified_domain": 6703
+      "analysis_verified_domain": 6705
      },
      "class": "A2",
      "copies": {
@@ -381,7 +381,7 @@
     },
     "bw_hash_offsm": {
      "calls": {
-      "analysis_verified_domain": 5663
+      "analysis_verified_domain": 5669
      },
      "class": "A2",
      "copies": {

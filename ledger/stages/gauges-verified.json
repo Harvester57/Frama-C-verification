@@ -251,7 +251,7 @@
     },
     "api_mk_gauges_hc_hooks": {
      "calls": {
-      "analysis_default": 915,
+      "analysis_default": 916,
       "analysis_verified_domain": 223
      },
      "class": "A2",

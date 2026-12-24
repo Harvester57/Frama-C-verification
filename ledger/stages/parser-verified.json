@@ -262,7 +262,7 @@
     },
     "api_lh_add_ident": {
      "calls": {
-      "analysis_default": 422328,
+      "analysis_default": 422451,
       "analysis_test_module": 406584,
       "analysis_verified_domain": 17475
      },
@@ -272,7 +272,7 @@
     },
     "api_lh_add_type": {
      "calls": {
-      "analysis_default": 47205,
+      "analysis_default": 47206,
       "analysis_test_module": 23640,
       "analysis_verified_domain": 2411
      },
@@ -282,7 +282,7 @@
     },
     "api_lh_classify": {
      "calls": {
-      "analysis_default": 936193,
+      "analysis_default": 936497,
       "analysis_test_module": 718951,
       "analysis_verified_domain": 36375
      },
@@ -297,7 +297,7 @@
     },
     "api_lh_enter_typedef": {
      "calls": {
-      "analysis_default": 368350,
+      "analysis_default": 368493,
       "analysis_test_module": 292205,
       "analysis_verified_domain": 15449
      },
@@ -317,7 +317,7 @@
     },
     "api_lh_exit_typedef": {
      "calls": {
-      "analysis_default": 368291,
+      "analysis_default": 368434,
       "analysis_test_module": 292203,
       "analysis_verified_domain": 15449
      },
@@ -327,7 +327,7 @@
     },
     "api_lh_is_typedef": {
      "calls": {
-      "analysis_default": 401642,
+      "analysis_default": 401778,
       "analysis_test_module": 321699,
       "analysis_verified_domain": 18200
      },
@@ -337,7 +337,7 @@
     },
     "api_lh_pop": {
      "calls": {
-      "analysis_default": 325456,
+      "analysis_default": 325599,
       "analysis_test_module": 269474,
       "analysis_verified_domain": 13262
      },
@@ -347,7 +347,7 @@
     },
     "api_lh_push": {
      "calls": {
-      "analysis_default": 325515,
+      "analysis_default": 325658,
       "analysis_test_module": 269476,
       "analysis_verified_domain": 13262
      },
@@ -394,7 +394,7 @@
     },
     "api_pp_decode_utf8": {
      "calls": {
-      "analysis_default": 104778,
+      "analysis_default": 104897,
       "analysis_test_module": 125447,
       "analysis_verified_domain": 6531
      },
@@ -429,7 +429,7 @@
     },
     "api_pp_strip_line_directive": {
      "calls": {
-      "analysis_default": 104778,
+      "analysis_default": 104897,
       "analysis_test_module": 125447,
       "analysis_verified_domain": 6531
      },
@@ -465,7 +465,7 @@
     },
     "api_scan_linedir_filename": {
      "calls": {
-      "analysis_default": 293954,
+      "analysis_default": 293970,
       "analysis_test_module": 140109,
       "analysis_verified_domain": 16596
      },

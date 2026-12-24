@@ -253,8 +253,8 @@
     },
     "api_sc_sign_code": {
      "calls": {
-      "analysis_default": 1830,
-      "analysis_verified_domain": 83451
+      "analysis_default": 1832,
+      "analysis_verified_domain": 83692
      },
      "class": "A2",
      "copies": {
@@ -518,7 +518,7 @@
     },
     "s_join": {
      "calls": {
-      "analysis_verified_domain": 276
+      "analysis_verified_domain": 517
      },
      "class": "A2",
      "copies": {

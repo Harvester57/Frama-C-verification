@@ -123,8 +123,8 @@
     },
     "api_fits_in_int_width": {
      "calls": {
-      "analysis_default": 159877,
-      "analysis_test_module": 50680,
+      "analysis_default": 161988,
+      "analysis_test_module": 62635,
       "analysis_verified_domain": 2472
      },
      "class": "A1",
@@ -209,7 +209,7 @@
     },
     "api_numeric_coerce": {
      "calls": {
-      "analysis_default": 645,
+      "analysis_default": 657,
       "analysis_test_module": 47,
       "analysis_verified_domain": 8
      },
@@ -294,8 +294,8 @@
     },
     "api_truncate_int_width": {
      "calls": {
-      "analysis_default": 288295,
-      "analysis_test_module": 194529,
+      "analysis_default": 288912,
+      "analysis_test_module": 194528,
       "analysis_verified_domain": 3200
      },
      "class": "A1",

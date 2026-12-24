@@ -109,8 +109,8 @@
     },
     "api_diff_base_full_zone": {
      "calls": {
-      "analysis_default": 6069,
-      "analysis_test_module": 543,
+      "analysis_default": 6070,
+      "analysis_test_module": 538,
       "analysis_verified_domain": 445
      },
      "class": "A1",

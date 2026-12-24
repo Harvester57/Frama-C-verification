@@ -7,9 +7,10 @@
   "extracted_modules": [
    "Wp_vc_core_rocq"
   ],
-  "files_naming_a_module": 6,
+  "files_naming_a_module": 7,
   "layers": [
    "class_a_wave1_v19_patch",
+   "class_a_wave2_v20_patch",
    "glue_v10_patch",
    "non_eva_patch",
    "wp_full_v8_patch",
@@ -41,10 +42,10 @@
     "to_int64"
    ],
    "classes": {
-    "A1": 5,
+    "A1": 11,
     "A2": 0,
     "B": 2,
-    "C": 45,
+    "C": 39,
     "D": 0,
     "unmeasured": 0
    },
@@ -56,7 +57,7 @@
      "directory": "src/verified_non_eva_cores",
      "files_are_those_measured": true,
      "functions": 239,
-     "functions_called": 16,
+     "functions_called": 22,
      "instrumented": true,
      "library": "frama_c_verified_non_eva_cores",
      "module": "wp_vc_core_rocq",
@@ -65,9 +66,12 @@
    ],
    "operations": {
     "api_binop": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 4176
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_call_alocs": {
      "class": "C",
@@ -91,7 +95,7 @@
     },
     "api_dead_exit": {
      "calls": {
-      "analysis_default": 1321,
+      "analysis_default": 1352,
       "analysis_test_module": 2
      },
      "class": "A1",
@@ -157,9 +161,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_norm_label_here": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 8013,
+      "analysis_test_module": 60
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_pdec": {
      "class": "C",
@@ -182,14 +190,21 @@
      "why": "no analysis calls it across its module's interface; called only by other processes"
     },
     "api_select": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 1
+     },
+     "class": "A1",
+     "reason": "default",
+     "single_input": true,
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_seq_holds": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 719
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_seq_qf": {
      "class": "C",
@@ -205,9 +220,13 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_simp": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 4880,
+      "analysis_test_module": 3
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_split_branch": {
      "class": "C",
@@ -283,9 +302,12 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_tac_range": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 4
+     },
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_tac_rewrite": {
      "class": "C",
@@ -351,7 +373,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 4,
+   "single_input": 5,
    "stale": false,
    "upstream_models_called": []
   },

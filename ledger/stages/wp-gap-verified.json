@@ -87,7 +87,7 @@
    "operations": {
     "api_allow_var_alloc_sizeof": {
      "calls": {
-      "analysis_default": 312,
+      "analysis_default": 319,
       "analysis_test_module": 2
      },
      "class": "A1",
@@ -124,7 +124,7 @@
     },
     "api_caveat_main_sep": {
      "calls": {
-      "analysis_default": 1153,
+      "analysis_default": 1163,
       "analysis_test_module": 4
      },
      "class": "A1",
@@ -239,7 +239,7 @@
     },
     "api_ptr_subset": {
      "calls": {
-      "analysis_default": 12
+      "analysis_default": 13
      },
      "class": "B",
      "reason": "hand_written_beside",

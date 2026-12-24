@@ -35,10 +35,10 @@
     "mem"
    ],
    "classes": {
-    "A1": 16,
+    "A1": 0,
     "A2": 0,
-    "B": 1,
-    "C": 10,
+    "B": 0,
+    "C": 27,
     "D": 0,
     "unmeasured": 2
    },
@@ -50,7 +50,7 @@
      "directory": "src/verified_eva_v7_cores",
      "files_are_those_measured": true,
      "functions": 158,
-     "functions_called": 20,
+     "functions_called": 3,
      "instrumented": true,
      "library": "frama_c_verified_eva_v7_cores",
      "module": "eval_transfer_core_rocq",
@@ -59,55 +59,29 @@
    ],
    "operations": {
     "et_alarm_code": {
-     "calls": {
-      "analysis_default": 112,
-      "analysis_test_module": 14,
-      "analysis_verified_domain": 2
-     },
-     "class": "A1",
-     "reason": "default",
-     "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_assign": {
-     "calls": {
-      "analysis_default": 57157,
-      "analysis_test_module": 56589,
-      "analysis_verified_domain": 1575
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_assign_alarms": {
-     "calls": {
-      "analysis_default": 57157,
-      "analysis_test_module": 56589,
-      "analysis_verified_domain": 1575
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_assume": {
-     "calls": {
-      "analysis_default": 37670,
-      "analysis_test_module": 63980,
-      "analysis_verified_domain": 837
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_assume_alarms": {
-     "calls": {
-      "analysis_default": 37670,
-      "analysis_test_module": 63980,
-      "analysis_verified_domain": 837
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_call": {
      "class": "C",
@@ -115,83 +89,44 @@
      "why": "no analysis calls it across its module's interface"
     },
     "et_case_conv": {
-     "calls": {
-      "analysis_default": 12442,
-      "analysis_test_module": 81
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_cell": {
-     "calls": {
-      "analysis_default": 98245,
-      "analysis_test_module": 122439,
-      "analysis_verified_domain": 2417
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_cell_const": {
-     "calls": {
-      "analysis_default": 69148,
-      "analysis_test_module": 84974,
-      "analysis_verified_domain": 941
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_cell_range": {
-     "calls": {
-      "analysis_default": 19565,
-      "analysis_test_module": 29217,
-      "analysis_verified_domain": 1029
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_copy_struct": {
-     "calls": {
-      "analysis_default": 112,
-      "analysis_test_module": 14,
-      "analysis_verified_domain": 2
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_copy_struct_alarms": {
-     "calls": {
-      "analysis_default": 112,
-      "analysis_test_module": 14,
-      "analysis_verified_domain": 2
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_env": {
-     "calls": {
-      "analysis_default": 96962,
-      "analysis_test_module": 120607,
-      "analysis_verified_domain": 2414
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_eval": {
-     "calls": {
-      "analysis_default": 37670,
-      "analysis_test_module": 63980,
-      "analysis_verified_domain": 837
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_eval_member": {
      "class": "C",
@@ -214,14 +149,9 @@
      "why": "no analysis calls it across its module's interface"
     },
     "et_is_bottom": {
-     "calls": {
-      "analysis_default": 108972,
-      "analysis_test_module": 120617,
-      "analysis_verified_domain": 2387
-     },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "3 of 4 calling values have a result not derived from it"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_mem_member": {
      "class": "C",
@@ -244,32 +174,19 @@
      "why": "no analysis calls it across its module's interface"
     },
     "et_state": {
-     "calls": {
-      "analysis_default": 509566,
-      "analysis_test_module": 654355,
-      "analysis_verified_domain": 10523
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_switch_cases": {
-     "calls": {
-      "analysis_default": 2023,
-      "analysis_test_module": 24
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_switch_default": {
-     "calls": {
-      "analysis_default": 2023,
-      "analysis_test_module": 24
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "et_top_cell": {
      "class": "unmeasured",
@@ -287,7 +204,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 1,
+   "single_input": 0,
    "stale": false,
    "upstream_models_called": []
   },

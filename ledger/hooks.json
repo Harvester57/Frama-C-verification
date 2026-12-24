@@ -173,7 +173,7 @@
      "`#141`",
      "`ast/eva_ast_utils.ml` (`const_fold`, `fold_to_integer`)",
      "`const_fold_land`, `const_fold_int_to_float32`",
-     "`Eva_infra_core_rocq.const_fold_land_lor`, `Eva_infra_core_rocq.api_const_fold_land_val`, `Eva_infra_core_rocq.api_int_to_f32_single` (real integer constants and `Z.t` operand)"
+     "`Eva_infra_core_rocq.const_fold_land_lor`, `Eva_infra_core_rocq.api_const_fold_land_val`, `Eva_infra_core_rocq.int_to_f32_single` (real integer constants and `Z.t` operand)"
     ],
     [
      "`#142`",
@@ -191,7 +191,7 @@
      "`#144`",
      "`utils/eval_typ.ml` (`range_lower_bound`, `range_upper_bound`, `compatible_functions`)",
      "`range_lower_bound`, `range_upper_bound`, `compatible_functions_is_fun`",
-     "`Eva_infra_core_rocq.api_range_lower_bound_opt`, `api_range_upper_bound_opt`, `compatible_functions` (real bitfield width/signedness and callee `Cil_types.typ`)"
+     "`Eva_infra_core_rocq.range_lower_bound_opt`, `range_upper_bound_opt`, `compatible_functions` (real bitfield width/signedness and callee `Cil_types.typ`)"
     ],
     [
      "`#145`",
