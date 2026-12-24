@@ -88,6 +88,10 @@ LAYERS = [
     ("v20_eacsl", []),
     ("v20_eva_engine", []),
     ("v20_wp", []),
+    ("v21_s1_abstract_interp", []),
+    ("v21_s2_domains", []),
+    ("v21_eva_logic_engine", []),
+    ("v21_wp_eacsl_kernel", []),
     ("eva_domains", ["eva_domains"]),
 ]
 COMPARE_RULES = """\
