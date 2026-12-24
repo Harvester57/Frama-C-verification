@@ -1740,10 +1740,12 @@ def classify_op(
     changed_workloads: list[str],
 ) -> str:
     """Compute final causal audit status for one operation."""
-    if instrument_status in ("NOT_FOUND", "UNSUPPORTED_TYPE"):
-        return instrument_status
+    if instrument_status == "NOT_FOUND":
+        return "NOT_FOUND"
     if baseline_calls == 0:
         return "NOT_INVOKED"
+    if instrument_status == "UNSUPPORTED_TYPE":
+        return "UNSUPPORTED_TYPE"
     if changed_workloads:
         return "CAUSAL"
     return "CAUSALLY_DEAD"
@@ -1822,8 +1824,8 @@ def _container_run(
             _run_batch(tier2, "tier2")
             tier2_ran = len(tier2)
 
-    perturbable_ops = [e["op"] for e in op_entries if e["instrument_status"] == "INSTRUMENTED"]
-    unhit = [op for op in perturbable_ops if base_calls.get(op, 0) == 0]
+    countable_ops = [e["op"] for e in op_entries if e["instrument_status"] != "NOT_FOUND"]
+    unhit = [op for op in countable_ops if base_calls.get(op, 0) == 0]
     if all_workloads or unhit:
         _ensure_tier2()
 
@@ -1896,7 +1898,11 @@ def _container_run(
                     "invoking_workloads": wids,
                     "workloads_tested": [],
                     "changed_workloads": [],
-                    "diff_summary": entry.get("reason", "") or ("never invoked" if b_calls == 0 else ""),
+                    "diff_summary": (
+                        f"never invoked ({entry['reason']})"
+                        if status == "NOT_INVOKED" and entry.get("reason")
+                        else ("never invoked" if status == "NOT_INVOKED" else entry.get("reason", ""))
+                    ),
                 }
             )
             continue
