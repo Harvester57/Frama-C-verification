@@ -12,9 +12,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the stage's differential script was replayed on 2026-12-19, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
-   "evidence_state": "stage-replay",
-   "evidence_tier": "probe",
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
    "executed_run": null,
    "id": "HPT-01",
    "impact": null,
@@ -55,7 +55,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-19"
@@ -93,9 +93,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the stage's differential script was replayed on 2026-12-19, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
-   "evidence_state": "stage-replay",
-   "evidence_tier": "probe",
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
    "executed_run": null,
    "id": "HPT-02",
    "impact": null,
@@ -136,7 +136,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-19"
@@ -174,9 +174,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the stage's differential script was replayed on 2026-12-19, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
-   "evidence_state": "stage-replay",
-   "evidence_tier": "probe",
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
    "executed_run": null,
    "id": "HPT-03",
    "impact": null,
@@ -217,7 +217,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-19"
@@ -255,9 +255,9 @@
    },
    "classification": null,
    "confirmed": null,
-   "evidence_note": "the stage's differential script was replayed on 2026-12-19, passed, ran no frama-c on a source file and wrote the committed report, which marks the row reproduced; the ledger read no output of it",
-   "evidence_state": "stage-replay",
-   "evidence_tier": "probe",
+   "evidence_note": "the row names no reproducer",
+   "evidence_state": "no-reproducer-entry",
+   "evidence_tier": null,
    "executed_run": null,
    "id": "HPT-04",
    "impact": null,
@@ -298,7 +298,7 @@
     "images": {
      "framac-dropin-src:local": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
     },
-    "inputs_unchanged_since": true,
+    "inputs_unchanged_since": false,
     "report_written_by_the_replay": true,
     "status": "passed",
     "taken_on": "2026-12-19"
@@ -329,14 +329,12 @@
  "stage": "hptmap-verified",
  "stage_script": {
   "calls_given_to_a_row": 0,
-  "calls_given_to_no_row": {
-   "names no source file": 1
-  },
+  "calls_given_to_no_row": {},
   "calls_on_a_source_file": 0,
   "calls_recorded": 1,
   "calls_whose_program_may_have_run_on": 0,
   "calls_without_an_end": 0,
-  "current": true,
+  "current": false,
   "image": {
    "id": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "name": "framac-dropin-src:local"
@@ -347,7 +345,7 @@
    "reading": "`run_part1_live_defects` calls upstream `Hptmap.Make`, `Hptset.Make`, and `Hptmap.Make_with_compositional_bool` directly on one witness and one paired control per row, cross-checking against both the Rocq buggy models (`pt_*_buggy`) and the verified pure/hash-consed cores (`Hptmap_diff_rocq`, `Hc_hptmap`), recording each check via `record_check`. `reproduced_live` and `control_passed` are computed from those live calls (non-canonical `replace` deletion, `replace_key` on non-idempotent/non-symmetric `decide`, `Assert_failure` in `Hptmap.Make` on multi-element `initial_values`, and `pretty_prefix` printing nested brackets on an all-ones leaf mask), and the harness passes only when no mismatches occur and every defect reproduces."
   },
   "recorded": true,
-  "runs_no_frama_c_on_a_source_file": true,
+  "runs_no_frama_c_on_a_source_file": null,
   "script_status": "passed",
   "scripts_that_can_go_round_the_recorder": [],
   "taken_on": "2026-12-19",

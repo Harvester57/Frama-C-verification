@@ -7,10 +7,11 @@
   "extracted_modules": [
    "Wp_backend_core_rocq"
   ],
-  "files_naming_a_module": 5,
+  "files_naming_a_module": 6,
   "layers": [
    "class_a_wave1_v19_patch",
    "class_a_wave2_v20_patch",
+   "class_a_wave3_v21_patch",
    "pipeline_compat_v18_patch",
    "v4_patch",
    "wp_rte_ks_v12_patch"
@@ -35,10 +36,10 @@
     "use_qualified"
    ],
    "classes": {
-    "A1": 12,
+    "A1": 15,
     "A2": 0,
-    "B": 2,
-    "C": 18,
+    "B": 0,
+    "C": 17,
     "D": 0,
     "unmeasured": 0
    },
@@ -50,7 +51,7 @@
      "directory": "src/verified_v4_cores",
      "files_are_those_measured": true,
      "functions": 242,
-     "functions_called": 18,
+     "functions_called": 19,
      "instrumented": true,
      "library": "frama_c_verified_v4_cores",
      "module": "wp_backend_core_rocq",
@@ -76,7 +77,7 @@
     },
     "api_dead": {
      "calls": {
-      "analysis_default": 7674,
+      "analysis_default": 7712,
       "analysis_test_module": 18
      },
      "class": "A1",
@@ -122,12 +123,11 @@
     },
     "api_load_script": {
      "calls": {
-      "analysis_default": 1
+      "analysis_default": 53
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_local_check": {
      "class": "C",
@@ -136,7 +136,7 @@
     },
     "api_parse_json": {
      "calls": {
-      "analysis_default": 51
+      "analysis_default": 53
      },
      "class": "A1",
      "reason": "default",
@@ -146,9 +146,9 @@
      "calls": {
       "analysis_default": 318
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_refutes": {
      "class": "C",
@@ -162,7 +162,7 @@
     },
     "api_status": {
      "calls": {
-      "analysis_default": 2470
+      "analysis_default": 2501
      },
      "class": "A1",
      "reason": "default",
@@ -184,9 +184,13 @@
      "why": "no analysis calls it across its module's interface"
     },
     "api_tac_bittest": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 1
+     },
+     "class": "A1",
+     "reason": "default",
+     "single_input": true,
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_tac_bitwised": {
      "calls": {
@@ -251,7 +255,7 @@
     },
     "api_terminates": {
      "calls": {
-      "analysis_default": 1014
+      "analysis_default": 1025
      },
      "class": "A1",
      "reason": "default",

@@ -7,9 +7,10 @@
   "extracted_modules": [
    "Wp_gap_core_rocq"
   ],
-  "files_naming_a_module": 6,
+  "files_naming_a_module": 7,
   "layers": [
    "class_a_wave1_v19_patch",
+   "class_a_wave3_v21_patch",
    "pipeline_compat_v18_patch",
    "wp_gap_v9_patch",
    "wp_rte_ks_v12_patch"
@@ -62,9 +63,9 @@
     "wprte_missing_fixed"
    ],
    "classes": {
-    "A1": 12,
+    "A1": 15,
     "A2": 0,
-    "B": 3,
+    "B": 0,
     "C": 28,
     "D": 0,
     "unmeasured": 1
@@ -87,7 +88,7 @@
    "operations": {
     "api_allow_var_alloc_sizeof": {
      "calls": {
-      "analysis_default": 320,
+      "analysis_default": 321,
       "analysis_test_module": 2
      },
      "class": "A1",
@@ -101,11 +102,11 @@
     },
     "api_bitrange_land_leq_cond": {
      "calls": {
-      "analysis_default": 2
+      "analysis_default": 3
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_bitwised_eq": {
      "class": "C",
@@ -124,7 +125,7 @@
     },
     "api_caveat_main_sep": {
      "calls": {
-      "analysis_default": 1163,
+      "analysis_default": 1174,
       "analysis_test_module": 4
      },
      "class": "A1",
@@ -168,7 +169,7 @@
     },
     "api_f64_bits_is_finite": {
      "calls": {
-      "analysis_default": 357
+      "analysis_default": 358
      },
      "class": "A1",
      "reason": "default",
@@ -210,7 +211,7 @@
     },
     "api_pred_def_polarity": {
      "calls": {
-      "analysis_default": 3574
+      "analysis_default": 3577
      },
      "class": "A1",
      "reason": "default",
@@ -241,13 +242,13 @@
      "calls": {
       "analysis_default": 13
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_q_is_finite": {
      "calls": {
-      "analysis_default": 377
+      "analysis_default": 379
      },
      "class": "A1",
      "reason": "default",
@@ -332,11 +333,11 @@
     },
     "api_void_fun_object_kind": {
      "calls": {
-      "analysis_default": 10
+      "analysis_default": 11
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_vset_descr_is_empty": {
      "class": "C",

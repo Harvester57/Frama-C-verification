@@ -19,3 +19,21 @@ logged = "2026-12-19"
 why = "eacsl-verified Rocq sources updated in pipeline_compat_v18 (EacslFloat.v, EacslApi.v for #43/#52)"
 until = "re-run python tools/specreview/mutate.py run eacsl-verified --image ghcr.io/harvester57/frama-c-verification-track-b:latest"
 
+[[stale]]
+report = "ledger/review/mutation/hptmap-verified.json"
+logged = "2026-12-24"
+why = "hptmap-verified/rocq/Extract.v updated in class_a_wave3_v21 (removed diff-only pt_prefix_match from production Extract.v)"
+until = "re-run python tools/specreview/mutate.py run hptmap-verified --image ghcr.io/harvester57/frama-c-verification-track-b:latest"
+
+[[stale]]
+report = "ledger/review/positive/hptmap-verified.json"
+logged = "2026-12-24"
+why = "hptmap-verified/rocq/Extract.v updated in class_a_wave3_v21 (removed diff-only pt_prefix_match from production Extract.v)"
+until = "re-run python tools/specreview/positive.py run hptmap-verified --image ghcr.io/harvester57/frama-c-verification-track-b:latest"
+
+[[stale]]
+report = "taint-verified/SPEC_DIGEST.md"
+logged = "2026-12-24"
+why = "taint-verified/rocq/Extract.v updated in class_a_wave3_v21 (removed 4 diff-only exports, shifting Extract.v line count to 468)"
+until = "refresh taint-verified/SPEC_DIGEST.md line citations against taint-verified/rocq/Extract.v"
+

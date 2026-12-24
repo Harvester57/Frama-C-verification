@@ -28,9 +28,9 @@
     "hconj_v"
    ],
    "classes": {
-    "A1": 7,
+    "A1": 9,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 16,
     "D": 0,
     "unmeasured": 0
@@ -63,11 +63,11 @@
     },
     "api_classify": {
      "calls": {
-      "analysis_default": 37
+      "analysis_default": 274
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_consolidate": {
      "calls": {
@@ -154,8 +154,8 @@
     },
     "api_merge": {
      "calls": {
-      "analysis_default": 4639,
-      "analysis_test_module": 1158,
+      "analysis_default": 4850,
+      "analysis_test_module": 1163,
       "analysis_verified_domain": 2768
      },
      "class": "A1",
@@ -174,7 +174,7 @@
     },
     "api_proxy": {
      "calls": {
-      "analysis_default": 2562,
+      "analysis_default": 2578,
       "analysis_test_module": 3170,
       "analysis_verified_domain": 106
      },
@@ -189,13 +189,13 @@
     },
     "api_reduce": {
      "calls": {
-      "analysis_default": 6328,
-      "analysis_test_module": 804,
+      "analysis_default": 6662,
+      "analysis_test_module": 810,
       "analysis_verified_domain": 6621
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_rsev": {
      "class": "C",

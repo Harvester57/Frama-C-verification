@@ -30,9 +30,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 10,
+    "A1": 12,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 32,
     "D": 0,
     "unmeasured": 4
@@ -75,9 +75,9 @@
     },
     "api_copy_flags": {
      "calls": {
-      "analysis_default": 65871,
+      "analysis_default": 66093,
       "analysis_test_module": 471469,
-      "analysis_verified_domain": 695
+      "analysis_verified_domain": 709
      },
      "class": "A1",
      "reason": "default",
@@ -100,9 +100,9 @@
     },
     "api_dangling": {
      "calls": {
-      "analysis_default": 65871,
+      "analysis_default": 66093,
       "analysis_test_module": 471469,
-      "analysis_verified_domain": 695
+      "analysis_verified_domain": 709
      },
      "class": "A1",
      "reason": "default",
@@ -125,7 +125,7 @@
     },
     "api_eq_coop": {
      "calls": {
-      "analysis_default": 6573,
+      "analysis_default": 6645,
       "analysis_verified_domain": 62
      },
      "class": "A1",
@@ -139,9 +139,9 @@
     },
     "api_find": {
      "calls": {
-      "analysis_default": 131742,
+      "analysis_default": 132186,
       "analysis_test_module": 942938,
-      "analysis_verified_domain": 1390
+      "analysis_verified_domain": 1418
      },
      "class": "A1",
      "reason": "default",
@@ -159,14 +159,14 @@
     },
     "api_help_refers": {
      "calls": {
-      "analysis_default": 3084,
+      "analysis_default": 3108,
       "analysis_test_module": 364,
-      "analysis_verified_domain": 223
+      "analysis_verified_domain": 226
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_hull": {
      "class": "C",
@@ -218,9 +218,9 @@
       "analysis_default": 12,
       "analysis_verified_domain": 1
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_none": {
      "class": "unmeasured",
@@ -277,9 +277,9 @@
     },
     "api_set": {
      "calls": {
-      "analysis_default": 65871,
+      "analysis_default": 66093,
       "analysis_test_module": 471469,
-      "analysis_verified_domain": 695
+      "analysis_verified_domain": 709
      },
      "class": "A1",
      "reason": "default",
@@ -287,9 +287,9 @@
     },
     "api_singleton": {
      "calls": {
-      "analysis_default": 65871,
+      "analysis_default": 66093,
       "analysis_test_module": 471469,
-      "analysis_verified_domain": 695
+      "analysis_verified_domain": 709
      },
      "class": "A1",
      "reason": "default",
@@ -326,9 +326,9 @@
     },
     "api_uninit": {
      "calls": {
-      "analysis_default": 65871,
+      "analysis_default": 66093,
       "analysis_test_module": 471469,
-      "analysis_verified_domain": 695
+      "analysis_verified_domain": 709
      },
      "class": "A1",
      "reason": "default",

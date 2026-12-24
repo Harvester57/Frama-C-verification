@@ -260,7 +260,7 @@
     },
     "api_zone_of_bit_entries": {
      "calls": {
-      "analysis_verified_domain": 1911
+      "analysis_verified_domain": 1914
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -281,7 +281,7 @@
     },
     "bkt_eqb": {
      "calls": {
-      "analysis_verified_domain": 362
+      "analysis_verified_domain": 361
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -289,7 +289,7 @@
     },
     "klist_eqb": {
      "calls": {
-      "analysis_verified_domain": 1212
+      "analysis_verified_domain": 1215
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -305,7 +305,7 @@
     },
     "zone_eqb": {
      "calls": {
-      "analysis_verified_domain": 165
+      "analysis_verified_domain": 164
      },
      "class": "A2",
      "reason": "opt_in_callers",

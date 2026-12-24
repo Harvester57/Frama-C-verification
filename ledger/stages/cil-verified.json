@@ -7,10 +7,11 @@
   "extracted_modules": [
    "Cil_core_rocq"
   ],
-  "files_naming_a_module": 5,
+  "files_naming_a_module": 6,
   "layers": [
    "cil_acsl_full_v8_patch",
    "class_a_wave1_v19_patch",
+   "class_a_wave3_v21_patch",
    "glue_v10_patch",
    "non_eva_patch"
   ]
@@ -50,9 +51,9 @@
     "subst"
    ],
    "classes": {
-    "A1": 6,
+    "A1": 7,
     "A2": 0,
-    "B": 1,
+    "B": 0,
     "C": 29,
     "D": 0,
     "unmeasured": 0
@@ -226,11 +227,11 @@
     },
     "api_long_to_single_bits": {
      "calls": {
-      "analysis_default": 8
+      "analysis_default": 10
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_need_cast": {
      "class": "C",

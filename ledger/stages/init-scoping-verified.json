@@ -45,9 +45,9 @@
     "subst_base_set"
    ],
    "classes": {
-    "A1": 9,
+    "A1": 13,
     "A2": 0,
-    "B": 4,
+    "B": 0,
     "C": 25,
     "D": 0,
     "unmeasured": 6
@@ -202,21 +202,21 @@
     },
     "api_float64_allows_inf": {
      "calls": {
-      "analysis_default": 334,
+      "analysis_default": 335,
       "analysis_test_module": 588
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_float64_allows_nan": {
      "calls": {
-      "analysis_default": 334,
+      "analysis_default": 335,
       "analysis_test_module": 588
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_init_global": {
      "calls": {
@@ -258,22 +258,22 @@
     },
     "api_lib_entry_float32": {
      "calls": {
-      "analysis_default": 288,
+      "analysis_default": 289,
       "analysis_test_module": 196
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lib_entry_float64": {
      "calls": {
       "analysis_default": 46,
       "analysis_test_module": 392
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_lib_entry_global": {
      "calls": {

@@ -7,10 +7,11 @@
   "extracted_modules": [
    "Wp_vc_core_rocq"
   ],
-  "files_naming_a_module": 7,
+  "files_naming_a_module": 8,
   "layers": [
    "class_a_wave1_v19_patch",
    "class_a_wave2_v20_patch",
+   "class_a_wave3_v21_patch",
    "glue_v10_patch",
    "non_eva_patch",
    "wp_full_v8_patch",
@@ -42,9 +43,9 @@
     "to_int64"
    ],
    "classes": {
-    "A1": 11,
+    "A1": 13,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 39,
     "D": 0,
     "unmeasured": 0
@@ -95,7 +96,7 @@
     },
     "api_dead_exit": {
      "calls": {
-      "analysis_default": 1353,
+      "analysis_default": 1363,
       "analysis_test_module": 2
      },
      "class": "A1",
@@ -124,11 +125,11 @@
     },
     "api_frame": {
      "calls": {
-      "analysis_default": 187
+      "analysis_default": 188
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_fvc": {
      "class": "C",
@@ -162,7 +163,7 @@
     },
     "api_norm_label_here": {
      "calls": {
-      "analysis_default": 3649,
+      "analysis_default": 3677,
       "analysis_test_module": 33
      },
      "class": "A1",
@@ -221,7 +222,7 @@
     },
     "api_simp": {
      "calls": {
-      "analysis_default": 4893,
+      "analysis_default": 4928,
       "analysis_test_module": 3
      },
      "class": "A1",
@@ -250,12 +251,12 @@
     },
     "api_tac_compute_ite": {
      "calls": {
-      "analysis_default": 1
+      "analysis_default": 2
      },
-     "class": "B",
-     "reason": "hand_written_beside",
+     "class": "A1",
+     "reason": "default",
      "single_input": true,
-     "why": "1 of 1 calling values have a result not derived from it"
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_tac_congruence": {
      "calls": {

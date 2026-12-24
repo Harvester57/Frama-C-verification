@@ -25,12 +25,15 @@
   ],
   "liveness": {
    "called_not_exported": [
-    "al1"
+    "al1",
+    "cv_inject_ival",
+    "cv_inject_ptr",
+    "cv_join"
    ],
    "classes": {
-    "A1": 17,
+    "A1": 20,
     "A2": 0,
-    "B": 3,
+    "B": 0,
     "C": 13,
     "D": 0,
     "unmeasured": 2
@@ -43,7 +46,7 @@
      "directory": "src/verified_eva_v7_cores",
      "files_are_those_measured": true,
      "functions": 609,
-     "functions_called": 21,
+     "functions_called": 24,
      "instrumented": true,
      "library": "frama_c_verified_eva_v7_cores",
      "module": "subdivided_eval_rocq",
@@ -53,7 +56,7 @@
    "operations": {
     "api_can_subdivide_cval": {
      "calls": {
-      "analysis_default": 8179,
+      "analysis_default": 8187,
       "analysis_test_module": 170344
      },
      "class": "A1",
@@ -62,7 +65,7 @@
     },
     "api_cond_may_hold_cval": {
      "calls": {
-      "analysis_default": 12860,
+      "analysis_default": 12900,
       "analysis_test_module": 18747,
       "analysis_verified_domain": 947
      },
@@ -84,19 +87,19 @@
      "calls": {
       "analysis_default": 1628
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cv_f64_range": {
      "calls": {
-      "analysis_default": 7618,
+      "analysis_default": 7666,
       "analysis_test_module": 113,
       "analysis_verified_domain": 13
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cv_int_max": {
      "class": "C",
@@ -115,17 +118,17 @@
     },
     "api_cv_range": {
      "calls": {
-      "analysis_default": 8570,
+      "analysis_default": 8571,
       "analysis_test_module": 15720,
       "analysis_verified_domain": 452
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "2 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_disjunct_alarms": {
      "calls": {
-      "analysis_default": 319
+      "analysis_default": 320
      },
      "class": "A1",
      "reason": "default",
@@ -133,7 +136,7 @@
     },
     "api_disjunct_hyps": {
      "calls": {
-      "analysis_default": 319
+      "analysis_default": 320
      },
      "class": "A1",
      "reason": "default",
@@ -161,7 +164,7 @@
     },
     "api_enumerate_ival": {
      "calls": {
-      "analysis_default": 811,
+      "analysis_default": 818,
       "analysis_test_module": 239,
       "analysis_verified_domain": 100
      },
@@ -176,7 +179,7 @@
     },
     "api_flatten_disjuncts": {
      "calls": {
-      "analysis_default": 319
+      "analysis_default": 320
      },
      "class": "A1",
      "reason": "default",
@@ -184,7 +187,7 @@
     },
     "api_is_enumerable_cval": {
      "calls": {
-      "analysis_default": 6485,
+      "analysis_default": 6524,
       "analysis_test_module": 5926,
       "analysis_verified_domain": 665
      },
@@ -214,7 +217,7 @@
     },
     "api_scale_budget": {
      "calls": {
-      "analysis_default": 319
+      "analysis_default": 320
      },
      "class": "A1",
      "reason": "default",
@@ -222,7 +225,7 @@
     },
     "api_select_influential_vars": {
      "calls": {
-      "analysis_default": 4829,
+      "analysis_default": 4852,
       "analysis_test_module": 5408,
       "analysis_verified_domain": 602
      },
@@ -232,7 +235,7 @@
     },
     "api_select_nonlinear_vars": {
      "calls": {
-      "analysis_default": 327
+      "analysis_default": 328
      },
      "class": "A1",
      "reason": "default",
@@ -272,7 +275,7 @@
     },
     "api_split_int_set": {
      "calls": {
-      "analysis_default": 292
+      "analysis_default": 297
      },
      "class": "A1",
      "reason": "default",
