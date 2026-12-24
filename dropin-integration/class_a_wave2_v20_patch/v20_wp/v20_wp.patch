@@ -580,16 +580,16 @@ index 82d2d191a3..a9ed366282 100644
      | Some t -> t (* 0<a ==> a^0 == 1 and a^1 == a *)
      | None -> raise Not_found
 diff --git a/plugins/wp/src/Conditions.ml b/plugins/wp/src/Conditions.ml
-index 9cf58d476e..e5356a59d6 100644
+index 9cf58d476e..0c34ec8fb9 100644
 --- a/plugins/wp/src/Conditions.ml
 +++ b/plugins/wp/src/Conditions.ml
-@@ -1181,6 +1181,152 @@ end
+@@ -1181,6 +1181,147 @@ end
  (* --- Letify-Fixpoint                                                    --- *)
  (* -------------------------------------------------------------------------- *)
  
 +(* Verified drop-in (WpVc_core): encode linear integer sequents and route
-+   triviality simplification, letify substitution, and ground evaluation
-+   through Wp_vc_core_rocq.{api_simp,api_letify,api_seq_holds}. *)
++   triviality simplification and ground evaluation through
++   Wp_vc_core_rocq.{api_simp,api_seq_holds}. *)
 +let wv_encode_sequent (hs, g) =
 +  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
 +  let enc_form_exact p =
@@ -721,12 +721,7 @@ index 9cf58d476e..e5356a59d6 100644
 +let wv_simplify_sequent hsp =
 +  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
 +  let wsq, _ = wv_encode_sequent hsp in
-+  match WV.api_simp wsq with
-+  | None -> None
-+  | Some wsq1 ->
-+    (match WV.api_letify wsq1 with
-+     | None -> Some wsq1
-+     | Some wsq2 -> WV.api_simp wsq2)
++  WV.api_simp wsq
 +
 +let wv_eval_ground_sequent wsq =
 +  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
@@ -736,7 +731,7 @@ index 9cf58d476e..e5356a59d6 100644
  let rec fixpoint limit solvers sigma s0 =
    if limit > 0 then compute limit solvers sigma s0 else s0
  and compute limit solvers sigma s0 =
-@@ -1188,6 +1334,17 @@ and compute limit solvers sigma s0 =
+@@ -1188,6 +1329,17 @@ and compute limit solvers sigma s0 =
    let s1 =
      if Wp_parameters.Ground.get () then ground s0
      else s0 in
@@ -754,7 +749,7 @@ index 9cf58d476e..e5356a59d6 100644
    let hs,p = ConstantFolder.simplify s1 in
    let target = F.varsp p in
    let export = Vars.empty in
-@@ -1195,7 +1352,15 @@ and compute limit solvers sigma s0 =
+@@ -1195,7 +1347,15 @@ and compute limit solvers sigma s0 =
      letify_seq sigma ~target ~export hs in
    let p = Subst.p_apply sigma2 p in
    let s2 = ground (hs , p) in
