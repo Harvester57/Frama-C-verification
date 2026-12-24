@@ -1,18 +1,19 @@
 diff --git a/plugins/eva/src/alarmset.ml b/plugins/eva/src/alarmset.ml
+index f936870e86..cf245e8fe6 100644
 --- a/plugins/eva/src/alarmset.ml
 +++ b/plugins/eva/src/alarmset.ml
-@@ -36,10 +36,6 @@
-   | EC.STTrue -> True
+@@ -37,10 +37,6 @@ let status_of_ec = function
    | EC.STFalse -> False
    | EC.STUnknown -> Unknown
--
+ 
 -let if_consistent_status_of_ec = function
 -  | Some s -> `Value (status_of_ec s)
 -  | None -> `Inconsistent
- 
+-
  module Status = struct
    include Datatype.Make_with_collections
-@@ -59,7 +55,9 @@
+       (struct
+@@ -59,7 +55,9 @@ module Status = struct
      Eva_v7_glue_engine.status_join x y
  
    let inter x y =
@@ -23,18 +24,18 @@ diff --git a/plugins/eva/src/alarmset.ml b/plugins/eva/src/alarmset.ml
        (EC.api_as_status_narrow (ec_status_of x) (ec_status_of y))
  end
  
-@@ -94,10 +92,6 @@
-         M.empty entries
+@@ -95,10 +93,6 @@ let decode_with_keys (keys : alarm array) = function
      in
      AllBut m
--
+ 
 -let decode_opt_with_keys keys = function
 -  | Some as_res -> `Value (decode_with_keys keys as_res)
 -  | None -> `Inconsistent
- 
+-
  let encode_with_alarm a t =
    let rec go i a_idx acc_k acc_e = function
-@@ -198,7 +192,10 @@
+     | [] ->
+@@ -198,7 +192,10 @@ let union s1 s2 =
  
  let inter s1 s2 =
    let keys, c1, c2 = encode_pair s1 s2 in
@@ -47,9 +48,10 @@ diff --git a/plugins/eva/src/alarmset.ml b/plugins/eva/src/alarmset.ml
  let combine s1 s2 =
    let keys, c1, c2 = encode_pair s1 s2 in
 diff --git a/plugins/eva/src/domains/cvalue/builtins_memory.ml b/plugins/eva/src/domains/cvalue/builtins_memory.ml
+index 4f61f7879e..760f611a8f 100644
 --- a/plugins/eva/src/domains/cvalue/builtins_memory.ml
 +++ b/plugins/eva/src/domains/cvalue/builtins_memory.ml
-@@ -267,18 +267,19 @@
+@@ -267,18 +267,19 @@ let () =
  (* -------------------------------------------------------------------------- *)
  
  (*  Implementation of [memset] that accepts imprecise arguments. *)
@@ -78,9 +80,10 @@ diff --git a/plugins/eva/src/domains/cvalue/builtins_memory.ml b/plugins/eva/src
  let frama_c_memset_imprecise state dst_expr dst v size =
    let size_min, size_max = min_max_size size in
 diff --git a/plugins/eva/src/domains/cvalue/builtins_split.ml b/plugins/eva/src/domains/cvalue/builtins_split.ml
+index 1136d4d123..9212e76cd0 100644
 --- a/plugins/eva/src/domains/cvalue/builtins_split.ml
 +++ b/plugins/eva/src/domains/cvalue/builtins_split.ml
-@@ -86,6 +86,19 @@
+@@ -86,6 +86,19 @@ let warning warn s =
    else
      Pretty_utils.nullprintf s
  
@@ -100,7 +103,7 @@ diff --git a/plugins/eva/src/domains/cvalue/builtins_split.ml b/plugins/eva/src/
  (* Split the contents of lv (by using multiple states), provided that [lv] is a
     singleton location with an arithmetic type, and that it contains no more than
     [card_z] elements. *)
-@@ -98,7 +111,6 @@
+@@ -98,7 +111,6 @@ let split_v ~warn lv state card_z =
        if V.is_bottom v then (* Alarm. *)
          [state] (* Cannot split, but cardinal '0' anyway *)
        else
@@ -108,7 +111,7 @@ diff --git a/plugins/eva/src/domains/cvalue/builtins_split.ml b/plugins/eva/src/
          let sv_uninit = not (Cvalue.V_Or_Uninitialized.is_initialized v_indet) in
          let aux_v v states =
            let v_indet =
-@@ -110,9 +122,6 @@
+@@ -110,9 +122,6 @@ let split_v ~warn lv state card_z =
            in
            state' :: states
          in
@@ -118,7 +121,7 @@ diff --git a/plugins/eva/src/domains/cvalue/builtins_split.ml b/plugins/eva/src/
          let int_set_opt =
            match V.cardinal v with
            | Some c when Z.gt c Z.zero && Z.leq c (Z.of_int 64) ->
-@@ -127,45 +136,28 @@
+@@ -127,45 +136,28 @@ let split_v ~warn lv state card_z =
          in
          match int_set_opt with
          | Some zs ->
@@ -179,9 +182,10 @@ diff --git a/plugins/eva/src/domains/cvalue/builtins_split.ml b/plugins/eva/src/
        warning warn "Location %a is not a singleton (%a). Cannot split."
          Eva_ast.pp_lval lv Locations.pretty loc;
 diff --git a/plugins/eva/src/domains/mthread/mt_domain.ml b/plugins/eva/src/domains/mthread/mt_domain.ml
+index 7e6f754621..7b9315083d 100644
 --- a/plugins/eva/src/domains/mthread/mt_domain.ml
 +++ b/plugins/eva/src/domains/mthread/mt_domain.ml
-@@ -256,15 +256,16 @@
+@@ -256,15 +256,15 @@ module Transfer = struct
      let f v = match f v with `Value v -> v | `Bottom -> raise Bottom in
      try `Value (List.map f xs) with Bottom -> `Bottom
  
@@ -197,7 +201,6 @@ diff --git a/plugins/eva/src/domains/mthread/mt_domain.ml b/plugins/eva/src/doma
 -      (EG.api_glue_fix_96 (String.equal name "Frama_C_mutex_unlock") false Z.one)
 +    let unlock_error = String.equal name "Frama_C_mutex_unlock" in
 +    let imprecise_target =
-+      unlock_error &&
 +      match params with
 +      | (v, _) :: _ -> not (Value.cardinal_zero_or_one v)
 +      | [] -> false
@@ -206,7 +209,7 @@ diff --git a/plugins/eva/src/domains/mthread/mt_domain.ml b/plugins/eva/src/doma
  
    let finalize_call ~pos call _ ~pre:_ ~post =
      let name = Kernel_function.get_name call.kf in
-@@ -279,7 +280,11 @@
+@@ -279,7 +279,11 @@ module Transfer = struct
        (* Mthread_core (#96) upgraded via EvaGap_core api_glue_fix_96:
           on error/imprecise mutex_unlock, weaken mutexes to MaybeLocked (3 = top)
           instead of keeping stale Locked entries in post. *)
@@ -220,9 +223,10 @@ diff --git a/plugins/eva/src/domains/mthread/mt_domain.ml b/plugins/eva/src/doma
        let (state, ret) = f ~pos post params |> Result.log ~error in
        let results = BuiltinsResults.write call.return ret state.results in
 diff --git a/plugins/eva/src/engine/recursion.ml b/plugins/eva/src/engine/recursion.ml
+index dacb8e2d0a..16c44c0c8a 100644
 --- a/plugins/eva/src/engine/recursion.ml
 +++ b/plugins/eva/src/engine/recursion.ml
-@@ -30,15 +30,38 @@
+@@ -30,16 +30,6 @@ let mark_unknown_requires kinstr kf funspec =
    in
    List.iter emit_behavior funspec.spec_behavior
  
@@ -230,57 +234,34 @@ diff --git a/plugins/eva/src/engine/recursion.ml b/plugins/eva/src/engine/recurs
 -  | Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.ReqUnknown
 -  | Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.ReqInvalid -> true
 -  | Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.ReqValid -> false
-+let prev_requires_status kf funspec =
-+  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
-+  let props =
-+    List.concat_map
-+      (fun behavior ->
-+         List.map
-+           (fun predicate -> Property.ip_of_requires kf Kglobal behavior predicate)
-+           behavior.b_requires)
-+      funspec.spec_behavior
-+  in
-+  match props with
-+  | [] -> EG.ReqValid
-+  | _ ->
-+    match Property_status.Feedback.get_conjunction props with
-+    | Property_status.Feedback.Valid
-+    | Property_status.Feedback.Valid_under_hyp
-+    | Property_status.Feedback.Considered_valid
-+    | Property_status.Feedback.Valid_but_dead -> EG.ReqValid
-+    | Property_status.Feedback.Invalid
-+    | Property_status.Feedback.Invalid_under_hyp
-+    | Property_status.Feedback.Invalid_but_dead
-+    | Property_status.Feedback.Inconsistent -> EG.ReqInvalid
-+    | Property_status.Feedback.Never_tried
-+    | Property_status.Feedback.Unknown
-+    | Property_status.Feedback.Unknown_but_dead -> EG.ReqUnknown
- 
+-
 -let should_mark_unknown_requires has_assigns =
-+let recursion_requires_mark_unknown kf funspec has_assigns =
-   let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
 -  decode_recursion_requires_unknown
 -    (EG.api_recursion_check_spec has_assigns EG.ReqValid)
-+  let prev = prev_requires_status kf funspec in
-+  match EG.api_recursion_check_spec has_assigns prev with
-+  | EG.ReqUnknown | EG.ReqInvalid -> true
-+  | EG.ReqValid -> false
- 
+-
  let check_spec kinstr kf =
    let funspec = Annotations.funspec kf in
-@@ -67,7 +90,7 @@
+   let has_assigns =
+@@ -65,10 +55,9 @@ let check_spec kinstr kf =
+       (if depth > 0 then Format.asprintf " of depth %i" depth else "")
+       Kernel_function.pretty kf
    end;
-   (* EvaGap_core (#435): delegate recursive precondition status decision to
-      verified api_recursion_check_spec regardless of assigns clause presence. *)
+-  (* EvaGap_core (#435): delegate recursive precondition status decision to
+-     verified api_recursion_check_spec regardless of assigns clause presence. *)
 -  if should_mark_unknown_requires has_assigns then
-+  if recursion_requires_mark_unknown kf funspec has_assigns then
-     mark_unknown_requires kinstr kf funspec
+-    mark_unknown_requires kinstr kf funspec
++  (* EvaGap_core (#435): recursive calls always mark requires unknown regardless
++     of assigns clause presence. *)
++  mark_unknown_requires kinstr kf funspec
  
  (* -------------------------------------------------------------------------- *)
+ 
 diff --git a/plugins/eva/src/legacy/eval_terms.ml b/plugins/eva/src/legacy/eval_terms.ml
+index 1995ac6de5..90b7482689 100644
 --- a/plugins/eva/src/legacy/eval_terms.ml
 +++ b/plugins/eva/src/legacy/eval_terms.ml
-@@ -1037,14 +1037,13 @@
+@@ -1037,15 +1037,6 @@ let forward_binop typ v1 op v2 =
      else Cvalue.V.zero_or_one
    | _ -> forward_binop_by_type typ v1 op v2
  
@@ -289,33 +270,30 @@ diff --git a/plugins/eva/src/legacy/eval_terms.ml b/plugins/eva/src/legacy/eval_
 -  else Machine.sizeof_type ()
 -
 -let block_length_eval_type t =
-+let block_length_uses_char_ptr t =
-   let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
-   let is_bl = match t.term_node with Tblock_length _ -> true | _ -> false in
+-  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+-  let is_bl = match t.term_node with Tblock_length _ -> true | _ -> false in
 -  decode_block_length_type (EG.api_glue_fix_88 is_bl true)
-+  let fallback_is_ctype =
-+    match t.term_type with Ctype _ -> true | _ -> false
-+  in
-+  EG.api_glue_fix_88 is_bl fallback_is_ctype
- 
+-
  let decode_comprehension_bounds r ldeps (eunder_bot, empty) =
    let eunder = if eunder_bot then Cvalue.V.bottom else r.eunder in
-@@ -1385,7 +1384,10 @@
+   { r with eunder; empty = empty || r.empty; ldeps }
+@@ -1383,9 +1374,8 @@ let rec eval_term ~alarm_mode env t =
+       with Abstract_interp.Error_Top -> Ival.top
+     in
      let eover = V.inject_ival bl in
-     (* LogicEval_core (#88) upgraded via EvaGap_core api_glue_fix_88:
-        \block_length has integral type, not char*. *)
+-    (* LogicEval_core (#88) upgraded via EvaGap_core api_glue_fix_88:
+-       \block_length has integral type, not char*. *)
 -    let etype = block_length_eval_type t in
-+    let etype =
-+      if block_length_uses_char_ptr t then Cil_const.charPtrType
-+      else Machine.sizeof_type ()
-+    in
++    (* LogicEval_core (#88): \block_length has integral type, not char*. *)
++    let etype = Machine.sizeof_type () in
      { etype;
        ldeps = r.ldeps;
        eover;
 diff --git a/plugins/eva/src/utils/eva_ext_builtins_init.ml b/plugins/eva/src/utils/eva_ext_builtins_init.ml
+index 015287adcd..c59181995a 100644
 --- a/plugins/eva/src/utils/eva_ext_builtins_init.ml
 +++ b/plugins/eva/src/utils/eva_ext_builtins_init.ml
-@@ -295,13 +295,6 @@
+@@ -295,13 +295,6 @@ let lib_entry_strinit_is_mutable ~typ ~fc_mutable =
    let st = IS.api_lib_entry_global IS.api_default_cfg gd IS.api_empty_state in
    IS.api_cell_is_top_byte (IS.api_read_raw st Z.one Z.zero)
  
@@ -329,7 +307,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_builtins_init.ml b/plugins/eva/src/ut
  let lib_entry_float kind special_float_str =
    let mode =
      match special_float_str with
-@@ -317,7 +310,14 @@
+@@ -317,7 +310,14 @@ let lib_entry_float kind special_float_str =
    in
    let allows_nan = IS.api_float64_allows_nan fv in
    let allows_inf = IS.api_float64_allows_inf fv in
@@ -346,9 +324,10 @@ diff --git a/plugins/eva/src/utils/eva_ext_builtins_init.ml b/plugins/eva/src/ut
  let base_set_of_is_subst tbl = function
    | IS.BSTop -> Base.SetLattice.top
 diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils/eva_ext_logic_eval.ml
+index b90de073e7..28258175a3 100644
 --- a/plugins/eva/src/utils/eva_ext_logic_eval.ml
 +++ b/plugins/eva/src/utils/eva_ext_logic_eval.ml
-@@ -60,24 +60,33 @@
+@@ -60,24 +60,33 @@ let base_info_of_base ~force_ro ~alive b =
  (* LogicEval_core hooks (#82, #84, #85, #86, #89, #91, #92, #93)              *)
  (* -------------------------------------------------------------------------- *)
  
@@ -399,7 +378,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils
  
  let reduce_aligned_value ~positive align v =
    if positive then
-@@ -92,12 +101,9 @@
+@@ -92,12 +101,9 @@ let reduce_aligned_value ~positive align v =
             if Ival.is_bottom iv then acc
             else if Ival.is_float iv then Cvalue.V.join acc (Cvalue.V.inject b iv)
             else
@@ -414,7 +393,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils
          m Cvalue.V.bottom
  
  let try_int_itv_opt v =
-@@ -109,9 +115,14 @@
+@@ -109,10 +115,15 @@ let try_int_itv_opt v =
        else
          let lo, hi = Ival.min_and_max iv in
          if Ival.equal iv (Ival.inject_range lo hi) then
@@ -422,15 +401,16 @@ diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils
 +          Some (Some (le_itv_of_ival iv))
          else None
      with Cvalue.V.Not_based_on_null -> None
-+
+ 
 +let eval_int_subset ~l_over ~l_under ~l_empty ~r_over ~r_under ~r_empty =
 +  let sr_l = LE.api_set_make l_over l_under l_empty in
 +  let sr_r = LE.api_set_make r_over r_under r_empty in
 +  alarmset_of_le_status (LE.api_subset sr_l sr_r)
- 
++
  let eval_subset ~l_over ~l_under ~l_empty ~r_over ~r_under ~r_empty =
    match
-@@ -120,9 +131,7 @@
+     try_int_itv_opt l_over, try_int_itv_opt l_under,
+@@ -120,9 +131,7 @@ let eval_subset ~l_over ~l_under ~l_empty ~r_over ~r_under ~r_empty =
    with
    | Some lo, Some lu, Some ro, Some ru ->
      (* Direct real-interval delegation to LogicEval_core.api_subset. *)
@@ -441,7 +421,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils
    | _ ->
      (* Pointer/mixed sets: standard sound set-inclusion rules. *)
      if Cvalue.V.is_bottom l_over then Alarmset.True
-@@ -170,6 +179,26 @@
+@@ -170,6 +179,26 @@ let check_float_to_int_range ~signed ~bits v ~on_alarm =
    | Cvalue.V.Not_based_on_null -> on_alarm ()
    | Z.Overflow -> on_alarm ()
  
@@ -468,7 +448,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils
  let eval_valid_const ~is_write ~is_const ~size ~over ~empty ~base_status =
    if not (is_write && is_const) then base_status
    else
-@@ -182,29 +211,21 @@
+@@ -182,29 +211,21 @@ let eval_valid_const ~is_write ~is_const ~size ~over ~empty ~base_status =
      | Cvalue.V.Top _ ->
        if empty then Alarmset.Unknown else Alarmset.False
      | Cvalue.V.Map m ->
@@ -513,7 +493,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils
  
  let eval_valid_at_label ~base_alive_at_label ~kind ~size ~over ~under =
    let make_loc l = Locations.make (Addresses.Bits.of_bytes l) size in
-@@ -244,17 +265,10 @@
+@@ -244,17 +265,10 @@ let eval_valid_at_label ~base_alive_at_label ~kind ~size ~over ~under =
      in
      if !all_live then std_status
      else
@@ -534,7 +514,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils
        if std_status = Alarmset.False then Alarmset.False else rocq_st
  
  let decode_behavior_clause_pair s1 s2 =
-@@ -304,60 +318,62 @@
+@@ -304,60 +318,62 @@ let for_behavior_status ~in_behavior status =
    in
    alarmset_of_lx_status (LX.api_for_behavior b_st (lx_status_of_alarmset status))
  
@@ -649,9 +629,10 @@ diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils
  
  let offsm_under_binding_ok ~b_start ~b_stop ~b_vsize ~b_voffset ~min ~max ~modu ~size =
 diff --git a/plugins/eva/src/utils/eva_ext_mthread.ml b/plugins/eva/src/utils/eva_ext_mthread.ml
+index e584335124..2f55126d7e 100644
 --- a/plugins/eva/src/utils/eva_ext_mthread.ml
 +++ b/plugins/eva/src/utils/eva_ext_mthread.ml
-@@ -55,6 +55,30 @@
+@@ -55,6 +55,30 @@ let interference_accesses_included ~l_read ~l_write ~r_read ~r_write =
    && Memory_zone.is_included l_write r_write
    && Memory_zone.is_included l_read r_read
  
@@ -682,7 +663,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_mthread.ml b/plugins/eva/src/utils/ev
  let is_shared_write_write ~zone ~writer_tids =
    match Memory_zone.get_bases zone with
    | Base.SetLattice.Top -> writer_tids <> []
-@@ -62,27 +86,7 @@
+@@ -62,27 +86,7 @@ let is_shared_write_write ~zone ~writer_tids =
      let base_ids =
        Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) bases []
      in
@@ -711,7 +692,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_mthread.ml b/plugins/eva/src/utils/ev
  
  let keep_shared_base b =
    (* Mthread_core (#100) upgraded via EvaGap_core api_glue_fix_100:
-@@ -101,10 +105,11 @@
+@@ -101,10 +105,11 @@ let keep_shared_base b =
    in
    EG.api_glue_fix_100 is_null is_fun is_ro is_local && addr_ok
  
@@ -727,9 +708,10 @@ diff --git a/plugins/eva/src/utils/eva_ext_mthread.ml b/plugins/eva/src/utils/ev
 +  let kept = MT.api_cfg_locks_pre pre_z post_z in
 +  List.filter (zset_has_int_id kept) pre_ids
 diff --git a/plugins/eva/src/utils/eva_ext_numerors.ml b/plugins/eva/src/utils/eva_ext_numerors.ml
+index e8292085bc..6e0ff1c1ff 100644
 --- a/plugins/eva/src/utils/eva_ext_numerors.ml
 +++ b/plugins/eva/src/utils/eva_ext_numerors.ml
-@@ -129,15 +129,17 @@
+@@ -129,15 +129,17 @@ let double_interval_bounds ~l_exact ~l_abs ~r_exact ~r_abs =
    let rv = nc_repr F64 r_exact r_abs in
    decode_double_interval_v (NC.double_interval_v lv rv)
  
@@ -754,44 +736,10 @@ diff --git a/plugins/eva/src/utils/eva_ext_numerors.ml b/plugins/eva/src/utils/e
  let decode_cast_v = function
    | NC.VRepr r ->
 diff --git a/plugins/eva/src/utils/eva_v7_domain_product.ml b/plugins/eva/src/utils/eva_v7_domain_product.ml
+index d9a5c3717b..39a6351be1 100644
 --- a/plugins/eva/src/utils/eva_v7_domain_product.ml
 +++ b/plugins/eva/src/utils/eva_v7_domain_product.ml
-@@ -20,14 +20,6 @@
-   DP.taint_mem st' b_id
- 
- (* #105: -eva-domains-function cvalue guard routed through DomainProduct_core *)
--let decode_domain_function_config entries = function
--  | Some _ -> None
--  | None ->
--    List.find_map
--      (fun (name, _, _, has_modes, absent_top) ->
--         if has_modes && not absent_top then Some name else None)
--      entries
--
- let validate_domain_function_config ~main_id
-     (entries : (string * int * bool * bool * bool) list) : string option =
-   let regs =
-@@ -41,7 +33,18 @@
-          })
-       entries
-   in
--  decode_domain_function_config entries (DP.api_cfg_fixed (Z.of_int main_id) regs)
-+  Option.fold
-+    ~none:(
-+      match
-+        List.find_map
-+          (fun (name, _, _, has_modes, absent_top) ->
-+             if has_modes && not absent_top then Some name else None)
-+          entries
-+      with
-+      | Some _ as found -> found
-+      | None -> Some "<invalid>")
-+    ~some:(fun _ -> None)
-+    (DP.api_cfg_fixed (Z.of_int main_id) regs)
- 
- (* Domain_mode operations routed through DomainProduct_core *)
- let dp_mode_of ~read ~write ~call_read ~call_write : DP.mode =
-@@ -54,13 +57,17 @@
+@@ -54,13 +54,17 @@ let tuple_of_dp_mode (m : DP.mode) : bool * bool * bool * bool =
    m.DP.m_calls.DP.p_read,
    m.DP.m_calls.DP.p_write
  
@@ -814,9 +762,10 @@ diff --git a/plugins/eva/src/utils/eva_v7_domain_product.ml b/plugins/eva/src/ut
  let mchar_of_char = function
    | 'r' -> DP.Mr
 diff --git a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml b/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml
+index d282cd7c20..c7cf9a1f9c 100644
 --- a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml
 +++ b/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml
-@@ -71,43 +71,40 @@
+@@ -71,43 +71,40 @@ let ival_of_se_ival = function
  
  let se_cval_of_cval ?(is_float=false) ?(is_f32=false) (v : Cvalue.V.t) : SE.cval =
    match v with
@@ -874,7 +823,7 @@ diff --git a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml b/plugins/eva/s
  
  let cval_of_se_null_cval (cv : SE.cval) : Cvalue.V.t =
    match cv with
-@@ -170,10 +167,10 @@
+@@ -170,10 +167,10 @@ let subdiv_split_ival (iv : SE.ival) : (Ival.t * Ival.t) option =
      (fun (iv1, iv2) -> ival_of_se_ival iv1, ival_of_se_ival iv2)
      (SE.api_split_ival iv)
  
@@ -887,7 +836,7 @@ diff --git a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml b/plugins/eva/s
  
  let subdiv_split_env_list (sizes_and_vals : (Z.t * Cvalue.V.t) list) :
      Cvalue.V.t list list option =
-@@ -205,7 +202,7 @@
+@@ -205,7 +202,7 @@ let subdiv_split_one (size : Z.t) (cvalue : Cvalue.V.t) :
                  Some (Cvalue.V.inject_ival a, Cvalue.V.inject_ival b)
                with Abstract_interp.Can_not_subdiv -> None)
             else
@@ -897,37 +846,10 @@ diff --git a/plugins/eva/src/utils/eva_v7_eval_subdiv_memexec.ml b/plugins/eva/s
             Option.map
               (fun (a, b) -> Cvalue.V.inject_ival a, Cvalue.V.inject_ival b)
 diff --git a/plugins/eva/src/utils/eva_v7_glue_engine.ml b/plugins/eva/src/utils/eva_v7_glue_engine.ml
+index 7a57a52978..581c777e1f 100644
 --- a/plugins/eva/src/utils/eva_v7_glue_engine.ml
 +++ b/plugins/eva/src/utils/eva_v7_glue_engine.ml
-@@ -114,12 +114,6 @@
-   should_apply, next.G.v_owned
- 
- (* #218: -eva-equality-through-calls-function help text *)
--let decode_help_refers opt_name = function
--  | G.OEqualityThroughCalls :: _ -> "-eva-equality-through-calls"
--  | G.OEqualityThroughCallsFunction :: _ -> "-eva-equality-through-calls-function"
--  | G.OEqualityCall :: _ -> "-eva-equality-call"
--  | [] -> opt_name
--
- let equality_call_help_option (opt_name : string) =
-   let opt =
-     if String.equal opt_name "-eva-equality-through-calls-function"
-@@ -128,7 +122,13 @@
-     then G.OEqualityThroughCalls
-     else G.OEqualityCall
-   in
--  decode_help_refers opt_name (G.api_help_refers opt)
-+  Option.fold
-+    ~none:opt_name
-+    ~some:(function
-+      | G.OEqualityThroughCalls -> "-eva-equality-through-calls"
-+      | G.OEqualityThroughCallsFunction -> "-eva-equality-through-calls-function"
-+      | G.OEqualityCall -> "-eva-equality-call")
-+    (List.nth_opt (G.api_help_refers opt) 0)
- 
- (* #217: Invalid_shift LHS message direction *)
- let rec find_shift_in_exp ~exact (target : Cil_types.exp) (e : Cil_types.exp) :
-@@ -201,11 +201,6 @@
+@@ -201,11 +201,6 @@ let find_shift_in_stmt (stmt : Cil_types.stmt) (target : Cil_types.exp) :
    | Some _ as r -> r
    | None -> run false
  
@@ -939,7 +861,7 @@ diff --git a/plugins/eva/src/utils/eva_v7_glue_engine.ml b/plugins/eva/src/utils
  let lhs_shift_alarm_message (pos : Position.t) (lhs_exp : Cil_types.exp) : string =
    let dir =
      match Position.stmt pos with
-@@ -213,4 +208,9 @@
+@@ -213,4 +208,9 @@ let lhs_shift_alarm_message (pos : Position.t) (lhs_exp : Cil_types.exp) : strin
        Option.value ~default:G.ShLeft (find_shift_in_stmt stmt lhs_exp)
      | None -> G.ShLeft
    in
@@ -951,9 +873,10 @@ diff --git a/plugins/eva/src/utils/eva_v7_glue_engine.ml b/plugins/eva/src/utils
 +      | G.ShLeft -> "invalid LHS operand for left shift")
 +    (G.api_lhs_shift_msg dir)
 diff --git a/plugins/eva/src/utils/eva_v7_infra.ml b/plugins/eva/src/utils/eva_v7_infra.ml
+index 9175cf6333..48e1cc02d3 100644
 --- a/plugins/eva/src/utils/eva_v7_infra.ml
 +++ b/plugins/eva/src/utils/eva_v7_infra.ml
-@@ -89,9 +89,9 @@
+@@ -89,9 +89,9 @@ let should_invert_condition (op : Eva_ast_types.binop) t1 t2 =
    | Some r -> should_invert_rel r t1 t2
  
  (* #141A: LAnd / LOr constant folding *)
@@ -965,7 +888,7 @@ diff --git a/plugins/eva/src/utils/eva_v7_infra.ml b/plugins/eva/src/utils/eva_v
  
  let const_fold_land_lor_core cop v1 v2 =
    let mk_arg id = function
-@@ -106,16 +106,16 @@
+@@ -106,16 +106,16 @@ let const_fold_land_lor_core cop v1 v2 =
  
  let const_fold_land_lor_choice (op : Eva_ast_types.binop) v1 v2 =
    match op, v1, v2 with
@@ -986,7 +909,7 @@ diff --git a/plugins/eva/src/utils/eva_v7_infra.ml b/plugins/eva/src/utils/eva_v
  
  (* #142A: Build.field typedef unrolling *)
  let field_belongs_to_typ (fi : Cil_types.fieldinfo) (typ : Cil_types.typ) : bool =
-@@ -144,9 +144,10 @@
+@@ -144,9 +144,10 @@ let need_cast_scalar (t1 : Cil_types.typ) (t2 : Cil_types.typ) : bool =
  
  (* #144: ik_attrs_range, range bounds, range inclusion, refine_fun_ptr *)
  let ik_attrs_range_bits ~base_bits ~signed (bf_opt : Z.t option) : int =
@@ -1001,9 +924,10 @@ diff --git a/plugins/eva/src/utils/eva_v7_infra.ml b/plugins/eva/src/utils/eva_v
  let range_lower_bound ~i_bits ~i_signed =
    match C.range_lower_bound_opt { C.i_bits = Z.of_int i_bits; C.i_signed } with
 diff --git a/plugins/eva/src/utils/widen_hints_ext.ml b/plugins/eva/src/utils/widen_hints_ext.ml
+index 57d647a1c1..a9c3fa1a6a 100644
 --- a/plugins/eva/src/utils/widen_hints_ext.ml
 +++ b/plugins/eva/src/utils/widen_hints_ext.ml
-@@ -83,59 +83,43 @@
+@@ -83,59 +83,43 @@ let terms_of_parsed_widen_hints typing_context loc args =
  
  exception Invalid_hint
  
@@ -1097,10 +1021,17 @@ diff --git a/plugins/eva/src/utils/widen_hints_ext.ml b/plugins/eva/src/utils/wi
  
  let typer typing_context loc args =
    let var_term, hint_terms =
-@@ -174,15 +158,26 @@
+@@ -174,15 +158,26 @@ let get_widen_hints_annots stmt =
         | _ -> acc
      ) stmt []
  
+-let get_stmt_widen_hint_terms s =
+-  let terms = get_widen_hints_annots s in
+-  let filter_opt l =
+-    List.fold_left (fun acc o -> match o with
+-        | None -> acc
+-        | Some e -> e :: acc
+-      ) [] l
 +(* Partitioning_core (#71) upgraded via EvaGap_core api_glue_fix_71:
 +   drop non-C logic lval widen hints cleanly across statement annotations. *)
 +let filter_valid_widen_hints parsed_arr parsed_opts =
@@ -1109,20 +1040,13 @@ diff --git a/plugins/eva/src/utils/widen_hints_ext.ml b/plugins/eva/src/utils/wi
 +    List.mapi
 +      (fun i o -> match o with Some _ -> Some (Z.of_int i) | None -> None)
 +      parsed_opts
-+  in
+   in
+-  filter_opt (List.map widen_hint_terms_of_terms terms)
 +  List.rev_map
 +    (fun zi -> Option.get parsed_arr.(Z.to_int zi))
 +    (EG.api_glue_fix_71 idx_opts)
 +
- let get_stmt_widen_hint_terms s =
--  let terms = get_widen_hints_annots s in
--  let filter_opt l =
--    List.fold_left (fun acc o -> match o with
--        | None -> acc
--        | Some e -> e :: acc
--      ) [] l
--  in
--  filter_opt (List.map widen_hint_terms_of_terms terms)
++let get_stmt_widen_hint_terms s =
 +  match get_widen_hints_annots s with
 +  | [] -> []
 +  | terms ->

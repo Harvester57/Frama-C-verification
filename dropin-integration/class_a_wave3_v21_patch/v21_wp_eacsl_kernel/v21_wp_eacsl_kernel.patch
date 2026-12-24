@@ -552,31 +552,6 @@ diff --git a/plugins/region/src/ranges.ml b/plugins/region/src/ranges.ml
 diff --git a/plugins/alias/src/abstract_state.ml b/plugins/alias/src/abstract_state.ml
 --- a/plugins/alias/src/abstract_state.ml
 +++ b/plugins/alias/src/abstract_state.ml
-@@ -491,18 +491,18 @@
-       end
-     | _ -> None
- 
--let decode_const_addr_mem s e = function
--  | Some _ -> create_empty_vertex s
--  | None -> Options.fatal "unexpected result: Lval.from (%a) = None" Exp.pretty e
--
- let handle_const_addr_mem s e =
-   let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
-   let addr_z = match e.enode with
-     | Const (CInt64 (z, _, _)) -> z
-     | _ -> Z.of_int e.eid
-   in
--  decode_const_addr_mem s e
--    (WR.api_alias_lhost_mem !node_counter (WR.MConstAddr addr_z))
-+  match WR.api_alias_lhost_mem (fresh_node_id ()) (WR.MConstAddr addr_z) with
-+  | Some new_v ->
-+    new_v, { graph = G.add_vertex s.graph new_v;
-+             varmap = s.varmap;
-+             vmap = VMap.add new_v VarSet.empty s.vmap }
-+  | None -> Options.fatal "unexpected result: Lval.from (%a) = None" Exp.pretty e
- 
- let rec find_or_create_lval_vertex ((lhost, offset) : lval) s : V.t * state =
-   let find_or_create_psucc v s =
 @@ -1011,27 +1011,21 @@
     - unify the two graphs dropping all the variables from the summary
     - pair arguments with formals assigning the formal's successor as the argument's successor

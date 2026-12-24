@@ -35,5 +35,6 @@ until = "re-run python tools/specreview/positive.py run hptmap-verified --image 
 report = "taint-verified/SPEC_DIGEST.md"
 logged = "2026-12-24"
 why = "taint-verified/rocq/Extract.v updated in class_a_wave3_v21 (removed 4 diff-only exports, shifting Extract.v line count to 468)"
-until = "refresh taint-verified/SPEC_DIGEST.md line citations against taint-verified/rocq/Extract.v"
+until = "refresh taint-verified/SPEC_DIGEST.md line citations and re-review taint-verified"
+
 
