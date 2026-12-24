@@ -734,7 +734,7 @@ diff --git a/plugins/eva/src/utils/eva_ext_numerors.ml b/plugins/eva/src/utils/e
    decode_double_interval_v (NC.double_interval_v lv rv)
  
 +let finite_constant_error_bounds fm nq =
-+  match NC.constant_v (nc_fmt fm) nq with
++  match NC.api_value_constant (nc_fmt fm) nq with
 +  | NC.VRepr r ->
 +    bounds_of_nc_itv r.NC.absolute, bounds_of_nc_itv r.NC.relative
 +  | NC.VFalse -> (Q.zero, Q.zero), (Q.zero, Q.zero)
