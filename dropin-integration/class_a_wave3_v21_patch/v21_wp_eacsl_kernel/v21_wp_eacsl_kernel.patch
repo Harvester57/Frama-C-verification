@@ -1,0 +1,1282 @@
+diff --git a/plugins/wp/src/Cfloat.ml b/plugins/wp/src/Cfloat.ml
+--- a/plugins/wp/src/Cfloat.ml
++++ b/plugins/wp/src/Cfloat.ml
+@@ -165,24 +165,19 @@
+ (* Verified drop-in (WpBackend_core, issue #305 + #42): parse both C99
+    hexadecimal and decimal floating constants (including f32/f64 suffixes)
+    exactly via Wp_backend_core_rocq.api_parse_literal. *)
+-let decode_rat_opt = function
+-  | Some (num, den) -> Q.make num den
+-  | None -> raise Not_found
+-
+-let parse_real_literal r =
+-  decode_rat_opt
+-    (Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_parse_literal r)
++let parse_exact_real_literal r =
++  try
++    match Frama_c_verified_v4_cores.Wp_backend_core_rocq.api_parse_literal r with
++    | Some (num, den) -> Q.make num den
++    | None -> Warning.error "Unexpected constant literal %S" r
++  with Failure _ | Invalid_argument _ ->
++    Warning.error "Unexpected constant literal %S" r
+ 
+ let parse_literal ~model v r =
+-  try
+-    let suffix = match Floating_point.extract_suffix r with
+-      | Some (_, suffix, _) -> suffix
+-      | None -> raise Not_found
+-    in
+-    if model = Float && suffix <> "" then Q.of_float v
+-    else parse_real_literal r
+-  with Failure _ | Not_found | Invalid_argument _ ->
+-    Warning.error "Unexpected constant literal %S" r
++  match Floating_point.extract_suffix r with
++  | Some (_, suffix, _) when model = Float && suffix <> "" -> Q.of_float v
++  | Some _ -> parse_exact_real_literal r
++  | None -> Warning.error "Unexpected constant literal %S" r
+ 
+ let acsl_lit l =
+   let open Cil_types in
+diff --git a/plugins/wp/src/ProofSession.ml b/plugins/wp/src/ProofSession.ml
+--- a/plugins/wp/src/ProofSession.ml
++++ b/plugins/wp/src/ProofSession.ml
+@@ -121,6 +121,13 @@
+   let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+   String.length raw > 0 && WB.api_parse_json (normalize_fclib_json raw)
+ 
++(* Outcome codes from WpBackendApi.outcome_code:
++   0 = OCrash (abort), 1 = OScript (replay), 2 = OFallback (default provers). *)
++let load_script_outcome raw_opt =
++  let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
++  let norm_opt = Option.map normalize_fclib_json raw_opt in
++  WB.api_load_script norm_opt
++
+ let read_raw_script f =
+   try
+     let ic = open_in_bin (Filepath.to_string_abs f) in
+@@ -134,39 +141,34 @@
+   | Script f | Deprecated f ->
+     if Filesystem.exists f then
+       (* Verified drop-in (WpBackend_core, issue #307): pre-validate session
+-         JSON via Wp_backend_core_rocq.api_parse_json and route malformed-script
+-         fallback through Wp_backend_core_rocq.api_load_script so Frama-C never
+-         aborts with an uncaught Fclib.Json.Error. *)
++         JSON via Wp_backend_core_rocq.api_parse_json and dispatch script
++         replay vs fallback vs abort via Wp_backend_core_rocq.api_load_script. *)
+       let raw_opt = read_raw_script f in
+       let json_ok =
+         match raw_opt with
+         | Some raw -> validate_script_json_syntax raw
+         | None -> false
+       in
+-      if not json_ok then begin
+-        let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+-        if WB.api_load_script raw_opt >= 0 then begin
++      match load_script_outcome raw_opt with
++      | 1 when json_ok ->
++        (try Json.load_file f
++         with
++         | Json.Error (_, line, msg) ->
++           Wp_parameters.warning ~current:false
++             "Malformed JSON in %a (line %d: %s, ignored)" pp_file f line msg ;
++           `Null
++         | Sys_error msg ->
++           (* fix informed by a verified model (WpBackend_core, #307) *)
++           Wp_parameters.warning ~current:false
++             "Cannot read %a (%s, ignored)" pp_file f msg ;
++           `Null)
++      | 1 | 2 ->
++        if not json_ok then
+           Wp_parameters.warning ~current:false
+             "Malformed JSON in %a (line 1: invalid JSON syntax, ignored)" pp_file f ;
+-          `Null
+-        end else
+-          Wp_parameters.abort "Unexpected script loader error in %a" pp_file f
+-      end else
+-        try Json.load_file f
+-        with
+-        | Json.Error (_, line, msg) ->
+-          let module WB = Frama_c_verified_v4_cores.Wp_backend_core_rocq in
+-          if WB.api_load_script raw_opt >= 0 then begin
+-            Wp_parameters.warning ~current:false
+-              "Malformed JSON in %a (line %d: %s, ignored)" pp_file f line msg ;
+-            `Null
+-          end else
+-            Wp_parameters.abort "Unexpected script loader error in %a" pp_file f
+-        | Sys_error msg ->
+-          (* fix informed by a verified model (WpBackend_core, #307) *)
+-          Wp_parameters.warning ~current:false
+-            "Cannot read %a (%s, ignored)" pp_file f msg ;
+-          `Null
++        `Null
++      | _ ->
++        Wp_parameters.abort "Unexpected script loader error in %a" pp_file f
+     else `Null
+ 
+ let remove wpo =
+diff --git a/plugins/wp/src/TacBitrange.ml b/plugins/wp/src/TacBitrange.ml
+--- a/plugins/wp/src/TacBitrange.ml
++++ b/plugins/wp/src/TacBitrange.ml
+@@ -43,9 +43,19 @@
+    -2^p <= land(e_1,...,e_n) <= e_i <= n < 0
+ *)
+ 
+-let decode_land_leq_cond es cond =
++(* Verified drop-in (WpGap_core, issue #425): plan constant and symbolic
++   sufficient-condition shape via Wp_gap_core_rocq.api_bitrange_land_leq_cond
++   so negative bounds require F.p_all is_negative rather than F.p_any. *)
++let plan_land_leq ~positive es n =
+   let module W = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
+-  match cond with
++  let const_opts =
++    List.map (fun e -> match F.repr e with Kint z -> Some z | _ -> None) es
++  in
++  W.api_bitrange_land_leq_cond positive const_opts n
++
++let land_leq ~positive es n = (* land(e_1,...,e_n) <= n *)
++  let module W = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++  match plan_land_leq ~positive es n with
+   | W.LAndTrue -> F.p_true
+   | W.LAndFalse -> F.p_false
+   | W.LAndNotFound -> raise Not_found
+@@ -60,17 +70,6 @@
+   | W.LAndAllNegAndAnyLeq bound ->
+     let a = F.e_zint bound in
+     F.p_and (F.p_all is_negative es) (F.p_any (fun e -> F.p_leq e a) es)
+-
+-let land_leq ~positive es n = (* land(e_1,...,e_n) <= n *)
+-  (* Verified drop-in (WpGap_core, issue #425): delegate constant and symbolic
+-     sufficient-condition AST construction to
+-     Wp_gap_core_rocq.api_bitrange_land_leq_cond so negative bounds require
+-     F.p_all is_negative rather than F.p_any. *)
+-  let module W = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
+-  let const_opts =
+-    List.map (fun e -> match F.repr e with Kint z -> Some z | _ -> None) es
+-  in
+-  decode_land_leq_cond es (W.api_bitrange_land_leq_cond positive const_opts n)
+ 
+ let leq_land ~positive n es = (* n <= land(e_1,...,e_n) *)
+   if Z.(leq n zero) then
+diff --git a/plugins/wp/src/TacCompute.ml b/plugins/wp/src/TacCompute.ml
+--- a/plugins/wp/src/TacCompute.ml
++++ b/plugins/wp/src/TacCompute.ml
+@@ -26,28 +26,6 @@
+ (* Verified drop-in (WpVc_core, issue #231): delegate Split(c,a,b) ITE
+    case-split guard and branch rewrite construction directly to
+    Wp_vc_core_rocq.api_tac_compute_ite. *)
+-let decode_compute_ite_cases id_c id_a id_b e c a b =
+-  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-  let resolve_slot = function
+-    | WV.LVar idx when idx = id_c -> c
+-    | WV.LVar idx when idx = id_a -> a
+-    | WV.LVar idx when idx = id_b -> b
+-    | _ -> e
+-  in
+-  let decode_branch sub =
+-    match sub.WV.hyps, sub.WV.goal with
+-    | WV.SCons (WV.Have (WV.FCmp (WV.RNe, cond_t, _)), _),
+-      WV.FCmp (WV.REq, repl_t, _) ->
+-      Some ("If-Then", F.p_bool (resolve_slot cond_t), e, resolve_slot repl_t)
+-    | WV.SCons (WV.Have (WV.FCmp (WV.REq, cond_t, _)), _),
+-      WV.FCmp (WV.REq, repl_t, _) ->
+-      Some ("If-Else", F.p_not (F.p_bool (resolve_slot cond_t)), e, resolve_slot repl_t)
+-    | _ -> None
+-  in
+-  function
+-  | Some subs -> List.filter_map decode_branch subs
+-  | None -> []
+-
+ let compute_ite_split_cases e c a b =
+   let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+   let id_c = 0 in
+@@ -66,8 +44,23 @@
+     { WV.hyps = WV.SNil;
+       WV.goal = WV.FCmp (WV.REq, WV.LIte (tc, ta, tb), WV.LVar id_g) }
+   in
+-  decode_compute_ite_cases id_c id_a id_b e c a b
+-    (WV.api_tac_compute_ite tc ta tb sq)
++  let resolve_slot = function
++    | WV.LVar idx when idx = id_c -> c
++    | WV.LVar idx when idx = id_a -> a
++    | WV.LVar idx when idx = id_b -> b
++    | _ -> e
++  in
++  let decode_branch sub =
++    match sub.WV.hyps, sub.WV.goal with
++    | WV.SCons (WV.Have (WV.FCmp (WV.RNe, cond_t, _)), _),
++      WV.FCmp (WV.REq, repl_t, _) ->
++      Some ("If-Then", F.p_bool (resolve_slot cond_t), e, resolve_slot repl_t)
++    | WV.SCons (WV.Have (WV.FCmp (WV.REq, cond_t, _)), _),
++      WV.FCmp (WV.REq, repl_t, _) ->
++      Some ("If-Else", F.p_not (F.p_bool (resolve_slot cond_t)), e, resolve_slot repl_t)
++    | _ -> None
++  in
++  Option.map (List.filter_map decode_branch) (WV.api_tac_compute_ite tc ta tb sq)
+ 
+ let process (fd : Tactical.feedback) ?at e =
+   try
+@@ -87,8 +80,8 @@
+   with
+   | Split(c,a,b) ->
+     (match compute_ite_split_cases e c a b with
+-     | [] -> Not_applicable
+-     | cases ->
++     | None | Some [] -> Not_applicable
++     | Some cases ->
+        fd#set_title "Compute (split)" ;
+        fd#set_descr "Split on if-then-else condition." ;
+        Applicable (Tactical.rewrite ?at cases))
+diff --git a/plugins/wp/src/cfgCalculus.ml b/plugins/wp/src/cfgCalculus.ml
+--- a/plugins/wp/src/cfgCalculus.ml
++++ b/plugins/wp/src/cfgCalculus.ml
+@@ -150,13 +150,42 @@
+   let is_selected_callpre { props } (pid,_) =
+     is_selected_props props pid
+ 
+-  (* Verified drop-in (WpVc_core, issue #219): filter loop/stmt assigns clauses
+-     through Wp_vc_core_rocq.api_frame so behavior-guarded or assumes-guarded
++  (* Verified drop-in (WpVc_core, issue #219): compute active loop/stmt assigns
++     frame through Wp_vc_core_rocq.api_frame so behavior-guarded or assumes-guarded
+      assigns never restrict havoc on inactive paths; fall back to AssignsAny
+      when no active unguarded clause applies. *)
+-  let decode_active_assigns ~fallback indexed =
++  let compute_active_assigns_frame env indexed =
+     let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-    function
++    let clause_is_active = function
++      | WpPropId.NoAssignsInfo -> false
++      | WpPropId.AssignsAny _ -> true
++      | WpPropId.AssignsLocations (ap, _ad) ->
++        let pi = WpPropId.property_of_id ap in
++        begin match pi with
++        | Property.IPAssigns { ias_bhv = Property.Id_loop ca; _ } ->
++          is_selected_ca env.mode ~goal:false ca
++        | Property.IPAssigns { ias_bhv = Property.Id_contract (_, bhv); _ } ->
++          bhv.b_assumes = []
++        | _ -> is_active_mode ~mode:env.mode ~goal:false pi
++        end
++    in
++    let bclauses =
++      List.map (fun (i, a) ->
++        let active = clause_is_active a in
++        let loc = match a with
++          | WpPropId.AssignsAny _ -> WV.AAll i
++          | _ -> WV.ALoc (i, Z.zero)
++        in
++        { WV.b_guard = (if active then None else Some (0, Z.one));
++          WV.b_locs = [ loc ] }
++      ) indexed
++    in
++    WV.api_frame WV.mem0 bclauses
++
++  let filter_active_assigns ~fallback env assigns =
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    let indexed = List.mapi (fun i a -> (i, a)) assigns in
++    match compute_active_assigns_frame env indexed with
+     | None -> [ fallback () ]
+     | Some active_locs ->
+       if List.exists (function WV.AAll _ -> true | _ -> false) active_locs then
+@@ -171,35 +200,6 @@
+           ) indexed
+         in
+         if kept = [] then [ fallback () ] else kept
+-
+-  let filter_active_assigns ~fallback env assigns =
+-    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+-    let clause_is_active = function
+-      | WpPropId.NoAssignsInfo -> false
+-      | WpPropId.AssignsAny _ -> true
+-      | WpPropId.AssignsLocations (ap, _ad) ->
+-        let pi = WpPropId.property_of_id ap in
+-        begin match pi with
+-        | Property.IPAssigns { ias_bhv = Property.Id_loop ca; _ } ->
+-          is_selected_ca env.mode ~goal:false ca
+-        | Property.IPAssigns { ias_bhv = Property.Id_contract (_, bhv); _ } ->
+-          bhv.b_assumes = []
+-        | _ -> is_active_mode ~mode:env.mode ~goal:false pi
+-        end
+-    in
+-    let indexed = List.mapi (fun i a -> (i, a)) assigns in
+-    let bclauses =
+-      List.map (fun (i, a) ->
+-        let active = clause_is_active a in
+-        let loc = match a with
+-          | WpPropId.AssignsAny _ -> WV.AAll i
+-          | _ -> WV.ALoc (i, Z.zero)
+-        in
+-        { WV.b_guard = (if active then None else Some (0, Z.one));
+-          WV.b_locs = [ loc ] }
+-      ) indexed
+-    in
+-    decode_active_assigns ~fallback indexed (WV.api_frame WV.mem0 bclauses)
+ 
+   let use_assigns env (a : WpPropId.assigns_full_info) w =
+     match a with
+diff --git a/plugins/wp/src/ctypes.ml b/plugins/wp/src/ctypes.ml
+--- a/plugins/wp/src/ctypes.ml
++++ b/plugins/wp/src/ctypes.ml
+@@ -278,11 +278,17 @@
+   | C_pointer _ -> true
+   | C_int _ | C_float _ | C_array _ | C_comp _ -> false
+ 
+-(* Verified drop-in (WpGap_core, #64): size TVoid and TFun objects via
++(* Verified drop-in (WpGap_core, #64): classify TVoid and TFun objects via
+    Wp_gap_core_rocq.api_void_fun_object_kind (char rather than int). *)
+-let decode_void_fun_object_kind ~of_typ =
++let classify_void_or_fun_object ~is_void =
+   let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
+-  function
++  let sizeof_void = Z.of_int (Machine.Sizeof.void ()) in
++  let sizeof_fun = Z.of_int (Machine.Sizeof.func ()) in
++  Wg.api_void_fun_object_kind is_void sizeof_void sizeof_fun
++
++let void_or_fun_object ~of_typ ~is_void =
++  let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++  match classify_void_or_fun_object ~is_void with
+   | Wg.VFO_Char -> C_int (c_char ())
+   | Wg.VFO_WarnChar ->
+     WpLog.warning ~current:true "void object" ;
+@@ -291,15 +297,6 @@
+     let size = Cil.integer ~loc:Wp_parameters.gen_loc (Z.to_int n) in
+     of_typ (Cil_const.mk_tarray Cil_const.charType (Some size))
+   | Wg.VFO_FunPtr -> C_pointer Cil_const.voidType
+-
+-let void_or_fun_object ~of_typ ~is_void =
+-  let module Wg = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
+-  let kind =
+-    Wg.api_void_fun_object_kind is_void
+-      (Z.of_int (Machine.Sizeof.void ()))
+-      (Z.of_int (Machine.Sizeof.func ()))
+-  in
+-  decode_void_fun_object_kind ~of_typ kind
+ 
+ let rec object_of typ =
+   match typ.tnode with
+diff --git a/plugins/wp/src/Cvalues.ml b/plugins/wp/src/Cvalues.ml
+--- a/plugins/wp/src/Cvalues.ml
++++ b/plugins/wp/src/Cvalues.ml
+@@ -976,6 +976,26 @@
+   (* -------------------------------------------------------------------------- *)
+   (* --- Subset                                                             --- *)
+   (* -------------------------------------------------------------------------- *)
++
++  (* Verified drop-in (WpGap_core, issue #423): decide concrete bounded
++     pointer-set inclusion via Wp_gap_core_rocq.api_ptr_subset. *)
++  let concrete_ptr_subset sa sb =
++    let bases = ref [] in
++    let next_id = ref 1 in
++    let id_of b =
++      match List.find_opt (fun (b0, _) -> F.equal b0 b) !bases with
++      | Some (_, id) -> id
++      | None ->
++        let id = Z.of_int !next_id in
++        incr next_id ;
++        bases := (b, id) :: !bases ;
++        id
++    in
++    let to_triples = List.map (fun (b, lo, hi) -> ((id_of b, lo), hi)) in
++    let ta_t = to_triples sa in
++    let tb_t = to_triples sb in
++    let ok = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_ptr_subset ta_t tb_t in
++    (ok, !next_id <= 2)
+ 
+   let subset ta la tb lb =
+     match la , lb with
+@@ -1061,23 +1081,9 @@
+       let concrete_res =
+         match extract_all ra, extract_all rb with
+         | Some sa, Some sb ->
+-          let bases = ref [] in
+-          let next_id = ref 1 in
+-          let id_of b =
+-            match List.find_opt (fun (b0, _) -> F.equal b0 b) !bases with
+-            | Some (_, id) -> id
+-            | None ->
+-              let id = Z.of_int !next_id in
+-              incr next_id ;
+-              bases := (b, id) :: !bases ;
+-              id
+-          in
+-          let to_triples = List.map (fun (b, lo, hi) -> ((id_of b, lo), hi)) in
+-          let ta_t = to_triples sa in
+-          let tb_t = to_triples sb in
+-          let ok = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_ptr_subset ta_t tb_t in
++          let ok, single_base = concrete_ptr_subset sa sb in
+           if ok then Some F.p_true
+-          else if !next_id <= 2 then Some F.p_false
++          else if single_base then Some F.p_false
+           else None
+         | _ -> None
+       in
+diff --git a/plugins/wp/src/MemTyped.ml b/plugins/wp/src/MemTyped.ml
+--- a/plugins/wp/src/MemTyped.ml
++++ b/plugins/wp/src/MemTyped.ml
+@@ -971,8 +971,16 @@
+   (* Verified drop-in (WpQed_core, issue #177): enforce byte offsets, tail
+      padding, and pointer-to-pointer pointee compatibility via
+      Wp_qed_core_rocq.api_layout_fits_typed. *)
+-  let layout_fits_typed_check dsz ssz dfs sfs =
+-    Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_layout_fits_typed dsz ssz dfs sfs
++  let check_typed_field_layouts (dsz, dfs) (ssz, sfs) =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let ld = List.length dfs and ls = List.length sfs in
++    if ld = ls then W.api_layout_fits_typed dsz ssz dfs sfs
++    else if ld < ls then
++      Z.leq dsz ssz && W.api_layout_fits_typed dsz dsz dfs (take_n ld sfs)
++    else if ls > 0 && Z.gt ssz Z.zero && Z.equal (Z.rem dsz ssz) Z.zero then
++      W.api_layout_fits_typed ssz ssz (take_n ls dfs) sfs
++    else
++      W.api_layout_fits_typed dsz ssz dfs sfs
+ 
+   let rec fits ~dst ~src =
+     match dst , src with
+@@ -982,8 +990,7 @@
+     | C_pointer t1 , C_pointer t2 ->
+       let check_ptee =
+         match typed_fields_of_obj dst, typed_fields_of_obj src with
+-        | Some (dsz, dfs), Some (ssz, sfs) ->
+-          layout_fits_typed_check dsz ssz dfs sfs
++        | Some dl, Some sl -> check_typed_field_layouts dl sl
+         | _ -> false
+       in
+       if not check_ptee then false
+@@ -1004,15 +1011,7 @@
+       if not raw_ok then false
+       else begin
+         match typed_fields_of_obj dst, typed_fields_of_obj src with
+-        | Some (dsz, dfs), Some (ssz, sfs) ->
+-          let ld = List.length dfs and ls = List.length sfs in
+-          if ld = ls then layout_fits_typed_check dsz ssz dfs sfs
+-          else if ld < ls then
+-            Z.leq dsz ssz && layout_fits_typed_check dsz dsz dfs (take_n ld sfs)
+-          else if ls > 0 && Z.gt ssz Z.zero && Z.equal (Z.rem dsz ssz) Z.zero then
+-            layout_fits_typed_check ssz ssz (take_n ls dfs) sfs
+-          else
+-            layout_fits_typed_check dsz ssz dfs sfs
++        | Some dl, Some sl -> check_typed_field_layouts dl sl
+         | _ -> raw_ok
+       end
+ 
+diff --git a/plugins/region/src/memory.ml b/plugins/region/src/memory.ml
+--- a/plugins/region/src/memory.ml
++++ b/plugins/region/src/memory.ml
+@@ -486,21 +486,16 @@
+ type field_layout_class =
+   | Field_range
+   | Field_unbounded
+-  | Field_invalid
+-
+-let decode_field_layout layout =
+-  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+-  match layout with
+-  | Some (WR.RLRange _) -> Field_range
+-  | Some (WR.RLUnbounded | WR.RLUnknownPtr) -> Field_unbounded
+-  | None -> Field_invalid
+ 
+ let classify_field_layout offset length =
+   (* Verified drop-in (WpRegionWhy3_core, issue #290b): classify field layout
+      via api_region_node so zero-length flexible array member fields yield
+      Field_unbounded instead of crashing in Ranges.singleton. *)
+   let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+-  decode_field_layout
++  Option.map
++    (function
++      | WR.RLRange _ -> Field_range
++      | WR.RLUnbounded | WR.RLUnknownPtr -> Field_unbounded)
+     (WR.api_region_node (WR.RField (Z.of_int offset, Z.of_int length)))
+ 
+ let add_field (r:node) (fd:fieldinfo) : node =
+@@ -510,11 +505,11 @@
+     let size = Fields.bitsSizeOf (Cil_const.mk_tcomp ci) in
+     let offset, length = Cil.fieldBitsOffset fd in
+     match classify_field_layout offset length with
+-    | Field_unbounded ->
++    | Some Field_unbounded ->
+       let data = new_chunk store ~parent:r () in
+       merge r data ; data
+-    | Field_invalid -> invalid_arg "Region.Memory.add_field"
+-    | Field_range ->
++    | None -> invalid_arg "Region.Memory.add_field"
++    | Some Field_range ->
+       if offset = 0 && size = length then r else
+         let data = new_chunk store ~parent:r () in
+         let ranges = Ranges.singleton { offset ; length ; data } in
+@@ -535,11 +530,11 @@
+   let offset = min a b in
+   let length = max (a+p) (b+q) - offset in
+   match classify_field_layout offset length with
+-  | Field_unbounded ->
++  | Some Field_unbounded ->
+     let data = new_chunk store ~parent:r () in
+     merge r data ; data
+-  | Field_invalid -> invalid_arg "Region.Memory.add_field_range"
+-  | Field_range ->
++  | None -> invalid_arg "Region.Memory.add_field_range"
++  | Some Field_range ->
+     let data = new_chunk store ~parent:r () in
+     let ranges = Ranges.singleton { offset ; length ; data } in
+     let fields = Fields.(union (singleton f) (singleton g)) in
+diff --git a/plugins/region/src/ranges.ml b/plugins/region/src/ranges.ml
+--- a/plugins/region/src/ranges.ml
++++ b/plugins/region/src/ranges.ml
+@@ -29,20 +29,20 @@
+ 
+ let empty = R []
+ 
+-let decode_singleton_range r layout =
+-  let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+-  match layout with
+-  | Some (WR.RLRange _) -> R [r]
+-  | Some (WR.RLUnbounded | WR.RLUnknownPtr) -> R []
+-  | None -> invalid_arg "Region.Ranges.singleton" [@coverage off]
+-
+ let singleton r =
+   (* Verified drop-in (WpRegionWhy3_core, issue #290b): validate range bounds
+      through api_region_node; zero-length fields yield empty range rather than
+      raising Invalid_argument. *)
+   let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+-  decode_singleton_range r
+-    (WR.api_region_node (WR.RField (Z.of_int r.offset, Z.of_int r.length)))
++  match
++    Option.map
++      (function
++        | WR.RLRange _ -> R [r]
++        | WR.RLUnbounded | WR.RLUnknownPtr -> R [])
++      (WR.api_region_node (WR.RField (Z.of_int r.offset, Z.of_int r.length)))
++  with
++  | Some range_map -> range_map
++  | None -> invalid_arg "Region.Ranges.singleton" [@coverage off]
+ 
+ let range ?(offset=0) ?(length=1) data = singleton { offset ; length ; data }
+ 
+diff --git a/plugins/alias/src/abstract_state.ml b/plugins/alias/src/abstract_state.ml
+--- a/plugins/alias/src/abstract_state.ml
++++ b/plugins/alias/src/abstract_state.ml
+@@ -491,18 +491,18 @@
+       end
+     | _ -> None
+ 
+-let decode_const_addr_mem s e = function
+-  | Some _ -> create_empty_vertex s
+-  | None -> Options.fatal "unexpected result: Lval.from (%a) = None" Exp.pretty e
+-
+ let handle_const_addr_mem s e =
+   let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+   let addr_z = match e.enode with
+     | Const (CInt64 (z, _, _)) -> z
+     | _ -> Z.of_int e.eid
+   in
+-  decode_const_addr_mem s e
+-    (WR.api_alias_lhost_mem !node_counter (WR.MConstAddr addr_z))
++  match WR.api_alias_lhost_mem (fresh_node_id ()) (WR.MConstAddr addr_z) with
++  | Some new_v ->
++    new_v, { graph = G.add_vertex s.graph new_v;
++             varmap = s.varmap;
++             vmap = VMap.add new_v VarSet.empty s.vmap }
++  | None -> Options.fatal "unexpected result: Lval.from (%a) = None" Exp.pretty e
+ 
+ let rec find_or_create_lval_vertex ((lhost, offset) : lval) s : V.t * state =
+   let find_or_create_psucc v s =
+@@ -1011,27 +1011,21 @@
+    - unify the two graphs dropping all the variables from the summary
+    - pair arguments with formals assigning the formal's successor as the argument's successor
+ *)
+-let decode_arity_compatible = function
+-  | Some (_ :: _) -> true
+-  | Some [] -> false
+-  | None -> assert false
+-
+ let is_arity_compatible n_args n_formals =
+   (* Verified drop-in (WpRegionWhy3_core, issue #292a): check callee arity via
+      api_bind_targets instead of crashing on mixed-arity indirect calls or
+      variadic extra arguments. *)
+   let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+-  decode_arity_compatible (WR.api_bind_targets n_args [n_formals])
+-
+-let decode_remapped_vertex u r =
+-  if r = u + 1000 then r - 1000 else r
++  match WR.api_bind_targets n_args [n_formals] with
++  | Some xs -> xs <> []
++  | None -> assert false
+ 
+ let remap_summary_vertex global_ids summary_gmap caller_gmap u =
+   (* Verified drop-in (WpRegionWhy3_core, issue #295): remap summary global
+      vertices unconditionally via api_alias_inst_summary. *)
+   let module WR = Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq in
+-  decode_remapped_vertex u
+-    (WR.api_alias_inst_summary global_ids summary_gmap caller_gmap u)
++  let r = WR.api_alias_inst_summary global_ids summary_gmap caller_gmap u in
++  if r = u + 1000 then r - 1000 else r
+ 
+ let call s (res : lval option) (args : exp list) (summary : Summary.t) : state =
+   assert_invariants s;
+diff --git a/plugins/e-acsl/src/interlang/interlang_trans.ml b/plugins/e-acsl/src/interlang/interlang_trans.ml
+--- a/plugins/e-acsl/src/interlang/interlang_trans.ml
++++ b/plugins/e-acsl/src/interlang/interlang_trans.ml
+@@ -97,6 +97,26 @@
+   M.do_if_registering_adata @@
+   M.modify_adata @@ fun a ->
+   Assert.register_term ~loc t e a
++
++let emit_float_constant ~loc fkind n =
++  let f = Int64.to_float (Z.to_int64 n) in
++  let bits = Z.of_int64 (Int64.bits_of_float f) in
++  let target_bits = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_emit_literal bits in
++  let exact_f = Int64.float_of_bits (Z.to_int64 target_bits) in
++  let dec_str = Format.asprintf "%.*g" 12 exact_f in
++  let dec_bits =
++    match Float.of_string_opt dec_str with
++    | Some df -> Z.of_int64 (Int64.bits_of_float df)
++    | None -> Z.zero
++  in
++  if Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq target_bits dec_bits then
++    Cil.kfloat ~loc fkind exact_f
++  else
++    let suffix = match fkind with
++      | FFloat | FFloat32 -> "f" | FDouble | FFloat64 -> "" | FLongDouble -> "L"
++    in
++    Cil.new_exp ~loc
++      (Const (CReal (exact_f, fkind, Some (Printf.sprintf "%h%s" exact_f suffix))))
+ 
+ let rec compile exp =
+   let* e, coerce, cast_info = compile_with_rtes exp in
+@@ -200,25 +220,7 @@
+         let vi = Globals.Vars.add_string_literal ~loc @@ Str (Z.to_string n) in
+         Cil.mkAddrOrStartOf ~loc (Cil.var vi), Str_Z
+       | C_float fkind ->
+-        let f = Int64.to_float (Z.to_int64 n) in
+-        let bits = Z.of_int64 (Int64.bits_of_float f) in
+-        let target_bits = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_emit_literal bits in
+-        let dec_str = Format.asprintf "%.*g" 12 f in
+-        let dec_bits =
+-          match Float.of_string_opt dec_str with
+-          | Some df -> Z.of_int64 (Int64.bits_of_float df)
+-          | None -> Z.zero
+-        in
+-        if Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq target_bits dec_bits then
+-          Cil.kfloat ~loc fkind f, C_number
+-        else
+-          let exact_f = Int64.float_of_bits (Z.to_int64 target_bits) in
+-          let suffix = match fkind with
+-            | FFloat | FFloat32 -> "f" | FDouble | FFloat64 -> "" | FLongDouble -> "L"
+-          in
+-          Cil.new_exp ~loc
+-            (Const (CReal (exact_f, fkind, Some (Printf.sprintf "%h%s" exact_f suffix)))),
+-          C_number
++        emit_float_constant ~loc fkind n, C_number
+       | C_integer kind ->
+         (* do not keep the initial string representation because the generated
+            constant must reflect its type computed by the type system. For
+diff --git a/src/kernel/services/ast_queries/cil.ml b/src/kernel/services/ast_queries/cil.ml
+--- a/src/kernel/services/ast_queries/cil.ml
++++ b/src/kernel/services/ast_queries/cil.ml
+@@ -3323,6 +3323,16 @@
+     | Some v when Z.equal Z.zero v -> None
+     | Some v -> Some (Z.to_int v)
+ 
++(* Verified drop-in (Cil_core, issue #201): single rounding via
++   Cil_core_rocq.api_long_to_single_bits for signed 64-bit ints. *)
++let const_fold_int64_to_single i =
++  let bits = Frama_c_verified_non_eva_cores.Cil_core_rocq.api_long_to_single_bits i in
++  let two31 = Z.shift_left Z.one 31 in
++  let two32 = Z.shift_left Z.one 32 in
++  let u = Z.erem bits two32 in
++  let s32 = if Z.geq u two31 then Z.sub u two32 else u in
++  Int32.float_of_bits (Z.to_int32 s32)
++
+ (* Get the minimum alignment in bytes for a given type *)
+ let rec bytesAlignOf ~standard_or_gcc t =
+   let open Machine in
+@@ -3970,17 +3980,9 @@
+       (* We don't treat cast to long double, as we don't really know
+          how to handle this type anyway. *)
+       | Const (CInt64(i,_,_)), TFloat FFloat when t.tattr = [] ->
+-        (* Verified drop-in (Cil_core, issue #201): single rounding via
+-           Cil_core_rocq.api_long_to_single_bits for signed 64-bit ints. *)
+         let f =
+-          if Z.fits_int64 i then
+-            let bits = Frama_c_verified_non_eva_cores.Cil_core_rocq.api_long_to_single_bits i in
+-            let mask = Z.pred (Z.shift_left Z.one 32) in
+-            let u = Z.logand bits mask in
+-            let s32 = if Z.geq u (Z.shift_left Z.one 31) then Z.sub u (Z.shift_left Z.one 32) else u in
+-            Int32.float_of_bits (Z.to_int32 s32)
+-          else
+-            Floating_point.round_to_single_precision (Z.to_float i)
++          if Z.fits_int64 i then const_fold_int64_to_single i
++          else Floating_point.round_to_single_precision (Z.to_float i)
+         in
+         new_exp ~loc (Const (CReal (f,FFloat,None)))
+       | Const (CInt64(i,_,_)), TFloat FDouble when t.tattr = [] ->
+diff --git a/src/kernel/services/ast_data/property_status.ml b/src/kernel/services/ast_data/property_status.ml
+--- a/src/kernel/services/ast_data/property_status.ml
++++ b/src/kernel/services/ast_data/property_status.ml
+@@ -823,18 +823,21 @@
+   let flatten_set init h set =
+     Usable_emitter.Set.fold (fun e map -> merge_property e h map) set init
+ 
+-  let ks_cstatus_of_consolidated = function
+-    | Never_tried -> KS.CNeverTried
+-    | Considered_valid -> KS.CConsideredValid
+-    | Valid _ -> KS.CValid
+-    | Valid_under_hyp _ -> KS.CValidUnderHyp
+-    | Unknown _ -> KS.CUnknown
+-    | Invalid _ -> KS.CInvalid
+-    | Invalid_under_hyp _ -> KS.CInvalidUnderHyp
+-    | Invalid_but_dead _ -> KS.CInvalidButDead
+-    | Valid_but_dead _ -> KS.CValidButDead
+-    | Unknown_but_dead _ -> KS.CUnknownButDead
+-    | Inconsistent _ -> KS.CInconsistent
++  let reduce_to_core_hstat s =
++    let cs = match s with
++      | Never_tried -> KS.CNeverTried
++      | Considered_valid -> KS.CConsideredValid
++      | Valid _ -> KS.CValid
++      | Valid_under_hyp _ -> KS.CValidUnderHyp
++      | Unknown _ -> KS.CUnknown
++      | Invalid _ -> KS.CInvalid
++      | Invalid_under_hyp _ -> KS.CInvalidUnderHyp
++      | Invalid_but_dead _ -> KS.CInvalidButDead
++      | Valid_but_dead _ -> KS.CValidButDead
++      | Unknown_but_dead _ -> KS.CUnknownButDead
++      | Inconsistent _ -> KS.CInconsistent
++    in
++    KS.api_reduce cs
+ 
+   let ks_hstat_of_reduced = function
+     | Valid _ -> KS.HValid
+@@ -849,7 +852,8 @@
+     in
+     singleton_map (singleton_map (Property.Set.singleton ppt))
+ 
+-  let decode_hstat ppt s = function
++  let reduce_hypothesis_status ppt s =
++    match reduce_to_core_hstat s with
+     | KS.HValid -> Valid Emitter.Usable_emitter.Set.empty
+     | KS.HInvalid -> s
+     | KS.HDead ->
+@@ -861,9 +865,6 @@
+       (match s with
+        | Invalid_under_hyp m | Valid_under_hyp m | Unknown m -> Unknown m
+        | _ -> Unknown (singleton_pending ppt))
+-
+-  let reduce_hypothesis_status ppt s =
+-    decode_hstat ppt s (KS.api_reduce (ks_cstatus_of_consolidated s))
+ 
+   (* s1 = consolidated status of previous hypotheses;
+      s2 = consolidated status of hypothesis h;
+diff --git a/plugins/report/src/classify.ml b/plugins/report/src/classify.ml
+--- a/plugins/report/src/classify.ml
++++ b/plugins/report/src/classify.ml
+@@ -389,7 +389,13 @@
+   | Unknown_but_dead _ -> KS.CUnknownButDead
+   | Inconsistent _ -> KS.CInconsistent
+ 
+-let decode_report_class s = function
++let classify_core_status s =
++  let cs = ks_cstatus_of_status s in
++  KS.api_classify cs []
++
++let status ip =
++  let s = Status.get ip in
++  match classify_core_status s with
+   | KS.RSkip -> `UNTRIED
+   | KS.RReview -> `UNKNOWN
+   | KS.RProved -> `PROVED
+@@ -399,10 +405,6 @@
+      | Status.Valid_under_hyp pending
+      | Status.Invalid_under_hyp pending -> `PENDING pending
+      | _ -> `UNKNOWN)
+-
+-let status ip =
+-  let s = Status.get ip in
+-  decode_report_class s (KS.api_classify (ks_cstatus_of_status s) [])
+ 
+ let pending f pending =
+   E.Map.iter
+diff --git a/src/kernel/services/ast_transformations/variadic/format_parser.ml b/src/kernel/services/ast_transformations/variadic/format_parser.ml
+--- a/src/kernel/services/ast_transformations/variadic/format_parser.ml
++++ b/src/kernel/services/ast_transformations/variadic/format_parser.ml
+@@ -226,14 +226,12 @@
+   | _ -> None
+ 
+ let ksa_parse_precision_literal n =
+-  let decode = function
+-    | Ksa.KOk (Ksa.PInt z) -> PInt (Z.to_int z)
+-    | Ksa.KOk _ -> PInt n
+-    | Ksa.KErr _ ->
+-      warn "Negative precision %d in format." n;
+-      raise Invalid_format
+-  in
+-  decode (Ksa.api_var_parse_precision_literal (Z.of_int n))
++  match Ksa.api_var_parse_precision_literal (Z.of_int n) with
++  | Ksa.KOk (Ksa.PInt z) -> PInt (Z.to_int z)
++  | Ksa.KOk _ -> assert false
++  | Ksa.KErr _ ->
++    warn "Negative precision %d in format." n;
++    raise Invalid_format
+ 
+ let parse_precision b =
+   match Buffer.peek b with
+diff --git a/src/kernel/services/ast_transformations/variadic/generic.ml b/src/kernel/services/ast_transformations/variadic/generic.ml
+--- a/src/kernel/services/ast_transformations/variadic/generic.ml
++++ b/src/kernel/services/ast_transformations/variadic/generic.ml
+@@ -55,8 +55,7 @@
+ 
+ (* Translation of va_* builtins  *)
+ 
+-let ksa_find_va_start_vpar formals =
+-  let formals_arr = Array.of_list formals in
++let ksa_find_va_start_vpar_idx formals =
+   let rec encode_idx n =
+     if n <= 0 then Ksa.VTVoid else Ksa.VTPtr (encode_idx (n - 1))
+   in
+@@ -75,16 +74,9 @@
+       })
+       formals
+   in
+-  let decode = function
+-    | Ksa.KOk found ->
+-      let idx = decode_idx found.Ksa.vf_ty in
+-      if idx >= 0 && idx < Array.length formals_arr then
+-        Some formals_arr.(idx)
+-      else
+-        None
+-    | Ksa.KErr _ -> None
+-  in
+-  decode (Ksa.api_var_va_start_find_vpar ksa_formals)
++  match Ksa.api_var_va_start_find_vpar ksa_formals with
++  | Ksa.KOk found -> Some (decode_idx found.Ksa.vf_ty)
++  | Ksa.KErr _ -> None
+ 
+ let translate_va_builtin caller inst =
+   let vi, args, loc = match inst with
+@@ -97,9 +89,10 @@
+       | [{enode=Lval va_list}] -> va_list
+       | _ -> Kernel.abort "Unexpected arguments to va_start"
+     and varg =
+-      match ksa_find_va_start_vpar (Cil.getFormalsDecl caller.svar) with
+-      | Some v -> v
+-      | None ->
++      let formals = Cil.getFormalsDecl caller.svar in
++      match ksa_find_va_start_vpar_idx formals with
++      | Some idx when idx >= 0 && idx < List.length formals -> List.nth formals idx
++      | _ ->
+         Kernel.abort "Using va_start macro in a function which is not variadic."
+     in
+     [ Set (va_list, Cil.evar ~loc varg, loc) ]
+diff --git a/src/kernel/services/ast_transformations/variadic/standard.ml b/src/kernel/services/ast_transformations/variadic/standard.ml
+--- a/src/kernel/services/ast_transformations/variadic/standard.ml
++++ b/src/kernel/services/ast_transformations/variadic/standard.ml
+@@ -386,6 +386,10 @@
+ 
+ (* --- Specification building --- *)
+ 
++let string_of_bstring bs =
++  let a = Array.of_list bs in
++  String.init (Array.length a) (fun i -> Char.chr (Z.to_int a.(i) land 0xff))
++
+ let ksa_check_static_string_var s payload =
+   let et = match Ast_types.C.unroll_node s.vtype with
+     | TArray (et, _) | TPtr et -> et
+@@ -397,17 +401,25 @@
+   let is_volatile =
+     Ast_types.C.is_volatile et || Ast_types.C.is_volatile s.vtype
+   in
++  let init_bs =
++    match payload with
++    | Format_string.String str ->
++      List.init (String.length str) (fun i -> Z.of_int (Char.code str.[i]))
++    | Format_string.WString wstr ->
++      List.map Z.of_int64 wstr
++  in
+   let gfv : Ksa.global_format_var =
+     {
+       Ksa.gfv_qual = { Ksa.cq_const = is_const; Ksa.cq_volatile = is_volatile };
+-      Ksa.gfv_init = Some [];
++      Ksa.gfv_init = Some init_bs;
+     }
+   in
+-  let decode = function
+-    | Some _ -> Some payload
+-    | None -> None
+-  in
+-  decode (Ksa.api_var_static_string gfv)
++  match Ksa.api_var_static_string gfv with
++  | Some bs ->
++    (match payload with
++     | Format_string.String _ -> Some (Format_string.String (string_of_bstring bs))
++     | Format_string.WString _ -> Some (Format_string.WString (List.map Z.to_int64 bs)))
++  | None -> None
+ 
+ let ksa_printf_s_precond_plan opt_prec =
+   let open Format_types in
+diff --git a/src/kernel/services/ast_transformations/variadic/translate.ml b/src/kernel/services/ast_transformations/variadic/translate.ml
+--- a/src/kernel/services/ast_transformations/variadic/translate.ml
++++ b/src/kernel/services/ast_transformations/variadic/translate.ml
+@@ -13,18 +13,48 @@
+ 
+ (* In place visitor for translation *)
+ 
+-let ksa_check_variadic_funptr_compat cls =
+-  let decode = function
+-    | Ksa.KErr _ ->
+-      let kind_str =
+-        match cls with
+-        | Ksa.VFBuiltin -> "builtin"
+-        | _ -> "function"
+-      in
+-      Error kind_str
+-    | Ksa.KOk _ -> Ok ()
++let rec ksa_var_ctype_of_typ (t : typ) : Ksa.var_ctype =
++  match Ast_types.C.unroll_node t with
++  | TVoid -> Ksa.VTVoid
++  | TInt ik | TEnum { ekind = ik } ->
++    let k = match ik with
++      | IBool -> Ksa.CIKBool
++      | IChar -> Ksa.CIKChar
++      | ISChar -> Ksa.CIKSChar
++      | IUChar -> Ksa.CIKUChar
++      | IShort -> Ksa.CIKShort
++      | IUShort -> Ksa.CIKUShort
++      | IInt -> Ksa.CIKInt
++      | IUInt -> Ksa.CIKUInt
++      | ILong -> Ksa.CIKLong
++      | IULong -> Ksa.CIKULong
++      | ILongLong -> Ksa.CIKLongLong
++      | IULongLong -> Ksa.CIKULongLong
++      | IInt128 -> Ksa.CIKInt128
++      | IUInt128 -> Ksa.CIKUInt128
++    in
++    Ksa.VTInt k
++  | TFloat fk ->
++    let k = match fk with
++      | FFloat | FFloat32 -> Ksa.CFKFloat
++      | FDouble | FFloat64 -> Ksa.CFKDouble
++      | FLongDouble -> Ksa.CFKLongDouble
++    in
++    Ksa.VTFloat k
++  | TPtr inner | TArray (inner, _) -> Ksa.VTPtr (ksa_var_ctype_of_typ inner)
++  | TFun _ | TComp _ | TBuiltin_va_list | TNamed _ -> Ksa.VTVoid
++
++let ksa_check_variadic_funptr_compat cls vtype =
++  let ret_typ, params_opt, _, _ = Cil.splitFunctionType vtype in
++  let fixed_tys =
++    match params_opt with
++    | Some params -> List.map (fun (_, t, _) -> ksa_var_ctype_of_typ t) params
++    | None -> []
+   in
+-  decode (Ksa.api_var_funptr_compat cls [] Ksa.VTVoid)
++  let ret_ty = ksa_var_ctype_of_typ ret_typ in
++  match Ksa.api_var_funptr_compat cls fixed_tys ret_ty with
++  | Ksa.KOk _ -> true
++  | Ksa.KErr _ -> false
+ 
+ let translate_variadics (file : file) =
+   (* Environment filled with global symbols. *)
+@@ -299,14 +329,18 @@
+           in
+           (match ksa_cls_opt with
+            | Some cls ->
+-             (match ksa_check_variadic_funptr_compat cls with
+-              | Error kind_str ->
+-                Kernel.not_yet_implemented
+-                  ~loc:exp.eloc
+-                  "Option %s doesn't handle calls to a pointer to the \
+-                   variadic %s %s."
+-                  Kernel.VariadicTranslation.name kind_str vi.vname
+-              | Ok () -> Cil.DoChildren)
++             if not (ksa_check_variadic_funptr_compat cls vi.vtype) then
++               let kind_str =
++                 match cls with
++                 | Ksa.VFBuiltin -> "builtin"
++                 | _ -> "function"
++               in
++               Kernel.not_yet_implemented
++                 ~loc:exp.eloc
++                 "Option %s doesn't handle calls to a pointer to the \
++                  variadic %s %s."
++                 Kernel.VariadicTranslation.name kind_str vi.vname
++             else Cil.DoChildren
+            | None -> Cil.DoChildren)
+         | _ -> Cil.DoChildren
+       end
+diff --git a/src/kernel/services/analysis/logic_deps.ml b/src/kernel/services/analysis/logic_deps.ml
+--- a/src/kernel/services/analysis/logic_deps.ml
++++ b/src/kernel/services/analysis/logic_deps.ml
+@@ -670,20 +670,21 @@
+     end
+ 
+ 
+-let ksa_loop_annot_target_stmt ki bstmts =
++let ksa_loop_annot_target_sid ki bstmts =
+   let body_sids = List.map (fun s -> Z.of_int s.sid) bstmts in
+-  let decode = function
+-    | Ksa.KOk target_sid ->
+-      (match bstmts with
+-       | body :: _ when Z.equal target_sid (Z.of_int body.sid) -> Some body
+-       | _ -> Some ki)
+-    | Ksa.KErr _ -> Some ki
+-  in
+-  decode (Ksa.api_ana_loop_annot_target (Z.of_int ki.sid) body_sids)
++  match Ksa.api_ana_loop_annot_target (Z.of_int ki.sid) body_sids with
++  | Ksa.KOk target_sid -> Some target_sid
++  | Ksa.KErr _ -> None
+ 
+ let loop_annot_target ki =
+   match ki.skind with
+-  | Loop (_, { bstmts }, _, _, _) -> ksa_loop_annot_target_stmt ki bstmts
++  | Loop (_, { bstmts }, _, _, _) ->
++    (match ksa_loop_annot_target_sid ki bstmts with
++     | Some target_sid ->
++       (match bstmts with
++        | body :: _ when Z.equal target_sid (Z.of_int body.sid) -> Some body
++        | _ -> Some ki)
++     | None -> Some ki)
+   | _ -> None
+ 
+ (* Used by annotations entry points. *)
+diff --git a/src/kernel/internals/parsing/clexer.mll b/src/kernel/internals/parsing/clexer.mll
+--- a/src/kernel/internals/parsing/clexer.mll
++++ b/src/kernel/internals/parsing/clexer.mll
+@@ -35,6 +35,11 @@
+   let buf = Buffer.create (List.length bs) in
+   List.iter (fun z -> Buffer.add_char buf (Char.chr (Z.to_int z))) bs;
+   Buffer.contents buf
++
++let wide_utf8_codepoints_opt s =
++  match PC.api_decode_utf8_codepoints (bstring_of_string s) with
++  | PC.Ok cps -> Some (List.map Z.to_int64 cps)
++  | PC.Err _ -> None
+ 
+ let ident_tbl : (string, Z.t) H.t = H.create 257
+ let ident_next = ref 1
+@@ -930,9 +935,9 @@
+   | eof         { parse_error "unterminated string" }
+   | [^ '"' '\\']+ as s
+     {
+-    match PC.api_decode_utf8_codepoints (bstring_of_string s) with
+-    | PC.Ok cps -> List.map Z.to_int64 cps @ wstr lexbuf
+-    | PC.Err _ ->
++    match wide_utf8_codepoints_opt s with
++    | Some cps -> cps @ wstr lexbuf
++    | None ->
+       let n = String.length s in
+       let rec raw i acc =
+         if i < 0 then acc else raw (i - 1) (int64_of_char s.[i] :: acc)
+@@ -949,9 +954,9 @@
+   | eof         { parse_error "unterminated char" }
+   | [^ '\'' '\\']+ as s
+     {
+-    match PC.api_decode_utf8_codepoints (bstring_of_string s) with
+-    | PC.Ok cps -> List.map Z.to_int64 cps @ wchr lexbuf
+-    | PC.Err _ ->
++    match wide_utf8_codepoints_opt s with
++    | Some cps -> cps @ wchr lexbuf
++    | None ->
+       let n = String.length s in
+       let rec raw i acc =
+         if i < 0 then acc else raw (i - 1) (int64_of_char s.[i] :: acc)
+diff --git a/src/kernel/internals/parsing/logic_preprocess.mll b/src/kernel/internals/parsing/logic_preprocess.mll
+--- a/src/kernel/internals/parsing/logic_preprocess.mll
++++ b/src/kernel/internals/parsing/logic_preprocess.mll
+@@ -68,12 +68,13 @@
+   let re_backslash = Str.regexp_string backslash
+   let re_annot_content = Str.regexp_string annot_content
+ 
+-  let decode_pp_utf8 fallback = function
+-    | PC.Ok bs -> string_of_bstring bs
+-    | PC.Err _ -> fallback
++  let pp_utf8_to_string_opt s =
++    match PC.api_pp_decode_utf8 (bstring_of_string s) with
++    | PC.Ok bs -> Some (string_of_bstring bs)
++    | PC.Err _ -> None
+ 
+   let decode_utf8 s =
+-    decode_pp_utf8 s (PC.api_pp_decode_utf8 (bstring_of_string s))
++    Option.value ~default:s (pp_utf8_to_string_opt s)
+ 
+   (* Delimiters for the various annotations in the preprocessing buffer.
+      We have one delimiter for the beginning of an annotation (to discard
+diff --git a/src/lib/arithmetic/rational.ml b/src/lib/arithmetic/rational.ml
+--- a/src/lib/arithmetic/rational.ml
++++ b/src/lib/arithmetic/rational.ml
+@@ -46,16 +46,9 @@
+ let opt_group n s =
+   try Str.matched_group n s with Not_found -> ""
+ 
+-let decode_rational_of_string lit neg = function
+-  | Some q ->
+-    Q.make
+-      q.Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.qnum
+-      q.Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.qden
+-  | None ->
+-    match lit with
+-    | Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.RSLDecHugeExp _ ->
+-      if neg then neg_inf else pos_inf
+-    | _ -> raise (Failure "Invalid rational number")
++let parse_finite_rational_via_core lit =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  Option.map (fun q -> Q.make q.EG.qnum q.EG.qden) (EG.api_rational_of_string lit)
+ 
+ let of_string str =
+   (* EvaGap_core (#439): delegate hexadecimal and decimal float literal parsing
+@@ -109,7 +102,12 @@
+     end else
+       EG.RSLInvalid, false
+   in
+-  decode_rational_of_string lit neg (EG.api_rational_of_string lit)
++  match parse_finite_rational_via_core lit with
++  | Some q -> q
++  | None ->
++    match lit with
++    | EG.RSLDecHugeExp _ -> if neg then neg_inf else pos_inf
++    | _ -> raise (Failure "Invalid rational number")
+ 
+ 
+ 
+diff --git a/plugins/aorai/src/data_for_aorai.ml b/plugins/aorai/src/data_for_aorai.ml
+--- a/plugins/aorai/src/data_for_aorai.ml
++++ b/plugins/aorai/src/data_for_aorai.ml
+@@ -1877,27 +1877,24 @@
+ 
+ let tlval lv = Logic_const.term (TLval lv) (Cil.typeOfTermLval lv)
+ 
+-let included_concrete_range r1 r2 =
+-  Frama_c_verified_v5_cores.Specialized_plugins_core_rocq.api_aorai_included_range r1 r2
++let included_concrete_range range1 range2 =
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  let to_core = function
++    | Fixed c -> SP.RFixed (Z.of_int c)
++    | Interval (l, h) -> SP.RInterval (Z.of_int l, Z.of_int h)
++    | Unbounded l | Bounded (l, _) -> SP.RUnbounded (Z.of_int l)
++    | Unknown -> SP.RUnknown
++  in
++  SP.api_aorai_included_range (to_core range1) (to_core range2)
+ 
+ let included_range range1 range2 =
+-  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+   match range1, range2 with
+   | Bounded (l1, h1), Bounded (l2, h2) ->
+     Datatype.Int.compare l1 l2 >= 0 && Cil_datatype.Term.equal h1 h2
+-  | Bounded (l1, _), Unbounded l2 ->
+-    included_concrete_range (SP.RUnbounded (Z.of_int l1)) (SP.RUnbounded (Z.of_int l2))
+   | Bounded _, Unknown -> true
+   | Bounded _, (Fixed _ | Interval _)
+   | (Fixed _ | Interval _ | Unbounded _ | Unknown), Bounded _ -> false
+-  | _, _ ->
+-    let to_core = function
+-      | Fixed c -> SP.RFixed (Z.of_int c)
+-      | Interval (l, h) -> SP.RInterval (Z.of_int l, Z.of_int h)
+-      | Unbounded l -> SP.RUnbounded (Z.of_int l)
+-      | Unknown | Bounded _ -> SP.RUnknown
+-    in
+-    included_concrete_range (to_core range1) (to_core range2)
++  | _, _ -> included_concrete_range range1 range2
+ 
+ let unchanged loc =
+   Cil_datatype.Term.Map.add loc (Fixed 0) Cil_datatype.Term.Map.empty
+diff --git a/plugins/aorai/src/aorai_utils.ml b/plugins/aorai/src/aorai_utils.ml
+--- a/plugins/aorai/src/aorai_utils.ml
++++ b/plugins/aorai/src/aorai_utils.ml
+@@ -85,6 +85,18 @@
+   (List.iter (fun (n,item) -> H.add n item))
+ 
+ (* ************************************************************************* *)
++
++let bool3_not_verified b =
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  let sb = match b with
++    | Bool3.True -> SP.B3True
++    | Bool3.False -> SP.B3False
++    | Bool3.Undefined -> SP.B3Undef
++  in
++  match SP.api_b3_not sb with
++  | SP.B3True -> Bool3.True
++  | SP.B3False -> Bool3.False
++  | SP.B3Undef -> Bool3.Undefined
+ 
+ (** Given a transition a function name and a function status (call or return)
+     it returns if the cross condition can be satisfied with only
+@@ -136,14 +148,7 @@
+              } in
+              { t with term_node = TConst(LReal r) }
+            | LNot, t1 ->
+-             let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+-             let b = match is_true t1 with
+-               | Bool3.True -> SP.B3True | Bool3.False -> SP.B3False | Bool3.Undefined -> SP.B3Undef
+-             in
+-             let nb = match SP.api_b3_not b with
+-               | SP.B3True -> Bool3.True | SP.B3False -> Bool3.False | SP.B3Undef -> Bool3.Undefined
+-             in
+-             bool3_res t nb
++             bool3_res t (bool3_not_verified (is_true t1))
+            | _ -> t)
+         | TBinOp(op,t1,t2) ->
+           let t1 = aux t1 in
+diff --git a/plugins/constant_propagation/src/api.ml b/plugins/constant_propagation/src/api.ml
+--- a/plugins/constant_propagation/src/api.ml
++++ b/plugins/constant_propagation/src/api.ml
+@@ -20,30 +20,6 @@
+   else
+     Cil.mkBinOp_exn ~loc PlusPI p (Cil.kinteger64 ~loc i)
+ 
+-let decode_cp_float_literal ~loc fkind f =
+-  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+-  function
+-  | None | Some SP.CFLInvalidInf -> raise Cannot_expand
+-  | Some (SP.CFLHexExact _) ->
+-    let dec = Printf.sprintf "%.12g" f in
+-    let roundtrips =
+-      match Float.of_string_opt dec with
+-      | Some f' ->
+-        (match fkind with
+-         | FFloat -> Int32.equal (Int32.bits_of_float f) (Int32.bits_of_float f')
+-         | _ -> Int64.equal (Int64.bits_of_float f) (Int64.bits_of_float f'))
+-      | None -> false
+-    in
+-    if roundtrips then Cil.kfloat ~loc fkind f
+-    else
+-      let hex = match fkind with
+-        | FFloat | FFloat32 -> Printf.sprintf "%hf" f
+-        | FLongDouble -> Printf.sprintf "%hL" f
+-        | FDouble | FFloat64 -> Printf.sprintf "%h" f
+-      in
+-      Cil.new_exp ~loc (Const (CReal (f, fkind, Some hex)))
+-  | Some (SP.CFLDecTrunc _) -> Cil.kfloat ~loc fkind f
+-
+ let const_float_verified ~loc m fkind =
+   let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
+   try
+@@ -51,8 +27,30 @@
+     let f = Fval.(F.to_float (project_float f)) in
+     let bits = Z.of_int64 (Int64.bits_of_float f) in
+     let finite = Float.is_finite f in
+-    decode_cp_float_literal ~loc fkind f
+-      (SP.api_cp_format_float bits finite)
++    match SP.api_cp_format_float bits finite with
++    | None | Some SP.CFLInvalidInf -> raise Cannot_expand
++    | Some (SP.CFLHexExact res_bits) ->
++      let exact_f = Int64.float_of_bits (Z.to_int64 res_bits) in
++      let dec = Printf.sprintf "%.12g" exact_f in
++      let roundtrips =
++        match Float.of_string_opt dec with
++        | Some f' ->
++          (match fkind with
++           | FFloat -> Int32.equal (Int32.bits_of_float exact_f) (Int32.bits_of_float f')
++           | _ -> Int64.equal (Int64.bits_of_float exact_f) (Int64.bits_of_float f'))
++        | None -> false
++      in
++      if roundtrips then Cil.kfloat ~loc fkind exact_f
++      else
++        let hex = match fkind with
++          | FFloat | FFloat32 -> Printf.sprintf "%hf" exact_f
++          | FLongDouble -> Printf.sprintf "%hL" exact_f
++          | FDouble | FFloat64 -> Printf.sprintf "%h" exact_f
++        in
++        Cil.new_exp ~loc (Const (CReal (exact_f, fkind, Some hex)))
++    | Some (SP.CFLDecTrunc tbits) ->
++      let trunc_f = Int64.float_of_bits (Z.to_int64 (Z.mul tbits (Z.of_int 8192))) in
++      Cil.kfloat ~loc fkind trunc_f
+   with Fval.Not_Singleton_Float ->
+     raise Cannot_expand
+ 
