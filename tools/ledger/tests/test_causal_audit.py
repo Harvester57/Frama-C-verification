@@ -434,6 +434,7 @@ def test_classify_op_and_summarize_results() -> None:
     assert ca.classify_op("INSTRUMENTED", 5, []) == "CAUSALLY_DEAD"
     assert ca.classify_op("INSTRUMENTED", 0, []) == "NOT_INVOKED"
     assert ca.classify_op("UNSUPPORTED_TYPE", 3, []) == "UNSUPPORTED_TYPE"
+    assert ca.classify_op("UNSUPPORTED_TYPE", 0, []) == "NOT_INVOKED"
     assert ca.classify_op("NOT_FOUND", 0, []) == "NOT_FOUND"
 
     pass_summary = ca.summarize_results(
@@ -476,6 +477,16 @@ def test_classify_op_and_summarize_results() -> None:
     )
     assert not_found_fail["passed"] is False
     assert not_found_fail["not_found"] == 1
+
+    not_invoked_unsupported = ca.summarize_results(
+        [
+            {"op": "A.f", "status": "CAUSAL"},
+            {"op": "A.adt_zero_calls", "status": ca.classify_op("UNSUPPORTED_TYPE", 0, [])},
+        ]
+    )
+    assert not_invoked_unsupported["passed"] is False
+    assert not_invoked_unsupported["not_invoked"] == 1
+    assert not_invoked_unsupported["unsupported_type"] == 0
 
     fail_summary = ca.summarize_results(
         [
@@ -566,3 +577,71 @@ def test_run_workload_captures_eacsl_print_ocode_and_wp_print(tmp_path: Path, mo
     wp_spec = ca.WorkloadSpec(id="wp_test", cfile="t.c", cwd=".", args=("-wp", "-wp-prover", "qed"))
     ca.run_workload(tmp_path, wp_spec, perturb_op="")
     assert "-wp-print" in seen_cmds[2]
+
+
+def test_container_run_triggers_tier2_and_flags_uninvoked_unsupported_type(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    meta_path = tmp_path / "meta.json"
+    out_path = tmp_path / "out.json"
+    meta_path.write_text(
+        json.dumps(
+            {
+                "instrumented_modules": ["src/demo_core_rocq"],
+                "ops": [
+                    {
+                        "op": "Demo_core_rocq.api_adt_hit_t2",
+                        "instrument_status": "UNSUPPORTED_TYPE",
+                        "reason": "unsupported ADT return type",
+                        "locations": ["src/demo_core_rocq.mli"],
+                    },
+                    {
+                        "op": "Demo_core_rocq.api_adt_never_hit",
+                        "instrument_status": "UNSUPPORTED_TYPE",
+                        "reason": "unsupported ADT return type",
+                        "locations": ["src/demo_core_rocq.mli"],
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    t1 = [ca.WorkloadSpec(id="t1/w1", cfile="w1.c", cwd=".", args=("-eva",), tier=1)]
+    t2 = [ca.WorkloadSpec(id="t2/w2", cfile="w2.c", cwd=".", args=("-wp",), tier=2)]
+    monkeypatch.setattr(ca, "discover_workloads", lambda _root: (t1, t2))
+
+    ran_wids: list[str] = []
+
+    def fake_run_workload(_root: Path, spec: ca.WorkloadSpec, perturb_op: str = "") -> ca.WorkloadResult:
+        assert perturb_op == ""
+        ran_wids.append(spec.id)
+        calls = {"Demo_core_rocq.api_adt_hit_t2": (2, 0)} if spec.id == "t2/w2" else {}
+        return ca.WorkloadResult(
+            workload_id=spec.id,
+            exit_code=0,
+            timed_out=False,
+            stdout="ok\n",
+            stderr="",
+            artifacts={},
+            calls=calls,
+        )
+
+    monkeypatch.setattr(ca, "run_workload", fake_run_workload)
+    rc = ca._container_run(
+        tmp_path, meta_path, out_path, jobs=1, all_workloads=False, early_stop=True, workload_filter=""
+    )
+    assert rc == 0
+    assert ran_wids == ["t1/w1", "t2/w2"]
+
+    payload = json.loads(out_path.read_text(encoding="utf-8"))
+    assert payload["tier2_workloads_run"] == 1
+    by_op = {r["op"]: r for r in payload["results"]}
+    assert by_op["Demo_core_rocq.api_adt_hit_t2"]["status"] == "UNSUPPORTED_TYPE"
+    assert by_op["Demo_core_rocq.api_adt_hit_t2"]["baseline_calls"] == 2
+    assert by_op["Demo_core_rocq.api_adt_never_hit"]["status"] == "NOT_INVOKED"
+    assert by_op["Demo_core_rocq.api_adt_never_hit"]["baseline_calls"] == 0
+    summary = ca.summarize_results(payload["results"])
+    assert summary["passed"] is False
+    assert summary["not_invoked"] == 1
+    assert summary["unsupported_type"] == 1
