@@ -38,28 +38,9 @@ index f579f4ea59..66326eee25 100644
  let conv_relation : binop -> Cil_types.relation = function
    | Eq -> Req
 diff --git a/plugins/eva/src/ast/eva_automata.ml b/plugins/eva/src/ast/eva_automata.ml
-index cc5b4acb2e..603a3b1cb5 100644
+index cc5b4acb2e..a34e8d9d88 100644
 --- a/plugins/eva/src/ast/eva_automata.ml
 +++ b/plugins/eva/src/ast/eva_automata.ml
-@@ -175,12 +175,12 @@ module Automaton = Datatype.Make
- (* A vertex should be chosen as a widening point depending on its priority :
-    high priority vertices are start of statements and loop heads. *)
- let wto_priority v =
--  match v.vertex_info with
--  | LoopHead _ -> 1
--  | NoneInfo ->
--    match v.vertex_start_of with
--    | Some _stmt -> 1
--    | None -> 0
-+  let is_loop_head = match v.vertex_info with
-+    | LoopHead _ -> true
-+    | NoneInfo -> false
-+  in
-+  let has_stmt = Option.is_some v.vertex_start_of in
-+  Eva_v7_infra.wto_priority ~is_loop_head ~has_stmt
- 
- let wto_pref v1 v2 =
-   wto_priority v1 - wto_priority v2
 @@ -308,17 +308,13 @@ let output_to_dot out automaton =
  
  let wto_index_diff v1 v2 =
@@ -342,7 +323,7 @@ index d9909df1a7..b113b94daf 100644
        | _ -> raise (Invalid_argument ("invalid argument " ^ str))
  
 diff --git a/plugins/eva/src/domains/domain_product.ml b/plugins/eva/src/domains/domain_product.ml
-index 8e8d6468ce..cf8341407d 100644
+index 8e8d6468ce..f9c13c1135 100644
 --- a/plugins/eva/src/domains/domain_product.ml
 +++ b/plugins/eva/src/domains/domain_product.ml
 @@ -242,13 +242,16 @@ module Make
@@ -360,7 +341,7 @@ index 8e8d6468ce..cf8341407d 100644
 +      match Alarmset.Status.inter left_status right_status with
 +      | `Inconsistent -> Abstract_interp.True
 +      | `Value status -> status
-+    else if left_status = Abstract_interp.True then
++    else if left_status = Abstract_interp.False then
 +      match Eva_v7_domain_product.dp_status_inter left_status right_status with
 +      | Some status -> status
 +      | None -> Abstract_interp.True
@@ -1458,10 +1439,10 @@ index f6a8307324..38a76dc7cd 100644
    user_set:bool -> owned:bool -> reset_default:bool -> bool * bool
  
 diff --git a/plugins/eva/src/utils/eva_v7_infra.ml b/plugins/eva/src/utils/eva_v7_infra.ml
-index f76a5790ec..20e863544a 100644
+index f76a5790ec..9175cf6333 100644
 --- a/plugins/eva/src/utils/eva_v7_infra.ml
 +++ b/plugins/eva/src/utils/eva_v7_infra.ml
-@@ -39,65 +39,99 @@ let rec ctyp_of_cil (t : Cil_types.typ) : C.ctyp =
+@@ -39,50 +39,77 @@ let rec ctyp_of_cil (t : Cil_types.typ) : C.ctyp =
      C.CTFun (Z.zero, Z.of_int nargs, var)
    | _ -> C.CTVoid
  
@@ -1576,15 +1557,8 @@ index f76a5790ec..20e863544a 100644
 +  | _ -> `Keep
  
  (* #141B: Single binary32 rounding of integer to float *)
-+let int_to_f32_pos (i : Z.t) : float =
-+  Z.to_float (C.api_int_to_f32_single i)
-+
  let int_to_f32_single (i : Z.t) : float =
-   if Z.equal i Z.zero then 0.0
--  else if Z.gt i Z.zero then Z.to_float (C.int_to_f32_single i)
--  else -. (Z.to_float (C.int_to_f32_single (Z.neg i)))
-+  else if Z.gt i Z.zero then int_to_f32_pos i
-+  else -. (int_to_f32_pos (Z.neg i))
+@@ -92,12 +119,16 @@ let int_to_f32_single (i : Z.t) : float =
  
  (* #142A: Build.field typedef unrolling *)
  let field_belongs_to_typ (fi : Cil_types.fieldinfo) (typ : Cil_types.typ) : bool =
@@ -1607,20 +1581,9 @@ index f76a5790ec..20e863544a 100644
  
  (* #142B: Build.lval qualifier stripping *)
  let strip_lval_qualifiers (typ : Cil_types.typ) : Cil_types.typ =
-@@ -109,30 +143,60 @@ let strip_lval_qualifiers (typ : Cil_types.typ) : Cil_types.typ =
- 
- (* #143: need_cast alignment & int->ptr preservation *)
+@@ -111,11 +142,10 @@ let strip_lval_qualifiers (typ : Cil_types.typ) : Cil_types.typ =
  let need_cast_scalar (t1 : Cil_types.typ) (t2 : Cil_types.typ) : bool =
--  C.need_cast (ctyp_of_cil t1) (ctyp_of_cil t2)
-+  match Ast_types.C.unroll_node t1, Ast_types.C.unroll_node t2 with
-+  | Cil_types.TPtr p1, Cil_types.TPtr p2 ->
-+    C.api_need_cast_ptr
-+      (Z.of_int (align_of_pointed p1))
-+      (Z.of_int (align_of_pointed p2))
-+  | Cil_types.TPtr p1, (Cil_types.TInt ik | Cil_types.TEnum { ekind = ik })
-+    when Cil.bitsSizeOfInt ik = 64 && not (Cil.isSigned ik) ->
-+    C.api_need_cast_ulong_to_ptr (Z.of_int (align_of_pointed p1))
-+  | _ -> C.need_cast (ctyp_of_cil t1) (ctyp_of_cil t2)
+   C.need_cast (ctyp_of_cil t1) (ctyp_of_cil t2)
  
 -(* #144: ik_attrs_range, range bounds, refine_fun_ptr *)
 +(* #144: ik_attrs_range, range bounds, range inclusion, refine_fun_ptr *)
@@ -1633,31 +1596,19 @@ index f76a5790ec..20e863544a 100644
    | None -> base_bits
  
  let range_lower_bound ~i_bits ~i_signed =
--  match C.range_lower_bound_opt { C.i_bits = Z.of_int i_bits; C.i_signed } with
-+  match C.api_range_lower_bound_opt (Z.of_int i_bits) i_signed with
+@@ -128,11 +158,31 @@ let range_upper_bound ~i_bits ~i_signed =
    | Some z -> z
--  | None -> Z.zero
-+  | None -> invalid_arg "Eva_v7_infra.range_lower_bound: non-positive bit width"
+   | None -> Z.zero
  
- let range_upper_bound ~i_bits ~i_signed =
--  match C.range_upper_bound_opt { C.i_bits = Z.of_int i_bits; C.i_signed } with
-+  match C.api_range_upper_bound_opt (Z.of_int i_bits) i_signed with
-   | Some z -> z
--  | None -> Z.zero
-+  | None -> invalid_arg "Eva_v7_infra.range_upper_bound: non-positive bit width"
-+
 +let range_inclusion ~b1 ~s1 ~b2 ~s2 =
 +  C.api_range_inclusion (Z.of_int b1) s1 (Z.of_int b2) s2
- 
++
  let refine_fun_ptr_is_fun (typ : Cil_types.typ) (nargs : int) : bool =
    match C.refine_fun_ptr (ctyp_of_cil typ) (Z.of_int nargs) with
    | Some _ -> true
    | None -> false
  
-+(* WTO infrastructure routed via EvaInfra_core api_wto_* / api_is_back_edge / api_loop_stmt *)
-+let wto_priority ~is_loop_head ~has_stmt : int =
-+  Stdlib.min 1 (Z.to_int (C.api_wto_priority is_loop_head has_stmt))
-+
++(* WTO infrastructure routed via EvaInfra_core api_is_back_edge / api_wto_index_diff / api_loop_stmt *)
 +let is_back_edge ~src_idx ~dst_key ~dst_idx : bool =
 +  C.api_is_back_edge
 +    (List.map Z.of_int src_idx)
@@ -1677,7 +1628,7 @@ index f76a5790ec..20e863544a 100644
  (* #145: dynamic_bases_of_lval on Error_Top *)
  let dynamic_bases_is_empty_on_top (is_top : bool) (base_ids : int list) : int list =
    let abs =
-@@ -229,7 +293,7 @@ let results_filter_callees (nargs : int)
+@@ -229,7 +279,7 @@ let results_filter_callees (nargs : int)
    in
    kept_fixed @ List.map fst flexible
  
@@ -1687,10 +1638,10 @@ index f76a5790ec..20e863544a 100644
    let enc_ki = function
      | `KGlobal -> C.KGlobal
 diff --git a/plugins/eva/src/utils/eva_v7_infra.mli b/plugins/eva/src/utils/eva_v7_infra.mli
-index 532d34f0de..1207c44dce 100644
+index 532d34f0de..e44685568a 100644
 --- a/plugins/eva/src/utils/eva_v7_infra.mli
 +++ b/plugins/eva/src/utils/eva_v7_infra.mli
-@@ -9,9 +9,22 @@
+@@ -9,9 +9,20 @@
  (** Live-data bridge from Frama-C Eva infrastructure to the Rocq-verified
      [Eva_infra_core_rocq] core (#140..#153). *)
  
@@ -1700,8 +1651,6 @@ index 532d34f0de..1207c44dce 100644
    Eva_ast_types.binop -> Cil_types.typ -> Cil_types.typ -> bool
  
 +val range_inclusion : b1:int -> s1:bool -> b2:int -> s2:bool -> bool
-+
-+val wto_priority : is_loop_head:bool -> has_stmt:bool -> int
 +
 +val is_back_edge : src_idx:int list -> dst_key:int -> dst_idx:int list -> bool
 +

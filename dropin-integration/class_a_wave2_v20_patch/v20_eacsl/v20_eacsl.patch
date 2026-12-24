@@ -1,8 +1,8 @@
 diff --git a/plugins/e-acsl/src/analyses/interval.ml b/plugins/e-acsl/src/analyses/interval.ml
-index 9f012984c8..f0108ece6b 100644
+index 9f012984c8..3bf71ee962 100644
 --- a/plugins/e-acsl/src/analyses/interval.ml
 +++ b/plugins/e-acsl/src/analyses/interval.ml
-@@ -18,6 +18,56 @@ open Cil_datatype
+@@ -18,6 +18,78 @@ open Cil_datatype
  let dkey = Options.Dkey.interval
  module Error = Error.Make(struct let phase = dkey end)
  
@@ -10,17 +10,39 @@ index 9f012984c8..f0108ece6b 100644
 +  let v = Z.succ n in
 +  Frama_c_verified_v5_cores.Eacsl_core_rocq.api_clamp_size v
 +
-+let verified_itv_add alo ahi blo bhi =
++let verified_itv_add iv1 iv2 alo ahi blo bhi =
 +  let lo, hi = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_itv_add alo ahi blo bhi in
-+  Ival.inject_range (Some lo) (Some hi)
++  let _, _, _, m1 = Ival.min_max_r_mod iv1 in
++  let _, _, _, m2 = Ival.min_max_r_mod iv2 in
++  let modu = Z.gcd m1 m2 in
++  if Z.gt modu Z.one && Z.equal (Z.erem lo modu) (Z.erem hi modu) then
++    Ival.inject_interval ~min:(Some lo) ~max:(Some hi) ~rem:(Z.erem lo modu) ~modu
++  else
++    Ival.inject_range (Some lo) (Some hi)
 +
-+let verified_itv_sub alo ahi blo bhi =
++let verified_itv_sub iv1 iv2 alo ahi blo bhi =
 +  let lo, hi = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_itv_sub alo ahi blo bhi in
-+  Ival.inject_range (Some lo) (Some hi)
++  let _, _, _, m1 = Ival.min_max_r_mod iv1 in
++  let _, _, _, m2 = Ival.min_max_r_mod iv2 in
++  let modu = Z.gcd m1 m2 in
++  if Z.gt modu Z.one && Z.equal (Z.erem lo modu) (Z.erem hi modu) then
++    Ival.inject_interval ~min:(Some lo) ~max:(Some hi) ~rem:(Z.erem lo modu) ~modu
++  else
++    Ival.inject_range (Some lo) (Some hi)
 +
-+let verified_itv_mul alo ahi blo bhi =
++let verified_itv_mul iv1 iv2 alo ahi blo bhi =
 +  let lo, hi = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_itv_mul alo ahi blo bhi in
-+  Ival.inject_range (Some lo) (Some hi)
++  let _, _, r1, m1 = Ival.min_max_r_mod iv1 in
++  let _, _, r2, m2 = Ival.min_max_r_mod iv2 in
++  let modu =
++    if Z.equal alo ahi then Z.mul (Z.abs alo) m2
++    else if Z.equal blo bhi then Z.mul (Z.abs blo) m1
++    else Z.gcd (Z.gcd (Z.mul m1 m2) (Z.mul r1 m2)) (Z.mul r2 m1)
++  in
++  if Z.gt modu Z.one && Z.equal (Z.erem lo modu) (Z.erem hi modu) then
++    Ival.inject_interval ~min:(Some lo) ~max:(Some hi) ~rem:(Z.erem lo modu) ~modu
++  else
++    Ival.inject_range (Some lo) (Some hi)
 +
 +let verified_itv_shl alo ahi blo bhi =
 +  let lo, hi = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_itv_shl alo ahi blo bhi in
@@ -59,7 +81,7 @@ index 9f012984c8..f0108ece6b 100644
  (* ********************************************************************* *)
  (* Basic datatypes and operations *)
  (* ********************************************************************* *)
-@@ -38,7 +88,7 @@ let cast ~src ~dst = match src, dst with
+@@ -38,7 +110,7 @@ let cast ~src ~dst = match src, dst with
      dst
  
  (* a-b; or 0 if negative *)
@@ -68,7 +90,7 @@ index 9f012984c8..f0108ece6b 100644
  
  (* minimal distance between two intervals given by their respective lower and
     upper bounds, i.e. the length between the lower bound of the second interval
-@@ -64,7 +114,21 @@ let ty_of_interv ?ctx ?(use_gmp_opt = false) = function
+@@ -64,7 +136,21 @@ let ty_of_interv ?ctx ?(use_gmp_opt = false) = function
    | Nan -> Nan
    | Ival iv ->
      try
@@ -91,7 +113,7 @@ index 9f012984c8..f0108ece6b 100644
        (match ctx with
         | None
         | Some Nan ->
-@@ -371,7 +435,14 @@ let rec infer ~force ~logic_env t =
+@@ -371,7 +457,14 @@ let rec infer ~force ~logic_env t =
  
      | TUnOp (Neg, t) ->
        let i = recurse t in
@@ -107,7 +129,7 @@ index 9f012984c8..f0108ece6b 100644
      | TUnOp (BNot, t) ->
        let i = recurse t in
        Error.map (lift_unop Ival.bitwise_signed_not) i
-@@ -388,24 +459,39 @@ let rec infer ~force ~logic_env t =
+@@ -388,24 +481,39 @@ let rec infer ~force ~logic_env t =
                | Shiftrt | BAnd | BXor | BOr) as op , t1, t2) ->
        let i1 = recurse t1 in
        let i2 = recurse t2 in
@@ -121,9 +143,9 @@ index 9f012984c8..f0108ece6b 100644
 +           | (Some alo, Some ahi), (Some blo, Some bhi) ->
 +             let iv_res =
 +               match op with
-+               | PlusA -> verified_itv_add alo ahi blo bhi
-+               | MinusA -> verified_itv_sub alo ahi blo bhi
-+               | Mult -> verified_itv_mul alo ahi blo bhi
++               | PlusA -> verified_itv_add iv1 iv2 alo ahi blo bhi
++               | MinusA -> verified_itv_sub iv1 iv2 alo ahi blo bhi
++               | Mult -> verified_itv_mul iv1 iv2 alo ahi blo bhi
 +               | Shiftlt when Z.geq blo Z.zero && Z.leq bhi (Z.of_int 64) ->
 +                 verified_itv_shl alo ahi blo bhi
 +               | _ -> ival_arith_binop op iv1 iv2
@@ -159,7 +181,7 @@ index 9f012984c8..f0108ece6b 100644
              | _ -> true
            in
            if needs_widen then
-@@ -422,7 +508,13 @@ let rec infer ~force ~logic_env t =
+@@ -422,7 +530,13 @@ let rec infer ~force ~logic_env t =
      | TCast (false, Ctype ty, t) ->
        let src = recurse t in
        let dst = interv_of_typ ty in
@@ -174,7 +196,7 @@ index 9f012984c8..f0108ece6b 100644
      | TCast (true, Lreal, t) ->
        ignore (recurse t);
        (* fix informed by a verified model (Eacsl_core, #187) *)
-@@ -561,11 +653,15 @@ let rec infer ~force ~logic_env t =
+@@ -561,11 +675,15 @@ let rec infer ~force ~logic_env t =
        in
        get_res (recurse ~logic_env t)
      | TConst (LReal lr) ->
