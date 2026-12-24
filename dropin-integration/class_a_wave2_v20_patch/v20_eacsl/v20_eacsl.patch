@@ -293,10 +293,10 @@ index e957e8a5fa..d07b28f36d 100644
    | LEnum e -> Cil.new_exp ~loc (Const (CEnum e)), Analyses_types.C_number
  
 diff --git a/plugins/e-acsl/src/interlang/interlang.ml b/plugins/e-acsl/src/interlang/interlang.ml
-index 218e5a09b4..556a0f9e24 100644
+index 218e5a09b4..915e948fe8 100644
 --- a/plugins/e-acsl/src/interlang/interlang.ml
 +++ b/plugins/e-acsl/src/interlang/interlang.ml
-@@ -143,25 +143,107 @@ end
+@@ -143,6 +143,75 @@ end
  
  exception No_opt
  
@@ -327,14 +327,6 @@ index 218e5a09b4..556a0f9e24 100644
 +  let t = Frama_c_verified_v5_cores.Eacsl_core_rocq.TNeg
 +      (Frama_c_verified_v5_cores.Eacsl_core_rocq.TVar 0) in
 +  match Frama_c_verified_v5_cores.Eacsl_core_rocq.api_eval_term [ z ] [] [] [] t with
-+  | Some v -> v
-+  | None -> raise No_opt
-+
-+let verified_machine_eval_cint ik z =
-+  let bits = Z.of_int (Cil.bitsSizeOf (Cil_const.mk_tint ik)) in
-+  let signed = Cil.isSigned ik in
-+  let t = Frama_c_verified_v5_cores.Eacsl_core_rocq.TVar 0 in
-+  match Frama_c_verified_v5_cores.Eacsl_core_rocq.api_machine_eval bits signed [ z ] [] [] [] t with
 +  | Some v -> v
 +  | None -> raise No_opt
 +
@@ -380,18 +372,7 @@ index 218e5a09b4..556a0f9e24 100644
  module Optimisation = struct
    open Aux
  
-   let sizeof ~origin ~ity ty =
--    try integer ~origin ~rtes:[] ~ity (Z.of_int @@ Cil.bytesSizeOf ty)
-+    try
-+      let sz = Z.of_int @@ Cil.bytesSizeOf ty in
-+      let sz =
-+        match ity with
-+        | Analyses_types.C_integer ik -> verified_machine_eval_cint ik sz
-+        | _ -> sz
-+      in
-+      integer ~origin ~rtes:[] ~ity sz
-     with Cil.SizeOfError _ -> raise No_opt
- 
+@@ -153,15 +222,13 @@ module Optimisation = struct
    let neg ~origin ~ity e =
      match e.enode with
      | Integer {n} ->
@@ -410,7 +391,7 @@ index 218e5a09b4..556a0f9e24 100644
      | _ -> raise No_opt
  
    let plus ~origin ~ity e1 e2 =
-@@ -171,17 +253,21 @@ module Optimisation = struct
+@@ -171,17 +238,21 @@ module Optimisation = struct
      | _, Integer {n = z2} when Z.is_zero z2 ->
        of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes) e1.enode
      | Integer {n = z1}, Integer {n = z2} ->
@@ -435,7 +416,7 @@ index 218e5a09b4..556a0f9e24 100644
      | _ -> raise No_opt
  
    let mult ~origin ~ity e1 e2 =
-@@ -195,7 +281,9 @@ module Optimisation = struct
+@@ -195,7 +266,9 @@ module Optimisation = struct
      | _, Integer {n = z2} when Z.is_one z2 ->
        of_exp_node ~origin ~rtes:(e1.rtes @ e2.rtes) e1.enode
      | Integer {n = z1}, Integer {n = z2} ->
@@ -446,7 +427,7 @@ index 218e5a09b4..556a0f9e24 100644
      | _ -> raise No_opt
  
  
-@@ -204,7 +292,16 @@ module Optimisation = struct
+@@ -204,7 +277,16 @@ module Optimisation = struct
      | Integer {n = z1}, _ when Z.is_zero z1 ->
        integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (Z.zero)
      | Integer {n = z1}, Integer {n = z2} when not (Z.is_zero z2) ->
@@ -464,7 +445,7 @@ index 218e5a09b4..556a0f9e24 100644
      | _ -> raise No_opt
  
    let modulo ~origin ~ity e1 e2 =
-@@ -212,65 +309,76 @@ module Optimisation = struct
+@@ -212,65 +294,76 @@ module Optimisation = struct
      | Integer {n = z1}, _ when Z.is_zero z1 ->
        integer ~origin ~rtes:(e1.rtes @ e2.rtes) ~ity (Z.zero)
      | Integer {n = z1}, Integer {n = z2} when not (Z.is_zero z2) ->

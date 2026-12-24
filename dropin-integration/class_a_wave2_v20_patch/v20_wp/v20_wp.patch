@@ -580,10 +580,10 @@ index 82d2d191a3..a9ed366282 100644
      | Some t -> t (* 0<a ==> a^0 == 1 and a^1 == a *)
      | None -> raise Not_found
 diff --git a/plugins/wp/src/Conditions.ml b/plugins/wp/src/Conditions.ml
-index 9cf58d476e..0c34ec8fb9 100644
+index 9cf58d476e..0ae6fdfab7 100644
 --- a/plugins/wp/src/Conditions.ml
 +++ b/plugins/wp/src/Conditions.ml
-@@ -1181,6 +1181,147 @@ end
+@@ -1181,6 +1181,148 @@ end
  (* --- Letify-Fixpoint                                                    --- *)
  (* -------------------------------------------------------------------------- *)
  
@@ -718,10 +718,11 @@ index 9cf58d476e..0c34ec8fb9 100644
 +  in
 +  steps_ground wsq.WV.hyps && form_ground wsq.WV.goal
 +
-+let wv_simplify_sequent hsp =
++let wv_simplify_sequent wsq =
 +  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
-+  let wsq, _ = wv_encode_sequent hsp in
-+  WV.api_simp wsq
++  match WV.api_simp wsq with
++  | None -> None
++  | Some wsq_s -> Some (wsq_s, wv_seq_is_ground wsq_s)
 +
 +let wv_eval_ground_sequent wsq =
 +  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
@@ -731,17 +732,16 @@ index 9cf58d476e..0c34ec8fb9 100644
  let rec fixpoint limit solvers sigma s0 =
    if limit > 0 then compute limit solvers sigma s0 else s0
  and compute limit solvers sigma s0 =
-@@ -1188,6 +1329,17 @@ and compute limit solvers sigma s0 =
+@@ -1188,6 +1330,16 @@ and compute limit solvers sigma s0 =
    let s1 =
      if Wp_parameters.Ground.get () then ground s0
      else s0 in
-+  let _, exact_s1 = wv_encode_sequent s1 in
++  let wsq1, exact_s1 = wv_encode_sequent s1 in
 +  let wv_discharged =
 +    if exact_s1 then
-+      match wv_simplify_sequent s1 with
++      match wv_simplify_sequent wsq1 with
 +      | None -> true
-+      | Some wsq_s ->
-+        wv_seq_is_ground wsq_s && wv_eval_ground_sequent wsq_s
++      | Some (wsq_s, is_ground) -> is_ground && wv_eval_ground_sequent wsq_s
 +    else false
 +  in
 +  if wv_discharged then [], p_true
@@ -754,46 +754,18 @@ index 9cf58d476e..0c34ec8fb9 100644
    let p = Subst.p_apply sigma2 p in
    let s2 = ground (hs , p) in
 -  if is_trivial_hsp s2 then [],p_true
-+  let _, exact_s2 = wv_encode_sequent s2 in
++  let wsq2, exact_s2 = wv_encode_sequent s2 in
 +  let s2_trivial =
 +    is_trivial_hsp s2 ||
 +    (exact_s2 &&
-+     match wv_simplify_sequent s2 with
++     match wv_simplify_sequent wsq2 with
 +     | None -> true
-+     | Some wsq_s2 -> wv_seq_is_ground wsq_s2 && wv_eval_ground_sequent wsq_s2)
++     | Some (wsq_s2, is_ground) -> is_ground && wv_eval_ground_sequent wsq_s2)
 +  in
 +  if s2_trivial then [],p_true
    else
    if modified || (limit > 0 && not (equal_list (fst s0) (fst s2)))
    then fixpoint (pred limit) solvers sigma1 s2
-diff --git a/plugins/wp/src/Cstring.ml b/plugins/wp/src/Cstring.ml
-index 7b20827fc3..f1f7cf6d87 100644
---- a/plugins/wp/src/Cstring.ml
-+++ b/plugins/wp/src/Cstring.ml
-@@ -46,6 +46,14 @@ module LIT = WpContext.Generator(STR)
-         then lookup (succ id)
-         else (Hashtbl.add hid id () ; id)
- 
-+      (* Verified drop-in (WpRegionWhy3_core): encode string literal character
-+         bytes via Wp_region_why3_core_rocq.api_encode. *)
-+      let encode_char_byte ch =
-+        let z = Z.of_int (Char.code ch) in
-+        F.e_zint
-+          (List.fold_left (fun _ b -> b) Z.zero
-+             (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_encode 1 z))
-+
-       let export_literal prefix lfun str =
-         let chars = ref [] in
-         let array = F.e_fun lfun [] in
-@@ -55,7 +63,7 @@ module LIT = WpContext.Generator(STR)
-           let c =
-             if i = n
-             then F.e_zero
--            else F.e_int (int_of_char str.[i])
-+            else encode_char_byte str.[i]
-           in
-           chars := (F.p_equal a c) :: !chars ;
-         done ;
 diff --git a/plugins/wp/src/MemAddr.ml b/plugins/wp/src/MemAddr.ml
 index e1f1c1d541..2955a54391 100644
 --- a/plugins/wp/src/MemAddr.ml
@@ -990,7 +962,7 @@ index e1f1c1d541..2955a54391 100644
  
  (* - lemma invalid_null: forall m n p. p.base = 0 -> invalid m p n *)
 diff --git a/plugins/wp/src/MemVal.ml b/plugins/wp/src/MemVal.ml
-index 0901a945dc..552c859def 100644
+index 0901a945dc..28e85b9b20 100644
 --- a/plugins/wp/src/MemVal.ml
 +++ b/plugins/wp/src/MemVal.ml
 @@ -567,22 +567,45 @@ struct
@@ -1089,44 +1061,6 @@ index 0901a945dc..552c859def 100644
        | _ ->
          let _, vs1 = range_to_base_offset r1 in
          let _, vs2 = range_to_base_offset r2 in
-@@ -715,14 +746,33 @@ struct
-           d_lfun
-       end)
- 
-+  (* Verified drop-in (WpRegionWhy3_core, #289c): check initialized status
-+     of concrete locations via Wp_region_why3_core_rocq.api_memval_init and
-+     return uninterpreted predicate when unconfirmed. *)
-+  let check_memval_init_const b o inited zb zo =
-+    F.p_or
-+      (F.p_bool (F.e_bool
-+         (Frama_c_verified_non_eva_cores.Wp_region_why3_core_rocq.api_memval_init
-+            inited zb zo)))
-+      (F.p_call (MEMVAL_INIT.get ()) [b; o])
-+
-   let initialized _sigma seg =
--    (* fix informed by a verified model (WpRegionWhy3_core, #289c):
--       return an uninterpreted predicate rather than hardcoded F.p_true so
--       uninitialized locations cannot be unsoundly proved \initialized. *)
-     let l = match seg with Rloc (_, l) | Rrange (l, _, _, _) -> l in
-     let b = MemAddr.base l.loc_t in
-     let o = MemAddr.offset l.loc_t in
--    F.p_call (MEMVAL_INIT.get ()) [b; o]
-+    let inited =
-+      List.filter_map (fun base ->
-+        match base with
-+        | Base.Var (vi, _) when Cvalues.always_initialized vi ->
-+          Some (Z.of_int vi.vid, Z.zero)
-+        | _ -> None
-+      ) (V.domain l.loc_v)
-+    in
-+    match F.repr b, F.repr o with
-+    | Logic.Kint zb, Logic.Kint zo ->
-+      check_memval_init_const b o inited zb zo
-+    | _ ->
-+      F.p_call (MEMVAL_INIT.get ()) [b; o]
-   let is_well_formed _ = F.p_true (* todo *)
-   let base_offset _loc = assert false (* TODO *)
-   let no_binder = { bind = fun _ f v -> f v }
 diff --git a/plugins/wp/src/MemVar.ml b/plugins/wp/src/MemVar.ml
 index c8447e3127..269017f413 100644
 --- a/plugins/wp/src/MemVar.ml
@@ -1765,7 +1699,7 @@ index 78279dfb8f..aaa7abdca5 100644
               (fun es (_,wp) -> Eset.union es wp.effects)
               default.effects cases in
 diff --git a/plugins/wp/src/normAtLabels.ml b/plugins/wp/src/normAtLabels.ml
-index 57de191538..3602c87a9d 100644
+index 57de191538..c77e7e3dd4 100644
 --- a/plugins/wp/src/normAtLabels.ml
 +++ b/plugins/wp/src/normAtLabels.ml
 @@ -10,6 +10,9 @@ open Cil_types
@@ -1778,29 +1712,9 @@ index 57de191538..3602c87a9d 100644
  (** push the Tat down to the 'data' operations.
   * This can be useful in cases like \at (x + \at(y, Ly), Lx) because
   * it gives \at(x, Lx) + \at(y, Ly) so there is no more \at imbrications.
-@@ -116,16 +119,47 @@ let labels_fct ?kf ?at l =
- (* --- Function Contracts                                                 --- *)
- (* -------------------------------------------------------------------------- *)
- 
--let labels_fct_pre = function
--  | BuiltinLabel Init -> Clabels.init
--  | BuiltinLabel (Pre|Here) -> Clabels.pre
--  | l -> raise (LabelError l)
-+let labels_fct_pre l =
-+  let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
-+  match l with
-+  | BuiltinLabel (Init | Pre | Here) ->
-+    let wl = match l with
-+      | BuiltinLabel Init -> WV.LInit
-+      | BuiltinLabel Pre -> WV.LPre
-+      | BuiltinLabel Here -> WV.LHere
-+      | _ -> assert false
-+    in
-+    (match WV.api_norm_label_here wl with
-+     | WV.LInit -> Clabels.init
-+     | WV.LPre | WV.LHere -> Clabels.pre
-+     | _ -> raise (LabelError l))
-+  | _ -> raise (LabelError l)
+@@ -121,11 +124,31 @@ let labels_fct_pre = function
+   | BuiltinLabel (Pre|Here) -> Clabels.pre
+   | l -> raise (LabelError l)
  
 -let labels_fct_post ~exit = function
 -  | BuiltinLabel Init -> Clabels.init
