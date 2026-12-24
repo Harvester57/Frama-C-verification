@@ -70,10 +70,10 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 35,
+    "A1": 33,
     "A2": 1,
     "B": 0,
-    "C": 104,
+    "C": 106,
     "D": 0,
     "unmeasured": 0
    },
@@ -85,7 +85,7 @@
      "directory": "src/verified_eva_gap_cores",
      "files_are_those_measured": true,
      "functions": 494,
-     "functions_called": 43,
+     "functions_called": 42,
      "instrumented": true,
      "library": "frama_c_verified_eva_gap_cores",
      "module": "eva_gap_core_rocq",
@@ -487,14 +487,9 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_glue_fix_88": {
-     "calls": {
-      "analysis_default": 201,
-      "analysis_test_module": 7200
-     },
-     "class": "A1",
-     "reason": "default",
-     "single_input": true,
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface; called only by other processes"
     },
     "api_glue_fix_90": {
      "calls": {
@@ -795,7 +790,7 @@
     },
     "api_rational_of_string": {
      "calls": {
-      "analysis_default": 71807,
+      "analysis_default": 71779,
       "analysis_test_module": 10024,
       "analysis_verified_domain": 6328
      },
@@ -804,14 +799,9 @@
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_recursion_check_spec": {
-     "calls": {
-      "analysis_default": 58,
-      "analysis_test_module": 2805,
-      "analysis_verified_domain": 1
-     },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "C",
+     "reason": "not_called",
+     "why": "no analysis calls it across its module's interface"
     },
     "api_recursion_decide": {
      "class": "C",
@@ -934,7 +924,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 8,
+   "single_input": 7,
    "stale": false,
    "upstream_models_called": []
   },

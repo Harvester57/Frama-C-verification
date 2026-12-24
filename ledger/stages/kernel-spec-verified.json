@@ -154,8 +154,8 @@
     },
     "api_merge": {
      "calls": {
-      "analysis_default": 4850,
-      "analysis_test_module": 1163,
+      "analysis_default": 4704,
+      "analysis_test_module": 1158,
       "analysis_verified_domain": 2768
      },
      "class": "A1",
@@ -189,8 +189,8 @@
     },
     "api_reduce": {
      "calls": {
-      "analysis_default": 6662,
-      "analysis_test_module": 810,
+      "analysis_default": 6474,
+      "analysis_test_module": 804,
       "analysis_verified_domain": 6621
      },
      "class": "A1",

@@ -2917,10 +2917,10 @@
  "liveness": {
   "called_not_exported": 92,
   "classes": {
-   "A1": 699,
+   "A1": 693,
    "A2": 257,
-   "B": 10,
-   "C": 1281,
+   "B": 13,
+   "C": 1284,
    "D": 0,
    "unmeasured": 141
   },
@@ -2962,21 +2962,21 @@
    "suites": {
     "harness": {
      "distinct_command_lines": {
-      "analysis_default": 931,
+      "analysis_default": 930,
       "analysis_test_module": 0,
       "analysis_verified_domain": 226,
       "loaded_code": 41,
       "other": 204
      },
      "executables": {
-      "frama-c": 1397,
+      "frama-c": 1396,
       "glue_upgrade_probe.exe": 1,
       "hptmap_kernel_suite.exe": 1,
       "rte_wp_glue_probe.exe": 1,
       "v4_v6_engine_glue_probe.exe": 1,
       "v7_apron_probe.exe": 1
      },
-     "files": 12233,
+     "files": 12226,
      "unreadable_files_or_lines": 0
     },
     "ptests": {
@@ -3001,13 +3001,13 @@
     "directories": 14,
     "directories_instrumented": 13,
     "functions": 13297,
-    "functions_called_in_a_default_analysis": 788,
-    "functions_called_in_an_analysis": 1058,
+    "functions_called_in_a_default_analysis": 785,
+    "functions_called_in_an_analysis": 1055,
     "functions_called_in_an_analysis_only_with_a_test_module": 12,
-    "functions_called_in_an_analysis_with_one_input": 82,
-    "functions_called_only_by_loaded_code_or_other": 68,
+    "functions_called_in_an_analysis_with_one_input": 81,
+    "functions_called_only_by_loaded_code_or_other": 70,
     "functions_called_only_with_a_verified_domain": 258,
-    "functions_never_called": 10746,
+    "functions_never_called": 10747,
     "functions_not_instrumented": 1425,
     "modules": 52,
     "values": 770,
@@ -3018,12 +3018,12 @@
   "coverage_record": "ledger/live_coverage.json",
   "fork_checkout": {
    "coverage": {
-    "commit": "ba1725c5e5a796fcb926a207e6824e7db5b4caed",
+    "commit": "fa43d09e30c66fbb8def2edbc4b3289b834f8598",
     "origin_verified_main": "7cc5a5ce1d43c95ae20e675527485a9dad2e5e11",
     "tracked_changes": 0
    },
    "wiring": {
-    "commit": "ba1725c5e5a796fcb926a207e6824e7db5b4caed",
+    "commit": "fa43d09e30c66fbb8def2edbc4b3289b834f8598",
     "origin_verified_main": "7cc5a5ce1d43c95ae20e675527485a9dad2e5e11",
     "tracked_changes": 0
    }
@@ -3033,28 +3033,28 @@
    "coverage": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c",
    "wiring": "sha256:4df42b12398b3aee23387e63b2ebd51b8aaf7188bb4ada45ffddf681e91ecd0c"
   },
-  "manifest_digest": "b2fa2ad1d9d47973629eb03d7d37b5031bdb8d30401f36044eec696aa8e2166d",
+  "manifest_digest": "635e72cf5d883444aaa3d40b99ac211e86ad567d0f6deb8642ecb9deae4bae2c",
   "measured": true,
   "reasons": {
    "A1": {
-    "default": 699
+    "default": 693
    },
    "A2": {
     "opt_in_callers": 256,
     "verified_domain_only": 1
    },
    "B": {
-    "hand_written_beside": 10
+    "hand_written_beside": 13
    },
    "C": {
     "absent": 81,
-    "not_called": 1200
+    "not_called": 1203
    },
    "unmeasured": {
     "constant": 141
    }
   },
-  "single_input": 76,
+  "single_input": 75,
   "stages_in_the_fork": 49,
   "stages_stale": [],
   "taken_on": {
@@ -3102,9 +3102,9 @@
    },
    "totals": {
     "allowlisted_sites": 6,
-    "call_sites": 1340,
-    "extracted_functions_applied": 1150,
-    "extracted_values_named": 1237,
+    "call_sites": 1337,
+    "extracted_functions_applied": 1148,
+    "extracted_values_named": 1234,
     "flagged_sites": 0,
     "flagged_sites_by_rule": {
      "constant_arguments": 0,
@@ -3128,20 +3128,20 @@
     },
     "functions_with_a_flagged_site": 0,
     "functions_with_every_site_flagged_not_live": 0,
-    "references": 1508,
-    "values_calling_an_extracted_function": 1081,
-    "values_returning_only_core_results": 1010,
-    "values_with_a_native_result": 70
+    "references": 1504,
+    "values_calling_an_extracted_function": 1078,
+    "values_returning_only_core_results": 1004,
+    "values_with_a_native_result": 73
    }
   },
   "wiring_record": "ledger/wiring_audit.json"
  },
  "operations": {
   "liveness_class": {
-   "A1": 699,
+   "A1": 693,
    "A2": 257,
-   "B": 10,
-   "C": 1281,
+   "B": 13,
+   "C": 1284,
    "D": 0,
    "unmeasured": 141
   },

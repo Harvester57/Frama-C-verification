@@ -247,7 +247,7 @@
     },
     "api_mk_eq_hc_hooks": {
      "calls": {
-      "analysis_default": 940,
+      "analysis_default": 939,
       "analysis_verified_domain": 226
      },
      "class": "A2",

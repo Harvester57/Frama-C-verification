@@ -31,9 +31,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 11,
+    "A1": 10,
     "A2": 0,
-    "B": 0,
+    "B": 1,
     "C": 32,
     "D": 0,
     "unmeasured": 1
@@ -100,9 +100,9 @@
       "analysis_test_module": 883,
       "analysis_verified_domain": 226
      },
-     "class": "A1",
-     "reason": "default",
-     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
+     "class": "B",
+     "reason": "hand_written_beside",
+     "why": "1 of 1 calling values have a result not derived from it"
     },
     "api_ct_assign": {
      "class": "C",
@@ -258,7 +258,7 @@
     },
     "api_sign_of_z": {
      "calls": {
-      "analysis_default": 6831,
+      "analysis_default": 6829,
       "analysis_test_module": 728,
       "analysis_verified_domain": 452
      },

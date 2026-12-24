@@ -253,7 +253,7 @@
     },
     "api_sc_sign_code": {
      "calls": {
-      "analysis_default": 1880,
+      "analysis_default": 1878,
       "analysis_verified_domain": 83698
      },
      "class": "A2",

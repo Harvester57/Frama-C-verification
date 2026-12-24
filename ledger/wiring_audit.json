@@ -128,7 +128,7 @@
   }
  ],
  "fork_checkout": {
-  "commit": "ba1725c5e5a796fcb926a207e6824e7db5b4caed",
+  "commit": "fa43d09e30c66fbb8def2edbc4b3289b834f8598",
   "origin_verified_main": "7cc5a5ce1d43c95ae20e675527485a9dad2e5e11",
   "tracked_changes": 0
  },
@@ -15927,27 +15927,6 @@
   },
   {
    "call_sites": 1,
-   "callee": "Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.api_glue_fix_88",
-   "callers": [
-    {
-     "file": "plugins/eva/src/legacy/eval_terms.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "block_length_uses_char_ptr"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_glue_fix_88",
-   "module": "Eva_gap_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 1,
    "callee": "Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.api_glue_fix_90",
    "callers": [
     {
@@ -16207,27 +16186,6 @@
    "references": 1
   },
   {
-   "call_sites": 1,
-   "callee": "Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.api_recursion_check_spec",
-   "callers": [
-    {
-     "file": "plugins/eva/src/engine/recursion.ml",
-     "references": 1,
-     "results_core": 2,
-     "results_native": 0,
-     "sites": 1,
-     "value": "recursion_requires_mark_unknown"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "api_recursion_check_spec",
-   "module": "Eva_gap_core_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
    "call_sites": 0,
    "callee": "Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.base_null",
    "callers": [
@@ -16345,7 +16303,7 @@
      "results_core": 2,
      "results_native": 0,
      "sites": 1,
-     "value": "signed_default"
+     "value": "signed_default_pos"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -16428,7 +16386,7 @@
    "references": 1
   },
   {
-   "call_sites": 2,
+   "call_sites": 1,
    "callee": "Frama_c_verified_eva_v10_cores.Bitwise_offsm_rocq.om_create_isotropic",
    "callers": [
     {
@@ -16438,14 +16396,6 @@
      "results_native": 0,
      "sites": 1,
      "value": "store_via_bw"
-    },
-    {
-     "file": "plugins/eva/src/values/offsm_value.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 1,
-     "value": "default"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -16454,7 +16404,7 @@
    "function": "om_create_isotropic",
    "module": "Bitwise_offsm_rocq",
    "not_live_applications": 0,
-   "references": 2
+   "references": 1
   },
   {
    "call_sites": 1,
@@ -16529,7 +16479,7 @@
      "results_core": 2,
      "results_native": 0,
      "sites": 1,
-     "value": "signed_default"
+     "value": "signed_default_pos"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -16634,7 +16584,7 @@
      "results_core": 2,
      "results_native": 0,
      "sites": 1,
-     "value": "signed_default"
+     "value": "signed_default_pos"
     }
    ],
    "callers_with_a_native_result": 0,
@@ -16662,27 +16612,6 @@
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "vou_top",
-   "module": "Bitwise_offsm_rocq",
-   "not_live_applications": 0,
-   "references": 1
-  },
-  {
-   "call_sites": 0,
-   "callee": "Frama_c_verified_eva_v10_cores.Bitwise_offsm_rocq.vou_zero",
-   "callers": [
-    {
-     "file": "plugins/eva/src/values/offsm_value.ml",
-     "references": 1,
-     "results_core": 1,
-     "results_native": 0,
-     "sites": 0,
-     "value": "default"
-    }
-   ],
-   "callers_with_a_native_result": 0,
-   "every_site_flagged_not_live": false,
-   "flagged": {},
-   "function": "vou_zero",
    "module": "Bitwise_offsm_rocq",
    "not_live_applications": 0,
    "references": 1
@@ -16863,12 +16792,12 @@
      "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 1,
      "sites": 1,
      "value": "validate_domain_function_config"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_cfg_fixed",
@@ -17115,12 +17044,12 @@
      "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
      "references": 1,
      "results_core": 1,
-     "results_native": 0,
+     "results_native": 1,
      "sites": 0,
      "value": "validate_domain_function_config"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "mode_all",
@@ -17467,13 +17396,13 @@
     {
      "file": "plugins/eva/src/utils/eva_v7_glue_engine.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 4,
      "sites": 1,
      "value": "equality_call_help_option"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_help_refers",
@@ -22080,13 +22009,13 @@
     {
      "file": "plugins/alias/src/abstract_state.ml",
      "references": 1,
-     "results_core": 1,
-     "results_native": 0,
+     "results_core": 0,
+     "results_native": 1,
      "sites": 1,
      "value": "handle_const_addr_mem"
     }
    ],
-   "callers_with_a_native_result": 0,
+   "callers_with_a_native_result": 1,
    "every_site_flagged_not_live": false,
    "flagged": {},
    "function": "api_alias_lhost_mem",
@@ -27196,7 +27125,7 @@
   "typed_trees_read": 1033,
   "unreadable": []
  },
- "manifest_digest": "b2fa2ad1d9d47973629eb03d7d37b5031bdb8d30401f36044eec696aa8e2166d",
+ "manifest_digest": "635e72cf5d883444aaa3d40b99ac211e86ad567d0f6deb8642ecb9deae4bae2c",
  "method": "typed trees (.cmt) of a dune build of the fork, read by tools/ledger/wiring_audit.ml; module aliases, `open` and local modules are resolved by the type checker. The audit is static: a call it accepts may never run.",
  "rules": {
   "constant_arguments": "a call to an extracted function whose arguments are all closed constants",
@@ -27223,9 +27152,9 @@
  "taken_on": "2026-12-24",
  "totals": {
   "allowlisted_sites": 6,
-  "call_sites": 1340,
-  "extracted_functions_applied": 1150,
-  "extracted_values_named": 1237,
+  "call_sites": 1337,
+  "extracted_functions_applied": 1148,
+  "extracted_values_named": 1234,
   "flagged_sites": 0,
   "flagged_sites_by_rule": {
    "constant_arguments": 0,
@@ -27249,10 +27178,10 @@
   },
   "functions_with_a_flagged_site": 0,
   "functions_with_every_site_flagged_not_live": 0,
-  "references": 1508,
-  "values_calling_an_extracted_function": 1081,
-  "values_returning_only_core_results": 1010,
-  "values_with_a_native_result": 70
+  "references": 1504,
+  "values_calling_an_extracted_function": 1078,
+  "values_returning_only_core_results": 1004,
+  "values_with_a_native_result": 73
  },
  "upstream_base_commit": "861727a35658592cf297e731a8f58af522c839fd",
  "values_calling_a_core": [
@@ -27271,10 +27200,10 @@
    "core_calls": 1,
    "file": "plugins/alias/src/abstract_state.ml",
    "has_try": false,
-   "line": 494,
+   "line": 498,
    "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 1,
    "results_neutral": 1,
    "value": "handle_const_addr_mem"
   },
@@ -28138,17 +28067,6 @@
   },
   {
    "core_calls": 1,
-   "file": "plugins/eva/src/engine/recursion.ml",
-   "has_try": false,
-   "line": 59,
-   "origin": "patched",
-   "results_core": 2,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "recursion_requires_mark_unknown"
-  },
-  {
-   "core_calls": 1,
    "file": "plugins/eva/src/engine/transfer_logic.ml",
    "has_try": false,
    "line": 54,
@@ -28206,18 +28124,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/legacy/eval_terms.ml",
    "has_try": false,
-   "line": 1040,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 0,
-   "value": "block_length_uses_char_ptr"
-  },
-  {
-   "core_calls": 1,
-   "file": "plugins/eva/src/legacy/eval_terms.ml",
-   "has_try": false,
-   "line": 1052,
+   "line": 1044,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -28228,7 +28135,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/legacy/eval_terms.ml",
    "has_try": false,
-   "line": 1057,
+   "line": 1049,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -28239,7 +28146,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/legacy/eval_terms.ml",
    "has_try": false,
-   "line": 1065,
+   "line": 1057,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -28976,10 +28883,10 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 23,
+   "line": 31,
    "origin": "added",
    "results_core": 1,
-   "results_native": 0,
+   "results_native": 1,
    "results_neutral": 0,
    "value": "validate_domain_function_config"
   },
@@ -28987,7 +28894,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 60,
+   "line": 57,
    "origin": "added",
    "results_core": 3,
    "results_native": 0,
@@ -28998,7 +28905,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 86,
+   "line": 83,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29009,7 +28916,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 90,
+   "line": 87,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29020,7 +28927,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 94,
+   "line": 91,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29031,7 +28938,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 104,
+   "line": 101,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29042,7 +28949,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 110,
+   "line": 107,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29053,7 +28960,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 116,
+   "line": 113,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29064,7 +28971,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 137,
+   "line": 134,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29075,7 +28982,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 141,
+   "line": 138,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29086,7 +28993,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 145,
+   "line": 142,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29097,7 +29004,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 210,
+   "line": 207,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29108,7 +29015,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_domain_product.ml",
    "has_try": false,
-   "line": 243,
+   "line": 240,
    "origin": "added",
    "results_core": 1,
    "results_native": 0,
@@ -29427,10 +29334,10 @@
    "core_calls": 1,
    "file": "plugins/eva/src/utils/eva_v7_glue_engine.ml",
    "has_try": false,
-   "line": 117,
+   "line": 123,
    "origin": "added",
-   "results_core": 1,
-   "results_native": 0,
+   "results_core": 0,
+   "results_native": 4,
    "results_neutral": 0,
    "value": "equality_call_help_option"
   },
@@ -29823,7 +29730,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": true,
-   "line": 68,
+   "line": 72,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29831,21 +29738,10 @@
    "value": "vou_to_bw"
   },
   {
-   "core_calls": 1,
-   "file": "plugins/eva/src/values/offsm_value.ml",
-   "has_try": false,
-   "line": 121,
-   "origin": "patched",
-   "results_core": 1,
-   "results_native": 0,
-   "results_neutral": 1,
-   "value": "default"
-  },
-  {
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 146,
+   "line": 145,
    "origin": "patched",
    "results_core": 3,
    "results_native": 0,
@@ -29856,7 +29752,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 226,
+   "line": 225,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29867,7 +29763,7 @@
    "core_calls": 1,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 234,
+   "line": 233,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29878,7 +29774,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 263,
+   "line": 262,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29889,7 +29785,7 @@
    "core_calls": 2,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 377,
+   "line": 376,
    "origin": "patched",
    "results_core": 1,
    "results_native": 0,
@@ -29900,12 +29796,12 @@
    "core_calls": 3,
    "file": "plugins/eva/src/values/offsm_value.ml",
    "has_try": false,
-   "line": 388,
+   "line": 387,
    "origin": "patched",
    "results_core": 2,
    "results_native": 0,
    "results_neutral": 1,
-   "value": "signed_default"
+   "value": "signed_default_pos"
   },
   {
    "core_calls": 1,
