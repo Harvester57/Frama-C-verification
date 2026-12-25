@@ -37,7 +37,7 @@ Every structural Patricia tree operation in `src/lib/utils/hptmap.ml` (and trans
 | `add`, `remove`, `replace` | `pt_add_hc`, `pt_remove_hc`, `pt_replace_hc` | **`HPT-01` (`#416`)**: canonical `Empty`-child collapse on `None` removal |
 | `replace_key` | `pt_replace_key_hc` | **`HPT-02` (`#417`)**: honors caller `decide` without bogus `~symmetric:true ~idempotent:true` shortcuts |
 | `initial_values` | `pt_of_list_hc` | **`HPT-03` (`#418`)**: eliminates `Assert_failure` crash on `>= 2` initial bindings |
-| `prefix`, `comp_prefixes`, `find_prefix`, `pretty_prefix` | `pt_find_prefix` (`Prefix_Empty`, `Prefix_Leaf`, `Prefix_Branch`), `pt_comp_prefixes`, `pt_prefix_match`, `match_prefix`, `encode_key` | **`HPT-04` (`#419`)**: eliminates broken leaf mask `-1` check in `pretty_prefix` |
+| `prefix`, `comp_prefixes`, `find_prefix`, `pretty_prefix` | `pt_find_prefix` (`Prefix_Empty`, `Prefix_Leaf`, `Prefix_Branch`), `pt_comp_prefixes`, `pt_prefix_to_list`, `match_prefix`, `encode_key` | **`HPT-04` (`#419`)**: eliminates broken leaf mask `-1` check in `pretty_prefix` |
 | `join`, `generic_join`, `inter`, `merge` | `pt_join_hc`, `pt_generic_join_hc`, `pt_inter_hc`, `pt_merge_hc` (`HEA_Neutral`, `HEA_Absorbing`, `HEA_Traversing`) | Sound merge/join/inter with `O(changed)` sharing via `fast_eq` & `intern` |
 | `inter_with_shape`, `diff_with_shape`, `partition_with_shape` | `pt_inter_with_shape_hc`, `pt_diff_with_shape_hc`, `pt_partition_with_shape_hc` | Shape-indexed projection/difference/partition |
 | `filter`, `filter_map`, `map`, `mapi` | `pt_filter_hc`, `pt_filter_map_hc`, `pt_map`, `pt_map_hc`, `pt_mapi` | Canonical structure-preserving transforms |

@@ -142,13 +142,9 @@ module type TAINT_CORE = sig
     (Zarith_shim.z * Zarith_shim.z) list
   val api_z_bottom : tzone
   val api_z_top : tzone
-  val api_z_inject : base_id0 -> int_intervals -> tzone
-  val api_zone_memb : tzone -> base_id0 -> Zarith_shim.z -> bool
   val api_ss_empty : stmt_set
   val api_ts_empty : single_taint_state
   val api_ts_intersects : single_taint_state -> tzone -> bool
-  val api_ts_filter_memexec : base_id0 list -> single_taint_state -> single_taint_state
-  val api_ts_reuse_memexec : base_id0 list -> single_taint_state -> single_taint_state -> single_taint_state
   val api_mt_empty : multi_taint_state
   val api_mt_top : multi_taint_state
   val api_mt_relate : base_id0 list -> multi_taint_state -> base_set0
@@ -201,7 +197,7 @@ module type TAINT_CORE = sig
     multi_taint_state -> multi_taint_state
 end
 
-(* What Frama-C links: the 42 roots of Extract.v. *)
+(* What Frama-C links: the 38 roots of Extract.v. *)
 module Core_check : TAINT_CORE = Taint_core_rocq
 
 (* What the differential harness links: the roots of ExtractDiff.v. *)
@@ -211,7 +207,7 @@ let () =
   ignore Core_check.api_mt_empty;
   ignore M.api_exported_ops;
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
-  print_endline ("FRAMA_C_FACING_OPS=" ^ string_of_int 42);
+  print_endline ("FRAMA_C_FACING_OPS=" ^ string_of_int 38);
   print_endline "OCaml TAINT_CORE and TAINT_DIFF interfaces + compilation check passed."
 '''
 

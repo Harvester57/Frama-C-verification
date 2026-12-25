@@ -193,12 +193,10 @@ REQUIRED_TAINT_OPS: tuple[str, ...] = (
     "api_mt_logic_assign_deps_hc_opt",
 )
 
-# The roots of rocq/Extract.v, extracted to taint_core_rocq.ml: the 42 values of the extracted module that a
+# The roots of rocq/Extract.v, extracted to taint_core_rocq.ml: the 38 values of the extracted module that a
 # Frama-C file names (dropin-integration/eva_plugins/verified_taint/verified_taint.ml with the overlay of
-# dropin-integration/engine_patch/verified-taint-overlay.patch, the engine hooks of
-# dropin-integration/engine_patch/verified-engine.patch, and the glue probe
-# dropin-integration/glue_v10_patch/reproducers/v4_v6_engine/v4_v6_engine_glue_probe.ml, which the assessment of
-# the verified fork compiles). insert_itv is IntIntervals.insert_itv (OffsetmapVerified).
+# dropin-integration/engine_patch/verified-taint-overlay.patch, and the engine hooks of
+# dropin-integration/engine_patch/verified-engine.patch). insert_itv is IntIntervals.insert_itv (OffsetmapVerified).
 # rocq/ExtractDiff.v extracts taint_diff_rocq.ml under the same directives: its 145 roots are
 # IntIntervals.insert_itv, the 143 operations of REQUIRED_TAINT_OPS that the differential harness runs and
 # api_exported_ops, so every root of Extract.v is one of them.
@@ -206,13 +204,9 @@ FRAMA_C_FACING_VALUES: tuple[str, ...] = (
     "insert_itv",
     "api_z_bottom",
     "api_z_top",
-    "api_z_inject",
-    "api_zone_memb",
     "api_ss_empty",
     "api_ts_empty",
     "api_ts_intersects",
-    "api_ts_filter_memexec",
-    "api_ts_reuse_memexec",
     "api_mt_empty",
     "api_mt_top",
     "api_mt_relate",
@@ -450,7 +444,7 @@ def _extraction_directives(name: str) -> list[str]:
 def test_extract_names_the_frama_c_facing_values_and_extract_diff_the_rest() -> None:
     core = _extraction_roots("Extract.v")
     diff = _extraction_roots("ExtractDiff.v")
-    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 42
+    assert len(core) == len(set(core)) == len(FRAMA_C_FACING_VALUES) == 38
     assert len(diff) == len(set(diff)) == len(REQUIRED_TAINT_OPS) + 2 == 145
     # insert_itv is IntIntervals.insert_itv; every other Frama-C-facing value is a TaintApi operation that the
     # harness module extracts too.
@@ -668,7 +662,7 @@ def test_rocq_report_passes_six_gates() -> None:
     # The roots of ExtractDiff.v: the 143 operations, api_exported_ops and IntIntervals.insert_itv.
     assert rep["exported_operations_count"] == len(REQUIRED_TAINT_OPS) + 2 == 145
     assert rep["diff_harness_operations"] == len(REQUIRED_TAINT_OPS) + 2 == 145
-    assert rep["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 42
+    assert rep["frama_c_facing_operations"] == len(FRAMA_C_FACING_VALUES) == 38
     assert rep["extraction_directives_identical"] is True
     assert rep["extraction_directive_count"] == len(_extraction_directives("Extract.v")) > 0
     blocks = rep["core_blocks_in_diff_module"]

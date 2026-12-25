@@ -11650,7 +11650,7 @@
   "416": {
    "cases": [],
    "confirmed": false,
-   "evidence": "probe",
+   "evidence": "proof",
    "github_labels": [
     "bug",
     "evidence:probe",
@@ -11659,20 +11659,16 @@
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [
-    "api-invariant"
-   ],
+   "impacts": [],
    "labels": [
-    "evidence:probe",
-    "reach:api-only",
-    "impact:api-invariant"
+    "evidence:proof"
    ],
-   "reach": "api-only",
+   "reach": null,
    "rows": [
     "hptmap-verified:HPT-01"
    ],
    "soundness": false,
-   "source": "probe",
+   "source": "proof",
    "state": "OPEN",
    "theorems": [
     "fixed_hptmap_replace_satisfies_spec",
@@ -11682,7 +11678,7 @@
   "417": {
    "cases": [],
    "confirmed": false,
-   "evidence": "probe",
+   "evidence": "proof",
    "github_labels": [
     "bug",
     "evidence:probe",
@@ -11691,20 +11687,16 @@
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [
-    "api-invariant"
-   ],
+   "impacts": [],
    "labels": [
-    "evidence:probe",
-    "reach:api-only",
-    "impact:api-invariant"
+    "evidence:proof"
    ],
-   "reach": "api-only",
+   "reach": null,
    "rows": [
     "hptmap-verified:HPT-02"
    ],
    "soundness": false,
-   "source": "probe",
+   "source": "proof",
    "state": "OPEN",
    "theorems": [
     "fixed_hptmap_replace_key_satisfies_spec",
@@ -11714,7 +11706,7 @@
   "418": {
    "cases": [],
    "confirmed": false,
-   "evidence": "probe",
+   "evidence": "proof",
    "github_labels": [
     "bug",
     "evidence:probe",
@@ -11723,20 +11715,16 @@
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [
-    "api-invariant"
-   ],
+   "impacts": [],
    "labels": [
-    "evidence:probe",
-    "reach:api-only",
-    "impact:api-invariant"
+    "evidence:proof"
    ],
-   "reach": "api-only",
+   "reach": null,
    "rows": [
     "hptmap-verified:HPT-03"
    ],
    "soundness": false,
-   "source": "probe",
+   "source": "proof",
    "state": "OPEN",
    "theorems": [
     "fixed_hptmap_of_list_satisfies_spec",
@@ -11746,7 +11734,7 @@
   "419": {
    "cases": [],
    "confirmed": false,
-   "evidence": "probe",
+   "evidence": "proof",
    "github_labels": [
     "bug",
     "evidence:probe",
@@ -11755,20 +11743,16 @@
     "unconfirmed",
     "upstream-drafted"
    ],
-   "impacts": [
-    "api-invariant"
-   ],
+   "impacts": [],
    "labels": [
-    "evidence:probe",
-    "reach:api-only",
-    "impact:api-invariant"
+    "evidence:proof"
    ],
-   "reach": "api-only",
+   "reach": null,
    "rows": [
     "hptmap-verified:HPT-04"
    ],
    "soundness": false,
-   "source": "probe",
+   "source": "proof",
    "state": "OPEN",
    "theorems": [
     "fixed_hptmap_prefix_match_satisfies_spec",

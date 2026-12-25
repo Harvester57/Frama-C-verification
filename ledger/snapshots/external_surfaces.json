@@ -1894,7 +1894,7 @@
   }
  },
  "note": "Read once on the day stated and not recomputed by the ledger build. Counts use tools/ledger/claims.py.",
- "taken_on": "2026-12-24",
+ "taken_on": "2026-12-25",
  "upstream_packages": {
   "commit": "a8e354c39a77a882436370cf6f9ea27b527f3800",
   "documents": 201,

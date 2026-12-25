@@ -34,9 +34,9 @@
    ],
    "classes": {
     "A1": 0,
-    "A2": 26,
+    "A2": 27,
     "B": 0,
-    "C": 2,
+    "C": 1,
     "D": 0,
     "unmeasured": 7
    },
@@ -48,7 +48,7 @@
      "directory": "plugins/verified_eva_domains/cores",
      "files_are_those_measured": true,
      "functions": 241,
-     "functions_called": 32,
+     "functions_called": 33,
      "instrumented": true,
      "library": "frama_c_verified_eva_cores",
      "module": "gauges_core_rocq",
@@ -58,7 +58,7 @@
    "operations": {
     "api_config_make": {
      "calls": {
-      "analysis_verified_domain": 1803
+      "analysis_verified_domain": 1824
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -79,7 +79,7 @@
     },
     "api_dest_var": {
      "calls": {
-      "analysis_verified_domain": 1029
+      "analysis_verified_domain": 1050
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -87,7 +87,7 @@
     },
     "api_gauges_assign_cexp_after_assume_hc": {
      "calls": {
-      "analysis_verified_domain": 1803
+      "analysis_verified_domain": 1824
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -95,7 +95,7 @@
     },
     "api_gauges_assume_list": {
      "calls": {
-      "analysis_verified_domain": 1004
+      "analysis_verified_domain": 1023
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -103,7 +103,7 @@
     },
     "api_gauges_enter_loop_checked": {
      "calls": {
-      "analysis_verified_domain": 42
+      "analysis_verified_domain": 43
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -111,7 +111,7 @@
     },
     "api_gauges_eval_opt_var": {
      "calls": {
-      "analysis_verified_domain": 4586
+      "analysis_verified_domain": 4632
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -129,7 +129,7 @@
     },
     "api_gauges_gv_make_checked": {
      "calls": {
-      "analysis_verified_domain": 5069
+      "analysis_verified_domain": 5147
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -137,7 +137,7 @@
     },
     "api_gauges_inc_checked_hc": {
      "calls": {
-      "analysis_verified_domain": 223
+      "analysis_verified_domain": 229
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -145,7 +145,7 @@
     },
     "api_gauges_is_included_checked_hc": {
      "calls": {
-      "analysis_verified_domain": 114
+      "analysis_verified_domain": 115
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -153,7 +153,7 @@
     },
     "api_gauges_join_checked_hc_fast": {
      "calls": {
-      "analysis_verified_domain": 941
+      "analysis_verified_domain": 972
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -161,7 +161,7 @@
     },
     "api_gauges_kill_bases_checked_hc": {
      "calls": {
-      "analysis_verified_domain": 525
+      "analysis_verified_domain": 556
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -177,20 +177,23 @@
     },
     "api_gauges_leave_loop_checked_hc": {
      "calls": {
-      "analysis_verified_domain": 45
+      "analysis_verified_domain": 46
      },
      "class": "A2",
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_narrow_checked": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_verified_domain": 6
+     },
+     "class": "A2",
+     "reason": "opt_in_callers",
+     "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
     "api_gauges_start_call_checked_hc": {
      "calls": {
-      "analysis_verified_domain": 226
+      "analysis_verified_domain": 238
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -203,7 +206,7 @@
     },
     "api_gauges_widen_checked_hc_fast": {
      "calls": {
-      "analysis_verified_domain": 59
+      "analysis_verified_domain": 61
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -211,7 +214,7 @@
     },
     "api_gb_equal": {
      "calls": {
-      "analysis_verified_domain": 2198
+      "analysis_verified_domain": 2242
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -219,7 +222,7 @@
     },
     "api_gv_base": {
      "calls": {
-      "analysis_verified_domain": 2978
+      "analysis_verified_domain": 3016
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -227,7 +230,7 @@
     },
     "api_gv_eqb": {
      "calls": {
-      "analysis_verified_domain": 2059
+      "analysis_verified_domain": 2108
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -235,7 +238,7 @@
     },
     "api_gv_itv": {
      "calls": {
-      "analysis_verified_domain": 2978
+      "analysis_verified_domain": 3016
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -251,8 +254,8 @@
     },
     "api_mk_gauges_hc_hooks": {
      "calls": {
-      "analysis_default": 916,
-      "analysis_verified_domain": 223
+      "analysis_default": 939,
+      "analysis_verified_domain": 226
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -290,7 +293,7 @@
     },
     "api_typ_int": {
      "calls": {
-      "analysis_verified_domain": 2761
+      "analysis_verified_domain": 2818
      },
      "class": "A2",
      "reason": "opt_in_callers",

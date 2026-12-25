@@ -18,8 +18,8 @@ The runs behind this section used stock Frama-C `35.0~~dev (Bromine)` in an offl
 | Tier | What is on record | Rows |
 | :--- | :--- | ---: |
 | `cli` | The ledger ran the row's reproducer and its control as the stage commits them. Each ran to an answer and met every committed check, at least one of them being an output the reproducer must show. This is the only tier counted as confirmed | `406` |
-| `probe` | The stage's differential script was replayed and passed, the report in the tree is the one that run wrote, the script gave no source file to `frama-c`, and it computes the mark of the row in a file that was read. The ledger read no output of the run | `39` |
-| none | Everything else, by state in the table of each stage below | `46` |
+| `probe` | The stage's differential script was replayed and passed, the report in the tree is the one that run wrote, the script gave no source file to `frama-c`, and it computes the mark of the row in a file that was read. The ledger read no output of the run | `35` |
+| none | Everything else, by state in the table of each stage below | `50` |
 
 `227` rows have an impact (soundness, crash, precision) and a reachability, computed from the runs of [`../ledger/package_runs.json`](../ledger/package_runs.json) for their issue by the rules of the alignment plan. For every other row the class shown is the label its stage gave it.
 
@@ -44,9 +44,9 @@ Two kinds of record are per row, and they are counted apart. A call of the stage
 | Both | `343` |
 | Neither of the two | `81` |
 
-The ledger ran `963` command lines of `43` stages: `963` have an output check committed by their stage, `0` have exit checks only and `0` have no committed check. The recorder saw `4,520` calls of `frama-c` in the replays of `49` stages; `848` name a source file that exactly one row names and `3,672` do not. `6` stages made calls and none on a source file; the file in which the script computes the marks was read for `6` of them. `5` calls have no end on record: the limit of time of their caller killed the recorder, and the program with it (`0` of them could have run on behind their caller).
+The ledger ran `963` command lines of `43` stages: `963` have an output check committed by their stage, `0` have exit checks only and `0` have no committed check. The recorder saw `4,519` calls of `frama-c` in the replays of `48` stages; `848` name a source file that exactly one row names and `3,671` do not. `5` stages made calls and none on a source file; the file in which the script computes the marks was read for `6` of them. `5` calls have no end on record: the limit of time of their caller killed the recorder, and the program with it (`0` of them could have run on behind their caller).
 
-A third record is per stage: `489` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
+A third record is per stage: `485` rows belong to a stage whose script passed a recorded replay of its current inputs and wrote the report in the tree. That says the script ran; for a row it says only what the script computes about that row.
 
 ### Issues
 
@@ -109,7 +109,7 @@ A third record is per stage: `489` rows belong to a stage whose script passed a 
 | 44 | `EacslExt_core` | 28 | 28 | 20 | 0 | 8 | 20 | 20 |
 | 45 | `Parser_core` | 11 | 11 | 11 | 0 | 0 | 11 | 11 |
 | 46 | `SpecializedPlugins_core` | 36 | 36 | 34 | 0 | 2 | 34 | 33 |
-| 47 | `Hptmap_core` | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
+| 47 | `Hptmap_core` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
 | 48 | `KernelStdlibAux_core` | 38 | 38 | 37 | 0 | 1 | 38 | 37 |
 | 49 | `WpGap_core` | 9 | 9 | 9 | 0 | 0 | 9 | 9 |
 | 50 | `EvaGap_core` | 10 | 10 | 7 | 0 | 3 | 7 | 0 |
@@ -914,10 +914,10 @@ A third record is per stage: `489` rows belong to a stage whose script passed a 
 
 | Row | Issue | Label given by the stage | Tier | State |
 | :--- | :--- | :--- | :--- | :--- |
-| `HPT-01` | [#416](https://github.com/Harvester57/Frama-C-verification/issues/416) | none | `probe` | stage script replayed; the mark of the row is computed by that run |
-| `HPT-02` | [#417](https://github.com/Harvester57/Frama-C-verification/issues/417) | none | `probe` | stage script replayed; the mark of the row is computed by that run |
-| `HPT-03` | [#418](https://github.com/Harvester57/Frama-C-verification/issues/418) | none | `probe` | stage script replayed; the mark of the row is computed by that run |
-| `HPT-04` | [#419](https://github.com/Harvester57/Frama-C-verification/issues/419) | none | `probe` | stage script replayed; the mark of the row is computed by that run |
+| `HPT-01` | [#416](https://github.com/Harvester57/Frama-C-verification/issues/416) | none | none | names no reproducer |
+| `HPT-02` | [#417](https://github.com/Harvester57/Frama-C-verification/issues/417) | none | none | names no reproducer |
+| `HPT-03` | [#418](https://github.com/Harvester57/Frama-C-verification/issues/418) | none | none | names no reproducer |
+| `HPT-04` | [#419](https://github.com/Harvester57/Frama-C-verification/issues/419) | none | none | names no reproducer |
 
 </details>
 

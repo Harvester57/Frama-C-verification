@@ -33,9 +33,9 @@
     "step_state_verified"
    ],
    "classes": {
-    "A1": 28,
+    "A1": 30,
     "A2": 0,
-    "B": 4,
+    "B": 2,
     "C": 27,
     "D": 0,
     "unmeasured": 1
@@ -124,12 +124,12 @@
     },
     "api_decode_utf8_codepoints": {
      "calls": {
-      "analysis_default": 65778,
+      "analysis_default": 65779,
       "analysis_test_module": 96
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "passed on as a function by 2 values"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_desugar_rel_chain": {
      "class": "C",
@@ -202,7 +202,7 @@
     },
     "api_lex_acsl_oct_code": {
      "calls": {
-      "analysis_default": 10726,
+      "analysis_default": 10789,
       "analysis_test_module": 6804,
       "analysis_verified_domain": 1008
      },
@@ -252,7 +252,7 @@
     },
     "api_lex_utf8_step": {
      "calls": {
-      "analysis_default": 40890,
+      "analysis_default": 41094,
       "analysis_test_module": 35117,
       "analysis_verified_domain": 3424
      },
@@ -262,9 +262,9 @@
     },
     "api_lh_add_ident": {
      "calls": {
-      "analysis_default": 422463,
+      "analysis_default": 424448,
       "analysis_test_module": 406584,
-      "analysis_verified_domain": 17475
+      "analysis_verified_domain": 17499
      },
      "class": "A1",
      "reason": "default",
@@ -272,9 +272,9 @@
     },
     "api_lh_add_type": {
      "calls": {
-      "analysis_default": 47206,
+      "analysis_default": 47567,
       "analysis_test_module": 23640,
-      "analysis_verified_domain": 2411
+      "analysis_verified_domain": 2442
      },
      "class": "A1",
      "reason": "default",
@@ -282,9 +282,9 @@
     },
     "api_lh_classify": {
      "calls": {
-      "analysis_default": 936517,
+      "analysis_default": 940823,
       "analysis_test_module": 718951,
-      "analysis_verified_domain": 36375
+      "analysis_verified_domain": 36471
      },
      "class": "A1",
      "reason": "default",
@@ -297,9 +297,9 @@
     },
     "api_lh_enter_typedef": {
      "calls": {
-      "analysis_default": 368505,
+      "analysis_default": 370456,
       "analysis_test_module": 292205,
-      "analysis_verified_domain": 15449
+      "analysis_verified_domain": 15507
      },
      "class": "A1",
      "reason": "default",
@@ -317,9 +317,9 @@
     },
     "api_lh_exit_typedef": {
      "calls": {
-      "analysis_default": 368446,
+      "analysis_default": 370397,
       "analysis_test_module": 292203,
-      "analysis_verified_domain": 15449
+      "analysis_verified_domain": 15507
      },
      "class": "A1",
      "reason": "default",
@@ -327,9 +327,9 @@
     },
     "api_lh_is_typedef": {
      "calls": {
-      "analysis_default": 401778,
+      "analysis_default": 404016,
       "analysis_test_module": 321699,
-      "analysis_verified_domain": 18200
+      "analysis_verified_domain": 18289
      },
      "class": "A1",
      "reason": "default",
@@ -337,9 +337,9 @@
     },
     "api_lh_pop": {
      "calls": {
-      "analysis_default": 325611,
+      "analysis_default": 327226,
       "analysis_test_module": 269474,
-      "analysis_verified_domain": 13262
+      "analysis_verified_domain": 13292
      },
      "class": "A1",
      "reason": "default",
@@ -347,9 +347,9 @@
     },
     "api_lh_push": {
      "calls": {
-      "analysis_default": 325670,
+      "analysis_default": 327285,
       "analysis_test_module": 269476,
-      "analysis_verified_domain": 13262
+      "analysis_verified_domain": 13292
      },
      "class": "A1",
      "reason": "default",
@@ -384,7 +384,7 @@
     },
     "api_pp_close_annot_comment": {
      "calls": {
-      "analysis_default": 30280,
+      "analysis_default": 30470,
       "analysis_test_module": 28845,
       "analysis_verified_domain": 2022
      },
@@ -394,17 +394,17 @@
     },
     "api_pp_decode_utf8": {
      "calls": {
-      "analysis_default": 104901,
+      "analysis_default": 105583,
       "analysis_test_module": 125447,
-      "analysis_verified_domain": 6531
+      "analysis_verified_domain": 6534
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_pp_emit_oneline": {
      "calls": {
-      "analysis_default": 6269,
+      "analysis_default": 6308,
       "analysis_test_module": 1349,
       "analysis_verified_domain": 208
      },
@@ -414,7 +414,7 @@
     },
     "api_pp_encode_utf8": {
      "calls": {
-      "analysis_default": 119283,
+      "analysis_default": 119912,
       "analysis_test_module": 72032,
       "analysis_verified_domain": 10392
      },
@@ -429,9 +429,9 @@
     },
     "api_pp_strip_line_directive": {
      "calls": {
-      "analysis_default": 104901,
+      "analysis_default": 105583,
       "analysis_test_module": 125447,
-      "analysis_verified_domain": 6531
+      "analysis_verified_domain": 6534
      },
      "class": "A1",
      "reason": "default",
@@ -465,9 +465,9 @@
     },
     "api_scan_linedir_filename": {
      "calls": {
-      "analysis_default": 293970,
+      "analysis_default": 295440,
       "analysis_test_module": 140109,
-      "analysis_verified_domain": 16596
+      "analysis_verified_domain": 16666
      },
      "class": "A1",
      "reason": "default",
@@ -475,7 +475,7 @@
     },
     "api_step_oneline_ghost": {
      "calls": {
-      "analysis_default": 7660,
+      "analysis_default": 7699,
       "analysis_test_module": 739,
       "analysis_verified_domain": 160
      },

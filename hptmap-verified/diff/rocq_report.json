@@ -6,7 +6,7 @@
   "gates_passed": 5,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_seconds": 23.096,
+  "build_seconds": 24.454,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -21,22 +21,22 @@
     "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
   },
   "extracted_sha256": {
-    "extracted/hptmap_core_rocq.ml": "4f4abd02fd272261a83f33cd32d2e9a9a30dccec8c532765142a154ae9264307",
-    "extracted/hptmap_core_rocq.mli": "18ead29d4c15a64a576c7581e8d0e0290b2af91a017acd1a42d1642c4fd6e2b8",
+    "extracted/hptmap_core_rocq.ml": "95bfc603ec1578b12c0946b90ac0d14749acfefe30fa6002e0af9a4339a8c895",
+    "extracted/hptmap_core_rocq.mli": "d3a17f477a733ae58b4572d975318a64b3ef470bb2ab3c3b4a21df02f167509e",
     "extracted/hptmap_diff_rocq.ml": "956b71bf3cd343d74884dfc21a52f7f031402c5dbaed22bad144da3fb9103d8d",
     "extracted/hptmap_diff_rocq.mli": "df82bbac24a4971723478b4fcc93aeb2c854767d37b3d3ea49edf11a23c4166c"
   },
   "extracted_loc": {
-    "extracted/hptmap_core_rocq.ml": 813,
-    "extracted/hptmap_core_rocq.mli": 219,
+    "extracted/hptmap_core_rocq.ml": 806,
+    "extracted/hptmap_core_rocq.mli": 217,
     "extracted/hptmap_diff_rocq.ml": 1285,
     "extracted/hptmap_diff_rocq.mli": 398
   },
   "extraction_directives_identical": true,
   "extraction_directive_count": 112,
   "core_blocks_in_diff_module": {
-    "ml": 125,
-    "mli": 66
+    "ml": 123,
+    "mli": 65
   },
   "rocq_file_count": 11,
   "rocq_loc_by_file": {
@@ -49,10 +49,10 @@
     "HptSet.v": 391,
     "NegativeWitnesses.v": 660,
     "HptmapApi.v": 116,
-    "Extract.v": 333,
+    "Extract.v": 332,
     "ExtractDiff.v": 257
   },
-  "rocq_total_loc": 6914,
+  "rocq_total_loc": 6913,
   "theorem_count": 138,
   "lemma_count": 69,
   "total_proved_statements": 207,

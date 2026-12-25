@@ -31,10 +31,10 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 9,
+    "A1": 10,
     "A2": 0,
     "B": 1,
-    "C": 33,
+    "C": 32,
     "D": 0,
     "unmeasured": 1
    },
@@ -46,7 +46,7 @@
      "directory": "src/verified_eva_v7_cores",
      "files_are_those_measured": true,
      "functions": 163,
-     "functions_called": 10,
+     "functions_called": 11,
      "instrumented": true,
      "library": "frama_c_verified_eva_v7_cores",
      "module": "domain_product_core_rocq",
@@ -96,9 +96,9 @@
     },
     "api_cfg_fixed": {
      "calls": {
-      "analysis_default": 2691,
+      "analysis_default": 2705,
       "analysis_test_module": 883,
-      "analysis_verified_domain": 223
+      "analysis_verified_domain": 226
      },
      "class": "B",
      "reason": "hand_written_beside",
@@ -121,9 +121,9 @@
     },
     "api_eval_pred": {
      "calls": {
-      "analysis_default": 2082,
+      "analysis_default": 2136,
       "analysis_test_module": 160883,
-      "analysis_verified_domain": 382
+      "analysis_verified_domain": 408
      },
      "class": "A1",
      "reason": "default",
@@ -180,7 +180,7 @@
     },
     "api_mode_join": {
      "calls": {
-      "analysis_default": 222
+      "analysis_default": 225
      },
      "class": "A1",
      "reason": "default",
@@ -188,20 +188,24 @@
     },
     "api_mode_lookup": {
      "calls": {
-      "analysis_default": 71
+      "analysis_default": 74
      },
      "class": "A1",
      "reason": "default",
      "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_mode_narrow": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface"
+     "calls": {
+      "analysis_default": 3
+     },
+     "class": "A1",
+     "reason": "default",
+     "single_input": true,
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_mode_of_chars": {
      "calls": {
-      "analysis_default": 5
+      "analysis_default": 6
      },
      "class": "A1",
      "reason": "default",
@@ -254,9 +258,9 @@
     },
     "api_sign_of_z": {
      "calls": {
-      "analysis_default": 6783,
+      "analysis_default": 6829,
       "analysis_test_module": 728,
-      "analysis_verified_domain": 446
+      "analysis_verified_domain": 452
      },
      "class": "A1",
      "reason": "default",
@@ -264,7 +268,7 @@
     },
     "api_status_inter": {
      "calls": {
-      "analysis_default": 145,
+      "analysis_default": 147,
       "analysis_test_module": 25217,
       "analysis_verified_domain": 13
      },
@@ -318,7 +322,7 @@
      "why": "no analysis calls it across its module's interface"
     }
    },
-   "single_input": 2,
+   "single_input": 3,
    "stale": false,
    "upstream_models_called": []
   },

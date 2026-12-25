@@ -7,10 +7,11 @@
   "extracted_modules": [
    "Eacsl_core_rocq"
   ],
-  "files_naming_a_module": 4,
+  "files_naming_a_module": 5,
   "layers": [
    "class_a_wave1_v19_patch",
    "class_a_wave2_v20_patch",
+   "class_a_wave3_v21_patch",
    "pipeline_compat_v18_patch",
    "v5_patch"
   ]
@@ -34,9 +35,9 @@
     "gmp_init_verified"
    ],
    "classes": {
-    "A1": 25,
+    "A1": 27,
     "A2": 0,
-    "B": 2,
+    "B": 0,
     "C": 31,
     "D": 0,
     "unmeasured": 0
@@ -86,9 +87,9 @@
       "analysis_default": 76,
       "analysis_test_module": 62
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_cint_max": {
      "calls": {
@@ -122,9 +123,9 @@
       "analysis_default": 76,
       "analysis_test_module": 62
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 2 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_eval_binop": {
      "calls": {

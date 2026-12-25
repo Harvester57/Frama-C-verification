@@ -9,9 +9,10 @@
   "extracted_modules": [
    "Wp_qed_core_rocq"
   ],
-  "files_naming_a_module": 4,
+  "files_naming_a_module": 5,
   "layers": [
    "class_a_wave2_v20_patch",
+   "class_a_wave3_v21_patch",
    "non_eva_patch",
    "tcb_class_b_v17_patch",
    "wp_full_v8_patch"
@@ -57,9 +58,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 22,
+    "A1": 23,
     "A2": 0,
-    "B": 3,
+    "B": 2,
     "C": 6,
     "D": 0,
     "unmeasured": 0
@@ -91,7 +92,7 @@
     },
     "api_chunk_rank": {
      "calls": {
-      "analysis_default": 134627,
+      "analysis_default": 134799,
       "analysis_test_module": 8
      },
      "class": "A1",
@@ -147,15 +148,15 @@
     },
     "api_layout_fits_typed": {
      "calls": {
-      "analysis_default": 20
+      "analysis_default": 22
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_memvar_cref_init": {
      "calls": {
-      "analysis_default": 4959,
+      "analysis_default": 4968,
       "analysis_test_module": 35
      },
      "class": "A1",
@@ -164,7 +165,7 @@
     },
     "api_memvar_loc_compare": {
      "calls": {
-      "analysis_default": 853
+      "analysis_default": 854
      },
      "class": "A1",
      "reason": "default",
@@ -188,7 +189,7 @@
     },
     "api_memvar_valid_base": {
      "calls": {
-      "analysis_default": 1942
+      "analysis_default": 1947
      },
      "class": "A1",
      "reason": "default",
@@ -215,7 +216,7 @@
     },
     "api_smp_bitk_dispatch": {
      "calls": {
-      "analysis_default": 77
+      "analysis_default": 79
      },
      "class": "A1",
      "reason": "default",
@@ -272,7 +273,7 @@
     },
     "api_smp_shift_lsl": {
      "calls": {
-      "analysis_default": 87
+      "analysis_default": 89
      },
      "class": "A1",
      "reason": "default",
@@ -312,7 +313,7 @@
     },
     "sign_lt_zero": {
      "calls": {
-      "analysis_default": 88
+      "analysis_default": 90
      },
      "class": "A1",
      "reason": "default",

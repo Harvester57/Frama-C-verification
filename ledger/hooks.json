@@ -1462,7 +1462,7 @@
     ],
     [
      "`prefix`, `comp_prefixes`, `find_prefix`, `pretty_prefix`",
-     "`pt_find_prefix` (`Prefix_Empty`, `Prefix_Leaf`, `Prefix_Branch`), `pt_comp_prefixes`, `pt_prefix_match`, `match_prefix`, `encode_key`",
+     "`pt_find_prefix` (`Prefix_Empty`, `Prefix_Leaf`, `Prefix_Branch`), `pt_comp_prefixes`, `pt_prefix_to_list`, `match_prefix`, `encode_key`",
      "**`HPT-04` (`#419`)**: eliminates broken leaf mask `-1` check in `pretty_prefix`"
     ],
     [

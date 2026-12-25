@@ -190,3 +190,16 @@ function = "api_refusage_288_is_heap"
 mli = "wp-gap-verified/rocq/extracted/wp_gap_core_rocq.mli"
 signature = "bool"
 reason = "Zero-argument constant boolean Rocq unit test checking refusage_fixed on hardcoded witness prog_288."
+
+# ---------------------------------------------------------------------------
+# Eva_gap_core_rocq (eva-gap-verified)
+# ---------------------------------------------------------------------------
+
+[[api]]
+stage = "eva-gap-verified"
+module = "Eva_gap_core_rocq"
+function = "api_recursion_check_spec"
+mli = "eva-gap-verified/rocq/extracted/eva_gap_core_rocq.mli"
+signature = "bool -> rec_req_status -> rec_req_status"
+reason = "Constant-output function (eva-gap-verified/rocq/EvaGapEngineDomains.v:827-837: fixed_recursion_check_spec _ _ = ReqUnknown ignores both arguments)."
+

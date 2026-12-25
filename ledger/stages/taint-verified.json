@@ -2,7 +2,7 @@
  "audit_document": "taint-verified/TCB_AUDIT.md",
  "core": "Taint_core",
  "differences_from_self_report": [
-  "extraction roots 42 vs self-reported exported_operations_count 145"
+  "extraction roots 38 vs self-reported exported_operations_count 145"
  ],
  "dir": "taint-verified",
  "dropin": {
@@ -33,7 +33,7 @@
     "A1": 2,
     "A2": 30,
     "B": 0,
-    "C": 4,
+    "C": 0,
     "D": 0,
     "unmeasured": 6
    },
@@ -44,8 +44,8 @@
     {
      "directory": "src/verified_engine_cores",
      "files_are_those_measured": true,
-     "functions": 229,
-     "functions_called": 36,
+     "functions": 216,
+     "functions_called": 32,
      "instrumented": true,
      "library": "frama_c_verified_engine_cores",
      "module": "taint_core_rocq",
@@ -71,9 +71,9 @@
     },
     "api_memexec_extend_bases": {
      "calls": {
-      "analysis_default": 12140,
+      "analysis_default": 12168,
       "analysis_test_module": 1076,
-      "analysis_verified_domain": 865
+      "analysis_verified_domain": 871
      },
      "class": "A1",
      "reason": "default",
@@ -301,11 +301,6 @@
      "reason": "constant",
      "why": "a constant: nothing calls it"
     },
-    "api_ts_filter_memexec": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by other processes"
-    },
     "api_ts_intersects": {
      "calls": {
       "analysis_verified_domain": 4
@@ -314,14 +309,9 @@
      "reason": "opt_in_callers",
      "why": "every calling value belongs to the opt-in verified domains; no branch of a calling value bypasses the extracted code"
     },
-    "api_ts_reuse_memexec": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by other processes"
-    },
     "api_tz_add_hc": {
      "calls": {
-      "analysis_verified_domain": 2828
+      "analysis_verified_domain": 2829
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -340,24 +330,14 @@
      "reason": "constant",
      "why": "a constant: nothing calls it"
     },
-    "api_z_inject": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by other processes"
-    },
     "api_z_top": {
      "class": "unmeasured",
      "reason": "constant",
      "why": "a constant: nothing calls it"
     },
-    "api_zone_memb": {
-     "class": "C",
-     "reason": "not_called",
-     "why": "no analysis calls it across its module's interface; called only by other processes"
-    },
     "insert_itv": {
      "calls": {
-      "analysis_verified_domain": 3244
+      "analysis_verified_domain": 3245
      },
      "class": "A2",
      "reason": "opt_in_callers",
@@ -368,7 +348,7 @@
    "stale": false,
    "upstream_models_called": []
   },
-  "roots": 42,
+  "roots": 38,
   "roots_not_in_interface": [],
   "source": [
    "taint-verified/rocq/Extract.v"
@@ -377,13 +357,9 @@
    "insert_itv",
    "api_z_bottom",
    "api_z_top",
-   "api_z_inject",
-   "api_zone_memb",
    "api_ss_empty",
    "api_ts_empty",
    "api_ts_intersects",
-   "api_ts_filter_memexec",
-   "api_ts_reuse_memexec",
    "api_mt_empty",
    "api_mt_top",
    "api_mt_relate",
@@ -452,15 +428,15 @@
    "inputs_unchanged_since": true,
    "report_written_by_the_replay": true,
    "status": "passed",
-   "taken_on": "2026-12-17"
+   "taken_on": "2026-12-24"
   },
   "proof": {
    "images": {
-    "frama-c-verification-track-b:local": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
+    "ghcr.io/harvester57/frama-c-verification-track-b:latest": "sha256:11c492a07cdbd246731bbc54ef8c6e2481531d6882753dabdaba9f299d618d45"
    },
    "inputs_unchanged_since": true,
    "status": "passed",
-   "taken_on": "2026-12-19"
+   "taken_on": "2026-12-24"
   }
  },
  "scope": {
@@ -553,7 +529,7 @@
    "Qed": 425
   },
   "files": 11,
-  "lines": 11150,
+  "lines": 11145,
   "no_quantifier_or_binder": 31,
   "section_assumptions": {
    "Context": 0,

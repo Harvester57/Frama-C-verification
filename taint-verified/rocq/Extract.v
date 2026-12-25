@@ -412,32 +412,27 @@ Extract Inlined Constant Init.Nat.add => "(+)".
 Extract Inlined Constant BinPos.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant BinPos.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 
-(* TAINT_CORE: the 42 values of the extracted module that a Frama-C file names
+(* TAINT_CORE: the 38 values of the extracted module that a Frama-C file names
    (dropin-integration/eva_plugins/verified_taint/verified_taint.ml with the
-   overlay of dropin-integration/engine_patch/verified-taint-overlay.patch, the
-   Eva engine hooks of dropin-integration/engine_patch/verified-engine.patch,
-   and the glue probe
-   dropin-integration/glue_v10_patch/reproducers/v4_v6_engine/v4_v6_engine_glue_probe.ml,
-   which the assessment of the verified fork compiles): 41 TaintApi operations
-   and IntIntervals.insert_itv (OffsetmapVerified), which the adapter calls to
-   build interval lists. The differential harness links taint_diff_rocq.ml,
-   extracted by ExtractDiff.v under the same directives, which names every root
-   of this file and adds the 103 values no Frama-C file names (145 roots): the
-   lattice, map, zone, state and transfer operations without hash-consing, the
-   _upstream models, the engine-hook and hash-consed operations no Frama-C file
-   calls (including the un-optioned aliases api_mt_assign_hc, api_mt_assume_hc
-   and api_mt_logic_assign_deps_hc), and the constant api_exported_ops. *)
+   overlay of dropin-integration/engine_patch/verified-taint-overlay.patch, and
+   the Eva engine hooks of dropin-integration/engine_patch/verified-engine.patch):
+   37 TaintApi operations and IntIntervals.insert_itv (OffsetmapVerified), which
+   the adapter calls to build interval lists. The differential harness links
+   taint_diff_rocq.ml, extracted by ExtractDiff.v under the same directives,
+   which names every root of this file and adds the 107 values no Frama-C file
+   names (145 roots): the lattice, map, zone, state and transfer operations
+   without hash-consing (including api_z_inject, api_zone_memb,
+   api_ts_filter_memexec and api_ts_reuse_memexec), the _upstream models, the
+   engine-hook and hash-consed operations no Frama-C file calls (including the
+   un-optioned aliases api_mt_assign_hc, api_mt_assume_hc and
+   api_mt_logic_assign_deps_hc), and the constant api_exported_ops. *)
 Extraction "taint_core_rocq.ml"
   IntIntervals.insert_itv
   TaintApi.api_z_bottom
   TaintApi.api_z_top
-  TaintApi.api_z_inject
-  TaintApi.api_zone_memb
   TaintApi.api_ss_empty
   TaintApi.api_ts_empty
   TaintApi.api_ts_intersects
-  TaintApi.api_ts_filter_memexec
-  TaintApi.api_ts_reuse_memexec
   TaintApi.api_mt_empty
   TaintApi.api_mt_top
   TaintApi.api_mt_relate

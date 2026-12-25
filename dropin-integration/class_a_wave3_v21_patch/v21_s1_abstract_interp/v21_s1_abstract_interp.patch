@@ -1,0 +1,217 @@
+diff --git a/plugins/eva/src/values/cvalue_backward.ml b/plugins/eva/src/values/cvalue_backward.ml
+--- a/plugins/eva/src/values/cvalue_backward.ml
++++ b/plugins/eva/src/values/cvalue_backward.ml
+@@ -456,21 +456,18 @@
+   | TInt ik | TEnum { ekind = ik; _ } ->
+     CV.CTInt { CV.ik_size = Z.of_int (Cil.bitsSizeOfInt ik);
+                ik_signed = Cil.isSigned ik }
+-  | TFloat FFloat -> CV.CTFloat CV.Single
+-  | TFloat (FDouble | FLongDouble) -> CV.CTFloat CV.Double
++  | TFloat (FFloat | FFloat32) -> CV.CTFloat CV.Single
++  | TFloat (FDouble | FFloat64 | FLongDouble) -> CV.CTFloat CV.Double
+   | TPtr _ ->
+     let ik = Machine.uintptr_kind () in
+     CV.CTPtr (Z.of_int (Cil.bitsSizeOfInt ik))
+   | _ ->
+     CV.CTInt { CV.ik_size = Z.of_int 32; ik_signed = true }
+ 
+-(* Cvalue_core (cvalue_backward.ml:351): delegate type-punned Ival.Float and
+-   disjoint-from-{0;1} backward_binop cases to verified api_backward_binop
+-   instead of crashing with Assert_failure. *)
+-let decode_bwd_binop_res tbl = function
+-  | None -> Some (V.bottom, V.bottom)
+-  | Some (r1, r2) -> Some (cval_to_fc_bwd tbl r1, cval_to_fc_bwd tbl r2)
+-
++(* Cvalue_core (cvalue_backward.ml:351): delegate backward float addition and
++   subtraction (Single), type-punned Ival.Float, and disjoint-from-{0;1}
++   backward_binop cases to verified api_backward_binop. Returns [None] on
++   contradiction/bottom and [Some (v1', v2')] on reduced operands. *)
+ let backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value =
+   let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
+   match binop_to_cv_bwd binop with
+@@ -485,24 +482,47 @@
+     let cv1, tbl = cval_of_fc_bwd ~fprec [] v1 in
+     let cv2, tbl = cval_of_fc_bwd ~fprec tbl v2 in
+     let cvr, tbl = cval_of_fc_bwd ~fprec tbl res_value in
+-    decode_bwd_binop_res tbl (CV.api_backward_binop cv_op cv_ty cv1 cv2 cvr)
++    match CV.api_backward_binop cv_op cv_ty cv1 cv2 cvr with
++    | None -> None
++    | Some (r1, r2) -> Some (cval_to_fc_bwd tbl r1, cval_to_fc_bwd tbl r2)
++
++let or_bottom_pair = function
++  | None -> Some (V.bottom, V.bottom)
++  | Some pair -> Some pair
++
++let is_float_only_null v =
++  match V.project_ival v with
++  | exception V.Not_based_on_null -> false
++  | iv -> not (Ival.is_bottom iv) && Ival.is_float iv
+ 
+ let backward_binop ~typ_res ~res_value ~typ_e1 v1 binop v2 =
+   let typ = Ast_types.C.unroll typ_res in
+   match binop, typ.tnode with
+   | Eva_ast.PlusA, TInt _ ->
+     if has_float_null res_value || has_float_null v1 || has_float_null v2 then
+-      backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value
++      or_bottom_pair (backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value)
+     else
+       backward_add_int typ ~res_value ~v1 ~v2 true
+   | MinusA, TInt _ ->
+     if has_float_null res_value || has_float_null v1 || has_float_null v2 then
+-      backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value
++      or_bottom_pair (backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value)
+     else
+       backward_add_int typ ~res_value ~v1 ~v2 false
+ 
+-  | PlusA, TFloat fk ->  backward_add_float (Fval.kind fk) ~res_value ~v1 ~v2 `Add
+-  | MinusA, TFloat fk -> backward_add_float (Fval.kind fk) ~res_value ~v1 ~v2 `Sub
++  | PlusA, TFloat fk ->
++    begin match Fval.kind fk with
++    | Fval.Single
++      when is_float_only_null v1 && is_float_only_null v2 && is_float_only_null res_value ->
++      or_bottom_pair (backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value)
++    | k -> backward_add_float k ~res_value ~v1 ~v2 `Add
++    end
++  | MinusA, TFloat fk ->
++    begin match Fval.kind fk with
++    | Fval.Single
++      when is_float_only_null v1 && is_float_only_null v2 && is_float_only_null res_value ->
++      or_bottom_pair (backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value)
++    | k -> backward_add_float k ~res_value ~v1 ~v2 `Sub
++    end
+ 
+   | PlusPI, TPtr _ -> backward_add_ptr typ ~res_value ~v1 ~v2 true
+   | MinusPI, TPtr _ -> backward_add_ptr typ ~res_value ~v1 ~v2 false
+@@ -528,7 +548,7 @@
+         (* comparison relation does not hold *)
+         backward_relation (Ast_types.C.unroll typ_e1) ~positive:false rel v1 v2
+       | false, false ->
+-        backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value
++        or_bottom_pair (backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value)
+     end
+ 
+   | (Shiftrt | Shiftlt), TFloat _ -> None
+@@ -538,7 +558,7 @@
+ 
+   | Mod, TInt _ ->
+     if has_float_null res_value || has_float_null v1 || has_float_null v2 then
+-      backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value
++      or_bottom_pair (backward_binop_via_core ~typ_e1 ~typ_res v1 binop v2 res_value)
+     else
+       (* the following equality only holds when v1 does not change sign, which
+          is why we split its range: v1 == (v1 / v2) * v2 + res *)
+diff --git a/plugins/eva/src/values/cvalue_forward.ml b/plugins/eva/src/values/cvalue_forward.ml
+--- a/plugins/eva/src/values/cvalue_forward.ml
++++ b/plugins/eva/src/values/cvalue_forward.ml
+@@ -284,18 +284,13 @@
+   Option.fold ~none:Ival.bottom ~some:ival_of_cv_fwd
+     (CV.map_lookup CV.base_null m)
+ 
+-let decode_assume_pointer_null ival =
++let assume_pointer_null_via_core ival =
+   let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
+-  function
+-  | CV.TTrue -> ival, true
++  match CV.api_assume_pointer (CV.CVMap [ (CV.base_null, ival_to_cv_fwd ival) ]) with
++  | CV.TTrue -> Ival.zero, true
+   | CV.TFalse -> Ival.bottom, false
+   | CV.TUnknown (CV.CVMap m) -> lookup_null_ival m, false
+-  | CV.TUnknown (CV.CVTop _) -> ival, false
+-
+-let assume_pointer_null_via_core ival =
+-  let module CV = Frama_c_verified_cores.Cvalue_core_rocq in
+-  decode_assume_pointer_null ival
+-    (CV.api_assume_pointer (CV.CVMap [ (CV.base_null, ival_to_cv_fwd ival) ]))
++  | CV.TUnknown (CV.CVTop _) -> assert false
+ 
+ (* Reduces [ival] to nearly valid offsets (pointing in or one past the object),
+    expressed in bits, for [base]. Also returns a boolean which is [true] if
+diff --git a/src/kernel/services/abstract_interp/addresses.ml b/src/kernel/services/abstract_interp/addresses.ml
+--- a/src/kernel/services/abstract_interp/addresses.ml
++++ b/src/kernel/services/abstract_interp/addresses.ml
+@@ -418,7 +418,7 @@
+     (* EvaGap_core (#432): delegate full absolute-range address conversion
+        to verified api_bits_convert_absolute. *)
+     let decode_abs_cv = function
+-      | EG.CVTop (EG.BSTop, _) -> top_with_origin Origin.unknown
++      | EG.CVTop (EG.BSTop, _) -> Top (Base.SetLattice.top, Origin.unknown)
+       | EG.CVTop (EG.BSFin ids, _) ->
+         let bset =
+           List.fold_left
+diff --git a/src/kernel/services/abstract_interp/base.ml b/src/kernel/services/abstract_interp/base.ml
+--- a/src/kernel/services/abstract_interp/base.ml
++++ b/src/kernel/services/abstract_interp/base.ml
+@@ -157,17 +157,19 @@
+     Bit_utils.sizeof_vid v
+   | CLogic_Var (_, ty, _) -> Bit_utils.sizeof ty
+ 
++(* EvaGap_core (#430): Absolute.start is stored in bits; delegate byte
++   alignment computation to verified api_base_alignof_abs. *)
++let alignof_absolute_start start =
++  let al =
++    Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.api_base_alignof_abs start
++  in
++  Z.to_int_opt al |> Option.value ~default:1
++
+ let alignof base =
+   try
+     match base with
+     | Null -> 0 (* Address of null is 0. *)
+-    | Absolute { start } ->
+-      (* EvaGap_core (#430): Absolute.start is stored in bits; delegate byte
+-         alignment computation to verified api_base_alignof_abs. *)
+-      let al =
+-        Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.api_base_alignof_abs start
+-      in
+-      Z.to_int_opt al |> Option.value ~default:1
++    | Absolute { start } -> alignof_absolute_start start
+     | CLogic_Var (_, typ, _) -> Cil.bytesAlignOf typ
+     | Var (vi, _) | Allocated (vi, _, _) -> Cil.bytesAlignOfVarinfo vi
+   with Cil.SizeOfError (msg, _) ->
+diff --git a/src/kernel/services/abstract_interp/cvalue.ml b/src/kernel/services/abstract_interp/cvalue.ml
+--- a/src/kernel/services/abstract_interp/cvalue.ml
++++ b/src/kernel/services/abstract_interp/cvalue.ml
+@@ -316,13 +316,12 @@
+     CV_v.CV.api_cv_intersects_v2 (CV_v.to_cv_ro v1) (CV_v.to_cv_ro v2)
+ 
+   let diff_if_one v1 v2 =
+-    if not (cardinal_zero_or_one v2) then v1
+-    else
+-      let bases = ref [] in
+-      let c1, orig1 = CV_v.to_cv_track bases Z.one v1 in
+-      let c2, orig2 = CV_v.to_cv_track bases (Z.of_int 2) v2 in
+-      CV_v.of_cv ~bases:!bases ~fallback:Origin.Arith ~orig1 ~orig2
+-        (CV_v.CV.api_cv_diff_if_one (CV_v.sc ()) c1 c2)
++    let bases = ref [] in
++    let c1, orig1 = CV_v.to_cv_track bases Z.one v1 in
++    let c2, orig2 = CV_v.to_cv_track bases (Z.of_int 2) v2 in
++    let c2 = if has_weak_base v2 then CV_v.multi_witness else c2 in
++    CV_v.of_cv ~bases:!bases ~fallback:Origin.Arith ~orig1 ~orig2
++      (CV_v.CV.api_cv_diff_if_one (CV_v.sc ()) c1 c2)
+ 
+   let contains_zero loc =
+     let bases = ref [] in
+diff --git a/src/kernel/services/abstract_interp/int_interval.ml b/src/kernel/services/abstract_interp/int_interval.ml
+--- a/src/kernel/services/abstract_interp/int_interval.ml
++++ b/src/kernel/services/abstract_interp/int_interval.ml
+@@ -110,13 +110,15 @@
+   Kernel.fatal "Ival: broken interval, min=%a max=%a r=%a modu=%a"
+     bound min bound max Z.pretty r Z.pretty modu
+ 
+-let is_well_formed ~min ~max ~rem ~modu =
+-  Verified.wf_bool { Verified.min; max; rem; modu }
+-
+ (* Sanity check via verified well-formedness reflection (wf_bool). *)
+ let check ~min ~max ~rem ~modu =
+-  if not (is_well_formed ~min ~max ~rem ~modu)
+-  then fail min max rem modu
++  if not (Verified.wf_bool { Verified.min; max; rem; modu }) then
++    let bound fmt = function
++      | None -> Format.fprintf fmt "--"
++      | Some x -> Z.pretty fmt x
++    in
++    Kernel.fatal "Ival: broken interval, min=%a max=%a r=%a modu=%a"
++      bound min bound max Z.pretty rem Z.pretty modu
+ 
+ let unwrap_or_fail min max rem modu = function
+   | Verified.Value v -> of_v v

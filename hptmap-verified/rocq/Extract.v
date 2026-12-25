@@ -328,6 +328,5 @@ Extraction "hptmap_core_rocq.ml"
   HptPredicates.pt_compare
   HptTree.pt_may_hold
   NegativeWitnesses.pt_comp_prefixes
-  NegativeWitnesses.pt_prefix_match
   NegativeWitnesses.pt_find_prefix
   NegativeWitnesses.pt_prefix_to_list.

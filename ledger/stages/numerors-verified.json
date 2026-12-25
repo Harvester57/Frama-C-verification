@@ -40,14 +40,14 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 12,
+    "A1": 13,
     "A2": 0,
-    "B": 1,
+    "B": 0,
     "C": 30,
     "D": 0,
     "unmeasured": 2
    },
-   "counted_under_another_name": 8,
+   "counted_under_another_name": 7,
    "has_differential_report": true,
    "in_the_fork": true,
    "modules": [
@@ -65,7 +65,7 @@
    "operations": {
     "api_elementary_abs": {
      "calls": {
-      "analysis_default": 232
+      "analysis_default": 233
      },
      "class": "A1",
      "reason": "default",
@@ -179,7 +179,7 @@
     },
     "api_linear_exact": {
      "calls": {
-      "analysis_default": 93
+      "analysis_default": 94
      },
      "class": "A1",
      "reason": "default",
@@ -266,14 +266,11 @@
     },
     "api_value_constant": {
      "calls": {
-      "analysis_default": 4
+      "analysis_default": 6
      },
-     "class": "B",
-     "counted_under": [
-      "constant_v"
-     ],
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_value_div": {
      "class": "C",
@@ -293,7 +290,7 @@
     },
     "api_value_int_cast": {
      "calls": {
-      "analysis_default": 36
+      "analysis_default": 38
      },
      "class": "A1",
      "counted_under": [

@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2.1",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 82.261,
+  "build_time_seconds": 68.425,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -51,7 +51,7 @@
     "Extract.v": 0,
     "ExtractDiff.v": 0
   },
-  "rocq_loc_total": 11150,
+  "rocq_loc_total": 11145,
   "rocq_loc_by_file": {
     "TaintZone.v": 1408,
     "TaintTypes.v": 751,
@@ -62,13 +62,13 @@
     "TaintApi.v": 838,
     "TaintCompCertBridge.v": 1646,
     "NegativeWitnesses.v": 422,
-    "Extract.v": 472,
+    "Extract.v": 467,
     "ExtractDiff.v": 265
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/taint_core_rocq.ml": 2769,
-    "extracted/taint_core_rocq.mli": 912,
+    "extracted/taint_core_rocq.ml": 2671,
+    "extracted/taint_core_rocq.mli": 877,
     "extracted/taint_diff_rocq.ml": 4932,
     "extracted/taint_diff_rocq.mli": 1693
   },
@@ -183,10 +183,10 @@
   "extraction_directives_identical": true,
   "extraction_directive_count": 79,
   "core_blocks_in_diff_module": {
-    "ml": 551,
-    "mli": 299
+    "ml": 525,
+    "mli": 286
   },
-  "frama_c_facing_operations": 42,
+  "frama_c_facing_operations": 38,
   "diff_harness_operations": 145,
   "extracted_files": [
     "extracted/taint_core_rocq.ml",

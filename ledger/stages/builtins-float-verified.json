@@ -9,8 +9,9 @@
   "extracted_modules": [
    "Builtins_float_core_rocq"
   ],
-  "files_naming_a_module": 4,
+  "files_naming_a_module": 5,
   "layers": [
+   "class_a_wave3_v21_patch",
    "eva_tail_v10_patch",
    "kernel_patch",
    "kernel_v11_patch",
@@ -33,9 +34,9 @@
   "liveness": {
    "called_not_exported": [],
    "classes": {
-    "A1": 12,
+    "A1": 13,
     "A2": 0,
-    "B": 1,
+    "B": 0,
     "C": 19,
     "D": 0,
     "unmeasured": 1
@@ -109,11 +110,11 @@
     },
     "api_aux_split": {
      "calls": {
-      "analysis_default": 208
+      "analysis_default": 85
      },
-     "class": "B",
-     "reason": "hand_written_beside",
-     "why": "1 of 1 calling values have a result not derived from it"
+     "class": "A1",
+     "reason": "default",
+     "why": "called in analyses that ask for no verified domain; no branch of a calling value bypasses the extracted code"
     },
     "api_builtin_arity1_double": {
      "class": "C",
