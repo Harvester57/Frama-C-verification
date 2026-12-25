@@ -1,7 +1,7 @@
 {
  "external_surfaces": {
   "fork_readme": {
-   "branch": "wire/class-a-wave3",
+   "branch": "verified-main",
    "commit": "7cc5a5ce1d43c95ae20e675527485a9dad2e5e11",
    "figures": 0,
    "file": "README.md",
@@ -58,7 +58,7 @@
   },
   "recorded": "counted",
   "snapshot": "ledger/snapshots/external_surfaces.json",
-  "taken_on": "2026-12-24",
+  "taken_on": "2026-12-25",
   "upstream_packages": {
    "commit": "a8e354c39a77a882436370cf6f9ea27b527f3800",
    "documents": 201,
@@ -7372,7 +7372,7 @@
    "formula": "field `class_a_total` of the committed Class A ratchet watermark",
    "kind": "recorded",
    "source": "ledger/ratchet_baseline.json",
-   "value": 876
+   "value": 950
   },
   "ratchet.class_a_current": {
    "formula": "current Class A (`A1` + `A2`) operations compared against the committed ratchet watermark",

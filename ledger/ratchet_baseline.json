@@ -14,6 +14,7 @@
   "bitwise-offsm-verified": {
    "api_ov_forward_binop": "A2",
    "api_ov_forward_unop": "A2",
+   "api_ov_inject": "A1",
    "api_ov_is_included": "A2",
    "api_ov_join_fast": "A2",
    "api_ov_narrow_fast": "A2",
@@ -40,15 +41,19 @@
    "bw_leave_scope_hc": "A2",
    "bw_widen_hc": "A2",
    "flt32_of_bits": "A2",
+   "flt32_to_bits": "A2",
    "flt64_of_bits": "A2",
+   "flt64_to_bits": "A2",
    "mk_norm_slice": "A1",
    "mk_v_int": "A1",
    "om_size": "A1",
    "ov_map2": "A1",
    "ov_sign_bit": "A1",
+   "ov_signed_default": "A1",
    "ps_add": "A2",
    "pt_to_list": "A2",
-   "slice_restrict": "A1"
+   "slice_restrict": "A1",
+   "vou_is_isotropic": "A1"
   },
   "builtins-float-verified": {
    "api_acos": "A1",
@@ -56,6 +61,7 @@
    "api_asin": "A1",
    "api_atan": "A1",
    "api_atan2": "A1",
+   "api_aux_split": "A1",
    "api_cos": "A1",
    "api_exp": "A1",
    "api_fmod": "A1",
@@ -85,9 +91,12 @@
    "api_get_at": "A1",
    "api_hex_single_bits": "A1",
    "api_initialize": "A1",
+   "api_long_to_single_bits": "A1",
    "api_sizeof_array": "A1"
   },
   "cvalue-verified": {
+   "api_assume_pointer": "A1",
+   "api_backward_binop": "A1",
    "api_cv_add_untyped_under": "A1",
    "api_cv_add_untyped_v2": "A1",
    "api_cv_anisotropic_cast_v2": "A1",
@@ -99,6 +108,7 @@
    "api_cv_cast_int_to_int_v2": "A1",
    "api_cv_contains_non_zero": "A1",
    "api_cv_contains_zero_v2": "A1",
+   "api_cv_diff_if_one": "A1",
    "api_cv_extract_bits_v2": "A1",
    "api_cv_forward_comp_int_v2": "A1",
    "api_cv_inject_float64": "A1",
@@ -170,6 +180,7 @@
    "api_fmode_parse": "A1",
    "api_mode_join": "A1",
    "api_mode_lookup": "A1",
+   "api_mode_narrow": "A1",
    "api_mode_of_chars": "A1",
    "api_sign_of_z": "A1",
    "api_status_inter": "A1",
@@ -181,9 +192,11 @@
   },
   "eacsl-verified": {
    "api_c_div_overflow": "A1",
+   "api_c_feq": "A1",
    "api_cint_max": "A1",
    "api_cint_min": "A1",
    "api_clamp_size": "A1",
+   "api_emit_literal": "A1",
    "api_eval_binop": "A1",
    "api_eval_pred": "A1",
    "api_eval_term": "A1",
@@ -209,10 +222,12 @@
   "engine-verified": {
    "api_as_combine": "A1",
    "api_as_find": "A1",
+   "api_as_inter": "A1",
    "api_as_is_empty": "A1",
    "api_as_only_true": "A1",
    "api_as_set": "A1",
    "api_as_singleton": "A1",
+   "api_as_status_narrow": "A1",
    "api_as_union": "A1"
   },
   "equality-verified": {
@@ -246,16 +261,19 @@
    "unop_tag": "A2"
   },
   "eva-gap-verified": {
+   "api_bits_convert_absolute": "A1",
    "api_domain_mode_pretty": "A1",
    "api_final_empty_struct": "A1",
    "api_glue_fix_100": "A1",
    "api_glue_fix_101": "A1",
    "api_glue_fix_103": "A1",
    "api_glue_fix_124_v2": "A1",
+   "api_glue_fix_49": "A1",
    "api_glue_fix_55": "A1",
    "api_glue_fix_68": "A1",
    "api_glue_fix_69_v2": "A1",
    "api_glue_fix_70": "A1",
+   "api_glue_fix_71": "A1",
    "api_glue_fix_72": "A1",
    "api_glue_fix_73": "A1",
    "api_glue_fix_74": "A1",
@@ -270,17 +288,20 @@
    "api_glue_fix_90": "A1",
    "api_glue_fix_94": "A1",
    "api_glue_fix_95": "A1",
+   "api_glue_fix_96": "A1",
    "api_inout_assign": "A1",
    "api_inout_overwrite": "A2",
    "api_numerors_eval_constant": "A1",
    "api_pthread_join_ret": "A1",
-   "api_pthread_mutex_trylock": "A1"
+   "api_pthread_mutex_trylock": "A1",
+   "api_rational_of_string": "A1"
   },
   "eva-glue-verified": {
    "api_copy_flags": "A1",
    "api_dangling": "A1",
    "api_eq_coop": "A1",
    "api_find": "A1",
+   "api_lhs_shift_msg": "A1",
    "api_prec_set": "A1",
    "api_precision_domains": "A1",
    "api_set": "A1",
@@ -292,6 +313,8 @@
    "api_abstract_cardinal_range": "A1",
    "api_abstract_max_range": "A1",
    "api_abstract_min_range": "A1",
+   "api_ik_attrs_range": "A1",
+   "api_int_to_f32_single": "A1",
    "api_invert_relation": "A1",
    "api_is_back_edge": "A1",
    "api_loop_stmt": "A1",
@@ -394,6 +417,7 @@
    "api_gauges_kill_bases_checked_hc": "A2",
    "api_gauges_kill_pset_checked_hc": "A2",
    "api_gauges_leave_loop_checked_hc": "A2",
+   "api_gauges_narrow_checked": "A2",
    "api_gauges_start_call_checked_hc": "A2",
    "api_gauges_widen_checked_hc_fast": "A2",
    "api_gb_equal": "A2",
@@ -448,8 +472,12 @@
    "api_cell_garbled": "A1",
    "api_cell_is_top_byte": "A1",
    "api_enter_block": "A1",
+   "api_float64_allows_inf": "A1",
+   "api_float64_allows_nan": "A1",
    "api_init_global": "A1",
    "api_is_clobbered": "A1",
+   "api_lib_entry_float32": "A1",
+   "api_lib_entry_float64": "A1",
    "api_lib_entry_global": "A1",
    "api_memset_bytes": "A1",
    "api_read_raw": "A1"
@@ -498,21 +526,25 @@
    "backward_mult_int_left": "A1",
    "cardinal": "A1",
    "inject_range": "A1",
-   "make_or_bottom": "A1"
+   "make_or_bottom": "A1",
+   "wf_bool": "A1"
   },
   "kernel-spec-verified": {
+   "api_classify": "A1",
    "api_consolidate": "A1",
    "api_ext_bits": "A1",
    "api_ghost_check": "A1",
    "api_ghost_check_term": "A1",
    "api_merge": "A1",
    "api_proxy": "A1",
+   "api_reduce": "A1",
    "api_value2acsl": "A1"
   },
   "kernel-stdlib-aux-verified": {
    "api_ana_exn_dispatch": "A1",
    "api_ana_find_offset": "A1",
    "api_ana_logic_deps_pred": "A1",
+   "api_ana_loop_annot_target": "A1",
    "api_ana_may_overlap_lval": "A1",
    "api_ana_resolve_contract_label": "A1",
    "api_elide_if_goto": "A1",
@@ -526,23 +558,39 @@
    "api_unspec_seq_open": "A1",
    "api_var_buffer_get": "A1",
    "api_var_format_of_ikind": "A1",
+   "api_var_funptr_compat": "A1",
    "api_var_infer_scanf_spec": "A1",
+   "api_var_parse_precision_literal": "A1",
    "api_var_parse_scanset": "A1",
    "api_var_printf_s_precond_plan": "A1",
    "api_var_scanf_arg_dir": "A1",
    "api_var_scanf_init_plan": "A1",
-   "api_var_type_int_lm": "A1"
+   "api_var_static_string": "A1",
+   "api_var_type_int_lm": "A1",
+   "api_var_va_start_find_vpar": "A1"
   },
   "logic-eval-ext-verified": {
    "api_behavior_clause": "A1",
+   "api_extremum": "A1",
    "api_for_behavior": "A1",
+   "api_freeable": "A1",
+   "api_itv_range": "A1",
    "api_under": "A1"
   },
   "logic-eval-verified": {
    "api_base_valid": "A1",
    "api_behavior_clause": "A1",
    "api_cast_f2i": "A1",
-   "api_reduce_not_initialized": "A1"
+   "api_env_make": "A1",
+   "api_eval_term": "A1",
+   "api_itv_bounds": "A1",
+   "api_itv_range": "A1",
+   "api_reduce_aligned": "A1",
+   "api_reduce_not_initialized": "A1",
+   "api_set_make": "A1",
+   "api_subset": "A1",
+   "api_valid_at": "A1",
+   "api_valid_const": "A1"
   },
   "memexec-verified": {
    "api_diff_base_full_zone": "A1",
@@ -605,10 +653,13 @@
   "mthread-verified": {
    "api_can_thread_interfere": "A1",
    "api_cfg_locks_pre": "A1",
+   "api_compute_shared_bases": "A1",
    "api_interf_is_included": "A1",
    "api_interf_make": "A1",
+   "api_tba_make": "A1",
    "api_zone_base": "A1",
-   "api_zone_join": "A1"
+   "api_zone_join": "A1",
+   "api_zset_memb": "A1"
   },
   "multidim-glue-verified": {
    "api_glue_bound_of_exp_guarded": "A2",
@@ -639,7 +690,8 @@
    "api_glue_dom_leave_scope_hc": "A2",
    "api_glue_mk_cm_hc": "A2",
    "api_glue_ps_add_hc": "A2",
-   "api_mk_cfg": "A2"
+   "api_mk_cfg": "A2",
+   "api_mv_to_bit": "A2"
   },
   "numerors-verified": {
    "api_elementary_abs": "A1",
@@ -651,6 +703,7 @@
    "api_value_backward_eq": "A1",
    "api_value_backward_le": "A1",
    "api_value_cast": "A1",
+   "api_value_constant": "A1",
    "api_value_double_interval": "A1",
    "api_value_int_cast": "A1",
    "api_value_sqrt": "A1"
@@ -661,6 +714,7 @@
    "api_mk_oct_hc_hooks": "A2",
    "api_oct_assign_cexp_hc": "A2",
    "api_oct_entries": "A2",
+   "api_oct_eval_cexp": "A2",
    "api_oct_ext_add_rel_hc": "A2",
    "api_oct_ext_filter_bases_cfg_hc": "A2",
    "api_oct_ext_is_included_hc": "A2",
@@ -740,6 +794,7 @@
   "parser-verified": {
    "api_concat_loop_assigns_alloc": "A1",
    "api_decode_c_hex_escape": "A1",
+   "api_decode_utf8_codepoints": "A1",
    "api_escape_acsl_label": "A1",
    "api_lex_acsl_hex_code": "A1",
    "api_lex_acsl_hex_escape": "A1",
@@ -758,6 +813,7 @@
    "api_lh_push": "A1",
    "api_parse_param_paren": "A1",
    "api_pp_close_annot_comment": "A1",
+   "api_pp_decode_utf8": "A1",
    "api_pp_emit_oneline": "A1",
    "api_pp_encode_utf8": "A1",
    "api_pp_strip_line_directive": "A1",
@@ -785,6 +841,8 @@
    "api_shl_exceeds": "A1"
   },
   "specialized-plugins-verified": {
+   "api_aorai_included_range": "A1",
+   "api_cp_format_float": "A1",
    "api_inst_can_specialize": "A1",
    "api_inst_memcmp_iff": "A1",
    "api_inst_memmove_post": "A1",
@@ -795,6 +853,9 @@
   "subdivided-eval-verified": {
    "api_can_subdivide_cval": "A1",
    "api_cond_may_hold_cval": "A1",
+   "api_cv_f32_range": "A1",
+   "api_cv_f64_range": "A1",
+   "api_cv_range": "A1",
    "api_disjunct_alarms": "A1",
    "api_disjunct_hyps": "A1",
    "api_enumerate_cval": "A1",
@@ -890,8 +951,11 @@
    "api_dead": "A1",
    "api_export_triggers": "A1",
    "api_init_hyp": "A1",
+   "api_load_script": "A1",
    "api_parse_json": "A1",
+   "api_parse_literal": "A1",
    "api_status": "A1",
+   "api_tac_bittest": "A1",
    "api_tac_bitwised": "A1",
    "api_tac_shift": "A1",
    "api_tac_split_forall_if": "A1",
@@ -900,17 +964,20 @@
   },
   "wp-gap-verified": {
    "api_allow_var_alloc_sizeof": "A1",
+   "api_bitrange_land_leq_cond": "A1",
    "api_caveat_main_sep": "A1",
    "api_f64_bits_is_finite": "A1",
    "api_memvar_fun_uses_mem": "A1",
    "api_pred_def_polarity": "A1",
    "api_probe_vc_vars": "A1",
    "api_ptr_comparable": "A1",
+   "api_ptr_subset": "A1",
    "api_q_is_finite": "A1",
    "api_q_to_float32": "A1",
    "api_q_to_float64": "A1",
    "api_q_truncate": "A1",
-   "api_range_comb_action": "A1"
+   "api_range_comb_action": "A1",
+   "api_void_fun_object_kind": "A1"
   },
   "wp-qed-verified": {
    "api_addr_of_int_trunc": "A1",
@@ -920,6 +987,7 @@
    "api_f32_is_neg_zero": "A1",
    "api_f32_to_bool": "A1",
    "api_int_of_addr_trunc": "A1",
+   "api_layout_fits_typed": "A1",
    "api_memvar_cref_init": "A1",
    "api_memvar_loc_compare": "A1",
    "api_memvar_loc_lt": "A1",
@@ -939,6 +1007,8 @@
   "wp-region-why3-verified": {
    "api_alias_fsucc": "A1",
    "api_alias_incl": "A1",
+   "api_alias_inst_summary": "A1",
+   "api_bind_targets": "A1",
    "api_cdiv": "A1",
    "api_cmod": "A1",
    "api_contract_may_alias": "A1",
@@ -947,8 +1017,10 @@
    "api_lnot": "A1",
    "api_lor": "A1",
    "api_lsl": "A1",
+   "api_lsr": "A1",
    "api_lxor": "A1",
    "api_memval_valid_base": "A1",
+   "api_region_node": "A1",
    "api_region_separated": "A1",
    "api_separated": "A1",
    "api_to_sint": "A1",
@@ -960,27 +1032,29 @@
   "wp-vc-verified": {
    "api_binop": "A1",
    "api_dead_exit": "A1",
+   "api_frame": "A1",
    "api_norm_label_here": "A1",
    "api_select": "A1",
    "api_seq_holds": "A1",
    "api_sig": "A1",
    "api_simp": "A1",
+   "api_tac_compute_ite": "A1",
    "api_tac_congruence": "A1",
    "api_tac_range": "A1",
    "api_tac_separated": "A1",
    "api_tac_split": "A1"
   }
  },
- "class_a_total": 876,
+ "class_a_total": 950,
  "counts": {
-  "A1": 624,
-  "A2": 252,
-  "B": 80,
-  "C": 1296,
+  "A1": 693,
+  "A2": 257,
+  "B": 13,
+  "C": 1284,
   "D": 0,
   "unmeasured": 141
  },
- "manifest_digest": "87e6344c3e7fa4370b260f8c20b97df13b765573bacc4b5d78b9b26129f6bceb",
+ "manifest_digest": "635e72cf5d883444aaa3d40b99ac211e86ad567d0f6deb8642ecb9deae4bae2c",
  "note": "Committed Class A (A1 + A2) ratchet watermark written by tools/ledger/ratchet.py --update-baseline. Raw total extraction roots are intentionally excluded.",
  "taken_on": "2026-12-24"
 }
